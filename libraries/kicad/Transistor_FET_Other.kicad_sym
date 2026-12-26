@@ -3,17 +3,15 @@
 	(generator "kicad_symbol_editor")
 	(generator_version "10.0")
 	(symbol "BSP75N"
-		(pin_names
-			(offset 0)
-			(hide yes)
-		)
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "Q"
-			(at -10.16 11.43 0)
+			(at 11.43 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -24,7 +22,7 @@
 			)
 		)
 		(property "Value" "BSP75N"
-			(at -10.16 9.144 0)
+			(at 11.43 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -56,7 +54,7 @@
 				)
 			)
 		)
-		(property "Description" "Self-Protected Low Side Driver with Temperature and Current Limit, SOT−223"
+		(property "Description" "Protected low-side switch, 60 V, tab tied to source, SOT-223"
 			(at 0 -12.446 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -67,7 +65,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "MOSFET ESD Overcurrent Obsolete"
+		(property "ki_keywords" "protected low side switch MOSFET thermal current limit"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -78,7 +76,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?223*"
+		(property "ki_fp_filters" "SOT?223"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -89,134 +87,7 @@
 				)
 			)
 		)
-		(symbol "BSP75N_0_0"
-			(polyline
-				(pts
-					(xy -1.27 -1.397) (xy -1.27 -0.635) (xy -1.27 0)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy -1.27 -5.842) (xy -8.128 -5.842) (xy -8.128 0) (xy -6.604 0)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 2.54 0) (xy 2.54 3.81) (xy 7.62 3.81)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 7.62 2.667) (xy 7.62 7.62)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 7.62 -2.667) (xy 7.62 -7.62)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 7.62 -5.842) (xy -1.27 -5.842) (xy -1.27 -4.572)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(text "Limit"
-				(at -1.524 -3.556 0)
-				(effects
-					(font
-						(size 0.5334 0.5334)
-					)
-				)
-			)
-			(text "Temp & Current"
-				(at -1.27 -2.54 0)
-				(effects
-					(font
-						(size 0.5334 0.5334)
-					)
-				)
-			)
-		)
-		(symbol "BSP75N_0_1"
-			(polyline
-				(pts
-					(xy -8.128 0) (xy -10.16 0)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(rectangle
-				(start -5.08 -1.397)
-				(end 2.54 -4.572)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 7.62 -3.937) (xy 2.54 -3.937)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-		)
-		(symbol "BSP75N_1_0"
+		(symbol "BSP75N_1_1"
 			(rectangle
 				(start -10.16 7.62)
 				(end 10.16 -7.62)
@@ -228,162 +99,10 @@
 					(type background)
 				)
 			)
-		)
-		(symbol "BSP75N_1_1"
 			(polyline
 				(pts
-					(xy -8.636 -2.413) (xy -8.509 -2.54) (xy -7.747 -2.54) (xy -7.62 -2.667)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center -8.128 0)
-				(radius 0.2794)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(polyline
-				(pts
-					(xy -8.128 -2.54) (xy -8.509 -3.175) (xy -7.747 -3.175) (xy -8.128 -2.54)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(rectangle
-				(start -6.604 2.54)
-				(end -2.921 -0.762)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center -1.27 0)
-				(radius 0.2794)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(circle
-				(center -1.27 -5.842)
-				(radius 0.2794)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(polyline
-				(pts
-					(xy 2.032 3.175) (xy 2.159 3.048) (xy 2.921 3.048) (xy 3.048 2.921)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 2.54 3.048) (xy 2.159 2.413) (xy 2.921 2.413) (xy 2.54 3.048)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 2.54 1.016) (xy 2.921 1.651) (xy 2.159 1.651) (xy 2.54 1.016)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 2.54 0) (xy -2.921 0)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 2.54 0) (xy 5.334 0)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 2.54 0)
-				(radius 0.2794)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(polyline
-				(pts
-					(xy 2.921 1.016) (xy 2.159 1.016)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 5.334 1.905) (xy 5.334 -1.905)
+					(xy 2.71 -1.99)
+					(xy 2.71 -1.05)
 				)
 				(stroke
 					(width 0.254)
@@ -395,7 +114,8 @@
 			)
 			(polyline
 				(pts
-					(xy 5.842 2.286) (xy 5.842 1.27)
+					(xy 2.71 -0.47)
+					(xy 2.71 0.47)
 				)
 				(stroke
 					(width 0.254)
@@ -407,19 +127,8 @@
 			)
 			(polyline
 				(pts
-					(xy 5.842 1.778) (xy 7.62 1.778)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 5.842 0.508) (xy 5.842 -0.508)
+					(xy 2.71 1.05)
+					(xy 2.71 1.99)
 				)
 				(stroke
 					(width 0.254)
@@ -431,19 +140,9 @@
 			)
 			(polyline
 				(pts
-					(xy 5.842 0) (xy 7.62 0)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 5.842 -1.27) (xy 5.842 -2.286)
+					(xy 5.08 2.54)
+					(xy 5.08 1.52)
+					(xy 2.71 1.52)
 				)
 				(stroke
 					(width 0.254)
@@ -455,31 +154,10 @@
 			)
 			(polyline
 				(pts
-					(xy 5.842 -1.778) (xy 7.62 -1.778)
+					(xy 5.08 -2.54)
+					(xy 5.08 -1.52)
+					(xy 2.71 -1.52)
 				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 6.096 0) (xy 7.112 0.381) (xy 7.112 -0.381) (xy 6.096 0)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(circle
-				(center 6.731 0)
-				(radius 2.8194)
 				(stroke
 					(width 0.254)
 					(type default)
@@ -488,46 +166,13 @@
 					(type none)
 				)
 			)
-			(circle
-				(center 7.62 3.81)
-				(radius 0.2794)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type outline)
-				)
-			)
 			(polyline
 				(pts
-					(xy 7.62 2.54) (xy 7.62 1.778)
+					(xy 5.08 -1.52)
+					(xy 5.08 0)
 				)
 				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 7.62 1.778)
-				(radius 0.2794)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(polyline
-				(pts
-					(xy 7.62 -1.778) (xy 7.62 0)
-				)
-				(stroke
-					(width 0)
+					(width 0.254)
 					(type default)
 				)
 				(fill
@@ -536,10 +181,11 @@
 			)
 			(polyline
 				(pts
-					(xy 7.62 -1.778) (xy 7.62 -2.54)
+					(xy 5.08 0)
+					(xy 2.71 0)
 				)
 				(stroke
-					(width 0)
+					(width 0.254)
 					(type default)
 				)
 				(fill
@@ -548,55 +194,28 @@
 			)
 			(polyline
 				(pts
-					(xy 7.62 -1.778) (xy 8.382 -1.778) (xy 8.382 1.778) (xy 7.62 1.778)
+					(xy 3.55 0.462)
+					(xy 2.71 0)
+					(xy 3.55 -0.462)
 				)
 				(stroke
-					(width 0)
+					(width 0.254)
 					(type default)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(circle
-				(center 7.62 -1.778)
-				(radius 0.2794)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(circle
-				(center 7.62 -3.937)
-				(radius 0.2794)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(circle
-				(center 7.62 -5.842)
-				(radius 0.2794)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type outline)
-				)
-			)
+			(circle (center 5.08 -1.52) (radius 0.131) (stroke (width 0.254) (type default)) (fill (type outline)))
 			(polyline
 				(pts
-					(xy 8.001 0.381) (xy 8.763 0.381)
+					(xy 5.08 1.52)
+					(xy 6.36 1.52)
+					(xy 6.36 -1.52)
+					(xy 5.08 -1.52)
 				)
 				(stroke
-					(width 0)
+					(width 0.254)
 					(type default)
 				)
 				(fill
@@ -605,29 +224,137 @@
 			)
 			(polyline
 				(pts
-					(xy 8.382 0.381) (xy 8.001 -0.254) (xy 8.763 -0.254) (xy 8.382 0.381)
+					(xy 6.36 0.63)
+					(xy 5.73 -0.63)
+					(xy 6.99 -0.63)
+					(xy 6.36 0.63)
 				)
 				(stroke
-					(width 0)
+					(width 0.254)
 					(type default)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(text "dV/dt"
-				(at -4.826 1.524 0)
+			(polyline
+				(pts
+					(xy 5.6 0.63)
+					(xy 7.12 0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 5.08 1.52) (radius 0.131) (stroke (width 0.254) (type default)) (fill (type outline)))
+			(polyline
+				(pts
+					(xy 2 -1.52)
+					(xy 2 1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2 0)
+					(xy 0.18 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "PROTECT"
+				(at -2.77 0 0)
 				(effects
 					(font
-						(size 0.5334 0.5334)
+						(size 0.73 0.73)
 					)
 				)
 			)
-			(text "Limit"
-				(at -4.826 0.254 0)
+			(polyline
+				(pts
+					(xy -5.66 0)
+					(xy -7.06 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.08 2.54)
+					(xy 5.08 5.25)
+					(xy 7.62 5.25)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.08 -2.54)
+					(xy 5.08 -5.25)
+					(xy 7.62 -5.25)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "LOW SIDE"
+				(at -3.15 -4.65 0)
 				(effects
 					(font
-						(size 0.5334 0.5334)
+						(size 0.9 0.9)
+					)
+				)
+			)
+			(text "IN"
+				(at -8.9 0 0)
+				(effects
+					(font
+						(size 0.75 0.75)
+					)
+				)
+			)
+			(text "DRAIN"
+				(at 7.62 6.57 0)
+				(effects
+					(font
+						(size 0.66 0.66)
+					)
+				)
+			)
+			(text "SOURCE"
+				(at 7.62 -6.57 0)
+				(effects
+					(font
+						(size 0.66 0.66)
 					)
 				)
 			)
@@ -637,14 +364,14 @@
 				(name "IN"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -655,14 +382,14 @@
 				(name "DRAIN"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -673,14 +400,14 @@
 				(name "SOURCE"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -692,14 +419,383 @@
 				(name "SOURCE"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+		)
+		(symbol "BSP75N_1_2"
+			(rectangle
+				(start -10.16 7.62)
+				(end 10.16 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.71 -1.99)
+					(xy 2.71 -1.05)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.71 -0.47)
+					(xy 2.71 0.47)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.71 1.05)
+					(xy 2.71 1.99)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.08 2.54)
+					(xy 5.08 1.52)
+					(xy 2.71 1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.08 -2.54)
+					(xy 5.08 -1.52)
+					(xy 2.71 -1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.08 -1.52)
+					(xy 5.08 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.08 0)
+					(xy 2.71 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.55 0.462)
+					(xy 2.71 0)
+					(xy 3.55 -0.462)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 5.08 -1.52) (radius 0.131) (stroke (width 0.254) (type default)) (fill (type outline)))
+			(polyline
+				(pts
+					(xy 5.08 1.52)
+					(xy 6.36 1.52)
+					(xy 6.36 -1.52)
+					(xy 5.08 -1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.36 0.63)
+					(xy 5.73 -0.63)
+					(xy 6.99 -0.63)
+					(xy 6.36 0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.6 0.63)
+					(xy 7.12 0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 5.08 1.52) (radius 0.131) (stroke (width 0.254) (type default)) (fill (type outline)))
+			(polyline
+				(pts
+					(xy 2 -1.52)
+					(xy 2 1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2 0)
+					(xy 0.18 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.18 1.5)
+					(xy 0.18 -1.5)
+					(xy -3.72 -1.5)
+					(xy -3.72 1.5)
+					(xy 0.18 1.5)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "I >"
+				(at -1.77 0.64 0)
+				(effects
+					(font
+						(size 0.65 0.65)
+					)
+				)
+			)
+			(text "T >"
+				(at -1.77 -0.65 0)
+				(effects
+					(font
+						(size 0.65 0.65)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -3.72 0)
+					(xy -6.16 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.08 2.54)
+					(xy 5.08 5.25)
+					(xy 7.62 5.25)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.08 -2.54)
+					(xy 5.08 -5.25)
+					(xy 7.62 -5.25)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "LOW SIDE"
+				(at -3.15 -4.65 0)
+				(effects
+					(font
+						(size 0.9 0.9)
+					)
+				)
+			)
+			(text "IN"
+				(at -8.9 0 0)
+				(effects
+					(font
+						(size 0.75 0.75)
+					)
+				)
+			)
+			(text "DRAIN"
+				(at 7.62 6.57 0)
+				(effects
+					(font
+						(size 0.66 0.66)
+					)
+				)
+			)
+			(text "SOURCE"
+				(at 7.62 -6.57 0)
+				(effects
+					(font
+						(size 0.66 0.66)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 0 0)
+				(length 2.54)
+				(name "IN"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 7.62 10.16 270)
+				(length 2.54)
+				(name "DRAIN"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 7.62 -10.16 90)
+				(length 2.54)
+				(name "SOURCE"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 7.62 -10.16 90)
+				(length 2.54)
+				(hide yes)
+				(name "SOURCE"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -708,9 +804,15 @@
 		(embedded_fonts no)
 	)
 	(symbol "BSP76"
-		(extends "BSP75N")
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "Q"
-			(at -10.16 11.43 0)
+			(at 11.43 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -721,7 +823,7 @@
 			)
 		)
 		(property "Value" "BSP76"
-			(at -10.16 9.144 0)
+			(at 11.43 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -731,8 +833,8 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_SMD:SOT-223-3_TabPin2"
-			(at 0 -12.192 0)
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-223"
+			(at 0 -14.986 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -753,9 +855,9 @@
 				)
 			)
 		)
-		(property "Description" "Self-Protected Low Side Driver with Temperature and Current Limit, 42 V Vds, 1.4 A Id, 200 mOhm Rds, SOT-223"
-			(at 0 -14.224 0)
-			(show_name yes)
+		(property "Description" "Protected low-side switch, 42 V, tab tied to drain, SOT-223"
+			(at 0 -12.446 0)
+			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
 			(effects
@@ -764,7 +866,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "MOSFET ESD Overcurrent LowSideSwitch automotive"
+		(property "ki_keywords" "protected low side switch MOSFET thermal current limit"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -775,7 +877,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?223*"
+		(property "ki_fp_filters" "SOT?223"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -783,23 +885,735 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "BSP76_1_1"
+			(rectangle
+				(start -10.16 7.62)
+				(end 10.16 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.71 -1.99)
+					(xy 2.71 -1.05)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.71 -0.47)
+					(xy 2.71 0.47)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.71 1.05)
+					(xy 2.71 1.99)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.08 2.54)
+					(xy 5.08 1.52)
+					(xy 2.71 1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.08 -2.54)
+					(xy 5.08 -1.52)
+					(xy 2.71 -1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.08 -1.52)
+					(xy 5.08 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.08 0)
+					(xy 2.71 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.55 0.462)
+					(xy 2.71 0)
+					(xy 3.55 -0.462)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 5.08 -1.52) (radius 0.131) (stroke (width 0.254) (type default)) (fill (type outline)))
+			(polyline
+				(pts
+					(xy 5.08 1.52)
+					(xy 6.36 1.52)
+					(xy 6.36 -1.52)
+					(xy 5.08 -1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.36 0.63)
+					(xy 5.73 -0.63)
+					(xy 6.99 -0.63)
+					(xy 6.36 0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.6 0.63)
+					(xy 7.12 0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 5.08 1.52) (radius 0.131) (stroke (width 0.254) (type default)) (fill (type outline)))
+			(polyline
+				(pts
+					(xy 2 -1.52)
+					(xy 2 1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2 0)
+					(xy 0.18 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "PROTECT"
+				(at -2.77 0 0)
+				(effects
+					(font
+						(size 0.73 0.73)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.66 0)
+					(xy -7.06 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.08 2.54)
+					(xy 5.08 5.25)
+					(xy 7.62 5.25)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.08 -2.54)
+					(xy 5.08 -5.25)
+					(xy 7.62 -5.25)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "LOW SIDE"
+				(at -3.15 -4.65 0)
+				(effects
+					(font
+						(size 0.9 0.9)
+					)
+				)
+			)
+			(text "IN"
+				(at -8.9 0 0)
+				(effects
+					(font
+						(size 0.75 0.75)
+					)
+				)
+			)
+			(text "DRAIN"
+				(at 7.62 6.57 0)
+				(effects
+					(font
+						(size 0.66 0.66)
+					)
+				)
+			)
+			(text "SOURCE"
+				(at 7.62 -6.57 0)
+				(effects
+					(font
+						(size 0.66 0.66)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 0 0)
+				(length 2.54)
+				(name "IN"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 7.62 10.16 270)
+				(length 2.54)
+				(name "DRAIN"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 7.62 -10.16 90)
+				(length 2.54)
+				(name "SOURCE"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 7.62 10.16 270)
+				(length 2.54)
+				(hide yes)
+				(name "DRAIN"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+		)
+		(symbol "BSP76_1_2"
+			(rectangle
+				(start -10.16 7.62)
+				(end 10.16 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.71 -1.99)
+					(xy 2.71 -1.05)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.71 -0.47)
+					(xy 2.71 0.47)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.71 1.05)
+					(xy 2.71 1.99)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.08 2.54)
+					(xy 5.08 1.52)
+					(xy 2.71 1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.08 -2.54)
+					(xy 5.08 -1.52)
+					(xy 2.71 -1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.08 -1.52)
+					(xy 5.08 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.08 0)
+					(xy 2.71 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.55 0.462)
+					(xy 2.71 0)
+					(xy 3.55 -0.462)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 5.08 -1.52) (radius 0.131) (stroke (width 0.254) (type default)) (fill (type outline)))
+			(polyline
+				(pts
+					(xy 5.08 1.52)
+					(xy 6.36 1.52)
+					(xy 6.36 -1.52)
+					(xy 5.08 -1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.36 0.63)
+					(xy 5.73 -0.63)
+					(xy 6.99 -0.63)
+					(xy 6.36 0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.6 0.63)
+					(xy 7.12 0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 5.08 1.52) (radius 0.131) (stroke (width 0.254) (type default)) (fill (type outline)))
+			(polyline
+				(pts
+					(xy 2 -1.52)
+					(xy 2 1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2 0)
+					(xy 0.18 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.18 1.5)
+					(xy 0.18 -1.5)
+					(xy -3.72 -1.5)
+					(xy -3.72 1.5)
+					(xy 0.18 1.5)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "I >"
+				(at -1.77 0.64 0)
+				(effects
+					(font
+						(size 0.65 0.65)
+					)
+				)
+			)
+			(text "T >"
+				(at -1.77 -0.65 0)
+				(effects
+					(font
+						(size 0.65 0.65)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -3.72 0)
+					(xy -6.16 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.08 2.54)
+					(xy 5.08 5.25)
+					(xy 7.62 5.25)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.08 -2.54)
+					(xy 5.08 -5.25)
+					(xy 7.62 -5.25)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "LOW SIDE"
+				(at -3.15 -4.65 0)
+				(effects
+					(font
+						(size 0.9 0.9)
+					)
+				)
+			)
+			(text "IN"
+				(at -8.9 0 0)
+				(effects
+					(font
+						(size 0.75 0.75)
+					)
+				)
+			)
+			(text "DRAIN"
+				(at 7.62 6.57 0)
+				(effects
+					(font
+						(size 0.66 0.66)
+					)
+				)
+			)
+			(text "SOURCE"
+				(at 7.62 -6.57 0)
+				(effects
+					(font
+						(size 0.66 0.66)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 0 0)
+				(length 2.54)
+				(name "IN"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 7.62 10.16 270)
+				(length 2.54)
+				(name "DRAIN"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 7.62 -10.16 90)
+				(length 2.54)
+				(name "SOURCE"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 7.62 10.16 270)
+				(length 2.54)
+				(hide yes)
+				(name "DRAIN"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "BTS4140N"
-		(pin_names
-			(offset 0)
-			(hide yes)
-		)
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "Q"
-			(at -10.16 9.144 0)
+			(at 11.43 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -810,7 +1624,7 @@
 			)
 		)
 		(property "Value" "BTS4140N"
-			(at -10.16 6.858 0)
+			(at 11.43 6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -842,7 +1656,7 @@
 				)
 			)
 		)
-		(property "Description" "60V, 0.2A, 1ohm Rds, Self-Protected High Side Driver with Temperature and Current Limit, SOT−223"
+		(property "Description" "Protected high-side switch, ground IN to turn on, tab tied to VBB, SOT-223"
 			(at 0 -11.176 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -853,7 +1667,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "MOSFET ESD Overcurrent"
+		(property "ki_keywords" "protected high side switch MOSFET active low"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -864,7 +1678,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?223*"
+		(property "ki_fp_filters" "SOT?223"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -875,106 +1689,7 @@
 				)
 			)
 		)
-		(symbol "BTS4140N_0_0"
-			(polyline
-				(pts
-					(xy 2.667 0) (xy 2.667 3.81) (xy 7.62 3.81)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 7.62 2.667) (xy 7.62 5.08)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 7.62 -2.667) (xy 7.62 -5.08)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-		)
-		(symbol "BTS4140N_0_1"
-			(rectangle
-				(start -9.398 0.508)
-				(end -7.239 -0.508)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy -9.398 0) (xy -10.16 0)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy -7.239 0) (xy -5.207 0)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy -6.223 0) (xy -6.223 3.81) (xy 2.667 3.81)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy -1.778 3.81) (xy -1.778 1.778)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-		)
-		(symbol "BTS4140N_1_0"
+		(symbol "BTS4140N_1_1"
 			(rectangle
 				(start -10.16 5.08)
 				(end 10.16 -5.08)
@@ -986,162 +1701,10 @@
 					(type background)
 				)
 			)
-		)
-		(symbol "BTS4140N_1_1"
 			(polyline
 				(pts
-					(xy -6.731 3.048) (xy -6.604 2.921) (xy -5.842 2.921) (xy -5.715 2.794)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy -6.223 2.921) (xy -6.604 2.286) (xy -5.842 2.286) (xy -6.223 2.921)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center -6.223 0)
-				(radius 0.2794)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(rectangle
-				(start -5.207 1.778)
-				(end 1.524 -1.778)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center -1.778 3.81)
-				(radius 0.2794)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(polyline
-				(pts
-					(xy 2.159 3.048) (xy 2.286 2.921) (xy 3.048 2.921) (xy 3.175 2.794)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 2.667 3.81)
-				(radius 0.2794)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(polyline
-				(pts
-					(xy 2.667 2.921) (xy 2.286 2.286) (xy 3.048 2.286) (xy 2.667 2.921)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 2.667 0.889) (xy 3.048 1.524) (xy 2.286 1.524) (xy 2.667 0.889)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 2.667 0) (xy 1.524 0)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 2.667 0) (xy 5.334 0)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 2.667 0)
-				(radius 0.2794)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(polyline
-				(pts
-					(xy 3.048 0.889) (xy 2.286 0.889)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 5.334 1.905) (xy 5.334 -1.905)
+					(xy 2.71 -1.99)
+					(xy 2.71 -1.05)
 				)
 				(stroke
 					(width 0.254)
@@ -1153,7 +1716,8 @@
 			)
 			(polyline
 				(pts
-					(xy 5.842 2.286) (xy 5.842 1.27)
+					(xy 2.71 -0.47)
+					(xy 2.71 0.47)
 				)
 				(stroke
 					(width 0.254)
@@ -1165,19 +1729,8 @@
 			)
 			(polyline
 				(pts
-					(xy 5.842 1.778) (xy 7.62 1.778)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 5.842 0.508) (xy 5.842 -0.508)
+					(xy 2.71 1.05)
+					(xy 2.71 1.99)
 				)
 				(stroke
 					(width 0.254)
@@ -1189,19 +1742,9 @@
 			)
 			(polyline
 				(pts
-					(xy 5.842 0) (xy 7.62 0)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 5.842 -1.27) (xy 5.842 -2.286)
+					(xy 5.08 2.54)
+					(xy 5.08 1.52)
+					(xy 2.71 1.52)
 				)
 				(stroke
 					(width 0.254)
@@ -1213,31 +1756,10 @@
 			)
 			(polyline
 				(pts
-					(xy 5.842 -1.778) (xy 7.62 -1.778)
+					(xy 5.08 -2.54)
+					(xy 5.08 -1.52)
+					(xy 2.71 -1.52)
 				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 6.096 0) (xy 7.112 0.381) (xy 7.112 -0.381) (xy 6.096 0)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(circle
-				(center 6.731 0)
-				(radius 2.8194)
 				(stroke
 					(width 0.254)
 					(type default)
@@ -1246,46 +1768,13 @@
 					(type none)
 				)
 			)
-			(circle
-				(center 7.62 3.81)
-				(radius 0.2794)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type outline)
-				)
-			)
 			(polyline
 				(pts
-					(xy 7.62 2.667) (xy 7.62 1.778)
+					(xy 5.08 -1.52)
+					(xy 5.08 0)
 				)
 				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 7.62 1.778)
-				(radius 0.2794)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(polyline
-				(pts
-					(xy 7.62 -1.778) (xy 7.62 0)
-				)
-				(stroke
-					(width 0)
+					(width 0.254)
 					(type default)
 				)
 				(fill
@@ -1294,10 +1783,11 @@
 			)
 			(polyline
 				(pts
-					(xy 7.62 -1.778) (xy 7.62 -2.667)
+					(xy 5.08 0)
+					(xy 2.71 0)
 				)
 				(stroke
-					(width 0)
+					(width 0.254)
 					(type default)
 				)
 				(fill
@@ -1306,33 +1796,28 @@
 			)
 			(polyline
 				(pts
-					(xy 7.62 -1.778) (xy 8.382 -1.778) (xy 8.382 1.778) (xy 7.62 1.778)
+					(xy 3.55 0.462)
+					(xy 2.71 0)
+					(xy 3.55 -0.462)
 				)
 				(stroke
-					(width 0)
+					(width 0.254)
 					(type default)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(circle
-				(center 7.62 -1.778)
-				(radius 0.2794)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type outline)
-				)
-			)
+			(circle (center 5.08 -1.52) (radius 0.131) (stroke (width 0.254) (type default)) (fill (type outline)))
 			(polyline
 				(pts
-					(xy 8.382 0.381) (xy 8.001 -0.254) (xy 8.763 -0.254) (xy 8.382 0.381)
+					(xy 5.08 1.52)
+					(xy 6.36 1.52)
+					(xy 6.36 -1.52)
+					(xy 5.08 -1.52)
 				)
 				(stroke
-					(width 0)
+					(width 0.254)
 					(type default)
 				)
 				(fill
@@ -1341,90 +1826,190 @@
 			)
 			(polyline
 				(pts
-					(xy 8.763 0.381) (xy 8.001 0.381)
+					(xy 6.36 0.63)
+					(xy 5.73 -0.63)
+					(xy 6.99 -0.63)
+					(xy 6.36 0.63)
 				)
 				(stroke
-					(width 0)
+					(width 0.254)
 					(type default)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(text "1K"
-				(at -8.382 0 0)
+			(polyline
+				(pts
+					(xy 5.6 0.63)
+					(xy 7.12 0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 5.08 1.52) (radius 0.131) (stroke (width 0.254) (type default)) (fill (type outline)))
+			(polyline
+				(pts
+					(xy 2 -1.52)
+					(xy 2 1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2 0)
+					(xy 0.18 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "PROTECT"
+				(at -2.77 0 0)
 				(effects
 					(font
-						(size 0.5334 0.5334)
+						(size 0.73 0.73)
 					)
 				)
 			)
-			(text "Current Limit"
-				(at -1.905 -0.635 0)
+			(polyline
+				(pts
+					(xy -5.66 0)
+					(xy -7.06 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.08 2.54)
+					(xy 5.08 2.71)
+					(xy 7.62 2.71)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.08 -2.54)
+					(xy 5.08 -2.71)
+					(xy 7.62 -2.71)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "HIGH SIDE"
+				(at -2.54 -3.42 0)
 				(effects
 					(font
-						(size 0.5334 0.5334)
+						(size 0.82 0.82)
 					)
 				)
 			)
-			(text "dV/dt, Temp &"
-				(at -1.778 0.508 0)
+			(text "IN"
+				(at -8.9 0 0)
 				(effects
 					(font
-						(size 0.5334 0.5334)
+						(size 0.75 0.75)
 					)
 				)
 			)
-			(pin input line
+			(text "VBB"
+				(at 7.62 4.03 0)
+				(effects
+					(font
+						(size 0.75 0.75)
+					)
+				)
+			)
+			(text "OUT"
+				(at 7.62 -4.03 0)
+				(effects
+					(font
+						(size 0.75 0.75)
+					)
+				)
+			)
+			(pin input inverted
 				(at -12.7 0 0)
 				(length 2.54)
-				(name "IN"
+				(name "~{IN}"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin power_in line
 				(at 7.62 7.62 270)
 				(length 2.54)
-				(name "V_{bb}"
+				(name "VBB"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin output line
 				(at 7.62 -7.62 90)
 				(length 2.54)
 				(name "OUT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -1433,17 +2018,386 @@
 				(at 7.62 7.62 270)
 				(length 2.54)
 				(hide yes)
-				(name "V_{bb}"
+				(name "VBB"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+		)
+		(symbol "BTS4140N_1_2"
+			(rectangle
+				(start -10.16 5.08)
+				(end 10.16 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.71 -1.99)
+					(xy 2.71 -1.05)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.71 -0.47)
+					(xy 2.71 0.47)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.71 1.05)
+					(xy 2.71 1.99)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.08 2.54)
+					(xy 5.08 1.52)
+					(xy 2.71 1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.08 -2.54)
+					(xy 5.08 -1.52)
+					(xy 2.71 -1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.08 -1.52)
+					(xy 5.08 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.08 0)
+					(xy 2.71 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.55 0.462)
+					(xy 2.71 0)
+					(xy 3.55 -0.462)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 5.08 -1.52) (radius 0.131) (stroke (width 0.254) (type default)) (fill (type outline)))
+			(polyline
+				(pts
+					(xy 5.08 1.52)
+					(xy 6.36 1.52)
+					(xy 6.36 -1.52)
+					(xy 5.08 -1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.36 0.63)
+					(xy 5.73 -0.63)
+					(xy 6.99 -0.63)
+					(xy 6.36 0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.6 0.63)
+					(xy 7.12 0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 5.08 1.52) (radius 0.131) (stroke (width 0.254) (type default)) (fill (type outline)))
+			(polyline
+				(pts
+					(xy 2 -1.52)
+					(xy 2 1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2 0)
+					(xy 0.18 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.18 1.5)
+					(xy 0.18 -1.5)
+					(xy -3.72 -1.5)
+					(xy -3.72 1.5)
+					(xy 0.18 1.5)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "I >"
+				(at -1.77 0.64 0)
+				(effects
+					(font
+						(size 0.65 0.65)
+					)
+				)
+			)
+			(text "T >"
+				(at -1.77 -0.65 0)
+				(effects
+					(font
+						(size 0.65 0.65)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -3.72 0)
+					(xy -6.16 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.08 2.54)
+					(xy 5.08 2.71)
+					(xy 7.62 2.71)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.08 -2.54)
+					(xy 5.08 -2.71)
+					(xy 7.62 -2.71)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "HIGH SIDE"
+				(at -2.54 -3.42 0)
+				(effects
+					(font
+						(size 0.82 0.82)
+					)
+				)
+			)
+			(text "IN"
+				(at -8.9 0 0)
+				(effects
+					(font
+						(size 0.75 0.75)
+					)
+				)
+			)
+			(text "VBB"
+				(at 7.62 4.03 0)
+				(effects
+					(font
+						(size 0.75 0.75)
+					)
+				)
+			)
+			(text "OUT"
+				(at 7.62 -4.03 0)
+				(effects
+					(font
+						(size 0.75 0.75)
+					)
+				)
+			)
+			(pin input inverted
+				(at -12.7 0 0)
+				(length 2.54)
+				(name "~{IN}"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 7.62 7.62 270)
+				(length 2.54)
+				(name "VBB"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 7.62 -7.62 90)
+				(length 2.54)
+				(name "OUT"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 7.62 7.62 270)
+				(length 2.54)
+				(hide yes)
+				(name "VBB"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -1452,17 +2406,15 @@
 		(embedded_fonts no)
 	)
 	(symbol "DN2540N3-G"
-		(pin_names
-			(offset 0)
-			(hide yes)
-		)
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "Q"
-			(at 5.08 1.905 0)
+			(at 7.62 6.91 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -1473,7 +2425,7 @@
 			)
 		)
 		(property "Value" "DN2540N3-G"
-			(at 5.08 0 0)
+			(at 7.62 4.37 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -1505,7 +2457,7 @@
 				)
 			)
 		)
-		(property "Description" "150mA Ids, 400 Vds, Depletion-mode N-channel MOSFET, TO-92"
+		(property "Description" "Depletion-mode N-channel MOSFET, 400 V, TO-92"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1516,7 +2468,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel Depletion-Mode MOSFET"
+		(property "ki_keywords" "NMOS N-channel depletion mode MOSFET normally on"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1527,7 +2479,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?92*"
+		(property "ki_fp_filters" "TO?92_Inline"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1535,167 +2487,205 @@
 			(effects
 				(font
 					(size 1.27 1.27)
-				)
-			)
-		)
-		(symbol "DN2540N3-G_0_1"
-			(polyline
-				(pts
-					(xy 0.254 1.905) (xy 0.254 -1.905)
-				)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.254 0) (xy -2.54 0)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.762 2.286) (xy 0.762 -2.286)
-				)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.762 -1.778) (xy 3.302 -1.778) (xy 3.302 1.778) (xy 0.762 1.778)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.016 0) (xy 2.032 0.381) (xy 2.032 -0.381) (xy 1.016 0)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(circle
-				(center 1.651 0)
-				(radius 2.794)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 2.54 2.54) (xy 2.54 1.778)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 2.54 1.778)
-				(radius 0.254)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(circle
-				(center 2.54 -1.778)
-				(radius 0.254)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(polyline
-				(pts
-					(xy 2.54 -2.54) (xy 2.54 0) (xy 0.762 0)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 2.794 0.508) (xy 2.921 0.381) (xy 3.683 0.381) (xy 3.81 0.254)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 3.302 0.381) (xy 2.921 -0.254) (xy 3.683 -0.254) (xy 3.302 0.381)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
 				)
 			)
 		)
 		(symbol "DN2540N3-G_1_1"
+			(circle (center 1.54 0) (radius 3.47) (stroke (width 0.254) (type default)) (fill (type none)))
+			(polyline
+				(pts
+					(xy -2.54 0)
+					(xy -1.8 0)
+					(xy -1.15 0)
+					(xy -0.54 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.54 -1.52)
+					(xy -0.54 1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 -2.54)
+					(xy 2.54 -3.81)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 2.54)
+					(xy 2.54 3.81)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.17 2)
+					(xy 0.17 -2)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 2.54)
+					(xy 2.54 1.52)
+					(xy 0.17 1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 -2.54)
+					(xy 2.54 -1.52)
+					(xy 0.17 -1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 -1.52)
+					(xy 2.54 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 0)
+					(xy 0.17 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.01 0.462)
+					(xy 0.17 0)
+					(xy 1.01 -0.462)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 2.54 -1.52) (radius 0.131) (stroke (width 0.254) (type default)) (fill (type outline)))
+			(polyline
+				(pts
+					(xy 2.54 1.52)
+					(xy 3.82 1.52)
+					(xy 3.82 -1.52)
+					(xy 2.54 -1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.82 0.63)
+					(xy 3.19 -0.63)
+					(xy 4.45 -0.63)
+					(xy 3.82 0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.06 0.63)
+					(xy 4.58 0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 2.54 1.52) (radius 0.131) (stroke (width 0.254) (type default)) (fill (type outline)))
 			(pin passive line
 				(at 2.54 -5.08 90)
-				(length 2.54)
+				(length 1.27)
 				(name "S"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -1706,14 +2696,224 @@
 				(name "G"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 5.08 270)
+				(length 1.27)
+				(name "D"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+		)
+		(symbol "DN2540N3-G_1_2"
+			(polyline
+				(pts
+					(xy -2.54 0)
+					(xy -1.48 0)
+					(xy -1.48 -1.52)
+					(xy -0.54 -1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.54 -1.52)
+					(xy -0.54 1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.17 2)
+					(xy 0.17 -2)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 2.54)
+					(xy 2.54 1.52)
+					(xy 0.17 1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 -2.54)
+					(xy 2.54 -1.52)
+					(xy 0.17 -1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 -1.52)
+					(xy 2.54 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 0)
+					(xy 0.17 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.01 0.462)
+					(xy 0.17 0)
+					(xy 1.01 -0.462)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 2.54 -1.52) (radius 0.131) (stroke (width 0.254) (type default)) (fill (type outline)))
+			(polyline
+				(pts
+					(xy 2.54 1.52)
+					(xy 3.82 1.52)
+					(xy 3.82 -1.52)
+					(xy 2.54 -1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.82 0.63)
+					(xy 3.19 -0.63)
+					(xy 4.45 -0.63)
+					(xy 3.82 0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.06 0.63)
+					(xy 4.58 0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 2.54 1.52) (radius 0.131) (stroke (width 0.254) (type default)) (fill (type outline)))
+			(pin passive line
+				(at 2.54 -5.08 90)
+				(length 2.54)
+				(name "S"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 0 0)
+				(length 2.54)
+				(name "G"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -1724,14 +2924,14 @@
 				(name "D"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -1740,17 +2940,15 @@
 		(embedded_fonts no)
 	)
 	(symbol "DN2540N5-G"
-		(pin_names
-			(offset 0)
-			(hide yes)
-		)
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "Q"
-			(at 5.08 1.905 0)
+			(at 7.62 6.91 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -1761,7 +2959,7 @@
 			)
 		)
 		(property "Value" "DN2540N5-G"
-			(at 5.08 0 0)
+			(at 7.62 4.37 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -1793,7 +2991,7 @@
 				)
 			)
 		)
-		(property "Description" "150mA Ids, 400 Vds, Depletion-mode N-channel MOSFET, TO-220"
+		(property "Description" "Depletion-mode N-channel MOSFET, 400 V, TO-220-3"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1804,7 +3002,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel Depletion-Mode MOSFET"
+		(property "ki_keywords" "NMOS N-channel depletion mode MOSFET normally on"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1815,7 +3013,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220*"
+		(property "ki_fp_filters" "TO?220-3_Vertical"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1823,167 +3021,415 @@
 			(effects
 				(font
 					(size 1.27 1.27)
-				)
-			)
-		)
-		(symbol "DN2540N5-G_0_1"
-			(polyline
-				(pts
-					(xy 0.254 1.905) (xy 0.254 -1.905)
-				)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.254 0) (xy -2.54 0)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.762 2.286) (xy 0.762 -2.286)
-				)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.762 -1.778) (xy 3.302 -1.778) (xy 3.302 1.778) (xy 0.762 1.778)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.016 0) (xy 2.032 0.381) (xy 2.032 -0.381) (xy 1.016 0)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(circle
-				(center 1.651 0)
-				(radius 2.794)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 2.54 2.54) (xy 2.54 1.778)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 2.54 1.778)
-				(radius 0.254)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(circle
-				(center 2.54 -1.778)
-				(radius 0.254)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(polyline
-				(pts
-					(xy 2.54 -2.54) (xy 2.54 0) (xy 0.762 0)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 2.794 0.508) (xy 2.921 0.381) (xy 3.683 0.381) (xy 3.81 0.254)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 3.302 0.381) (xy 2.921 -0.254) (xy 3.683 -0.254) (xy 3.302 0.381)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
 				)
 			)
 		)
 		(symbol "DN2540N5-G_1_1"
+			(circle (center 1.54 0) (radius 3.47) (stroke (width 0.254) (type default)) (fill (type none)))
+			(polyline
+				(pts
+					(xy -2.54 0)
+					(xy -1.8 0)
+					(xy -1.15 0)
+					(xy -0.54 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.54 -1.52)
+					(xy -0.54 1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 -2.54)
+					(xy 2.54 -3.81)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 2.54)
+					(xy 2.54 3.81)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.17 2)
+					(xy 0.17 -2)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 2.54)
+					(xy 2.54 1.52)
+					(xy 0.17 1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 -2.54)
+					(xy 2.54 -1.52)
+					(xy 0.17 -1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 -1.52)
+					(xy 2.54 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 0)
+					(xy 0.17 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.01 0.462)
+					(xy 0.17 0)
+					(xy 1.01 -0.462)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 2.54 -1.52) (radius 0.131) (stroke (width 0.254) (type default)) (fill (type outline)))
+			(polyline
+				(pts
+					(xy 2.54 1.52)
+					(xy 3.82 1.52)
+					(xy 3.82 -1.52)
+					(xy 2.54 -1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.82 0.63)
+					(xy 3.19 -0.63)
+					(xy 4.45 -0.63)
+					(xy 3.82 0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.06 0.63)
+					(xy 4.58 0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 2.54 1.52) (radius 0.131) (stroke (width 0.254) (type default)) (fill (type outline)))
 			(pin input line
 				(at -5.08 0 0)
 				(length 2.54)
 				(name "G"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 5.08 270)
+				(length 1.27)
+				(name "D"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 -5.08 90)
+				(length 1.27)
+				(name "S"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+		)
+		(symbol "DN2540N5-G_1_2"
+			(polyline
+				(pts
+					(xy -2.54 0)
+					(xy -1.48 0)
+					(xy -1.48 -1.52)
+					(xy -0.54 -1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.54 -1.52)
+					(xy -0.54 1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.17 2)
+					(xy 0.17 -2)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 2.54)
+					(xy 2.54 1.52)
+					(xy 0.17 1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 -2.54)
+					(xy 2.54 -1.52)
+					(xy 0.17 -1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 -1.52)
+					(xy 2.54 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 0)
+					(xy 0.17 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.01 0.462)
+					(xy 0.17 0)
+					(xy 1.01 -0.462)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 2.54 -1.52) (radius 0.131) (stroke (width 0.254) (type default)) (fill (type outline)))
+			(polyline
+				(pts
+					(xy 2.54 1.52)
+					(xy 3.82 1.52)
+					(xy 3.82 -1.52)
+					(xy 2.54 -1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.82 0.63)
+					(xy 3.19 -0.63)
+					(xy 4.45 -0.63)
+					(xy 3.82 0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.06 0.63)
+					(xy 4.58 0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 2.54 1.52) (radius 0.131) (stroke (width 0.254) (type default)) (fill (type outline)))
+			(pin input line
+				(at -5.08 0 0)
+				(length 2.54)
+				(name "G"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -1994,14 +3440,14 @@
 				(name "D"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -2012,14 +3458,14 @@
 				(name "S"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -2030,7 +3476,7 @@
 	(symbol "DN2540N8-G"
 		(extends "DN2540N5-G")
 		(property "Reference" "Q"
-			(at 5.08 1.905 0)
+			(at 7.62 6.91 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2041,7 +3487,7 @@
 			)
 		)
 		(property "Value" "DN2540N8-G"
-			(at 5.08 0 0)
+			(at 7.62 4.37 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2073,7 +3519,7 @@
 				)
 			)
 		)
-		(property "Description" "150mA Ids, 400 Vds, Depletion-mode N-channel MOSFET, SOT-89"
+		(property "Description" "Depletion-mode N-channel MOSFET, 400 V, SOT-89-3"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2084,7 +3530,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel Depletion-Mode MOSFET"
+		(property "ki_keywords" "NMOS N-channel depletion mode MOSFET normally on"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2095,7 +3541,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?89*"
+		(property "ki_fp_filters" "SOT?89-3"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2109,17 +3555,15 @@
 		(embedded_fonts no)
 	)
 	(symbol "NCV8402xST"
-		(pin_names
-			(offset 0)
-			(hide yes)
-		)
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "Q"
-			(at -9.906 11.43 0)
+			(at 11.43 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2130,7 +3574,7 @@
 			)
 		)
 		(property "Value" "NCV8402xST"
-			(at -9.906 9.144 0)
+			(at 11.43 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2162,7 +3606,7 @@
 				)
 			)
 		)
-		(property "Description" "Self-Protected Low Side Driver with Temperature and Current Limit, SOT−223"
+		(property "Description" "Self-protected low-side MOSFET with current limiting and thermal shutdown, tab tied to drain, SOT-223"
 			(at 0 -16.256 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2173,7 +3617,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "MOSFET ESD Overcurrent NCV8402STT1G-obsolete NCV8402STT3G-obsolete NCV8402ASTT1G NCV8402ASTT3G"
+		(property "ki_keywords" "protected low side switch MOSFET thermal current limit"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2184,7 +3628,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?223*"
+		(property "ki_fp_filters" "SOT?223"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2195,7 +3639,7 @@
 				)
 			)
 		)
-		(symbol "NCV8402xST_0_0"
+		(symbol "NCV8402xST_1_1"
 			(rectangle
 				(start -10.16 7.62)
 				(end 10.16 -7.62)
@@ -2207,11 +3651,13 @@
 					(type background)
 				)
 			)
-			(rectangle
-				(start -5.969 0.508)
-				(end -2.921 -0.508)
+			(polyline
+				(pts
+					(xy 2.71 -1.99)
+					(xy 2.71 -1.05)
+				)
 				(stroke
-					(width 0)
+					(width 0.254)
 					(type default)
 				)
 				(fill
@@ -2220,10 +3666,11 @@
 			)
 			(polyline
 				(pts
-					(xy -1.397 -5.842) (xy -7.62 -5.842) (xy -7.62 0) (xy -6.096 0)
+					(xy 2.71 -0.47)
+					(xy 2.71 0.47)
 				)
 				(stroke
-					(width 0)
+					(width 0.254)
 					(type default)
 				)
 				(fill
@@ -2232,10 +3679,11 @@
 			)
 			(polyline
 				(pts
-					(xy -1.27 -1.27) (xy -1.27 -0.635) (xy -1.27 0)
+					(xy 2.71 1.05)
+					(xy 2.71 1.99)
 				)
 				(stroke
-					(width 0)
+					(width 0.254)
 					(type default)
 				)
 				(fill
@@ -2244,10 +3692,12 @@
 			)
 			(polyline
 				(pts
-					(xy 2.54 0) (xy -2.921 0) (xy -0.889 0)
+					(xy 5.08 2.54)
+					(xy 5.08 1.52)
+					(xy 2.71 1.52)
 				)
 				(stroke
-					(width 0)
+					(width 0.254)
 					(type default)
 				)
 				(fill
@@ -2256,10 +3706,12 @@
 			)
 			(polyline
 				(pts
-					(xy 2.54 0) (xy 2.54 3.81) (xy 7.62 3.81)
+					(xy 5.08 -2.54)
+					(xy 5.08 -1.52)
+					(xy 2.71 -1.52)
 				)
 				(stroke
-					(width 0)
+					(width 0.254)
 					(type default)
 				)
 				(fill
@@ -2268,10 +3720,11 @@
 			)
 			(polyline
 				(pts
-					(xy 7.62 2.667) (xy 7.62 7.62)
+					(xy 5.08 -1.52)
+					(xy 5.08 0)
 				)
 				(stroke
-					(width 0)
+					(width 0.254)
 					(type default)
 				)
 				(fill
@@ -2280,10 +3733,11 @@
 			)
 			(polyline
 				(pts
-					(xy 7.62 -2.667) (xy 7.62 -7.62)
+					(xy 5.08 0)
+					(xy 2.71 0)
 				)
 				(stroke
-					(width 0)
+					(width 0.254)
 					(type default)
 				)
 				(fill
@@ -2292,407 +3746,168 @@
 			)
 			(polyline
 				(pts
-					(xy 7.62 -5.842) (xy -1.27 -5.842) (xy -1.27 -4.572)
+					(xy 3.55 0.462)
+					(xy 2.71 0)
+					(xy 3.55 -0.462)
 				)
 				(stroke
-					(width 0)
+					(width 0.254)
 					(type default)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(text "Limit"
-				(at -1.524 -3.429 0)
+			(circle (center 5.08 -1.52) (radius 0.131) (stroke (width 0.254) (type default)) (fill (type outline)))
+			(polyline
+				(pts
+					(xy 5.08 1.52)
+					(xy 6.36 1.52)
+					(xy 6.36 -1.52)
+					(xy 5.08 -1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.36 0.63)
+					(xy 5.73 -0.63)
+					(xy 6.99 -0.63)
+					(xy 6.36 0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.6 0.63)
+					(xy 7.12 0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 5.08 1.52) (radius 0.131) (stroke (width 0.254) (type default)) (fill (type outline)))
+			(polyline
+				(pts
+					(xy 2 -1.52)
+					(xy 2 1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2 0)
+					(xy 0.18 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "PROTECT"
+				(at -2.77 0 0)
 				(effects
 					(font
-						(size 0.5334 0.5334)
+						(size 0.73 0.73)
 					)
 				)
 			)
-			(text "Temp & Current"
-				(at -1.27 -2.286 0)
+			(polyline
+				(pts
+					(xy -5.66 0)
+					(xy -7.06 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.08 2.54)
+					(xy 5.08 5.25)
+					(xy 7.62 5.25)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.08 -2.54)
+					(xy 5.08 -5.25)
+					(xy 7.62 -5.25)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "LOW SIDE"
+				(at -3.15 -4.65 0)
 				(effects
 					(font
-						(size 0.5334 0.5334)
+						(size 0.9 0.9)
 					)
 				)
 			)
-		)
-		(symbol "NCV8402xST_0_1"
-			(polyline
-				(pts
-					(xy -7.62 0) (xy -10.16 0)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
+			(text "G"
+				(at -9.245 0 0)
+				(effects
+					(font
+						(size 0.75 0.75)
+					)
 				)
 			)
-			(rectangle
-				(start -5.08 -1.27)
-				(end 2.54 -4.572)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
+			(text "D"
+				(at 7.62 6.57 0)
+				(effects
+					(font
+						(size 0.75 0.75)
+					)
 				)
 			)
-			(polyline
-				(pts
-					(xy 5.334 1.905) (xy 5.334 -1.905)
-				)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 5.334 0) (xy 2.54 0)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 5.842 2.286) (xy 5.842 1.27)
-				)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 5.842 0.508) (xy 5.842 -0.508)
-				)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 5.842 -1.27) (xy 5.842 -2.286)
-				)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 5.842 -1.778) (xy 8.382 -1.778) (xy 8.382 1.778) (xy 5.842 1.778)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 6.096 0) (xy 7.112 0.381) (xy 7.112 -0.381) (xy 6.096 0)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(circle
-				(center 6.731 0)
-				(radius 2.794)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 7.62 2.54) (xy 7.62 1.778)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 7.62 1.778)
-				(radius 0.254)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(circle
-				(center 7.62 -1.778)
-				(radius 0.254)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(polyline
-				(pts
-					(xy 7.62 -2.54) (xy 7.62 0) (xy 5.842 0)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 7.62 -3.937) (xy 2.667 -3.937)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 7.874 0.508) (xy 8.001 0.381) (xy 8.763 0.381) (xy 8.89 0.254)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 8.382 0.381) (xy 8.001 -0.254) (xy 8.763 -0.254) (xy 8.382 0.381)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-		)
-		(symbol "NCV8402xST_1_1"
-			(polyline
-				(pts
-					(xy -8.128 -1.778) (xy -8.001 -1.905) (xy -7.239 -1.905) (xy -7.112 -2.032)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center -7.62 0)
-				(radius 0.2794)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(polyline
-				(pts
-					(xy -7.62 -1.905) (xy -8.001 -2.54) (xy -7.239 -2.54) (xy -7.62 -1.905)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy -7.62 -3.937) (xy -7.239 -3.302) (xy -8.001 -3.302) (xy -7.62 -3.937)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy -7.112 -4.064) (xy -7.239 -3.937) (xy -8.001 -3.937) (xy -8.128 -3.81)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center -1.27 0)
-				(radius 0.2794)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(circle
-				(center -1.27 -5.842)
-				(radius 0.2794)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(polyline
-				(pts
-					(xy 2.032 3.175) (xy 2.159 3.048) (xy 2.921 3.048) (xy 3.048 2.921)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 2.54 3.048) (xy 2.159 2.413) (xy 2.921 2.413) (xy 2.54 3.048)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 2.54 1.016) (xy 2.921 1.651) (xy 2.159 1.651) (xy 2.54 1.016)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 2.54 0)
-				(radius 0.2794)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(polyline
-				(pts
-					(xy 3.048 0.889) (xy 2.921 1.016) (xy 2.159 1.016) (xy 2.032 1.143)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 7.62 3.81)
-				(radius 0.2794)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(circle
-				(center 7.62 -3.937)
-				(radius 0.2794)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(circle
-				(center 7.62 -5.842)
-				(radius 0.2794)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type outline)
+			(text "S"
+				(at 7.62 -6.57 0)
+				(effects
+					(font
+						(size 0.75 0.75)
+					)
 				)
 			)
 			(pin input line
@@ -2701,14 +3916,14 @@
 				(name "G"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -2719,14 +3934,14 @@
 				(name "D"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -2737,14 +3952,14 @@
 				(name "S"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -2756,14 +3971,383 @@
 				(name "D"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+		)
+		(symbol "NCV8402xST_1_2"
+			(rectangle
+				(start -10.16 7.62)
+				(end 10.16 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.71 -1.99)
+					(xy 2.71 -1.05)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.71 -0.47)
+					(xy 2.71 0.47)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.71 1.05)
+					(xy 2.71 1.99)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.08 2.54)
+					(xy 5.08 1.52)
+					(xy 2.71 1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.08 -2.54)
+					(xy 5.08 -1.52)
+					(xy 2.71 -1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.08 -1.52)
+					(xy 5.08 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.08 0)
+					(xy 2.71 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.55 0.462)
+					(xy 2.71 0)
+					(xy 3.55 -0.462)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 5.08 -1.52) (radius 0.131) (stroke (width 0.254) (type default)) (fill (type outline)))
+			(polyline
+				(pts
+					(xy 5.08 1.52)
+					(xy 6.36 1.52)
+					(xy 6.36 -1.52)
+					(xy 5.08 -1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.36 0.63)
+					(xy 5.73 -0.63)
+					(xy 6.99 -0.63)
+					(xy 6.36 0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.6 0.63)
+					(xy 7.12 0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 5.08 1.52) (radius 0.131) (stroke (width 0.254) (type default)) (fill (type outline)))
+			(polyline
+				(pts
+					(xy 2 -1.52)
+					(xy 2 1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2 0)
+					(xy 0.18 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.18 1.5)
+					(xy 0.18 -1.5)
+					(xy -3.72 -1.5)
+					(xy -3.72 1.5)
+					(xy 0.18 1.5)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "I >"
+				(at -1.77 0.64 0)
+				(effects
+					(font
+						(size 0.65 0.65)
+					)
+				)
+			)
+			(text "T >"
+				(at -1.77 -0.65 0)
+				(effects
+					(font
+						(size 0.65 0.65)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -3.72 0)
+					(xy -6.16 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.08 2.54)
+					(xy 5.08 5.25)
+					(xy 7.62 5.25)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.08 -2.54)
+					(xy 5.08 -5.25)
+					(xy 7.62 -5.25)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "LOW SIDE"
+				(at -3.15 -4.65 0)
+				(effects
+					(font
+						(size 0.9 0.9)
+					)
+				)
+			)
+			(text "G"
+				(at -9.245 0 0)
+				(effects
+					(font
+						(size 0.75 0.75)
+					)
+				)
+			)
+			(text "D"
+				(at 7.62 6.57 0)
+				(effects
+					(font
+						(size 0.75 0.75)
+					)
+				)
+			)
+			(text "S"
+				(at 7.62 -6.57 0)
+				(effects
+					(font
+						(size 0.75 0.75)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 0 0)
+				(length 2.54)
+				(name "G"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 7.62 10.16 270)
+				(length 2.54)
+				(name "D"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 7.62 -10.16 90)
+				(length 2.54)
+				(name "S"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 7.62 10.16 270)
+				(length 2.54)
+				(hide yes)
+				(name "D"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -2772,17 +4356,15 @@
 		(embedded_fonts no)
 	)
 	(symbol "Q_NMOS_Depletion_DGS"
-		(pin_names
-			(offset 0)
-			(hide yes)
-		)
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "Q"
-			(at 5.08 1.905 0)
+			(at 7.62 6.91 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2793,7 +4375,7 @@
 			)
 		)
 		(property "Value" "Q_NMOS_Depletion_DGS"
-			(at 5.08 0 0)
+			(at 7.62 4.37 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2825,7 +4407,7 @@
 				)
 			)
 		)
-		(property "Description" "Depletion-mode N-channel MOSFET, drain/gate/source"
+		(property "Description" "Depletion-mode N-channel MOSFET, pins 1 to 3 in D/G/S order"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2836,7 +4418,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "NMOS"
+		(property "ki_keywords" "NMOS N-channel depletion mode MOSFET normally on"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2844,167 +4426,205 @@
 			(effects
 				(font
 					(size 1.27 1.27)
-				)
-			)
-		)
-		(symbol "Q_NMOS_Depletion_DGS_0_1"
-			(polyline
-				(pts
-					(xy 0.254 1.905) (xy 0.254 -1.905)
-				)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.254 0) (xy -2.54 0)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.762 2.286) (xy 0.762 -2.286)
-				)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.762 -1.778) (xy 3.302 -1.778) (xy 3.302 1.778) (xy 0.762 1.778)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.016 0) (xy 2.032 0.381) (xy 2.032 -0.381) (xy 1.016 0)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(circle
-				(center 1.651 0)
-				(radius 2.794)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 2.54 2.54) (xy 2.54 1.778)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 2.54 1.778)
-				(radius 0.254)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(circle
-				(center 2.54 -1.778)
-				(radius 0.254)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(polyline
-				(pts
-					(xy 2.54 -2.54) (xy 2.54 0) (xy 0.762 0)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 2.794 0.508) (xy 2.921 0.381) (xy 3.683 0.381) (xy 3.81 0.254)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 3.302 0.381) (xy 2.921 -0.254) (xy 3.683 -0.254) (xy 3.302 0.381)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
 				)
 			)
 		)
 		(symbol "Q_NMOS_Depletion_DGS_1_1"
+			(circle (center 1.54 0) (radius 3.47) (stroke (width 0.254) (type default)) (fill (type none)))
+			(polyline
+				(pts
+					(xy -2.54 0)
+					(xy -1.8 0)
+					(xy -1.15 0)
+					(xy -0.54 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.54 -1.52)
+					(xy -0.54 1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 -2.54)
+					(xy 2.54 -3.81)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 2.54)
+					(xy 2.54 3.81)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.17 2)
+					(xy 0.17 -2)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 2.54)
+					(xy 2.54 1.52)
+					(xy 0.17 1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 -2.54)
+					(xy 2.54 -1.52)
+					(xy 0.17 -1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 -1.52)
+					(xy 2.54 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 0)
+					(xy 0.17 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.01 0.462)
+					(xy 0.17 0)
+					(xy 1.01 -0.462)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 2.54 -1.52) (radius 0.131) (stroke (width 0.254) (type default)) (fill (type outline)))
+			(polyline
+				(pts
+					(xy 2.54 1.52)
+					(xy 3.82 1.52)
+					(xy 3.82 -1.52)
+					(xy 2.54 -1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.82 0.63)
+					(xy 3.19 -0.63)
+					(xy 4.45 -0.63)
+					(xy 3.82 0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.06 0.63)
+					(xy 4.58 0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 2.54 1.52) (radius 0.131) (stroke (width 0.254) (type default)) (fill (type outline)))
 			(pin passive line
 				(at 2.54 5.08 270)
-				(length 2.54)
+				(length 1.27)
 				(name "D"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -3015,14 +4635,224 @@
 				(name "G"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 -5.08 90)
+				(length 1.27)
+				(name "S"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+		)
+		(symbol "Q_NMOS_Depletion_DGS_1_2"
+			(polyline
+				(pts
+					(xy -2.54 0)
+					(xy -1.48 0)
+					(xy -1.48 -1.52)
+					(xy -0.54 -1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.54 -1.52)
+					(xy -0.54 1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.17 2)
+					(xy 0.17 -2)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 2.54)
+					(xy 2.54 1.52)
+					(xy 0.17 1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 -2.54)
+					(xy 2.54 -1.52)
+					(xy 0.17 -1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 -1.52)
+					(xy 2.54 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 0)
+					(xy 0.17 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.01 0.462)
+					(xy 0.17 0)
+					(xy 1.01 -0.462)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 2.54 -1.52) (radius 0.131) (stroke (width 0.254) (type default)) (fill (type outline)))
+			(polyline
+				(pts
+					(xy 2.54 1.52)
+					(xy 3.82 1.52)
+					(xy 3.82 -1.52)
+					(xy 2.54 -1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.82 0.63)
+					(xy 3.19 -0.63)
+					(xy 4.45 -0.63)
+					(xy 3.82 0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.06 0.63)
+					(xy 4.58 0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 2.54 1.52) (radius 0.131) (stroke (width 0.254) (type default)) (fill (type outline)))
+			(pin passive line
+				(at 2.54 5.08 270)
+				(length 2.54)
+				(name "D"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 0 0)
+				(length 2.54)
+				(name "G"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -3033,14 +4863,14 @@
 				(name "S"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -3049,17 +4879,15 @@
 		(embedded_fonts no)
 	)
 	(symbol "Q_NMOS_Depletion_DSG"
-		(pin_names
-			(offset 0)
-			(hide yes)
-		)
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "Q"
-			(at 5.08 1.905 0)
+			(at 7.62 6.91 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3070,7 +4898,7 @@
 			)
 		)
 		(property "Value" "Q_NMOS_Depletion_DSG"
-			(at 5.08 0 0)
+			(at 7.62 4.37 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3102,7 +4930,7 @@
 				)
 			)
 		)
-		(property "Description" "Depletion-mode N-channel MOSFET drain/source/gate"
+		(property "Description" "Depletion-mode N-channel MOSFET, pins 1 to 3 in D/S/G order"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3113,7 +4941,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "NMOS"
+		(property "ki_keywords" "NMOS N-channel depletion mode MOSFET normally on"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3121,185 +4949,223 @@
 			(effects
 				(font
 					(size 1.27 1.27)
-				)
-			)
-		)
-		(symbol "Q_NMOS_Depletion_DSG_0_1"
-			(polyline
-				(pts
-					(xy 0.254 1.905) (xy 0.254 -1.905)
-				)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.254 0) (xy -2.54 0)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.762 2.286) (xy 0.762 -2.286)
-				)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.762 -1.778) (xy 3.302 -1.778) (xy 3.302 1.778) (xy 0.762 1.778)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.016 0) (xy 2.032 0.381) (xy 2.032 -0.381) (xy 1.016 0)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(circle
-				(center 1.651 0)
-				(radius 2.794)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 2.54 2.54) (xy 2.54 1.778)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 2.54 1.778)
-				(radius 0.254)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(circle
-				(center 2.54 -1.778)
-				(radius 0.254)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(polyline
-				(pts
-					(xy 2.54 -2.54) (xy 2.54 0) (xy 0.762 0)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 2.794 0.508) (xy 2.921 0.381) (xy 3.683 0.381) (xy 3.81 0.254)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 3.302 0.381) (xy 2.921 -0.254) (xy 3.683 -0.254) (xy 3.302 0.381)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
 				)
 			)
 		)
 		(symbol "Q_NMOS_Depletion_DSG_1_1"
+			(circle (center 1.54 0) (radius 3.47) (stroke (width 0.254) (type default)) (fill (type none)))
+			(polyline
+				(pts
+					(xy -2.54 0)
+					(xy -1.8 0)
+					(xy -1.15 0)
+					(xy -0.54 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.54 -1.52)
+					(xy -0.54 1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 -2.54)
+					(xy 2.54 -3.81)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 2.54)
+					(xy 2.54 3.81)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.17 2)
+					(xy 0.17 -2)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 2.54)
+					(xy 2.54 1.52)
+					(xy 0.17 1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 -2.54)
+					(xy 2.54 -1.52)
+					(xy 0.17 -1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 -1.52)
+					(xy 2.54 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 0)
+					(xy 0.17 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.01 0.462)
+					(xy 0.17 0)
+					(xy 1.01 -0.462)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 2.54 -1.52) (radius 0.131) (stroke (width 0.254) (type default)) (fill (type outline)))
+			(polyline
+				(pts
+					(xy 2.54 1.52)
+					(xy 3.82 1.52)
+					(xy 3.82 -1.52)
+					(xy 2.54 -1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.82 0.63)
+					(xy 3.19 -0.63)
+					(xy 4.45 -0.63)
+					(xy 3.82 0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.06 0.63)
+					(xy 4.58 0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 2.54 1.52) (radius 0.131) (stroke (width 0.254) (type default)) (fill (type outline)))
 			(pin passive line
 				(at 2.54 5.08 270)
-				(length 2.54)
+				(length 1.27)
 				(name "D"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
 			)
 			(pin passive line
 				(at 2.54 -5.08 90)
-				(length 2.54)
+				(length 1.27)
 				(name "S"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -3310,14 +5176,224 @@
 				(name "G"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+		)
+		(symbol "Q_NMOS_Depletion_DSG_1_2"
+			(polyline
+				(pts
+					(xy -2.54 0)
+					(xy -1.48 0)
+					(xy -1.48 -1.52)
+					(xy -0.54 -1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.54 -1.52)
+					(xy -0.54 1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.17 2)
+					(xy 0.17 -2)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 2.54)
+					(xy 2.54 1.52)
+					(xy 0.17 1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 -2.54)
+					(xy 2.54 -1.52)
+					(xy 0.17 -1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 -1.52)
+					(xy 2.54 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 0)
+					(xy 0.17 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.01 0.462)
+					(xy 0.17 0)
+					(xy 1.01 -0.462)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 2.54 -1.52) (radius 0.131) (stroke (width 0.254) (type default)) (fill (type outline)))
+			(polyline
+				(pts
+					(xy 2.54 1.52)
+					(xy 3.82 1.52)
+					(xy 3.82 -1.52)
+					(xy 2.54 -1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.82 0.63)
+					(xy 3.19 -0.63)
+					(xy 4.45 -0.63)
+					(xy 3.82 0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.06 0.63)
+					(xy 4.58 0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 2.54 1.52) (radius 0.131) (stroke (width 0.254) (type default)) (fill (type outline)))
+			(pin passive line
+				(at 2.54 5.08 270)
+				(length 2.54)
+				(name "D"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 -5.08 90)
+				(length 2.54)
+				(name "S"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 0 0)
+				(length 2.54)
+				(name "G"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -3326,17 +5402,15 @@
 		(embedded_fonts no)
 	)
 	(symbol "Q_NMOS_Depletion_GDS"
-		(pin_names
-			(offset 0)
-			(hide yes)
-		)
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "Q"
-			(at 5.08 1.905 0)
+			(at 7.62 6.91 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3347,7 +5421,7 @@
 			)
 		)
 		(property "Value" "Q_NMOS_Depletion_GDS"
-			(at 5.08 0 0)
+			(at 7.62 4.37 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3379,7 +5453,7 @@
 				)
 			)
 		)
-		(property "Description" "Depletion-mode N-channel MOSFET gate/drain/source"
+		(property "Description" "Depletion-mode N-channel MOSFET, pins 1 to 3 in G/D/S order"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3390,7 +5464,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "NMOS"
+		(property "ki_keywords" "NMOS N-channel depletion mode MOSFET normally on"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3398,167 +5472,415 @@
 			(effects
 				(font
 					(size 1.27 1.27)
-				)
-			)
-		)
-		(symbol "Q_NMOS_Depletion_GDS_0_1"
-			(polyline
-				(pts
-					(xy 0.254 1.905) (xy 0.254 -1.905)
-				)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.254 0) (xy -2.54 0)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.762 2.286) (xy 0.762 -2.286)
-				)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.762 -1.778) (xy 3.302 -1.778) (xy 3.302 1.778) (xy 0.762 1.778)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.016 0) (xy 2.032 0.381) (xy 2.032 -0.381) (xy 1.016 0)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(circle
-				(center 1.651 0)
-				(radius 2.794)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 2.54 2.54) (xy 2.54 1.778)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 2.54 1.778)
-				(radius 0.254)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(circle
-				(center 2.54 -1.778)
-				(radius 0.254)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(polyline
-				(pts
-					(xy 2.54 -2.54) (xy 2.54 0) (xy 0.762 0)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 2.794 0.508) (xy 2.921 0.381) (xy 3.683 0.381) (xy 3.81 0.254)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 3.302 0.381) (xy 2.921 -0.254) (xy 3.683 -0.254) (xy 3.302 0.381)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
 				)
 			)
 		)
 		(symbol "Q_NMOS_Depletion_GDS_1_1"
+			(circle (center 1.54 0) (radius 3.47) (stroke (width 0.254) (type default)) (fill (type none)))
+			(polyline
+				(pts
+					(xy -2.54 0)
+					(xy -1.8 0)
+					(xy -1.15 0)
+					(xy -0.54 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.54 -1.52)
+					(xy -0.54 1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 -2.54)
+					(xy 2.54 -3.81)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 2.54)
+					(xy 2.54 3.81)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.17 2)
+					(xy 0.17 -2)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 2.54)
+					(xy 2.54 1.52)
+					(xy 0.17 1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 -2.54)
+					(xy 2.54 -1.52)
+					(xy 0.17 -1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 -1.52)
+					(xy 2.54 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 0)
+					(xy 0.17 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.01 0.462)
+					(xy 0.17 0)
+					(xy 1.01 -0.462)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 2.54 -1.52) (radius 0.131) (stroke (width 0.254) (type default)) (fill (type outline)))
+			(polyline
+				(pts
+					(xy 2.54 1.52)
+					(xy 3.82 1.52)
+					(xy 3.82 -1.52)
+					(xy 2.54 -1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.82 0.63)
+					(xy 3.19 -0.63)
+					(xy 4.45 -0.63)
+					(xy 3.82 0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.06 0.63)
+					(xy 4.58 0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 2.54 1.52) (radius 0.131) (stroke (width 0.254) (type default)) (fill (type outline)))
 			(pin input line
 				(at -5.08 0 0)
 				(length 2.54)
 				(name "G"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 5.08 270)
+				(length 1.27)
+				(name "D"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 -5.08 90)
+				(length 1.27)
+				(name "S"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+		)
+		(symbol "Q_NMOS_Depletion_GDS_1_2"
+			(polyline
+				(pts
+					(xy -2.54 0)
+					(xy -1.48 0)
+					(xy -1.48 -1.52)
+					(xy -0.54 -1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.54 -1.52)
+					(xy -0.54 1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.17 2)
+					(xy 0.17 -2)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 2.54)
+					(xy 2.54 1.52)
+					(xy 0.17 1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 -2.54)
+					(xy 2.54 -1.52)
+					(xy 0.17 -1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 -1.52)
+					(xy 2.54 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 0)
+					(xy 0.17 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.01 0.462)
+					(xy 0.17 0)
+					(xy 1.01 -0.462)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 2.54 -1.52) (radius 0.131) (stroke (width 0.254) (type default)) (fill (type outline)))
+			(polyline
+				(pts
+					(xy 2.54 1.52)
+					(xy 3.82 1.52)
+					(xy 3.82 -1.52)
+					(xy 2.54 -1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.82 0.63)
+					(xy 3.19 -0.63)
+					(xy 4.45 -0.63)
+					(xy 3.82 0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.06 0.63)
+					(xy 4.58 0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 2.54 1.52) (radius 0.131) (stroke (width 0.254) (type default)) (fill (type outline)))
+			(pin input line
+				(at -5.08 0 0)
+				(length 2.54)
+				(name "G"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -3569,14 +5891,14 @@
 				(name "D"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -3587,14 +5909,14 @@
 				(name "S"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -3603,17 +5925,15 @@
 		(embedded_fonts no)
 	)
 	(symbol "Q_NMOS_Depletion_GSD"
-		(pin_names
-			(offset 0)
-			(hide yes)
-		)
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "Q"
-			(at 5.08 1.905 0)
+			(at 7.62 6.91 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3624,7 +5944,7 @@
 			)
 		)
 		(property "Value" "Q_NMOS_Depletion_GSD"
-			(at 5.08 0 0)
+			(at 7.62 4.37 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3656,7 +5976,7 @@
 				)
 			)
 		)
-		(property "Description" "Depletion-mode N-channel MOSFET gate/source/drain"
+		(property "Description" "Depletion-mode N-channel MOSFET, pins 1 to 3 in G/S/D order"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3667,7 +5987,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "NMOS"
+		(property "ki_keywords" "NMOS N-channel depletion mode MOSFET normally on"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3675,167 +5995,415 @@
 			(effects
 				(font
 					(size 1.27 1.27)
-				)
-			)
-		)
-		(symbol "Q_NMOS_Depletion_GSD_0_1"
-			(polyline
-				(pts
-					(xy 0.254 1.905) (xy 0.254 -1.905)
-				)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.254 0) (xy -2.54 0)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.762 2.286) (xy 0.762 -2.286)
-				)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.762 -1.778) (xy 3.302 -1.778) (xy 3.302 1.778) (xy 0.762 1.778)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.016 0) (xy 2.032 0.381) (xy 2.032 -0.381) (xy 1.016 0)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(circle
-				(center 1.651 0)
-				(radius 2.794)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 2.54 2.54) (xy 2.54 1.778)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 2.54 1.778)
-				(radius 0.254)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(circle
-				(center 2.54 -1.778)
-				(radius 0.254)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(polyline
-				(pts
-					(xy 2.54 -2.54) (xy 2.54 0) (xy 0.762 0)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 2.794 0.508) (xy 2.921 0.381) (xy 3.683 0.381) (xy 3.81 0.254)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 3.302 0.381) (xy 2.921 -0.254) (xy 3.683 -0.254) (xy 3.302 0.381)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
 				)
 			)
 		)
 		(symbol "Q_NMOS_Depletion_GSD_1_1"
+			(circle (center 1.54 0) (radius 3.47) (stroke (width 0.254) (type default)) (fill (type none)))
+			(polyline
+				(pts
+					(xy -2.54 0)
+					(xy -1.8 0)
+					(xy -1.15 0)
+					(xy -0.54 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.54 -1.52)
+					(xy -0.54 1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 -2.54)
+					(xy 2.54 -3.81)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 2.54)
+					(xy 2.54 3.81)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.17 2)
+					(xy 0.17 -2)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 2.54)
+					(xy 2.54 1.52)
+					(xy 0.17 1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 -2.54)
+					(xy 2.54 -1.52)
+					(xy 0.17 -1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 -1.52)
+					(xy 2.54 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 0)
+					(xy 0.17 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.01 0.462)
+					(xy 0.17 0)
+					(xy 1.01 -0.462)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 2.54 -1.52) (radius 0.131) (stroke (width 0.254) (type default)) (fill (type outline)))
+			(polyline
+				(pts
+					(xy 2.54 1.52)
+					(xy 3.82 1.52)
+					(xy 3.82 -1.52)
+					(xy 2.54 -1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.82 0.63)
+					(xy 3.19 -0.63)
+					(xy 4.45 -0.63)
+					(xy 3.82 0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.06 0.63)
+					(xy 4.58 0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 2.54 1.52) (radius 0.131) (stroke (width 0.254) (type default)) (fill (type outline)))
 			(pin input line
 				(at -5.08 0 0)
 				(length 2.54)
 				(name "G"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 -5.08 90)
+				(length 1.27)
+				(name "S"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 5.08 270)
+				(length 1.27)
+				(name "D"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+		)
+		(symbol "Q_NMOS_Depletion_GSD_1_2"
+			(polyline
+				(pts
+					(xy -2.54 0)
+					(xy -1.48 0)
+					(xy -1.48 -1.52)
+					(xy -0.54 -1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.54 -1.52)
+					(xy -0.54 1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.17 2)
+					(xy 0.17 -2)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 2.54)
+					(xy 2.54 1.52)
+					(xy 0.17 1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 -2.54)
+					(xy 2.54 -1.52)
+					(xy 0.17 -1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 -1.52)
+					(xy 2.54 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 0)
+					(xy 0.17 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.01 0.462)
+					(xy 0.17 0)
+					(xy 1.01 -0.462)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 2.54 -1.52) (radius 0.131) (stroke (width 0.254) (type default)) (fill (type outline)))
+			(polyline
+				(pts
+					(xy 2.54 1.52)
+					(xy 3.82 1.52)
+					(xy 3.82 -1.52)
+					(xy 2.54 -1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.82 0.63)
+					(xy 3.19 -0.63)
+					(xy 4.45 -0.63)
+					(xy 3.82 0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.06 0.63)
+					(xy 4.58 0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 2.54 1.52) (radius 0.131) (stroke (width 0.254) (type default)) (fill (type outline)))
+			(pin input line
+				(at -5.08 0 0)
+				(length 2.54)
+				(name "G"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -3846,14 +6414,14 @@
 				(name "S"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -3864,14 +6432,14 @@
 				(name "D"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -3880,17 +6448,15 @@
 		(embedded_fonts no)
 	)
 	(symbol "Q_NMOS_Depletion_SDG"
-		(pin_names
-			(offset 0)
-			(hide yes)
-		)
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "Q"
-			(at 5.08 1.905 0)
+			(at 7.62 6.91 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3901,7 +6467,7 @@
 			)
 		)
 		(property "Value" "Q_NMOS_Depletion_SDG"
-			(at 5.08 0 0)
+			(at 7.62 4.37 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3933,7 +6499,7 @@
 				)
 			)
 		)
-		(property "Description" "Depletion-mode N-channel MOSFET source/drain/gate"
+		(property "Description" "Depletion-mode N-channel MOSFET, pins 1 to 3 in S/D/G order"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3944,7 +6510,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "NMOS"
+		(property "ki_keywords" "NMOS N-channel depletion mode MOSFET normally on"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3952,185 +6518,223 @@
 			(effects
 				(font
 					(size 1.27 1.27)
-				)
-			)
-		)
-		(symbol "Q_NMOS_Depletion_SDG_0_1"
-			(polyline
-				(pts
-					(xy 0.254 1.905) (xy 0.254 -1.905)
-				)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.254 0) (xy -2.54 0)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.762 2.286) (xy 0.762 -2.286)
-				)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.762 -1.778) (xy 3.302 -1.778) (xy 3.302 1.778) (xy 0.762 1.778)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.016 0) (xy 2.032 0.381) (xy 2.032 -0.381) (xy 1.016 0)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(circle
-				(center 1.651 0)
-				(radius 2.794)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 2.54 2.54) (xy 2.54 1.778)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 2.54 1.778)
-				(radius 0.254)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(circle
-				(center 2.54 -1.778)
-				(radius 0.254)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(polyline
-				(pts
-					(xy 2.54 -2.54) (xy 2.54 0) (xy 0.762 0)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 2.794 0.508) (xy 2.921 0.381) (xy 3.683 0.381) (xy 3.81 0.254)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 3.302 0.381) (xy 2.921 -0.254) (xy 3.683 -0.254) (xy 3.302 0.381)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
 				)
 			)
 		)
 		(symbol "Q_NMOS_Depletion_SDG_1_1"
+			(circle (center 1.54 0) (radius 3.47) (stroke (width 0.254) (type default)) (fill (type none)))
+			(polyline
+				(pts
+					(xy -2.54 0)
+					(xy -1.8 0)
+					(xy -1.15 0)
+					(xy -0.54 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.54 -1.52)
+					(xy -0.54 1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 -2.54)
+					(xy 2.54 -3.81)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 2.54)
+					(xy 2.54 3.81)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.17 2)
+					(xy 0.17 -2)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 2.54)
+					(xy 2.54 1.52)
+					(xy 0.17 1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 -2.54)
+					(xy 2.54 -1.52)
+					(xy 0.17 -1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 -1.52)
+					(xy 2.54 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 0)
+					(xy 0.17 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.01 0.462)
+					(xy 0.17 0)
+					(xy 1.01 -0.462)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 2.54 -1.52) (radius 0.131) (stroke (width 0.254) (type default)) (fill (type outline)))
+			(polyline
+				(pts
+					(xy 2.54 1.52)
+					(xy 3.82 1.52)
+					(xy 3.82 -1.52)
+					(xy 2.54 -1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.82 0.63)
+					(xy 3.19 -0.63)
+					(xy 4.45 -0.63)
+					(xy 3.82 0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.06 0.63)
+					(xy 4.58 0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 2.54 1.52) (radius 0.131) (stroke (width 0.254) (type default)) (fill (type outline)))
 			(pin passive line
 				(at 2.54 -5.08 90)
-				(length 2.54)
+				(length 1.27)
 				(name "S"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
 			)
 			(pin passive line
 				(at 2.54 5.08 270)
-				(length 2.54)
+				(length 1.27)
 				(name "D"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -4141,14 +6745,224 @@
 				(name "G"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+		)
+		(symbol "Q_NMOS_Depletion_SDG_1_2"
+			(polyline
+				(pts
+					(xy -2.54 0)
+					(xy -1.48 0)
+					(xy -1.48 -1.52)
+					(xy -0.54 -1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.54 -1.52)
+					(xy -0.54 1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.17 2)
+					(xy 0.17 -2)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 2.54)
+					(xy 2.54 1.52)
+					(xy 0.17 1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 -2.54)
+					(xy 2.54 -1.52)
+					(xy 0.17 -1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 -1.52)
+					(xy 2.54 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 0)
+					(xy 0.17 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.01 0.462)
+					(xy 0.17 0)
+					(xy 1.01 -0.462)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 2.54 -1.52) (radius 0.131) (stroke (width 0.254) (type default)) (fill (type outline)))
+			(polyline
+				(pts
+					(xy 2.54 1.52)
+					(xy 3.82 1.52)
+					(xy 3.82 -1.52)
+					(xy 2.54 -1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.82 0.63)
+					(xy 3.19 -0.63)
+					(xy 4.45 -0.63)
+					(xy 3.82 0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.06 0.63)
+					(xy 4.58 0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 2.54 1.52) (radius 0.131) (stroke (width 0.254) (type default)) (fill (type outline)))
+			(pin passive line
+				(at 2.54 -5.08 90)
+				(length 2.54)
+				(name "S"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 5.08 270)
+				(length 2.54)
+				(name "D"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 0 0)
+				(length 2.54)
+				(name "G"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -4157,17 +6971,15 @@
 		(embedded_fonts no)
 	)
 	(symbol "Q_NMOS_Depletion_SGD"
-		(pin_names
-			(offset 0)
-			(hide yes)
-		)
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "Q"
-			(at 5.08 1.905 0)
+			(at 7.62 6.91 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4178,7 +6990,7 @@
 			)
 		)
 		(property "Value" "Q_NMOS_Depletion_SGD"
-			(at 5.08 0 0)
+			(at 7.62 4.37 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4210,7 +7022,7 @@
 				)
 			)
 		)
-		(property "Description" "Depletion-mode N-channel MOSFET source/gate/drain"
+		(property "Description" "Depletion-mode N-channel MOSFET, pins 1 to 3 in S/G/D order"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4221,7 +7033,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "NMOS"
+		(property "ki_keywords" "NMOS N-channel depletion mode MOSFET normally on"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4229,167 +7041,205 @@
 			(effects
 				(font
 					(size 1.27 1.27)
-				)
-			)
-		)
-		(symbol "Q_NMOS_Depletion_SGD_0_1"
-			(polyline
-				(pts
-					(xy 0.254 1.905) (xy 0.254 -1.905)
-				)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.254 0) (xy -2.54 0)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.762 2.286) (xy 0.762 -2.286)
-				)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.762 -1.778) (xy 3.302 -1.778) (xy 3.302 1.778) (xy 0.762 1.778)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.016 0) (xy 2.032 0.381) (xy 2.032 -0.381) (xy 1.016 0)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(circle
-				(center 1.651 0)
-				(radius 2.794)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 2.54 2.54) (xy 2.54 1.778)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 2.54 1.778)
-				(radius 0.254)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(circle
-				(center 2.54 -1.778)
-				(radius 0.254)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(polyline
-				(pts
-					(xy 2.54 -2.54) (xy 2.54 0) (xy 0.762 0)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 2.794 0.508) (xy 2.921 0.381) (xy 3.683 0.381) (xy 3.81 0.254)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 3.302 0.381) (xy 2.921 -0.254) (xy 3.683 -0.254) (xy 3.302 0.381)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
 				)
 			)
 		)
 		(symbol "Q_NMOS_Depletion_SGD_1_1"
+			(circle (center 1.54 0) (radius 3.47) (stroke (width 0.254) (type default)) (fill (type none)))
+			(polyline
+				(pts
+					(xy -2.54 0)
+					(xy -1.8 0)
+					(xy -1.15 0)
+					(xy -0.54 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.54 -1.52)
+					(xy -0.54 1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 -2.54)
+					(xy 2.54 -3.81)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 2.54)
+					(xy 2.54 3.81)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.17 2)
+					(xy 0.17 -2)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 2.54)
+					(xy 2.54 1.52)
+					(xy 0.17 1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 -2.54)
+					(xy 2.54 -1.52)
+					(xy 0.17 -1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 -1.52)
+					(xy 2.54 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 0)
+					(xy 0.17 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.01 0.462)
+					(xy 0.17 0)
+					(xy 1.01 -0.462)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 2.54 -1.52) (radius 0.131) (stroke (width 0.254) (type default)) (fill (type outline)))
+			(polyline
+				(pts
+					(xy 2.54 1.52)
+					(xy 3.82 1.52)
+					(xy 3.82 -1.52)
+					(xy 2.54 -1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.82 0.63)
+					(xy 3.19 -0.63)
+					(xy 4.45 -0.63)
+					(xy 3.82 0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.06 0.63)
+					(xy 4.58 0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 2.54 1.52) (radius 0.131) (stroke (width 0.254) (type default)) (fill (type outline)))
 			(pin passive line
 				(at 2.54 -5.08 90)
-				(length 2.54)
+				(length 1.27)
 				(name "S"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -4400,14 +7250,224 @@
 				(name "G"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 5.08 270)
+				(length 1.27)
+				(name "D"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+		)
+		(symbol "Q_NMOS_Depletion_SGD_1_2"
+			(polyline
+				(pts
+					(xy -2.54 0)
+					(xy -1.48 0)
+					(xy -1.48 -1.52)
+					(xy -0.54 -1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.54 -1.52)
+					(xy -0.54 1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.17 2)
+					(xy 0.17 -2)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 2.54)
+					(xy 2.54 1.52)
+					(xy 0.17 1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 -2.54)
+					(xy 2.54 -1.52)
+					(xy 0.17 -1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 -1.52)
+					(xy 2.54 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 0)
+					(xy 0.17 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.01 0.462)
+					(xy 0.17 0)
+					(xy 1.01 -0.462)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 2.54 -1.52) (radius 0.131) (stroke (width 0.254) (type default)) (fill (type outline)))
+			(polyline
+				(pts
+					(xy 2.54 1.52)
+					(xy 3.82 1.52)
+					(xy 3.82 -1.52)
+					(xy 2.54 -1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.82 0.63)
+					(xy 3.19 -0.63)
+					(xy 4.45 -0.63)
+					(xy 3.82 0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.06 0.63)
+					(xy 4.58 0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 2.54 1.52) (radius 0.131) (stroke (width 0.254) (type default)) (fill (type outline)))
+			(pin passive line
+				(at 2.54 -5.08 90)
+				(length 2.54)
+				(name "S"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 0 0)
+				(length 2.54)
+				(name "G"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -4418,14 +7478,14 @@
 				(name "D"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -4434,9 +7494,15 @@
 		(embedded_fonts no)
 	)
 	(symbol "SP010N70T8"
-		(extends "DN2540N5-G")
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "Q"
-			(at 5.08 1.905 0)
+			(at 7.62 6.91 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4447,7 +7513,7 @@
 			)
 		)
 		(property "Value" "SP010N70T8"
-			(at 5.08 0 0)
+			(at 7.62 4.37 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4479,18 +7545,7 @@
 				)
 			)
 		)
-		(property "Description" "6A Ids, 100 Vds, 70mOhm@10V N-channel MOSFET, SOT-89-3"
-			(at 0.254 -16.51 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "ki_keywords" "N-Channel Depletion-Mode MOSFET"
+		(property "Description" "Enhancement-mode N-channel MOSFET, 100 V, 70 mΩ typical at VGS = 10 V, SOT-89"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4501,7 +7556,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?89*"
+		(property "ki_keywords" "NMOS N-channel enhancement mode MOSFET"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4509,6 +7564,516 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "SOT?89-3"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "SP010N70T8_1_1"
+			(circle (center 1.54 0) (radius 3.47) (stroke (width 0.254) (type default)) (fill (type none)))
+			(polyline
+				(pts
+					(xy -2.54 0)
+					(xy -1.8 0)
+					(xy -1.15 0)
+					(xy -0.54 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.54 -1.52)
+					(xy -0.54 1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 -2.54)
+					(xy 2.54 -3.81)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 2.54)
+					(xy 2.54 3.81)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.17 -1.99)
+					(xy 0.17 -1.05)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.17 -0.47)
+					(xy 0.17 0.47)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.17 1.05)
+					(xy 0.17 1.99)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 2.54)
+					(xy 2.54 1.52)
+					(xy 0.17 1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 -2.54)
+					(xy 2.54 -1.52)
+					(xy 0.17 -1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 -1.52)
+					(xy 2.54 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 0)
+					(xy 0.17 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.01 0.462)
+					(xy 0.17 0)
+					(xy 1.01 -0.462)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 2.54 -1.52) (radius 0.131) (stroke (width 0.254) (type default)) (fill (type outline)))
+			(polyline
+				(pts
+					(xy 2.54 1.52)
+					(xy 3.82 1.52)
+					(xy 3.82 -1.52)
+					(xy 2.54 -1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.82 0.63)
+					(xy 3.19 -0.63)
+					(xy 4.45 -0.63)
+					(xy 3.82 0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.06 0.63)
+					(xy 4.58 0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 2.54 1.52) (radius 0.131) (stroke (width 0.254) (type default)) (fill (type outline)))
+			(pin input line
+				(at -5.08 0 0)
+				(length 2.54)
+				(name "G"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 5.08 270)
+				(length 1.27)
+				(name "D"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 -5.08 90)
+				(length 1.27)
+				(name "S"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+		)
+		(symbol "SP010N70T8_1_2"
+			(polyline
+				(pts
+					(xy -2.54 0)
+					(xy -1.48 0)
+					(xy -1.48 -1.52)
+					(xy -0.54 -1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.54 -1.52)
+					(xy -0.54 1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.17 -1.99)
+					(xy 0.17 -1.05)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.17 -0.47)
+					(xy 0.17 0.47)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.17 1.05)
+					(xy 0.17 1.99)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 2.54)
+					(xy 2.54 1.52)
+					(xy 0.17 1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 -2.54)
+					(xy 2.54 -1.52)
+					(xy 0.17 -1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 -1.52)
+					(xy 2.54 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 0)
+					(xy 0.17 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.01 0.462)
+					(xy 0.17 0)
+					(xy 1.01 -0.462)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 2.54 -1.52) (radius 0.131) (stroke (width 0.254) (type default)) (fill (type outline)))
+			(polyline
+				(pts
+					(xy 2.54 1.52)
+					(xy 3.82 1.52)
+					(xy 3.82 -1.52)
+					(xy 2.54 -1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.82 0.63)
+					(xy 3.19 -0.63)
+					(xy 4.45 -0.63)
+					(xy 3.82 0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.06 0.63)
+					(xy 4.58 0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 2.54 1.52) (radius 0.131) (stroke (width 0.254) (type default)) (fill (type outline)))
+			(pin input line
+				(at -5.08 0 0)
+				(length 2.54)
+				(name "G"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 5.08 270)
+				(length 2.54)
+				(name "D"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 -5.08 90)
+				(length 2.54)
+				(name "S"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
 				)
 			)
 		)
@@ -4517,7 +8082,7 @@
 	(symbol "VNB35N07xx-E"
 		(extends "VNP35N07xx-E")
 		(property "Reference" "Q"
-			(at -17.78 9.398 0)
+			(at 7.62 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4528,7 +8093,7 @@
 			)
 		)
 		(property "Value" "VNB35N07xx-E"
-			(at -17.78 6.858 0)
+			(at 7.62 6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4560,7 +8125,7 @@
 				)
 			)
 		)
-		(property "Description" "Fully autoprotected Power MOSFET, OMNIFET, 35A Ilim, 70V Vclamp, 0.028 ohms Rds(on), diagnostic/fault feedback, TO-263-2 (D2PAK)"
+		(property "Description" "Protected low-side MOSFET with fault feedback on INPUT, 35 A nominal current limit, TO-263-2"
 			(at 0 -15.494 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4571,7 +8136,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel VIPower ESD VNB35N07-E"
+		(property "ki_keywords" "protected low side switch MOSFET thermal current limit OMNIFET fault feedback"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4582,7 +8147,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*TO*263*"
+		(property "ki_fp_filters" "TO?263-2"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4598,7 +8163,7 @@
 	(symbol "VNP10N07"
 		(extends "VNP35N07xx-E")
 		(property "Reference" "Q"
-			(at -15.24 9.398 0)
+			(at 7.62 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4609,7 +8174,7 @@
 			)
 		)
 		(property "Value" "VNP10N07"
-			(at -15.24 6.858 0)
+			(at 7.62 6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4642,7 +8207,7 @@
 				)
 			)
 		)
-		(property "Description" "10A Id, 70V Vds, N-Channel Power MOSFET, fully autoprotected, TO-220"
+		(property "Description" "Protected low-side MOSFET with fault feedback on INPUT, 10 A nominal current limit, TO-220-3"
 			(at 0 -15.494 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4653,7 +8218,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel Power MOSFET OMNIFET"
+		(property "ki_keywords" "protected low side switch MOSFET thermal current limit OMNIFET fault feedback"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4664,7 +8229,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220*"
+		(property "ki_fp_filters" "TO?220-3_Vertical"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4678,17 +8243,15 @@
 		(embedded_fonts no)
 	)
 	(symbol "VNP35N07xx-E"
-		(pin_names
-			(offset 0)
-			(hide yes)
-		)
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "Q"
-			(at -17.78 9.398 0)
+			(at 7.62 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4699,7 +8262,7 @@
 			)
 		)
 		(property "Value" "VNP35N07xx-E"
-			(at -17.78 6.858 0)
+			(at 7.62 6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4731,7 +8294,7 @@
 				)
 			)
 		)
-		(property "Description" "Fully autoprotected Power MOSFET, OMNIFET, 35A Ilim, 70V Vclamp, 0.028 ohms Rds(on), diagnostic/fault feedback, TO-220"
+		(property "Description" "Protected low-side MOSFET with fault feedback on INPUT, 35 A nominal current limit, TO-220-3"
 			(at -7.62 -15.494 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4742,7 +8305,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel VIPower ESD VNP35N07-E"
+		(property "ki_keywords" "protected low side switch MOSFET thermal current limit OMNIFET fault feedback"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4753,7 +8316,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*TO*220*Vertical*"
+		(property "ki_fp_filters" "TO?220-3_Vertical"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4764,36 +8327,10 @@
 				)
 			)
 		)
-		(symbol "VNP35N07xx-E_0_0"
-			(polyline
-				(pts
-					(xy 0 2.667) (xy 0 5.08)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0 -5.08) (xy 0 -2.667)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-		)
-		(symbol "VNP35N07xx-E_0_1"
+		(symbol "VNP35N07xx-E_1_1"
 			(rectangle
 				(start -15.24 5.08)
-				(end 3.175 -5.08)
+				(end 3.81 -5.08)
 				(stroke
 					(width 0.254)
 					(type default)
@@ -4802,138 +8339,10 @@
 					(type background)
 				)
 			)
-			(rectangle
-				(start -11.176 1.905)
-				(end -5.334 -1.778)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
 			(polyline
 				(pts
-					(xy -11.176 0) (xy -15.24 0)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy -9.6774 -3.937) (xy -13.208 -3.937) (xy -13.208 0)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center -9.398 -3.937)
-				(radius 0.254)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy -9.144 -3.81) (xy -7.2644 -2.9972)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center -7.112 -3.937)
-				(radius 0.254)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy -5.588 -3.937) (xy -6.8326 -3.937)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy -5.588 -3.937) (xy -5.334 -3.429) (xy -5.08 -3.937) (xy -4.826 -4.445) (xy -4.572 -3.937)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy -5.334 0) (xy -2.286 0)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy -4.572 -3.937) (xy -4.318 -3.429) (xy -4.064 -3.937) (xy -3.81 -4.445) (xy -3.556 -3.937)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy -3.556 -3.937) (xy -3.302 -3.429) (xy -3.048 -3.937) (xy -2.794 -4.445) (xy -2.54 -3.937)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy -2.286 1.905) (xy -2.286 -1.905)
+					(xy -2.37 -1.99)
+					(xy -2.37 -1.05)
 				)
 				(stroke
 					(width 0.254)
@@ -4945,7 +8354,8 @@
 			)
 			(polyline
 				(pts
-					(xy -1.778 2.286) (xy -1.778 1.27)
+					(xy -2.37 -0.47)
+					(xy -2.37 0.47)
 				)
 				(stroke
 					(width 0.254)
@@ -4957,7 +8367,8 @@
 			)
 			(polyline
 				(pts
-					(xy -1.778 0.508) (xy -1.778 -0.508)
+					(xy -2.37 1.05)
+					(xy -2.37 1.99)
 				)
 				(stroke
 					(width 0.254)
@@ -4969,7 +8380,9 @@
 			)
 			(polyline
 				(pts
-					(xy -1.778 -1.27) (xy -1.778 -2.286)
+					(xy 0 2.54)
+					(xy 0 1.52)
+					(xy -2.37 1.52)
 				)
 				(stroke
 					(width 0.254)
@@ -4981,31 +8394,10 @@
 			)
 			(polyline
 				(pts
-					(xy -1.778 -1.778) (xy 0.762 -1.778) (xy 0.762 1.778) (xy -1.778 1.778)
+					(xy 0 -2.54)
+					(xy 0 -1.52)
+					(xy -2.37 -1.52)
 				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy -1.524 0) (xy -0.508 0.381) (xy -0.508 -0.381) (xy -1.524 0)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(circle
-				(center -0.889 0)
-				(radius 2.794)
 				(stroke
 					(width 0.254)
 					(type default)
@@ -5016,44 +8408,11 @@
 			)
 			(polyline
 				(pts
-					(xy 0 2.54) (xy 0 1.778)
+					(xy 0 -1.52)
+					(xy 0 0)
 				)
 				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 0 1.778)
-				(radius 0.254)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(circle
-				(center 0 -1.778)
-				(radius 0.254)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0 -2.54) (xy 0 0) (xy -1.778 0)
-				)
-				(stroke
-					(width 0)
+					(width 0.254)
 					(type default)
 				)
 				(fill
@@ -5062,10 +8421,11 @@
 			)
 			(polyline
 				(pts
-					(xy 0 -3.937) (xy -2.54 -3.937)
+					(xy 0 0)
+					(xy -2.37 0)
 				)
 				(stroke
-					(width 0)
+					(width 0.254)
 					(type default)
 				)
 				(fill
@@ -5074,10 +8434,28 @@
 			)
 			(polyline
 				(pts
-					(xy 0.254 0.508) (xy 0.381 0.381) (xy 1.143 0.381) (xy 1.27 0.254)
+					(xy -1.53 0.462)
+					(xy -2.37 0)
+					(xy -1.53 -0.462)
 				)
 				(stroke
-					(width 0)
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 0 -1.52) (radius 0.131) (stroke (width 0.254) (type default)) (fill (type outline)))
+			(polyline
+				(pts
+					(xy 0 1.52)
+					(xy 1.28 1.52)
+					(xy 1.28 -1.52)
+					(xy 0 -1.52)
+				)
+				(stroke
+					(width 0.254)
 					(type default)
 				)
 				(fill
@@ -5086,35 +8464,13 @@
 			)
 			(polyline
 				(pts
-					(xy 0.762 0.381) (xy 0.381 -0.254) (xy 1.143 -0.254) (xy 0.762 0.381)
+					(xy 1.28 0.63)
+					(xy 0.65 -0.63)
+					(xy 1.91 -0.63)
+					(xy 1.28 0.63)
 				)
 				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-		)
-		(symbol "VNP35N07xx-E_1_1"
-			(circle
-				(center -13.208 0)
-				(radius 0.2794)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(polyline
-				(pts
-					(xy -8.2804 -2.1082) (xy -8.2804 -1.8034)
-				)
-				(stroke
-					(width 0)
+					(width 0.254)
 					(type default)
 				)
 				(fill
@@ -5123,10 +8479,25 @@
 			)
 			(polyline
 				(pts
-					(xy -8.2804 -2.7432) (xy -8.2804 -2.4892)
+					(xy 0.52 0.63)
+					(xy 2.04 0.63)
 				)
 				(stroke
-					(width 0)
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 0 1.52) (radius 0.131) (stroke (width 0.254) (type default)) (fill (type outline)))
+			(polyline
+				(pts
+					(xy -3.08 -1.52)
+					(xy -3.08 1.52)
+				)
+				(stroke
+					(width 0.254)
 					(type default)
 				)
 				(fill
@@ -5135,32 +8506,109 @@
 			)
 			(polyline
 				(pts
-					(xy -8.2804 -3.3782) (xy -8.2804 -3.1242)
+					(xy -3.08 0)
+					(xy -4.9 0)
 				)
 				(stroke
-					(width 0)
+					(width 0.254)
 					(type default)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(circle
-				(center 0 -3.937)
-				(radius 0.2794)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(text "Gate\nControl\n& Logic"
-				(at -8.255 0 0)
+			(text "PROTECT"
+				(at -7.85 0 0)
 				(effects
 					(font
-						(size 0.5334 0.5334)
+						(size 0.73 0.73)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 2.54)
+					(xy 0 2.71)
+					(xy 0 2.71)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -2.54)
+					(xy 0 -2.71)
+					(xy 0 -2.71)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "FAULT"
+				(at -8 -2.82 0)
+				(effects
+					(font
+						(size 0.74 0.74)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -10.16 -2.82)
+					(xy -12.7 -2.82)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -12.04 -2.457)
+					(xy -12.7 -2.82)
+					(xy -12.04 -3.183)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "INPUT"
+				(at -12.945 0 0)
+				(effects
+					(font
+						(size 0.75 0.75)
+					)
+				)
+			)
+			(text "DRAIN"
+				(at 0 4.03 0)
+				(effects
+					(font
+						(size 0.66 0.66)
+					)
+				)
+			)
+			(text "SOURCE"
+				(at 0 -4.03 0)
+				(effects
+					(font
+						(size 0.66 0.66)
 					)
 				)
 			)
@@ -5170,14 +8618,14 @@
 				(name "INPUT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -5188,14 +8636,14 @@
 				(name "DRAIN"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -5206,14 +8654,391 @@
 				(name "SOURCE"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+		)
+		(symbol "VNP35N07xx-E_1_2"
+			(rectangle
+				(start -15.24 5.08)
+				(end 3.81 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.37 -1.99)
+					(xy -2.37 -1.05)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.37 -0.47)
+					(xy -2.37 0.47)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.37 1.05)
+					(xy -2.37 1.99)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 2.54)
+					(xy 0 1.52)
+					(xy -2.37 1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -2.54)
+					(xy 0 -1.52)
+					(xy -2.37 -1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -1.52)
+					(xy 0 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 0)
+					(xy -2.37 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.53 0.462)
+					(xy -2.37 0)
+					(xy -1.53 -0.462)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 0 -1.52) (radius 0.131) (stroke (width 0.254) (type default)) (fill (type outline)))
+			(polyline
+				(pts
+					(xy 0 1.52)
+					(xy 1.28 1.52)
+					(xy 1.28 -1.52)
+					(xy 0 -1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.28 0.63)
+					(xy 0.65 -0.63)
+					(xy 1.91 -0.63)
+					(xy 1.28 0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.52 0.63)
+					(xy 2.04 0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 0 1.52) (radius 0.131) (stroke (width 0.254) (type default)) (fill (type outline)))
+			(polyline
+				(pts
+					(xy -3.08 -1.52)
+					(xy -3.08 1.52)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -3.08 0)
+					(xy -4.9 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -4.9 1.5)
+					(xy -4.9 -1.5)
+					(xy -8.8 -1.5)
+					(xy -8.8 1.5)
+					(xy -4.9 1.5)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "I >"
+				(at -6.85 0.64 0)
+				(effects
+					(font
+						(size 0.65 0.65)
+					)
+				)
+			)
+			(text "T >"
+				(at -6.85 -0.65 0)
+				(effects
+					(font
+						(size 0.65 0.65)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -8.8 0)
+					(xy -11.24 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 2.54)
+					(xy 0 2.71)
+					(xy 0 2.71)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -2.54)
+					(xy 0 -2.71)
+					(xy 0 -2.71)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "FAULT"
+				(at -8 -2.82 0)
+				(effects
+					(font
+						(size 0.74 0.74)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -10.16 -2.82)
+					(xy -12.7 -2.82)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -12.04 -2.457)
+					(xy -12.7 -2.82)
+					(xy -12.04 -3.183)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "INPUT"
+				(at -12.945 0 0)
+				(effects
+					(font
+						(size 0.75 0.75)
+					)
+				)
+			)
+			(text "DRAIN"
+				(at 0 4.03 0)
+				(effects
+					(font
+						(size 0.66 0.66)
+					)
+				)
+			)
+			(text "SOURCE"
+				(at 0 -4.03 0)
+				(effects
+					(font
+						(size 0.66 0.66)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -17.78 0 0)
+				(length 2.54)
+				(name "INPUT"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 7.62 270)
+				(length 2.54)
+				(name "DRAIN"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -7.62 90)
+				(length 2.54)
+				(name "SOURCE"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.78 0.78)
 						)
 					)
 				)

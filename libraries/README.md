@@ -238,6 +238,23 @@ On 2026-12-25 TIARA added IEC alternatives to thirteen entries covering sixteen 
 
 IEC 60617-12 references include 12-09-02 for hysteresis, 12-09-05 for sinking open outputs, 12-09-08 for three-state outputs, 12-29-10 for a transmission gate, 12-36-01 for a multiplexer and 12-42-07 for an edge-triggered D element. The [desktop tests](../apps/tiara-desktop/src-tauri/src/desktop/parts/tests/logic.rs) compare wiring after saving and reopening both styles. They also check that the rules engine accepts a driver at the switch and flags two push-pull outputs on one net.
 
+### KiCad transistor arrays, power switches and IGBTs
+
+The 45 entries in `Transistor_Array`, `Transistor_FET_Other` and `Transistor_IGBT` offer **Standard** and **IEC 60617** drawings. Both styles retain the existing wire positions.
+
+**Review BSP76 boards when updating.** BSP76 used to inherit the BSP75N source connection for hidden pin 4. Infineon shows a drain tab on BSP76. The revised BSP76 uses the four-pad `Package_TO_SOT_SMD:SOT-223` footprint with an explicit tab pad. If your board has the previous `SOT-223-3_TabPin2` footprint, the pad numbered 2 already includes the tab. Verify the drain net and pad mapping when changing footprints.
+
+| Part | Pin 1 | Pin 2 | Pin 3 | Tab, pad 4 |
+| --- | --- | --- | --- | --- |
+| [BSP75N](https://www.infineon.com/dgdl/Infineon-BSP75N-DS-v01_04-en.pdf?fileId=db3a30431ed1d7b2011f471f5a0256d1#page=2) | Input | Drain | Source | Source |
+| [BSP76](https://www.infineon.com/dgdl/Infineon-BSP76-DS-v01_03-en.pdf?fileId=db3a3043271faefd01274d00e2695d45#page=1) | Input | Drain | Source | Drain |
+| [NCV8402xST](https://www.onsemi.com/pub/Collateral/NCV8402-D.PDF#page=1) | Gate | Drain | Source | Drain |
+| [BTS4140N](https://www.infineon.com/dgdl/Infineon-BTS4140N-DS-v01_01-EN.pdf?fileId=5546d46259d9a4bf015a852aac8b7785#page=2) | Active-low input | VBB | Output | VBB |
+
+- [SP010N70T8](https://www.siliup.com/upload/pdf/202205/SP010N70T8.pdf#page=1) now has its own enhancement-mode drawing. The broken channel distinguishes it from the normally conducting DN2540. Check the lead order on DN2540 when switching between TO-92 and TO-220 or SOT-89.
+- The IEC driver drawings mark sourcing outputs with a bar above the diamond and sinking outputs with a bar below it. An input bubble marks active-low controls on [TBD62785A](https://toshiba.semicon-storage.com/info/TBD62785APG_datasheet_en_20170530.pdf?did=58399&prodName=TBD62785APG#page=1). TBD62783A uses active-high inputs.
+- The [TPL7407LA](https://www.ti.com/lit/gpn/tpl7407la#page=3) needs power at COM on pin 9. On seven-channel Darlington arrays, pin 9 connects to the common cathodes of the flyback diodes.
+
 ### KiCad current references, analog isolators and video amplifiers
 
 All 33 parts in `Reference_Current`, `Isolator_Analog` and `Amplifier_Video` have **Standard** and **IEC 60617** drawings. Both styles retain the existing connection points. Review these differences when updating a schematic.

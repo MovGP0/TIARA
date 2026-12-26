@@ -1,3 +1,5 @@
+mod transistors;
+
 use super::{Asset, Fixture, Path, Point, check_amplifier_wires, files, library_symbol, placement};
 
 #[test]
@@ -49,7 +51,11 @@ fn check_libraries(libraries: [(&str, usize); 3]) -> Result<(), String> {
                 "{name}"
             );
             for style in [1, 2] {
-                check_package(component, name, style);
+                if lib.starts_with("Transistor_") {
+                    transistors::check(component, name, style);
+                } else {
+                    check_package(component, name, style);
+                }
             }
             for unit in 1..=units {
                 let mut endpoints = None;
@@ -96,10 +102,11 @@ fn check_libraries(libraries: [(&str, usize); 3]) -> Result<(), String> {
 // plastic DIP and LM6321H metal can have different supply and signal pads.
 fn connected_pads(name: &str, unit: u16) -> &'static [&'static [&'static str]] {
     match (name, unit) {
+        ("BSP76" | "NCV8402xST" | "BTS4140N", 1) => &[&["2", "4"]],
         ("LM334M", 1) => &[&["2", "3", "6", "7"]],
         ("LT3092xDD", 1) => &[&["1", "2", "9"], &["7", "8"]],
         ("LT3092xTS8", 1) => &[&["2", "3", "4"], &["7", "8"]],
-        ("AMC1351DWV", 1) => &[&["3", "4"]],
+        ("AMC1351DWV" | "BSP75N", 1) => &[&["3", "4"]],
         ("BUF802", 1) => &[&["5", "8"]],
         ("LM6321N", 1) => &[&["1", "4", "5", "8"]],
         ("LM6321M", 1) => &[&["1", "2", "3", "6", "7", "8", "9", "13", "14"]],

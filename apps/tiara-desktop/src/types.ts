@@ -65,6 +65,8 @@ export interface ComponentProperties
 {
   session: string;
   part: Part;
+  value_editor?: { kind: "plain" | "readOnly" | "numericPassive" | "diodeModel" }
+    | { kind: "potentiometer"; resistance: string; wiper: string };
   generator_signal?: GeneratorSignal;
   storage_startup?: StorageStartup;
   storage_startup_can_disable?: boolean;

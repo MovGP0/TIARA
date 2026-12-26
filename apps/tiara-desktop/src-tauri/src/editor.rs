@@ -931,14 +931,18 @@ impl Editor {
         Ok(())
     }
 
-    fn apply_value(sheet: &mut Sheet, id: u32, value: String) -> Result<(), String> {
+    fn apply_value(sheet: &mut Sheet, id: u32, value: String, native: bool) -> Result<(), String> {
         if value.len() > 256 || value.contains(['\r', '\n', '\0']) {
             return Err("Use one component value of at most 256 bytes".into());
         }
         let id = Self::find_id(sheet, id)?;
-        if !sheet.document().parts().iter().any(|part| part.id == id) {
-            return Err("Select a component to change its value".into());
-        }
+        let part = sheet
+            .document()
+            .parts()
+            .iter()
+            .find(|part| part.id == id)
+            .ok_or("Select a component to change its value")?;
+        let value = properties::edited_value(sheet.document(), part, native, value)?;
         sheet.set_value(id, value);
         Ok(())
     }
@@ -970,7 +974,7 @@ impl Editor {
             Edit::Select { id } => Self::select_items(sheet, id, false)?,
             Edit::SelectNet { id } => Self::select_net(sheet, id)?,
             Edit::SelectMany { ids, add } => Self::select_items(sheet, ids, add)?,
-            Edit::Value { id, value } => Self::apply_value(sheet, id, value)?,
+            Edit::Value { id, value } => Self::apply_value(sheet, id, value, native)?,
             Edit::ComponentPlacement(placement) => placement.apply(sheet)?,
             Edit::ComponentReference(reference) => reference.apply(sheet)?,
             Edit::VirtualLabel { end, label, .. } => sheet.set_virtual_label(end, &label)?,

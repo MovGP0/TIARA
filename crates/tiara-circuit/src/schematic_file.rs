@@ -2082,10 +2082,44 @@ fn component_value_range(
     None
 }
 
-const fn supports_component_value(tag: u16) -> bool {
+/// Native classes for which the component writer accepts a nominal value.
+/// Impedance meters use a separate layout-specific frequency property.
+#[must_use]
+pub const fn supports_component_value(tag: u16) -> bool {
     passives::is_passive(tag)
         || initial_condition::is_single_node_voltage(tag)
         || matches!(tag, 0x020a..=0x0211 | 0x0225 | 0x0244)
+}
+
+/// Whether editing this passive must preserve a binary-only nominal field.
+/// Newly created stock parts and upgraded TIARA templates retain expressions.
+#[must_use]
+pub fn numeric_only_passive(document: &Document, part: &Part) -> bool {
+    if !document
+        .native_component_class(part.id)
+        .is_some_and(passives::is_passive)
+    {
+        return false;
+    }
+    let numeric = |record: &NativeRecord| {
+        if record.version >= properties::EXPRESSION_VERSION {
+            return false;
+        }
+        let Some((_, end)) = component_label(record.version, &record.data) else {
+            return false;
+        };
+        let body = &record.data[end..];
+        !stock::is_legacy(record.tag, record.version, body)
+            && passives::nominal_offset(record.tag, record.version, body)
+                .and_then(|offset| properties::NominalValue::read(record.version, &body[offset..]))
+                .is_some()
+    };
+    if let Some(record) = document.native_paste_record(part.id) {
+        return numeric(record);
+    }
+    let ids = BTreeSet::from([part.id.number()]);
+    source_records(document, &ids)
+        .is_ok_and(|records| records.iter().any(|(_, record)| numeric(record)))
 }
 
 fn orientation(part: &Part) -> u8 {

@@ -109,20 +109,45 @@ fn resolve(text: &str, bindings: &Bindings) -> Result<f64, String> {
         .or_else(|_| bindings.evaluate(text))
 }
 
-fn draft_values(value: &str, bindings: &Bindings) -> Result<(f64, f64), String> {
+/// Split a draft potentiometer value without evaluating parameter references.
+/// # Errors
+/// Rejects a percentage without a preceding resistance.
+pub fn draft_potentiometer_fields(value: &str) -> Result<(&str, Option<&str>), String> {
     let value = value.trim();
     if let Some(pair) = value.strip_suffix('%') {
         let (resistance, position) = pair
             .trim_end()
             .rsplit_once(char::is_whitespace)
             .ok_or("Enter a total resistance and optional wiper percentage, e.g. 10k 25%.")?;
-        Ok((
-            resolve(resistance.trim(), bindings)?,
-            resolve(position, bindings)?,
-        ))
+        Ok((resistance.trim(), Some(position)))
     } else {
-        Ok((resolve(value, bindings)?, 50.0))
+        Ok((value, None))
     }
+}
+
+fn draft_values(value: &str, bindings: &Bindings) -> Result<(f64, f64), String> {
+    let (resistance, position) = draft_potentiometer_fields(value)?;
+    Ok((
+        resolve(resistance, bindings)?,
+        position.map_or(Ok(50.), |p| resolve(p, bindings))?,
+    ))
+}
+
+fn validate_track(total: f64, position: f64) -> Result<(), String> {
+    if !total.is_finite() || total <= 0.0 || !(0.0..=100.0).contains(&position) {
+        return Err("expected positive resistance and a wiper position from 0 to 100%".into());
+    }
+    Ok(())
+}
+
+/// Check a proposed draft value against the same bindings used for simulation.
+/// # Errors
+/// Rejects unresolved parameters, invalid resistance and out-of-range positions.
+pub fn validate_draft_potentiometer(document: &Document, value: &str) -> Result<(), String> {
+    let bindings =
+        Bindings::new(&document.global_parameters().rows).map_err(|why| why.to_string())?;
+    let (total, position) = draft_values(value, &bindings)?;
+    validate_track(total, position)
 }
 
 fn terminals<'a>(part: &Part, nodes: &'a [String]) -> Result<[&'a str; 3], String> {
@@ -185,9 +210,7 @@ pub(super) fn legs(
         Some(Ok(_)) => return Err("its native model does not match the potentiometer".into()),
         None => draft_values(&part.value, bindings)?,
     };
-    if !total.is_finite() || total <= 0.0 || !(0.0..=100.0).contains(&position) {
-        return Err("expected positive resistance and a wiper position from 0 to 100%".into());
-    }
+    validate_track(total, position)?;
     let [left, right] = ["A", "B"].map(|leg| format!("R{}_{leg}", part.label));
     let keys = [&left, &right].map(|name| name.to_ascii_uppercase());
     if keys.iter().any(|key| names.contains(key)) {

@@ -8,6 +8,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use serde::{Deserialize, Serialize};
 use tiara_circuit::schematic_file::digital::{PulseLevel, PulseSequence};
 use tiara_circuit::schematic_file::{GeneratorSignal, StorageStartup};
+use tiara_circuit::{schematic_document::Document, schematic_file, spice_netlist};
 use tiara_formats::numeric_format::{format_display_value, parse_engineering_number};
 use tiara_simulation::digital_solver::timing::picoseconds;
 use tiara_simulation::generator_preview::{self, GeneratorPreview};
@@ -32,6 +33,7 @@ pub(super) fn validate_component_field(field: &str, text: &str) -> Result<(), St
 pub struct ComponentProperties {
     pub session: String,
     pub part: Part,
+    pub value_editor: ValueEditor,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub generator_signal: Option<GeneratorSignal>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -49,6 +51,88 @@ pub struct ComponentProperties {
     /// Only present for native impedance meters. False means an unknown layout.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub impedance_frequency_editable: Option<bool>,
+}
+
+#[derive(Debug, Serialize, PartialEq, Eq)]
+#[serde(tag = "kind", rename_all = "camelCase")]
+pub enum ValueEditor {
+    Plain,
+    ReadOnly,
+    NumericPassive,
+    DiodeModel,
+    Potentiometer { resistance: String, wiper: String },
+}
+
+fn draft_track(document: &Document, part: &Part) -> bool {
+    document.native_component_class(part.id).is_none() && spice_netlist::is_potentiometer(part)
+}
+
+fn value_editor(document: &Document, part: &Part, native: bool) -> ValueEditor {
+    if native {
+        if let Some(tag) = document.native_component_class(part.id) {
+            if schematic_file::numeric_only_passive(document, part) {
+                return ValueEditor::NumericPassive;
+            }
+            if !(schematic_file::supports_component_value(tag)
+                || schematic_file::is_impedance_meter_tag(tag) && !part.value.is_empty())
+            {
+                return ValueEditor::ReadOnly;
+            }
+        }
+    } else if draft_track(document, part) {
+        let (resistance, wiper) =
+            spice_netlist::draft_potentiometer_fields(&part.value).unwrap_or((&part.value, None));
+        return ValueEditor::Potentiometer {
+            resistance: resistance.into(),
+            wiper: wiper.unwrap_or_default().into(),
+        };
+    } else if part.kind == "D" && part.catalogue.is_none() && part.registry.is_none() {
+        return ValueEditor::DiodeModel;
+    }
+    ValueEditor::Plain
+}
+
+// The v16 Measurement Units table distinguishes M from m. Numeric-only
+// records reopen as the shortest decimal for the exact saved binary64.
+fn legacy_passive(text: &str) -> Result<String, String> {
+    let text = text.trim();
+    let numeric = if text.ends_with(['p', 'n', 'u', 'm', 'k', 'M', 'G', 'T']) {
+        parse_engineering_number(text).ok()
+    } else {
+        text.parse::<f64>().ok()
+    };
+    let number = numeric.filter(|n| n.is_finite()).ok_or(
+        "Enter a finite number with an optional p, n, u, m, k, M, G or T suffix directly after the number.",
+    )?;
+    Ok(number.to_string())
+}
+
+pub(super) fn edited_value(
+    document: &Document,
+    part: &Part,
+    native: bool,
+    value: String,
+) -> Result<String, String> {
+    if value == part.value {
+        return Ok(value);
+    }
+    match value_editor(document, part, native) {
+        ValueEditor::NumericPassive => return legacy_passive(&value),
+        ValueEditor::ReadOnly if part.kind == "GND" => {
+            return Err(schematic_file::Error::NativeGroundEditUnsupported.to_string());
+        }
+        ValueEditor::ReadOnly => {
+            return Err(format!("{} has no editable native value.", part.label));
+        }
+        ValueEditor::Potentiometer { .. } => {
+            spice_netlist::validate_draft_potentiometer(document, &value)?;
+        }
+        ValueEditor::DiodeModel if value.contains(char::is_whitespace) => {
+            return Err("Enter a single diode model name without spaces.".into());
+        }
+        ValueEditor::Plain | ValueEditor::DiodeModel => (),
+    }
+    Ok(value)
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -162,6 +246,7 @@ impl Editor {
             .flatten();
         Ok(ComponentProperties {
             session: token,
+            value_editor: value_editor(self.sheet.document(), &part, self.native_file),
             switch_high: part.native_switch_high().filter(|_| self.native_file),
             digital_pulse: part
                 .native_pulse_sequence()
@@ -247,6 +332,7 @@ impl Editor {
         if storage_startup.is_some() && !self.native_file {
             return Err("Edit native startup values in a .TSC circuit.".into());
         }
+        let value = edited_value(self.sheet.document(), current, self.native_file, value)?;
         let mut candidate = self.sheet.clone();
         let directory = self.path.as_deref().and_then(Path::parent);
         if !candidate.set_properties_with_parameters_in(

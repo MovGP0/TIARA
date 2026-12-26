@@ -14,6 +14,19 @@ async function start(page: Page, mode = "single")
       mirrored: false, hidden: false, locked: mode === "locked", pins: [{ name: "1", offset: { x: 0, y: 0 } }] }], selected: mode === "none" ? [] : [1] };
     if (mode === "multiple") { state.parts.push({ ...state.parts[0], id: 2, label: "R2" }); state.selected.push(2); }
     if (mode === "read-only") { state.access = "inspect"; }
+    if (mode === "diode") { Object.assign(state.parts[0], { kind: "D", label: "D1", value: "" }); }
+    if (mode === "legacy-passive" || mode === "unsupported-native")
+    {
+      state.format = "tsc";
+      Object.assign(state.parts[0], mode === "legacy-passive"
+        ? { kind: "R", label: "R1", value: "300" } : { kind: "Voltmeter", label: "VM1", value: "" });
+    }
+    if (mode === "track")
+    {
+      Object.assign(state.parts[0], { kind: "Variable", label: "RV1", value: "1k 40%",
+        catalogue: { name: "Variable", catalogue: "example.kicad_sym", category: "Passive", maker: "", kind: "Model",
+          symbol: { Default: "POT" }, model_pins: ["1", "2", "3"] } });
+    }
     if (mode === "impedance" || mode === "unsupported-meter")
     {
       state.format = "tsc";
@@ -82,7 +95,12 @@ async function start(page: Page, mode = "single")
       }
       if (command === "component_properties")
       {
+        const value_editor = mode === "diode" ? { kind: "diodeModel" }
+          : mode === "track" ? { kind: "potentiometer", resistance: "1k", wiper: "40" }
+          : mode === "legacy-passive" ? { kind: "numericPassive" }
+          : mode === "unsupported-native" ? { kind: "readOnly" } : { kind: "plain" };
         return { session: "owned-session", part: structuredClone(state.parts[0]), generator_signal: generatorSignal,
+          value_editor,
           impedance_frequency_editable: mode === "impedance" ? true : mode === "unsupported-meter" ? false : undefined,
           storage_startup: storageStartup, storage_startup_can_disable: mode === "legacy-storage" ? false : undefined,
           switch_high: mode === "digital-switch" ? true : undefined,
@@ -105,7 +123,7 @@ async function start(page: Page, mode = "single")
         if (signal.kind === "noise")
         {
           if (signal.values[1] === "1") { throw new Error("The native noise smoothing filter is not supported"); }
-          const level = Number(signal.values[2]);
+          const level = Number(signal.values[2].replace(/u$/, "e-6"));
           if (level < 0) { throw new Error("The noise RMS level must be nonnegative"); }
           return { unit: "V", points: [[0, 0], [0.001, level], [0.002, -level]] };
         }
@@ -551,6 +569,71 @@ test("Properties opens from the reference menu and applies label and value toget
   expect(await calls(page)).toContainEqual({ command: "apply_component_properties", args: { session: "owned-session", label: "R INPUT", value: "2.2k" } });
   await expect(page.locator('[data-part-id="1"] .part-label')).toHaveText("R INPUT");
   await expect(page.locator('[data-part-id="1"] .part-value')).toHaveText("2.2k");
+});
+
+test("Properties accepts one combined resistance and wiper edit on a bound catalogue track", async ({ page }) =>
+{
+  await start(page, "track");
+  await page.getByRole("button", { name: "Edit component properties" }).click();
+  const dialog = page.getByRole("dialog", { name: "Properties of Variable" });
+  await expect(dialog).toContainText("Variable · example.kicad_sym");
+  await expect(dialog.getByLabel("Value", { exact: true })).toHaveCount(0);
+  const resistance = dialog.getByLabel("Total resistance (Ω)");
+  const wiper = dialog.getByLabel("Wiper position (%)");
+  await expect(resistance).toHaveValue("1k");
+  await expect(wiper).toHaveValue("40");
+  await resistance.fill("2k");
+  await wiper.fill("25%");
+  await dialog.getByRole("button", { name: "OK", exact: true }).click();
+  await expect(dialog.getByRole("alert")).toContainText("without the % sign");
+  await expect(resistance).toHaveValue("2k");
+  await wiper.fill("25");
+  await dialog.getByLabel("Label", { exact: true }).fill("RV9");
+  await dialog.getByRole("button", { name: "OK", exact: true }).click();
+  await expect(dialog).toHaveCount(0);
+  expect((await calls(page)).filter(call => call.command === "apply_component_properties")).toEqual([
+    { command: "apply_component_properties", args: { session: "owned-session", label: "RV9", value: "2k 25%" } },
+  ]);
+});
+
+test("diode Properties exposes a model name without waveform or startup parameters", async ({ page }) =>
+{
+  await start(page, "diode");
+  await page.getByRole("button", { name: "Edit component properties" }).click();
+  const dialog = page.getByRole("dialog", { name: "Properties of D" });
+  await expect(dialog.getByRole("textbox")).toHaveCount(2);
+  await expect(dialog.getByRole("button", { name: "Edit signal" })).toHaveCount(0);
+  await dialog.getByLabel("Model", { exact: true }).fill("D1N4148");
+  await dialog.getByRole("button", { name: "OK", exact: true }).click();
+  await expect(dialog).toHaveCount(0);
+  expect(await calls(page)).toContainEqual({ command: "apply_component_properties",
+    args: { session: "owned-session", label: "D1", value: "D1N4148" } });
+});
+
+test("legacy passive Properties sends the engineering entry to the native normalizer", async ({ page }) =>
+{
+  await start(page, "legacy-passive");
+  await page.getByRole("button", { name: "Edit component properties" }).click();
+  const dialog = page.getByRole("dialog", { name: "Properties of R" });
+  await expect(dialog).toContainText("2.2k is saved as 2200");
+  await dialog.getByLabel("Value", { exact: true }).fill("2.2k");
+  await dialog.getByRole("button", { name: "OK", exact: true }).click();
+  await expect(dialog).toHaveCount(0);
+  expect(await calls(page)).toContainEqual({ command: "apply_component_properties",
+    args: { session: "owned-session", label: "R1", value: "2.2k" } });
+});
+
+test("Properties only exposes a label for native components without a writable value", async ({ page }) =>
+{
+  await start(page, "unsupported-native");
+  await page.getByRole("button", { name: "Edit component properties" }).click();
+  const dialog = page.getByRole("dialog", { name: "Properties of Voltmeter" });
+  await expect(dialog.getByRole("textbox")).toHaveCount(1);
+  await dialog.getByLabel("Label", { exact: true }).fill("Sense");
+  await dialog.getByRole("button", { name: "OK", exact: true }).click();
+  await expect(dialog).toHaveCount(0);
+  expect(await calls(page)).toContainEqual({ command: "apply_component_properties",
+    args: { session: "owned-session", label: "Sense", value: "" } });
 });
 
 test("native storage Properties stages the preset until OK and can disable it", async ({ page }) =>

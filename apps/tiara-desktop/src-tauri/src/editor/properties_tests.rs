@@ -1,5 +1,8 @@
 use super::*;
 
+#[path = "properties_value_tests.rs"]
+mod values;
+
 #[test]
 fn impedance_frequency_edits_are_independent_and_survive_reopening() -> Result<(), String> {
     let source = Path::new(env!("TIARA_TEST_FIXTURES")).join("measurements/series.tsc");

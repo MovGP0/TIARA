@@ -18,6 +18,10 @@ export function ComponentPropertiesDialog({ properties, busy, helpAvailable, onS
 {
   const [label, setLabel] = useState(properties.part.label);
   const [value, setValue] = useState(properties.part.value);
+  const editor = properties.value_editor;
+  const track = editor?.kind === "potentiometer" ? editor : undefined;
+  const [resistance, setResistance] = useState(track?.resistance ?? "");
+  const [wiper, setWiper] = useState(track?.wiper ?? "");
   const [signal, setSignal] = useState(properties.generator_signal);
   const [startup, setStartup] = useState(properties.storage_startup);
   const [switchHigh, setSwitchHigh] = useState(properties.switch_high);
@@ -36,7 +40,7 @@ export function ComponentPropertiesDialog({ properties, busy, helpAvailable, onS
   const voltageStartup = properties.part.kind === "C" || properties.part.kind === "ChargedCapacitor";
   const valueLabel = startup ? (voltageStartup ? "Capacitance (F)" : "Inductance (H)")
     : properties.impedance_frequency_editable ? "Test frequency (Hz)"
-    : signal ? "DC level" : properties.part.kind === "D" ? "Model"
+    : signal ? "DC level" : editor?.kind === "diodeModel" ? "Model"
     : properties.part.kind === "Nodeset1" ? "Voltage (V)" : "Value";
   const initial = properties.generator_signal;
   const changedSignal = signal && initial && (signal.kind !== initial.kind
@@ -64,7 +68,15 @@ export function ComponentPropertiesDialog({ properties, busy, helpAvailable, onS
     const changedPulse = pulse && original && (repeatFrom !== original.repeatFrom || pulse.length !== original.rows.length
       || pulse.some((row, i) => row.time !== original.rows[i].time || row.level !== original.rows[i].level))
       ? { rows: pulse, repeatFrom } : undefined;
-    const why = await onSubmit(label, value, changedSignal, changedStartup, changedPulse, switchHigh);
+    // Keep an untouched expression verbatim, including an implicit 50% position.
+    const changedTrack = track && (resistance !== track.resistance || wiper !== track.wiper);
+    if (changedTrack && (!resistance.trim() || /%$/.test(resistance.trim()) || /[%\s]/.test(wiper.trim())))
+    {
+      setError("Enter a resistance and an optional wiper percentage without the % sign.");
+      return;
+    }
+    const edited = changedTrack ? resistance.trim() + (wiper.trim() ? ` ${wiper.trim()}%` : "") : value;
+    const why = await onSubmit(label, edited, changedSignal, changedStartup, changedPulse, switchHigh);
     if (why) { setError(why); }
   }
 
@@ -97,6 +109,9 @@ export function ComponentPropertiesDialog({ properties, busy, helpAvailable, onS
     <Dialog title={`Properties of ${properties.part.kind}`} busy={busy || choosingFile} error={error} onCancel={onCancel} onHelp={onHelp} helpAvailable={helpAvailable}
       onSubmit={() => void submit()}>
       <label className="dialog-field">Label<input value={label} maxLength={256} onChange={(event) => { setLabel(event.target.value); setError(""); }} /></label>
+      {properties.part.catalogue && <div className="dialog-field">Catalogue model
+        <output>{properties.part.catalogue.name} · {properties.part.catalogue.catalogue}</output>
+      </div>}
       {switchHigh !== undefined ? <label className="dialog-field">Saved logic level
         <select value={switchHigh ? "1" : "0"} onChange={event => { setSwitchHigh(event.target.value === "1"); setError(""); }}>
           <option value="0">0 · Low</option>
@@ -107,7 +122,17 @@ export function ComponentPropertiesDialog({ properties, busy, helpAvailable, onS
         onChange={(rows) => { setPulse(rows); setError(""); }} />
         : properties.digital_pulse_error ? <p role="status">Pulse sequence unavailable ({properties.digital_pulse_error}). You can still edit the label.</p>
         : properties.impedance_frequency_editable === false ? <p role="status">Test frequency unavailable for this meter format. You can still edit the label.</p>
+        : editor?.kind === "readOnly" ? <p role="status">This component has no editable value. You can still edit the label.</p>
+        : track ? <>
+          <label className="dialog-field">Total resistance (Ω)<input value={resistance} maxLength={256}
+            onChange={event => { setResistance(event.target.value); setError(""); }} /></label>
+          <label className="dialog-field">Wiper position (%)<input value={wiper} maxLength={256} placeholder="50"
+            onChange={event => { setWiper(event.target.value); setError(""); }} /></label>
+          <small>Enter 0 to 100. A blank wiper position uses 50%.</small>
+        </>
         : <label className="dialog-field">{valueLabel}<input value={value} maxLength={256} onChange={(event) => { setValue(event.target.value); setError(""); }} /></label>}
+      {editor?.kind === "numericPassive" && <small>This record stores a number. For example, 2.2k is saved as 2200. M means mega and m means milli.</small>}
+      {editor?.kind === "diodeModel" && <small>Use one model name. Simulation requires a resolved model.</small>}
       {startup && <>
         {properties.storage_startup_can_disable !== false &&
           <label><input type="checkbox" checked={startup.enabled}

@@ -56,7 +56,10 @@ pub use catalogue::CatalogueBindings;
 mod registry;
 #[path = "spice_netlist_resistive.rs"]
 mod resistive;
-pub use resistive::{is_potentiometer, potentiometer_legs, resistive_sweep_targets};
+pub use resistive::{
+    draft_potentiometer_fields, is_potentiometer, potentiometer_legs, resistive_sweep_targets,
+    validate_draft_potentiometer,
+};
 #[path = "spice_netlist_native.rs"]
 mod native;
 pub(crate) use native::waveform_clause;

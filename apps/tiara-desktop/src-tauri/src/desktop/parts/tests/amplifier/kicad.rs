@@ -9,6 +9,7 @@ mod magnetic;
 mod minicircuits;
 mod modules;
 mod motion;
+mod optical;
 mod pressure;
 mod proximity;
 mod radio;
@@ -238,6 +239,7 @@ fn library_bonds(name: &str) -> &'static [&'static [&'static str]] {
     esp::bonds(name)
         .or_else(|| energy::bonds(name))
         .or_else(|| magnetic::bonds(name))
+        .or_else(|| optical::bonds(name))
         .or_else(|| motion::bonds(name))
         .or_else(|| pressure::bonds(name))
         .or_else(|| touch::bonds(name))

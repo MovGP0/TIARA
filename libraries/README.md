@@ -1288,3 +1288,20 @@ The 76 `Sensor_Magnetic` entries have Standard and IEC 60617 views. The transduc
 - [AH1806-W](https://www.diodes.com/datasheet/download/AH1806.pdf) shows **CHECK PINS**. The SC59 drawing numbers the lone lead 2, while KiCad SC-59 numbers it 3. The imported symbol retains 2 as OUT and 3 as GND pending confirmation. Verify the physical pinout before assigning a footprint. For the SIP version AH1806-P, choose the footprint for the actual lead spacing.
 - On [AS5048A and AS5048B](https://www.mouser.com/datasheet/2/588/AS5048_DS000298_4_00-1100510.pdf), ground TEST on pin 5 and remove any connections to pins 6–10. Those five pins are now hidden no-connects. On [Si7210 DFN](https://www.silabs.com/documents/public/data-sheets/si7210-datasheet.pdf#page=20), pads 3 and 7 are also no-connects.
 - On [MT6701QT](https://www.magntek.com.cn/upload/pdf/202407/MT6701_Rev.1.8.pdf), pad 17 is now a separate passive exposed pad. Review the board connection when replacing a symbol that implicitly joined it to ground. On [MT6816CT](https://www.jht-tech.com/static/upload/file/20221220/1671515893168539.pdf), select MISO on pin 6 for SPI data out.
+
+### Optical sensors
+
+The 75 `Sensor_Optical` entries offer Standard and IEC 60617 views. Both use inward arrows for incident light. The alternatives use the light-sensitive resistor, photodiode and phototransistor conventions in 05-06-01, 05-06-02 and 05-06-04. The NPN emitter arrow points outwards. The eight-stage tubes use the photocathode and dynode conventions in 05-07-08 and 05-08-12. For sensors with an integrated converter, the diagonal box marks a digital output with # and an analog output with U.
+
+**Review existing PCB connections before updating symbols.** The schematic wire locations for both diodes stay the same. Their pad numbers change.
+
+| Part | Imported assignment | Updated assignment |
+| --- | --- | --- |
+| [SFH216](https://datasheet4u.com/pdf/486487/SFH216.pdf#page=1) | 1 K, 2 A | 1 A nearest the tab, 2 K. Use the TO-18 lens footprint. |
+| [SFH2400](https://look.ams-osram.com/m/603400502021bc6b/original/FH-2400.pdf#page=9) | 1 K, 2 A | 1 K, 2 no-connect, 3 A on the SmartDIL footprint. |
+
+- For [SFH2701](https://look.ams-osram.com/m/66950a6870611f5d/original/SFH-2701.pdf#page=8), the generic 1206 footprint replaces the unavailable castellated footprint. Check land dimensions against the recommended pattern before fabrication.
+- For [onsemi J-series SiPMs](https://www.onsemi.com/pdf/datasheet/microj-series-d.pdf), connect T to a common ground or bias plane for heat dissipation. It groups the isolated balls. F is the fast signal. The diagram does not imply a DC connection between T and any signal.
+- For [Lepton](https://groupgets-files.s3.amazonaws.com/lepton/Lepton%20Engineering%20Datasheet%20Rev%20400%20%28500-0659-00-09%29.pdf#page=71), leave 17 open during normal operation and remove any data or clock connections on 28, 29, 31 and 32. Rev 400 reserves those four pins. Use VoSPI for video and select VSYNC on 2 when enabled. The symbol has no default socket.
+- [AS7262](https://look.ams-osram.com/m/663487deeb7089a7/original/AS7262-DS000486.pdf#page=4) and its AS7261 and AS7263 relatives drive the flash clock and chip selects. Select RX and TX on 11 and 12 for UART. For [AS72651](https://look.ams-osram.com/m/76ce4c0d80cd1565/original/AS7265x-DS000612.pdf#page=5), the pinout assumes firmware 11 or later.
+- The two generic photomultiplier tubes have logical terminal names only. Check the socket wiring and the eight dynode connections against your tube before assigning a footprint.

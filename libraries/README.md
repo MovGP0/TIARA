@@ -1145,3 +1145,12 @@ On 2026-12-26 TIARA reviewed 46 KiCad entries in RF and RF_Filter. Both styles k
 - The 39 BFCN filters in this group use input 1, output 3 and ground on 2 and 4. Check the exact FV1206 variant before layout.
 - The SAW filters now use passive ports and FL references. TA0232A has balanced input and output pairs. TA0970B uses input B and output E, mapped to footprint pads 2 and 5. B3715 uses a smaller 3 mm package.
 - STA0232A and STA1090EC keep their imported connection points for existing designs. Both show CHECK PINS and have no default footprint. Verify the manufacturer pinout before assigning a package or fabricating a board.
+
+### High-pass and low-pass chip filters
+
+On 2026-12-26 TIARA reviewed 51 HFCN and 81 LFCN symbols. All 201 RF_Filter entries now have Standard and IEC styles. The two Sawtron pinouts above still need confirmation.
+
+- Check the specified passband separately from the 3 dB cutoff. HFCN-1200 has a cutoff of 1180 MHz and a passband from 1220 to 4600 MHz.
+- Reassign LFCN-722 to FV1206-4 on existing boards. It has four contacts but the generic FV1206 pattern has different pad geometry. HFCN-1500+ specifies FV1206-15 with the PL-137 layout shared with FV1206.
+- Keep the suffix when choosing a footprint. HFCN-2700 has four pads and HFCN-2700A has six. Ground 2 and 4 on both, plus 5 and 6 on the six-pad part.
+- A DC rating on a high-pass port does not imply a DC path through the device. For the LFCN D variants, check the specified input-to-output current and temperature limits for the individual part.

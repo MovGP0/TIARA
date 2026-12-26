@@ -2,7 +2,7 @@ use tiara_parts::Component;
 
 #[test]
 fn kicad_minicircuits_rf_ports_and_control_lines_keep_package_wiring() -> Result<(), String> {
-    super::check_libraries([("RF", 13), ("RF_Filter", 69), ("RF_Switch", 7)], check)
+    super::check_libraries([("RF", 13), ("RF_Filter", 201), ("RF_Switch", 7)], check)
 }
 
 // Based on the Mini-Circuits pin tables. TCP-2-10X uses an external
@@ -29,7 +29,12 @@ pub(super) fn connected_pads(name: &str) -> &'static [&'static [&'static str]] {
         "KSWHA-1-20" => &[&["4", "6", "7", "8"]],
         "MSW-2-20" => &[&["2", "7", "8"]],
         "MSW2-50" | "MSWA2-50" => &[&["4", "6", "7", "9", "10", "12", "13"]],
-        "BFCN-1560" | "BFCN-1690" | "BFCN-2555" | "BFCN-2900" => &[&["2", "4", "5", "6"]],
+        "BFCN-1560" | "BFCN-1690" | "BFCN-2555" | "BFCN-2900" | "HFCN-2700A" | "HFCN-2700AD"
+        | "HFCN-3100" | "HFCN-3100D" | "HFCN-3500" | "HFCN-3500D" | "HFCN-3800" | "HFCN-3800D"
+        | "HFCN-4400" | "HFCN-4400D" | "HFCN-4600" | "HFCN-5050" | "HFCN-5500" | "HFCN-5500D"
+        | "HFCN-6010" | "HFCN-672" | "HFCN-7150" | "HFCN-7971" | "HFCN-8400" | "HFCN-8400D" => {
+            &[&["2", "4", "5", "6"]]
+        }
         "BFCN-5100" => &[&["2", "3", "4", "6", "7", "8"]],
         "BFCN-152W-75" => &[],
         n if chip_filter(n) => &[&["2", "4"]],
@@ -168,8 +173,36 @@ fn check_filter(component: &Component, name: &str, passive: impl Fn(&str, &str))
     } else {
         passive("3", "RF_OUT");
     }
+    check_filter_spec(component, name);
+}
+
+fn check_filter_spec(component: &Component, name: &str) {
+    assert!(component.field("Datasheet").contains(name), "{name}");
+    let description = component.field("Description");
+    if name.starts_with("HFCN-") {
+        assert!(description.contains("3 dB cutoff"), "{name}");
+    }
+    if name.starts_with("LFCN-") && name.ends_with('D') {
+        assert!(description.contains("DC pass"), "{name}");
+    }
+    match name {
+        "HFCN-1200" | "HFCN-1200D" => {
+            assert!(description.contains("1220 to 4600 MHz"));
+            assert!(description.contains("1180 MHz"));
+        }
+        "HFCN-2700" => assert!(description.contains("2500 MHz")),
+        "HFCN-2700A" | "HFCN-2700AD" => assert!(description.contains("2700 MHz")),
+        "HFCN-672" => assert!(description.contains("6275 MHz")),
+        "LFCN-722" => assert_eq!(
+            component.field("Footprint"),
+            "Filter:Filter_Mini-Circuits_FV1206-4"
+        ),
+        "HFCN-1500" => assert!(description.contains("FV1206-15, PL-137")),
+        "LFCN-800D" => assert!(description.contains("1 A at 25 C")),
+        "LFCN-900D" => assert!(description.contains("0.5 A at 25 C")),
+        _ => (),
+    }
     if name == "BFCN-152W-75" {
-        assert!(component.field("Datasheet").contains(name));
         assert!(component.field("Description").contains("75 Ohm"));
     }
 }

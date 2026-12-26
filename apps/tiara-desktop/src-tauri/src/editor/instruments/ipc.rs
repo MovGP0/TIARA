@@ -154,6 +154,12 @@ pub enum Action {
         instance: String,
         control: Control,
     },
+    AdvancePower {
+        target: Target,
+        instance: String,
+        #[serde(deserialize_with = "tiara_simulation::instrument::dc_time::deserialize")]
+        delta_ps: u64,
+    },
     Acquire {
         target: Target,
         instance: String,
@@ -200,6 +206,7 @@ pub enum Action {
     },
     Read {
         target: Target,
+        #[serde(deserialize_with = "tiara_simulation::instrument::dc_time::deserialize_batch")]
         ticks: Vec<u64>,
     },
     Measure {
@@ -385,6 +392,7 @@ pub struct Status {
     session: Option<String>,
     mode: Option<InstrumentMode>,
     ready: bool,
+    #[serde(serialize_with = "tiara_simulation::instrument::dc_time::serialize_optional")]
     last_ps: Option<u64>,
     devices: Vec<DeviceStatus>,
     #[serde(skip_serializing_if = "Option::is_none")]

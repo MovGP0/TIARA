@@ -1,4 +1,4 @@
-use super::super::{InstrumentId, InstrumentMode, analysis, logic, power, quick::Meter};
+use super::super::{Device, InstrumentId, InstrumentMode, analysis, logic, power, quick::Meter};
 use super::{ChannelId, Status, Target, Workspace};
 use crate::{ImpedanceJob, ImpedanceReply};
 use serde::Serialize;
@@ -51,6 +51,7 @@ pub enum Reply {
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Timed {
+    #[serde(serialize_with = "tiara_simulation::instrument::dc_time::serialize")]
     at_ps: u64,
     readings: Vec<Reading>,
 }
@@ -158,6 +159,26 @@ fn reading<T: Into<Value>>((channel, value): (ChannelId, T)) -> Reading {
 }
 
 impl ReadJob {
+    pub(crate) fn advance_power(
+        workspace: &mut Workspace,
+        target: Target,
+        instance: &str,
+        delta_ps: u64,
+    ) -> Result<Self, String> {
+        let (editor, session) = target.resolve(workspace)?;
+        let id = super::instance(session, instance)?;
+        let rack = editor.rack(session)?;
+        if !matches!(rack.mode, InstrumentMode::Dc)
+            || !rack.devices.get(&id).is_some_and(Device::regulated)
+        {
+            return Err("Manual steps require a DC supply or load".into());
+        }
+        Ok(Self::Power(
+            target,
+            Box::new(rack.prepare_power(id, Some(delta_ps))?),
+        ))
+    }
+
     pub(crate) fn acquire(
         workspace: &mut Workspace,
         target: Target,
@@ -182,7 +203,7 @@ impl ReadJob {
             return Ok(Self::Analysis(target, editor.prepare_network(session, id)?));
         }
         if matches!(rack.mode, InstrumentMode::Dc) {
-            return Ok(Self::Power(target, Box::new(rack.prepare_power(id)?)));
+            return Ok(Self::Power(target, Box::new(rack.prepare_power(id, None)?)));
         }
         if matches!(rack.mode, InstrumentMode::Digital { .. }) {
             return Ok(Self::Logic(target, Box::new(rack.prepare_analyzer(id)?)));

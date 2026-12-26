@@ -6,6 +6,7 @@ use tiara_instrument_power_supply::Settings;
 mod delay;
 mod diagnostic;
 mod limits;
+mod long_time;
 mod monitor;
 mod program;
 mod recorder;

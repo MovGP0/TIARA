@@ -162,7 +162,7 @@ impl InstrumentSetup {
             return Err(deck.wanting.join("\n"));
         }
         if matches!(self.mode, InstrumentMode::Dc) {
-            return Acquisition::new(circuit, deck, None).map(Engine::Samples);
+            return Acquisition::sparse_dc(circuit, deck).map(Engine::Samples);
         }
         let Some(Analysis::TransientConfigured {
             initial_state,

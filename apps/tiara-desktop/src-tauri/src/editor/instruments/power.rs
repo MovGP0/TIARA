@@ -11,7 +11,7 @@ use tiara_instrument_electronic_load::{
 use tiara_instrument_power_supply::{
     Channel, Cursor, DelayCursor, Reading, Settings, Supply, monitor, recorder, trigger,
 };
-use tiara_simulation::instrument::{DcSolution, picoseconds};
+use tiara_simulation::instrument::{DcSolution, dc_time, picoseconds};
 
 #[derive(Clone, Copy, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -241,7 +241,11 @@ pub struct Completed {
 }
 
 impl Rack {
-    pub(super) fn prepare_power(&mut self, id: InstrumentId) -> Result<Job, String> {
+    pub(super) fn prepare_power(
+        &mut self,
+        id: InstrumentId,
+        advance_ps: Option<u64>,
+    ) -> Result<Job, String> {
         let owner = self.devices.get(&id).ok_or("Unknown DC instrument")?;
         if !owner.regulated()
             && owner
@@ -289,12 +293,22 @@ impl Rack {
             .clock_mut()?
             .last()
             .map(tiara_simulation::instrument::Frame::at_ps);
-        let tick = devices.next_tick(
-            last,
-            step_ps,
-            dynamic,
-            self.next_bench_trigger(last.unwrap_or(0)),
-        );
+        // Manual advances cap the next acquisition instead of skipping
+        // earlier timer edges, load transitions or meter conversions.
+        if let Some(delta) = advance_ps {
+            if delta == 0 || delta > dc_time::LAST_TICK - last.unwrap_or(0) {
+                return Err("Step must advance the DC clock within 1000000 seconds".into());
+            }
+            step_ps = if dynamic { step_ps.min(delta) } else { delta };
+        }
+        let tick = devices
+            .next_tick(
+                last,
+                step_ps,
+                dynamic || advance_ps.is_some(),
+                self.next_bench_trigger(last.unwrap_or(0)),
+            )
+            .min(dc_time::LAST_TICK);
         let drives = devices.drives(tick, &held)?;
         if drives.is_empty() && probes.is_empty() {
             return Err("Connect a DC instrument before acquiring".into());
@@ -312,7 +326,7 @@ impl Rack {
 impl Devices {
     // Visit every timer edge, including submillisecond groups. Between
     // edges, dynamic loads and pending meter triggers still get their turns.
-    fn next_tick(&self, last: Option<u64>, step: u64, dynamic: bool, trigger: Option<u64>) -> u64 {
+    fn next_tick(&self, last: Option<u64>, step: u64, bounded: bool, trigger: Option<u64>) -> u64 {
         let start = last.map_or(0, |t| t + 1);
         let normal = last.map_or(0, |t| t + step);
         let boundary = self
@@ -326,14 +340,14 @@ impl Devices {
             )
             .min();
         let Some(at) = boundary else {
-            return if dynamic {
-                normal
+            return if bounded {
+                trigger.map_or(normal, |t| t.min(normal))
             } else {
                 normal.max(trigger.unwrap_or(0))
             };
         };
         let due = trigger.map_or(at, |t| t.min(at));
-        if dynamic { due.min(normal) } else { due }
+        if bounded { due.min(normal) } else { due }
     }
 
     fn drives(&self, tick: u64, held: &[DcDrive]) -> Result<Vec<DcDrive>, String> {

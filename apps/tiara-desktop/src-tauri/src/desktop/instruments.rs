@@ -48,6 +48,13 @@ pub async fn instrument_action(
         Action::Read { target, ticks } => with_workspace(&state, |workspace| {
             ReadJob::prepare(workspace, target, Some(&ticks))
         })?,
+        Action::AdvancePower {
+            target,
+            instance,
+            delta_ps,
+        } => with_workspace(&state, |workspace| {
+            ReadJob::advance_power(workspace, target, &instance, delta_ps)
+        })?,
         Action::Acquire { target, instance } => with_workspace(&state, |workspace| {
             ReadJob::acquire(workspace, target, &instance)
         })?,

@@ -1045,3 +1045,9 @@ The final ten alternatives use the differential voltmeter (08-02-11) or display 
 | [DLR1414, pages 1–2](https://cricklewoodelectronics.com/uploads/files/DLR1414.pdf) and [SLG2016, pages 1 and 4](https://media.digikey.com/pdf/Data%20Sheets/Osram%20PDFs/SLx2016.pdf) | Both use four 5 × 7 characters. The red DLR1414 uses supply pins 6 and 7. The green 0.180-inch SLG2016 uses 4 and 14 and has separate blank and clear inputs. |
 
 These modifications retain the corresponding licences above. The original symbols can be compared at TIARA commit `3ea57e5173f87249eee65c663def814ccf38a99f`.
+
+### KiCad single-row connectors
+
+The three generic series offer both drawings for 1 through 60 positions. Standard keeps the original KiCad artwork. The alternative uses the open terminal of IEC 60617 03-02-02 because these parts specify neither a plug nor a socket. The mounting contact `MP` ends at its own bar. The screen contact `SH` ends at the outer enclosure. Both use separate passive pads with no implied ground connection.
+
+Both drawings share the same pins and wire positions. TIARA removes literal quotation marks around descriptions for sizes 41 through 60 and narrows each footprint filter to the stated row length. These are generic symbols without assigned packages. Check pitch, orientation, mounting and pad identifiers when choosing a footprint.

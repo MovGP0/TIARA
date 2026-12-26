@@ -1,3 +1,4 @@
+mod connectors;
 mod sensors;
 mod transistors;
 

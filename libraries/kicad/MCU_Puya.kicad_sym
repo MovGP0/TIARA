@@ -3,29 +3,33 @@
 	(generator "kicad_symbol_editor")
 	(generator_version "10.0")
 	(symbol "PY32F002AF15P"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 0.65))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -11.43 24.638 0)
+			(at 13.969999999999999 26.67 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "PY32F002AF15P"
-			(at 8.636 24.13 0)
+			(at 13.969999999999999 24.13 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Package_SO:TSSOP-20_4.4x6.5mm_P0.65mm"
@@ -50,7 +54,7 @@
 				)
 			)
 		)
-		(property "Description" "Puya PY32 ARM Cortex-M0 MCU, 20 KB Flash, 3 KB RAM, 24 MHz, 1.7-5.5V, 18 GPIO, TSSOP20"
+		(property "Description" "Puya Arm Cortex-M0+ MCU, 24 MHz, 20 kB flash, 3 kB SRAM, 1.7-5.5 V, 18 GPIO pads, TSSOP-20"
 			(at 0 -40.386 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61,7 +65,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "puya py32 arm cortex-m0"
+		(property "ki_keywords" "Puya PY32 Cortex-M0+ MCU SWD ADC SPI I2C USART"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -72,7 +76,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TSSOP*P0.65mm*"
+		(property "ki_fp_filters" "TSSOP?20_4.4x6.5mm_P0.65mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -98,17 +102,17 @@
 			(pin power_in line
 				(at 0 -25.4 90)
 				(length 2.54)
-				(name "GND"
+				(name "VSS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
@@ -116,38 +120,48 @@
 			(pin bidirectional line
 				(at 15.24 -2.54 180)
 				(length 2.54)
-				(name "PA13/SWD"
+				(name "PA13"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "SWDIO" bidirectional line)
+				(alternate "EVENTOUT" output line)
+				(alternate "USART1_RX" input line)
+				(alternate "SPI1_MISO" bidirectional line)
+				(alternate "TIM1_CH2" bidirectional line)
+				(alternate "MCO" output line)
 			)
 			(pin bidirectional line
 				(at 15.24 -5.08 180)
 				(length 2.54)
-				(name "PA14/SWC"
+				(name "PA14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "SWCLK" input line)
+				(alternate "USART1_TX" output line)
+				(alternate "EVENTOUT" output line)
+				(alternate "MCO" output line)
 			)
 			(pin bidirectional line
 				(at 15.24 -17.78 180)
@@ -155,35 +169,47 @@
 				(name "PB3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "SPI1_SCK" bidirectional line)
+				(alternate "TIM1_CH2" bidirectional line)
+				(alternate "USART1_RTS" output line)
+				(alternate "COMP2_INM" input line)
 			)
 			(pin bidirectional line
 				(at -15.24 2.54 0)
 				(length 2.54)
-				(name "PB6/PF4/BOOT0"
+				(name "PB6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "USART1_TX" output line)
+				(alternate "TIM1_CH3" bidirectional line)
+				(alternate "LPTIM1_ETR" input line)
+				(alternate "I2C_SCL" bidirectional line)
+				(alternate "EVENTOUT" output line)
+				(alternate "COMP2_INP" input line)
+				(alternate "PF4" bidirectional line)
+				(alternate "BOOT0" input line)
 			)
 			(pin bidirectional line
 				(at 15.24 5.08 180)
@@ -191,17 +217,22 @@
 				(name "PA6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "SPI1_MISO" bidirectional line)
+				(alternate "TIM1_BKIN" input line)
+				(alternate "COMP1_OUT" output line)
+				(alternate "USART1_CK" output line)
+				(alternate "ADC_IN6" input line)
 			)
 			(pin bidirectional line
 				(at 15.24 7.62 180)
@@ -209,71 +240,85 @@
 				(name "PA5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "SPI1_SCK" bidirectional line)
+				(alternate "LPTIM1_ETR" input line)
+				(alternate "EVENTOUT" output line)
+				(alternate "MCO" output line)
+				(alternate "ADC_IN5" input line)
 			)
 			(pin bidirectional line
 				(at -15.24 12.7 0)
 				(length 2.54)
-				(name "PF0/OSCIN"
+				(name "PF0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "USART1_RX" input line)
+				(alternate "I2C_SDA" bidirectional line)
+				(alternate "OSC_IN" input line)
 			)
 			(pin bidirectional line
 				(at -15.24 10.16 0)
 				(length 2.54)
-				(name "PF1/OSCOUT"
+				(name "PF1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "USART1_TX" output line)
+				(alternate "SPI1_NSS" bidirectional line)
+				(alternate "I2C_SCL" bidirectional line)
+				(alternate "OSC_OUT" output line)
 			)
 			(pin bidirectional line
 				(at -15.24 7.62 0)
 				(length 2.54)
-				(name "PF2/~{RST}"
+				(name "PF2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "~{NRST}" input line)
+				(alternate "MCO" output line)
 			)
 			(pin bidirectional line
 				(at 15.24 20.32 180)
@@ -281,17 +326,24 @@
 				(name "PA0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "11"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "USART1_CTS" input line)
+				(alternate "COMP1_OUT" output line)
+				(alternate "SPI1_MISO" bidirectional line)
+				(alternate "TIM1_CH3" bidirectional line)
+				(alternate "TIM1_CH1N" output line)
+				(alternate "ADC_IN0" input line)
+				(alternate "COMP1_INM" input line)
 			)
 			(pin bidirectional line
 				(at 15.24 17.78 180)
@@ -299,17 +351,26 @@
 				(name "PA1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "SPI1_SCK" bidirectional line)
+				(alternate "USART1_RTS" output line)
+				(alternate "EVENTOUT" output line)
+				(alternate "SPI1_MOSI" bidirectional line)
+				(alternate "TIM1_CH4" bidirectional line)
+				(alternate "TIM1_CH2N" output line)
+				(alternate "MCO" output line)
+				(alternate "ADC_IN1" input line)
+				(alternate "COMP1_INP" input line)
 			)
 			(pin bidirectional line
 				(at 15.24 15.24 180)
@@ -317,17 +378,24 @@
 				(name "PA2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "13"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "SPI1_MOSI" bidirectional line)
+				(alternate "USART1_TX" output line)
+				(alternate "COMP2_OUT" output line)
+				(alternate "SPI1_SCK" bidirectional line)
+				(alternate "I2C_SDA" bidirectional line)
+				(alternate "ADC_IN2" input line)
+				(alternate "COMP2_INM" input line)
 			)
 			(pin bidirectional line
 				(at 15.24 12.7 180)
@@ -335,17 +403,24 @@
 				(name "PA3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "USART1_RX" input line)
+				(alternate "EVENTOUT" output line)
+				(alternate "SPI1_MOSI" bidirectional line)
+				(alternate "I2C_SCL" bidirectional line)
+				(alternate "TIM1_CH1" bidirectional line)
+				(alternate "ADC_IN3" input line)
+				(alternate "COMP2_INP" input line)
 			)
 			(pin bidirectional line
 				(at 15.24 10.16 180)
@@ -353,17 +428,21 @@
 				(name "PA4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "15"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "SPI1_NSS" bidirectional line)
+				(alternate "USART1_CK" output line)
+				(alternate "EVENTOUT" output line)
+				(alternate "ADC_IN4" input line)
 			)
 			(pin bidirectional line
 				(at 15.24 2.54 180)
@@ -371,17 +450,25 @@
 				(name "PA7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "16"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "SPI1_MOSI" bidirectional line)
+				(alternate "TIM1_CH1N" output line)
+				(alternate "EVENTOUT" output line)
+				(alternate "COMP2_OUT" output line)
+				(alternate "USART1_TX" output line)
+				(alternate "SPI1_MISO" bidirectional line)
+				(alternate "I2C_SDA" bidirectional line)
+				(alternate "ADC_IN7" input line)
 			)
 			(pin bidirectional line
 				(at 15.24 -10.16 180)
@@ -389,17 +476,21 @@
 				(name "PB0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "17"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "SPI1_NSS" bidirectional line)
+				(alternate "TIM1_CH2N" output line)
+				(alternate "EVENTOUT" output line)
+				(alternate "COMP1_OUT" output line)
 			)
 			(pin bidirectional line
 				(at 15.24 -15.24 180)
@@ -407,17 +498,19 @@
 				(name "PB2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "18"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "USART1_RX" input line)
+				(alternate "COMP1_INP" input line)
 			)
 			(pin bidirectional line
 				(at 15.24 -12.7 180)
@@ -425,17 +518,21 @@
 				(name "PB1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "19"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "TIM1_CH3N" output line)
+				(alternate "EVENTOUT" output line)
+				(alternate "COMP1_INM" input line)
+				(alternate "ADC_IN9" input line)
 			)
 			(pin power_in line
 				(at 0 25.4 270)
@@ -443,14 +540,525 @@
 				(name "VCC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "20"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
+						)
+					)
+				)
+			)
+		)
+		(symbol "PY32F002AF15P_1_2"
+			(rectangle
+				(start -12.7 22.86)
+				(end 12.7 -22.86)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "MCU"
+				(at 0 3.8 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(text "Cortex-M0+"
+				(at 0 0.9 0)
+				(effects
+					(font
+						(size 1.04 1.04)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -3 -0.56)
+					(xy 3 -0.56)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "32 bit"
+				(at 0 -2.16 0)
+				(effects
+					(font
+						(size 0.94 0.94)
+					)
+				)
+			)
+			(text "PY32F002A"
+				(at 0 -4.7 0)
+				(effects
+					(font
+						(size 1.02 1.02)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -25.4 90)
+				(length 2.54)
+				(name "VSS"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 15.24 -2.54 180)
+				(length 2.54)
+				(name "PA13"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "SWDIO" bidirectional line)
+				(alternate "EVENTOUT" output line)
+				(alternate "USART1_RX" input line)
+				(alternate "SPI1_MISO" bidirectional line)
+				(alternate "TIM1_CH2" bidirectional line)
+				(alternate "MCO" output line)
+			)
+			(pin bidirectional line
+				(at 15.24 -5.08 180)
+				(length 2.54)
+				(name "PA14"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "SWCLK" input line)
+				(alternate "USART1_TX" output line)
+				(alternate "EVENTOUT" output line)
+				(alternate "MCO" output line)
+			)
+			(pin bidirectional line
+				(at 15.24 -17.78 180)
+				(length 2.54)
+				(name "PB3"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "SPI1_SCK" bidirectional line)
+				(alternate "TIM1_CH2" bidirectional line)
+				(alternate "USART1_RTS" output line)
+				(alternate "COMP2_INM" input line)
+			)
+			(pin bidirectional line
+				(at -15.24 2.54 0)
+				(length 2.54)
+				(name "PB6"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "USART1_TX" output line)
+				(alternate "TIM1_CH3" bidirectional line)
+				(alternate "LPTIM1_ETR" input line)
+				(alternate "I2C_SCL" bidirectional line)
+				(alternate "EVENTOUT" output line)
+				(alternate "COMP2_INP" input line)
+				(alternate "PF4" bidirectional line)
+				(alternate "BOOT0" input line)
+			)
+			(pin bidirectional line
+				(at 15.24 5.08 180)
+				(length 2.54)
+				(name "PA6"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "SPI1_MISO" bidirectional line)
+				(alternate "TIM1_BKIN" input line)
+				(alternate "COMP1_OUT" output line)
+				(alternate "USART1_CK" output line)
+				(alternate "ADC_IN6" input line)
+			)
+			(pin bidirectional line
+				(at 15.24 7.62 180)
+				(length 2.54)
+				(name "PA5"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "SPI1_SCK" bidirectional line)
+				(alternate "LPTIM1_ETR" input line)
+				(alternate "EVENTOUT" output line)
+				(alternate "MCO" output line)
+				(alternate "ADC_IN5" input line)
+			)
+			(pin bidirectional line
+				(at -15.24 12.7 0)
+				(length 2.54)
+				(name "PF0"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "USART1_RX" input line)
+				(alternate "I2C_SDA" bidirectional line)
+				(alternate "OSC_IN" input line)
+			)
+			(pin bidirectional line
+				(at -15.24 10.16 0)
+				(length 2.54)
+				(name "PF1"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "USART1_TX" output line)
+				(alternate "SPI1_NSS" bidirectional line)
+				(alternate "I2C_SCL" bidirectional line)
+				(alternate "OSC_OUT" output line)
+			)
+			(pin bidirectional line
+				(at -15.24 7.62 0)
+				(length 2.54)
+				(name "PF2"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "~{NRST}" input line)
+				(alternate "MCO" output line)
+			)
+			(pin bidirectional line
+				(at 15.24 20.32 180)
+				(length 2.54)
+				(name "PA0"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "USART1_CTS" input line)
+				(alternate "COMP1_OUT" output line)
+				(alternate "SPI1_MISO" bidirectional line)
+				(alternate "TIM1_CH3" bidirectional line)
+				(alternate "TIM1_CH1N" output line)
+				(alternate "ADC_IN0" input line)
+				(alternate "COMP1_INM" input line)
+			)
+			(pin bidirectional line
+				(at 15.24 17.78 180)
+				(length 2.54)
+				(name "PA1"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "SPI1_SCK" bidirectional line)
+				(alternate "USART1_RTS" output line)
+				(alternate "EVENTOUT" output line)
+				(alternate "SPI1_MOSI" bidirectional line)
+				(alternate "TIM1_CH4" bidirectional line)
+				(alternate "TIM1_CH2N" output line)
+				(alternate "MCO" output line)
+				(alternate "ADC_IN1" input line)
+				(alternate "COMP1_INP" input line)
+			)
+			(pin bidirectional line
+				(at 15.24 15.24 180)
+				(length 2.54)
+				(name "PA2"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "SPI1_MOSI" bidirectional line)
+				(alternate "USART1_TX" output line)
+				(alternate "COMP2_OUT" output line)
+				(alternate "SPI1_SCK" bidirectional line)
+				(alternate "I2C_SDA" bidirectional line)
+				(alternate "ADC_IN2" input line)
+				(alternate "COMP2_INM" input line)
+			)
+			(pin bidirectional line
+				(at 15.24 12.7 180)
+				(length 2.54)
+				(name "PA3"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "USART1_RX" input line)
+				(alternate "EVENTOUT" output line)
+				(alternate "SPI1_MOSI" bidirectional line)
+				(alternate "I2C_SCL" bidirectional line)
+				(alternate "TIM1_CH1" bidirectional line)
+				(alternate "ADC_IN3" input line)
+				(alternate "COMP2_INP" input line)
+			)
+			(pin bidirectional line
+				(at 15.24 10.16 180)
+				(length 2.54)
+				(name "PA4"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "SPI1_NSS" bidirectional line)
+				(alternate "USART1_CK" output line)
+				(alternate "EVENTOUT" output line)
+				(alternate "ADC_IN4" input line)
+			)
+			(pin bidirectional line
+				(at 15.24 2.54 180)
+				(length 2.54)
+				(name "PA7"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "SPI1_MOSI" bidirectional line)
+				(alternate "TIM1_CH1N" output line)
+				(alternate "EVENTOUT" output line)
+				(alternate "COMP2_OUT" output line)
+				(alternate "USART1_TX" output line)
+				(alternate "SPI1_MISO" bidirectional line)
+				(alternate "I2C_SDA" bidirectional line)
+				(alternate "ADC_IN7" input line)
+			)
+			(pin bidirectional line
+				(at 15.24 -10.16 180)
+				(length 2.54)
+				(name "PB0"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "17"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "SPI1_NSS" bidirectional line)
+				(alternate "TIM1_CH2N" output line)
+				(alternate "EVENTOUT" output line)
+				(alternate "COMP1_OUT" output line)
+			)
+			(pin bidirectional line
+				(at 15.24 -15.24 180)
+				(length 2.54)
+				(name "PB2"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "18"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "USART1_RX" input line)
+				(alternate "COMP1_INP" input line)
+			)
+			(pin bidirectional line
+				(at 15.24 -12.7 180)
+				(length 2.54)
+				(name "PB1"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "19"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "TIM1_CH3N" output line)
+				(alternate "EVENTOUT" output line)
+				(alternate "COMP1_INM" input line)
+				(alternate "ADC_IN9" input line)
+			)
+			(pin power_in line
+				(at 0 25.4 270)
+				(length 2.54)
+				(name "VCC"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "20"
+					(effects
+						(font
+							(size 0.69 0.69)
 						)
 					)
 				)
@@ -459,29 +1067,33 @@
 		(embedded_fonts no)
 	)
 	(symbol "PY32F002AW15U"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 0.65))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -11.684 13.97 0)
+			(at 13.969999999999999 16.51 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "PY32F002AW15U"
-			(at 12.446 13.97 0)
+			(at 13.969999999999999 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Package_DFN_QFN:WQFN-16-1EP_3x3mm_P0.5mm_EP1.75x1.75mm"
@@ -506,7 +1118,7 @@
 				)
 			)
 		)
-		(property "Description" "32-bit ARM Cortex-M0+ Microcontroller, 20 KB Flash, 3 KB SRAM, 24 MHz, 1.7V - 5.5V, 15 GPIO, WQFN-16"
+		(property "Description" "Puya Arm Cortex-M0+ MCU, 24 MHz, 20 kB flash, 3 kB SRAM, 1.7-5.5 V, 15 GPIO pads, QFN-16 with exposed ground pad"
 			(at 0 -18.034 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -517,7 +1129,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "MCU I2C SPI USART ADC SWD"
+		(property "ki_keywords" "Puya PY32 Cortex-M0+ MCU SWD ADC SPI I2C USART"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -528,7 +1140,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*QFN*3x3mm*P0.5mm*EP1.7*x1.7*"
+		(property "ki_fp_filters" "WQFN?16-1EP_3x3mm_P0.5mm_EP1.75x1.75mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -557,17 +1169,21 @@
 				(name "PB1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "TIM1_CH3N" output line)
+				(alternate "EVENTOUT" output line)
+				(alternate "COMP1_INM" input line)
+				(alternate "ADC_IN9" input line)
 			)
 			(pin bidirectional line
 				(at -15.24 10.16 0)
@@ -575,71 +1191,89 @@
 				(name "PA12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "SPI1_MOSI" bidirectional line)
+				(alternate "USART1_RTS" output line)
+				(alternate "TIM1_ETR" input line)
+				(alternate "EVENTOUT" output line)
+				(alternate "I2C_SDA" bidirectional line)
+				(alternate "COMP2_OUT" output line)
 			)
 			(pin bidirectional line
 				(at -15.24 7.62 0)
 				(length 2.54)
-				(name "PA13/SWD"
+				(name "PA13"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "SWDIO" bidirectional line)
+				(alternate "EVENTOUT" output line)
+				(alternate "USART1_RX" input line)
+				(alternate "SPI1_MISO" bidirectional line)
+				(alternate "TIM1_CH2" bidirectional line)
+				(alternate "MCO" output line)
 			)
 			(pin bidirectional line
 				(at -15.24 5.08 0)
 				(length 2.54)
-				(name "PA14/SWC"
+				(name "PA14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "SWCLK" input line)
+				(alternate "USART1_TX" output line)
+				(alternate "EVENTOUT" output line)
+				(alternate "MCO" output line)
 			)
 			(pin bidirectional line
 				(at -15.24 -7.62 0)
 				(length 2.54)
-				(name "PF2/~{RST}"
+				(name "PF2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "~{NRST}" input line)
+				(alternate "MCO" output line)
 			)
 			(pin bidirectional line
 				(at 15.24 10.16 180)
@@ -647,17 +1281,24 @@
 				(name "PA0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "USART1_CTS" input line)
+				(alternate "COMP1_OUT" output line)
+				(alternate "SPI1_MISO" bidirectional line)
+				(alternate "TIM1_CH3" bidirectional line)
+				(alternate "TIM1_CH1N" output line)
+				(alternate "ADC_IN0" input line)
+				(alternate "COMP1_INM" input line)
 			)
 			(pin bidirectional line
 				(at 15.24 7.62 180)
@@ -665,17 +1306,26 @@
 				(name "PA1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "SPI1_SCK" bidirectional line)
+				(alternate "USART1_RTS" output line)
+				(alternate "EVENTOUT" output line)
+				(alternate "SPI1_MOSI" bidirectional line)
+				(alternate "TIM1_CH4" bidirectional line)
+				(alternate "TIM1_CH2N" output line)
+				(alternate "MCO" output line)
+				(alternate "ADC_IN1" input line)
+				(alternate "COMP1_INP" input line)
 			)
 			(pin bidirectional line
 				(at 15.24 5.08 180)
@@ -683,17 +1333,24 @@
 				(name "PA2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "SPI1_MOSI" bidirectional line)
+				(alternate "USART1_TX" output line)
+				(alternate "COMP2_OUT" output line)
+				(alternate "SPI1_SCK" bidirectional line)
+				(alternate "I2C_SDA" bidirectional line)
+				(alternate "ADC_IN2" input line)
+				(alternate "COMP2_INM" input line)
 			)
 			(pin bidirectional line
 				(at 15.24 2.54 180)
@@ -701,17 +1358,24 @@
 				(name "PA3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "USART1_RX" input line)
+				(alternate "EVENTOUT" output line)
+				(alternate "SPI1_MOSI" bidirectional line)
+				(alternate "I2C_SCL" bidirectional line)
+				(alternate "TIM1_CH1" bidirectional line)
+				(alternate "ADC_IN3" input line)
+				(alternate "COMP2_INP" input line)
 			)
 			(pin bidirectional line
 				(at 15.24 0 180)
@@ -719,17 +1383,21 @@
 				(name "PA4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "SPI1_NSS" bidirectional line)
+				(alternate "USART1_CK" output line)
+				(alternate "EVENTOUT" output line)
+				(alternate "ADC_IN4" input line)
 			)
 			(pin bidirectional line
 				(at 15.24 -2.54 180)
@@ -737,17 +1405,22 @@
 				(name "PA5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "11"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "SPI1_SCK" bidirectional line)
+				(alternate "LPTIM1_ETR" input line)
+				(alternate "EVENTOUT" output line)
+				(alternate "MCO" output line)
+				(alternate "ADC_IN5" input line)
 			)
 			(pin bidirectional line
 				(at 15.24 -5.08 180)
@@ -755,17 +1428,22 @@
 				(name "PA6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "SPI1_MISO" bidirectional line)
+				(alternate "TIM1_BKIN" input line)
+				(alternate "COMP1_OUT" output line)
+				(alternate "USART1_CK" output line)
+				(alternate "ADC_IN6" input line)
 			)
 			(pin bidirectional line
 				(at 15.24 -7.62 180)
@@ -773,17 +1451,25 @@
 				(name "PA7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "13"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "SPI1_MOSI" bidirectional line)
+				(alternate "TIM1_CH1N" output line)
+				(alternate "EVENTOUT" output line)
+				(alternate "COMP2_OUT" output line)
+				(alternate "USART1_TX" output line)
+				(alternate "SPI1_MISO" bidirectional line)
+				(alternate "I2C_SDA" bidirectional line)
+				(alternate "ADC_IN7" input line)
 			)
 			(pin bidirectional line
 				(at -15.24 0 0)
@@ -791,17 +1477,21 @@
 				(name "PB0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "SPI1_NSS" bidirectional line)
+				(alternate "TIM1_CH2N" output line)
+				(alternate "EVENTOUT" output line)
+				(alternate "COMP1_OUT" output line)
 			)
 			(pin power_in line
 				(at 0 15.24 270)
@@ -809,14 +1499,14 @@
 				(name "VCC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "15"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
@@ -827,17 +1517,24 @@
 				(name "PA8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "16"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "USART1_CK" output line)
+				(alternate "TIM1_CH1" bidirectional line)
+				(alternate "MCO" output line)
+				(alternate "EVENTOUT" output line)
+				(alternate "USART1_RX" input line)
+				(alternate "SPI1_MOSI" bidirectional line)
+				(alternate "I2C_SCL" bidirectional line)
 			)
 			(pin power_in line
 				(at 0 -15.24 90)
@@ -845,14 +1542,463 @@
 				(name "VSS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "17"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
+						)
+					)
+				)
+			)
+		)
+		(symbol "PY32F002AW15U_1_2"
+			(rectangle
+				(start -12.7 12.7)
+				(end 12.7 -12.7)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "MCU"
+				(at 0 3.8 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(text "Cortex-M0+"
+				(at 0 0.9 0)
+				(effects
+					(font
+						(size 1.04 1.04)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -3 -0.56)
+					(xy 3 -0.56)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "32 bit"
+				(at 0 -2.16 0)
+				(effects
+					(font
+						(size 0.94 0.94)
+					)
+				)
+			)
+			(text "PY32F002A"
+				(at 0 -4.7 0)
+				(effects
+					(font
+						(size 1.02 1.02)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -15.24 -2.54 0)
+				(length 2.54)
+				(name "PB1"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "TIM1_CH3N" output line)
+				(alternate "EVENTOUT" output line)
+				(alternate "COMP1_INM" input line)
+				(alternate "ADC_IN9" input line)
+			)
+			(pin bidirectional line
+				(at -15.24 10.16 0)
+				(length 2.54)
+				(name "PA12"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "SPI1_MOSI" bidirectional line)
+				(alternate "USART1_RTS" output line)
+				(alternate "TIM1_ETR" input line)
+				(alternate "EVENTOUT" output line)
+				(alternate "I2C_SDA" bidirectional line)
+				(alternate "COMP2_OUT" output line)
+			)
+			(pin bidirectional line
+				(at -15.24 7.62 0)
+				(length 2.54)
+				(name "PA13"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "SWDIO" bidirectional line)
+				(alternate "EVENTOUT" output line)
+				(alternate "USART1_RX" input line)
+				(alternate "SPI1_MISO" bidirectional line)
+				(alternate "TIM1_CH2" bidirectional line)
+				(alternate "MCO" output line)
+			)
+			(pin bidirectional line
+				(at -15.24 5.08 0)
+				(length 2.54)
+				(name "PA14"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "SWCLK" input line)
+				(alternate "USART1_TX" output line)
+				(alternate "EVENTOUT" output line)
+				(alternate "MCO" output line)
+			)
+			(pin bidirectional line
+				(at -15.24 -7.62 0)
+				(length 2.54)
+				(name "PF2"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "~{NRST}" input line)
+				(alternate "MCO" output line)
+			)
+			(pin bidirectional line
+				(at 15.24 10.16 180)
+				(length 2.54)
+				(name "PA0"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "USART1_CTS" input line)
+				(alternate "COMP1_OUT" output line)
+				(alternate "SPI1_MISO" bidirectional line)
+				(alternate "TIM1_CH3" bidirectional line)
+				(alternate "TIM1_CH1N" output line)
+				(alternate "ADC_IN0" input line)
+				(alternate "COMP1_INM" input line)
+			)
+			(pin bidirectional line
+				(at 15.24 7.62 180)
+				(length 2.54)
+				(name "PA1"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "SPI1_SCK" bidirectional line)
+				(alternate "USART1_RTS" output line)
+				(alternate "EVENTOUT" output line)
+				(alternate "SPI1_MOSI" bidirectional line)
+				(alternate "TIM1_CH4" bidirectional line)
+				(alternate "TIM1_CH2N" output line)
+				(alternate "MCO" output line)
+				(alternate "ADC_IN1" input line)
+				(alternate "COMP1_INP" input line)
+			)
+			(pin bidirectional line
+				(at 15.24 5.08 180)
+				(length 2.54)
+				(name "PA2"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "SPI1_MOSI" bidirectional line)
+				(alternate "USART1_TX" output line)
+				(alternate "COMP2_OUT" output line)
+				(alternate "SPI1_SCK" bidirectional line)
+				(alternate "I2C_SDA" bidirectional line)
+				(alternate "ADC_IN2" input line)
+				(alternate "COMP2_INM" input line)
+			)
+			(pin bidirectional line
+				(at 15.24 2.54 180)
+				(length 2.54)
+				(name "PA3"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "USART1_RX" input line)
+				(alternate "EVENTOUT" output line)
+				(alternate "SPI1_MOSI" bidirectional line)
+				(alternate "I2C_SCL" bidirectional line)
+				(alternate "TIM1_CH1" bidirectional line)
+				(alternate "ADC_IN3" input line)
+				(alternate "COMP2_INP" input line)
+			)
+			(pin bidirectional line
+				(at 15.24 0 180)
+				(length 2.54)
+				(name "PA4"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "SPI1_NSS" bidirectional line)
+				(alternate "USART1_CK" output line)
+				(alternate "EVENTOUT" output line)
+				(alternate "ADC_IN4" input line)
+			)
+			(pin bidirectional line
+				(at 15.24 -2.54 180)
+				(length 2.54)
+				(name "PA5"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "SPI1_SCK" bidirectional line)
+				(alternate "LPTIM1_ETR" input line)
+				(alternate "EVENTOUT" output line)
+				(alternate "MCO" output line)
+				(alternate "ADC_IN5" input line)
+			)
+			(pin bidirectional line
+				(at 15.24 -5.08 180)
+				(length 2.54)
+				(name "PA6"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "SPI1_MISO" bidirectional line)
+				(alternate "TIM1_BKIN" input line)
+				(alternate "COMP1_OUT" output line)
+				(alternate "USART1_CK" output line)
+				(alternate "ADC_IN6" input line)
+			)
+			(pin bidirectional line
+				(at 15.24 -7.62 180)
+				(length 2.54)
+				(name "PA7"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "SPI1_MOSI" bidirectional line)
+				(alternate "TIM1_CH1N" output line)
+				(alternate "EVENTOUT" output line)
+				(alternate "COMP2_OUT" output line)
+				(alternate "USART1_TX" output line)
+				(alternate "SPI1_MISO" bidirectional line)
+				(alternate "I2C_SDA" bidirectional line)
+				(alternate "ADC_IN7" input line)
+			)
+			(pin bidirectional line
+				(at -15.24 0 0)
+				(length 2.54)
+				(name "PB0"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "SPI1_NSS" bidirectional line)
+				(alternate "TIM1_CH2N" output line)
+				(alternate "EVENTOUT" output line)
+				(alternate "COMP1_OUT" output line)
+			)
+			(pin power_in line
+				(at 0 15.24 270)
+				(length 2.54)
+				(name "VCC"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 15.24 -10.16 180)
+				(length 2.54)
+				(name "PA8"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "USART1_CK" output line)
+				(alternate "TIM1_CH1" bidirectional line)
+				(alternate "MCO" output line)
+				(alternate "EVENTOUT" output line)
+				(alternate "USART1_RX" input line)
+				(alternate "SPI1_MOSI" bidirectional line)
+				(alternate "I2C_SCL" bidirectional line)
+			)
+			(pin power_in line
+				(at 0 -15.24 90)
+				(length 2.54)
+				(name "VSS"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "17"
+					(effects
+						(font
+							(size 0.69 0.69)
 						)
 					)
 				)

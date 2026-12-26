@@ -18,6 +18,7 @@ mod modules;
 mod motion;
 mod nordic;
 mod optical;
+mod parallax_puya;
 mod pic10;
 mod pic12;
 mod pic24;

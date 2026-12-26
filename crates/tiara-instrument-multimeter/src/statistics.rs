@@ -46,6 +46,7 @@ impl Meter {
         {
             self.statistics.add(value);
         }
+        self.check_stability();
         self.reading()
     }
 }

@@ -15,7 +15,11 @@ function read(settings: MultimeterSettings, channels: Channel[], volts: number, 
     return { type: "value", value: settings.mode === "dcAmperes" ? -0.02 : 0.0012, unit: "A" };
   }
   if (port.type !== "voltage") { throw new Error("Missing tester leads"); }
-  if (settings.mode === "resistance") { return { type: "value", value: ohms, unit: "Ω" }; }
+  if (settings.mode === "resistance" || settings.mode === "continuity")
+  {
+    if (!Number.isFinite(ohms)) { return { type: "open" }; }
+    return { type: "value", value: ohms, unit: "Ω" };
+  }
   if (settings.mode === "acVolts") { return { type: "value", value: 0.5 / Math.SQRT2, unit: "V" }; }
   return { type: "value", value: port.leads[0].type === "ground" ? -volts : volts, unit: "V" };
 }
@@ -25,6 +29,7 @@ async function open(page: Page)
   const saved = new Map<number, { revision: number; settings: MultimeterSettings }>();
   const calls: Action[] = [];
   const bindings = new Map<string, Channel[]>();
+  const samples = new Map<string, number>();
   let volts = 0.75;
   let ohms = 3000;
   let next = 0;
@@ -60,13 +65,15 @@ async function open(page: Page)
       case "addMeter": case "meter":
       {
         const instance = action.type === "addMeter" ? (added = String(++next)) : action.instance;
-        expect(status.mode?.type).toBe(action.settings.mode === "resistance" ? "impedance" : "waveform");
+        const impedance = action.settings.mode === "resistance" || action.settings.mode === "continuity";
+        samples.set(instance, 0);
+        expect(status.mode?.type).toBe(impedance ? "impedance" : "waveform");
         bindings.set(instance, action.channels);
         status.devices = [...status.devices.filter(item => item.instance !== instance), {
           instance, meter: { settings: action.settings, held: false,
             statistics: { paused: false, count: 0, minimum: 0, average: 0, maximum: 0 }, reading: { type: action.channels.length ? "waiting" : "open" } },
           channels: action.channels.map(c => ({ number: c.number,
-            kind: action.settings.mode === "resistance" ? "impedance" : c.port.type, frequencyHz: null, units: [] })),
+            kind: impedance ? "impedance" : c.port.type, frequencyHz: null, units: [] })),
         }];
         break;
       }
@@ -90,6 +97,14 @@ async function open(page: Page)
         {
           if (!meter || meter.held) { continue; }
           const reading = meter.reading = read(meter.settings, bindings.get(instance)!, volts, ohms);
+          meter.continuity = meter.settings.mode === "continuity" && reading.type === "value"
+            ? { connected: ohms <= (meter.settings.continuityOhms ?? 10), testVolts: ohms / 1000 } : undefined;
+          if (meter.settings.readingHold && reading.type === "value")
+          {
+            const count = (samples.get(instance) ?? 0) + 1;
+            samples.set(instance, count);
+            meter.held = count >= 4;
+          }
           const stats = meter.statistics;
           if (stats && !stats.paused && reading.type === "value")
           {
@@ -528,4 +543,66 @@ test("saved sensor segments follow live values and stay local to the selected me
   await pair(1, -0.02, 100);
   await pair(2, -0.004, 0);
   await expect(result).toHaveText("100 %");
+});
+
+test("continuity is inclusive, per meter and retained when reopened", async ({ page }, info) =>
+{
+  const { button, connect, panel, resistance, launch } = await open(page);
+  await button("Cont").click();
+  const threshold = panel(1).getByLabel("Threshold (Ω)");
+  await expect(threshold).toHaveValue("10");
+  const result = (slot = 1) => panel(slot).locator(".vi-screen small");
+  await expect(result()).toHaveText("Disconnected leads");
+  resistance(Infinity);
+  await connect();
+  await expect(result()).toHaveText("Open circuit");
+  for (const ohms of [9, 10, 11])
+  {
+    resistance(ohms);
+    await expect(result()).toHaveText((ohms <= 10 ? "Continuity" : "No continuity") + " · " + ohms + " mV at 1 mA");
+  }
+  await threshold.fill("2001");
+  await threshold.press("Enter");
+  await expect(threshold).toHaveValue("10");
+  await threshold.fill("11");
+  await threshold.press("Enter");
+  await expect(result()).toHaveText("Continuity · 11 mV at 1 mA");
+  await panel(1).screenshot({ path: info.outputPath("continuity.png") });
+  await button("+ Meter").click();
+  await button("Cont", 2).click();
+  await connect(2);
+  await expect(result(2)).toHaveText("No continuity · 11 mV at 1 mA");
+  await expect(result()).toHaveText("Continuity · 11 mV at 1 mA");
+  await button("Close multimeter 2", 2).click();
+  await button("Close multimeter 1").click();
+  await launch();
+  await expect(threshold).toHaveValue("11");
+  await expect(result()).toHaveText("Disconnected leads");
+});
+
+test("Reading Hold captures independently and release restores the DC input", async ({ page }, info) =>
+{
+  const { button, connect, panel, reading, update, calls } = await open(page);
+  const input = panel(1).getByLabel("Input model");
+  await input.selectOption("ideal");
+  await connect();
+  const tolerance = panel(1).getByLabel("Stability");
+  await expect(tolerance).toHaveValue("0.1%");
+  await expect(tolerance.locator("option")).toHaveText(["0.01%", "0.1%", "1%", "10%"]);
+  await tolerance.selectOption("1%");
+  await button("Reading Hold").click();
+  await expect(button("Hold")).toHaveAttribute("aria-pressed", "true");
+  await expect(panel(1)).toContainText("Reading Hold · 10 MΩ");
+  await expect(tolerance).toBeDisabled();
+  expect(calls.some(a => (a.type === "meter" || a.type === "addMeter") && a.settings.readingHold === "1%")).toBeTruthy();
+  await panel(1).screenshot({ path: info.outputPath("reading-hold.png") });
+  await button("+ Meter").click();
+  await connect(2);
+  update(0.5);
+  await expect(reading(2)).toHaveText("500 mV");
+  await expect(reading()).toHaveText("750 mV");
+  await button("Hold").click();
+  await expect(button("Reading Hold")).toHaveAttribute("aria-pressed", "false");
+  await expect(input).toHaveValue("ideal");
+  await expect(reading()).toHaveText("500 mV");
 });

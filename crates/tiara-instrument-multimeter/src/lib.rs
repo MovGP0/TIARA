@@ -6,7 +6,12 @@
 //! bandwidth. The host chooses SI prefixes from the unrounded reading.
 
 pub mod characteristics;
+mod continuity;
+mod reading_hold;
 mod statistics;
+
+pub use continuity::Continuity;
+pub use reading_hold::Tolerance;
 
 pub use statistics::{Statistics, StatisticsControl};
 
@@ -29,6 +34,7 @@ pub enum Mode {
     DcAmperes,
     AcAmperes,
     Resistance,
+    Continuity,
 }
 
 /// Manual DCV band with the high-impedance option selected.
@@ -62,6 +68,18 @@ pub struct Settings {
         skip_serializing_if = "Option::is_none"
     )]
     pub dc_high_range: Option<HighImpedanceRange>,
+    #[serde(
+        default,
+        rename = "continuityOhms",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub continuity_ohms: Option<u16>,
+    #[serde(
+        default,
+        rename = "readingHold",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub reading_hold: Option<Tolerance>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -80,7 +98,7 @@ impl Mode {
         match self {
             Self::DcVolts | Self::AcVolts => Unit::Volts,
             Self::DcAmperes | Self::AcAmperes => Unit::Amperes,
-            Self::Resistance => Unit::Ohms,
+            Self::Resistance | Self::Continuity => Unit::Ohms,
         }
     }
 
@@ -106,6 +124,7 @@ pub struct Meter {
     held: Option<Reading>,
     last_ps: Option<u64>,
     statistics: Statistics,
+    window: reading_hold::Window,
 }
 
 impl Meter {
@@ -113,6 +132,7 @@ impl Meter {
     /// Voltage and resistance use two terminals. Current uses an existing
     /// series branch and adds no shunt across the circuit.
     pub fn new(connection: Connection, settings: Settings) -> Result<Self, String> {
+        settings.validate()?;
         Self::validate_port(&connection, settings.mode)?;
         let mut meter = Self {
             connection,
@@ -121,6 +141,7 @@ impl Meter {
             held: None,
             last_ps: None,
             statistics: Statistics::EMPTY,
+            window: reading_hold::Window::default(),
         };
         meter.reset();
         Ok(meter)
@@ -150,6 +171,7 @@ impl Meter {
     /// The new function must use the current leads. Create a fresh meter
     /// when changing between a series branch and a terminal pair.
     pub fn configure(&mut self, settings: Settings) -> Result<(), String> {
+        settings.validate()?;
         Self::validate_port(&self.connection, settings.mode)?;
         if self.settings != settings {
             self.settings = settings;
@@ -168,6 +190,7 @@ impl Meter {
     const fn clear_display(&mut self) {
         self.held = None;
         self.statistics = Statistics::EMPTY;
+        self.window.reset();
         self.latest = if self.disconnected() {
             Reading::Open
         } else {
@@ -194,6 +217,7 @@ impl Meter {
     /// Continue collecting new measurements while holding a displayed value.
     pub const fn set_hold(&mut self, hold: bool) {
         if !hold {
+            self.window.reset();
             self.held = None;
         } else if self.held.is_none() && matches!(self.latest, Reading::Value { .. }) {
             self.held = Some(self.latest);
@@ -203,10 +227,14 @@ impl Meter {
     /// Include in the acquisition drives for a loaded voltage measurement.
     #[must_use]
     pub fn input_load(&self) -> Option<DcDrive> {
-        if self.settings.ideal || self.disconnected() {
+        // DM3058E Reading Hold forces the 10 MΩ DCV input, even when a
+        // different input model is selected for ordinary measurements.
+        let forced_dc = self.settings.reading_hold.is_some() && self.settings.mode == Mode::DcVolts;
+        if (self.settings.ideal && !forced_dc) || self.disconnected() {
             return None;
         }
         let ohms = match self.settings.mode {
+            Mode::DcVolts if forced_dc => 10e6,
             Mode::DcVolts => match self.settings.dc_high_range {
                 Some(HighImpedanceRange::Millivolts200 | HighImpedanceRange::Volts2) => 20e9,
                 _ => 10e6,
@@ -223,7 +251,7 @@ impl Meter {
     /// # Errors
     /// Only resistance mode may excite an isolated, unpowered network.
     pub fn request(&self) -> Result<ImpedanceTest, String> {
-        if self.settings.mode != Mode::Resistance {
+        if !matches!(self.settings.mode, Mode::Resistance | Mode::Continuity) {
             return Err("Select resistance before testing a network".into());
         }
         Ok(ImpedanceTest {
@@ -241,7 +269,7 @@ impl Meter {
         request: &ImpedanceTest,
         results: &BTreeMap<ChannelId, PortImpedance>,
     ) -> Result<Reading, String> {
-        if self.settings.mode != Mode::Resistance
+        if !matches!(self.settings.mode, Mode::Resistance | Mode::Continuity)
             || request.connection != self.connection
             || request.frequency_hz.is_some()
         {

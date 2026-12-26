@@ -26,7 +26,7 @@ export function voltageMode(mode: Mode)
 
 export function unit(mode: Mode)
 {
-  return voltageMode(mode) ? "V" : mode === "resistance" ? "Ω" : "A";
+  return voltageMode(mode) ? "V" : mode === "resistance" || mode === "continuity" ? "Ω" : "A";
 }
 
 type Result = { error: string } | { value: number; unit: string } | undefined;

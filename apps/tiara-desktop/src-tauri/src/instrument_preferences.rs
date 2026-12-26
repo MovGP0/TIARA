@@ -99,9 +99,10 @@ impl Device {
     fn validate(self, profile: &Profile) -> Result<(), String> {
         match (self, profile) {
             // These devices represent every valid mode and range as enums.
-            (Self::Voltmeter, Profile::Voltmeter(_))
-            | (Self::Ammeter, Profile::Ammeter(_))
-            | (Self::Multimeter, Profile::Multimeter(_)) => Ok(()),
+            (Self::Voltmeter, Profile::Voltmeter(_)) | (Self::Ammeter, Profile::Ammeter(_)) => {
+                Ok(())
+            }
+            (Self::Multimeter, Profile::Multimeter(settings)) => settings.validate(),
             (Self::Impedance, Profile::Impedance(settings)) => {
                 settings.validate().map_err(String::from)
             }

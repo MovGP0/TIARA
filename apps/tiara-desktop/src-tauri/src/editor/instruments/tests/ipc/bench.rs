@@ -243,3 +243,52 @@ fn ipc_multimeter_counts_samples_once_and_pauses_each_register_separately() -> R
     counts(&three, 1, 3);
     Ok(())
 }
+
+#[test]
+fn ipc_multimeter_continuity_verdict_and_stable_dc_load() -> Result<(), String> {
+    let (editor, [_, _, wire]) = super::super::impedance::network()?;
+    let mut workspace = Workspace::default();
+    *workspace.active_mut() = editor;
+    let (client, initial) = start(workspace, "impedance")?;
+    let mut probe = voltage(wire);
+    probe["number"] = json!(1);
+    let bind = |limit| {
+        client.send(&json!({"type":"addMeter","target":target(&initial),
+        "settings":{"mode":"continuity","continuityOhms":limit},"channels":[probe]}))
+    };
+    assert!(bind(2001).is_err());
+    let bound = bind(2000)?;
+    let result = acquire(&client, &bound, &bound["added"])?;
+    near(reading(&result, 0), "Ω", 2000.)?;
+    let verdict = &result["status"]["devices"][0]["meter"]["continuity"];
+    assert_eq!(verdict["connected"], true);
+    let volts = verdict["testVolts"]
+        .as_f64()
+        .ok_or("Missing test voltage")?;
+    assert!((volts - 2.).abs() < 1e-10);
+
+    let mut powered = Workspace::default();
+    powered.new_document(true);
+    let mut terminal = voltage(output(powered.active_mut())?);
+    terminal["number"] = json!(1);
+    let (active, ready) = start(powered, "impedance")?;
+    let meter = add(&active, &ready, &json!([terminal]), "continuity")?;
+    assert!(acquire(&active, &meter, &meter["added"]).is_err());
+    let mut divider = Workspace::default();
+    divider.new_document(true);
+    terminal = voltage(output(divider.active_mut())?);
+    terminal["number"] = json!(1);
+    let (live, status) = start(divider, "waveform")?;
+    let armed = live.send(&json!({"type":"addMeter","target":target(&status),
+        "settings":{"mode":"dcVolts","ideal":true,"readingHold":"0.1%"},"channels":[terminal]}))?;
+    let mut last = armed.clone();
+    for index in 1..=4 {
+        last = acquire(&live, &last, &armed["added"])?;
+        near(reading(&last, 0), "V", 5. * 10e6 / (10e6 + 500.))?;
+        assert_eq!(last["status"]["devices"][0]["meter"]["held"], index == 4);
+    }
+    let released = live.send(&json!({"type":"hold","target":target(&last),
+        "instance":armed["added"],"channel":1,"hold":false}))?;
+    assert_eq!(released["status"]["devices"][0]["meter"]["held"], false);
+    Ok(())
+}

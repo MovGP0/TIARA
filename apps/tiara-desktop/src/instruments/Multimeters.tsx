@@ -18,7 +18,7 @@ import "./multimeter.css";
 type Preferences = Extract<ReturnType<typeof useInstrumentPreferences<"multimeter">>, { settings: MultimeterSettings }>;
 type Mode = MultimeterSettings["mode"];
 const modes: Record<Mode, string> = {
-  dcVolts: "DCV", acVolts: "ACV", dcAmperes: "DCI", acAmperes: "ACI", resistance: "Ω",
+  dcVolts: "DCV", acVolts: "ACV", dcAmperes: "DCI", acAmperes: "ACI", resistance: "Ω", continuity: "Cont",
 };
 
 export function Multimeters({ sheet, focusRequest, onClose }: {
@@ -53,6 +53,8 @@ function Panel({ sheet, prefs, add, slot }: { slot: number; sheet: Snapshot; pre
   const [probes, connect] = useLeads([{ positive: "", reference: "ground" }]);
   const [branch, choose] = useState("");
   const [settings, configure] = useState(prefs.settings);
+  const [armed, arm] = useState(false);
+  const [tolerance, selectTolerance] = useState<NonNullable<MultimeterSettings["readingHold"]>>("0.1%");
   const [paused, pause] = useState(false);
   const [held, hold] = useState(false);
   const [retry, refresh] = useState(0);
@@ -69,7 +71,7 @@ function Panel({ sheet, prefs, add, slot }: { slot: number; sheet: Snapshot; pre
   }
   function change(next: MultimeterSettings)
   {
-    if (next.mode !== mode) { revise(resetReferences(next.mode)); }
+    if (next.mode !== mode) { arm(false); revise(resetReferences(next.mode)); }
     configure(next);
     prefs.save(() => next);
   }
@@ -83,7 +85,8 @@ function Panel({ sheet, prefs, add, slot }: { slot: number; sheet: Snapshot; pre
   if (tracing) { return <CurveTracer session={session} back={() => showTracer(false)} />; }
   return <>
     {paused ? <div className="vi-screen"><Indicator state="stopped" /><output>—</output></div> :
-      <Live slot={slot} refs={refs} revise={revise} channels={channels} settings={settings} circuit={circuit} onHeld={hold} retry={() => refresh(retry + 1)} />}
+      <Live slot={slot} refs={refs} revise={revise} channels={channels} settings={{ ...settings, readingHold: armed ? tolerance : undefined }}
+        disarm={() => arm(false)} circuit={circuit} onHeld={hold} retry={() => refresh(retry + 1)} />}
     <div className="dmm-keys">
       {(Object.keys(modes) as Mode[]).map(next =>
         <PanelKey key={next} pressed={mode === next} disabled={held} onPress={() =>
@@ -92,6 +95,8 @@ function Panel({ sheet, prefs, add, slot }: { slot: number; sheet: Snapshot; pre
           change({ ...settings, mode: next });
         }}>{modes[next]}</PanelKey>)}
     </div>
+    {mode === "continuity" && <Threshold value={settings.continuityOhms ?? 10} disabled={held}
+      save={continuityOhms => change({ ...settings, continuityOhms })} />}
     <fieldset disabled={held} className="dmm-leads">
       {current ? <label>Series ammeter<select value={branch} onChange={event => choose(event.target.value)}>
         <option value="">Disconnected</option>
@@ -99,7 +104,16 @@ function Panel({ sheet, prefs, add, slot }: { slot: number; sheet: Snapshot; pre
       </select></label> :
       <InstrumentLeads nodes={nodes} probes={probes} selected={0} label="HI" reference="LO" change={connect} />}
     </fieldset>
-    {mode === "dcVolts" && !settings.ideal && settings.dcHighRange &&
+    <div className="dmm-footer">
+      <PanelKey pressed={armed} disabled={held || paused} onPress={() => arm(!armed)}>Reading Hold</PanelKey>
+      <label>Stability
+        <select disabled={held} value={tolerance} onChange={event => selectTolerance(event.target.value as typeof tolerance)}>
+          {["0.01%", "0.1%", "1%", "10%"].map(value => <option key={value}>{value}</option>)}
+        </select>
+      </label>
+      <small>{armed ? held ? "Captured · press Hold to release" : "Waiting for 4 stable readings" : "4 readings"}</small>
+    </div>
+    {mode === "dcVolts" && !armed && !settings.ideal && settings.dcHighRange &&
       <div className="dmm-footer">
         <label>DC range
           <select disabled={held} value={settings.dcHighRange}
@@ -115,9 +129,10 @@ function Panel({ sheet, prefs, add, slot }: { slot: number; sheet: Snapshot; pre
           ? "20 GΩ simulated load" : "10 MΩ on this range"}</small>
       </div>}
     <div className="dmm-footer">
-      {current || mode === "resistance"
+      {current || mode === "resistance" || mode === "continuity"
         ? <small>{current ? meter?.error || (meter ? "Series current" : "Choose a schematic ammeter.") :
           "Use an unpowered passive circuit."}</small>
+        : mode === "dcVolts" && armed ? <small>Reading Hold · 10 MΩ</small>
         : mode === "dcVolts" ? <label>Input model
           <select disabled={held} value={settings.ideal ? "ideal" : settings.dcHighRange ? "high" : "realistic"}
             onChange={event =>
@@ -135,23 +150,42 @@ function Panel({ sheet, prefs, add, slot }: { slot: number; sheet: Snapshot; pre
         : <VoltageInput ideal={!!settings.ideal} megohms={1}
           disabled={held} change={ideal => change({ ...settings, ideal })} />}
       {add && <PanelKey onPress={add}>+ Meter</PanelKey>}
-      <PanelKey onPress={() => { hold(false); pause(!paused); }}>{paused ? "Run" : "Stop"}</PanelKey>
+      <PanelKey onPress={() => { hold(false); arm(false); pause(!paused); }}>{paused ? "Run" : "Stop"}</PanelKey>
     </div>
-    <PanelKey disabled={held} onPress={() => showTracer(true)}>Device characteristics</PanelKey>
+    <PanelKey disabled={held} onPress={() => { arm(false); showTracer(true); }}>Device characteristics</PanelKey>
   </>;
+}
+
+function Threshold({ value, disabled, save }: { value: number; disabled: boolean; save: (ohms: number) => void })
+{
+  const [draft, edit] = useState(String(value));
+  return <div className="dmm-footer">
+    <label>Threshold (Ω)
+      <input type="number" min={1} max={2000} step={1} disabled={disabled} value={draft}
+        onChange={event => edit(event.target.value)}
+        onKeyDown={event => { if (event.key === "Enter") { event.currentTarget.blur(); } }}
+        onBlur={event =>
+        {
+          const ohms = event.target.valueAsNumber;
+          if (Number.isInteger(ohms) && ohms >= 1 && ohms <= 2000) { save(ohms); edit(String(ohms)); }
+          else { edit(String(value)); }
+        }} />
+    </label>
+    <small>1 mA · Pass at ≤ {value} Ω<br />Range 1–2000 Ω</small>
+  </div>;
 }
 
 // Manual DC bands allow 20% headroom except the highest. Keep the actual reading visible.
 const dcLimits = { "200mV": 0.24, "2V": 2.4, "20V": 24, "200V": 240, "1000V": 1000 };
 
-function Live({ channels, settings, circuit, onHeld, retry, refs, revise, slot }: {
-  slot: number;
+function Live({ channels, settings, circuit, onHeld, disarm, retry, refs, revise, slot }: {
+  slot: number; disarm: () => void;
   refs: References; revise: (next: References) => void;
   channels: Channel[]; settings: MultimeterSettings; circuit: string; onHeld: (held: boolean) => void; retry: () => void;
 })
 {
   const [error, report] = useState("");
-  const { view, hold, statistics } = useControlledInstrument({ mode: { type: settings.mode === "resistance" ? "impedance" : "waveform" },
+  const { view, hold, statistics } = useControlledInstrument({ mode: { type: settings.mode === "resistance" || settings.mode === "continuity" ? "impedance" : "waveform" },
     meter: { initial: settings, circuit }, channels, frames: 1, stepPs: 1 });
   const meter = view.state === "live" ? view.device.meter : undefined;
   useEffect(() => onHeld(!!meter?.held), [onHeld, meter?.held]);
@@ -168,13 +202,18 @@ function Live({ channels, settings, circuit, onHeld, retry, refs, revise, slot }
         detail={modes[settings.mode] + (ac ? " · AC RMS" : "")} />
       <PanelKey disabled={reading?.type !== "value"} pressed={!!meter?.held} onPress={async () =>
       {
-        try { await hold(1, !meter?.held); report(""); }
+        try { await hold(1, !meter?.held); if (meter?.held) { disarm(); } report(""); }
         catch (why) { report(why instanceof Error ? why.message : String(why)); }
       }}>Hold</PanelKey>
-      {settings.mode === "dcVolts" && !settings.ideal && settings.dcHighRange && reading?.type === "value"
+      {settings.mode === "dcVolts" && !settings.readingHold && !settings.ideal && settings.dcHighRange && reading?.type === "value"
         && Math.abs(reading.value) > dcLimits[settings.dcHighRange] && <small>Above selected range</small>}
       <output>{reading?.type === "value" ? readingText(reading.value, reading.unit) :
         reading?.type === "open" || !channels.length ? "Open" : "—"}</output>
+      {settings.mode === "continuity" && <small aria-live="polite">
+        {!channels.length ? "Disconnected leads" : reading?.type === "open" ? "Open circuit" :
+          meter?.continuity ? (meter.continuity.connected ? "Continuity" : "No continuity") +
+            " · " + readingText(meter.continuity.testVolts, "V") + " at 1 mA" : "Testing…"}
+      </small>}
     </div>
     <MeterMath slot={slot} refs={refs} change={revise} held={!!meter?.held}
       statistics={meter?.statistics} control={async action =>

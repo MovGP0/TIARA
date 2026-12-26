@@ -50,6 +50,7 @@ export type Port =
 export interface Channel { number: number; port: Port }
 export type StatisticsControl = "pause" | "resume" | "clear";
 export interface BenchMeter {
+  continuity?: { connected: boolean; testVolts: number };
   statistics?: { count: number; minimum: number; maximum: number; average: number; paused: boolean } | null;
   settings: MultimeterSettings;
   held: boolean;

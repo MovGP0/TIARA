@@ -22,6 +22,8 @@ pub(super) struct Panel {
     held: bool,
     reading: tiara_instrument_multimeter::Reading,
     statistics: Option<tiara_instrument_multimeter::Statistics>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    continuity: Option<tiara_instrument_multimeter::Continuity>,
 }
 
 impl Bench {
@@ -29,6 +31,7 @@ impl Bench {
     pub(super) fn panel(&self) -> Panel {
         Panel {
             settings: self.settings,
+            continuity: self.meter.as_ref().and_then(Meter::continuity),
             statistics: self.meter.as_ref().map(Meter::statistics),
             held: self.meter.as_ref().is_some_and(Meter::is_held),
             reading: self
@@ -70,11 +73,14 @@ impl Device {
         channels: &[InstrumentChannel],
         settings: Settings,
     ) -> Result<Self, String> {
-        let resistance = settings.mode == Mode::Resistance;
+        settings.validate()?;
+        let resistance = settings.mode.unit() == Unit::Ohms;
         if !matches!(
             (settings.mode, rack.mode),
-            (Mode::Resistance, InstrumentMode::Impedance)
-                | (Mode::DcAmperes | Mode::DcVolts, InstrumentMode::Dc)
+            (
+                Mode::Resistance | Mode::Continuity,
+                InstrumentMode::Impedance
+            ) | (Mode::DcAmperes | Mode::DcVolts, InstrumentMode::Dc)
                 | (
                     Mode::AcAmperes | Mode::DcAmperes | Mode::AcVolts | Mode::DcVolts,
                     InstrumentMode::Waveform

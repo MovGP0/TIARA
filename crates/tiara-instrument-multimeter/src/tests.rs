@@ -329,3 +329,108 @@ fn statistics_track_completed_readings_only_and_ignore_invalid_and_held_samples(
     assert_eq!(meter.statistics().count, 0);
     Ok(())
 }
+
+#[test]
+fn continuity_uses_the_passive_solution_at_one_milliamp() -> Result<(), String> {
+    let settings = Settings {
+        mode: Mode::Continuity,
+        ..Settings::default()
+    };
+    let mut meter = Meter::new(port(1, leads("a", "0"))?, settings)?;
+    let mut strict = Meter::new(
+        port(2, leads("a", "0"))?,
+        Settings {
+            continuity_ohms: Some(9),
+            ..settings
+        },
+    )?;
+    for (resistance, connected) in [(9.0_f64, true), (10., true), (11., false)] {
+        for device in [&mut meter, &mut strict] {
+            let request = device.request()?;
+            let results = CIRCUIT
+                .test_impedances(std::slice::from_ref(&request), |_| {
+                    Ok(deck(&[&format!("R1 a 0 {resistance}")]))
+                })
+                .map_err(|why| format!("{why:?}"))?;
+            device.measurement(&request, &results)?;
+            let verdict = device.continuity().ok_or("Missing continuity verdict")?;
+            let limit = device.settings().continuity_ohms;
+            assert_eq!(
+                verdict.connected,
+                if limit.is_some() {
+                    resistance <= 9.
+                } else {
+                    connected
+                }
+            );
+            assert!(resistance.mul_add(-1e-3, verdict.test_volts).abs() < 1e-12);
+        }
+    }
+    for threshold in [0, 2001] {
+        assert!(
+            meter
+                .configure(Settings {
+                    continuity_ohms: Some(threshold),
+                    ..settings
+                })
+                .is_err()
+        );
+    }
+    let test = meter.request()?;
+    assert!(
+        CIRCUIT
+            .test_impedances(std::slice::from_ref(&test), |_| Ok(deck(&["V1 a 0 1"])))
+            .is_err()
+    );
+    let open = CIRCUIT
+        .test_impedances(std::slice::from_ref(&test), |_| Ok(deck(&["R1 a b 9"])))
+        .map_err(|why| format!("{why:?}"))?;
+    assert_eq!(meter.measurement(&test, &open)?, Reading::Open);
+    assert!(meter.continuity().is_none());
+    Ok(())
+}
+
+#[test]
+fn stable_capture_requires_four_new_samples_and_releases_independently() -> Result<(), String> {
+    let settings = Settings {
+        ideal: true,
+        dc_high_range: Some(HighImpedanceRange::Volts2),
+        reading_hold: Some(Tolerance::default()),
+        ..Settings::default()
+    };
+    let mut meter = Meter::new(port(1, leads("a", "0"))?, settings)?;
+    let other = Meter::new(port(2, leads("a", "0"))?, settings)?;
+    assert_eq!(
+        meter.input_load().map(|d| d.element),
+        Some(DcElement::Ohms(10e6))
+    );
+    for (tick, v) in [(1, 2.), (2, -1.001), (3, -1.), (4, -1.)] {
+        value(meter.publish(tick, v)?, v, Unit::Volts);
+        value(meter.reading(), v, Unit::Volts);
+        assert!(!meter.is_held());
+    }
+    meter.publish(5, -1.)?;
+    assert!(meter.is_held());
+    assert!(!other.is_held());
+    meter.set_hold(false);
+    for tick in 6..10 {
+        meter.publish(tick, 0.)?;
+        assert_eq!(meter.is_held(), tick == 9);
+    }
+    meter.configure(Settings {
+        mode: Mode::AcVolts,
+        ..settings
+    })?;
+    assert!(!meter.is_held());
+    assert!(meter.input_load().is_none());
+    meter.configure(Settings {
+        ideal: false,
+        reading_hold: None,
+        ..settings
+    })?;
+    assert_eq!(
+        meter.input_load().map(|d| d.element),
+        Some(DcElement::Ohms(20e9))
+    );
+    Ok(())
+}

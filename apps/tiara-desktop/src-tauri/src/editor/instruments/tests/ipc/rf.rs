@@ -259,6 +259,53 @@ fn ipc_spectrum_tracking_and_live_rf_agree_on_loaded_filter() -> Result<(), Stri
     Ok(())
 }
 
+#[test]
+fn ipc_spectrum_power_reuses_the_stopped_fft_and_rejects_bad_spacing() -> Result<(), String> {
+    let (client, start, input, output) = fixture(true)?;
+    let generator = rf(&client, &start, &input, Settings::default())?;
+    let on = switch(
+        &client,
+        &generator,
+        &generator["added"],
+        &json!({"output":true}),
+    )?;
+    let added = spectrum(&client, &on, &json!([output]), Spectrum::default())?;
+    let id = &added["added"];
+    let sample = capture(&client, &added, id)?;
+    let control = |state: &Value, request: Value| {
+        client.send(&json!({
+            "type":"spectrum", "target":target(state), "instance":id, "control":{"measure":request}
+        }))
+    };
+    let channel = control(&sample, json!({"kind":"channel","widthHz":200_000}))?;
+    let receiver = &channel["status"]["devices"][1]["spectrum"];
+    assert_eq!(receiver["mode"], "stop");
+    assert_eq!(receiver["measure"]["kind"], "channel");
+    assert_eq!(channel["status"]["lastPs"], sample["status"]["lastPs"]);
+    let expected = -10.0 + gain_db(1e6);
+    let reading = &receiver["measurement"];
+    level(&reading["powerDbm"], expected, 0.1)?;
+    level(
+        &reading["densityDbmHz"],
+        (-10.0_f64).mul_add(200e3_f64.log10(), expected),
+        0.1,
+    )?;
+    let mut request =
+        json!({"kind":"adjacent","widthHz":200_000,"adjacentHz":100_000,"spacingHz":50_000});
+    assert!(control(&channel, request.clone()).is_err());
+    request["spacingHz"] = json!(400_000);
+    let adjacent = control(&channel, request)?;
+    let panel = &adjacent["status"]["devices"][1]["spectrum"];
+    assert_eq!(panel["measurement"]["kind"], "adjacent");
+    level(&panel["measurement"]["powerDbm"], expected, 0.1)?;
+    let occupied = control(&adjacent, json!({"kind":"occupied","percent":99}))?;
+    let reading = &occupied["status"]["devices"][1]["spectrum"]["measurement"];
+    assert_eq!(reading["kind"], "unresolved");
+    let off = control(&occupied, json!({"kind":"off"}))?;
+    assert!(off["status"]["devices"][1]["spectrum"]["measurement"].is_null());
+    Ok(())
+}
+
 // A single 50-ohm termination or a series 50-ohm / shunt 1 nF filter.
 fn fixture(filter: bool) -> Result<(Client, Value, Value, Value), String> {
     let mut workspace = Workspace::default();

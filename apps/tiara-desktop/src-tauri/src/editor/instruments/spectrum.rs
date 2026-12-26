@@ -5,7 +5,7 @@ use super::{
 };
 use serde::{Deserialize, Serialize};
 use tiara_instrument_spectrum_analyzer::{Analyzer, Bandwidth, Limits, Search, Settings, Trace};
-use tiara_instrument_spectrum_analyzer::{Mask, Statistics};
+use tiara_instrument_spectrum_analyzer::{Mask, Measure, Measurement, Statistics};
 
 #[derive(Clone, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -17,6 +17,7 @@ pub enum Control {
     Limits(Limits),
     Search(Search),
     Mask(Mask),
+    Measure(Measure),
     ClearStatistics,
     Run,
     Stop,
@@ -46,6 +47,8 @@ pub(super) struct Panel {
     pair: u8,
     limits: Limits,
     bandwidth: Option<Bandwidth>,
+    measure: Measure,
+    measurement: Option<Measurement>,
 }
 
 impl From<&DeviceState> for Panel {
@@ -67,6 +70,8 @@ impl From<&DeviceState> for Panel {
             statistics: receiver.statistics().clone(),
             pair: receiver.active_pair(),
             limits: receiver.limits(),
+            measure: receiver.measure(),
+            measurement: receiver.measurement(),
             bandwidth: trace
                 .as_ref()
                 .and_then(|t| t.bandwidth(receiver.limits().n_db)),
@@ -151,6 +156,7 @@ impl Editor {
             Control::Limits(limits) => panel.receiver.set_limits(limits)?,
             Control::Search(search) => panel.receiver.search_peak(search)?,
             Control::Mask(mask) => panel.receiver.set_mask(mask)?,
+            Control::Measure(request) => panel.receiver.set_measure(request)?,
             Control::ClearStatistics => panel.receiver.clear_statistics(),
             Control::Run => panel.mode = Mode::Run,
             Control::Single => panel.mode = Mode::Single,

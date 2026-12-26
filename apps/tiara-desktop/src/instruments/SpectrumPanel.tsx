@@ -6,6 +6,7 @@ import { benchPanel, useVoltagePorts, type PanelProps } from "./BenchPanel";
 import { useBench } from "./useBench";
 import type { Bin, Spectrum, SpectrumSettings } from "./spectrumTypes";
 import { SpectrumLimits } from "./SpectrumLimits";
+import { MeasurementBands, MeasurementControls, MeasurementReading } from "./SpectrumMeasurements";
 import "./receiver.css";
 
 const hz = (frequency: number) => readingText(frequency, "Hz");
@@ -34,6 +35,7 @@ function SpectrumPlot({ panel, settings, unit }: { panel?: Spectrum; settings: S
       <span>{trace ? "Resolution " + hz(trace.resolutionHz) : "Awaiting sweep"}</span></div>
     <div className="receiver-grid" role="img" aria-label={trace ? "Peak " + describe(trace.peak, unit) : "No spectrum"}>
       <svg viewBox="0 0 1000 400" preserveAspectRatio="none" aria-hidden="true">
+        {panel && trace && <MeasurementBands panel={panel} start={start} stop={stop} />}
         <polyline points={points} />
         {markers.map((point, i) => <line key={i} x1={x(point)} x2={x(point)} y1={0} y2={400} />)}
       </svg>
@@ -50,6 +52,7 @@ function SpectrumPlot({ panel, settings, unit }: { panel?: Spectrum; settings: S
       <div>Pair {panel?.pair ?? 1} · {panel?.limits?.nDb ?? -3} dB BW {bandwidth
         ? hz(bandwidth.widthHz) + " (" + hz(bandwidth.leftHz) + " – " + hz(bandwidth.rightHz) + ")" : "—"}</div>
     </>}
+    {panel && <MeasurementReading panel={panel} />}
   </div>;
 }
 
@@ -86,9 +89,11 @@ function Receiver({ sheet, prefs }: PanelProps<"spectrum">)
       <SpectrumPlot settings={settings} panel={panel} unit={unit} />
       <fieldset className="receiver-bank" disabled={!panel}>
         <div className="bench-pair">
-          {["Frequency", "Amplitude", "Trace", "Markers", "Limits"].map(item =>
+          {["Frequency", "Amplitude", "Trace", "Markers", "Limits", "Measure"].map(item =>
             <PanelKey key={item} pressed={tab === item} onPress={() => select(item)}>{item}</PanelKey>)}
         </div>
+        {tab === "Measure" && panel && <MeasurementControls key={JSON.stringify(panel.measure)}
+          panel={panel} apply={measure => send({ measure })} />}
         {tab === "Limits" && panel?.mask && <SpectrumLimits key={JSON.stringify(panel.mask)} mask={panel.mask} unit={unit}
           apply={mask => send({ mask })} clear={() => send("clearStatistics")} />}
         {tab === "Frequency" && <>

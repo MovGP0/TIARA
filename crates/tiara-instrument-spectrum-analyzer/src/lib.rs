@@ -13,7 +13,9 @@ use tiara_simulation::{
 
 mod markers;
 mod mask;
+mod measurement;
 pub use mask::{Boundary, Mask, Statistics};
+pub use measurement::{Measure, Measurement};
 mod tracking;
 pub use markers::{Bandwidth, Limits, Search};
 
@@ -247,6 +249,8 @@ pub struct Analyzer {
     markers: markers::Markers,
     mask: Mask,
     statistics: Statistics,
+    measure: Measure,
+    power: Option<measurement::PowerSpectrum>,
 }
 
 impl Analyzer {
@@ -267,6 +271,8 @@ impl Analyzer {
             markers: markers::Markers::default(),
             mask: Mask::default(),
             statistics: Statistics::default(),
+            measure: Measure::Off,
+            power: None,
         })
     }
 
@@ -297,6 +303,7 @@ impl Analyzer {
     pub fn reset(&mut self) {
         self.last_ps = None;
         self.trace = None;
+        self.power = None;
         self.video.clear();
         self.clear_statistics();
     }
@@ -305,6 +312,11 @@ impl Analyzer {
     /// Refuses invalid settings. Moving markers preserves a held spectrum.
     pub fn configure(&mut self, settings: Settings) -> Result<(), String> {
         settings.validate()?;
+        if settings.tracking {
+            self.measure = Measure::Off;
+        } else {
+            self.measure.validate(settings)?;
+        }
         let display = Settings {
             markers_hz: settings.markers_hz,
             reference_dbm: settings.reference_dbm,
@@ -313,6 +325,7 @@ impl Analyzer {
         };
         if settings != display {
             self.trace = None;
+            self.power = None;
             self.video.clear();
             self.clear_statistics();
         } else if let Some(trace) = &mut self.trace {
@@ -370,7 +383,9 @@ impl Analyzer {
             .filter(|bin| (self.settings.start_hz..=self.settings.stop_hz).contains(&bin.frequency))
             .map(|bin| (bin.frequency, bin.rms))
             .collect::<Vec<_>>();
+        let power = measurement::PowerSpectrum::new(&points, self.settings.impedance_ohms);
         self.publish(&points, duration.recip())?;
+        self.power = Some(power);
         self.last_ps = frames.last().map(Frame::at_ps);
         Ok(())
     }

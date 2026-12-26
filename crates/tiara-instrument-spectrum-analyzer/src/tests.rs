@@ -3,6 +3,8 @@ use std::f64::consts::TAU;
 use tiara_circuit::spice_netlist::Netlist;
 use tiara_simulation::instrument::{ChannelId, CircuitId, Clock, InstrumentId};
 
+mod measurement;
+
 const CIRCUIT: CircuitId = CircuitId(4);
 fn port(instance: u64, channel: u16, node: &str) -> Result<Connection, String> {
     CIRCUIT.connect(

@@ -30,6 +30,17 @@ export interface SpectrumTrace
 export interface Boundary { enabled: boolean; points: [number, number][] }
 export interface SpectrumMask { upper: Boundary; lower: Boundary }
 export interface PeakLimits { excursionDb: number; threshold: number; nDb: number }
+export type SpectrumMeasure =
+  | { kind: "off" }
+  | { kind: "channel"; widthHz: number }
+  | { kind: "adjacent"; widthHz: number; adjacentHz: number; spacingHz: number }
+  | { kind: "occupied"; percent: number };
+export type SpectrumMeasurement =
+  | { kind: "channel"; powerDbm: number | null; densityDbmHz: number | null }
+  | { kind: "adjacent"; powerDbm: number | null; lowerDbm: number | null; upperDbm: number | null;
+      lowerDbc: number | null; upperDbc: number | null }
+  | { kind: "occupied"; lowerHz: number; upperHz: number; widthHz: number; errorHz: number }
+  | { kind: "unresolved"; reason: string };
 export interface Spectrum
 {
   mode: "run" | "stop" | "single";
@@ -43,4 +54,6 @@ export interface Spectrum
   pair?: number;
   limits?: PeakLimits;
   bandwidth?: { leftHz: number; rightHz: number; widthHz: number } | null;
+  measure?: SpectrumMeasure;
+  measurement?: SpectrumMeasurement | null;
 }

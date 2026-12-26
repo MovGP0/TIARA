@@ -394,7 +394,7 @@ impl Editor {
             return Err("Multimeter samples require a uniform time interval".into());
         }
         #[cfg(feature = "desktop")]
-        if rack.has_patterns() {
+        if matches!(rack.mode, InstrumentMode::Digital { .. }) && rack.has_patterns() {
             return Err("Sample active pattern outputs on the digital timing worker".into());
         }
         #[cfg(feature = "desktop")]
@@ -477,7 +477,7 @@ impl Rack {
                 continue;
             }
             #[cfg(feature = "desktop")]
-            if device.rf.is_some() || device.network.is_some() {
+            if device.rf.is_some() || device.network.is_some() || device.active_pod() {
                 continue;
             }
             #[cfg(feature = "desktop")]

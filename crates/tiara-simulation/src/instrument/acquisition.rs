@@ -8,6 +8,9 @@ use crate::{
 use std::sync::{Arc, Weak};
 use tiara_circuit::schematic_file::TransientIntegration;
 
+mod stepped;
+pub use stepped::SteppedVoltage;
+
 /// Limit both the number of frames and the total readings sent in one update.
 pub const MAX_BATCH_FRAMES: usize = 1024;
 pub const MAX_BATCH_READINGS: usize = 65_536;
@@ -70,6 +73,8 @@ pub struct AcquisitionJob {
 struct Sampled {
     step_ps: u64,
     first: usize,
+    held: Vec<SteppedVoltage>,
+    stops: Vec<u64>,
     evaluate: Box<dyn Fn(u64) -> Result<Vec<DcDrive>, String> + Send>,
 }
 
@@ -84,7 +89,17 @@ impl std::fmt::Debug for Sampled {
 }
 
 impl Sampled {
+    fn next_tick(&self, previous: u64, target: u64) -> u64 {
+        let next = target.min(previous.saturating_add(self.step_ps));
+        let i = self.stops.partition_point(|tick| *tick <= previous);
+        self.stops.get(i).map_or(next, |&edge| next.min(edge))
+    }
+
     fn update(&self, drives: &mut [DcDrive], tick: u64) -> Result<(), String> {
+        let offset = self.first - self.held.len();
+        for (drive, source) in drives[offset..self.first].iter_mut().zip(&self.held) {
+            drive.element = source.at(tick);
+        }
         let outputs = (self.evaluate)(tick)?;
         let prior = &mut drives[self.first..];
         if prior.len() != outputs.len()
@@ -237,9 +252,26 @@ impl Acquisition {
     pub fn prepare_sampled_batch(
         &mut self,
         ticks: &[u64],
+        drives: Vec<DcDrive>,
+        probes: Vec<Connection>,
+        max_step_ps: u64,
+        evaluate: impl Fn(u64) -> Result<Vec<DcDrive>, String> + Send + 'static,
+    ) -> Result<AcquisitionJob, String> {
+        self.prepare_stepped_batch(ticks, drives, probes, max_step_ps, Vec::new(), evaluate)
+    }
+
+    /// Include switched voltage outputs alongside continuously sampled sources.
+    /// A step is held through the previous picosecond and applied at its edge.
+    ///
+    /// # Errors
+    /// Rejects invalid or oversized schedules and invalid sampled batches.
+    pub fn prepare_stepped_batch(
+        &mut self,
+        ticks: &[u64],
         mut drives: Vec<DcDrive>,
         probes: Vec<Connection>,
         max_step_ps: u64,
+        held: Vec<SteppedVoltage>,
         evaluate: impl Fn(u64) -> Result<Vec<DcDrive>, String> + Send + 'static,
     ) -> Result<AcquisitionJob, String> {
         let options = self
@@ -254,11 +286,14 @@ impl Acquisition {
             return Err("Sampled drive step is below clock resolution".into());
         }
         let start = self.last().map_or(0, Frame::at_ps);
+        let end = *ticks.last().ok_or("Missing instrument ticks")?;
+        let stops = stepped::breakpoints(&held, start, end)?;
         let mut previous = start;
-        let mut steps = 0_u64;
+        let mut budget_used = u64::try_from(stops.len()).map_err(|why| why.to_string())?;
         for &tick in ticks {
-            steps = steps.saturating_add(tick.saturating_sub(previous).div_ceil(step_ps));
-            if steps > MAX_SOURCE_STEPS {
+            budget_used =
+                budget_used.saturating_add(tick.saturating_sub(previous).div_ceil(step_ps));
+            if budget_used > MAX_SOURCE_STEPS {
                 return Err(
                     "Too many waveform steps. Reduce time per division or generator frequency."
                         .into(),
@@ -266,15 +301,22 @@ impl Acquisition {
             }
             previous = tick;
         }
+        let fixed = drives.len();
+        drives.extend(held.iter().map(|source| DcDrive {
+            connection: source.connection.clone(),
+            element: source.at(start),
+        }));
         let first = drives.len();
         drives.extend(evaluate(start)?);
-        if drives.len() == first {
+        if drives.len() == fixed {
             return Err("No active sampled drives".into());
         }
         let mut job = self.prepare_batch(ticks, drives, probes)?;
         job.sampled = Some(Sampled {
             step_ps,
             first,
+            held,
+            stops,
             evaluate: Box::new(evaluate),
         });
         Ok(job)
@@ -481,7 +523,7 @@ impl AcquisitionJob {
                     // even when the first requested sample is later.
                     0
                 } else {
-                    let tick = at_ps.min(previous.saturating_add(sampled.step_ps));
+                    let tick = sampled.next_tick(previous, at_ps);
                     sampled.update(&mut self.drives, tick)?;
                     tick
                 }
@@ -524,6 +566,48 @@ mod tests {
             },
             Port::Terminals([Some(node.into()), Some("0".into())]),
         )
+    }
+
+    #[test]
+    fn held_voltage_uses_hidden_edges_and_does_not_ramp_a_logic_step() -> Result<(), String> {
+        let mut clock = Acquisition::transient(
+            CircuitId(1),
+            Netlist {
+                lines: vec!["R1 in out 1k".into(), "C1 out 0 1u".into()],
+                ..Netlist::default()
+            },
+            None,
+            TransientOptions {
+                initial_state: TransientInitialState::OperatingPoint,
+                integration: None,
+                max_step_seconds: Some(1e-6),
+            },
+        )?;
+        let source = SteppedVoltage {
+            connection: terminal(1, "in")?,
+            levels: vec![
+                (0, Some(0.)),
+                (1_000_000_000, Some(1.)),
+                (2_000_000_000, Some(0.)),
+            ],
+        };
+        let probe = terminal(2, "out")?;
+        let job = clock.prepare_stepped_batch(
+            &[3_000_000_000],
+            vec![],
+            vec![probe.clone()],
+            1_000_000,
+            vec![source],
+            |_| Ok(Vec::new()),
+        )?;
+        let frame = clock.finish(job.execute())?;
+        let Some(Sample::Volts(volts)) = frame.sample(probe.channel()) else {
+            return Err("Missing RC voltage".into());
+        };
+        // Charge for one RC and discharge for one more.
+        let expected = (1. - (-1_f64).exp()) * (-1_f64).exp();
+        assert!((volts - expected).abs() < 0.001, "observed {volts}");
+        Ok(())
     }
 
     #[test]

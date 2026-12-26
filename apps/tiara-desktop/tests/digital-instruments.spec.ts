@@ -109,6 +109,53 @@ test("edit four-state patterns and restore settings without outputs", async ({ p
   await expect(generator.getByRole("button", { name: "Run", exact: true })).toBeDisabled();
 });
 
+test("pod controls link voltage banks only on waveform inputs and enforce RS232 polarity", async ({ page }) =>
+{
+  const { generator, saved, calls } = await open(page);
+  const pod = () => (saved.get("pattern")?.settings as PatternSettings | undefined)?.pod;
+  const entry = async (label: string, value: string) =>
+  {
+    const input = generator.getByLabel(label, { exact: true });
+    await input.fill(value);
+    await input.press("Enter");
+  };
+  const bank = generator.getByLabel("Pod bank");
+  const path = generator.getByLabel("Output path");
+  const digital = generator.getByLabel("Digital level");
+  const output = generator.getByLabel("D0 output");
+  const run = generator.getByRole("button", { name: "Run", exact: true });
+  await expect(bank).toBeDisabled();
+  await path.selectOption("voltage");
+  await expect(bank).toBeEnabled();
+  await expect(output).toHaveValue("");
+  await output.selectOption({ label: "R1 · 1" });
+  await expect.poll(() => calls.some(a => a.type === "update" && a.channels[0]?.port.type === "voltage" &&
+    a.channels[0].port.leads[1].type === "ground")).toBe(true);
+  await digital.selectOption("2.5");
+  await expect.poll(pod).toMatchObject({ digitalV: 2.5, analogV: 2.5 });
+  await digital.selectOption("user");
+  await entry("Digital high (V)", "4.2");
+  await expect.poll(pod).toMatchObject({ digitalV: 4.2, analogV: 4.2 });
+  await entry("Analog high (V)", "4.8");
+  await expect.poll(pod).toMatchObject({ digitalV: 4.8 * 3 / 8, analogV: 4.8 });
+  await digital.selectOption("off");
+  await expect(run).toBeDisabled();
+  await bank.selectOption("analog");
+  await expect(run).toBeEnabled();
+  await generator.getByLabel("Output mode").selectOption("rs232");
+  await expect(bank).toBeDisabled();
+  await expect(digital).toBeDisabled();
+  await expect(generator).toContainText("Idle and 1 are negative");
+  await entry("RS232 magnitude (V)", "4.5");
+  await expect.poll(pod).toMatchObject({ rs232V: 4.5 });
+  await generator.getByLabel("Analog output").uncheck();
+  await expect(run).toBeDisabled();
+  await path.selectOption("digital");
+  await expect(bank).toBeDisabled();
+  await expect(output.locator("option:checked")).toHaveText("Input A");
+  await expect(run).toBeEnabled();
+});
+
 test("pattern memory retains addressed hex words and protocol controls independently of raw lanes", async ({ page }) =>
 {
   const { generator, saved } = await open(page);

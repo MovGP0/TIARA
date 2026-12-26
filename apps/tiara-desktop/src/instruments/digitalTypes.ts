@@ -15,6 +15,19 @@ export type PatternProtocol =
   | { kind: "i2c"; clock: number; data: number; address: number | null; read: boolean }
   | { kind: "parallel"; clock: number; phase: number; msbFirst: boolean; mask: number | null; triState: number };
 export interface PatternMemory { words: Record<number, number>; offset: number; count: number }
+export interface Pod
+{
+  bank: "digital" | "analog";
+  digitalOn: boolean;
+  analogOn: boolean;
+  digitalV: number;
+  analogV: number;
+  rs232V: number;
+}
+
+export const defaultPod: Pod = {
+  bank: "digital", digitalOn: true, analogOn: true, digitalV: 3.3, analogV: 3.3, rs232V: 3.3,
+};
 export type PatternSchedule = { kind: "auto"; intervalSeconds: number } | { kind: "burst"; source: "internal" | "external" | "manual" };
 
 export interface PatternSettings
@@ -26,6 +39,7 @@ export interface PatternSettings
   memory?: PatternMemory;
   protocol?: PatternProtocol;
   schedule?: PatternSchedule;
+  pod?: Pod;
 }
 
 export function activeOutput(settings: PatternSettings, i: number)

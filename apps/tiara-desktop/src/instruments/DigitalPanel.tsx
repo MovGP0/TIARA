@@ -7,7 +7,8 @@ import { Indicator, PanelKey } from "./controls/PanelControls";
 import { Dial } from "./controls/Dial";
 import { readingText } from "./controls/units";
 import { LogicWord, logicMode, useLogicProbes } from "./logicControls";
-import { activeOutput, type Lane } from "./digitalTypes";
+import { activeOutput, defaultPod, type Lane } from "./digitalTypes";
+import { PodControls } from "./PodControls";
 import { LogicAnalyzer } from "./LogicAnalyzer";
 import { maxima, NumberField, PatternProgram } from "./PatternProgram";
 import "./digital-panel.css";
@@ -32,8 +33,10 @@ export function DigitalPanel({ sheet, focusRequest, onClose, device }: {
 
 function PatternGenerator({ sheet, prefs }: { sheet: Snapshot; prefs: Preferences<"pattern"> })
 {
-  const { channels, input } = useLogicProbes(sheet, false, true);
-  const { panel, settings, change, send, error, retry, view } = useBench("pattern", sheet, prefs, logicMode, channels);
+  const [voltage, setVoltage] = useState(false);
+  const { channels, input } = useLogicProbes(sheet, voltage, true);
+  const { panel, settings, change, send, error, retry, view } = useBench("pattern", sheet, prefs,
+    voltage ? { type: "waveform" } : logicMode, channels);
   const [selected, select] = useState(0);
   const [eventTime, setEventTime] = useState(0);
   const lane = settings.lanes[selected];
@@ -42,7 +45,10 @@ function PatternGenerator({ sheet, prefs }: { sheet: Snapshot; prefs: Preference
   const source = schedule.kind === "burst" ? schedule.source : undefined;
   const lanes = protocol.kind === "lanes";
   const targets = view.state === "live" ? view.editableInputs ?? [] : [];
-  const connected = channels.some(c => activeOutput(settings, c.number - 1));
+  const pod = settings.pod ?? defaultPod;
+  const enabled = !voltage || (protocol.kind === "rs232" || pod.bank === "analog" ? pod.analogOn : pod.digitalOn);
+  const connected = enabled && channels.some(c => activeOutput(settings, c.number - 1));
+  const output = (i: number) => input(i, voltage ? undefined : targets);
   function edit(patch: Partial<Lane>)
   {
     void change({ lanes: settings.lanes.map((item, i) => i === selected ? { ...item, ...patch } : item) });
@@ -61,6 +67,11 @@ function PatternGenerator({ sheet, prefs }: { sheet: Snapshot; prefs: Preference
     </div>
     {error && <span role="alert">{error}</span>}
     {view.state === "error" && <PanelKey onPress={retry}>Retry</PanelKey>}
+    <label>Output path<select value={voltage ? "voltage" : "digital"} disabled={!!panel?.running}
+      onChange={event => setVoltage(event.target.value === "voltage")}>
+      <option value="digital">Digital events</option>
+      <option value="voltage">Voltage to ground</option>
+    </select></label>
     <fieldset className="pattern-controls" disabled={!panel}>
     <div className="logic-fields">
       <Dial label={protocol.kind === "rs232" ? "Baud" : "Clock"} unit={protocol.kind === "rs232" ? "Bd" : "Hz"}
@@ -90,7 +101,8 @@ function PatternGenerator({ sheet, prefs }: { sheet: Snapshot; prefs: Preference
     <small>{source ? source === "internal" ? "One cycle at time zero per arm." :
       (panel?.events?.length ?? 0) + (panel?.events?.length === 1 ? " event." : " events.") + " Enter increasing simulation times. Overlapping bursts are refused. Edits and Stop clear events." :
       "0 repeats runs continuously. Interval is idle time between cycles."}</small>
-    <PatternProgram protocol={protocol} settings={settings} input={i => input(i, targets)} selected={selected} change={change} />
+    <PodControls voltage={voltage} pod={pod} serial={protocol.kind === "rs232"} change={pod => change({ pod })} />
+    <PatternProgram protocol={protocol} settings={settings} input={output} selected={selected} change={change} />
     {(lanes || protocol.kind === "parallel") && <>
     <div className="pattern-lanes" aria-label="Digital lanes">
       {settings.lanes.map((item, i) =>
@@ -101,7 +113,7 @@ function PatternGenerator({ sheet, prefs }: { sheet: Snapshot; prefs: Preference
         </PanelKey>)}
     </div>
     <div className="logic-pair">
-      {input(selected, targets)}
+      {output(selected)}
       {lanes && <label>Pattern<select value={lane.kind} disabled={!panel} onChange={e => edit({ kind: e.target.value as Lane["kind"] })}>
         <option value="data">Data</option><option value="clock">Clock</option><option value="counter">Counter</option>
         <option value="low">Low</option><option value="high">High</option>
@@ -118,8 +130,9 @@ function PatternGenerator({ sheet, prefs }: { sheet: Snapshot; prefs: Preference
     </div>
     </>}
     {lanes && <small>One cycle lasts {readingText(settings.length / settings.clockHz, "s")}. X is unknown. Z is high impedance.</small>}
-    {panel && !targets.length && <small>Add a digital pulse source to the circuit to drive a lane.</small>}
-    <small>Simulation limit per capture is 1,000,000 cycles and 1,000,000 edges.</small>
+    {panel && !voltage && !targets.length && <small>Add a digital pulse source to the circuit to drive a lane.</small>}
+    <small>{voltage ? "Voltage mode allows 65,536 integration steps per batch. Burst times are measured from arming." :
+      "Simulation limit per capture is 1,000,000 cycles and 1,000,000 edges."}</small>
     </fieldset>
   </>;
 }

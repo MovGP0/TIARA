@@ -106,7 +106,7 @@ fn odd_offsets_and_final_byte_use_little_endian_word_memory() -> Result<(), Stri
     s.memory.offset = u32::MAX;
     assert!(s.validate().is_err());
     let mut defaults = serde_json::to_value(Settings::default()).map_err(|why| why.to_string())?;
-    for field in ["memory", "schedule", "protocol"] {
+    for field in ["memory", "schedule", "protocol", "pod"] {
         defaults
             .as_object_mut()
             .ok_or("Missing settings")?
@@ -116,6 +116,85 @@ fn odd_offsets_and_final_byte_use_little_endian_word_memory() -> Result<(), Stri
         serde_json::from_value::<Settings>(defaults).map_err(|why| why.to_string())?,
         Settings::default()
     );
+    Ok(())
+}
+
+#[test]
+fn pod_links_voltage_edits_and_releases_disabled_banks() -> Result<(), String> {
+    use crate::{Bank, Pod};
+    let mut pod = Pod::default();
+    for digital_v in [1.4, 1.8, 2.5, 3.3, 4., 4.2] {
+        let old = pod;
+        pod.digital_v = digital_v;
+        pod.link_edit(old);
+        assert_eq!(pod.voltage(Protocol::Lanes, High)?, Some(digital_v));
+        assert_eq!(pod.voltage(Protocol::Lanes, Low)?, Some(0.));
+        assert_eq!(pod.voltage(Protocol::Lanes, Z)?, None);
+        assert_eq!(pod.analog_v.to_bits(), digital_v.to_bits());
+    }
+    let old = pod;
+    pod.analog_v = 4.9;
+    pod.link_edit(old);
+    assert_eq!(pod.voltage(Protocol::Lanes, High)?, Some(4.9 * 3. / 8.));
+    pod.digital_on = false;
+    assert_eq!(pod.voltage(Protocol::Lanes, High)?, None);
+    pod.bank = Bank::Analog;
+    assert_eq!(pod.voltage(Protocol::Lanes, High)?, Some(4.9));
+    assert!(pod.voltage(Protocol::Lanes, PulseLevel::DontCare).is_err());
+    let rs = Protocol::Rs232 {
+        tx: 0,
+        data_bits: 8,
+        parity: Parity::None,
+        stop_halves: 2,
+    };
+    pod.bank = Bank::Digital;
+    pod.rs232_v = 4.5;
+    assert_eq!(pod.voltage(rs, High)?, Some(-4.5));
+    assert_eq!(pod.voltage(rs, Low)?, Some(4.5));
+    pod.analog_on = false;
+    assert_eq!(pod.voltage(rs, Low)?, None);
+    for invalid in [
+        Pod {
+            digital_v: 1.39,
+            ..pod
+        },
+        Pod {
+            analog_v: 4.91,
+            ..pod
+        },
+        Pod {
+            rs232_v: 1.9,
+            ..pod
+        },
+        Pod {
+            digital_v: f64::NAN,
+            ..pod
+        },
+        Pod {
+            digital_v: 3.3,
+            ..pod
+        },
+    ] {
+        assert!(invalid.validate().is_err());
+    }
+    Ok(())
+}
+
+#[test]
+fn voltage_windows_skip_elapsed_repetitions_and_keep_the_held_level() -> Result<(), String> {
+    let settings = Settings {
+        repeats: 0,
+        ..Settings::default()
+    };
+    let mut nets = [None; 18];
+    nets[0] = Some(1);
+    let start = 2_000_001_500_000;
+    let result = settings.scheduled_window(nets, start, 2.000_003, &[])?;
+    let levels: Vec<_> = result[&1]
+        .iter()
+        .map(|edge| (edge.at_ps - start, edge.level))
+        .collect();
+    assert_eq!(levels, [(0, High), (500_000, Low), (1_500_000, High)]);
     Ok(())
 }
 

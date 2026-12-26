@@ -36,7 +36,7 @@ impl Device {
 
     pub(super) fn driving(&self) -> bool {
         #[cfg(feature = "desktop")]
-        if self.rf.as_ref().is_some_and(|source| source.enabled()) {
+        if self.active_pod() || self.rf.as_ref().is_some_and(|source| source.enabled()) {
             return true;
         }
         self.generator
@@ -75,8 +75,12 @@ impl Rack {
             }
             sources.push(source.clone());
         }
+        #[cfg(feature = "desktop")]
+        let held = self.pod_steps(*ticks.last().ok_or("Missing waveform ticks")?)?;
+        #[cfg(not(feature = "desktop"))]
+        let held = Vec::new();
         self.clock_mut()?
-            .prepare_sampled_batch(ticks, drives, probes, step_ps, move |tick| {
+            .prepare_stepped_batch(ticks, drives, probes, step_ps, held, move |tick| {
                 let mut outputs = Vec::new();
                 #[cfg(feature = "desktop")]
                 for source in &carriers {

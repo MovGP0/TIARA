@@ -108,7 +108,7 @@ export function PatternProgram({ settings, protocol: p, change, input, selected 
         <label>Stop bits<select value={p.stopHalves} onChange={e => program({ ...p, stopHalves: Number(e.target.value) })}>
           {[2,3,4].map(n => <option key={n} value={n}>{n/2}</option>)}</select></label>
       </div>
-      <small>Logic TX idles high for one bit before start. Low bits first. Bipolar line voltages are unavailable.</small>
+      <small>Logic TX idles high for one bit before start. Low bits first.</small>
     </>}
     {(p.kind === "spi" || p.kind === "i2c") && <div className="logic-pair">
       <Line name="Clock lane" value={p.clock} used={p.kind === "spi" ? [p.data,p.cs] : [p.data]} change={clock => program({ ...p, clock })} />{input(p.clock)}

@@ -9,7 +9,9 @@ export const logicMode = { type: "digital", endSeconds: 1e-6, ideal: true } as c
 export function useLogicProbes(sheet: Snapshot, voltage = false, clocks = false)
 {
   const nodes = useMemo(() => connections(sheet), [sheet]);
-  const [patch, connect] = useState<(Terminal | undefined)[]>(() => Array(clocks ? 18 : 16).fill(undefined));
+  const [logicPatch, connectLogic] = useState<(Terminal | undefined)[]>(() => Array(clocks ? 18 : 16).fill(undefined));
+  const [voltagePatch, connectVoltage] = useState<(Terminal | undefined)[]>(() => Array(18).fill(undefined));
+  const [patch, connect] = clocks && voltage ? [voltagePatch, connectVoltage] as const : [logicPatch, connectLogic] as const;
   const unit = useUnit();
   const leads = [...patch];
   unit?.part.pins.forEach(({ name }, index) =>
@@ -33,7 +35,7 @@ export function useLogicProbes(sheet: Snapshot, voltage = false, clocks = false)
     const choices = targets ?? [...nodes.values()].filter(node => node.terminal.type !== "ground")
       .map(node => ({ terminal: node.terminal, name: node.label }));
     const current = JSON.stringify(leads[index]) ?? "";
-    return <label>{label} {targets ? "output" : "probe"}
+    return <label>{label} {targets || clocks ? "output" : "probe"}
       <select value={current} onChange={event =>
       {
         const terminal = choices.find(item => JSON.stringify(item.terminal) === event.target.value)?.terminal;

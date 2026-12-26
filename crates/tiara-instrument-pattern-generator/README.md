@@ -57,7 +57,7 @@ applies the protocol limit to the number of bytes transmitted.
   before the first low start bit. Each frame sends the low 5–8 bits of its
   byte, least significant first. Parity covers only transmitted bits. Stop
   lasts 1, 1.5 or 2 bits at high level. There is no additional inter-frame
-  gap. This model does not generate bipolar RS232 voltages.
+  gap. The voltage path applies the bipolar output levels described below.
 - **SPI** uses distinct clock, data and chip-select lines. CPOL selects
   the idle clock state. CPHA 0 samples on the leading edge and CPHA 1 on
   the trailing edge. The default is MSB first. LSB first is a simulation
@@ -75,6 +75,47 @@ applies the protocol limit to the number of bytes transmitted.
   A mask always reads the selected bit of word 0, then word 1 and so on,
   regardless of data offset or order. A set bit releases every line marked
   for tri-state output for that word.
+
+## Pod voltage output
+
+**Digital events** targets editable logic inputs and keeps X and Z as
+separate states. Voltage controls are unavailable on this path. Stop the
+generator before changing the output path.
+
+On a circuit supported by the transient solver, select **Voltage to ground**.
+Choose an output node, select a pod bank and press **Run** or **Arm**.
+Standalone voltage and logic patch leads are independent. Placed generators
+use their existing connected pins. Use a scope, voltmeter or the logic
+analyzer's voltage input on the same circuit to advance and observe the
+waveform. All devices on the shared session must use compatible modes.
+
+The [DG5000 channel controls, pp. 10-36–38](https://www.rigol.com/dam/global/downloads/brochures/en/user-manual/waveform-generators/DG5000_UserGuide_EN.pdf#page=186)
+set the following ranges.
+
+- **Digital** offers 1.8, 2.5, 3.3 and 4.0 V, a user level of 1.4–4.2 V,
+  or Off. Editing the digital high also sets the analog high.
+- **Analog** offers 1.4–4.9 V and an independent output switch. Setting
+  analog high above 4.2 V changes digital high to three eighths of that
+  value. TIARA follows the front-panel limit of 4.9 V. [Appendix C](https://www.rigol.com/dam/global/downloads/brochures/en/user-manual/waveform-generators/DG5000_UserGuide_EN.pdf#page=220)
+  lists a conflicting 9.4 V maximum.
+- **RS232** uses the analog bank only. Select a magnitude of 2.0–4.5 V.
+  Logic 1, idle and stop use the negative voltage. Logic 0 and start
+  use the positive voltage.
+
+TIARA models a single bank of ideal ground-referenced outputs per generator.
+For lane, SPI, I²C and parallel patterns, low drives 0 V and high drives
+the selected voltage. Z releases the branch with zero current. Provide a
+return path or pull resistor for a floating input. An active X has no
+defined voltage, so the generator refuses to arm. Turning off the selected
+bank stops the output. Avoid connecting two voltage sources to the same
+node. The model omits output impedance, current limits and hardware rise
+times.
+
+Voltage playback starts at the current waveform clock when armed or edited.
+Burst times are relative to that instant. An event in the elapsed interval
+is refused. Internal steps preserve both sides of each voltage edge, including
+edges between displayed samples. A batch allows up to 65,536 integration
+steps. Reduce the observation window or source frequency for longer patterns.
 
 ## Timing
 

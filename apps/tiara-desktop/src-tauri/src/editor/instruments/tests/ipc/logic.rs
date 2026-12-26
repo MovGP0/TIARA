@@ -3,6 +3,75 @@ use tiara_instrument_logic_analyzer::Settings as Analyzer;
 use tiara_instrument_pattern_generator::Settings;
 
 #[test]
+fn ipc_pattern_pod_drives_and_releases_a_connected_voltage_divider() -> Result<(), String> {
+    use tiara_instrument_pattern_generator::{Parity, Protocol};
+    let mut workspace = Workspace::default();
+    let owner = workspace.new_document(true).interactive_owner;
+    let mut lead = voltage(output(workspace.active_mut())?);
+    lead["number"] = json!(1);
+    let client = Client::new(workspace, ComponentLibrary::at(None))?;
+    let start = client.start(&owner, &json!({"type":"waveform"}))?;
+    let probe = client.send(&json!({"type":"add","target":target(&start),"channels":[lead]}))?;
+    let mut settings = Settings::default();
+    settings.lanes[0].bits = "01XZ".into();
+    let panel = add_pattern(&client, &probe, &json!([lead]), &settings)?;
+    let id = &panel["added"];
+    let control = |status: &Value, command: Value| {
+        client.send(
+            &json!({"type":"pattern","target":target(status),"instance":id,"control":command}),
+        )
+    };
+    assert!(run(&client, &panel, id).is_err());
+    settings.lanes[0].bits = "01Z1".into();
+    settings.pod.digital_v = 2.5;
+    let edited = control(&panel, json!({"settings":settings}))?;
+    assert_eq!(
+        edited["status"]["devices"][1]["pattern"]["settings"]["pod"]["analogV"],
+        2.5
+    );
+    let running = run(&client, &edited, id)?;
+    let other = add_pattern(&client, &running, &json!([lead]), &settings)?;
+    assert!(run(&client, &other, &other["added"]).is_err());
+    let check = |status: &Value, ticks: &[u64], expected: &[f64]| -> Result<(), String> {
+        let reply = client.send(&json!({"type":"read","target":target(status),"ticks":ticks}))?;
+        for (i, &v) in expected.iter().enumerate() {
+            let actual = reply["frames"][i]["readings"]
+                .as_array()
+                .and_then(|readings| readings.iter().find(|r| r["instance"] == probe["added"]))
+                .and_then(|reading| reading["volts"].as_f64())
+                .ok_or("Missing independent voltage probe")?;
+            assert!(
+                (actual - v).abs() < 1e-8,
+                "tick {}: {actual} vs {v}",
+                ticks[i]
+            );
+        }
+        Ok(())
+    };
+    check(
+        &other,
+        &[0, 999_999, 1_000_000, 2_000_000, 3_000_000],
+        &[0., 0., 2.5, 5., 2.5],
+    )?;
+    let stopped = control(&other, json!("stop"))?;
+    check(&stopped, &[3_000_001], &[5.])?;
+    settings.protocol = Protocol::Rs232 {
+        tx: 0,
+        data_bits: 8,
+        parity: Parity::None,
+        stop_halves: 2,
+    };
+    settings.pod.rs232_v = 4.;
+    let serial = control(&stopped, json!({"settings":settings}))?;
+    let live = run(&client, &serial, id)?;
+    check(&live, &[3_000_002, 4_000_001], &[-4., 4.])?;
+    let disconnected = client
+        .send(&json!({"type":"update","target":target(&live),"instance":id,"channels":[]}))?;
+    check(&disconnected, &[4_000_002], &[5.])?;
+    Ok(())
+}
+
+#[test]
 fn ipc_pattern_bursts_are_armed_per_generator_and_keep_data_and_clock_wiring() -> Result<(), String>
 {
     use tiara_instrument_pattern_generator::{Protocol, Schedule, Trigger};

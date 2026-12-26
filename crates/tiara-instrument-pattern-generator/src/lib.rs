@@ -7,9 +7,11 @@
 use serde::{Deserialize, Serialize};
 use tiara_simulation::digital_solver::timing::PulseLevel;
 
+mod pod;
 mod program;
 mod schedule;
 mod waveform;
+pub use pod::{Bank, Pod};
 pub use program::{Memory, Parity, Protocol};
 pub use schedule::{Schedule, Trigger};
 
@@ -52,6 +54,8 @@ pub struct Settings {
     pub protocol: Protocol,
     #[serde(default)]
     pub schedule: Schedule,
+    #[serde(default)]
+    pub pod: Pod,
 }
 
 impl Default for Settings {
@@ -63,6 +67,7 @@ impl Default for Settings {
             memory: Memory::default(),
             protocol: Protocol::Lanes,
             schedule: Schedule::default(),
+            pod: Pod::default(),
             lanes: std::array::from_fn(|i| Lane {
                 enabled: i < 2,
                 kind: Kind::Data,
@@ -112,6 +117,7 @@ impl Settings {
     pub fn validate(&self) -> Result<(), String> {
         self.protocol.validate(self.clock_hz, &self.memory)?;
         self.schedule.validate()?;
+        self.pod.validate()?;
         if !(1..=4096).contains(&self.length) {
             return Err("Pattern length must be 1–4096 steps".into());
         }

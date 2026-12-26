@@ -19,6 +19,7 @@ use tiara_simulation::{
 
 type Nets = [Option<u32>; 16];
 pub(super) mod analyzer;
+mod pod;
 
 #[derive(Debug, Clone, Serialize)]
 pub(super) struct Input {
@@ -108,6 +109,10 @@ pub(super) struct Pattern {
     events: Vec<f64>,
     #[serde(skip)]
     nets: [Option<u32>; 18],
+    #[serde(skip)]
+    voltage: bool,
+    #[serde(skip)]
+    origin_ps: u64,
 }
 
 #[derive(Deserialize)]
@@ -138,19 +143,27 @@ impl Device {
         rack: &Rack,
         settings: Box<Settings>,
     ) -> Result<(), String> {
-        let circuit = rack.logic()?;
         settings.validate()?;
-        let nets = self.logic_nets()?;
-        for &net in nets.iter().flatten() {
-            if !circuit.inputs.iter().any(|i| i.net == net) {
-                return Err(format!("N{net} is not an editable pulse input"));
+        let voltage = matches!(rack.mode, InstrumentMode::Waveform);
+        let nets = if voltage {
+            self.pod_channels()?
+        } else {
+            let circuit = rack.logic()?;
+            let nets = self.logic_nets()?;
+            for &net in nets.iter().flatten() {
+                if !circuit.inputs.iter().any(|i| i.net == net) {
+                    return Err(format!("N{net} is not an editable pulse input"));
+                }
             }
-        }
+            nets
+        };
         self.pattern = Some(Box::new(Pattern {
             settings,
             running: false,
             events: Vec::new(),
             nets,
+            voltage,
+            origin_ps: 0,
         }));
         Ok(())
     }
@@ -180,6 +193,7 @@ impl Editor {
             .ok_or("Unknown pattern generator")?;
         if !matches!(control, Control::Trigger { .. }) {
             pattern.events.clear();
+            pattern.origin_ps = rack.waveform_ps();
         }
         match control {
             Control::Trigger { source, seconds } => {
@@ -192,16 +206,31 @@ impl Editor {
                 pattern
                     .settings
                     .check_event(source, pattern.events.last().copied(), seconds)?;
+                if pattern.voltage
+                    && timing::picoseconds(seconds)?
+                        < rack.waveform_ps().saturating_sub(pattern.origin_ps)
+                {
+                    return Err(
+                        "The voltage clock has passed that event. Rearm or enter a later time"
+                            .into(),
+                    );
+                }
                 pattern.events.push(seconds);
             }
-            Control::Settings(settings) => {
+            Control::Settings(mut settings) => {
+                settings.pod.link_edit(pattern.settings.pod);
                 settings.validate()?;
+                if pattern.voltage && !settings.pod.enabled(settings.protocol) {
+                    pattern.running = false;
+                }
                 pattern.settings = settings;
             }
             Control::Run => pattern.running = true,
             Control::Stop | Control::Reset => pattern.running = false,
         }
-        if pattern.running {
+        if pattern.running && pattern.voltage {
+            rack.check_pod(id, &pattern)?;
+        } else if pattern.running {
             let mut used = std::collections::BTreeSet::new();
             for (_, d) in rack.devices.iter().filter(|(other, _)| **other != id) {
                 if let Some(other) = d.pattern.as_ref().filter(|p| p.running) {
@@ -221,6 +250,10 @@ impl Editor {
             .get_mut(&id)
             .ok_or("Unknown pattern generator")?
             .pattern = Some(pattern);
+        if matches!(rack.mode, InstrumentMode::Waveform) {
+            rack.restart_live_scopes();
+            rack.cancel()?;
+        }
         rack.reset_logic();
         self.instrument_revision = self.instrument_revision.wrapping_add(1);
         Ok(())

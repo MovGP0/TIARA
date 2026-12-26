@@ -15,7 +15,7 @@ mod acquisition;
 pub mod can;
 pub use acquisition::{
     Acquisition, AcquisitionJob, AcquisitionReply, MAX_BATCH_FRAMES, MAX_BATCH_READINGS,
-    TransientOptions,
+    SteppedVoltage, TransientOptions,
 };
 mod impedance;
 pub use impedance::{ImpedanceError, ImpedanceTest};

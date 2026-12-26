@@ -125,16 +125,33 @@ impl Settings {
         end_seconds: f64,
         events: &[f64],
     ) -> Result<Waveforms, String> {
+        self.scheduled_window(nets, 0, end_seconds, events)
+    }
+
+    /// Drive only the visible interval of a continuing acquisition. Each lane
+    /// starts with the level held at the first requested picosecond.
+    ///
+    /// # Errors
+    /// Rejects invalid windows and the same conditions as [`Self::scheduled`].
+    pub fn scheduled_window(
+        &self,
+        nets: [Option<u32>; 18],
+        start_ps: u64,
+        end_seconds: f64,
+        events: &[f64],
+    ) -> Result<Waveforms, String> {
         self.validate()?;
-        picoseconds(end_seconds)?;
+        if start_ps > picoseconds(end_seconds)? {
+            return Err("Pattern window ends before it starts".into());
+        }
         let mut lines = Waveforms::new();
         let mut remaining = LIMIT;
         let (count, interval) = match self.schedule {
             Schedule::Auto { interval_seconds } if events.is_empty() => (
                 if self.repeats == 0 {
-                    u32::MAX
+                    tiara_simulation::instrument::LAST_TICK
                 } else {
-                    u32::from(self.repeats)
+                    u64::from(self.repeats)
                 },
                 interval_seconds,
             ),
@@ -148,7 +165,7 @@ impl Settings {
                     previous = Some(at);
                 }
                 (
-                    u32::try_from(events.len()).map_err(|why| why.to_string())?,
+                    u64::try_from(events.len()).map_err(|why| why.to_string())?,
                     0.0,
                 )
             }
@@ -157,12 +174,16 @@ impl Settings {
         let cycle = Cycle::build(self);
         let duration = self.duration();
         let ticks = self.protocol.ticks(self);
-        let start = |i: u32| {
-            events
-                .get(i as usize)
+        // The simulation clock and all cycle counts are bounded by 2^53−1.
+        #[allow(clippy::cast_precision_loss)]
+        let start = |i: u64| {
+            usize::try_from(i)
+                .ok()
+                .and_then(|n| events.get(n))
                 .copied()
-                .unwrap_or_else(|| f64::from(i) * (duration + interval))
+                .unwrap_or(i as f64 * (duration + interval))
         };
+        let first = first_cycle(start_ps, count, start);
         for (index, net) in nets.into_iter().enumerate() {
             let Some(net) = net.filter(|_| self.drives(index)) else {
                 continue;
@@ -171,12 +192,12 @@ impl Settings {
             let mut edges = Vec::new();
             let mut emit = |at, level| append(&mut edges, at, level, end_seconds, &mut remaining);
             let mut idle = Some(0.0);
-            for i in 0..count {
+            for i in first..count {
                 let base = start(i);
                 if base > end_seconds + 0.5e-12 {
                     break;
                 }
-                if i >= (4 * LIMIT).div_ceil(ticks) {
+                if i - first >= u64::from((4 * LIMIT).div_ceil(ticks)) {
                     return Err("Pattern exceeds 1,000,000 simulated cycles".into());
                 }
                 if let Some(at) = idle.take()
@@ -197,10 +218,33 @@ impl Settings {
             if let Some(at) = idle {
                 emit(at, track.idle)?;
             }
+            if start_ps > 0 {
+                let held = edges.partition_point(|edge| edge.at_ps <= start_ps);
+                edges.drain(..held.saturating_sub(1));
+                if let Some(edge) = edges.first_mut() {
+                    edge.at_ps = start_ps;
+                }
+            }
             if lines.insert(net, edges).is_some() {
                 return Err(format!("Multiple pattern outputs drive N{net}"));
             }
         }
         Ok(lines)
     }
+}
+
+fn first_cycle(start_ps: u64, count: u64, start: impl Fn(u64) -> f64) -> u64 {
+    if start_ps == 0 {
+        return 0;
+    }
+    let (mut lo, mut hi) = (0, count);
+    while lo < hi {
+        let mid = lo.midpoint(hi);
+        if picoseconds(start(mid)).is_ok_and(|at| at <= start_ps) {
+            lo = mid + 1;
+        } else {
+            hi = mid;
+        }
+    }
+    lo.saturating_sub(1)
 }

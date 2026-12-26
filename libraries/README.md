@@ -1071,3 +1071,12 @@ On 2026-12-26 TIARA updated 10 drivers, 2 optical modules and 15 gas sensors. Bo
 - MQ-6 now groups pads 1 and 3 together and pads 4 and 6 together. Move wires from the two lower electrode positions to the matching upper terminals. Pads 2 and 5 are the heater.
 - AFBR-2624Z exposes pin 4 for signal ground. AFBR-1624Z has no physical pin 2. CCS811 follows the CCS811B revision 3 pinout with pad 8 unused. Check the revision before replacing older parts wired to AUX.
 - DRV8860 uses a rising-edge latch and needs a pull-up on DOUT. DRV8860_PWPR and TPL9201_TSSOP have package filters but no default footprint. Check the thermal pad and mask opening against the TI package drawing before assigning a footprint.
+
+### RF mixers, NFC and RFID
+
+On 2026-12-26 TIARA updated 19 KiCad entries across RF_Mixer, RF_NFC and RF_RFID. Existing active terminals keep their positions in both styles. The alternate drawings use frequency conversion, modulation and data flow marks. Review these differences when updating a schematic.
+
+- HMC213B pad 4 is available for an optional ground connection. HMC213A retains its hidden NC. HTRC11001T now includes the unused pad 11.
+- ADL5801 needs manual footprint selection. [Analog Devices](https://www.analog.com/media/en/technical-documentation/data-sheets/ADL5801.pdf#page=40) specifies CP-24-8. The previous default referenced CP-24-3. Check bias paths for the open-collector mixer outputs.
+- On ST25R3911B, connect exposed pad 33 to VSS on the board. On ST25DV, leave the exposed pad floating. The eight-pin tag uses an open-drain interrupt. The twelve-pin version uses a CMOS interrupt with its own VDCG supply.
+- ST25DV16K-IER8C3 and ST25DV64K-IER8C3 remain available for existing designs without footprint assignments. [ST Table 261](https://www.st.com/resource/en/datasheet/st25dv04k.pdf#page=153) limits the C package to ST25DV04K. Check the actual order code and pinout before replacing either entry.

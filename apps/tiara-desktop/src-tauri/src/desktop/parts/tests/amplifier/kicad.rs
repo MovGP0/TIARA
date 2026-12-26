@@ -1,5 +1,6 @@
 mod connectors;
 mod drivers;
+mod radio;
 mod sensors;
 mod transistors;
 
@@ -110,6 +111,19 @@ fn check_libraries<const N: usize>(
 // plastic DIP and LM6321H metal can have different supply and signal pads.
 fn connected_pads(name: &str, unit: u16) -> &'static [&'static [&'static str]] {
     match (name, unit) {
+        ("AD831AP", 1) => &[&["4", "13"]],
+        ("ADE-6" | "ADEX-10", 1) => &[&["1", "4", "5"]],
+        ("ADL5801", 1) => &[
+            &["1", "2", "5", "6", "8", "12", "14", "17", "19", "23", "25"],
+            &["7", "24"],
+        ],
+        ("ADL5802", 1) => &[
+            &["1", "2", "5", "8", "11", "14", "17", "18", "21", "25"],
+            &["6", "13", "24"],
+        ],
+        ("HMC213A" | "HMC213B", 1) => &[&["1", "3", "6", "8"]],
+        ("PN5321A3HN_C1xx", 1) => &[&["11", "41"]],
+        ("PN5120A0HN1", 1) => &[&["10", "14"]],
         ("DRV2510-Q1", 1) => &[&["1", "9", "16", "17"]],
         ("MAX1968xUI" | "MAX1969xUI", 1) => &[
             &["2", "29"],

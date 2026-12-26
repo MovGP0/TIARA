@@ -4,7 +4,7 @@ use tiara_circuit::schematic_document::Document;
 use tiara_format_ports::{ExportMapper, ImportMapper};
 
 const MAGIC: &str = "TIARA macro";
-const VERSION: u32 = 33;
+const VERSION: u32 = 36;
 
 mod digital;
 
@@ -36,7 +36,7 @@ impl ImportMapper<Record, Macro> for Mapper {
         circuit
             .validate_macro_interfaces()
             .map_err(|_| Error::NotAMacro)?;
-        let required = document_version(&circuit);
+        let required = document_version(&circuit).max(digital_version);
         if !tiara_circuit::library_symbol::valid(&circuit)
             || !circuit.valid_virtual_labels()
             || (required >= 10 && record.version < required)

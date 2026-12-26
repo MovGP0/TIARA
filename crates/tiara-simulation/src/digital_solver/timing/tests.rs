@@ -748,6 +748,11 @@ fn storage_catalogue_confirms_edge_polarity_and_both_delays() {
         ("SN74LS74", rising, propagation(Sn74ls74)),
         ("SN74HC74", rising, propagation(Sn74hc74)),
         ("SN74LS112", &b"\x07Falling"[..], LS112_DELAY),
+        (
+            "SN74HC112",
+            &b"\x07Falling"[..],
+            super::storage::HC112_DELAY,
+        ),
     ] {
         let mut found = false;
         for entry in cat.windows(26).filter(|e| {
@@ -867,6 +872,95 @@ fn jk_storage_matches_an_enumerated_truth_table_on_falling_edges_only() {
                 }
             }
         }
+    }
+}
+
+#[test]
+fn jk_storage_hc112_samples_at_the_edge_but_7476_requires_a_stable_high_phase() {
+    use super::storage::{HC112_DELAY, Inputs, TTL76_DELAY};
+    let run = |inputs, delay, j: Signal, k: Signal, fall| {
+        storage_run(
+            &[super::Register {
+                trigger: edge(inputs),
+                delay,
+                ..register()
+            }],
+            &[
+                j,
+                k,
+                levels(2, &[(0, Low), (50_000, High), (fall, Low)]),
+                levels(3, &[(0, Low), (25_000, High)]),
+                levels(4, &[(0, High)]),
+            ],
+        )
+        .unwrap()
+    };
+    let ttl = Inputs::MasterSlave { j: 1, k: 7 };
+    let hc = Inputs::Jk { j: 1, k: 7 };
+    let j = levels(1, &[(0, High)]);
+    let k = levels(7, &[(0, Low)]);
+    let late = levels(1, &[(0, Low), (55_000, High)]);
+    let hc_out = run(hc, HC112_DELAY, late.clone(), k.clone(), 70_000);
+    assert_eq!(hc_out[&5], levels(5, &[(0, Low), (130_000, High)]).edges);
+    assert_eq!(hc_out[&6], levels(6, &[(0, High), (130_000, Low)]).edges);
+    let ttl_out = run(ttl, TTL76_DELAY, j.clone(), k.clone(), 70_000);
+    assert_eq!(ttl_out[&5], levels(5, &[(0, Low), (95_000, High)]).edges);
+    assert_eq!(ttl_out[&6], levels(6, &[(0, High), (110_000, Low)]).edges);
+    for (first, second, fall) in [
+        (late, k.clone(), 70_000),
+        (
+            j.clone(),
+            levels(7, &[(0, Low), (51_000, High), (52_000, Low)]),
+            70_000,
+        ),
+        (j.clone(), k.clone(), 69_999),
+    ] {
+        let out = run(ttl, TTL76_DELAY, first, second, fall);
+        assert_eq!(out[&5], levels(5, &[(0, Low), (fall + 25_000, X)]).edges);
+        assert_eq!(out[&6], levels(6, &[(0, High), (fall + 40_000, X)]).edges);
+    }
+    let ideal = run(ttl, Delay::default(), j, k, 50_001);
+    assert_eq!(ideal[&5], levels(5, &[(0, Low), (50_001, High)]).edges);
+}
+
+#[test]
+fn jk_storage_direct_inputs_override_clock_and_short_7476_presets_are_uncertain() {
+    use super::storage::{HC112_DELAY, Inputs, TTL76_DELAY};
+    for (inputs, delay) in [
+        (Inputs::MasterSlave { j: 1, k: 1 }, TTL76_DELAY),
+        (Inputs::Jk { j: 1, k: 1 }, HC112_DELAY),
+    ] {
+        let out = storage_run(
+            &[super::Register {
+                trigger: edge(inputs),
+                delay,
+                ..register()
+            }],
+            &[
+                levels(1, &[(0, Low)]),
+                levels(2, &[(0, Low)]),
+                levels(3, &[(0, Low), (25_000, High), (300_000, Low)]),
+                levels(
+                    4,
+                    &[
+                        (0, High),
+                        (50_000, Low),
+                        (63_000, High),
+                        (175_000, Low),
+                        (250_000, High),
+                    ],
+                ),
+            ],
+        )
+        .unwrap();
+        let mut expected = vec![(0, Low)];
+        if delay == TTL76_DELAY {
+            expected.extend([(63_000 + delay.rise_ps, X), (175_000 + delay.rise_ps, High)]);
+        } else {
+            expected.push((50_000 + delay.rise_ps, High));
+        }
+        expected.push((300_000 + delay.fall_ps, Low));
+        assert_eq!(out[&5], levels(5, &expected).edges);
     }
 }
 

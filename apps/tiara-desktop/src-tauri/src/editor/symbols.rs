@@ -298,6 +298,8 @@ fn native_name(class: u16) -> Option<&'static str> {
         digital::SINGLE_PULSE => return Some("Pulse source"),
         digital::SINGLE_CLOCK => return Some("Clock"),
         digital::HIGH_LOW_SWITCH => return Some("High-low switch"),
+        digital::FPGA_PIN => return Some("FPGA pin"),
+        digital::DIGITAL_LOW => return Some("Digital low"),
         digital::DIGITAL_HIGH => return Some("Digital high"),
         digital::DIGITAL_SUPPLY => return Some("Digital voltage supply"),
         digital::LOGIC_INDICATOR | digital::LOGIC_INDICATOR_2 => return Some("Logic indicator"),

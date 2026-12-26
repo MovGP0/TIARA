@@ -71,6 +71,8 @@ GATES = {
 }
 PINS = {tag: [("1", 0, 0)] for tag in
         (0x203, 0x204, 0x205, 0x228, 0x660, 0x661, 0x662, 0x6B1, 0x6B2, 0x2B03)}
+PINS[0x291] = [("1", 0, 0)]
+PINS[0x2B02] = [("1", 2, 0)]
 PINS[0x2B01] = [("3", 0, 0)]
 PINS[0x222] = [("+", 0, 0), ("-", 0, 5)]
 PINS[0x223] = [("1", 0, 0), ("2", 5, 0)]
@@ -202,14 +204,17 @@ class Circuit:
         (OUT / (name + ".tsc")).write_bytes(OBSS + record(2, 0, descriptor) + compress(self.group()))
 
 
-def adder(name, version, tech=""):
+def adder(name, version, tech="", *, fixed_low=False):
     c = Circuit(version)
     c.gate(tech + "08", "Carry", "Input_A", "Input_B", at=(24, 30))
     c.gate(tech + "32", "any", "Input_A", "Input_B", at=(24, 16))
     c.gate(tech + "04", "no carry", "Carry", at=(36, 30))
     c.gate(tech + "08", "Sum", "any", "no carry", at=(48, 20))
     c.pulse("Input_B", [(0, 0), (400e-6, 1)], label="PSG0", at=(10, 32))
-    c.pulse("Input_A", [(0, 0), (200e-6, 1), (600e-6, 0)], label="PSG1", at=(10, 19))
+    if fixed_low:
+        c.add(0x2B02, "LO", c.number(0) + b"\0" + short(""), ["Input_A"], at=(8, 19))
+    else:
+        c.pulse("Input_A", [(0, 0), (200e-6, 1), (600e-6, 0)], label="PSG1", at=(10, 19))
     c.probe("Input_A", "Input_B", "Sum", "Carry")
     if tech == "HC":
         c.level("VCC", 12, supply=True, at=(15, 15))
@@ -231,8 +236,13 @@ def switches():
             c.gate("08", "L3", "A", "B")
             c.probe("L1", tag=0x662)
             c.probe("L3", tag=0x662, option=1)
-        c.add(0x291, "Aux")
         c.save("gates" if high else "indicators")
+        for i, net in enumerate(["A", "B"]):
+            c.add(0x291, f"SW{i}", pack("<III", 0, 1, i), [net])
+        outputs = ["NOT A", "A AND B", "A OR B"] if high else ["L1", "L3"]
+        for i, net in enumerate(outputs):
+            c.add(0x291, f"LED{i}", pack("<III", 0, 3, i), [net])
+        c.save("board-gates" if high else "board-adder")
 
 
 def shift(inverted):
@@ -569,6 +579,7 @@ if __name__ == "__main__":
     packages()
     adder("adder", 0x42)
     adder("adder-wide", 0x44)
+    adder("adder-low", 0x44, fixed_low=True)
     adder("adder-hc", 0x42, "HC")
     switches()
     shift(False)

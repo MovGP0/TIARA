@@ -13,7 +13,7 @@ pub struct DigitalNode {
     pub net: u32,
     pub name: String,
     pub input: bool,
-    pub at: tiara_circuit::schematic_document::Point,
+    pub at: Option<tiara_circuit::schematic_document::Point>,
     pub edges: Vec<Transition>,
 }
 
@@ -91,9 +91,22 @@ impl Editor {
                 net: net.number,
                 name,
                 input: driver.is_some(),
-                at,
+                at: Some(at),
                 edges,
             });
+        }
+        // Inner inputs are editable, but their drawing coordinates belong to
+        // another sheet. Only place level badges on the visible circuit.
+        for (net, name) in result.inputs {
+            if let Some(edges) = result.nets.remove(&net) {
+                nodes.push(DigitalNode {
+                    net,
+                    name,
+                    input: true,
+                    at: None,
+                    edges,
+                });
+            }
         }
         Ok(DigitalPage {
             nodes,

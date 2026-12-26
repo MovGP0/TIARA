@@ -7,7 +7,10 @@ use tiara_circuit::schematic_file::digital::{self, Device, GateModel};
 
 use super::{
     Delay, Driver, Signal, TimedGate, Transition, Waveforms, Wired, run_network,
-    storage::{Inputs, LATCH_DATA, LATCH_ENABLE, LS112_DELAY, Register, Trigger, propagation},
+    storage::{
+        HC112_DELAY, Inputs, LATCH_DATA, LATCH_ENABLE, LS112_DELAY, Register, TTL76_DELAY, Trigger,
+        propagation,
+    },
 };
 
 #[derive(Debug)]
@@ -50,6 +53,23 @@ pub fn picoseconds(seconds: f64) -> Result<u64, String> {
 // delay in 74190.CIR. There is no analog supply input to these gates.
 const fn model(kind: GateModel) -> (Gate, Delay) {
     let (logic, inputs, rise_ps, fall_ps) = match kind {
+        // Release and sink paths. TI SDLS147 (non-LS 74136) and
+        // onsemi MM74HCT05, 4.5 V, 1 kΩ, 50 pF, 25 °C maxima.
+        GateModel::Sn74136 => (Logic::OpenCollectorXor, 2, 30_000, 32_000),
+        GateModel::Sn74hct05 => (Logic::OpenDrainNot, 1, 20_000, 22_000),
+        // Fixed HCT typical tpd and ALS maximum (TI SN74HCT00/04/08/32
+        // and SN74ALS04B switching characteristics).
+        GateModel::Sn74hct00 | GateModel::Sn74ls00 => (Logic::Nand, 2, 10_000, 10_000),
+        GateModel::Sn74hct04 => (Logic::Not, 1, 13_000, 13_000),
+        GateModel::Sn74hct08 => (Logic::And, 2, 13_000, 13_000),
+        GateModel::Sn74hct32 => (Logic::Or, 2, 13_000, 13_000),
+        GateModel::Sn74als04 => (Logic::Not, 1, 11_000, 11_000),
+        // Non-ideal UGATE defaults. The 40106 operates on resolved
+        // digital levels only. CD4081B uses TI SCHS054C, 5 V maximum.
+        GateModel::Cmos40106 => (Logic::Not, 1, 50_000, 50_000),
+        GateModel::Cmos4069 => (Logic::Not, 1, 70_000, 70_000),
+        GateModel::Cmos4001 => (Logic::Nor, 2, 10_000, 10_000),
+        GateModel::Cmos4081 => (Logic::And, 2, 200_000, 200_000),
         GateModel::Sn74hc00 => (Logic::Nand, 2, 15_000, 15_000),
         GateModel::Sn74hc02 => (Logic::Nor, 2, 15_000, 15_000),
         GateModel::Sn74hc04 => (Logic::Not, 1, 15_000, 15_000),
@@ -63,7 +83,6 @@ const fn model(kind: GateModel) -> (Gate, Delay) {
         GateModel::Sn74ls04 => (Logic::Not, 1, 10_000, 10_000),
         GateModel::Sn74ls08 => (Logic::And, 2, 13_000, 11_000),
         GateModel::Sn7421 => (Logic::And, 4, 27_000, 19_000),
-        GateModel::Sn74ls00 => (Logic::Nand, 2, 10_000, 10_000),
         GateModel::Sn7400 => (Logic::Nand, 2, 22_000, 15_000),
         GateModel::Sn7402 => (Logic::Nor, 2, 22_000, 15_000),
         GateModel::Sn7404 => (Logic::Not, 1, 22_000, 15_000),
@@ -90,6 +109,8 @@ fn title(part: &Part) -> String {
 enum Storage {
     D(digital::DFlipFlop),
     Sn74ls112,
+    Sn74hc112(Option<[f64; 2]>),
+    Sn7476(Option<[f64; 2]>),
     Sn74100,
 }
 
@@ -179,10 +200,19 @@ impl Connections {
                 &["D", ">", "~C~", "~Q~", "Q", "~P~"][..],
                 propagation(d),
             ),
-            Storage::Sn74ls112 => (
+            Storage::Sn74ls112 | Storage::Sn74hc112(_) | Storage::Sn7476(_) => (
                 "JK flip-flop",
                 &["J", ">", "K", "~C~", "~Q~", "Q", "~P~"][..],
-                LS112_DELAY,
+                match model {
+                    Storage::Sn74hc112(Some([rise, fall]))
+                    | Storage::Sn7476(Some([rise, fall])) => Delay {
+                        rise_ps: picoseconds(rise)?,
+                        fall_ps: picoseconds(fall)?,
+                    },
+                    Storage::Sn74hc112(None) => HC112_DELAY,
+                    Storage::Sn7476(None) => TTL76_DELAY,
+                    _ => LS112_DELAY,
+                },
             ),
             Storage::Sn74100 => ("D latch", &["D", "E", "Q"][..], LATCH_DATA),
         };
@@ -214,9 +244,12 @@ impl Connections {
             let inputs = if matches!(model, Storage::D(_)) {
                 Inputs::D(self.net(part, "D")?)
             } else {
-                Inputs::Jk {
-                    j: self.net(part, "J")?,
-                    k: self.net(part, "K")?,
+                let j = self.net(part, "J")?;
+                let k = self.net(part, "K")?;
+                if matches!(model, Storage::Sn7476(_)) {
+                    Inputs::MasterSlave { j, k }
+                } else {
+                    Inputs::Jk { j, k }
                 }
             };
             (
@@ -234,13 +267,6 @@ impl Connections {
             outputs,
             delay: if ideal { Delay::default() } else { delay },
         })
-    }
-
-    fn ground_sources(&self) -> Result<Vec<Driver>, String> {
-        self.grounds
-            .iter()
-            .map(|&net| fixed_source(net, digital::PulseLevel::Low))
-            .collect()
     }
 
     fn digital_pin(&self, part: &Part, terminal: &str) -> Result<u32, String> {
@@ -492,6 +518,185 @@ fn validate_inputs(
     Ok(())
 }
 
+mod hierarchy;
+
+#[derive(Default)]
+struct Network {
+    gates: Vec<TimedGate>,
+    registers: Vec<Register>,
+    sources: Vec<Driver>,
+    inputs: BTreeMap<u32, String>,
+    shared: BTreeSet<u32>,
+    probes: Vec<(u32, Lane)>,
+    board_pins: Vec<(u32, String)>,
+}
+
+impl Network {
+    fn add_stimulus(
+        &mut self,
+        path: &str,
+        part: &Part,
+        signal: Result<Driver, String>,
+    ) -> Result<(), String> {
+        let signal = signal.map_err(|why| format!("{}: {why}", title(part)))?;
+        let net = signal.net;
+        if self
+            .inputs
+            .insert(net, format!("{path}{}", title(part)))
+            .is_some()
+        {
+            self.shared.insert(net);
+        }
+        self.sources.push(signal);
+        Ok(())
+    }
+
+    fn add_scope(
+        &mut self,
+        scope: &hierarchy::Scope<'_>,
+        class_of: &impl Fn(&str) -> Option<String>,
+        ideal: bool,
+        changes: &Waveforms,
+    ) -> Result<(), String> {
+        let document = scope.document;
+        let connections = &scope.connections;
+        let devices = digital::devices(document)?;
+        let first = self.probes.len();
+        for part in document.parts().iter().filter(|part| {
+            !part.hidden
+                && !is_ground(document, part)
+                && !scope.ports.contains(&part.id)
+                && document.macro_body(part.id).is_none()
+        }) {
+            if passive(
+                devices.contains_key(&part.id),
+                document,
+                part,
+                connections,
+                &mut self.probes,
+            )? {
+                continue;
+            }
+            self.add_part(scope, part, devices.get(&part.id), class_of, ideal, changes)?;
+        }
+        for (_, lane) in &mut self.probes[first..] {
+            lane.name.insert_str(0, &scope.path);
+        }
+        Ok(())
+    }
+
+    fn add_part(
+        &mut self,
+        scope: &hierarchy::Scope<'_>,
+        part: &Part,
+        device: Option<&Device>,
+        class_of: &impl Fn(&str) -> Option<String>,
+        ideal: bool,
+        changes: &Waveforms,
+    ) -> Result<(), String> {
+        let document = scope.document;
+        let connections = &scope.connections;
+        let class = document.native_component_class(part.id);
+        let (gate, delay) = match device {
+            // FUN_015232c0 routes registry codes 1120 and 1121 alike
+            // to a passive observation of pin 1, independent of the option.
+            Some(Device::LogicIndicator | Device::LogicIndicator2 { .. }) => {
+                self.probes
+                    .push(probe(part, connections.digital_pin(part, "1")?));
+                return Ok(());
+            }
+            Some(Device::FpgaPin(_)) => {
+                let net = connections.digital_pin(part, "1")?;
+                if part.pins[0].offset != tiara_circuit::schematic_document::Point::new(0, 0) {
+                    return Err(format!("{} needs a board pin at its origin", title(part)));
+                }
+                self.board_pins
+                    .push((net, format!("{}{}", scope.path, title(part))));
+                return Ok(());
+            }
+            // A fixed low drives its net independently of ground. TDVS (1119)
+            // stays high regardless of its stored voltage (FUN_01521af0).
+            Some(
+                device @ (Device::DigitalLow | Device::DigitalHigh | Device::DigitalSupply { .. }),
+            ) => {
+                let net = connections.source_net(part, class)?;
+                let level = if matches!(device, Device::DigitalLow) {
+                    digital::PulseLevel::Low
+                } else {
+                    digital::PulseLevel::High
+                };
+                self.sources.push(fixed_source(net, level)?);
+                self.shared.insert(net);
+                return Ok(());
+            }
+            // FUN_015232c0 binds codes 1200/1201 to pin 1. FUN_01521af0
+            // evaluates only their table or clock fields (FUN_00de9350,
+            // FUN_014f7dd0). A named reference does not add another input.
+            Some(Device::Clock(clock) | Device::ReferencedClock(clock, _)) => {
+                let net = connections.source_net(part, class)?;
+                self.sources.push(
+                    Driver::clock(net, *clock).map_err(|why| format!("{}: {why}", title(part)))?,
+                );
+                // Manual edits identify pulse generators by their net.
+                // A clock cannot be edited as if it were a pulse table.
+                self.shared.insert(net);
+                return Ok(());
+            }
+            Some(Device::Pulse(pulse) | Device::ReferencedPulse(pulse, _)) => {
+                let net = connections.source_net(part, class)?;
+                self.add_stimulus(
+                    &scope.path,
+                    part,
+                    pulse_driver(net, pulse, changes.get(&net).map(Vec::as_slice)),
+                )?;
+                return Ok(());
+            }
+            Some(Device::HighLowSwitch(switch)) => {
+                let net = connections.source_net(part, class)?;
+                self.add_stimulus(
+                    &scope.path,
+                    part,
+                    level_driver(
+                        net,
+                        switch.high.into(),
+                        changes.get(&net).map(Vec::as_slice),
+                    ),
+                )?;
+                return Ok(());
+            }
+            Some(Device::DFlipFlop(model)) => {
+                self.registers
+                    .push(connections.register(part, Storage::D(*model), ideal)?);
+                return Ok(());
+            }
+            Some(Device::Sn74100) => {
+                self.registers
+                    .push(connections.register(part, Storage::Sn74100, ideal)?);
+                return Ok(());
+            }
+            Some(device @ (Device::Sn74ls112 | Device::Sn74hc112(_) | Device::Sn7476(_))) => {
+                let model = match device {
+                    Device::Sn74hc112(delays) => Storage::Sn74hc112(*delays),
+                    Device::Sn7476(delays) => Storage::Sn7476(*delays),
+                    _ => Storage::Sn74ls112,
+                };
+                self.registers
+                    .push(connections.register(part, model, ideal)?);
+                return Ok(());
+            }
+            Some(Device::Gate(kind)) => model(*kind),
+            None => (unmodelled_gate(part, class_of, ideal)?, Delay::default()),
+        };
+        self.gates.push(connections.gate(
+            part,
+            gate,
+            if ideal { Delay::default() } else { delay },
+        )?);
+
+        Ok(())
+    }
+}
+
 fn run(
     document: &Document,
     class_of: &impl Fn(&str) -> Option<String>,
@@ -500,109 +705,47 @@ fn run(
     changes: &Waveforms,
     after: Option<u64>,
 ) -> Result<TimingResult, String> {
-    let devices = digital::devices(document)?;
-    let connections = Connections::new(document)?;
-    let mut gates = Vec::new();
-    let mut registers = Vec::new();
-    let mut sources = connections.ground_sources()?;
-    let grounds = sources.len();
-    let mut probes = Vec::new();
-    let mut inputs = BTreeMap::new();
-    let mut shared = BTreeSet::new();
-    for part in document
-        .parts()
+    let mut scopes = hierarchy::scopes(document)?;
+    let grounds: BTreeSet<_> = scopes
         .iter()
-        .filter(|part| !part.hidden && !is_ground(document, part))
-    {
-        if passive(
-            devices.contains_key(&part.id),
-            document,
-            part,
-            &connections,
-            &mut probes,
-        )? {
-            continue;
-        }
-        let class = document.native_component_class(part.id);
-        let mut add_input = |signal: Result<Driver, String>| -> Result<(), String> {
-            let signal = signal.map_err(|why| format!("{}: {why}", title(part)))?;
-            let net = signal.net;
-            if inputs.insert(net, title(part)).is_some() {
-                shared.insert(net);
-            }
-            sources.push(signal);
-            Ok(())
-        };
-        let (gate, delay) = match devices.get(&part.id) {
-            // FUN_015232c0 routes registry codes 1120 and 1121 alike
-            // to a passive observation of pin 1, independent of the option.
-            Some(Device::LogicIndicator | Device::LogicIndicator2 { .. }) => {
-                probes.push(probe(part, connections.digital_pin(part, "1")?));
-                continue;
-            }
-            // FUN_015232c0 registers TDVS (1119) on pin 1 at level 1.
-            // FUN_01521af0 keeps it high independently of the stored volts.
-            Some(Device::DigitalHigh | Device::DigitalSupply { .. }) => {
-                let net = connections.source_net(part, class)?;
-                sources.push(fixed_source(net, digital::PulseLevel::High)?);
-                shared.insert(net);
-                continue;
-            }
-            // FUN_015232c0 binds codes 1200/1201 to pin 1. FUN_01521af0
-            // evaluates only their table or clock fields (FUN_00de9350,
-            // FUN_014f7dd0). A named reference does not add another input.
-            Some(Device::Clock(clock) | Device::ReferencedClock(clock, _)) => {
-                let net = connections.source_net(part, class)?;
-                sources.push(
-                    Driver::clock(net, *clock).map_err(|why| format!("{}: {why}", title(part)))?,
-                );
-                // Manual edits identify pulse generators by their net.
-                // A clock cannot be edited as if it were a pulse table.
-                shared.insert(net);
-                continue;
-            }
-            Some(Device::Pulse(pulse) | Device::ReferencedPulse(pulse, _)) => {
-                let net = connections.source_net(part, class)?;
-                add_input(pulse_driver(
-                    net,
-                    pulse,
-                    changes.get(&net).map(Vec::as_slice),
-                ))?;
-                continue;
-            }
-            Some(Device::HighLowSwitch(switch)) => {
-                let net = connections.source_net(part, class)?;
-                add_input(level_driver(
-                    net,
-                    switch.high.into(),
-                    changes.get(&net).map(Vec::as_slice),
-                ))?;
-                continue;
-            }
-            Some(Device::DFlipFlop(model)) => {
-                registers.push(connections.register(part, Storage::D(*model), ideal)?);
-                continue;
-            }
-            Some(Device::Sn74100) => {
-                registers.push(connections.register(part, Storage::Sn74100, ideal)?);
-                continue;
-            }
-            Some(Device::Sn74ls112) => {
-                registers.push(connections.register(part, Storage::Sn74ls112, ideal)?);
-                continue;
-            }
-            Some(Device::Gate(kind)) => model(*kind),
-            None => (unmodelled_gate(part, class_of, ideal)?, Delay::default()),
-        };
-        gates.push(connections.gate(part, gate, if ideal { Delay::default() } else { delay })?);
+        .flat_map(|s| s.connections.grounds.iter().copied())
+        .collect();
+    let mut network = Network::default();
+    for &net in &grounds {
+        network
+            .sources
+            .push(fixed_source(net, digital::PulseLevel::Low)?);
     }
+    for scope in &mut scopes {
+        scope.connections.grounds.extend(grounds.iter().copied());
+        network
+            .add_scope(scope, class_of, ideal, changes)
+            .map_err(|why| format!("{}{why}", scope.path))?;
+    }
+    let Network {
+        gates,
+        registers,
+        sources,
+        mut inputs,
+        shared,
+        probes,
+        board_pins,
+    } = network;
     validate_inputs(&mut inputs, shared, changes)?;
     // A probe wired directly to an active source needs no logic gate.
     // Ground references alone do not form a timing experiment.
-    if gates.is_empty() && registers.is_empty() && (probes.is_empty() || sources.len() == grounds) {
+    if gates.is_empty()
+        && registers.is_empty()
+        && (probes.is_empty() || sources.len() == grounds.len())
+    {
         return Err(super::Error::NothingDigital.to_string());
     }
     let (nets, next_ps) = run_network(&gates, &registers, sources, end_ps, after)?;
+    for (net, label) in board_pins {
+        if !nets.contains_key(&net) {
+            return Err(format!("{label} has no independent driver on N{net}"));
+        }
+    }
     let lanes = output_lanes(probes, &gates, &registers, &nets)?;
     Ok(TimingResult {
         end_ps,
@@ -815,6 +958,8 @@ mod tests {
         for (tag, model) in [
             (D_FLIP_FLOP_TAG, Storage::D(digital::DFlipFlop::Sn7474)),
             (JK_FLIP_FLOP_TAG, Storage::Sn74ls112),
+            (JK_FLIP_FLOP_TAG, Storage::Sn74hc112(None)),
+            (JK_FLIP_FLOP_TAG, Storage::Sn7476(None)),
             (LATCH_TAG, Storage::Sn74100),
         ] {
             let symbol = stock_symbol_for_native_tag(tag).unwrap();
@@ -874,10 +1019,20 @@ mod tests {
                             assert_eq!(inputs, Inputs::D(net("D")));
                             actual.push(net("D"));
                         }
-                        Storage::Sn74ls112 => {
+                        Storage::Sn74ls112 | Storage::Sn74hc112(_) => {
                             assert_eq!(
                                 inputs,
                                 Inputs::Jk {
+                                    j: net("J"),
+                                    k: net("K")
+                                }
+                            );
+                            actual.extend([net("J"), net("K")]);
+                        }
+                        Storage::Sn7476(_) => {
+                            assert_eq!(
+                                inputs,
+                                Inputs::MasterSlave {
                                     j: net("J"),
                                     k: net("K")
                                 }
@@ -969,18 +1124,12 @@ mod tests {
         use tiara_circuit::schematic_document::{Point, Sheet, WireKind};
         let mut library = super::fixture::symbols();
         let edge = |at_ps, level| Transition { at_ps, level };
-        for (name, initial) in [("gates.tsc", High), ("indicators.tsc", Low)] {
+        for (name, initial) in [("board-gates.tsc", High), ("board-adder.tsc", Low)] {
             let path = Path::new(env!("TIARA_TEST_FIXTURES"))
                 .join("digital")
                 .join(name);
             let doc = schematic_file::read_with_symbols(&path, &mut library).unwrap();
-            let mut sheet = Sheet::holding(doc.clone());
-            for part in doc.parts() {
-                if doc.native_component_class(part.id) == Some(0x291) {
-                    sheet.select(part.id, true);
-                }
-            }
-            sheet.delete_selection();
+            let mut sheet = Sheet::holding(doc);
             let doc = sheet.document();
             let run = analyze(doc, &|_| None, 4e-6, true).unwrap();
             assert_eq!(run.inputs.len(), 2);

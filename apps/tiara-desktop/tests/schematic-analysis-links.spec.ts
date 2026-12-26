@@ -137,8 +137,14 @@ test("Digital Step-by-Step displays node levels, plays, resets and accepts input
   await expect(sumHigh.locator("rect")).toHaveAttribute("fill", "#bd2334");
   await expect(step).toBeDisabled();
   await panel.getByRole("button", { name: "Reset" }).click();
+  // Keep the first playback tick from racing the Pause click on slower machines.
+  const now = new Date();
+  await page.clock.install({ time: now });
+  await page.clock.pauseAt(new Date(now.getTime() + 60_000));
   await panel.getByRole("button", { name: "Play" }).click();
   await panel.getByRole("button", { name: "Pause" }).click();
+  await page.clock.runFor(1_000);
+  await page.clock.resume();
   await expect(time).toHaveText("0 s");
   await panel.getByRole("button", { name: "Input_A 0" }).click();
   await expect(time).toHaveText("1 ps");

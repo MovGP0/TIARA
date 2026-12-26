@@ -12,6 +12,7 @@ const fn tag(device: &Device) -> Result<u16, Error> {
         Device::Gate(GateModel::Sn7408) => Ok(digital::AND),
         Device::Gate(GateModel::Sn7432) => Ok(digital::OR),
         Device::Gate(GateModel::Sn7486) => Ok(digital::XOR),
+        Device::DigitalLow => Ok(digital::DIGITAL_LOW),
         Device::HighLowSwitch(_) => Ok(digital::HIGH_LOW_SWITCH),
         Device::LogicIndicator2 { .. } => Ok(digital::LOGIC_INDICATOR_2),
         _ => Err(Error::NativeWriteUnsupported),
@@ -71,6 +72,10 @@ pub(super) fn record(part: &Part, device: &Device) -> Result<NativeRecord, Error
             ));
             data.extend(encode_obss_string("TTL"));
         }
+        Device::DigitalLow => {
+            stock::append_number(&mut data, 0, None);
+            data.extend([0, 1, 0]);
+        }
         Device::HighLowSwitch(HighLowSwitch { high, .. }) => {
             data.push(u8::from(!high));
             for level in [5, 0] {
@@ -105,6 +110,7 @@ mod tests {
             (5, Device::Gate(GateModel::Sn7408)),
             (15, Device::Gate(GateModel::Sn7432)),
             (25, Device::Gate(GateModel::Sn7486)),
+            (30, Device::DigitalLow),
             (35, Device::LogicIndicator2 { option: false }),
         ] {
             place(
@@ -149,6 +155,26 @@ mod tests {
                 .last()
                 .and_then(Part::native_switch_high),
             Some(false)
+        );
+        loaded.select(id, false);
+        loaded.capture_selection()?;
+        let clip = file::encode_clipboard(loaded.clipboard())?;
+        let mut target = Sheet::holding(file::new_document()?);
+        target.set_clipboard(file::decode_clipboard(&clip, Some(&mut symbols))?);
+        target.paste_selection_checked(Point::new(4, 4))?;
+        let copied = file::decode(&file::encode(target.document())?)?;
+        let switch = copied
+            .parts()
+            .iter()
+            .find(|part| part.native_switch_high().is_some())
+            .ok_or("missing switch")?;
+        assert_eq!(
+            devices(&copied)?[&switch.id],
+            Device::HighLowSwitch(HighLowSwitch {
+                high: false,
+                high_volts: 5.,
+                low_volts: 0.
+            })
         );
         loaded.undo();
         assert_eq!(file::encode(loaded.document())?, original);

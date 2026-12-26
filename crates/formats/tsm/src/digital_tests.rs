@@ -63,6 +63,28 @@ fn signals() -> Result<Value, serde_json::Error> {
 }
 
 #[test]
+fn two_pin_source_drafts_preserve_ground_and_drive_pin_identity() -> TestResult {
+    use tiara_circuit::schematic_document::Pin;
+    let pins = vec![
+        Pin::new("2", Point::new(0, -2)),
+        Pin::new("1", Point::new(0, 2)),
+    ];
+    let mut record = signals()?;
+    for i in [0, 1] {
+        record["circuit"]["parts"][i]["pins"] = json!(pins);
+    }
+    let loaded = Tsm.import(&serde_json::to_vec(&record)?)?;
+    let before = digital::devices(&loaded.circuit)?;
+    let saved = export(loaded.circuit)?;
+    let restored = Tsm.import(&saved)?;
+    for part in &restored.circuit.parts()[..2] {
+        assert_eq!(part.pins, pins);
+    }
+    assert_eq!(digital::devices(&restored.circuit)?, before);
+    Ok(())
+}
+
+#[test]
 fn four_level_sources_keep_exact_schedule_and_repeat_point() -> TestResult {
     let json = signals()?;
     let model = Tsm.import(&serde_json::to_vec(&json)?)?;
@@ -396,6 +418,53 @@ fn one_terminal_sources_require_matching_classes_and_version_19() -> TestResult 
 }
 
 #[test]
+fn version_36_gates_and_jk_models_retain_identity_and_delay_overrides() -> TestResult {
+    for (number, class) in [
+        ("SN74136", 0x05fa),
+        ("SN74HCT05", 0x05ea),
+        ("SN74HCT00", 0x05ee),
+        ("SN74HCT04", 0x05ea),
+        ("SN74HCT08", 0x05eb),
+        ("SN74HCT32", 0x05ec),
+        ("SN74ALS04", 0x05ea),
+        ("40106", 0x05ea),
+        ("4069", 0x05ea),
+        ("4001", 0x05f2),
+        ("4081", 0x05eb),
+        ("SN74HC112", 0x05f7),
+        ("SN7476", 0x05f7),
+    ] {
+        let mut record = signals()?;
+        record["circuit"]["native_classes"][2][1] = json!(class);
+        record["digitalModels"][2]["class"] = json!(class);
+        record["digitalModels"][2]["model"]["data"]["number"] = json!(number);
+        if class == 0x05f7 {
+            record["digitalModels"][2]["model"]["type"] = json!("jkFlipFlop");
+            record["digitalModels"][2]["model"]["data"]["delays"] = json!([1e-9, 20e-9]);
+        }
+        record["version"] = json!(35);
+        assert!(
+            Tsm.import(&serde_json::to_vec(&record)?).is_err(),
+            "{number}"
+        );
+        record["version"] = json!(36);
+        let model = Tsm.import(&serde_json::to_vec(&record)?)?;
+        let saved: Value = serde_json::from_slice(&export(model.circuit)?)?;
+        assert_eq!(saved["version"], 36);
+        assert_eq!(saved["digitalModels"][2], record["digitalModels"][2]);
+        if class == 0x05f7 {
+            let mut bad = record.clone();
+            bad["digitalModels"][2]["model"]["data"]["delays"] = json!([-1e-9, 20e-9]);
+            assert!(Tsm.import(&serde_json::to_vec(&bad)?).is_err());
+        }
+        record["circuit"]["native_classes"][2][1] = json!(0x05f4);
+        record["digitalModels"][2]["class"] = json!(0x05f4);
+        assert!(Tsm.import(&serde_json::to_vec(&record)?).is_err());
+    }
+    Ok(())
+}
+
+#[test]
 fn version_20_gate_numbers_cannot_change_classes_or_be_backdated() -> TestResult {
     for (number, class) in [
         ("SN74HC00", 0x05ee),
@@ -692,6 +761,65 @@ fn tsm_25_preserves_switch_state_and_voltages_and_never_guesses_old_states() -> 
                 .count(),
             2
         );
+    }
+    Ok(())
+}
+
+#[test]
+fn fixed_low_survives_tsm_and_requires_the_new_reader() -> TestResult {
+    use tiara_circuit::schematic_file::digital::{self, Device};
+    let path = Path::new(env!("TIARA_TEST_FIXTURES")).join("digital/adder-low.tsc");
+    let doc = schematic_file::read(&path)?;
+    let devices = digital::devices(&doc)?;
+    assert!(devices.values().any(|d| *d == Device::DigitalLow));
+    let bytes = export(doc)?;
+    let restored = Tsm.import(&bytes)?;
+    assert_eq!(digital::devices(&restored.circuit)?, devices);
+    let mut record: Value = serde_json::from_slice(&bytes)?;
+    assert_eq!(record["version"], 34);
+    record["version"] = json!(33);
+    assert!(Tsm.import(&serde_json::to_vec(&record)?).is_err());
+    record["version"] = json!(34);
+    let low = record["digitalModels"]
+        .as_array_mut()
+        .ok_or("missing records")?
+        .iter_mut()
+        .find(|r| r["class"] == digital::DIGITAL_LOW)
+        .ok_or("missing low")?;
+    low["model"] = json!({"type":"digitalHigh"});
+    assert!(Tsm.import(&serde_json::to_vec(&record)?).is_err());
+    Ok(())
+}
+
+#[test]
+fn fpga_pin_assignments_keep_their_package_group_and_pin_across_drafts() -> TestResult {
+    for (name, count) in [("board-adder.tsc", 4), ("board-gates.tsc", 5)] {
+        let path = Path::new(env!("TIARA_TEST_FIXTURES"))
+            .join("digital")
+            .join(name);
+        let doc = schematic_file::read(&path)?;
+        let devices = digital::devices(&doc)?;
+        let pins = devices
+            .values()
+            .filter(|d| matches!(d, digital::Device::FpgaPin(_)));
+        assert_eq!(pins.count(), count);
+        let bytes = export(doc)?;
+        let restored = Tsm.import(&bytes)?.circuit;
+        assert_eq!(digital::devices(&restored)?, devices);
+        let mut record: Value = serde_json::from_slice(&bytes)?;
+        assert_eq!(record["version"], 35);
+        record["version"] = json!(34);
+        assert!(Tsm.import(&serde_json::to_vec(&record)?).is_err());
+        record["version"] = json!(35);
+        let row = record["digitalModels"]
+            .as_array_mut()
+            .ok_or("missing records")?
+            .iter_mut()
+            .find(|row| row["class"] == digital::FPGA_PIN)
+            .ok_or("missing pin")?;
+        assert_eq!(row["model"]["data"], json!({"package":0,"group":1,"pin":0}));
+        row["model"]["data"]["package"] = json!(4);
+        assert!(Tsm.import(&serde_json::to_vec(&record)?).is_err());
     }
     Ok(())
 }

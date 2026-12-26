@@ -3,7 +3,76 @@
 use super::super::simulate;
 use super::{Delay, GateModel, Id, Logic, Signal, TimedGate, Transition, Wired, model};
 
-const STEP_PS: u64 = 100_000;
+const STEP_PS: u64 = 300_000;
+
+#[test]
+fn two_pin_sources_drive_only_pin_two_and_need_ground_on_pin_one() {
+    use tiara_circuit::schematic_document::{Pin, Point, Sheet};
+    let mut sheet = Sheet::default();
+    let id = sheet.place_pinned(
+        "Source",
+        Point::new(0, 0),
+        vec![
+            Pin::new("2", Point::new(0, -2)),
+            Pin::new("1", Point::new(0, 2)),
+        ],
+    );
+    let part = &sheet.document().parts()[0];
+    let mut nets = super::Connections {
+        pins: [((id, "2".to_owned()), 7), ((id, "1".to_owned()), 8)].into(),
+        grounds: [8].into(),
+    };
+    for tag in [0x05ed, 0x05ff] {
+        assert_eq!(nets.source_net(part, Some(tag)), Ok(7));
+        nets.grounds.insert(7);
+        assert!(nets.source_net(part, Some(tag)).is_err());
+        nets.grounds.remove(&8);
+        assert!(nets.source_net(part, Some(tag)).is_err());
+        nets.grounds = [8].into();
+    }
+}
+
+#[test]
+fn jk_gate_delay_overrides_reach_the_clocked_register() {
+    use super::{Connections, Storage};
+    use tiara_circuit::schematic_document::{Pin, Point, Sheet};
+    let mut sheet = Sheet::default();
+    let pins = ["J", ">", "K", "~C~", "~Q~", "Q", "~P~"];
+    let id = sheet.place_pinned(
+        "JK",
+        Point::new(0, 0),
+        pins.iter()
+            .zip(0..)
+            .map(|(name, x)| Pin::new(*name, Point::new(x, 0)))
+            .collect(),
+    );
+    let part = &sheet.document().parts()[0];
+    let nets = Connections {
+        pins: pins
+            .into_iter()
+            .zip(1..)
+            .map(|(name, n)| ((id, name.into()), n))
+            .collect(),
+        grounds: super::BTreeSet::new(),
+    };
+    let overrides = Some([1e-9, 20e-9]);
+    for model in [Storage::Sn74hc112(overrides), Storage::Sn7476(overrides)] {
+        let bound = nets.register(part, model, false).unwrap();
+        assert_eq!(bound.clock, 2);
+        assert_eq!(bound.outputs, [Some(6), Some(5)]);
+        assert_eq!(
+            bound.delay,
+            Delay {
+                rise_ps: 1000,
+                fall_ps: 20_000
+            }
+        );
+        assert_eq!(
+            nets.register(part, model, true).unwrap().delay,
+            Delay::default()
+        );
+    }
+}
 
 const fn code(step: u64, inputs: u32) -> u64 {
     let k = step % (1 << inputs);
@@ -55,6 +124,24 @@ fn expected(inputs: u32, truth: u16, delay: Delay) -> Vec<Transition> {
 #[test]
 fn gate_numbers_select_the_full_truth_table_and_both_delays() {
     for (number, logic, inputs, truth, rise_ps, fall_ps) in [
+        (
+            "SN74136",
+            Logic::OpenCollectorXor,
+            2,
+            0b0110,
+            30_000,
+            32_000,
+        ),
+        ("SN74HCT05", Logic::OpenDrainNot, 1, 0b01, 20_000, 22_000),
+        ("SN74HCT00", Logic::Nand, 2, 0b0111, 10_000, 10_000),
+        ("SN74HCT04", Logic::Not, 1, 0b01, 13_000, 13_000),
+        ("SN74HCT08", Logic::And, 2, 0b1000, 13_000, 13_000),
+        ("SN74HCT32", Logic::Or, 2, 0b1110, 13_000, 13_000),
+        ("SN74ALS04", Logic::Not, 1, 0b01, 11_000, 11_000),
+        ("40106", Logic::Not, 1, 0b01, 50_000, 50_000),
+        ("4069", Logic::Not, 1, 0b01, 70_000, 70_000),
+        ("4001", Logic::Nor, 2, 0b0001, 10_000, 10_000),
+        ("4081", Logic::And, 2, 0b1000, 200_000, 200_000),
         // NAND2: 00 01 10 -> 1, 11 -> 0.
         ("SN74HC00", Logic::Nand, 2, 0b0111, 15_000, 15_000),
         // NOR2: only 00 -> 1.
@@ -98,11 +185,16 @@ fn gate_numbers_select_the_full_truth_table_and_both_delays() {
                 delay,
             };
             let waves = simulate(&[stage], &sources, ((1 << inputs) + 1) * STEP_PS).unwrap();
-            assert_eq!(
-                waves[&output],
-                expected(inputs, truth, delay),
-                "{number} {delay:?}"
-            );
+            let mut expected = expected(inputs, truth, delay);
+            if matches!(logic, Logic::OpenCollectorXor | Logic::OpenDrainNot) {
+                use super::super::PulseLevel::{High, HighImpedance};
+                for transition in &mut expected {
+                    if transition.level == High {
+                        transition.level = HighImpedance;
+                    }
+                }
+            }
+            assert_eq!(waves[&output], expected, "{number} {delay:?}");
         }
     }
 }
@@ -240,4 +332,39 @@ fn digital_supply_holds_high_and_rejects_ground_and_driver_conflicts() {
         result.nets[&net("Sum")],
         [edge(0, true), edge(400_000_000, false)]
     );
+}
+
+#[test]
+fn fixed_low_drives_the_half_adder_without_becoming_a_ground_or_editable_input() {
+    use tiara_circuit::{
+        schematic_document::{Point, Sheet, WireKind},
+        schematic_file,
+    };
+    let mut symbols = super::fixture::symbols();
+    let path = std::path::Path::new(env!("TIARA_TEST_FIXTURES")).join("digital/adder-low.tsc");
+    let doc = schematic_file::read_with_symbols(&path, &mut symbols).unwrap();
+    let low = doc
+        .parts()
+        .iter()
+        .find(|p| doc.native_component_class(p.id) == Some(schematic_file::digital::DIGITAL_LOW))
+        .unwrap();
+    let pin = Point::new(10, 19);
+    assert_eq!(low.joins(), [pin]);
+    let result = super::analyze(&doc, &|_| None, 1e-3, true).unwrap();
+    let net = |name| result.lanes.iter().find(|l| l.name == name).unwrap().net;
+    assert!(!result.inputs.contains_key(&net("Input_A")));
+    assert_eq!(result.nets[&net("Input_A")], [edge(0, false)]);
+    assert_eq!(result.nets[&net("Carry")], [edge(0, false)]);
+    assert_eq!(result.nets[&net("Sum")], result.nets[&net("Input_B")]);
+    for (to, why) in [
+        (Point::new(10, 32), "conflicting external drivers"),
+        (Point::new(10, 37), "grounded net"),
+    ] {
+        let mut sheet = Sheet::holding(doc.clone());
+        sheet.draw_wire(pin, Point::new(6, 19), WireKind::Wire);
+        sheet.draw_wire(Point::new(6, 19), Point::new(6, to.y), WireKind::Wire);
+        sheet.draw_wire(Point::new(6, to.y), to, WireKind::Wire);
+        let err = super::analyze(sheet.document(), &|_| None, 1e-3, true).unwrap_err();
+        assert!(err.contains(why), "{err}");
+    }
 }

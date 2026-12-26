@@ -822,7 +822,10 @@ fn component_body_pose(tag: u16, version: u16, body: &[u8]) -> Option<(u8, bool)
 fn has_component_body_pose(tag: u16, version: u16, body: &[u8]) -> bool {
     // The 7408 caption has the same direction in TC-01030600 and
     // TC-01030700. The gate bodies point in opposite directions.
-    if digital::has_gate_header(tag, version) || digital::has_single_terminal_header(tag, version) {
+    if digital::has_gate_header(tag, version)
+        || digital::has_single_terminal_header(tag, version)
+        || digital::has_two_pin_source_header(tag, version)
+    {
         return properties::scalar_offset(version, body).is_some();
     }
     // The byte before the caption orients text, not the device. These
@@ -905,6 +908,12 @@ fn component_kind(tag: u16, label: &str) -> String {
     }
     if tag == digital::HIGH_LOW_SWITCH {
         return "HighLowSwitch".into();
+    }
+    if tag == digital::FPGA_PIN {
+        return "FpgaPin".into();
+    }
+    if tag == digital::DIGITAL_LOW {
+        return "DigitalLow".into();
     }
     if tag == digital::DIGITAL_HIGH {
         return "DigitalHigh".into();

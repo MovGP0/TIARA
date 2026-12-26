@@ -753,3 +753,6 @@ fn one_pin_reference_names_leave_counter_timing_and_input_roles_intact() -> Test
     }
     Ok(())
 }
+
+#[path = "tsm_digital_hierarchy_tests.rs"]
+mod hierarchy;

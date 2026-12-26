@@ -79,6 +79,12 @@ pub enum Model {
         volts: f64,
     },
     /// One-terminal pulse, clock, high and indicator records require version 19.
+    DigitalLow,
+    FpgaPin {
+        package: u32,
+        group: u32,
+        pin: u32,
+    },
     DigitalHigh,
     LogicIndicator,
     /// Version 24 preserves the option on the second indicator symbol.
@@ -92,6 +98,9 @@ pub enum Model {
     /// Version 17 adds negative-edge JK storage.
     JkFlipFlop {
         number: String,
+        /// Version 36 preserves per-instance propagation times in seconds.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        delays: Option<[f64; 2]>,
     },
     /// Version 16 preserves the native sequential part independently of the package.
     DFlipFlop {

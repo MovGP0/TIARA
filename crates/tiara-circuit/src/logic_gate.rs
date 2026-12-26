@@ -37,6 +37,10 @@ pub enum Logic {
     Nor,
     /// True when an odd number of them are.
     Xor,
+    /// XOR with a released output for true and a sink for false.
+    OpenCollectorXor,
+    /// Inverter with a released output for true and a sink for false.
+    OpenDrainNot,
 }
 
 impl Logic {
@@ -45,12 +49,12 @@ impl Logic {
     pub fn of(self, inputs: &[bool]) -> bool {
         match self {
             Self::Buffer => inputs.first().copied().unwrap_or_default(),
-            Self::Not => !inputs.first().copied().unwrap_or_default(),
+            Self::Not | Self::OpenDrainNot => !inputs.first().copied().unwrap_or_default(),
             Self::And => inputs.iter().all(|it| *it),
             Self::Nand => !inputs.iter().all(|it| *it),
             Self::Or => inputs.iter().any(|it| *it),
             Self::Nor => !inputs.iter().any(|it| *it),
-            Self::Xor => inputs.iter().filter(|it| **it).count() % 2 == 1,
+            Self::Xor | Self::OpenCollectorXor => inputs.iter().filter(|it| **it).count() % 2 == 1,
         }
     }
 }

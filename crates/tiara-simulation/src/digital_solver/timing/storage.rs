@@ -7,7 +7,24 @@ use tiara_circuit::schematic_file::digital::DFlipFlop;
 pub(super) enum Inputs {
     D(u32),
     Jk { j: u32, k: u32 },
+    MasterSlave { j: u32, k: u32 },
 }
+
+// Both native UEFF definitions in LED Arrow Kit
+// specify 60 ns for both SN74HC112 clock paths. The controls are active low
+// and the data transfers on CLK↓ (TI SCLS099I, §6.3).
+pub(super) const HC112_DELAY: Delay = Delay {
+    rise_ps: 60_000,
+    fall_ps: 60_000,
+};
+
+// All 15 timed native SN7476 records use 25/40 ns. For pulse and
+// sampling requirements see TI SDLS121, pp. 1–3 (SN7476, not LS76A).
+pub(super) const TTL76_DELAY: Delay = Delay {
+    rise_ps: 25_000,
+    fall_ps: 40_000,
+};
+const TTL76_MIN_PULSE: u64 = 20_000;
 
 // Every SN74LS112 Falling record in clcf.cat has 20 ns in both
 // propagation fields. This is a fixed digital model.
@@ -90,6 +107,8 @@ impl Sample {
 #[derive(Clone, Copy)]
 pub(super) struct Memory {
     clock: PulseLevel,
+    master_since: Option<u64>,
+    direct_since: [Option<u64>; 2],
     first: Sample,
     second: Sample,
     target: [PulseLevel; 2],
@@ -118,6 +137,8 @@ fn jk_next(q: PulseLevel, j: PulseLevel, k: PulseLevel) -> PulseLevel {
 impl Memory {
     pub const UNKNOWN: Self = Self {
         clock: X,
+        master_since: None,
+        direct_since: [None; 2],
         first: Sample::UNKNOWN,
         second: Sample::UNKNOWN,
         target: [X, X],
@@ -126,6 +147,16 @@ impl Memory {
             fall_ps: 0,
         },
     };
+
+    fn check_direct_pulses(&mut self, pins: [PulseLevel; 2], now: u64) {
+        for (start, level) in self.direct_since.iter_mut().zip(pins) {
+            if level == Low {
+                start.get_or_insert(now);
+            } else if start.take().is_some_and(|at| now - at < TTL76_MIN_PULSE) {
+                self.target = [X, X];
+            }
+        }
+    }
 
     fn sample(&mut self, part: &Register, nets: &BTreeMap<u32, PulseLevel>, now: u64) {
         self.delay = part.delay;
@@ -165,6 +196,29 @@ impl Memory {
                 let j = self.first.at(nets[&j], now);
                 let k = self.second.at(nets[&k], now);
                 (inverted(nets[&part.clock]), jk_next(self.target[0], j, k))
+            }
+            Inputs::MasterSlave { j, k } => {
+                if part.delay != Delay::default() {
+                    self.check_direct_pulses([nets[&clear], nets[&preset]], now);
+                }
+                let clock = inverted(nets[&part.clock]);
+                let j = self.first.at(nets[&j], now);
+                let k = self.second.at(nets[&k], now);
+                if nets[&clear] != High || nets[&preset] != High || clock == X {
+                    self.master_since = None;
+                } else if clock == Low && (self.clock == High || now == 0) {
+                    self.master_since = Some(now);
+                }
+                let bit = if self.master_since.is_some_and(|start| {
+                    (part.delay == Delay::default() || now - start >= TTL76_MIN_PULSE)
+                        && self.first.changed_at <= start
+                        && self.second.changed_at <= start
+                }) {
+                    jk_next(self.target[0], j, k)
+                } else {
+                    X
+                };
+                (clock, bit)
             }
         };
         // TI SDLS119, SCLS094F and SDLS073. Both direct inputs

@@ -2,14 +2,17 @@
 //! component registry and SPICE decks. Record classes select the device, even after a
 //! user changes the part's visible caption.
 
+#[path = "schematic_file_digital_fpga.rs"]
+mod fpga;
 pub use crate::pulse_level::PulseLevel;
+pub use fpga::FpgaPin;
 use std::collections::BTreeMap;
 
 use super::{Error, NativeRecord, component_label, properties, read_obss_string, read_u32};
 use crate::schematic_document::{Document, Id};
 use crate::symbol_library::{D_FLIP_FLOP_TAG, JK_FLIP_FLOP_TAG, LATCH_TAG};
 
-const INVERTER: u16 = 0x05ea;
+pub(crate) const INVERTER: u16 = 0x05ea;
 pub(crate) const AND: u16 = 0x05eb;
 pub(crate) const OR: u16 = 0x05ec;
 pub(super) const PULSE: u16 = 0x05ed;
@@ -27,14 +30,21 @@ pub const LOGIC_INDICATOR_2: u16 = 0x0662;
 pub const SINGLE_PULSE: u16 = 0x06b1;
 pub const SINGLE_CLOCK: u16 = 0x06b2;
 pub const HIGH_LOW_SWITCH: u16 = 0x2b01;
+pub const FPGA_PIN: u16 = 0x0291;
+pub const DIGITAL_LOW: u16 = 0x2b02;
 pub const DIGITAL_HIGH: u16 = 0x2b03;
 
 pub(super) const fn has_gate_header(tag: u16, version: u16) -> bool {
-    matches!(version, 0x42 | 0x44 | 0x46 | 0x47)
-        && matches!(
+    match version {
+        0x39 => tag == NAND2,
+        0x41 => matches!(tag, INVERTER | NAND4),
+        0x43 | 0x45 => matches!(tag, INVERTER | AND | OR | XOR),
+        0x42 | 0x44 | 0x46 | 0x47 => matches!(
             tag,
             INVERTER | AND | OR | NAND2 | NOR2 | AND3 | NAND3 | NAND4 | XOR | AND4
-        )
+        ),
+        _ => false,
+    }
 }
 
 #[must_use]
@@ -46,6 +56,8 @@ pub const fn single_terminal(tag: u16) -> bool {
             | LOGIC_INDICATOR_2
             | SINGLE_PULSE
             | SINGLE_CLOCK
+            | FPGA_PIN
+            | DIGITAL_LOW
             | DIGITAL_HIGH
             | HIGH_LOW_SWITCH
     )
@@ -77,6 +89,8 @@ pub(crate) const fn symbol_code(tag: u16) -> Option<u16> {
         SINGLE_PULSE => Some(1200),
         SINGLE_CLOCK => Some(1201),
         HIGH_LOW_SWITCH => Some(10496),
+        FPGA_PIN => Some(144),
+        DIGITAL_LOW => Some(10497),
         DIGITAL_HIGH => Some(10498),
         _ => None,
     }
@@ -84,6 +98,17 @@ pub(crate) const fn symbol_code(tag: u16) -> Option<u16> {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum GateModel {
+    Sn74136,
+    Sn74hct05,
+    Sn74hct00,
+    Sn74hct04,
+    Sn74hct08,
+    Sn74hct32,
+    Sn74als04,
+    Cmos40106,
+    Cmos4069,
+    Cmos4001,
+    Cmos4081,
     Sn7400,
     Sn74ls00,
     Sn7402,
@@ -126,10 +151,15 @@ pub enum Device {
     DFlipFlop(DFlipFlop),
     Sn74100,
     Sn74ls112,
+    /// Optional per-instance low-to-high and high-to-low delays in seconds.
+    Sn74hc112(Option<[f64; 2]>),
+    Sn7476(Option<[f64; 2]>),
     Pulse(PulseSequence),
     ReferencedPulse(PulseSequence, SourceReference),
     Clock(Clock),
     ReferencedClock(Clock, SourceReference),
+    DigitalLow,
+    FpgaPin(FpgaPin),
     DigitalHigh,
     HighLowSwitch(HighLowSwitch),
     /// Preserve the voltage even though digital timing treats TDVS as high.
@@ -256,9 +286,15 @@ pub struct Clock {
     pub after: PulseLevel,
 }
 
-// FUN_01539b90 collects properties 0..8 for FUN_01539f10. The digital
-// schedule uses the first eight. Rise time and high voltage are analog
-// properties but still part of the native record.
+// FUN_01cf5c20 reads the scalar/level payloads. FUN_01539b90 collects
+// properties 0..8 for FUN_01539f10. The digital schedule uses the first
+// eight. Rise time and high voltage are analog properties.
+//
+// One 0x42 record sets the separators before properties 6 and 7 (before
+// and after), one 0x45 record before property 3 (even). Those bytes lie
+// outside the payloads. Both layouts still contain distinct level bytes.
+// No verified timing rule maps a set separator to an effective level.
+// Refuse these records before interpreting the neighbouring level.
 fn clock(version: u16, data: &[u8]) -> Result<Clock, &'static str> {
     const BAD: &str = "invalid digital clock properties";
     fn scalar(version: u16, data: &mut &[u8]) -> Result<f64, &'static str> {
@@ -288,15 +324,15 @@ fn clock(version: u16, data: &[u8]) -> Result<Clock, &'static str> {
     let duty = scalar(version, &mut tail)?;
     tail = field(tail)?;
     let odd = level(&mut tail)?;
-    tail = field(tail)?;
+    tail = field(tail).map_err(|_| "unsupported digital clock flag before even level")?;
     let even = level(&mut tail)?;
     tail = field(tail)?;
     let start_seconds = scalar(version, &mut tail)?;
     tail = field(tail)?;
     let stop_seconds = scalar(version, &mut tail)?;
-    tail = field(tail)?;
+    tail = field(tail).map_err(|_| "unsupported digital clock flag before initial level")?;
     let before = level(&mut tail)?;
-    tail = field(tail)?;
+    tail = field(tail).map_err(|_| "unsupported digital clock flag before final level")?;
     let after = level(&mut tail)?;
     tail = field(tail)?;
     let rise = scalar(version, &mut tail)?;
@@ -355,7 +391,8 @@ pub(super) const fn has_single_terminal_header(tag: u16, version: u16) -> bool {
     match tag {
         DIGITAL_SUPPLY => matches!(version, 0x42 | 0x44 | 0x45),
         HIGH_LOW_SWITCH => matches!(version, 0x41 | 0x42 | 0x44..=0x47),
-        DIGITAL_HIGH => matches!(version, 0x39 | 0x41 | 0x42 | 0x44..=0x47),
+        FPGA_PIN => matches!(version, 0x44..=0x46),
+        DIGITAL_LOW | DIGITAL_HIGH => matches!(version, 0x39 | 0x41 | 0x42 | 0x44..=0x47),
         SINGLE_PULSE => matches!(version, 0x41..=0x47),
         SINGLE_CLOCK => matches!(version, 0x41..=0x46),
         LOGIC_INDICATOR => matches!(version, 0x42 | 0x44 | 0x46),
@@ -373,11 +410,20 @@ pub(super) fn write_switch(record: &mut NativeRecord, high: bool) -> Result<(), 
     Ok(())
 }
 
+pub(super) const fn has_two_pin_source_header(tag: u16, version: u16) -> bool {
+    match tag {
+        PULSE => matches!(version, 0x39 | 0x42..=0x47),
+        CLOCK => matches!(version, 0x42..=0x46),
+        _ => false,
+    }
+}
+
 fn data_start(record: &NativeRecord) -> Result<usize, &'static str> {
     let supported = match record.tag {
-        D_FLIP_FLOP_TAG => matches!(record.version, 0x42 | 0x44 | 0x46 | 0x47),
+        D_FLIP_FLOP_TAG | JK_FLIP_FLOP_TAG => matches!(record.version, 0x42 | 0x44 | 0x46 | 0x47),
         LATCH_TAG => matches!(record.version, 0x42 | 0x44 | 0x46),
         tag if single_terminal(tag) => has_single_terminal_header(tag, record.version),
+        PULSE | CLOCK => has_two_pin_source_header(record.tag, record.version),
         tag if has_gate_header(tag, record.version) => true,
         _ => matches!(record.version, 0x42 | 0x44),
     };
@@ -390,6 +436,9 @@ fn data_start(record: &NativeRecord) -> Result<usize, &'static str> {
         .ok_or("invalid digital property header")?;
     if single_terminal(record.tag) && !matches!(header, [0..=3, 0..=1, ..]) {
         return Err("invalid single-terminal digital orientation");
+    }
+    if matches!(record.tag, PULSE | CLOCK) && !matches!(header, [0..=3, 0..=1, ..]) {
+        return Err("invalid two-pin digital orientation");
     }
     if properties::inactive(record.version, header) {
         return Err("deactivated digital component");
@@ -425,8 +474,42 @@ fn source_data(
     Err("unsupported single-terminal digital mode")
 }
 
+fn jk_delays(data: &[u8]) -> Result<Option<[f64; 2]>, &'static str> {
+    // The enabled JK parameter block contains two doubles and two flag bytes.
+    match data {
+        [] | [0, 0, 0, 0, ..] => Ok(None),
+        [0, 1, 18, 0, rest @ ..] if rest.len() >= 18 => {
+            let mut delays = [0.0; 2];
+            for (value, chunk) in delays.iter_mut().zip(rest.as_chunks::<8>().0) {
+                *value = f64::from_le_bytes(*chunk);
+            }
+            validate_jk_delays(delays)?;
+            Ok(Some(delays))
+        }
+        _ => Err("unsupported JK delay block"),
+    }
+}
+
+fn validate_jk_delays(delays: [f64; 2]) -> Result<(), &'static str> {
+    if delays.iter().all(|d| d.is_finite() && *d >= 0.0) {
+        Ok(())
+    } else {
+        Err("invalid JK propagation delay")
+    }
+}
+
 pub(super) fn decode(record: &NativeRecord) -> Result<Device, &'static str> {
-    let (data, reference) = source_data(record, data_start(record)?)?;
+    let start = data_start(record)?;
+    if record.tag == FPGA_PIN {
+        let (_, pos) = component_label(record.version, &record.data).ok_or("missing caption")?;
+        return FpgaPin::read(
+            record.version,
+            &record.data[pos..start],
+            &record.data[start..],
+        )
+        .map(Device::FpgaPin);
+    }
+    let (data, reference) = source_data(record, start)?;
     if matches!(record.tag, LOGIC_INDICATOR | LOGIC_INDICATOR_2) {
         let [option @ (0 | 1), 0, 0, 0, 0] = data else {
             return Err("unsupported logic indicator properties");
@@ -456,6 +539,17 @@ pub(super) fn decode(record: &NativeRecord) -> Result<Device, &'static str> {
             volts: volts.number,
         });
     }
+    if record.tag == DIGITAL_LOW {
+        let (volts, _, tail) = properties::NominalValue::read_scalar(record.version, data, false)
+            .ok_or("invalid digital low source")?;
+        if !tail.is_empty()
+            || volts.number != 0.0
+            || properties::numeric_value(&volts.display_text()) != Some(0.0)
+        {
+            return Err("unsupported digital low source");
+        }
+        return Ok(Device::DigitalLow);
+    }
     if record.tag == DIGITAL_HIGH {
         let (volts, _, tail) = properties::NominalValue::read_scalar(record.version, data, false)
             .ok_or("invalid digital high source")?;
@@ -474,6 +568,10 @@ pub(super) fn decode(record: &NativeRecord) -> Result<Device, &'static str> {
     if matches!(record.tag, PULSE | SINGLE_PULSE) {
         return pulse(record.version, data).map(|table| Device::pulse(table.sequence, reference));
     }
+    decode_logic(record, data)
+}
+
+fn decode_logic(record: &NativeRecord, data: &[u8]) -> Result<Device, &'static str> {
     let mut at = 0;
     let mut string = || read_obss_string(data, &mut at).map_err(|_| "invalid gate model name");
     let model = string()?;
@@ -485,8 +583,12 @@ pub(super) fn decode(record: &NativeRecord) -> Result<Device, &'static str> {
         };
     }
     if record.tag == JK_FLIP_FLOP_TAG {
-        return match (model.as_str(), family.as_str()) {
-            ("SN74LS112", "LS") => Ok(Device::Sn74ls112),
+        return match (model.as_str(), family.as_str(), record.version) {
+            ("SN74LS112", "LS", 0x42 | 0x44) => Ok(Device::Sn74ls112),
+            ("SN74HC112", "High Speed CMOS", 0x46 | 0x47) => {
+                Ok(Device::Sn74hc112(jk_delays(&data[at..])?))
+            }
+            ("SN7476", "TTL", 0x42 | 0x44 | 0x46) => Ok(Device::Sn7476(jk_delays(&data[at..])?)),
             _ => Err("unsupported digital JK flip-flop model"),
         };
     }
@@ -498,17 +600,36 @@ pub(super) fn decode(record: &NativeRecord) -> Result<Device, &'static str> {
             _ => Err("unsupported digital D flip-flop model"),
         };
     }
+    // !XOR has the same class as SN7486 and SN74136. Neither the output
+    // stage nor the meaning of the prefix can be inferred from that class.
+    if model == "!XOR" {
+        return Err("unverified !XOR gate polarity and timing");
+    }
     GATES
         .iter()
-        .find(|(tag, name, technology, _)| {
-            *tag == record.tag && *name == model && *technology == family
+        .find(|(tag, name, technology, gate)| {
+            *tag == record.tag
+                && *name == model
+                && *technology == family
+                && gate.supports_revision(record.version)
         })
         .map(|(_, _, _, gate)| Device::Gate(*gate))
         .ok_or("unsupported digital gate model")
 }
 
 // The same class and part-number table validates native records and imports.
-const GATES: [(u16, &str, &str, GateModel); 24] = [
+const GATES: [(u16, &str, &str, GateModel); 35] = [
+    (XOR, "SN74136", "TTL", GateModel::Sn74136),
+    (INVERTER, "SN74HCT05", "HCT", GateModel::Sn74hct05),
+    (NAND2, "SN74HCT00", "HCT", GateModel::Sn74hct00),
+    (INVERTER, "SN74HCT04", "HCT", GateModel::Sn74hct04),
+    (AND, "SN74HCT08", "HCT", GateModel::Sn74hct08),
+    (OR, "SN74HCT32", "HCT", GateModel::Sn74hct32),
+    (INVERTER, "SN74ALS04", "ALS", GateModel::Sn74als04),
+    (INVERTER, "40106", "CMOS", GateModel::Cmos40106),
+    (INVERTER, "4069", "CMOS", GateModel::Cmos4069),
+    (NOR2, "4001", "CMOS", GateModel::Cmos4001),
+    (AND, "4081", "CMOS", GateModel::Cmos4081),
     (NAND2, "SN74HC00", "High Speed CMOS", GateModel::Sn74hc00),
     (NOR2, "SN74HC02", "High Speed CMOS", GateModel::Sn74hc02),
     (INVERTER, "SN74HC04", "High Speed CMOS", GateModel::Sn74hc04),
@@ -536,6 +657,32 @@ const GATES: [(u16, &str, &str, GateModel); 24] = [
 ];
 
 impl GateModel {
+    const fn supports_revision(self, version: u16) -> bool {
+        match self {
+            Self::Sn74136 | Self::Cmos40106 | Self::Cmos4081 => matches!(version, 0x42 | 0x44),
+            Self::Sn74hct00 => matches!(version, 0x39 | 0x42),
+            Self::Sn74hct04
+            | Self::Sn74hct05
+            | Self::Sn74hct08
+            | Self::Sn74hct32
+            | Self::Sn74als04
+            | Self::Cmos4069 => version == 0x42,
+            Self::Cmos4001 => version == 0x46,
+            _ => match version {
+                0x41 => matches!(self, Self::Sn74hc04 | Self::Sn74hc20),
+                0x43 => matches!(
+                    self,
+                    Self::Sn7404 | Self::Sn7408 | Self::Sn7432 | Self::Sn7486
+                ),
+                0x45 => matches!(
+                    self,
+                    Self::Sn7404 | Self::Sn74hc04 | Self::Sn7408 | Self::Sn7432 | Self::Sn74hc86
+                ),
+                _ => matches!(version, 0x42 | 0x44 | 0x46 | 0x47),
+            },
+        }
+    }
+
     #[must_use]
     pub fn part_number(self) -> Option<&'static str> {
         GATES
@@ -564,6 +711,9 @@ pub(crate) fn validate_for(tag: u16, device: &Device) -> Result<(), &'static str
         }
         Device::Sn74100 if tag == LATCH_TAG => Ok(()),
         Device::Sn74ls112 if tag == JK_FLIP_FLOP_TAG => Ok(()),
+        Device::Sn74hc112(delays) | Device::Sn7476(delays) if tag == JK_FLIP_FLOP_TAG => {
+            delays.map_or(Ok(()), validate_jk_delays)
+        }
         Device::DFlipFlop(_) if tag == D_FLIP_FLOP_TAG => Ok(()),
         Device::Pulse(sequence) | Device::ReferencedPulse(sequence, _)
             if tag == SINGLE_PULSE || (tag == PULSE && device.reference().is_none()) =>
@@ -575,6 +725,8 @@ pub(crate) fn validate_for(tag: u16, device: &Device) -> Result<(), &'static str
         {
             clock.validate()
         }
+        Device::FpgaPin(pin) if tag == FPGA_PIN => pin.validate(),
+        Device::DigitalLow if tag == DIGITAL_LOW => Ok(()),
         Device::DigitalHigh if tag == DIGITAL_HIGH => Ok(()),
         Device::HighLowSwitch(switch) if tag == HIGH_LOW_SWITCH => switch.validate(),
         Device::DigitalSupply { volts }
@@ -1229,6 +1381,253 @@ mod tests {
         }
     }
 
+    fn empty_header(version: u16) -> Vec<u8> {
+        let mut data = vec![0; if version >= 0x44 { 13 } else { 10 }];
+        data.extend([0; 6]); // pose and indices
+        data.extend([1, 0, 1, 0]); // empty description and package
+        data.extend([0; 1 + 5 + 2 + 4 + 1 + 4 + 1 + 4 + 21]); // flags, empty tables and defaults
+        data.extend([1, 0]);
+        data.extend([0; 6]);
+        if version >= 0x40 {
+            data.extend([1, 0]);
+        }
+        if version >= 0x46 {
+            data.push(0);
+        }
+        if version >= 0x47 {
+            data.extend([0; 5]);
+        }
+        data.push(0);
+        data
+    }
+
+    fn model_record(
+        tag: u16,
+        version: u16,
+        number: &str,
+        family: &str,
+    ) -> schematic_file::NativeRecord {
+        let mut data = empty_header(version);
+        for value in [number, family] {
+            data.push(u8::try_from(value.len() + 1).unwrap());
+            data.extend(value.as_bytes());
+            data.push(0);
+        }
+        schematic_file::NativeRecord { tag, version, data }
+    }
+
+    fn scalar_field(data: &mut Vec<u8>, version: u16, value: f64) {
+        data.extend(value.to_le_bytes());
+        if version >= 0x43 {
+            data.extend([1, 0, 0]); // empty, terminated expression
+        }
+    }
+
+    #[test]
+    fn two_pin_pulse_edits_keep_scalar_fields_and_verified_headers() {
+        for version in [0x39, 0x41, 0x42, 0x43, 0x44, 0x45, 0x46, 0x47] {
+            let mut data = empty_header(version);
+            scalar_field(&mut data, version, 1e-6);
+            data.extend([1, 1]);
+            let start = data.len();
+            data.extend(0_i32.to_le_bytes());
+            data.extend(2_u32.to_le_bytes());
+            data.extend(0_f64.to_le_bytes());
+            data.push(Low as u8);
+            data.extend(1e-6f64.to_le_bytes());
+            data.push(High as u8);
+            let end = data.len();
+            data.push(0);
+            scalar_field(&mut data, version, 5.0);
+            let mut record = schematic_file::NativeRecord {
+                tag: super::PULSE,
+                version,
+                data: data.clone(),
+            };
+            if version == 0x41 {
+                assert!(super::decode(&record).is_err());
+                continue;
+            }
+            assert_eq!(
+                super::decode(&record),
+                Ok(single_run(vec![(0.0, Low), (1e-6, High)]))
+            );
+            let sequence = PulseSequence {
+                rows: vec![(0.0, High), (1e-6, Low), (2e-6, High)],
+                repeat_from: 1,
+            };
+            super::write_sequence(&mut record, &sequence).unwrap();
+            assert_eq!(&record.data[..start], &data[..start]);
+            assert_eq!(&record.data[end + 9..], &data[end..]);
+            assert_eq!(super::decode(&record), Ok(Device::Pulse(sequence)));
+            record.data.pop();
+            assert!(super::decode(&record).is_err());
+        }
+    }
+
+    fn clock_record(version: u16) -> schematic_file::NativeRecord {
+        let mut data = empty_header(version);
+        scalar_field(&mut data, version, 1000.0);
+        data.push(0);
+        scalar_field(&mut data, version, 0.5);
+        data.extend([0, Low as u8, 0, High as u8, 0]);
+        scalar_field(&mut data, version, 0.0);
+        data.push(0);
+        scalar_field(&mut data, version, 1.0);
+        data.extend([0, Low as u8, 0, Low as u8, 0]);
+        scalar_field(&mut data, version, 1e-9);
+        data.push(0);
+        scalar_field(&mut data, version, 5.0);
+        schematic_file::NativeRecord {
+            tag: super::CLOCK,
+            version,
+            data,
+        }
+    }
+
+    #[test]
+    fn two_pin_clock_flags_are_distinct_from_the_level_bytes() {
+        let mut clock = clock_record(0x42);
+        let at = data_start(&clock).unwrap();
+        // Four binary64 scalars, two levels and five property separators.
+        clock.data[at + 39] = 1;
+        clock.data[at + 41] = 1;
+        assert_eq!(
+            super::decode(&clock),
+            Err("unsupported digital clock flag before initial level")
+        );
+        clock.data[at + 39] = 0;
+        assert_eq!(
+            super::decode(&clock),
+            Err("unsupported digital clock flag before final level")
+        );
+        clock.data[at + 41] = 0;
+        clock.data[at + 40] = High as u8;
+        clock.data[at + 42] = High as u8;
+        let Ok(Device::Clock(decoded)) = super::decode(&clock) else {
+            panic!("expected a clock");
+        };
+        assert_eq!((decoded.before, decoded.after), (High, High));
+
+        let mut clock = clock_record(0x45);
+        let at = data_start(&clock).unwrap();
+        // Two scalars, each with a counted empty expression, then two
+        // separators and the odd level.
+        clock.data[at + 25] = 1;
+        assert_eq!(
+            super::decode(&clock),
+            Err("unsupported digital clock flag before even level")
+        );
+    }
+
+    #[test]
+    fn two_pin_clocks_decode_only_verified_scalar_and_caption_revisions() {
+        for version in [0x39, 0x41, 0x42, 0x43, 0x44, 0x45, 0x46, 0x47] {
+            let mut record = clock_record(version);
+            if !(0x42..=0x46).contains(&version) {
+                assert!(super::decode(&record).is_err());
+                continue;
+            }
+            assert_eq!(
+                super::decode(&record),
+                Ok(Device::Clock(super::Clock {
+                    frequency_hz: 1000.0,
+                    duty: 0.5,
+                    odd: Low,
+                    even: High,
+                    start_seconds: 0.0,
+                    stop_seconds: 1.0,
+                    before: Low,
+                    after: Low,
+                }))
+            );
+            let start = data_start(&record).unwrap();
+            record.data[start..start + 8].copy_from_slice(&0_f64.to_le_bytes());
+            assert!(super::decode(&record).is_err());
+        }
+    }
+
+    #[test]
+    fn native_jk_controls_and_delays_require_verified_families_and_revisions() {
+        for (number, family, versions, device) in [
+            (
+                "SN74HC112",
+                "High Speed CMOS",
+                &[0x46, 0x47][..],
+                Device::Sn74hc112 as fn(_) -> _,
+            ),
+            ("SN7476", "TTL", &[0x42, 0x44, 0x46][..], Device::Sn7476),
+        ] {
+            for version in [0x42, 0x44, 0x46, 0x47] {
+                let record =
+                    |family| model_record(super::JK_FLIP_FLOP_TAG, version, number, family);
+                assert!(super::decode(&record("LS")).is_err());
+                let mut native = record(family);
+                if !versions.contains(&version) {
+                    assert!(super::decode(&native).is_err());
+                    continue;
+                }
+                assert_eq!(super::decode(&native), Ok(device(None)));
+                native.data.extend([0, 1, 18, 0]);
+                native.data.extend(1e-9f64.to_le_bytes());
+                assert!(super::decode(&native).is_err());
+                native.data.extend(20e-9f64.to_le_bytes());
+                native.data.extend([1, 0]);
+                assert_eq!(super::decode(&native), Ok(device(Some([1e-9, 20e-9]))));
+                let start = native.data.len() - 10;
+                native.data[start..start + 8].copy_from_slice(&f64::NAN.to_le_bytes());
+                assert!(super::decode(&native).is_err());
+            }
+        }
+    }
+
+    #[test]
+    fn native_uncommon_and_legacy_gates_require_verified_records() {
+        for (version, tag, number, family) in [
+            (0x42, super::XOR, "SN74136", "TTL"),
+            (0x44, super::XOR, "SN74136", "TTL"),
+            (0x42, super::INVERTER, "SN74HCT05", "HCT"),
+            (0x39, super::NAND2, "SN74HCT00", "HCT"),
+            (0x42, super::NAND2, "SN74HCT00", "HCT"),
+            (0x42, super::INVERTER, "SN74HCT04", "HCT"),
+            (0x42, super::AND, "SN74HCT08", "HCT"),
+            (0x42, super::OR, "SN74HCT32", "HCT"),
+            (0x42, super::INVERTER, "SN74ALS04", "ALS"),
+            (0x42, super::INVERTER, "40106", "CMOS"),
+            (0x44, super::INVERTER, "40106", "CMOS"),
+            (0x42, super::INVERTER, "4069", "CMOS"),
+            (0x46, super::NOR2, "4001", "CMOS"),
+            (0x42, super::AND, "4081", "CMOS"),
+            (0x44, super::AND, "4081", "CMOS"),
+            (0x41, super::INVERTER, "SN74HC04", "High Speed CMOS"),
+            (0x41, super::NAND4, "SN74HC20", "High Speed CMOS"),
+            (0x43, super::INVERTER, "SN7404", "TTL"),
+            (0x43, super::AND, "SN7408", "TTL"),
+            (0x43, super::OR, "SN7432", "TTL"),
+            (0x43, super::XOR, "SN7486", "TTL"),
+            (0x45, super::INVERTER, "SN7404", "TTL"),
+            (0x45, super::INVERTER, "SN74HC04", "High Speed CMOS"),
+            (0x45, super::AND, "SN7408", "TTL"),
+            (0x45, super::OR, "SN7432", "TTL"),
+            (0x45, super::XOR, "SN74HC86", "High Speed CMOS"),
+        ] {
+            let gate = GateModel::from_part_number(number).unwrap();
+            let parse = |tag, family| super::decode(&model_record(tag, version, number, family));
+            assert_eq!(parse(tag, family), Ok(Device::Gate(gate)), "{number}");
+            assert!(parse(tag, "?").is_err());
+            assert!(parse(super::JK_FLIP_FLOP_TAG, family).is_err());
+        }
+        for (version, tag, number, family) in [
+            (0x39, super::NAND2, "SN7400", "TTL"),
+            (0x43, super::XOR, "SN74136", "TTL"),
+            (0x44, super::XOR, "!XOR", "TTL"),
+            (0x46, super::XOR, "!XOR", "TTL"),
+            (0x45, super::XOR, "SN7486", "TTL"),
+        ] {
+            assert!(super::decode(&model_record(tag, version, number, family)).is_err());
+        }
+    }
+
     #[test]
     fn native_jk_and_latch_storage_require_exact_class_number_and_family() {
         let base = Path::new(env!("TIARA_TEST_FIXTURES")).join("digital");
@@ -1384,13 +1783,18 @@ mod tests {
                 let mut wrong = record.clone();
                 wrong.tag = super::NAND2;
                 assert_eq!(super::decode(&wrong), Err("unsupported digital gate model"));
-                for tag in [super::JK_FLIP_FLOP_TAG, super::CLOCK, super::PULSE] {
+                let mut wrong = record.clone();
+                wrong.tag = super::JK_FLIP_FLOP_TAG;
+                assert_eq!(
+                    super::decode(&wrong),
+                    Err("unsupported digital JK flip-flop model")
+                );
+                for tag in [super::CLOCK, super::PULSE] {
                     let mut bad = record.clone();
                     bad.tag = tag;
-                    assert_eq!(
-                        data_start(&bad),
-                        Err("unsupported digital property revision")
-                    );
+                    // The common header is shared, but a storage model
+                    // must never be accepted as a clock or pulse table.
+                    assert!(super::decode(&bad).is_err());
                 }
             }
             assert_eq!(actual, [ttl, hc, latch], "{file}");
@@ -1761,6 +2165,36 @@ mod tests {
             let mut short = record.clone();
             short.data.pop();
             assert!(super::decode(&short).is_err());
+        }
+    }
+
+    #[test]
+    fn fixed_low_accepts_verified_revisions_and_requires_a_zero_scalar() {
+        assert_eq!(super::symbol_code(super::DIGITAL_LOW), Some(10497));
+        for revision in ["39", "41", "42", "44", "45", "46", "47"] {
+            let path = format!("digital/rev-{revision}.tsc");
+            let mut record = nested_records(&path, |tag, _| tag == super::DIGITAL_HIGH).remove(0);
+            record.tag = super::DIGITAL_LOW;
+            let at = data_start(&record).unwrap();
+            record.data.truncate(at);
+            record.data.extend(0.0_f64.to_le_bytes());
+            if record.version >= 0x43 {
+                record.data.extend([2, 0, b'0', 0]);
+            }
+            record.data.extend([0, 1, 0]);
+            assert_eq!(super::decode(&record), Ok(Device::DigitalLow));
+            if record.version >= 0x43 {
+                let mut mismatch = record.clone();
+                mismatch.data[at + 10] = b'5';
+                assert!(super::decode(&mismatch).is_err());
+            }
+            for bad in [1.0, -1.0, f64::NAN, f64::INFINITY] {
+                let mut invalid = record.clone();
+                invalid.data[at..at + 8].copy_from_slice(&bad.to_le_bytes());
+                assert!(super::decode(&invalid).is_err());
+            }
+            record.data.pop();
+            assert!(super::decode(&record).is_err());
         }
     }
 

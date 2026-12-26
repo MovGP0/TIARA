@@ -131,7 +131,7 @@ impl<'a> Circuit<'a> {
                 } => {
                     match inputs {
                         storage::Inputs::D(net) => check("D", net)?,
-                        storage::Inputs::Jk { j, k } => {
+                        storage::Inputs::Jk { j, k } | storage::Inputs::MasterSlave { j, k } => {
                             check("J", j)?;
                             check("K", k)?;
                         }
@@ -258,6 +258,8 @@ fn gate_level(logic: Logic, inputs: impl Iterator<Item = PulseLevel>) -> PulseLe
         Logic::And | Logic::Nand => true,
         Logic::Or | Logic::Nor => false,
         Logic::Buffer | Logic::Not | Logic::Xor => parity,
+        Logic::OpenDrainNot => return if parity { Low } else { Z },
+        Logic::OpenCollectorXor => return if parity { Z } else { Low },
     };
     PulseLevel::from(value ^ inverted)
 }
@@ -494,7 +496,7 @@ impl Delay {
     // the direction away from the held level.
     const fn towards(self, held: PulseLevel, level: PulseLevel) -> u64 {
         match (held, level) {
-            (_, High) | (Low, X) => self.rise_ps,
+            (_, High | Z) | (Low, X) => self.rise_ps,
             _ => self.fall_ps,
         }
     }

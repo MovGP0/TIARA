@@ -507,7 +507,7 @@ export async function runDigitalTiming(endTime: string, ideal: boolean): Promise
   return requireNative("run_digital_timing", { endTime, ideal });
 }
 interface DigitalEdge { atPs: number; level: PulseLevel }
-export interface DigitalNode { net: number; at: Point; name: string; input: boolean; edges: DigitalEdge[] }
+export interface DigitalNode { net: number; at: Point | null; name: string; input: boolean; edges: DigitalEdge[] }
 export type DigitalChanges = Record<number, DigitalEdge[]>;
 export interface DigitalPage { nodes: DigitalNode[]; nextPs: number | null }
 export async function digitalSteps(owner: string, changes: DigitalChanges, startPs: number): Promise<DigitalPage>

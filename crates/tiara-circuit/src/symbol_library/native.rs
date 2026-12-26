@@ -244,9 +244,46 @@ fn gate(mark: &str) -> SymbolDrawing {
 
 fn digital(tag: u16) -> Option<&'static SymbolDrawing> {
     use crate::schematic_file::digital;
+    static INVERTER: LazyLock<SymbolDrawing> = LazyLock::new(|| {
+        drawing(
+            "U",
+            vec![
+                line(0, 0, 8, 0),
+                path(&[(8, -12), (28, -12), (28, 12), (8, 12), (8, -12)]),
+                Figure::Text(crate::ddb_graphics::Text::owned(
+                    "1".into(),
+                    Place { x: 14, y: -8 },
+                )),
+                circle(31, 0, 3),
+                line(34, 0, 40, 0),
+            ],
+            &[("0", 0, 0, Facing::Left), ("1", 40, 0, Facing::Right)],
+        )
+    });
     static AND: LazyLock<SymbolDrawing> = LazyLock::new(|| gate("&"));
     static OR: LazyLock<SymbolDrawing> = LazyLock::new(|| gate("≥1"));
     static XOR: LazyLock<SymbolDrawing> = LazyLock::new(|| gate("=1"));
+    static BOARD_PIN: LazyLock<SymbolDrawing> = LazyLock::new(|| {
+        drawing(
+            "P",
+            vec![
+                line(0, 0, 0, -6),
+                path(&[(-5, -6), (5, -6), (5, -16), (-5, -16), (-5, -6)]),
+            ],
+            &[("1", 0, 0, Facing::Down)],
+        )
+    });
+    static LOW: LazyLock<SymbolDrawing> = LazyLock::new(|| {
+        drawing(
+            "U",
+            vec![
+                path(&[(-8, -8), (8, -8), (8, 8), (-8, 8), (-8, -8)]),
+                path(&[(-3, -5), (3, -5), (3, 5), (-3, 5), (-3, -5)]),
+                line(8, 0, 16, 0),
+            ],
+            &[("1", 16, 0, Facing::Right)],
+        )
+    });
     static SWITCH: LazyLock<SymbolDrawing> = LazyLock::new(|| {
         drawing(
             "S",
@@ -270,9 +307,12 @@ fn digital(tag: u16) -> Option<&'static SymbolDrawing> {
         )
     });
     Some(match tag {
+        digital::INVERTER => &INVERTER,
         digital::AND => &AND,
         digital::OR => &OR,
         digital::XOR => &XOR,
+        digital::FPGA_PIN => &BOARD_PIN,
+        digital::DIGITAL_LOW => &LOW,
         digital::HIGH_LOW_SWITCH => &SWITCH,
         digital::LOGIC_INDICATOR_2 => &PROBE,
         _ => return None,

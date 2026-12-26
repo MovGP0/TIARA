@@ -1589,3 +1589,81 @@ fn a_model_named_ground_is_not_an_owned_ground_reference() {
             .contains("cannot use this component on a gate net")
     );
 }
+
+#[test]
+fn digital_switch_changes_persist_but_step_overrides_do_not() -> Result<(), String> {
+    use super::super::output_path_tests::TestFile;
+    let library = ComponentLibrary::at(None);
+    let mut editor = fixture_editor();
+    editor
+        .open(&std::path::Path::new(env!("TIARA_TEST_FIXTURES")).join("digital/board-adder.tsc"))?;
+    let id = editor
+        .sheet
+        .document()
+        .parts()
+        .iter()
+        .find(|p| p.label == "A")
+        .ok_or("missing switch")?
+        .id
+        .number();
+    editor.edit(Edit::Select { id: Some(id) })?;
+    let before = editor.snapshot();
+    let properties = editor.component_properties(id)?;
+    assert_eq!(properties.switch_high, Some(false));
+    editor.apply_switch_properties(
+        &properties.session,
+        "Test".into(),
+        &properties.part.value,
+        true,
+    )?;
+    assert!(
+        editor
+            .apply_switch_properties(
+                &properties.session,
+                "A".into(),
+                &properties.part.value,
+                false
+            )
+            .is_err()
+    );
+    assert_eq!(editor.edit(Edit::Undo {})?.parts, before.parts);
+    editor.edit(Edit::Redo {})?;
+    let file = TestFile::new("tsc");
+    editor.save(&file.0)?;
+    let mut loaded = fixture_editor();
+    loaded.open(&file.0)?;
+    let owner = loaded.interactive_owner();
+    let baseline = loaded.digital_steps(&library, &owner, &Waveforms::new())?;
+    let switch = baseline
+        .iter()
+        .find(|n| n.name == "Test" && n.input)
+        .ok_or("renamed input")?;
+    assert_eq!(switch.edges[0].level, High);
+    let changes = Waveforms::from([(
+        switch.net,
+        vec![Transition {
+            at_ps: 0,
+            level: Low,
+        }],
+    )]);
+    let manual = loaded.digital_steps(&library, &owner, &changes)?;
+    assert_eq!(
+        manual
+            .iter()
+            .find(|n| n.net == switch.net)
+            .ok_or("driven net")?
+            .edges[0]
+            .level,
+        Low
+    );
+    let saved = loaded
+        .sheet
+        .document()
+        .parts()
+        .iter()
+        .find(|p| p.label == "Test")
+        .ok_or("missing saved switch")?;
+    assert_eq!(saved.native_switch_high(), Some(true));
+    assert!(!loaded.snapshot().modified);
+    Ok(())
+}

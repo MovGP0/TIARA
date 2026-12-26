@@ -48,12 +48,12 @@ export function useDigitalSteps(source: Snapshot, enabled: boolean,
   const [session, setSession] = useState<Session | null>(null);
   const current = session?.source === source ? session : null;
   let next = current?.page.nextPs;
-  const markers = current?.page.nodes.map((node) =>
+  const markers = current?.page.nodes.flatMap((node) =>
   {
     const index = eventIndex(node, current.tick);
     const after = node.edges[index + 1]?.atPs;
     if (after != null && (next == null || after < next)) { next = after; }
-    return { at: node.at, net: node.net, name: node.name, level: node.edges[index].level };
+    return node.at ? [{ at: node.at, net: node.net, name: node.name, level: node.edges[index].level }] : [];
   });
 
   async function loadPage(previous: Session, tick: number, changes: DigitalChanges)

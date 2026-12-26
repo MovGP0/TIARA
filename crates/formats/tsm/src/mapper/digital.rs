@@ -7,7 +7,7 @@ use std::collections::BTreeMap;
 use tiara_circuit::{
     schematic_document::{DigitalBinding, DigitalModel, Document, Point},
     schematic_file::digital::{
-        Clock, DFlipFlop, Device, GateModel, HighLowSwitch, PulseLevel, PulseSequence,
+        Clock, DFlipFlop, Device, FpgaPin, GateModel, HighLowSwitch, PulseLevel, PulseSequence,
         SourceReference,
     },
 };
@@ -15,6 +15,8 @@ use tiara_circuit::{
 const fn introduced(class: u16) -> u32 {
     use tiara_circuit::symbol_library::{D_FLIP_FLOP_TAG, JK_FLIP_FLOP_TAG, LATCH_TAG};
     match class {
+        tiara_circuit::schematic_file::digital::FPGA_PIN => 35,
+        tiara_circuit::schematic_file::digital::DIGITAL_LOW => 34,
         tiara_circuit::schematic_file::digital::HIGH_LOW_SWITCH => 25,
         tiara_circuit::schematic_file::digital::LOGIC_INDICATOR_2 => 24,
         tiara_circuit::schematic_file::digital::DIGITAL_SUPPLY => 21,
@@ -47,7 +49,14 @@ pub(super) fn version(records: &[DigitalRecord]) -> u32 {
             | Model::Clock {
                 reference: Some(_), ..
             } => 22,
+            Model::JkFlipFlop { number, .. }
+                if matches!(number.as_str(), "SN74HC112" | "SN7476") =>
+            {
+                36
+            }
             Model::Gate { number } => match number.as_str() {
+                "SN74136" | "SN74HCT05" | "SN74HCT00" | "SN74HCT04" | "SN74HCT08" | "SN74HCT32"
+                | "SN74ALS04" | "40106" | "4069" | "4001" | "4081" => 36,
                 "SN74LS00" => 17,
                 "SN74HC00" | "SN74HC02" | "SN74HC04" | "SN74HC08" | "SN74HC10" | "SN74HC11"
                 | "SN74HC20" | "SN74HC21" | "SN74HC32" | "SN74HC86" | "SN74LS04" | "SN74LS08"
@@ -137,6 +146,16 @@ fn source_reference(name: Option<&str>) -> Result<Option<SourceReference>, Error
 
 fn decode(record: &Model) -> Result<DigitalModel, Error> {
     Ok(DigitalModel::Device(match record {
+        Model::FpgaPin {
+            package,
+            group,
+            pin,
+        } => Device::FpgaPin(FpgaPin {
+            package: *package,
+            group: *group,
+            pin: *pin,
+        }),
+        Model::DigitalLow => Device::DigitalLow,
         Model::DigitalHigh => Device::DigitalHigh,
         Model::HighLowSwitch {
             high,
@@ -154,8 +173,10 @@ fn decode(record: &Model) -> Result<DigitalModel, Error> {
             "SN74100" => Device::Sn74100,
             _ => return Err(Error::NotAMacro),
         },
-        Model::JkFlipFlop { number } => match number.as_str() {
-            "SN74LS112" => Device::Sn74ls112,
+        Model::JkFlipFlop { number, delays } => match number.as_str() {
+            "SN74LS112" if delays.is_none() => Device::Sn74ls112,
+            "SN74HC112" => Device::Sn74hc112(*delays),
+            "SN7476" => Device::Sn7476(*delays),
             _ => return Err(Error::NotAMacro),
         },
         Model::DFlipFlop { number } => Device::DFlipFlop(match number.as_str() {
@@ -245,6 +266,12 @@ fn encode(model: DigitalModel) -> Result<Model, Error> {
         _ => None,
     };
     Ok(match model {
+        DigitalModel::Device(Device::FpgaPin(pin)) => Model::FpgaPin {
+            package: pin.package,
+            group: pin.group,
+            pin: pin.pin,
+        },
+        DigitalModel::Device(Device::DigitalLow) => Model::DigitalLow,
         DigitalModel::Device(Device::DigitalHigh) => Model::DigitalHigh,
         DigitalModel::Device(Device::HighLowSwitch(switch)) => Model::HighLowSwitch {
             high: switch.high,
@@ -261,6 +288,15 @@ fn encode(model: DigitalModel) -> Result<Model, Error> {
         },
         DigitalModel::Device(Device::Sn74ls112) => Model::JkFlipFlop {
             number: "SN74LS112".into(),
+            delays: None,
+        },
+        DigitalModel::Device(Device::Sn74hc112(delays)) => Model::JkFlipFlop {
+            number: "SN74HC112".into(),
+            delays,
+        },
+        DigitalModel::Device(Device::Sn7476(delays)) => Model::JkFlipFlop {
+            number: "SN7476".into(),
+            delays,
         },
         DigitalModel::Device(Device::DFlipFlop(part)) => Model::DFlipFlop {
             number: match part {

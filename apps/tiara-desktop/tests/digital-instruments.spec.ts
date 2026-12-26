@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { parallelEvents, type ParallelConfig } from "../src/instruments/parallelDecode";
 import { bench } from "./fixtures/bench";
 import type { Pattern, PatternSettings, Analyzer, LogicSettings, Transition } from "../src/instruments/digitalTypes";
 
@@ -18,7 +19,7 @@ async function open(page: Page)
   let logic: Analyzer;
   const { calls, launch, saved } = await bench<"pattern" | "analyzer">(page, { pattern, analyzer }, (action, status) =>
   {
-    expect(status.mode?.type).toBe("digital");
+    expect(["digital", "waveform"]).toContain(status.mode?.type);
     status.editableInputs = [{ net: 1, name: "Input A", terminal: { type: "pin", value: { part: 1, name: "1" } } }];
     switch (action.type)
     {
@@ -28,7 +29,8 @@ async function open(page: Page)
         return "1";
       case "addAnalyzer":
         logic = { settings: action.settings as LogicSettings, mode: "stop", capture: null };
-        status.devices.push({ instance: "2", channels: [], analyzer: logic });
+        status.devices.push({ instance: "2", analyzer: logic,
+          channels: action.channels.map(c => ({ number: c.number, kind: c.port.type, frequencyHz: null, units: [] })) });
         return "2";
       case "update":
         status.devices.find(d => d.instance === action.instance)!.channels =
@@ -141,4 +143,133 @@ test("logic captures keep X and Z distinct and show the bus word at both cursors
   expect(await panel.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
   await panel.getByRole("button", { name: "Clear" }).click();
   await expect(panel.locator(".logic-bus")).toHaveCount(0);
+});
+
+test("voltage mode connects referenced probes and applies presets only to the selected bank", async ({ page }) =>
+{
+  const { generator, launch, saved, calls } = await open(page);
+  await generator.getByRole("button", { name: "Close digital signal generator" }).click();
+  await launch("LogicAnalyzer", "mnLAVirtual");
+  const panel = page.getByRole("region", { name: "Simulated logic analyzer" });
+  await expect(panel.getByText("Thresholds do not apply to digital events.")).toBeVisible();
+  await panel.getByLabel("D0 probe").selectOption({ label: "R1 · 1" });
+  await panel.getByLabel("Input signals").selectOption("voltage");
+  const settings = () => saved.get("analyzer")?.settings as LogicSettings | undefined;
+  await expect.poll(() => calls.some(a => a.type === "addAnalyzer" && a.channels[0]?.port.type === "voltage" &&
+    a.channels[0].port.leads[1].type === "ground")).toBe(true);
+  await panel.getByRole("button", { name: "CMOS 1.65 V" }).click();
+  await expect.poll(() => settings()?.channels.map(c => c.thresholdVolts)).toEqual(
+    Array.from({ length: 16 }, (_, i) => i < 8 ? 1.65 : 1.4));
+  await panel.getByRole("slider", { name: "Threshold" }).press("ArrowUp");
+  await expect.poll(() => settings()?.channels[0].thresholdVolts).toBeCloseTo(1.75);
+  await expect.poll(() => settings()?.channels[1].thresholdVolts).toBe(1.65);
+  await panel.getByRole("combobox", { name: "Lane", exact: true }).selectOption("8");
+  await panel.getByRole("button", { name: "CMOS 1.65 V" }).click();
+  await expect.poll(() => settings()?.channels[15].thresholdVolts).toBe(1.65);
+  await panel.getByRole("button", { name: "TTL 1.4 V" }).click();
+  await expect.poll(() => settings()?.channels[15].thresholdVolts).toBe(1.4);
+  expect(settings()?.channels[0].thresholdVolts).toBeCloseTo(1.75);
+  await panel.getByRole("button", { name: "Single", exact: true }).click();
+  await expect(panel.locator(".timing-traces svg")).toHaveCount(1);
+});
+
+test("groups intersect banks without moving labels or probes", async ({ page }) =>
+{
+  const { launch, saved } = await open(page);
+  await launch("LogicAnalyzer", "mnLAVirtual");
+  const panel = page.getByRole("region", { name: "Simulated logic analyzer" });
+  const button = (name: string) => panel.getByRole("button", { name, exact: true });
+  const lanes = panel.locator(".timing-traces button");
+  const selection = panel.getByLabel("Lane selection");
+  await selection.selectOption("1");
+  await expect(button("Hide")).toBeDisabled();
+  await panel.getByLabel("D0 probe").selectOption({ label: "R1 · 1" });
+  await panel.getByRole("combobox", { name: "Group", exact: true }).selectOption("1");
+  await panel.getByLabel("Label", { exact: true }).fill("CLK");
+  await panel.getByLabel("Label", { exact: true }).press("Enter");
+  await panel.getByRole("combobox", { name: "Lane", exact: true }).selectOption("9");
+  await panel.getByRole("combobox", { name: "Group", exact: true }).selectOption("1");
+  await button("Hide").click();
+  await expect(lanes).toHaveCount(14);
+  await selection.selectOption("lower");
+  await button("Show").click();
+  await expect(lanes).toHaveCount(15);
+  await selection.selectOption("all");
+  await button("Hide").click();
+  await expect(lanes).toHaveCount(0);
+  await selection.selectOption("1");
+  await button("Show").click();
+  await expect(lanes).toHaveCount(2);
+  await button("Ungroup").click();
+  await expect(button("Show")).toBeDisabled();
+  await expect(lanes.first()).toContainText("CLK");
+  await lanes.first().click();
+  await expect(panel.getByLabel("D0 probe").locator("option:checked")).toHaveText("R1 · 1");
+  await expect.poll(() => (saved.get("analyzer")?.settings as LogicSettings)?.channels[9].group).toBe(0);
+});
+
+test("timing controls preserve clock and data identities and use picosecond limits", async ({ page }) =>
+{
+  const { launch, saved } = await open(page);
+  await launch("LogicAnalyzer", "mnLAVirtual");
+  const panel = page.getByRole("region", { name: "Simulated logic analyzer" });
+  const select = (name: string) => panel.getByRole("combobox", { name, exact: true });
+  const trigger = () => (saved.get("analyzer")?.settings as LogicSettings)?.trigger;
+  await select("Trigger").selectOption("delay");
+  await select("Source B").selectOption("12");
+  await select("Edge B").selectOption("falling");
+  await select("Condition").selectOption("inside");
+  await expect.poll(trigger).toMatchObject({ kind: "delay", timing: { second: 12, secondFalling: true,
+    comparison: "inside", lowerPs: 100000, upperPs: 500000 } });
+  await select("Trigger").selectOption("setupHold");
+  await expect(select("Data")).toHaveValue("12");
+  await expect(select("Clock")).toHaveValue("0");
+  await select("Trigger").selectOption("nthEdge");
+  await panel.getByLabel("Edge count").fill("5");
+  await panel.getByLabel("Edge count").press("Enter");
+  await expect.poll(trigger).toMatchObject({ kind: "nthEdge", timing: { count: 5 } });
+  await select("Trigger").selectOption("duration");
+  await expect(panel.getByRole("textbox", { name: /D0 to D15/ })).toHaveValue("1---------------");
+});
+
+test("parallel decoder samples simultaneous edges and retains unknown bits", () =>
+{
+  const trace = (levels: string) => [...levels].map((c, i) => ({ atPs: i * 10,
+    level: (["low", "high", "highImpedance", "dontCare"] as const)["01ZX".indexOf(c)] }));
+  const capture = { startPs: 0, endPs: 50, triggerPs: null, buses: [],
+    channels: [trace("0110X0"), trace("1010Z1"), trace("010010")] };
+  const config: ParallelConfig = { clock: 2, falling: false, inverted: false, msbFirst: false, radix: 16, lanes: [0, 1] };
+  expect(parallelEvents(capture, config)).toEqual([
+    { atPs: 10, bits: "01", value: "1" }, { atPs: 40, bits: "ZX", value: "ZX" },
+  ]);
+  expect(parallelEvents(capture, { ...config, msbFirst: true }).map(e => e.value)).toEqual(["2", "XZ"]);
+  expect(parallelEvents(capture, { ...config, lanes: [1, 0], inverted: true }).map(e => e.value)).toEqual(["1", "XZ"]);
+  expect(parallelEvents(capture, { ...config, falling: true }).map(e => e.value)).toEqual(["3", "2"]);
+  expect(parallelEvents(capture, { ...config, clock: null, radix: 2 }).map(e => e.value))
+    .toEqual(["10", "01", "11", "00", "ZX", "10"]);
+});
+
+test("decode a stopped record, locate a word and export its event table", async ({ page }) =>
+{
+  const { generator, launch, saved } = await open(page);
+  await generator.getByRole("button", { name: "Run", exact: true }).click();
+  await launch("LogicAnalyzer", "mnLAVirtual");
+  const panel = page.getByRole("region", { name: "Simulated logic analyzer" });
+  await panel.getByLabel("D0 probe").selectOption({ label: "R1 · 1" });
+  await panel.getByRole("button", { name: "Single", exact: true }).click();
+  await panel.getByText("Parallel decoder", { exact: false }).click();
+  await panel.getByRole("combobox", { name: "Width", exact: true }).selectOption("1");
+  const rows = panel.getByRole("table", { name: "Parallel events" }).locator("tbody tr");
+  await expect(rows).toHaveCount(10);
+  await rows.nth(3).getByRole("button").click();
+  await expect.poll(() => (saved.get("analyzer")?.settings as LogicSettings)?.cursors).toMatchObject({
+    enabled: true, timeDiv: [-2, 1],
+  });
+  const download = page.waitForEvent("download");
+  await panel.getByRole("button", { name: "Export events" }).click();
+  const file = await download;
+  expect(file.suggestedFilename()).toBe("parallel.csv");
+  const contents = await (await import("node:fs/promises")).readFile(await file.path(), "utf8");
+  expect(contents.trim().split("\n")).toHaveLength(11);
+  expect(contents).toContain("time_ps,bits,value_base_16");
 });

@@ -4,12 +4,14 @@
 //! least-significant bit. Digital inputs retain X and Z. Apply thresholds
 //! to sampled voltages only, using [`Channel::digitize`].
 
+mod triggers;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
 use tiara_simulation::{
     digital_solver::timing::{PulseLevel, TimingResult, Transition, picoseconds},
     instrument::LAST_TICK,
 };
+pub use triggers::{Comparison, Timing};
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields, rename_all = "camelCase")]
@@ -56,6 +58,15 @@ pub enum Kind {
     Rising,
     Falling,
     Pattern,
+    PatternEdge,
+    Pulse,
+    Duration,
+    Timeout,
+    NthEdge,
+    Delay,
+    Setup,
+    Hold,
+    SetupHold,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -65,6 +76,8 @@ pub struct Trigger {
     pub source: usize,
     /// One character per channel from D0 to D15. A dash matches any state.
     pub pattern: String,
+    #[serde(default)]
+    pub timing: Timing,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
@@ -99,6 +112,7 @@ impl Default for Settings {
                 kind: Kind::Auto,
                 source: 0,
                 pattern: "----------------".into(),
+                timing: Timing::default(),
             },
             cursors: Cursors {
                 enabled: false,
@@ -180,6 +194,7 @@ impl Settings {
         }) {
             return Err("Invalid logic channel label, group or threshold".into());
         }
+        self.trigger.validate_timing()?;
         if self.trigger.source >= 16
             || self.trigger.pattern.len() != 16
             || !self
@@ -187,7 +202,7 @@ impl Settings {
                 .pattern
                 .bytes()
                 .all(|c| matches!(c, b'0' | b'1' | b'X' | b'Z' | b'-'))
-            || (self.trigger.kind == Kind::Pattern
+            || (matches!(self.trigger.kind, Kind::Pattern | Kind::Duration)
                 && self.trigger.pattern.bytes().all(|c| c == b'-'))
         {
             return Err("Select a logic trigger or enter a 16-channel pattern".into());
@@ -298,58 +313,6 @@ impl Settings {
             })
             .collect();
         Some(Bus { group, words })
-    }
-}
-
-impl Trigger {
-    fn find(
-        &self,
-        inputs: &[&[Transition]; 16],
-        first: u64,
-        last: u64,
-    ) -> Result<Option<u64>, String> {
-        if self.kind == Kind::Auto {
-            return Ok(None);
-        }
-        if self.kind != Kind::Pattern {
-            let edges = inputs[self.source];
-            if edges.is_empty() {
-                return Err("Connect and enable the edge trigger source".into());
-            }
-            let high = PulseLevel::from(self.kind == Kind::Rising);
-            let low = PulseLevel::from(self.kind != Kind::Rising);
-            return Ok(edges
-                .windows(2)
-                .find(|w| {
-                    w[0].level == low && w[1].level == high && (first..=last).contains(&w[1].at_ps)
-                })
-                .map(|w| w[1].at_ps));
-        }
-        let required = self
-            .pattern
-            .chars()
-            .zip(inputs.iter().copied())
-            .filter(|(c, _)| *c != '-')
-            .collect::<Vec<_>>();
-        if required.iter().any(|(_, edges)| edges.is_empty()) {
-            return Err("Connect and enable all pattern trigger inputs".into());
-        }
-        // A level pattern can be true as soon as enough history is available.
-        // Check the arm time before searching subsequent transitions.
-        let matches = |at| {
-            required
-                .iter()
-                .all(|&(c, edges)| symbol(level(edges, at)) == c)
-        };
-        if matches(first) {
-            return Ok(Some(first));
-        }
-        let ticks = required
-            .iter()
-            .flat_map(|(_, edges)| edges.iter().map(|e| e.at_ps))
-            .filter(|&t| first < t && t <= last)
-            .collect::<BTreeSet<_>>();
-        Ok(ticks.into_iter().find(|&at| matches(at)))
     }
 }
 

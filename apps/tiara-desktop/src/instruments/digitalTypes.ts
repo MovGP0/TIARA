@@ -23,12 +23,27 @@ export interface LogicChannel
   thresholdVolts: number;
 }
 
+export interface LogicTiming
+{
+  falling: boolean;
+  second: number;
+  secondFalling: boolean;
+  comparison: "less" | "greater" | "inside" | "outside";
+  lowerPs: number;
+  upperPs: number;
+  count: number;
+}
+
 export interface LogicSettings
 {
   channels: LogicChannel[];
   secondsPerDiv: number;
   positionDiv: number;
-  trigger: { kind: "auto" | "rising" | "falling" | "pattern"; source: number; pattern: string };
+  trigger: {
+    kind: "auto" | "rising" | "falling" | "pattern" | "patternEdge" | "pulse" | "duration"
+      | "timeout" | "nthEdge" | "delay" | "setup" | "hold" | "setupHold";
+    source: number; pattern: string; timing?: LogicTiming;
+  };
   cursors: { enabled: boolean; timeDiv: number[] };
 }
 

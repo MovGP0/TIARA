@@ -6,7 +6,7 @@ import type { Channel, Terminal } from "./types";
 
 export const logicMode = { type: "digital", endSeconds: 1e-6, ideal: true } as const;
 
-export function useLogicProbes(sheet: Snapshot)
+export function useLogicProbes(sheet: Snapshot, voltage = false)
 {
   const nodes = useMemo(() => connections(sheet), [sheet]);
   const [patch, connect] = useState<(Terminal | undefined)[]>(() => Array(16).fill(undefined));
@@ -16,7 +16,12 @@ export function useLogicProbes(sheet: Snapshot)
   const channels: Channel[] = [];
   leads.forEach((terminal, i) =>
   {
-    if (terminal) { channels.push({ number: i + 1, port: { type: "logic", terminal } }); }
+    if (terminal)
+    {
+      channels.push({ number: i + 1, port: voltage
+        ? { type: "voltage", leads: [terminal, { type: "ground" }] }
+        : { type: "logic", terminal } });
+    }
   });
   function input(index: number, targets?: { terminal: Terminal; name: string }[])
   {
@@ -40,13 +45,13 @@ export function useLogicProbes(sheet: Snapshot)
   return { channels, input };
 }
 
-export function LogicWord({ label, bits, length, wildcard, change }: {
-  label: string; bits: string; length: number; wildcard?: boolean; change: (bits: string) => void;
+export function LogicWord({ label, bits, length, wildcard, allowEmpty, change }: {
+  label: string; bits: string; length: number; wildcard?: boolean; allowEmpty?: boolean; change: (bits: string) => void;
 })
 {
   const [draft, setDraft] = useState<string>();
   const text = draft ?? bits;
-  const allWild = wildcard && /^-+$/.test(text);
+  const allWild = wildcard && !allowEmpty && /^-+$/.test(text);
   const valid = !allWild && text.length === length && (wildcard ? /^[01XZ-]+$/ : /^[01XZ]+$/).test(text);
   function commit()
   {

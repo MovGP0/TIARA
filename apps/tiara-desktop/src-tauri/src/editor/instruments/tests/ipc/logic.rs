@@ -97,6 +97,24 @@ fn ipc_analyzer_and_pattern_run_the_half_adder() -> Result<(), String> {
     assert_eq!(sum[2], json!({"atPs":3_000_000,"level":"low"}));
     assert_eq!(carry[1], json!({"atPs":3_000_000,"level":"high"}));
     assert_eq!(capture["buses"][0]["words"][3]["bits"], "11");
+    // Match the sum's first completed positive pulse, then remain stopped.
+    settings.trigger.kind = tiara_instrument_logic_analyzer::Kind::Pulse;
+    settings.trigger.source = 2;
+    settings.trigger.timing.lower_ps = 1_500_000;
+    settings.position_div = -5.0;
+    let configured=client.send(&json!({"type":"analyzer","target":target(&reply),"instance":id,"control":{"settings":settings}}))?;
+    let single = client.send(
+        &json!({"type":"analyzer","target":target(&configured),"instance":id,"control":"single"}),
+    )?;
+    let done = client.send(&json!({"type":"acquire","target":target(&single),"instance":id}))?;
+    let panel = &done["status"]["devices"][1]["analyzer"];
+    assert_eq!(panel["capture"]["triggerPs"], 3_000_000);
+    assert_eq!(panel["mode"], "stop");
+    assert!(
+        client
+            .send(&json!({"type":"acquire","target":target(&done),"instance":id}))
+            .is_err()
+    );
     Ok(())
 }
 
@@ -188,5 +206,34 @@ fn ipc_pattern_uses_pulse_inputs_and_preserves_four_levels() -> Result<(), Strin
     let removed = client
         .send(&json!({"type":"update","target":target(&stopped),"instance":id,"channels":[]}))?;
     assert!(run(&client, &removed, id).is_err());
+    Ok(())
+}
+
+#[test]
+fn ipc_logic_samples_the_same_divider_with_two_independent_thresholds() -> Result<(), String> {
+    let mut workspace = Workspace::default();
+    workspace.new_document(true);
+    let mut low = voltage(output(workspace.active_mut())?);
+    low["number"] = json!(1);
+    let mut high = low.clone();
+    high["number"] = json!(9);
+    let owner = workspace.active_mut().interactive_owner();
+    let client = Client::new(workspace, ComponentLibrary::at(None))?;
+    let status = client.start(&owner, &json!({"type":"waveform"}))?;
+    let mut settings = Analyzer::default();
+    settings.channels[0].threshold_volts = 4.99;
+    settings.channels[8].threshold_volts = 5.01;
+    let (active, id) = arm(&client, &status, &json!([low, high]), &settings)?;
+    let reply = client.send(&json!({"type":"acquire","target":target(&active),"instance":id}))?;
+    let panel = &reply["status"]["devices"][0]["analyzer"];
+    assert_eq!(panel["mode"], "stop");
+    assert_eq!(panel["capture"]["channels"][0][0]["level"], "high");
+    assert_eq!(panel["capture"]["channels"][8][0]["level"], "low");
+    assert_eq!(panel["capture"]["endPs"], 10_000_000);
+    assert!(
+        client
+            .send(&json!({"type":"acquire","target":target(&reply),"instance":id}))
+            .is_err()
+    );
     Ok(())
 }

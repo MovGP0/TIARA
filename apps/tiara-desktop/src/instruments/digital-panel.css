@@ -10,6 +10,7 @@
 .digital-window .vi-panel { gap: 8px; }
 .digital-window .vi-panel label select, .digital-window label input { font: 13px "Segoe UI", sans-serif; margin-top: 3px; }
 .logic-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.logic-trigger-fields { grid-template-columns: minmax(0, 1fr) 80px; }
 .logic-actions, .logic-fields { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .logic-actions .vi-status { margin-right: auto; }
 .logic-actions .logic-word, .logic-fields > div { flex: 1 1 185px; }
@@ -66,3 +67,9 @@
 @media (max-width: 440px) {
   .pattern-lanes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+.parallel-decode { border-top: 1px solid #536a79; padding: 8px 0; min-width: 0; }
+.parallel-decode summary { cursor: pointer; font-weight: 600; }
+.parallel-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 8px; margin: 10px 0; }
+.parallel-decode table { width: 100%; font: 13px Consolas, monospace; text-align: left; overflow-wrap: anywhere; table-layout: fixed; }
+.parallel-decode td { background: #10232f; padding: 3px 6px; }
+.parallel-decode td button { border: 0; background: none; color: #80dcff; text-decoration: underline; cursor: pointer; font: inherit; }

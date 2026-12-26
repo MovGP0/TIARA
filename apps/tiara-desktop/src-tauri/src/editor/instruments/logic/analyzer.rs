@@ -1,8 +1,10 @@
+use super::super::{AcquisitionJob, ChannelId, Frame};
 use super::{
     Device, Editor, InstrumentId, InstrumentMode, InstrumentSession, Job, Nets, Rack, timing,
 };
 use serde::{Deserialize, Serialize};
 use tiara_instrument_logic_analyzer::{Capture, Kind, Settings};
+use tiara_simulation::instrument::{MAX_BATCH_READINGS, Port, Sample};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -37,13 +39,30 @@ impl Device {
         rack: &Rack,
         settings: Settings,
     ) -> Result<(), String> {
-        rack.logic()?;
+        let nets = if matches!(rack.mode, InstrumentMode::Waveform) {
+            // Use one virtual net per lane. Two thresholds on the same
+            // physical node can produce different edge streams.
+            let mut lanes = [None; 16];
+            for probe in &self.probes {
+                let lane = probe.channel().channel;
+                if !(1..=16).contains(&lane)
+                    || !matches!(probe.port(), Port::Terminals([Some(_), Some(_)]))
+                {
+                    return Err("Use voltage probes on D0 through D15".into());
+                }
+                lanes[usize::from(lane - 1)] = Some(u32::from(lane));
+            }
+            lanes
+        } else {
+            rack.logic()?;
+            self.logic_nets()?
+        };
         settings.validate()?;
         self.analyzer = Some(Box::new(Analyzer {
             settings,
             mode: Mode::Stop,
             capture: None,
-            nets: self.logic_nets()?,
+            nets,
         }));
         Ok(())
     }
@@ -108,6 +127,7 @@ impl Editor {
             .and_then(|d| d.analyzer.as_deref_mut())
             .ok_or("Unknown logic analyzer")?;
         let mut device = slot.clone();
+        let editing = matches!(control, Control::Settings(_));
         match control {
             Control::Settings(settings) => {
                 settings.validate()?;
@@ -127,6 +147,10 @@ impl Editor {
                 device.mode = Mode::Stop;
                 device.capture = None;
             }
+        }
+        // Hiding the last connected bank also disarms the analyzer.
+        if editing && device.check().is_err() {
+            device.mode = Mode::Stop;
         }
         device.check()?;
         *slot = device;
@@ -174,5 +198,75 @@ impl Rack {
         let mut job = self.logic_job(end_seconds)?;
         job.analyzers = analyzers;
         Ok(job)
+    }
+}
+
+impl Editor {
+    pub(in super::super) fn prepare_voltage_logic(
+        &mut self,
+        session: InstrumentSession,
+        id: InstrumentId,
+    ) -> Result<AcquisitionJob, String> {
+        let rack = self.rack(session)?;
+        let analyzer = rack
+            .devices
+            .get(&id)
+            .and_then(|d| d.analyzer.as_deref())
+            .filter(|a| a.mode != Mode::Stop)
+            .ok_or("Arm the logic analyzer before acquiring")?;
+        let divisions = if analyzer.settings.trigger.kind == Kind::Auto {
+            10.0
+        } else {
+            20.0
+        };
+        let span = timing::picoseconds(analyzer.settings.seconds_per_div * divisions)?;
+        // Use the nearest whole picosecond for each sample. Include both
+        // endpoints so a trigger at the center has a complete display.
+        let count = span.min(1000);
+        let start = rack.clock_mut()?.last().map_or(0, |f| f.at_ps() + 1);
+        let ticks = (0..=count)
+            .map(|i| start + (i * span + count / 2) / count)
+            .collect::<Vec<_>>();
+        self.prepare_instrument_batch(session, &ticks)
+    }
+}
+
+impl Rack {
+    pub(in super::super) fn digitize_logic(
+        &mut self,
+        id: InstrumentId,
+        frames: &[Frame],
+    ) -> Result<(), String> {
+        let analyzer = self
+            .devices
+            .get_mut(&id)
+            .and_then(|d| d.analyzer.as_deref_mut())
+            .ok_or("Missing logic analyzer")?;
+        let start = frames.first().ok_or("Missing logic samples")?.at_ps();
+        let mut trace = timing::TimingResult {
+            end_ps: frames.last().ok_or("Missing final logic sample")?.at_ps() - start,
+            nets: timing::Waveforms::new(),
+            lanes: Vec::new(),
+            inputs: std::collections::BTreeMap::new(),
+            next_ps: None,
+        };
+        for (channel, lane) in analyzer.settings.channels.iter().zip(analyzer.nets) {
+            if let Some(number) = lane.filter(|_| channel.enabled) {
+                let probe = ChannelId {
+                    instrument: id,
+                    channel: u16::try_from(number).map_err(|_| "Invalid voltage lane")?,
+                };
+                let samples = frames
+                    .iter()
+                    .map(|frame| match frame.sample(probe) {
+                        Some(Sample::Volts(v)) => Ok((frame.at_ps() - start, v)),
+                        _ => Err("Missing logic input voltage"),
+                    })
+                    .collect::<Result<Vec<_>, _>>()?;
+                trace.nets.insert(number, channel.digitize(&samples)?);
+            }
+        }
+        let mut remaining = MAX_BATCH_READINGS;
+        analyzer.update(&trace, &mut remaining)
     }
 }

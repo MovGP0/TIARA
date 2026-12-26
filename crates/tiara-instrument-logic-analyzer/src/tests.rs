@@ -184,3 +184,140 @@ fn missing_nets_and_invalid_controls_are_explicit() -> Result<(), String> {
     assert!(settings.validate().is_err());
     Ok(())
 }
+
+#[test]
+fn preset_thresholds_are_strict_and_do_not_affect_digital_inputs() -> Result<(), String> {
+    let (mut settings, map, trace) = counter();
+    let original = settings.capture(map, &trace)?;
+    for (i, v) in [(0, 1.4), (8, 1.65)] {
+        settings.channels[i].threshold_volts = v;
+        let edges =
+            settings.channels[i].digitize(&[(0, v - 0.01), (100, v), (200, v + 0.01), (300, v)])?;
+        assert_eq!(
+            edges.iter().map(|t| (t.at_ps, t.level)).collect::<Vec<_>>(),
+            [(0, Low), (200, High), (300, Low)]
+        );
+    }
+    assert_eq!(original, settings.capture(map, &trace)?);
+    Ok(())
+}
+
+fn hit(
+    trigger: &Trigger,
+    a: &[(u64, PulseLevel)],
+    b: &[(u64, PulseLevel)],
+) -> Result<Option<u64>, String> {
+    let (mut settings, map, mut trace) = counter();
+    settings.position_div = -5.0;
+    settings.trigger = trigger.clone();
+    for (id, events) in [(9, a), (2, b)] {
+        if !events.is_empty() {
+            trace.nets.insert(
+                id,
+                events
+                    .iter()
+                    .map(|&(at_ps, level)| Transition { at_ps, level })
+                    .collect(),
+            );
+        }
+    }
+    Ok(settings.capture(map, &trace)?.and_then(|c| c.trigger_ps))
+}
+
+#[test]
+fn narrow_pulses_and_qualified_patterns_observe_simultaneous_changes() -> Result<(), String> {
+    let mut t = Settings::default().trigger;
+    let a = [(0, Low), (30, High), (32, Low), (40, High), (60, Low)];
+    let b = [(0, Z), (30, X), (31, Z), (40, X), (50, Low)];
+    t.kind = Kind::Pulse;
+    t.timing.lower_ps = 2;
+    assert_eq!(hit(&t, &a, &b)?, Some(60));
+    t.timing.comparison = Comparison::Less;
+    assert_eq!(hit(&t, &a, &b)?, None);
+    t.timing.lower_ps = 3;
+    assert_eq!(hit(&t, &a, &b)?, Some(32));
+    assert_eq!(hit(&t, &[(0, Low), (2, High), (3, X)], &b)?, None);
+    t.kind = Kind::PatternEdge;
+    t.pattern = "-X--------------".into();
+    assert_eq!(hit(&t, &a, &b)?, Some(30));
+    t.pattern = "-Z--------------".into();
+    assert_eq!(hit(&t, &a, &b)?, None);
+    t.pattern = "1X--------------".into();
+    t.kind = Kind::Duration;
+    t.timing.comparison = Comparison::Inside;
+    t.timing.upper_ps = 11;
+    assert_eq!(hit(&t, &a, &b)?, Some(50));
+    t.timing.comparison = Comparison::Outside;
+    assert_eq!(hit(&t, &a, &b)?, Some(31));
+    t.timing.lower_ps = 11;
+    assert!(hit(&t, &a, &b).is_err());
+    Ok(())
+}
+
+#[test]
+fn timeout_and_nth_edge_restart_at_unknowns_and_idle_gaps() -> Result<(), String> {
+    let mut t = Settings::default().trigger;
+    let a = [
+        (0, Low),
+        (100, High),
+        (110, Low),
+        (120, High),
+        (130, Low),
+        (200, High),
+        (210, Low),
+        (220, High),
+    ];
+    t.timing.lower_ps = 50;
+    t.kind = Kind::Timeout;
+    assert_eq!(hit(&t, &a, &[])?, Some(170));
+    t.timing.lower_ps = 2001;
+    assert_eq!(hit(&t, &[], &[])?, None);
+    t.timing.lower_ps = 50;
+    assert_eq!(
+        hit(&t, &[(0, Low), (15, High), (25, X), (100, Low)], &[])?,
+        None
+    );
+    t.kind = Kind::NthEdge;
+    assert_eq!(hit(&t, &a, &[])?, Some(120));
+    assert_eq!(hit(&t, &a[0..4], &[])?, Some(120));
+    let interrupted = [
+        (0, Low),
+        (100, High),
+        (110, Z),
+        (115, Low),
+        (120, High),
+        (130, Low),
+        (200, High),
+        (210, Low),
+        (220, High),
+    ];
+    assert_eq!(hit(&t, &interrupted, &[])?, Some(220));
+    t.timing.count = 3;
+    assert_eq!(hit(&t, &a, &[])?, None);
+    Ok(())
+}
+
+#[test]
+fn delay_and_setup_hold_check_actual_edges_only() -> Result<(), String> {
+    let mut t = Settings::default().trigger;
+    let clock = [(0, Low), (100, High), (200, Low), (300, High)];
+    let data = [(0, High), (95, Low), (109, High), (310, Low)];
+    t.kind = Kind::Delay;
+    t.timing.lower_ps = 9;
+    t.timing.upper_ps = 11;
+    t.timing.second_falling = true;
+    t.timing.comparison = Comparison::Inside;
+    assert_eq!(hit(&t, &clock, &data)?, Some(310));
+    t.kind = Kind::Setup;
+    assert_eq!(hit(&t, &clock, &data)?, Some(100));
+    t.kind = Kind::Hold;
+    assert_eq!(hit(&t, &clock, &data)?, Some(100));
+    assert_eq!(hit(&t, &clock, &[(0, Low), (100, High)])?, Some(100));
+    assert_eq!(hit(&t, &clock, &[(0, Low), (105, Z), (106, High)])?, None);
+    t.kind = Kind::SetupHold;
+    assert_eq!(hit(&t, &clock, &[(0, Low)])?, None);
+    assert_eq!(hit(&t, &clock, &[(0, Low), (296, High)])?, Some(300));
+    t.timing.second = 0;
+    assert!(hit(&t, &clock, &data).is_err());
+    Ok(())
+}

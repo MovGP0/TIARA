@@ -1,4 +1,4 @@
-use super::super::{InstrumentMode, analysis, logic, power, quick::Meter};
+use super::super::{InstrumentId, InstrumentMode, analysis, logic, power, quick::Meter};
 use super::{ChannelId, Status, Target, Workspace};
 use crate::{ImpedanceJob, ImpedanceReply};
 use serde::Serialize;
@@ -12,6 +12,7 @@ pub enum ReadJob {
     Logic(Target, Box<logic::Job>),
     Power(Target, Box<power::Job>),
     Frames(Target, AcquisitionJob),
+    VoltageLogic(Target, InstrumentId, AcquisitionJob),
     Waveform(Target, AcquisitionJob),
     Scope(Target, AcquisitionJob),
     Resistance(Target, ImpedanceJob),
@@ -23,6 +24,7 @@ pub enum Completed {
     Logic(Target, logic::Completed),
     Power(Target, power::Completed),
     Frames(Target, AcquisitionReply),
+    VoltageLogic(Target, InstrumentId, AcquisitionReply),
     Waveform(Target, AcquisitionReply),
     Scope(Target, AcquisitionReply),
     Resistance(Target, ImpedanceReply),
@@ -179,6 +181,13 @@ impl ReadJob {
         if matches!(rack.mode, InstrumentMode::Digital { .. }) {
             return Ok(Self::Logic(target, Box::new(rack.prepare_analyzer(id)?)));
         }
+        if rack.devices.get(&id).is_some_and(|d| d.analyzer.is_some()) {
+            return Ok(Self::VoltageLogic(
+                target,
+                id,
+                editor.prepare_voltage_logic(session, id)?,
+            ));
+        }
         if matches!(rack.mode, InstrumentMode::Waveform)
             && rack.devices.get(&id).is_some_and(|d| !d.quick.is_empty())
         {
@@ -250,6 +259,9 @@ impl ReadJob {
             Self::Analysis(target, job) => Completed::Analysis(target, job.execute()),
             Self::Logic(target, job) => Completed::Logic(target, job.execute()),
             Self::Power(target, job) => Completed::Power(target, job.execute()),
+            Self::VoltageLogic(target, id, job) => {
+                Completed::VoltageLogic(target, id, job.execute())
+            }
             Self::Waveform(target, job) => Completed::Waveform(target, job.execute()),
             Self::Scope(target, job) => Completed::Scope(target, job.execute()),
             Self::Resistance(target, job) => Completed::Resistance(target, job.execute()),
@@ -300,6 +312,12 @@ impl Completed {
                     || Accepted::Panels(editor.instrument_report(None)),
                     |frames| Accepted::Frames(target, frames),
                 ))
+            }
+            Self::VoltageLogic(target, id, reply) => {
+                let (editor, session) = target.resolve(workspace)?;
+                let frames = editor.finish_instrument_batch(session, reply)?;
+                editor.rack(session)?.digitize_logic(id, &frames)?;
+                Ok(Accepted::Panels(editor.instrument_report(None)))
             }
             Self::Waveform(target, reply) => {
                 let (editor, session) = target.resolve(workspace)?;

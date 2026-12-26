@@ -1,5 +1,6 @@
 use super::super::super::configured_placement;
 mod analog;
+mod avr_dx;
 mod cellular;
 mod connectors;
 mod current_amplifiers;
@@ -262,6 +263,7 @@ fn library_bonds(name: &str) -> &'static [&'static [&'static str]] {
         .or_else(|| current_amplifiers::bonds(name))
         .or_else(|| temperature::bonds(name))
         .or_else(|| motion::bonds(name))
+        .or_else(|| avr_dx::bonds(name))
         .or_else(|| power_modules::bonds(name))
         .or_else(|| pressure::bonds(name))
         .or_else(|| touch::bonds(name))

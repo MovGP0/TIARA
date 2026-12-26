@@ -1547,3 +1547,8 @@ The twelve `MCU_Nordic` entries share wire positions across Standard and IEC 606
 - The [LPC11E1x ordering table](https://www.nxp.com/docs/en/data-sheet/LPC11E1X.pdf#page=3) identifies the E14 as a 32 kB flash device with 4 kB EEPROM and 10 kB SRAM. Leave pads 19 and 20 unconnected on the E series. The USB devices use them for D− and D+ respectively. PIO0_4 and PIO0_5 have open-drain drivers in GPIO and I²C modes.
 - Memory descriptions separate the main and USB banks according to the ordering tables for [LPC11U1x](https://www.nxp.com/docs/en/data-sheet/LPC11U1X.pdf#page=3), [LPC11U2x](https://www.nxp.com/docs/en/data-sheet/LPC11U2X.pdf#page=3) and [LPC11U3x](https://www.nxp.com/docs/en/data-sheet/LPC11U3X.pdf#page=5). LPC11U34FBD48/311 has no dedicated USB SRAM. The 48-pin parts lack the I/O Handler of the 64-pin U37H.
 - The library key `LPC11U37FBD48-401_` remains available to existing designs. The value `LPC11U37FBD48-401` follows the ordering table with a hyphen in place of the slash.
+
+### LPC122x microcontrollers
+
+- [NXP tables 2 through 4](https://www.nxp.com/docs/en/data-sheet/LPC122X.pdf#page=4) map 39 GPIOs on the 48-pin package and 55 on the 64-pin package. Only the latter exposes port 2. VREF_CMP accepts the comparator reference. VDD feeds the regulator and ADC, while VDDIO supplies the I/O pins. PIO0_10 and PIO0_11 use open-drain drivers.
+- At reset, pads 10 and 11 carry SWDIO and SWCLK respectively. Select PIO1_2 and PIO0_18 for the alternate debug route. [In deep power-down](https://www.nxp.com/docs/en/data-sheet/LPC122X.pdf#page=26), use an external pull-up on WAKEUP and hold RESET high.

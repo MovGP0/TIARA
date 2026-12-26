@@ -20344,29 +20344,33 @@
 		(embedded_fonts no)
 	)
 	(symbol "LPC1224FBD48-101"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 0.65))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -13.97 44.45 0)
+			(at 16.51 46.99 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "LPC1224FBD48-101"
-			(at 15.24 44.45 0)
+			(at 16.51 44.45 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Package_QFP:LQFP-48_7x7mm_P0.5mm"
@@ -20391,7 +20395,7 @@
 				)
 			)
 		)
-		(property "Description" "LPC122x 32-bit ARM Cortex-M0 microcontroller, 32 kB FLASH, 4 kB SRAM, LQFP-48"
+		(property "Description" "Arm Cortex-M0 MCU, 45 MHz, 32 kB flash, 4 kB SRAM, 39 GPIO, 2 UART, 2 comparators, 8 ADC inputs, LQFP-48"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20402,7 +20406,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "ARM 32-bit Cortex-M0 M0 NXP microcontroller"
+		(property "ki_keywords" "Arm Cortex-M0 MCU NXP SPI SSP UART ADC comparator timer I2C SWD RTC"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20413,7 +20417,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "LQFP*7x7mm*P0.5mm*"
+		(property "ki_fp_filters" "LQFP?48_7x7mm_P0.5mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20424,7 +20428,7 @@
 				)
 			)
 		)
-		(symbol "LPC1224FBD48-101_0_1"
+		(symbol "LPC1224FBD48-101_1_1"
 			(rectangle
 				(start -15.24 43.18)
 				(end 15.24 -43.18)
@@ -20436,22 +20440,20 @@
 					(type background)
 				)
 			)
-		)
-		(symbol "LPC1224FBD48-101_1_1"
 			(pin input line
 				(at 17.78 -27.94 180)
 				(length 2.54)
 				(name "XTALIN"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
@@ -20462,14 +20464,14 @@
 				(name "XTALOUT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
@@ -20480,14 +20482,14 @@
 				(name "VREF_CMP"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
@@ -20498,17 +20500,20 @@
 				(name "PIO0_19"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "ACMP0_I0" input line)
+				(alternate "CT32B0_CAP1" input line)
+				(alternate "CT32B0_MAT1" output line)
 			)
 			(pin bidirectional line
 				(at -17.78 -10.16 0)
@@ -20516,17 +20521,20 @@
 				(name "PIO0_20"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "ACMP0_I1" input line)
+				(alternate "CT32B0_CAP2" input line)
+				(alternate "CT32B0_MAT2" output line)
 			)
 			(pin bidirectional line
 				(at -17.78 -12.7 0)
@@ -20534,17 +20542,20 @@
 				(name "PIO0_21"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "ACMP0_I2" input line)
+				(alternate "CT32B0_CAP3" input line)
+				(alternate "CT32B0_MAT3" output line)
 			)
 			(pin bidirectional line
 				(at -17.78 -15.24 0)
@@ -20552,17 +20563,18 @@
 				(name "PIO0_22"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "ACMP0_I3" input line)
 			)
 			(pin bidirectional line
 				(at -17.78 -17.78 0)
@@ -20570,17 +20582,20 @@
 				(name "PIO0_23"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "ACMP1_I0" input line)
+				(alternate "CT32B1_CAP0" input line)
+				(alternate "CT32B1_MAT0" output line)
 			)
 			(pin bidirectional line
 				(at -17.78 -20.32 0)
@@ -20588,53 +20603,64 @@
 				(name "PIO0_24"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "ACMP1_I1" input line)
+				(alternate "CT32B1_CAP1" input line)
+				(alternate "CT32B1_MAT1" output line)
 			)
 			(pin bidirectional line
 				(at -17.78 -22.86 0)
 				(length 2.54)
-				(name "PIO0_25/SWDIO"
+				(name "PIO0_25"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "SWDIO" bidirectional line)
+				(alternate "ACMP1_I2" input line)
+				(alternate "CT32B1_CAP2" input line)
+				(alternate "CT32B1_MAT2" output line)
 			)
 			(pin bidirectional line
 				(at -17.78 -25.4 0)
 				(length 2.54)
-				(name "PIO0_26/SWCLK"
+				(name "PIO0_26"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "11"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "SWCLK" input line)
+				(alternate "ACMP1_I3" input line)
+				(alternate "CT32B1_CAP3" input line)
+				(alternate "CT32B1_MAT3" output line)
 			)
 			(pin bidirectional line
 				(at -17.78 -27.94 0)
@@ -20642,17 +20668,18 @@
 				(name "PIO0_27"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "ACMP0_O" output line)
 			)
 			(pin bidirectional line
 				(at -17.78 -30.48 0)
@@ -20660,17 +20687,20 @@
 				(name "PIO0_28"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "13"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "ACMP1_O" output line)
+				(alternate "CT16B0_CAP0" input line)
+				(alternate "CT16B0_MAT0" output line)
 			)
 			(pin bidirectional line
 				(at -17.78 -33.02 0)
@@ -20678,17 +20708,20 @@
 				(name "PIO0_29"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "ROSC" bidirectional line)
+				(alternate "CT16B0_CAP1" input line)
+				(alternate "CT16B0_MAT1" output line)
 			)
 			(pin bidirectional line
 				(at -17.78 40.64 0)
@@ -20696,17 +20729,18 @@
 				(name "PIO0_0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "15"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "~{RTS0}" output line)
 			)
 			(pin bidirectional line
 				(at -17.78 38.1 0)
@@ -20714,17 +20748,20 @@
 				(name "PIO0_1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "16"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "RXD0" input line)
+				(alternate "CT32B0_CAP0" input line)
+				(alternate "CT32B0_MAT0" output line)
 			)
 			(pin bidirectional line
 				(at -17.78 35.56 0)
@@ -20732,17 +20769,20 @@
 				(name "PIO0_2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "17"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "TXD0" output line)
+				(alternate "CT32B0_CAP1" input line)
+				(alternate "CT32B0_MAT1" output line)
 			)
 			(pin bidirectional line
 				(at -17.78 33.02 0)
@@ -20750,17 +20790,20 @@
 				(name "PIO0_3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "18"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "~{DTR0}" output line)
+				(alternate "CT32B0_CAP2" input line)
+				(alternate "CT32B0_MAT2" output line)
 			)
 			(pin bidirectional line
 				(at -17.78 30.48 0)
@@ -20768,17 +20811,20 @@
 				(name "PIO0_4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "19"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "~{DSR0}" input line)
+				(alternate "CT32B0_CAP3" input line)
+				(alternate "CT32B0_MAT3" output line)
 			)
 			(pin bidirectional line
 				(at -17.78 27.94 0)
@@ -20786,17 +20832,18 @@
 				(name "PIO0_5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "20"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "~{DCD0}" input line)
 			)
 			(pin bidirectional line
 				(at -17.78 25.4 0)
@@ -20804,17 +20851,20 @@
 				(name "PIO0_6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "21"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "~{RI0}" input line)
+				(alternate "CT32B1_CAP0" input line)
+				(alternate "CT32B1_MAT0" output line)
 			)
 			(pin bidirectional line
 				(at -17.78 22.86 0)
@@ -20822,17 +20872,20 @@
 				(name "PIO0_7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "22"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "~{CTS0}" input line)
+				(alternate "CT32B1_CAP1" input line)
+				(alternate "CT32B1_MAT1" output line)
 			)
 			(pin bidirectional line
 				(at -17.78 20.32 0)
@@ -20840,17 +20893,20 @@
 				(name "PIO0_8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "23"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "RXD1" input line)
+				(alternate "CT32B1_CAP2" input line)
+				(alternate "CT32B1_MAT2" output line)
 			)
 			(pin bidirectional line
 				(at -17.78 17.78 0)
@@ -20858,17 +20914,20 @@
 				(name "PIO0_9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "24"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "TXD1" output line)
+				(alternate "CT32B1_CAP3" input line)
+				(alternate "CT32B1_MAT3" output line)
 			)
 			(pin bidirectional line
 				(at -17.78 15.24 0)
@@ -20876,17 +20935,18 @@
 				(name "PIO0_10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "25"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "SCL" bidirectional line)
 			)
 			(pin bidirectional line
 				(at -17.78 12.7 0)
@@ -20894,53 +20954,61 @@
 				(name "PIO0_11"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "26"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "SDA" bidirectional line)
+				(alternate "CT16B0_CAP0" input line)
+				(alternate "CT16B0_MAT0" output line)
 			)
 			(pin bidirectional line
 				(at -17.78 10.16 0)
 				(length 2.54)
-				(name "PIO0_12/~{ISP}"
+				(name "PIO0_12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "27"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "CLKOUT" output line)
+				(alternate "CT16B0_CAP1" input line)
+				(alternate "CT16B0_MAT1" output line)
+				(alternate "~{ISP}" input line)
 			)
 			(pin bidirectional line
 				(at -17.78 7.62 0)
 				(length 2.54)
-				(name "PIO0_13/~{RESET}"
+				(name "PIO0_13"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "28"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "~{RESET}" input line)
 			)
 			(pin bidirectional line
 				(at -17.78 5.08 0)
@@ -20948,17 +21016,18 @@
 				(name "PIO0_14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "29"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "SCK" bidirectional line)
 			)
 			(pin bidirectional line
 				(at -17.78 2.54 0)
@@ -20966,17 +21035,20 @@
 				(name "PIO0_15"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "30"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "~{SSEL}" bidirectional line)
+				(alternate "CT16B1_CAP0" input line)
+				(alternate "CT16B1_MAT0" output line)
 			)
 			(pin bidirectional line
 				(at -17.78 0 0)
@@ -20984,17 +21056,20 @@
 				(name "PIO0_16"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "31"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "MISO" bidirectional line)
+				(alternate "CT16B1_CAP1" input line)
+				(alternate "CT16B1_MAT1" output line)
 			)
 			(pin bidirectional line
 				(at -17.78 -2.54 0)
@@ -21002,17 +21077,18 @@
 				(name "PIO0_17"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "32"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "MOSI" bidirectional line)
 			)
 			(pin bidirectional line
 				(at -17.78 -5.08 0)
@@ -21020,17 +21096,20 @@
 				(name "PIO0_18"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "33"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "SWCLK" input line)
+				(alternate "CT32B0_CAP0" input line)
+				(alternate "CT32B0_MAT0" output line)
 			)
 			(pin bidirectional line
 				(at -17.78 -35.56 0)
@@ -21038,17 +21117,18 @@
 				(name "PIO0_30"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "34"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "AD0" input line)
 			)
 			(pin bidirectional line
 				(at -17.78 -38.1 0)
@@ -21056,17 +21136,18 @@
 				(name "PIO0_31"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "35"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "AD1" input line)
 			)
 			(pin bidirectional line
 				(at 17.78 40.64 180)
@@ -21074,17 +21155,18 @@
 				(name "PIO1_0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "36"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "AD2" input line)
 			)
 			(pin bidirectional line
 				(at 17.78 38.1 180)
@@ -21092,17 +21174,18 @@
 				(name "PIO1_1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "37"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "AD3" input line)
 			)
 			(pin bidirectional line
 				(at 17.78 35.56 180)
@@ -21110,35 +21193,39 @@
 				(name "PIO1_2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "38"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "SWDIO" bidirectional line)
+				(alternate "AD4" input line)
 			)
 			(pin bidirectional line
 				(at 17.78 33.02 180)
 				(length 2.54)
-				(name "WAKEUP/PIO1_3"
+				(name "PIO1_3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "39"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "AD5" input line)
+				(alternate "~{WAKEUP}" input line)
 			)
 			(pin bidirectional line
 				(at 17.78 30.48 180)
@@ -21146,17 +21233,18 @@
 				(name "PIO1_4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "40"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "AD6" input line)
 			)
 			(pin bidirectional line
 				(at 17.78 27.94 180)
@@ -21164,17 +21252,20 @@
 				(name "PIO1_5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "41"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "AD7" input line)
+				(alternate "CT16B1_CAP0" input line)
+				(alternate "CT16B1_MAT0" output line)
 			)
 			(pin bidirectional line
 				(at 17.78 25.4 180)
@@ -21182,17 +21273,19 @@
 				(name "PIO1_6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "42"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "CT16B1_CAP1" input line)
+				(alternate "CT16B1_MAT1" output line)
 			)
 			(pin power_in line
 				(at -2.54 -45.72 90)
@@ -21200,14 +21293,14 @@
 				(name "VSS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "43"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
@@ -21218,14 +21311,14 @@
 				(name "VDD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "44"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
@@ -21236,14 +21329,14 @@
 				(name "RTCXOUT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "45"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
@@ -21254,14 +21347,14 @@
 				(name "RTCXIN"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "46"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
@@ -21272,14 +21365,14 @@
 				(name "VDDIO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "47"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
@@ -21290,14 +21383,1027 @@
 				(name "VSSIO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "48"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
+						)
+					)
+				)
+			)
+		)
+		(symbol "LPC1224FBD48-101_1_2"
+			(rectangle
+				(start -15.24 43.18)
+				(end 15.24 -43.18)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "MCU"
+				(at 0 3.8 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(text "Cortex-M0"
+				(at 0 0.9 0)
+				(effects
+					(font
+						(size 1.04 1.04)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -3 -0.56)
+					(xy 3 -0.56)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "32 bit"
+				(at 0 -2.16 0)
+				(effects
+					(font
+						(size 0.94 0.94)
+					)
+				)
+			)
+			(text "LQFP-48"
+				(at 0 -4.7 0)
+				(effects
+					(font
+						(size 1.02 1.02)
+					)
+				)
+			)
+			(pin input line
+				(at 17.78 -27.94 180)
+				(length 2.54)
+				(name "XTALIN"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 17.78 -30.48 180)
+				(length 2.54)
+				(name "XTALOUT"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 17.78 -22.86 180)
+				(length 2.54)
+				(name "VREF_CMP"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -17.78 -7.62 0)
+				(length 2.54)
+				(name "PIO0_19"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "ACMP0_I0" input line)
+				(alternate "CT32B0_CAP1" input line)
+				(alternate "CT32B0_MAT1" output line)
+			)
+			(pin bidirectional line
+				(at -17.78 -10.16 0)
+				(length 2.54)
+				(name "PIO0_20"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "ACMP0_I1" input line)
+				(alternate "CT32B0_CAP2" input line)
+				(alternate "CT32B0_MAT2" output line)
+			)
+			(pin bidirectional line
+				(at -17.78 -12.7 0)
+				(length 2.54)
+				(name "PIO0_21"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "ACMP0_I2" input line)
+				(alternate "CT32B0_CAP3" input line)
+				(alternate "CT32B0_MAT3" output line)
+			)
+			(pin bidirectional line
+				(at -17.78 -15.24 0)
+				(length 2.54)
+				(name "PIO0_22"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "ACMP0_I3" input line)
+			)
+			(pin bidirectional line
+				(at -17.78 -17.78 0)
+				(length 2.54)
+				(name "PIO0_23"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "ACMP1_I0" input line)
+				(alternate "CT32B1_CAP0" input line)
+				(alternate "CT32B1_MAT0" output line)
+			)
+			(pin bidirectional line
+				(at -17.78 -20.32 0)
+				(length 2.54)
+				(name "PIO0_24"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "ACMP1_I1" input line)
+				(alternate "CT32B1_CAP1" input line)
+				(alternate "CT32B1_MAT1" output line)
+			)
+			(pin bidirectional line
+				(at -17.78 -22.86 0)
+				(length 2.54)
+				(name "PIO0_25"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "SWDIO" bidirectional line)
+				(alternate "ACMP1_I2" input line)
+				(alternate "CT32B1_CAP2" input line)
+				(alternate "CT32B1_MAT2" output line)
+			)
+			(pin bidirectional line
+				(at -17.78 -25.4 0)
+				(length 2.54)
+				(name "PIO0_26"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "SWCLK" input line)
+				(alternate "ACMP1_I3" input line)
+				(alternate "CT32B1_CAP3" input line)
+				(alternate "CT32B1_MAT3" output line)
+			)
+			(pin bidirectional line
+				(at -17.78 -27.94 0)
+				(length 2.54)
+				(name "PIO0_27"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "ACMP0_O" output line)
+			)
+			(pin bidirectional line
+				(at -17.78 -30.48 0)
+				(length 2.54)
+				(name "PIO0_28"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "ACMP1_O" output line)
+				(alternate "CT16B0_CAP0" input line)
+				(alternate "CT16B0_MAT0" output line)
+			)
+			(pin bidirectional line
+				(at -17.78 -33.02 0)
+				(length 2.54)
+				(name "PIO0_29"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "ROSC" bidirectional line)
+				(alternate "CT16B0_CAP1" input line)
+				(alternate "CT16B0_MAT1" output line)
+			)
+			(pin bidirectional line
+				(at -17.78 40.64 0)
+				(length 2.54)
+				(name "PIO0_0"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "~{RTS0}" output line)
+			)
+			(pin bidirectional line
+				(at -17.78 38.1 0)
+				(length 2.54)
+				(name "PIO0_1"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "RXD0" input line)
+				(alternate "CT32B0_CAP0" input line)
+				(alternate "CT32B0_MAT0" output line)
+			)
+			(pin bidirectional line
+				(at -17.78 35.56 0)
+				(length 2.54)
+				(name "PIO0_2"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "17"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "TXD0" output line)
+				(alternate "CT32B0_CAP1" input line)
+				(alternate "CT32B0_MAT1" output line)
+			)
+			(pin bidirectional line
+				(at -17.78 33.02 0)
+				(length 2.54)
+				(name "PIO0_3"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "18"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "~{DTR0}" output line)
+				(alternate "CT32B0_CAP2" input line)
+				(alternate "CT32B0_MAT2" output line)
+			)
+			(pin bidirectional line
+				(at -17.78 30.48 0)
+				(length 2.54)
+				(name "PIO0_4"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "19"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "~{DSR0}" input line)
+				(alternate "CT32B0_CAP3" input line)
+				(alternate "CT32B0_MAT3" output line)
+			)
+			(pin bidirectional line
+				(at -17.78 27.94 0)
+				(length 2.54)
+				(name "PIO0_5"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "20"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "~{DCD0}" input line)
+			)
+			(pin bidirectional line
+				(at -17.78 25.4 0)
+				(length 2.54)
+				(name "PIO0_6"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "21"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "~{RI0}" input line)
+				(alternate "CT32B1_CAP0" input line)
+				(alternate "CT32B1_MAT0" output line)
+			)
+			(pin bidirectional line
+				(at -17.78 22.86 0)
+				(length 2.54)
+				(name "PIO0_7"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "22"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "~{CTS0}" input line)
+				(alternate "CT32B1_CAP1" input line)
+				(alternate "CT32B1_MAT1" output line)
+			)
+			(pin bidirectional line
+				(at -17.78 20.32 0)
+				(length 2.54)
+				(name "PIO0_8"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "23"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "RXD1" input line)
+				(alternate "CT32B1_CAP2" input line)
+				(alternate "CT32B1_MAT2" output line)
+			)
+			(pin bidirectional line
+				(at -17.78 17.78 0)
+				(length 2.54)
+				(name "PIO0_9"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "24"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "TXD1" output line)
+				(alternate "CT32B1_CAP3" input line)
+				(alternate "CT32B1_MAT3" output line)
+			)
+			(pin bidirectional line
+				(at -17.78 15.24 0)
+				(length 2.54)
+				(name "PIO0_10"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "25"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "SCL" bidirectional line)
+			)
+			(pin bidirectional line
+				(at -17.78 12.7 0)
+				(length 2.54)
+				(name "PIO0_11"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "26"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "SDA" bidirectional line)
+				(alternate "CT16B0_CAP0" input line)
+				(alternate "CT16B0_MAT0" output line)
+			)
+			(pin bidirectional line
+				(at -17.78 10.16 0)
+				(length 2.54)
+				(name "PIO0_12"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "27"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "CLKOUT" output line)
+				(alternate "CT16B0_CAP1" input line)
+				(alternate "CT16B0_MAT1" output line)
+				(alternate "~{ISP}" input line)
+			)
+			(pin bidirectional line
+				(at -17.78 7.62 0)
+				(length 2.54)
+				(name "PIO0_13"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "28"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "~{RESET}" input line)
+			)
+			(pin bidirectional line
+				(at -17.78 5.08 0)
+				(length 2.54)
+				(name "PIO0_14"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "29"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "SCK" bidirectional line)
+			)
+			(pin bidirectional line
+				(at -17.78 2.54 0)
+				(length 2.54)
+				(name "PIO0_15"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "30"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "~{SSEL}" bidirectional line)
+				(alternate "CT16B1_CAP0" input line)
+				(alternate "CT16B1_MAT0" output line)
+			)
+			(pin bidirectional line
+				(at -17.78 0 0)
+				(length 2.54)
+				(name "PIO0_16"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "31"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "MISO" bidirectional line)
+				(alternate "CT16B1_CAP1" input line)
+				(alternate "CT16B1_MAT1" output line)
+			)
+			(pin bidirectional line
+				(at -17.78 -2.54 0)
+				(length 2.54)
+				(name "PIO0_17"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "32"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "MOSI" bidirectional line)
+			)
+			(pin bidirectional line
+				(at -17.78 -5.08 0)
+				(length 2.54)
+				(name "PIO0_18"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "33"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "SWCLK" input line)
+				(alternate "CT32B0_CAP0" input line)
+				(alternate "CT32B0_MAT0" output line)
+			)
+			(pin bidirectional line
+				(at -17.78 -35.56 0)
+				(length 2.54)
+				(name "PIO0_30"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "34"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "AD0" input line)
+			)
+			(pin bidirectional line
+				(at -17.78 -38.1 0)
+				(length 2.54)
+				(name "PIO0_31"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "35"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "AD1" input line)
+			)
+			(pin bidirectional line
+				(at 17.78 40.64 180)
+				(length 2.54)
+				(name "PIO1_0"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "36"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "AD2" input line)
+			)
+			(pin bidirectional line
+				(at 17.78 38.1 180)
+				(length 2.54)
+				(name "PIO1_1"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "37"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "AD3" input line)
+			)
+			(pin bidirectional line
+				(at 17.78 35.56 180)
+				(length 2.54)
+				(name "PIO1_2"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "38"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "SWDIO" bidirectional line)
+				(alternate "AD4" input line)
+			)
+			(pin bidirectional line
+				(at 17.78 33.02 180)
+				(length 2.54)
+				(name "PIO1_3"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "39"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "AD5" input line)
+				(alternate "~{WAKEUP}" input line)
+			)
+			(pin bidirectional line
+				(at 17.78 30.48 180)
+				(length 2.54)
+				(name "PIO1_4"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "40"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "AD6" input line)
+			)
+			(pin bidirectional line
+				(at 17.78 27.94 180)
+				(length 2.54)
+				(name "PIO1_5"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "41"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "AD7" input line)
+				(alternate "CT16B1_CAP0" input line)
+				(alternate "CT16B1_MAT0" output line)
+			)
+			(pin bidirectional line
+				(at 17.78 25.4 180)
+				(length 2.54)
+				(name "PIO1_6"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "42"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "CT16B1_CAP1" input line)
+				(alternate "CT16B1_MAT1" output line)
+			)
+			(pin power_in line
+				(at -2.54 -45.72 90)
+				(length 2.54)
+				(name "VSS"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "43"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -2.54 45.72 270)
+				(length 2.54)
+				(name "VDD"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "44"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 17.78 -38.1 180)
+				(length 2.54)
+				(name "RTCXOUT"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "45"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 17.78 -35.56 180)
+				(length 2.54)
+				(name "RTCXIN"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "46"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 2.54 45.72 270)
+				(length 2.54)
+				(name "VDDIO"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "47"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 2.54 -45.72 90)
+				(length 2.54)
+				(name "VSSIO"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "48"
+					(effects
+						(font
+							(size 0.69 0.69)
 						)
 					)
 				)
@@ -21308,23 +22414,25 @@
 	(symbol "LPC1224FBD48-121"
 		(extends "LPC1224FBD48-101")
 		(property "Reference" "U"
-			(at -13.97 44.45 0)
+			(at 16.51 46.99 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "LPC1224FBD48-121"
-			(at 15.24 44.45 0)
+			(at 16.51 44.45 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Package_QFP:LQFP-48_7x7mm_P0.5mm"
@@ -21349,7 +22457,7 @@
 				)
 			)
 		)
-		(property "Description" "LPC122x 32-bit ARM Cortex-M0 microcontroller, 48 kB FLASH, 4 kB SRAM, LQFP-48"
+		(property "Description" "Arm Cortex-M0 MCU, 45 MHz, 48 kB flash, 4 kB SRAM, 39 GPIO, 2 UART, 2 comparators, 8 ADC inputs, LQFP-48"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21360,7 +22468,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "ARM 32-bit Cortex-M0 M0 NXP microcontroller"
+		(property "ki_keywords" "Arm Cortex-M0 MCU NXP SPI SSP UART ADC comparator timer I2C SWD RTC"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21371,7 +22479,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "LQFP*7x7mm*P0.5mm*"
+		(property "ki_fp_filters" "LQFP?48_7x7mm_P0.5mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21385,29 +22493,33 @@
 		(embedded_fonts no)
 	)
 	(symbol "LPC1224FBD64-101"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 0.65))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -13.97 44.45 0)
+			(at 16.51 46.99 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "LPC1224FBD64-101"
-			(at 15.24 44.45 0)
+			(at 16.51 44.45 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Package_QFP:LQFP-64_10x10mm_P0.5mm"
@@ -21432,7 +22544,7 @@
 				)
 			)
 		)
-		(property "Description" "LPC122x 32-bit ARM Cortex-M0 microcontroller, 32 kB FLASH, 4 kB SRAM, LQFP-64"
+		(property "Description" "Arm Cortex-M0 MCU, 45 MHz, 32 kB flash, 4 kB SRAM, 55 GPIO, 2 UART, 2 comparators, 8 ADC inputs, LQFP-64"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21443,7 +22555,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "ARM 32-bit Cortex-M0 M0 NXP microcontroller"
+		(property "ki_keywords" "Arm Cortex-M0 MCU NXP SPI SSP UART ADC comparator timer I2C SWD RTC"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21454,7 +22566,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "LQFP*10x10mm*P0.5mm*"
+		(property "ki_fp_filters" "LQFP?64_10x10mm_P0.5mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21465,7 +22577,7 @@
 				)
 			)
 		)
-		(symbol "LPC1224FBD64-101_0_1"
+		(symbol "LPC1224FBD64-101_1_1"
 			(rectangle
 				(start -15.24 43.18)
 				(end 15.24 -43.18)
@@ -21477,22 +22589,20 @@
 					(type background)
 				)
 			)
-		)
-		(symbol "LPC1224FBD64-101_1_1"
 			(pin input line
 				(at 17.78 -27.94 180)
 				(length 2.54)
 				(name "XTALIN"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
@@ -21503,14 +22613,14 @@
 				(name "XTALOUT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
@@ -21521,14 +22631,14 @@
 				(name "VREF_CMP"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
@@ -21539,17 +22649,20 @@
 				(name "PIO0_19"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "ACMP0_I0" input line)
+				(alternate "CT32B0_CAP1" input line)
+				(alternate "CT32B0_MAT1" output line)
 			)
 			(pin bidirectional line
 				(at -17.78 -10.16 0)
@@ -21557,17 +22670,20 @@
 				(name "PIO0_20"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "ACMP0_I1" input line)
+				(alternate "CT32B0_CAP2" input line)
+				(alternate "CT32B0_MAT2" output line)
 			)
 			(pin bidirectional line
 				(at -17.78 -12.7 0)
@@ -21575,17 +22691,20 @@
 				(name "PIO0_21"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "ACMP0_I2" input line)
+				(alternate "CT32B0_CAP3" input line)
+				(alternate "CT32B0_MAT3" output line)
 			)
 			(pin bidirectional line
 				(at -17.78 -15.24 0)
@@ -21593,17 +22712,18 @@
 				(name "PIO0_22"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "ACMP0_I3" input line)
 			)
 			(pin bidirectional line
 				(at -17.78 -17.78 0)
@@ -21611,17 +22731,20 @@
 				(name "PIO0_23"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "ACMP1_I0" input line)
+				(alternate "CT32B1_CAP0" input line)
+				(alternate "CT32B1_MAT0" output line)
 			)
 			(pin bidirectional line
 				(at -17.78 -20.32 0)
@@ -21629,53 +22752,64 @@
 				(name "PIO0_24"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "ACMP1_I1" input line)
+				(alternate "CT32B1_CAP1" input line)
+				(alternate "CT32B1_MAT1" output line)
 			)
 			(pin bidirectional line
 				(at -17.78 -22.86 0)
 				(length 2.54)
-				(name "PIO0_25/SWDIO"
+				(name "PIO0_25"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "SWDIO" bidirectional line)
+				(alternate "ACMP1_I2" input line)
+				(alternate "CT32B1_CAP2" input line)
+				(alternate "CT32B1_MAT2" output line)
 			)
 			(pin bidirectional line
 				(at -17.78 -25.4 0)
 				(length 2.54)
-				(name "PIO0_26/SWCLK"
+				(name "PIO0_26"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "11"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "SWCLK" input line)
+				(alternate "ACMP1_I3" input line)
+				(alternate "CT32B1_CAP3" input line)
+				(alternate "CT32B1_MAT3" output line)
 			)
 			(pin bidirectional line
 				(at -17.78 -27.94 0)
@@ -21683,17 +22817,18 @@
 				(name "PIO0_27"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "ACMP0_O" output line)
 			)
 			(pin bidirectional line
 				(at 17.78 -10.16 180)
@@ -21701,17 +22836,18 @@
 				(name "PIO2_12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "13"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "RXD1" input line)
 			)
 			(pin bidirectional line
 				(at 17.78 -12.7 180)
@@ -21719,17 +22855,18 @@
 				(name "PIO2_13"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "TXD1" output line)
 			)
 			(pin bidirectional line
 				(at 17.78 -15.24 180)
@@ -21737,14 +22874,14 @@
 				(name "PIO2_14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "15"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
@@ -21755,14 +22892,14 @@
 				(name "PIO2_15"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "16"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
@@ -21773,17 +22910,20 @@
 				(name "PIO0_28"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "17"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "ACMP1_O" output line)
+				(alternate "CT16B0_CAP0" input line)
+				(alternate "CT16B0_MAT0" output line)
 			)
 			(pin bidirectional line
 				(at -17.78 -33.02 0)
@@ -21791,17 +22931,20 @@
 				(name "PIO0_29"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "18"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "ROSC" bidirectional line)
+				(alternate "CT16B0_CAP1" input line)
+				(alternate "CT16B0_MAT1" output line)
 			)
 			(pin bidirectional line
 				(at -17.78 40.64 0)
@@ -21809,17 +22952,18 @@
 				(name "PIO0_0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "19"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "~{RTS0}" output line)
 			)
 			(pin bidirectional line
 				(at -17.78 38.1 0)
@@ -21827,17 +22971,20 @@
 				(name "PIO0_1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "20"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "RXD0" input line)
+				(alternate "CT32B0_CAP0" input line)
+				(alternate "CT32B0_MAT0" output line)
 			)
 			(pin bidirectional line
 				(at -17.78 35.56 0)
@@ -21845,17 +22992,20 @@
 				(name "PIO0_2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "21"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "TXD0" output line)
+				(alternate "CT32B0_CAP1" input line)
+				(alternate "CT32B0_MAT1" output line)
 			)
 			(pin bidirectional line
 				(at -17.78 33.02 0)
@@ -21863,17 +23013,20 @@
 				(name "PIO0_3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "22"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "~{DTR0}" output line)
+				(alternate "CT32B0_CAP2" input line)
+				(alternate "CT32B0_MAT2" output line)
 			)
 			(pin bidirectional line
 				(at -17.78 30.48 0)
@@ -21881,17 +23034,20 @@
 				(name "PIO0_4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "23"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "~{DSR0}" input line)
+				(alternate "CT32B0_CAP3" input line)
+				(alternate "CT32B0_MAT3" output line)
 			)
 			(pin bidirectional line
 				(at -17.78 27.94 0)
@@ -21899,17 +23055,18 @@
 				(name "PIO0_5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "24"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "~{DCD0}" input line)
 			)
 			(pin bidirectional line
 				(at -17.78 25.4 0)
@@ -21917,17 +23074,20 @@
 				(name "PIO0_6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "25"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "~{RI0}" input line)
+				(alternate "CT32B1_CAP0" input line)
+				(alternate "CT32B1_MAT0" output line)
 			)
 			(pin bidirectional line
 				(at -17.78 22.86 0)
@@ -21935,17 +23095,20 @@
 				(name "PIO0_7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "26"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "~{CTS0}" input line)
+				(alternate "CT32B1_CAP1" input line)
+				(alternate "CT32B1_MAT1" output line)
 			)
 			(pin bidirectional line
 				(at -17.78 20.32 0)
@@ -21953,17 +23116,20 @@
 				(name "PIO0_8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "27"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "RXD1" input line)
+				(alternate "CT32B1_CAP2" input line)
+				(alternate "CT32B1_MAT2" output line)
 			)
 			(pin bidirectional line
 				(at -17.78 17.78 0)
@@ -21971,17 +23137,20 @@
 				(name "PIO0_9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "28"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "TXD1" output line)
+				(alternate "CT32B1_CAP3" input line)
+				(alternate "CT32B1_MAT3" output line)
 			)
 			(pin bidirectional line
 				(at 17.78 20.32 180)
@@ -21989,17 +23158,20 @@
 				(name "PIO2_0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "29"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "CT16B0_CAP0" input line)
+				(alternate "CT16B0_MAT0" output line)
+				(alternate "~{RTS0}" output line)
 			)
 			(pin bidirectional line
 				(at 17.78 17.78 180)
@@ -22007,17 +23179,20 @@
 				(name "PIO2_1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "30"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "CT16B0_CAP1" input line)
+				(alternate "CT16B0_MAT1" output line)
+				(alternate "RXD0" input line)
 			)
 			(pin bidirectional line
 				(at 17.78 15.24 180)
@@ -22025,17 +23200,20 @@
 				(name "PIO2_2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "31"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "CT16B1_CAP0" input line)
+				(alternate "CT16B1_MAT0" output line)
+				(alternate "TXD0" output line)
 			)
 			(pin bidirectional line
 				(at 17.78 12.7 180)
@@ -22043,17 +23221,20 @@
 				(name "PIO2_3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "32"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "CT16B1_CAP1" input line)
+				(alternate "CT16B1_MAT1" output line)
+				(alternate "~{DTR0}" output line)
 			)
 			(pin bidirectional line
 				(at 17.78 10.16 180)
@@ -22061,17 +23242,20 @@
 				(name "PIO2_4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "33"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "CT32B0_CAP0" input line)
+				(alternate "CT32B0_MAT0" output line)
+				(alternate "~{CTS0}" input line)
 			)
 			(pin bidirectional line
 				(at 17.78 7.62 180)
@@ -22079,17 +23263,20 @@
 				(name "PIO2_5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "34"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "CT32B0_CAP1" input line)
+				(alternate "CT32B0_MAT1" output line)
+				(alternate "~{RI0}" input line)
 			)
 			(pin bidirectional line
 				(at 17.78 5.08 180)
@@ -22097,17 +23284,20 @@
 				(name "PIO2_6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "35"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "CT32B0_CAP2" input line)
+				(alternate "CT32B0_MAT2" output line)
+				(alternate "~{DCD0}" input line)
 			)
 			(pin bidirectional line
 				(at 17.78 2.54 180)
@@ -22115,17 +23305,20 @@
 				(name "PIO2_7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "36"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "CT32B0_CAP3" input line)
+				(alternate "CT32B0_MAT3" output line)
+				(alternate "~{DSR0}" input line)
 			)
 			(pin bidirectional line
 				(at -17.78 15.24 0)
@@ -22133,17 +23326,18 @@
 				(name "PIO0_10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "37"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "SCL" bidirectional line)
 			)
 			(pin bidirectional line
 				(at -17.78 12.7 0)
@@ -22151,53 +23345,61 @@
 				(name "PIO0_11"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "38"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "SDA" bidirectional line)
+				(alternate "CT16B0_CAP0" input line)
+				(alternate "CT16B0_MAT0" output line)
 			)
 			(pin bidirectional line
 				(at -17.78 10.16 0)
 				(length 2.54)
-				(name "PIO0_12/~{ISP}"
+				(name "PIO0_12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "39"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "CLKOUT" output line)
+				(alternate "CT16B0_CAP1" input line)
+				(alternate "CT16B0_MAT1" output line)
+				(alternate "~{ISP}" input line)
 			)
 			(pin bidirectional line
 				(at -17.78 7.62 0)
 				(length 2.54)
-				(name "PIO0_13/~{RESET}"
+				(name "PIO0_13"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "40"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "~{RESET}" input line)
 			)
 			(pin bidirectional line
 				(at -17.78 5.08 0)
@@ -22205,17 +23407,18 @@
 				(name "PIO0_14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "41"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "SCK" bidirectional line)
 			)
 			(pin bidirectional line
 				(at -17.78 2.54 0)
@@ -22223,17 +23426,20 @@
 				(name "PIO0_15"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "42"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "~{SSEL}" bidirectional line)
+				(alternate "CT16B1_CAP0" input line)
+				(alternate "CT16B1_MAT0" output line)
 			)
 			(pin bidirectional line
 				(at -17.78 0 0)
@@ -22241,17 +23447,20 @@
 				(name "PIO0_16"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "43"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "MISO" bidirectional line)
+				(alternate "CT16B1_CAP1" input line)
+				(alternate "CT16B1_MAT1" output line)
 			)
 			(pin bidirectional line
 				(at -17.78 -2.54 0)
@@ -22259,17 +23468,18 @@
 				(name "PIO0_17"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "44"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "MOSI" bidirectional line)
 			)
 			(pin bidirectional line
 				(at -17.78 -5.08 0)
@@ -22277,17 +23487,20 @@
 				(name "PIO0_18"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "45"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "SWCLK" input line)
+				(alternate "CT32B0_CAP0" input line)
+				(alternate "CT32B0_MAT0" output line)
 			)
 			(pin bidirectional line
 				(at -17.78 -35.56 0)
@@ -22295,17 +23508,18 @@
 				(name "PIO0_30"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "46"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "AD0" input line)
 			)
 			(pin bidirectional line
 				(at -17.78 -38.1 0)
@@ -22313,17 +23527,18 @@
 				(name "PIO0_31"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "47"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "AD1" input line)
 			)
 			(pin bidirectional line
 				(at 17.78 40.64 180)
@@ -22331,17 +23546,18 @@
 				(name "PIO1_0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "48"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "AD2" input line)
 			)
 			(pin bidirectional line
 				(at 17.78 38.1 180)
@@ -22349,17 +23565,18 @@
 				(name "PIO1_1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "49"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "AD3" input line)
 			)
 			(pin bidirectional line
 				(at 17.78 35.56 180)
@@ -22367,35 +23584,39 @@
 				(name "PIO1_2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "50"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "SWDIO" bidirectional line)
+				(alternate "AD4" input line)
 			)
 			(pin bidirectional line
 				(at 17.78 33.02 180)
 				(length 2.54)
-				(name "WAKEUP/PIO1_3"
+				(name "PIO1_3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "51"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "AD5" input line)
+				(alternate "~{WAKEUP}" input line)
 			)
 			(pin bidirectional line
 				(at 17.78 30.48 180)
@@ -22403,17 +23624,18 @@
 				(name "PIO1_4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "52"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "AD6" input line)
 			)
 			(pin bidirectional line
 				(at 17.78 27.94 180)
@@ -22421,17 +23643,20 @@
 				(name "PIO1_5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "53"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "AD7" input line)
+				(alternate "CT16B1_CAP0" input line)
+				(alternate "CT16B1_MAT0" output line)
 			)
 			(pin bidirectional line
 				(at 17.78 25.4 180)
@@ -22439,17 +23664,19 @@
 				(name "PIO1_6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "54"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "CT16B1_CAP1" input line)
+				(alternate "CT16B1_MAT1" output line)
 			)
 			(pin power_in line
 				(at -2.54 -45.72 90)
@@ -22457,14 +23684,14 @@
 				(name "VSS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "55"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
@@ -22475,14 +23702,14 @@
 				(name "VDD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "56"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
@@ -22493,14 +23720,14 @@
 				(name "RTCXOUT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "57"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
@@ -22511,14 +23738,14 @@
 				(name "RTCXIN"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "58"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
@@ -22529,17 +23756,19 @@
 				(name "PIO2_8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "59"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "CT32B1_CAP0" input line)
+				(alternate "CT32B1_MAT0" output line)
 			)
 			(pin bidirectional line
 				(at 17.78 -2.54 180)
@@ -22547,17 +23776,19 @@
 				(name "PIO2_9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "60"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "CT32B1_CAP1" input line)
+				(alternate "CT32B1_MAT1" output line)
 			)
 			(pin bidirectional line
 				(at 17.78 -5.08 180)
@@ -22565,17 +23796,20 @@
 				(name "PIO2_10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "61"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "CT32B1_CAP2" input line)
+				(alternate "CT32B1_MAT2" output line)
+				(alternate "TXD1" output line)
 			)
 			(pin bidirectional line
 				(at 17.78 -7.62 180)
@@ -22583,17 +23817,20 @@
 				(name "PIO2_11"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "62"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "CT32B1_CAP3" input line)
+				(alternate "CT32B1_MAT3" output line)
+				(alternate "RXD1" input line)
 			)
 			(pin power_in line
 				(at 2.54 45.72 270)
@@ -22601,14 +23838,14 @@
 				(name "VDDIO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "63"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
@@ -22619,14 +23856,1351 @@
 				(name "VSSIO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "64"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
+						)
+					)
+				)
+			)
+		)
+		(symbol "LPC1224FBD64-101_1_2"
+			(rectangle
+				(start -15.24 43.18)
+				(end 15.24 -43.18)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "MCU"
+				(at 0 3.8 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(text "Cortex-M0"
+				(at 0 0.9 0)
+				(effects
+					(font
+						(size 1.04 1.04)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -3 -0.56)
+					(xy 3 -0.56)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "32 bit"
+				(at 0 -2.16 0)
+				(effects
+					(font
+						(size 0.94 0.94)
+					)
+				)
+			)
+			(text "LQFP-64"
+				(at 0 -4.7 0)
+				(effects
+					(font
+						(size 1.02 1.02)
+					)
+				)
+			)
+			(pin input line
+				(at 17.78 -27.94 180)
+				(length 2.54)
+				(name "XTALIN"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 17.78 -30.48 180)
+				(length 2.54)
+				(name "XTALOUT"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 17.78 -22.86 180)
+				(length 2.54)
+				(name "VREF_CMP"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -17.78 -7.62 0)
+				(length 2.54)
+				(name "PIO0_19"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "ACMP0_I0" input line)
+				(alternate "CT32B0_CAP1" input line)
+				(alternate "CT32B0_MAT1" output line)
+			)
+			(pin bidirectional line
+				(at -17.78 -10.16 0)
+				(length 2.54)
+				(name "PIO0_20"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "ACMP0_I1" input line)
+				(alternate "CT32B0_CAP2" input line)
+				(alternate "CT32B0_MAT2" output line)
+			)
+			(pin bidirectional line
+				(at -17.78 -12.7 0)
+				(length 2.54)
+				(name "PIO0_21"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "ACMP0_I2" input line)
+				(alternate "CT32B0_CAP3" input line)
+				(alternate "CT32B0_MAT3" output line)
+			)
+			(pin bidirectional line
+				(at -17.78 -15.24 0)
+				(length 2.54)
+				(name "PIO0_22"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "ACMP0_I3" input line)
+			)
+			(pin bidirectional line
+				(at -17.78 -17.78 0)
+				(length 2.54)
+				(name "PIO0_23"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "ACMP1_I0" input line)
+				(alternate "CT32B1_CAP0" input line)
+				(alternate "CT32B1_MAT0" output line)
+			)
+			(pin bidirectional line
+				(at -17.78 -20.32 0)
+				(length 2.54)
+				(name "PIO0_24"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "ACMP1_I1" input line)
+				(alternate "CT32B1_CAP1" input line)
+				(alternate "CT32B1_MAT1" output line)
+			)
+			(pin bidirectional line
+				(at -17.78 -22.86 0)
+				(length 2.54)
+				(name "PIO0_25"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "SWDIO" bidirectional line)
+				(alternate "ACMP1_I2" input line)
+				(alternate "CT32B1_CAP2" input line)
+				(alternate "CT32B1_MAT2" output line)
+			)
+			(pin bidirectional line
+				(at -17.78 -25.4 0)
+				(length 2.54)
+				(name "PIO0_26"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "SWCLK" input line)
+				(alternate "ACMP1_I3" input line)
+				(alternate "CT32B1_CAP3" input line)
+				(alternate "CT32B1_MAT3" output line)
+			)
+			(pin bidirectional line
+				(at -17.78 -27.94 0)
+				(length 2.54)
+				(name "PIO0_27"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "ACMP0_O" output line)
+			)
+			(pin bidirectional line
+				(at 17.78 -10.16 180)
+				(length 2.54)
+				(name "PIO2_12"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "RXD1" input line)
+			)
+			(pin bidirectional line
+				(at 17.78 -12.7 180)
+				(length 2.54)
+				(name "PIO2_13"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "TXD1" output line)
+			)
+			(pin bidirectional line
+				(at 17.78 -15.24 180)
+				(length 2.54)
+				(name "PIO2_14"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 17.78 -17.78 180)
+				(length 2.54)
+				(name "PIO2_15"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -17.78 -30.48 0)
+				(length 2.54)
+				(name "PIO0_28"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "17"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "ACMP1_O" output line)
+				(alternate "CT16B0_CAP0" input line)
+				(alternate "CT16B0_MAT0" output line)
+			)
+			(pin bidirectional line
+				(at -17.78 -33.02 0)
+				(length 2.54)
+				(name "PIO0_29"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "18"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "ROSC" bidirectional line)
+				(alternate "CT16B0_CAP1" input line)
+				(alternate "CT16B0_MAT1" output line)
+			)
+			(pin bidirectional line
+				(at -17.78 40.64 0)
+				(length 2.54)
+				(name "PIO0_0"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "19"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "~{RTS0}" output line)
+			)
+			(pin bidirectional line
+				(at -17.78 38.1 0)
+				(length 2.54)
+				(name "PIO0_1"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "20"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "RXD0" input line)
+				(alternate "CT32B0_CAP0" input line)
+				(alternate "CT32B0_MAT0" output line)
+			)
+			(pin bidirectional line
+				(at -17.78 35.56 0)
+				(length 2.54)
+				(name "PIO0_2"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "21"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "TXD0" output line)
+				(alternate "CT32B0_CAP1" input line)
+				(alternate "CT32B0_MAT1" output line)
+			)
+			(pin bidirectional line
+				(at -17.78 33.02 0)
+				(length 2.54)
+				(name "PIO0_3"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "22"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "~{DTR0}" output line)
+				(alternate "CT32B0_CAP2" input line)
+				(alternate "CT32B0_MAT2" output line)
+			)
+			(pin bidirectional line
+				(at -17.78 30.48 0)
+				(length 2.54)
+				(name "PIO0_4"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "23"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "~{DSR0}" input line)
+				(alternate "CT32B0_CAP3" input line)
+				(alternate "CT32B0_MAT3" output line)
+			)
+			(pin bidirectional line
+				(at -17.78 27.94 0)
+				(length 2.54)
+				(name "PIO0_5"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "24"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "~{DCD0}" input line)
+			)
+			(pin bidirectional line
+				(at -17.78 25.4 0)
+				(length 2.54)
+				(name "PIO0_6"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "25"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "~{RI0}" input line)
+				(alternate "CT32B1_CAP0" input line)
+				(alternate "CT32B1_MAT0" output line)
+			)
+			(pin bidirectional line
+				(at -17.78 22.86 0)
+				(length 2.54)
+				(name "PIO0_7"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "26"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "~{CTS0}" input line)
+				(alternate "CT32B1_CAP1" input line)
+				(alternate "CT32B1_MAT1" output line)
+			)
+			(pin bidirectional line
+				(at -17.78 20.32 0)
+				(length 2.54)
+				(name "PIO0_8"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "27"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "RXD1" input line)
+				(alternate "CT32B1_CAP2" input line)
+				(alternate "CT32B1_MAT2" output line)
+			)
+			(pin bidirectional line
+				(at -17.78 17.78 0)
+				(length 2.54)
+				(name "PIO0_9"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "28"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "TXD1" output line)
+				(alternate "CT32B1_CAP3" input line)
+				(alternate "CT32B1_MAT3" output line)
+			)
+			(pin bidirectional line
+				(at 17.78 20.32 180)
+				(length 2.54)
+				(name "PIO2_0"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "29"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "CT16B0_CAP0" input line)
+				(alternate "CT16B0_MAT0" output line)
+				(alternate "~{RTS0}" output line)
+			)
+			(pin bidirectional line
+				(at 17.78 17.78 180)
+				(length 2.54)
+				(name "PIO2_1"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "30"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "CT16B0_CAP1" input line)
+				(alternate "CT16B0_MAT1" output line)
+				(alternate "RXD0" input line)
+			)
+			(pin bidirectional line
+				(at 17.78 15.24 180)
+				(length 2.54)
+				(name "PIO2_2"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "31"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "CT16B1_CAP0" input line)
+				(alternate "CT16B1_MAT0" output line)
+				(alternate "TXD0" output line)
+			)
+			(pin bidirectional line
+				(at 17.78 12.7 180)
+				(length 2.54)
+				(name "PIO2_3"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "32"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "CT16B1_CAP1" input line)
+				(alternate "CT16B1_MAT1" output line)
+				(alternate "~{DTR0}" output line)
+			)
+			(pin bidirectional line
+				(at 17.78 10.16 180)
+				(length 2.54)
+				(name "PIO2_4"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "33"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "CT32B0_CAP0" input line)
+				(alternate "CT32B0_MAT0" output line)
+				(alternate "~{CTS0}" input line)
+			)
+			(pin bidirectional line
+				(at 17.78 7.62 180)
+				(length 2.54)
+				(name "PIO2_5"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "34"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "CT32B0_CAP1" input line)
+				(alternate "CT32B0_MAT1" output line)
+				(alternate "~{RI0}" input line)
+			)
+			(pin bidirectional line
+				(at 17.78 5.08 180)
+				(length 2.54)
+				(name "PIO2_6"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "35"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "CT32B0_CAP2" input line)
+				(alternate "CT32B0_MAT2" output line)
+				(alternate "~{DCD0}" input line)
+			)
+			(pin bidirectional line
+				(at 17.78 2.54 180)
+				(length 2.54)
+				(name "PIO2_7"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "36"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "CT32B0_CAP3" input line)
+				(alternate "CT32B0_MAT3" output line)
+				(alternate "~{DSR0}" input line)
+			)
+			(pin bidirectional line
+				(at -17.78 15.24 0)
+				(length 2.54)
+				(name "PIO0_10"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "37"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "SCL" bidirectional line)
+			)
+			(pin bidirectional line
+				(at -17.78 12.7 0)
+				(length 2.54)
+				(name "PIO0_11"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "38"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "SDA" bidirectional line)
+				(alternate "CT16B0_CAP0" input line)
+				(alternate "CT16B0_MAT0" output line)
+			)
+			(pin bidirectional line
+				(at -17.78 10.16 0)
+				(length 2.54)
+				(name "PIO0_12"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "39"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "CLKOUT" output line)
+				(alternate "CT16B0_CAP1" input line)
+				(alternate "CT16B0_MAT1" output line)
+				(alternate "~{ISP}" input line)
+			)
+			(pin bidirectional line
+				(at -17.78 7.62 0)
+				(length 2.54)
+				(name "PIO0_13"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "40"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "~{RESET}" input line)
+			)
+			(pin bidirectional line
+				(at -17.78 5.08 0)
+				(length 2.54)
+				(name "PIO0_14"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "41"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "SCK" bidirectional line)
+			)
+			(pin bidirectional line
+				(at -17.78 2.54 0)
+				(length 2.54)
+				(name "PIO0_15"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "42"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "~{SSEL}" bidirectional line)
+				(alternate "CT16B1_CAP0" input line)
+				(alternate "CT16B1_MAT0" output line)
+			)
+			(pin bidirectional line
+				(at -17.78 0 0)
+				(length 2.54)
+				(name "PIO0_16"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "43"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "MISO" bidirectional line)
+				(alternate "CT16B1_CAP1" input line)
+				(alternate "CT16B1_MAT1" output line)
+			)
+			(pin bidirectional line
+				(at -17.78 -2.54 0)
+				(length 2.54)
+				(name "PIO0_17"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "44"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "MOSI" bidirectional line)
+			)
+			(pin bidirectional line
+				(at -17.78 -5.08 0)
+				(length 2.54)
+				(name "PIO0_18"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "45"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "SWCLK" input line)
+				(alternate "CT32B0_CAP0" input line)
+				(alternate "CT32B0_MAT0" output line)
+			)
+			(pin bidirectional line
+				(at -17.78 -35.56 0)
+				(length 2.54)
+				(name "PIO0_30"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "46"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "AD0" input line)
+			)
+			(pin bidirectional line
+				(at -17.78 -38.1 0)
+				(length 2.54)
+				(name "PIO0_31"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "47"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "AD1" input line)
+			)
+			(pin bidirectional line
+				(at 17.78 40.64 180)
+				(length 2.54)
+				(name "PIO1_0"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "48"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "AD2" input line)
+			)
+			(pin bidirectional line
+				(at 17.78 38.1 180)
+				(length 2.54)
+				(name "PIO1_1"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "49"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "AD3" input line)
+			)
+			(pin bidirectional line
+				(at 17.78 35.56 180)
+				(length 2.54)
+				(name "PIO1_2"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "50"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "SWDIO" bidirectional line)
+				(alternate "AD4" input line)
+			)
+			(pin bidirectional line
+				(at 17.78 33.02 180)
+				(length 2.54)
+				(name "PIO1_3"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "51"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "AD5" input line)
+				(alternate "~{WAKEUP}" input line)
+			)
+			(pin bidirectional line
+				(at 17.78 30.48 180)
+				(length 2.54)
+				(name "PIO1_4"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "52"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "AD6" input line)
+			)
+			(pin bidirectional line
+				(at 17.78 27.94 180)
+				(length 2.54)
+				(name "PIO1_5"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "53"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "AD7" input line)
+				(alternate "CT16B1_CAP0" input line)
+				(alternate "CT16B1_MAT0" output line)
+			)
+			(pin bidirectional line
+				(at 17.78 25.4 180)
+				(length 2.54)
+				(name "PIO1_6"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "54"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "CT16B1_CAP1" input line)
+				(alternate "CT16B1_MAT1" output line)
+			)
+			(pin power_in line
+				(at -2.54 -45.72 90)
+				(length 2.54)
+				(name "VSS"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "55"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -2.54 45.72 270)
+				(length 2.54)
+				(name "VDD"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "56"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 17.78 -38.1 180)
+				(length 2.54)
+				(name "RTCXOUT"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "57"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 17.78 -35.56 180)
+				(length 2.54)
+				(name "RTCXIN"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "58"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 17.78 0 180)
+				(length 2.54)
+				(name "PIO2_8"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "59"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "CT32B1_CAP0" input line)
+				(alternate "CT32B1_MAT0" output line)
+			)
+			(pin bidirectional line
+				(at 17.78 -2.54 180)
+				(length 2.54)
+				(name "PIO2_9"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "60"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "CT32B1_CAP1" input line)
+				(alternate "CT32B1_MAT1" output line)
+			)
+			(pin bidirectional line
+				(at 17.78 -5.08 180)
+				(length 2.54)
+				(name "PIO2_10"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "61"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "CT32B1_CAP2" input line)
+				(alternate "CT32B1_MAT2" output line)
+				(alternate "TXD1" output line)
+			)
+			(pin bidirectional line
+				(at 17.78 -7.62 180)
+				(length 2.54)
+				(name "PIO2_11"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "62"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "CT32B1_CAP3" input line)
+				(alternate "CT32B1_MAT3" output line)
+				(alternate "RXD1" input line)
+			)
+			(pin power_in line
+				(at 2.54 45.72 270)
+				(length 2.54)
+				(name "VDDIO"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "63"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 2.54 -45.72 90)
+				(length 2.54)
+				(name "VSSIO"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "64"
+					(effects
+						(font
+							(size 0.69 0.69)
 						)
 					)
 				)
@@ -22637,23 +25211,25 @@
 	(symbol "LPC1224FBD64-121"
 		(extends "LPC1224FBD64-101")
 		(property "Reference" "U"
-			(at -13.97 44.45 0)
+			(at 16.51 46.99 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "LPC1224FBD64-121"
-			(at 15.24 44.45 0)
+			(at 16.51 44.45 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Package_QFP:LQFP-64_10x10mm_P0.5mm"
@@ -22678,7 +25254,7 @@
 				)
 			)
 		)
-		(property "Description" "LPC122x 32-bit ARM Cortex-M0 microcontroller, 48 kB FLASH, 4 kB SRAM, LQFP-64"
+		(property "Description" "Arm Cortex-M0 MCU, 45 MHz, 48 kB flash, 4 kB SRAM, 55 GPIO, 2 UART, 2 comparators, 8 ADC inputs, LQFP-64"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22689,7 +25265,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "ARM 32-bit Cortex-M0 M0 NXP microcontroller"
+		(property "ki_keywords" "Arm Cortex-M0 MCU NXP SPI SSP UART ADC comparator timer I2C SWD RTC"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22700,7 +25276,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "LQFP*10x10mm*P0.5mm*"
+		(property "ki_fp_filters" "LQFP?64_10x10mm_P0.5mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22716,23 +25292,25 @@
 	(symbol "LPC1225FBD48-301"
 		(extends "LPC1224FBD48-101")
 		(property "Reference" "U"
-			(at -13.97 44.45 0)
+			(at 16.51 46.99 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "LPC1225FBD48-301"
-			(at 15.24 44.45 0)
+			(at 16.51 44.45 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Package_QFP:LQFP-48_7x7mm_P0.5mm"
@@ -22757,7 +25335,7 @@
 				)
 			)
 		)
-		(property "Description" "LPC122x 32-bit ARM Cortex-M0 microcontroller, 64 kB FLASH, 8 kB SRAM, LQFP-48"
+		(property "Description" "Arm Cortex-M0 MCU, 45 MHz, 64 kB flash, 8 kB SRAM, 39 GPIO, 2 UART, 2 comparators, 8 ADC inputs, LQFP-48"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22768,7 +25346,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "ARM 32-bit Cortex-M0 M0 NXP microcontroller"
+		(property "ki_keywords" "Arm Cortex-M0 MCU NXP SPI SSP UART ADC comparator timer I2C SWD RTC"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22779,7 +25357,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "LQFP*7x7mm*P0.5mm*"
+		(property "ki_fp_filters" "LQFP?48_7x7mm_P0.5mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22795,23 +25373,25 @@
 	(symbol "LPC1225FBD48-321"
 		(extends "LPC1224FBD48-101")
 		(property "Reference" "U"
-			(at -13.97 44.45 0)
+			(at 16.51 46.99 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "LPC1225FBD48-321"
-			(at 15.24 44.45 0)
+			(at 16.51 44.45 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Package_QFP:LQFP-48_7x7mm_P0.5mm"
@@ -22836,7 +25416,7 @@
 				)
 			)
 		)
-		(property "Description" "LPC122x 32-bit ARM Cortex-M0 microcontroller, 80 kB FLASH, 8 kB SRAM, LQFP-48"
+		(property "Description" "Arm Cortex-M0 MCU, 45 MHz, 80 kB flash, 8 kB SRAM, 39 GPIO, 2 UART, 2 comparators, 8 ADC inputs, LQFP-48"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22847,7 +25427,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "ARM 32-bit Cortex-M0 M0 NXP microcontroller"
+		(property "ki_keywords" "Arm Cortex-M0 MCU NXP SPI SSP UART ADC comparator timer I2C SWD RTC"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22858,7 +25438,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "LQFP*7x7mm*P0.5mm*"
+		(property "ki_fp_filters" "LQFP?48_7x7mm_P0.5mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22874,23 +25454,25 @@
 	(symbol "LPC1225FBD64-301"
 		(extends "LPC1224FBD64-101")
 		(property "Reference" "U"
-			(at -13.97 44.45 0)
+			(at 16.51 46.99 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "LPC1225FBD64-301"
-			(at 15.24 44.45 0)
+			(at 16.51 44.45 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Package_QFP:LQFP-64_10x10mm_P0.5mm"
@@ -22915,7 +25497,7 @@
 				)
 			)
 		)
-		(property "Description" "LPC122x 32-bit ARM Cortex-M0 microcontroller, 64 kB FLASH, 8 kB SRAM, LQFP-64"
+		(property "Description" "Arm Cortex-M0 MCU, 45 MHz, 64 kB flash, 8 kB SRAM, 55 GPIO, 2 UART, 2 comparators, 8 ADC inputs, LQFP-64"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22926,7 +25508,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "ARM 32-bit Cortex-M0 M0 NXP microcontroller"
+		(property "ki_keywords" "Arm Cortex-M0 MCU NXP SPI SSP UART ADC comparator timer I2C SWD RTC"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22937,7 +25519,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "LQFP*10x10mm*P0.5mm*"
+		(property "ki_fp_filters" "LQFP?64_10x10mm_P0.5mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22953,23 +25535,25 @@
 	(symbol "LPC1225FBD64-321"
 		(extends "LPC1224FBD64-101")
 		(property "Reference" "U"
-			(at -13.97 44.45 0)
+			(at 16.51 46.99 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "LPC1225FBD64-321"
-			(at 15.24 44.45 0)
+			(at 16.51 44.45 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Package_QFP:LQFP-64_10x10mm_P0.5mm"
@@ -22994,7 +25578,7 @@
 				)
 			)
 		)
-		(property "Description" "LPC122x 32-bit ARM Cortex-M0 microcontroller, 80 kB FLASH, 8 kB SRAM, LQFP-64"
+		(property "Description" "Arm Cortex-M0 MCU, 45 MHz, 80 kB flash, 8 kB SRAM, 55 GPIO, 2 UART, 2 comparators, 8 ADC inputs, LQFP-64"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23005,7 +25589,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "ARM 32-bit Cortex-M0 M0 NXP microcontroller"
+		(property "ki_keywords" "Arm Cortex-M0 MCU NXP SPI SSP UART ADC comparator timer I2C SWD RTC"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23016,7 +25600,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "LQFP*10x10mm*P0.5mm*"
+		(property "ki_fp_filters" "LQFP?64_10x10mm_P0.5mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23032,23 +25616,25 @@
 	(symbol "LPC1226FBD48-301"
 		(extends "LPC1224FBD48-101")
 		(property "Reference" "U"
-			(at -13.97 44.45 0)
+			(at 16.51 46.99 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "LPC1226FBD48-301"
-			(at 15.24 44.45 0)
+			(at 16.51 44.45 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Package_QFP:LQFP-48_7x7mm_P0.5mm"
@@ -23073,7 +25659,7 @@
 				)
 			)
 		)
-		(property "Description" "LPC122x 32-bit ARM Cortex-M0 microcontroller, 96 kB FLASH, 8 kB SRAM, LQFP-48"
+		(property "Description" "Arm Cortex-M0 MCU, 45 MHz, 96 kB flash, 8 kB SRAM, 39 GPIO, 2 UART, 2 comparators, 8 ADC inputs, LQFP-48"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23084,7 +25670,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "ARM 32-bit Cortex-M0 M0 NXP microcontroller"
+		(property "ki_keywords" "Arm Cortex-M0 MCU NXP SPI SSP UART ADC comparator timer I2C SWD RTC"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23095,7 +25681,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "LQFP*7x7mm*P0.5mm*"
+		(property "ki_fp_filters" "LQFP?48_7x7mm_P0.5mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23111,23 +25697,25 @@
 	(symbol "LPC1226FBD64-301"
 		(extends "LPC1224FBD64-101")
 		(property "Reference" "U"
-			(at -13.97 44.45 0)
+			(at 16.51 46.99 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "LPC1226FBD64-301"
-			(at 15.24 44.45 0)
+			(at 16.51 44.45 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Package_QFP:LQFP-64_10x10mm_P0.5mm"
@@ -23152,7 +25740,7 @@
 				)
 			)
 		)
-		(property "Description" "LPC122x 32-bit ARM Cortex-M0 microcontroller, 96 kB FLASH, 8 kB SRAM, LQFP-64"
+		(property "Description" "Arm Cortex-M0 MCU, 45 MHz, 96 kB flash, 8 kB SRAM, 55 GPIO, 2 UART, 2 comparators, 8 ADC inputs, LQFP-64"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23163,7 +25751,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "ARM 32-bit Cortex-M0 M0 NXP microcontroller"
+		(property "ki_keywords" "Arm Cortex-M0 MCU NXP SPI SSP UART ADC comparator timer I2C SWD RTC"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23174,7 +25762,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "LQFP*10x10mm*P0.5mm*"
+		(property "ki_fp_filters" "LQFP?64_10x10mm_P0.5mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23190,23 +25778,25 @@
 	(symbol "LPC1227FBD48-301"
 		(extends "LPC1224FBD48-101")
 		(property "Reference" "U"
-			(at -13.97 44.45 0)
+			(at 16.51 46.99 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "LPC1227FBD48-301"
-			(at 15.24 44.45 0)
+			(at 16.51 44.45 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Package_QFP:LQFP-48_7x7mm_P0.5mm"
@@ -23231,7 +25821,7 @@
 				)
 			)
 		)
-		(property "Description" "LPC122x 32-bit ARM Cortex-M0 microcontroller, 128 kB FLASH, 8 kB SRAM, LQFP-48"
+		(property "Description" "Arm Cortex-M0 MCU, 45 MHz, 128 kB flash, 8 kB SRAM, 39 GPIO, 2 UART, 2 comparators, 8 ADC inputs, LQFP-48"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23242,7 +25832,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "ARM 32-bit Cortex-M0 M0 NXP microcontroller"
+		(property "ki_keywords" "Arm Cortex-M0 MCU NXP SPI SSP UART ADC comparator timer I2C SWD RTC"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23253,7 +25843,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "LQFP*7x7mm*P0.5mm*"
+		(property "ki_fp_filters" "LQFP?48_7x7mm_P0.5mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23269,23 +25859,25 @@
 	(symbol "LPC1227FBD64-301"
 		(extends "LPC1224FBD64-101")
 		(property "Reference" "U"
-			(at -13.97 44.45 0)
+			(at 16.51 46.99 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "LPC1227FBD64-301"
-			(at 15.24 44.45 0)
+			(at 16.51 44.45 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Package_QFP:LQFP-64_10x10mm_P0.5mm"
@@ -23310,7 +25902,7 @@
 				)
 			)
 		)
-		(property "Description" "LPC122x 32-bit ARM Cortex-M0 microcontroller, 128 kB FLASH, 8 kB SRAM, LQFP-64"
+		(property "Description" "Arm Cortex-M0 MCU, 45 MHz, 128 kB flash, 8 kB SRAM, 55 GPIO, 2 UART, 2 comparators, 8 ADC inputs, LQFP-64"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23321,7 +25913,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "ARM 32-bit Cortex-M0 M0 NXP microcontroller"
+		(property "ki_keywords" "Arm Cortex-M0 MCU NXP SPI SSP UART ADC comparator timer I2C SWD RTC"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23332,7 +25924,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "LQFP*10x10mm*P0.5mm*"
+		(property "ki_fp_filters" "LQFP?64_10x10mm_P0.5mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

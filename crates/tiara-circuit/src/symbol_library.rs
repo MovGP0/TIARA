@@ -80,14 +80,16 @@ impl SymbolLibrary {
     /// Prefer the original stock drawing. Only native records have the
     /// verified grid and terminal conventions needed by the owned fallback.
     pub fn native_drawing(&mut self, tag: u16) -> Option<SymbolDrawing> {
-        self.drawing_of(&stock_symbol_for_native_tag(tag)?)
+        stock_symbol_for_native_tag(tag)
+            .and_then(|symbol| self.drawing_of(&symbol))
             .or_else(|| native_fallback(tag).cloned())
     }
 
     /// Look up the corresponding native drawing during presentation.
     #[must_use]
     pub fn cached_native_drawing(&self, tag: u16) -> Option<&SymbolDrawing> {
-        self.cached_drawing_of(&stock_symbol_for_native_tag(tag)?)
+        stock_symbol_for_native_tag(tag)
+            .and_then(|symbol| self.cached_drawing_of(&symbol))
             .or_else(|| native_fallback(tag))
     }
 

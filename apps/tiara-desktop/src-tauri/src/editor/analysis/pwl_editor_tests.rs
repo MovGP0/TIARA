@@ -4,7 +4,7 @@ use std::path::Path;
 use super::{Editor, generator_excitation_column, generator_transient, native_example};
 use crate::Edit;
 use tiara_circuit::schematic_document::Id;
-use tiara_circuit::schematic_file::{GeneratorSignal, GeneratorSignalKind};
+use tiara_circuit::schematic_file::{GeneratorSignal, GeneratorSignalKind, Pwl};
 
 fn draft(text: impl Into<String>, repeat: bool) -> GeneratorSignal {
     GeneratorSignal {
@@ -57,7 +57,7 @@ fn native_pwl_editor_previews_files_applies_atomically_and_round_trips() -> Resu
         fs::write(&cells, "0 0\n2m 1\n4m 0\n").map_err(|why| why.to_string())?;
         fs::write(
             &source_file,
-            b"TIME_SCALE_FACTOR=0.5\r\nVALUE_SCALE_FACTOR=2\r\nFILE drive.pwl\r\n",
+            b"TIME_SCALE_FACTOR=1\r\nVALUE_SCALE_FACTOR=1\r\nFILE drive.pwl\r\n",
         )
         .map_err(|why| why.to_string())?;
         let mut editor = Editor::default();
@@ -134,7 +134,18 @@ fn check_standalone_pwl(
 ) -> Result<GeneratorSignal, String> {
     let loaded = editor.load_pwl_file(session, source)?;
     assert_eq!(loaded.name, "imported.pwl");
-    let pwl = draft(loaded.text, true);
+    let original = Pwl::options(loaded.text, None)?;
+    assert_eq!(original.scales, ["1", "1"]);
+    assert!(!original.explicit_repeat);
+    let before = editor.preview_component_signal(session, "0.5", &draft(&original.text, false))?;
+    assert!(
+        before
+            .points
+            .iter()
+            .any(|point| (point[0] - 0.002).abs() < 1e-14 && (point[1] - 1.5).abs() < 1e-12)
+    );
+    let edited = Pwl::options(original.text, Some(["0.5".into(), "2".into()]))?;
+    let pwl = draft(edited.text, true);
     let preview = editor.preview_component_signal(session, "0.5", &pwl)?;
     assert!(
         preview

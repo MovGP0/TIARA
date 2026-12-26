@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { chooseAxisFont, openPwlSignal, previewComponentSignal, savePwlSignal } from "../bridge";
+import { chooseAxisFont, openPwlSignal, previewComponentSignal, pwlSignalOptions, savePwlSignal } from "../bridge";
+import type { PwlOptions } from "../bridge";
 import { fontStyle } from "../analysis-results/axes";
 import type { AxisFont } from "../analysis-results/axes";
 import { Dialog } from "../shared/Dialog";
@@ -7,6 +8,7 @@ import { ObjectMenu } from "../shared/ObjectMenu";
 import type { ObjectMenuPosition } from "../shared/ObjectMenu";
 import type { GeneratorPreview, GeneratorSignal, GeneratorSignalKind } from "../types";
 import { SignalFontDialog } from "./SignalFontDialog";
+import { PwlOptionsDialog } from "./PwlOptionsDialog";
 import { WavSignalFields } from "./WavSignalFields";
 import "./signal-editor.css";
 
@@ -52,6 +54,7 @@ export function SignalEditorDialog({ session, bias, initial, unit, helpAvailable
   const [fileBusy, setFileBusy] = useState(false);
   const [fileError, setFileError] = useState("");
   const [confirmNew, setConfirmNew] = useState(false);
+  const [options, setOptions] = useState<PwlOptions>();
   const source = useRef<HTMLTextAreaElement>(null);
   const [menu, setMenu] = useState<ObjectMenuPosition>();
   const [sourceFont, setSourceFont] = useState<AxisFont>({
@@ -68,12 +71,12 @@ export function SignalEditorDialog({ session, bias, initial, unit, helpAvailable
 
   useLayoutEffect(() =>
   {
-    if (restoreSourceFocus.current && !fontBusy && !fontError)
+    if (restoreSourceFocus.current && !fontBusy && !fontError && !options)
     {
       restoreSourceFocus.current = false;
       source.current?.focus();
     }
-  }, [fontBusy, fontError]);
+  }, [fontBusy, fontError, options]);
 
   useEffect(() =>
   {
@@ -138,6 +141,14 @@ export function SignalEditorDialog({ session, bias, initial, unit, helpAvailable
     else { newPwl(); }
   }
 
+  async function openOptions()
+  {
+    setFileBusy(true);
+    try { setOptions(await pwlSignalOptions(pwl.values[0], null)); }
+    catch (why) { setFileError(String(why)); }
+    finally { setFileBusy(false); }
+  }
+
   // FUN_01127440 edits presentation only. In particular, keep the same
   // waveform draft so the preview and file checkpoints remain current.
   async function setFont()
@@ -186,6 +197,7 @@ export function SignalEditorDialog({ session, bias, initial, unit, helpAvailable
         <button type="button" disabled={confirmNew || (!!pwlFile.name && !pwlChanged)} onClick={() => { void savePwl(false); }}>Save</button>
         <button type="button" disabled={confirmNew} onClick={() => { void savePwl(true); }}>Save As…</button>
         <button type="button" disabled={confirmNew} onClick={() => { void setFont(); }}>Set Font…</button>
+        <button type="button" disabled={confirmNew} onClick={() => { void openOptions(); }}>Options…</button>
         <span>{pwlFile.name}</span>
       </div>
       {confirmNew && <div className="pwl-file-actions" role="group" aria-label="Unsaved PWL text">
@@ -206,7 +218,10 @@ export function SignalEditorDialog({ session, bias, initial, unit, helpAvailable
           onChange={(event) => setPwl(event.target.value, pwl.values[1])} />
       </label>
       {menu && <ObjectMenu position={menu} label="PWL text" onClose={() => setMenu(undefined)}
-        actions={[{ label: "Set Font…", run: () => { void setFont(); } }]} />}
+        actions={[
+          { label: "Set Font…", run: () => { void setFont(); } },
+          { label: "Options…", run: () => { void openOptions(); } }
+        ]} />}
       <label className="pwl-repeat">
         <input type="checkbox" checked={Number(pwl.values[1]) > 0} disabled={confirmNew}
           onChange={(event) => setPwl(pwl.values[0], event.target.checked ? "1" : "0")} />
@@ -223,6 +238,15 @@ export function SignalEditorDialog({ session, bias, initial, unit, helpAvailable
         </label>)}
     </div>}
   </Dialog>
+  {options && <PwlOptionsDialog initial={options} repeat={pwl.values[1]} onCancel={() => setOptions(undefined)}
+    onAccept={(text, repeat) =>
+    {
+      // FUN_01126a70 re-evaluates the source only after OK, even for an
+      // unchanged table whose linked FILE may have changed on disk.
+      setPwl(text, repeat);
+      restoreSourceFocus.current = true;
+      setOptions(undefined);
+    }} />}
   {fontError && <SignalFontDialog initial={sourceFont} reason={fontError} onClose={(font) =>
   {
     if (font) { setSourceFont(font); }

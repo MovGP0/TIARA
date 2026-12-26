@@ -113,6 +113,10 @@ pub(super) fn append(
     if matches!(class, INITIAL_CONDITION_1_TAG | NODESET_1_TAG) {
         return append_startup_voltage(class, part, nets, numbers, lines, environment);
     }
+    if class == crate::schematic_file::multiplier::TAG {
+        return append_multiplier(part, nets, numbers, names, lines)
+            .map_err(|why| format!("{}: {why}", part.label));
+    }
     let kind = element_kind(class).ok_or_else(|| format!(
         "{} is a native component (class 0x{class:04X}); its simulation and terminal mapping are not supported yet",
         part.label
@@ -215,6 +219,56 @@ struct LossResistor {
 struct Losses {
     parallel: Option<LossResistor>,
     series: Option<LossResistor>,
+}
+
+fn append_multiplier(
+    part: &Part,
+    nets: &[Net],
+    numbers: &BTreeMap<u32, String>,
+    names: &mut BTreeSet<String>,
+    lines: &mut Vec<String>,
+) -> Result<(), &'static str> {
+    let Some(model) = &part.native_linear_model else {
+        return Err("its native multiplier record is unavailable");
+    };
+    let NativeLinearModel::Multiplier(model) = model.as_ref().map_err(|why| *why)? else {
+        return Err("its native multiplier model is unavailable");
+    };
+    let class = crate::schematic_file::multiplier::TAG;
+    if crate::symbol_library::native_fallback(class).is_none_or(|d| d.pins != part.pins) {
+        return Err("the multiplier needs three verified terminals");
+    }
+    if part
+        .pin_places()
+        .iter()
+        .any(|(_, at)| nets.iter().any(|net| net.is_a_bus && net.holds(*at)))
+    {
+        return Err("a multiplier terminal connects to a bus");
+    }
+    let (nodes, _) = nodes_of(part, nets, numbers);
+    let [a, b, out] = nodes.as_slice() else {
+        return Err("a multiplier terminal joins nothing");
+    };
+    if out == "0" {
+        return Err("the multiplier output is grounded");
+    }
+    let name = reference(part, 'B');
+    let loads = [
+        format!("R_TIARA_X1_{}", part.id.number()),
+        format!("R_TIARA_X2_{}", part.id.number()),
+    ];
+    if names.contains(&name.to_ascii_uppercase()) || loads.iter().any(|r| names.contains(r)) {
+        return Err("a multiplier SPICE component name is already in use");
+    }
+    for (node, resistor) in [a, b].into_iter().zip(loads) {
+        if node != "0" {
+            lines.push(format!("{resistor} {node} 0 {:e}", model.resistance));
+            names.insert(resistor);
+        }
+    }
+    names.insert(name.to_ascii_uppercase());
+    lines.push(format!("{name} {out} 0 V={:e}*V({a})*V({b})", model.gain));
+    Ok(())
 }
 
 impl Losses {

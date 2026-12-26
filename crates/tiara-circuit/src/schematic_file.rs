@@ -41,6 +41,8 @@ pub use impedance::is_meter as is_impedance_meter_tag;
 pub(crate) mod initial_condition;
 #[path = "schematic_file_markers.rs"]
 mod markers;
+#[path = "schematic_file_multiplier.rs"]
+pub(crate) mod multiplier;
 #[path = "schematic_file_operating_point.rs"]
 mod operating_point;
 #[path = "schematic_file_parameter_steps.rs"]
@@ -80,7 +82,9 @@ pub use clipboard::{CLIPBOARD_FORMAT_NAME, decode_clipboard, encode_clipboard};
 pub use passives::StorageStartup;
 pub use pictures::{EmbeddedPicture, PictureAppearance, PictureContent, PictureProperties};
 pub(crate) use sources::GeneratorWaveform;
-pub use sources::{GeneratorSignal, GeneratorSignalKind, Pwl, decode_pwl_text, encode_pwl_text};
+pub use sources::{
+    GeneratorSignal, GeneratorSignalKind, Pwl, PwlOptions, decode_pwl_text, encode_pwl_text,
+};
 pub use transient::{
     SavedTransientInitialState, TransientIntegration, TransientIntegrationMethod, TransientSetup,
     TransientSetupEdit, prepare_transient_setup, transient_setup,
@@ -94,6 +98,7 @@ pub(crate) enum NativeLinearModel {
     DcSource(sources::Model),
     Generator(sources::Model),
     Speaker(speaker::Model),
+    Multiplier(multiplier::Model),
 }
 
 /// What a circuit is called, without the dot.
@@ -723,6 +728,7 @@ fn load_component_record(
         || record.tag == potentiometer::TAG
         || sources::is_source(record.tag)
         || record.tag == speaker::TAG
+        || record.tag == multiplier::TAG
         || initial_condition::is_single_node_voltage(record.tag)
     {
         let body = body.ok_or(Error::UnsupportedComponentHeader(
@@ -808,6 +814,8 @@ fn read_native_properties(
         sources::read_model(tag, version, body).map(NativeLinearModel::DcSource)
     } else if tag == speaker::TAG {
         speaker::read_model(version, body).map(NativeLinearModel::Speaker)
+    } else if tag == multiplier::TAG {
+        multiplier::read(version, body).map(NativeLinearModel::Multiplier)
     } else if initial_condition::is_single_node_voltage(tag) {
         initial_condition::read_model(tag, version, body).map(NativeLinearModel::InitialVoltage)
     } else {
@@ -894,6 +902,7 @@ fn has_component_body_pose(tag: u16, version: u16, body: &[u8]) -> bool {
     if matches!(
         tag,
         crate::stock_components::VOLTMETER_TAG
+            | multiplier::TAG
             | crate::stock_components::VOLTAGE_TAP_TAG
             | crate::stock_components::CURRENT_ARROW_TAG
             | crate::stock_components::OP_AMP_TAG
@@ -952,6 +961,9 @@ pub(crate) fn supports_package(tag: u16, kind: &str) -> bool {
 }
 
 fn component_kind(tag: u16, label: &str) -> String {
+    if tag == multiplier::TAG {
+        return "Multiplier".into();
+    }
     if tag == potentiometer::TAG {
         return "POT".into();
     }

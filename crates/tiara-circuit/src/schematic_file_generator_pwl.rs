@@ -18,6 +18,39 @@ pub use tiara_format_pwl::{decode_pwl_text, encode_line, encode_pwl_text};
 #[derive(Debug, Clone, Copy)]
 pub struct Pwl;
 
+/// Signal Editor options from the current source, before file resolution.
+#[derive(Debug, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PwlOptions {
+    pub text: String,
+    pub scales: [String; 2],
+    pub explicit_repeat: bool,
+}
+
+impl Pwl {
+    /// Read or update the mode-9 scale directives without touching the circuit.
+    /// The separate legacy periodic flag stays with the generator draft.
+    ///
+    /// # Errors
+    /// Reports an ambiguous header or invalid requested scale.
+    pub fn options(text: String, scales: Option<[String; 2]>) -> Result<PwlOptions, String> {
+        let options = tiara_format_pwl::ScaleOptions::read(&text)?;
+        let explicit_repeat = options.has_forever;
+        let (text, scales) = if let Some([time, value]) = scales {
+            let values = [time.trim(), value.trim()];
+            (options.rewrite(values)?, values.map(str::to_owned))
+        } else {
+            let values = options.values().map(str::to_owned);
+            (text, values)
+        };
+        Ok(PwlOptions {
+            text,
+            scales,
+            explicit_repeat,
+        })
+    }
+}
+
 impl ImportMapper<Document, GeneratorSignal> for Pwl {
     type Error = io::Error;
     fn to_model(&self, record: &Document) -> io::Result<GeneratorSignal> {
@@ -321,6 +354,25 @@ impl Trace {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn pwl_options_rescale_exact_preview_knots_before_applying_the_periodic_flag()
+    -> Result<(), String> {
+        let text = "* pulse\n0 0\n+2 3\n+2 0\n";
+        let read = Pwl::options(text.into(), None)?;
+        assert_eq!(read.scales, ["1", "1"]);
+        assert!(!read.explicit_repeat);
+        let changed = Pwl::options(read.text, Some(["0.5".into(), "-2".into()]))?;
+        assert_eq!(changed.scales, ["0.5", "-2"]);
+        assert!(changed.text.ends_with(text));
+        for (repeat, expected) in [(0, None), (1, Some(0.0))] {
+            let program = PwlProgram::parse(&changed.text, repeat, None)?;
+            let preview = program.preview_knots()?;
+            assert_eq!(preview.points, [(0., 0.), (1., -6.), (2., 0.)]);
+            assert_eq!(preview.repeat_at, expected);
+        }
+        Ok(())
+    }
 
     #[test]
     fn generator_port_round_trips_the_examples_and_makes_repeat_explicit() -> io::Result<()> {

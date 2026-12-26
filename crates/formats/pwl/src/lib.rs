@@ -3,6 +3,9 @@
 
 use tiara_format_ports::Format;
 
+mod options;
+pub use options::ScaleOptions;
+
 pub const FORMAT: Format = Format {
     id: "pwl",
     name: "Piecewise linear waveform",
@@ -78,33 +81,9 @@ impl Document {
         if text.contains('\0') {
             return Err("PWL text cannot contain a NUL character.".into());
         }
-        let mut lexed = Vec::new();
-        for line in text.lines() {
-            tokenize_line(line, &mut lexed)?;
-        }
+        let lexed = options::tokens(text)?;
         let mut tokens = lexed.as_slice();
-        let mut time_scale = 1.0;
-        let mut value_scale = 1.0;
-        let mut read_time = false;
-        let mut read_value = false;
-        while let Some((Token::Word(head), tail)) = tokens.split_first() {
-            let (scale, seen) = if head.eq_ignore_ascii_case("TIME_SCALE_FACTOR") {
-                (&mut time_scale, &mut read_time)
-            } else if head.eq_ignore_ascii_case("VALUE_SCALE_FACTOR") {
-                (&mut value_scale, &mut read_value)
-            } else {
-                break;
-            };
-            if *seen {
-                return Err(format!("duplicate {head}"));
-            }
-            *seen = true;
-            tokens = tail;
-            *scale = take_number(&mut tokens, head)?;
-        }
-        if time_scale <= 0.0 {
-            return Err("TIME_SCALE_FACTOR must be positive".into());
-        }
+        let [time_scale, value_scale] = options::parse_scales(&mut tokens)?;
 
         let has_forever = has_forever(tokens);
         let entries = read_entries(&mut tokens, 0)?;
@@ -180,10 +159,7 @@ fn has_forever(tokens: &[Token<'_>]) -> bool {
 }
 
 fn explicit_repeat(text: &str) -> Result<Cow<'_, str>, String> {
-    let mut tokens = Vec::new();
-    for line in text.lines() {
-        tokenize_line(line, &mut tokens)?;
-    }
+    let tokens = options::tokens(text)?;
     if has_forever(&tokens) {
         return Ok(Cow::Borrowed(text));
     }

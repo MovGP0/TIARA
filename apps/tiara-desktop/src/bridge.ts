@@ -388,6 +388,17 @@ export async function saveEquationDocument(source: string): Promise<boolean> { r
 export async function rulesHelp(): Promise<void> { return requireNative("help_rules"); }
 
 export async function readComponentProperties(id: number): Promise<ComponentProperties> { return requireNative("component_properties", { id }); }
+export interface PwlOptions {
+  text: string;
+  scales: [string, string];
+  explicitRepeat: boolean;
+}
+
+export async function pwlSignalOptions(text: string, scales: [string, string] | null): Promise<PwlOptions>
+{
+  return requireNative("pwl_signal_options", { text, scales });
+}
+
 export async function previewComponentSignal(session: string, bias: string, generatorSignal: GeneratorSignal): Promise<GeneratorPreview>
 {
   return requireNative("preview_component_signal", { session, bias, generatorSignal });

@@ -1,12 +1,20 @@
-//! DC and transient solutions for two-terminal PWL current laws. Each linear
-//! segment is a conductance in parallel with a fixed current. Iterate on
-//! the active segments and accept only a solution within all measured ranges.
+//! DC and transient solutions for piecewise linear currents and voltage
+//! products. Keep companion sources fixed while resolving all branches.
 use super::{Circuit, Error, GROUND, Part, TRIES, Table, read_cards};
 use crate::spice_netlist::Netlist;
 use tiara_format_spice_library::body::CurrentTable;
 
+#[path = "dc_solver_product.rs"]
+mod product;
+
 #[derive(Debug, Clone, PartialEq)]
-pub(super) struct Branch {
+pub(super) enum Branch {
+    Clamp(Clamp),
+    Product(product::Product),
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub(super) struct Clamp {
     name: String,
     from: String,
     to: String,
@@ -26,8 +34,11 @@ impl Branch {
         let from = words.next().ok_or_else(unsupported)?;
         let to = words.next().ok_or_else(unsupported)?;
         let expression = words.collect::<Vec<_>>().join(" ");
+        if expression.starts_with("V=") {
+            return product::Product::parse(name, from, to, &expression).map(Self::Product);
+        }
         let law = CurrentTable::parse(from, to, &expression).map_err(|_| unsupported())?;
-        let mut branch = Self {
+        let mut branch = Clamp {
             name: name.into(),
             from: from.into(),
             to: to.into(),
@@ -35,13 +46,18 @@ impl Branch {
             segment: 0,
         };
         branch.segment = branch.interval(0.);
-        Ok(branch)
+        Ok(Self::Clamp(branch))
     }
 
     pub(super) fn nodes(&self) -> [&str; 2] {
-        [&self.from, &self.to]
+        match self {
+            Self::Clamp(clamp) => [&clamp.from, &clamp.to],
+            Self::Product(product) => product.nodes(),
+        }
     }
+}
 
+impl Clamp {
     fn interval(&self, voltage: f64) -> usize {
         let points = &self.law.points;
         points
@@ -167,7 +183,10 @@ pub(super) fn small_signal(netlist: &Netlist) -> Result<Vec<Part>, Error> {
     } = bias(netlist, Vec::new())?;
     for branch in branches {
         // The intercept is a DC offset, not another AC drive.
-        parts.push(branch.incremental(&table)?);
+        match branch {
+            Branch::Clamp(clamp) => parts.push(clamp.incremental(&table)?),
+            Branch::Product(product) => return Err(product.unsupported_ac()),
+        }
     }
     Ok(parts)
 }
@@ -198,6 +217,9 @@ pub(super) fn read(netlist: &Netlist) -> Result<Circuit, Error> {
     let mut circuit = read_cards(&cards)?;
     if !circuit.nodesets.is_empty() {
         return Err(Error::Beyond("PWL bias with nodesets".into()));
+    }
+    if circuit.has_models() && branches.iter().any(|b| matches!(b, Branch::Product(_))) {
+        return Err(Error::Beyond("multiplier with bound models".into()));
     }
     circuit.clamps = branches;
     Ok(circuit)
@@ -247,11 +269,16 @@ fn continue_from(
 ) -> Result<Table, Error> {
     let mut branches = circuit.clamps.clone();
     for (branch, &index) in branches.iter_mut().zip(segments.iter()) {
-        branch.segment = index;
+        if let Branch::Clamp(clamp) = branch {
+            clamp.segment = index;
+        }
     }
     let solved = resolve(parts, branches, measure_coils)?;
     segments.clear();
-    segments.extend(solved.branches.iter().map(|branch| branch.segment));
+    segments.extend(solved.branches.iter().map(|branch| match branch {
+        Branch::Clamp(clamp) => clamp.segment,
+        Branch::Product(_) => 0,
+    }));
     Ok(solved.table)
 }
 
@@ -261,18 +288,32 @@ fn resolve(
     measure_coils: bool,
 ) -> Result<Bias, Error> {
     let fixed = parts.len();
+    let models = branches
+        .iter()
+        .filter(|b| matches!(b, Branch::Product(_)))
+        .count();
     for _ in 0..TRIES {
         parts.truncate(fixed);
         for b in &branches {
-            b.stamp(&mut parts)?;
+            match b {
+                Branch::Clamp(clamp) => clamp.stamp(&mut parts)?,
+                Branch::Product(product) => parts.push(product.source()),
+            }
         }
         // Exact inductor branch equations avoid subtracting potentials
         // across a 1 nΩ package when measuring microampere clamp currents.
-        let table = crate::linear::bias_with_ideal_coils(&parts, measure_coils)
+        let mut table = crate::linear::bias_with_ideal_coils(&parts, measure_coils)
             .ok_or_else(|| Error::Beyond("PWL bias with nonlinear devices".into()))??;
         let mut changed = false;
         let mut outside = None;
-        for branch in &mut branches {
+        for item in &mut branches {
+            let branch = match item {
+                Branch::Product(product) => {
+                    changed |= product.correct(&table)?;
+                    continue;
+                }
+                Branch::Clamp(branch) => branch,
+            };
             let v = branch.voltage(&table)?;
             if !branch.contains(v) {
                 let next = branch.interval(v);
@@ -292,6 +333,9 @@ fn resolve(
                 return Err(Error::PwlDomain(reason));
             }
             parts.truncate(fixed);
+            if models > 0 {
+                product::remove_internal_currents(&mut table, models)?;
+            }
             return Ok(Bias {
                 table,
                 parts,

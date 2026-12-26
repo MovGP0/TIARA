@@ -1482,6 +1482,14 @@ pub fn preview_draft_source(
 }
 
 #[tauri::command]
+fn pwl_signal_options(
+    text: String,
+    scales: Option<[String; 2]>,
+) -> Result<tiara_circuit::schematic_file::PwlOptions, String> {
+    tiara_circuit::schematic_file::Pwl::options(text, scales)
+}
+
+#[tauri::command]
 async fn preview_component_signal(
     app: tauri::AppHandle,
     session: String,
@@ -3230,6 +3238,7 @@ const COMMAND_HANDLER: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = tauri::gener
     current_symbolic_expression,
     poles_and_zeros,
     component_properties,
+    pwl_signal_options,
     preview_component_signal,
     preview_draft_source,
     parts::add_part_library,

@@ -126,6 +126,27 @@ fn current_source() -> SymbolDrawing {
     )
 }
 
+// The unrotated v0x42 modulator and stereo circuits place the inputs
+// three and five grid squares below the anchor. The output is at (8,4).
+fn multiplier() -> SymbolDrawing {
+    drawing(
+        "Multiplier",
+        vec![
+            line(0, 24, 16, 24),
+            line(0, 40, 16, 40),
+            path(&[(16, 16), (48, 16), (48, 48), (16, 48), (16, 16)]),
+            line(24, 24, 40, 40),
+            line(24, 40, 40, 24),
+            line(48, 32, 64, 32),
+        ],
+        &[
+            ("1", 0, 24, Facing::Left),
+            ("2", 0, 40, Facing::Left),
+            ("3", 64, 32, Facing::Right),
+        ],
+    )
+}
+
 /// A fallback for a verified native class only. Numbered library devices
 /// and user catalogue entries retain their own identities and pin mappings.
 #[must_use]
@@ -208,6 +229,10 @@ pub fn native_fallback(tag: u16) -> Option<&'static SymbolDrawing> {
             &[("+", 0, 0, Facing::Up), ("-", 0, SPAN, Facing::Down)],
         )
     });
+    static MULTIPLIER: LazyLock<SymbolDrawing> = LazyLock::new(multiplier);
+    if tag == crate::schematic_file::multiplier::TAG {
+        return Some(&MULTIPLIER);
+    }
     if let Some(symbol) = digital(tag) {
         return Some(symbol);
     }

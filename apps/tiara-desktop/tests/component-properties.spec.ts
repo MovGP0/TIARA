@@ -106,12 +106,31 @@ async function start(page: Page, mode = "single")
           switch_high: mode === "digital-switch" ? true : undefined,
           digital_pulse: structuredClone(digitalPulse), digital_pulse_error: mode === "unsupported-pulse" ? "unsupported digital pulse mode" : undefined };
       }
+      if (command === "pwl_signal_options")
+      {
+        const text = String(args.text);
+        const explicitRepeat = text.includes("REPEAT FOREVER");
+        const scales = args.scales as [string, string] | null;
+        if (!scales)
+        {
+          return { text, explicitRepeat, scales: [text.match(/TIME_SCALE_FACTOR=(\S+)/)?.[1] ?? "1",
+            text.match(/VALUE_SCALE_FACTOR=(\S+)/)?.[1] ?? "1"] };
+        }
+        if (!(Number(scales[0]) > 0)) { throw new Error("TIME_SCALE_FACTOR must be positive"); }
+        if (!Number.isFinite(Number(scales[1]))) { throw new Error("invalid VALUE_SCALE_FACTOR"); }
+        const body = text.replace(/^(TIME|VALUE)_SCALE_FACTOR=.*\n/gm, "");
+        return { text: "TIME_SCALE_FACTOR=" + scales[0] + "\nVALUE_SCALE_FACTOR=" + scales[1] + "\n" + body, scales, explicitRepeat };
+      }
       if (command === "preview_component_signal")
       {
         const signal = args.generatorSignal as GeneratorSignal;
         if (signal.kind === "piecewiseLinear")
         {
           if (signal.values[0].includes("missing")) { throw new Error("Cannot read FILE missing.pwl"); }
+          if (signal.values[0].startsWith("TIME_SCALE_FACTOR=3\nVALUE_SCALE_FACTOR=-2\n"))
+          {
+            return { unit: "V", points: [[0, 0], [0.003, -4], [0.006, 0]] };
+          }
           return { unit: "V", points: [[0, 0], [0.001, 2], [0.002, 0]] };
         }
         if (signal.kind === "wav")
@@ -808,6 +827,104 @@ test("Signal Editor offers manual font controls when the system chooser is unava
   await expect(choose).toBeDisabled();
   await editor.getByRole("button", { name: "Keep editing" }).click();
   await expect(text).toHaveValue(source);
+});
+
+test("PWL Options refresh only on acceptance and stage periodicity and both scales together", async ({ page }) =>
+{
+  await start(page, "generator");
+  await page.getByRole("button", { name: "Edit component properties" }).click();
+  const properties = page.getByRole("dialog", { name: "Properties of VG", exact: true });
+  await properties.getByRole("button", { name: "Edit signal" }).click();
+  const editor = page.getByRole("dialog", { name: "Signal Editor", exact: true });
+  const button = editor.getByRole("button", { name: "Options…" });
+  await expect(button).toHaveCount(0);
+  await editor.getByRole("combobox", { name: "Waveform" }).selectOption("piecewiseLinear");
+  const source = editor.getByRole("textbox", { name: "PWL text" });
+  const plot = editor.getByRole("img", { name: "Waveform preview in V" });
+  const save = editor.getByRole("button", { name: "Save", exact: true });
+  const repeat = editor.getByLabel("Repeat entire table");
+  const previews = async () => (await calls(page)).filter(call => call.command === "preview_component_signal");
+  await editor.getByRole("button", { name: "Open…" }).click();
+  const original = "0 0\n1m 2\n2m 0\n";
+  await expect(source).toHaveValue(original);
+  await expect(plot).toContainText("2 V");
+  const before = await previews();
+  const options = page.getByRole("dialog", { name: "PWL Options", exact: true });
+  const time = options.getByLabel("Time scale factor");
+  const value = options.getByLabel("Value scale factor");
+  const periodic = options.getByLabel("Periodic");
+  const accept = options.getByRole("button", { name: "OK", exact: true });
+  await source.click({ button: "right" });
+  await editor.getByRole("menuitem", { name: "Options…" }).click();
+  await expect(time).toHaveValue("1");
+  await expect(value).toHaveValue("1");
+  await expect(periodic).not.toBeChecked();
+  await time.fill("8");
+  await value.fill("3");
+  await periodic.check();
+  await options.getByRole("button", { name: "Cancel", exact: true }).click();
+  await expect(source).toHaveValue(original);
+  await expect(repeat).not.toBeChecked();
+  await expect(save).toBeDisabled();
+  await expect(plot).toContainText("2 V");
+  await button.click();
+  await expect(time).toHaveValue("1");
+  await expect(value).toHaveValue("1");
+  await time.fill("0");
+  await accept.click();
+  await expect(options.getByRole("alert")).toContainText("TIME_SCALE_FACTOR");
+  await time.fill("3");
+  await value.fill("bad");
+  await accept.click();
+  await expect(options.getByRole("alert")).toContainText("VALUE_SCALE_FACTOR");
+  expect(await previews()).toEqual(before);
+  await value.fill("-2");
+  await periodic.check();
+  await accept.click();
+  const edited = "TIME_SCALE_FACTOR=3\nVALUE_SCALE_FACTOR=-2\n" + original;
+  await expect(source).toBeFocused();
+  await expect(source).toHaveValue(edited);
+  await expect(repeat).toBeChecked();
+  await expect(plot).toContainText("-4 V");
+  await expect(plot).toContainText("0.006 s");
+  await expect(save).toBeEnabled();
+  expect(await previews()).toHaveLength(before.length + 1);
+  await button.click();
+  await expect(time).toHaveValue("3");
+  await expect(value).toHaveValue("-2");
+  await expect(periodic).toBeChecked();
+  await accept.click();
+  await expect.poll(async () => (await previews()).length).toBe(before.length + 2);
+  await save.click();
+  expect(await calls(page)).toContainEqual({ command: "save_pwl_signal", args: {
+    session: "owned-session", text: edited, saveAs: false, repeatEntire: true
+  } });
+  await editor.getByRole("button", { name: "OK", exact: true }).click();
+  await properties.getByRole("button", { name: "OK", exact: true }).click();
+  expect(await calls(page)).toContainEqual({ command: "apply_component_properties", args: {
+    session: "owned-session", label: "Drive", value: "0", generatorSignal: { kind: "piecewiseLinear", values: [edited, "1"] }
+  } });
+});
+
+test("PWL Options preserve explicit repeats and Escape leaves the text unchanged", async ({ page }) =>
+{
+  await start(page, "generator");
+  await page.getByRole("button", { name: "Edit component properties" }).click();
+  await page.getByRole("button", { name: "Edit signal" }).click();
+  const editor = page.getByRole("dialog", { name: "Signal Editor", exact: true });
+  await editor.getByRole("combobox", { name: "Waveform" }).selectOption("piecewiseLinear");
+  const original = "REPEAT FOREVER\n0 0\n1m 2\n2m 0\nENDREPEAT\n";
+  const source = editor.getByRole("textbox", { name: "PWL text" });
+  await source.fill(original);
+  await editor.getByRole("button", { name: "Options…" }).click();
+  const options = page.getByRole("dialog", { name: "PWL Options", exact: true });
+  await expect(options.getByLabel("Periodic")).toBeChecked();
+  await expect(options.getByLabel("Periodic")).toBeDisabled();
+  await options.getByLabel("Time scale factor").fill("3");
+  await page.keyboard.press("Escape");
+  await expect(options).toHaveCount(0);
+  await expect(source).toHaveValue(original);
+  await expect(editor.getByLabel("Repeat entire table")).not.toBeChecked();
 });
 
 test("the Signal Editor opens, edits, previews, saves and applies a PWL waveform", async ({ page }) =>

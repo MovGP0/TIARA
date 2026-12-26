@@ -120,6 +120,8 @@ fn legacy_channels_default_to_ten_ns_edges_and_frequency_playback() -> Result<()
         "sampleRateHz",
         "noiseSeed",
         "harmonics",
+        "modulation",
+        "sum",
     ] {
         channel.remove(key);
     }

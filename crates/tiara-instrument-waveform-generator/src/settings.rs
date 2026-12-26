@@ -1,4 +1,4 @@
-use crate::Harmonics;
+use crate::{Harmonics, Modulation, Sum};
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -20,6 +20,7 @@ pub enum Mode {
     Continuous,
     Sweep,
     Burst,
+    Modulation,
 }
 
 /// Requested voltage across the specified load. A missing load means high Z.
@@ -48,6 +49,10 @@ pub struct Channel {
     pub harmonics: Harmonics,
     pub load_ohms: Option<f64>,
     pub mode: Mode,
+    #[serde(default)]
+    pub modulation: Modulation,
+    #[serde(default)]
+    pub sum: Sum,
     pub stop_hz: f64,
     pub sweep_seconds: f64,
     pub burst_cycles: u32,
@@ -80,6 +85,8 @@ impl Default for Channel {
             harmonics: Harmonics::default(),
             load_ohms: None,
             mode: Mode::Continuous,
+            modulation: Modulation::default(),
+            sum: Sum::default(),
             stop_hz: 2000.0,
             sweep_seconds: 1.0,
             burst_cycles: 1,
@@ -122,7 +129,40 @@ impl Settings {
     }
 }
 
+impl Shape {
+    pub(crate) const fn limit_hz(self) -> f64 {
+        match self {
+            Self::Sine | Self::Square | Self::Dc | Self::Noise => 25e6,
+            Self::Ramp => 500e3,
+            Self::Pulse => 15e6,
+            Self::Arbitrary | Self::Harmonic => 10e6,
+        }
+    }
+}
+
 impl Channel {
+    pub(crate) fn timing_changed(&self, old: &Self) -> bool {
+        if self.shape != old.shape
+            || self.mode != old.mode
+            || self.fundamental_hz() != old.fundamental_hz()
+            || self.point_rate() != old.point_rate()
+            || self.shape == Shape::Noise && self.noise_seed != old.noise_seed
+        {
+            return true;
+        }
+        match self.mode {
+            Mode::Continuous => false,
+            Mode::Sweep => {
+                self.sweep_seconds.to_bits() != old.sweep_seconds.to_bits()
+                    || self.stop_hz.to_bits() != old.stop_hz.to_bits()
+            }
+            Mode::Burst => {
+                self.burst_period_seconds.to_bits() != old.burst_period_seconds.to_bits()
+                    || self.burst_cycles != old.burst_cycles
+            }
+            Mode::Modulation => self.modulation.timing_changed(&old.modulation),
+        }
+    }
     #[must_use]
     pub const fn point_rate(&self) -> Option<f64> {
         if matches!(self.shape, Shape::Arbitrary) {
@@ -153,21 +193,18 @@ impl Channel {
     pub(crate) fn max_hz(&self) -> f64 {
         if self.mode == Mode::Sweep {
             self.frequency_hz.max(self.stop_hz)
+        } else if self.mode == Mode::Modulation {
+            self.modulation.highest_carrier(self.frequency_hz)
         } else {
             self.fundamental_hz().unwrap_or_default()
         }
     }
 
     pub(crate) fn validate(&self) -> Result<(), &'static str> {
-        let limit = match self.shape {
-            Shape::Sine | Shape::Square | Shape::Dc | Shape::Noise => 25e6,
-            Shape::Ramp => 500e3,
-            Shape::Pulse => 15e6,
-            Shape::Arbitrary | Shape::Harmonic => 10e6,
-        };
+        let limit = self.shape.limit_hz();
         if !(1e-6..=limit).contains(&self.frequency_hz)
             || !(1e-6..=25e6).contains(&self.stop_hz)
-            || self.max_hz() > limit
+            || self.mode == Mode::Sweep && self.stop_hz > limit
         {
             return Err("Frequency outside waveform limits");
         }
@@ -189,6 +226,8 @@ impl Channel {
             return Err("Invalid duty or symmetry");
         }
         self.validate_pulse()?;
+        self.modulation.validate(self)?;
+        self.sum.validate(self)?;
         self.harmonics
             .validate((self.shape == Shape::Harmonic).then_some(self.frequency_hz))?;
         if matches!(self.shape, Shape::Dc | Shape::Noise | Shape::Harmonic)

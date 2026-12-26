@@ -7,6 +7,9 @@ use tiara_simulation::instrument::{
 };
 
 mod entries;
+mod keying;
+mod modulation;
+mod sum;
 mod synthesis;
 mod timing;
 

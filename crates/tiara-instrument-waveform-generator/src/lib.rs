@@ -9,12 +9,17 @@
 
 mod edges;
 mod entry;
+mod modulation;
 mod pulse;
 mod settings;
+mod sum;
 mod synthesis;
 mod waveform;
 pub use entry::Entry;
+use modulation::Integral;
+pub use modulation::{ModWave, Modulation, ModulationKind, Source};
 pub use settings::{Channel, Mode, Settings, Shape};
+pub use sum::Sum;
 pub use synthesis::{Harmonic, Harmonics, NOISE_RATE_HZ, Selection};
 use tiara_simulation::instrument::{ChannelId, Connection, DcDrive, DcElement, LAST_TICK, Port};
 pub use waveform::Preview;
@@ -30,6 +35,7 @@ pub const OUTPUT_OHMS: f64 = 50.0;
 pub struct Generator {
     connections: [Connection; 2],
     settings: Settings,
+    integrals: [Integral; 2],
     enabled: [bool; 2],
     origins: [u64; 2],
     last_change: u64,
@@ -43,6 +49,7 @@ impl Generator {
         Ok(Self {
             connections,
             settings: Settings::default(),
+            integrals: Default::default(),
             enabled: [false; 2],
             origins: [0; 2],
             last_change: 0,
@@ -100,17 +107,11 @@ impl Generator {
         settings.validate()?;
         for (i, channel) in settings.channels.iter().enumerate() {
             let previous = &self.settings.channels[i];
-            if channel.shape != previous.shape
-                || channel.mode != previous.mode
-                || channel.fundamental_hz() != previous.fundamental_hz()
-                || channel.point_rate() != previous.point_rate()
-                || channel.shape == Shape::Noise && channel.noise_seed != previous.noise_seed
-                || channel.sweep_seconds.to_bits() != previous.sweep_seconds.to_bits()
-                || channel.stop_hz.to_bits() != previous.stop_hz.to_bits()
-                || channel.burst_period_seconds.to_bits() != previous.burst_period_seconds.to_bits()
-                || channel.burst_cycles != previous.burst_cycles
-            {
+            if channel.timing_changed(previous) {
                 self.origins[i] = at_ps;
+            }
+            if channel != previous {
+                self.integrals[i] = Integral::new(channel);
             }
         }
         self.settings = settings;
@@ -164,7 +165,7 @@ impl Generator {
 
     #[must_use]
     pub fn preview(&self) -> [Preview; 2] {
-        self.settings.channels.each_ref().map(Channel::preview)
+        std::array::from_fn(|i| self.settings.channels[i].preview(&self.integrals[i]))
     }
 
     /// Largest recommended step for transient integration. DC needs no limit.
@@ -215,7 +216,7 @@ impl Generator {
             // LAST_TICK bounds the exact integer range of binary64.
             #[allow(clippy::cast_precision_loss)]
             let elapsed = (at_ps - self.origins[i]) as f64 / 1e12;
-            let volts = self.settings.channels[i].open_circuit(elapsed);
+            let volts = self.settings.channels[i].open_circuit(elapsed, &self.integrals[i]);
             drives.push(DcDrive {
                 connection: source.clone(),
                 element: DcElement::Amperes(-volts / OUTPUT_OHMS),

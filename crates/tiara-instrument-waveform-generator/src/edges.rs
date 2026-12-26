@@ -1,5 +1,5 @@
 //! Substeps for analog corners and table holds, independent of display pixels.
-use crate::{Channel, Generator, LAST_TICK, Mode, Shape};
+use crate::{Channel, Generator, LAST_TICK, Mode, ModulationKind, Shape};
 use std::collections::BTreeSet;
 use tiara_simulation::instrument::MAX_SOURCE_STEPS;
 
@@ -27,6 +27,19 @@ impl Generator {
                 end,
                 ticks: &mut ticks,
             };
+            // A discontinuity in a modulator or added source can fall between
+            // two integration steps, even when the carrier is smooth.
+            if wave.mode == Mode::Modulation
+                && let Some(rate) = wave.modulation.stop_rate_hz()
+            {
+                window.points(rate, 0.)?;
+            }
+            if wave.sum.enabled
+                && wave.sum.ratio_percent > 0.
+                && matches!(wave.sum.source, Shape::Square | Shape::Noise)
+            {
+                window.points(2. * wave.sum.frequency_hz, 0.)?;
+            }
             if let Some(rate) = wave.point_rate() {
                 window.points(rate, wave.phase_degrees / 360.0 * wave.point_count())?;
             } else if wave.shape == Shape::Pulse {
@@ -34,6 +47,49 @@ impl Generator {
             }
         }
         Ok(ticks.into_iter().collect())
+    }
+}
+
+impl Generator {
+    /// Reciprocal of the suggested 128-sample bench meter window for one
+    /// output (zero-based). Capture whole periods of both signals when
+    /// possible. Otherwise use a rolling window with at least eight samples
+    /// per cycle at the highest carrier, hop or secondary frequency.
+    #[must_use]
+    pub fn meter_window_hz(&self, index: usize) -> Option<f64> {
+        let wave = self.settings.channels.get(index)?;
+        let carrier = wave.fundamental_hz()?;
+        let other = if wave.mode == Mode::Modulation {
+            wave.modulation.repetition_hz()
+        } else if wave.sum.enabled && wave.sum.ratio_percent > 0. {
+            wave.sum.frequency_hz
+        } else {
+            return Some(carrier);
+        };
+        let longest = tiara_simulation::instrument::METER_SAMPLES / 8;
+        let minimum = wave.max_hz().max(other) / f64::from(longest);
+        if other < minimum {
+            return Some(minimum);
+        }
+        // FM with a biased input and FSK can advance a fractional number
+        // of carrier cycles per repeat, even for integer rate ratios.
+        let m = &wave.modulation;
+        let cycles = match (wave.mode, m.kind) {
+            (Mode::Modulation, ModulationKind::Fm) => m.deviation_hz.mul_add(
+                self.integrals[index].fm(wave, other.recip()),
+                carrier / other,
+            ),
+            (Mode::Modulation, ModulationKind::Fsk) => (m.hop_hz - carrier).mul_add(
+                self.integrals[index].high_seconds(wave, other.recip()),
+                carrier / other,
+            ),
+            _ => carrier / other,
+        };
+        let repeats = (1..=longest).find(|&n| {
+            let count = f64::from(n) * cycles;
+            count >= 0.5 && (count - count.round()).abs() < 1e-10
+        });
+        Some(repeats.map_or(minimum, |n| minimum.max(other / f64::from(n))))
     }
 }
 
@@ -115,12 +171,13 @@ impl Window<'_> {
 
     fn train(&mut self, wave: &Channel, at: f64, start: f64, end: f64) -> Result<(), String> {
         let phase = wave.phase_degrees / 360.0;
-        let offsets = wave.pulse_offsets();
         let first = (start - at).mul_add(wave.frequency_hz, phase);
         let last = (end - at).mul_add(wave.frequency_hz, phase);
         for cycle in ordinals(first, last) {
             let base = at + (cycle - phase) / wave.frequency_hz;
-            for offset in offsets {
+            // PWM latches the deviation on the carrier edge. A phased
+            // waveform can begin partway through its first pulse.
+            for offset in wave.pulse_offsets_at(base.max(0.)) {
                 let t = base + offset;
                 if t >= at && t <= end + 1e-12 {
                     self.insert(t, false)?;
@@ -178,6 +235,89 @@ mod tests {
         let mut split = device.integration_ticks(0, 5_200_000)?;
         split.extend(device.integration_ticks(5_200_000, 6_000_000)?);
         assert_eq!(ticks, split);
+        Ok(())
+    }
+
+    #[test]
+    fn keyed_and_summed_edges_follow_independent_clocks() -> Result<(), String> {
+        let mut device = generator(3)?;
+        let mut setup = Settings::default();
+        let key = &mut setup.channels[0];
+        key.mode = Mode::Modulation;
+        key.modulation.kind = crate::ModulationKind::Ask;
+        key.modulation.rate_hz = 2000.;
+        let mix = &mut setup.channels[1];
+        mix.sum.enabled = true;
+        mix.sum.source = Shape::Square;
+        mix.sum.frequency_hz = 1500.;
+        device.configure(setup, 0)?;
+        assert_eq!(device.meter_window_hz(1), Some(500.));
+        device.set_enabled(0, true, 0)?;
+        device.set_enabled(1, true, 1000)?;
+        let ticks = device.integration_ticks(1000, 500_000_000)?;
+        assert_eq!(
+            ticks,
+            [
+                249_999_999,
+                250_000_000,
+                333_334_333,
+                333_334_334,
+                499_999_999,
+                500_000_000,
+            ]
+        );
+        device.set_enabled(1, false, 500_000_000)?;
+        assert_eq!(
+            device.integration_ticks(500_000_000, 800_000_000)?,
+            [749_999_999, 750_000_000]
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn frequency_changes_require_whole_cycles_of_accumulated_phase() -> Result<(), String> {
+        let mut device = generator(5)?;
+        let mut setup = Settings::default();
+        for ch in &mut setup.channels {
+            ch.mode = Mode::Modulation;
+            ch.modulation.rate_hz = 1000.;
+        }
+        let key = &mut setup.channels[0].modulation;
+        key.kind = ModulationKind::Fsk;
+        key.hop_hz = 2000.;
+        let fm = &mut setup.channels[1].modulation;
+        fm.kind = ModulationKind::Fm;
+        fm.source = crate::Source::External;
+        fm.external_volts = vec![2.5];
+        fm.deviation_hz = 500.;
+        device.configure(setup, 0)?;
+        // 1.5 cycles per key period, 1.25 cycles per held FM input.
+        assert_eq!(device.meter_window_hz(0), Some(500.));
+        assert_eq!(device.meter_window_hz(1), Some(250.));
+        Ok(())
+    }
+
+    #[test]
+    fn external_pwm_uses_the_latched_width_in_split_integration_windows() -> Result<(), String> {
+        let mut device = generator(4)?;
+        let mut setup = Settings::default();
+        let ch = &mut setup.channels[0];
+        ch.shape = Shape::Pulse;
+        ch.rise_seconds = 80e-9;
+        ch.fall_seconds = 80e-9;
+        ch.mode = Mode::Modulation;
+        ch.modulation.kind = crate::ModulationKind::Pwm;
+        ch.modulation.source = crate::Source::External;
+        ch.modulation.width_deviation_seconds = 100e-6;
+        ch.modulation.external_volts = vec![5., -5.];
+        device.configure(setup, 0)?;
+        assert_eq!(device.meter_window_hz(0), Some(500.));
+        device.set_enabled(0, true, 0)?;
+        // The 50% points include half of the full 0–100% ramp (50 ns).
+        for midpoint in [600_050_000, 1_400_050_000] {
+            let ticks = device.integration_ticks(midpoint - 1, midpoint + 1)?;
+            assert_eq!(ticks, [midpoint]);
+        }
         Ok(())
     }
 }

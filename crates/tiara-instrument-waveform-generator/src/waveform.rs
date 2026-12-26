@@ -1,4 +1,4 @@
-use crate::{Channel, Mode, NOISE_RATE_HZ, OUTPUT_OHMS, Shape, synthesis::noise};
+use crate::{Channel, Integral, Mode, NOISE_RATE_HZ, OUTPUT_OHMS, Shape, synthesis::noise};
 use serde::Serialize;
 use std::f64::consts::TAU;
 
@@ -15,15 +15,29 @@ pub struct Preview {
 }
 
 impl Channel {
-    pub(crate) fn preview(&self) -> Preview {
+    pub(crate) fn preview(&self, integral: &Integral) -> Preview {
         // Limit the span to a few cycles to avoid aliasing long sweeps or bursts.
         let duration_seconds = match self.mode {
             Mode::Continuous if self.shape == Shape::Noise => 256. / NOISE_RATE_HZ,
+            Mode::Continuous if self.sum.enabled && self.sum.ratio_percent > 0. => {
+                (2. / self.frequency_hz).min(64. / self.sum.frequency_hz)
+            }
             Mode::Continuous => self.point_rate().map_or(2.0 / self.frequency_hz, |rate| {
                 (2. * self.point_count()).min(128.) / rate
             }),
             Mode::Sweep => self.sweep_seconds.min(4.0 / self.max_hz()),
             Mode::Burst => self.burst_period_seconds.min(4.0 / self.frequency_hz),
+            Mode::Modulation => {
+                let rate = self.modulation.repetition_hz();
+                let period = self.frequency_hz.recip();
+                let span = (2. / rate).clamp(2. * period, 16. * period);
+                if self.shape == Shape::Pulse {
+                    // PWM has one width per pulse, even for a fast modulator.
+                    span
+                } else {
+                    span.min(64. / self.max_hz().max(rate))
+                }
+            }
         };
         let gain = self.compensation();
         let mut clipped = self.exceeds_limits(gain);
@@ -38,7 +52,7 @@ impl Channel {
                 times.push(time);
                 volts.push(previous);
             }
-            let open = self.signal(time, gain);
+            let open = self.signal(time, gain, integral);
             clipped |= open.abs() > 10.;
             times.push(time);
             volts.push(open.clamp(-10., 10.) / gain);
@@ -64,7 +78,15 @@ impl Channel {
                 .chain(std::iter::once(duration))
                 .collect();
         }
-        let mut times = (0..=256).map(|i| duration * f64::from(i) / 256.).collect();
+        let intervals =
+            if self.mode == Mode::Modulation || self.sum.enabled && self.sum.ratio_percent > 0. {
+                1024
+            } else {
+                256
+            };
+        let mut times = (0..=intervals)
+            .map(|i| duration * f64::from(i) / f64::from(intervals))
+            .collect();
         if self.shape == Shape::Pulse {
             self.insert_pulse_edges(&mut times, duration);
         }
@@ -72,6 +94,13 @@ impl Channel {
     }
 
     fn exceeds_limits(&self, gain: f64) -> bool {
+        if self.mode == Mode::Modulation {
+            return self.modulation.amplitude_bound(self.amplitude_vpp) * gain / 2.
+                > self.modulated_limit(gain);
+        }
+        if self.sum.enabled && self.sum.peak(self.amplitude_vpp * gain / 2.) > self.sum.max_peak() {
+            return true;
+        }
         let (min, max) = match self.shape {
             Shape::Dc => (0.0, 0.0),
             Shape::Harmonic => {
@@ -104,7 +133,7 @@ impl Channel {
             || max.mul_add(peak, offset) > 10.0
     }
 
-    fn max_peak(&self) -> f64 {
+    pub(crate) fn max_peak(&self) -> f64 {
         if self.max_hz() > 10e6 { 5.0 } else { 10.0 }
     }
 
@@ -114,25 +143,36 @@ impl Channel {
 
     /// The programmed load compensates both offset and amplitude. It never
     /// inserts a second load into the device under test.
-    pub(crate) fn open_circuit(&self, elapsed: f64) -> f64 {
-        self.signal(elapsed, self.compensation()).clamp(-10., 10.)
+    pub(crate) fn open_circuit(&self, elapsed: f64, integral: &Integral) -> f64 {
+        self.signal(elapsed, self.compensation(), integral)
+            .clamp(-10., 10.)
     }
 
-    fn signal(&self, elapsed: f64, gain: f64) -> f64 {
-        let peak = (self.amplitude_vpp * gain / 2.0).min(self.max_peak());
+    fn signal(&self, elapsed: f64, gain: f64, integral: &Integral) -> f64 {
         let offset = self.offset_volts * gain;
+        if self.mode == Mode::Modulation {
+            return self.modulated(elapsed, gain, integral) + offset;
+        }
+        let requested = self.amplitude_vpp * gain / 2.;
+        let peak = requested.min(self.max_peak());
+        let combined = if self.sum.enabled {
+            let added = self.sum.peak(requested).min(self.sum.max_peak());
+            self.sum.signal(self, elapsed).mul_add(added, offset)
+        } else {
+            offset
+        };
         if self.shape == Shape::Harmonic {
             let phase =
                 fractional_cycle(elapsed.mul_add(self.frequency_hz, self.phase_degrees / 360.));
             let extra = self.harmonics.signal(phase, self.frequency_hz, gain);
-            return (phase * TAU).sin().mul_add(peak, extra + offset);
+            return (phase * TAU).sin().mul_add(peak, extra + combined);
         }
-        self.normalized(elapsed).mul_add(peak, offset)
+        self.normalized(elapsed).mul_add(peak, combined)
     }
 
     fn normalized(&self, elapsed: f64) -> f64 {
         let cycles = match self.mode {
-            Mode::Continuous => elapsed * self.frequency_hz,
+            Mode::Continuous | Mode::Modulation => elapsed * self.frequency_hz,
             Mode::Sweep => {
                 // Integrate a repeated linear frequency ramp. Completed sweeps
                 // contribute their full phase even for a non-integral cycle count.
@@ -153,6 +193,10 @@ impl Channel {
             }
         };
         let phase = fractional_cycle(cycles + self.phase_degrees / 360.0);
+        self.carrier(elapsed, phase)
+    }
+
+    pub(crate) fn carrier(&self, elapsed: f64, phase: f64) -> f64 {
         let duty = self.duty_percent / 100.0;
         match self.shape {
             Shape::Sine => (phase * TAU).sin(),
@@ -163,7 +207,7 @@ impl Channel {
                     -1.0
                 }
             }
-            Shape::Pulse => self.pulse(phase),
+            Shape::Pulse => self.pulse(elapsed, phase),
             Shape::Ramp => {
                 let height = if phase < duty {
                     phase / duty
@@ -188,6 +232,10 @@ impl Channel {
             let shift = self.phase_degrees / 360. * n;
             whole_points(elapsed.mul_add(rate, shift)).rem_euclid(n)
         });
+        self.interpolate(point)
+    }
+
+    pub(crate) fn interpolate(&self, point: f64) -> f64 {
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
         let i = point as usize % self.samples.len();
         let next = self.samples[(i + 1) % self.samples.len()];
@@ -196,6 +244,17 @@ impl Channel {
 
     /// Bound the solver's hold interval by the period and shortest feature.
     pub(crate) fn sample_interval(&self) -> Option<f64> {
+        let base = self.carrier_interval()?;
+        if self.mode == Mode::Modulation {
+            Some(base.min(self.modulation.sample_interval(self)))
+        } else if self.sum.enabled && self.sum.ratio_percent > 0. {
+            Some(base.min(self.sum.sample_interval(self)))
+        } else {
+            Some(base)
+        }
+    }
+
+    fn carrier_interval(&self) -> Option<f64> {
         if self.shape == Shape::Dc {
             return None;
         }
@@ -225,7 +284,7 @@ impl Channel {
 }
 
 // Resist a one-ulp rounding error at a wrap (e.g. 30 ms / 10 ms).
-fn fractional_cycle(cycles: f64) -> f64 {
+pub fn fractional_cycle(cycles: f64) -> f64 {
     let phase = cycles.rem_euclid(1.0);
     if 1.0 - phase <= f64::EPSILON * cycles.abs().max(1.0) {
         0.0
@@ -234,7 +293,7 @@ fn fractional_cycle(cycles: f64) -> f64 {
     }
 }
 
-fn whole_points(value: f64) -> f64 {
+pub fn whole_points(value: f64) -> f64 {
     let nearest = value.round();
     if (value - nearest).abs() <= 2. * f64::EPSILON * value.abs().max(1.) {
         nearest

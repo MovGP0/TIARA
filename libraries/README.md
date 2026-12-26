@@ -1406,3 +1406,10 @@ All 114 `MCU_Microchip_PIC12` entries offer Standard and IEC 60617 views. Select
 - [PIC12F752 and HV752](https://ww1.microchip.com/downloads/en/DeviceDoc/40001576D.pdf#page=3) use RA0 through RA5. The pad numbers and wire positions are unchanged.
 - [PIC12CE673 and CE674](https://ww1.microchip.com/downloads/en/DeviceDoc/30561b.pdf#page=1) have 16 bytes of data EEPROM. The [PIC12F519](https://ww1.microchip.com/downloads/en/DeviceDoc/41319B.pdf#page=4) has 64 bytes of data Flash.
 - The library retains the name `PIC12LF1840T48-xST` for existing circuits. Its [PIC12LF1840T48A datasheet](https://ww1.microchip.com/downloads/en/DeviceDoc/40001594C.pdf#page=289) shows readback on DATA in advanced mode. Pad 9 is bidirectional and RFOUT on pad 7 is an output. The radio supply and return are separate from the MCU supply and return.
+
+### Microchip AVR Dx
+
+All 50 `MCU_Microchip_AVR_Dx` entries offer Standard and IEC 60617 views. PF6 is input only in both reset and GPIO modes. UPDI supports traffic in both directions. Use the pin selector for serial, timer, clock, event, logic and analog functions. Device firmware must configure the corresponding route and peripheral.
+
+- The [DA family](https://ww1.microchip.com/downloads/en/DeviceDoc/AVR32DA28-32-48-Data-Sheet-40002228B.pdf#page=2) offers touch sensing. The [DB family](https://ww1.microchip.com/downloads/en/DeviceDoc/AVR32DB28-32-48-DataSheet-DS40002301A.pdf#page=2) has two or three op amps and a separate VDDIO2 supply for PORTC.
+- Pin choices were checked using the [Microchip AVR-Dx device pack](https://packs.download.microchip.com/) version 2.8.343 and the family datasheets. The pack lists TCB4 on PC6 for the AVR32DA48. Its TCBROUTEA register only supports TCB0 through TCB3. The TCB4 output is available on 64-pin devices.

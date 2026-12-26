@@ -1090,3 +1090,14 @@ On 2026-12-26 TIARA updated 23 entries in RF_AM_FM, RF_WiFi and RF_ZigBee. Both 
 - CC2520 now includes NC pad 18. DCOUPL is for local decoupling only. Select the CC2520 and Si4362 footprints manually after checking the exposed pad and peripheral lands. The [TI example](https://www.ti.com/lit/ds/symlink/cc2520.pdf#page=130) uses 3.15 mm square copper. [Silicon Labs](https://www.silabs.com/documents/public/data-sheets/Si4362.pdf#page=43) specifies 2.55 to 2.65 mm on both axes.
 - HF-A11-SMT pads 12 and 13 are reserved. Its manual disagrees about pin 14 polarity. TIARA retains active-low nLink pending clarification. On USR-C322, disconnect any old wires on 6, 7 and 8. The module requires these pins to float.
 - XBee_SMT follows the Digi 868LP pin table. Check your module variant before using pin 36. Never drive RESET high. It also acts as an open-drain output.
+
+### Bluetooth, GPS and cellular modules
+
+On 2026-12-26 TIARA updated 23 entries in RF_Bluetooth, RF_GPS and RF_GSM. Check existing wires before refreshing symbols. Both styles use the same terminals.
+
+- On Linx RXM-GPS-RM and RXM-GPS-FM, pad 7 now exposes the lock indicator. Pad 17 provides 2.8 V to an active antenna. Do not feed an external supply into VOUT. Power VBACKUP as specified by Linx.
+- BL652 uses active-low reset at pad 7. BTM112 reset is active high and BTM222 reset is active low. The RN4871 has an onboard antenna. Disconnect pad 1. The RN4871U has a different pinout.
+- For BM78SPPS5MC2 and BM78SPPS5NC2, connect VDD_IO to LDO33_O as shown in the reference circuit. Leave pads 8 and 10 open. TIARA follows [Microchip Table 1-1](https://ww1.microchip.com/downloads/en/DeviceDoc/60001380C.pdf#page=6) for pad 28 despite the P3_6 net in Figures 2-11 and 2-12. Verify with Microchip before using that net. The footprint name uses a lowercase x.
+- On BM83, pads 18 and 19 receive digital microphone data. Leave pad 25 open. On SPBTLE-RF and RF0, disconnect pads 1 through 3.
+- On L70-R leave 16 and 17 open and reserve a zero-ohm link to ground at 18. On L80-R leave 7, 8 and 11 open. SIM28ML hardware guide V1.01 requires leaving EXTINT open and only documents serial operation on 16 and 17.
+- SIM7020E and SIM7020C use the SIM800C land pattern. Check the electrical assignments before swapping modules. SIM7020 pad 28 is reset while SIM800C uses it for the RTC supply.

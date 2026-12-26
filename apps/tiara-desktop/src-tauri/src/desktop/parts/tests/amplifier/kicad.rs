@@ -1,5 +1,6 @@
 mod connectors;
 mod drivers;
+mod modules;
 mod radio;
 mod sensors;
 mod transistors;
@@ -112,6 +113,22 @@ fn check_libraries<const N: usize>(
 // plastic DIP and LM6321H metal can have different supply and signal pads.
 fn connected_pads(name: &str, unit: u16) -> &'static [&'static [&'static str]] {
     match (name, unit) {
+        ("BM78SPPS5MC2" | "BM78SPPS5NC2", 1) => &[&["1", "2", "3", "31", "32", "33"]],
+        ("Microchip_BM83", 1) => &[&["16", "50", "56", "57"]],
+        ("L70-R" | "SIM28ML", 1) => &[&["1", "10", "12"]],
+        ("L80-R", 1) => &[&["3", "12"]],
+        ("RXM-GPS-RM" | "RXM-GPS-FM", 1) => &[&["18", "20", "21", "22"]],
+        ("SIM7020E" | "SIM7020C" | "SIM800C", 1) => &[
+            &["8", "13", "19", "21", "27", "30", "31", "33", "36", "37"],
+            &["34", "35"],
+        ],
+        ("SIM900", 1) => &[
+            &[
+                "17", "18", "29", "39", "45", "46", "53", "54", "58", "59", "61", "62", "63", "64",
+                "65",
+            ],
+            &["55", "56", "57"],
+        ],
         ("MCS3142", 1) => &[&["1", "8"], &["7", "11", "20"]],
         ("Si4730-D60-GU" | "Si4731-D60-GU" | "Si4734-D60-GU" | "Si4735-D60-GU", 1) => {
             &[&["10", "13"], &["11", "14"]]

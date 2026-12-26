@@ -1057,3 +1057,9 @@ Both drawings share the same pins and wire positions. TIARA removes literal quot
 The three generic series include 360 two-row symbols with 1 to 60 contacts per row. The alternative drawing uses the same open terminals as the single-row series. In both styles, row a is on the left and row b is on the right. Position numbers increase downwards. `Row_Letter_First` uses `a1` and `b1`. `Row_Letter_Last` uses `1a` and `1b`. Pad identifiers are case-sensitive. Neither scheme is interchangeable with numbered pads.
 
 The revised descriptions correct the row and position wording, punctuation and stray quotes. Each footprint filter specifies the position count per row. A size match cannot determine pad numbering. Verify the complete pad list before assigning a package, including any MP or SH pad.
+
+### KiCad numeric and odd-pin two-row connectors
+
+All three generic connector libraries now have standard and alternative drawings throughout. The 355 numeric two-row entries retain their original ordering. Odd and even pins alternate across the two sides. Top-to-bottom numbering finishes the left column before starting at the top of the right column. Counterclockwise numbering starts the right column at the bottom. For the 108 odd-pin entries, the last odd contact has no partner on the right.
+
+The count filters distinguish the number of positions per row from the total in `2Rows-…Pins` footprints. Verify physical pin order when choosing a package. `Conn_02x40_Top_Bottom_Shielded_1` has the same drawing and pin map as the unsuffixed entry. Both names remain available. Its Value now includes the suffix.

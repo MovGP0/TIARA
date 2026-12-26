@@ -6,6 +6,7 @@ mod esp;
 mod lora;
 mod minicircuits;
 mod modules;
+mod motion;
 mod pressure;
 mod proximity;
 mod radio;
@@ -227,6 +228,7 @@ fn connected_pads(name: &str, unit: u16) -> &'static [&'static [&'static str]] {
         ("LDC1312" | "LDC1612", 1) => &[&["8", "13"]],
         ("LDC1314" | "LDC1614", 1) => &[&["8", "17"]],
         (_, 1) => esp::bonds(name)
+            .or_else(|| motion::bonds(name))
             .or_else(|| pressure::bonds(name))
             .or_else(|| touch::bonds(name))
             .or_else(|| lora::bonds(name))

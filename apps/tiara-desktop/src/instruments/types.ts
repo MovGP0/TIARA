@@ -54,7 +54,7 @@ export interface BenchMeter {
   statistics?: { count: number; minimum: number; maximum: number; average: number; paused: boolean } | null;
   settings: MultimeterSettings;
   held: boolean;
-  reading: { type: "open" | "waiting" } | { type: "value"; value: number; unit: "V" | "A" | "Ω" };
+  reading: { type: "open" | "waiting" } | { type: "value"; value: number; unit: "V" | "A" | "Ω" | "F" | "Hz" | "s" };
 }
 export interface Target { session: string; revision: string }
 export interface Device extends Partial<Panels> {

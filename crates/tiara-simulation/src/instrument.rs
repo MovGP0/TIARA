@@ -18,7 +18,7 @@ pub use acquisition::{
     SteppedVoltage, TransientOptions,
 };
 mod impedance;
-pub use impedance::{ImpedanceError, ImpedanceTest};
+pub use impedance::{ImpedanceError, ImpedanceMethod, ImpedanceTest};
 mod drive;
 pub use drive::{DcCircuit, DcDrive, DcElement, DcSolution, TerminalReading};
 mod point;

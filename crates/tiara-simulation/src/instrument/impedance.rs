@@ -2,14 +2,101 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use super::{ChannelId, CircuitId, Connection};
 use crate::ac_solver::{ImpedanceNetwork, PortImpedance};
-use crate::dc_solver::Error;
+use crate::dc_solver::{Error, Part, ends_of, uncharged_parts};
 use crate::spice_netlist::Netlist;
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ImpedanceMethod {
+    TwoWire,
+    /// Only the force port supplies a current. Sense is an ideal voltmeter.
+    Kelvin {
+        sense: Connection,
+    },
+    Capacitance,
+}
+
+#[derive(Debug, Clone, PartialEq)]
 pub struct ImpedanceTest {
     pub connection: Connection,
+    pub method: ImpedanceMethod,
     /// None selects DC resistance. An AC test needs positive, finite hertz.
     pub frequency_hz: Option<f64>,
+}
+
+impl ImpedanceTest {
+    fn validate_method(&self) -> Result<(), String> {
+        match &self.method {
+            ImpedanceMethod::TwoWire => Ok(()),
+            ImpedanceMethod::Kelvin { sense } => {
+                if self.frequency_hz.is_some()
+                    || sense.channel.instrument != self.connection.channel.instrument
+                    || sense.channel == self.connection.channel
+                {
+                    return Err(
+                        "Kelvin sensing requires a separate channel on the same DC meter".into(),
+                    );
+                }
+                if sense.terminals()?.contains(&None)
+                    || self.connection.terminals()?.contains(&None)
+                {
+                    return Err("Connect both force leads and both sense leads".into());
+                }
+                Ok(())
+            }
+            ImpedanceMethod::Capacitance => self
+                .frequency_hz
+                .map(|_| ())
+                .ok_or_else(|| "Capacitance requires an AC test".into()),
+        }
+    }
+}
+
+/// Restrict the measured branch, allowing independent devices with a common return.
+/// A component must be reachable from either probe without crossing the other.
+fn validate_branch(
+    parts: &[Part],
+    port: [Option<&str>; 2],
+    method: &ImpedanceMethod,
+) -> Result<(), String> {
+    let [Some(a), Some(b)] = port else {
+        return Ok(());
+    };
+    if a == b {
+        return Ok(());
+    }
+    let mut edges = BTreeMap::<_, Vec<_>>::new();
+    for (index, part) in parts.iter().enumerate() {
+        let [left, right] = ends_of(part);
+        edges.entry(left).or_default().push((index, right));
+        edges.entry(right).or_default().push((index, left));
+    }
+    let walk = |start, stop| {
+        let mut visited = BTreeSet::new();
+        let mut found = BTreeSet::new();
+        let mut pending = vec![start];
+        while let Some(node) = pending.pop() {
+            if node != stop && visited.insert(node) {
+                for &(index, next) in edges.get(node).into_iter().flatten() {
+                    found.insert(index);
+                    pending.push(next);
+                }
+            }
+        }
+        found
+    };
+    let forward = walk(a, b);
+    let reverse = walk(b, a);
+    for &index in forward.intersection(&reverse) {
+        match (method, &parts[index]) {
+            (ImpedanceMethod::Kelvin { .. }, Part::Resistor { ohms, .. }) if *ohms >= 0.0 => {}
+            (ImpedanceMethod::Capacitance, Part::Capacitor { farads, .. }) if *farads > 0.0 => {}
+            (ImpedanceMethod::Capacitance, _) => {
+                return Err("CAP requires an isolated network of ideal capacitors".into());
+            }
+            _ => return Err("Four-wire resistance requires a passive resistor network".into()),
+        }
+    }
+    Ok(())
 }
 
 #[derive(Debug)]
@@ -64,6 +151,12 @@ impl CircuitId {
             {
                 return Err(invalid("Invalid impedance test frequency".into()));
             }
+            test.validate_method().map_err(invalid)?;
+            if let ImpedanceMethod::Kelvin { sense } = &test.method
+                && !channels.insert(sense.channel)
+            {
+                return Err(invalid("Duplicate Kelvin sense channel".into()));
+            }
             terminals.push(test.connection.terminals().map_err(invalid)?);
             order.push(index);
         }
@@ -78,11 +171,29 @@ impl CircuitId {
             if let Some(i) = network.coupled_meter(&terminals) {
                 return Err(ImpedanceError::Coupled(tests[i].connection.channel));
             }
+            let passive = group
+                .iter()
+                .any(|&i| !matches!(tests[i].method, ImpedanceMethod::TwoWire))
+                .then(|| uncharged_parts(&netlist))
+                .transpose()
+                .map_err(ImpedanceError::Network)?;
             for &i in group {
                 let channel = tests[i].connection.channel;
-                let reading = network
-                    .measure(terminals[i])
-                    .map_err(|why| ImpedanceError::Channel(channel, why.to_string()))?;
+                let invalid = |why| ImpedanceError::Channel(channel, why);
+                let method = &tests[i].method;
+                if let Some(parts) = &passive
+                    && !matches!(method, ImpedanceMethod::TwoWire)
+                {
+                    validate_branch(parts, terminals[i], method).map_err(invalid)?;
+                }
+                let reading = match method {
+                    ImpedanceMethod::Kelvin { sense } => network
+                        .kelvin(terminals[i], sense.terminals().map_err(invalid)?)
+                        .map_err(invalid)?,
+                    _ => network
+                        .measure(terminals[i])
+                        .map_err(|why| invalid(why.to_string()))?,
+                };
                 readings.insert(channel, reading);
             }
         }

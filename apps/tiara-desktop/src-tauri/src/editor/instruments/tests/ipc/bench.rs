@@ -292,3 +292,109 @@ fn ipc_multimeter_continuity_verdict_and_stable_dc_load() -> Result<(), String> 
     assert_eq!(released["status"]["devices"][0]["meter"]["held"], false);
     Ok(())
 }
+
+#[test]
+fn ipc_multimeter_placed_kelvin_taps_dut_through_virtual_labels() -> Result<(), String> {
+    use tiara_circuit::schematic_document::{Pin, WireKind, virtual_connections::ConnectionEnd};
+    let mut workspace = Workspace::default();
+    let editor = workspace.active_mut();
+    let added = editor.edit(crate::editor::Edit::Place {
+        kind: "Multimeter".to_owned(),
+        at: Point::new(30, 8),
+    })?;
+    let meter = added.parts.last().ok_or("Missing bench meter")?;
+    for (y, ohms) in [(0, "0.1"), (8, "1"), (16, "0.1")] {
+        editor.sheet.place_pinned_with_value(
+            "R",
+            Point::new(0, y),
+            vec![
+                Pin::new("1", Point::default()),
+                Pin::new("2", Point::new(0, 8)),
+            ],
+            ohms,
+        );
+    }
+    editor.sheet.place_pinned(
+        "GND",
+        Point::new(4, 24),
+        vec![Pin::new("1", Point::default())],
+    );
+    for (y, pin) in [(0, "+"), (8, "S+"), (16, "S-"), (24, "-")] {
+        let id = editor
+            .sheet
+            .draw_wire(Point::new(0, y), Point::new(4, y), WireKind::Wire)
+            .ok_or("Missing wire")?;
+        editor.sheet.set_virtual_label(
+            ConnectionEnd { id, pin: None },
+            &format!("{}:{pin}", meter.label),
+        )?;
+    }
+    let probe = |number: u16, hi: &str, lo: &str| {
+        let pin = |name: &str| json!({"type":"pin","value":{"part":meter.id,"name":name}});
+        json!({"number":number,"port":{"type":"voltage","leads":[pin(hi),pin(lo)]}})
+    };
+    let force = probe(1, "+", "-");
+    let sense = probe(2, "S+", "S-");
+    let (client, initial) = start(workspace, "impedance")?;
+    assert!(add(&client, &initial, &json!([force]), "kelvin").is_err_and(|e| e.contains("sense")));
+    let first = add(&client, &initial, &json!([force]), "resistance")?;
+    let sample = acquire(&client, &first, &first["added"])?;
+    near(reading(&sample, 0), "Ω", 2.0_f64.mul_add(0.1, 1.0))?;
+    let bound = client.send(
+        &json!({"type":"meter","target":target(&sample),"instance":first["added"],
+        "settings":{"mode":"kelvin"},"channels":[force,sense]}),
+    )?;
+    let reading4 = acquire(&client, &bound, &first["added"])?;
+    near(reading(&reading4, 0), "Ω", 1.0)
+}
+
+#[test]
+fn ipc_multimeter_capacitance_shares_only_independent_test_ports() -> Result<(), String> {
+    let (editor, [c, _, r]) = super::super::impedance::network()?;
+    let mut workspace = Workspace::default();
+    *workspace.active_mut() = editor;
+    let (client, initial) = start(workspace, "impedance")?;
+    let mut cap = voltage(c);
+    cap["number"] = json!(1);
+    let mut resistor = voltage(r);
+    resistor["number"] = json!(1);
+    let first = add(&client, &initial, &json!([cap]), "capacitance")?;
+    let second = add(&client, &first, &json!([resistor]), "resistance")?;
+    let sample = acquire(&client, &second, &first["added"])?;
+    let measured = reading(&sample, 0);
+    assert_eq!(measured["unit"], "F");
+    assert!((measured["value"].as_f64().ok_or("Missing capacitance")? - 10e-9).abs() < 1e-18);
+    near(reading(&sample, 1), "Ω", 2000.)?;
+    let changed = client.send(
+        &json!({"type":"meter","target":target(&sample),"instance":first["added"],
+        "settings":{"mode":"resistance"},"channels":[cap]}),
+    )?;
+    let dc = acquire(&client, &changed, &first["added"])?;
+    assert_eq!(reading(&dc, 0)["type"], "open");
+    Ok(())
+}
+
+#[test]
+fn ipc_multimeter_counts_input_periods_across_acquisitions() -> Result<(), String> {
+    let (mut workspace, _, _) = super::quick::divider("SIN(4 3 1k)", true);
+    let wire = workspace
+        .active_mut()
+        .sheet
+        .document()
+        .wires()
+        .iter()
+        .find(|w| w.from == Point::new(33, 17))
+        .map(|w| w.id)
+        .ok_or("Missing divider wire")?;
+    let mut probe = voltage(wire);
+    probe["number"] = json!(1);
+    let (client, initial) = start(workspace, "waveform")?;
+    let hz = add(&client, &initial, &json!([probe]), "frequency")?;
+    let period = add(&client, &hz, &json!([probe]), "period")?;
+    let initial = acquire(&client, &period, &hz["added"])?;
+    assert_eq!(reading(&initial, 0)["type"], "waiting");
+    let second = acquire(&client, &initial, &hz["added"])?;
+    let third = acquire(&client, &second, &hz["added"])?;
+    near(reading(&third, 0), "Hz", 1000.)?;
+    near(reading(&third, 1), "s", 1.0 / 1000.0)
+}

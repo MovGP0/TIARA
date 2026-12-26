@@ -18,8 +18,15 @@ import "./multimeter.css";
 type Preferences = Extract<ReturnType<typeof useInstrumentPreferences<"multimeter">>, { settings: MultimeterSettings }>;
 type Mode = MultimeterSettings["mode"];
 const modes: Record<Mode, string> = {
-  dcVolts: "DCV", acVolts: "ACV", dcAmperes: "DCI", acAmperes: "ACI", resistance: "Ω", continuity: "Cont",
+  dcVolts: "DCV", acVolts: "ACV", dcAmperes: "DCI", acAmperes: "ACI",
+  resistance: "Ω", kelvin: "4W Ω", continuity: "Cont", capacitance: "CAP",
+  frequency: "Hz", period: "Period",
 };
+
+function passive(mode: Mode)
+{
+  return mode === "resistance" || mode === "kelvin" || mode === "continuity" || mode === "capacitance";
+}
 
 export function Multimeters({ sheet, focusRequest, onClose }: {
   sheet: Snapshot; focusRequest: object; onClose: () => void;
@@ -50,7 +57,7 @@ function Multimeter({ slot, sheet, add }: { slot: number; sheet: Snapshot; add?:
 function Panel({ sheet, prefs, add, slot }: { slot: number; sheet: Snapshot; prefs: Preferences; add?: () => void })
 {
   const nodes = useMemo(() => connections(sheet), [sheet]);
-  const [probes, connect] = useLeads([{ positive: "", reference: "ground" }]);
+  const [probes, connect] = useLeads([{ positive: "", reference: "ground" }, { positive: "", reference: "" }]);
   const [branch, choose] = useState("");
   const [settings, configure] = useState(prefs.settings);
   const [armed, arm] = useState(false);
@@ -61,7 +68,10 @@ function Panel({ sheet, prefs, add, slot }: { slot: number; sheet: Snapshot; pre
   const [tracing, showTracer] = useState(false);
   const session = useCharacteristicSession();
   const { mode } = settings;
-  const runtime = useUnit()?.runtime;
+  const unit = useUnit();
+  const runtime = unit?.runtime;
+  const legacy = unit && unit.part.pins.length < 4;
+  const kelvin = mode === "kelvin";
   const [refs, setRefs] = useState(() => runtime?.meterReferences?.mode === mode
     ? runtime.meterReferences : resetReferences(mode));
   function revise(next: References)
@@ -78,8 +88,9 @@ function Panel({ sheet, prefs, add, slot }: { slot: number; sheet: Snapshot; pre
   const current = mode === "dcAmperes" || mode === "acAmperes";
   const meters = sheet.quickMeters?.filter(m => m.device === "ammeter") ?? [];
   const meter = meters.find(m => String(m.id) === branch);
+  const terminals = voltageChannels(nodes, kelvin ? probes : [probes[0]]);
   const channels: Channel[] = current ? meter && !meter.error ? [{ number: 1, port: { type: "current", meter: meter.id } }] : []
-    : voltageChannels(nodes, probes);
+    : kelvin && terminals.length !== 2 ? [] : terminals;
   const circuit = useMemo(() => JSON.stringify([retry, sheet.parts, sheet.wires, sheet.netNames, sheet.virtualLabels, sheet.notes]), [sheet, retry]);
 
   if (tracing) { return <CurveTracer session={session} back={() => showTracer(false)} />; }
@@ -102,8 +113,14 @@ function Panel({ sheet, prefs, add, slot }: { slot: number; sheet: Snapshot; pre
         <option value="">Disconnected</option>
         {meters.map(m => <option key={m.id} value={m.id}>{sheet.parts.find(part => part.id === m.id)?.label || "Ammeter " + m.id}</option>)}
       </select></label> :
-      <InstrumentLeads nodes={nodes} probes={probes} selected={0} label="HI" reference="LO" change={connect} />}
+      kelvin ? <InstrumentLeads nodes={nodes} probes={probes} selected={0} label="Force HI" reference="Force LO" change={connect} /> :
+      <InstrumentLeads nodes={nodes} probes={[probes[0]]} selected={0} label="HI" reference="LO"
+        change={next => connect([next[0], probes[1]])} />}
     </fieldset>
+    {kelvin && (legacy ? <small role="alert">This saved meter has two pins. Place a new bench multimeter for 4W Ω.</small> :
+      <fieldset disabled={held} className="dmm-leads">
+        <InstrumentLeads nodes={nodes} probes={probes} selected={1} label="Sense HI" reference="Sense LO" change={connect} />
+      </fieldset>)}
     <div className="dmm-footer">
       <PanelKey pressed={armed} disabled={held || paused} onPress={() => arm(!armed)}>Reading Hold</PanelKey>
       <label>Stability
@@ -129,9 +146,10 @@ function Panel({ sheet, prefs, add, slot }: { slot: number; sheet: Snapshot; pre
           ? "20 GΩ simulated load" : "10 MΩ on this range"}</small>
       </div>}
     <div className="dmm-footer">
-      {current || mode === "resistance" || mode === "continuity"
+      {current || passive(mode)
         ? <small>{current ? meter?.error || (meter ? "Series current" : "Choose a schematic ammeter.") :
-          "Use an unpowered passive circuit."}</small>
+          kelvin ? channels.length ? "1 mA · unpowered resistors" : "Connect both force and sense pairs." :
+          mode === "capacitance" ? "1 kHz · isolated, discharged capacitors" : "Use an unpowered passive circuit."}</small>
         : mode === "dcVolts" && armed ? <small>Reading Hold · 10 MΩ</small>
         : mode === "dcVolts" ? <label>Input model
           <select disabled={held} value={settings.ideal ? "ideal" : settings.dcHighRange ? "high" : "realistic"}
@@ -185,7 +203,7 @@ function Live({ channels, settings, circuit, onHeld, disarm, retry, refs, revise
 })
 {
   const [error, report] = useState("");
-  const { view, hold, statistics } = useControlledInstrument({ mode: { type: settings.mode === "resistance" || settings.mode === "continuity" ? "impedance" : "waveform" },
+  const { view, hold, statistics } = useControlledInstrument({ mode: { type: passive(settings.mode) ? "impedance" : "waveform" },
     meter: { initial: settings, circuit }, channels, frames: 1, stepPs: 1 });
   const meter = view.state === "live" ? view.device.meter : undefined;
   useEffect(() => onHeld(!!meter?.held), [onHeld, meter?.held]);
@@ -209,6 +227,8 @@ function Live({ channels, settings, circuit, onHeld, disarm, retry, refs, revise
         && Math.abs(reading.value) > dcLimits[settings.dcHighRange] && <small>Above selected range</small>}
       <output>{reading?.type === "value" ? readingText(reading.value, reading.unit) :
         reading?.type === "open" || !channels.length ? "Open" : "—"}</output>
+      {(settings.mode === "frequency" || settings.mode === "period") && reading?.type === "waiting" &&
+        <small>Waiting for two rising crossings · at least 8 samples per cycle</small>}
       {settings.mode === "continuity" && <small aria-live="polite">
         {!channels.length ? "Disconnected leads" : reading?.type === "open" ? "Open circuit" :
           meter?.continuity ? (meter.continuity.connected ? "Continuity" : "No continuity") +

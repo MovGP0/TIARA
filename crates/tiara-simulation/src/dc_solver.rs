@@ -347,6 +347,22 @@ pub(crate) fn read_netlist(netlist: &crate::spice_netlist::Netlist) -> Result<Ve
     Ok(Circuit::read(netlist)?.parts)
 }
 
+/// A passive bench test must not silently discard a stored voltage or current.
+pub(crate) fn uncharged_parts(netlist: &crate::spice_netlist::Netlist) -> Result<Vec<Part>, Error> {
+    let circuit = Circuit::read(netlist)?;
+    if circuit
+        .saved_storage
+        .iter()
+        .any(|preset| preset.value != 0.0)
+        || !circuit.voltage_presets.is_empty()
+    {
+        return Err(Error::Beyond(
+            "an initial condition during a passive test".into(),
+        ));
+    }
+    Ok(circuit.parts)
+}
+
 /// Independent sources must represent steps from zero, without hidden
 /// startup energy or time-dependent cards that would change the transform.
 pub(crate) fn read_step_parts(netlist: &crate::spice_netlist::Netlist) -> Result<Vec<Part>, Error> {

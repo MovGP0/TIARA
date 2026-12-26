@@ -411,6 +411,27 @@ fn bindings_for_case(
     Ok(bindings)
 }
 
+/// AC and operating point decks omit startup values. Check the original
+/// document before a passive instrument assumes zero stored energy.
+///
+/// # Errors
+/// Refuses unresolved startup expressions and nonzero stored voltage/current.
+pub fn require_discharged(document: &Document) -> Result<(), String> {
+    let bindings = bindings_for_case(document, None)?;
+    for part in document.parts() {
+        if part
+            .saved_storage_initial_value(&bindings)?
+            .is_some_and(|value| value != 0.0)
+        {
+            return Err(format!(
+                "Clear the saved initial condition on {} before testing",
+                part.label
+            ));
+        }
+    }
+    Ok(())
+}
+
 fn skip_non_electrical(
     document: &Document,
     part: &Part,

@@ -100,6 +100,7 @@ impl Meter {
     #[must_use]
     pub fn request(&self) -> ImpedanceTest {
         ImpedanceTest {
+            method: tiara_simulation::instrument::ImpedanceMethod::TwoWire,
             connection: self.connection.clone(),
             frequency_hz: self.settings.frequency(),
         }

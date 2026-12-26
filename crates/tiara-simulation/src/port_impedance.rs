@@ -189,6 +189,55 @@ impl ImpedanceNetwork {
         }
     }
 
+    /// Apply a 1 mA floating DC stimulus, then sample the unloaded sense pair.
+    /// Reversing the sense leads reverses the sign of the transfer resistance.
+    pub(crate) fn kelvin(
+        &self,
+        force: [Option<&str>; 2],
+        sense: [Option<&str>; 2],
+    ) -> Result<PortImpedance, String> {
+        const AMPS: f64 = 0.001;
+        let pair = |pins: [Option<&str>; 2], label: &str| {
+            let [Some(a), Some(b)] = pins.map(|p| p.and_then(|name| self.nodes.get(name).copied()))
+            else {
+                return Err(format!(
+                    "Connect both Kelvin {label} leads to the resistor network"
+                ));
+            };
+            Ok([a, b])
+        };
+        let [hi, lo] = pair(force, "force")?;
+        let [plus, minus] = pair(sense, "sense")?;
+        let connected = self.reachable(hi, None);
+        if !connected[lo] {
+            return Err("Open Kelvin force circuit".into());
+        }
+        if !connected[plus] || !connected[minus] {
+            return Err("Kelvin sense leads must be on the driven network".into());
+        }
+        if hi == lo || plus == minus {
+            return Ok(PortImpedance::Short);
+        }
+        let mut size = 0;
+        let mut indices = vec![None; connected.len()];
+        for (node, present) in connected.into_iter().enumerate() {
+            if present && node != lo {
+                indices[node] = Some(size);
+                size += 1;
+            }
+        }
+        let mut matrix = self.matrix(&indices, size);
+        matrix[indices[hi].ok_or("Missing Kelvin force channel")?][size] = Complex::of(AMPS);
+        let volts = solve_scaled(matrix).map_err(|why| why.to_string())?;
+        let at = |node: usize| indices[node].map_or(0.0, |row| volts[row].real);
+        let ohms = (at(plus) - at(minus)) / AMPS;
+        if ohms == 0.0 {
+            return Ok(PortImpedance::Short);
+        }
+        let z = Complex::of(ohms);
+        finite_port(z, reciprocal(z)).map_err(|why| why.to_string())
+    }
+
     /// Index of the first meter whose test signal may interact with another.
     /// Check the entire set, including open ports on otherwise separate islands.
     #[must_use]

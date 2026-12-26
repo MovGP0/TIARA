@@ -2,7 +2,8 @@
 export type ImpedanceSettings = { mode: "resistance" } | { mode: "impedance"; frequencyHz: number };
 export type MeterSettings = { mode: "dc" | "acRms" };
 export type MultimeterSettings = {
-  mode: "dcVolts" | "acVolts" | "dcAmperes" | "acAmperes" | "resistance" | "continuity";
+  mode: "dcVolts" | "acVolts" | "dcAmperes" | "acAmperes" | "resistance" | "continuity" | "kelvin" | "capacitance"
+    | "frequency" | "period";
   continuityOhms?: number;
   readingHold?: "0.01%" | "0.1%" | "1%" | "10%";
   ideal?: boolean;

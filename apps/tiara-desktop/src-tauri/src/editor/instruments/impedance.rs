@@ -334,15 +334,21 @@ impl Editor {
         }
         bridge.cancel();
         let readings = reply.readings?;
+        let mut updates = Vec::new();
         for meter in rack
             .devices
             .values_mut()
             .filter_map(|device| device.bench.as_mut()?.meter.as_mut())
         {
-            meter.measurement(&meter.request()?, &readings)?;
+            let mut next = meter.clone();
+            next.measurement(&meter.request()?, &readings)?;
+            updates.push((meter, next));
         }
         // The pending token covers all bindings. Commit memory only after
         // every channel has succeeded and the snapshot is still current.
+        for (meter, updated) in updates {
+            *meter = updated;
+        }
         for (current, updated) in rack
             .devices
             .values_mut()
@@ -371,6 +377,14 @@ impl ImpedanceJob {
         }
         let title = "TIARA active impedance";
         let document = &self.source.document;
+        if self.tests.iter().any(|test| {
+            !matches!(
+                test.method,
+                tiara_simulation::instrument::ImpedanceMethod::TwoWire
+            )
+        }) {
+            spice_netlist::require_discharged(document)?;
+        }
         if self.source.native {
             return hz.map_or_else(
                 || spice_netlist::native_operating_point(document, title),

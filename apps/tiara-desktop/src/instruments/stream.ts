@@ -416,12 +416,10 @@ export class InstrumentStream
             panel.publish({ state: "error", message });
             continue;
           }
-          // A resistance measurement binds the meter's HI/LO voltage leads.
-          // The impedance engine advertises the measurement it performs.
-          const mode = settings.meter?.initial.mode;
-          const resistance = mode === "resistance" || mode === "continuity";
+          // Passive bench tests bind differential leads through the impedance engine.
+          const passive = settings.meter && settings.mode.type === "impedance";
           const unsupported = settings.channels.some(({ port }) =>
-            !this.status?.ports.includes(resistance && port.type === "voltage" ? "impedance" : port.type));
+            !this.status?.ports.includes(passive && port.type === "voltage" ? "impedance" : port.type));
           const channels = unsupported || settings.paused ? [] : settings.channels;
           try
           {

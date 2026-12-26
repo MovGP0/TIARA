@@ -45,7 +45,7 @@ impl Bench {
         if let Some(meter) = &self.meter {
             if let Some(load) = meter.input_load() {
                 drives.push(load);
-            } else if self.settings.mode.unit() != Unit::Ohms {
+            } else if !matches!(self.settings.mode.unit(), Unit::Ohms | Unit::Farads) {
                 probes.push(meter.connection().clone());
             }
         }
@@ -74,39 +74,63 @@ impl Device {
         settings: Settings,
     ) -> Result<Self, String> {
         settings.validate()?;
-        let resistance = settings.mode.unit() == Unit::Ohms;
+        let passive = matches!(settings.mode.unit(), Unit::Ohms | Unit::Farads);
         if !matches!(
             (settings.mode, rack.mode),
             (
-                Mode::Resistance | Mode::Continuity,
+                Mode::Resistance | Mode::Continuity | Mode::Kelvin | Mode::Capacitance,
                 InstrumentMode::Impedance
             ) | (Mode::DcAmperes | Mode::DcVolts, InstrumentMode::Dc)
                 | (
-                    Mode::AcAmperes | Mode::DcAmperes | Mode::AcVolts | Mode::DcVolts,
+                    Mode::AcAmperes
+                        | Mode::DcAmperes
+                        | Mode::AcVolts
+                        | Mode::DcVolts
+                        | Mode::Frequency
+                        | Mode::Period,
                     InstrumentMode::Waveform
                 )
         ) {
-            return Err("Use impedance mode for resistance, waveform for AC, or DC or waveform for DC readings".into());
+            return Err("Use impedance mode for passive tests, waveform for AC, or DC or waveform for DC readings".into());
         }
         let mut device = Self::default();
+        let connect = |number, port: &InstrumentPort| {
+            id.circuit.connect(
+                ChannelId {
+                    instrument: id,
+                    channel: number,
+                },
+                port.resolve(rack.context.document())?,
+            )
+        };
         let meter = match channels {
             [] => None,
+            [
+                InstrumentChannel {
+                    number: 1,
+                    port: force @ InstrumentPort::Voltage(_),
+                },
+                InstrumentChannel {
+                    number: 2,
+                    port: sense @ InstrumentPort::Voltage(_),
+                },
+            ] if settings.mode == Mode::Kelvin => {
+                let meter = Meter::kelvin(connect(1, force)?, connect(2, sense)?, settings)?;
+                device.tests.push(meter.request()?);
+                Some(meter)
+            }
+            _ if settings.mode == Mode::Kelvin => {
+                return Err("Connect both force leads and both sense leads".into());
+            }
             [
                 InstrumentChannel {
                     number: 1,
                     port: port @ (InstrumentPort::Voltage(_) | InstrumentPort::SeriesMeter(_)),
                 },
             ] => {
-                let document = rack.context.document();
-                let connection = id.circuit.connect(
-                    ChannelId {
-                        instrument: id,
-                        channel: 1,
-                    },
-                    port.resolve(document)?,
-                )?;
+                let connection = connect(1, port)?;
                 let meter = Meter::new(connection.clone(), settings)?;
-                if resistance {
+                if passive {
                     device.tests.push(meter.request()?);
                 } else {
                     device.probes.push(connection);

@@ -746,6 +746,10 @@ fn native_saved_passive_values_use_the_signed_terminal_order() {
             .lines,
         ["C1 0 1 1e-3 IC=-7.5e-1", "L1 1 0 1e-3 IC=-2.5e-3"]
     );
+    assert!(
+        spice_netlist::require_discharged(sheet.document())
+            .is_err_and(|error| error.contains("initial condition"))
+    );
     let (id, (model, fields)) = ambiguous.unwrap();
     sheet.load_native_properties(id, model.map(NativeLinearModel::Passive), fields);
     let capacitor = sheet

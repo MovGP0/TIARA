@@ -50,6 +50,7 @@ pub(super) fn measure(circuit: CircuitId, document: &Document) -> Result<Vec<Rea
         let channel = meter_channel(circuit, component.id);
         meters_by_channel.insert(channel, (component.id, port.name, frequency));
         tests.push(ImpedanceTest {
+            method: tiara_simulation::instrument::ImpedanceMethod::TwoWire,
             connection: circuit.connect(channel, Port::Terminals(port.terminals))?,
             frequency_hz: Some(frequency),
         });

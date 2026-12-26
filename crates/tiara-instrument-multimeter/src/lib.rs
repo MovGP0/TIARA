@@ -7,6 +7,8 @@
 
 pub mod characteristics;
 mod continuity;
+mod counter;
+mod passive;
 mod reading_hold;
 mod statistics;
 
@@ -16,13 +18,9 @@ pub use reading_hold::Tolerance;
 pub use statistics::{Statistics, StatisticsControl};
 
 use serde::{Deserialize, Serialize};
-use std::collections::BTreeMap;
-use tiara_simulation::{
-    ac_solver::PortImpedance,
-    instrument::{
-        ChannelId, Connection, DcDrive, DcElement, Frame, ImpedanceTest, LAST_TICK, NodalPoint,
-        PointReading, Port, Quantity, sample_window,
-    },
+use tiara_simulation::instrument::{
+    Connection, DcDrive, DcElement, Frame, LAST_TICK, NodalPoint, PointReading, Port, Quantity,
+    sample_window,
 };
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
@@ -35,6 +33,10 @@ pub enum Mode {
     AcAmperes,
     Resistance,
     Continuity,
+    Kelvin,
+    Capacitance,
+    Frequency,
+    Period,
 }
 
 /// Manual DCV band with the high-impedance option selected.
@@ -90,6 +92,12 @@ pub enum Unit {
     Amperes,
     #[serde(rename = "Ω")]
     Ohms,
+    #[serde(rename = "F")]
+    Farads,
+    #[serde(rename = "Hz")]
+    Hertz,
+    #[serde(rename = "s")]
+    Seconds,
 }
 
 impl Mode {
@@ -98,7 +106,10 @@ impl Mode {
         match self {
             Self::DcVolts | Self::AcVolts => Unit::Volts,
             Self::DcAmperes | Self::AcAmperes => Unit::Amperes,
-            Self::Resistance | Self::Continuity => Unit::Ohms,
+            Self::Resistance | Self::Continuity | Self::Kelvin => Unit::Ohms,
+            Self::Capacitance => Unit::Farads,
+            Self::Frequency => Unit::Hertz,
+            Self::Period => Unit::Seconds,
         }
     }
 
@@ -119,12 +130,14 @@ pub enum Reading {
 #[derive(Debug, Clone)]
 pub struct Meter {
     connection: Connection,
+    sense: Option<Connection>,
     settings: Settings,
     latest: Reading,
     held: Option<Reading>,
     last_ps: Option<u64>,
     statistics: Statistics,
     window: reading_hold::Window,
+    counter: counter::Counter,
 }
 
 impl Meter {
@@ -132,16 +145,29 @@ impl Meter {
     /// Voltage and resistance use two terminals. Current uses an existing
     /// series branch and adds no shunt across the circuit.
     pub fn new(connection: Connection, settings: Settings) -> Result<Self, String> {
+        if settings.mode == Mode::Kelvin {
+            return Err("Kelvin resistance requires separate force and sense leads".into());
+        }
+        Self::with_leads(connection, None, settings)
+    }
+
+    fn with_leads(
+        connection: Connection,
+        sense: Option<Connection>,
+        settings: Settings,
+    ) -> Result<Self, String> {
         settings.validate()?;
         Self::validate_port(&connection, settings.mode)?;
         let mut meter = Self {
             connection,
+            sense,
             settings,
             latest: Reading::Waiting,
             held: None,
             last_ps: None,
             statistics: Statistics::EMPTY,
             window: reading_hold::Window::default(),
+            counter: counter::Counter::new(),
         };
         meter.reset();
         Ok(meter)
@@ -149,11 +175,13 @@ impl Meter {
 
     fn validate_port(connection: &Connection, mode: Mode) -> Result<(), String> {
         match (mode.unit(), connection.port()) {
-            (Unit::Volts | Unit::Ohms, Port::Terminals(_)) | (Unit::Amperes, Port::Branch(_)) => {
-                Ok(())
-            }
+            (
+                Unit::Volts | Unit::Ohms | Unit::Farads | Unit::Hertz | Unit::Seconds,
+                Port::Terminals(_),
+            )
+            | (Unit::Amperes, Port::Branch(_)) => Ok(()),
             (Unit::Amperes, _) => Err("Multimeter current requires a series branch".into()),
-            _ => Err("Multimeter voltage and resistance require HI and LO terminals".into()),
+            _ => Err("Voltage and passive tests require HI and LO terminals".into()),
         }
     }
 
@@ -173,6 +201,9 @@ impl Meter {
     pub fn configure(&mut self, settings: Settings) -> Result<(), String> {
         settings.validate()?;
         Self::validate_port(&self.connection, settings.mode)?;
+        if (settings.mode == Mode::Kelvin) != self.sense.is_some() {
+            return Err("Reconnect the force and sense pairs when changing wiring".into());
+        }
         if self.settings != settings {
             self.settings = settings;
             self.clear_display();
@@ -187,10 +218,11 @@ impl Meter {
         )
     }
 
-    const fn clear_display(&mut self) {
+    fn clear_display(&mut self) {
         self.held = None;
         self.statistics = Statistics::EMPTY;
         self.window.reset();
+        self.counter = counter::Counter::new();
         self.latest = if self.disconnected() {
             Reading::Open
         } else {
@@ -199,7 +231,7 @@ impl Meter {
     }
 
     /// Retain the function and leads but start a new measurement timeline.
-    pub const fn reset(&mut self) {
+    pub fn reset(&mut self) {
         self.last_ps = None;
         self.clear_display();
     }
@@ -239,65 +271,13 @@ impl Meter {
                 Some(HighImpedanceRange::Millivolts200 | HighImpedanceRange::Volts2) => 20e9,
                 _ => 10e6,
             },
-            Mode::AcVolts => 1e6,
+            Mode::AcVolts | Mode::Frequency | Mode::Period => 1e6,
             _ => return None,
         };
         Some(DcDrive {
             connection: self.connection.clone(),
             element: DcElement::Ohms(ohms),
         })
-    }
-
-    /// # Errors
-    /// Only resistance mode may excite an isolated, unpowered network.
-    pub fn request(&self) -> Result<ImpedanceTest, String> {
-        if !matches!(self.settings.mode, Mode::Resistance | Mode::Continuity) {
-            return Err("Select resistance before testing a network".into());
-        }
-        Ok(ImpedanceTest {
-            connection: self.connection.clone(),
-            frequency_hz: None,
-        })
-    }
-
-    /// Consume the corresponding result of a circuit-wide DC resistance test.
-    ///
-    /// # Errors
-    /// Rejects foreign or stale requests, missing results and reactive impedances.
-    pub fn measurement(
-        &mut self,
-        request: &ImpedanceTest,
-        results: &BTreeMap<ChannelId, PortImpedance>,
-    ) -> Result<Reading, String> {
-        if !matches!(self.settings.mode, Mode::Resistance | Mode::Continuity)
-            || request.connection != self.connection
-            || request.frequency_hz.is_some()
-        {
-            return Err("The multimeter resistance request changed".into());
-        }
-        match results
-            .get(&self.connection.channel())
-            .ok_or("Missing resistance test result")?
-        {
-            PortImpedance::Open => self.latest = Reading::Open,
-            PortImpedance::Short => {
-                self.latest = Reading::Value {
-                    value: 0.0,
-                    unit: Unit::Ohms,
-                }
-            }
-            PortImpedance::Finite { impedance, .. } => {
-                if impedance.imaginary != 0.0 || !impedance.real.is_finite() || impedance.real < 0.0
-                {
-                    return Err("Invalid DC resistance".into());
-                }
-                self.latest = Reading::Value {
-                    value: impedance.real,
-                    unit: Unit::Ohms,
-                };
-            }
-        }
-        Ok(self.completed_reading())
     }
 
     fn check_time(&self, at_ps: u64) -> Result<(), String> {
@@ -347,12 +327,17 @@ impl Meter {
             return Ok(Reading::Open);
         }
         let quantity = match self.settings.mode.unit() {
-            Unit::Volts => Quantity::Volts,
+            Unit::Volts | Unit::Hertz | Unit::Seconds => Quantity::Volts,
             Unit::Amperes => Quantity::Amperes,
-            Unit::Ohms => return Err("Resistance requires a separate DC test".into()),
+            Unit::Ohms | Unit::Farads => {
+                return Err("Passive measurements require a separate test".into());
+            }
         };
         let window = sample_window(frames, self.connection.channel(), quantity)?;
         self.check_time(window.first_ps())?;
+        if matches!(self.settings.mode, Mode::Frequency | Mode::Period) {
+            return self.count_periods(frames, window);
+        }
         let value = if self.settings.mode.is_ac() {
             window.ac_rms()?
         } else {

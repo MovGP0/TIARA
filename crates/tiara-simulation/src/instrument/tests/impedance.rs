@@ -11,6 +11,7 @@ fn deck(cards: &[&str]) -> Netlist {
 
 fn probe(instance: u64, node: &str, hz: Option<f64>) -> Result<ImpedanceTest, String> {
     Ok(ImpedanceTest {
+        method: crate::instrument::ImpedanceMethod::TwoWire,
         connection: CIRCUIT.connect(
             id(CIRCUIT, instance, 0),
             Port::Terminals([Some(node.into()), Some("0".into())]),
@@ -70,6 +71,7 @@ fn invalid_or_foreign_active_channels_fail_before_preparing_a_deck() -> Result<(
     reject(
         CIRCUIT,
         &[ImpedanceTest {
+            method: crate::instrument::ImpedanceMethod::TwoWire,
             connection: CIRCUIT.connect(id(CIRCUIT, 1, 0), Port::Branch("V1".into()))?,
             frequency_hz: None,
         }],

@@ -13,7 +13,8 @@ interface DraftSymbol
 
 // Authored TIARA geometry, shared with the Rust print adapter.
 export const draftSymbols: Readonly<Record<string, DraftSymbol>> = Object.freeze(
-  Object.assign(Object.create(null) as Record<string, DraftSymbol>, catalogue.symbols, instruments.symbols, catalogue.placements));
+  Object.assign(Object.create(null) as Record<string, DraftSymbol>, catalogue.symbols, instruments.symbols,
+    catalogue.placements, instruments.placements));
 
 export function paletteViewBox(kind: string): string
 {
@@ -35,7 +36,12 @@ export function draftDefinition(part: Part): DraftSymbol | undefined
   if (part.catalogue) { return undefined; }
   const definition = draftSymbols[part.kind];
   if (definition && matchesSavedPins(part, definition)) { return definition; }
-  // An older draft may have a meter with its negative terminal on the right.
+  // Saved two-terminal meters retain their original pin count and offsets.
+  if (part.kind === "Multimeter")
+  {
+    const legacy = instruments.symbols.Multimeter as DraftSymbol;
+    return matchesSavedPins(part, legacy) ? legacy : undefined;
+  }
   if (!Object.hasOwn(catalogue.placements, part.kind)) { return undefined; }
   const inline = catalogue.symbols[part.kind as keyof typeof catalogue.placements] as DraftSymbol;
   return matchesSavedPins(part, inline) ? inline : undefined;

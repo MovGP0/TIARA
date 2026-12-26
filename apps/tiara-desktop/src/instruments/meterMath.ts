@@ -26,7 +26,11 @@ export function voltageMode(mode: Mode)
 
 export function unit(mode: Mode)
 {
-  return voltageMode(mode) ? "V" : mode === "resistance" || mode === "continuity" ? "Ω" : "A";
+  if (mode === "capacitance") { return "F"; }
+  if (mode === "frequency") { return "Hz"; }
+  if (mode === "period") { return "s"; }
+  if (mode === "resistance" || mode === "continuity" || mode === "kelvin") { return "Ω"; }
+  return voltageMode(mode) ? "V" : "A";
 }
 
 type Result = { error: string } | { value: number; unit: string } | undefined;

@@ -27,7 +27,7 @@ export function MeterMath({ refs, change, reading, held, statistics, control, sl
         <option value="relative">REL</option>
         <option value="statistics">Statistics</option>
         <option value="limits">Pass / Fail</option>
-        <option value="sensor" disabled={refs.mode === "acVolts" || refs.mode === "acAmperes" || refs.mode === "continuity"}>Sensor</option>
+        <option value="sensor" disabled={!["dcVolts", "dcAmperes", "resistance"].includes(refs.mode)}>Sensor</option>
         {voltageMode(refs.mode) && <><option>dBm</option><option>dB</option></>}
       </select>
     </label>

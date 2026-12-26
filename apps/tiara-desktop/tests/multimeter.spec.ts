@@ -15,6 +15,14 @@ function read(settings: MultimeterSettings, channels: Channel[], volts: number, 
     return { type: "value", value: settings.mode === "dcAmperes" ? -0.02 : 0.0012, unit: "A" };
   }
   if (port.type !== "voltage") { throw new Error("Missing tester leads"); }
+  if (settings.mode === "capacitance") { return { type: "value", value: 47e-9, unit: "F" }; }
+  if (settings.mode === "frequency") { return { type: "value", value: 2500, unit: "Hz" }; }
+  if (settings.mode === "period") { return { type: "value", value: 1 / 2500, unit: "s" }; }
+  if (settings.mode === "kelvin")
+  {
+    expect(channels).toHaveLength(2);
+    return { type: "value", value: 1, unit: "Ω" };
+  }
   if (settings.mode === "resistance" || settings.mode === "continuity")
   {
     if (!Number.isFinite(ohms)) { return { type: "open" }; }
@@ -65,7 +73,7 @@ async function open(page: Page)
       case "addMeter": case "meter":
       {
         const instance = action.type === "addMeter" ? (added = String(++next)) : action.instance;
-        const impedance = action.settings.mode === "resistance" || action.settings.mode === "continuity";
+        const impedance = ["resistance", "continuity", "kelvin", "capacitance"].includes(action.settings.mode);
         samples.set(instance, 0);
         expect(status.mode?.type).toBe(impedance ? "impedance" : "waveform");
         bindings.set(instance, action.channels);
@@ -127,6 +135,9 @@ async function open(page: Page)
       id, hidden: false, locked: false, mirrored: false, rotation: "None", kind: id === 1 ? "R" : "Ammeter",
       label: id === 1 ? "R1" : "AM2", value: "1000", at: { x: 8 + (id - 1) * 12, y: 12 }, pins: [{ name: "1", offset: { x: 0, y: -2 } }],
     }));
+    parts.push({ ...parts[0], id: 3, label: "DUT", pins: [
+      { name: "1", offset: { x: 0, y: -2 } }, { name: "2", offset: { x: 0, y: 2 } }] },
+      { ...parts[0], id: 4, kind: "C", label: "C1", value: "47n" });
     const documents = ["RC", "Other"].map(name => ({ name, id: name, modified: false }));
     const quickMeters = [{ id: 2, device: "ammeter", positive: null, reference: null, branch: "AM2", error: null }];
     const sheet = { ...empty, documentId: "RC", interactiveOwner: "RC:[]", parts, quickMeters, documents };
@@ -605,4 +616,75 @@ test("Reading Hold captures independently and release restores the DC input", as
   await expect(button("Reading Hold")).toHaveAttribute("aria-pressed", "false");
   await expect(input).toHaveValue("ideal");
   await expect(reading()).toHaveText("500 mV");
+});
+
+test("four-wire resistance requires both pairs and reuses only the force pair for two wires", async ({ page }, info) =>
+{
+  const { button, connect, panel, reading, calls, resistance } = await open(page);
+  resistance(1.2);
+  await button("Ω").click();
+  await connect();
+  await expect(reading()).toHaveText("1.2 Ω");
+  await button("4W Ω").click();
+  const meter = panel(1);
+  await expect(meter).toContainText("Connect both force and sense pairs.");
+  await meter.getByLabel("CH2 sense hi").selectOption({ label: "DUT · 1" });
+  await expect(reading()).toHaveText("Open");
+  await meter.getByLabel("CH2 sense lo").selectOption({ label: "DUT · 2" });
+  await expect(reading()).toHaveText("1 Ω");
+  const bound = calls.filter(a => a.type === "meter" || a.type === "addMeter");
+  expect(bound.at(-1)?.channels).toMatchObject([
+    { number: 1, port: { leads: [{ value: { part: 1, name: "1" } }, { type: "ground" }] } },
+    { number: 2, port: { leads: [{ value: { part: 3, name: "1" } }, { value: { part: 3, name: "2" } }] } },
+  ]);
+  await meter.screenshot({path: info.outputPath("kelvin.png")});
+  await button("Hold").click();
+  await expect(meter.getByLabel("CH2 sense lo")).toBeDisabled();
+  await button("Hold").click();
+  await button("Ω").click();
+  await expect(reading()).toHaveText("1.2 Ω");
+  await expect(meter.getByLabel("CH2 sense lo")).toHaveCount(0);
+  expect(calls.filter(a => a.type === "meter" || a.type === "addMeter").at(-1)?.channels).toHaveLength(1);
+});
+
+test("capacitance shows SI units, holds locally and releases the active test", async ({ page }, info) =>
+{
+  const { button, panel, reading, calls, connect } = await open(page);
+  await button("CAP").click();
+  await expect(reading()).toHaveText("Open");
+  await panel(1).getByLabel("HI", { exact: true }).selectOption({ label: "C1 · 1" });
+  await expect(reading()).toHaveText("47 nF");
+  await panel(1).screenshot({path: info.outputPath("capacitance.png")});
+  await button("Hold").click();
+  await expect(button("DCV")).toBeDisabled();
+  await button("+ Meter").click();
+  await button("Ω", 2).click();
+  await connect(2);
+  await expect(reading(2)).toHaveText("3 kΩ");
+  await expect(reading()).toHaveText("47 nF");
+  await button("Close multimeter 2", 2).click();
+  await button("Hold").click();
+  await button("DCV").click();
+  await expect(reading()).toHaveText("750 mV");
+  expect(calls.filter(a => a.type === "start").at(-1)?.mode.type).toBe("waveform");
+});
+
+test("reciprocal readouts use the same leads with Hold and SI prefixes", async ({ page }, info) =>
+{
+  const { button, panel, reading, connect, calls } = await open(page);
+  await button("Hz").click();
+  await expect(reading()).toHaveText("Open");
+  await connect();
+  await expect(reading()).toHaveText("2.5 kHz");
+  await button("Hold").click();
+  await expect(button("Period")).toBeDisabled();
+  await panel(1).screenshot({ path: info.outputPath("frequency.png") });
+  await button("Hold").click();
+  await button("Period").click();
+  await expect(reading()).toHaveText("400 µs");
+  await panel(1).screenshot({ path: info.outputPath("period.png") });
+  const commands = calls.filter(a => a.type === "meter" || a.type === "addMeter");
+  expect(commands.at(-1)?.settings.mode).toBe("period");
+  expect(commands.at(-1)?.channels).toEqual(commands.find(a =>
+    a.settings.mode === "frequency" && a.channels.length)?.channels);
 });

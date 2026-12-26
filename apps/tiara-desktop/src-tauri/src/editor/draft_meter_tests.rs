@@ -22,6 +22,15 @@ fn bench_instruments_are_distinct_persistent_parts_without_phantom_spice_cards()
             assert_ne!(part.label, previous);
             previous.clone_from(&part.label);
             assert!(tiara_circuit::draft_symbols::is_bench_instrument(part));
+            if kind == "Multimeter" {
+                assert_eq!(
+                    part.pins
+                        .iter()
+                        .map(|pin| pin.name.as_str())
+                        .collect::<Vec<_>>(),
+                    ["+", "-", "S+", "S-"]
+                );
+            }
             assert_eq!(added.selected, [part.id.number()]);
             let choice =
                 editor.last_component(&added.interactive_owner, &ComponentLibrary::default())?;

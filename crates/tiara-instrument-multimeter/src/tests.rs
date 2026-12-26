@@ -1,8 +1,10 @@
 use super::*;
+mod counter;
+mod passive;
 use std::f64::consts::{SQRT_2, TAU};
 use tiara_circuit::spice_netlist::Netlist;
 use tiara_simulation::instrument::{
-    Acquisition, CircuitId, Clock, DcCircuit, InstrumentId, Sample,
+    Acquisition, ChannelId, CircuitId, Clock, DcCircuit, InstrumentId, Sample,
 };
 
 const CIRCUIT: CircuitId = CircuitId(13);

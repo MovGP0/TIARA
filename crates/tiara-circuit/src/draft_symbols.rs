@@ -110,7 +110,7 @@ pub fn is_instrument(kind: &str) -> bool {
 pub fn is_bench_instrument(part: &Part) -> bool {
     part.catalogue.is_none()
         && part.registry.is_none()
-        && definition(&part.kind).is_some_and(|d| d.instrument.is_some() && d.matches(part))
+        && for_part(part).is_some_and(|d| d.instrument.is_some())
 }
 
 impl Definition {

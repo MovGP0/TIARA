@@ -209,6 +209,7 @@ impl Device {
                 .connect(target, channel.port.resolve(rack.context.document())?)?;
             if let InstrumentPort::Impedance { frequency_hz, .. } = &channel.port {
                 device.tests.push(ImpedanceTest {
+                    method: tiara_simulation::instrument::ImpedanceMethod::TwoWire,
                     connection,
                     frequency_hz: *frequency_hz,
                 });

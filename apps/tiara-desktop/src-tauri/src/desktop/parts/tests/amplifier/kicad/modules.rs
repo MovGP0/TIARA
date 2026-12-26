@@ -2,7 +2,10 @@ use tiara_parts::Component;
 
 #[test]
 fn kicad_bluetooth_gps_and_cellular_modules_keep_package_wiring() -> Result<(), String> {
-    super::check_libraries([("RF_Bluetooth", 14), ("RF_GPS", 26), ("RF_GSM", 4)], check)
+    super::check_libraries(
+        [("RF_Bluetooth", 14), ("RF_GPS", 26), ("RF_GSM", 22)],
+        check,
+    )
 }
 
 fn floating_pads(name: &str) -> &'static [&'static str] {
@@ -151,7 +154,10 @@ fn check(component: &Component, name: &str, style: u16) {
         "SIM900" => {
             role("26", "passive");
         }
-        _ => check_gnss(component, name, style),
+        _ => {
+            check_gnss(component, name, style);
+            super::cellular::check(component, name, style);
+        }
     }
 }
 

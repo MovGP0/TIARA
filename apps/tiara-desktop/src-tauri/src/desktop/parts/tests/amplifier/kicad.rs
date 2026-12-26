@@ -6,6 +6,7 @@ mod esp;
 mod lora;
 mod minicircuits;
 mod modules;
+mod pressure;
 mod radio;
 mod rf_ic;
 mod sensors;
@@ -222,6 +223,7 @@ fn connected_pads(name: &str, unit: u16) -> &'static [&'static [&'static str]] {
         ("INA327" | "INA821xDRG", 1) => &[&["5", "9"]],
         ("SE150A4", 2) => &[&["141", "142"]],
         (_, 1) => esp::bonds(name)
+            .or_else(|| pressure::bonds(name))
             .or_else(|| lora::bonds(name))
             .or_else(|| transceivers::bonds(name))
             .or_else(|| cellular::bonds(name))
@@ -382,9 +384,13 @@ fn check_isolation_reference_video(
 }
 
 fn check_rf_functions(cases: &[Case]) -> Result<(), String> {
+    check_functions("RF_Module", cases)
+}
+
+fn check_functions(library: &str, cases: &[Case]) -> Result<(), String> {
     let f = Fixture::new()?;
-    let path =
-        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../libraries/kicad/RF_Module.kicad_sym");
+    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join(format!("../../../libraries/kicad/{library}.kicad_sym"));
     let items = files::load(&path, None)?;
     for &(name, choices) in cases {
         let item = items.iter().find(|v| v.name == name).ok_or(name)?;

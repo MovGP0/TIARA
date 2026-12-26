@@ -3,29 +3,33 @@
 	(generator "kicad_symbol_editor")
 	(generator_version "10.0")
 	(symbol "LV25-P"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 0.65))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -6.35 6.35 0)
+			(at 8.89 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "LV25-P"
-			(at 5.08 6.35 0)
+			(at 8.89 6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Sensor_Voltage:LEM_LV25-P"
@@ -39,7 +43,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.lem.com/sites/default/files/products_datasheets/lv_25-p.pdf"
+		(property "Datasheet" "https://www.lem.com/sites/default/files/products_datasheets/lv_25-p_v21.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -50,7 +54,7 @@
 				)
 			)
 		)
-		(property "Description" "LEM Voltage transducer LV 25-P"
+		(property "Description" "LEM isolated voltage transducer, external series resistor, 10 mA nominal primary and 25 mA nominal secondary"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -83,7 +87,18 @@
 				)
 			)
 		)
-		(symbol "LV25-P_0_1"
+		(symbol "LV25-P_1_1"
+			(rectangle
+				(start -7.62 5.08)
+				(end 7.62 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
 			(polyline
 				(pts
 					(xy -2.921 -0.889) (xy -2.286 -0.889) (xy -2.667 -1.397) (xy -3.048 -0.889)
@@ -251,51 +266,38 @@
 					(type outline)
 				)
 			)
-			(rectangle
-				(start 7.62 -5.08)
-				(end -7.62 5.08)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type background)
-				)
-			)
-		)
-		(symbol "LV25-P_1_1"
-			(pin input line
+			(pin passive line
 				(at -10.16 2.54 0)
 				(length 2.54)
-				(name "HV+"
+				(name "+HT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
 			)
-			(pin input line
+			(pin passive line
 				(at -10.16 -2.54 0)
 				(length 2.54)
-				(name "HV-"
+				(name "-HT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
@@ -306,14 +308,14 @@
 				(name "M"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
@@ -324,14 +326,14 @@
 				(name "V+"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
@@ -342,14 +344,159 @@
 				(name "V-"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
+						)
+					)
+				)
+			)
+		)
+		(symbol "LV25-P_1_2"
+			(rectangle
+				(start -7.62 5.08)
+				(end 7.62 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.6 -5.08)
+					(xy -1.6 5.08)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.13 -5.08)
+					(xy -1.13 5.08)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "U"
+				(at -3 0 0)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
+			(text "I"
+				(at 3 0 0)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
+			(pin passive line
+				(at -10.16 2.54 0)
+				(length 2.54)
+				(name "+HT"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -10.16 -2.54 0)
+				(length 2.54)
+				(name "-HT"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 10.16 0 180)
+				(length 2.54)
+				(name "M"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 7.62 270)
+				(length 2.54)
+				(name "V+"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -7.62 90)
+				(length 2.54)
+				(name "V-"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.69 0.69)
 						)
 					)
 				)

@@ -4,12 +4,16 @@ import { draftSymbols } from "../../src/draftSymbols";
 import type { Generator, GeneratorControl, GeneratorSettings, Preview, Waveform } from "../../src/instruments/generatorTypes";
 import { bench } from "./bench";
 import { modulationPreview } from "./generatorModulation";
+import { armed, timingPreview, triggerEvent } from "./generatorTiming";
 
 export function sine(noiseSeed: number): Waveform
 {
   return {
     shape: "sine", frequencyHz: 1000, amplitudeVpp: 1, offsetVolts: 0, phaseDegrees: 0, dutyPercent: 50,
     loadOhms: null, mode: "continuous", stopHz: 2000, sweepSeconds: 1, burstCycles: 1, burstPeriodSeconds: 0.01,
+    sweep: { kind: "linear", points: 2, startHoldSeconds: 0, stopHoldSeconds: 0, returnSeconds: 0,
+      markerHz: null, trigger: "internal", falling: false },
+    burst: { kind: "finite", trigger: "internal", falling: false, delaySeconds: 0, idle: "center", idlePoint: 0 },
     samples: [0, 0.5, 1, 0.5, 0, -0.5, -1, -0.5], riseSeconds: 1e-8, fallSeconds: 1e-8, sampleRateHz: null, noiseSeed,
     harmonics: { selection: "even", orders: Array.from({ length: 7 }, (_, i) =>
       ({ enabled: i === 0, amplitudeVpp: 0.1, phaseDegrees: 0 })) },
@@ -97,13 +101,14 @@ function report(settings: GeneratorSettings, enabled: Generator["enabled"]): Gen
   function display(w: Waveform)
   {
     const nominal = preview(w);
-    const trace = w.mode === "modulation" || w.sum?.enabled ? modulationPreview(w) : nominal;
+    const trace = w.mode === "modulation" || w.sum?.enabled ? modulationPreview(w) : timingPreview(w, nominal);
     return { trace, ...levels(w, nominal) };
   }
   const x = display(a);
   const y = display(b);
   const traces: Generator["preview"] = [x.trace, y.trace];
-  return { settings, enabled, preview: traces, rmsVolts: [x.rms, y.rms], dbm: [x.dbm, y.dbm] };
+  return { settings, enabled, preview: traces, rmsVolts: [x.rms, y.rms], dbm: [x.dbm, y.dbm],
+    timing: [armed(a, enabled[0]), armed(b, enabled[1])] };
 }
 
 type Entry = Extract<GeneratorControl, { entry: unknown }>["entry"];
@@ -135,12 +140,11 @@ function entered(settings: GeneratorSettings, { channel, value }: Entry)
   return next;
 }
 
-export async function placedGenerator(page: Page)
+export async function placedGenerator(page: Page, generator: GeneratorSettings = { channels: [sine(1), sine(2)] })
 {
   await page.setViewportSize({ width: 1440, height: 1720 });
   const symbol = draftSymbols.FunctionGenerator;
   const pins = symbol.pins.map(({ name, x, y }) => ({ name, offset: { x, y } }));
-  const generator: GeneratorSettings = { channels: [sine(1), sine(2)] };
   let source = report(generator, [false, false]);
   const { calls, saved } = await bench(page, { generator }, (action, status) =>
   {
@@ -153,9 +157,21 @@ export async function placedGenerator(page: Page)
     }
     if (action.type !== "generator" || action.instance !== "1") { throw new Error("Unexpected generator control"); }
     const control = action.control;
-    if (typeof control === "object")
+    if (typeof control === "string")
     {
-      if ("output" in control) { source.enabled[control.output.channel - 1] = control.output.enabled; }
+      if (control === "reset") { source.enabled = [false, false]; }
+      source = report(source.settings, source.enabled);
+      status.devices[0].generator = source;
+    }
+    else
+    {
+      if ("output" in control)
+      {
+        const i = control.output.channel - 1;
+        source.enabled[i] = control.output.enabled;
+        source.timing![i] = armed(source.settings.channels[i], source.enabled[i]);
+      }
+      else if ("trigger" in control || "external" in control) { triggerEvent(source, control); }
       else
       {
         const next = "entry" in control ? entered(source.settings, control.entry) : control.settings;
@@ -166,7 +182,13 @@ export async function placedGenerator(page: Page)
           if (w.shape === "pulse" && Math.max(w.riseSeconds!, w.fallSeconds!) > 0.625 * w.dutyPercent / 100 / w.frequencyHz)
           { throw new Error("Pulse edges cannot exceed 0.625 times the width."); }
         }
-        source = report(next, source.enabled);
+        const result = report(next, source.enabled);
+        for (const i of [0, 1])
+        {
+          if (JSON.stringify(next.channels[i]) === JSON.stringify(source.settings.channels[i]))
+          { result.timing![i] = source.timing![i]; }
+        }
+        source = result;
         status.devices[0].generator = source;
       }
     }

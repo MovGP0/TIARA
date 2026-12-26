@@ -1,7 +1,9 @@
 use super::*;
 
-mod modulation;
 use tiara_circuit::schematic_document::virtual_connections::ConnectionEnd;
+
+mod modulation;
+mod timing;
 
 // Both outputs are physically loaded. Route them via the placed symbol's
 // labels so a swapped polarity, pin or channel cannot pass by construction.
@@ -65,6 +67,10 @@ fn measure(
 ) -> Result<Vec<[f64; 2]>, String> {
     let probe = client.send(&json!({"type":"add","target":target(status),"channels":channels}))?;
     let reply = client.send(&json!({"type":"read","target":target(&probe),"ticks":ticks}))?;
+    samples(&reply, &probe["added"], ticks)
+}
+
+fn samples(reply: &Value, instance: &Value, ticks: &[u64]) -> Result<Vec<[f64; 2]>, String> {
     let frames = reply["frames"].as_array().ok_or("Missing frames")?;
     assert_eq!(frames.len(), ticks.len());
     frames
@@ -76,7 +82,7 @@ fn measure(
                 frame["readings"]
                     .as_array()?
                     .iter()
-                    .find(|r| r["instance"] == probe["added"] && r["channel"] == channel)?["volts"]
+                    .find(|r| &r["instance"] == instance && r["channel"] == channel)?["volts"]
                     .as_f64()
             };
             Ok([

@@ -61,7 +61,8 @@ function Panel({ sheet, prefs }: { sheet: Snapshot; prefs: Preferences })
     {
       const result = await generator(command);
       report("");
-      if (command === "reset" || (typeof command === "object" && !("output" in command)))
+      if (command === "reset" || (typeof command === "object" &&
+        ("entry" in command || "settings" in command || "patch" in command)))
       { prefs.save(() => result.settings); }
     }
     catch (why) { report(why instanceof Error ? why.message : String(why)); }
@@ -97,6 +98,7 @@ function Panel({ sheet, prefs }: { sheet: Snapshot; prefs: Preferences })
       !panel ? <Indicator state="connecting" /> : <GeneratorDisplay preview={panel.preview[selected]} selected={selected} />}
     {(view.state === "error" || error) && <span role="alert">{view.state === "error" ? view.message : error}</span>}
     <GeneratorControls key={selected} wave={wave} change={change} disabled={!panel} channel={selected ? 2 : 1}
+      timing={panel?.timing?.[selected]} enabled={!!panel?.enabled[selected]} fire={send}
       hasPendingEdit={() => channelEdits.current[selected] > 0}
       rms={panel?.rmsVolts?.[selected]} dbm={panel?.dbm?.[selected]}
       enter={value => send({ entry: { channel: selected ? 2 : 1, value } })} />

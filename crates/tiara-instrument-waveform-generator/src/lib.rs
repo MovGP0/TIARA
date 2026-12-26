@@ -2,26 +2,33 @@
 //!
 //! The [DG1022Z guide](https://au.rigol.com/Images/DG1000Z_UserGuide_EN_tcm7-2800.pdf)
 //! provides the output impedance, load compensation, carrier limits and internal
-//! sweep/burst behavior. TIARA models linear sweeps and repeating N-cycle bursts.
+//! sweep/burst behavior. Simulated trigger and gate inputs share the circuit clock.
 //! Noise uses a repeatable, bounded sample stream. The model omits jitter,
 //! DAC quantization and overload protection.
 //! Output switches start off. Preserve only [Settings] between sessions.
 
+mod burst;
 mod edges;
 mod entry;
 mod modulation;
 mod pulse;
 mod settings;
 mod sum;
+mod sweep;
 mod synthesis;
+mod timing;
 mod waveform;
+pub use burst::{Burst, BurstKind, Idle};
 pub use entry::Entry;
 use modulation::Integral;
 pub use modulation::{ModWave, Modulation, ModulationKind, Source};
 pub use settings::{Channel, Mode, Settings, Shape};
 pub use sum::Sum;
+pub use sweep::{Sweep, SweepKind};
 pub use synthesis::{Harmonic, Harmonics, NOISE_RATE_HZ, Selection};
 use tiara_simulation::instrument::{ChannelId, Connection, DcDrive, DcElement, LAST_TICK, Port};
+use timing::Run;
+pub use timing::{State, Timing, Trigger};
 pub use waveform::Preview;
 
 /// Each output uses a fixed resistance, independent of the requested load.
@@ -38,6 +45,7 @@ pub struct Generator {
     integrals: [Integral; 2],
     enabled: [bool; 2],
     origins: [u64; 2],
+    runs: [Run; 2],
     last_change: u64,
 }
 
@@ -52,6 +60,7 @@ impl Generator {
             integrals: Default::default(),
             enabled: [false; 2],
             origins: [0; 2],
+            runs: [Run::RESET; 2],
             last_change: 0,
         })
     }
@@ -77,6 +86,7 @@ impl Generator {
         for (i, connection) in connections.iter().enumerate() {
             if self.connections[i] != *connection {
                 self.enabled[i] = false;
+                self.runs[i] = Run::RESET;
             }
         }
         self.connections = connections;
@@ -109,6 +119,7 @@ impl Generator {
             let previous = &self.settings.channels[i];
             if channel.timing_changed(previous) {
                 self.origins[i] = at_ps;
+                self.runs[i] = Run::RESET;
             }
             if channel != previous {
                 self.integrals[i] = Integral::new(channel);
@@ -140,6 +151,7 @@ impl Generator {
         if self.enabled[channel] != enabled {
             self.enabled[channel] = enabled;
             self.origins[channel] = at_ps;
+            self.runs[channel] = Run::RESET;
         }
         self.last_change = at_ps;
         Ok(())
@@ -152,6 +164,7 @@ impl Generator {
     pub fn sync(&mut self, at_ps: u64) -> Result<(), String> {
         self.check_time(at_ps)?;
         self.origins = [at_ps; 2];
+        self.runs = [Run::RESET; 2];
         self.last_change = at_ps;
         Ok(())
     }
@@ -160,6 +173,7 @@ impl Generator {
     pub const fn reset(&mut self) {
         self.enabled = [false; 2];
         self.origins = [0; 2];
+        self.runs = [Run::RESET; 2];
         self.last_change = 0;
     }
 
@@ -178,8 +192,11 @@ impl Generator {
             .channels
             .iter()
             .zip(self.enabled)
-            .filter(|(_, enabled)| *enabled)
-            .filter_map(|(channel, _)| channel.sample_interval())
+            .zip(self.runs)
+            .filter(|((wave, enabled), run)| {
+                *enabled && (wave.mode != Mode::Burst || run.started(wave))
+            })
+            .filter_map(|((channel, _), _)| channel.sample_interval())
             .reduce(f64::min);
         interval
             .map(|dt| {
@@ -216,7 +233,8 @@ impl Generator {
             // LAST_TICK bounds the exact integer range of binary64.
             #[allow(clippy::cast_precision_loss)]
             let elapsed = (at_ps - self.origins[i]) as f64 / 1e12;
-            let volts = self.settings.channels[i].open_circuit(elapsed, &self.integrals[i]);
+            let volts =
+                self.settings.channels[i].open_circuit(elapsed, &self.integrals[i], self.runs[i]);
             drives.push(DcDrive {
                 connection: source.clone(),
                 element: DcElement::Amperes(-volts / OUTPUT_OHMS),

@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { Recording } from "../src/instruments/recording";
 import { sine } from "./fixtures/generator";
-import { defaultModulation, defaultSum, type Generator, type Waveform } from "../src/instruments/generatorTypes";
+import { defaultBurst, defaultModulation, defaultSum, defaultSweep, type Generator, type Waveform } from "../src/instruments/generatorTypes";
 
 test("generator logs the active clock, asymmetric edges and loaded levels per channel", () =>
 {
@@ -69,4 +69,47 @@ test("generator records only the active modulation and sum parameters on each ou
   first.mode = "continuous";
   record();
   expect(log.csv()).not.toMatch(/am_Hz|dsb_sc/);
+});
+
+test("generator logs live sweep and gate state per clock tick and omits inactive controls", () =>
+{
+  const log = new Recording();
+  const a = sine(1);
+  a.mode = "sweep";
+  a.sweep = { ...defaultSweep, trigger: "manual", kind: "step", points: 3, startHoldSeconds: 0.125, markerHz: 1500 };
+  const b = sine(2);
+  b.mode = "burst";
+  b.burst = { ...defaultBurst, trigger: "external", kind: "gated", falling: true, idle: "point", idlePoint: 4096 };
+  const preview = { volts: [], durationSeconds: 0.001, clipped: false };
+  const generator: Generator = {
+    settings: { channels: [a, b] }, enabled: [true, true], preview: [preview, preview],
+    timing: [
+      { state: "running", frequencyHz: 1500, externalHigh: false, markerHigh: false, markerSeconds: 0.5 },
+      { state: "finishing", frequencyHz: 1000, externalHigh: true, markerHigh: false, markerSeconds: null },
+    ],
+  };
+  const record = () => log.append({ state: "live", frames: [], measurements: [], ended: false, lastPs: 1000000000000,
+    device: { instance: "1", channels: [], generator } });
+  record();
+  const csv = log.csv();
+  expect(csv).toContain(",ps,1000000000000,1,1500,instant_Hz");
+  expect(csv).toContain(",1,manual,trigger");
+  expect(csv).toContain(",1,3,points");
+  expect(csv).toContain(",1,0.125,start_hold_s");
+  expect(csv).toContain(",1,0.5,marker_s");
+  expect(csv).toContain(",1,0,marker_high");
+  expect(csv).toContain(",2,finishing,state");
+  expect(csv).toContain(",2,1,active_low");
+  expect(csv).toContain(",2,1,external_high");
+  expect(csv).toContain(",2,4096,idle_point");
+  expect(csv).not.toMatch(/delay_s|burst_period_s|cycles|falling_edge/);
+  log.clear();
+  generator.enabled[0] = false;
+  delete generator.timing;
+  delete b.burst;
+  record();
+  expect(log.csv()).toContain(",2,finite,burst");
+  expect(log.csv()).toContain(",2," + b.burstCycles + ",cycles");
+  expect(log.csv()).toContain(",2," + b.burstPeriodSeconds + ",burst_period_s");
+  expect(log.csv()).not.toMatch(/sweep|marker|active_low|idle_point|state|instant_Hz/);
 });

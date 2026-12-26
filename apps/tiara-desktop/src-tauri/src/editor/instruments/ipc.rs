@@ -574,11 +574,9 @@ impl Rack {
                         .as_deref()
                         .map(super::power::SupplyPanel::from)
                         .map(Box::new),
-                    generator: device
-                        .generator
-                        .as_deref()
-                        .map(super::generator::Panel::from)
-                        .map(Box::new),
+                    generator: device.generator.as_deref().map(|source| {
+                        Box::new(super::generator::Panel::new(source, self.waveform_ps()))
+                    }),
                 }
             })
             .collect()

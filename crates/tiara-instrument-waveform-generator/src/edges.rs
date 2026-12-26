@@ -1,5 +1,5 @@
 //! Substeps for analog corners and table holds, independent of display pixels.
-use crate::{Channel, Generator, LAST_TICK, Mode, ModulationKind, Shape};
+use crate::{Channel, Generator, LAST_TICK, Mode, ModulationKind, Run, Shape, SweepKind, Trigger};
 use std::collections::BTreeSet;
 use tiara_simulation::instrument::MAX_SOURCE_STEPS;
 
@@ -40,10 +40,14 @@ impl Generator {
             {
                 window.points(2. * wave.sum.frequency_hz, 0.)?;
             }
-            if let Some(rate) = wave.point_rate() {
+            if wave.mode == Mode::Burst {
+                window.bursts(wave, self.runs[i])?;
+            } else if wave.mode == Mode::Sweep {
+                window.scans(wave, self.runs[i])?;
+            } else if let Some(rate) = wave.point_rate() {
                 window.points(rate, wave.phase_degrees / 360.0 * wave.point_count())?;
             } else if wave.shape == Shape::Pulse {
-                window.pulses(wave)?;
+                window.train(wave, 0., window.elapsed(start), window.elapsed(end))?;
             }
         }
         Ok(ticks.into_iter().collect())
@@ -59,6 +63,10 @@ impl Generator {
     pub fn meter_window_hz(&self, index: usize) -> Option<f64> {
         let wave = self.settings.channels.get(index)?;
         let carrier = wave.fundamental_hz()?;
+        let longest = tiara_simulation::instrument::METER_SAMPLES / 8;
+        if wave.mode == Mode::Sweep {
+            return Some(carrier.max(wave.max_hz() / f64::from(longest)));
+        }
         let other = if wave.mode == Mode::Modulation {
             wave.modulation.repetition_hz()
         } else if wave.sum.enabled && wave.sum.ratio_percent > 0. {
@@ -66,7 +74,6 @@ impl Generator {
         } else {
             return Some(carrier);
         };
-        let longest = tiara_simulation::instrument::METER_SAMPLES / 8;
         let minimum = wave.max_hz().max(other) / f64::from(longest);
         if other < minimum {
             return Some(minimum);
@@ -152,19 +159,66 @@ impl Window<'_> {
         Ok(())
     }
 
-    fn pulses(&mut self, wave: &Channel) -> Result<(), String> {
+    fn bursts(&mut self, wave: &Channel, run: Run) -> Result<(), String> {
+        if !run.started(wave) {
+            return Ok(());
+        }
         let start = self.elapsed(self.start);
         let end = self.elapsed(self.end);
-        if wave.mode != Mode::Burst {
-            return self.train(wave, 0.0, start, end);
+        let delay = wave.burst.delay_seconds;
+        if end < delay {
+            return Ok(());
         }
         let period = wave.burst_period_seconds;
-        let duration = f64::from(wave.burst_cycles) / wave.frequency_hz;
-        for n in ordinals(start / period, end / period) {
-            let at = n * period;
+        let duration = wave.burst_end(run).unwrap_or(f64::INFINITY);
+        let (first, last) = if wave.burst.trigger == Trigger::Internal {
+            ((start - delay).max(0.) / period, (end - delay) / period)
+        } else {
+            (0., 0.)
+        };
+        for n in ordinals(first, last) {
+            let at = n.mul_add(period, delay);
+            if at > end + 1e-12 || at + duration < start {
+                continue;
+            }
             self.insert(at, true)?;
             self.insert(at + duration, true)?;
-            self.train(wave, at, start.max(at), end.min(at + duration))?;
+            if wave.shape == Shape::Pulse {
+                self.train(wave, at, start.max(at), end.min(at + duration))?;
+            }
+        }
+        Ok(())
+    }
+
+    fn scans(&mut self, wave: &Channel, run: Run) -> Result<(), String> {
+        if !run.started(wave) {
+            return Ok(());
+        }
+        let period = wave.sweep_period();
+        let start = self.elapsed(self.start);
+        let end = self.elapsed(self.end);
+        let (first, last) = if wave.sweep.trigger == Trigger::Internal {
+            (start / period, end / period)
+        } else {
+            (0., 0.)
+        };
+        for n in ordinals(first, last) {
+            let at = n * period;
+            let scan = at + wave.sweep.start_hold_seconds;
+            let stop = scan + wave.sweep_seconds;
+            self.insert(scan, false)?;
+            self.insert(stop, false)?;
+            self.insert(stop + wave.sweep.stop_hold_seconds, false)?;
+            self.insert(at + period, false)?;
+            if wave.sweep.kind == SweepKind::Step && start < stop && end > scan {
+                let count = f64::from(wave.sweep.points);
+                for i in 1..wave.sweep.points {
+                    self.insert(
+                        (f64::from(i) / count).mul_add(wave.sweep_seconds, scan),
+                        false,
+                    )?;
+                }
+            }
         }
         Ok(())
     }

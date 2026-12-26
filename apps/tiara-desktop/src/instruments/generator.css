@@ -40,6 +40,20 @@
 .gen-source { padding-bottom: 6px; border-bottom: 1px solid #536a79; }
 .gen-source .gen-compact { align-items: end; }
 .gen-source .gen-compact label { font-size: 12px; }
+.gen-timing { gap: 6px; }
+.gen-clock, .gen-times {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 5px 12px;
+  background: #0a151d; border-radius: 5px; padding: 5px 8px;
+}
+.gen-clock strong { color: #bed0da; font-size: 13px; }
+.gen-clock [data-state="running"] { color: #96f2cc; }
+.gen-clock :is([data-state="waiting"],[data-state="delay"],[data-state="finishing"]) { color: #ffda64; }
+.gen-clock .vi-key { margin-left: auto; font-size: 12px; min-height: 28px; padding: 3px 7px; }
+.gen-clock > div { display: flex; align-items: baseline; flex-wrap: wrap; gap: 5px; }
+.gen-timing output { font: 13px Consolas, monospace; color: #dbf6ff; }
+.gen-times { justify-content: space-between; }
+.gen-times > div { display: grid; gap: 2px; }
+.gen-times small { font-size: 11px; }
 .gen-source .gen-compact .gen-suppress { display: flex; align-items: center; gap: 5px; min-height: 29px; }
 .gen-window .gen-suppress input[type="checkbox"] { width: 15px; height: 15px; margin: 0; accent-color: #96f2cc; }
 .gen-input { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 8px; margin: 3px 0; }

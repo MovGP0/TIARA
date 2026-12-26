@@ -4,6 +4,7 @@ import { PanelKey } from "./controls/PanelControls";
 import { readingText } from "./controls/units";
 import { Field, Orders, Pulse, harmonicLimit, type Change, type Enter } from "./GeneratorFields";
 import { ModulationControls, SumControls, usesArbitrary } from "./GeneratorModulation";
+import { GeneratorTiming, type TimingProps } from "./GeneratorTiming";
 import { canSum, frequencyLimit, type Preview, type Shape, type Waveform } from "./generatorTypes";
 
 const shapes: Record<Shape, string> = {
@@ -74,7 +75,7 @@ function PointClock({ wave, change }: { wave: Waveform; change: Change })
   </div>;
 }
 
-export function GeneratorControls({ wave, channel, change, enter, rms, dbm, disabled, hasPendingEdit }: {
+export function GeneratorControls({ wave, channel, change, enter, rms, dbm, disabled, hasPendingEdit, timing, enabled, fire }: TimingProps & {
   wave: Waveform; channel: 1 | 2; change: Change; enter: Enter; disabled: boolean;
   rms?: number | null; dbm?: number | null; hasPendingEdit: () => boolean;
 })
@@ -89,6 +90,8 @@ export function GeneratorControls({ wave, channel, change, enter, rms, dbm, disa
   const modulated = mode === "modulation";
   const summed = !!wave.sum?.enabled;
   const maximum = shape === "harmonic" ? harmonicLimit(wave.harmonics) : frequencyLimit[shape];
+  const minimum = mode === "burst" && (wave.burst?.trigger ?? "internal") === "internal" ?
+    wave.burstCycles / (500 - 1e-6) : Math.min(1e-6, frequencyHz);
   const ratio = { logarithmic: true, coarse: 2, fine: 1.05, disabled };
   return <fieldset disabled={disabled}>
     <div className="gen-row gen-shapes">
@@ -99,19 +102,22 @@ export function GeneratorControls({ wave, channel, change, enter, rms, dbm, disa
       <PanelKey pressed={mode === "continuous"} onPress={() => change({ mode: "continuous" })}>Continuous</PanelKey>
       <PanelKey pressed={mode === "sweep"} disabled={only || shape === "pulse"}
         onPress={() => change({ mode: "sweep" })}>Sweep</PanelKey>
-      <PanelKey pressed={mode === "burst"} disabled={only}
+      <PanelKey pressed={mode === "burst"} disabled={only && !noise}
         onPress={() => change({ mode: "burst" })}>Burst</PanelKey>
       <PanelKey pressed={modulated} disabled={only}
         onPress={() => change({ mode: "modulation" })}>Modulation</PanelKey>
       <PanelKey pressed={summed} disabled={!canSum(wave)}
         onPress={() => change({ sum: { enabled: !summed } })}>Sum</PanelKey>
     </div>
+    {(mode === "sweep" || mode === "burst") &&
+      <GeneratorTiming wave={wave} channel={channel} timing={timing} enabled={enabled} fire={fire}
+        change={change} hasPendingEdit={hasPendingEdit} />}
     {modulated && <ModulationControls wave={wave} change={change} />}
     {wave.sum?.enabled && <SumControls sum={wave.sum} amplitude={wave.amplitudeVpp} change={change} />}
     {shape === "arbitrary" && <PointClock wave={wave} change={change} />}
     <div className="gen-fields" key={shape + point}>
       {periodic &&
-        <Dial label="Frequency" unit="Hz" min={Math.min(1e-6, frequencyHz)} max={maximum} {...ratio} disabled={disabled || point}
+        <Dial label="Frequency" unit="Hz" min={minimum} max={maximum} {...ratio} disabled={disabled || point}
           value={frequencyHz} onChange={frequencyHz => change({ frequencyHz })} />}
       {!dc &&
         <Dial label="Amplitude (Vpp)" unit="V" min={0} max={20} disabled={disabled}
@@ -131,12 +137,6 @@ export function GeneratorControls({ wave, channel, change, enter, rms, dbm, disa
         <Dial label="Sweep time" unit="s" min={0.001} max={500} {...ratio}
           value={wave.sweepSeconds} onChange={sweepSeconds => change({ sweepSeconds })} />
       </>}
-      {mode === "burst" && <>
-        <Dial label="Burst cycles" unit="" min={1} max={1e6} disabled={disabled}
-          value={wave.burstCycles} coarse={10} fine={1} onChange={burstCycles => change({ burstCycles })} />
-        <Dial label="Burst period" unit="s" min={1e-6} max={500} {...ratio}
-          value={wave.burstPeriodSeconds} onChange={burstPeriodSeconds => change({ burstPeriodSeconds })} />
-      </>}
     </div>
     <div className="gen-compact gen-four" key={"levels-" + shape + point}>
       {!dc && <>
@@ -151,7 +151,7 @@ export function GeneratorControls({ wave, channel, change, enter, rms, dbm, disa
         <Field label="Level (dBm)" hasPendingEdit={hasPendingEdit} unit="dBm" min={-300} max={60} value={loadOhms === null ? null : dbm}
           disabled={loadOhms === null} apply={dbm => enter({ dbm })} />
       </>}
-      {periodic && <Field label="Period" hasPendingEdit={hasPendingEdit} unit="s" min={1 / maximum} max={1e6} disabled={point}
+      {periodic && <Field label="Period" hasPendingEdit={hasPendingEdit} unit="s" min={1 / maximum} max={1 / minimum} disabled={point}
         value={1 / frequencyHz} apply={periodSeconds => enter({ periodSeconds })} />}
       <label>Output load<select value={loadOhms === null ? "high" : "finite"}
         onChange={event => change({ loadOhms: event.target.value === "high" ? null : 50 })}>

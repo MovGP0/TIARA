@@ -248,7 +248,7 @@ test("noise seeds replay per channel and reject invalid integers without alterin
   const path = panel.getByRole("img").locator("polyline");
   await button("Noise").click();
   await expect(button("Sweep")).toBeDisabled();
-  await expect(button("Burst")).toBeDisabled();
+  await expect(button("Burst")).toBeEnabled();
   await edit("Noise seed", "42");
   await expect.poll(() => wave().noiseSeed).toBe(42);
   await expect(panel).toContainText("Preview · 5.12 µs");

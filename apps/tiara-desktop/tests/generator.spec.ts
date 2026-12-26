@@ -274,10 +274,13 @@ test("sweep, burst, arbitrary editing and narrow layout", async ({ page }) =>
   await expect.poll(() => saved().channels[0].sweepSeconds).toBe(0.05);
   await button("Burst").click();
   await edit("Burst cycles", "20");
-  await expect(region.getByRole("alert")).toContainText("Burst period is too short");
-  await edit("Burst period", "100 ms");
-  await edit("Burst cycles", "20");
   await expect.poll(() => saved().channels[0].burstCycles).toBe(20);
+  expect(saved().channels[0].burstPeriodSeconds).toBeGreaterThanOrEqual(20 / 1000 + 1e-6);
+  await edit("Burst period", "20 ms");
+  await expect(field("Burst period")).toHaveAttribute("aria-invalid", "true");
+  await field("Burst period").press("Escape");
+  await edit("Burst period", "100 ms");
+  await expect.poll(() => saved().channels[0].burstPeriodSeconds).toBe(0.1);
   await button("Arbitrary").click();
   const samples = field("Arbitrary samples");
   await samples.fill("1,2");

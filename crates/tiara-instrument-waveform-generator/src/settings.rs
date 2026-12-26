@@ -1,4 +1,4 @@
-use crate::{Harmonics, Modulation, Sum};
+use crate::{Burst, BurstKind, Harmonics, Modulation, Sum, Sweep};
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -55,8 +55,12 @@ pub struct Channel {
     pub sum: Sum,
     pub stop_hz: f64,
     pub sweep_seconds: f64,
+    #[serde(default)]
+    pub sweep: Sweep,
     pub burst_cycles: u32,
     pub burst_period_seconds: f64,
+    #[serde(default)]
+    pub burst: Burst,
     /// One cycle of normalized points. The end wraps to the first point.
     pub samples: Vec<f64>,
 }
@@ -89,8 +93,10 @@ impl Default for Channel {
             sum: Sum::default(),
             stop_hz: 2000.0,
             sweep_seconds: 1.0,
+            sweep: Sweep::default(),
             burst_cycles: 1,
             burst_period_seconds: 0.01,
+            burst: Burst::default(),
             samples: vec![0.0, 0.5, 1.0, 0.5, 0.0, -0.5, -1.0, -0.5],
         }
     }
@@ -155,10 +161,12 @@ impl Channel {
             Mode::Sweep => {
                 self.sweep_seconds.to_bits() != old.sweep_seconds.to_bits()
                     || self.stop_hz.to_bits() != old.stop_hz.to_bits()
+                    || self.sweep != old.sweep
             }
             Mode::Burst => {
                 self.burst_period_seconds.to_bits() != old.burst_period_seconds.to_bits()
                     || self.burst_cycles != old.burst_cycles
+                    || self.burst.timing_changed(old.burst)
             }
             Mode::Modulation => self.modulation.timing_changed(&old.modulation),
         }
@@ -230,10 +238,14 @@ impl Channel {
         self.sum.validate(self)?;
         self.harmonics
             .validate((self.shape == Shape::Harmonic).then_some(self.frequency_hz))?;
-        if matches!(self.shape, Shape::Dc | Shape::Noise | Shape::Harmonic)
+        if matches!(self.shape, Shape::Dc | Shape::Harmonic) && self.mode != Mode::Continuous {
+            return Err("DC and harmonic outputs require continuous mode");
+        }
+        if self.shape == Shape::Noise
             && self.mode != Mode::Continuous
+            && !(self.mode == Mode::Burst && self.burst.kind == BurstKind::Gated)
         {
-            return Err("DC, noise and harmonic outputs require continuous mode");
+            return Err("Noise requires continuous mode or a gated burst");
         }
         if self.point_rate().is_some() && self.mode != Mode::Continuous {
             return Err("Point-clocked output requires continuous mode");
@@ -247,11 +259,8 @@ impl Channel {
         {
             return Err("Invalid sweep time, burst length or period");
         }
-        if self.mode == Mode::Burst
-            && self.burst_period_seconds < f64::from(self.burst_cycles) / self.frequency_hz + 1e-6
-        {
-            return Err("Burst period must allow at least 1 µs after the last cycle");
-        }
+        self.validate_sweep()?;
+        self.validate_burst()?;
         if self
             .sample_rate_hz
             .is_some_and(|fs| !(1e-6..=60e6).contains(&fs))

@@ -6,10 +6,12 @@ use tiara_simulation::instrument::{
     Acquisition, CircuitId, DcCircuit, InstrumentId, Sample, TransientOptions,
 };
 
+mod burst;
 mod entries;
 mod keying;
 mod modulation;
 mod sum;
+mod sweep;
 mod synthesis;
 mod timing;
 

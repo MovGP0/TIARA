@@ -1,10 +1,55 @@
 import type { Tick } from "./powerClock";
 import type { View } from "./types";
+import { defaultBurst, defaultSweep, type Timing, type Waveform } from "./generatorTypes";
 import { activeOutput } from "./digitalTypes";
 
 type Sample = Extract<View, { state: "live" }>;
 type Row = [number, string, Tick, number, number | string, string];
 const limit = 65536;
+
+function recordTiming(c: Waveform, live: Timing | undefined, write: (value: string | number, unit: string) => void)
+{
+  const sweep = c.sweep ?? defaultSweep;
+  const burst = c.burst ?? defaultBurst;
+  const { trigger, falling } = c.mode === "sweep" ? sweep : burst;
+  write(trigger, "trigger");
+  if (trigger === "external")
+  {
+    write(Number(falling), c.mode === "burst" && burst.kind === "gated" ? "active_low" : "falling_edge");
+    if (live) { write(Number(live.externalHigh), "external_high"); }
+  }
+  if (live)
+  {
+    write(live.state, "state");
+    if (live.frequencyHz != null) { write(live.frequencyHz, "instant_Hz"); }
+  }
+  if (c.mode === "sweep")
+  {
+    write(sweep.kind, "sweep");
+    write(c.stopHz, "stop_Hz");
+    write(c.sweepSeconds, "sweep_s");
+    if (sweep.kind === "step") { write(sweep.points, "points"); }
+    write(sweep.startHoldSeconds, "start_hold_s");
+    write(sweep.stopHoldSeconds, "stop_hold_s");
+    write(sweep.returnSeconds, "return_s");
+    write(sweep.markerHz ?? (c.frequencyHz + c.stopHz) / 2, "marker_Hz");
+    if (live?.markerSeconds != null)
+    {
+      write(live.markerSeconds, "marker_s");
+      write(Number(live.markerHigh), "marker_high");
+    }
+    return;
+  }
+  write(burst.kind, "burst");
+  if (burst.kind === "finite")
+  {
+    write(c.burstCycles, "cycles");
+    if (trigger === "internal") { write(c.burstPeriodSeconds, "burst_period_s"); }
+  }
+  if (burst.kind !== "gated") { write(burst.delaySeconds, "delay_s"); }
+  write(burst.idle, "idle");
+  if (burst.idle === "point") { write(burst.idlePoint, "idle_point"); }
+}
 
 /** Bounded data owned by a schematic device. Never retain solver snapshots or UI elements here. */
 export class Recording
@@ -187,6 +232,11 @@ export class Recording
         add(c.dutyPercent / (100 * c.frequencyHz), "width_s", channel);
         add(c.riseSeconds ?? 10e-9, "rise_s", channel);
         add(c.fallSeconds ?? 10e-9, "fall_s", channel);
+      }
+      if (c.mode === "sweep" || c.mode === "burst")
+      {
+        recordTiming(c, d.generator.timing?.[i], (value, unit) =>
+          this.add(lastPs == null ? "sample" : "ps", lastPs ?? this.batch, channel, value, unit));
       }
       if (c.mode === "modulation" && c.modulation)
       {

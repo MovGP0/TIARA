@@ -1,4 +1,7 @@
-use crate::{Channel, Integral, Mode, NOISE_RATE_HZ, OUTPUT_OHMS, Shape, synthesis::noise};
+use crate::{
+    Channel, Integral, Mode, NOISE_RATE_HZ, OUTPUT_OHMS, Run, Shape, State, Trigger,
+    synthesis::noise,
+};
 use serde::Serialize;
 use std::f64::consts::TAU;
 
@@ -18,15 +21,18 @@ impl Channel {
     pub(crate) fn preview(&self, integral: &Integral) -> Preview {
         // Limit the span to a few cycles to avoid aliasing long sweeps or bursts.
         let duration_seconds = match self.mode {
-            Mode::Continuous if self.shape == Shape::Noise => 256. / NOISE_RATE_HZ,
+            Mode::Continuous | Mode::Burst if self.shape == Shape::Noise => 256. / NOISE_RATE_HZ,
             Mode::Continuous if self.sum.enabled && self.sum.ratio_percent > 0. => {
                 (2. / self.frequency_hz).min(64. / self.sum.frequency_hz)
             }
             Mode::Continuous => self.point_rate().map_or(2.0 / self.frequency_hz, |rate| {
                 (2. * self.point_count()).min(128.) / rate
             }),
-            Mode::Sweep => self.sweep_seconds.min(4.0 / self.max_hz()),
-            Mode::Burst => self.burst_period_seconds.min(4.0 / self.frequency_hz),
+            Mode::Sweep => self.sweep_period().min(4.0 / self.max_hz()),
+            Mode::Burst if self.burst.trigger == Trigger::Internal => {
+                self.burst_period_seconds.min(4.0 / self.frequency_hz)
+            }
+            Mode::Burst => 4.0 / self.frequency_hz,
             Mode::Modulation => {
                 let rate = self.modulation.repetition_hz();
                 let period = self.frequency_hz.recip();
@@ -43,7 +49,18 @@ impl Channel {
         let mut clipped = self.exceeds_limits(gain);
         let mut times = Vec::new();
         let mut volts = Vec::new();
-        for time in self.preview_times(duration_seconds) {
+        let delay = if self.mode == Mode::Burst {
+            self.burst.delay_seconds
+        } else {
+            0.
+        };
+        if delay > 0. {
+            let idle = self.open_circuit(0., integral, Run::PREVIEW) / gain;
+            times.extend([0., delay]);
+            volts.extend([idle, idle]);
+        }
+        for local in self.preview_times(duration_seconds) {
+            let time = delay + local;
             // Draw the left limit and the new point at the same time so a
             // held sample is never mistaken for a linear interpolation.
             if self.point_rate().is_some()
@@ -52,16 +69,18 @@ impl Channel {
                 times.push(time);
                 volts.push(previous);
             }
-            let open = self.signal(time, gain, integral);
+            let open = self.signal(time, gain, integral, Run::PREVIEW);
             clipped |= open.abs() > 10.;
             times.push(time);
             volts.push(open.clamp(-10., 10.) / gain);
         }
         Preview {
             volts,
-            times_seconds: (self.shape == Shape::Pulse || self.point_rate().is_some())
+            times_seconds: (self.shape == Shape::Pulse
+                || self.point_rate().is_some()
+                || self.mode == Mode::Burst)
                 .then_some(times),
-            duration_seconds,
+            duration_seconds: duration_seconds + delay,
             clipped,
         }
     }
@@ -90,6 +109,15 @@ impl Channel {
         if self.shape == Shape::Pulse {
             self.insert_pulse_edges(&mut times, duration);
         }
+        if self.mode == Mode::Burst
+            && let Some(stop) = self.burst_end(Run::PREVIEW)
+            && stop < duration
+        {
+            // Sample the left limit a clock tick before the idle transition.
+            times.extend([stop - 1e-12, stop]);
+            times.sort_by(f64::total_cmp);
+            times.dedup();
+        }
         times
     }
 
@@ -116,7 +144,7 @@ impl Channel {
             }
             Shape::Arbitrary => {
                 let initial = if self.mode == Mode::Burst {
-                    0.0
+                    self.idle_value()
                 } else {
                     self.samples[0]
                 };
@@ -143,12 +171,12 @@ impl Channel {
 
     /// The programmed load compensates both offset and amplitude. It never
     /// inserts a second load into the device under test.
-    pub(crate) fn open_circuit(&self, elapsed: f64, integral: &Integral) -> f64 {
-        self.signal(elapsed, self.compensation(), integral)
+    pub(crate) fn open_circuit(&self, elapsed: f64, integral: &Integral, run: Run) -> f64 {
+        self.signal(elapsed, self.compensation(), integral, run)
             .clamp(-10., 10.)
     }
 
-    fn signal(&self, elapsed: f64, gain: f64, integral: &Integral) -> f64 {
+    fn signal(&self, elapsed: f64, gain: f64, integral: &Integral, run: Run) -> f64 {
         let offset = self.offset_volts * gain;
         if self.mode == Mode::Modulation {
             return self.modulated(elapsed, gain, integral) + offset;
@@ -167,29 +195,19 @@ impl Channel {
             let extra = self.harmonics.signal(phase, self.frequency_hz, gain);
             return (phase * TAU).sin().mul_add(peak, extra + combined);
         }
-        self.normalized(elapsed).mul_add(peak, combined)
+        self.normalized(elapsed, run).mul_add(peak, combined)
     }
 
-    fn normalized(&self, elapsed: f64) -> f64 {
-        let cycles = match self.mode {
-            Mode::Continuous | Mode::Modulation => elapsed * self.frequency_hz,
-            Mode::Sweep => {
-                // Integrate a repeated linear frequency ramp. Completed sweeps
-                // contribute their full phase even for a non-integral cycle count.
-                let local = elapsed % self.sweep_seconds;
-                let average = self.frequency_hz.midpoint(self.stop_hz);
-                let current = ((self.stop_hz - self.frequency_hz) * 0.5)
-                    .mul_add(local / self.sweep_seconds, self.frequency_hz);
-                (elapsed - local).mul_add(average, local * current)
-            }
+    fn normalized(&self, elapsed: f64, run: Run) -> f64 {
+        let (elapsed, cycles) = match self.mode {
+            Mode::Continuous | Mode::Modulation => (elapsed, elapsed * self.frequency_hz),
+            Mode::Sweep => (elapsed, self.scan(elapsed, run).cycles),
             Mode::Burst => {
-                let local = fractional_cycle(elapsed / self.burst_period_seconds)
-                    * self.burst_period_seconds;
-                let active = local * self.frequency_hz;
-                if active >= f64::from(self.burst_cycles) {
-                    return 0.0;
+                let (state, local) = self.burst_at(elapsed, run);
+                if matches!(state, State::Delay | State::Waiting) {
+                    return self.idle_value();
                 }
-                active
+                (local, local * self.frequency_hz)
             }
         };
         let phase = fractional_cycle(cycles + self.phase_degrees / 360.0);

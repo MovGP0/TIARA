@@ -602,7 +602,7 @@ export class InstrumentStream
           if (!panel.settings.generator) { continue; }
           if (!device.generator) { throw new Error("Missing generator status."); }
           panel.generator = { settings: device.generator.settings, enabled: device.generator.enabled };
-          panel.publish({ state: "live", device, frames: [], measurements: [], ended: false });
+          panel.publish({ state: "live", device, frames: [], measurements: [], ended: false, lastPs: status.lastPs });
         }
         const quick = active.filter(({ panel }) => quickMeter(panel.settings));
         for (const { panel, device } of quick)

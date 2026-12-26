@@ -5,7 +5,7 @@ use super::{
     InstrumentMode, InstrumentSession, Rack,
 };
 #[cfg(feature = "desktop")]
-use tiara_instrument_waveform_generator::{Channel, Entry};
+use tiara_instrument_waveform_generator::{Channel, Entry, Timing};
 use tiara_instrument_waveform_generator::{Generator, Settings};
 use tiara_simulation::instrument::{DriveSchedule, LAST_TICK, MAX_SOURCE_STEPS};
 
@@ -147,6 +147,10 @@ impl Editor {
             Control::Output { channel, enabled } => {
                 updated.set_enabled(channel_index(channel)?, enabled, at_ps)?;
             }
+            Control::Trigger { channel } => updated.trigger(channel_index(channel)?, at_ps)?,
+            Control::External { channel, high } => {
+                updated.set_external(channel_index(channel)?, high, at_ps)?;
+            }
             Control::Sync => updated.sync(at_ps)?,
             Control::Reset => updated.reset(),
         }
@@ -177,6 +181,8 @@ pub enum Control {
     Settings(Box<Settings>),
     Entry { channel: u16, value: Entry },
     Output { channel: u16, enabled: bool },
+    Trigger { channel: u16 },
+    External { channel: u16, high: bool },
     Sync,
     Reset,
 }
@@ -189,12 +195,13 @@ pub struct Panel {
     rms_volts: [Option<f64>; 2],
     dbm: [Option<f64>; 2],
     enabled: [bool; 2],
+    timing: [Timing; 2],
     preview: [tiara_instrument_waveform_generator::Preview; 2],
 }
 
 #[cfg(feature = "desktop")]
-impl From<&Generator> for Panel {
-    fn from(source: &Generator) -> Self {
+impl Panel {
+    pub(super) fn new(source: &Generator, at_ps: u64) -> Self {
         Self {
             settings: source.settings().clone(),
             rms_volts: source
@@ -204,6 +211,7 @@ impl From<&Generator> for Panel {
                 .map(Channel::rms_volts),
             dbm: source.settings().channels.each_ref().map(Channel::dbm),
             enabled: source.enabled(),
+            timing: source.timing(at_ps),
             preview: source.preview(),
         }
     }

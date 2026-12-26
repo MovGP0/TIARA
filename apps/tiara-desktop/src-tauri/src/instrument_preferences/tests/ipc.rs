@@ -147,6 +147,8 @@ fn ipc_generator_restores_waveform_but_never_arms_outputs() -> Result<(), Box<dy
         "harmonics",
         "modulation",
         "sum",
+        "sweep",
+        "burst",
     ] {
         first.as_object_mut().ok_or("Missing channel")?.remove(key);
     }
@@ -167,11 +169,45 @@ fn ipc_generator_restores_waveform_but_never_arms_outputs() -> Result<(), Box<dy
     let channels = &restored["profile"]["settings"]["channels"];
     assert_eq!(channels[0]["riseSeconds"], 1e-8);
     assert!(channels[0]["sampleRateHz"].is_null());
+    assert_eq!(channels[0]["sweep"]["kind"], "linear");
+    assert_eq!(channels[0]["burst"]["kind"], "finite");
+    assert_eq!(channels[0]["burst"]["trigger"], "internal");
     assert_eq!(channels[0]["sum"]["enabled"], false);
     assert_eq!(channels[0]["modulation"]["kind"], "am");
     assert_eq!(channels[1]["sampleRateHz"], 32_000.);
     assert_eq!(channels[1]["noiseSeed"], 47);
     assert_eq!(channels[1]["harmonics"]["orders"][2]["phaseDegrees"], 83.);
+    Ok(())
+}
+
+#[test]
+fn ipc_generator_saves_timing_controls_without_trigger_or_gate_state()
+-> Result<(), Box<dyn std::error::Error>> {
+    let dir = Scratch::new()?;
+    let send = client(&dir)?;
+    let key = json!({"device":"generator","slot":1});
+    let read = json!({"type":"read","key":key});
+    let mut profile = send(read.clone())?["profile"].clone();
+    let channels = &mut profile["settings"]["channels"];
+    channels[0]["mode"] = json!("sweep");
+    channels[0]["sweep"]["kind"] = json!("step");
+    channels[0]["sweep"]["points"] = json!(1024);
+    channels[0]["sweep"]["trigger"] = json!("manual");
+    channels[0]["sweep"]["returnSeconds"] = json!(0.125);
+    channels[1]["mode"] = json!("burst");
+    channels[1]["burst"]["kind"] = json!("gated");
+    channels[1]["burst"]["trigger"] = json!("external");
+    channels[1]["burst"]["falling"] = json!(true);
+    channels[1]["burst"]["idle"] = json!("bottom");
+    let save = |value: &Value| send(json!({"type":"save","key":key,"revision":0,"profile":value}));
+    let mut invalid = profile.clone();
+    invalid["settings"]["timing"] = json!([{"state":"running","externalHigh":true},null]);
+    assert!(save(&invalid).is_err());
+    save(&profile)?;
+    drop(send);
+    let restored = client(&dir)?(read)?;
+    assert_eq!(restored["profile"], profile);
+    assert!(restored["profile"]["settings"].get("timing").is_none());
     Ok(())
 }
 

@@ -39,6 +39,46 @@ export const defaultModulation: Modulation = {
 };
 export const defaultSum: Sum = { enabled: false, source: "sine", frequencyHz: 1000, ratioPercent: 10 };
 
+export type TriggerSource = "internal" | "manual" | "external";
+export interface Sweep
+{
+  kind: "linear" | "log" | "step";
+  points: number;
+  startHoldSeconds: number;
+  stopHoldSeconds: number;
+  returnSeconds: number;
+  markerHz: number | null;
+  trigger: TriggerSource;
+  falling: boolean;
+}
+
+export interface Burst
+{
+  kind: "finite" | "infinite" | "gated";
+  trigger: TriggerSource;
+  falling: boolean;
+  delaySeconds: number;
+  idle: "center" | "first" | "top" | "bottom" | "point";
+  idlePoint: number;
+}
+
+export const defaultSweep: Sweep = {
+  kind: "linear", points: 2, startHoldSeconds: 0, stopHoldSeconds: 0, returnSeconds: 0,
+  markerHz: null, trigger: "internal", falling: false,
+};
+export const defaultBurst: Burst = {
+  kind: "finite", trigger: "internal", falling: false, delaySeconds: 0, idle: "center", idlePoint: 0,
+};
+
+export interface Timing
+{
+  state: "off" | "waiting" | "delay" | "running" | "finishing";
+  externalHigh: boolean;
+  frequencyHz: number | null;
+  markerHigh: boolean;
+  markerSeconds: number | null;
+}
+
 export interface HarmonicOrder { enabled: boolean; amplitudeVpp: number; phaseDegrees: number }
 export interface Harmonics {
   selection: "even" | "odd" | "all" | "custom";
@@ -57,6 +97,8 @@ export interface Waveform
   mode: Mode;
   modulation?: Modulation;
   sum?: Sum;
+  sweep?: Sweep;
+  burst?: Burst;
   stopHz: number;
   sweepSeconds: number;
   burstCycles: number;
@@ -78,19 +120,24 @@ export interface Generator
   preview: [Preview, Preview];
   rmsVolts?: [number | null, number | null];
   dbm?: [number | null, number | null];
+  timing?: [Timing, Timing];
 }
 
 export type GeneratorEntry = { periodSeconds: number } | { highVolts: number } | { lowVolts: number } |
   { rmsVolts: number } | { dbm: number } | { widthSeconds: number };
 
-export type GeneratorControl = "reset" | "sync" | { settings: GeneratorSettings } |
+export type GeneratorEvent = { trigger: { channel: 1 | 2 } } | { external: { channel: 1 | 2; high: boolean } };
+export type GeneratorControl = "reset" | "sync" | GeneratorEvent | { settings: GeneratorSettings } |
   { entry: { channel: 1 | 2; value: GeneratorEntry } } |
   { output: { channel: 1 | 2; enabled: boolean } };
 
-export type GeneratorPatch = Partial<Omit<Waveform, "modulation" | "sum">> & {
+export type GeneratorPatch = Partial<Omit<Waveform, "modulation" | "sum" | "sweep" | "burst">> & {
   modulation?: Partial<Modulation>;
   dutyDeviationPercent?: number;
   sum?: Partial<Sum>;
+  sweep?: Partial<Sweep>;
+  markerEnabled?: boolean;
+  burst?: Partial<Burst>;
 };
 type ChannelEdit = { channel: 1 | 2; patch: GeneratorPatch };
 export type GeneratorKey = GeneratorControl | ChannelEdit;
@@ -127,7 +174,7 @@ function selectMode(wave: Waveform)
   {
     wave.sampleRateHz = Math.min(60e6, wave.frequencyHz * wave.samples.length);
   }
-  if (wave.shape === "dc" || wave.shape === "noise" || wave.shape === "harmonic" ||
+  if (wave.shape === "dc" || (wave.shape === "noise" && wave.mode !== "burst") || wave.shape === "harmonic" ||
       (wave.shape === "arbitrary" && wave.sampleRateHz != null) || (wave.shape === "pulse" && wave.mode === "sweep"))
   { wave.mode = "continuous"; }
   if (wave.sum?.enabled && !canSum(wave)) { wave.sum = { ...wave.sum, enabled: false }; }
@@ -147,11 +194,60 @@ function selectMode(wave: Waveform)
   wave.modulation = mod;
 }
 
+export function minimumBurstPeriod(wave: Waveform)
+{
+  return wave.burstCycles / wave.frequencyHz + 1e-6;
+}
+
+export function internalBurstAvailable(wave: Waveform)
+{
+  return wave.burstCycles <= 500000 && minimumBurstPeriod(wave) <= 500;
+}
+
+function updateBurst(wave: Waveform, patch: GeneratorPatch)
+{
+  const burst = { ...(wave.burst ?? defaultBurst), ...patch.burst };
+  if (wave.shape === "noise") { burst.kind = "gated"; }
+  if (burst.kind === "gated")
+  {
+    burst.trigger = "external";
+    burst.delaySeconds = 0;
+  }
+  else if (burst.kind === "infinite")
+  {
+    if (patch.burst?.kind || burst.trigger === "internal") { burst.trigger = "manual"; }
+  }
+  else if (burst.trigger === "internal")
+  {
+    // At very low carrier rates even a single cycle can exceed the
+    // internal timer range. Keep the requested waveform available.
+    // Older periodic profiles can exceed today's 500,000-cycle entry
+    // limit. Preserve them on reselect when the timer still fits.
+    if (patch.mode === "burst" && minimumBurstPeriod(wave) > 500) { burst.trigger = "manual"; }
+    else if (patch.burstPeriodSeconds === undefined)
+    { wave.burstPeriodSeconds = Math.max(wave.burstPeriodSeconds, minimumBurstPeriod(wave)); }
+  }
+  wave.burst = burst;
+}
+
+function updateSweep(wave: Waveform, patch: GeneratorPatch)
+{
+  const sweep = { ...(wave.sweep ?? defaultSweep), ...patch.sweep };
+  if (patch.mode || patch.shape) { wave.stopHz = Math.min(wave.stopHz, frequencyLimit[wave.shape]); }
+  const low = Math.min(wave.frequencyHz, wave.stopHz);
+  const high = Math.max(wave.frequencyHz, wave.stopHz);
+  if (patch.markerEnabled !== undefined)
+  { sweep.markerHz = patch.markerEnabled ? (low + high) / 2 : null; }
+  else if (sweep.markerHz !== null && patch.sweep?.markerHz === undefined)
+  { sweep.markerHz = Math.max(low, Math.min(high, sweep.markerHz)); }
+  wave.sweep = sweep;
+}
+
 export function editGenerator(settings: GeneratorSettings, edit: ChannelEdit): GeneratorSettings
 {
   const channels: GeneratorSettings["channels"] = [...settings.channels];
   const index = edit.channel - 1;
-  const { modulation, sum, dutyDeviationPercent, ...direct } = edit.patch;
+  const { modulation, sum, dutyDeviationPercent, sweep, burst, markerEnabled, ...direct } = edit.patch;
   const wave = { ...channels[index], ...direct };
   // Resolve only the requested fields against the acknowledged settings.
   // Earlier commands may have changed a sibling parameter or the period.
@@ -167,6 +263,8 @@ export function editGenerator(settings: GeneratorSettings, edit: ChannelEdit): G
     if (sum.source) { wave.sum.frequencyHz = Math.min(wave.sum.frequencyHz, frequencyLimit[sum.source]); }
   }
   if (direct.shape || direct.mode || modulation?.kind || "sampleRateHz" in direct) { selectMode(wave); }
+  if (wave.mode === "burst") { updateBurst(wave, edit.patch); }
+  if (wave.mode === "sweep") { updateSweep(wave, edit.patch); }
   if (wave.shape === "pulse" && ("dutyPercent" in edit.patch || "frequencyHz" in edit.patch))
   {
     // Narrowing a pulse shortens overlong slopes. An explicit slope entry

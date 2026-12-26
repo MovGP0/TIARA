@@ -1,6 +1,6 @@
 //! Alternate entries for the same nominal signal across the selected load.
 //! Values exclude offset and any clipping by the generator's output stage.
-use crate::{Channel, Shape};
+use crate::{Channel, Mode, Shape, Trigger};
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, Copy, PartialEq, Deserialize, Serialize)]
@@ -111,6 +111,18 @@ impl Channel {
                     return Err("Period entry requires frequency playback".into());
                 }
                 next.frequency_hz = s.recip();
+                if next.mode == Mode::Burst && next.burst.trigger == Trigger::Internal {
+                    next.burst_period_seconds =
+                        next.burst_period_seconds.max(next.minimum_period());
+                }
+                if next.mode == Mode::Sweep {
+                    let start = next.frequency_hz;
+                    let stop = next.stop_hz;
+                    next.sweep.marker_hz = next
+                        .sweep
+                        .marker_hz
+                        .map(|hz| hz.clamp(start.min(stop), start.max(stop)));
+                }
             }
             Entry::HighVolts(_) | Entry::LowVolts(_) if self.shape == Shape::Dc => {
                 return Err("Set DC voltage with offset".into());

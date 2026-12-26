@@ -9,6 +9,7 @@ mod modules;
 mod radio;
 mod rf_ic;
 mod sensors;
+mod transceivers;
 mod transistors;
 mod wireless;
 
@@ -21,9 +22,10 @@ type Case = (
 
 #[test]
 fn kicad_rf_modules_preserve_header_and_ground_wiring() -> Result<(), String> {
-    check_libraries([("RF_Module", 56)], |component, name, style| {
+    check_libraries([("RF_Module", 85)], |component, name, style| {
         esp::check(component, name, style);
         lora::check(component, name, style);
+        transceivers::check(component, name, style);
     })
 }
 
@@ -221,6 +223,7 @@ fn connected_pads(name: &str, unit: u16) -> &'static [&'static [&'static str]] {
         ("SE150A4", 2) => &[&["141", "142"]],
         (_, 1) => esp::bonds(name)
             .or_else(|| lora::bonds(name))
+            .or_else(|| transceivers::bonds(name))
             .or_else(|| cellular::bonds(name))
             .or_else(|| modules::gnss_bonds(name))
             .unwrap_or_else(|| rf_ic::connected_pads(name)),
@@ -434,9 +437,8 @@ fn reserved_pads(name: &str) -> usize {
     match name {
         "BC66" => 4,
         "RAK4200" => 3,
-        "CMWX1ZZABZ-078" | "CMWX1ZZABZ-091" | "MM002" | "ESP32-S2-WROVER" | "ESP32-S2-WROVER-I" => {
-            1
-        }
+        "CMWX1ZZABZ-078" | "CMWX1ZZABZ-091" | "MM002" | "TD1208" | "ESP32-S2-WROVER"
+        | "ESP32-S2-WROVER-I" => 1,
         _ => 0,
     }
 }

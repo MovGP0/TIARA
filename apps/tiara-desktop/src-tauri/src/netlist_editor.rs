@@ -22,6 +22,47 @@ pub use options::NetlistPrinterSetupRequest as NetlistPrintRequest;
 pub use options::{NetlistModalKind, NetlistModalRequest};
 mod compilation;
 #[cfg(any(feature = "desktop", test))]
+mod digital;
+#[cfg(any(feature = "desktop", test))]
+mod harmonic;
+#[cfg(any(feature = "desktop", test))]
+mod periodic;
+#[cfg(any(feature = "desktop", test))]
+mod symbolic;
+
+// Solvers that consume the bare deck cannot bind the editor's numerical
+// overrides. The editable transient solver applies them directly.
+#[cfg(any(feature = "desktop", test))]
+fn unsupported_overrides(program: &tiara_core::editable_netlist::Program) -> bool {
+    let options = program.analyses.numerical;
+    let temperatures = program.analyses.temperatures;
+    options.junction_shunt.is_some()
+        || options.absolute_current.is_some()
+        || options.absolute_voltage.is_some()
+        || options.relative.is_some()
+        || options.pivot_relative.is_some()
+        || options.pivot_absolute.is_some()
+        || options.iterations != tiara_core::spice_commands::strict::IterationLimits::default()
+        || options.transient.configured()
+        || temperatures.ambient().to_bits() != 27f64.to_bits()
+        || temperatures.nominal().to_bits() != 27f64.to_bits()
+}
+
+#[cfg(any(feature = "desktop", test))]
+#[derive(Debug, Deserialize)]
+#[serde(
+    tag = "family",
+    content = "settings",
+    rename_all = "camelCase",
+    deny_unknown_fields
+)]
+pub enum AnalysisSettings {
+    Harmonic(harmonic::Settings),
+    Periodic(periodic::Settings),
+    Symbolic(symbolic::Settings),
+    Digital(digital::Settings),
+}
+#[cfg(any(feature = "desktop", test))]
 mod paste;
 #[cfg(any(feature = "desktop", test))]
 mod run;
@@ -123,6 +164,12 @@ pub enum NetlistEditorCommand {
     },
     Delete {
         source: NetlistSelectionSource,
+    },
+    #[cfg(any(feature = "desktop", test))]
+    Analyze {
+        text: String,
+        generation: u64,
+        request: Box<AnalysisSettings>,
     },
     Erc {
         text: String,
@@ -376,6 +423,15 @@ impl NetlistEditorState {
         Ok(info)
     }
 
+    fn record_text(&mut self, text: String, selection: Option<NetlistSelection>) {
+        if let Some(selection) = selection {
+            self.document
+                .editor
+                .set_selection(selection.start..selection.end, SelectionMode::Normal);
+        }
+        self.document.editor.record_editor_text(text);
+    }
+
     fn change(
         &mut self,
         command: NetlistEditorCommand,
@@ -385,12 +441,7 @@ impl NetlistEditorState {
         } else {
             match command {
                 NetlistEditorCommand::Text { text, selection } => {
-                    if let Some(selection) = selection {
-                        self.document
-                            .editor
-                            .set_selection(selection.start..selection.end, SelectionMode::Normal);
-                    }
-                    self.document.editor.record_editor_text(text);
+                    self.record_text(text, selection);
                 }
                 NetlistEditorCommand::Undo => {
                     self.document.editor.undo();
@@ -456,6 +507,10 @@ impl NetlistEditorState {
                 NetlistEditorCommand::OpenFile => self.request_action(PendingAction::Open),
                 NetlistEditorCommand::CancelQuestion | NetlistEditorCommand::DiscardQuestion => {
                     return Err("There is no unsaved netlist question to resolve.".into());
+                }
+                #[cfg(any(feature = "desktop", test))]
+                NetlistEditorCommand::Analyze { .. } => {
+                    return Err("Use the Netlist Editor host service.".into());
                 }
                 NetlistEditorCommand::Erc { .. }
                 | NetlistEditorCommand::Transient { .. }

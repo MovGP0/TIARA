@@ -28,7 +28,8 @@ pub async fn netlist_editor_dialog(
         session,
         revision,
         command:
-            command @ (NetlistEditorCommand::Erc { .. }
+            command @ (NetlistEditorCommand::Analyze { .. }
+            | NetlistEditorCommand::Erc { .. }
             | NetlistEditorCommand::Transient { .. }
             | NetlistEditorCommand::Noise { .. }
             | NetlistEditorCommand::AcTransfer { .. }

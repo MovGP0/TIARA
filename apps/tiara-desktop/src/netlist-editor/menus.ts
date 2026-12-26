@@ -2,7 +2,7 @@ import type { Menu, MenuItem } from "../MenuBar.tsx";
 import type { NetlistEditorController } from "./controller.ts";
 import { netlistMenuReference } from "./menuReference.ts";
 import type { NetlistMenuReference } from "./menuReference.ts";
-import type { NetlistPrintRequest, NetlistPrinterSetupRequest } from "./types.ts";
+import type { AnalysisRequest, NetlistPrintRequest, NetlistPrinterSetupRequest } from "./types.ts";
 
 interface Action
 {
@@ -41,7 +41,25 @@ export function netlistMenus(bindings: NetlistMenuBindings): Menu[]
     const state = controller.getSnapshot();
     return available() && !state.info.readOnly && (state.info.canUndo || state.pendingEdits > 0 || state.body !== state.info.text);
   };
+  const analyze = (request: AnalysisRequest): Action => ({
+    enabled: available, run: () => { void controller.analyze(request); },
+  });
   const actions: Record<string, Action> = {
+    MIACMultisineAnalysis: analyze({ family: "harmonic", settings: { kind: "acMultisine" } }),
+    MIACVectorDiagram: analyze({ family: "harmonic", settings: { kind: "acVectorDiagram" } }),
+    MIACTimeFunction: analyze({ family: "harmonic", settings: { kind: "acTimeFunction" } }),
+    MISteadyStateSolver: analyze({ family: "periodic", settings: { kind: "steadyState" } }),
+    MIFourierSeries: analyze({ family: "periodic", settings: { kind: "fourierSeries" } }),
+    MIFourierSpectrum: analyze({ family: "periodic", settings: { kind: "fourierSpectrum" } }),
+    MIDigitalTransient: analyze({ family: "digital", settings: { kind: "digitalTransient" } }),
+    MIDCResult: analyze({ family: "symbolic", settings: { kind: "dcSymbolicResult" } }),
+    MISemisymbolicDCResult: analyze({ family: "symbolic", settings: { kind: "dcSemiSymbolicResult" } }),
+    MIACResult: analyze({ family: "symbolic", settings: { kind: "acSymbolicResult" } }),
+    MISemisymbolicACResult: analyze({ family: "symbolic", settings: { kind: "acSemiSymbolicResult" } }),
+    MIACTransfer: analyze({ family: "symbolic", settings: { kind: "acTransfer" } }),
+    MISemisymbolicACTransfer: analyze({ family: "symbolic", settings: { kind: "acSemiSymbolicTransfer" } }),
+    MIPolesandZeros: analyze({ family: "symbolic", settings: { kind: "polesAndZeros" } }),
+    MISemisymbolicTransient: analyze({ family: "symbolic", settings: { kind: "semiSymbolicTransient" } }),
     MINew: { enabled: available, run: () => controller.command({ type: "new" }) },
     MIOpen: { enabled: available, run: () => controller.command({ type: "openFile" }) },
     MISave: { enabled: available, run: () => controller.command({ type: "save" }) },

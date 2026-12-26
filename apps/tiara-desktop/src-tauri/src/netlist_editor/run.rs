@@ -1,7 +1,7 @@
 //! Netlist analysis runs outside the host lock. A replacement action can
 //! invalidate the ticket while compilation or solving is in flight.
 use super::{
-    NEXT_OPERATION, NetlistCompilation, NetlistEditorCommand, NetlistEditorInfo,
+    AnalysisSettings, NEXT_OPERATION, NetlistCompilation, NetlistEditorCommand, NetlistEditorInfo,
     NetlistEditorState, Ordering,
     compilation::{Frequency, Transfer, Voltage},
 };
@@ -20,6 +20,7 @@ use tiara_core::netlist_editor::{
 
 #[derive(Debug)]
 enum RunKind {
+    Analyze(Box<AnalysisSettings>),
     Dc,
     Noise,
     Ac(Frequency),
@@ -86,8 +87,73 @@ impl RunTicket {
     }
 }
 
+impl AnalysisSettings {
+    const fn action(&self) -> AnalysisCommand {
+        match self {
+            Self::Harmonic(settings) => settings.command(),
+            Self::Periodic(settings) => settings.command(),
+            Self::Symbolic(settings) => settings.command(),
+            Self::Digital(settings) => settings.command(),
+        }
+    }
+
+    fn solve(&self, run: &AnalysisRun) -> Result<NetlistCompilation, Diagnostic> {
+        let (message, result) = match self {
+            Self::Harmonic(settings) => {
+                super::harmonic::solve(run, settings).map(|(message, data)| {
+                    (
+                        message,
+                        Transfer::Harmonic {
+                            data: Box::new(data),
+                        },
+                    )
+                })
+            }
+            Self::Periodic(settings) => {
+                super::periodic::solve(run, settings).map(|(message, data)| {
+                    (
+                        message,
+                        Transfer::Periodic {
+                            data: Box::new(data),
+                        },
+                    )
+                })
+            }
+            Self::Symbolic(settings) => {
+                super::symbolic::solve(run, settings).map(|(message, data)| {
+                    (
+                        message,
+                        Transfer::Symbolic {
+                            data: Box::new(data),
+                        },
+                    )
+                })
+            }
+            Self::Digital(settings) => {
+                super::digital::solve(run, settings).map(|(message, data)| {
+                    (
+                        message,
+                        Transfer::Digital {
+                            data: Box::new(data),
+                        },
+                    )
+                })
+            }
+        }?;
+        Ok(NetlistCompilation {
+            success: true,
+            message,
+            transfer: Some(result),
+            ac: None,
+            voltages: None,
+            findings: None,
+        })
+    }
+}
+
 fn solve_analysis(run: &AnalysisRun, kind: &RunKind) -> Result<NetlistCompilation, Diagnostic> {
     match kind {
+        RunKind::Analyze(request) => request.solve(run),
         RunKind::Noise => run.noise().map(|response| NetlistCompilation {
             success: true,
             findings: None,
@@ -289,6 +355,11 @@ impl NetlistEditorState {
             ));
         }
         let (text, generation, kind) = match command {
+            NetlistEditorCommand::Analyze {
+                text,
+                generation,
+                request,
+            } => (text, generation, RunKind::Analyze(request)),
             NetlistEditorCommand::Transient {
                 text,
                 generation,
@@ -362,6 +433,7 @@ impl NetlistEditorState {
     ) -> Result<RunTicket, String> {
         self.validate_run(session, revision)?;
         let command = match &kind {
+            RunKind::Analyze(request) => request.action(),
             RunKind::Noise => AnalysisCommand::Noise,
             RunKind::Dc => AnalysisCommand::DcNodalVoltages,
             RunKind::Ac(_) => AnalysisCommand::AcNodalVoltages,
@@ -412,3 +484,7 @@ impl NetlistEditorState {
 #[cfg(test)]
 #[path = "run_tests.rs"]
 mod tests;
+
+#[cfg(test)]
+#[path = "analysis_cases.rs"]
+mod analysis_cases;

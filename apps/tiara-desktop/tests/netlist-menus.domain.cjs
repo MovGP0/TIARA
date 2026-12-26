@@ -20,7 +20,7 @@ function setup(fields = {})
   const calls = [];
   const controller = new NetlistEditorController(info, async () => { throw new Error("No native services in a menu model test"); });
   controller.select({ start: 1, end: 7 });
-  controller.command = (command) => calls.push(command.type);
+  controller.command = (command) => calls.push(command.type === "analyze" ? command.request.settings.kind : command.type);
   controller.openOptions = (open) => { calls.push("options"); void open(); };
   controller.openMode = (open) => { calls.push("mode"); void open(); };
   controller.openPrinterSetup = (open) => { calls.push("printerSetup"); void open({}); };
@@ -30,6 +30,21 @@ function setup(fields = {})
   return { controller, bindings, calls, info };
 }
 const active = {
+  MIACMultisineAnalysis: ["acMultisine"],
+  MIACVectorDiagram: ["acVectorDiagram"],
+  MIACTimeFunction: ["acTimeFunction"],
+  MISteadyStateSolver: ["steadyState"],
+  MIFourierSeries: ["fourierSeries"],
+  MIFourierSpectrum: ["fourierSpectrum"],
+  MIDigitalTransient: ["digitalTransient"],
+  MIDCResult: ["dcSymbolicResult"],
+  MISemisymbolicDCResult: ["dcSemiSymbolicResult"],
+  MIACResult: ["acSymbolicResult"],
+  MISemisymbolicACResult: ["acSemiSymbolicResult"],
+  MIACTransfer: ["acTransfer"],
+  MISemisymbolicACTransfer: ["acSemiSymbolicTransfer"],
+  MIPolesandZeros: ["polesAndZeros"],
+  MISemisymbolicTransient: ["semiSymbolicTransient"],
   MISetParameters: ["beginParameters"],
   MINoiseAnalysis: ["noise"], MITransient: ["transient"], MIACTransferCharacteristic: ["acTransfer"], MITemperatureAnalysis: ["temperature"], MIDCTransferCharacteristic: ["dcTransfer"], MIACCalculateNodalVoltages: ["ac-dialog"], MIDCCalculateNodalVoltages: ["dcNodalVoltages"], MICompile: ["compile"], MIERC: ["erc"],
   MINew: ["new"], MIOpen: ["openFile"], MISave: ["save"], MISaveAs: ["saveAs"], MIExit: ["requestClose"], MIUndo: ["undo"],
@@ -77,16 +92,11 @@ test("each connected menu command dispatches its distinct existing controller or
   }
 });
 
-test("unimplemented commands have explicit unavailable reasons and cannot dispatch a substitute", () =>
+test("all 45 Netlist Editor commands have a distinct workflow", () =>
 {
   const { bindings, calls } = setup(); const leaves = nodes(netlistMenus(bindings)).filter((entry) => !entry.items && !entry.children && !entry.separator);
   assert.equal(leaves.length, 45);
   assert.deepEqual(leaves.filter((entry) => entry.run).map((entry) => entry.id).sort(), Object.keys(active).sort());
-  const pending = leaves.filter((entry) => !entry.run); assert.equal(pending.length, 15);
-  for (const entry of pending)
-  {
-    assert.equal(entry.disabled, true); assert.ok(entry.reason.length > 15, entry.id); assert.equal(entry.run, undefined);
-  }
   assert.deepEqual(calls, []);
 });
 
@@ -130,4 +140,51 @@ test("busy, question, file and modal ownership disable actions and stale callbac
   controller.getSnapshot().busy = true;
   for (const entry of stale) { entry.run(); }
   assert.deepEqual(calls, []);
+});
+
+const digitalRequest = { family: "digital", settings: { kind: "digitalTransient" } };
+function digitalReply(info)
+{
+  const data = { kind: "digitalTransient", startPs: 0, endPs: 100, ideal: true,
+    lanes: [["clock", [{ atPs: 0, level: "low" }, { atPs: 50, level: "high" }]]] };
+  return { ...info, revision: info.revision + 1,
+    compilation: { success: true, message: "OK", transfer: { type: "digital", data } } };
+}
+
+test("an analysis result must match both the family and the selected command", async () =>
+{
+  const { info } = setup();
+  for (const change of [{ type: "harmonic" }, { data: { kind: "acVectorDiagram" } }])
+  {
+    const reply = digitalReply(info);
+    Object.assign(reply.compilation.transfer, change);
+    const controller = new NetlistEditorController(info, async () => reply);
+    assert.match(await controller.analyze(digitalRequest), /does not match the selected analysis/);
+    assert.equal(controller.getSnapshot().transfer, null);
+  }
+});
+
+test("an old analysis dialog cannot rerun while busy or after editing the draft", async () =>
+{
+  const { info } = setup();
+  const calls = [];
+  const controller = new NetlistEditorController(info, async ({ command, revision }) =>
+  {
+    calls.push(command.type);
+    if (command.type === "text") { return { ...info, revision: revision + 1, text: command.text }; }
+    return digitalReply({ ...info, revision });
+  });
+  assert.equal(await controller.analyze(digitalRequest), "");
+  const owner = controller.getSnapshot().transfer;
+  assert.equal(owner.type, "digital");
+  const pending = controller.analyze(digitalRequest, owner);
+  assert.match(await controller.analyze(digitalRequest, owner), /no longer belongs/);
+  assert.equal(await pending, "");
+  const replacement = controller.getSnapshot().transfer;
+  assert.notEqual(owner, replacement);
+  assert.match(await controller.analyze(digitalRequest, owner), /no longer belongs/);
+  controller.edit("changed source");
+  assert.equal(controller.getSnapshot().transfer, null);
+  assert.match(await controller.analyze(digitalRequest, replacement), /no longer belongs/);
+  assert.deepEqual(calls, ["analyze", "analyze", "text"]);
 });

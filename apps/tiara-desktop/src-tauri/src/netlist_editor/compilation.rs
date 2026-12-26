@@ -21,6 +21,22 @@ pub struct NetlistCompilation {
 #[derive(Debug, Clone, Serialize)]
 #[serde(tag = "type", rename_all = "camelCase")]
 pub enum Transfer {
+    #[cfg(any(feature = "desktop", test))]
+    Harmonic {
+        data: Box<super::harmonic::Report>,
+    },
+    #[cfg(any(feature = "desktop", test))]
+    Periodic {
+        data: Box<super::periodic::Report>,
+    },
+    #[cfg(any(feature = "desktop", test))]
+    Symbolic {
+        data: Box<super::symbolic::Report>,
+    },
+    #[cfg(any(feature = "desktop", test))]
+    Digital {
+        data: Box<super::digital::Report>,
+    },
     NoiseResults {
         source: String,
         probe: String,

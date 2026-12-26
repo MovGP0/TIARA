@@ -1,3 +1,7 @@
+import { HarmonicAnalysis } from "./HarmonicAnalysis";
+import { PeriodicAnalysis } from "./PeriodicAnalysis";
+import { SymbolicAnalysis } from "./SymbolicAnalysis";
+import { DigitalAnalysis } from "./DigitalAnalysis";
 import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { PointerEvent } from "react";
 import { ercSummary } from "./erc";
@@ -30,6 +34,7 @@ import "./netlist-editor.css";
 export function NetlistEditorWindow({ controller, onClose, onOptions, onMode, onPrinterSetup, onPrint }: { controller: NetlistEditorController; onClose: () => void; onOptions: () => Promise<void>; onMode: () => Promise<void>; onPrinterSetup: (request: import("./types").NetlistPrinterSetupRequest) => Promise<void>; onPrint: (request: import("./types").NetlistPrintRequest) => Promise<void> })
 {
   const state = useSyncExternalStore(controller.subscribe, controller.getSnapshot);
+  const owner = state.transfer;
   const ref = useRef<HTMLElement>(null);
   const textarea = useRef<HTMLTextAreaElement>(null);
   const beforeEditSelection = useRef<NetlistSelection>({ start: 0, end: 0 });
@@ -290,6 +295,18 @@ export function NetlistEditorWindow({ controller, onClose, onOptions, onMode, on
     </section>
     {state.info.parameters && <AnalysisParametersDialog initial={state.info.parameters}
       onNetlistChange={(request, action) => controller.finishParameters(request, action)} />}
+    {!question && owner?.type === "harmonic" && <HarmonicAnalysis data={owner.data} busy={state.busy}
+      run={settings => controller.analyze({ family: "harmonic", settings }, owner)}
+      close={() => { if (!controller.getSnapshot().busy && controller.getSnapshot().transfer === owner) { controller.dismissTransfer(); } }} />}
+    {!question && owner?.type === "periodic" && <PeriodicAnalysis data={owner.data} busy={state.busy}
+      run={settings => controller.analyze({ family: "periodic", settings }, owner)}
+      close={() => { if (!controller.getSnapshot().busy && controller.getSnapshot().transfer === owner) { controller.dismissTransfer(); } }} />}
+    {!question && owner?.type === "symbolic" && <SymbolicAnalysis data={owner.data} busy={state.busy}
+      run={settings => controller.analyze({ family: "symbolic", settings }, owner)}
+      close={() => { if (!controller.getSnapshot().busy && controller.getSnapshot().transfer === owner) { controller.dismissTransfer(); } }} />}
+    {!question && owner?.type === "digital" && <DigitalAnalysis data={owner.data} busy={state.busy}
+      run={settings => controller.analyze({ family: "digital", settings }, owner)}
+      close={() => { if (!controller.getSnapshot().busy && controller.getSnapshot().transfer === owner) { controller.dismissTransfer(); } }} />}
     {!question && state.transfer?.type === "transientSettings" && <TransientDialog
       settings={timing} busy={state.busy} helpAvailable={controller.canHelp} onHelp={() => controller.help()}
       onSubmit={async settings =>

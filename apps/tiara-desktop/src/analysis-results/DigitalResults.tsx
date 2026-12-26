@@ -123,7 +123,8 @@ export function DigitalResults({ plot, mode, state, cursors = false, focusable =
       {
         const position = left + fraction * (right - left);
         return <g key={index}>{grid && <line className="digital-grid" x1={position} x2={position} y1={top} y2={bottom} />}
-          {axes && <text data-axis-tick="x" x={position} y={bottom + 16} textAnchor="middle" style={fontStyle(axis.numberFont)}>{label}</text>}</g>;
+          {axes && <text data-axis-tick="x" x={position} y={bottom + 16} textAnchor={fraction > 0.95 ? "end" : "middle"}
+            style={fontStyle(axis.numberFont)}>{label}</text>}</g>;
       })}
       {axes && <><line className="digital-grid" x1={left} x2={right} y1={bottom} y2={bottom} />
         <text data-axis-title="x" x={(left + right) / 2} y={bottom + 34} textAnchor="middle" style={fontStyle(axis.axisFont)} onDoubleClick={onEditAxis}>{axis.title || "Time"}</text></>}

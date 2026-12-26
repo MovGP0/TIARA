@@ -1,0 +1,19 @@
+.netlist-periodic fieldset {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+  align-items: end;
+  gap: 10px 12px;
+  min-width: 0;
+  margin: 0;
+  padding: 14px 18px;
+  border: none;
+  border-bottom: 1px solid var(--line);
+  font-size: 12px;
+}
+.netlist-periodic fieldset label { display: grid; min-width: 0; gap: 5px; }
+.netlist-periodic fieldset label:has(input[type=checkbox]) { display: flex; align-items: center; min-height: 30px; }
+.netlist-periodic fieldset :is(input:not([type=checkbox]), select) { min-width: 0; width: 100%; padding: 6px; }
+.netlist-periodic fieldset small { grid-column: 1 / -1; color: var(--muted); font-size: 12px; }
+.netlist-periodic .run-results { max-height: 43vh; }
+.netlist-periodic footer { position: sticky; bottom: 0; z-index: 1; }
+.netlist-periodic [role=alert] { color: light-dark(#a73424, #ff978a); }

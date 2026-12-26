@@ -2,7 +2,7 @@ import type { AnalysisParameterAction } from "../analysis-parameters/types.ts";
 import { locateFindings, type LocatedFinding } from "./erc.ts";
 import { hasNetlistModal, netlistModal } from "./modal.ts";
 import type { AcTransferSettings, DcTransferSettings, TemperatureSettings, TransientSettings } from "../analysis";
-import type { FrequencyResponse, TransferReply, AcFrequency, NetlistModalKind, NetlistPrintRequest, NetlistPrinterSetupRequest } from "./types.ts";
+import type { AnalysisRequest, FrequencyResponse, TransferReply, AcFrequency, NetlistModalKind, NetlistPrintRequest, NetlistPrinterSetupRequest } from "./types.ts";
 import type { NetlistEditorAction, NetlistEditorCommand, NetlistEditorInfo, NetlistFindOptions, NetlistReplaceOptions, NetlistSelection, NetlistSelectionSource, NetlistVoltage } from "./types.ts";
 
 type Port = (action: NetlistEditorAction) => Promise<NetlistEditorInfo | null>;
@@ -90,6 +90,16 @@ export class NetlistEditorController
   get canSelectAll(): boolean
   {
     return !this.state.busy && !this.state.closed && !this.state.info.pendingAction && !this.state.info.openReady && !this.modalPending;
+  }
+  async analyze(request: AnalysisRequest, owner?: TransferReply): Promise<string>
+  {
+    if (!this.canSelectAll || (owner && this.state.transfer !== owner))
+    {
+      return "This analysis no longer belongs to the current source. Open it again.";
+    }
+    this.command({ type: "analyze", text: this.state.body, generation: this.state.info.generation, request });
+    await this.tail;
+    return this.state.error;
   }
   noise()
   {
@@ -451,7 +461,7 @@ export class NetlistEditorController
     if (command.type === "toggleWarnings" && !this.canSelectAll) { return; }
     if (command.type === "undo" && (this.state.info.pendingAction || this.state.info.openReady
       || (!this.state.info.canUndo && this.state.pendingEdits === 0 && this.state.body === this.state.info.text))) { return; }
-    if ((command.type === "selectAll" || command.type === "noise" || command.type === "erc" || command.type === "compile" || command.type === "transient" || command.type === "acTransfer" || command.type === "dcTransfer" || command.type === "temperature" || command.type === "dcNodalVoltages" || command.type === "acNodalVoltages") && !this.canSelectAll) { return; }
+    if ((command.type === "selectAll" || command.type === "analyze" || command.type === "noise" || command.type === "erc" || command.type === "compile" || command.type === "transient" || command.type === "acTransfer" || command.type === "dcTransfer" || command.type === "temperature" || command.type === "dcNodalVoltages" || command.type === "acNodalVoltages") && !this.canSelectAll) { return; }
     if ((command.type === "openFind" || command.type === "openReplace" || command.type === "closeFind" || command.type === "find" || command.type === "findReplacement") && !this.canSelectAll) { return; }
     if (command.type === "find" && !this.state.info.search.open) { return; }
     if (command.type === "findReplacement" && !this.state.info.search.replaceOpen) { return; }
@@ -461,8 +471,8 @@ export class NetlistEditorController
       || (command.type !== "paste" && command.source.selection.start === command.source.selection.end))) { return; }
     const configured = command.type === "temperature" || command.type === "dcTransfer" || command.type === "acTransfer" || command.type === "transient";
     this.publish({ busy: true, error: "", restoredSelection: null,
-      ...(command.type === "noise" || command.type === "erc" || command.type === "compile" || command.type === "dcNodalVoltages" || command.type === "acNodalVoltages" || configured
-        ? { findings: null, voltages: null, ac: null, transfer: configured && command.settings ? this.state.transfer : null } : {}) });
+      ...(command.type === "analyze" || command.type === "noise" || command.type === "erc" || command.type === "compile" || command.type === "dcNodalVoltages" || command.type === "acNodalVoltages" || configured
+        ? { findings: null, voltages: null, ac: null, transfer: command.type === "analyze" || (configured && command.settings) ? this.state.transfer : null } : {}) });
     this.enqueue(command, true);
   }
   requestExit()
@@ -482,8 +492,8 @@ export class NetlistEditorController
   {
     const sequence = ++this.sequence;
     const analysis = command.type === "dcNodalVoltages" || command.type === "acNodalVoltages";
-    const mode = command.type === "acNodalVoltages" ? "AC" : "DC";
-    const sweep = command.type === "noise" || command.type === "temperature" || command.type === "dcTransfer" || command.type === "acTransfer" || command.type === "transient";
+    const mode = command.type === "analyze" ? "analysis" : command.type === "acNodalVoltages" ? "AC" : "DC";
+    const sweep = command.type === "analyze" || command.type === "noise" || command.type === "temperature" || command.type === "dcTransfer" || command.type === "acTransfer" || command.type === "transient";
     const validatesSource = analysis || sweep || command.type === "compile" || command.type === "erc";
     const keepsSelection = validatesSource || command.type === "help" || command.type === "toggleWarnings";
     const preservedSource = keepsSelection ? this.state.selected : null;
@@ -523,6 +533,12 @@ export class NetlistEditorController
           if (transfer || voltages || ac || !reply.compilation?.success || !reply.compilation.message)
           { throw new Error("The ERC result is incomplete."); }
           findings = locateFindings(reply.text, reply.compilation.findings);
+        }
+        if (command.type === "analyze" && !failed)
+        {
+          if (!reply.compilation?.success || voltages || ac || transfer?.type !== command.request.family
+            || transfer.data?.kind !== command.request.settings.kind)
+          { throw new Error("The result does not match the selected analysis."); }
         }
         if (command.type === "transient" && !failed)
         {
@@ -595,7 +611,7 @@ export class NetlistEditorController
           : command.type === "copy" || (command.type === "paste" && reply.pasteAvailable === false) || (command.type === "searchAgain" && reply.search.outcome === null) ? command.source.selection
           : command.type === "undo" || command.type === "cut" || command.type === "paste" || command.type === "delete" || command.type === "selectAll" || command.type === "find" || command.type === "searchAgain" || command.type === "findReplacement" || command.type === "replace" ? reply.selection : null;
         const selected = this.state.selected;
-        this.publish({ info: reply, ...(findings ? { findings } : {}), ...(sweep && !failed ? { transfer } : {}), ...(analysis ? { voltages: failed ? null : voltages, ac: failed ? null : ac ?? null } : {}), ...(sequence === this.sequence ? { body: reply.text,
+        this.publish({ info: reply, ...(findings ? { findings } : {}), ...(sweep && !failed ? { transfer } : command.type === "analyze" ? { transfer: null } : {}), ...(analysis ? { voltages: failed ? null : voltages, ac: failed ? null : ac ?? null } : {}), ...(sequence === this.sequence ? { body: reply.text,
           selected: range ? { text: reply.text, generation: reply.generation, selection: range }
             : selected?.text === reply.text && selected.generation === reply.generation ? selected : null } : {}),
           ...(range && sequence === this.sequence ? { restoredSelection: range } : {}),
@@ -605,6 +621,7 @@ export class NetlistEditorController
     }).catch((reason) =>
     {
       this.publish({ error: String(reason), exitRequested: false,
+        ...(command.type === "analyze" ? { transfer: null } : {}),
         ...(preservedSource?.text === this.state.body && preservedSource.generation === this.state.info.generation ? { restoredSelection: preservedSource.selection } : {}),
         ...("source" in command && command.source.text === this.state.body && command.source.generation === this.state.info.generation
           ? { restoredSelection: command.source.selection } : {}) });

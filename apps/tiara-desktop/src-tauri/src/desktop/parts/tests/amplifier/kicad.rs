@@ -28,6 +28,7 @@ mod proximity;
 mod radio;
 mod rf_ic;
 mod rp;
+mod sama;
 mod samd;
 mod same;
 mod saml;
@@ -105,6 +106,8 @@ fn check_libraries<const N: usize>(
             let name = item.name.as_str();
             assert_eq!(component.body_styles, ["Standard", "IEC 60617"], "{name}");
             let units = match name {
+                "ATSAMA5D21" => 10,
+                "SAMA7D65-4HB" => 6,
                 "SE150A4" => 7,
                 "MCP4431-xxxx-ST" | "MCP4441-xxxx-ST" | "MCP4451-xxxx-ST" | "MCP4461-xxxx-ST" => 5,
                 "AD8213" => 2,
@@ -169,6 +172,7 @@ fn check_libraries<const N: usize>(
 // plastic DIP and LM6321H metal can have different supply and signal pads.
 fn connected_pads(name: &str, unit: u16) -> &'static [&'static [&'static str]] {
     match (name, unit) {
+        ("ATSAMA5D21" | "SAMA7D65-4HB", _) => sama::bonds(name, unit),
         ("AT89x51xxA", 1) => &[&["16", "17"]],
         ("BM78SPPS5MC2" | "BM78SPPS5NC2", 1) => &[&["1", "2", "3", "31", "32", "33"]],
         ("Microchip_BM83", 1) => &[&["16", "50", "56", "57"]],
@@ -449,11 +453,25 @@ fn check_rf_functions(cases: &[Case]) -> Result<(), String> {
 }
 
 fn check_functions(library: &str, cases: &[Case]) -> Result<(), String> {
+    let cases: Vec<_> = cases
+        .iter()
+        .map(|&(name, choices)| (name, 1, choices))
+        .collect();
+    check_unit_functions(library, &cases)
+}
+
+type UnitCase = (
+    &'static str,
+    u16,
+    &'static [(&'static str, &'static str, &'static str)],
+);
+
+fn check_unit_functions(library: &str, cases: &[UnitCase]) -> Result<(), String> {
     let f = Fixture::new()?;
     let path = Path::new(env!("CARGO_MANIFEST_DIR"))
         .join(format!("../../../libraries/kicad/{library}.kicad_sym"));
     let items = files::load(&path, None)?;
-    for &(name, choices) in cases {
+    for &(name, unit, choices) in cases {
         let item = items.iter().find(|v| v.name == name).ok_or(name)?;
         let Asset::Symbol(component) = &item.asset else {
             return Err(name.to_owned());
@@ -464,7 +482,7 @@ fn check_functions(library: &str, cases: &[Case]) -> Result<(), String> {
                 let p = component
                     .pins
                     .iter()
-                    .find(|p| p.style == style && p.number == n)
+                    .find(|p| p.style == style && (p.unit == 0 || p.unit == unit) && p.number == n)
                     .ok_or(name)?;
                 assert!(p.name_size_nm > 0);
                 let idx = p
@@ -474,7 +492,7 @@ fn check_functions(library: &str, cases: &[Case]) -> Result<(), String> {
                     .ok_or(label)?;
                 selected.push((n.to_owned(), u16::try_from(idx).map_err(|_| label)?));
             }
-            let entry = configured_placement(item, 1, style, &selected)?;
+            let entry = configured_placement(item, unit, style, &selected)?;
             let mut editor = crate::Editor::default();
             let state = editor.place_model(&entry, Point::new(100, 100))?;
             let part = &state.parts[0];
@@ -492,7 +510,7 @@ fn check_functions(library: &str, cases: &[Case]) -> Result<(), String> {
                 &f,
                 &mut editor,
                 part,
-                connected_pads(name, 1),
+                connected_pads(name, unit),
                 nc + reserved_pads(name),
             )?;
         }

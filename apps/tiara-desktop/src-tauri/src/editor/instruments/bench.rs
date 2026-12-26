@@ -21,6 +21,7 @@ pub(super) struct Panel {
     settings: Settings,
     held: bool,
     reading: tiara_instrument_multimeter::Reading,
+    statistics: Option<tiara_instrument_multimeter::Statistics>,
 }
 
 impl Bench {
@@ -28,6 +29,7 @@ impl Bench {
     pub(super) fn panel(&self) -> Panel {
         Panel {
             settings: self.settings,
+            statistics: self.meter.as_ref().map(Meter::statistics),
             held: self.meter.as_ref().is_some_and(Meter::is_held),
             reading: self
                 .meter
@@ -230,5 +232,26 @@ impl Editor {
             .map(|i| start + u64::from(i) * step)
             .collect();
         self.prepare_instrument_batch(session, &ticks)
+    }
+}
+
+#[cfg(feature = "desktop")]
+impl Editor {
+    pub(super) fn control_meter_statistics(
+        &mut self,
+        session: InstrumentSession,
+        id: InstrumentId,
+        control: tiara_instrument_multimeter::StatisticsControl,
+    ) -> Result<(), String> {
+        let rack = self.rack(session)?;
+        let meter = rack
+            .devices
+            .get_mut(&id)
+            .and_then(|d| d.bench.as_mut()?.meter.as_mut())
+            .ok_or("Connect a bench multimeter before changing statistics")?;
+        meter.control_statistics(control);
+        rack.cancel()?;
+        self.instrument_revision = self.instrument_revision.wrapping_add(1);
+        Ok(())
     }
 }

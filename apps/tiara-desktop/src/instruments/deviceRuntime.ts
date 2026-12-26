@@ -11,6 +11,7 @@ export class DeviceRuntime
 {
   readonly key = Symbol("schematic instrument");
   readonly log = new Recording();
+  meterReferences?: import("./meterMath").References;
   characteristics?: import("./characteristics").CharacteristicSession;
   recording = false;
   view: View = { state: "disconnected" };

@@ -11,6 +11,8 @@ import type { MultimeterSettings } from "./preferenceTypes";
 import { VoltageInput } from "./VoltageInput";
 import { CurveTracer, useCharacteristicSession } from "./CurveTracer";
 import type { Channel } from "./types";
+import { MeterMath } from "./MeterMathControls";
+import { resetReferences, type References } from "./meterMath";
 import "./multimeter.css";
 
 type Preferences = Extract<ReturnType<typeof useInstrumentPreferences<"multimeter">>, { settings: MultimeterSettings }>;
@@ -57,8 +59,17 @@ function Panel({ sheet, prefs, add }: { sheet: Snapshot; prefs: Preferences; add
   const [tracing, showTracer] = useState(false);
   const session = useCharacteristicSession();
   const { mode } = settings;
+  const runtime = useUnit()?.runtime;
+  const [refs, setRefs] = useState(() => runtime?.meterReferences?.mode === mode
+    ? runtime.meterReferences : resetReferences(mode));
+  function revise(next: References)
+  {
+    if (runtime) { runtime.meterReferences = next; }
+    setRefs(next);
+  }
   function change(next: MultimeterSettings)
   {
+    if (next.mode !== mode) { revise(resetReferences(next.mode)); }
     configure(next);
     prefs.save(() => next);
   }
@@ -72,7 +83,7 @@ function Panel({ sheet, prefs, add }: { sheet: Snapshot; prefs: Preferences; add
   if (tracing) { return <CurveTracer session={session} back={() => showTracer(false)} />; }
   return <>
     {paused ? <div className="vi-screen"><Indicator state="stopped" /><output>—</output></div> :
-      <Live channels={channels} settings={settings} circuit={circuit} onHeld={hold} retry={() => refresh(retry + 1)} />}
+      <Live refs={refs} revise={revise} channels={channels} settings={settings} circuit={circuit} onHeld={hold} retry={() => refresh(retry + 1)} />}
     <div className="dmm-keys">
       {(Object.keys(modes) as Mode[]).map(next =>
         <PanelKey key={next} pressed={mode === next} disabled={held} onPress={() =>
@@ -133,12 +144,13 @@ function Panel({ sheet, prefs, add }: { sheet: Snapshot; prefs: Preferences; add
 // Manual DC bands allow 20% headroom except the highest. Keep the actual reading visible.
 const dcLimits = { "200mV": 0.24, "2V": 2.4, "20V": 24, "200V": 240, "1000V": 1000 };
 
-function Live({ channels, settings, circuit, onHeld, retry }: {
+function Live({ channels, settings, circuit, onHeld, retry, refs, revise }: {
+  refs: References; revise: (next: References) => void;
   channels: Channel[]; settings: MultimeterSettings; circuit: string; onHeld: (held: boolean) => void; retry: () => void;
 })
 {
   const [error, report] = useState("");
-  const { view, hold } = useControlledInstrument({ mode: { type: settings.mode === "resistance" ? "impedance" : "waveform" },
+  const { view, hold, statistics } = useControlledInstrument({ mode: { type: settings.mode === "resistance" ? "impedance" : "waveform" },
     meter: { initial: settings, circuit }, channels, frames: 1, stepPs: 1 });
   const meter = view.state === "live" ? view.device.meter : undefined;
   useEffect(() => onHeld(!!meter?.held), [onHeld, meter?.held]);
@@ -163,6 +175,13 @@ function Live({ channels, settings, circuit, onHeld, retry }: {
       <output>{reading?.type === "value" ? readingText(reading.value, reading.unit) :
         reading?.type === "open" || !channels.length ? "Open" : "—"}</output>
     </div>
+    <MeterMath refs={refs} change={revise} held={!!meter?.held}
+      statistics={meter?.statistics} control={async action =>
+      {
+        try { await statistics(action); report(""); }
+        catch (why) { report(why instanceof Error ? why.message : String(why)); }
+      }}
+      reading={channels.length && meter?.settings.mode === settings.mode ? reading : undefined} />
     {error && <span role="alert">{error}</span>}
   </>;
 }

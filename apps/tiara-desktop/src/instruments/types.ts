@@ -48,7 +48,9 @@ export type Port =
   | { type: "impedance"; leads: [Terminal | null, Terminal | null]; frequencyHz: number | null };
 
 export interface Channel { number: number; port: Port }
+export type StatisticsControl = "pause" | "resume" | "clear";
 export interface BenchMeter {
+  statistics?: { count: number; minimum: number; maximum: number; average: number; paused: boolean } | null;
   settings: MultimeterSettings;
   held: boolean;
   reading: { type: "open" | "waiting" } | { type: "value"; value: number; unit: "V" | "A" | "Ω" };
@@ -110,6 +112,7 @@ export type Action =
   | { type: "acquire"; target: Target; instance: string }
   | { type: "update"; target: Target; instance: string; channels: Channel[] }
   | { type: "lcr"; target: Target; instance: string; channel: number; control: LcrControl }
+  | { type: "meterStatistics"; target: Target; instance: string; control: StatisticsControl }
   | { type: "hold"; target: Target; instance: string; channel: number; hold: boolean }
   | { type: "remove"; target: Target; instance: string }
   | { type: "read"; target: Target; ticks: number[] };

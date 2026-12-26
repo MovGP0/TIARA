@@ -1,3 +1,4 @@
+import type { StatisticsControl } from "./types";
 import type { Action, Channel, Device, Frame, InstrumentPort, Mode, Settings, Status, Target, View } from "./types";
 
 import type { LcrControl, LcrPanel } from "./lcrTypes";
@@ -13,6 +14,7 @@ type KeyAction =
   | { generator: GeneratorControl; resolve: (value: Generator) => void }
   | { scope: ScopeControl; resolve: (value: Scope) => void }
   | { control: LcrControl; resolve: (value: LcrPanel) => void }
+  | { statistics: StatisticsControl; resolve: () => void }
   | { hold: boolean; resolve: () => void };
 type KeyPress = KeyAction & { key: symbol; panel: Panel; channel: number; reject: (error: unknown) => void };
 
@@ -123,6 +125,11 @@ export class InstrumentStream
     return new Promise((resolve, reject) => this.enqueue(key, channel, { control, resolve }, reject));
   }
 
+  statistics(key: symbol, statistics: StatisticsControl): Promise<void>
+  {
+    return new Promise((resolve, reject) => this.enqueue(key, 1, { statistics, resolve }, reject));
+  }
+
   hold(key: symbol, channel: number, hold: boolean): Promise<void>
   {
     return new Promise((resolve, reject) => this.enqueue(key, channel, { hold, resolve }, reject));
@@ -164,6 +171,17 @@ export class InstrumentStream
     {
       if (!this.status || !bound || panel !== this.panels.get(key)) { throw new Error("Meter disconnected."); }
       const { instance } = bound;
+      if ("statistics" in press)
+      {
+        const { status } = await this.command({ type: "meterStatistics", target: target(this.status), instance,
+          control: press.statistics });
+        if (!status.devices.find(item => item.instance === instance)?.meter?.statistics || panel !== this.panels.get(key))
+        {
+          throw new Error("Cannot change statistics on this meter.");
+        }
+        press.resolve();
+        return;
+      }
       if ("bench" in press)
       {
         const type = panel.settings.bench?.device;

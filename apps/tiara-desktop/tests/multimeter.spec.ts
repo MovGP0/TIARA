@@ -6,7 +6,7 @@ import type { Action, BenchMeter, Channel, Status } from "../src/instruments/typ
 import type { MultimeterSettings, PreferenceAction } from "../src/instruments/preferenceTypes";
 import { mockTauri } from "./fixtures/tauri";
 
-function read(settings: MultimeterSettings, channels: Channel[], volts: number): BenchMeter["reading"]
+function read(settings: MultimeterSettings, channels: Channel[], volts: number, ohms: number): BenchMeter["reading"]
 {
   const port = channels[0]?.port;
   if (!port) { return { type: "open" }; }
@@ -15,7 +15,7 @@ function read(settings: MultimeterSettings, channels: Channel[], volts: number):
     return { type: "value", value: settings.mode === "dcAmperes" ? -0.02 : 0.0012, unit: "A" };
   }
   if (port.type !== "voltage") { throw new Error("Missing tester leads"); }
-  if (settings.mode === "resistance") { return { type: "value", value: 3000, unit: "Ω" }; }
+  if (settings.mode === "resistance") { return { type: "value", value: ohms, unit: "Ω" }; }
   if (settings.mode === "acVolts") { return { type: "value", value: 0.5 / Math.SQRT2, unit: "V" }; }
   return { type: "value", value: port.leads[0].type === "ground" ? -volts : volts, unit: "V" };
 }
@@ -26,6 +26,7 @@ async function open(page: Page)
   const calls: Action[] = [];
   const bindings = new Map<string, Channel[]>();
   let volts = 0.75;
+  let ohms = 3000;
   let next = 0;
   const status: Status = { owner: "RC:[]", devices: [], session: null, revision: "0", lastPs: null,
     ready: false, mode: null, ports: ["voltage", "current"], maxFrames: 2000, maxReadings: 8000 };
@@ -62,10 +63,19 @@ async function open(page: Page)
         expect(status.mode?.type).toBe(action.settings.mode === "resistance" ? "impedance" : "waveform");
         bindings.set(instance, action.channels);
         status.devices = [...status.devices.filter(item => item.instance !== instance), {
-          instance, meter: { settings: action.settings, held: false, reading: { type: action.channels.length ? "waiting" : "open" } },
+          instance, meter: { settings: action.settings, held: false,
+            statistics: { paused: false, count: 0, minimum: 0, average: 0, maximum: 0 }, reading: { type: action.channels.length ? "waiting" : "open" } },
           channels: action.channels.map(c => ({ number: c.number,
             kind: action.settings.mode === "resistance" ? "impedance" : c.port.type, frequencyHz: null, units: [] })),
         }];
+        break;
+      }
+      case "meterStatistics":
+      {
+        const stats = status.devices.find(d => d.instance === action.instance)?.meter?.statistics;
+        if (!stats) { throw new Error("Missing statistics"); }
+        if (action.control === "clear") { stats.count = 0; }
+        else { stats.paused = action.control === "pause"; }
         break;
       }
       case "hold":
@@ -78,7 +88,15 @@ async function open(page: Page)
       case "acquire":
         for (const { instance, meter } of status.devices)
         {
-          if (meter && !meter.held) { meter.reading = read(meter.settings, bindings.get(instance)!, volts); }
+          if (!meter || meter.held) { continue; }
+          const reading = meter.reading = read(meter.settings, bindings.get(instance)!, volts, ohms);
+          const stats = meter.statistics;
+          if (stats && !stats.paused && reading.type === "value")
+          {
+            stats.minimum = stats.count ? Math.min(stats.minimum, reading.value) : reading.value;
+            stats.maximum = stats.count ? Math.max(stats.maximum, reading.value) : reading.value;
+            stats.average += (reading.value - stats.average) / ++stats.count;
+          }
         }
         break;
       case "remove": status.devices = status.devices.filter(d => d.instance !== action.instance); break;
@@ -127,7 +145,7 @@ async function open(page: Page)
   const connect = (slot = 1) => panel(slot).getByLabel("HI", { exact: true }).selectOption({ label: "R1 · 1" });
   const reading = (slot = 1) => panel(slot).locator("output");
   await expect(reading()).toHaveText("Open");
-  return { calls, panel, launch, button, connect, reading, update: (value: number) => { volts = value; } };
+  return { resistance: (value: number) => { ohms = value; }, calls, panel, launch, button, connect, reading, update: (value: number) => { volts = value; } };
 }
 
 test("independent leads, automatic SI prefixes and Hold on two bench meters", async ({ page }, info) =>
@@ -313,4 +331,133 @@ test("trace diode and transistor families with signed port bias, temperature ove
   await expect(plot).toBeVisible();
   await page.setViewportSize({ width: 390, height: 760 });
   expect(await meter.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+});
+
+test("REL captures two-wire lead loss, keeps signed differences and clears on mode changes", async ({ page }, info) =>
+{
+  const { button, connect, panel, reading, resistance } = await open(page);
+  const math = panel(1).getByRole("combobox", { name: "Math", exact: true });
+  const result = panel(1).getByLabel("Math reading");
+  await button("Ω").click();
+  await math.selectOption("relative");
+  await expect(button("Capture")).toBeDisabled();
+  await expect(result).toHaveText("REL —");
+  resistance(0.25);
+  await connect();
+  await expect(reading()).toHaveText("250 mΩ");
+  await button("Capture").click();
+  await expect(result).toHaveText("REL 0 Ω");
+  resistance(100.25);
+  await expect(result).toHaveText("REL 100 Ω");
+  await expect(reading()).toHaveText("100.25 Ω");
+  await panel(1).screenshot({ path: info.outputPath("relative.png") });
+  await button("Hold").click();
+  await expect(button("Clear")).toBeDisabled();
+  resistance(0.125);
+  await expect(result).toHaveText("REL 100 Ω");
+  await button("Hold").click();
+  await expect(result).toHaveText("REL -125 mΩ");
+  await panel(1).getByLabel("Reference (Ω)").fill("0.5");
+  await expect(result).toHaveText("REL -375 mΩ");
+  await panel(1).getByLabel("HI", { exact: true }).selectOption("");
+  await expect(result).toHaveText("REL —");
+  await button("Clear").click();
+  await expect(math).toHaveValue("off");
+  await math.selectOption("relative");
+  await expect(panel(1).getByLabel("Reference (Ω)")).toHaveValue("");
+  await button("DCV").click();
+  await expect(math).toHaveValue("off");
+  await connect();
+  await math.selectOption("relative");
+  await button("Capture").click();
+  await button("+ Meter").click();
+  await expect(panel(2).getByRole("combobox", { name: "Math", exact: true })).toHaveValue("off");
+  await expect(result).toHaveText("REL 0 V");
+});
+
+test("dBm and dB use measured voltage without sending references to the circuit", async ({ page }, info) =>
+{
+  const { button, connect, panel, reading, update, calls } = await open(page);
+  const math = panel(1).getByRole("combobox", { name: "Math", exact: true });
+  const result = panel(1).getByLabel("Math reading");
+  const impedance = panel(1).getByLabel("Reference (Ω)");
+  const reference = panel(1).getByLabel("Reference (dBm)");
+  update(1);
+  await connect();
+  await expect(reading()).toHaveText("1 V");
+  const start = calls.length;
+  await math.selectOption("dBm");
+  await expect(result).toHaveText("0 dBm");
+  update(-2);
+  await expect(result).toHaveText("6.0206 dBm");
+  await panel(1).screenshot({ path: info.outputPath("dbm.png") });
+  await math.selectOption("dB");
+  await reference.fill("3");
+  await expect(result).toHaveText("3.0206 dB");
+  await panel(1).screenshot({ path: info.outputPath("db.png") });
+  await impedance.fill("1.99");
+  await expect(panel(1).getByRole("alert")).toContainText("2–8000");
+  await impedance.fill("8001");
+  await expect(result).toHaveText("—");
+  await impedance.fill("8000");
+  await reference.fill("-121");
+  await expect(panel(1).getByRole("alert")).toContainText("120");
+  await reference.fill("120");
+  await expect(result).toHaveText("-123.0103 dB");
+  await impedance.fill("2");
+  await reference.fill("-120");
+  await expect(result).toHaveText("153.0103 dB");
+  update(0);
+  await expect(result).toHaveText("−∞ dB");
+  expect(calls.slice(start).filter(a => ["addMeter", "meter", "remove"].includes(a.type))).toEqual([]);
+  await button("ACV").click();
+  await expect(math).toHaveValue("off");
+  await math.selectOption("dBm");
+  await expect(result).toHaveText("-9.0309 dBm");
+  await button("DCI").click();
+  await expect(math.locator("option")).toHaveCount(4);
+});
+
+test("meter statistics pause independently and pass/fail includes both endpoints", async ({ page }, info) =>
+{
+  const { button, connect, panel, reading, update } = await open(page);
+  const math = panel(1).getByRole("combobox", { name: "Math", exact: true });
+  const result = panel(1).getByLabel("Limit result");
+  const count = panel(1).getByLabel("Sample count");
+  await connect();
+  await expect(reading()).toHaveText("750 mV");
+  await math.selectOption("statistics");
+  await expect(panel(1).locator("dd")).toHaveText(["750 mV", "750 mV", "750 mV"]);
+  await button("Pause").click();
+  await expect(button("Resume")).toBeVisible();
+  const previous = await count.textContent();
+  update(-1);
+  await expect(reading()).toHaveText("-1 V");
+  expect(await count.textContent()).toBe(previous);
+  await button("Clear").click();
+  await expect(count).toHaveText("0 samples");
+  await expect(panel(1).locator("dd")).toHaveText(["—", "—", "—"]);
+  await button("Resume").click();
+  await expect(panel(1).locator("dd")).toHaveText(["-1 V", "-1 V", "-1 V"]);
+  update(2);
+  await expect(panel(1).locator("dd").last()).toHaveText("2 V");
+  await panel(1).screenshot({ path: info.outputPath("statistics.png") });
+  await math.selectOption("limits");
+  const low = panel(1).getByLabel("Lower (V)");
+  const high = panel(1).getByLabel("Upper (V)");
+  await low.fill("3");
+  await high.fill("2");
+  await expect(result).toHaveText("Invalid");
+  await low.fill("-1");
+  await expect(result).toHaveText("Pass");
+  await panel(1).screenshot({ path: info.outputPath("limits.png") });
+  update(-1);
+  await expect(reading()).toHaveText("-1 V");
+  await expect(result).toHaveText("Pass");
+  update(-1.001);
+  await expect(result).toHaveText("Below");
+  update(2.001);
+  await expect(result).toHaveText("Above");
+  await panel(1).getByLabel("HI", { exact: true }).selectOption("");
+  await expect(result).toHaveText("—");
 });

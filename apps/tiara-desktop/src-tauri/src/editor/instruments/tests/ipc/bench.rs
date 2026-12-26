@@ -208,3 +208,38 @@ fn ipc_multimeter_characteristics_are_signed_and_isolated_from_live_acquisition(
     assert!(run(&request).is_err());
     Ok(())
 }
+
+#[test]
+fn ipc_multimeter_counts_samples_once_and_pauses_each_register_separately() -> Result<(), String> {
+    let mut workspace = Workspace::default();
+    workspace.new_document(true);
+    let mut terminal = voltage(output(workspace.active_mut())?);
+    terminal["number"] = json!(1);
+    let (client, initial) = start(workspace, "waveform")?;
+    let first = add(&client, &initial, &json!([terminal]), "dcVolts")?;
+    let second = add(&client, &first, &json!([terminal]), "dcVolts")?;
+    let id = &first["added"];
+    let command = |current: &Value, control: &str| {
+        client.send(&json!({
+            "type":"meterStatistics","target":target(current),"instance":id,"control":control
+        }))
+    };
+    let counts = |current: &Value, a: u32, b: u32| {
+        let devices = &current["status"]["devices"];
+        assert_eq!(devices[0]["meter"]["statistics"]["count"], a);
+        assert_eq!(devices[1]["meter"]["statistics"]["count"], b);
+    };
+    let one = acquire(&client, &second, id)?;
+    counts(&one, 1, 1);
+    let paused = command(&one, "pause")?;
+    counts(&paused, 1, 1);
+    assert!(command(&one, "clear").is_err());
+    let two = acquire(&client, &paused, id)?;
+    counts(&two, 1, 2);
+    let clear = command(&two, "clear")?;
+    counts(&clear, 0, 2);
+    let resume = command(&clear, "resume")?;
+    let three = acquire(&client, &resume, id)?;
+    counts(&three, 1, 3);
+    Ok(())
+}

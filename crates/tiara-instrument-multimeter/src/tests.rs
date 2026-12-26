@@ -293,3 +293,39 @@ fn high_impedance_preference_is_only_active_on_connected_realistic_dc_voltage() 
     );
     Ok(())
 }
+
+#[test]
+fn statistics_track_completed_readings_only_and_ignore_invalid_and_held_samples()
+-> Result<(), String> {
+    let mut meter = Meter::new(port(1, leads("a", "0"))?, Settings::default())?;
+    let independent = Meter::new(port(2, leads("a", "0"))?, Settings::default())?;
+    for (tick, voltage) in [(0, -2.), (1, 4.), (2, 1.)] {
+        let published = meter.publish(tick, voltage)?;
+        assert_eq!(meter.reading(), published);
+    }
+    assert!(meter.publish(3, f64::NAN).is_err());
+    meter.set_hold(true);
+    meter.publish(4, 25.)?;
+    meter.set_hold(false);
+    meter.control_statistics(StatisticsControl::Pause);
+    meter.publish(5, 15.)?;
+    let stats = meter.statistics();
+    assert_eq!(stats.count, 3);
+    assert!((stats.average - 1.).abs() < 1e-14);
+    assert!((stats.minimum + 2.).abs() < 1e-14);
+    assert!((stats.maximum - 4.).abs() < 1e-14);
+    assert_eq!(independent.statistics().count, 0);
+    meter.control_statistics(StatisticsControl::Clear);
+    assert!(meter.statistics().paused);
+    assert_eq!(meter.statistics().count, 0);
+    meter.control_statistics(StatisticsControl::Resume);
+    meter.publish(6, f64::MAX)?;
+    meter.publish(7, -f64::MAX)?;
+    assert!(meter.statistics().average.abs() < f64::EPSILON);
+    meter.configure(Settings {
+        mode: Mode::AcVolts,
+        ..Settings::default()
+    })?;
+    assert_eq!(meter.statistics().count, 0);
+    Ok(())
+}

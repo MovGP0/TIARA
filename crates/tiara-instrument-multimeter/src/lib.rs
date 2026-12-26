@@ -6,6 +6,9 @@
 //! bandwidth. The host chooses SI prefixes from the unrounded reading.
 
 pub mod characteristics;
+mod statistics;
+
+pub use statistics::{Statistics, StatisticsControl};
 
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
@@ -102,6 +105,7 @@ pub struct Meter {
     latest: Reading,
     held: Option<Reading>,
     last_ps: Option<u64>,
+    statistics: Statistics,
 }
 
 impl Meter {
@@ -116,6 +120,7 @@ impl Meter {
             latest: Reading::Waiting,
             held: None,
             last_ps: None,
+            statistics: Statistics::EMPTY,
         };
         meter.reset();
         Ok(meter)
@@ -162,6 +167,7 @@ impl Meter {
 
     const fn clear_display(&mut self) {
         self.held = None;
+        self.statistics = Statistics::EMPTY;
         self.latest = if self.disconnected() {
             Reading::Open
         } else {
@@ -263,7 +269,7 @@ impl Meter {
                 };
             }
         }
-        Ok(self.reading())
+        Ok(self.completed_reading())
     }
 
     fn check_time(&self, at_ps: u64) -> Result<(), String> {
@@ -282,7 +288,7 @@ impl Meter {
             unit: self.settings.mode.unit(),
         };
         self.last_ps = Some(at_ps);
-        Ok(self.reading())
+        Ok(self.completed_reading())
     }
 
     /// # Errors

@@ -1,5 +1,6 @@
 use super::super::super::configured_placement;
 mod analog;
+mod at89;
 mod avr_dx;
 mod cellular;
 mod connectors;
@@ -159,6 +160,7 @@ fn check_libraries<const N: usize>(
 // plastic DIP and LM6321H metal can have different supply and signal pads.
 fn connected_pads(name: &str, unit: u16) -> &'static [&'static [&'static str]] {
     match (name, unit) {
+        ("AT89x51xxA", 1) => &[&["16", "17"]],
         ("BM78SPPS5MC2" | "BM78SPPS5NC2", 1) => &[&["1", "2", "3", "31", "32", "33"]],
         ("Microchip_BM83", 1) => &[&["16", "50", "56", "57"]],
         ("L70-R" | "SIM28ML", 1) => &[&["1", "10", "12"]],

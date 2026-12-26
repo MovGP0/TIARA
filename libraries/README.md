@@ -1413,3 +1413,9 @@ All 50 `MCU_Microchip_AVR_Dx` entries offer Standard and IEC 60617 views. PF6 is
 
 - The [DA family](https://ww1.microchip.com/downloads/en/DeviceDoc/AVR32DA28-32-48-Data-Sheet-40002228B.pdf#page=2) offers touch sensing. The [DB family](https://ww1.microchip.com/downloads/en/DeviceDoc/AVR32DB28-32-48-DataSheet-DS40002301A.pdf#page=2) has two or three op amps and a separate VDDIO2 supply for PORTC.
 - Pin choices were checked using the [Microchip AVR-Dx device pack](https://packs.download.microchip.com/) version 2.8.343 and the family datasheets. The pack lists TCB4 on PC6 for the AVR32DA48. Its TCBROUTEA register only supports TCB0 through TCB3. The TCB4 output is available on 64-pin devices.
+
+### Microchip 8051
+
+All 15 entries in `MCU_Microchip_8051` offer Standard and IEC 60617 views. On the [AT89C2051](https://ww1.microchip.com/downloads/en/DeviceDoc/doc0368.pdf#page=3) and [AT89C4051](https://ww1.microchip.com/downloads/en/DeviceDoc/doc1001.pdf#page=3), P1.0 and P1.1 double as comparator inputs. These pins require external pull-ups when used as digital I/O. The [AT89S2051 and S4051](https://ww1.microchip.com/downloads/en/DeviceDoc/doc3390.pdf#page=3) also support serial programming and a PWM output on P3.5.
+
+The three `AT89x51xx` keys follow the [AT89S51 pinout](https://ww1.microchip.com/downloads/en/DeviceDoc/doc2487.pdf#page=2). During programming the device receives MOSI and SCK and drives MISO. The external bus drives the read and write strobes. RST accepts an active-high reset and can drive high after a watchdog timeout. XTAL2 is the oscillator output.

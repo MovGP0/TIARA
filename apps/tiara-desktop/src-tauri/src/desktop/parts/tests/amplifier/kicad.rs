@@ -16,6 +16,7 @@ mod proximity;
 mod radio;
 mod rf_ic;
 mod sensors;
+mod temperature;
 mod touch;
 mod transceivers;
 mod transistors;
@@ -245,6 +246,7 @@ fn library_bonds(name: &str) -> &'static [&'static [&'static str]] {
         .or_else(|| magnetic::bonds(name))
         .or_else(|| optical::bonds(name))
         .or_else(|| current_amplifiers::bonds(name))
+        .or_else(|| temperature::bonds(name))
         .or_else(|| motion::bonds(name))
         .or_else(|| pressure::bonds(name))
         .or_else(|| touch::bonds(name))

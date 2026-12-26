@@ -424,6 +424,130 @@ fn native_noise_document(relative: &str) -> Document {
     tiara_circuit::schematic_file::read_with_symbols(&path, &mut meter_fixture::symbols()).unwrap()
 }
 
+// Edit only the temperature fields of the owned revision 0x44 RC fixture.
+// The untouched capacitor is 220 nF and the nominal resistor is 2200 ohms.
+fn heated_rc(absolute: bool, values: [f64; 4]) -> Sheet {
+    let mut bytes =
+        include_bytes!(concat!(env!("TIARA_TEST_FIXTURES"), "/meters/phasors.tsc")).to_vec();
+    let header = [0x0a, 2, 0x44, 0, 187, 0, 0, 0];
+    let start = bytes
+        .windows(header.len())
+        .position(|v| v == header)
+        .unwrap();
+    let end = start + header.len() + 187;
+    // Five scalar fields (temperature, TC1, TC2, TCE and rating), then fault.
+    let offset = end - 2 - 5 * 13;
+    bytes[offset - 1] = u8::from(absolute);
+    let mut replacement = Vec::new();
+    for (field, value) in values.into_iter().enumerate() {
+        let at = offset + field * 13;
+        assert_eq!(
+            &bytes[at..at + 13],
+            &[0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, b'0', 0]
+        );
+        let text = value.to_string();
+        replacement.push(0);
+        replacement.extend(value.to_le_bytes());
+        replacement.extend(u16::try_from(text.len() + 1).unwrap().to_le_bytes());
+        replacement.extend(text.bytes());
+        replacement.push(0);
+    }
+    let size = u32::try_from(187 - 4 * 13 + replacement.len()).unwrap();
+    bytes[start + 4..start + 8].copy_from_slice(&size.to_le_bytes());
+    bytes.splice(offset..offset + 4 * 13, replacement);
+    let document = tiara_circuit::schematic_file::read_bytes_with_symbols(
+        &bytes,
+        &mut meter_fixture::symbols(),
+    )
+    .unwrap();
+    Sheet::holding(document)
+}
+
+#[test]
+fn native_passive_temperature_sets_ac_gain_and_johnson_noise() -> Result<(), String> {
+    use tiara_circuit::schematic_file::{
+        NativeAnalysisParameterRecord, analysis_parameters, set_analysis_parameters,
+    };
+    for absolute in [false, true] {
+        for tce in [0., 0.25] {
+            let mut sheet = heated_rc(absolute, [12., 0.002, 0.00001, tce]);
+            let defaults = NativeAnalysisParameterRecord::default();
+            let mut params = analysis_parameters(sheet.document(), &defaults)?;
+            for ambient in [-15_f64, 77., -15.] {
+                params.configuration[..8].copy_from_slice(&ambient.to_le_bytes());
+                set_analysis_parameters(&mut sheet, params.clone(), &defaults)?;
+                let celsius = if absolute { 12. } else { ambient + 12. };
+                let delta = celsius - 27.;
+                let factor = if tce == 0. {
+                    1. + delta / 500. + delta * delta / 100_000.
+                } else {
+                    (1.01_f64.ln() * delta / 4.).exp()
+                };
+                let resistance = 2200. * factor;
+                let voltage_noise = (4.0 * 1.380_649e-23 * (celsius + 273.15) * resistance).sqrt();
+                let prepared = PreparedNoise::from_schematic(sheet.document(), &settings())?;
+                let (engine, spectra) = prepared.run()?;
+                assert_eq!(engine, NoiseEngine::BuiltIn);
+                let vc = spectra.channels.iter().find(|c| c.name == "VC").unwrap();
+                let cap = prepared
+                    .deck
+                    .lines
+                    .iter()
+                    .find(|line| line.starts_with("C1 "))
+                    .unwrap();
+                let output = cap
+                    .split_whitespace()
+                    .skip(1)
+                    .take(2)
+                    .find(|node| *node != "0")
+                    .unwrap();
+                let ac = crate::ac_solver::ac_sweep_at(&prepared.deck, &spectra.frequencies)
+                    .map_err(|why| why.to_string())?;
+                let amplitudes = ac.column(&format!("V({output})")).unwrap();
+                for (i, &hz) in spectra.frequencies.iter().enumerate() {
+                    let gain = 1.0 / (std::f64::consts::TAU * hz * resistance * 220e-9).hypot(1.);
+                    assert!((amplitudes[i] / gain - 1.).abs() < 1e-10);
+                    assert!((vc.output_density[i] / (voltage_noise * gain) - 1.).abs() < 1e-10);
+                    assert!((vc.input_density[i].unwrap() / voltage_noise - 1.).abs() < 1e-10);
+                }
+            }
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn native_passive_temperatures_contribute_independent_noise_in_one_divider() -> Result<(), String> {
+    let mut deck = divider(&[]);
+    deck.lines[1].push_str(" TEMP=-55");
+    deck.lines[2] = "R2 out 0 3k TEMP=127".into();
+    let prepared = PreparedNoise::from_netlist(deck, None, vec![output("out")], &settings())?;
+    let (engine, spectra) = prepared.run()?;
+    assert_eq!(engine, NoiseEngine::BuiltIn);
+    // Independent series voltage noise sources reach the tap with weights
+    // 3/4 and 1/4. Sum their powers, then convert to amplitude density.
+    let cold = 218.15_f64 * 1000. * 0.75_f64.powi(2);
+    let hot = 400.15_f64 * 3000. * 0.25_f64.powi(2);
+    let expected = (4. * 1.380_649e-23 * (cold + hot)).sqrt();
+    let channel = &spectra.channels[0];
+    assert!((channel.output_density[0] / expected - 1.).abs() < 1e-10);
+    assert!((channel.input_density[0].unwrap() * 0.75 / expected - 1.).abs() < 1e-10);
+    Ok(())
+}
+
+#[test]
+fn native_passive_temperature_errors_name_the_part() {
+    for (values, message) in [
+        ([-273.15, 0., 0., 0.], "absolute zero"),
+        ([25., 0.5, 0., 0.], "finite and positive"),
+        ([150., 0., 0., 1000.], "finite and positive"),
+    ] {
+        let sheet = heated_rc(true, values);
+        let error = PreparedNoise::from_schematic(sheet.document(), &settings()).unwrap_err();
+        assert!(error.contains("R1") && error.contains(message), "{error}");
+    }
+}
+
 #[test]
 fn native_noise_uses_saved_generator_selection_and_balanced_outputs() -> Result<(), String> {
     let document = native_noise_document("meters/phasors.tsc");

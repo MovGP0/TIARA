@@ -250,6 +250,9 @@ pub fn check_run(document: &Document, native: bool, transient: bool) -> Result<(
             continue;
         }
         match index {
+            // Native passives resolve the saved ambient temperature while
+            // capturing the deck. Draft models still lack this mapping.
+            0 if native => continue,
             // TR maximum step, shunt conductance, optimization, audio and harmonic balance have separate consumers.
             22 | 26 | 27 | 29 | 33 | 34 | 44 => continue,
             15..=25 | 30..=32 | 43 if !transient => continue,

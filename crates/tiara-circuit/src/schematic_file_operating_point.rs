@@ -260,18 +260,25 @@ pub(super) fn encode_configuration(
     Ok(record)
 }
 
+pub(super) fn ambient(record: &NativeRecord) -> Result<f64, String> {
+    let (data, _) = configuration_payload(record)?;
+    let celsius =
+        numerical_value(data, 0).ok_or_else(|| malformed(record, "analysis parameters"))?;
+    if !celsius.is_finite() || celsius <= -273.15 {
+        return Err(format!(
+            "Saved Temperature of environment ({celsius} °C) must be finite and above absolute zero."
+        ));
+    }
+    Ok(celsius)
+}
+
 fn read_numerical_parameters(record: &NativeRecord) -> Result<Settings, String> {
+    ambient(record)?;
     let (data, _) = configuration_payload(record)?;
     let invalid = || malformed(record, "analysis parameters");
     // The parameter grid at FUN_01152760 and FUN_01153160 uses consecutive
     // binary64 slots. The older overlays do not store shunt or initial
     // conditions until those slots appear in the saved prefix.
-    let temperature = numerical_value(data, 0).ok_or_else(invalid)?;
-    if temperature.to_bits() != 27.0_f64.to_bits() {
-        return Err(format!(
-            "Saved Temperature of environment ({temperature} °C) is not supported for native DC."
-        ));
-    }
     let gmin_offset = match record.version {
         0x10..=0x12 => None,
         0x13 => Some(32),

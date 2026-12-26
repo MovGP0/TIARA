@@ -38,10 +38,8 @@ impl Passive {
 
     fn adjusted(&self, nominal: f64, celsius: f64) -> f64 {
         let delta = celsius - self.tnom;
-        let factor = self.tce.map_or_else(
-            || self.tc2.mul_add(delta, self.tc1).mul_add(delta, 1.),
-            |exponent| 1.01_f64.powf(exponent * delta),
-        );
+        let factor =
+            crate::spice_netlist::passive_temperature_factor(delta, self.tc1, self.tc2, self.tce);
         nominal * self.scale * factor
     }
 

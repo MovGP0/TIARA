@@ -20,6 +20,7 @@ pub(super) enum Excitation<'a> {
 }
 
 pub(super) struct Environment<'a> {
+    pub(super) ambient: f64,
     pub(super) excitation: Excitation<'a>,
     pub(super) bindings: &'a Bindings,
     pub(super) stepped: Option<&'a BTreeMap<Id, f64>>,
@@ -27,6 +28,15 @@ pub(super) struct Environment<'a> {
 }
 
 impl Environment<'_> {
+    fn passive_value(
+        &self,
+        part: &Part,
+        model: &crate::schematic_file::passives::Model,
+    ) -> Result<(f64, f64), String> {
+        let nominal = model.value_with(&part.value, self.bindings, self.nominal(part.id))?;
+        model.at_temperature(nominal, self.ambient, self.bindings)
+    }
+
     fn nominal(&self, id: Id) -> Option<f64> {
         self.stepped?.get(&id).copied()
     }
@@ -146,8 +156,8 @@ pub(super) fn append(
     let stepped = environment.nominal(part.id);
     match (kind, model) {
         ('R' | 'C' | 'L', NativeLinearModel::Passive(model)) => {
-            let value = model
-                .value_with(&part.value, environment.bindings, stepped)
+            let (value, celsius) = environment
+                .passive_value(part, model)
                 .map_err(|reason| fail(&reason))?;
             let losses =
                 Losses::new(part, model, environment.bindings).map_err(|why| fail(&why))?;
@@ -156,6 +166,11 @@ pub(super) fn append(
             // so the saved startup value keeps the terminal orientation.
             let start = losses.start(first);
             let mut line = format!("{name} {start} {second} {value:e}");
+            // R, L and C already include their value corrections. TEMP without
+            // TC fields preserves the physical temperature for Johnson noise.
+            if kind == 'R' {
+                line.push_str(&temperature_clause(celsius));
+            }
             if matches!(
                 environment.excitation,
                 Excitation::Saved(Some(Analysis::TransientConfigured {
@@ -172,7 +187,7 @@ pub(super) fn append(
                 write!(line, " IC={initial:e}").map_err(|why| fail(&why.to_string()))?;
             }
             lines.push(line);
-            losses.append(first, second, names, lines);
+            losses.append(first, second, celsius, names, lines);
         }
         ('R', NativeLinearModel::Speaker(model)) => {
             let resistance = model
@@ -271,6 +286,14 @@ fn append_multiplier(
     Ok(())
 }
 
+fn temperature_clause(celsius: f64) -> String {
+    if celsius.to_bits() == 27.0_f64.to_bits() {
+        String::new()
+    } else {
+        format!(" TEMP={celsius:e}")
+    }
+}
+
 impl Losses {
     fn new(
         part: &Part,
@@ -318,14 +341,21 @@ impl Losses {
         &self,
         first: &str,
         second: &str,
+        celsius: f64,
         names: &mut BTreeSet<String>,
         lines: &mut Vec<String>,
     ) {
         if let Some(LossResistor { name, ohms, .. }) = &self.parallel {
-            lines.push(format!("{name} {first} {second} {ohms:e}"));
+            lines.push(format!(
+                "{name} {first} {second} {ohms:e}{}",
+                temperature_clause(celsius)
+            ));
         }
         if let Some(LossResistor { name, node, ohms }) = &self.series {
-            lines.push(format!("{name} {first} {node} {ohms:e}"));
+            lines.push(format!(
+                "{name} {first} {node} {ohms:e}{}",
+                temperature_clause(celsius)
+            ));
         }
         names.extend(self.resistors().map(|resistor| resistor.name.clone()));
     }
@@ -823,7 +853,7 @@ mod tests {
         let mut names = BTreeSet::from(["C1".to_owned()]);
         assert!(losses.reserve("C1", &names).is_ok());
         let mut lines = Vec::new();
-        losses.append("3", "0", &mut names, &mut lines);
+        losses.append("3", "0", 27., &mut names, &mut lines);
         assert_eq!(
             lines,
             [
@@ -832,6 +862,9 @@ mod tests {
             ]
         );
         assert!(names.contains("R_TIARA_RPAR_7") && names.contains("R_TIARA_RSER_7"));
+        let mut hot = Vec::new();
+        losses.append("3", "0", 75., &mut BTreeSet::new(), &mut hot);
+        assert!(hot.iter().all(|line| line.ends_with(" TEMP=7.5e1")));
         // A second element with the same identity cannot reuse the names.
         assert!(losses.reserve("C2", &names).is_err());
     }

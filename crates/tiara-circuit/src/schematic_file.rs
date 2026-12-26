@@ -340,7 +340,18 @@ pub fn read_with_symbols(
     path: &Path,
     symbols: &mut crate::symbol_library::SymbolLibrary,
 ) -> Result<Document, Error> {
-    decode_with_symbols(&std::fs::read(path)?, Some(symbols))
+    read_bytes_with_symbols(&std::fs::read(path)?, symbols)
+}
+
+/// Read a native circuit from memory with the same pin mapping as [`read_with_symbols`].
+///
+/// # Errors
+/// Reports invalid or unsupported native records as [`read_with_symbols`] does.
+pub fn read_bytes_with_symbols(
+    source: &[u8],
+    symbols: &mut crate::symbol_library::SymbolLibrary,
+) -> Result<Document, Error> {
+    decode_with_symbols(source, Some(symbols))
 }
 
 /// Checks the saved TSC mode and circuit parameters for a single DC operating point.
@@ -399,6 +410,15 @@ fn current_analysis_parameter_record(document: &Document) -> Result<Option<&Nati
         operating_point::ANALYSIS_PARAMETERS_TAG,
         "analysis parameter",
     )
+}
+
+/// Read the live parameter slot so a pending edit changes every compiled
+/// passive, without requiring the user to save and reopen the circuit.
+pub(crate) fn ambient_temperature(document: &Document) -> Result<f64, String> {
+    if document.native_source().is_none() {
+        return Ok(27.);
+    }
+    current_analysis_parameter_record(document)?.map_or(Ok(27.), operating_point::ambient)
 }
 
 fn current_run_settings(

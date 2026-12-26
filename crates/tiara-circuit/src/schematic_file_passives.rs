@@ -39,6 +39,49 @@ pub struct Model {
     nominal: SavedScalar,
     parallel: Option<SavedScalar>,
     series: Option<SavedScalar>,
+    temperature: Option<Box<Temperature>>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct Temperature {
+    absolute: bool,
+    degrees: SavedScalar,
+    linear: SavedScalar,
+    quadratic: SavedScalar,
+    exponential: Option<SavedScalar>,
+}
+
+impl Temperature {
+    fn resolve(&self, ambient: f64, bindings: &Bindings) -> Result<(f64, f64), String> {
+        let value = |field: &SavedScalar, name| {
+            field
+                .resolve(bindings)
+                .map_err(|why| format!("its {name}: {why}"))
+        };
+        let degrees = value(&self.degrees, "component temperature")?;
+        let celsius = if self.absolute {
+            degrees
+        } else {
+            ambient + degrees
+        };
+        if !celsius.is_finite() || celsius <= -273.15 {
+            return Err("its component temperature must be finite and above absolute zero".into());
+        }
+        let tc1 = value(&self.linear, "linear temperature coefficient")?;
+        let tc2 = value(&self.quadratic, "quadratic temperature coefficient")?;
+        let tce = self.exponential.as_ref().map_or(Ok(0.), |field| {
+            value(field, "exponential temperature coefficient")
+        })?;
+        // The native grid always stores TCE, including zero for an unused
+        // exponential law. The reference temperature is independent of TEMP.
+        let factor = crate::spice_netlist::passive_temperature_factor(
+            celsius - 27.,
+            tc1,
+            tc2,
+            (tce != 0.).then_some(tce),
+        );
+        Ok((celsius, factor))
+    }
 }
 
 const PARALLEL_INVALID: &str = "its parallel resistance (RPar) must be finite and positive";
@@ -62,6 +105,29 @@ pub struct StorageStartup {
 }
 
 impl Model {
+    /// Scale the current nominal value once, after any parameter step. Keep
+    /// the device temperature for both the resistor and any loss branches.
+    pub(crate) fn at_temperature(
+        &self,
+        nominal: f64,
+        ambient: f64,
+        bindings: &Bindings,
+    ) -> Result<(f64, f64), String> {
+        let (celsius, factor) = self
+            .temperature
+            .as_ref()
+            .map_or(Ok((ambient, 1.)), |temperature| {
+                temperature.resolve(ambient, bindings)
+            })?;
+        let effective = nominal * factor;
+        if !effective.is_finite() || effective <= 0. {
+            return Err(format!(
+                "its value at {celsius} °C must be finite and positive"
+            ));
+        }
+        Ok((effective, celsius))
+    }
+
     #[cfg(test)]
     pub fn value(&self, current_text: &str) -> Result<f64, &'static str> {
         positive(self.nominal.value(current_text)?)
@@ -220,7 +286,7 @@ fn positive(number: f64) -> Result<f64, &'static str> {
 }
 
 /// Display and startup fields survive even when a separate model property
-/// (such as a temperature coefficient) prevents linear simulation.
+/// (such as an unsupported fault mode) prevents linear simulation.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Fields {
     pub(crate) startup: Option<StartupField>,
@@ -260,6 +326,7 @@ pub(super) fn read(tag: u16, version: u16, header: &[u8]) -> (Result<Model, &'st
                 nominal: SavedScalar::from_property(&layout.nominal),
                 parallel: layout.parallel,
                 series: layout.series,
+                temperature: layout.temperature,
             }),
             Fields {
                 startup: layout.startup.map(|range| StartupField {
@@ -284,6 +351,7 @@ struct Layout<'a> {
     tolerance: Option<Tolerance>,
     parallel: Option<SavedScalar>,
     series: Option<SavedScalar>,
+    temperature: Option<Box<Temperature>>,
     simulation: Result<(), &'static str>,
 }
 
@@ -312,6 +380,7 @@ fn read_layout(tag: u16, version: u16, header: &[u8]) -> Result<Layout<'_>, &'st
         version,
         parallel: None,
         series: None,
+        temperature: None,
         simulation: Ok(()),
         tail,
     };
@@ -336,6 +405,7 @@ fn read_layout(tag: u16, version: u16, header: &[u8]) -> Result<Layout<'_>, &'st
         startup,
         parallel: fields.parallel,
         series: fields.series,
+        temperature: fields.temperature,
         simulation: fields.simulation,
     })
 }
@@ -345,6 +415,7 @@ struct Properties<'a> {
     tail: &'a [u8],
     parallel: Option<SavedScalar>,
     series: Option<SavedScalar>,
+    temperature: Option<Box<Temperature>>,
     simulation: Result<(), &'static str>,
 }
 
@@ -389,15 +460,7 @@ impl<'a> Properties<'a> {
         } else {
             None
         };
-        if self.mode()? != 0 {
-            self.refuse("its absolute component temperature is unsupported");
-        }
-        self.require_zero("its component temperature offset is unsupported")?;
-        self.require_zero("its linear temperature coefficient is unsupported")?;
-        self.require_zero("its quadratic temperature coefficient is unsupported")?;
-        if tag == 0x020a {
-            self.require_zero("its exponential temperature coefficient is unsupported")?;
-        }
+        self.temperature = self.temperature_model(tag)?;
         if ratings_saved {
             self.scalar()?;
             if tag != 0x020a {
@@ -441,11 +504,30 @@ impl<'a> Properties<'a> {
         Ok((value, option))
     }
 
-    fn require_zero(&mut self, reason: &'static str) -> Result<(), &'static str> {
-        if require_zero(&self.scalar()?, reason).is_err() {
-            self.refuse(reason);
+    fn temperature_model(&mut self, tag: u16) -> Result<Option<Box<Temperature>>, &'static str> {
+        let mode = self.mode()?;
+        if mode > 1 {
+            self.refuse("its component temperature mode is unsupported");
         }
-        Ok(())
+        let degrees = self.scalar()?;
+        let linear = self.scalar()?;
+        let quadratic = self.scalar()?;
+        let exponential = (tag == 0x020a).then(|| self.scalar()).transpose()?;
+        if mode == 0
+            && [&degrees, &linear, &quadratic]
+                .into_iter()
+                .chain(&exponential)
+                .all(|field| require_zero(field, MODEL_LAYOUT).is_ok())
+        {
+            return Ok(None);
+        }
+        Ok(Some(Box::new(Temperature {
+            absolute: mode == 1,
+            degrees: SavedScalar::from_property(&degrees),
+            linear: SavedScalar::from_property(&linear),
+            quadratic: SavedScalar::from_property(&quadratic),
+            exponential: exponential.as_ref().map(SavedScalar::from_property),
+        })))
     }
 
     const fn refuse(&mut self, reason: &'static str) {

@@ -264,22 +264,12 @@ fn native_passive_startup_edits_round_trip_without_changing_other_fields() {
 fn native_passive_startup_round_trips_with_secondary_properties() {
     use crate::schematic_file::StorageStartup;
 
-    // RPar and RSer are simulated; the other secondary properties still refuse.
+    // RPar, RSer and component temperatures survive independent startup edits.
     for (path, label, tag, unsupported) in [
         ("analog/secondary.tsc", "C3", 0x020b, None),
         ("analog/secondary.tsc", "L1", 0x020c, None),
-        (
-            "analog/temperature.tsc",
-            "C18",
-            0x020b,
-            Some("absolute component temperature"),
-        ),
-        (
-            "analog/temperature.tsc",
-            "Linj",
-            0x020c,
-            Some("absolute component temperature"),
-        ),
+        ("analog/temperature.tsc", "C18", 0x020b, None),
+        ("analog/temperature.tsc", "Linj", 0x020c, None),
         (
             "analog/fault.tsc",
             "C1",
@@ -307,11 +297,7 @@ fn native_passive_startup_round_trips_with_secondary_properties() {
                 "{path} {label}: {reason:?}"
             );
         } else {
-            // Whatever else this record holds, its loss no longer refuses.
-            assert!(
-                reason.is_none_or(|reason| !reason.contains("RPar") && !reason.contains("RSer")),
-                "{path} {label}: {reason:?}"
-            );
+            assert!(reason.is_none(), "{path} {label}: {reason:?}");
         }
         let preset = StorageStartup {
             enabled: true,
@@ -650,13 +636,7 @@ fn native_nondefault_model_fields_report_the_parameter() {
     let source = example("analog/rlc.tsc");
     let container = decode_container(&source).unwrap();
     for (tag, offset, field, patch, message) in [
-        (
-            0x020a,
-            104,
-            48,
-            1.0_f64.to_le_bytes().to_vec(),
-            "linear temperature coefficient",
-        ),
+        (0x020a, 104, 35, vec![2], "component temperature mode"),
         (0x020a, 104, 102, vec![1], "component fault state"),
         // Only options 0 (finite) and 1 (infinite) select an RPar mode.
         (0x020b, 110, 27, vec![2], "native passive model layout"),
@@ -782,6 +762,49 @@ fn saved_field(number: f64, option: Option<u8>, expression: &[u8]) -> Vec<u8> {
     field.extend(u16::try_from(expression.len()).unwrap().to_le_bytes());
     field.extend(expression);
     field
+}
+
+#[test]
+fn native_passive_temperature_scales_storage_after_parameter_steps() {
+    use crate::global_parameters::{Bindings, GlobalParameterRow};
+
+    for (tag, absolute) in [(0x020b, false), (0x020c, true)] {
+        let mut bytes = stock::body(tag, "test", 0, false, "1m", |_| Ok(1e-3), None).unwrap();
+        let range = passives::startup_range(tag, stock::VERSION, &bytes).unwrap();
+        // Resolve the named coefficient on every trial, ignoring the stale
+        // cached value. Keep the two ratings and the startup field intact.
+        let mut fields = vec![0, u8::from(absolute)];
+        for (number, expression) in [(7., "7\0"), (0.25, "TCVAR\0"), (-1e-5, "-10u\0")] {
+            fields.push(0);
+            fields.extend(saved_field(number, None, expression.as_bytes()));
+        }
+        bytes.splice(range.end..range.end + 2 + 3 * 13, fields);
+        let (model, fields) = passives::read(tag, stock::VERSION, &bytes);
+        let model = model.unwrap();
+        assert!(fields.startup.is_some());
+        assert!(
+            model
+                .at_temperature(1e-3, 27., &Bindings::default())
+                .unwrap_err()
+                .contains("linear temperature coefficient")
+        );
+        for (ambient, linear) in [(0_f64, 0.001), (60., -0.002)] {
+            let bindings =
+                Bindings::new(&[GlobalParameterRow::new("TCVAR", linear.to_string(), true)])
+                    .unwrap();
+            let local = if absolute { 7. } else { ambient + 7. };
+            let delta = local - 27.;
+            let factor = delta.mul_add(linear, 1.) - delta.powi(2) / 100_000.;
+            for step in [None, Some(0.005)] {
+                let nominal = model.value_with("3m", &bindings, step).unwrap();
+                let (effective, degrees) =
+                    model.at_temperature(nominal, ambient, &bindings).unwrap();
+                assert!((degrees - local).abs() < 1e-12);
+                let expected = step.unwrap_or(0.003) * factor;
+                assert!((effective - expected).abs() < 1e-14);
+            }
+        }
+    }
 }
 
 /// A stock "1m" capacitor or inductor with a replaced `RPar` or `RSer` and,

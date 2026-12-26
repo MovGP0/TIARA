@@ -76,6 +76,17 @@ pub const GROUND: &str = "0";
 /// The part the sheet uses for ground, as [`crate::ltspice_schematic`] does.
 pub const GROUND_PART: &str = "GND";
 
+/// Passive value relative to its nominal value for a temperature difference
+/// in kelvins. An explicit exponential coefficient in %/K takes precedence.
+/// See the [DesignSoft R, C and L models](https://www.tina.com/free-spice-simulation-and-modeling-course/).
+#[must_use]
+pub fn passive_temperature_factor(delta: f64, tc1: f64, tc2: f64, tce: Option<f64>) -> f64 {
+    tce.map_or_else(
+        || tc2.mul_add(delta, tc1).mul_add(delta, 1.),
+        |exponent| 1.01_f64.powf(exponent * delta),
+    )
+}
+
 /// The line that ends a netlist.
 pub use tiara_format_spice::END;
 
@@ -411,6 +422,16 @@ fn bindings_for_case(
     Ok(bindings)
 }
 
+fn case_parameters(
+    document: &Document,
+    case: Option<&crate::schematic_file::parameter_steps::Case>,
+) -> Result<(crate::global_parameters::Bindings, f64), String> {
+    Ok((
+        bindings_for_case(document, case)?,
+        crate::schematic_file::ambient_temperature(document)?,
+    ))
+}
+
 /// AC and operating point decks omit startup values. Check the original
 /// document before a passive instrument assumes zero stored energy.
 ///
@@ -458,7 +479,7 @@ fn compile(
     case: Option<&crate::schematic_file::parameter_steps::Case>,
     options: CompileOptions<'_>,
 ) -> Netlist {
-    let bindings = match bindings_for_case(document, case) {
+    let (bindings, ambient) = match case_parameters(document, case) {
         Ok(values) => values,
         Err(error) => return Netlist::refused(title, analysis, error),
     };
@@ -468,6 +489,7 @@ fn compile(
     let mut lines = Vec::new();
     let mut wanting = connection_errors(document, &nets, options.editor_supplies_directives);
     let environment = native::Environment {
+        ambient,
         excitation: transfer_input.map_or(
             native::Excitation::Saved(analysis.as_ref()),
             native::Excitation::Transfer,

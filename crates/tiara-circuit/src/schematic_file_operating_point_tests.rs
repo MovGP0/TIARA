@@ -354,17 +354,20 @@ fn native_operating_point_settings_read_synthetic_analysis_parameter_revisions()
 
 #[test]
 fn native_operating_point_settings_name_temperature_initial_conditions_and_invalid_values() {
-    for (name, option) in [
-        ("analog/cold.tsc", "Temperature of environment (-55 °C)"),
-        (
-            "analog/initial.tsc",
-            "Operating point with initial conditions",
-        ),
+    let cold = numerical_record("analog/cold.tsc");
+    assert!(read_settings(std::slice::from_ref(&cold)).is_ok());
+    assert!((crate::schematic_file::operating_point::ambient(&cold).unwrap() + 55.).abs() < 1e-12);
+    let error = read_settings(&[numerical_record("analog/initial.tsc")]).unwrap_err();
+    assert!(
+        error.contains("Operating point with initial conditions"),
+        "{error}"
+    );
+    for (slot, value, option) in [
+        (0, -273.15, "Temperature of environment"),
+        (0, f64::NAN, "Temperature of environment"),
+        (5, -1.0, "GMIN"),
+        (29, f64::INFINITY, "Shunt conductance"),
     ] {
-        let error = read_settings(&[numerical_record(name)]).unwrap_err();
-        assert!(error.contains(option), "{error}");
-    }
-    for (slot, value, option) in [(5, -1.0, "GMIN"), (29, f64::INFINITY, "Shunt conductance")] {
         let mut record = numerical_record(DIVIDER);
         record.data[slot * 8..(slot + 1) * 8].copy_from_slice(&value.to_le_bytes());
         let error = read_settings(&[record]).unwrap_err();

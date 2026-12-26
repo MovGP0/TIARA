@@ -11,6 +11,31 @@ use crate::spice_netlist::{GROUND, Netlist, VoltageOutput};
 const BOLTZMANN: f64 = 1.380_649e-23;
 const DEFAULT_TEMPERATURE_KELVIN: f64 = 300.15;
 
+// The native compiler has already applied the value law to the resistor.
+// Its TEMP field is the local Celsius temperature, including any offset.
+fn resistor_noise(line: &str, name: &str, ohms: f64) -> Result<f64, Error> {
+    if !ohms.is_finite() || ohms <= 0. {
+        return Err(Error::Beyond(format!(
+            "{name} has nonpositive resistance for thermal noise"
+        )));
+    }
+    let mut temperatures = line.split_whitespace().skip(4).filter_map(|word| {
+        let (key, value) = word.split_once('=')?;
+        key.eq_ignore_ascii_case("TEMP").then_some(value)
+    });
+    let kelvin = if let Some(text) = temperatures.next() {
+        let invalid = || Error::Beyond(format!("{name} has invalid TEMP for thermal noise"));
+        let kelvin = text.parse::<f64>().map_err(|_| invalid())? + 273.15;
+        if !kelvin.is_finite() || kelvin <= 0. || temperatures.next().is_some() {
+            return Err(invalid());
+        }
+        kelvin
+    } else {
+        DEFAULT_TEMPERATURE_KELVIN
+    };
+    Ok((4.0 * BOLTZMANN * kelvin).sqrt() / ohms.sqrt())
+}
+
 #[derive(Clone, Copy)]
 struct Endpoints(Option<usize>, Option<usize>);
 
@@ -106,15 +131,7 @@ pub fn thermal_spectra(
                 driving.currents.push(Complex::ZERO);
             }
             Part::Resistor { ohms, .. } => {
-                if *ohms <= 0.0 {
-                    return Err(Error::Beyond(format!(
-                        "{name} has nonpositive resistance for thermal noise"
-                    )));
-                }
-                resistors.push((
-                    terminals(part),
-                    (4.0 * BOLTZMANN * DEFAULT_TEMPERATURE_KELVIN).sqrt() / ohms.sqrt(),
-                ));
+                resistors.push((terminals(part), resistor_noise(line, name, *ohms)?));
             }
             Part::Capacitor { .. } | Part::Inductor { .. } => {}
             Part::Diode { .. } | Part::Transistor { .. } | Part::Vccs { .. } => {

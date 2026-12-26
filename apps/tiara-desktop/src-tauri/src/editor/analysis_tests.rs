@@ -3290,6 +3290,26 @@ fn accepted_shunt_is_owned_by_the_circuit_and_captured_in_each_request() -> Resu
 }
 
 #[test]
+fn accepted_native_grid_temperature_applies_to_the_saved_divider() -> Result<(), String> {
+    let mut editor = Editor::default();
+    editor.open(&native_example("analog/divider.tsc"))?;
+    accept_grid_edit(&mut editor, 1, "35")?;
+    let node = spice_netlist::node_at(editor.sheet.document(), Point::new(22, 12))
+        .ok_or("Missing native divider output")?;
+    let warm = run(&mut editor, AnalysisRequest::OperatingPoint)?;
+    let column = warm
+        .table
+        .columns
+        .iter()
+        .position(|name| name == &format!("V({node})"))
+        .ok_or("Missing native divider voltage")?;
+    // Both resistors have zero temperature coefficients.
+    let expected = 10.0 * 8.0 / (2.0 + 8.0);
+    assert!((warm.table.rows[0][column] - expected).abs() < 1e-10);
+    Ok(())
+}
+
+#[test]
 fn accepted_native_grid_timestep_owns_repeat_and_survives_tsc_reopen() -> Result<(), String> {
     use tiara_circuit::spice_netlist::TransientInitialState;
 

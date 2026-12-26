@@ -236,13 +236,8 @@ impl Rack {
             }
         }
         for generator in self.devices.values().filter_map(|d| d.generator.as_ref()) {
-            for (channel, enabled) in generator
-                .settings()
-                .channels
-                .iter()
-                .zip(generator.enabled())
-            {
-                if enabled && let Some(frequency) = channel.fundamental_hz() {
+            for (index, enabled) in generator.enabled().into_iter().enumerate() {
+                if enabled && let Some(frequency) = generator.meter_window_hz(index) {
                     hz = Some(hz.map_or(frequency, |prior: f64| prior.min(frequency)));
                 }
             }

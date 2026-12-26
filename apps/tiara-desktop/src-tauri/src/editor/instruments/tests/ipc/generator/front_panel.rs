@@ -1,4 +1,6 @@
 use super::*;
+
+mod modulation;
 use tiara_circuit::schematic_document::virtual_connections::ConnectionEnd;
 
 // Both outputs are physically loaded. Route them via the placed symbol's

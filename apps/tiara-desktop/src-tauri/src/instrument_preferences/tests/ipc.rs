@@ -145,6 +145,8 @@ fn ipc_generator_restores_waveform_but_never_arms_outputs() -> Result<(), Box<dy
         "sampleRateHz",
         "noiseSeed",
         "harmonics",
+        "modulation",
+        "sum",
     ] {
         first.as_object_mut().ok_or("Missing channel")?.remove(key);
     }
@@ -165,9 +167,41 @@ fn ipc_generator_restores_waveform_but_never_arms_outputs() -> Result<(), Box<dy
     let channels = &restored["profile"]["settings"]["channels"];
     assert_eq!(channels[0]["riseSeconds"], 1e-8);
     assert!(channels[0]["sampleRateHz"].is_null());
+    assert_eq!(channels[0]["sum"]["enabled"], false);
+    assert_eq!(channels[0]["modulation"]["kind"], "am");
     assert_eq!(channels[1]["sampleRateHz"], 32_000.);
     assert_eq!(channels[1]["noiseSeed"], 47);
     assert_eq!(channels[1]["harmonics"]["orders"][2]["phaseDegrees"], 83.);
+    Ok(())
+}
+
+#[test]
+fn ipc_generator_keeps_external_stimuli_and_sum_settings_with_their_own_channels()
+-> Result<(), Box<dyn std::error::Error>> {
+    let dir = Scratch::new()?;
+    let send = client(&dir)?;
+    let key = json!({"device":"generator","slot":2});
+    let read = json!({"type":"read","key":key});
+    let mut profile = send(read.clone())?["profile"].clone();
+    let channels = &mut profile["settings"]["channels"];
+    channels[0]["mode"] = json!("modulation");
+    let m = &mut channels[0]["modulation"];
+    m["source"] = json!("external");
+    m["kind"] = json!("fsk");
+    m["externalRateHz"] = json!(2400.);
+    m["bits"] = json!([true, false, false, true, false]);
+    m["externalVolts"] = json!([-3.5, 4., 1.]);
+    channels[1]["sum"] =
+        json!({"enabled":true,"source":"ramp","frequencyHz":750.,"ratioPercent":30.});
+    let mut bad = profile.clone();
+    bad["settings"]["channels"][0]["modulation"]["bits"] = json!([]);
+    let save = |value: &Value| send(json!({"type":"save","key":key,"revision":0,"profile":value}));
+    assert!(save(&bad).is_err());
+    save(&profile)?;
+    drop(send);
+    let restored = client(&dir)?(read)?;
+    assert_eq!(restored["profile"], profile);
+    assert!(restored["profile"]["settings"].get("enabled").is_none());
     Ok(())
 }
 

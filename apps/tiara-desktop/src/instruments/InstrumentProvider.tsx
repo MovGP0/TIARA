@@ -7,7 +7,7 @@ import type { PowerControl } from "./powerTypes";
 import type { BenchControl } from "./benchTypes";
 import { InstrumentStream } from "./stream";
 import { useUnit } from "./DeviceContext";
-import type { InstrumentPort, Settings, StatisticsControl, View } from "./types";
+import type { InstrumentPort, QuickControl, Settings, StatisticsControl, View } from "./types";
 
 class Sessions
 {
@@ -85,6 +85,11 @@ export function useControlledInstrument(settings: Settings)
     if (!owner) { throw new Error("Meter disconnected."); }
     return sessions.get(owner).statistics(key, control);
   };
+  const quickStatistics = (channel: number, control: QuickControl) =>
+  {
+    if (!owner) { throw new Error("Meter disconnected."); }
+    return sessions.get(owner).quickStatistics(key, channel, control);
+  };
   const hold = (channel: number, value: boolean) =>
   {
     if (!owner) { throw new Error("Meter disconnected."); }
@@ -110,5 +115,5 @@ export function useControlledInstrument(settings: Settings)
     if (!owner) { throw new Error("Instrument disconnected."); }
     return sessions.get(owner).bench(key, control);
   };
-  return { view, press, hold, statistics, triggerMeter, scope, generator, power, bench };
+  return { view, press, hold, statistics, quickStatistics, triggerMeter, scope, generator, power, bench };
 }

@@ -2,12 +2,13 @@
 use super::{Device, Editor, Engine, Frame, InstrumentId, InstrumentMode, InstrumentSession, Rack};
 use serde::{Deserialize, Serialize};
 pub(super) use tiara_instrument_rf_generator::Generator as DeviceState;
-use tiara_instrument_rf_generator::Settings;
+use tiara_instrument_rf_generator::{Event, PulseStatus, Settings};
 
-#[derive(Clone, Copy, Deserialize)]
+#[derive(Clone, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub enum Control {
     Settings(Settings),
+    Event(Event),
     Output(bool),
     Reset,
     Sync,
@@ -19,14 +20,20 @@ pub(super) struct Panel {
     enabled: bool,
     settings: Settings,
     frequency_hz: Option<f64>,
+    level_dbm: Option<f64>,
+    point: Option<usize>,
+    pulse: Option<PulseStatus>,
 }
 
 impl Panel {
     pub(super) fn new(source: &DeviceState, tick: u64) -> Self {
         Self {
             enabled: source.enabled(),
-            settings: source.settings(),
+            settings: source.settings().clone(),
             frequency_hz: source.frequency_hz(tick).ok(),
+            level_dbm: source.level_dbm(tick).ok(),
+            point: source.point(tick).ok().flatten(),
+            pulse: source.pulse_status(tick).ok(),
         }
     }
 }
@@ -94,6 +101,7 @@ impl Editor {
         let mut updated = radio.clone();
         match control {
             Control::Settings(settings) => updated.configure(settings, tick)?,
+            Control::Event(event) => updated.event(event, tick)?,
             Control::Output(enabled) => updated.set_enabled(enabled, tick)?,
             Control::Sync => updated.sync(tick)?,
             Control::Reset => updated.reset(),

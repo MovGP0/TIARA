@@ -61,10 +61,12 @@ pub(super) fn quick_reading(meter: &Meter) -> Reading {
         Meter::Voltage(v) => Value::Voltmeter {
             held,
             reading: v.reading(),
+            statistics: v.statistics(),
         },
         Meter::Current(a) => Value::Ammeter {
             held,
             reading: a.reading(),
+            statistics: a.statistics(),
         },
     };
     reading((meter.target(), value))
@@ -84,10 +86,14 @@ enum Value {
     Voltmeter {
         held: bool,
         reading: tiara_instrument_voltmeter::Reading,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        statistics: Option<tiara_simulation::instrument::QuickStatistics>,
     },
     Ammeter {
         held: bool,
         reading: tiara_instrument_ammeter::Reading,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        statistics: Option<tiara_simulation::instrument::QuickStatistics>,
     },
     Voltage {
         volts: f64,

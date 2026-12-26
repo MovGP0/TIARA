@@ -4,20 +4,35 @@ use super::{
 };
 use serde::{Deserialize, Serialize};
 pub(super) use tiara_instrument_network_analyzer::Analyzer as DeviceState;
-use tiara_instrument_network_analyzer::{Settings, Trace};
+use tiara_instrument_network_analyzer::{
+    CalibrationStatus, Correction, Extension, Marker, Math, Processing, Search, Settings, Standard,
+    Trace, limits,
+};
 
-#[derive(Clone, Copy, Deserialize)]
+#[derive(Clone, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub enum Control {
     Settings(Settings),
     Calibrate,
+    Extensions([Extension; 2]),
+    StoreMemory,
+    TraceMath(Math),
+    NetworkLimits(limits::Limits),
     Reset,
+    Collect { port: usize, standard: Standard },
+    Apply(Option<Correction>),
+    FixMarker { marker: usize, fixed: bool },
+    SearchMarker { marker: usize, search: Search },
 }
 
 #[derive(Serialize)]
 pub(super) struct Panel {
     settings: Settings,
     trace: Option<Trace>,
+    calibration: CalibrationStatus,
+    processing: Processing,
+    limits: limits::LimitStatus,
+    markers: [Marker; 2],
 }
 
 impl From<&DeviceState> for Panel {
@@ -25,6 +40,10 @@ impl From<&DeviceState> for Panel {
         Self {
             settings: device.settings(),
             trace: device.trace().cloned(),
+            calibration: device.calibration(),
+            processing: device.processing().clone(),
+            limits: device.limit_status(),
+            markers: *device.markers(),
         }
     }
 }
@@ -73,7 +92,15 @@ impl Editor {
         match control {
             Control::Settings(settings) => analyzer.configure(settings)?,
             Control::Calibrate => analyzer.calibrate()?,
+            Control::Extensions(extensions) => analyzer.extend_ports(extensions)?,
+            Control::StoreMemory => analyzer.store_memory()?,
+            Control::TraceMath(operation) => analyzer.arithmetic(operation)?,
+            Control::NetworkLimits(config) => analyzer.set_limits(config)?,
             Control::Reset => analyzer.reset(),
+            Control::Collect { port, standard } => analyzer.collect(port, standard)?,
+            Control::Apply(method) => analyzer.apply(method)?,
+            Control::FixMarker { marker, fixed } => analyzer.fix_marker(marker, fixed)?,
+            Control::SearchMarker { marker, search } => analyzer.search(marker, search)?,
         }
         rack.cancel()?;
         self.instrument_revision = self.instrument_revision.wrapping_add(1);

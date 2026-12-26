@@ -5,7 +5,18 @@ export interface SupplyChannel
   ovpVolts: number | null;
   ocpAmperes: number | null;
 }
-export interface SupplySettings { channels: SupplyChannel[] }
+export interface Tracking { mode: "independent" | "synchronous"; channels: [boolean, boolean]; output: boolean }
+export interface TimerGroup { volts: number; currentLimit: number; seconds: number }
+export interface TimerProgram { groups: TimerGroup[]; cycles: number | null; end: "last" | "off" }
+export interface TimerCursor
+{
+  enabled: boolean;
+  group: number | null;
+  cycle: number;
+  nextPs: number | null;
+  stop: "finished" | "interrupted" | "protection" | null;
+}
+export interface SupplySettings { channels: SupplyChannel[]; tracking?: Tracking; programs?: (TimerProgram | null)[] }
 export interface LoadSettings
 {
   mode: "cc" | "cv" | "cr" | "cp";
@@ -39,6 +50,25 @@ export interface Power<T extends PowerSettings = PowerSettings>
   settings: T;
   enabled: boolean[];
   readings: PowerReading[];
+  applied?: SupplyChannel[];
+  timers?: TimerCursor[];
 }
-export type PowerControl = "reset" | { settings: PowerSettings } |
+export type PowerControl = "reset" | { settings: PowerSettings } | { timer: { channel: number; enabled: boolean } } |
   { output: { channel: number; enabled: boolean } } | { all: boolean };
+
+export function follows(tracking: Tracking | undefined, index: number)
+{
+  return index < 2 && !!tracking?.channels[1 - index] && !tracking.channels[index];
+}
+
+// A recompiled circuit loses its previous simulation clock. Never rearm a
+// sequence or energize the follower of an interrupted/tripped output.
+export function restoreOutput(panel: Pick<Power, "settings" | "enabled" | "timers">, i: number)
+{
+  if (!panel.enabled[i] || panel.timers?.[i].enabled) { return false; }
+  if (!("channels" in panel.settings) || i === 2) { return true; }
+  const { tracking } = panel.settings;
+  if (!tracking?.channels.some(Boolean)) { return true; }
+  if (panel.timers?.[1 - i].enabled) { return false; }
+  return !tracking.output || (!follows(tracking, i) && panel.enabled[1 - i]);
+}

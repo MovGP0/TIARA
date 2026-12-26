@@ -5,6 +5,8 @@ use tiara_instrument_network_analyzer::Settings as Network;
 use tiara_instrument_rf_generator::Settings;
 use tiara_instrument_xy_recorder::{Axis, Settings as Xy};
 
+mod dsg815;
+mod network;
 mod signal;
 mod traces;
 
@@ -350,6 +352,7 @@ fn rf(
     channel: &Value,
     settings: Settings,
 ) -> Result<Value, String> {
+    let settings = serde_json::to_value(settings).map_err(|why| why.to_string())?;
     client.send(
         &json!({"type":"addRf","target":target(status),"settings":settings,"channels":[channel]}),
     )
@@ -363,7 +366,7 @@ fn switch(client: &Client, status: &Value, id: &Value, command: &Value) -> Resul
 fn ipc_rf_matched_carrier_resets_and_disarms_on_rewiring() -> Result<(), String> {
     let (client, start, input, _) = fixture(false)?;
     let settings = Settings::default();
-    let panel = rf(&client, &start, &input, settings)?;
+    let panel = rf(&client, &start, &input, settings.clone())?;
     let id = &panel["added"];
     let command = json!({"output":true});
     assert_eq!(panel["status"]["devices"][0]["rf"]["enabled"], false);

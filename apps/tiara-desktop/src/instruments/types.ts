@@ -17,6 +17,7 @@ export interface QuickMeter {
 
 export type MeterReading =
   | { type: "open" | "waiting" }
+  | { type: "frequency"; hertz: number }
   | { type: "value"; volts: number }
   | { type: "value"; amperes: number };
 
@@ -49,6 +50,11 @@ export type Port =
 
 export interface Channel { number: number; port: Port }
 export type StatisticsControl = "pause" | "resume" | "clear";
+export type QuickControl = "cycle" | "clear";
+export type QuickStatistics = {
+  selected: "maximum" | "minimum" | "average" | "present";
+  count: number; minimum: number; maximum: number; average: number;
+};
 export interface BenchMeter {
   secondary?: BenchMeter["reading"] | null;
   schedule?: { armed: boolean; completed: number; lastReadingPs: number | null; secondary?: boolean; nextPs: number } | null;
@@ -87,7 +93,7 @@ export interface Status {
 export type Reading = { instance: string; channel: number } & (
   | { type: "voltage"; volts: number }
   | { type: "current"; amperes: number }
-  | { type: "voltmeter" | "ammeter"; held: boolean; reading: MeterReading }
+  | { type: "voltmeter" | "ammeter"; held: boolean; reading: MeterReading; statistics?: QuickStatistics }
   | { type: "drive"; volts: number; amperes: number }
   | { type: "logic"; level: "low" | "high" | "dontCare" | "highImpedance" }
   | { type: "lcr"; panel: LcrPanel }
@@ -117,6 +123,7 @@ export type Action =
   | { type: "lcr"; target: Target; instance: string; channel: number; control: LcrControl }
   | { type: "meterTrigger"; target: Target; instance: string; arm: boolean }
   | { type: "meterStatistics"; target: Target; instance: string; control: StatisticsControl }
+  | { type: "quickStatistics"; target: Target; instance: string; channel: number; control: QuickControl }
   | { type: "hold"; target: Target; instance: string; channel: number; hold: boolean }
   | { type: "remove"; target: Target; instance: string }
   | { type: "read"; target: Target; ticks: number[] };

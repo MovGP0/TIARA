@@ -3,6 +3,7 @@ use crate::editor::definition;
 use tiara_circuit::schematic_document::WireKind;
 use tiara_instrument_electronic_load::{Mode, Settings as LoadSettings};
 use tiara_instrument_power_supply::Settings;
+mod sequence;
 
 fn circuit() -> Result<(Client, Value, Value), String> {
     let mut workspace = Workspace::default();

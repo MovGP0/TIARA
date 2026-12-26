@@ -6,7 +6,7 @@ use super::{
 };
 use serde::{Deserialize, Serialize};
 use tiara_instrument_electronic_load::{Load, Reading as LoadReading, Settings as LoadSettings};
-use tiara_instrument_power_supply::{Reading, Settings, Supply};
+use tiara_instrument_power_supply::{Channel, Cursor, Reading, Settings, Supply};
 use tiara_simulation::instrument::{DcSolution, picoseconds};
 
 #[derive(Clone, Copy, Deserialize)]
@@ -14,6 +14,7 @@ use tiara_simulation::instrument::{DcSolution, picoseconds};
 pub enum Control<T> {
     Settings(T),
     Output { channel: u16, enabled: bool },
+    Timer { channel: u16, enabled: bool },
     All(bool),
     Reset,
 }
@@ -21,6 +22,8 @@ pub enum Control<T> {
 #[derive(Serialize)]
 pub(super) struct SupplyPanel {
     settings: Settings,
+    applied: [Channel; 3],
+    timers: [Cursor; 3],
     enabled: [bool; 3],
     readings: [Reading; 3],
 }
@@ -29,6 +32,8 @@ impl From<&Supply> for SupplyPanel {
     fn from(device: &Supply) -> Self {
         Self {
             settings: device.settings(),
+            applied: device.applied(),
+            timers: device.timers(),
             enabled: device.enabled(),
             readings: device.readings(),
         }
@@ -126,6 +131,7 @@ impl Editor {
                 load.set_enabled(usize::from(index), enabled)?;
             }
             Control::All(enabled) => load.set_all(enabled)?,
+            Control::Timer { .. } => return Err("Select a power supply for the timer".into()),
             Control::Reset => load.reset(),
         }
         rack.cancel()?;
@@ -154,6 +160,12 @@ impl Editor {
                 supply.set_enabled(usize::from(index), enabled)?;
             }
             Control::All(enabled) => supply.set_all(enabled)?,
+            Control::Timer { channel, enabled } => {
+                let index = channel
+                    .checked_sub(1)
+                    .ok_or("Use supply channel 1, 2 or 3")?;
+                supply.set_timer(usize::from(index), enabled)?;
+            }
             Control::Reset => supply.reset(),
         }
         rack.cancel()?;
@@ -225,15 +237,16 @@ impl Rack {
                 }
             }
         }
-        let mut tick = self
+        let last = self
             .clock_mut()?
             .last()
-            .map_or(0, |frame| frame.at_ps() + step_ps);
-        // A static DC operating point can advance straight to the next
-        // conversion. A dynamic load must still visit every switching step.
-        if !dynamic && let Some(due) = self.next_bench_trigger(tick.saturating_sub(step_ps)) {
-            tick = tick.max(due);
-        }
+            .map(tiara_simulation::instrument::Frame::at_ps);
+        let tick = devices.next_tick(
+            last,
+            step_ps,
+            dynamic,
+            self.next_bench_trigger(last.unwrap_or(0)),
+        );
         let drives = devices.drives(tick, &held)?;
         if drives.is_empty() && probes.is_empty() {
             return Err("Connect a DC instrument before acquiring".into());
@@ -249,6 +262,27 @@ impl Rack {
 }
 
 impl Devices {
+    // Visit every timer edge, including submillisecond groups. Between
+    // edges, dynamic loads and pending meter triggers still get their turns.
+    fn next_tick(&self, last: Option<u64>, step: u64, dynamic: bool, trigger: Option<u64>) -> u64 {
+        let start = last.map_or(0, |t| t + 1);
+        let normal = last.map_or(0, |t| t + step);
+        let boundary = self
+            .supplies
+            .iter()
+            .filter_map(|(_, s)| s.next_event(start))
+            .min();
+        let Some(at) = boundary else {
+            return if dynamic {
+                normal
+            } else {
+                normal.max(trigger.unwrap_or(0))
+            };
+        };
+        let due = trigger.map_or(at, |t| t.min(at));
+        if dynamic { due.min(normal) } else { due }
+    }
+
     fn drives(&self, tick: u64, held: &[DcDrive]) -> Result<Vec<DcDrive>, String> {
         let mut drives = held.to_vec();
         for (_, supply) in &self.supplies {

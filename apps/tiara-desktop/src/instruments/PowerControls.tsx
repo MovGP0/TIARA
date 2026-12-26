@@ -23,8 +23,8 @@ function Protection({ label, unit, value, min, max, change, disabled }: Threshol
   </div>;
 }
 
-export function SupplyControls({ channel, selected, disabled, change }: {
-  channel: SupplyChannel; selected: number; disabled: boolean; change: (patch: Partial<SupplyChannel>) => void;
+export function SupplyControls({ channel, selected, disabled, lockVoltage, change }: {
+  channel: SupplyChannel; selected: number; disabled: boolean; lockVoltage: boolean; change: (patch: Partial<SupplyChannel>) => void;
 })
 {
   const maximum = selected === 2 ? 5 : 30;
@@ -34,7 +34,7 @@ export function SupplyControls({ channel, selected, disabled, change }: {
     </TraceLabel>
     <div className="power-fields">
       <Dial label="Voltage" unit="V" min={0} max={maximum} value={channel.volts} coarse={0.1} fine={0.01}
-        disabled={disabled} onChange={volts => change({ volts })} />
+        disabled={disabled || lockVoltage} onChange={volts => change({ volts })} />
       <Dial label="Current limit" unit="A" min={0} max={3} value={channel.currentLimit} coarse={0.1} fine={0.001}
         disabled={disabled} onChange={currentLimit => change({ currentLimit })} />
     </div>

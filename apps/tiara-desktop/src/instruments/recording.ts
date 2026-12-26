@@ -140,6 +140,10 @@ export class Recording
     }
     for (const m of measurements)
     {
+      if ((m.type === "voltmeter" || m.type === "ammeter") && !m.held && m.reading.type === "frequency")
+      {
+        add(m.reading.hertz, "Hz");
+      }
       if ((m.type === "voltmeter" || m.type === "ammeter") && !m.held && m.reading.type === "value")
       {
         if ("volts" in m.reading) { add(m.reading.volts, "V"); }

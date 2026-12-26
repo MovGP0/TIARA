@@ -1,0 +1,9 @@
+.network-limit-status { font-variant-numeric: tabular-nums; gap: 6px; flex-wrap: wrap; }
+.network-limit-status[data-status="pass"] b { color: #96f2cc; }
+.network-limit-status[data-status="fail"] b { color: #ff9186; }
+.receiver-grid .network-limit-overlay polyline { stroke: #ffa46e; stroke-dasharray: 6 3; stroke-width: 1.6; }
+.receiver-grid .network-limit-overlay polyline[data-limit="lower"] { stroke: #8fe6d7; }
+.receiver-grid .network-limit-overlay circle { fill: #ff5f58; stroke: #501921; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.network-rows.network-limit-rows { max-height: clamp(225px, 44vh, 435px); }
+.network-limit-rows input, .network-limit-rows select { width: 100%; min-width: 0; }
+.network-limit-rows small[role="alert"] { color: #ffaaa1; }

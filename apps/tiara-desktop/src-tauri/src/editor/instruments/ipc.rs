@@ -179,6 +179,12 @@ pub enum Action {
         instance: String,
         control: tiara_instrument_multimeter::StatisticsControl,
     },
+    QuickStatistics {
+        target: Target,
+        instance: String,
+        channel: u16,
+        control: tiara_simulation::instrument::QuickControl,
+    },
     Hold {
         target: Target,
         instance: String,
@@ -825,6 +831,20 @@ impl Action {
             } => {
                 let (editor, session) = target.resolve(workspace)?;
                 editor.control_meter_statistics(session, instance(session, &id)?, control)?;
+                editor
+            }
+            Self::QuickStatistics {
+                target,
+                instance: id,
+                channel,
+                control,
+            } => {
+                let (editor, session) = target.resolve(workspace)?;
+                let target = ChannelId {
+                    instrument: instance(session, &id)?,
+                    channel,
+                };
+                editor.quick_statistics(session, target, control)?;
                 editor
             }
             Self::Hold {

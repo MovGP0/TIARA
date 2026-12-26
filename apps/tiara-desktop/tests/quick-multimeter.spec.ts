@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { emptySnapshot } from "../src/types";
 import { emptyAnalysis } from "../src/analysis";
-import type { Action, MeterReading, Port, QuickMeter } from "../src/instruments/types";
+import type { Action, MeterReading, Port, QuickMeter, QuickStatistics } from "../src/instruments/types";
 import type { PreferenceAction, PreferenceRecord } from "../src/instruments/preferenceTypes";
 import { mockTauri } from "./fixtures/tauri";
 
@@ -18,7 +18,7 @@ async function open(page: Page, disconnected = false)
     [3, { type: "value", amperes: 8 }],
   ]);
   const profiles = new Map<string, PreferenceRecord<Device>>();
-  const devices = new Map<string, { port: Binding; held?: MeterReading }>();
+  const devices = new Map<string, { port: Binding; held?: MeterReading; statistics?: QuickStatistics }>();
   const calls: Action[] = [];
   let revision = 0;
   let session: string | null = null;
@@ -70,6 +70,20 @@ async function open(page: Page, disconnected = false)
         break;
       }
       case "remove": devices.delete(action.instance); break;
+      case "quickStatistics":
+      {
+        const device = devices.get(action.instance);
+        if (!device || action.channel !== 0) { throw new Error("Unknown meter"); }
+        if (action.control === "clear") { device.statistics = undefined; }
+        else
+        {
+          const stats = device.statistics;
+          const next = { maximum: "minimum", minimum: "average", average: "present", present: "maximum" } as const;
+          device.statistics = { selected: stats ? next[stats.selected] : "maximum",
+            count: 4, minimum: -0.5, maximum: 1, average: device.port.meter === 1 ? 0.125 : 0.25 };
+        }
+        break;
+      }
       case "hold":
       {
         const device = devices.get(action.instance);
@@ -92,11 +106,11 @@ async function open(page: Page, disconnected = false)
     if (action.type !== "status" && action.type !== "acquire") { revision++; }
     return { type: "status", added, status: { owner: "Source:[]", revision: String(revision), session,
       ready: !!session, mode: session ? { type: "waveform" } : null,
-      ports: ["schematicVoltmeter", "schematicAmmeter"], devices: [...devices].map(([instance, { port, held }]) =>
+      ports: ["schematicVoltmeter", "schematicAmmeter"], devices: [...devices].map(([instance, { port, held, statistics }]) =>
       {
         const reading = held ?? readings.get(port.meter);
         const quick = reading ? [{ instance, channel: 0, type: port.type === "schematicVoltmeter" ? "voltmeter" : "ammeter",
-          held: !!held, reading }] : [];
+          held: !!held, reading, statistics }] : [];
         return { instance, quick, channels: [{ number: 0, kind: port.type, held: !!held }] };
       }) } };
   });
@@ -149,6 +163,79 @@ async function open(page: Page, disconnected = false)
     release: () => release?.(),
   };
 }
+
+test("quick AC counters retain the voltage input model and the ammeter has separate total RMS", async ({ page }, info) =>
+{
+  const { volts, amps, readings, devices, select } = await open(page);
+  const key = (panel: typeof volts, name: string) => panel.getByRole("button", { name, exact: true });
+  await expect(key(volts, "Hz")).toBeDisabled();
+  await expect(key(volts, "Total RMS")).toHaveCount(0);
+  await key(volts, "AC").click();
+  await key(volts, "Hz").click();
+  readings.set(1, { type: "frequency", hertz: 1000 });
+  await expect(volts.locator("output")).toHaveText("1 kHz");
+  await expect(volts.getByLabel("Input model").locator("option:checked")).toContainText("5 MΩ");
+  await expect.poll(() => [...devices.values()][0].port.settings.mode).toBe("frequency");
+  await key(volts, "Hold").click();
+  await expect(key(volts, "Hold")).toHaveAttribute("aria-pressed", "true");
+  readings.set(1, { type: "frequency", hertz: 2000 });
+  await volts.screenshot({ path: info.outputPath("voltmeter-frequency.png") });
+  await select(2);
+  await expect(key(amps, "Hz")).toBeDisabled();
+  await key(amps, "Total RMS").click();
+  readings.set(2, { type: "value", amperes: 5 });
+  await expect(amps.locator("output")).toHaveText("5 A");
+  await expect.poll(() => [...devices.values()].find(d => d.port.meter === 2)?.port.settings.mode).toBe("totalRms");
+  await amps.screenshot({ path: info.outputPath("ammeter-total-rms.png") });
+  readings.set(2, { type: "waiting" });
+  await key(amps, "AC").click();
+  await key(amps, "Hz").click();
+  await expect(amps).toContainText("Waiting for sampled zero crossings");
+  await expect(key(amps, "Hold")).toBeDisabled();
+  readings.set(2, { type: "frequency", hertz: 50 });
+  await expect(amps.locator("output")).toHaveText("50 Hz");
+  await expect(volts.locator("output")).toHaveText("1 kHz");
+  await amps.screenshot({ path: info.outputPath("ammeter-frequency.png") });
+  await key(amps, "Hz").click();
+  readings.set(2, { type: "value", amperes: 4 });
+  await expect(amps.locator("output")).toHaveText("4 A");
+  await expect(amps).toContainText("AC RMS");
+  await key(volts, "Hz").click();
+  readings.set(1, { type: "value", volts: 0.25 });
+  await expect(volts.locator("output")).toHaveText("250 mV");
+  await expect(key(volts, "Hold")).toHaveAttribute("aria-pressed", "false");
+});
+
+test("quick recording starts on MAX, cycles through readings and pauses independently", async ({ page }, info) =>
+{
+  const { volts, amps, select } = await open(page);
+  const key = (panel: typeof volts, name: string) => panel.getByRole("button", { name, exact: true });
+  await select(2);
+  for (const [panel, unit] of [[volts, "V"], [amps, "A"]] as const)
+  {
+    const cycle = key(panel, "MIN MAX");
+    await cycle.click();
+    await expect(panel).toContainText("MAX · 4 readings");
+    await expect(panel.locator("output")).toHaveText("1 " + unit);
+    await cycle.click();
+    await expect(panel.locator("output")).toHaveText("-500 m" + unit);
+    await cycle.click();
+    await expect(panel.locator("output")).toHaveText(unit === "V" ? "125 mV" : "250 mA");
+    await key(panel, "Hold").click();
+    await expect(panel).toContainText("AVG · 4 readings · Paused");
+    await panel.screenshot({ path: info.outputPath(unit === "V" ? "voltmeter-recording.png" : "ammeter-recording.png") });
+    await expect.poll(() => panel.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+    await cycle.click();
+    await expect(panel.locator("output")).toHaveText(unit === "V" ? "-375 mV" : "-250 mA");
+  }
+  await key(volts, "Hold").click();
+  await key(volts, "Clear").click();
+  await expect(volts).not.toContainText("readings");
+  await expect(amps).toContainText("Present · 4 readings · Paused");
+  await key(amps, "AC").click();
+  await expect(amps).not.toContainText("readings");
+  await expect(key(amps, "Hold")).toHaveAttribute("aria-pressed", "false");
+});
 
 test("the voltage input model persists across function changes without changing the ammeter", async ({ page }) =>
 {

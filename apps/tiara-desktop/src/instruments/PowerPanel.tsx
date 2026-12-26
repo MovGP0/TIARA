@@ -7,7 +7,9 @@ import { InstrumentPanel } from "./controls/InstrumentPanel";
 import { Indicator, PanelKey } from "./controls/PanelControls";
 import { readingText } from "./controls/units";
 import type { PowerControl, PowerDevice, PowerReading, PowerSettings } from "./powerTypes";
-import { LoadControls, SupplyControls } from "./PowerControls";
+import { follows } from "./powerTypes";
+import { LoadControls } from "./PowerControls";
+import { SupplySetup } from "./SupplySetup";
 import "./power.css";
 
 type Preferences = Extract<ReturnType<typeof useInstrumentPreferences<PowerDevice>>, { settings: PowerSettings }>;
@@ -87,8 +89,7 @@ function DevicePanel({ sheet, prefs, device }: { sheet: Snapshot; prefs: Prefere
     </div>
     {error && <span role="alert">{error}</span>}
     {"channels" in settings ?
-      <SupplyControls key={selected} channel={settings.channels[selected]} selected={selected} disabled={!panel}
-        change={channel => send({ settings: { channels: settings.channels.map((c, i) => i === selected ? { ...c, ...channel } : c) } })} /> :
+      <SupplySetup key={selected} selected={selected} settings={settings} panel={panel} send={send} /> :
       <LoadControls settings={settings} disabled={!panel}
         change={patch => send({ settings: { ...settings, ...patch } })} />}
     <div className="power-leads">
@@ -100,8 +101,9 @@ function DevicePanel({ sheet, prefs, device }: { sheet: Snapshot; prefs: Prefere
       {
         const channel = i + 1;
         const enabled = !!panel?.enabled[i];
+        const linked = "channels" in settings && settings.tracking?.output && follows(settings.tracking, i);
         return <PanelKey key={i} channel={colors[i]} pressed={enabled}
-          disabled={!panel || (!enabled && !channels.some(c => c.number === channel))}
+          disabled={!panel || linked || (!enabled && !channels.some(c => c.number === channel))}
           onPress={() => send({ output: { channel, enabled: !enabled } })}>
           {supply ? "Out " + channel : "Input"}
         </PanelKey>;

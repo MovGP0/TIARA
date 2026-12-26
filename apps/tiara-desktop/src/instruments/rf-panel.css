@@ -1,0 +1,8 @@
+.rf-group { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding-top: 8px; border-top: 1px solid #536a79; font-size: 12px; }
+.rf-group .bench-keys label { min-width: 0; display: grid; gap: 2px; flex: 1 1 94px; }
+.rf-group .bench-keys select { min-width: 0; max-width: 100%; }
+.rf-group .bench-keys small, .rf-group small { color: #b7c8d1; font-size: 11px; line-height: 1.45; }
+.rf-group table { border-collapse: collapse; text-align: right; font-variant-numeric: tabular-nums; }
+.rf-group :is(th, td) { border-bottom: 1px solid #415361; padding: 5px 3px; overflow-wrap: anywhere; }
+.rf-group tr[aria-current="true"] { color: #96f2cc; background: #162f32; }
+.rf-group .rf-file input { min-width: 0; width: 100%; max-width: 100%; font-size: 11px; }

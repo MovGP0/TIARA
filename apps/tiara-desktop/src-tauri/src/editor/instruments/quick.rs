@@ -148,6 +148,28 @@ impl Editor {
     }
 
     #[cfg(feature = "desktop")]
+    pub(super) fn quick_statistics(
+        &mut self,
+        session: InstrumentSession,
+        target: ChannelId,
+        control: tiara_simulation::instrument::QuickControl,
+    ) -> Result<(), String> {
+        let rack = self.rack(session)?;
+        let meter = rack
+            .devices
+            .get_mut(&target.instrument)
+            .and_then(|device| device.quick.iter_mut().find(|m| m.target() == target))
+            .ok_or("Unknown quick meter channel")?;
+        match meter {
+            Meter::Voltage(v) => v.control_statistics(control)?,
+            Meter::Current(a) => a.control_statistics(control)?,
+        }
+        rack.cancel()?;
+        self.instrument_revision = self.instrument_revision.wrapping_add(1);
+        Ok(())
+    }
+
+    #[cfg(feature = "desktop")]
     pub(super) fn hold_meter(
         &mut self,
         session: InstrumentSession,

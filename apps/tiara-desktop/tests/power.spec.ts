@@ -100,7 +100,8 @@ async function open(page: Page, device: PowerDevice)
         if (control === "reset") { panel.enabled.fill(false); }
         else if ("settings" in control) { panel.settings = control.settings; }
         else if ("output" in control) { panel.enabled[control.output.channel - 1] = control.output.enabled; }
-        else { panel.enabled = panel.enabled.map((_, i) => control.all && device.channels.some(c => c.number === i + 1)); }
+        else if ("all" in control) { panel.enabled = panel.enabled.map((_, i) => control.all && device.channels.some(c => c.number === i + 1)); }
+        else { throw new Error("Unexpected timer command"); }
         break;
       }
       case "acquire": break;

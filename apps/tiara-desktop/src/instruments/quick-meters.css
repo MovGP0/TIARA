@@ -9,3 +9,6 @@
 .vi-panel .quick-origin { color: #a7dbff; font-size: 12px; padding: 4px; }
 .vi-panel .quick-origin:disabled { opacity: .8; }
 .vi-panel .quick-branch { overflow-wrap: anywhere; }
+.vi-panel .quick-statistic, .vi-panel .quick-counter { grid-column: 1 / -1; overflow-wrap: anywhere; font-size: 12px; }
+.vi-panel .quick-reading .vi-key { grid-column: 1 / -1; }
+.vi-panel .quick-ammeter-keys { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }

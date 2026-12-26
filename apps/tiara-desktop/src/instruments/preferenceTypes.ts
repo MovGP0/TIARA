@@ -1,6 +1,6 @@
 /** Matches the device-owned settings accepted by instrument_preferences. */
 export type ImpedanceSettings = { mode: "resistance" } | { mode: "impedance"; frequencyHz: number };
-export type MeterSettings = { mode: "dc" | "acRms" };
+export type MeterSettings = { mode: "dc" | "acRms" | "frequency" | "totalRms" };
 export type MeterTrigger = { speed: "slow" | "middle" | "fast"; intervalMs: number; count?: number };
 export type MultimeterSettings = {
   mode: "dcVolts" | "acVolts" | "dcAmperes" | "acAmperes" | "resistance" | "continuity" | "kelvin" | "capacitance"
@@ -30,7 +30,7 @@ export interface LcrProfile
 
 export interface Controls
 {
-  voltmeter: MeterSettings & { ideal?: boolean };
+  voltmeter: { mode: Exclude<MeterSettings["mode"], "totalRms">; ideal?: boolean };
   ammeter: MeterSettings;
   impedance: ImpedanceSettings;
   lcr: LcrProfile;

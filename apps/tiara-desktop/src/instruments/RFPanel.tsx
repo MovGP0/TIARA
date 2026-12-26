@@ -3,6 +3,9 @@ import { Indicator, PanelKey } from "./controls/PanelControls";
 import { readingText } from "./controls/units";
 import { benchPanel, useVoltagePorts, type PanelProps } from "./BenchPanel";
 import { useBench } from "./useBench";
+import { RFModulation } from "./RFModulation";
+import { RFSweep } from "./RFSweep";
+import "./rf-panel.css";
 
 function Source({ sheet, prefs }: PanelProps<"rf">)
 {
@@ -11,7 +14,8 @@ function Source({ sheet, prefs }: PanelProps<"rf">)
   const { frequencyHz, levelDbm, modulation, modulationEnabled, sweep } = settings;
   const enabled = !!panel?.enabled;
   const carrier = panel?.enabled ? panel.frequencyHz : frequencyHz;
-  const power = 1e-3 * 10 ** (levelDbm / 10);
+  const activeLevel = enabled && sweep ? panel?.levelDbm ?? levelDbm : levelDbm;
+  const power = 1e-3 * 10 ** (activeLevel / 10);
   return <>
     <div className="bench-keys vi-summary">
       <Indicator state={!channels.length ? "disconnected" : enabled ? "live" : "stopped"} detail="50 Ω" />
@@ -22,9 +26,9 @@ function Source({ sheet, prefs }: PanelProps<"rf">)
     </div>
     <div className="vi-screen">
       <output>{carrier === null ? "Frequency unavailable" : readingText(carrier, "Hz")}</output>
-      <b>{levelDbm} dBm · {readingText(Math.sqrt(50 * power), "V")} RMS</b>
+      <b>{Number(activeLevel.toPrecision(8))} dBm · {readingText(Math.sqrt(50 * power), "V")} RMS</b>
       <span>{enabled ? "RF on" : "RF off"} · {modulationEnabled ? modulation.toUpperCase() : "Unmodulated"}
-        {sweep && " · Sweep"}</span>
+        {sweep && " · Sweep"}{enabled && sweep && panel?.point && " · Point " + panel.point}</span>
       <small>Carrier setpoint into a matched 50 Ω load</small>
     </div>
     {error && <span role="alert">{error}</span>}
@@ -42,28 +46,11 @@ function Source({ sheet, prefs }: PanelProps<"rf">)
         <PanelKey key={kind} disabled={!panel} pressed={kind === modulation}
           onPress={() => change({ modulation: kind })}>{kind.toUpperCase()}</PanelKey>)}
     </div>
-    <div className="bench-fields">
-      <Dial label="Modulation rate" unit="Hz" min={1} max={1e6} value={settings.modulationHz} disabled={!panel}
-        logarithmic coarse={2} fine={1.01} onChange={modulationHz => change({ modulationHz })} />
-      {modulation === "am" && <Dial label="Depth (%)" unit="" min={0} max={100} value={settings.depthPercent}
-        disabled={!panel} coarse={5} fine={0.1} onChange={depthPercent => change({ depthPercent })} />}
-      {modulation === "fm" && <Dial label="Deviation" unit="Hz" min={0} max={1e8} value={settings.deviationHz}
-        disabled={!panel} coarse={1000} fine={1} onChange={deviationHz => change({ deviationHz })} />}
-      {modulation === "pm" && <Dial label="Deviation (°)" unit="" min={0} max={360} value={settings.phaseDegrees}
-        disabled={!panel} coarse={5} fine={0.1} onChange={phaseDegrees => change({ phaseDegrees })} />}
-    </div>
-    <div className="bench-keys">
-      <PanelKey disabled={!panel} pressed={sweep} onPress={() => change({ sweep: !sweep })}>Sweep</PanelKey>
-      <small>Linear, one pass. Restart returns to the carrier.</small>
-    </div>
-    {sweep && <div className="bench-fields">
-      <Dial label="Stop frequency" unit="Hz" min={9e3} max={1.5e9} value={settings.stopHz} disabled={!panel}
-        logarithmic coarse={2} fine={1.01} onChange={stopHz => change({ stopHz })} />
-      <Dial label="Sweep time" unit="s" min={1e-6} max={500} value={settings.sweepSeconds} disabled={!panel}
-        logarithmic coarse={2} fine={1.01} onChange={sweepSeconds => change({ sweepSeconds })} />
-    </div>}
+    <RFModulation settings={settings} disabled={!panel} status={panel?.pulse} change={change}
+      event={event => send({ event })} />
+    <RFSweep settings={settings} disabled={!panel} point={enabled ? panel?.point : null} change={change} />
     {port(0, "RF out")}
   </>;
 }
 
-export const RFPanel = benchPanel("rf", "RF signal generator", "1.5 GHz", Source);
+export const RFPanel = benchPanel("rf", "RF signal generator", "DSG815 · 1.5 GHz", Source);

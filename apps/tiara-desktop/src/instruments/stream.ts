@@ -1,11 +1,11 @@
-import type { StatisticsControl } from "./types";
+import type { QuickControl, StatisticsControl } from "./types";
 import type { Action, Channel, Device, Frame, InstrumentPort, Mode, Settings, Status, Target, View } from "./types";
 
 import type { LcrControl, LcrPanel } from "./lcrTypes";
 import type { Scope, ScopeControl } from "./scopeTypes";
 import { scopeInputs } from "./scopeTypes";
 import type { Generator, GeneratorControl } from "./generatorTypes";
-import type { Power, PowerControl } from "./powerTypes";
+import { restoreOutput, type Power, type PowerControl } from "./powerTypes";
 import { addCommand, needsAcquisition, running, type BenchControl, type Snapshot } from "./benchTypes";
 
 type KeyAction =
@@ -16,6 +16,7 @@ type KeyAction =
   | { control: LcrControl; resolve: (value: LcrPanel) => void }
   | { arm: boolean; resolve: () => void }
   | { statistics: StatisticsControl; resolve: () => void }
+  | { quickStatistics: QuickControl; resolve: () => void }
   | { hold: boolean; resolve: () => void };
 type KeyPress = KeyAction & { key: symbol; panel: Panel; channel: number; reject: (error: unknown) => void };
 
@@ -30,7 +31,7 @@ type Panel = {
   publish: (view: View) => void;
   scope?: Pick<Scope, "settings" | "mode">;
   generator?: Pick<Generator, "settings" | "enabled">;
-  power?: Pick<Power, "settings" | "enabled">;
+  power?: Pick<Power, "settings" | "enabled" | "timers">;
   bench?: { settings: Snapshot["settings"]; running: boolean };
 };
 type Bound = { instance: string; channels: string };
@@ -136,6 +137,11 @@ export class InstrumentStream
     return new Promise((resolve, reject) => this.enqueue(key, 1, { statistics, resolve }, reject));
   }
 
+  quickStatistics(key: symbol, channel: number, quickStatistics: QuickControl): Promise<void>
+  {
+    return new Promise((resolve, reject) => this.enqueue(key, channel, { quickStatistics, resolve }, reject));
+  }
+
   hold(key: symbol, channel: number, hold: boolean): Promise<void>
   {
     return new Promise((resolve, reject) => this.enqueue(key, channel, { hold, resolve }, reject));
@@ -185,6 +191,17 @@ export class InstrumentStream
         press.resolve();
         return;
       }
+      if ("quickStatistics" in press)
+      {
+        const { status } = await this.command({ type: "quickStatistics", target: target(this.status), instance, channel,
+          control: press.quickStatistics });
+        const sample = status.devices.find(item => item.instance === instance)?.quick?.find(item => item.channel === channel);
+        if (!sample || (sample.type !== "voltmeter" && sample.type !== "ammeter")
+          || !!sample.statistics !== (press.quickStatistics === "cycle") || panel !== this.panels.get(key))
+        { throw new Error("Cannot change recording on this meter."); }
+        press.resolve();
+        return;
+      }
       if ("statistics" in press)
       {
         const { status } = await this.command({ type: "meterStatistics", target: target(this.status), instance,
@@ -216,7 +233,7 @@ export class InstrumentStream
         const { status } = await this.command({ type, target: target(this.status), instance, control: press.power });
         const snapshot = status.devices.find(item => item.instance === instance)?.[type];
         if (!snapshot || panel !== this.panels.get(key)) { throw new Error("Power binding changed."); }
-        panel.power = { settings: snapshot.settings, enabled: snapshot.enabled };
+        panel.power = { settings: snapshot.settings, enabled: snapshot.enabled, timers: snapshot.timers };
         press.resolve(snapshot);
         return;
       }
@@ -339,6 +356,7 @@ export class InstrumentStream
         if (!outputs.enabled[channel - 1] || !channels.some(c => c.number === channel)) { continue; }
         if (settings.power)
         {
+          if (!panel.power || !restoreOutput(panel.power, channel - 1)) { continue; }
           updated = (await this.command({ type: settings.power.device, instance, target: target(updated),
             control: { output: { channel, enabled: true } } })).status;
         }
@@ -522,7 +540,7 @@ export class InstrumentStream
       {
         const snapshot = device[panel.settings.power!.device];
         if (!snapshot) { throw new Error("Missing power instrument status."); }
-        panel.power = { settings: snapshot.settings, enabled: snapshot.enabled };
+        panel.power = { settings: snapshot.settings, enabled: snapshot.enabled, timers: snapshot.timers };
         panel.publish({ state: "live", device, frames: [], measurements: [], ended: false });
       }
       sampler = power.find(({ panel }) => panel.power?.enabled.some(Boolean)) ?? sampler;

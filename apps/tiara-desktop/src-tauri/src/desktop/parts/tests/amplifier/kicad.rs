@@ -1,4 +1,5 @@
 use super::super::super::configured_placement;
+mod analog;
 mod cellular;
 mod connectors;
 mod current_amplifiers;

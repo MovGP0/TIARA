@@ -20,6 +20,7 @@ mod rf_ic;
 mod sensors;
 mod switched_capacitors;
 mod temperature;
+mod thyristors;
 mod touch;
 mod transceivers;
 mod transistors;
@@ -250,6 +251,7 @@ fn library_bonds(name: &str) -> &'static [&'static [&'static str]] {
         .or_else(|| magnetic::bonds(name))
         .or_else(|| optical::bonds(name))
         .or_else(|| video::bonds(name))
+        .or_else(|| thyristors::bonds(name))
         .or_else(|| switched_capacitors::bonds(name))
         .or_else(|| current_sensors::bonds(name))
         .or_else(|| current_amplifiers::bonds(name))

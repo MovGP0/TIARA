@@ -1365,3 +1365,11 @@ The 32 reviewed entries in `Video` offer Standard and IEC 60617 views. Each pair
 - **Choose a pin function.** [AD9891 and AD9895](https://www.analog.com/static/imported-files/data_sheets/AD9891_9895.pdf#page=7) share a ball grid. Only the AD9895 uses E1 and E2 for data. F2 carries D0 on AD9891, D2 on AD9895, or serial readback on either device. Set the sync direction to match the operating mode.
 - **Check the transmitter configuration.** For the [TFP410](https://www.ti.com/lit/ds/symlink/tfp410.pdf#page=3), select the address and serial bus functions when using I²C. Ground pad 34 and the exposed pad. Leave pad 49 open or tie it high. Choosing a pin label does not program the chip.
 - **Match the exact package.** MAX310 and MAX311 use the 16-pin layout here. Their 18-pin SO packages have different numbering. The TDA8501 filter covers the wide SO-24 version only. The CX7930, ICX415AQ and TDA7260 require a separately checked footprint. In particular, the [TDA7260](https://www.pilianidis.gr/images/sync_products/03-TDA7260/03-TDA7260.pdf) needs a 400 mil DIP-20.
+
+### Thyristors and triacs
+
+All 52 entries in `Triac_Thyristor` offer Standard and IEC 60617 views. Both drawings keep the same external wire endpoints.
+
+- **Check the tab.** The [Z01](https://www.st.com/resource/en/datasheet/z01.pdf) connects tab 4 to A2 on pad 2. The [X02](https://www.st.com/resource/en/datasheet/x02.pdf) connects both pads to the anode. The [CT401T](https://www.jscj-elec.com/gallery//file/CT401T-600%20SOT-223-3LK%20V1.pdf) drawing identifies three leads. Select a footprint only after confirming the tab connection for your device.
+- **Match the suffix.** [BTA16 and BTB16](https://www.st.com/resource/en/datasheet/bta16.pdf) have insulated and non-insulated tabs respectively. ST DS2114 gives conflicting gate trigger currents for 600C and omits 800C from its selector. Verify the exact part before using either C grade. BW, CW and SW devices specify triggering in quadrants I to III.
+- **Check the pin order.** The six generic triacs list terminals in pad order in their names. The [BT169](https://media.digikey.com/pdf/Data%20Sheets/NXP%20PDFs/BT169_Series.pdf) uses A, G, K. The [TIC106](https://www.dena-de.com/uploads/shop/recursos/TIC106.pdf) uses K, A, G.

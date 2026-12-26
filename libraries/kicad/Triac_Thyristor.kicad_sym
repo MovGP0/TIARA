@@ -5,7 +5,7 @@
 	(symbol "BT136-500"
 		(extends "TIC226")
 		(property "Reference" "Q"
-			(at 5.08 1.905 0)
+			(at 3.81 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -16,7 +16,7 @@
 			)
 		)
 		(property "Value" "BT136-500"
-			(at 5.08 0 0)
+			(at 3.81 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -39,7 +39,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.micropik.com/PDF/BT136-600.pdf"
+		(property "Datasheet" "https://www.icbanq.com/icdownload/V2_DATA/ICBShop/Board/BT136-600.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -51,7 +51,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "4A RMS, 500V Off-State Voltage, Triac, TO-220"
+		(property "Description" "Triac, 4 A RMS, 500 V repetitive off-state voltage, TO-220AB"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -62,7 +62,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Triac"
+		(property "ki_keywords" "triac bidirectional thyristor"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -73,7 +73,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220*"
+		(property "ki_fp_filters" "TO?220-3_Vertical"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -89,7 +89,7 @@
 	(symbol "BT136-600"
 		(extends "TIC226")
 		(property "Reference" "Q"
-			(at 5.08 1.905 0)
+			(at 3.81 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -100,7 +100,7 @@
 			)
 		)
 		(property "Value" "BT136-600"
-			(at 5.08 0 0)
+			(at 3.81 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -123,7 +123,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.micropik.com/PDF/BT136-600.pdf"
+		(property "Datasheet" "https://www.icbanq.com/icdownload/V2_DATA/ICBShop/Board/BT136-600.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -135,7 +135,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "4A RMS, 500V Off-State Voltage, Triac, TO-220"
+		(property "Description" "Triac, 4 A RMS, 600 V repetitive off-state voltage, TO-220AB"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -146,7 +146,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Triac"
+		(property "ki_keywords" "triac bidirectional thyristor"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -157,7 +157,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220*"
+		(property "ki_fp_filters" "TO?220-3_Vertical"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -173,7 +173,7 @@
 	(symbol "BT136-800"
 		(extends "TIC226")
 		(property "Reference" "Q"
-			(at 5.08 1.905 0)
+			(at 3.81 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -184,7 +184,7 @@
 			)
 		)
 		(property "Value" "BT136-800"
-			(at 5.08 0 0)
+			(at 3.81 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -207,7 +207,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.micropik.com/PDF/BT136-600.pdf"
+		(property "Datasheet" "https://www.icbanq.com/icdownload/V2_DATA/ICBShop/Board/BT136-600.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -219,7 +219,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "4A RMS, 800V Off-State Voltage, Triac, TO-220"
+		(property "Description" "Triac, 4 A RMS, 800 V repetitive off-state voltage, TO-220AB"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -230,7 +230,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Triac"
+		(property "ki_keywords" "triac bidirectional thyristor"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -241,7 +241,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220*"
+		(property "ki_fp_filters" "TO?220-3_Vertical"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -257,7 +257,7 @@
 	(symbol "BT138-600"
 		(extends "TIC226")
 		(property "Reference" "Q"
-			(at 5.08 1.905 0)
+			(at 3.81 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -268,7 +268,7 @@
 			)
 		)
 		(property "Value" "BT138-600"
-			(at 5.08 0 0)
+			(at 3.81 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -291,7 +291,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/BT138_SER_D_E.pdf"
+		(property "Datasheet" "https://www.ame.cz/BT138-800-BT138-800-a255207.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -303,7 +303,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "12A RMS, 600V Off-State Voltage, Triac, TO-220"
+		(property "Description" "Triac, 12 A RMS, 600 V repetitive off-state voltage, TO-220AB"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -314,7 +314,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Triac"
+		(property "ki_keywords" "triac bidirectional thyristor"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -325,7 +325,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220*"
+		(property "ki_fp_filters" "TO?220-3_Vertical"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -341,7 +341,7 @@
 	(symbol "BT138-800"
 		(extends "TIC226")
 		(property "Reference" "Q"
-			(at 5.08 1.905 0)
+			(at 3.81 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -352,7 +352,7 @@
 			)
 		)
 		(property "Value" "BT138-800"
-			(at 5.08 0 0)
+			(at 3.81 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -375,7 +375,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/BT138_SER_D_E.pdf"
+		(property "Datasheet" "https://www.ame.cz/BT138-800-BT138-800-a255207.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -387,7 +387,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "12A RMS, 800V Off-State Voltage, Triac, TO-220"
+		(property "Description" "Triac, 12 A RMS, 800 V repetitive off-state voltage, TO-220AB"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -398,7 +398,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Triac"
+		(property "ki_keywords" "triac bidirectional thyristor"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -409,7 +409,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220*"
+		(property "ki_fp_filters" "TO?220-3_Vertical"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -425,7 +425,7 @@
 	(symbol "BT139-600"
 		(extends "TIC226")
 		(property "Reference" "Q"
-			(at 5.08 1.905 0)
+			(at 3.81 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -436,7 +436,7 @@
 			)
 		)
 		(property "Value" "BT139-600"
-			(at 5.08 0 0)
+			(at 3.81 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -471,7 +471,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "16A RMS, 600V Off-State Voltage, 4Q Triac, TO-220"
+		(property "Description" "Triac, 16 A RMS, 600 V repetitive off-state voltage, TO-220AB"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -482,7 +482,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Triac"
+		(property "ki_keywords" "triac bidirectional thyristor"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -493,7 +493,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220*"
+		(property "ki_fp_filters" "TO?220-3_Vertical"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -507,17 +507,15 @@
 		(embedded_fonts no)
 	)
 	(symbol "BT169B"
-		(pin_names
-			(offset 0)
-			(hide yes)
-		)
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 0) (hide yes))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "Q"
-			(at 2.54 1.905 0)
+			(at 3.81 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -528,7 +526,7 @@
 			)
 		)
 		(property "Value" "BT169B"
-			(at 2.54 0 0)
+			(at 3.81 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -563,7 +561,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "0.5A Ion, 200V Voff, Thyristors logic level, Silicon Controlled Rectifier (Thyristor), TO-92"
+		(property "Description" "Logic level SCR, 200 V, 0.8 A RMS, 0.5 A average, TO-92"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -574,7 +572,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "thyristor logic level"
+		(property "ki_keywords" "SCR thyristor silicon controlled rectifier"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -585,7 +583,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?92*Inline*Narrow*"
+		(property "ki_fp_filters" "TO?92_Inline"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -596,7 +594,7 @@
 				)
 			)
 		)
-		(symbol "BT169B_0_1"
+		(symbol "BT169B_1_1"
 			(polyline
 				(pts
 					(xy -1.27 1.27) (xy 1.27 1.27) (xy 0 -1.27) (xy -1.27 1.27)
@@ -623,7 +621,7 @@
 			)
 			(polyline
 				(pts
-					(xy -1.27 -2.54) (xy -0.635 -1.27)
+					(xy -1.65 -2.54) (xy -0.635 -1.27)
 				)
 				(stroke
 					(width 0)
@@ -645,40 +643,51 @@
 					(type none)
 				)
 			)
-		)
-		(symbol "BT169B_1_1"
+			(polyline
+				(pts
+					(xy -2.54 -2.54)
+					(xy -1.65 -2.54)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
 			(pin passive line
 				(at 0 3.81 270)
 				(length 2.54)
 				(name "A"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.58 0.58)
 						)
 					)
 				)
 			)
 			(pin input line
 				(at -3.81 -2.54 0)
-				(length 2.54)
+				(length 1.27)
 				(name "G"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.58 0.58)
 						)
 					)
 				)
@@ -689,14 +698,137 @@
 				(name "K"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.58 0.58)
+						)
+					)
+				)
+			)
+		)
+		(symbol "BT169B_1_2"
+			(polyline
+				(pts
+					(xy -1.27 1.27)
+					(xy 1.27 1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 -1.27)
+					(xy 1.27 -1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 1.27)
+					(xy 0 -1.27)
+					(xy 1.27 1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 1.27)
+					(xy 0 -1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 -2.54)
+					(xy -1.68 -2.54)
+					(xy -1.14 -1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 3.81 270)
+				(length 2.54)
+				(name "A"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.58 0.58)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -3.81 -2.54 0)
+				(length 1.27)
+				(name "G"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.58 0.58)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -3.81 90)
+				(length 2.54)
+				(name "K"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.58 0.58)
 						)
 					)
 				)
@@ -707,7 +839,7 @@
 	(symbol "BT169D"
 		(extends "BT169B")
 		(property "Reference" "Q"
-			(at 2.54 1.905 0)
+			(at 3.81 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -718,7 +850,7 @@
 			)
 		)
 		(property "Value" "BT169D"
-			(at 2.54 0 0)
+			(at 3.81 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -753,7 +885,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "0.5A Ion, 400V Voff, Thyristors logic level, Silicon Controlled Rectifier (Thyristor), TO-92"
+		(property "Description" "Logic level SCR, 400 V, 0.8 A RMS, 0.5 A average, TO-92"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -764,7 +896,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "thyristor logic level"
+		(property "ki_keywords" "SCR thyristor silicon controlled rectifier"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -775,7 +907,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?92*Inline*Narrow*"
+		(property "ki_fp_filters" "TO?92_Inline"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -791,7 +923,7 @@
 	(symbol "BT169G"
 		(extends "BT169B")
 		(property "Reference" "Q"
-			(at 2.54 1.905 0)
+			(at 3.81 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -802,7 +934,7 @@
 			)
 		)
 		(property "Value" "BT169G"
-			(at 2.54 0 0)
+			(at 3.81 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -837,7 +969,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "0.5A Ion, 600V Voff, Thyristors logic level, Silicon Controlled Rectifier (Thyristor), TO-92"
+		(property "Description" "Logic level SCR, 600 V, 0.8 A RMS, 0.5 A average, TO-92"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -848,7 +980,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "thyristor logic level"
+		(property "ki_keywords" "SCR thyristor silicon controlled rectifier"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -859,7 +991,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?92*Inline*Narrow*"
+		(property "ki_fp_filters" "TO?92_Inline"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -875,7 +1007,7 @@
 	(symbol "BTA16-600B"
 		(extends "TIC226")
 		(property "Reference" "Q"
-			(at 5.08 1.905 0)
+			(at 3.81 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -886,7 +1018,7 @@
 			)
 		)
 		(property "Value" "BTA16-600B"
-			(at 5.08 0 0)
+			(at 3.81 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -921,7 +1053,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "16A RMS, 600V Off-State Voltage, 50mA Sensitivity, Insulated, Triac, TO-220"
+		(property "Description" "Four-quadrant triac, 16 A RMS, 600 V, max IGT 50 mA in QI to QIII and 100 mA in QIV, insulated tab, TO-220AB"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -932,7 +1064,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Triac"
+		(property "ki_keywords" "triac bidirectional thyristor"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -943,7 +1075,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220*"
+		(property "ki_fp_filters" "TO?220-3_Vertical"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -959,7 +1091,7 @@
 	(symbol "BTA16-600BW"
 		(extends "TIC226")
 		(property "Reference" "Q"
-			(at 5.08 1.905 0)
+			(at 3.81 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -970,7 +1102,7 @@
 			)
 		)
 		(property "Value" "BTA16-600BW"
-			(at 5.08 0 0)
+			(at 3.81 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -1005,7 +1137,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "16A RMS, 600V Off-State Voltage, 50mA Sensitivity, Snubberless, Insulated, Triac, TO-220"
+		(property "Description" "Three-quadrant triac, 16 A RMS, 600 V, max IGT 50 mA, insulated tab, TO-220AB"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1016,7 +1148,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Triac"
+		(property "ki_keywords" "triac bidirectional thyristor"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1027,7 +1159,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220*"
+		(property "ki_fp_filters" "TO?220-3_Vertical"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1043,7 +1175,7 @@
 	(symbol "BTA16-600C"
 		(extends "TIC226")
 		(property "Reference" "Q"
-			(at 5.08 1.905 0)
+			(at 3.81 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -1054,7 +1186,7 @@
 			)
 		)
 		(property "Value" "BTA16-600C"
-			(at 5.08 0 0)
+			(at 3.81 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -1089,7 +1221,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "16A RMS, 600V Off-State Voltage, 35mA Sensitivity, Insulated, Triac, TO-220"
+		(property "Description" "Standard triac, 16 A RMS, 600 V, verify gate trigger current against ST DS2114 Tables 3 and 8, insulated tab, TO-220AB"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1100,7 +1232,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Triac"
+		(property "ki_keywords" "triac bidirectional thyristor"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1111,7 +1243,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220*"
+		(property "ki_fp_filters" "TO?220-3_Vertical"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1127,7 +1259,7 @@
 	(symbol "BTA16-600CW"
 		(extends "TIC226")
 		(property "Reference" "Q"
-			(at 5.08 1.905 0)
+			(at 3.81 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -1138,7 +1270,7 @@
 			)
 		)
 		(property "Value" "BTA16-600CW"
-			(at 5.08 0 0)
+			(at 3.81 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -1173,7 +1305,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "16A RMS, 600V Off-State Voltage, 35mA Sensitivity, Snubberless, Insulated, Triac, TO-220"
+		(property "Description" "Three-quadrant triac, 16 A RMS, 600 V, max IGT 35 mA, insulated tab, TO-220AB"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1184,7 +1316,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Triac"
+		(property "ki_keywords" "triac bidirectional thyristor"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1195,7 +1327,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220*"
+		(property "ki_fp_filters" "TO?220-3_Vertical"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1211,7 +1343,7 @@
 	(symbol "BTA16-600SW"
 		(extends "TIC226")
 		(property "Reference" "Q"
-			(at 5.08 1.905 0)
+			(at 3.81 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -1222,7 +1354,7 @@
 			)
 		)
 		(property "Value" "BTA16-600SW"
-			(at 5.08 0 0)
+			(at 3.81 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -1257,7 +1389,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "16A RMS, 600V Off-State Voltage, 10mA Sensitivity, Snubberless, Insulated, Triac, TO-220"
+		(property "Description" "Three-quadrant triac, 16 A RMS, 600 V, max IGT 10 mA, insulated tab, TO-220AB"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1268,7 +1400,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Triac"
+		(property "ki_keywords" "triac bidirectional thyristor"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1279,7 +1411,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220*"
+		(property "ki_fp_filters" "TO?220-3_Vertical"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1295,7 +1427,7 @@
 	(symbol "BTA16-800B"
 		(extends "TIC226")
 		(property "Reference" "Q"
-			(at 5.08 1.905 0)
+			(at 3.81 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -1306,7 +1438,7 @@
 			)
 		)
 		(property "Value" "BTA16-800B"
-			(at 5.08 0 0)
+			(at 3.81 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -1341,7 +1473,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "16A RMS, 800V Off-State Voltage, 50mA Sensitivity, Insulated, Triac, TO-220"
+		(property "Description" "Four-quadrant triac, 16 A RMS, 800 V, max IGT 50 mA in QI to QIII and 100 mA in QIV, insulated tab, TO-220AB"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1352,7 +1484,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Triac"
+		(property "ki_keywords" "triac bidirectional thyristor"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1363,7 +1495,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220*"
+		(property "ki_fp_filters" "TO?220-3_Vertical"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1379,7 +1511,7 @@
 	(symbol "BTA16-800BW"
 		(extends "TIC226")
 		(property "Reference" "Q"
-			(at 5.08 1.905 0)
+			(at 3.81 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -1390,7 +1522,7 @@
 			)
 		)
 		(property "Value" "BTA16-800BW"
-			(at 5.08 0 0)
+			(at 3.81 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -1425,7 +1557,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "16A RMS, 800V Off-State Voltage, 50mA Sensitivity, Snubberless, Insulated, Triac, TO-220"
+		(property "Description" "Three-quadrant triac, 16 A RMS, 800 V, max IGT 50 mA, insulated tab, TO-220AB"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1436,7 +1568,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Triac"
+		(property "ki_keywords" "triac bidirectional thyristor"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1447,7 +1579,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220*"
+		(property "ki_fp_filters" "TO?220-3_Vertical"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1463,7 +1595,7 @@
 	(symbol "BTA16-800C"
 		(extends "TIC226")
 		(property "Reference" "Q"
-			(at 5.08 1.905 0)
+			(at 3.81 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -1474,7 +1606,7 @@
 			)
 		)
 		(property "Value" "BTA16-800C"
-			(at 5.08 0 0)
+			(at 3.81 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -1509,7 +1641,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "16A RMS, 800V Off-State Voltage, 35mA Sensitivity, Insulated, Triac, TO-220"
+		(property "Description" "Unverified triac designation, 800C absent from ST DS2114 product selector, check exact part, insulated tab, TO-220AB"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1520,7 +1652,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Triac"
+		(property "ki_keywords" "triac bidirectional thyristor"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1531,7 +1663,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220*"
+		(property "ki_fp_filters" "TO?220-3_Vertical"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1547,7 +1679,7 @@
 	(symbol "BTA16-800CW"
 		(extends "TIC226")
 		(property "Reference" "Q"
-			(at 5.08 1.905 0)
+			(at 3.81 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -1558,7 +1690,7 @@
 			)
 		)
 		(property "Value" "BTA16-800CW"
-			(at 5.08 0 0)
+			(at 3.81 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -1593,7 +1725,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "16A RMS, 800V Off-State Voltage, 35mA Sensitivity, Snubberless, Insulated, Triac, TO-220"
+		(property "Description" "Three-quadrant triac, 16 A RMS, 800 V, max IGT 35 mA, insulated tab, TO-220AB"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1604,7 +1736,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Triac"
+		(property "ki_keywords" "triac bidirectional thyristor"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1615,7 +1747,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220*"
+		(property "ki_fp_filters" "TO?220-3_Vertical"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1631,7 +1763,7 @@
 	(symbol "BTA16-800SW"
 		(extends "TIC226")
 		(property "Reference" "Q"
-			(at 5.08 1.905 0)
+			(at 3.81 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -1642,7 +1774,7 @@
 			)
 		)
 		(property "Value" "BTA16-800SW"
-			(at 5.08 0 0)
+			(at 3.81 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -1677,7 +1809,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "16A RMS, 800V Off-State Voltage, 10mA Sensitivity, Snubberless, Insulated, Triac, TO-220"
+		(property "Description" "Three-quadrant triac, 16 A RMS, 800 V, max IGT 10 mA, insulated tab, TO-220AB"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1688,7 +1820,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Triac"
+		(property "ki_keywords" "triac bidirectional thyristor"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1699,7 +1831,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220*"
+		(property "ki_fp_filters" "TO?220-3_Vertical"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1715,7 +1847,7 @@
 	(symbol "BTB16-600B"
 		(extends "TIC226")
 		(property "Reference" "Q"
-			(at 5.08 1.905 0)
+			(at 3.81 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -1726,7 +1858,7 @@
 			)
 		)
 		(property "Value" "BTB16-600B"
-			(at 5.08 0 0)
+			(at 3.81 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -1761,7 +1893,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "16A RMS, 600V Off-State Voltage, 50mA Sensitivity, Non-Insulated, Triac, TO-220"
+		(property "Description" "Four-quadrant triac, 16 A RMS, 600 V, max IGT 50 mA in QI to QIII and 100 mA in QIV, non-insulated tab, TO-220AB"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1772,7 +1904,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Triac"
+		(property "ki_keywords" "triac bidirectional thyristor"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1783,7 +1915,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220*"
+		(property "ki_fp_filters" "TO?220-3_Vertical"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1799,7 +1931,7 @@
 	(symbol "BTB16-600BW"
 		(extends "TIC226")
 		(property "Reference" "Q"
-			(at 5.08 1.905 0)
+			(at 3.81 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -1810,7 +1942,7 @@
 			)
 		)
 		(property "Value" "BTB16-600BW"
-			(at 5.08 0 0)
+			(at 3.81 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -1845,7 +1977,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "16A RMS, 600V Off-State Voltage, 50mA Sensitivity, Snubberless, Non-Insulated, Triac, TO-220"
+		(property "Description" "Three-quadrant triac, 16 A RMS, 600 V, max IGT 50 mA, non-insulated tab, TO-220AB"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1856,7 +1988,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Triac"
+		(property "ki_keywords" "triac bidirectional thyristor"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1867,7 +1999,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220*"
+		(property "ki_fp_filters" "TO?220-3_Vertical"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1883,7 +2015,7 @@
 	(symbol "BTB16-600C"
 		(extends "TIC226")
 		(property "Reference" "Q"
-			(at 5.08 1.905 0)
+			(at 3.81 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -1894,7 +2026,7 @@
 			)
 		)
 		(property "Value" "BTB16-600C"
-			(at 5.08 0 0)
+			(at 3.81 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -1929,7 +2061,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "16A RMS, 600V Off-State Voltage, 35mA Sensitivity, Non-Insulated, Triac, TO-220"
+		(property "Description" "Standard triac, 16 A RMS, 600 V, verify gate trigger current against ST DS2114 Tables 3 and 8, non-insulated tab, TO-220AB"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1940,7 +2072,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Triac"
+		(property "ki_keywords" "triac bidirectional thyristor"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1951,7 +2083,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220*"
+		(property "ki_fp_filters" "TO?220-3_Vertical"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1967,7 +2099,7 @@
 	(symbol "BTB16-600CW"
 		(extends "TIC226")
 		(property "Reference" "Q"
-			(at 5.08 1.905 0)
+			(at 3.81 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -1978,7 +2110,7 @@
 			)
 		)
 		(property "Value" "BTB16-600CW"
-			(at 5.08 0 0)
+			(at 3.81 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2013,7 +2145,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "16A RMS, 600V Off-State Voltage, 35mA Sensitivity, Snubberless, Non-Insulated, Triac, TO-220"
+		(property "Description" "Three-quadrant triac, 16 A RMS, 600 V, max IGT 35 mA, non-insulated tab, TO-220AB"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2024,7 +2156,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Triac"
+		(property "ki_keywords" "triac bidirectional thyristor"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2035,7 +2167,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220*"
+		(property "ki_fp_filters" "TO?220-3_Vertical"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2051,7 +2183,7 @@
 	(symbol "BTB16-600SW"
 		(extends "TIC226")
 		(property "Reference" "Q"
-			(at 5.08 1.905 0)
+			(at 3.81 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2062,7 +2194,7 @@
 			)
 		)
 		(property "Value" "BTB16-600SW"
-			(at 5.08 0 0)
+			(at 3.81 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2097,7 +2229,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "16A RMS, 600V Off-State Voltage, 10mA Sensitivity, Snubberless, Non-Insulated, Triac, TO-220"
+		(property "Description" "Three-quadrant triac, 16 A RMS, 600 V, max IGT 10 mA, non-insulated tab, TO-220AB"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2108,7 +2240,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Triac"
+		(property "ki_keywords" "triac bidirectional thyristor"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2119,7 +2251,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220*"
+		(property "ki_fp_filters" "TO?220-3_Vertical"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2135,7 +2267,7 @@
 	(symbol "BTB16-800B"
 		(extends "TIC226")
 		(property "Reference" "Q"
-			(at 5.08 1.905 0)
+			(at 3.81 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2146,7 +2278,7 @@
 			)
 		)
 		(property "Value" "BTB16-800B"
-			(at 5.08 0 0)
+			(at 3.81 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2181,7 +2313,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "16A RMS, 800V Off-State Voltage, 50mA Sensitivity, Non-Insulated, Triac, TO-220"
+		(property "Description" "Four-quadrant triac, 16 A RMS, 800 V, max IGT 50 mA in QI to QIII and 100 mA in QIV, non-insulated tab, TO-220AB"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2192,7 +2324,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Triac"
+		(property "ki_keywords" "triac bidirectional thyristor"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2203,7 +2335,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220*"
+		(property "ki_fp_filters" "TO?220-3_Vertical"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2219,7 +2351,7 @@
 	(symbol "BTB16-800BW"
 		(extends "TIC226")
 		(property "Reference" "Q"
-			(at 5.08 1.905 0)
+			(at 3.81 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2230,7 +2362,7 @@
 			)
 		)
 		(property "Value" "BTB16-800BW"
-			(at 5.08 0 0)
+			(at 3.81 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2265,7 +2397,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "16A RMS, 800V Off-State Voltage, 50mA Sensitivity, Snubberless, Non-Insulated, Triac, TO-220"
+		(property "Description" "Three-quadrant triac, 16 A RMS, 800 V, max IGT 50 mA, non-insulated tab, TO-220AB"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2276,7 +2408,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Triac"
+		(property "ki_keywords" "triac bidirectional thyristor"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2287,7 +2419,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220*"
+		(property "ki_fp_filters" "TO?220-3_Vertical"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2303,7 +2435,7 @@
 	(symbol "BTB16-800C"
 		(extends "TIC226")
 		(property "Reference" "Q"
-			(at 5.08 1.905 0)
+			(at 3.81 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2314,7 +2446,7 @@
 			)
 		)
 		(property "Value" "BTB16-800C"
-			(at 5.08 0 0)
+			(at 3.81 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2349,7 +2481,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "16A RMS, 800V Off-State Voltage, 35mA Sensitivity, Non-Insulated, Triac, TO-220"
+		(property "Description" "Unverified triac designation, 800C absent from ST DS2114 product selector, check exact part, non-insulated tab, TO-220AB"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2360,7 +2492,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Triac"
+		(property "ki_keywords" "triac bidirectional thyristor"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2371,7 +2503,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220*"
+		(property "ki_fp_filters" "TO?220-3_Vertical"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2387,7 +2519,7 @@
 	(symbol "BTB16-800CW"
 		(extends "TIC226")
 		(property "Reference" "Q"
-			(at 5.08 1.905 0)
+			(at 3.81 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2398,7 +2530,7 @@
 			)
 		)
 		(property "Value" "BTB16-800CW"
-			(at 5.08 0 0)
+			(at 3.81 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2433,7 +2565,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "16A RMS, 800V Off-State Voltage, 35mA Sensitivity, Snubberless, Non-Insulated, Triac, TO-220"
+		(property "Description" "Three-quadrant triac, 16 A RMS, 800 V, max IGT 35 mA, non-insulated tab, TO-220AB"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2444,7 +2576,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Triac"
+		(property "ki_keywords" "triac bidirectional thyristor"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2455,7 +2587,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220*"
+		(property "ki_fp_filters" "TO?220-3_Vertical"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2471,7 +2603,7 @@
 	(symbol "BTB16-800SW"
 		(extends "TIC226")
 		(property "Reference" "Q"
-			(at 5.08 1.905 0)
+			(at 3.81 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2482,7 +2614,7 @@
 			)
 		)
 		(property "Value" "BTB16-800SW"
-			(at 5.08 0 0)
+			(at 3.81 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2517,7 +2649,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "16A RMS, 800V Off-State Voltage, 10mA Sensitivity, Snubberless, Non-Insulated, Triac, TO-220"
+		(property "Description" "Three-quadrant triac, 16 A RMS, 800 V, max IGT 10 mA, non-insulated tab, TO-220AB"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2528,7 +2660,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Triac"
+		(property "ki_keywords" "triac bidirectional thyristor"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2539,7 +2671,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220*"
+		(property "ki_fp_filters" "TO?220-3_Vertical"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2553,9 +2685,15 @@
 		(embedded_fonts no)
 	)
 	(symbol "CT401T"
-		(extends "TIC226")
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 0) (hide yes))
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "Q"
-			(at 5.08 1.905 0)
+			(at 3.81 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2566,7 +2704,7 @@
 			)
 		)
 		(property "Value" "CT401T"
-			(at 5.08 0 0)
+			(at 3.81 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2576,7 +2714,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_SMD:SOT-223"
+		(property "Footprint" ""
 			(at 5.08 -1.905 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2601,7 +2739,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "1A RMS, 600-800V Off-State Voltage, 1.55V On-State Voltage, Triac, SOT-223"
+		(property "Description" "Four-quadrant triac, 1 A RMS, 600 or 800 V by suffix, confirm tab connection, SOT-223-3LK"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2612,7 +2750,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Triac"
+		(property "ki_keywords" "triac bidirectional thyristor"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2623,30 +2761,271 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?223*"
-			(at 0 0 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
+		(symbol "CT401T_1_1"
+			(polyline
+				(pts
+					(xy -2.54 1.27) (xy 2.54 1.27)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 1.27) (xy -1.27 -1.27) (xy 0 1.27)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 -1.27) (xy 2.54 -1.27)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 -2.54) (xy -0.635 -1.27)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -1.27) (xy 1.27 1.27) (xy 2.54 -1.27)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 -2.54)
+					(xy -1.27 -2.54)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 -3.81 90)
+				(length 2.54)
+				(name "A1"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.58 0.58)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 3.81 270)
+				(length 2.54)
+				(name "A2"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.58 0.58)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -3.81 -2.54 0)
+				(length 1.27)
+				(name "G"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.58 0.58)
+						)
+					)
+				)
+			)
+		)
+		(symbol "CT401T_1_2"
+			(polyline
+				(pts
+					(xy -2.16 1.27)
+					(xy 2.16 1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.16 -1.27)
+					(xy 2.16 -1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.16 1.27)
+					(xy -1.08 -1.27)
+					(xy 0 1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -1.27)
+					(xy 1.08 1.27)
+					(xy 2.16 -1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 -2.54)
+					(xy -1.93 -2.54)
+					(xy -1.61 -1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 -3.81 90)
+				(length 2.54)
+				(name "A1"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.58 0.58)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 3.81 270)
+				(length 2.54)
+				(name "A2"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.58 0.58)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -3.81 -2.54 0)
+				(length 1.27)
+				(name "G"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.58 0.58)
+						)
+					)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "Generic_Triac_A1A2G"
-		(pin_names
-			(offset 0)
-		)
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 0) (hide yes))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "D"
-			(at 3.175 0.635 0)
+			(at 3.81 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2657,7 +3036,7 @@
 			)
 		)
 		(property "Value" "Generic_Triac_A1A2G"
-			(at 3.175 -1.27 0)
+			(at 3.81 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2689,7 +3068,7 @@
 				)
 			)
 		)
-		(property "Description" "Triode for alternating current, anode1/anode2/gate"
+		(property "Description" "Generic bidirectional triode thyristor, pads 1 to 3 are A1, A2, G"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2700,7 +3079,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "TRIAC"
+		(property "ki_keywords" "triac bidirectional thyristor"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2711,7 +3090,7 @@
 				)
 			)
 		)
-		(symbol "Generic_Triac_A1A2G_0_1"
+		(symbol "Generic_Triac_A1A2G_1_1"
 			(polyline
 				(pts
 					(xy -2.54 1.27) (xy 2.54 1.27)
@@ -2772,22 +3151,33 @@
 					(type none)
 				)
 			)
-		)
-		(symbol "Generic_Triac_A1A2G_1_1"
+			(polyline
+				(pts
+					(xy -2.54 -2.54)
+					(xy -1.27 -2.54)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
 			(pin passive line
 				(at 0 -3.81 90)
 				(length 2.54)
 				(name "A1"
 					(effects
 						(font
-							(size 0.635 0.635)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.58 0.58)
 						)
 					)
 				)
@@ -2798,32 +3188,156 @@
 				(name "A2"
 					(effects
 						(font
-							(size 0.635 0.635)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.58 0.58)
 						)
 					)
 				)
 			)
 			(pin input line
 				(at -3.81 -2.54 0)
-				(length 2.54)
+				(length 1.27)
 				(name "G"
 					(effects
 						(font
-							(size 0.635 0.635)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.58 0.58)
+						)
+					)
+				)
+			)
+		)
+		(symbol "Generic_Triac_A1A2G_1_2"
+			(polyline
+				(pts
+					(xy -2.16 1.27)
+					(xy 2.16 1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.16 -1.27)
+					(xy 2.16 -1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.16 1.27)
+					(xy -1.08 -1.27)
+					(xy 0 1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -1.27)
+					(xy 1.08 1.27)
+					(xy 2.16 -1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 -2.54)
+					(xy -1.93 -2.54)
+					(xy -1.61 -1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 -3.81 90)
+				(length 2.54)
+				(name "A1"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.58 0.58)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 3.81 270)
+				(length 2.54)
+				(name "A2"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.58 0.58)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -3.81 -2.54 0)
+				(length 1.27)
+				(name "G"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.58 0.58)
 						)
 					)
 				)
@@ -2832,16 +3346,15 @@
 		(embedded_fonts no)
 	)
 	(symbol "Generic_Triac_A1GA2"
-		(pin_names
-			(offset 0)
-		)
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 0) (hide yes))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "D"
-			(at 3.175 0.635 0)
+			(at 3.81 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2852,7 +3365,7 @@
 			)
 		)
 		(property "Value" "Generic_Triac_A1GA2"
-			(at 3.175 -1.27 0)
+			(at 3.81 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2884,7 +3397,7 @@
 				)
 			)
 		)
-		(property "Description" "Triode for alternating current, anode1/gate/anode2"
+		(property "Description" "Generic bidirectional triode thyristor, pads 1 to 3 are A1, G, A2"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2895,7 +3408,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "TRIAC"
+		(property "ki_keywords" "triac bidirectional thyristor"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2906,7 +3419,7 @@
 				)
 			)
 		)
-		(symbol "Generic_Triac_A1GA2_0_1"
+		(symbol "Generic_Triac_A1GA2_1_1"
 			(polyline
 				(pts
 					(xy -2.54 1.27) (xy 2.54 1.27)
@@ -2967,40 +3480,51 @@
 					(type none)
 				)
 			)
-		)
-		(symbol "Generic_Triac_A1GA2_1_1"
+			(polyline
+				(pts
+					(xy -2.54 -2.54)
+					(xy -1.27 -2.54)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
 			(pin passive line
 				(at 0 -3.81 90)
 				(length 2.54)
 				(name "A1"
 					(effects
 						(font
-							(size 0.635 0.635)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.58 0.58)
 						)
 					)
 				)
 			)
 			(pin input line
 				(at -3.81 -2.54 0)
-				(length 2.54)
+				(length 1.27)
 				(name "G"
 					(effects
 						(font
-							(size 0.635 0.635)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.58 0.58)
 						)
 					)
 				)
@@ -3011,14 +3535,138 @@
 				(name "A2"
 					(effects
 						(font
-							(size 0.635 0.635)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.58 0.58)
+						)
+					)
+				)
+			)
+		)
+		(symbol "Generic_Triac_A1GA2_1_2"
+			(polyline
+				(pts
+					(xy -2.16 1.27)
+					(xy 2.16 1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.16 -1.27)
+					(xy 2.16 -1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.16 1.27)
+					(xy -1.08 -1.27)
+					(xy 0 1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -1.27)
+					(xy 1.08 1.27)
+					(xy 2.16 -1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 -2.54)
+					(xy -1.93 -2.54)
+					(xy -1.61 -1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 -3.81 90)
+				(length 2.54)
+				(name "A1"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.58 0.58)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -3.81 -2.54 0)
+				(length 1.27)
+				(name "G"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.58 0.58)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 3.81 270)
+				(length 2.54)
+				(name "A2"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.58 0.58)
 						)
 					)
 				)
@@ -3027,16 +3675,15 @@
 		(embedded_fonts no)
 	)
 	(symbol "Generic_Triac_A2A1G"
-		(pin_names
-			(offset 0)
-		)
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 0) (hide yes))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "D"
-			(at 3.175 0.635 0)
+			(at 3.81 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3047,7 +3694,7 @@
 			)
 		)
 		(property "Value" "Generic_Triac_A2A1G"
-			(at 3.175 -1.27 0)
+			(at 3.81 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3079,7 +3726,7 @@
 				)
 			)
 		)
-		(property "Description" "Triode for alternating current, anode2/anode1/gate"
+		(property "Description" "Generic bidirectional triode thyristor, pads 1 to 3 are A2, A1, G"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3090,7 +3737,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "TRIAC"
+		(property "ki_keywords" "triac bidirectional thyristor"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3101,7 +3748,7 @@
 				)
 			)
 		)
-		(symbol "Generic_Triac_A2A1G_0_1"
+		(symbol "Generic_Triac_A2A1G_1_1"
 			(polyline
 				(pts
 					(xy -2.54 1.27) (xy 2.54 1.27)
@@ -3162,22 +3809,33 @@
 					(type none)
 				)
 			)
-		)
-		(symbol "Generic_Triac_A2A1G_1_1"
+			(polyline
+				(pts
+					(xy -2.54 -2.54)
+					(xy -1.27 -2.54)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
 			(pin passive line
 				(at 0 3.81 270)
 				(length 2.54)
 				(name "A2"
 					(effects
 						(font
-							(size 0.635 0.635)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.58 0.58)
 						)
 					)
 				)
@@ -3188,32 +3846,156 @@
 				(name "A1"
 					(effects
 						(font
-							(size 0.635 0.635)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.58 0.58)
 						)
 					)
 				)
 			)
 			(pin input line
 				(at -3.81 -2.54 0)
-				(length 2.54)
+				(length 1.27)
 				(name "G"
 					(effects
 						(font
-							(size 0.635 0.635)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.58 0.58)
+						)
+					)
+				)
+			)
+		)
+		(symbol "Generic_Triac_A2A1G_1_2"
+			(polyline
+				(pts
+					(xy -2.16 1.27)
+					(xy 2.16 1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.16 -1.27)
+					(xy 2.16 -1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.16 1.27)
+					(xy -1.08 -1.27)
+					(xy 0 1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -1.27)
+					(xy 1.08 1.27)
+					(xy 2.16 -1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 -2.54)
+					(xy -1.93 -2.54)
+					(xy -1.61 -1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 3.81 270)
+				(length 2.54)
+				(name "A2"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.58 0.58)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -3.81 90)
+				(length 2.54)
+				(name "A1"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.58 0.58)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -3.81 -2.54 0)
+				(length 1.27)
+				(name "G"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.58 0.58)
 						)
 					)
 				)
@@ -3222,16 +4004,15 @@
 		(embedded_fonts no)
 	)
 	(symbol "Generic_Triac_A2GA1"
-		(pin_names
-			(offset 0)
-		)
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 0) (hide yes))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "D"
-			(at 3.175 0.635 0)
+			(at 3.81 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3242,7 +4023,7 @@
 			)
 		)
 		(property "Value" "Generic_Triac_A2GA1"
-			(at 3.175 -1.27 0)
+			(at 3.81 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3274,7 +4055,7 @@
 				)
 			)
 		)
-		(property "Description" "Triode for alternating current, anode2/gate/anode1"
+		(property "Description" "Generic bidirectional triode thyristor, pads 1 to 3 are A2, G, A1"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3285,7 +4066,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "TRIAC"
+		(property "ki_keywords" "triac bidirectional thyristor"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3296,7 +4077,7 @@
 				)
 			)
 		)
-		(symbol "Generic_Triac_A2GA1_0_1"
+		(symbol "Generic_Triac_A2GA1_1_1"
 			(polyline
 				(pts
 					(xy -2.54 1.27) (xy 2.54 1.27)
@@ -3357,40 +4138,51 @@
 					(type none)
 				)
 			)
-		)
-		(symbol "Generic_Triac_A2GA1_1_1"
+			(polyline
+				(pts
+					(xy -2.54 -2.54)
+					(xy -1.27 -2.54)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
 			(pin passive line
 				(at 0 3.81 270)
 				(length 2.54)
 				(name "A2"
 					(effects
 						(font
-							(size 0.635 0.635)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.58 0.58)
 						)
 					)
 				)
 			)
 			(pin input line
 				(at -3.81 -2.54 0)
-				(length 2.54)
+				(length 1.27)
 				(name "G"
 					(effects
 						(font
-							(size 0.635 0.635)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.58 0.58)
 						)
 					)
 				)
@@ -3401,14 +4193,138 @@
 				(name "A1"
 					(effects
 						(font
-							(size 0.635 0.635)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.58 0.58)
+						)
+					)
+				)
+			)
+		)
+		(symbol "Generic_Triac_A2GA1_1_2"
+			(polyline
+				(pts
+					(xy -2.16 1.27)
+					(xy 2.16 1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.16 -1.27)
+					(xy 2.16 -1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.16 1.27)
+					(xy -1.08 -1.27)
+					(xy 0 1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -1.27)
+					(xy 1.08 1.27)
+					(xy 2.16 -1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 -2.54)
+					(xy -1.93 -2.54)
+					(xy -1.61 -1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 3.81 270)
+				(length 2.54)
+				(name "A2"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.58 0.58)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -3.81 -2.54 0)
+				(length 1.27)
+				(name "G"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.58 0.58)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -3.81 90)
+				(length 2.54)
+				(name "A1"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.58 0.58)
 						)
 					)
 				)
@@ -3417,16 +4333,15 @@
 		(embedded_fonts no)
 	)
 	(symbol "Generic_Triac_GA1A2"
-		(pin_names
-			(offset 0)
-		)
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 0) (hide yes))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "D"
-			(at 3.175 0.635 0)
+			(at 3.81 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3437,7 +4352,7 @@
 			)
 		)
 		(property "Value" "Generic_Triac_GA1A2"
-			(at 3.175 -1.27 0)
+			(at 3.81 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3469,7 +4384,7 @@
 				)
 			)
 		)
-		(property "Description" "Triode for alternating current, gate/anode1/anode2"
+		(property "Description" "Generic bidirectional triode thyristor, pads 1 to 3 are G, A1, A2"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3480,7 +4395,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "TRIAC"
+		(property "ki_keywords" "triac bidirectional thyristor"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3491,7 +4406,7 @@
 				)
 			)
 		)
-		(symbol "Generic_Triac_GA1A2_0_1"
+		(symbol "Generic_Triac_GA1A2_1_1"
 			(polyline
 				(pts
 					(xy -2.54 1.27) (xy 2.54 1.27)
@@ -3552,22 +4467,33 @@
 					(type none)
 				)
 			)
-		)
-		(symbol "Generic_Triac_GA1A2_1_1"
+			(polyline
+				(pts
+					(xy -2.54 -2.54)
+					(xy -1.27 -2.54)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
 			(pin input line
 				(at -3.81 -2.54 0)
-				(length 2.54)
+				(length 1.27)
 				(name "G"
 					(effects
 						(font
-							(size 0.635 0.635)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.58 0.58)
 						)
 					)
 				)
@@ -3578,14 +4504,14 @@
 				(name "A1"
 					(effects
 						(font
-							(size 0.635 0.635)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.58 0.58)
 						)
 					)
 				)
@@ -3596,14 +4522,138 @@
 				(name "A2"
 					(effects
 						(font
-							(size 0.635 0.635)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.58 0.58)
+						)
+					)
+				)
+			)
+		)
+		(symbol "Generic_Triac_GA1A2_1_2"
+			(polyline
+				(pts
+					(xy -2.16 1.27)
+					(xy 2.16 1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.16 -1.27)
+					(xy 2.16 -1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.16 1.27)
+					(xy -1.08 -1.27)
+					(xy 0 1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -1.27)
+					(xy 1.08 1.27)
+					(xy 2.16 -1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 -2.54)
+					(xy -1.93 -2.54)
+					(xy -1.61 -1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin input line
+				(at -3.81 -2.54 0)
+				(length 1.27)
+				(name "G"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.58 0.58)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -3.81 90)
+				(length 2.54)
+				(name "A1"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.58 0.58)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 3.81 270)
+				(length 2.54)
+				(name "A2"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.58 0.58)
 						)
 					)
 				)
@@ -3612,16 +4662,15 @@
 		(embedded_fonts no)
 	)
 	(symbol "Generic_Triac_GA2A1"
-		(pin_names
-			(offset 0)
-		)
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 0) (hide yes))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "D"
-			(at 3.175 0.635 0)
+			(at 3.81 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3632,7 +4681,7 @@
 			)
 		)
 		(property "Value" "Generic_Triac_GA2A1"
-			(at 3.175 -1.27 0)
+			(at 3.81 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3664,7 +4713,7 @@
 				)
 			)
 		)
-		(property "Description" "Triode for alternating current, gate/anode2/anode1"
+		(property "Description" "Generic bidirectional triode thyristor, pads 1 to 3 are G, A2, A1"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3675,7 +4724,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "TRIAC"
+		(property "ki_keywords" "triac bidirectional thyristor"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3686,7 +4735,7 @@
 				)
 			)
 		)
-		(symbol "Generic_Triac_GA2A1_0_1"
+		(symbol "Generic_Triac_GA2A1_1_1"
 			(polyline
 				(pts
 					(xy -2.54 1.27) (xy 2.54 1.27)
@@ -3747,22 +4796,33 @@
 					(type none)
 				)
 			)
-		)
-		(symbol "Generic_Triac_GA2A1_1_1"
+			(polyline
+				(pts
+					(xy -2.54 -2.54)
+					(xy -1.27 -2.54)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
 			(pin input line
 				(at -3.81 -2.54 0)
-				(length 2.54)
+				(length 1.27)
 				(name "G"
 					(effects
 						(font
-							(size 0.635 0.635)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.58 0.58)
 						)
 					)
 				)
@@ -3773,14 +4833,14 @@
 				(name "A2"
 					(effects
 						(font
-							(size 0.635 0.635)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.58 0.58)
 						)
 					)
 				)
@@ -3791,14 +4851,138 @@
 				(name "A1"
 					(effects
 						(font
-							(size 0.635 0.635)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.58 0.58)
+						)
+					)
+				)
+			)
+		)
+		(symbol "Generic_Triac_GA2A1_1_2"
+			(polyline
+				(pts
+					(xy -2.16 1.27)
+					(xy 2.16 1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.16 -1.27)
+					(xy 2.16 -1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.16 1.27)
+					(xy -1.08 -1.27)
+					(xy 0 1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -1.27)
+					(xy 1.08 1.27)
+					(xy 2.16 -1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 -2.54)
+					(xy -1.93 -2.54)
+					(xy -1.61 -1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin input line
+				(at -3.81 -2.54 0)
+				(length 1.27)
+				(name "G"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.58 0.58)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 3.81 270)
+				(length 2.54)
+				(name "A2"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.58 0.58)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -3.81 90)
+				(length 2.54)
+				(name "A1"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.58 0.58)
 						)
 					)
 				)
@@ -3807,17 +4991,15 @@
 		(embedded_fonts no)
 	)
 	(symbol "TIC106"
-		(pin_names
-			(offset 0)
-			(hide yes)
-		)
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 0) (hide yes))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "Q"
-			(at 2.54 1.905 0)
+			(at 3.81 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3828,7 +5010,7 @@
 			)
 		)
 		(property "Value" "TIC106"
-			(at 2.54 0 0)
+			(at 3.81 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3851,7 +5033,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://pdf.datasheetcatalog.com/datasheet/PowerInnovations/mXyzrtvs.pdf"
+		(property "Datasheet" "https://www.dena-de.com/uploads/shop/recursos/TIC106.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3863,7 +5045,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "5A Ion, 400-800V Voff, Silicon Controlled Rectifier (Thyristor), TO-220"
+		(property "Description" "SCR, 5 A RMS, 400 to 800 V by suffix, TO-220"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3874,7 +5056,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "thyristor"
+		(property "ki_keywords" "SCR thyristor silicon controlled rectifier"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3885,7 +5067,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220*"
+		(property "ki_fp_filters" "TO?220-3_Vertical"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3896,7 +5078,7 @@
 				)
 			)
 		)
-		(symbol "TIC106_0_1"
+		(symbol "TIC106_1_1"
 			(polyline
 				(pts
 					(xy -1.27 1.27) (xy 1.27 1.27) (xy 0 -1.27) (xy -1.27 1.27)
@@ -3923,7 +5105,7 @@
 			)
 			(polyline
 				(pts
-					(xy -1.27 -2.54) (xy -0.635 -1.27)
+					(xy -1.65 -2.54) (xy -0.635 -1.27)
 				)
 				(stroke
 					(width 0)
@@ -3945,22 +5127,33 @@
 					(type none)
 				)
 			)
-		)
-		(symbol "TIC106_1_1"
+			(polyline
+				(pts
+					(xy -2.54 -2.54)
+					(xy -1.65 -2.54)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
 			(pin passive line
 				(at 0 -3.81 90)
 				(length 2.54)
 				(name "K"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.58 0.58)
 						)
 					)
 				)
@@ -3971,32 +5164,155 @@
 				(name "A"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.58 0.58)
 						)
 					)
 				)
 			)
 			(pin input line
 				(at -3.81 -2.54 0)
-				(length 2.54)
+				(length 1.27)
 				(name "G"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.58 0.58)
+						)
+					)
+				)
+			)
+		)
+		(symbol "TIC106_1_2"
+			(polyline
+				(pts
+					(xy -1.27 1.27)
+					(xy 1.27 1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 -1.27)
+					(xy 1.27 -1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 1.27)
+					(xy 0 -1.27)
+					(xy 1.27 1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 1.27)
+					(xy 0 -1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 -2.54)
+					(xy -1.68 -2.54)
+					(xy -1.14 -1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 -3.81 90)
+				(length 2.54)
+				(name "K"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.58 0.58)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 3.81 270)
+				(length 2.54)
+				(name "A"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.58 0.58)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -3.81 -2.54 0)
+				(length 1.27)
+				(name "G"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.58 0.58)
 						)
 					)
 				)
@@ -4007,7 +5323,7 @@
 	(symbol "TIC116"
 		(extends "TIC106")
 		(property "Reference" "Q"
-			(at 2.54 1.905 0)
+			(at 3.81 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4018,7 +5334,7 @@
 			)
 		)
 		(property "Value" "TIC116"
-			(at 2.54 0 0)
+			(at 3.81 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4041,7 +5357,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.princeton.edu/~mae412/HANDOUTS/Datasheets/TIC116.pdf"
+		(property "Datasheet" "https://bg-electronics.de/datenblaetter/Thyristoren/TIC116.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4053,7 +5369,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "8A Ion, 400-800V Voff, Silicon Controlled Rectifier (Thyristor), TO-220"
+		(property "Description" "SCR, 8 A RMS, 400 to 800 V by suffix, TO-220"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4064,7 +5380,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "thyristor"
+		(property "ki_keywords" "SCR thyristor silicon controlled rectifier"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4075,7 +5391,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220*"
+		(property "ki_fp_filters" "TO?220-3_Vertical"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4091,7 +5407,7 @@
 	(symbol "TIC126"
 		(extends "TIC106")
 		(property "Reference" "Q"
-			(at 2.54 1.905 0)
+			(at 3.81 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4102,7 +5418,7 @@
 			)
 		)
 		(property "Value" "TIC126"
-			(at 2.54 0 0)
+			(at 3.81 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4125,7 +5441,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://cdn-reichelt.de/documents/datenblatt/A400/TIC126.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/a9b92d0d360f0fe53a7fa8614377eb4c/TIC126.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4137,7 +5453,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "12A Ion, 400-800V Voff, Silicon Controlled Rectifier (Thyristor), TO-220"
+		(property "Description" "SCR, 12 A RMS, 400 to 800 V by suffix, TO-220"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4148,7 +5464,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "thyristor"
+		(property "ki_keywords" "SCR thyristor silicon controlled rectifier"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4159,7 +5475,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220*"
+		(property "ki_fp_filters" "TO?220-3_Vertical"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4175,7 +5491,7 @@
 	(symbol "TIC206"
 		(extends "TIC226")
 		(property "Reference" "Q"
-			(at 5.08 1.905 0)
+			(at 3.81 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4186,7 +5502,7 @@
 			)
 		)
 		(property "Value" "TIC206"
-			(at 5.08 0 0)
+			(at 3.81 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4209,7 +5525,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.farnell.com/datasheets/56922.pdf"
+		(property "Datasheet" "https://www.farnell.com/datasheets/56922.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4221,7 +5537,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "4A RMS, 400-700V Off-State Voltage, Sensitive Gate Triac, TO-220"
+		(property "Description" "Triac, 4 A RMS, 400 to 700 V by suffix, TO-220"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4232,7 +5548,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Triac"
+		(property "ki_keywords" "triac bidirectional thyristor"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4243,7 +5559,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220*"
+		(property "ki_fp_filters" "TO?220-3_Vertical"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4259,7 +5575,7 @@
 	(symbol "TIC216"
 		(extends "TIC226")
 		(property "Reference" "Q"
-			(at 5.08 1.905 0)
+			(at 3.81 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4270,7 +5586,7 @@
 			)
 		)
 		(property "Value" "TIC216"
-			(at 5.08 0 0)
+			(at 3.81 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4293,7 +5609,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.mouser.com/ds/2/54/tic216-37811.pdf"
+		(property "Datasheet" "https://www.mouser.com/ds/2/54/tic216-37811.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4305,7 +5621,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "6A RMS, 400-800V Off-State Voltage, Triac, TO-220"
+		(property "Description" "Triac, 6 A RMS, 400 to 800 V by suffix, TO-220"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4316,7 +5632,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Triac"
+		(property "ki_keywords" "triac bidirectional thyristor"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4327,7 +5643,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220*"
+		(property "ki_fp_filters" "TO?220-3_Vertical"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4341,16 +5657,15 @@
 		(embedded_fonts no)
 	)
 	(symbol "TIC226"
-		(pin_names
-			(offset 0)
-		)
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 0) (hide yes))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "Q"
-			(at 5.08 1.905 0)
+			(at 3.81 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4361,7 +5676,7 @@
 			)
 		)
 		(property "Value" "TIC226"
-			(at 5.08 0 0)
+			(at 3.81 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4384,7 +5699,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://pdf.datasheetcatalog.com/datasheet/PowerInnovations/mXuqxvy.pdf"
+		(property "Datasheet" "https://www.fabian.com.mt/viewer/45800/pdf.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4396,7 +5711,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "8A RMS, 400-800V Off-State Voltage, Triac, TO-220"
+		(property "Description" "Triac, 8 A RMS, 400 to 800 V by suffix, TO-220"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4407,7 +5722,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Triac"
+		(property "ki_keywords" "triac bidirectional thyristor"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4418,7 +5733,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220*"
+		(property "ki_fp_filters" "TO?220-3_Vertical"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4429,7 +5744,7 @@
 				)
 			)
 		)
-		(symbol "TIC226_0_1"
+		(symbol "TIC226_1_1"
 			(polyline
 				(pts
 					(xy -2.54 1.27) (xy 2.54 1.27)
@@ -4490,22 +5805,33 @@
 					(type none)
 				)
 			)
-		)
-		(symbol "TIC226_1_1"
+			(polyline
+				(pts
+					(xy -2.54 -2.54)
+					(xy -1.27 -2.54)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
 			(pin passive line
 				(at 0 -3.81 90)
 				(length 2.54)
 				(name "A1"
 					(effects
 						(font
-							(size 0.635 0.635)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.58 0.58)
 						)
 					)
 				)
@@ -4516,32 +5842,156 @@
 				(name "A2"
 					(effects
 						(font
-							(size 0.635 0.635)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.58 0.58)
 						)
 					)
 				)
 			)
 			(pin input line
 				(at -3.81 -2.54 0)
-				(length 2.54)
+				(length 1.27)
 				(name "G"
 					(effects
 						(font
-							(size 0.635 0.635)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.58 0.58)
+						)
+					)
+				)
+			)
+		)
+		(symbol "TIC226_1_2"
+			(polyline
+				(pts
+					(xy -2.16 1.27)
+					(xy 2.16 1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.16 -1.27)
+					(xy 2.16 -1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.16 1.27)
+					(xy -1.08 -1.27)
+					(xy 0 1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -1.27)
+					(xy 1.08 1.27)
+					(xy 2.16 -1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 -2.54)
+					(xy -1.93 -2.54)
+					(xy -1.61 -1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 -3.81 90)
+				(length 2.54)
+				(name "A1"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.58 0.58)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 3.81 270)
+				(length 2.54)
+				(name "A2"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.58 0.58)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -3.81 -2.54 0)
+				(length 1.27)
+				(name "G"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.58 0.58)
 						)
 					)
 				)
@@ -4550,17 +6000,15 @@
 		(embedded_fonts no)
 	)
 	(symbol "X0202MN"
-		(pin_names
-			(offset 0)
-			(hide yes)
-		)
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 0) (hide yes))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "Q"
-			(at 2.54 1.905 0)
+			(at 3.81 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4571,7 +6019,7 @@
 			)
 		)
 		(property "Value" "X0202MN"
-			(at 2.54 0 0)
+			(at 3.81 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4606,7 +6054,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "1.25A Ion, 600 Voff, Silicon Controlled Rectifier (Thyristor), SOT-223"
+		(property "Description" "Sensitive gate SCR, 600 V, 1.25 A RMS, 0.8 A average, max IGT 200 µA, anode tab, SOT-223"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4617,7 +6065,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "thyristor"
+		(property "ki_keywords" "SCR thyristor silicon controlled rectifier"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4628,7 +6076,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?223*"
+		(property "ki_fp_filters" "SOT?223"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4639,7 +6087,7 @@
 				)
 			)
 		)
-		(symbol "X0202MN_0_1"
+		(symbol "X0202MN_1_1"
 			(polyline
 				(pts
 					(xy -1.27 1.27) (xy 1.27 1.27) (xy 0 -1.27) (xy -1.27 1.27)
@@ -4666,7 +6114,7 @@
 			)
 			(polyline
 				(pts
-					(xy -1.27 -2.54) (xy -0.635 -1.27)
+					(xy -1.65 -2.54) (xy -0.635 -1.27)
 				)
 				(stroke
 					(width 0)
@@ -4688,22 +6136,33 @@
 					(type none)
 				)
 			)
-		)
-		(symbol "X0202MN_1_1"
+			(polyline
+				(pts
+					(xy -2.54 -2.54)
+					(xy -1.65 -2.54)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
 			(pin passive line
 				(at 0 -3.81 90)
 				(length 2.54)
 				(name "K"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.58 0.58)
 						)
 					)
 				)
@@ -4714,32 +6173,32 @@
 				(name "A"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.58 0.58)
 						)
 					)
 				)
 			)
 			(pin input line
 				(at -3.81 -2.54 0)
-				(length 2.54)
+				(length 1.27)
 				(name "G"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.58 0.58)
 						)
 					)
 				)
@@ -4751,14 +6210,156 @@
 				(name "A"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.58 0.58)
+						)
+					)
+				)
+			)
+		)
+		(symbol "X0202MN_1_2"
+			(polyline
+				(pts
+					(xy -1.27 1.27)
+					(xy 1.27 1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 -1.27)
+					(xy 1.27 -1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 1.27)
+					(xy 0 -1.27)
+					(xy 1.27 1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 1.27)
+					(xy 0 -1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 -2.54)
+					(xy -1.68 -2.54)
+					(xy -1.14 -1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 -3.81 90)
+				(length 2.54)
+				(name "K"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.58 0.58)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 3.81 270)
+				(length 2.54)
+				(name "A"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.58 0.58)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -3.81 -2.54 0)
+				(length 1.27)
+				(name "G"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.58 0.58)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 3.81 270)
+				(length 2.54)
+				(hide yes)
+				(name "A"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.58 0.58)
 						)
 					)
 				)
@@ -4769,7 +6370,7 @@
 	(symbol "X0202NN"
 		(extends "X0202MN")
 		(property "Reference" "Q"
-			(at 2.54 1.905 0)
+			(at 3.81 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4780,7 +6381,7 @@
 			)
 		)
 		(property "Value" "X0202NN"
-			(at 2.54 0 0)
+			(at 3.81 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4815,7 +6416,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "1.25A Ion, 800 Voff, Silicon Controlled Rectifier (Thyristor), SOT-223"
+		(property "Description" "Sensitive gate SCR, 800 V, 1.25 A RMS, 0.8 A average, max IGT 200 µA, anode tab, SOT-223"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4826,7 +6427,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "thyristor"
+		(property "ki_keywords" "SCR thyristor silicon controlled rectifier"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4837,7 +6438,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?223*"
+		(property "ki_fp_filters" "SOT?223"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4851,17 +6452,15 @@
 		(embedded_fonts no)
 	)
 	(symbol "Z0103MN"
-		(pin_names
-			(offset 0)
-			(hide yes)
-		)
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 0) (hide yes))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "D"
-			(at 3.175 0.635 0)
+			(at 3.81 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4872,7 +6471,7 @@
 			)
 		)
 		(property "Value" "Z0103MN"
-			(at 3.175 -1.27 0)
+			(at 3.81 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4893,7 +6492,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.st.com/resource/en/datasheet/z01.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/z01.pdf"
 			(at 3.81 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4904,7 +6503,7 @@
 				)
 			)
 		)
-		(property "Description" "4Q Triac, 1A RMS, 600V VDRM, 3mA Igt, 7mA Ih, SOT-223"
+		(property "Description" "Four-quadrant triac, 600 V, 1 A RMS, max IGT 3 mA in QI to QIII and 5 mA in QIV, max IH 7 mA, A2 tab, SOT-223"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4915,7 +6514,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "4Q Triac"
+		(property "ki_keywords" "triac bidirectional thyristor"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4926,7 +6525,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT*223*"
+		(property "ki_fp_filters" "SOT?223"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4937,7 +6536,7 @@
 				)
 			)
 		)
-		(symbol "Z0103MN_0_1"
+		(symbol "Z0103MN_1_1"
 			(polyline
 				(pts
 					(xy -2.54 1.27) (xy 2.54 1.27)
@@ -4998,22 +6597,33 @@
 					(type none)
 				)
 			)
-		)
-		(symbol "Z0103MN_1_1"
+			(polyline
+				(pts
+					(xy -2.54 -2.54)
+					(xy -1.27 -2.54)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
 			(pin passive line
 				(at 0 -3.81 90)
 				(length 2.54)
 				(name "A1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.58 0.58)
 						)
 					)
 				)
@@ -5024,32 +6634,32 @@
 				(name "A2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.58 0.58)
 						)
 					)
 				)
 			)
 			(pin input line
 				(at -3.81 -2.54 0)
-				(length 2.54)
+				(length 1.27)
 				(name "G"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.58 0.58)
 						)
 					)
 				)
@@ -5058,17 +6668,160 @@
 				(at 0 3.81 270)
 				(length 2.54)
 				(hide yes)
-				(name "A4"
+				(name "A2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.58 0.58)
+						)
+					)
+				)
+			)
+		)
+		(symbol "Z0103MN_1_2"
+			(polyline
+				(pts
+					(xy -2.16 1.27)
+					(xy 2.16 1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.16 -1.27)
+					(xy 2.16 -1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.16 1.27)
+					(xy -1.08 -1.27)
+					(xy 0 1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -1.27)
+					(xy 1.08 1.27)
+					(xy 2.16 -1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 -2.54)
+					(xy -1.93 -2.54)
+					(xy -1.61 -1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 -3.81 90)
+				(length 2.54)
+				(name "A1"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.58 0.58)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 3.81 270)
+				(length 2.54)
+				(name "A2"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.58 0.58)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -3.81 -2.54 0)
+				(length 1.27)
+				(name "G"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.58 0.58)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 3.81 270)
+				(length 2.54)
+				(hide yes)
+				(name "A2"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.58 0.58)
 						)
 					)
 				)
@@ -5079,7 +6832,7 @@
 	(symbol "Z0103NN"
 		(extends "Z0103MN")
 		(property "Reference" "D"
-			(at 3.175 0.635 0)
+			(at 3.81 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5090,7 +6843,7 @@
 			)
 		)
 		(property "Value" "Z0103NN"
-			(at 3.175 -1.27 0)
+			(at 3.81 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5111,7 +6864,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.st.com/resource/en/datasheet/z01.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/z01.pdf"
 			(at 3.81 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5122,7 +6875,7 @@
 				)
 			)
 		)
-		(property "Description" "4Q Triac, 1A RMS, 800V VDRM, 3mA Igt, 7mA Ih, SOT-223"
+		(property "Description" "Four-quadrant triac, 800 V, 1 A RMS, max IGT 3 mA in QI to QIII and 5 mA in QIV, max IH 7 mA, A2 tab, SOT-223"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5133,7 +6886,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "4Q Triac"
+		(property "ki_keywords" "triac bidirectional thyristor"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5144,7 +6897,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT*223*"
+		(property "ki_fp_filters" "SOT?223"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5160,7 +6913,7 @@
 	(symbol "Z0107MN"
 		(extends "Z0103MN")
 		(property "Reference" "D"
-			(at 3.175 0.635 0)
+			(at 3.81 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5171,7 +6924,7 @@
 			)
 		)
 		(property "Value" "Z0107MN"
-			(at 3.175 -1.27 0)
+			(at 3.81 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5192,7 +6945,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.st.com/resource/en/datasheet/z01.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/z01.pdf"
 			(at 3.81 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5203,7 +6956,7 @@
 				)
 			)
 		)
-		(property "Description" "4Q Triac, 1A RMS, 600V VDRM, 5mA Igt, 10mA Ih, SOT-223"
+		(property "Description" "Four-quadrant triac, 600 V, 1 A RMS, max IGT 5 mA in QI to QIII and 7 mA in QIV, max IH 10 mA, A2 tab, SOT-223"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5214,7 +6967,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "4Q Triac"
+		(property "ki_keywords" "triac bidirectional thyristor"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5225,7 +6978,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT*223*"
+		(property "ki_fp_filters" "SOT?223"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5241,7 +6994,7 @@
 	(symbol "Z0107NN"
 		(extends "Z0103MN")
 		(property "Reference" "D"
-			(at 3.175 0.635 0)
+			(at 3.81 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5252,7 +7005,7 @@
 			)
 		)
 		(property "Value" "Z0107NN"
-			(at 3.175 -1.27 0)
+			(at 3.81 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5273,7 +7026,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.st.com/resource/en/datasheet/z01.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/z01.pdf"
 			(at 3.81 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5284,7 +7037,7 @@
 				)
 			)
 		)
-		(property "Description" "4Q Triac, 1A RMS, 800V VDRM, 5mA Igt, 10mA Ih, SOT-223"
+		(property "Description" "Four-quadrant triac, 800 V, 1 A RMS, max IGT 5 mA in QI to QIII and 7 mA in QIV, max IH 10 mA, A2 tab, SOT-223"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5295,7 +7048,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "4Q Triac"
+		(property "ki_keywords" "triac bidirectional thyristor"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5306,7 +7059,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT*223*"
+		(property "ki_fp_filters" "SOT?223"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5322,7 +7075,7 @@
 	(symbol "Z0109MN"
 		(extends "Z0103MN")
 		(property "Reference" "D"
-			(at 3.175 0.635 0)
+			(at 3.81 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5333,7 +7086,7 @@
 			)
 		)
 		(property "Value" "Z0109MN"
-			(at 3.175 -1.27 0)
+			(at 3.81 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5354,7 +7107,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.st.com/resource/en/datasheet/z01.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/z01.pdf"
 			(at 3.81 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5365,7 +7118,7 @@
 				)
 			)
 		)
-		(property "Description" "4Q Triac, 1A RMS, 600V VDRM, 10mA Igt, 10mA Ih, SOT-223"
+		(property "Description" "Four-quadrant triac, 600 V, 1 A RMS, max IGT 10 mA in QI to QIII and 10 mA in QIV, max IH 10 mA, A2 tab, SOT-223"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5376,7 +7129,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "4Q Triac"
+		(property "ki_keywords" "triac bidirectional thyristor"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5387,7 +7140,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT*223*"
+		(property "ki_fp_filters" "SOT?223"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5403,7 +7156,7 @@
 	(symbol "Z0109NN"
 		(extends "Z0103MN")
 		(property "Reference" "D"
-			(at 3.175 0.635 0)
+			(at 3.81 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5414,7 +7167,7 @@
 			)
 		)
 		(property "Value" "Z0109NN"
-			(at 3.175 -1.27 0)
+			(at 3.81 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5435,7 +7188,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.st.com/resource/en/datasheet/z01.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/z01.pdf"
 			(at 3.81 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5446,7 +7199,7 @@
 				)
 			)
 		)
-		(property "Description" "4Q Triac, 1A RMS, 800V VDRM, 10mA Igt, 10mA Ih, SOT-223"
+		(property "Description" "Four-quadrant triac, 800 V, 1 A RMS, max IGT 10 mA in QI to QIII and 10 mA in QIV, max IH 10 mA, A2 tab, SOT-223"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5457,7 +7210,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "4Q Triac"
+		(property "ki_keywords" "triac bidirectional thyristor"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5468,7 +7221,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT*223*"
+		(property "ki_fp_filters" "SOT?223"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5484,7 +7237,7 @@
 	(symbol "Z0110MN"
 		(extends "Z0103MN")
 		(property "Reference" "D"
-			(at 3.175 0.635 0)
+			(at 3.81 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5495,7 +7248,7 @@
 			)
 		)
 		(property "Value" "Z0110MN"
-			(at 3.175 -1.27 0)
+			(at 3.81 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5516,7 +7269,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.st.com/resource/en/datasheet/z01.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/z01.pdf"
 			(at 3.81 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5527,7 +7280,7 @@
 				)
 			)
 		)
-		(property "Description" "4Q Triac, 1A RMS, 600V VDRM, 25mA Igt, 25mA Ih, SOT-223"
+		(property "Description" "Four-quadrant triac, 600 V, 1 A RMS, max IGT 25 mA in QI to QIII and 25 mA in QIV, max IH 25 mA, A2 tab, SOT-223"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5538,7 +7291,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "4Q Triac"
+		(property "ki_keywords" "triac bidirectional thyristor"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5549,7 +7302,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT*223*"
+		(property "ki_fp_filters" "SOT?223"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5565,7 +7318,7 @@
 	(symbol "Z0110NN"
 		(extends "Z0103MN")
 		(property "Reference" "D"
-			(at 3.175 0.635 0)
+			(at 3.81 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5576,7 +7329,7 @@
 			)
 		)
 		(property "Value" "Z0110NN"
-			(at 3.175 -1.27 0)
+			(at 3.81 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5597,7 +7350,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.st.com/resource/en/datasheet/z01.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/z01.pdf"
 			(at 3.81 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5608,7 +7361,7 @@
 				)
 			)
 		)
-		(property "Description" "4Q Triac, 1A RMS, 800V VDRM, 25mA Igt, 25mA Ih, SOT-223"
+		(property "Description" "Four-quadrant triac, 800 V, 1 A RMS, max IGT 25 mA in QI to QIII and 25 mA in QIV, max IH 25 mA, A2 tab, SOT-223"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5619,7 +7372,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "4Q Triac"
+		(property "ki_keywords" "triac bidirectional thyristor"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5630,7 +7383,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT*223*"
+		(property "ki_fp_filters" "SOT?223"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

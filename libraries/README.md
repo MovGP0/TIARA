@@ -1658,3 +1658,10 @@ In the G230 stack, pads 8, 26 and 55 correspond to IOVDD_0, IOVDD_3 and IOVDD_5.
 - Check existing designs using [STM32F038E6](https://www.st.com/resource/en/datasheet/stm32f038c6.pdf#page=28). Ball E2 is the active-low power reset NPOR. Only the [F031E6](https://www.st.com/resource/en/datasheet/stm32f031e6.pdf#page=28) of this pair supports PB1 on E2.
 - Route [STM32F048T6](https://www.st.com/resource/en/datasheet/stm32f048t6.pdf#page=28) D6 to analog ground and F1 to digital ground. Recheck F1 when replacing the previous symbol with stacked grounds.
 - Connect the [UFQFPN32](https://www.st.com/resource/en/datasheet/stm32f042c6.pdf#page=102) ground pad numbered 33 in KiCad. On [UFQFPN48](https://www.st.com/resource/en/datasheet/stm32f042c6.pdf#page=93) the exposed pad is separate. Check the board ground connection to EP49 after replacing an older symbol.
+
+### STM32F3 boot selection and analog connections
+
+- Configure nBOOT1 through the [option byte](https://www.st.com/resource/en/application_note/dm00073522-migrating-from-stm32f1-series-to-stm32f3-series-microcontrollers-stmicroelectronics.pdf#page=9). BOOT0 is the external boot input. On low-voltage parts, provide a separate reset signal to NPOR.
+- Keep the sigma-delta supply and reference pins of the [F373](https://www.st.com/resource/en/datasheet/stm32f373cc.pdf#page=35) and F378 separate from the main ADC rails. On their LQFP48 packages pin 17 is VDD.
+- Check the UFQFPN32 center pad when replacing a symbol that stacked pad 33 with VSS. [F302](https://www.st.com/resource/en/datasheet/stm32f302k8.pdf#page=129) and [F318](https://www.st.com/resource/en/datasheet/stm32f318k8.pdf#page=113) recommend soldering it to board ground. Confirm the connection for the exact part.
+- On [F334 PA6](https://www.st.com/resource/en/datasheet/stm32f334c8.pdf#page=38), choose OPAMP2_VOUT for the analog output. TIARA keeps AF13 OPAMP2_DIG passive because the pin table does not specify its direction.

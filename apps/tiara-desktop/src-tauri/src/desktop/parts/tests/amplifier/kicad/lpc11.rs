@@ -4,7 +4,7 @@ const LIB: &str = "MCU_NXP_LPC";
 
 #[test]
 fn kicad_lpc11_preserves_package_wiring_and_series_options() -> Result<(), String> {
-    super::check_libraries([(LIB, 55)], check)
+    super::check_libraries([(LIB, 70)], check)
 }
 
 fn check(component: &Component, name: &str, style: u16) {
@@ -19,6 +19,10 @@ fn check(component: &Component, name: &str, style: u16) {
         assert_eq!(has("C1", "~{ISP}"), isp);
         assert!(has(if isp { "B2" } else { "C1" }, "~{RESET}"));
         assert_eq!(has("A1", "SCK0"), isp);
+        return;
+    }
+    if name.starts_with("LPC11E") || name.starts_with("LPC11U") {
+        check_e_or_u(component, name, style);
         return;
     }
     if !name.starts_with("LPC111") {
@@ -106,4 +110,89 @@ fn kicad_lpc11_selects_package_specific_boot_spi_and_timer_pins() -> Result<(), 
             ),
         ],
     )
+}
+
+#[test]
+fn kicad_lpc11_distinguishes_e_series_from_usb_devices() -> Result<(), String> {
+    super::check_functions(
+        LIB,
+        &[
+            (
+                "LPC11E14FBD48-401",
+                &[
+                    ("3", "~{RESET}", "input"),
+                    ("4", "~{ISP}", "input"),
+                    ("15", "SCL", "bidirectional"),
+                    ("16", "SDA", "bidirectional"),
+                    ("22", "SCK0", "bidirectional"),
+                    ("24", "SCLK", "bidirectional"),
+                    ("34", "TDO", "output"),
+                    ("39", "SWDIO", "bidirectional"),
+                ],
+            ),
+            (
+                "LPC11U24FBD48-401",
+                &[
+                    ("4", "USB_FTOGGLE", "output"),
+                    ("14", "USB_VBUS", "input"),
+                    ("22", "USB_CONNECT", "output"),
+                    ("40", "~{WAKEUP}", "input"),
+                ],
+            ),
+            (
+                "LPC11U37FBD48-401_",
+                &[
+                    ("10", "~{SSEL0}", "bidirectional"),
+                    ("17", "MOSI1", "bidirectional"),
+                    ("30", "MISO1", "bidirectional"),
+                    ("33", "TMS", "input"),
+                    ("35", "~{TRST}", "input"),
+                ],
+            ),
+        ],
+    )
+}
+
+fn check_e_or_u(component: &Component, name: &str, style: u16) {
+    let pins: Vec<_> = component.pins.iter().filter(|p| p.style == style).collect();
+    assert_eq!(pins.len(), 48);
+    let is_usb = name.starts_with("LPC11U");
+    let desc = component.field("Description");
+    assert_eq!(desc.contains("USB device"), is_usb);
+    let choices: Vec<_> = pins
+        .iter()
+        .flat_map(|p| &p.functions)
+        .map(|f| f.name.as_str())
+        .collect();
+    assert!(!choices.iter().any(|label| label.starts_with("IOH_")));
+    assert_eq!(
+        choices.iter().any(|label| label.starts_with("USB_")),
+        is_usb
+    );
+    for (number, signal) in [("19", "USB_DM"), ("20", "USB_DP")] {
+        let p = pins
+            .iter()
+            .find(|p| p.number == number)
+            .unwrap_or_else(|| panic!("{name} pad {number}"));
+        assert_eq!(p.hidden, !is_usb);
+        assert_eq!(p.name, if is_usb { signal } else { "NC" });
+        assert_eq!(
+            p.electrical,
+            if is_usb {
+                "bidirectional"
+            } else {
+                "no_connect"
+            }
+        );
+    }
+    match name {
+        "LPC11E14FBD48-401" => {
+            assert!(component.field("Datasheet").ends_with("/LPC11E1X.pdf"));
+            assert!(desc.contains("32 kB flash, 4 kB EEPROM, 10 kB main SRAM"));
+        }
+        "LPC11U34FBD48-311" => assert!(!desc.contains("USB SRAM")),
+        "LPC11U34FBD48-421" => assert!(desc.contains("2 kB USB SRAM")),
+        "LPC11U37FBD48-401_" => assert_eq!(component.field("Value"), "LPC11U37FBD48-401"),
+        _ => {}
+    }
 }

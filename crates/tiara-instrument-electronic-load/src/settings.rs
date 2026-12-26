@@ -9,10 +9,60 @@ pub enum Mode {
     Cp,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+use crate::{Program, Test, program};
+
+/// Auto preserves the full span of profiles saved before explicit ranges.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum Range {
+    #[default]
+    Auto,
+    Low,
+    High,
+}
+
+impl Range {
+    /// # Errors
+    /// The programmed level must be representable in the selected range.
+    pub fn validate(self, mode: Mode, value: f64) -> Result<(), String> {
+        let span = match (mode, self) {
+            (Mode::Cc, Self::Low) => 0.0..=4.0,
+            (Mode::Cc, _) => 0.0..=40.0,
+            (Mode::Cv, Self::Low) => 0.0..=15.0,
+            (Mode::Cv, _) => 0.0..=150.0,
+            (Mode::Cr, Self::Low) => 0.08..=15.0,
+            (Mode::Cr, Self::High) => 2.0..=15_000.0,
+            (Mode::Cr, Self::Auto) => 0.08..=15_000.0,
+            (Mode::Cp, _) => 0.0..=200.0,
+        };
+        if !span.contains(&value) {
+            return Err(format!(
+                "Load {mode:?} value must be in {span:?} for the selected range"
+            ));
+        }
+        Ok(())
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields, rename_all = "camelCase")]
 pub struct Settings {
     pub mode: Mode,
+    #[serde(default)]
+    pub range: Range,
+    /// Optional positive static CC slew in amperes per second.
+    #[serde(default)]
+    pub static_slew: Option<f64>,
+    #[serde(default)]
+    pub remote_sense: bool,
+    #[serde(default)]
+    pub von_volts: f64,
+    #[serde(default)]
+    pub von_latch: bool,
+    #[serde(default)]
+    pub program: Program,
+    #[serde(default)]
+    pub test: Option<Test>,
     pub amperes: f64,
     pub volts: f64,
     pub ohms: f64,
@@ -31,6 +81,13 @@ impl Default for Settings {
     fn default() -> Self {
         Self {
             mode: Mode::Cc,
+            range: Range::Auto,
+            static_slew: None,
+            remote_sense: false,
+            von_volts: 0.0,
+            von_latch: false,
+            program: Program::default(),
+            test: None,
             amperes: 1.0,
             volts: 5.0,
             ohms: 10.0,
@@ -74,34 +131,50 @@ impl Settings {
         {
             return Err("Invalid load timing or slew".into());
         }
-        if self.dynamic
-            && (self.mode != Mode::Cc
-                || self.high_amperes < self.amperes
-                || self.low_seconds + self.high_seconds < 1.0 / 15_000.0
-                || (self.high_amperes - self.amperes) / self.slew_amperes_per_second
-                    > self.low_seconds.min(self.high_seconds))
-        {
-            return Err("Choose CC and allow enough time for both current transitions".into());
+
+        if !(0.0..=150.0).contains(&self.von_volts) {
+            return Err("Starting voltage must be between 0 and 150 V".into());
         }
-        Ok(())
+        if self
+            .static_slew
+            .is_some_and(|s| !(1e3..=2.5e6).contains(&s))
+        {
+            return Err("Static CC slew must be between 1000 and 2500000 A/s".into());
+        }
+        if let Some(test) = self.test {
+            if self.programmed() {
+                return Err("Stop the load program before choosing a test".into());
+            }
+            return test.validate(self.range);
+        }
+        if self.program.list.is_none() {
+            self.range.validate(self.mode, self.value())?;
+            if self.dynamic {
+                self.range.validate(Mode::Cc, self.high_amperes)?;
+            }
+        }
+        program::validate(self)
     }
 
-    pub(crate) fn current(self, elapsed_ps: u64) -> f64 {
-        if !self.dynamic {
-            return self.amperes;
+    pub(crate) const fn value(&self) -> f64 {
+        match self.mode {
+            Mode::Cc => self.amperes,
+            Mode::Cv => self.volts,
+            Mode::Cr => self.ohms,
+            Mode::Cp => self.watts,
         }
-        // Quantize both boundaries once on the same picosecond clock.
-        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-        let [low, high] = [self.low_seconds, self.high_seconds].map(|s| (s * 1e12).round() as u64);
-        let phase = elapsed_ps % (low + high);
-        #[allow(clippy::cast_precision_loss)]
-        let transition = |ps: u64| (ps as f64 / 1e12) * self.slew_amperes_per_second;
-        if elapsed_ps < low {
-            self.amperes
-        } else if phase < low {
-            (self.high_amperes - transition(phase)).max(self.amperes)
-        } else {
-            (self.amperes + transition(phase - low)).min(self.high_amperes)
-        }
+    }
+
+    pub(crate) const fn programmed(&self) -> bool {
+        self.dynamic || self.program.list.is_some()
+    }
+
+    pub(crate) const fn gated(&self) -> bool {
+        self.von_volts > 0.0
+            && match self.test {
+                Some(Test::Charger { .. } | Test::Factory(_)) => false,
+                Some(_) => true,
+                None => !self.programmed() && matches!(self.mode, Mode::Cc | Mode::Cr),
+            }
     }
 }

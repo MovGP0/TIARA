@@ -6,9 +6,19 @@
 //! repeat a DC solve at the same tick when [`Load::observe`] returns true,
 //! and reject non-convergent circuits. Dynamic CC is sampled on that clock.
 
+mod control;
+pub mod diagnostic;
+pub mod program;
 mod settings;
+mod terminals;
+pub mod waveform;
+use control::Ramp;
+pub use diagnostic::{Protection, Test, TestState};
+pub use program::{Program, ProgramState, Trigger};
+use terminals::Feedback;
+
 use serde::Serialize;
-pub use settings::{Mode, Settings};
+pub use settings::{Mode, Range, Settings};
 use tiara_simulation::instrument::{
     ChannelId, Connection, DcDrive, DcElement, LAST_TICK, Port, TerminalReading,
 };
@@ -22,6 +32,8 @@ pub enum State {
     Off,
     Open,
     Waiting,
+    Armed,
+    Short,
     Cc,
     Cv,
     Cr,
@@ -63,8 +75,9 @@ impl Reading {
 
     fn from_terminal(
         sample: TerminalReading,
-        settings: Settings,
+        settings: &Settings,
         state: State,
+        ceiling: f64,
     ) -> Result<Self, String> {
         let TerminalReading { volts, amperes } = sample;
         let watts = volts * amperes;
@@ -75,7 +88,7 @@ impl Reading {
             Some(Trip::Reverse)
         } else if volts > settings.ovp_volts.unwrap_or(150.0) + 1e-10 {
             Some(Trip::Ovp)
-        } else if amperes > settings.ocp_amperes.unwrap_or(40.0) + 1e-10 {
+        } else if amperes > settings.ocp_amperes.unwrap_or(ceiling) + 1e-10 {
             Some(Trip::Ocp)
         } else if watts > settings.opp_watts.unwrap_or(200.0) + 1e-9 {
             Some(Trip::Opp)
@@ -103,10 +116,17 @@ impl Reading {
 pub struct Load {
     connections: [Connection; 1],
     settings: Settings,
+    sense: Option<Connection>,
+    short: bool,
+    waveform: waveform::Waveform,
     reading: Reading,
-    origin: Option<u64>,
+    ramp: Ramp,
+    gate_open: bool,
+    shutdown: Option<(u64, TerminalReading)>,
+    runtime: program::Runtime,
+    test: TestState,
     last_ps: Option<u64>,
-    open_volts: Option<f64>,
+    open_volts: Option<Feedback>,
     shunt: Option<f64>,
     last_current: Option<f64>,
 }
@@ -121,8 +141,15 @@ impl Load {
         Ok(Self {
             connections,
             settings: Settings::default(),
+            sense: None,
+            short: false,
+            waveform: waveform::Waveform::default(),
             reading: Reading::idle(State::Off),
-            origin: None,
+            ramp: Ramp::default(),
+            gate_open: false,
+            shutdown: None,
+            runtime: program::Runtime::default(),
+            test: TestState::new(),
             last_ps: None,
             open_volts: None,
             shunt: None,
@@ -135,8 +162,8 @@ impl Load {
         &self.connections
     }
     #[must_use]
-    pub const fn settings(&self) -> Settings {
-        self.settings
+    pub fn settings(&self) -> Settings {
+        self.settings.clone()
     }
     #[must_use]
     pub const fn readings(&self) -> [Reading; 1] {
@@ -161,9 +188,14 @@ impl Load {
         Ok(())
     }
 
-    const fn restart(&mut self, state: State) {
+    fn restart(&mut self, state: State) {
         self.reading = Reading::idle(state);
-        self.origin = None;
+        self.gate_open = false;
+        self.shutdown = None;
+        self.short = false;
+        self.ramp = Ramp::default();
+        self.runtime.reset();
+        self.test = TestState::new();
         self.open_volts = None;
         self.shunt = None;
         self.last_current = None;
@@ -173,9 +205,36 @@ impl Load {
     /// Invalid settings leave the input unchanged.
     pub fn configure(&mut self, settings: Settings) -> Result<(), String> {
         settings.validate()?;
-        if self.settings != settings && self.connected() {
-            self.restart(State::Waiting);
+        if self.settings == settings {
+            return Ok(());
         }
+        if self.enabled()[0] {
+            if self.short {
+                return Err("Release Short before changing settings".into());
+            }
+            if self.settings.remote_sense != settings.remote_sense {
+                return Err("Turn off the input before switching sense leads".into());
+            }
+            if self.settings.range != settings.range
+                || self.settings.von_volts.to_bits() != settings.von_volts.to_bits()
+                || self.settings.von_latch != settings.von_latch
+            {
+                return Err("Turn off the input before changing range or starting voltage".into());
+            }
+            if self.settings.programmed()
+                || settings.programmed()
+                || self.settings.test.is_some()
+                || settings.test.is_some()
+            {
+                return Err("Turn off the input before changing a load test or program".into());
+            }
+            if self.connected() {
+                self.retarget(&settings);
+            }
+        } else {
+            self.test = TestState::new();
+        }
+        self.waveform.reconfigure(&settings);
         self.settings = settings;
         Ok(())
     }
@@ -189,6 +248,9 @@ impl Load {
         if enabled && self.reading.trip.is_some() {
             return Err("Reset the load protection first".into());
         }
+        if enabled && self.settings.remote_sense {
+            self.sense_connection()?;
+        }
         if self.enabled()[0] != enabled {
             let state = if !enabled {
                 State::Off
@@ -200,7 +262,14 @@ impl Load {
             } else {
                 State::Open
             };
+            let mut test = self.test;
             self.restart(state);
+            if enabled {
+                self.runtime.arm(&self.settings);
+            } else if self.settings.test.is_some() {
+                test.interrupt(false);
+                self.test = test;
+            }
         }
         Ok(())
     }
@@ -211,7 +280,7 @@ impl Load {
         self.set_enabled(0, enabled)
     }
 
-    pub const fn reset(&mut self) {
+    pub fn reset(&mut self) {
         self.restart(State::Off);
         self.last_ps = None;
     }
@@ -236,10 +305,17 @@ impl Load {
         }
         let shunt = self.shunt.filter(|_| self.last_ps == Some(at_ps));
         let element = shunt.map_or(DcElement::Amperes(0.0), DcElement::Ohms);
-        Ok(vec![DcDrive {
+        let mut drives = vec![DcDrive {
             connection: self.connections[0].clone(),
             element,
-        }])
+        }];
+        if self.settings.remote_sense {
+            drives.push(DcDrive {
+                connection: self.sense_connection()?.clone(),
+                element: DcElement::Amperes(0.),
+            });
+        }
+        Ok(drives)
     }
 
     /// # Errors
@@ -250,33 +326,58 @@ impl Load {
         at_ps: u64,
         terminal: impl Fn(ChannelId) -> Option<TerminalReading>,
     ) -> Result<bool, String> {
+        if self.regulate(at_ps, terminal)? {
+            return Ok(true);
+        }
+        let retry = self.commit();
+        if !retry {
+            self.capture(at_ps);
+        }
+        Ok(retry)
+    }
+
+    /// Settle the electrical operating point before committing test samples.
+    /// For multiple devices, call [`Self::commit`] only once all have settled.
+    ///
+    /// # Errors
+    /// Requires valid feedback and a monotonic simulation clock.
+    pub fn regulate(
+        &mut self,
+        at_ps: u64,
+        terminal: impl Fn(ChannelId) -> Option<TerminalReading>,
+    ) -> Result<bool, String> {
         self.check_tick(at_ps)?;
         if !self.connected() {
             return Ok(false);
         }
-        let sample =
-            terminal(self.connections[0].channel()).ok_or("Missing load terminal feedback")?;
-        let initial = Reading::from_terminal(sample, self.settings, State::Waiting)?;
+        let feedback = self.feedback(terminal)?;
+        let ceiling = if self.short { 44. } else { 40. };
+        let initial = feedback.reading(&self.settings, State::Waiting, ceiling)?;
         let same_tick = self.last_ps == Some(at_ps);
-        let open = self
-            .open_volts
-            .filter(|_| same_tick)
-            .unwrap_or(initial.volts);
-        let elapsed = at_ps - self.origin.unwrap_or(at_ps);
-        let (mut target, state) = self.settings.target(open, initial, elapsed);
+        let source = self.open_volts.filter(|_| same_tick).unwrap_or(feedback);
+        let open = source.volts;
+        let Some(point) = self.operating(at_ps, open)? else {
+            return Ok(true);
+        };
+        let (mut target, state) = if self.gate_open {
+            point.target(source, feedback, self.short)
+        } else {
+            (None, State::Armed)
+        };
         let previous = self.shunt.filter(|_| same_tick);
         // A regulated source may switch from CV to CC as the shunt changes.
         // A flat current or a return to the unloaded voltage after a sag
         // identifies the clamp. Recheck the resulting shunt on the next solve.
         if let Some(limit) = self.last_current.filter(|&amps| {
-            self.settings.mode == Mode::Cv
+            !self.short
+                && point.mode == Mode::Cv
                 && previous.is_some()
                 && initial.amperes > 0.0
                 && ((amps - initial.amperes).abs() <= 1e-10 * initial.amperes
                     || (open - initial.volts).abs() <= 1e-10 * open)
-                && self.settings.volts < open
+                && point.value < open
         }) {
-            target = Some((self.settings.volts / limit).max(MIN_OHMS));
+            target = Some(((point.value - feedback.drop_volts()) / limit).max(MIN_OHMS));
         }
         let settled = match (previous, target) {
             (Some(a), Some(b)) => (a - b).abs() <= 1e-9 * a.max(b),
@@ -284,60 +385,31 @@ impl Load {
             _ => false,
         };
         let reading = if settled || matches!(initial.trip, Some(Trip::Reverse | Trip::Ovp)) {
-            Reading::from_terminal(sample, self.settings, state)?
+            feedback.reading(&self.settings, state, ceiling)?
         } else {
             Reading::idle(State::Waiting)
         };
         self.reading = reading;
-        self.open_volts = Some(open);
+        self.open_volts = Some(source);
         self.last_current = (open - initial.volts > 1e-10 * open && initial.amperes > 0.0)
             .then_some(initial.amperes);
         self.last_ps = Some(at_ps);
-        self.origin.get_or_insert(at_ps);
+        if reading.trip.is_some() {
+            self.short = false;
+            self.runtime.reset();
+            if self.settings.test.is_some() {
+                self.test.interrupt(true);
+            }
+        }
         self.shunt = target;
         Ok(!settled || reading.trip.is_some())
     }
 }
 
-impl Settings {
-    /// Requested shunt on a Thevenin source. CP uses the stable high-voltage
-    /// solution of I(E - IR) = P. Unreachable power stops at maximum transfer.
-    fn target(self, open: f64, sample: Reading, elapsed: u64) -> (Option<f64>, State) {
-        if open <= 0.0 {
-            return (None, State::Limited);
-        }
-        let r = if sample.amperes > 0.0 {
-            ((open - sample.volts) / sample.amperes).max(0.0)
-        } else {
-            0.0
-        };
-        let (requested, state) = match self.mode {
-            Mode::Cc => (self.current(elapsed), State::Cc),
-            Mode::Cr => return (Some(self.ohms), State::Cr),
-            Mode::Cv if open <= self.volts => return (None, State::Limited),
-            Mode::Cv => ((open - self.volts) / r, State::Cv),
-            Mode::Cp => {
-                let discriminant = open.mul_add(open, -4.0 * r * self.watts);
-                if discriminant < 0.0 {
-                    (open / (2.0 * r), State::Limited)
-                } else {
-                    (2.0 * self.watts / (open + discriminant.sqrt()), State::Cp)
-                }
-            }
-        };
-        if requested <= 0.0 {
-            return (None, state);
-        }
-        let limit = (open / (r + MIN_OHMS)).min(40.0);
-        let current = requested.min(limit);
-        let state = if requested > limit {
-            State::Limited
-        } else {
-            state
-        };
-        let ohms = (open / current - r).max(MIN_OHMS);
-        (ohms.is_finite().then_some(ohms), state)
-    }
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct Operating {
+    mode: Mode,
+    value: f64,
 }
 
 #[cfg(test)]

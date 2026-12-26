@@ -2,6 +2,9 @@ use super::*;
 use tiara_circuit::spice_netlist::Netlist;
 use tiara_simulation::instrument::{CircuitId, DcCircuit, InstrumentId};
 
+mod limits;
+mod terminals;
+
 const CIRCUIT: CircuitId = CircuitId(4);
 const MS: u64 = 1_000_000_000;
 

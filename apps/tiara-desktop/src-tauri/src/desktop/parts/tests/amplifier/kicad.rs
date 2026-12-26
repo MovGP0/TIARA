@@ -54,6 +54,7 @@ mod stm32f4;
 mod stm32f7;
 mod stm32g0;
 mod stm32g4;
+mod stm32h7;
 mod stm32hu;
 mod stm32l0;
 mod stm32l1;

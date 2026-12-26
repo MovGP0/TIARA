@@ -617857,10 +617857,11 @@
 				(alternate "TIM17_CH1N" bidirectional line)
 				(alternate "UART7_CTS" bidirectional line)
 			)
-			(pin power_in line
-				(at -50.8 86.36 0)
+			(pin passive line
+				(at -2.54 -106.68 90)
 				(length 5.08)
-				(name "DVDD"
+				(hide yes)
+				(name "VSS"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -682824,10 +682825,11 @@
 				(alternate "TIM17_CH1N" bidirectional line)
 				(alternate "UART7_CTS" bidirectional line)
 			)
-			(pin power_in line
-				(at -50.8 86.36 0)
+			(pin passive line
+				(at -2.54 -106.68 90)
 				(length 5.08)
-				(name "DVDD"
+				(hide yes)
+				(name "VSS"
 					(effects
 						(font
 							(size 1.27 1.27)

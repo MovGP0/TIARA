@@ -1128,3 +1128,11 @@ On 2026-12-26 TIARA reviewed 27 RF entries, including the remaining 15 KiCad RF_
 - On SKY13380-350LF ground pad 17 and leave 16 open. For SE5004L ground 2 and leave 1 unused. On QPL9547 connect the exposed paddle 9 to ground. Pads 3, 4, 5 and 8 may float or connect to ground individually. SGL0622Z uses 2 and the paddle for ground. Leave 3 and 5 through 8 unused.
 - The [PD4859J5050S2HF mounting drawing](https://cdn.ttm.com/repository/products/wireless-xinger/power-dividers/PD4859J5050S2HF/PD4859J5050S2HF.pdf#page=4) requires an external 0603 resistor of 100 ohms between outputs 4 and 6. The two DC4759J5020AHF configurations reverse the input and direct ports. Check coupled and isolated connections too.
 - CMX901 requires all its NC leads grounded. Connect the final stage supply through the RF output network. Join MMZ09332BT1 pads 7, 8 and 9 at the common output and supply feed. The separate pads remain available for wiring. QPL9547 and SGL0622Z also take bias through the output.
+
+### Susumu attenuators, NXP gain blocks and Mini-Circuits filters
+
+On 2026-12-26 TIARA reviewed 40 entries in RF, RF_Amplifier and RF_Filter. Both styles use the same terminals.
+
+- When updating BGA28xx amplifiers, wire the newly visible GND1 on pin 4 to ground. Pins 2 and 5 still share GND2. The gain in each description is a typical value at the stated frequency and supply voltage.
+- PAT1220-C shows the attenuation on the body. The 0 dB Standard drawing shows a through path. The other ten show the resistive pi network. Ground pad 3 in each case.
+- Check the impedance before replacing a filter. BFCN-152W-75 uses 75 Ohm ports. BFCN-5100 has its output on pin 5 and ground on pin 3. The high-pass descriptions give both the passband and the 3 dB cutoff.

@@ -2,7 +2,7 @@ use tiara_parts::Component;
 
 #[test]
 fn kicad_rf_ic_ports_and_bias_connections_survive_style_changes() -> Result<(), String> {
-    super::check_libraries([("RF", 28), ("RF_Amplifier", 14), ("RF_Switch", 31)], check)
+    super::check_libraries([("RF", 39), ("RF_Amplifier", 28), ("RF_Switch", 31)], check)
 }
 
 // Groups follow the manufacturer reference circuits. The GaN devices and
@@ -53,6 +53,7 @@ pub(super) fn connected_pads(name: &str) -> &'static [&'static [&'static str]] {
         ],
         "SGL0622Z" => &[&["2", "9"]],
         "SKY65404" => &[&["2", "5"]],
+        n if n.starts_with("BGA28") => &[&["2", "5"]],
         _ => super::minicircuits::connected_pads(name),
     }
 }
@@ -245,6 +246,22 @@ fn check_front_end(component: &Component, name: &str, style: u16, pin: impl Fn(&
         "SKY13575-639LF" => {
             passive("15", "GND");
             passive("2", "RFC");
+        }
+        n if n.starts_with("PAT1220-C-") => {
+            passive("1", "RF1");
+            passive("2", "RF2");
+            passive("3", "GND");
+        }
+        n if n.starts_with("BGA28") => {
+            pin("1", "VCC", "power_in");
+            pin("2", "GND2", "power_in");
+            pin("3", "RF_OUT", "output");
+            pin("4", "GND1", "power_in");
+            passive("5", "GND2");
+            pin("6", "RF_IN", "input");
+            if matches!(n, "BGA2870" | "BGA2874") {
+                assert!(component.field("Description").contains("DC to 750 MHz"));
+            }
         }
         _ => check_switch(name, pin),
     }

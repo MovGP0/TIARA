@@ -20325,29 +20325,33 @@
 		(embedded_fonts no)
 	)
 	(symbol "PAT1220-C-0DB"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -6.35 6.35 0)
+			(at 8.89 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "PAT1220-C-0DB"
-			(at 5.08 6.35 0)
+			(at 8.89 6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "RF_Converter:RF_Attenuator_Susumu_PAT1220"
@@ -20372,7 +20376,7 @@
 				)
 			)
 		)
-		(property "Description" "10GHz RF Attenuator, 50ohm Matched Impedance, 0dB Attenuation, PAT1220"
+		(property "Description" "Susumu PAT1220 RF attenuator, 0 dB, 50 Ohm, DC to 10 GHz, 100 mW at 70 C"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20383,7 +20387,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "RF attenuator"
+		(property "ki_keywords" "RF fixed attenuator"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20394,7 +20398,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "RF*Attenuator*Susumu*PAT1220*"
+		(property "ki_fp_filters" "RF_Attenuator_Susumu_PAT1220"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20405,7 +20409,7 @@
 				)
 			)
 		)
-		(symbol "PAT1220-C-0DB_0_1"
+		(symbol "PAT1220-C-0DB_1_1"
 			(rectangle
 				(start -7.62 5.08)
 				(end 7.62 -5.08)
@@ -20417,169 +20421,83 @@
 					(type background)
 				)
 			)
+			(text "0 dB"
+				(at 0 -0.17 0)
+				(effects
+					(font
+						(size 0.94 0.94)
+					)
+				)
+			)
 			(polyline
 				(pts
-					(xy -3.937 1.27) (xy -3.937 2.54)
+					(xy -4.88 2.54)
+					(xy 4.88 2.54)
 				)
 				(stroke
-					(width 0)
+					(width 0.254)
 					(type default)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(polyline
-				(pts
-					(xy -3.937 -3.048) (xy 3.937 -3.048)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
+			(text "GND"
+				(at 0 -4.08 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
 				)
 			)
-			(polyline
-				(pts
-					(xy -1.524 2.54) (xy -7.62 2.54)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
+			(text "RF1"
+				(at -6.179 2.54 0)
+				(effects
+					(font
+						(size 0.68 0.68)
+					)
 				)
 			)
-			(polyline
-				(pts
-					(xy 0 -5.08) (xy 0 -3.048)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 3.937 1.27) (xy 3.937 2.54)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
+			(text "RF2"
+				(at 6.179 2.54 0)
+				(effects
+					(font
+						(size 0.68 0.68)
+					)
 				)
 			)
 			(pin passive line
 				(at 0 -7.62 90)
 				(length 2.54)
-				(name ""
+				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
-				)
-			)
-		)
-		(symbol "PAT1220-C-0DB_1_1"
-			(rectangle
-				(start -4.572 -1.778)
-				(end -3.302 1.27)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy -3.937 -3.048) (xy -3.937 -1.778)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(rectangle
-				(start -1.524 3.175)
-				(end 1.524 1.905)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(rectangle
-				(start 3.302 -1.778)
-				(end 4.572 1.27)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 3.937 -3.048) (xy 3.937 -1.778)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 7.62 2.54) (xy 1.524 2.54)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
 				)
 			)
 			(pin passive line
 				(at -10.16 2.54 0)
 				(length 2.54)
-				(name ""
+				(name "RF1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -20587,17 +20505,124 @@
 			(pin passive line
 				(at 10.16 2.54 180)
 				(length 2.54)
-				(name ""
+				(name "RF2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+		)
+		(symbol "PAT1220-C-0DB_1_2"
+			(rectangle
+				(start -7.62 5.08)
+				(end 7.62 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "0 dB"
+				(at 0 -0.17 0)
+				(effects
+					(font
+						(size 0.94 0.94)
+					)
+				)
+			)
+			(text "A"
+				(at 0 2.54 0)
+				(effects
+					(font
+						(size 1.36 1.36)
+					)
+				)
+			)
+			(text "GND"
+				(at 0 -4.08 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "RF1"
+				(at -6.179 2.54 0)
+				(effects
+					(font
+						(size 0.68 0.68)
+					)
+				)
+			)
+			(text "RF2"
+				(at 6.179 2.54 0)
+				(effects
+					(font
+						(size 0.68 0.68)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -7.62 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -10.16 2.54 0)
+				(length 2.54)
+				(name "RF1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 2.54 180)
+				(length 2.54)
+				(name "RF2"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -20606,25 +20631,33 @@
 		(embedded_fonts no)
 	)
 	(symbol "PAT1220-C-10DB"
-		(extends "PAT1220-C-0DB")
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -6.35 6.35 0)
+			(at 8.89 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "PAT1220-C-10DB"
-			(at 5.08 6.35 0)
+			(at 8.89 6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "RF_Converter:RF_Attenuator_Susumu_PAT1220"
@@ -20649,7 +20682,7 @@
 				)
 			)
 		)
-		(property "Description" "10GHz RF Attenuator, 50ohm Matched Impedance, 10dB Attenuation, PAT1220"
+		(property "Description" "Susumu PAT1220 RF attenuator, 10 dB, 50 Ohm, DC to 10 GHz, 100 mW at 70 C"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20660,7 +20693,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "RF attenuator"
+		(property "ki_keywords" "RF fixed attenuator"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20671,7 +20704,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "RF*Attenuator*Susumu*PAT1220*"
+		(property "ki_fp_filters" "RF_Attenuator_Susumu_PAT1220"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20679,31 +20712,353 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "PAT1220-C-10DB_1_1"
+			(rectangle
+				(start -7.62 5.08)
+				(end 7.62 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "10 dB"
+				(at 0 -0.5 0)
+				(effects
+					(font
+						(size 0.94 0.94)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -4.88 2.54)
+					(xy -1.68 2.54)
+					(xy -1.68 3.14)
+					(xy 1.68 3.14)
+					(xy 1.68 1.94)
+					(xy -1.68 1.94)
+					(xy -1.68 2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.68 2.54)
+					(xy 4.88 2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -3.81 2.54)
+					(xy -3.81 1.15)
+					(xy -4.36 1.15)
+					(xy -4.36 -1.69)
+					(xy -3.26 -1.69)
+					(xy -3.26 1.15)
+					(xy -3.81 1.15)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -3.81 -1.69)
+					(xy -3.81 -2.62)
+					(xy 0 -2.62)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 2.54)
+					(xy 3.81 1.15)
+					(xy 3.26 1.15)
+					(xy 3.26 -1.69)
+					(xy 4.36 -1.69)
+					(xy 4.36 1.15)
+					(xy 3.81 1.15)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 -1.69)
+					(xy 3.81 -2.62)
+					(xy 0 -2.62)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -2.62)
+					(xy 0 -3.12)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "GND"
+				(at 0 -4.08 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "RF1"
+				(at -6.179 2.54 0)
+				(effects
+					(font
+						(size 0.68 0.68)
+					)
+				)
+			)
+			(text "RF2"
+				(at 6.179 2.54 0)
+				(effects
+					(font
+						(size 0.68 0.68)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -7.62 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -10.16 2.54 0)
+				(length 2.54)
+				(name "RF1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 2.54 180)
+				(length 2.54)
+				(name "RF2"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+		)
+		(symbol "PAT1220-C-10DB_1_2"
+			(rectangle
+				(start -7.62 5.08)
+				(end 7.62 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "10 dB"
+				(at 0 -0.17 0)
+				(effects
+					(font
+						(size 0.94 0.94)
+					)
+				)
+			)
+			(text "A"
+				(at 0 2.54 0)
+				(effects
+					(font
+						(size 1.36 1.36)
+					)
+				)
+			)
+			(text "GND"
+				(at 0 -4.08 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "RF1"
+				(at -6.179 2.54 0)
+				(effects
+					(font
+						(size 0.68 0.68)
+					)
+				)
+			)
+			(text "RF2"
+				(at 6.179 2.54 0)
+				(effects
+					(font
+						(size 0.68 0.68)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -7.62 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -10.16 2.54 0)
+				(length 2.54)
+				(name "RF1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 2.54 180)
+				(length 2.54)
+				(name "RF2"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "PAT1220-C-1DB"
-		(extends "PAT1220-C-0DB")
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -6.35 6.35 0)
+			(at 8.89 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "PAT1220-C-1DB"
-			(at 5.08 6.35 0)
+			(at 8.89 6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "RF_Converter:RF_Attenuator_Susumu_PAT1220"
@@ -20728,7 +21083,7 @@
 				)
 			)
 		)
-		(property "Description" "10GHz RF Attenuator, 50ohm Matched Impedance, 1dB Attenuation, PAT1220"
+		(property "Description" "Susumu PAT1220 RF attenuator, 1 dB, 50 Ohm, DC to 10 GHz, 100 mW at 70 C"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20739,7 +21094,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "RF attenuator"
+		(property "ki_keywords" "RF fixed attenuator"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20750,7 +21105,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "RF*Attenuator*Susumu*PAT1220*"
+		(property "ki_fp_filters" "RF_Attenuator_Susumu_PAT1220"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20758,31 +21113,353 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "PAT1220-C-1DB_1_1"
+			(rectangle
+				(start -7.62 5.08)
+				(end 7.62 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "1 dB"
+				(at 0 -0.5 0)
+				(effects
+					(font
+						(size 0.94 0.94)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -4.88 2.54)
+					(xy -1.68 2.54)
+					(xy -1.68 3.14)
+					(xy 1.68 3.14)
+					(xy 1.68 1.94)
+					(xy -1.68 1.94)
+					(xy -1.68 2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.68 2.54)
+					(xy 4.88 2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -3.81 2.54)
+					(xy -3.81 1.15)
+					(xy -4.36 1.15)
+					(xy -4.36 -1.69)
+					(xy -3.26 -1.69)
+					(xy -3.26 1.15)
+					(xy -3.81 1.15)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -3.81 -1.69)
+					(xy -3.81 -2.62)
+					(xy 0 -2.62)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 2.54)
+					(xy 3.81 1.15)
+					(xy 3.26 1.15)
+					(xy 3.26 -1.69)
+					(xy 4.36 -1.69)
+					(xy 4.36 1.15)
+					(xy 3.81 1.15)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 -1.69)
+					(xy 3.81 -2.62)
+					(xy 0 -2.62)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -2.62)
+					(xy 0 -3.12)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "GND"
+				(at 0 -4.08 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "RF1"
+				(at -6.179 2.54 0)
+				(effects
+					(font
+						(size 0.68 0.68)
+					)
+				)
+			)
+			(text "RF2"
+				(at 6.179 2.54 0)
+				(effects
+					(font
+						(size 0.68 0.68)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -7.62 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -10.16 2.54 0)
+				(length 2.54)
+				(name "RF1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 2.54 180)
+				(length 2.54)
+				(name "RF2"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+		)
+		(symbol "PAT1220-C-1DB_1_2"
+			(rectangle
+				(start -7.62 5.08)
+				(end 7.62 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "1 dB"
+				(at 0 -0.17 0)
+				(effects
+					(font
+						(size 0.94 0.94)
+					)
+				)
+			)
+			(text "A"
+				(at 0 2.54 0)
+				(effects
+					(font
+						(size 1.36 1.36)
+					)
+				)
+			)
+			(text "GND"
+				(at 0 -4.08 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "RF1"
+				(at -6.179 2.54 0)
+				(effects
+					(font
+						(size 0.68 0.68)
+					)
+				)
+			)
+			(text "RF2"
+				(at 6.179 2.54 0)
+				(effects
+					(font
+						(size 0.68 0.68)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -7.62 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -10.16 2.54 0)
+				(length 2.54)
+				(name "RF1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 2.54 180)
+				(length 2.54)
+				(name "RF2"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "PAT1220-C-2DB"
-		(extends "PAT1220-C-0DB")
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -6.35 6.35 0)
+			(at 8.89 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "PAT1220-C-2DB"
-			(at 5.08 6.35 0)
+			(at 8.89 6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "RF_Converter:RF_Attenuator_Susumu_PAT1220"
@@ -20807,7 +21484,7 @@
 				)
 			)
 		)
-		(property "Description" "10GHz RF Attenuator, 50ohm Matched Impedance, 2dB Attenuation, PAT1220"
+		(property "Description" "Susumu PAT1220 RF attenuator, 2 dB, 50 Ohm, DC to 10 GHz, 100 mW at 70 C"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20818,7 +21495,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "RF attenuator"
+		(property "ki_keywords" "RF fixed attenuator"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20829,7 +21506,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "RF*Attenuator*Susumu*PAT1220*"
+		(property "ki_fp_filters" "RF_Attenuator_Susumu_PAT1220"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20837,31 +21514,353 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "PAT1220-C-2DB_1_1"
+			(rectangle
+				(start -7.62 5.08)
+				(end 7.62 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "2 dB"
+				(at 0 -0.5 0)
+				(effects
+					(font
+						(size 0.94 0.94)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -4.88 2.54)
+					(xy -1.68 2.54)
+					(xy -1.68 3.14)
+					(xy 1.68 3.14)
+					(xy 1.68 1.94)
+					(xy -1.68 1.94)
+					(xy -1.68 2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.68 2.54)
+					(xy 4.88 2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -3.81 2.54)
+					(xy -3.81 1.15)
+					(xy -4.36 1.15)
+					(xy -4.36 -1.69)
+					(xy -3.26 -1.69)
+					(xy -3.26 1.15)
+					(xy -3.81 1.15)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -3.81 -1.69)
+					(xy -3.81 -2.62)
+					(xy 0 -2.62)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 2.54)
+					(xy 3.81 1.15)
+					(xy 3.26 1.15)
+					(xy 3.26 -1.69)
+					(xy 4.36 -1.69)
+					(xy 4.36 1.15)
+					(xy 3.81 1.15)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 -1.69)
+					(xy 3.81 -2.62)
+					(xy 0 -2.62)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -2.62)
+					(xy 0 -3.12)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "GND"
+				(at 0 -4.08 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "RF1"
+				(at -6.179 2.54 0)
+				(effects
+					(font
+						(size 0.68 0.68)
+					)
+				)
+			)
+			(text "RF2"
+				(at 6.179 2.54 0)
+				(effects
+					(font
+						(size 0.68 0.68)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -7.62 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -10.16 2.54 0)
+				(length 2.54)
+				(name "RF1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 2.54 180)
+				(length 2.54)
+				(name "RF2"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+		)
+		(symbol "PAT1220-C-2DB_1_2"
+			(rectangle
+				(start -7.62 5.08)
+				(end 7.62 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "2 dB"
+				(at 0 -0.17 0)
+				(effects
+					(font
+						(size 0.94 0.94)
+					)
+				)
+			)
+			(text "A"
+				(at 0 2.54 0)
+				(effects
+					(font
+						(size 1.36 1.36)
+					)
+				)
+			)
+			(text "GND"
+				(at 0 -4.08 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "RF1"
+				(at -6.179 2.54 0)
+				(effects
+					(font
+						(size 0.68 0.68)
+					)
+				)
+			)
+			(text "RF2"
+				(at 6.179 2.54 0)
+				(effects
+					(font
+						(size 0.68 0.68)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -7.62 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -10.16 2.54 0)
+				(length 2.54)
+				(name "RF1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 2.54 180)
+				(length 2.54)
+				(name "RF2"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "PAT1220-C-3DB"
-		(extends "PAT1220-C-0DB")
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -6.35 6.35 0)
+			(at 8.89 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "PAT1220-C-3DB"
-			(at 5.08 6.35 0)
+			(at 8.89 6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "RF_Converter:RF_Attenuator_Susumu_PAT1220"
@@ -20886,7 +21885,7 @@
 				)
 			)
 		)
-		(property "Description" "10GHz RF Attenuator, 50ohm Matched Impedance, 3dB Attenuation, PAT1220"
+		(property "Description" "Susumu PAT1220 RF attenuator, 3 dB, 50 Ohm, DC to 10 GHz, 100 mW at 70 C"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20897,7 +21896,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "RF attenuator"
+		(property "ki_keywords" "RF fixed attenuator"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20908,7 +21907,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "RF*Attenuator*Susumu*PAT1220*"
+		(property "ki_fp_filters" "RF_Attenuator_Susumu_PAT1220"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20916,31 +21915,353 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "PAT1220-C-3DB_1_1"
+			(rectangle
+				(start -7.62 5.08)
+				(end 7.62 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "3 dB"
+				(at 0 -0.5 0)
+				(effects
+					(font
+						(size 0.94 0.94)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -4.88 2.54)
+					(xy -1.68 2.54)
+					(xy -1.68 3.14)
+					(xy 1.68 3.14)
+					(xy 1.68 1.94)
+					(xy -1.68 1.94)
+					(xy -1.68 2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.68 2.54)
+					(xy 4.88 2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -3.81 2.54)
+					(xy -3.81 1.15)
+					(xy -4.36 1.15)
+					(xy -4.36 -1.69)
+					(xy -3.26 -1.69)
+					(xy -3.26 1.15)
+					(xy -3.81 1.15)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -3.81 -1.69)
+					(xy -3.81 -2.62)
+					(xy 0 -2.62)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 2.54)
+					(xy 3.81 1.15)
+					(xy 3.26 1.15)
+					(xy 3.26 -1.69)
+					(xy 4.36 -1.69)
+					(xy 4.36 1.15)
+					(xy 3.81 1.15)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 -1.69)
+					(xy 3.81 -2.62)
+					(xy 0 -2.62)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -2.62)
+					(xy 0 -3.12)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "GND"
+				(at 0 -4.08 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "RF1"
+				(at -6.179 2.54 0)
+				(effects
+					(font
+						(size 0.68 0.68)
+					)
+				)
+			)
+			(text "RF2"
+				(at 6.179 2.54 0)
+				(effects
+					(font
+						(size 0.68 0.68)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -7.62 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -10.16 2.54 0)
+				(length 2.54)
+				(name "RF1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 2.54 180)
+				(length 2.54)
+				(name "RF2"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+		)
+		(symbol "PAT1220-C-3DB_1_2"
+			(rectangle
+				(start -7.62 5.08)
+				(end 7.62 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "3 dB"
+				(at 0 -0.17 0)
+				(effects
+					(font
+						(size 0.94 0.94)
+					)
+				)
+			)
+			(text "A"
+				(at 0 2.54 0)
+				(effects
+					(font
+						(size 1.36 1.36)
+					)
+				)
+			)
+			(text "GND"
+				(at 0 -4.08 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "RF1"
+				(at -6.179 2.54 0)
+				(effects
+					(font
+						(size 0.68 0.68)
+					)
+				)
+			)
+			(text "RF2"
+				(at 6.179 2.54 0)
+				(effects
+					(font
+						(size 0.68 0.68)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -7.62 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -10.16 2.54 0)
+				(length 2.54)
+				(name "RF1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 2.54 180)
+				(length 2.54)
+				(name "RF2"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "PAT1220-C-4DB"
-		(extends "PAT1220-C-0DB")
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -6.35 6.35 0)
+			(at 8.89 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "PAT1220-C-4DB"
-			(at 5.08 6.35 0)
+			(at 8.89 6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "RF_Converter:RF_Attenuator_Susumu_PAT1220"
@@ -20965,7 +22286,7 @@
 				)
 			)
 		)
-		(property "Description" "10GHz RF Attenuator, 50ohm Matched Impedance, 4dB Attenuation, PAT1220"
+		(property "Description" "Susumu PAT1220 RF attenuator, 4 dB, 50 Ohm, DC to 10 GHz, 100 mW at 70 C"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20976,7 +22297,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "RF attenuator"
+		(property "ki_keywords" "RF fixed attenuator"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20987,7 +22308,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "RF*Attenuator*Susumu*PAT1220*"
+		(property "ki_fp_filters" "RF_Attenuator_Susumu_PAT1220"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20995,31 +22316,353 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "PAT1220-C-4DB_1_1"
+			(rectangle
+				(start -7.62 5.08)
+				(end 7.62 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "4 dB"
+				(at 0 -0.5 0)
+				(effects
+					(font
+						(size 0.94 0.94)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -4.88 2.54)
+					(xy -1.68 2.54)
+					(xy -1.68 3.14)
+					(xy 1.68 3.14)
+					(xy 1.68 1.94)
+					(xy -1.68 1.94)
+					(xy -1.68 2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.68 2.54)
+					(xy 4.88 2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -3.81 2.54)
+					(xy -3.81 1.15)
+					(xy -4.36 1.15)
+					(xy -4.36 -1.69)
+					(xy -3.26 -1.69)
+					(xy -3.26 1.15)
+					(xy -3.81 1.15)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -3.81 -1.69)
+					(xy -3.81 -2.62)
+					(xy 0 -2.62)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 2.54)
+					(xy 3.81 1.15)
+					(xy 3.26 1.15)
+					(xy 3.26 -1.69)
+					(xy 4.36 -1.69)
+					(xy 4.36 1.15)
+					(xy 3.81 1.15)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 -1.69)
+					(xy 3.81 -2.62)
+					(xy 0 -2.62)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -2.62)
+					(xy 0 -3.12)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "GND"
+				(at 0 -4.08 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "RF1"
+				(at -6.179 2.54 0)
+				(effects
+					(font
+						(size 0.68 0.68)
+					)
+				)
+			)
+			(text "RF2"
+				(at 6.179 2.54 0)
+				(effects
+					(font
+						(size 0.68 0.68)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -7.62 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -10.16 2.54 0)
+				(length 2.54)
+				(name "RF1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 2.54 180)
+				(length 2.54)
+				(name "RF2"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+		)
+		(symbol "PAT1220-C-4DB_1_2"
+			(rectangle
+				(start -7.62 5.08)
+				(end 7.62 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "4 dB"
+				(at 0 -0.17 0)
+				(effects
+					(font
+						(size 0.94 0.94)
+					)
+				)
+			)
+			(text "A"
+				(at 0 2.54 0)
+				(effects
+					(font
+						(size 1.36 1.36)
+					)
+				)
+			)
+			(text "GND"
+				(at 0 -4.08 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "RF1"
+				(at -6.179 2.54 0)
+				(effects
+					(font
+						(size 0.68 0.68)
+					)
+				)
+			)
+			(text "RF2"
+				(at 6.179 2.54 0)
+				(effects
+					(font
+						(size 0.68 0.68)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -7.62 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -10.16 2.54 0)
+				(length 2.54)
+				(name "RF1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 2.54 180)
+				(length 2.54)
+				(name "RF2"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "PAT1220-C-5DB"
-		(extends "PAT1220-C-0DB")
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -6.35 6.35 0)
+			(at 8.89 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "PAT1220-C-5DB"
-			(at 5.08 6.35 0)
+			(at 8.89 6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "RF_Converter:RF_Attenuator_Susumu_PAT1220"
@@ -21044,7 +22687,7 @@
 				)
 			)
 		)
-		(property "Description" "10GHz RF Attenuator, 50ohm Matched Impedance, 5dB Attenuation, PAT1220"
+		(property "Description" "Susumu PAT1220 RF attenuator, 5 dB, 50 Ohm, DC to 10 GHz, 100 mW at 70 C"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21055,7 +22698,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "RF attenuator"
+		(property "ki_keywords" "RF fixed attenuator"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21066,7 +22709,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "RF*Attenuator*Susumu*PAT1220*"
+		(property "ki_fp_filters" "RF_Attenuator_Susumu_PAT1220"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21074,31 +22717,353 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "PAT1220-C-5DB_1_1"
+			(rectangle
+				(start -7.62 5.08)
+				(end 7.62 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "5 dB"
+				(at 0 -0.5 0)
+				(effects
+					(font
+						(size 0.94 0.94)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -4.88 2.54)
+					(xy -1.68 2.54)
+					(xy -1.68 3.14)
+					(xy 1.68 3.14)
+					(xy 1.68 1.94)
+					(xy -1.68 1.94)
+					(xy -1.68 2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.68 2.54)
+					(xy 4.88 2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -3.81 2.54)
+					(xy -3.81 1.15)
+					(xy -4.36 1.15)
+					(xy -4.36 -1.69)
+					(xy -3.26 -1.69)
+					(xy -3.26 1.15)
+					(xy -3.81 1.15)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -3.81 -1.69)
+					(xy -3.81 -2.62)
+					(xy 0 -2.62)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 2.54)
+					(xy 3.81 1.15)
+					(xy 3.26 1.15)
+					(xy 3.26 -1.69)
+					(xy 4.36 -1.69)
+					(xy 4.36 1.15)
+					(xy 3.81 1.15)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 -1.69)
+					(xy 3.81 -2.62)
+					(xy 0 -2.62)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -2.62)
+					(xy 0 -3.12)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "GND"
+				(at 0 -4.08 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "RF1"
+				(at -6.179 2.54 0)
+				(effects
+					(font
+						(size 0.68 0.68)
+					)
+				)
+			)
+			(text "RF2"
+				(at 6.179 2.54 0)
+				(effects
+					(font
+						(size 0.68 0.68)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -7.62 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -10.16 2.54 0)
+				(length 2.54)
+				(name "RF1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 2.54 180)
+				(length 2.54)
+				(name "RF2"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+		)
+		(symbol "PAT1220-C-5DB_1_2"
+			(rectangle
+				(start -7.62 5.08)
+				(end 7.62 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "5 dB"
+				(at 0 -0.17 0)
+				(effects
+					(font
+						(size 0.94 0.94)
+					)
+				)
+			)
+			(text "A"
+				(at 0 2.54 0)
+				(effects
+					(font
+						(size 1.36 1.36)
+					)
+				)
+			)
+			(text "GND"
+				(at 0 -4.08 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "RF1"
+				(at -6.179 2.54 0)
+				(effects
+					(font
+						(size 0.68 0.68)
+					)
+				)
+			)
+			(text "RF2"
+				(at 6.179 2.54 0)
+				(effects
+					(font
+						(size 0.68 0.68)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -7.62 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -10.16 2.54 0)
+				(length 2.54)
+				(name "RF1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 2.54 180)
+				(length 2.54)
+				(name "RF2"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "PAT1220-C-6DB"
-		(extends "PAT1220-C-0DB")
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -6.35 6.35 0)
+			(at 8.89 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "PAT1220-C-6DB"
-			(at 5.08 6.35 0)
+			(at 8.89 6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "RF_Converter:RF_Attenuator_Susumu_PAT1220"
@@ -21123,7 +23088,7 @@
 				)
 			)
 		)
-		(property "Description" "10GHz RF Attenuator, 50ohm Matched Impedance, 6dB Attenuation, PAT1220"
+		(property "Description" "Susumu PAT1220 RF attenuator, 6 dB, 50 Ohm, DC to 10 GHz, 100 mW at 70 C"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21134,7 +23099,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "RF attenuator"
+		(property "ki_keywords" "RF fixed attenuator"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21145,7 +23110,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "RF*Attenuator*Susumu*PAT1220*"
+		(property "ki_fp_filters" "RF_Attenuator_Susumu_PAT1220"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21153,31 +23118,353 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "PAT1220-C-6DB_1_1"
+			(rectangle
+				(start -7.62 5.08)
+				(end 7.62 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "6 dB"
+				(at 0 -0.5 0)
+				(effects
+					(font
+						(size 0.94 0.94)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -4.88 2.54)
+					(xy -1.68 2.54)
+					(xy -1.68 3.14)
+					(xy 1.68 3.14)
+					(xy 1.68 1.94)
+					(xy -1.68 1.94)
+					(xy -1.68 2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.68 2.54)
+					(xy 4.88 2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -3.81 2.54)
+					(xy -3.81 1.15)
+					(xy -4.36 1.15)
+					(xy -4.36 -1.69)
+					(xy -3.26 -1.69)
+					(xy -3.26 1.15)
+					(xy -3.81 1.15)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -3.81 -1.69)
+					(xy -3.81 -2.62)
+					(xy 0 -2.62)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 2.54)
+					(xy 3.81 1.15)
+					(xy 3.26 1.15)
+					(xy 3.26 -1.69)
+					(xy 4.36 -1.69)
+					(xy 4.36 1.15)
+					(xy 3.81 1.15)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 -1.69)
+					(xy 3.81 -2.62)
+					(xy 0 -2.62)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -2.62)
+					(xy 0 -3.12)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "GND"
+				(at 0 -4.08 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "RF1"
+				(at -6.179 2.54 0)
+				(effects
+					(font
+						(size 0.68 0.68)
+					)
+				)
+			)
+			(text "RF2"
+				(at 6.179 2.54 0)
+				(effects
+					(font
+						(size 0.68 0.68)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -7.62 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -10.16 2.54 0)
+				(length 2.54)
+				(name "RF1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 2.54 180)
+				(length 2.54)
+				(name "RF2"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+		)
+		(symbol "PAT1220-C-6DB_1_2"
+			(rectangle
+				(start -7.62 5.08)
+				(end 7.62 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "6 dB"
+				(at 0 -0.17 0)
+				(effects
+					(font
+						(size 0.94 0.94)
+					)
+				)
+			)
+			(text "A"
+				(at 0 2.54 0)
+				(effects
+					(font
+						(size 1.36 1.36)
+					)
+				)
+			)
+			(text "GND"
+				(at 0 -4.08 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "RF1"
+				(at -6.179 2.54 0)
+				(effects
+					(font
+						(size 0.68 0.68)
+					)
+				)
+			)
+			(text "RF2"
+				(at 6.179 2.54 0)
+				(effects
+					(font
+						(size 0.68 0.68)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -7.62 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -10.16 2.54 0)
+				(length 2.54)
+				(name "RF1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 2.54 180)
+				(length 2.54)
+				(name "RF2"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "PAT1220-C-7DB"
-		(extends "PAT1220-C-0DB")
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -6.35 6.35 0)
+			(at 8.89 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "PAT1220-C-7DB"
-			(at 5.08 6.35 0)
+			(at 8.89 6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "RF_Converter:RF_Attenuator_Susumu_PAT1220"
@@ -21202,7 +23489,7 @@
 				)
 			)
 		)
-		(property "Description" "10GHz RF Attenuator, 50ohm Matched Impedance, 7dB Attenuation, PAT1220"
+		(property "Description" "Susumu PAT1220 RF attenuator, 7 dB, 50 Ohm, DC to 10 GHz, 100 mW at 70 C"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21213,7 +23500,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "RF attenuator"
+		(property "ki_keywords" "RF fixed attenuator"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21224,7 +23511,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "RF*Attenuator*Susumu*PAT1220*"
+		(property "ki_fp_filters" "RF_Attenuator_Susumu_PAT1220"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21232,31 +23519,353 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "PAT1220-C-7DB_1_1"
+			(rectangle
+				(start -7.62 5.08)
+				(end 7.62 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "7 dB"
+				(at 0 -0.5 0)
+				(effects
+					(font
+						(size 0.94 0.94)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -4.88 2.54)
+					(xy -1.68 2.54)
+					(xy -1.68 3.14)
+					(xy 1.68 3.14)
+					(xy 1.68 1.94)
+					(xy -1.68 1.94)
+					(xy -1.68 2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.68 2.54)
+					(xy 4.88 2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -3.81 2.54)
+					(xy -3.81 1.15)
+					(xy -4.36 1.15)
+					(xy -4.36 -1.69)
+					(xy -3.26 -1.69)
+					(xy -3.26 1.15)
+					(xy -3.81 1.15)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -3.81 -1.69)
+					(xy -3.81 -2.62)
+					(xy 0 -2.62)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 2.54)
+					(xy 3.81 1.15)
+					(xy 3.26 1.15)
+					(xy 3.26 -1.69)
+					(xy 4.36 -1.69)
+					(xy 4.36 1.15)
+					(xy 3.81 1.15)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 -1.69)
+					(xy 3.81 -2.62)
+					(xy 0 -2.62)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -2.62)
+					(xy 0 -3.12)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "GND"
+				(at 0 -4.08 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "RF1"
+				(at -6.179 2.54 0)
+				(effects
+					(font
+						(size 0.68 0.68)
+					)
+				)
+			)
+			(text "RF2"
+				(at 6.179 2.54 0)
+				(effects
+					(font
+						(size 0.68 0.68)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -7.62 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -10.16 2.54 0)
+				(length 2.54)
+				(name "RF1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 2.54 180)
+				(length 2.54)
+				(name "RF2"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+		)
+		(symbol "PAT1220-C-7DB_1_2"
+			(rectangle
+				(start -7.62 5.08)
+				(end 7.62 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "7 dB"
+				(at 0 -0.17 0)
+				(effects
+					(font
+						(size 0.94 0.94)
+					)
+				)
+			)
+			(text "A"
+				(at 0 2.54 0)
+				(effects
+					(font
+						(size 1.36 1.36)
+					)
+				)
+			)
+			(text "GND"
+				(at 0 -4.08 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "RF1"
+				(at -6.179 2.54 0)
+				(effects
+					(font
+						(size 0.68 0.68)
+					)
+				)
+			)
+			(text "RF2"
+				(at 6.179 2.54 0)
+				(effects
+					(font
+						(size 0.68 0.68)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -7.62 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -10.16 2.54 0)
+				(length 2.54)
+				(name "RF1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 2.54 180)
+				(length 2.54)
+				(name "RF2"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "PAT1220-C-8DB"
-		(extends "PAT1220-C-0DB")
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -6.35 6.35 0)
+			(at 8.89 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "PAT1220-C-8DB"
-			(at 5.08 6.35 0)
+			(at 8.89 6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "RF_Converter:RF_Attenuator_Susumu_PAT1220"
@@ -21281,7 +23890,7 @@
 				)
 			)
 		)
-		(property "Description" "10GHz RF Attenuator, 50ohm Matched Impedance, 8dB Attenuation, PAT1220"
+		(property "Description" "Susumu PAT1220 RF attenuator, 8 dB, 50 Ohm, DC to 10 GHz, 100 mW at 70 C"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21292,7 +23901,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "RF attenuator"
+		(property "ki_keywords" "RF fixed attenuator"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21303,7 +23912,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "RF*Attenuator*Susumu*PAT1220*"
+		(property "ki_fp_filters" "RF_Attenuator_Susumu_PAT1220"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21311,31 +23920,353 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "PAT1220-C-8DB_1_1"
+			(rectangle
+				(start -7.62 5.08)
+				(end 7.62 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "8 dB"
+				(at 0 -0.5 0)
+				(effects
+					(font
+						(size 0.94 0.94)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -4.88 2.54)
+					(xy -1.68 2.54)
+					(xy -1.68 3.14)
+					(xy 1.68 3.14)
+					(xy 1.68 1.94)
+					(xy -1.68 1.94)
+					(xy -1.68 2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.68 2.54)
+					(xy 4.88 2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -3.81 2.54)
+					(xy -3.81 1.15)
+					(xy -4.36 1.15)
+					(xy -4.36 -1.69)
+					(xy -3.26 -1.69)
+					(xy -3.26 1.15)
+					(xy -3.81 1.15)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -3.81 -1.69)
+					(xy -3.81 -2.62)
+					(xy 0 -2.62)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 2.54)
+					(xy 3.81 1.15)
+					(xy 3.26 1.15)
+					(xy 3.26 -1.69)
+					(xy 4.36 -1.69)
+					(xy 4.36 1.15)
+					(xy 3.81 1.15)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 -1.69)
+					(xy 3.81 -2.62)
+					(xy 0 -2.62)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -2.62)
+					(xy 0 -3.12)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "GND"
+				(at 0 -4.08 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "RF1"
+				(at -6.179 2.54 0)
+				(effects
+					(font
+						(size 0.68 0.68)
+					)
+				)
+			)
+			(text "RF2"
+				(at 6.179 2.54 0)
+				(effects
+					(font
+						(size 0.68 0.68)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -7.62 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -10.16 2.54 0)
+				(length 2.54)
+				(name "RF1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 2.54 180)
+				(length 2.54)
+				(name "RF2"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+		)
+		(symbol "PAT1220-C-8DB_1_2"
+			(rectangle
+				(start -7.62 5.08)
+				(end 7.62 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "8 dB"
+				(at 0 -0.17 0)
+				(effects
+					(font
+						(size 0.94 0.94)
+					)
+				)
+			)
+			(text "A"
+				(at 0 2.54 0)
+				(effects
+					(font
+						(size 1.36 1.36)
+					)
+				)
+			)
+			(text "GND"
+				(at 0 -4.08 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "RF1"
+				(at -6.179 2.54 0)
+				(effects
+					(font
+						(size 0.68 0.68)
+					)
+				)
+			)
+			(text "RF2"
+				(at 6.179 2.54 0)
+				(effects
+					(font
+						(size 0.68 0.68)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -7.62 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -10.16 2.54 0)
+				(length 2.54)
+				(name "RF1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 2.54 180)
+				(length 2.54)
+				(name "RF2"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "PAT1220-C-9DB"
-		(extends "PAT1220-C-0DB")
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -6.35 6.35 0)
+			(at 8.89 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "PAT1220-C-9DB"
-			(at 5.08 6.35 0)
+			(at 8.89 6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "RF_Converter:RF_Attenuator_Susumu_PAT1220"
@@ -21360,7 +24291,7 @@
 				)
 			)
 		)
-		(property "Description" "10GHz RF Attenuator, 50ohm Matched Impedance, 9dB Attenuation, PAT1220"
+		(property "Description" "Susumu PAT1220 RF attenuator, 9 dB, 50 Ohm, DC to 10 GHz, 100 mW at 70 C"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21371,7 +24302,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "RF attenuator"
+		(property "ki_keywords" "RF fixed attenuator"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21382,7 +24313,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "RF*Attenuator*Susumu*PAT1220*"
+		(property "ki_fp_filters" "RF_Attenuator_Susumu_PAT1220"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21390,6 +24321,320 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "PAT1220-C-9DB_1_1"
+			(rectangle
+				(start -7.62 5.08)
+				(end 7.62 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "9 dB"
+				(at 0 -0.5 0)
+				(effects
+					(font
+						(size 0.94 0.94)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -4.88 2.54)
+					(xy -1.68 2.54)
+					(xy -1.68 3.14)
+					(xy 1.68 3.14)
+					(xy 1.68 1.94)
+					(xy -1.68 1.94)
+					(xy -1.68 2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.68 2.54)
+					(xy 4.88 2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -3.81 2.54)
+					(xy -3.81 1.15)
+					(xy -4.36 1.15)
+					(xy -4.36 -1.69)
+					(xy -3.26 -1.69)
+					(xy -3.26 1.15)
+					(xy -3.81 1.15)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -3.81 -1.69)
+					(xy -3.81 -2.62)
+					(xy 0 -2.62)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 2.54)
+					(xy 3.81 1.15)
+					(xy 3.26 1.15)
+					(xy 3.26 -1.69)
+					(xy 4.36 -1.69)
+					(xy 4.36 1.15)
+					(xy 3.81 1.15)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 -1.69)
+					(xy 3.81 -2.62)
+					(xy 0 -2.62)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -2.62)
+					(xy 0 -3.12)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "GND"
+				(at 0 -4.08 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "RF1"
+				(at -6.179 2.54 0)
+				(effects
+					(font
+						(size 0.68 0.68)
+					)
+				)
+			)
+			(text "RF2"
+				(at 6.179 2.54 0)
+				(effects
+					(font
+						(size 0.68 0.68)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -7.62 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -10.16 2.54 0)
+				(length 2.54)
+				(name "RF1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 2.54 180)
+				(length 2.54)
+				(name "RF2"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+		)
+		(symbol "PAT1220-C-9DB_1_2"
+			(rectangle
+				(start -7.62 5.08)
+				(end 7.62 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "9 dB"
+				(at 0 -0.17 0)
+				(effects
+					(font
+						(size 0.94 0.94)
+					)
+				)
+			)
+			(text "A"
+				(at 0 2.54 0)
+				(effects
+					(font
+						(size 1.36 1.36)
+					)
+				)
+			)
+			(text "GND"
+				(at 0 -4.08 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "RF1"
+				(at -6.179 2.54 0)
+				(effects
+					(font
+						(size 0.68 0.68)
+					)
+				)
+			)
+			(text "RF2"
+				(at 6.179 2.54 0)
+				(effects
+					(font
+						(size 0.68 0.68)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -7.62 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -10.16 2.54 0)
+				(length 2.54)
+				(name "RF1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 2.54 180)
+				(length 2.54)
+				(name "RF2"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
 				)
 			)
 		)

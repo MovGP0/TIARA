@@ -1133,23 +1133,25 @@
 	(symbol "BGA2800"
 		(extends "BGA2866")
 		(property "Reference" "U"
-			(at 2.54 6.35 0)
+			(at 7.62 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "BGA2800"
-			(at 3.81 3.81 0)
+			(at 7.62 6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Package_TO_SOT_SMD:SOT-363_SC-70-6"
@@ -1174,7 +1176,7 @@
 				)
 			)
 		)
-		(property "Description" "MMIC wideband amplifier, DC-2.2GHz, +20.2dB @ 2150MHz, 3.3V, SOT-363"
+		(property "Description" "NXP MMIC amplifier, DC to 2.2 GHz, typical gain 20.2 dB at 2150 MHz and 3.3 V, 50 Ohm, SOT-363"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1185,7 +1187,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "RF GAIN BLOCK"
+		(property "ki_keywords" "RF MMIC gain block amplifier"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1196,7 +1198,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT*363*"
+		(property "ki_fp_filters" "SOT?363_SC-70-6"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1212,23 +1214,25 @@
 	(symbol "BGA2801"
 		(extends "BGA2866")
 		(property "Reference" "U"
-			(at 2.54 6.35 0)
+			(at 7.62 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "BGA2801"
-			(at 3.81 3.81 0)
+			(at 7.62 6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Package_TO_SOT_SMD:SOT-363_SC-70-6"
@@ -1253,7 +1257,7 @@
 				)
 			)
 		)
-		(property "Description" "MMIC wideband amplifier, DC-2.2GHz, +23dB @ 2120MHz, 3.3V, SOT-363"
+		(property "Description" "NXP MMIC amplifier, DC to 2.2 GHz, typical gain 23 dB at 2150 MHz and 3.3 V, 50 Ohm, SOT-363"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1264,7 +1268,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "RF GAIN BLOCK"
+		(property "ki_keywords" "RF MMIC gain block amplifier"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1275,7 +1279,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT*363*"
+		(property "ki_fp_filters" "SOT?363_SC-70-6"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1291,23 +1295,25 @@
 	(symbol "BGA2803"
 		(extends "BGA2866")
 		(property "Reference" "U"
-			(at 2.54 6.35 0)
+			(at 7.62 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "BGA2803"
-			(at 3.81 3.81 0)
+			(at 7.62 6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Package_TO_SOT_SMD:SOT-363_SC-70-6"
@@ -1332,7 +1338,7 @@
 				)
 			)
 		)
-		(property "Description" "MMIC wideband amplifier, DC-2.2GHz, +23.6dB @ 950MHz, 3V, SOT-363"
+		(property "Description" "NXP MMIC amplifier, DC to 2.2 GHz, typical gain 23.6 dB at 950 MHz and 3 V, 50 Ohm, SOT-363"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1343,7 +1349,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "RF GAIN BLOCK"
+		(property "ki_keywords" "RF MMIC gain block amplifier"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1354,7 +1360,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT*363*"
+		(property "ki_fp_filters" "SOT?363_SC-70-6"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1370,23 +1376,25 @@
 	(symbol "BGA2815"
 		(extends "BGA2866")
 		(property "Reference" "U"
-			(at 2.54 6.35 0)
+			(at 7.62 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "BGA2815"
-			(at 3.81 3.81 0)
+			(at 7.62 6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Package_TO_SOT_SMD:SOT-363_SC-70-6"
@@ -1411,7 +1419,7 @@
 				)
 			)
 		)
-		(property "Description" "MMIC wideband amplifier, DC-2.2GHz, +24.7dB @ 2150MHz, 3.3V, SOT-363"
+		(property "Description" "NXP MMIC amplifier, DC to 2.2 GHz, typical gain 24.7 dB at 2150 MHz and 3.3 V, 50 Ohm, SOT-363"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1422,7 +1430,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "RF GAIN BLOCK"
+		(property "ki_keywords" "RF MMIC gain block amplifier"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1433,7 +1441,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT*363*"
+		(property "ki_fp_filters" "SOT?363_SC-70-6"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1449,23 +1457,25 @@
 	(symbol "BGA2817"
 		(extends "BGA2866")
 		(property "Reference" "U"
-			(at 2.54 6.35 0)
+			(at 7.62 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "BGA2817"
-			(at 3.81 3.81 0)
+			(at 7.62 6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Package_TO_SOT_SMD:SOT-363_SC-70-6"
@@ -1490,7 +1500,7 @@
 				)
 			)
 		)
-		(property "Description" "MMIC wideband amplifier, DC-2.2GHz, +24.4dB @ 2150MHz, 3.3V, SOT-363"
+		(property "Description" "NXP MMIC amplifier, DC to 2.2 GHz, typical gain 24.4 dB at 2150 MHz and 3.3 V, 50 Ohm, SOT-363"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1501,7 +1511,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "RF GAIN BLOCK"
+		(property "ki_keywords" "RF MMIC gain block amplifier"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1512,7 +1522,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT*363*"
+		(property "ki_fp_filters" "SOT?363_SC-70-6"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1528,23 +1538,25 @@
 	(symbol "BGA2818"
 		(extends "BGA2866")
 		(property "Reference" "U"
-			(at 2.54 6.35 0)
+			(at 7.62 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "BGA2818"
-			(at 3.81 3.81 0)
+			(at 7.62 6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Package_TO_SOT_SMD:SOT-363_SC-70-6"
@@ -1569,7 +1581,7 @@
 				)
 			)
 		)
-		(property "Description" "MMIC wideband amplifier, DC-2.2GHz, +30dB @ 2150MHz, 3.3V, SOT-363"
+		(property "Description" "NXP MMIC amplifier, DC to 2.2 GHz, typical gain 30 dB at 2150 MHz and 3.3 V, 50 Ohm, SOT-363"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1580,7 +1592,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "RF GAIN BLOCK"
+		(property "ki_keywords" "RF MMIC gain block amplifier"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1591,7 +1603,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT*363*"
+		(property "ki_fp_filters" "SOT?363_SC-70-6"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1607,23 +1619,25 @@
 	(symbol "BGA2850"
 		(extends "BGA2866")
 		(property "Reference" "U"
-			(at 2.54 6.35 0)
+			(at 7.62 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "BGA2850"
-			(at 3.81 3.81 0)
+			(at 7.62 6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Package_TO_SOT_SMD:SOT-363_SC-70-6"
@@ -1648,7 +1662,7 @@
 				)
 			)
 		)
-		(property "Description" "MIC wideband amplifier, DC-2.2GHz, +24dB @ 950MHz, 5V, SOT-363-6"
+		(property "Description" "NXP MMIC amplifier, DC to 2.2 GHz, typical gain 24 dB at 950 MHz and 5 V, 50 Ohm, SOT-363"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1659,7 +1673,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "RF GAIN BLOCK"
+		(property "ki_keywords" "RF MMIC gain block amplifier"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1670,7 +1684,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT*363*"
+		(property "ki_fp_filters" "SOT?363_SC-70-6"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1686,23 +1700,25 @@
 	(symbol "BGA2851"
 		(extends "BGA2866")
 		(property "Reference" "U"
-			(at 2.54 6.35 0)
+			(at 7.62 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "BGA2851"
-			(at 3.81 3.81 0)
+			(at 7.62 6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Package_TO_SOT_SMD:SOT-363_SC-70-6"
@@ -1727,7 +1743,7 @@
 				)
 			)
 		)
-		(property "Description" "MMIC wideband amplifier, DC-2.2GHz, +24.8dB @ 950MHz, 5V, SOT-363-6"
+		(property "Description" "NXP MMIC amplifier, DC to 2.2 GHz, typical gain 24.8 dB at 950 MHz and 5 V, 50 Ohm, SOT-363"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1738,7 +1754,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "RF GAIN BLOCK"
+		(property "ki_keywords" "RF MMIC gain block amplifier"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1749,7 +1765,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT*363*"
+		(property "ki_fp_filters" "SOT?363_SC-70-6"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1765,23 +1781,25 @@
 	(symbol "BGA2865"
 		(extends "BGA2866")
 		(property "Reference" "U"
-			(at 2.54 6.35 0)
+			(at 7.62 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "BGA2865"
-			(at 3.81 3.81 0)
+			(at 7.62 6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Package_TO_SOT_SMD:SOT-363_SC-70-6"
@@ -1806,7 +1824,7 @@
 				)
 			)
 		)
-		(property "Description" "MMIC wideband amplifier, DC-2.2GHz, +32.2dB @ 950MHz, 5V, SOT-363"
+		(property "Description" "NXP MMIC amplifier, DC to 2.2 GHz, typical gain 32.2 dB at 950 MHz and 5 V, 50 Ohm, SOT-363"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1817,7 +1835,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "RF GAIN BLOCK"
+		(property "ki_keywords" "RF MMIC gain block amplifier"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1828,7 +1846,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT*363*"
+		(property "ki_fp_filters" "SOT?363_SC-70-6"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1842,29 +1860,33 @@
 		(embedded_fonts no)
 	)
 	(symbol "BGA2866"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at 2.54 6.35 0)
+			(at 7.62 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "BGA2866"
-			(at 3.81 3.81 0)
+			(at 7.62 6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Package_TO_SOT_SMD:SOT-363_SC-70-6"
@@ -1889,7 +1911,7 @@
 				)
 			)
 		)
-		(property "Description" "MMIC wideband amplifier, DC-2.2GHz, +24.3dB @ 2150MHz, 5V, SOT-363"
+		(property "Description" "NXP MMIC amplifier, DC to 2.2 GHz, typical gain 24.3 dB at 2150 MHz and 5 V, 50 Ohm, SOT-363"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1900,7 +1922,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "RF GAIN BLOCK"
+		(property "ki_keywords" "RF MMIC gain block amplifier"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1911,7 +1933,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT*363*"
+		(property "ki_fp_filters" "SOT?363_SC-70-6"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1922,10 +1944,13 @@
 				)
 			)
 		)
-		(symbol "BGA2866_0_1"
+		(symbol "BGA2866_1_1"
 			(polyline
 				(pts
-					(xy 5.08 0) (xy -5.08 5.08) (xy -5.08 -5.08) (xy 5.08 0)
+					(xy -5.08 5.08)
+					(xy 5.08 0)
+					(xy -5.08 -5.08)
+					(xy -5.08 5.08)
 				)
 				(stroke
 					(width 0.254)
@@ -1935,22 +1960,60 @@
 					(type background)
 				)
 			)
-		)
-		(symbol "BGA2866_1_1"
+			(text "VCC"
+				(at -2.87 2.51 0)
+				(effects
+					(font
+						(size 0.54 0.54)
+					)
+				)
+			)
+			(text "GND2"
+				(at -3.29 -2.33 0)
+				(effects
+					(font
+						(size 0.54 0.54)
+					)
+				)
+			)
+			(text "RF_OUT"
+				(at 1.59 0 0)
+				(effects
+					(font
+						(size 0.54 0.54)
+					)
+				)
+			)
+			(text "GND1"
+				(at -0.56 -1.39 0)
+				(effects
+					(font
+						(size 0.54 0.54)
+					)
+				)
+			)
+			(text "RF_IN"
+				(at -3.12 0 0)
+				(effects
+					(font
+						(size 0.54 0.54)
+					)
+				)
+			)
 			(pin power_in line
 				(at -2.54 7.62 270)
 				(length 3.81)
-				(name "Vcc"
+				(name "VCC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -1958,17 +2021,17 @@
 			(pin power_in line
 				(at -2.54 -7.62 90)
 				(length 3.81)
-				(name "G"
+				(name "GND2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -1976,36 +2039,35 @@
 			(pin output line
 				(at 7.62 0 180)
 				(length 2.54)
-				(name ""
+				(name "RF_OUT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
 			)
-			(pin passive line
-				(at -2.54 -7.62 90)
-				(length 3.81)
-				(hide yes)
-				(name "G"
+			(pin power_in line
+				(at 0 -7.62 90)
+				(length 5.08)
+				(name "GND1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -2014,17 +2076,17 @@
 				(at -2.54 -7.62 90)
 				(length 3.81)
 				(hide yes)
-				(name "G"
+				(name "GND2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -2032,17 +2094,194 @@
 			(pin input line
 				(at -7.62 0 0)
 				(length 2.54)
-				(name ""
+				(name "RF_IN"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+		)
+		(symbol "BGA2866_1_2"
+			(rectangle
+				(start -5.08 5.08)
+				(end 5.08 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.91 1.14)
+					(xy 0.99 0)
+					(xy -0.91 -1.14)
+					(xy -0.91 1.14)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "VCC"
+				(at -2.16 4 0)
+				(effects
+					(font
+						(size 0.64 0.64)
+					)
+				)
+			)
+			(text "GND2"
+				(at -2.92 -4 0)
+				(effects
+					(font
+						(size 0.64 0.64)
+					)
+				)
+			)
+			(text "RF_OUT"
+				(at 2.98 0 0)
+				(effects
+					(font
+						(size 0.57 0.57)
+					)
+				)
+			)
+			(text "GND1"
+				(at 0.38 -4 0)
+				(effects
+					(font
+						(size 0.64 0.64)
+					)
+				)
+			)
+			(text "RF_IN"
+				(at -3.09 0 0)
+				(effects
+					(font
+						(size 0.57 0.57)
+					)
+				)
+			)
+			(pin power_in line
+				(at -2.54 7.62 270)
+				(length 2.54)
+				(name "VCC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -2.54 -7.62 90)
+				(length 2.54)
+				(name "GND2"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 7.62 0 180)
+				(length 2.54)
+				(name "RF_OUT"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -7.62 90)
+				(length 2.54)
+				(name "GND1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -2.54 -7.62 90)
+				(length 2.54)
+				(hide yes)
+				(name "GND2"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 0 0)
+				(length 2.54)
+				(name "RF_IN"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -2053,23 +2292,25 @@
 	(symbol "BGA2867"
 		(extends "BGA2866")
 		(property "Reference" "U"
-			(at 2.54 6.35 0)
+			(at 7.62 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "BGA2867"
-			(at 3.81 3.81 0)
+			(at 7.62 6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Package_TO_SOT_SMD:SOT-363_SC-70-6"
@@ -2094,7 +2335,7 @@
 				)
 			)
 		)
-		(property "Description" "MMIC wideband amplifier, DC-2.2GHz, +26.4dB @ 2150MHz, 5V, SOT-363"
+		(property "Description" "NXP MMIC amplifier, DC to 2.2 GHz, typical gain 26.4 dB at 2150 MHz and 5 V, 50 Ohm, SOT-363"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2105,7 +2346,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "RF GAIN BLOCK"
+		(property "ki_keywords" "RF MMIC gain block amplifier"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2116,7 +2357,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT*363*"
+		(property "ki_fp_filters" "SOT?363_SC-70-6"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2132,23 +2373,25 @@
 	(symbol "BGA2869"
 		(extends "BGA2866")
 		(property "Reference" "U"
-			(at 2.54 6.35 0)
+			(at 7.62 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "BGA2869"
-			(at 3.81 3.81 0)
+			(at 7.62 6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Package_TO_SOT_SMD:SOT-363_SC-70-6"
@@ -2173,7 +2416,7 @@
 				)
 			)
 		)
-		(property "Description" "MMIC wideband amplifier, DC-2.2GHz, +31.7dB @ 950MHz, 5V, SOT-363"
+		(property "Description" "NXP MMIC amplifier, DC to 2.2 GHz, typical gain 31.7 dB at 950 MHz and 5 V, 50 Ohm, SOT-363"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2184,7 +2427,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "RF GAIN BLOCK"
+		(property "ki_keywords" "RF MMIC gain block amplifier"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2195,7 +2438,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT*363*"
+		(property "ki_fp_filters" "SOT?363_SC-70-6"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2211,23 +2454,25 @@
 	(symbol "BGA2870"
 		(extends "BGA2866")
 		(property "Reference" "U"
-			(at 2.54 6.35 0)
+			(at 7.62 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "BGA2870"
-			(at 3.81 3.81 0)
+			(at 7.62 6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Package_TO_SOT_SMD:SOT-363_SC-70-6"
@@ -2252,7 +2497,7 @@
 				)
 			)
 		)
-		(property "Description" "MMIC wideband amplifier, DC-2.2GHz, +31.1dB @ 500MHz, 2.5V, SOT-363"
+		(property "Description" "NXP MMIC amplifier, DC to 750 MHz, typical gain 31.1 dB at 500 MHz and 2.5 V, 50 Ohm, SOT-363"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2263,7 +2508,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "RF GAIN BLOCK"
+		(property "ki_keywords" "RF MMIC gain block amplifier"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2274,7 +2519,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT*363*"
+		(property "ki_fp_filters" "SOT?363_SC-70-6"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2290,23 +2535,25 @@
 	(symbol "BGA2874"
 		(extends "BGA2866")
 		(property "Reference" "U"
-			(at 2.54 6.35 0)
+			(at 7.62 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "BGA2874"
-			(at 3.81 3.81 0)
+			(at 7.62 6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Package_TO_SOT_SMD:SOT-363_SC-70-6"
@@ -2331,7 +2578,7 @@
 				)
 			)
 		)
-		(property "Description" "MMIC wideband amplifier, DC-2.2GHz, +31dB @ 750MHz, 2.5V, SOT-363"
+		(property "Description" "NXP MMIC amplifier, DC to 750 MHz, typical gain 30.6 dB at 750 MHz and 2.5 V, 50 Ohm, SOT-363"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2342,7 +2589,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "RF GAIN BLOCK"
+		(property "ki_keywords" "RF MMIC gain block amplifier"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2353,7 +2600,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT*363*"
+		(property "ki_fp_filters" "SOT?363_SC-70-6"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

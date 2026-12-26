@@ -29,6 +29,14 @@ test.beforeEach(async ({ page }) =>
         title, xLabel: "Hz", yLabel: title, logarithmic: true,
         curves: ["A", "B"].map((name, i) => ({ name, points: [[10, i], [100, i + 1]] })),
       })) } : {}),
+      ...(fixture === "phasor" ? { title: "Phasor Diagram", domain: "frequency",
+        table: { columns: ["frequency"], rows: [[50]] }, plots: [],
+        phasorDiagram: { frequency: 50, basis: "cosine", vectors: [
+          { name: "Vgen", unit: "V", real: 1, imaginary: 0, amplitude: 1, phase: 0 },
+          { name: "Iout", unit: "A", real: 0, imaginary: -0.125, amplitude: 0.125, phase: -90 },
+          { name: "Null", unit: "V", real: 0, imaginary: 0, amplitude: 0, phase: null },
+        ] },
+      } : {}),
       ...(fixture === "series" ? { title: "Fourier Series", domain: "frequency",
         fourierSeries: { xLabel: "Base frequency 1kHz" },
         table: { columns: ["Harmonic", "Frequency [Hz]", "Real coefficient", "Imaginary coefficient"], rows: [[0, 0, 3, 0], [1, 1000, 2, -1.5]] },
@@ -682,6 +690,15 @@ test("Post-processor validates a captured function before preview and creates on
   await results.getByRole("tab", { name: "Table", exact: true }).click();
   const cells = results.getByRole("table", { name: "Analysis values" }).locator("tbody tr").nth(1).locator("td");
   await expect(cells).toHaveText([1, 2, 0.5, 0.2, 0.5 - 0.2].map(value => value.toPrecision(7)));
+  await editCommand(results, COPY_ALL);
+  await expect.poll(() => copyCount(page)).toBe(1);
+  const [{ meta }] = await copiedSelections(page);
+  expect(meta.sampleRevision).toBe("with-formula");
+  expect(meta.text.split("\r\n").slice(2, 5)).toEqual([
+    "time\tV(out)\ttime\tSP1\ttime\tSP2\ttime\tDifference",
+    "0.25\t1\t0.25\t0\t0.25\t0\t0.25\t0",
+    "1\t2\t1\t0.5\t1\t0.2\t1\t0.3",
+  ]);
 });
 
 test("Post-processor keeps XY fields separate and refuses complex evaluation", async ({ page }) =>
@@ -2290,14 +2307,82 @@ test("Copy all sends every diagram of the page, including hidden curves", async 
   await editCommand(dialog, COPY_ALL);
   await expect.poll(() => copyCount(page)).toBe(1);
   const [{ meta, image }] = await copiedSelections(page);
-  expect(meta).toMatchObject({ id: "owned-result-1" });
-  for (const title of ["Gain", "Phase", "A", "B"]) { expect(meta.text).toContain(title); }
-  // Only the hidden B curves reach 2.
-  expect(copiedNumbers(meta.text)).toEqual(expect.arrayContaining([10, 100, 0, 1, 2]));
+  expect(meta).toMatchObject({ id: "owned-result-1", name: "DC Transfer Characteristic" });
+  const rows = ["Hz\tA\tHz\tB", "10\t0\t10\t1", "100\t1\t100\t2"];
+  expect(meta.text.split("\r\n")).toEqual([meta.name, "Gain", ...rows, "Phase", ...rows]);
   expect(image?.svg).toContain("Gain");
   expect(image?.svg).toContain("Phase");
+  expect(image?.svg.match(/<polyline\b/g)).toHaveLength(4);
   await expect(dialog.getByLabel("Show B", { exact: true })).not.toBeChecked();
   await expect(dialog.getByLabel("Result diagram")).toHaveValue("1");
+});
+
+test("Copy all retries the reactivated page with gaps and keeps zoom, cursor and selection", async ({ page }) =>
+{
+  const dialog = await open(page, "ac");
+  const tools = dialog.getByRole("toolbar");
+  const tabs = dialog.getByRole("tablist", { name: "Result pages" });
+  await page.evaluate(() => Reflect.set(window, "__archiveChoice", "fixture"));
+  await tools.getByRole("button", { name: "Open", exact: true }).click();
+  await expect(tabs.getByRole("tab", { selected: true })).toHaveText("Saved digital");
+  await tabs.getByRole("tab", { name: "AC Transfer Characteristic" }).click();
+  await dialog.getByRole("button", { name: "Page name...", exact: true }).click();
+  const rename = page.getByRole("dialog", { name: "Page name", exact: true });
+  await rename.getByLabel("Page name", { exact: true }).fill("AC · Δ");
+  await rename.getByRole("button", { name: "OK", exact: true }).click();
+  const canvas = dialog.getByRole("img");
+  const selected = dialog.getByLabel("Select V(out)", { exact: true });
+  await selected.check();
+  await tools.getByRole("button", { name: "Cursor", exact: true }).click();
+  await dialog.getByRole("button", { name: "Cursor A", exact: true }).click();
+  const sample = await screenPoint(canvas, 78, 340);
+  await page.mouse.click(sample.x, sample.y);
+  await expect(canvas.locator('[data-result-cursor="A"]')).toHaveCount(1);
+  const chart = () => canvas.evaluate(svg => svg.outerHTML);
+  const ticks = canvas.locator('[data-axis-tick="x"]');
+  const originalTicks = await ticks.allTextContents();
+  await tools.getByRole("button", { name: "Zoom in", exact: true }).click();
+  const start = await screenPoint(canvas, 78, 180);
+  const end = await screenPoint(canvas, 448, 340);
+  await page.mouse.move(start.x, start.y); await page.mouse.down(); await page.mouse.move(end.x, end.y); await page.mouse.up();
+  await expect(tools.getByRole("button", { name: "Select", exact: true })).toHaveAttribute("aria-pressed", "true");
+  expect(await ticks.allTextContents()).not.toEqual(originalTicks);
+  await expect(canvas.locator('[data-result-cursor="A"]')).toHaveCount(1);
+  const zoomed = await chart();
+  await page.evaluate(() => Reflect.set(window, "__clipboardBusy", true));
+  await editCommand(dialog, COPY_ALL);
+  await expect(dialog.getByRole("alert")).toContainText("clipboard is busy");
+  expect(await copyCount(page)).toBe(0);
+  expect(await chart()).toBe(zoomed);
+  await expect(selected).toBeChecked();
+  await editCommand(dialog, COPY_ALL);
+  await expect.poll(() => copyCount(page)).toBe(1);
+  await expect(dialog.getByRole("alert")).toHaveCount(0);
+  const [{ meta, image }] = await copiedSelections(page);
+  expect(meta).toEqual({ id: "owned-result-1", name: "AC · Δ", text: [
+    "AC · Δ", "Nyquist", "Real [V]\tV(out)", "-2\t0", "\t", "-1\t1",
+    "Phase", "Frequency [Hz]\tV(out)", "10\t-170", "\t", "1000\t170",
+  ].join("\r\n") });
+  expect(image?.svg).toContain("Nyquist");
+  expect(image?.svg).toContain("Phase");
+  expect(image?.svg).not.toContain("Clock");
+  await expect(tabs.getByRole("tab", { selected: true })).toHaveText("AC · Δ");
+  await expect(selected).toBeChecked();
+  expect(await chart()).toBe(zoomed);
+});
+
+test("Copy all on a phasor table preserves every vector, including a missing phase", async ({ page }) =>
+{
+  const dialog = await open(page, "phasor");
+  await dialog.getByRole("tab", { name: "Table", exact: true }).click();
+  await editCommand(dialog, COPY_ALL);
+  await expect.poll(() => copyCount(page)).toBe(1);
+  const [{ meta, image }] = await copiedSelections(page);
+  expect(image).toBeNull();
+  expect(meta.text.split("\r\n")).toEqual([
+    "Vector\tReal part\tImaginary part\tAmplitude\tPhase [°]\tUnit",
+    "Vgen\t1\t0\t1\t0\tV", "Iout\t0\t-0.125\t0.125\t-90\tA", "Null\t0\t0\t0\t\tV",
+  ]);
 });
 
 test("archived digital copies keep bus member labels and event values", async ({ page }) =>
@@ -2314,7 +2399,11 @@ test("archived digital copies keep bus member labels and event values", async ({
   await expect.poll(() => copyCount(page)).toBe(2);
   const [all, selected] = await copiedSelections(page);
   expect(all.meta).toMatchObject({ id: "owned-result-3", name: "Saved digital" });
-  for (const value of ["Waveforms", "Clock", "Constant", "Probe", "Bus", "MSB", "LSB", "ZX", "?1"]) { expect(all.meta.text).toContain(value); }
+  expect(all.meta.text.split("\r\n")).toEqual([
+    "Saved digital", "Waveforms", "Time [s]\tClock\tTime [s]\tConstant\tTime [s]\tProbe\tTime [s]\tBus (MSB, LSB)",
+    "0\t0\t0.3\t1\t0\tX\t0\t10", "0.2\t1\t\t\t0.25\tZ\t0.25\tZX",
+    "0.4\t0\t\t\t0.25\t?\t0.25\t?1", "0.6\t1\t\t\t0.5\t1\t\t",
+  ]);
   expect(all.image?.svg).toContain("Clock");
   for (const value of ["Bus", "MSB", "LSB", "ZX", "?1"]) { expect(selected.meta.text).toContain(value); }
   expect(selected.meta.text).not.toContain("Probe");
@@ -2336,8 +2425,8 @@ test("Table copies are data only with every row, and a busy clipboard can be ret
   const [{ meta, image }] = await copiedSelections(page);
   expect(image).toBeNull();
   expect(meta).toMatchObject({ id: "owned-result-1", name: "DC Transfer Characteristic" });
-  for (const column of ["V1", "V(out)", "I(out)"]) { expect(meta.text).toContain(column); }
-  expect(copiedNumbers(meta.text)).toEqual(expect.arrayContaining([0, 50, 99, 100, 198, 200, 297, 300]));
+  expect(meta.text.split("\r\n")).toEqual([meta.name, "DC Transfer Characteristic", "V1\tV(out)\tV1\tI(out)",
+    ...Array.from({ length: 101 }, (_, i) => [i, 2 * i, i, 3 * i].join("\t"))]);
   await expect(table.locator('td[title="300"]')).toHaveCount(0);
 });
 

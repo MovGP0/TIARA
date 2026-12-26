@@ -1110,3 +1110,12 @@ On 2026-12-26 TIARA updated 30 KiCad entries across RF, RF_Filter and RF_Switch.
 - The [TCP-2-10X circuit](https://www.minicircuits.com/pdfs/TCP-2-10X%2B.pdf#page=1) requires a PCB connection between 2 and 5. TIARA groups both pads at C_EXT. Install a 1.5 pF capacitor to ground at each pad and 100 ohms between 3 and 4.
 - RBPF-246 passes 236 to 256 MHz. Leave pad 14 open. SXBP-202 uses the shorter HF1317 case with the same PL-230 copper layout as HF1139. Check 3D model height separately.
 - KSW and KSWA use pin 5 for RF_OUT1. MSWA-2-20 uses pin 8 and MSW-2-20 uses pin 6. These switches require complementary negative control voltages. Choose the XX112 land pattern manually for the KSW family, including the underside ground contact. On the DQ1225 switches connect pad 13 to ground and check the land pattern against the manufacturer's recommendation before fabrication.
+
+### RF integrated circuits from Analog Devices and TI
+
+The 26 entries in RF, RF_Amplifier and RF_Switch use the same terminals in both styles. When updating a placed symbol, check the following connections before routing.
+
+- [AD8302](https://www.analog.com/media/en/technical-documentation/data-sheets/ad8302.pdf) needs a 14-lead TSSOP. Replace any previous 16-pad assignment. COMM uses pads 1 and 7. CC1190 groups grounds 1, 3, 9, 12 and 17. Both entries now use individual pad numbers at the original common connection.
+- [CC1200](https://www.ti.com/lit/ds/symlink/cc1200.pdf#page=6) leaves 16 open. Use the DCPL pins only for decoupling. CC2500 uses DGUARD on 18. HMC431 isolates the unused leads and grounds 15 and the exposed paddle. Remove any old wire on the shared NC terminal.
+- ADL5541 and ADL5542 require the Analog Devices footprint with one copper pad numbered 2 for the grounded leads and exposed paddle. Bias RFOUT via a choke. TRF37A73 also needs DC bias on RFOUT. TI recommends connecting 3, 4, 6 and 8 to ground for board reliability. These four leads remain separate passive terminals.
+- HMC1099PM5E and HMC8500PM5E carry gate bias on the input pair and drain bias on the output pair. Follow the device-specific matching and bias sequence. Connect the new NIC terminal to ground to reproduce the reference layout. Likewise ground the new NC terminal on HMC849A for its characterized layout. This switch isolates both throws when EN is high. MAX2679 and MAX2679B share the output and shutdown input on A2.

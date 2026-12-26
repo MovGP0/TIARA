@@ -13,6 +13,7 @@ mod minicircuits;
 mod modules;
 mod motion;
 mod optical;
+mod pic10;
 mod potentiometers;
 mod power_modules;
 mod pressure;

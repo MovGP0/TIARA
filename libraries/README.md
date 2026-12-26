@@ -1693,3 +1693,10 @@ In the G230 stack, pads 8, 26 and 55 correspond to IOVDD_0, IOVDD_3 and IOVDD_5.
 - For DSI, connect [VCAPDSI to VDD12DSI](https://www.st.com/resource/en/datasheet/stm32f769ai.pdf#page=30) externally. Data lane 0 is bidirectional.
 - Select [RTC_TAMP3 on PC1](https://www.st.com/resource/en/datasheet/stm32f769ai.pdf#page=69). Use PC13 for RTC_TS.
 - At 1.7 V, use an [external supply supervisor](https://www.st.com/resource/en/datasheet/stm32f723ve.pdf#page=30) with PDR_ON low. Packages without PDR_ON require at least 1.8 V.
+
+### STM32F4 boot, supply and reference pins
+
+- PB2 doubles as BOOT1. Select V12_RESET on PA0 when [bypassing the regulator](https://www.st.com/resource/en/datasheet/stm32f446mc.pdf#page=26). In this mode, supply the core externally through VCAP_1 and VCAP_2.
+- A 1.7 V supply requires external supervision on packages with PDR_ON. The [F405 and F407](https://www.st.com/resource/en/datasheet/stm32f405oe.pdf#page=14) also limit that option to 0–70 °C.
+- On [F401 UFQFPN48](https://www.st.com/resource/en/datasheet/stm32f401cb.pdf#page=38), pin 9 supplies VDDA and VREF+. Connect [exposed pad 49](https://www.st.com/resource/en/datasheet/stm32f401cb.pdf#page=117) to PCB ground. TIARA shows the pad separately from the VSS pins.
+- Check EVENTOUT availability before selecting an oscillator pin. The [F411 alternate function table](https://www.st.com/resource/en/datasheet/stm32f411cc.pdf#page=53) leaves PH0 and PH1 blank.

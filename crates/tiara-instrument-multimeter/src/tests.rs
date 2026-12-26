@@ -84,14 +84,14 @@ fn ac_rejects_dc_bias_on_voltage_and_series_current() -> Result<(), String> {
         port(1, leads("a", "0"))?,
         Settings {
             mode: Mode::AcVolts,
-            ideal: false,
+            ..Settings::default()
         },
     )?;
     let mut amp = Meter::new(
         port(2, Port::Branch("Vsense".into()))?,
         Settings {
             mode: Mode::AcAmperes,
-            ideal: false,
+            ..Settings::default()
         },
     )?;
     assert_eq!(
@@ -118,7 +118,7 @@ fn ac_rejects_dc_bias_on_voltage_and_series_current() -> Result<(), String> {
     amp.set_hold(true);
     amp.configure(Settings {
         mode: Mode::DcAmperes,
-        ideal: false,
+        ..Settings::default()
     })?;
     assert!(!amp.is_held());
     assert!(amp.update(&frames).is_err());
@@ -137,7 +137,7 @@ fn ac_rejects_dc_bias_on_voltage_and_series_current() -> Result<(), String> {
 fn resistance_uses_only_valid_isolated_dc_tests() -> Result<(), String> {
     let settings = Settings {
         mode: Mode::Resistance,
-        ideal: false,
+        ..Settings::default()
     };
     let mut meter = Meter::new(port(1, leads("a", "0"))?, settings)?;
     let mut open = Meter::new(port(2, leads("isolated", "0"))?, settings)?;
@@ -177,7 +177,7 @@ fn open_inputs_and_wrong_bindings_are_distinct_from_zero() -> Result<(), String>
         meter
             .configure(Settings {
                 mode: Mode::DcAmperes,
-                ideal: false,
+                ..Settings::default()
             })
             .is_err()
     );
@@ -187,7 +187,7 @@ fn open_inputs_and_wrong_bindings_are_distinct_from_zero() -> Result<(), String>
             port(2, Port::Branch("V1".into()))?,
             Settings {
                 mode: Mode::Resistance,
-                ideal: false,
+                ..Settings::default()
             }
         )
         .is_err()
@@ -223,5 +223,73 @@ fn independent_si_values_hold_and_failed_batches_are_atomic() -> Result<(), Stri
     assert_eq!(wire["unit"], "V");
     assert_eq!(wire["type"], "value");
     assert!(second.is_held());
+    Ok(())
+}
+
+#[test]
+fn dc_high_impedance_matches_a_loaded_divider_and_preserves_hold() -> Result<(), String> {
+    let source = deck(&["V1 hi 0 0.2", "Rhi hi mid 100meg", "Rlo mid 0 100meg"]);
+    let mut circuit = DcCircuit::new(CIRCUIT, source);
+    let mut meter = Meter::new(port(1, leads("mid", "0"))?, Settings::default())?;
+    for (tick, band, ohms) in [
+        (0, None, 10e6),
+        (1, Some(HighImpedanceRange::Millivolts200), 20e9),
+        (2, Some(HighImpedanceRange::Volts2), 20e9),
+        (3, Some(HighImpedanceRange::Volts20), 10e6),
+        (4, Some(HighImpedanceRange::Volts200), 10e6),
+        (5, Some(HighImpedanceRange::Volts1000), 10e6),
+    ] {
+        meter.configure(Settings {
+            dc_high_range: band,
+            ..Settings::default()
+        })?;
+        let drives = meter.input_load().into_iter().collect::<Vec<_>>();
+        let point = circuit.apply(&drives)?.point()?;
+        let expected = 0.1 * ohms / (50e6 + ohms);
+        value(meter.update_point(tick, &point)?, expected, Unit::Volts);
+        meter.set_hold(true);
+        assert!(meter.is_held());
+        assert_eq!(
+            meter.input_load().map(|d| d.element),
+            Some(DcElement::Ohms(ohms))
+        );
+    }
+    Ok(())
+}
+
+#[test]
+fn high_impedance_preference_is_only_active_on_connected_realistic_dc_voltage() -> Result<(), String>
+{
+    let saved = r#"{"mode":"dcVolts","dcHighRange":"2V"}"#;
+    let settings = serde_json::from_str::<Settings>(saved).map_err(|why| why.to_string())?;
+    assert_eq!(
+        serde_json::to_string(&settings).map_err(|why| why.to_string())?,
+        saved
+    );
+    assert!(serde_json::from_str::<Settings>(r#"{"mode":"dcVolts","dcHighRange":"3V"}"#).is_err());
+    let open = Meter::new(
+        port(1, Port::Terminals([Some("a".into()), None]))?,
+        settings,
+    )?;
+    assert!(open.input_load().is_none());
+    let mut meter = Meter::new(port(2, leads("a", "0"))?, settings)?;
+    meter.configure(Settings {
+        ideal: true,
+        ..settings
+    })?;
+    assert!(meter.input_load().is_none());
+    meter.configure(Settings {
+        mode: Mode::AcVolts,
+        ..settings
+    })?;
+    assert_eq!(
+        meter.input_load().map(|d| d.element),
+        Some(DcElement::Ohms(1e6))
+    );
+    meter.configure(settings)?;
+    assert_eq!(
+        meter.input_load().map(|d| d.element),
+        Some(DcElement::Ohms(20e9))
+    );
     Ok(())
 }

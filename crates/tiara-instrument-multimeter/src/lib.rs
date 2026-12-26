@@ -28,6 +28,23 @@ pub enum Mode {
     Resistance,
 }
 
+/// Manual DCV band with the high-impedance option selected.
+/// The DM3058E guide (Table 2-14) specifies >10 GΩ only on the two
+/// lowest bands. Use a finite 20 GΩ shunt as a simulation approximation.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum HighImpedanceRange {
+    #[serde(rename = "200mV")]
+    Millivolts200,
+    #[serde(rename = "2V")]
+    Volts2,
+    #[serde(rename = "20V")]
+    Volts20,
+    #[serde(rename = "200V")]
+    Volts200,
+    #[serde(rename = "1000V")]
+    Volts1000,
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Settings {
@@ -35,6 +52,13 @@ pub struct Settings {
     /// Remove the input shunt for DC and AC voltage measurements only.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub ideal: bool,
+    /// Absent on legacy profiles and with the standard 10 MΩ input.
+    #[serde(
+        default,
+        rename = "dcHighRange",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub dc_high_range: Option<HighImpedanceRange>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -177,7 +201,10 @@ impl Meter {
             return None;
         }
         let ohms = match self.settings.mode {
-            Mode::DcVolts => 10e6,
+            Mode::DcVolts => match self.settings.dc_high_range {
+                Some(HighImpedanceRange::Millivolts200 | HighImpedanceRange::Volts2) => 20e9,
+                _ => 10e6,
+            },
             Mode::AcVolts => 1e6,
             _ => return None,
         };

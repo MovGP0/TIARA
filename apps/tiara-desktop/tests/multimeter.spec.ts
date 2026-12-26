@@ -182,6 +182,47 @@ test("bench voltage loading is independent per meter and only offered in voltage
   await expect(first).toHaveValue("ideal");
 });
 
+test("DC high impedance follows manual bands, Hold and restored per-meter preferences", async ({ page }, info) =>
+{
+  const { calls, panel, button, connect, reading, launch, update } = await open(page);
+  const model = panel(1).getByLabel("Input model");
+  const range = panel(1).getByLabel("DC range");
+  await connect();
+  await model.selectOption("high");
+  await expect(range).toHaveValue("2V");
+  await expect(panel(1)).toContainText("20 GΩ simulated load");
+  await expect(reading()).toHaveText("750 mV");
+  await panel(1).screenshot({ path: info.outputPath("high-impedance.png") });
+  await button("Hold").click();
+  await expect(range).toBeDisabled();
+  await expect(model).toBeDisabled();
+  await button("Hold").click();
+  await range.selectOption("200mV");
+  await expect(panel(1)).toContainText("Above selected range");
+  await expect(reading()).toHaveText("750 mV");
+  await range.selectOption("20V");
+  await expect(panel(1)).toContainText("10 MΩ on this range");
+  await expect.poll(() => calls.some(a => a.type === "meter" && a.settings.dcHighRange === "20V")).toBe(true);
+  await button("ACV").click();
+  await expect(range).toHaveCount(0);
+  await button("DCV").click();
+  await expect(range).toHaveValue("20V");
+  await button("Close multimeter 1").click();
+  await launch();
+  await expect(range).toHaveValue("20V");
+  await expect(reading()).toHaveText("Open");
+  await range.selectOption("2V");
+  update(-2.4);
+  await connect();
+  await expect(reading()).toHaveText("-2.4 V");
+  await expect(panel(1)).not.toContainText("Above selected range");
+  update(-2.401);
+  await expect(panel(1)).toContainText("Above selected range");
+  await model.selectOption("realistic");
+  await expect(range).toHaveCount(0);
+  await expect(panel(1)).not.toContainText("Above selected range");
+});
+
 test("series current, AC and resistance bindings, restored mode and owner change", async ({ page }) =>
 {
   const { calls, panel, button, connect, reading, launch } = await open(page);

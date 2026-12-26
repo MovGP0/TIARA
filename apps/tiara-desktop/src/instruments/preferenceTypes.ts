@@ -1,7 +1,11 @@
 /** Matches the device-owned settings accepted by instrument_preferences. */
 export type ImpedanceSettings = { mode: "resistance" } | { mode: "impedance"; frequencyHz: number };
 export type MeterSettings = { mode: "dc" | "acRms" };
-export type MultimeterSettings = { mode: "dcVolts" | "acVolts" | "dcAmperes" | "acAmperes" | "resistance"; ideal?: boolean };
+export type MultimeterSettings = {
+  mode: "dcVolts" | "acVolts" | "dcAmperes" | "acAmperes" | "resistance";
+  ideal?: boolean;
+  dcHighRange?: "200mV" | "2V" | "20V" | "200V" | "1000V";
+};
 
 export interface LcrProfile
 {

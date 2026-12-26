@@ -49,6 +49,34 @@ fn ipc_ideal_bench_input_observes_only_the_other_meters_load() -> Result<(), Str
 }
 
 #[test]
+fn ipc_multimeter_high_impedance_changes_the_circuit_until_disconnect() -> Result<(), String> {
+    let mut workspace = Workspace::default();
+    workspace.new_document(true);
+    let mut terminal = voltage(output(workspace.active_mut())?);
+    terminal["number"] = json!(1);
+    let (client, initial) = start(workspace, "waveform")?;
+    let observer = client.send(&json!({"type":"addMeter","target":target(&initial),
+        "settings":{"mode":"dcVolts","ideal":true},"channels":[terminal]}))?;
+    let high = json!({"mode":"dcVolts","dcHighRange":"2V"});
+    let meter = client.send(&json!({"type":"addMeter","target":target(&observer),
+        "settings":high,"channels":[terminal]}))?;
+    let first = acquire(&client, &meter, &observer["added"])?;
+    let loaded = |ohms: f64| 5.0 * ohms / (500.0 + ohms);
+    near(reading(&first, 0), "V", loaded(20e9))?;
+    near(reading(&first, 1), "V", loaded(20e9))?;
+    let upper = client.send(&json!({"type":"meter","target":target(&first),
+        "instance":meter["added"],"channels":[terminal],
+        "settings":{"mode":"dcVolts","dcHighRange":"20V"}}))?;
+    let second = acquire(&client, &upper, &observer["added"])?;
+    near(reading(&second, 0), "V", loaded(10e6))?;
+    let open = client.send(&json!({"type":"meter","target":target(&second),
+        "instance":meter["added"],"settings":high,"channels":[]}))?;
+    let last = acquire(&client, &open, &observer["added"])?;
+    assert_eq!(reading(&last, 1)["type"], "open");
+    near(reading(&last, 0), "V", 5.0)
+}
+
+#[test]
 fn ipc_multimeter_shares_voltage_loading_and_holds_independently() -> Result<(), String> {
     let mut workspace = Workspace::default();
     workspace.new_document(true);

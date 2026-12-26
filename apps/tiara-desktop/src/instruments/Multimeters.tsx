@@ -88,11 +88,40 @@ function Panel({ sheet, prefs, add }: { sheet: Snapshot; prefs: Preferences; add
       </select></label> :
       <InstrumentLeads nodes={nodes} probes={probes} selected={0} label="HI" reference="LO" change={connect} />}
     </fieldset>
+    {mode === "dcVolts" && !settings.ideal && settings.dcHighRange &&
+      <div className="dmm-footer">
+        <label>DC range
+          <select disabled={held} value={settings.dcHighRange}
+            onChange={event => change({ ...settings, dcHighRange: event.target.value as MultimeterSettings["dcHighRange"] })}>
+            <option value="200mV">200 mV</option>
+            <option value="2V">2 V</option>
+            <option value="20V">20 V</option>
+            <option value="200V">200 V</option>
+            <option value="1000V">1000 V</option>
+          </select>
+        </label>
+        <small>{settings.dcHighRange === "200mV" || settings.dcHighRange === "2V"
+          ? "20 GΩ simulated load" : "10 MΩ on this range"}</small>
+      </div>}
     <div className="dmm-footer">
       {current || mode === "resistance"
         ? <small>{current ? meter?.error || (meter ? "Series current" : "Choose a schematic ammeter.") :
           "Use an unpowered passive circuit."}</small>
-        : <VoltageInput ideal={!!settings.ideal} megohms={mode === "dcVolts" ? 10 : 1}
+        : mode === "dcVolts" ? <label>Input model
+          <select disabled={held} value={settings.ideal ? "ideal" : settings.dcHighRange ? "high" : "realistic"}
+            onChange={event =>
+            {
+              const input = event.target.value;
+              change({ ...settings, ideal: input === "ideal",
+                dcHighRange: input === "high" ? settings.dcHighRange ?? "2V" :
+                  input === "ideal" ? settings.dcHighRange : undefined });
+            }}>
+            <option value="realistic">Realistic · 10 MΩ</option>
+            <option value="high">High Z · DC</option>
+            <option value="ideal">Ideal · ∞ Ω</option>
+          </select>
+        </label>
+        : <VoltageInput ideal={!!settings.ideal} megohms={1}
           disabled={held} change={ideal => change({ ...settings, ideal })} />}
       {add && <PanelKey onPress={add}>+ Meter</PanelKey>}
       <PanelKey onPress={() => { hold(false); pause(!paused); }}>{paused ? "Run" : "Stop"}</PanelKey>
@@ -100,6 +129,9 @@ function Panel({ sheet, prefs, add }: { sheet: Snapshot; prefs: Preferences; add
     <PanelKey disabled={held} onPress={() => showTracer(true)}>Device characteristics</PanelKey>
   </>;
 }
+
+// Manual DC bands allow 20% headroom except the highest. Keep the actual reading visible.
+const dcLimits = { "200mV": 0.24, "2V": 2.4, "20V": 24, "200V": 240, "1000V": 1000 };
 
 function Live({ channels, settings, circuit, onHeld, retry }: {
   channels: Channel[]; settings: MultimeterSettings; circuit: string; onHeld: (held: boolean) => void; retry: () => void;
@@ -126,6 +158,8 @@ function Live({ channels, settings, circuit, onHeld, retry }: {
         try { await hold(1, !meter?.held); report(""); }
         catch (why) { report(why instanceof Error ? why.message : String(why)); }
       }}>Hold</PanelKey>
+      {settings.mode === "dcVolts" && !settings.ideal && settings.dcHighRange && reading?.type === "value"
+        && Math.abs(reading.value) > dcLimits[settings.dcHighRange] && <small>Above selected range</small>}
       <output>{reading?.type === "value" ? readingText(reading.value, reading.unit) :
         reading?.type === "open" || !channels.length ? "Open" : "—"}</output>
     </div>

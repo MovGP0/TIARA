@@ -6,7 +6,12 @@
 //! without lead resistance or a physical supply's transient response.
 
 use serde::{Deserialize, Serialize};
+mod delay;
+pub mod monitor;
+pub mod recorder;
 mod timer;
+pub mod trigger;
+pub use delay::{Comparison, Condition, Delay, DelayCursor, DelayEnd, DelayGroup, Quantity};
 mod tracking;
 use tiara_simulation::instrument::{
     ChannelId, Connection, DcDrive, DcElement, LAST_TICK, Port, TerminalReading,
@@ -31,6 +36,12 @@ pub struct Settings {
     pub tracking: Tracking,
     #[serde(default)]
     pub programs: Box<[Option<Program>; 3]>,
+    #[serde(default)]
+    pub delays: Box<[Option<Delay>; 3]>,
+    #[serde(default)]
+    pub monitors: Box<[Option<monitor::Monitor>; 3]>,
+    #[serde(default)]
+    pub triggers: Box<[Option<trigger::Line>; 4]>,
 }
 
 impl Default for Settings {
@@ -38,6 +49,9 @@ impl Default for Settings {
         Self {
             tracking: Tracking::default(),
             programs: Box::default(),
+            delays: Box::default(),
+            monitors: Box::default(),
+            triggers: Box::default(),
             channels: [Channel {
                 volts: 5.0,
                 current_limit: 1.0,
@@ -57,10 +71,19 @@ impl Settings {
         {
             return Err("Synchronous tracking switches both channels together.".into());
         }
+        for line in self.triggers.iter().flatten() {
+            line.validate()?;
+        }
         for (i, c) in self.channels.iter().enumerate() {
             let (rating, protection) = if i == 2 { (5.0, 5.5) } else { (30.0, 33.0) };
             if let Some(program) = &self.programs[i] {
                 program.validate(rating)?;
+            }
+            if let Some(delay) = &self.delays[i] {
+                delay.validate(rating)?;
+            }
+            if let Some(m) = self.monitors[i] {
+                m.validate(rating)?;
             }
             if !(0.0..=rating).contains(&c.volts)
                 || !(0.0..=3.0).contains(&c.current_limit)
@@ -173,6 +196,10 @@ pub struct Supply {
     connections: [Connection; 3],
     settings: Settings,
     timers: [Cursor; 3],
+    delayers: [DelayCursor; 3],
+    monitors: [monitor::Status; 3],
+    recorder: recorder::Recorder,
+    digital: trigger::Digital,
     readings: [Reading; 3],
     last_ps: Option<u64>,
 }
@@ -195,6 +222,10 @@ impl Supply {
             connections,
             settings: Settings::default(),
             timers: [Cursor::OFF; 3],
+            delayers: [DelayCursor::OFF; 3],
+            monitors: [monitor::Status::IDLE; 3],
+            recorder: recorder::Recorder::default(),
+            digital: trigger::Digital::default(),
             readings: [Reading::idle(State::Off); 3],
             last_ps: None,
         })
@@ -230,6 +261,7 @@ impl Supply {
         for (i, c) in replacement.connections.iter().enumerate() {
             if self.connections[i] != *c && self.readings[i].trip.is_none() {
                 self.interrupt(i);
+                self.monitors[i] = monitor::Status::IDLE;
                 self.readings[i] = Reading::idle(State::Off);
             }
         }
@@ -258,8 +290,12 @@ impl Supply {
         Ok(())
     }
 
-    pub const fn reset(&mut self) {
+    pub fn reset(&mut self) {
         self.timers = [Cursor::OFF; 3];
+        self.delayers = [DelayCursor::OFF; 3];
+        self.monitors = [monitor::Status::IDLE; 3];
+        self.digital.reset();
+        self.recorder.stop();
         self.readings = [Reading::idle(State::Off); 3];
         self.last_ps = None;
     }
@@ -273,8 +309,7 @@ impl Supply {
 
     // At a new tick a load may already have disconnected. Probe in CV so a
     // previous CC solution cannot leave an ideal current source on an open net.
-    fn initial(&self, channel: usize, at_ps: u64) -> Reading {
-        let prior = self.readings[channel];
+    fn initial(&self, channel: usize, at_ps: u64, prior: Reading) -> Reading {
         if prior.state == State::Cc && self.last_ps != Some(at_ps) {
             self.start(channel)
         } else {
@@ -292,7 +327,7 @@ impl Supply {
                 continue;
             }
             let set = next.channels[i];
-            let element = match self.initial(i, at_ps).state {
+            let element = match self.initial(i, at_ps, next.readings[i]).state {
                 State::Waiting | State::Cv => DcElement::Volts(set.volts),
                 State::Cc => DcElement::Amperes(-set.current_limit),
                 _ => continue,
@@ -302,6 +337,7 @@ impl Supply {
                 element,
             });
         }
+        drives.extend(self.digital_drives());
         Ok(drives)
     }
 
@@ -314,14 +350,37 @@ impl Supply {
         at_ps: u64,
         terminal: impl Fn(ChannelId) -> Option<TerminalReading>,
     ) -> Result<bool, String> {
+        let retry = self.regulate(at_ps, &terminal)?;
+        if retry
+            || self.commit_monitors()
+            || self.commit_delays()
+            || self.drive_triggers(at_ps)?
+            || self.sample_triggers(at_ps, terminal)?
+        {
+            return Ok(true);
+        }
+        self.capture(at_ps)?;
+        Ok(false)
+    }
+
+    /// Update the channel regulators without firing events on intermediate readings.
+    ///
+    /// # Errors
+    /// Rejects missing feedback and stale or invalid samples atomically.
+    pub fn regulate(
+        &mut self,
+        at_ps: u64,
+        terminal: impl Fn(ChannelId) -> Option<TerminalReading>,
+    ) -> Result<bool, String> {
         let mut next = self.project(at_ps)?;
         let mut retry = false;
         for (i, reading) in next.readings.iter_mut().enumerate() {
             if matches!(reading.state, State::Waiting | State::Cv | State::Cc) {
                 let sample = terminal(self.connections[i].channel())
                     .ok_or("Missing supply terminal feedback")?;
-                let (updated, changed) =
-                    self.initial(i, at_ps).feedback(sample, next.channels[i])?;
+                let (updated, changed) = self
+                    .initial(i, at_ps, *reading)
+                    .feedback(sample, next.channels[i])?;
                 if updated.trip.is_some() && next.timers[i].enabled {
                     next.timers[i].finish(Stop::Protection);
                 }
@@ -335,6 +394,7 @@ impl Supply {
             }
         }
         self.timers = next.timers;
+        self.delayers = next.delayers;
         self.readings = next.readings;
         self.last_ps = Some(at_ps);
         Ok(retry)

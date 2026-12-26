@@ -75,6 +75,16 @@ impl Supply {
             .synchronize(&self.settings.channels, &mut settings.channels)?;
         for (i, cursor) in self.timers.iter().enumerate() {
             let channel = settings.channels[i];
+            if self.delayers[i].enabled
+                && (channel != self.settings.channels[i]
+                    || self.settings.delays[i] != settings.delays[i]
+                    || (i < 2 && self.settings.tracking != settings.tracking))
+            {
+                return Err(format!(
+                    "Stop the CH{} delayer before editing its controls.",
+                    i + 1
+                ));
+            }
             if cursor.enabled
                 && (channel != self.settings.channels[i]
                     || self.settings.programs[i] != settings.programs[i]
@@ -93,7 +103,12 @@ impl Supply {
             if self.settings.programs[i] != settings.programs[i] {
                 self.timers[i] = super::Cursor::OFF;
             }
+            if self.settings.delays[i] != settings.delays[i] {
+                self.delayers[i] = super::DelayCursor::OFF;
+            }
         }
+        self.configure_monitors(&settings);
+        self.configure_triggers(&settings);
         self.settings = settings;
         Ok(())
     }
@@ -120,10 +135,13 @@ impl Supply {
     }
 
     pub(super) fn switch(&mut self, channel: usize, enabled: bool) {
-        if !enabled {
+        if enabled {
+            self.interrupt_delayer(channel);
+        } else {
             self.interrupt(channel);
         }
         if self.readings[channel].trip.is_none() && enabled != self.enabled()[channel] {
+            self.monitors[channel] = super::monitor::Status::IDLE;
             self.readings[channel] = if enabled {
                 self.start(channel)
             } else {

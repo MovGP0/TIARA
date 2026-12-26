@@ -55,6 +55,7 @@ pub enum Stop {
     Finished,
     Interrupted,
     Protection,
+    Condition,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -82,20 +83,28 @@ impl Cursor {
         self.stop = Some(reason);
     }
 
-    fn advance(&mut self, program: &Program, tick: u64) -> Result<bool, String> {
+    /// Visit at most one edge. Both timer and delayer durations are
+    /// measured from the first accepted sample of the current group.
+    pub(super) fn advance(
+        &mut self,
+        count: usize,
+        cycles: Option<u32>,
+        tick: u64,
+        seconds: impl FnOnce(usize) -> f64,
+    ) -> Result<bool, String> {
         if let Some(next) = self.next_ps {
             if tick < next {
                 return Ok(false);
             }
             if tick > next {
-                return Err("A supply timer boundary was skipped.".into());
+                return Err("A supply sequence boundary was skipped.".into());
             }
         }
         let mut group = self.group.map_or(0, |i| i + 1);
-        if group == program.groups.len() {
-            if program.cycles.is_some_and(|n| self.cycle == u64::from(n)) {
+        if group == count {
+            if cycles.is_some_and(|n| self.cycle == u64::from(n)) {
                 self.finish(Stop::Finished);
-                return Ok(program.end == End::Off);
+                return Ok(true);
             }
             group = 0;
         }
@@ -103,10 +112,10 @@ impl Cursor {
             self.cycle += 1;
         }
         self.group = Some(group);
-        let duration = picoseconds(program.groups[group].seconds)?;
+        let duration = picoseconds(seconds(group))?;
         let next = tick + duration;
         if next > LAST_TICK {
-            return Err("Supply timer exceeds the simulation clock.".into());
+            return Err("Supply sequence exceeds the simulation clock.".into());
         }
         self.next_ps = Some(next);
         Ok(false)
@@ -117,6 +126,7 @@ pub struct Projection {
     pub channels: [Channel; 3],
     pub readings: [Reading; 3],
     pub timers: [Cursor; 3],
+    pub delayers: [Cursor; 3],
 }
 
 impl Supply {
@@ -131,8 +141,11 @@ impl Supply {
     pub fn set_timer(&mut self, i: usize, enabled: bool) -> Result<(), String> {
         let reading = self.readings.get(i).ok_or("Unknown supply channel")?;
         if !enabled {
-            self.interrupt(i);
+            self.interrupt_timer(i);
         } else if !self.timers[i].enabled {
+            if self.delayers.iter().any(|d| d.enabled) {
+                return Err("Stop all delayers before enabling a timer.".into());
+            }
             if reading.trip.is_some() {
                 return Err("Reset the supply protection first".into());
             }
@@ -156,6 +169,11 @@ impl Supply {
     }
 
     pub(super) fn interrupt(&mut self, i: usize) {
+        self.interrupt_timer(i);
+        self.interrupt_delayer(i);
+    }
+
+    fn interrupt_timer(&mut self, i: usize) {
         if self.timers[i].enabled {
             self.hold(i, &self.applied());
             self.timers[i].finish(Stop::Interrupted);
@@ -169,7 +187,7 @@ impl Supply {
         }
     }
 
-    /// Next timer transition on this device. A pending start needs an
+    /// Next scheduled transition on this device. A pending start needs an
     /// initial operating point before any timed interval can elapse.
     #[must_use]
     pub fn next_event(&self, initial: u64) -> Option<u64> {
@@ -179,6 +197,14 @@ impl Supply {
             .filter_map(|(cursor, on)| {
                 (on && cursor.enabled).then_some(cursor.next_ps.unwrap_or(initial))
             })
+            .chain(
+                self.delayers
+                    .iter()
+                    .filter(|d| d.enabled)
+                    .map(|d| d.next_ps.unwrap_or(initial)),
+            )
+            .chain(self.next_record(initial))
+            .chain(self.next_trigger(initial))
             .min()
     }
 
@@ -210,7 +236,9 @@ impl Supply {
             channels: self.settings.channels,
             readings: self.readings,
             timers: self.timers,
+            delayers: self.delayers,
         };
+        self.project_delays(&mut state, at_ps)?;
         for (i, on) in self.enabled().into_iter().enumerate() {
             if !on || !state.timers[i].enabled {
                 continue;
@@ -218,9 +246,12 @@ impl Supply {
             let program = self.settings.programs[i]
                 .as_ref()
                 .ok_or("Missing timer program.")?;
-            let off = state.timers[i].advance(program, at_ps)?;
+            let finished =
+                state.timers[i].advance(program.groups.len(), program.cycles, at_ps, |n| {
+                    program.groups[n].seconds
+                })?;
             self.apply_group(&mut state.channels, i, state.timers[i]);
-            if off {
+            if finished && program.end == End::Off {
                 state.readings[i] = Reading::idle(State::Off);
                 if self.settings.tracking.output
                     && let Some(other) = self.settings.tracking.peer(i)

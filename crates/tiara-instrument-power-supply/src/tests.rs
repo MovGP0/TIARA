@@ -1,5 +1,6 @@
 use super::*;
 mod sequence;
+mod trigger_cases;
 use tiara_circuit::spice_netlist::Netlist;
 use tiara_simulation::instrument::{CircuitId, DcCircuit, InstrumentId};
 

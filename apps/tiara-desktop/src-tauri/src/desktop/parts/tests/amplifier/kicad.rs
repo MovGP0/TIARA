@@ -18,6 +18,7 @@ mod proximity;
 mod radio;
 mod rf_ic;
 mod sensors;
+mod switched_capacitors;
 mod temperature;
 mod touch;
 mod transceivers;
@@ -247,6 +248,7 @@ fn library_bonds(name: &str) -> &'static [&'static [&'static str]] {
         .or_else(|| energy::bonds(name))
         .or_else(|| magnetic::bonds(name))
         .or_else(|| optical::bonds(name))
+        .or_else(|| switched_capacitors::bonds(name))
         .or_else(|| current_sensors::bonds(name))
         .or_else(|| current_amplifiers::bonds(name))
         .or_else(|| temperature::bonds(name))

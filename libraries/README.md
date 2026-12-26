@@ -1345,3 +1345,14 @@ All 22 entries in `Analog` have Standard and IEC 60617 views. Both use the same 
 - **Check the logic reference.** [LF398](https://www.ti.com/lit/ds/symlink/lf398-n.pdf#page=14) samples when the logic input is high relative to LREF and holds when it is low. The eight-pin packages use pins 8 and 7 for these signals. SOIC-14 uses pins 11 and 10.
 - **Distinguish the gain controls.** [PGA112 and PGA113](https://www.ti.com/lit/ds/sbos424c/sbos424c.pdf) share a pad map but have different gain steps. Pin 3 can represent CH0 or VCAL. For [PGA281](https://www.ti.com/lit/ds/symlink/pga281.pdf#page=6), G3 through G0 select the input gain and G4 selects an output multiplier of 1 or 1.375. EF goes high on a fault.
 - **Check the board layout.** TI calls the PGA112 and PGA113 package DGS VSSOP-10. KiCad uses `TSSOP-10_3x3mm_P0.5mm` for this pad arrangement. Both use 0.5 mm pitch and 1.45 × 0.30 mm lands. The KiCad rows are 4.30 mm apart, compared with 4.40 mm in the [TI example layout](https://www.ti.com/lit/ds/sbos424c/sbos424c.pdf#page=56). Check the land pattern before fabrication.
+
+### Switched-capacitor regulators
+
+All 40 entries in `Regulator_SwitchedCapacitor` offer Standard and IEC 60617 views. Both use the same pad numbers and wire endpoints.
+
+**Check older LT1054 boards before updating.** Previous versions of `LT1054xSW` applied the eight-pin numbering to a 16-pad footprint. In the [wide SOIC](https://www.analog.com/media/en/technical-documentation/data-sheets/LT1054-1054L.pdf#page=2), the eight functions move from pins 1 through 8 to pads 3 through 6 and 11 through 14, in order. Compare each net with the package drawing before fabricating or reusing a board. The eight-pin `LT1054` and `LT1054L` keep their pad numbers.
+
+- On the [MAX1044](https://www.analog.com/media/en/technical-documentation/data-sheets/icl7660-max1044.pdf), pin 1 is BOOST. On the ICL7660, it has no connection.
+- The [LM2665](https://www.ti.com/lit/ds/symlink/lm2665.pdf#page=3) defaults to a voltage doubler. For split operation, select `SPLIT_OUT` on pin 1 and `SPLIT_IN` on pin 5 together. The two choices are independent in the editor.
+- The adjustable [LTC1751](https://www.analog.com/media/en/technical-documentation/data-sheets/1751f.pdf) takes feedback on pin 1. Select the open-drain PGOOD function there for the fixed 3.3 V and 5 V versions.
+- On the [TPS60500](https://www.ti.com/lit/ds/symlink/tps60503.pdf#page=3), connect FB through a divider. On the TPS60501 through TPS60503, connect FB directly to OUT. Check the DGS land pattern before fabrication. KiCad’s TSSOP-10 has 4.30 mm row spacing, while the [TI example layout](https://www.ti.com/lit/ds/symlink/tps60503.pdf#page=30) uses 4.40 mm.

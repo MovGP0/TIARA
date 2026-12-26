@@ -5,6 +5,7 @@ mod drivers;
 mod energy;
 mod esp;
 mod lora;
+mod magnetic;
 mod minicircuits;
 mod modules;
 mod motion;
@@ -228,18 +229,23 @@ fn connected_pads(name: &str, unit: u16) -> &'static [&'static [&'static str]] {
         ("SE150A4", 2) => &[&["141", "142"]],
         ("LDC1312" | "LDC1612", 1) => &[&["8", "13"]],
         ("LDC1314" | "LDC1614", 1) => &[&["8", "17"]],
-        (_, 1) => esp::bonds(name)
-            .or_else(|| energy::bonds(name))
-            .or_else(|| motion::bonds(name))
-            .or_else(|| pressure::bonds(name))
-            .or_else(|| touch::bonds(name))
-            .or_else(|| lora::bonds(name))
-            .or_else(|| transceivers::bonds(name))
-            .or_else(|| cellular::bonds(name))
-            .or_else(|| modules::gnss_bonds(name))
-            .unwrap_or_else(|| rf_ic::connected_pads(name)),
+        (_, 1) => library_bonds(name),
         _ => &[],
     }
+}
+
+fn library_bonds(name: &str) -> &'static [&'static [&'static str]] {
+    esp::bonds(name)
+        .or_else(|| energy::bonds(name))
+        .or_else(|| magnetic::bonds(name))
+        .or_else(|| motion::bonds(name))
+        .or_else(|| pressure::bonds(name))
+        .or_else(|| touch::bonds(name))
+        .or_else(|| lora::bonds(name))
+        .or_else(|| transceivers::bonds(name))
+        .or_else(|| cellular::bonds(name))
+        .or_else(|| modules::gnss_bonds(name))
+        .unwrap_or_else(|| rf_ic::connected_pads(name))
 }
 
 fn check_package(component: &tiara_parts::Component, name: &str, style: u16) {

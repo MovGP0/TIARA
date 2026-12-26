@@ -1277,3 +1277,14 @@ The 46 `Sensor_Energy` entries offer Standard and IEC 60617 views. The IEC measu
 - The [PAC1942-2](https://ww1.microchip.com/downloads/aemDocuments/documents/MSLD/ProductDocuments/DataSheets/PAC194X-Family-Data-Sheet-DS20006543.pdf#page=18) and [PAC1952-2](https://ww1.microchip.com/downloads/en/DeviceDoc/PAC195X-Family-Data-Sheet-20006539B.pdf#page=18) WLCSP drawings show **CHECK CH2**. In each datasheet, Table 3-2 assigns C1, D1, D2 and D3 to the second channel, while note 2 calls them inactive. TIARA retains the provisional signal locations and leaves the footprint blank. Confirm the ball assignments with Microchip before routing. The VQFN versions use different pads and a separate note.
 - [INA260](https://www.ti.com/lit/ds/symlink/ina260.pdf#page=4) senses bus voltage on pin 12. Pin 13 may float or connect to ground. Pads 1–3 and 14–16 carry the current through the integrated shunt.
 - On [ATM90E26-YU](https://ww1.microchip.com/downloads/aemDocuments/documents/OTH/ProductDocuments/DataSheets/Atmel-46002-SE-M90E26-Datasheet.pdf#page=9), select UTX and URX on 26 and 27 for UART operation. Tie CS high and SCLK low in that mode.
+
+### Magnetic sensors
+
+The 76 `Sensor_Magnetic` entries have Standard and IEC 60617 views. The transducer marks the input as B for magnetic flux density or θ for angle. The output mark is U for voltage or # for digital data. Both views keep the same wire endpoints.
+
+**Check these connections when updating a schematic.**
+
+- [DRV5033](https://www.ti.com/lit/ds/symlink/drv5033.pdf) switches need a pull-up on OUT. The [DRV5055-Q1](https://www.ti.com/lit/ds/symlink/drv5055-q1.pdf) has an analog output. OUT is pin 2 on DBZ and pin 3 on LPG.
+- [AH1806-W](https://www.diodes.com/datasheet/download/AH1806.pdf) shows **CHECK PINS**. The SC59 drawing numbers the lone lead 2, while KiCad SC-59 numbers it 3. The imported symbol retains 2 as OUT and 3 as GND pending confirmation. Verify the physical pinout before assigning a footprint. For the SIP version AH1806-P, choose the footprint for the actual lead spacing.
+- On [AS5048A and AS5048B](https://www.mouser.com/datasheet/2/588/AS5048_DS000298_4_00-1100510.pdf), ground TEST on pin 5 and remove any connections to pins 6–10. Those five pins are now hidden no-connects. On [Si7210 DFN](https://www.silabs.com/documents/public/data-sheets/si7210-datasheet.pdf#page=20), pads 3 and 7 are also no-connects.
+- On [MT6701QT](https://www.magntek.com.cn/upload/pdf/202407/MT6701_Rev.1.8.pdf), pad 17 is now a separate passive exposed pad. Review the board connection when replacing a symbol that implicitly joined it to ground. On [MT6816CT](https://www.jht-tech.com/static/upload/file/20221220/1671515893168539.pdf), select MISO on pin 6 for SPI data out.

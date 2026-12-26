@@ -1051,3 +1051,9 @@ These modifications retain the corresponding licences above. The original symbol
 The three generic series offer both drawings for 1 through 60 positions. Standard keeps the original KiCad artwork. The alternative uses the open terminal of IEC 60617 03-02-02 because these parts specify neither a plug nor a socket. The mounting contact `MP` ends at its own bar. The screen contact `SH` ends at the outer enclosure. Both use separate passive pads with no implied ground connection.
 
 Both drawings share the same pins and wire positions. TIARA removes literal quotation marks around descriptions for sizes 41 through 60 and narrows each footprint filter to the stated row length. These are generic symbols without assigned packages. Check pitch, orientation, mounting and pad identifiers when choosing a footprint.
+
+### KiCad two-row connectors with lettered pads
+
+The three generic series include 360 two-row symbols with 1 to 60 contacts per row. The alternative drawing uses the same open terminals as the single-row series. In both styles, row a is on the left and row b is on the right. Position numbers increase downwards. `Row_Letter_First` uses `a1` and `b1`. `Row_Letter_Last` uses `1a` and `1b`. Pad identifiers are case-sensitive. Neither scheme is interchangeable with numbered pads.
+
+The revised descriptions correct the row and position wording, punctuation and stray quotes. Each footprint filter specifies the position count per row. A size match cannot determine pad numbering. Verify the complete pad list before assigning a package, including any MP or SH pad.

@@ -318,9 +318,13 @@ fn check_amplifier_wires(
         .circuit;
     assert_eq!(library_symbol::embedded(&doc.parts()[0]), Some(body));
     let extra = bonds.iter().map(|g| g.len() - 1).sum::<usize>();
-    assert_eq!(netlist::nets(&doc).len(), places.len() - extra);
+    let nets = netlist::nets(&doc);
+    assert_eq!(nets.len(), places.len() - extra);
     for (pad, at) in places {
-        let net = netlist::net_at(&doc, at).ok_or("lost amplifier connection")?;
+        let net = nets
+            .iter()
+            .find(|net| net.holds(at))
+            .ok_or("lost amplifier connection")?;
         if let Some(group) = bonds.iter().find(|g| g.contains(&pad)) {
             assert_eq!(net.pins.len(), group.len());
             for &member in *group {

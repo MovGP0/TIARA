@@ -1450,3 +1450,10 @@ All 17 `MCU_Microchip_PIC32` entries have Standard and IEC 60617 views. Pin choi
 All three `MCU_Microchip_SAMV` symbols use LQFP-144 and offer Standard and IEC 60617 views. Pin 3 supplies the regulator output. NRST is active low and bidirectional. The [schematic checklist](https://ww1.microchip.com/downloads/aemDocuments/documents/MCU32/ProductDocuments/DataSheets/SAM-E70-S70-V70-V71-Family-Data-Sheet-DS60001527.pdf#page=1953) specifies the negative reference connection and the USB bias circuit.
 
 Use the selectable functions to distinguish JTAG from SWD and MII from RMII. The [revision history](https://ww1.microchip.com/downloads/aemDocuments/documents/MCU32/ProductDocuments/DataSheets/SAM-E70-S70-V70-V71-Family-Data-Sheet-DS60001527.pdf#page=1978) deprecates the SDRAM controller, so the pin choices omit its signals.
+
+### Microchip SAM E
+
+All 16 `MCU_Microchip_SAME` symbols offer Standard and IEC 60617 views. Pin functions depend on the package and silicon revision.
+
+- On E51, E53 and E54, connect the buck inductor between VSW and VDDCORE as shown in the [supply diagrams](https://ww1.microchip.com/downloads/aemDocuments/documents/MCU32/ProductDocuments/DataSheets/SAM-D5x-E5x-Family-Data-Sheet-DS60001507.pdf#page=44). On E53 QFN-64, pad 65 is now a separate passive terminal. [Microchip recommends grounding the exposed pad](https://ww1.microchip.com/downloads/aemDocuments/documents/MCU32/ProductDocuments/DataSheets/SAM-D5x-E5x-Family-Data-Sheet-DS60001507.pdf#page=1949). Check its connection when updating an existing design.
+- The E70 parts here use revision A, which [lacks I²S](https://ww1.microchip.com/downloads/en/DeviceDoc/80000767C.pdf#page=19). The E70J LQFP-64 keeps its physical DM and DP labels, but [USB is unavailable](https://ww1.microchip.com/downloads/en/DeviceDoc/80000767C.pdf#page=34). Its two extra UART transmit choices follow the [64-lead pinout](https://ww1.microchip.com/downloads/aemDocuments/documents/MCU32/ProductDocuments/DataSheets/SAM-E70-S70-V70-V71-Family-Data-Sheet-DS60001527.pdf#page=38).

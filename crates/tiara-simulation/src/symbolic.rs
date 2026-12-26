@@ -363,7 +363,9 @@ fn symbolic_admittance(part: &Part) -> Result<Option<Ratio>, Error> {
         Part::Current { .. } | Part::Voltage { .. } => Ok(None),
         Part::Diode { .. } => Err(Error::Beyond("a diode".to_owned())),
         Part::Transistor { .. } => Err(Error::Beyond("a transistor".to_owned())),
-        Part::Vccs { .. } => Err(Error::Beyond("a controlled source".to_owned())),
+        Part::Vccs { .. } | Part::Vcvs { .. } => {
+            Err(Error::Beyond("a controlled source".to_owned()))
+        }
     }
 }
 

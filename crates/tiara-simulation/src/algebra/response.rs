@@ -195,7 +195,10 @@ impl System {
                 }
                 return Ok(*farads);
             }
-            Part::Diode { .. } | Part::Transistor { .. } | Part::Vccs { .. } => {
+            Part::Diode { .. }
+            | Part::Transistor { .. }
+            | Part::Vccs { .. }
+            | Part::Vcvs { .. } => {
                 return Err(Error::Beyond(name.into()));
             }
         };

@@ -29,6 +29,12 @@ pub fn element(part: &Part, bias: bool) -> Option<Element<'_>> {
         Part::Inductor { henries, .. } if *henries > 0.0 => Element::Inductor(*henries),
         Part::Voltage { volts, .. } => Element::Voltage(*volts),
         Part::Current { amps, .. } => Element::Current(*amps),
+        Part::Vcvs {
+            sense_from,
+            sense_to,
+            gain,
+            ..
+        } => Element::Vcvs(sense_from, sense_to, *gain),
         Part::Vccs {
             sense_from,
             sense_to,
@@ -176,6 +182,85 @@ mod tests {
             assert!((row[4] - current).abs() < 1e-14);
             assert!((row[5] + current).abs() < 1e-14);
         }
+    }
+
+    #[test]
+    fn vcvs_differential_controls_and_private_current_in_both_solvers() {
+        // A negative resistor forces the legacy matrix path. The current
+        // through Vref must still belong to the first independent source.
+        for (resistor, ohms) in [("1k", 1000.), ("-1k", -1000.)] {
+            let load = format!("Rload out 0 {resistor}");
+            let circuit = deck(&[
+                "Eamp out ref pos neg -2",
+                "Vref ref 0 DC 3 AC 1",
+                "Vp pos 0 DC 5 AC 4",
+                "Vn neg 0 DC 1 AC 2",
+                &load,
+            ]);
+            let op = dc_solver::operating_point(&circuit).unwrap();
+            let expected = (-2.0_f64).mul_add(5.0 - 1.0, 3.0);
+            assert!((op.column("V(out)").unwrap()[0] - expected).abs() < 1e-10);
+            assert!((op.column("I(V1)").unwrap()[0] + expected / ohms).abs() < 1e-12);
+            assert!(op.column("I(V4)").is_none());
+            let ac = crate::ac_solver::ac_nodal(&circuit, 1e3).unwrap();
+            let signed = (-2.0_f64).mul_add(4.0 - 2.0, 1.0);
+            assert!((ac.column("V(out)").unwrap()[0] - signed.abs()).abs() < 1e-10);
+            assert!((ac.column("Re(I(Vref))").unwrap()[0] + signed / ohms).abs() < 1e-12);
+            assert_eq!(ac.rows[0].len(), ac.columns.len());
+        }
+    }
+
+    #[test]
+    fn vcvs_tracks_source_sweep_and_time_varying_excitation() {
+        let circuit = deck(&["E1 out 0 p n 2.5", "V1 p 0 1", "V2 n 0 2", "R1 out 0 1k"]);
+        let sweep = dc_solver::dc_sweep(&circuit, "V1", 0., 4., 1.).unwrap();
+        for row in sweep.rows {
+            let output = 2.5 * (row[0] - 2.);
+            assert!((row[1] - output).abs() < 1e-10);
+        }
+        let driven = deck(&[
+            "E1 out 0 p n 2.5",
+            "V1 p 0 PWL(0 1 1m 5)",
+            "V2 n 0 2",
+            "R1 out 0 1k",
+        ]);
+        let time = dc_solver::transient(&driven, 0.00025, 0.001).unwrap();
+        assert_eq!(
+            time.columns,
+            dc_solver::transient_output_columns(&driven).unwrap()
+        );
+        for row in time.rows {
+            let input = 4000.0_f64.mul_add(row[0], 1.);
+            let output = 2.5 * (input - 2.);
+            assert!((row[1] - output).abs() < 1e-8, "{row:?}");
+        }
+    }
+
+    #[test]
+    fn vcvs_is_numeric_and_explicit_in_editor_and_schematic() {
+        let program =
+            crate::editable_netlist::compile("gain\nE1 out 0 in 0 2M\nV1 in 0 3\n.op\n.end")
+                .unwrap();
+        assert_eq!(program.elements[0].nodes.len(), 4);
+        for bad in [
+            "E1 out 0 in 0",
+            "E1 out 0 in 0 1 2",
+            "E1 out 0 in 0 {x}",
+            "E1 out 0 in 0 NaN",
+            "E1 out 0 POLY(1) in 0 0 1",
+        ] {
+            assert!(
+                dc_solver::operating_point(&deck(&[bad, "V1 in 0 3"])).is_err(),
+                "{bad}"
+            );
+            assert!(
+                crate::editable_netlist::compile(&format!("bad\n{bad}\nV1 in 0 3\n.op\n.end"))
+                    .is_err()
+            );
+        }
+        let op = dc_solver::operating_point(&deck(&["E1 out 0 in 0 2M", "V1 in 0 3"])).unwrap();
+        let expected = 3.0 * 2e-3;
+        assert!((op.column("V(out)").unwrap()[0] - expected).abs() < 1e-12);
     }
 
     #[test]

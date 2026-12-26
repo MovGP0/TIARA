@@ -26,6 +26,53 @@ pub fn assignments<'a>(
     Ok(map)
 }
 
+/// Resolve a subcircuit's required terminals in declaration order. A terminal
+/// name (including a numeric one) takes priority over a one-based position.
+/// # Errors
+/// Reject optional overrides, missing pads and two keys for the same position.
+pub fn subcircuit_pads<'a>(
+    pads: &BTreeMap<String, &'a str>,
+    terminals: &[String],
+    optional: &[(String, String)],
+) -> Result<Vec<&'a str>, String> {
+    let mut names = BTreeMap::new();
+    for (index, name) in terminals.iter().enumerate() {
+        if names.insert(name.to_ascii_lowercase(), index).is_some() {
+            return Err(format!("Duplicate subcircuit terminal {name}."));
+        }
+    }
+    for (name, _) in optional {
+        if pads.contains_key(&name.to_ascii_lowercase()) {
+            return Err(format!(
+                "Optional terminal {name} uses its declared default. Explicit overrides are unsupported."
+            ));
+        }
+    }
+    let mut ordered = vec![None; terminals.len()];
+    for (key, &pad) in pads {
+        let index = names.get(key).copied().or_else(|| {
+            let position = key.parse::<usize>().ok()?;
+            (key == &position.to_string())
+                .then_some(position)?
+                .checked_sub(1)
+        });
+        let Some(index) = index.filter(|&i| i < ordered.len()) else {
+            return Err(format!("Unknown subcircuit terminal {key}."));
+        };
+        if ordered[index].replace(pad).is_some() {
+            return Err(format!(
+                "Duplicate assignment to terminal {}.",
+                terminals[index]
+            ));
+        }
+    }
+    ordered
+        .into_iter()
+        .zip(terminals)
+        .map(|(pin, name)| pin.ok_or_else(|| format!("No symbol pin assigned to terminal {name}.")))
+        .collect()
+}
+
 /// Read scalar or quoted Sim.Params values, including PWL time/value lists.
 /// # Errors
 /// Reject missing, duplicate or malformed parameters.
@@ -88,6 +135,26 @@ fn scaled(text: &str, scale: i8) -> Option<f64> {
     .then_some(number)
 }
 
+/// Numeric gain in a raw E or G symbol. `KiCad` exports `M` as `Meg`. Reject
+/// embedded multipliers here because the raw card can pass through unchanged.
+#[must_use]
+pub fn gain(value: &str) -> Option<f64> {
+    let value = value.trim();
+    if let Some((base, suffix)) = value.split_at_checked(value.len().saturating_sub(3))
+        && suffix.eq_ignore_ascii_case("meg")
+    {
+        return scaled(base, 6);
+    }
+    if let Some(n) = scaled(value, 0) {
+        return Some(n);
+    }
+    let (at, last) = value.char_indices().next_back()?;
+    if last == 'R' {
+        return None;
+    }
+    scaled(value[..at].trim_end(), power(last)?)
+}
+
 /// Parse `KiCad` SI or RKM values with an optional matching unit, keeping
 /// milli and mega distinct before the value reaches a SPICE reader.
 #[must_use]
@@ -123,6 +190,31 @@ pub fn number(input: &str, unit: &str) -> Option<f64> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn subcircuit_names_win_over_positions_and_collisions_are_refused() -> Result<(), String> {
+        let physical = BTreeSet::from(["1", "2", "3"]);
+        let map = |names: [&str; 3], pins: &'static str| {
+            subcircuit_pads(
+                &assignments(pins, &physical)?,
+                &names.map(str::to_owned),
+                &[],
+            )
+        };
+        assert_eq!(map(["p", "n", "out"], "1=2 2=P 3=out")?, ["2", "1", "3"]);
+        assert_eq!(map(["2", "1", "3"], "1=1 2=2 3=3")?, ["2", "1", "3"]);
+        assert_eq!(map(["x", "y", "z"], "1=2 2=3 3=1")?, ["3", "1", "2"]);
+        assert!(map(["2", "A", "B"], "1=1 2=2 3=3").is_err());
+        for bad in [
+            "1=0 2=2 3=3",
+            "1=p 2=1 3=out",
+            "1=01 2=2 3=3",
+            "1=4 2=2 3=3",
+        ] {
+            assert!(map(["p", "n", "out"], bad).is_err());
+        }
+        Ok(())
+    }
+
     #[test]
     fn prefixes_and_embedded_decimal_points() {
         for (text, unit, expected) in [

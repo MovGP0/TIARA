@@ -285,6 +285,14 @@ pub(crate) enum Part {
         sense_to: String,
         gain: f64,
     },
+    /// An ideal voltage source whose output is gain times a differential input.
+    Vcvs {
+        from: String,
+        to: String,
+        sense_from: String,
+        sense_to: String,
+        gain: f64,
+    },
     /// Three terminals and two junctions.
     Transistor {
         collector: String,
@@ -459,13 +467,13 @@ fn read_cards(lines: &[String]) -> Result<Circuit, Error> {
         // the value reads before asking what the part is would call every
         // unknown part unreadable instead of naming it.
         let first = name.chars().next().unwrap_or(' ').to_ascii_uppercase();
-        if !matches!(first, 'R' | 'V' | 'I' | 'C' | 'L' | 'D' | 'Q' | 'G') {
+        if !matches!(first, 'R' | 'V' | 'I' | 'C' | 'L' | 'D' | 'Q' | 'G' | 'E') {
             return Err(Error::Beyond((*name).to_owned()));
         }
 
         // A controlled source names four nodes and then its gain.
-        if first == 'G' {
-            parts.push(read_vccs(&words, line)?);
+        if matches!(first, 'E' | 'G') {
+            parts.push(read_controlled(&words, line, first)?);
             continue;
         }
 
@@ -558,7 +566,21 @@ fn read_transistor(words: &[&str], line: &str) -> Result<Part, Error> {
     })
 }
 
-fn read_vccs(words: &[&str], line: &str) -> Result<Part, Error> {
+fn read_controlled(words: &[&str], line: &str, kind: char) -> Result<Part, Error> {
+    if kind == 'E' {
+        let [name, from, to, sense_from, sense_to, gain] = words else {
+            return Err(Error::Beyond(words[0].to_owned()));
+        };
+        let gain = tiara_circuit::spice_commands::parse_number(gain)
+            .map_err(|_| Error::Unreadable(format!("{name} gain in {line}")))?;
+        return Ok(Part::Vcvs {
+            from: (*from).into(),
+            to: (*to).into(),
+            sense_from: (*sense_from).into(),
+            sense_to: (*sense_to).into(),
+            gain,
+        });
+    }
     let [_, from, to, sense_from, sense_to, gain, ..] = words else {
         return Err(Error::Unreadable(line.to_owned()));
     };
@@ -606,6 +628,7 @@ pub(crate) const fn ends_of(part: &Part) -> [&str; 2] {
         | Part::Capacitor { from, to, .. }
         | Part::Inductor { from, to, .. }
         | Part::Diode { from, to }
+        | Part::Vcvs { from, to, .. }
         | Part::Vccs { from, to, .. } => [from.as_str(), to.as_str()],
         // A transistor has three, and the search wants the two junctions
         // rather than one pair, so this is not the way to ask about one.
@@ -624,6 +647,22 @@ pub(crate) fn nodes_of(parts: &[Part]) -> BTreeMap<String, usize> {
                 continue;
             }
             found.push(name);
+        }
+    }
+    // Retain output-node order and include control-only nodes so a floating
+    // input gives a singular system instead of being silently grounded.
+    for part in parts {
+        if let Part::Vcvs {
+            sense_from,
+            sense_to,
+            ..
+        } = part
+        {
+            for name in [sense_from.as_str(), sense_to.as_str()] {
+                if name != GROUND && !found.contains(&name) {
+                    found.push(name);
+                }
+            }
         }
     }
     found
@@ -960,6 +999,7 @@ fn stamp(
             // Voltage sources and measured inductors get branch equations.
             // Capacitors are open and nonlinear parts have been linearized.
             Part::Voltage { .. }
+            | Part::Vcvs { .. }
             | Part::Capacitor { .. }
             | Part::Diode { .. }
             | Part::Transistor { .. }
@@ -1050,7 +1090,11 @@ fn solve_once(parts: &[Part], measure_inductors: bool) -> Result<Table, Error> {
         .iter()
         .filter(|part| measure_inductors && matches!(part, Part::Inductor { .. }))
         .collect();
-    let size = nodes.len() + sources.len() + inductors.len();
+    // Append private branch currents after all visible measurements.
+    let controlled = parts
+        .iter()
+        .filter(|part| matches!(part, Part::Vcvs { .. }));
+    let size = nodes.len() + sources.len() + inductors.len() + controlled.clone().count();
     if size == 0 {
         return Err(Error::DoesNotSettle);
     }
@@ -1060,9 +1104,30 @@ fn solve_once(parts: &[Part], measure_inductors: bool) -> Result<Table, Error> {
 
     stamp(parts, &nodes, size, &mut matrix, measure_inductors)?;
 
-    for (which, branch) in sources.iter().chain(&inductors).enumerate() {
+    for (which, branch) in sources
+        .iter()
+        .chain(&inductors)
+        .copied()
+        .chain(controlled)
+        .enumerate()
+    {
         let (voltage, resistance) = match branch {
             Part::Voltage { volts, .. } => (*volts, 0.0),
+            Part::Vcvs {
+                sense_from,
+                sense_to,
+                gain,
+                ..
+            } => {
+                let row = &mut matrix[nodes.len() + which];
+                if let Some(a) = at(sense_from) {
+                    row[a] -= gain;
+                }
+                if let Some(b) = at(sense_to) {
+                    row[b] += gain;
+                }
+                (0.0, 0.0)
+            }
             // Stamp the same regularization as a branch equation so a small
             // current does not depend on subtracting two nearly equal voltages.
             Part::Inductor { .. } => (0.0, DC_INDUCTOR_CONDUCTANCE.recip()),

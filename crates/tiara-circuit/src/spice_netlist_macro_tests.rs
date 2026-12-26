@@ -9,6 +9,27 @@ fn flatten(source: &str, names: &mut BTreeSet<String>) -> Result<Vec<String>, St
 }
 
 #[test]
+fn voltage_gain_uses_two_ordered_pairs_and_one_scalar() -> Checked {
+    let source = ".subckt top p n params: gain=-5\nE1 n 0 p n {gain}\n.ends";
+    assert_eq!(
+        flatten(source, &mut BTreeSet::new())?,
+        ["EXM7_E1 2 0 1 2 -5e0"]
+    );
+    for bad in [
+        "E1 a b 0 1",
+        "E1 a b b a 1 2",
+        "E1 a b b a {missing}",
+        "E1 a b value={a}",
+    ] {
+        let invalid = format!(".subckt top a b\n{bad}\n.ends");
+        let mut names = BTreeSet::new();
+        assert!(flatten(&invalid, &mut names).is_err());
+        assert!(names.is_empty());
+    }
+    Ok(())
+}
+
+#[test]
 fn transient_mode_requires_a_bound_binary_parameter() -> Checked {
     for (default, value, reason) in [("2", "{tr_mode}", "binary"), ("1", "3m", "scalar binding")] {
         let text = format!(".subckt top a b params: TR_Mode={default}\nI1 a b {value}\n.ends");

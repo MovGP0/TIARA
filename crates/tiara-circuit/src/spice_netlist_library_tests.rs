@@ -140,6 +140,44 @@ fn invalid_waveforms_never_emit_partial_cards() {
 }
 
 #[test]
+fn controlled_source_maps_explicit_positions_and_kicad_gain() -> Result<(), String> {
+    let numbers = ["A", "B", "C", "D"].map(str::to_owned);
+    let fields = [
+        ("Sim.Device".into(), "SPICE".into()),
+        ("Sim.Pins".into(), "D=1 C=2 B=3 A=4".into()),
+    ];
+    let binding = Binding::from_fields(&fields, &numbers)?;
+    let read = |s: &str| {
+        controlled(
+            &binding,
+            Params(tiara_format_kicad_symbol::simulation::parameters(s)?),
+        )
+    };
+    for (gain, expected) in [
+        ("2M", "2e6"),
+        ("2Meg", "2e6"),
+        ("2m", "2e-3"),
+        ("-2e-6", "-2e-6"),
+    ] {
+        let v = read(&format!("type=E model={gain}"))?;
+        assert_eq!(v.pads, ["D", "C", "B", "A"]);
+        assert_eq!(v.value, expected);
+    }
+    for bad in [
+        "type=G model={x}",
+        "type=E model=2 extra=1",
+        "type=F model=2",
+        "type=E model=NaN",
+        "type=E model=1e999",
+        "type=E model=2k2",
+        "type=G model=2badmeg",
+    ] {
+        assert!(read(bad).is_err(), "{bad}");
+    }
+    Ok(())
+}
+
+#[test]
 fn terminal_order_and_model_scope() -> Result<(), String> {
     for (device, kind, mapping, raw, pads, prefix, instance, declaration) in [
         (

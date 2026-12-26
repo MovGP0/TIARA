@@ -134,7 +134,10 @@ pub fn thermal_spectra(
                 resistors.push((terminals(part), resistor_noise(line, name, *ohms)?));
             }
             Part::Capacitor { .. } | Part::Inductor { .. } => {}
-            Part::Diode { .. } | Part::Transistor { .. } | Part::Vccs { .. } => {
+            Part::Diode { .. }
+            | Part::Transistor { .. }
+            | Part::Vccs { .. }
+            | Part::Vcvs { .. } => {
                 return Err(Error::Beyond(format!(
                     "{name} needs an external noise model"
                 )));

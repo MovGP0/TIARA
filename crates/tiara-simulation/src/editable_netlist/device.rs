@@ -48,7 +48,7 @@ impl Symbols {
             return self.switch_device(card, models, reference);
         }
         let count = match kind {
-            b'G' | b'M' => 4,
+            b'E' | b'G' | b'M' => 4,
             b'J' => 3,
             b'Q' => self.bipolar_pins(card)?,
             b'R' | b'C' | b'L' | b'V' | b'I' | b'D' => 2,
@@ -104,7 +104,7 @@ impl Symbols {
                     )?));
                 }
                 model = Some(Name::read(arg)?);
-            } else if kind == b'G' {
+            } else if matches!(kind, b'E' | b'G') {
                 words.push(format!("{:e}", number(arg)?));
             } else {
                 model = self.passive(head, kind, args, models, &mut words)?;

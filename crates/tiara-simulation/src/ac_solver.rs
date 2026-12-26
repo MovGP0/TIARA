@@ -479,7 +479,7 @@ fn frequency_matrix(
 ) -> Result<Vec<Vec<Complex>>, Error> {
     let sources = parts
         .iter()
-        .filter(|part| matches!(part, Part::Voltage { .. }))
+        .filter(|part| matches!(part, Part::Voltage { .. } | Part::Vcvs { .. }))
         .count();
     let size = nodes.len() + sources;
     if size == 0 {
@@ -512,6 +512,9 @@ fn frequency_matrix(
                     }
                 }
             }
+            continue;
+        }
+        if matches!(part, Part::Vcvs { .. }) {
             continue;
         }
         let Some(admittance) = ac_admittance(part, angular)? else {
@@ -550,7 +553,9 @@ fn ac_admittance(part: &Part, angular: f64) -> Result<Option<Complex>, Error> {
         Part::Current { .. } | Part::Voltage { .. } => Ok(None),
         Part::Diode { .. } => Err(Error::Beyond("a diode".to_owned())),
         Part::Transistor { .. } => Err(Error::Beyond("a transistor".to_owned())),
-        Part::Vccs { .. } => Err(Error::Beyond("a controlled source".to_owned())),
+        Part::Vccs { .. } | Part::Vcvs { .. } => {
+            Err(Error::Beyond("a controlled source".to_owned()))
+        }
     }
 }
 
@@ -599,6 +604,11 @@ fn stamp_voltage_sources(
     for (which, part) in parts
         .iter()
         .filter(|part| matches!(part, Part::Voltage { .. }))
+        .chain(
+            parts
+                .iter()
+                .filter(|part| matches!(part, Part::Vcvs { .. })),
+        )
         .enumerate()
     {
         let [from, to] = ends_of(part);
@@ -611,7 +621,22 @@ fn stamp_voltage_sources(
             matrix[row][b] = matrix[row][b].minus(Complex::of(1.0));
             matrix[b][row] = matrix[b][row].minus(Complex::of(1.0));
         }
-        matrix[row][size] = driving.get(which).copied().ok_or(Error::DoesNotSettle)?;
+        if let Part::Vcvs {
+            sense_from,
+            sense_to,
+            gain,
+            ..
+        } = part
+        {
+            if let Some(&a) = nodes.get(sense_from) {
+                matrix[row][a].real -= gain;
+            }
+            if let Some(&b) = nodes.get(sense_to) {
+                matrix[row][b].real += gain;
+            }
+        } else {
+            matrix[row][size] = driving.get(which).copied().ok_or(Error::DoesNotSettle)?;
+        }
     }
     Ok(())
 }

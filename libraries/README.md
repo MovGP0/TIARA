@@ -44,6 +44,12 @@ For an ideal passive or DC source, edit **Value** on the placed part when the pr
 
 The **Simulation_SPICE** library includes voltage and current sources with explicit assignments. A reference or drawing alone cannot establish the model. Excluded symbols produce no device card. Missing or conflicting maps, extra parameters, expressions and unsupported devices produce diagnostics. Checking a local subcircuit interface does not authorize loading its file during a simulation.
 
+### Voltage-controlled sources and differential probe
+
+In **Simulation_SPICE**, `ESOURCE` sets the output voltage to the gain times the control voltage. `GSOURCE` sets the output current in amperes using a transconductance in siemens. Pins 1 and 2 form the positive and negative output pair. Pins 3 and 4 sense the positive and negative inputs. For both symbols TIARA accepts a single numeric multiplier in the KiCad `Sim.Params` field, for example `type="E" model="-2"`. Arbitrary raw statements and nonlinear gains are unsupported.
+
+For a differential voltage measurement, select **VOLTMETER_DIFF**, choose **Bind local model…** and select [Simulation_SPICE.sp](kicad/Simulation_SPICE.sp). Wire the two inputs and measure pin 3 relative to ground. With −2 V on pad 1 and +3 V on pad 2 the probe outputs −5 V.
+
 ### Semiconductor models
 
 Each mapped semiconductor gets its own local `.MODEL` card. TIARA binds the model and instance parameters together for operating points, DC sweeps, AC and transient analysis. For example, the **Simulation_SPICE** diode specifies `rs=50m cjo=10p`, giving a series resistance of 50 mΩ and zero-bias capacitance of 10 pF. Changing the displayed part value does not select a different semiconductor model.
@@ -73,7 +79,7 @@ The symbol’s `rs=50m` overrides the file’s `RS=20`. Its `cjo=10p` also stays
 
 For a `SUBCKT` symbol, **Check SPICE subcircuit…** compares terminals without changing the placement. To simulate it, choose **Bind local model…** and review **Subcircuit definitions saved in the draft**. TIARA copies the chosen declaration and its local dependencies into that placement. It checks the stored definitions again before generating the circuit.
 
-Map every physical pad, including hidden supplies, to a named terminal in `Sim.Pins`. Numeric `Sim.Params` override matching defaults. Each placement gets independent internal nodes and element names. Optional terminals must have a resolvable default. Explicit overrides of optional terminals are unsupported.
+Map every physical pad, including hidden supplies, to a terminal in `Sim.Pins`. An exact terminal name takes precedence over its one-based position. For a declaration with terminals `2 1 3`, the entry `A=2` connects pad A to the first terminal. For `in+ in- out`, it connects A to the second terminal. TIARA rejects two assignments that resolve to the same terminal. Numeric `Sim.Params` override matching defaults. Each placement gets independent internal nodes and element names. Optional terminals must have a resolvable default. Explicit overrides of optional terminals are unsupported.
 
 This path accepts self-contained subcircuits supported by TIARA’s macro compiler, including passive networks and calls to other supported local subcircuits. It rejects includes, control statements, unknown parameters, recursive calls and unsupported elements or expressions.
 
@@ -84,6 +90,8 @@ On 2026-12-23 TIARA packed the KiCad libraries with the upstream `tools/kicad_li
 The [IEC 60617 database](https://webstore.iec.ch/en/publication/2723) is the reference for the symbol review under Beads epic `TIARA-thzb`. The review is in progress. Inclusion in this collection does not imply conformance.
 
 ### Simulation symbols
+
+TIARA made the four assignments explicit on `ESOURCE` and `GSOURCE`. KiCad 10.0.9 exports the same output and control terminals with or without these entries.
 
 TIARA added `4=<S>` to `Sim.Pins` for `NPN_Substrate` and `PNP_Substrate` in [Simulation_SPICE](kicad/Simulation_SPICE.kicad_sym). KiCad 10.0.9 already exports all four pads in the same order. The explicit mapping lets TIARA verify every pad. Re-place existing copies to pick up the assignment.
 

@@ -595,6 +595,17 @@
 				)
 			)
 		)
+		(property "Sim.Pins" "1=1 2=2 3=3 4=4"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "Sim.Params" "type=\"E\" model=\"1\""
 			(at 2.54 -2.54 0)
 			(show_name no)
@@ -867,6 +878,17 @@
 			)
 		)
 		(property "Sim.Device" "SPICE"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Sim.Pins" "1=1 2=2 3=3 4=4"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

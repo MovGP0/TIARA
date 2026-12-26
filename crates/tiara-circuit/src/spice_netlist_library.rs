@@ -281,6 +281,30 @@ fn scalar(key: &str, text: &str, unit: &str) -> Result<f64, String> {
         .ok_or_else(|| format!("Invalid numeric {key} value"))
 }
 
+fn controlled<'a>(binding: &Binding<'a>, mut params: Params<'_>) -> Result<Element<'a>, String> {
+    let prefix = match params.0.remove("type") {
+        Some("E") => 'E',
+        Some("G") => 'G',
+        Some(other) => return Err(format!("Unsupported raw SPICE device {other}")),
+        None => return Err("Missing raw SPICE device type".into()),
+    };
+    let gain = params
+        .0
+        .remove("model")
+        .ok_or("Missing controlled source gain")?;
+    if !binding.kind.is_empty() || !params.0.is_empty() {
+        return Err(format!("Unsupported {prefix} source parameters"));
+    }
+    let numeric = tiara_format_kicad_symbol::simulation::gain(gain)
+        .ok_or("Invalid controlled source gain")?;
+    Ok(Element {
+        prefix,
+        pads: binding.ordered(&["1", "2", "3", "4"])?,
+        value: format!("{numeric:e}"),
+        model: None,
+    })
+}
+
 fn element(part: &Part) -> Result<Element<'_>, String> {
     let binding = Binding::read(part)?;
     let mut params = Params(tiara_format_kicad_symbol::simulation::parameters(
@@ -292,6 +316,7 @@ fn element(part: &Part) -> Result<Element<'_>, String> {
         "C" => 'C',
         "I" => 'I',
         "V" => 'V',
+        "SPICE" => return controlled(&binding, params),
         "SUBCKT" => return Err("Bind a local SPICE subcircuit before simulation.".into()),
         _ => return semiconductor::element(&binding, params, part.id.number()),
     };

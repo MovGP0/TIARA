@@ -34,27 +34,17 @@ pub(super) fn check(component: &Component, bytes: &[u8]) -> Result<Mapping, Stri
         .filter(|pin| pin.style <= 1)
         .map(|p| p.number.as_str())
         .collect::<BTreeSet<_>>();
-    let mut assignments = tiara_format_kicad_symbol::simulation::assignments(&sim.pins, &numbers)?;
+    let assignments = tiara_format_kicad_symbol::simulation::assignments(&sim.pins, &numbers)?;
+    let pads = tiara_format_kicad_symbol::simulation::subcircuit_pads(
+        &assignments,
+        &interface.terminals,
+        &interface.optional_terminals,
+    )?;
     let terminals = interface
         .terminals
         .into_iter()
-        .map(|name| {
-            let pin = assignments
-                .remove(&name.to_ascii_lowercase())
-                .ok_or_else(|| format!("No symbol pin assigned to terminal {name}."))?;
-            Ok((name, pin.to_owned()))
-        })
-        .collect::<Result<Vec<_>, String>>()?;
-    for (name, _) in &interface.optional_terminals {
-        if assignments.contains_key(&name.to_ascii_lowercase()) {
-            return Err(format!(
-                "Optional terminal {name} uses its declared default. Explicit overrides are unsupported."
-            ));
-        }
-    }
-    if let Some((name, _)) = assignments.first_key_value() {
-        return Err(format!("Unknown subcircuit terminal {name}."));
-    }
+        .zip(pads.into_iter().map(str::to_owned))
+        .collect();
     Ok(Mapping {
         name: interface.name,
         terminals,

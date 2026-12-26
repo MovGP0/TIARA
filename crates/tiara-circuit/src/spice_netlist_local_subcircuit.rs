@@ -84,14 +84,12 @@ impl LocalSubcircuit {
             );
         }
         let body = body::select(&self.definition, &self.name).map_err(|why| why.to_string())?;
-        let terminals = body
-            .root()
-            .signature
-            .terminals
-            .iter()
-            .map(String::as_str)
-            .collect::<Vec<_>>();
-        let pads = binding.ordered(&terminals)?;
+        let signature = &body.root().signature;
+        let pads = tiara_format_kicad_symbol::simulation::subcircuit_pads(
+            &binding.pads,
+            &signature.terminals,
+            &signature.optional_terminals,
+        )?;
         let nodes = pads
             .into_iter()
             .map(&mut resolve)

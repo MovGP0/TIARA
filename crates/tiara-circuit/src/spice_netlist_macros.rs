@@ -481,7 +481,7 @@ impl Scope {
         let mut words = card.text.split_whitespace();
         let name = words.next().unwrap_or_default();
         let kind = name.chars().next().unwrap_or_default().to_ascii_uppercase();
-        if !token(name) || !matches!(kind, 'R' | 'C' | 'L' | 'I' | 'V' | 'G' | 'B') {
+        if !token(name) || !matches!(kind, 'R' | 'C' | 'L' | 'I' | 'V' | 'G' | 'E' | 'B') {
             return Err(format!("Unsupported SPICE card {name}."));
         }
         let id = format!("{kind}{}{name}", self.prefix);
@@ -499,7 +499,7 @@ impl Scope {
             let law = CurrentTable::parse(a, b, &expression)?;
             return Ok(format!("{line} {}", law.expression(&from, &to)));
         }
-        if kind == 'G' {
+        if matches!(kind, 'G' | 'E') {
             for _ in 0..2 {
                 line.push(' ');
                 line.push_str(&self.node(words.next().ok_or_else(invalid)?)?);

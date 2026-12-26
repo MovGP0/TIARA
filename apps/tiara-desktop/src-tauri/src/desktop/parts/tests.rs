@@ -2,6 +2,7 @@ use super::*;
 mod amplifier;
 mod bonds;
 mod bridges;
+mod controlled;
 mod db_library;
 mod diode_library;
 mod diodes;

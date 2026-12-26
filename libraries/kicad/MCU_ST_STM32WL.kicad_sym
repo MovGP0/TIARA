@@ -157,7 +157,7 @@
 				(alternate "SPI1_MISO" bidirectional line)
 				(alternate "TIM17_BKIN" bidirectional line)
 				(alternate "USART1_CTS" input line)
-				(alternate "USART1_NSS" bidirectional line)
+				(alternate "USART1_NSS" input line)
 				(alternate "CM4_EVENTOUT" output line)
 			)
 			(pin bidirectional line
@@ -283,7 +283,7 @@
 				(alternate "TIM2_CH1" bidirectional line)
 				(alternate "TIM2_ETR" input line)
 				(alternate "USART2_CTS" input line)
-				(alternate "USART2_NSS" bidirectional line)
+				(alternate "USART2_NSS" input line)
 				(alternate "CM4_EVENTOUT" output line)
 			)
 			(pin bidirectional line
@@ -881,7 +881,7 @@
 				(alternate "TIM1_BKIN2" bidirectional line)
 				(alternate "TIM1_CH4" bidirectional line)
 				(alternate "USART1_CTS" input line)
-				(alternate "USART1_NSS" bidirectional line)
+				(alternate "USART1_NSS" input line)
 				(alternate "CM4_EVENTOUT" output line)
 			)
 			(pin bidirectional line
@@ -1307,7 +1307,7 @@
 				(alternate "SPI1_MISO" bidirectional line)
 				(alternate "TIM17_BKIN" bidirectional line)
 				(alternate "USART1_CTS" input line)
-				(alternate "USART1_NSS" bidirectional line)
+				(alternate "USART1_NSS" input line)
 				(alternate "CM4_EVENTOUT" output line)
 			)
 			(pin bidirectional line
@@ -1433,7 +1433,7 @@
 				(alternate "TIM2_CH1" bidirectional line)
 				(alternate "TIM2_ETR" input line)
 				(alternate "USART2_CTS" input line)
-				(alternate "USART2_NSS" bidirectional line)
+				(alternate "USART2_NSS" input line)
 				(alternate "CM4_EVENTOUT" output line)
 			)
 			(pin bidirectional line
@@ -2031,7 +2031,7 @@
 				(alternate "TIM1_BKIN2" bidirectional line)
 				(alternate "TIM1_CH4" bidirectional line)
 				(alternate "USART1_CTS" input line)
-				(alternate "USART1_NSS" bidirectional line)
+				(alternate "USART1_NSS" input line)
 				(alternate "CM4_EVENTOUT" output line)
 			)
 			(pin bidirectional line
@@ -2778,7 +2778,7 @@
 				(alternate "TIM1_BKIN2" bidirectional line)
 				(alternate "TIM1_CH4" bidirectional line)
 				(alternate "USART1_CTS" input line)
-				(alternate "USART1_NSS" bidirectional line)
+				(alternate "USART1_NSS" input line)
 				(alternate "CM4_EVENTOUT" output line)
 			)
 			(pin bidirectional line
@@ -2838,7 +2838,7 @@
 				(alternate "SPI1_MISO" bidirectional line)
 				(alternate "TIM17_BKIN" bidirectional line)
 				(alternate "USART1_CTS" input line)
-				(alternate "USART1_NSS" bidirectional line)
+				(alternate "USART1_NSS" input line)
 				(alternate "CM4_EVENTOUT" output line)
 			)
 			(pin bidirectional line
@@ -3109,7 +3109,7 @@
 				(alternate "TIM2_CH1" bidirectional line)
 				(alternate "TIM2_ETR" input line)
 				(alternate "USART2_CTS" input line)
-				(alternate "USART2_NSS" bidirectional line)
+				(alternate "USART2_NSS" input line)
 				(alternate "CM4_EVENTOUT" output line)
 			)
 			(pin bidirectional line
@@ -4435,7 +4435,7 @@
 				(alternate "TIM1_BKIN2" bidirectional line)
 				(alternate "TIM1_CH4" bidirectional line)
 				(alternate "USART1_CTS" input line)
-				(alternate "USART1_NSS" bidirectional line)
+				(alternate "USART1_NSS" input line)
 				(alternate "CM4_EVENTOUT" output line)
 			)
 			(pin bidirectional line
@@ -4495,7 +4495,7 @@
 				(alternate "SPI1_MISO" bidirectional line)
 				(alternate "TIM17_BKIN" bidirectional line)
 				(alternate "USART1_CTS" input line)
-				(alternate "USART1_NSS" bidirectional line)
+				(alternate "USART1_NSS" input line)
 				(alternate "CM4_EVENTOUT" output line)
 			)
 			(pin bidirectional line
@@ -4766,7 +4766,7 @@
 				(alternate "TIM2_CH1" bidirectional line)
 				(alternate "TIM2_ETR" input line)
 				(alternate "USART2_CTS" input line)
-				(alternate "USART2_NSS" bidirectional line)
+				(alternate "USART2_NSS" input line)
 				(alternate "CM4_EVENTOUT" output line)
 			)
 			(pin bidirectional line
@@ -6181,7 +6181,7 @@
 				(alternate "SPI1_MISO" bidirectional line)
 				(alternate "TIM17_BKIN" bidirectional line)
 				(alternate "USART1_CTS" input line)
-				(alternate "USART1_NSS" bidirectional line)
+				(alternate "USART1_NSS" input line)
 				(alternate "CM4_EVENTOUT" output line)
 			)
 			(pin bidirectional line
@@ -6307,7 +6307,7 @@
 				(alternate "TIM2_CH1" bidirectional line)
 				(alternate "TIM2_ETR" input line)
 				(alternate "USART2_CTS" input line)
-				(alternate "USART2_NSS" bidirectional line)
+				(alternate "USART2_NSS" input line)
 				(alternate "CM4_EVENTOUT" output line)
 			)
 			(pin bidirectional line
@@ -6905,7 +6905,7 @@
 				(alternate "TIM1_BKIN2" bidirectional line)
 				(alternate "TIM1_CH4" bidirectional line)
 				(alternate "USART1_CTS" input line)
-				(alternate "USART1_NSS" bidirectional line)
+				(alternate "USART1_NSS" input line)
 				(alternate "CM4_EVENTOUT" output line)
 			)
 			(pin bidirectional line
@@ -7331,7 +7331,7 @@
 				(alternate "SPI1_MISO" bidirectional line)
 				(alternate "TIM17_BKIN" bidirectional line)
 				(alternate "USART1_CTS" input line)
-				(alternate "USART1_NSS" bidirectional line)
+				(alternate "USART1_NSS" input line)
 				(alternate "CM4_EVENTOUT" output line)
 			)
 			(pin bidirectional line
@@ -7457,7 +7457,7 @@
 				(alternate "TIM2_CH1" bidirectional line)
 				(alternate "TIM2_ETR" input line)
 				(alternate "USART2_CTS" input line)
-				(alternate "USART2_NSS" bidirectional line)
+				(alternate "USART2_NSS" input line)
 				(alternate "CM4_EVENTOUT" output line)
 			)
 			(pin bidirectional line
@@ -8055,7 +8055,7 @@
 				(alternate "TIM1_BKIN2" bidirectional line)
 				(alternate "TIM1_CH4" bidirectional line)
 				(alternate "USART1_CTS" input line)
-				(alternate "USART1_NSS" bidirectional line)
+				(alternate "USART1_NSS" input line)
 				(alternate "CM4_EVENTOUT" output line)
 			)
 			(pin bidirectional line
@@ -8964,7 +8964,7 @@
 				(alternate "TIM1_BKIN2" bidirectional line)
 				(alternate "TIM1_CH4" bidirectional line)
 				(alternate "USART1_CTS" input line)
-				(alternate "USART1_NSS" bidirectional line)
+				(alternate "USART1_NSS" input line)
 				(alternate "CM4_EVENTOUT" output line)
 			)
 			(pin bidirectional line
@@ -9024,7 +9024,7 @@
 				(alternate "SPI1_MISO" bidirectional line)
 				(alternate "TIM17_BKIN" bidirectional line)
 				(alternate "USART1_CTS" input line)
-				(alternate "USART1_NSS" bidirectional line)
+				(alternate "USART1_NSS" input line)
 				(alternate "CM4_EVENTOUT" output line)
 			)
 			(pin bidirectional line
@@ -9295,7 +9295,7 @@
 				(alternate "TIM2_CH1" bidirectional line)
 				(alternate "TIM2_ETR" input line)
 				(alternate "USART2_CTS" input line)
-				(alternate "USART2_NSS" bidirectional line)
+				(alternate "USART2_NSS" input line)
 				(alternate "CM4_EVENTOUT" output line)
 			)
 			(pin bidirectional line
@@ -10621,7 +10621,7 @@
 				(alternate "TIM1_BKIN2" bidirectional line)
 				(alternate "TIM1_CH4" bidirectional line)
 				(alternate "USART1_CTS" input line)
-				(alternate "USART1_NSS" bidirectional line)
+				(alternate "USART1_NSS" input line)
 				(alternate "CM4_EVENTOUT" output line)
 			)
 			(pin bidirectional line
@@ -10681,7 +10681,7 @@
 				(alternate "SPI1_MISO" bidirectional line)
 				(alternate "TIM17_BKIN" bidirectional line)
 				(alternate "USART1_CTS" input line)
-				(alternate "USART1_NSS" bidirectional line)
+				(alternate "USART1_NSS" input line)
 				(alternate "CM4_EVENTOUT" output line)
 			)
 			(pin bidirectional line
@@ -10952,7 +10952,7 @@
 				(alternate "TIM2_CH1" bidirectional line)
 				(alternate "TIM2_ETR" input line)
 				(alternate "USART2_CTS" input line)
-				(alternate "USART2_NSS" bidirectional line)
+				(alternate "USART2_NSS" input line)
 				(alternate "CM4_EVENTOUT" output line)
 			)
 			(pin bidirectional line

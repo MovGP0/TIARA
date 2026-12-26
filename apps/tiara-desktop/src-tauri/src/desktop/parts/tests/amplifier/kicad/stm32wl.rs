@@ -72,6 +72,9 @@ fn kicad_stm32wl_routes_analog_radio_boot_and_timers() -> Result<(), String> {
                 "STM32WL55CCUx",
                 &[
                     ("1", "ADC_IN2", "input"),
+                    ("2", "USART1_NSS", "input"),
+                    ("7", "USART2_NSS", "input"),
+                    ("12", "SPI1_NSS", "bidirectional"),
                     ("14", "TIM1_BKIN", "bidirectional"),
                     ("15", "TIM1_CH1N", "output"),
                     ("16", "TIM1_CH1", "bidirectional"),

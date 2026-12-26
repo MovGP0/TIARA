@@ -15,6 +15,7 @@ use tiara_simulation::instrument::{
     Connection, DcDrive, DcElement, Frame, LAST_TICK, NodalPoint, PointReading, Port, Quantity,
     sample_window,
 };
+use tiara_simulation::instrument::{FrequencyCounter, QuickControl, QuickStatistics};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -24,6 +25,8 @@ pub enum Mode {
     Dc,
     /// AC-coupled true RMS. The window's mean is removed before squaring.
     AcRms,
+    /// Count zero crossings after removing the voltage offset.
+    Frequency,
 }
 
 impl Mode {
@@ -32,7 +35,7 @@ impl Mode {
     pub const fn input_ohms(self) -> f64 {
         match self {
             Self::Dc => 10_000_000.0,
-            Self::AcRms => 5_000_000.0,
+            Self::AcRms | Self::Frequency => 5_000_000.0,
         }
     }
 }
@@ -79,6 +82,9 @@ impl From<SavedSettings> for Settings {
 #[derive(Debug, Clone, Copy, PartialEq, Serialize)]
 #[serde(tag = "type", rename_all = "camelCase")]
 pub enum Reading {
+    Frequency {
+        hertz: f64,
+    },
     Open,
     Waiting,
     /// Unrounded SI value.
@@ -94,6 +100,8 @@ pub struct Meter {
     latest: Reading,
     held: Option<Reading>,
     last_ps: Option<u64>,
+    counter: FrequencyCounter,
+    statistics: Option<QuickStatistics>,
 }
 
 impl Meter {
@@ -111,6 +119,8 @@ impl Meter {
             latest,
             held: None,
             last_ps: None,
+            counter: FrequencyCounter::default(),
+            statistics: None,
         })
     }
 
@@ -141,6 +151,8 @@ impl Meter {
     pub fn configure(&mut self, settings: Settings) {
         if self.settings != settings {
             self.settings = settings;
+            self.counter = FrequencyCounter::default();
+            self.statistics = None;
             self.held = None;
             if self.latest != Reading::Open {
                 self.latest = Reading::Waiting;
@@ -150,6 +162,8 @@ impl Meter {
 
     /// Restart acquisition at time zero with the same settings and leads.
     pub fn reset(&mut self) {
+        self.statistics = None;
+        self.counter = FrequencyCounter::default();
         self.last_ps = None;
         self.held = None;
         if self.latest != Reading::Open {
@@ -167,11 +181,32 @@ impl Meter {
         self.held.is_some()
     }
 
+    #[must_use]
+    pub const fn statistics(&self) -> Option<QuickStatistics> {
+        self.statistics
+    }
+
+    /// # Errors
+    /// A disconnected or waiting meter cannot begin recording.
+    pub fn control_statistics(&mut self, control: QuickControl) -> Result<(), String> {
+        let value = match self.reading() {
+            Reading::Value { volts } => Some(volts),
+            Reading::Frequency { hertz } => Some(hertz),
+            Reading::Open | Reading::Waiting => None,
+        };
+        QuickStatistics::control(&mut self.statistics, control, value)
+    }
+
     /// Freeze a displayed result while acquisition continues in the background.
     pub const fn set_hold(&mut self, hold: bool) {
         if !hold {
             self.held = None;
-        } else if self.held.is_none() && matches!(self.latest, Reading::Value { .. }) {
+        } else if self.held.is_none()
+            && matches!(
+                self.latest,
+                Reading::Value { .. } | Reading::Frequency { .. }
+            )
+        {
             self.held = Some(self.latest);
         }
     }
@@ -204,11 +239,25 @@ impl Meter {
         if self.latest == Reading::Open {
             return Ok(Reading::Open);
         }
+        if self.settings.mode == Mode::Frequency {
+            let first = frames.first().ok_or("Missing instrument samples")?;
+            self.check_time(first.at_ps())?;
+            let rate = self
+                .counter
+                .measure(frames, self.connection.channel(), Quantity::Volts)?;
+            self.last_ps = frames.last().map(Frame::at_ps);
+            self.latest = rate.map_or(Reading::Waiting, |hertz| Reading::Frequency { hertz });
+            if let Some(hertz) = rate {
+                self.record(hertz);
+            }
+            return Ok(self.reading());
+        }
         let window = sample_window(frames, self.connection.channel(), Quantity::Volts)?;
         self.check_time(window.first_ps())?;
         let volts = match self.settings.mode {
             Mode::Dc => window.mean(),
             Mode::AcRms => window.ac_rms()?,
+            Mode::Frequency => unreachable!("Frequency was measured from the original samples"),
         };
         self.publish(window.last_ps(), volts)
     }
@@ -220,11 +269,20 @@ impl Meter {
         Ok(())
     }
 
+    fn record(&mut self, value: f64) {
+        if !self.is_held()
+            && let Some(record) = &mut self.statistics
+        {
+            record.record(value);
+        }
+    }
+
     fn publish(&mut self, at_ps: u64, volts: f64) -> Result<Reading, String> {
         if !volts.is_finite() {
             return Err("Invalid voltmeter result".into());
         }
         self.latest = Reading::Value { volts };
+        self.record(volts);
         self.last_ps = Some(at_ps);
         Ok(self.reading())
     }

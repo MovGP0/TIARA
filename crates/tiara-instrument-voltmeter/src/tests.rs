@@ -7,6 +7,80 @@ use tiara_simulation::instrument::{
 };
 
 const CIRCUIT: CircuitId = CircuitId(7);
+
+#[test]
+fn recording_counts_complete_conversions_and_pauses_only_this_meter() -> Result<(), String> {
+    use tiara_simulation::instrument::Statistic;
+    let mut first = meter(1, "in", "ref")?;
+    let mut other = meter(2, "out", "ref")?;
+    let mut clock = Clock::new(CIRCUIT);
+    assert!(first.control_statistics(QuickControl::Cycle).is_err());
+    for (tick, signed) in [(0, -4.), (1, 7.), (2, 200.), (3, -6.)] {
+        let frames = [clock.capture(
+            tick,
+            [
+                (first.connection(), Sample::Volts(signed)),
+                (other.connection(), Sample::Volts(-signed)),
+            ],
+        )?];
+        first.update(&frames)?;
+        other.update(&frames)?;
+        if tick == 0 {
+            first.control_statistics(QuickControl::Cycle)?;
+            other.control_statistics(QuickControl::Cycle)?;
+        }
+        if tick == 1 {
+            first.set_hold(true);
+        }
+        if tick == 2 {
+            first.set_hold(false);
+        }
+    }
+    let record = first.statistics().ok_or("Missing recording")?;
+    assert_eq!(record.selected, Statistic::Maximum);
+    assert_eq!(record.count, 3);
+    assert!((record.minimum + 6.).abs() < 1e-10);
+    assert!((record.maximum - 7.).abs() < 1e-10);
+    assert!((record.average + 1.).abs() < 1e-10);
+    assert!(first.update(&[]).is_err());
+    assert_eq!(first.statistics(), Some(record));
+    for expected in [
+        Statistic::Minimum,
+        Statistic::Average,
+        Statistic::Present,
+        Statistic::Maximum,
+    ] {
+        first.control_statistics(QuickControl::Cycle)?;
+        assert_eq!(
+            first.statistics().map(|s| (s.selected, s.count)),
+            Some((expected, 3))
+        );
+    }
+    first.configure(AC);
+    assert!(first.statistics().is_none());
+    for step in [4, 8] {
+        let window = (step..step + 4)
+            .map(|i| {
+                clock.capture(
+                    i,
+                    [(
+                        first.connection(),
+                        Sample::Volts(if i % 2 == 0 { -2. } else { 2. }),
+                    )],
+                )
+            })
+            .collect::<Result<Vec<_>, _>>()?;
+        first.update(&window)?;
+        if step == 4 {
+            first.control_statistics(QuickControl::Cycle)?;
+        }
+    }
+    assert_eq!(first.statistics().map(|s| s.count), Some(2));
+    first.control_statistics(QuickControl::Clear)?;
+    assert!(first.statistics().is_none());
+    assert_eq!(other.statistics().map(|s| s.count), Some(4));
+    Ok(())
+}
 const AC: Settings = Settings {
     mode: Mode::AcRms,
     ideal: false,
@@ -32,6 +106,78 @@ fn value(reading: Reading, expected: f64) {
         panic!("Expected a voltage and got {reading:?}");
     };
     assert!((volts - expected).abs() < 1e-10, "{volts} vs {expected}");
+}
+
+#[test]
+fn frequency_tracks_the_divided_offset_waveform_at_either_polarity() -> Result<(), String> {
+    let mut first = meter(1, "out", "ref")?;
+    let mut second = meter(2, "ref", "out")?;
+    let mut drive = meter(3, "in", "ref")?;
+    let mut clock = Clock::new(CIRCUIT);
+    for device in [&mut first, &mut second, &mut drive] {
+        device.configure(AC);
+        let load = device.input_load().map(|drive| drive.element);
+        device.configure(Settings {
+            mode: Mode::Frequency,
+            ideal: false,
+        });
+        assert_eq!(load, device.input_load().map(|drive| drive.element));
+    }
+    // At 12.8 kSa/s there are 128 ticks per 100 Hz drive cycle. The
+    // observed output completes one period in two drive cycles.
+    let frames = (0_u32..768)
+        .map(|i| {
+            let phase = std::f64::consts::TAU * f64::from(i) / 256.;
+            let sample = 8. + phase.sin();
+            clock.capture(
+                u64::from(i) * 78_125_000,
+                [
+                    (first.connection(), Sample::Volts(sample)),
+                    (second.connection(), Sample::Volts(-sample)),
+                    (drive.connection(), Sample::Volts((2. * phase).sin())),
+                ],
+            )
+        })
+        .collect::<Result<Vec<_>, _>>()?;
+    for data in frames.as_chunks::<128>().0 {
+        first.update(data)?;
+        second.update(data)?;
+        drive.update(data)?;
+    }
+    assert!(matches!(drive.reading(), Reading::Frequency { hertz } if (hertz - 100.).abs() < 1e-8));
+    for device in [&first, &second] {
+        assert!(
+            matches!(device.reading(), Reading::Frequency { hertz } if (hertz - 50.).abs() < 1e-8)
+        );
+    }
+    first.set_hold(true);
+    second.configure(AC);
+    second.reset();
+    value(second.update(&frames)?, std::f64::consts::FRAC_1_SQRT_2);
+    assert!(first.is_held());
+    assert!(!second.is_held());
+    Ok(())
+}
+
+#[test]
+fn constant_and_undersampled_voltage_have_no_frequency() -> Result<(), String> {
+    let mut probe = meter(1, "a", "b")?;
+    probe.configure(Settings {
+        mode: Mode::Frequency,
+        ideal: true,
+    });
+    assert!(probe.input_load().is_none());
+    for values in [[3.; 8], [1., -1., 1., -1., 1., -1., 1., -1.]] {
+        probe.reset();
+        let mut clock = Clock::new(CIRCUIT);
+        let frames = (0_u64..)
+            .zip(values)
+            .map(|(i, v)| clock.capture(i, [(probe.connection(), Sample::Volts(v))]))
+            .collect::<Result<Vec<_>, _>>()?;
+        assert_eq!(probe.update(&frames)?, Reading::Waiting);
+        assert!(probe.control_statistics(QuickControl::Cycle).is_err());
+    }
+    Ok(())
 }
 
 fn divider() -> Netlist {
@@ -199,6 +345,7 @@ fn disconnected_leads_are_distinct_from_zero_and_never_load_the_circuit() -> Res
         device.set_hold(true);
         assert!(device.input_load().is_none());
         assert_eq!(device.update(&[])?, Reading::Open);
+        assert!(device.control_statistics(QuickControl::Cycle).is_err());
         assert!(!device.is_held());
     }
     assert!(Meter::new(CIRCUIT.connect(channel(1), Port::Branch("V1".into()))?).is_err());

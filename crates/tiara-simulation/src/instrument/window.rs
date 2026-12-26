@@ -7,6 +7,18 @@ pub enum Quantity {
     Amperes,
 }
 
+impl Quantity {
+    pub(super) fn read(self, frame: &Frame, channel: ChannelId) -> Result<f64, String> {
+        match (self, frame.sample(channel)) {
+            (Self::Volts, Some(Sample::Volts(v))) => Ok(v),
+            (Self::Volts, Some(Sample::Terminal(pair))) => Ok(pair.volts),
+            (Self::Amperes, Some(Sample::Amperes(i))) => Ok(i),
+            (Self::Volts, _) => Err("Missing voltage on this channel".into()),
+            (Self::Amperes, _) => Err("Missing series current on this channel".into()),
+        }
+    }
+}
+
 /// Statistics for one channel over equally spaced simulation ticks.
 #[derive(Debug, Clone, Copy)]
 pub struct SampleWindow {
@@ -73,13 +85,7 @@ pub fn sample_window(
             step = Some(dt);
         }
         last_ps = frame.at_ps();
-        let value = match (quantity, frame.sample(channel)) {
-            (Quantity::Volts, Some(Sample::Volts(v))) => v,
-            (Quantity::Volts, Some(Sample::Terminal(pair))) => pair.volts,
-            (Quantity::Amperes, Some(Sample::Amperes(i))) => i,
-            (Quantity::Volts, _) => return Err("Missing voltage on this channel".into()),
-            (Quantity::Amperes, _) => return Err("Missing series current on this channel".into()),
-        };
+        let value = quantity.read(frame, channel)?;
         // Welford's recurrence avoids subtracting two nearly equal squares
         // when a small AC signal rides on a large DC offset.
         count += 1.0;

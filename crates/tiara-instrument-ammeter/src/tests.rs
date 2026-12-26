@@ -9,6 +9,80 @@ use tiara_simulation::{
 };
 
 const CIRCUIT: CircuitId = CircuitId(7);
+
+#[test]
+fn recording_counts_complete_conversions_and_pauses_only_this_meter() -> Result<(), String> {
+    use tiara_simulation::instrument::Statistic;
+    let mut first = Meter::new(connection(1, "Va")?)?;
+    let mut other = Meter::new(connection(2, "Vb")?)?;
+    let mut clock = Clock::new(CIRCUIT);
+    assert!(first.control_statistics(QuickControl::Cycle).is_err());
+    for (tick, signed) in [(0, -4.), (1, 7.), (2, 200.), (3, -6.)] {
+        let frames = [clock.capture(
+            tick,
+            [
+                (first.connection(), Sample::Amperes(signed)),
+                (other.connection(), Sample::Amperes(-signed)),
+            ],
+        )?];
+        first.update(&frames)?;
+        other.update(&frames)?;
+        if tick == 0 {
+            first.control_statistics(QuickControl::Cycle)?;
+            other.control_statistics(QuickControl::Cycle)?;
+        }
+        if tick == 1 {
+            first.set_hold(true);
+        }
+        if tick == 2 {
+            first.set_hold(false);
+        }
+    }
+    let record = first.statistics().ok_or("Missing recording")?;
+    assert_eq!(record.selected, Statistic::Maximum);
+    assert_eq!(record.count, 3);
+    assert!((record.minimum + 6.).abs() < 1e-10);
+    assert!((record.maximum - 7.).abs() < 1e-10);
+    assert!((record.average + 1.).abs() < 1e-10);
+    assert!(first.update(&[]).is_err());
+    assert_eq!(first.statistics(), Some(record));
+    for expected in [
+        Statistic::Minimum,
+        Statistic::Average,
+        Statistic::Present,
+        Statistic::Maximum,
+    ] {
+        first.control_statistics(QuickControl::Cycle)?;
+        assert_eq!(
+            first.statistics().map(|s| (s.selected, s.count)),
+            Some((expected, 3))
+        );
+    }
+    first.configure(AC);
+    assert!(first.statistics().is_none());
+    for step in [4, 8] {
+        let window = (step..step + 4)
+            .map(|i| {
+                clock.capture(
+                    i,
+                    [(
+                        first.connection(),
+                        Sample::Amperes(if i % 2 == 0 { -2. } else { 2. }),
+                    )],
+                )
+            })
+            .collect::<Result<Vec<_>, _>>()?;
+        first.update(&window)?;
+        if step == 4 {
+            first.control_statistics(QuickControl::Cycle)?;
+        }
+    }
+    assert_eq!(first.statistics().map(|s| s.count), Some(2));
+    first.control_statistics(QuickControl::Clear)?;
+    assert!(first.statistics().is_none());
+    assert_eq!(other.statistics().map(|s| s.count), Some(4));
+    Ok(())
+}
 const AC: Settings = Settings { mode: Mode::AcRms };
 
 fn connection(instance: u64, branch: &str) -> Result<Connection, String> {
@@ -104,9 +178,108 @@ fn offset_sine_matches_ac_phasor_and_transient_rms() -> Result<(), String> {
     let point = NodalPoint::new(CIRCUIT, &voltages.columns, &voltages.rows, &currents)?;
     let tick = 10_000_000_000;
     check(meter.update_point(tick, &point)?, expected);
+    meter.configure(Settings {
+        mode: Mode::TotalRms,
+    });
+    assert!(
+        meter
+            .update_point(tick + 1, &point)
+            .is_err_and(|e| e.contains("DC offset"))
+    );
+    meter.configure(AC);
     assert!(meter.update_point(tick, &point).is_err());
     meter.configure(Settings::default());
     assert!(meter.update_point(tick + 1, &point).is_err());
+    Ok(())
+}
+
+#[test]
+fn total_current_rms_includes_bias_and_preserves_ac_only_profiles() -> Result<(), String> {
+    let probe = connection(1, "Vsense")?;
+    let mut device = Meter::new(probe.clone())?;
+    let mut clock = Clock::new(CIRCUIT);
+    let total = Settings {
+        mode: Mode::TotalRms,
+    };
+    let legacy: Settings =
+        serde_json::from_str(r#"{"mode":"acRms","range":"a6"}"#).map_err(|why| why.to_string())?;
+    assert_eq!(legacy, AC);
+    for sign in [1., -1.] {
+        let frames = (0_u32..128)
+            .map(|i| {
+                let phase = std::f64::consts::TAU * f64::from(i) / 128.;
+                let amperes = (4. * std::f64::consts::SQRT_2).mul_add(phase.sin(), 3.);
+                clock.capture(u64::from(i), [(&probe, Sample::Amperes(sign * amperes))])
+            })
+            .collect::<Result<Vec<_>, _>>()?;
+        for (settings, expected) in [(Settings::default(), sign * 3.), (legacy, 4.), (total, 5.)] {
+            device.reset();
+            device.configure(settings);
+            check(device.update(&frames)?, expected);
+        }
+        device.set_hold(true);
+        let constant = [128_u64, 129]
+            .map(|i| clock.capture(i, [(&probe, Sample::Amperes(-2.))]))
+            .into_iter()
+            .collect::<Result<Vec<_>, _>>()?;
+        check(device.update(&constant)?, 5.);
+        device.set_hold(false);
+        check(device.reading(), 2.);
+        clock = Clock::new(CIRCUIT);
+    }
+    Ok(())
+}
+
+#[test]
+fn current_counter_uses_real_branch_crossings_and_keeps_each_hold_local() -> Result<(), String> {
+    let left = connection(1, "Va")?;
+    let right = connection(2, "Vb")?;
+    let mut a = Meter::new(left.clone())?;
+    let mut b = Meter::new(right.clone())?;
+    let frequency = Settings {
+        mode: Mode::Frequency,
+    };
+    a.configure(frequency);
+    b.configure(frequency);
+    let mut clock = Clock::new(CIRCUIT);
+    for window in 0..5_u32 {
+        let frames = (window * 128..(window + 1) * 128)
+            .map(|i| {
+                let x = std::f64::consts::TAU * f64::from(i) / 128.;
+                let y = if window < 2 { x.sin() } else { (2. * x).sin() };
+                let bias = if window < 2 { 2. } else { 0. };
+                clock.capture(
+                    u64::from(i) * 156_250_000,
+                    [
+                        (&left, Sample::Amperes(y)),
+                        (&right, Sample::Amperes(x.sin() + bias)),
+                    ],
+                )
+            })
+            .collect::<Result<Vec<_>, _>>()?;
+        let first = a.update(&frames)?;
+        let second = b.update(&frames)?;
+        if window == 0 {
+            assert_eq!(first, Reading::Waiting);
+        }
+        if window < 2 {
+            assert_eq!(second, Reading::Waiting);
+        }
+        if window >= 1 {
+            assert!(matches!(first, Reading::Frequency { hertz } if (hertz - 50.).abs() < 1e-8));
+            a.set_hold(true);
+        }
+        if window == 4 {
+            assert!(matches!(second, Reading::Frequency { hertz } if (hertz - 50.).abs() < 1e-8));
+            a.set_hold(false);
+            assert!(
+                matches!(a.reading(), Reading::Frequency { hertz } if (hertz - 100.).abs() < 1e-8)
+            );
+            a.configure(AC);
+            a.reset();
+            check(a.update(&frames)?, std::f64::consts::FRAC_1_SQRT_2);
+        }
+    }
     Ok(())
 }
 

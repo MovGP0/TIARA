@@ -28,6 +28,8 @@ pub use point::{
 };
 mod window;
 pub use window::{Quantity, SampleWindow, sample_window};
+mod quick;
+pub use quick::{FrequencyCounter, QuickControl, QuickStatistics, Statistic};
 
 /// One full cycle of the slowest undamped sine. Other waveforms use a
 /// fixed 1 ms observation window. Exclude the repeated endpoint.

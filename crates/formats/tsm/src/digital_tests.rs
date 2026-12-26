@@ -712,6 +712,32 @@ fn tsm_24_preserves_both_alternate_indicator_options_and_symbol_class() -> TestR
 }
 
 #[test]
+fn tsm_37_retains_the_0661_indicator_display_setting() -> TestResult {
+    for option in [false, true] {
+        let mut record = signals()?;
+        record["circuit"]["native_classes"][2][1] = json!(0x0661);
+        record["digitalModels"][2]["class"] = json!(0x0661);
+        record["digitalModels"][2]["model"] =
+            json!({"type":"logicIndicatorDisplay","data":{"option":option,"display":2}});
+        record["version"] = json!(37);
+        let imported = Tsm.import(&serde_json::to_vec(&record)?)?;
+        let saved: Value = serde_json::from_slice(&export(imported.circuit)?)?;
+        assert_eq!(saved["version"], 37);
+        assert_eq!(saved["digitalModels"][2], record["digitalModels"][2]);
+        let mut bad = record.clone();
+        bad["version"] = json!(36);
+        assert!(Tsm.import(&serde_json::to_vec(&bad)?).is_err());
+        bad = record.clone();
+        bad["digitalModels"][2]["model"]["data"]["display"] = json!(3);
+        assert!(Tsm.import(&serde_json::to_vec(&bad)?).is_err());
+        record["circuit"]["native_classes"][2][1] = json!(0x0662);
+        record["digitalModels"][2]["class"] = json!(0x0662);
+        assert!(Tsm.import(&serde_json::to_vec(&record)?).is_err());
+    }
+    Ok(())
+}
+
+#[test]
 fn tsm_25_preserves_switch_state_and_voltages_and_never_guesses_old_states() -> TestResult {
     for (name, high) in [("gates.tsc", true), ("indicators.tsc", false)] {
         let path = Path::new(env!("TIARA_TEST_FIXTURES"))

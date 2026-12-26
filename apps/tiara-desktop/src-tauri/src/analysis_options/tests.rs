@@ -58,14 +58,160 @@ fn advanced(state: &mut AnalysisOptionsState, parent: &str) -> AdvancedOptionsIn
 }
 
 #[test]
+fn arduino_validation_and_runtime_tool_lookup_wait_for_parent_acceptance() {
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path();
+    let mut state = AnalysisOptionsState::default();
+    let parent = open(&mut state);
+    let child = advanced(&mut state, &parent.session);
+    let request = state
+        .prepare_folder(&child.session, Folder::Arduino)
+        .unwrap();
+    let reply = state
+        .finish_atmel_folder(request, Some(root.to_owned()), false)
+        .unwrap();
+    let invalid = reply.info.unwrap().advanced.unwrap();
+    assert!(invalid.error.unwrap().contains("Arduino AVR"));
+    assert_eq!(invalid.options.arduino_path, child.options.arduino_path);
+    let arduino = root.join("hardware/tools/avr/bin");
+    let studio = root.join(
+        tiara_core::avr_toolchain::TOOLCHAIN_PATH
+            .split('\\')
+            .collect::<std::path::PathBuf>(),
+    );
+    for bin in [&arduino, &studio] {
+        std::fs::create_dir_all(bin).unwrap();
+        for tool in tiara_core::avr_toolchain::TOOLS {
+            std::fs::write(bin.join(tool), []).unwrap();
+        }
+    }
+    for folder in [Folder::Arduino, Folder::Atmel] {
+        let request = state.prepare_folder(&child.session, folder).unwrap();
+        state
+            .finish_atmel_folder(request, Some(root.to_owned()), false)
+            .unwrap();
+    }
+    state
+        .handle(
+            AnalysisOptionsAction::AdvancedAccept {
+                session: child.session,
+                libraries: String::new(),
+                subdivision: "1".into(),
+            },
+            false,
+        )
+        .unwrap();
+    assert!(state.arduino_bin().is_err() && state.atmel_bin().is_err());
+    assert!(accept(&mut state, &parent.session, "50").committed);
+    assert_eq!(state.arduino_bin().unwrap(), arduino);
+    assert_eq!(state.atmel_bin().unwrap(), studio);
+    std::fs::remove_file(studio.join("avr-size.exe")).unwrap();
+    assert!(state.atmel_bin().unwrap_err().contains("avr-size.exe"));
+}
+
+#[test]
+fn hdl_manager_rebuild_and_cancel_keep_library_ownership_at_each_level() {
+    let temp = tempfile::tempdir().unwrap();
+    let source = temp.path().join("counter.vhd");
+    std::fs::write(&source, "entity counter is end counter;").unwrap();
+    let mut state = AnalysisOptionsState::default();
+    state.stored.advanced.library_search_list = "work".into();
+    let parent = open(&mut state);
+    let child = advanced(&mut state, &parent.session);
+    let manage = |state: &mut AnalysisOptionsState, libraries: &str| {
+        let start = AnalysisOptionsAction::ManageLibraries {
+            session: child.session.clone(),
+            libraries: libraries.into(),
+        };
+        state
+            .handle(start, false)
+            .unwrap()
+            .info
+            .unwrap()
+            .advanced
+            .unwrap()
+            .manager
+            .unwrap()
+    };
+    let manager = manage(&mut state, "work");
+    let id = &manager.session;
+    let request = state.prepare_folder(id, Folder::Library).unwrap();
+    assert!(state.library_action(id, LibraryAction::Cancel).is_err());
+    state
+        .finish_atmel_folder(request, Some(temp.path().to_owned()), false)
+        .unwrap();
+    let rebuild = |state: &mut AnalysisOptionsState| {
+        state.library_action(id, LibraryAction::Rebuild).unwrap();
+        state
+            .manager_mut(id)
+            .unwrap()
+            .manager
+            .as_ref()
+            .unwrap()
+            .info()
+    };
+    let result = rebuild(&mut state);
+    assert_eq!(result.paths.len(), 2);
+    assert!(result.error.is_none());
+    assert!(result.output[0].contains("entity counter"));
+    std::fs::write(&source, "entity missing_end is").unwrap();
+    assert!(rebuild(&mut state).error.unwrap().contains("incomplete"));
+    state.library_action(id, LibraryAction::Remove).unwrap();
+    assert!(source.exists());
+    state.library_action(id, LibraryAction::Remove).unwrap();
+    state.library_action(id, LibraryAction::Cancel).unwrap();
+    assert!(state.library_action(id, LibraryAction::Remove).is_err());
+    assert_eq!(
+        state
+            .child_mut(&child.session)
+            .unwrap()
+            .dialog
+            .working()
+            .library_search_list,
+        "work"
+    );
+    let next = manage(&mut state, "work;common");
+    state
+        .library_action(&next.session, LibraryAction::Accept)
+        .unwrap();
+    let staged = state
+        .child_mut(&child.session)
+        .unwrap()
+        .dialog
+        .working()
+        .library_search_list
+        .clone();
+    assert_eq!(staged, "work;common");
+    state
+        .handle(
+            AnalysisOptionsAction::AdvancedAccept {
+                session: child.session,
+                libraries: staged,
+                subdivision: "1".into(),
+            },
+            false,
+        )
+        .unwrap();
+    state
+        .handle(
+            AnalysisOptionsAction::Cancel {
+                session: parent.session,
+            },
+            false,
+        )
+        .unwrap();
+    assert_eq!(state.stored.advanced.library_search_list, "work");
+}
+
+#[test]
 fn atmel_folder_picker_cancel_keeps_the_path_and_releases_the_child() {
     let mut state = AnalysisOptionsState::default();
     state.stored.advanced.atmel_studio_path = "old studio".into();
     let parent = open(&mut state);
     let child = advanced(&mut state, &parent.session);
-    let request = state.prepare_atmel_folder(&child.session).unwrap();
+    let request = state.prepare_folder(&child.session, Folder::Atmel).unwrap();
     assert_eq!(request.initial, std::path::Path::new("old studio"));
-    assert!(state.prepare_atmel_folder(&child.session).is_err());
+    assert!(state.prepare_folder(&child.session, Folder::Atmel).is_err());
     for action in [
         AnalysisOptionsAction::AdvancedCancel {
             session: child.session.clone(),
@@ -108,7 +254,7 @@ fn atmel_folder_selection_is_saved_only_after_child_and_parent_accept() {
             let mut state = AnalysisOptionsState::default();
             let parent = open(&mut state);
             let child = advanced(&mut state, &parent.session);
-            let request = state.prepare_atmel_folder(&child.session).unwrap();
+            let request = state.prepare_folder(&child.session, Folder::Atmel).unwrap();
             // No existence test: main's folder handler does not validate the installation.
             let path = std::path::PathBuf::from("unverified studio folder with spaces");
             let reply = state
@@ -179,7 +325,7 @@ fn atmel_folder_late_results_cannot_change_a_replacement_dialog() {
     let mut state = AnalysisOptionsState::default();
     let parent = open(&mut state);
     let child = advanced(&mut state, &parent.session);
-    let request = state.prepare_atmel_folder(&child.session).unwrap();
+    let request = state.prepare_folder(&child.session, Folder::Atmel).unwrap();
     let replacement = open(&mut state);
     let current = advanced(&mut state, &replacement.session);
     assert!(
@@ -187,8 +333,10 @@ fn atmel_folder_late_results_cannot_change_a_replacement_dialog() {
             .finish_atmel_folder(request, Some("late path".into()), false)
             .is_err()
     );
-    assert!(state.prepare_atmel_folder(&child.session).is_err());
-    let request = state.prepare_atmel_folder(&current.session).unwrap();
+    assert!(state.prepare_folder(&child.session, Folder::Atmel).is_err());
+    let request = state
+        .prepare_folder(&current.session, Folder::Atmel)
+        .unwrap();
     let reply = state.finish_atmel_folder(request, None, false).unwrap();
     assert_eq!(
         reply.info.unwrap().advanced.unwrap().options,
@@ -200,6 +348,7 @@ fn atmel_folder_late_results_cannot_change_a_replacement_dialog() {
 #[test]
 fn staging_and_cancel_do_not_write_preferences_or_apply_rules() {
     let mut state = AnalysisOptionsState::default();
+    let integration = state.transient_integration().unwrap();
     let initial = state.stored.clone();
     let info = open(&mut state);
     assert_eq!(info.pages.len(), 5);
@@ -241,6 +390,7 @@ fn staging_and_cancel_do_not_write_preferences_or_apply_rules() {
     assert_eq!(state.numeric_precision(), DEFAULT_NUMERIC_PRECISION);
     assert!(state.effects.is_empty());
     assert!(state.help_context(&info.session).is_err());
+    assert_eq!(state.transient_integration().unwrap(), integration);
 }
 
 #[test]
@@ -781,6 +931,13 @@ fn accepted_options_survive_the_application_settings_file_round_trip() {
     assert_eq!(reopened.numeric_precision(), 0);
     assert_eq!(reopened.stored, state.stored);
     assert_eq!(reopened.stored.options.transient.integration_order, 4);
+    assert_eq!(
+        reopened.transient_integration().unwrap(),
+        tiara_circuit::schematic_file::TransientIntegration {
+            method: tiara_circuit::schematic_file::TransientIntegrationMethod::Gear,
+            order: 4,
+        }
+    );
     assert!((reopened.stored.options.digital.glitch_control_percent - 25.0).abs() < f64::EPSILON);
     let circuit = path.with_extension("tsm");
     assert!(!circuit.exists());

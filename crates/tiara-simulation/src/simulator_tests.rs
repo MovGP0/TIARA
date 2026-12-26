@@ -548,6 +548,166 @@ fn external_transient_names_unverified_initial_conditions() {
 }
 
 #[test]
+fn external_integration_maps_each_supported_order_and_checks_a_loaded_rc() {
+    use tiara_circuit::schematic_file::{
+        TransientIntegration,
+        TransientIntegrationMethod::{Gear, Trapezoidal},
+    };
+    let circuit = Netlist {
+        title: "RC with a delayed negative step".into(),
+        lines: [
+            "V1 1 0 DC 3 AC 0 TIARA_STEP(200u 3 1)",
+            "R1 1 2 1k",
+            "C1 2 0 1u",
+            ".OPTIONS METHOD=TRAP",
+        ]
+        .map(str::to_owned)
+        .into(),
+        ..Netlist::default()
+    };
+    assert_eq!(super::external_integration(&circuit).unwrap(), None);
+    for (method, order, flag) in [
+        (Gear, 1, "euler"),
+        (Trapezoidal, 1, "euler"),
+        (Gear, 2, "gear"),
+        (Trapezoidal, 2, "trap"),
+    ] {
+        let deck = circuit.clone().asking_for(Analysis::TransientConfigured {
+            step: "100u".into(),
+            stop: "1m".into(),
+            start: "0".into(),
+            max_step: Some("2u".into()),
+            initial_state: TransientInitialState::OperatingPoint,
+            integration: Some(TransientIntegration { method, order }),
+        });
+        assert_eq!(super::external_integration(&deck).unwrap(), Some(flag));
+        let Some(simulator) = Simulator::found() else {
+            continue;
+        };
+        simulator.check(&deck).unwrap();
+        let table = simulator.run(&deck).unwrap();
+        let input = table.column("V(1)").unwrap();
+        let output = table.column("V(2)").unwrap();
+        assert_eq!(table.rows.len(), 11);
+        for (index, row) in table.rows.iter().enumerate() {
+            let level = if index < 2 { 3.0 } else { 1.0 };
+            let elapsed = (row[0] - 200e-6).max(0.0);
+            let expected = 2.0_f64.mul_add((-elapsed / (1e3 * 1e-6)).exp(), 1.0);
+            assert!((input[index] - level).abs() < 1e-9, "{flag}: {row:?}");
+            assert!(
+                (output[index] - expected).abs() < 0.002,
+                "{flag}: {row:?} vs {expected}"
+            );
+            if index == 2 {
+                assert!((output[index] - 3.0).abs() < 1e-7, "{flag}: {row:?}");
+            }
+        }
+    }
+}
+
+fn external_waveforms() -> Netlist {
+    Netlist {
+        title: "Signed generators".into(),
+        lines: [
+            "I1 0 1 DC 1m AC 0 TIARA_PULSE(2m 1m -3m)",
+            "R1 1 0 1k",
+            "V2 2 0 DC 3 AC 0 TIARA_TRAPEZOID(1m 3 7 -1 1m 1m 1m 1m 1m 1m)",
+            "R2 2 0 2k",
+            "V3 3 0 DC 2 AC 0 TIARA_TRAPEZOID(1m 2 -2 5 0 2m 0 0 1m 0)",
+            "R3 3 0 4k",
+        ]
+        .map(str::to_owned)
+        .into(),
+        asking: Some(Analysis::TransientConfigured {
+            step: "500u".into(),
+            stop: "10m".into(),
+            start: "0".into(),
+            max_step: Some("50u".into()),
+            initial_state: TransientInitialState::OperatingPoint,
+            integration: None,
+        }),
+        ..Netlist::default()
+    }
+}
+
+#[test]
+fn external_waveform_cards_keep_dc_and_exact_duplicate_knots_without_mutating_the_deck() {
+    let deck = external_waveforms();
+    let files = super::write_beside_nothing(&deck).unwrap();
+    let text = std::fs::read_to_string(&files.circuit).unwrap();
+    assert!(!text.contains("TIARA_"));
+    assert!(text.contains("I1 0 1 DC 1e-3 AC 0e0 0e0 PWL(0 1e-3 0e0 -3e-3 2e-3 -3e-3 2e-3 1e-3"));
+    assert!(text.contains("1e-3 2e0 1e-3 -2e0"));
+    assert!(text.contains("4e-3 5e0 4e-3 -2e0"));
+    assert!(deck.lines[0].contains("TIARA_PULSE"));
+}
+
+#[test]
+fn external_edges_refuse_unverified_observations_and_nonlinear_storage_by_name() {
+    let simulator = Simulator {
+        program: "no-engine-required".into(),
+    };
+    let mut deck = external_waveforms();
+    deck.lines.push("D1 1 0 DM".into());
+    for (sample, reason) in [(1e-3, "D1"), (-3e-3, "incoming level")] {
+        let mut table = super::Table {
+            columns: vec!["time".into(), "I(I1)".into()],
+            rows: vec![vec![0.0, sample]],
+        };
+        let error = super::waveform::publish_edges(&simulator, &deck, &mut table)
+            .unwrap_err()
+            .to_string();
+        assert!(
+            error.starts_with("I1:") && error.contains(reason),
+            "{error}"
+        );
+    }
+}
+
+#[test]
+fn installed_external_waveforms_preserve_signed_plateaus_ramps_and_repeated_edges() {
+    let Some(simulator) = Simulator::found() else {
+        return;
+    };
+    let deck = external_waveforms();
+    simulator.check(&deck).unwrap();
+    let result = simulator.run(&deck).unwrap();
+    let pulse = result.column("V(1)").unwrap();
+    let ramp = result.column("V(2)").unwrap();
+    let square = result.column("V(3)").unwrap();
+    let current = result.column("I(V2)").unwrap();
+    assert_eq!(result.rows.len(), 21);
+    for (index, row) in result.rows.iter().enumerate() {
+        let amps: f64 = if (1..4).contains(&index) { -3e-3 } else { 1e-3 };
+        let rectangle = if index < 2 {
+            2.0
+        } else if (index - 2) % 6 < 4 {
+            -2.0
+        } else {
+            5.0
+        };
+        let triangle = if index < 2 {
+            3.0
+        } else {
+            let phase = i32::try_from((index - 2) % 12).unwrap();
+            let side = if phase < 6 { 1.0 } else { -1.0 };
+            let ticks = phase % 6;
+            f64::from(ticks.min(6 - ticks).min(2)).mul_add(side * 2.0, 3.0)
+        };
+        assert!(
+            amps.mul_add(-1e3, pulse[index]).abs() < 1e-9,
+            "pulse: {row:?}"
+        );
+        assert!((square[index] - rectangle).abs() < 1e-9, "square: {row:?}");
+        assert!((ramp[index] - triangle).abs() < 1e-9, "ramp: {row:?}");
+        assert!(
+            (current[index] + triangle / 2e3).abs() < 1e-10,
+            "current: {row:?}"
+        );
+    }
+}
+
+#[test]
 fn external_simulator_refuses_an_explicit_unmapped_transient_choice() {
     use tiara_circuit::schematic_file::{TransientIntegration, TransientIntegrationMethod};
 
@@ -562,13 +722,13 @@ fn external_simulator_refuses_an_explicit_unmapped_transient_choice() {
         initial_state: TransientInitialState::OperatingPoint,
         integration: Some(TransientIntegration {
             method: TransientIntegrationMethod::Gear,
-            order: 1,
+            order: 3,
         }),
     });
     assert_eq!(
         simulator.run(&netlist),
         Err(Error::Refused(
-            "Gear integration order 1 has no verified external simulator mapping.".into()
+            "Gear integration order 3 has no verified external simulator mapping.".into()
         ))
     );
 }

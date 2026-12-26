@@ -167,6 +167,12 @@ pub enum Device {
         volts: f64,
     },
     LogicIndicator,
+    /// Revision 44 of 0661 has a separate display property before
+    /// the ground reference. Keep its code without assigning a color.
+    LogicIndicatorDisplay {
+        option: bool,
+        display: u8,
+    },
     /// The second symbol stores an option bit. Both settings sample
     /// the same terminal. Preserve it without inferring a display mode.
     LogicIndicator2 {
@@ -511,6 +517,14 @@ pub(super) fn decode(record: &NativeRecord) -> Result<Device, &'static str> {
     }
     let (data, reference) = source_data(record, start)?;
     if matches!(record.tag, LOGIC_INDICATOR | LOGIC_INDICATOR_2) {
+        if let (LOGIC_INDICATOR, 0x44, [option @ (0 | 1), 0, 0, 0, 2]) =
+            (record.tag, record.version, data)
+        {
+            return Ok(Device::LogicIndicatorDisplay {
+                option: *option != 0,
+                display: 2,
+            });
+        }
         let [option @ (0 | 1), 0, 0, 0, 0] = data else {
             return Err("unsupported logic indicator properties");
         };
@@ -734,7 +748,11 @@ pub(crate) fn validate_for(tag: u16, device: &Device) -> Result<(), &'static str
         {
             Ok(())
         }
-        Device::LogicIndicator if tag == LOGIC_INDICATOR => Ok(()),
+        Device::LogicIndicator | Device::LogicIndicatorDisplay { display: 2, .. }
+            if tag == LOGIC_INDICATOR =>
+        {
+            Ok(())
+        }
         Device::LogicIndicator2 { .. } if tag == LOGIC_INDICATOR_2 => Ok(()),
         _ => Err("Digital model does not match the native component class."),
     }
@@ -2504,6 +2522,36 @@ mod tests {
                 bad.version = 0x43;
                 assert!(super::decode(&bad).is_err());
             }
+        }
+    }
+
+    #[test]
+    fn indicator_display_code_precedes_the_ground_suffix_only_in_revision_44() {
+        for option in [false, true] {
+            let mut data = empty_header(0x44);
+            data.extend([u8::from(option), 0, 0, 0, 2, 0, 1, 0]);
+            let mut record = schematic_file::NativeRecord {
+                tag: super::LOGIC_INDICATOR,
+                version: 0x44,
+                data,
+            };
+            assert_eq!(
+                super::decode(&record),
+                Ok(Device::LogicIndicatorDisplay { option, display: 2 })
+            );
+            let at = data_start(&record).unwrap();
+            for i in [0, 1, 2, 3, 4, 5, 6, 7] {
+                let mut bad = record.clone();
+                bad.data[at + i] = 3;
+                assert!(super::decode(&bad).is_err());
+            }
+            record.tag = super::LOGIC_INDICATOR_2;
+            assert!(super::decode(&record).is_err());
+            record.tag = super::LOGIC_INDICATOR;
+            record.version = 0x42;
+            record.data = empty_header(0x42);
+            record.data.extend([u8::from(option), 0, 0, 0, 2, 0, 1, 0]);
+            assert!(super::decode(&record).is_err());
         }
     }
 

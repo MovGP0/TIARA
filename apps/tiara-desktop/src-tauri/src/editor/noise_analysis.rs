@@ -40,10 +40,10 @@ pub(in crate::editor) struct ComputedNoise {
 
 impl Editor {
     /// # Errors
-    /// Refuses native files whose analysis settings and simulation cannot be used yet.
+    /// Validates native model and source selection before opening the dialog.
     pub fn open_noise_analysis(&mut self) -> Result<NoiseDialog, String> {
         if self.native_file {
-            return Err("Native circuit solving remains disabled in this draft".into());
+            tiara_circuit::spice_netlist::noise_deck(self.sheet.document())?;
         }
         let session = format!("noise-{}", NEXT_SESSION.fetch_add(1, Ordering::Relaxed));
         self.noise_session = Some(NoiseSession {

@@ -1,0 +1,177 @@
+//! Explicit model selectors and series-injection AC measurements.
+
+use super::{
+    AcSweep, AcTransferSettings, AnalysisRequest, Document, Editor, NativeTransferRun, Netlist,
+    Plan, PreparedAnalysis, TransientSettings, VoltageOutput, ac_solver, expression, spice_netlist,
+};
+use tiara_circuit::schematic_document::NoteKind;
+
+const PROBE: &str = "Show Loop Gain output only requires a loop-gain probe. Connect a single AC voltage source in series between the feedback Input and the return Output, both measured to ground.";
+
+impl Editor {
+    // FUN_00F07E10 and FUN_00F5D4A0 write these individual choices once
+    // the editors parse, before comparing the two endpoints. Neither a
+    // rejected range nor Repeat should copy all the other fields back.
+    pub(super) fn collect_model_options(&mut self, request: &AnalysisRequest) {
+        let parsed =
+            |text: &str| text.len() <= 256 && expression::evaluate(text).is_ok_and(f64::is_finite);
+        match request {
+            AnalysisRequest::Transient { settings }
+                if parsed(&settings.start_display)
+                    && parsed(&settings.end_display)
+                    && spice_netlist::has_transient_model(self.sheet.document()) =>
+            {
+                self.analysis_settings.transient.use_switch_model = settings.use_switch_model;
+            }
+            AnalysisRequest::AcTransfer { settings }
+                if parsed(&settings.start_frequency)
+                    && parsed(&settings.end_frequency)
+                    && settings.points.len() <= 256 =>
+            {
+                self.analysis_settings.ac_transfer.loop_gain_only = settings.loop_gain_only;
+            }
+            _ => {}
+        }
+    }
+
+    pub(super) fn regulator_request(
+        &mut self,
+        request: &AnalysisRequest,
+        selected: Option<&TransientSettings>,
+        from_dialog: bool,
+    ) -> Result<Option<PreparedAnalysis>, String> {
+        let document = self.sheet.document();
+        let prepared = match request {
+            AnalysisRequest::Transient { settings }
+                if !self.native_file
+                    && (settings.use_switch_model
+                        || spice_netlist::has_transient_model(document)) =>
+            {
+                let mut timing = settings.clone();
+                // The selector is applied to macro expansion, not to the solver's time grid.
+                timing.use_switch_model = false;
+                let mut plan = Plan::transient(&timing, document)?;
+                if let Plan::Transient { analysis, .. } = &mut plan {
+                    *analysis = spice_netlist::draft_transient_request(document, analysis.clone())?;
+                }
+                let deck = spice_netlist::transient_model_deck(
+                    document,
+                    "TIARA circuit",
+                    settings.use_switch_model,
+                )?;
+                let prepared = self.capture_plan(plan, "Transient Analysis", deck);
+                if let Some(settings) = selected {
+                    self.analysis_settings.transient.clone_from(settings);
+                }
+                prepared
+            }
+            AnalysisRequest::AcTransfer { settings } if settings.loop_gain_only => {
+                let prepared = self.prepare_loop_gain(settings)?;
+                if self.native_file {
+                    return Ok(Some(prepared));
+                }
+                if from_dialog {
+                    self.retain_draft_analysis_settings(request);
+                }
+                prepared
+            }
+            _ => return Ok(None),
+        };
+        self.remember_analysis_request(request.clone());
+        Ok(Some(prepared))
+    }
+
+    fn prepare_loop_gain(&self, settings: &AcTransferSettings) -> Result<PreparedAnalysis, String> {
+        let mut sweep = settings.clone();
+        sweep.loop_gain_only = false;
+        let document = self.sheet.document();
+        if self.native_file {
+            let mut prepared = self.prepare_native_transfer(&sweep)?;
+            let run = prepared.native_transfer.as_mut().ok_or(PROBE)?;
+            let (input, output) = probes(document, &run.input.node, &run.input.reference)?;
+            run.input = input;
+            run.outputs = vec![output];
+            if let Plan::Ac(_, transfer) = &mut prepared.plan {
+                transfer.loop_gain_only = true;
+            }
+            return Ok(prepared);
+        }
+        let plan = Plan::Ac(AcSweep::Directive(sweep.request()?), settings.clone());
+        // A frequency sweep measures the averaged response even when
+        // the transient dialog most recently selected switching mode.
+        let deck = spice_netlist::transient_model_deck(document, "TIARA circuit", false)?;
+        let (first, second) = series_source(&deck)?;
+        let (input, output) = probes(document, first, second)?;
+        let mut prepared = self.capture_plan(plan, "AC Transfer Characteristic", deck);
+        prepared.native_transfer = Some(NativeTransferRun {
+            input,
+            outputs: vec![output],
+            logarithmic_grid: None,
+            edit: None,
+            stepped: None,
+        });
+        Ok(prepared)
+    }
+}
+
+fn series_source(deck: &Netlist) -> Result<(&str, &str), String> {
+    let (source, _) = ac_solver::single_ac_reference(deck).ok_or(PROBE)?;
+    if !source.starts_with(['V', 'v']) {
+        return Err(PROBE.into());
+    }
+    deck.lines
+        .iter()
+        .find_map(|line| {
+            let mut words = line.split_whitespace();
+            if words.next()? != source {
+                return None;
+            }
+            let terminals = (words.next()?, words.next()?);
+            words
+                .any(|word| word.eq_ignore_ascii_case("AC"))
+                .then_some(terminals)
+        })
+        .ok_or_else(|| PROBE.to_owned())
+}
+
+// DesignSoft's TPS61000 AC example places VAC between the return pin
+// and the feedback Input. Measure the signed voltage ratio at the two
+// pins, never the voltage across VAC or an arbitrarily named trace.
+fn probes(
+    document: &Document,
+    first: &str,
+    second: &str,
+) -> Result<(VoltageOutput, VoltageOutput), String> {
+    let markers = spice_netlist::analysis_marker_nodes(document, NoteKind::Input)?;
+    let [marker] = markers.as_slice() else {
+        return Err(PROBE.into());
+    };
+    if first == second
+        || [first, second].contains(&spice_netlist::GROUND)
+        || marker.reference != spice_netlist::GROUND
+    {
+        return Err(PROBE.into());
+    }
+    let returned = if marker.signal == first {
+        second
+    } else if marker.signal == second {
+        first
+    } else {
+        return Err(PROBE.into());
+    };
+    let outputs = spice_netlist::voltage_outputs(document)?;
+    let mut matching = outputs
+        .into_iter()
+        .filter(|output| output.node == returned && output.reference == marker.reference);
+    let mut output = matching.next().ok_or(PROBE)?;
+    if matching.next().is_some() {
+        return Err("Multiple outputs measure the loop return. Keep one loop-gain probe.".into());
+    }
+    "Loop Gain".clone_into(&mut output.name);
+    let input = VoltageOutput {
+        name: marker.note.text.clone(),
+        node: marker.signal.clone(),
+        reference: marker.reference.clone(),
+    };
+    Ok((input, output))
+}

@@ -94,6 +94,8 @@ fn command_lin_preserves_decimal_endpoints_without_rounding_up_partial_steps() {
     for (spec, first, last) in [
         (".8 .9 .1", 0.8, 0.9),
         (".9 .8 -.1", 0.9, 0.8),
+        ("1n 1u 999n", 1e-9, 1e-6),
+        ("1u 1n -999n", 1e-6, 1e-9),
         ("100.1 100.2 .1", 100.1, 100.2),
     ] {
         let result = grid(&format!("V1 {spec} V2 0 .3 .1")).unwrap();
@@ -107,6 +109,7 @@ fn command_lin_preserves_decimal_endpoints_without_rounding_up_partial_steps() {
     for args in [
         "V1 0 1 1.0000001",
         "V1 0 1p 2p",
+        "V1 1n 1u 999.01n",
         "V1 1e16 10000000000000002 3",
     ] {
         assert!(grid(args).is_err(), "{args}");

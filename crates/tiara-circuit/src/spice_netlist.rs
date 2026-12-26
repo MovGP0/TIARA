@@ -40,7 +40,9 @@ use crate::stock_components::{
 
 #[path = "spice_netlist_macros.rs"]
 mod macros;
-pub use macros::{placed_macro_cards, validate_linked_model};
+pub use macros::{
+    expand_transient_subcircuits, has_transient_model, placed_macro_cards, validate_linked_model,
+};
 #[path = "spice_netlist_markers.rs"]
 mod markers;
 #[path = "spice_netlist_probes.rs"]
@@ -57,7 +59,7 @@ pub(crate) use native::waveform_clause;
 mod transfer;
 pub use transfer::{
     NativeSteppedTransfer, NativeVoltageTransfer, native_stepped_analysis, native_stepped_transfer,
-    native_voltage_transfer,
+    native_voltage_transfer, noise_deck,
 };
 
 /// What SPICE calls ground.
@@ -249,6 +251,33 @@ pub fn of(document: &Document, title: &str) -> Netlist {
     compile(document, title, None, None, None, CompileOptions::default())
 }
 
+/// Apply the active circuit's `TR_Mode` choice to a temporary transient deck.
+/// The saved macro body and its declaration remain unchanged.
+///
+/// # Errors
+/// Rejects selection without an explicit model parameter or invalid model bindings.
+pub fn transient_model_deck(
+    document: &Document,
+    title: &str,
+    switching: bool,
+) -> Result<Netlist, String> {
+    if switching && !has_transient_model(document) {
+        return Err(
+            "Use switch model requires a placed SPICE macro with a binary TR_Mode parameter."
+                .into(),
+        );
+    }
+    let options = CompileOptions {
+        switching: Some(switching),
+        ..CompileOptions::default()
+    };
+    let deck = compile(document, title, None, None, None, options);
+    if !deck.wanting.is_empty() {
+        return Err(deck.wanting.join("\n"));
+    }
+    Ok(deck)
+}
+
 /// Builds the circuit cards for the SPICE editor's validated command batch.
 /// The caller supplies the analysis requests decoded from the editor rows.
 #[must_use]
@@ -275,6 +304,14 @@ pub fn for_spice_command_case(
         globals,
         ..Default::default()
     };
+    if document.native_source().is_some() {
+        return native_command_case(document, title, Analysis::OperatingPoint, None, Some(&case))
+            .unwrap_or_else(|error| Netlist {
+                title: title.to_owned(),
+                wanting: vec![error],
+                ..Netlist::default()
+            });
+    }
     compile(
         document,
         title,
@@ -285,8 +322,51 @@ pub fn for_spice_command_case(
     )
 }
 
+/// Compiles one validated temporary command with the native model and source
+/// settings for this analysis. DC sweeps and noise use the bias deck.
+///
+/// # Errors
+/// Reports an unsupported native representation or unresolved electrical model.
+pub fn native_command_deck(
+    document: &Document,
+    title: &str,
+    analysis: Analysis,
+    source_directory: Option<&Path>,
+) -> Result<Netlist, String> {
+    native_command_case(document, title, analysis, source_directory, None)
+}
+
+fn native_command_case(
+    document: &Document,
+    title: &str,
+    analysis: Analysis,
+    source_directory: Option<&Path>,
+    case: Option<&crate::schematic_file::parameter_steps::Case>,
+) -> Result<Netlist, String> {
+    let settings = crate::schematic_file::spice_command_settings(document)?;
+    let analysis = match analysis {
+        Analysis::Transient { .. } | Analysis::TransientConfigured { .. } => {
+            transient_request_with_max_step(analysis, settings.transient_max_step)?
+        }
+        Analysis::OperatingPoint | Analysis::Ac { .. } => analysis,
+        Analysis::DcSweep { .. } | Analysis::DcNested { .. } => {
+            return Err("Native DC command sweeps require a bias deck.".into());
+        }
+    };
+    compile_native_deck(
+        document,
+        title,
+        analysis,
+        None,
+        settings.shunt_conductance,
+        case,
+        source_directory,
+    )
+}
+
 #[derive(Clone, Copy, Default)]
 struct CompileOptions<'a> {
+    switching: Option<bool>,
     user_catalogue: Option<&'a Path>,
     source_directory: Option<&'a Path>,
     installation: Option<&'a Path>,
@@ -314,6 +394,24 @@ fn bindings_for_case(
     Ok(bindings)
 }
 
+fn skip_non_electrical(
+    document: &Document,
+    part: &Part,
+    nets: &[Net],
+    wanting: &mut Vec<String>,
+) -> bool {
+    if part.hidden || crate::draft_symbols::is_bench_instrument(part) {
+        return true;
+    }
+    if document.is_jumper(part) || crate::library_symbol::power_marker(part) {
+        if let Err(reason) = netlist::validate_jumper(part, nets) {
+            wanting.push(reason);
+        }
+        return true;
+    }
+    false
+}
+
 fn compile(
     document: &Document,
     title: &str,
@@ -337,8 +435,7 @@ fn compile(
     let numbers = number_the_nodes(document, &nets);
 
     let mut lines = Vec::new();
-    let mut wanting = missing_supply_messages(document, &nets);
-    wanting.extend(document.virtual_connection_errors());
+    let mut wanting = connection_errors(document, &nets, options.editor_supplies_directives);
     let environment = native::Environment {
         excitation: transfer_input.map_or(
             native::Excitation::Saved(analysis.as_ref()),
@@ -350,23 +447,22 @@ fn compile(
     };
     let mut names = draft_references(document);
     let mut instances = Vec::new();
-    if !options.editor_supplies_directives && document.has_spice_command_data() {
-        wanting.push(crate::spice_commands::PROCESSING_UNSUPPORTED.to_owned());
-    }
 
     let mut models = catalogue::Models::at(options.installation, options.user_catalogue);
     for part in document.parts() {
-        if part.hidden || crate::draft_symbols::is_bench_instrument(part) {
-            continue;
-        }
-        if document.is_jumper(part) || crate::library_symbol::power_marker(part) {
-            if let Err(reason) = netlist::validate_jumper(part, &nets) {
-                wanting.push(reason);
-            }
+        if skip_non_electrical(document, part, &nets, &mut wanting) {
             continue;
         }
         if part.kind == "Macro" || document.macro_body(part.id).is_some() {
-            match macros::expand(document, part, &nets, &numbers, &bindings, &mut names) {
+            match macros::expand(
+                document,
+                part,
+                &nets,
+                &numbers,
+                &bindings,
+                &mut names,
+                options.switching,
+            ) {
                 Ok(cards) => instances.extend(cards),
                 Err(why) => wanting.push(format!("{}: {why}", part.label)),
             }
@@ -419,6 +515,7 @@ fn compile(
     }
     // Keep source current ordinals stable for sheet instruments.
     lines.extend(instances);
+    draft_shunt(document, &mut lines, &mut wanting);
     let catalogue = models.prepend_includes(&mut lines);
 
     Netlist {
@@ -428,6 +525,30 @@ fn compile(
         wanting,
         asking: analysis,
     }
+}
+
+fn draft_shunt(document: &Document, lines: &mut Vec<String>, wanting: &mut Vec<String>) {
+    if let Some(parameters) = &document.draft_analysis_parameters {
+        let shunt = parameters.shunt_conductance();
+        if !(0.0..=1000.0).contains(&shunt) {
+            wanting.push(format!("Saved Shunt conductance is not valid ({shunt} S)."));
+        } else if shunt > 0.0 {
+            native::append_shunt(lines, shunt);
+        }
+    }
+}
+
+fn connection_errors(
+    document: &Document,
+    nets: &[Net],
+    editor_supplies_directives: bool,
+) -> Vec<String> {
+    let mut wanting = missing_supply_messages(document, nets);
+    wanting.extend(document.virtual_connection_errors());
+    if !editor_supplies_directives && document.has_spice_command_data() {
+        wanting.push(crate::spice_commands::PROCESSING_UNSUPPORTED.to_owned());
+    }
+    wanting
 }
 
 fn missing_supply_messages(document: &Document, nets: &[Net]) -> Vec<String> {
@@ -454,6 +575,43 @@ fn draft_references(document: &Document) -> BTreeSet<String> {
         })
         .map(|part| part.label.to_ascii_uppercase())
         .collect()
+}
+
+/// Independent DC sweep targets, named exactly as the netlist compiler names
+/// their source cards. A meter or an unrelated part can also have a V/I label.
+#[must_use]
+pub fn independent_sources(document: &Document) -> Vec<String> {
+    let mut names = BTreeSet::new();
+    for part in document.parts() {
+        if part.hidden
+            || part.catalogue.is_some()
+            || document.is_jumper(part)
+            || part.pins.len() != 2
+            || document.macro_body(part.id).is_some()
+        {
+            continue;
+        }
+        let name = match document.native_component_class(part.id) {
+            Some(0x020e | 0x0210) => native::reference(part, 'I'),
+            Some(0x020f | 0x0211) => native::reference(part, 'V'),
+            None if part.registry.is_none() => {
+                let kind = match part.kind.as_str() {
+                    "I" | "IS" | "IG" => 'I',
+                    "V" | "VS" | "VG" => 'V',
+                    _ => continue,
+                };
+                if !part.label.starts_with([kind, kind.to_ascii_lowercase()])
+                    || part.label.contains(char::is_whitespace)
+                {
+                    continue;
+                }
+                part.label.clone()
+            }
+            _ => continue,
+        };
+        names.insert(name);
+    }
+    names.into_iter().collect()
 }
 
 fn append_draft_part(

@@ -36,9 +36,9 @@ impl Workspace {
                 Box::new(editor.sheet.document().clone()),
             )
         } else if mode == Mode::TransientSingleShot {
-            Calculation::SingleShot(Box::new(
-                editor.prepare_analysis(repeat.clone().ok_or("Missing Single Shot request")?)?,
-            ))
+            Calculation::SingleShot(Box::new(editor.prepare_captured_analysis(
+                repeat.clone().ok_or("Missing Single Shot request")?,
+            )?))
         } else {
             let frame = Frame {
                 id: previous
@@ -104,9 +104,9 @@ fn repeat_request(editor: &Editor, previous: Option<&Live>, mode: Mode) -> Optio
         Mode::Ac => Some(AnalysisRequest::AcTransfer {
             settings: editor.analysis_settings.ac_transfer.clone(),
         }),
-        Mode::Transient | Mode::TransientSingleShot => Some(AnalysisRequest::Transient {
-            settings: editor.analysis_settings.transient.clone(),
-        }),
+        Mode::Transient | Mode::TransientSingleShot => {
+            Some(editor.transient_request(&editor.analysis_settings.transient))
+        }
         Mode::Digital => None,
     }
 }
@@ -122,7 +122,12 @@ fn live_calculation(
     let analysis = match repeat {
         Some(AnalysisRequest::OperatingPoint) => Some(Analysis::OperatingPoint),
         Some(AnalysisRequest::AcTransfer { settings }) => Some(settings.request()?),
-        Some(AnalysisRequest::Transient { settings }) => Some(settings.request()?),
+        Some(AnalysisRequest::Transient { settings }) => {
+            Some(tiara_circuit::spice_netlist::draft_transient_request(
+                editor.sheet.document(),
+                settings.request()?,
+            )?)
+        }
         None if frame.mode == Mode::Digital => None,
         _ => return Err("The Interactive mode and repeat request do not match".into()),
     };
@@ -135,6 +140,11 @@ fn live_calculation(
             )),
         )
     } else {
+        crate::analysis_parameters::check_run(
+            editor.sheet.document(),
+            editor.native_file,
+            matches!(repeat, Some(AnalysisRequest::Transient { .. })),
+        )?;
         (
             tiara_circuit::spice_netlist::of(editor.sheet.document(), "TIARA circuit"),
             None,

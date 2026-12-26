@@ -55,6 +55,48 @@ fn rc_parts(top: &str, top_value: &str, bottom: &str, bottom_value: &str) -> Edi
     editor
 }
 
+#[test]
+fn symbolic_response_keeps_the_previous_equation_on_changed_targets_and_bad_models()
+-> Result<(), String> {
+    let mut editor = rc_editor();
+    let result = editor.prepare_symbolic_transient()?.execute()?;
+    let report = editor.finish_symbolic_transfer(result)?;
+    assert!(report.text.starts_with("TR Result"));
+    assert!(
+        report.expression.contains("exp(-1000 * t)"),
+        "{}",
+        report.expression
+    );
+    assert_eq!(
+        editor.analysis_status().repeat_symbolic,
+        Some("symbolicTransient")
+    );
+    let pending = editor.prepare_symbolic_dc()?.execute()?;
+    let id = editor.sheet.document().parts()[0].id.number();
+    editor.set_optimization_target(Some(id))?;
+    assert!(editor.finish_symbolic_transfer(pending).is_err());
+    assert!(editor.current_symbolic_expression().is_none());
+    editor.set_optimization_target(None)?;
+    assert_eq!(
+        editor.current_symbolic_expression(),
+        Some(report.expression)
+    );
+    for prepare in [
+        Editor::prepare_symbolic_dc,
+        Editor::prepare_semi_symbolic_dc,
+        Editor::prepare_symbolic_transient,
+    ] {
+        let mut pending = prepare(&editor)?;
+        pending.netlist.lines.push("D1 2 0 diode".into());
+        assert!(pending.execute().unwrap_err().contains("D1"));
+        assert_eq!(
+            editor.symbolic_result().ok_or("missing previous")?.text,
+            report.text
+        );
+    }
+    Ok(())
+}
+
 fn run(editor: &mut Editor) -> Result<SymbolicReport, String> {
     let completed = editor.prepare_symbolic_transfer()?.execute()?;
     editor.finish_symbolic_transfer(completed)

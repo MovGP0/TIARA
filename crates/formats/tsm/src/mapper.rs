@@ -4,7 +4,7 @@ use tiara_circuit::schematic_document::Document;
 use tiara_format_ports::{ExportMapper, ImportMapper};
 
 const MAGIC: &str = "TIARA macro";
-const VERSION: u32 = 36;
+const VERSION: u32 = 37;
 
 mod digital;
 

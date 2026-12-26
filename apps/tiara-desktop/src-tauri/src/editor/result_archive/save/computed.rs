@@ -291,7 +291,9 @@ fn encode_noise(
         .map(|((column, name), id)| NewNoiseChannel {
             name,
             signal_id: *id,
-            unit_code: 1, // The computed Noise Analysis probes measure voltage.
+            // All mode-7 taps are voltages, including the calibrated 1 V/A
+            // current monitors. The chart retains the requested display units.
+            unit_code: 1,
             samples: &noise.result.channels[column.value].samples,
         })
         .collect::<Vec<_>>();

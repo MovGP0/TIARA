@@ -127,6 +127,44 @@ fn empty_noise_selection_leaves_the_existing_page_active() -> Result<(), String>
 }
 
 #[test]
+fn native_noise_dialog_runs_repeats_and_rejects_multiple_saved_inputs() -> Result<(), String> {
+    let fixture = |name: &str| std::path::Path::new(env!("TIARA_TEST_FIXTURES")).join(name);
+    let mut editor = Editor::default();
+    editor.open(&fixture("meters/phasors.tsc"))?;
+    let dialog = editor.open_noise_analysis()?;
+    let settings = NoiseSettings {
+        start_frequency: "20".into(),
+        end_frequency: "20k".into(),
+        points: "100".into(),
+        diagrams: vec![NoiseDiagram::Output, NoiseDiagram::Input],
+        ..dialog.settings
+    };
+    editor.accept_noise_analysis(&dialog.session, settings)?;
+    let request = editor.take_noise_analysis(&dialog.session)?;
+    for request in [request, AnalysisRequest::Repeat] {
+        let prepared = editor.prepare_analysis(request)?;
+        let pages = prepared.execute_pages()?;
+        assert_eq!(pages.len(), 2);
+        assert_eq!(pages[0].table.rows.len(), 101);
+        let expected = (4.0_f64 * 1.380_649e-23 * 300.15 * 2200.0).sqrt();
+        let column = pages[1]
+            .table
+            .columns
+            .iter()
+            .position(|name| name.starts_with("VC "))
+            .ok_or("Missing capacitor probe")?;
+        assert!((pages[1].table.rows[0][column] / expected - 1.0).abs() < 1e-8);
+        editor.finish_analysis_pages(&prepared, pages)?;
+        assert!(editor.can_repeat_noise());
+        assert!(!editor.snapshot().modified);
+    }
+    editor.open(&fixture("analog/dual-noise.tsc"))?;
+    let error = editor.open_noise_analysis().unwrap_err();
+    assert!(error.contains("Noise Analysis inputs"), "{error}");
+    Ok(())
+}
+
+#[test]
 fn inserted_output_marker_runs_through_the_tauri_noise_dialog() -> Result<(), String> {
     let mut editor = Editor::default();
     editor.example();

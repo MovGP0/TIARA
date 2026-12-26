@@ -56,7 +56,7 @@ pub(super) fn apply(
         .collect::<Result<Vec<_>, _>>()?;
     let mut stored = VoltageForest::default();
     let mut clamps = VoltageForest::default();
-    let sources = if markers.is_empty() {
+    let sources = if markers.is_empty() && groups.is_empty() {
         Vec::new()
     } else {
         ideal_voltages(netlist, state)?
@@ -86,13 +86,18 @@ pub(super) fn apply(
             },
             |(_, value)| value,
         );
-        if !markers.is_empty() && !clamps.add(from, to, volts, first.name).map_err(refused)? {
-            return Err(unsupported(
-                first.name,
-                "a capacitor current on a redundant voltage constraint",
-            ));
+        if clamps.add(from, to, volts, first.name).map_err(refused)? {
+            initial.constrain_capacitors(pair, group, volts, used_names)?;
+        } else {
+            if initial.redundant.is_none() {
+                initial.redundant = Some(super::currents::Network::new(
+                    netlist, capacitors, &sources,
+                )?);
+            }
+            for capacitor in group {
+                initial.deck.lines[capacitor.index].clear();
+            }
         }
-        initial.constrain_capacitors(pair, group, volts, used_names)?;
         if state == TransientInitialState::Saved {
             // A differential IC seeds both terminals in one solve. Per-element
             // capacitor ICs can overwrite the voltage set by an earlier card.

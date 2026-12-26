@@ -9,7 +9,7 @@ use super::{
 };
 
 const TEXT_TAG: u16 = 0x0106;
-const SPICE_COMMAND_NOTE: u8 = 4;
+pub(super) const SPICE_COMMAND_NOTE: u8 = 4;
 pub(super) const ANALYSIS_MODE_TAG: u16 = 0xf280;
 pub(super) const ANALYSIS_PARAMETERS_TAG: u16 = prm::TAG;
 pub(super) const DESIGN_PARAMETERS_TAG: u16 = 0xf401;
@@ -47,6 +47,10 @@ fn deserialize_configuration<'de, D: Deserializer<'de>>(
 }
 
 impl NativeAnalysisParameterRecord {
+    pub(crate) fn shunt_conductance(&self) -> f64 {
+        numerical_value(&self.configuration, 29 * 8).unwrap_or_default()
+    }
+
     pub(crate) fn transient_max_step(&self) -> Option<f64> {
         numerical_value(&self.configuration, MAX_TIMESTEP_OFFSET)
     }
@@ -146,7 +150,7 @@ fn validate_text(record: &NativeRecord) -> Result<(), String> {
     let (&subtype, font) = data.split_first().ok_or_else(invalid)?;
     short_string(font).ok_or_else(invalid)?;
     if subtype == SPICE_COMMAND_NOTE && paragraphs != 0 {
-        return Err("The circuit contains a saved SPICE command note. DC analysis cannot apply its commands yet.".into());
+        return Err("The circuit contains a saved SPICE command note. Review it in the SPICE Command Editor and choose Execute.".into());
     }
     Ok(())
 }
@@ -206,6 +210,8 @@ pub(super) fn configuration(
             configuration[0x60..0x68].copy_from_slice(&0x3e11_2e0b_e826_d695_u64.to_le_bytes());
         }
     }
+    // FUN_014ab7b0 always resets table smoothing, even for full-width
+    // 0x23/0x24 payloads. The adjacent two fields only reset if invalid.
     for offset in [0x150, 0x158, 0x160] {
         if offset == 0x150 || numerical_value(&configuration, offset).unwrap_or_default() <= 0.0 {
             configuration[offset..offset + 8]
@@ -245,6 +251,9 @@ pub(super) fn encode_configuration(
         data: prm::encode_payload(&payload, &prm::AsciiText)
             .map_err(|_| "The Analysis Parameters description is too long.")?,
     };
+    if parameters.configuration[0x150..0x158] != defaults.configuration[0x150..0x158] {
+        return Err("Native circuits reset Table smoothing on reopen. Restore the default or save your value in a text preset.".into());
+    }
     if configuration(Some(&record), defaults)?.configuration != parameters.configuration {
         return Err("The native record would reset one or more Analysis Parameters on reopen. Check Table smoothing, TR minimum PWL time step, and Harmonic balance initial guess mode.".into());
     }

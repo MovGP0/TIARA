@@ -17,4 +17,7 @@
 .advanced-options-dialog dd { overflow-wrap: anywhere; }
 .analysis-toolchain-folder { display: flex; gap: 8px; }
 .analysis-toolchain-folder input { flex: 1; min-width: 0; }
+.advanced-options-dialog .dialog-hint { overflow-wrap: anywhere; }
+.advanced-options-dialog select[size] { width: 100%; min-height: 7em; }
+.analysis-hdl-report { display: block; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 12em; overflow-y: auto; font-family: monospace; }
 @media (max-width: 650px) { .analysis-option-groups { grid-template-columns: 1fr; } }

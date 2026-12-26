@@ -19,6 +19,7 @@ static NEXT_SESSION: AtomicU64 = AtomicU64::new(1);
 pub struct SpiceCommandInfo {
     pub session: String,
     pub rows: Vec<CommandRow>,
+    pub temporary: bool,
     pub syntax_hints: &'static [(&'static str, &'static str)],
 }
 
@@ -53,7 +54,7 @@ impl Editor {
     /// Captures the active sheet and last SPICE command note at entry.
     ///
     /// # Errors
-    /// Refuses a stale owner or a circuit format without native command storage.
+    /// Refuses a stale owner or ambiguous native command text.
     pub fn open_spice_commands(
         &mut self,
         owner: &str,
@@ -64,17 +65,26 @@ impl Editor {
                 "The circuit or scope changed. Open the SPICE Command Editor again.".into(),
             );
         }
-        if self.native_file {
-            return Err(NativeSpiceCommandsUnsupported.to_string());
-        }
         let token = format!(
             "spice-commands-{}",
             NEXT_SESSION.fetch_add(1, Ordering::Relaxed)
         );
         let document = self.sheet.document();
+        let rows = if self.native_file {
+            let note = tiara_circuit::schematic_file::spice_command_text(document)?;
+            let lines = note
+                .unwrap_or_default()
+                .lines()
+                .map(str::to_owned)
+                .collect::<Vec<_>>();
+            rows_from_commands(&lines)
+        } else {
+            rows_from_commands(document.spice_commands())
+        };
         let info = SpiceCommandInfo {
             session: token.clone(),
-            rows: rows_from_commands(document.spice_commands()),
+            rows,
+            temporary: self.native_file,
             syntax_hints: &SYNTAX_HINTS,
         };
         self.spice_command_session = Some(Session {
@@ -125,6 +135,9 @@ impl Editor {
         attached: Option<Id>,
         edit: SpiceTextAction,
     ) -> Result<bool, String> {
+        if self.native_file {
+            return Err(NativeSpiceCommandsUnsupported.to_string());
+        }
         let change = self
             .sheet
             .edit_spice_commands(rows, attached, edit)
@@ -148,7 +161,11 @@ impl Editor {
             .transient
             .map(spice_transient_request)
             .transpose()?;
-        self.store_spice_commands(rows, session.attached, SpiceTextAction::Accept)?;
+        if self.native_file {
+            self.spice_command_session = None;
+        } else {
+            self.store_spice_commands(rows, session.attached, SpiceTextAction::Accept)?;
+        }
         Ok(self.prepare_spice_execution(directives, transient))
     }
 }

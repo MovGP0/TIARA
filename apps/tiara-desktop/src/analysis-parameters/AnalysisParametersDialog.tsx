@@ -42,6 +42,7 @@ export function AnalysisParametersDialog({ initial, onClose, onNetlistChange }: 
   const [reset, setReset] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
   const running = useRef(false);
   const rows = initial.rows.map((row, index) => ({ row, index, position: viewAll ? row.allPosition : row.mainPosition }))
     .filter(({ position }) => position !== null).sort((left, right) => (left.position ?? 0) - (right.position ?? 0));
@@ -55,10 +56,30 @@ export function AnalysisParametersDialog({ initial, onClose, onNetlistChange }: 
 
   function restoreDefaults()
   {
+    setNotice("");
     setReset(true);
     setValues(initial.rows.map((row) => row.defaultValue));
     setDescription(initial.defaultDescription);
     setError("");
+  }
+
+  async function preset(command: "open" | "save" | "saveAs")
+  {
+    if (running.current || onNetlistChange) { return; }
+    running.current = true;
+    setBusy(true);
+    setError("");
+    try
+    {
+      const loaded = await bridge.parameterPreset({ session: initial.session, command, values, description, restoreDefaults: reset });
+      if (!loaded) { return; }
+      setReset(false);
+      setValues(loaded.rows.map((row) => row.value));
+      setDescription(loaded.description);
+      setNotice(command === "open" ? "Preset loaded. Choose OK to apply it to this circuit." : "Preset saved.");
+    }
+    catch (reason) { setError(String(reason)); }
+    finally { running.current = false; setBusy(false); }
   }
 
   async function finish(action: AnalysisParameterAction)
@@ -88,10 +109,14 @@ export function AnalysisParametersDialog({ initial, onClose, onNetlistChange }: 
       <MenuBar label="Analysis parameter sets" menus={[{ id: "analysisParameterSets", label: "…", items: [
         ...(onNetlistChange ? [] : [{ id: "parameterCommand:viewAll", label: viewAll ? "Main Parameters" : "View All", run: toggleView }]),
         { id: "parameterCommand:tinaDefault", label: "TINA Default", run: restoreDefaults },
-        ...["Open...", "Save", "Save As..."].map((label) => ({ id: `parameterCommand:${label}`, label, disabled: true,
-          reason: "Parameter-set files are not available." })),
+        ...(onNetlistChange ? [] : [
+          { id: "parameterCommand:open", label: "Open...", run: () => { void preset("open"); } },
+          { id: "parameterCommand:save", label: "Save", run: () => { void preset("save"); } },
+          { id: "parameterCommand:saveAs", label: "Save As...", run: () => { void preset("saveAs"); } },
+        ]),
       ] }]} />
     </fieldset>}>
+    {notice && <small role="status">{notice}</small>}
     {onNetlistChange && <small>These are editor settings. Only the first changed SPICE parameter updates an existing
       .OPTIONS or .TRAN line. Simulation supports TEMP, TNOM, GMIN, ABSTOL, VNTOL, RELTOL, PIVREL, PIVTOL, ITL1, ITL2, ITL4, CHGTOL and TRTOL on .OPTIONS.</small>}
     <div className="analysis-parameters-grid">

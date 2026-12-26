@@ -99,11 +99,62 @@ fn changed_document_refuses_draft_and_cancel_keeps_the_sheet() {
     );
 
     editor.native_file = true;
-    let owner = editor.interactive_owner();
-    assert_eq!(
-        editor.open_spice_commands(&owner, POSITION).unwrap_err(),
-        NativeSpiceCommandsUnsupported.to_string()
+    let session = open(&mut editor, POSITION);
+    assert!(session.temporary);
+    let rows = vec![row(".tran", "1m 10m")];
+    for action in [
+        SpiceCommandAction::Accept { rows: rows.clone() },
+        SpiceCommandAction::Place { rows: rows.clone() },
+    ] {
+        assert_eq!(
+            editor
+                .change_spice_commands(&session.session, action)
+                .unwrap_err(),
+            NativeSpiceCommandsUnsupported.to_string()
+        );
+    }
+    assert!(editor.sheet.document().spice_commands().is_empty());
+    assert_eq!(editor.sheet.document().notes().len(), 1);
+    assert!(
+        editor
+            .change_spice_commands(&session.session, SpiceCommandAction::Check { rows })
+            .unwrap()
+            .is_none()
     );
+}
+
+#[test]
+fn check_and_execute_reject_duplicate_rows_but_accept_and_place_keep_the_source() {
+    let mut editor = Editor::default();
+    let rows = vec![
+        row(".AC", "LIN 4 1 4"),
+        CommandRow::default(),
+        row(".ac", "DEC 7 1 4k"),
+    ];
+    let token = open(&mut editor, POSITION).session;
+    let check = SpiceCommandAction::Check { rows: rows.clone() };
+    let error = editor.change_spice_commands(&token, check).unwrap_err();
+    assert_eq!(
+        error,
+        "Row 3: duplicate .ac directive (first used on row 1)"
+    );
+    assert_eq!(
+        editor.accept_spice_execution(&token, &rows).err(),
+        Some(error)
+    );
+    assert!(!editor.sheet.can_undo());
+    assert!(editor.sheet.document().spice_commands().is_empty());
+
+    editor
+        .change_spice_commands(&token, SpiceCommandAction::Accept { rows: rows.clone() })
+        .unwrap();
+    let expected = [".AC LIN 4 1 4", ".ac DEC 7 1 4k"];
+    assert_eq!(editor.sheet.document().spice_commands(), expected);
+    let token = open(&mut editor, POSITION).session;
+    editor
+        .change_spice_commands(&token, SpiceCommandAction::Place { rows })
+        .unwrap();
+    assert_eq!(editor.sheet.document().notes()[0].text, expected.join("\n"));
 }
 
 #[test]

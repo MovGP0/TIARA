@@ -15,12 +15,17 @@ use tiara_core::user_settings::UserSettings;
 
 #[cfg(any(feature = "desktop", test))]
 mod atmel_folder;
+#[cfg(any(feature = "desktop", test))]
+pub use atmel_folder::Folder;
+mod libraries;
+mod tools;
+pub use libraries::{LibraryAction, LibraryInfo};
 
 static NEXT_SESSION: AtomicU64 = AtomicU64::new(1);
 const SETTINGS_KEY: &str = "Analysis.Options.v2";
 const LEGACY_SETTINGS_KEY: &str = "Analysis.Options.v1";
 pub const DEFAULT_NUMERIC_PRECISION: u8 = 5;
-const RUNTIME_NOTICE: &str = "ERC settings are applied to circuit checks. Solver, digital timing, diagram and advanced runtime options are stored but are not applied by the current engine.";
+const RUNTIME_NOTICE: &str = "ERC settings apply to circuit checks. Transient analyses inherit the integration method and order unless overridden. Other solver, digital timing, diagram and advanced runtime options are stored only.";
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -100,6 +105,8 @@ pub struct AdvancedOptionsInfo {
     pub subdivision: String,
     pub subdivision_enabled: bool,
     pub error: Option<String>,
+    pub tools: [String; 2],
+    pub manager: Option<LibraryInfo>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -133,6 +140,14 @@ pub enum AnalysisOptionsAction {
     AdvancedCancel {
         session: String,
     },
+    ManageLibraries {
+        session: String,
+        libraries: String,
+    },
+    Library {
+        session: String,
+        action: LibraryAction,
+    },
 }
 
 #[derive(Debug, Serialize)]
@@ -148,6 +163,7 @@ struct AdvancedSession {
     dialog: AdvancedWindow,
     error: Option<String>,
     atmel_folder: Option<String>,
+    manager: Option<libraries::Manager>,
 }
 
 #[derive(Debug)]
@@ -207,6 +223,31 @@ impl AnalysisOptionsState {
         &self.stored.options.erc
     }
 
+    /// Only accepted preferences affect new analyses, never the active dialog draft.
+    ///
+    /// # Errors
+    /// Reports invalid saved integration method and order combinations.
+    pub fn transient_integration(
+        &self,
+    ) -> Result<tiara_circuit::schematic_file::TransientIntegration, String> {
+        use tiara_circuit::schematic_file::{TransientIntegration, TransientIntegrationMethod};
+        let saved = &self.stored.options.transient;
+        let integration = TransientIntegration {
+            method: match saved.integration_method {
+                1 => TransientIntegrationMethod::Trapezoidal,
+                2 => TransientIntegrationMethod::Gear,
+                code => {
+                    return Err(format!(
+                        "Unsupported Analysis Options integration method {code}."
+                    ));
+                }
+            },
+            order: saved.integration_order,
+        };
+        integration.validate()?;
+        Ok(integration)
+    }
+
     #[must_use]
     pub const fn numeric_precision(&self) -> u8 {
         self.live_numeric_precision
@@ -255,6 +296,14 @@ impl AnalysisOptionsState {
                 self.session = None;
             }
             AnalysisOptionsAction::AdvancedOpen { session } => self.open_advanced(&session)?,
+            AnalysisOptionsAction::ManageLibraries { session, libraries } => {
+                let child = self.child_mut(&session)?;
+                child.dialog.open_library_manager();
+                child.manager = Some(libraries::Manager::new(&libraries)?);
+            }
+            AnalysisOptionsAction::Library { session, action } => {
+                self.library_action(&session, action)?;
+            }
             AnalysisOptionsAction::AdvancedChange { session, message } => {
                 if matches!(
                     message,
@@ -318,7 +367,10 @@ impl AnalysisOptionsState {
     fn child_mut(&mut self, id: &str) -> Result<&mut AdvancedSession, String> {
         let child = self.child_session_mut(id)?;
         if child.atmel_folder.is_some() {
-            return Err("Close the Atmel Studio folder picker first.".into());
+            return Err("Close the folder picker first.".into());
+        }
+        if child.manager.is_some() {
+            return Err("Close the HDL Library Manager first.".into());
         }
         Ok(child)
     }
@@ -336,12 +388,13 @@ impl AnalysisOptionsState {
         session.dialog.update(Message::RequestAdvancedOptions);
         let mut dialog = session.dialog.advanced_options_window();
         dialog.form_create();
-        dialog.form_show(&mut NoToolchainDetection);
+        tools::detect(&mut dialog);
         session.advanced = Some(AdvancedSession {
             id: token("advanced-options"),
             dialog,
             error: None,
             atmel_folder: None,
+            manager: None,
         });
         Ok(())
     }
@@ -458,15 +511,6 @@ fn grid_message(message: Message) -> Result<Message, String> {
     })
 }
 
-struct NoToolchainDetection;
-
-impl AtmelStudioPathAdapter for NoToolchainDetection {
-    fn detect_atmel_studio_path(&mut self) -> Option<std::path::PathBuf> {
-        None
-    }
-    fn remember_atmel_studio_path(&mut self, _path: &std::path::Path) {}
-}
-
 impl Session {
     fn info(&self, help_available: bool) -> AnalysisOptionsInfo {
         AnalysisOptionsInfo {
@@ -500,6 +544,8 @@ impl Session {
                 subdivision: child.dialog.rollback_subdivision_text().to_owned(),
                 subdivision_enabled: child.dialog.subdivision_enabled(),
                 error: child.error.clone(),
+                tools: tools::status(child.dialog.working()),
+                manager: child.manager.as_ref().map(libraries::Manager::info),
             }),
             runtime_notice: RUNTIME_NOTICE,
         }

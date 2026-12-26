@@ -390,36 +390,35 @@ fn draw_path(
     } else {
         WINDING
     };
-    // SAFETY: The recording DC is valid and does not have an open path yet.
-    if unsafe { SetPolyFillMode(dc, mode) == 0 || BeginPath(dc) == 0 } {
-        return Err(RECORD_ERROR.into());
-    }
-    append_path(dc, path, transform)?;
-    // SAFETY: The path belongs to this DC. The created brush is deleted after
-    // restoring the previously selected brush, including on failure.
-    let painted = unsafe {
-        if EndPath(dc) == 0 {
-            return Err(RECORD_ERROR.into());
-        }
+    // Some EMF importers capture the brush when they encounter the first
+    // path segment. Keep it selected from BeginPath through FillPath.
+    // SAFETY: The recording DC is live. Restore its brush before destroying
+    // our brush on every path, including malformed geometry.
+    unsafe {
         let brush = CreateSolidBrush(color);
         if brush.is_null() {
             return Err(RECORD_ERROR.into());
         }
         let previous = SelectObject(dc, brush);
-        let painted = if previous.is_null() {
-            false
+        if previous.is_null() {
+            DeleteObject(brush);
+            return Err(RECORD_ERROR.into());
+        }
+        let result = if SetPolyFillMode(dc, mode) == 0 || BeginPath(dc) == 0 {
+            Err(RECORD_ERROR.into())
         } else {
-            let result = FillPath(dc) != 0;
-            SelectObject(dc, previous);
-            result
+            append_path(dc, path, transform).and_then(|()| {
+                if EndPath(dc) == 0 || FillPath(dc) == 0 {
+                    Err(RECORD_ERROR.into())
+                } else {
+                    Ok(())
+                }
+            })
         };
+        SelectObject(dc, previous);
         DeleteObject(brush);
-        painted
-    };
-    if !painted {
-        return Err(RECORD_ERROR.into());
+        result
     }
-    Ok(())
 }
 
 fn append_path(dc: HDC, path: &Path, transform: Transform) -> Result<(), String> {

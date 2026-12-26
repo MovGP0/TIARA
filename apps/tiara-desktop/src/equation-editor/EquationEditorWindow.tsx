@@ -8,6 +8,7 @@ interface Props
   visible: boolean;
   activation: number;
   resultAvailable: boolean;
+  result?: { expression: string };
   onOpenFile?: () => Promise<string | null>;
   onSaveFile?: (source: string) => Promise<boolean>;
   onReadResult: () => Promise<string | null>;
@@ -15,7 +16,7 @@ interface Props
   onClose: () => void;
 }
 
-export function EquationEditorWindow({ visible, activation, resultAvailable, onOpenFile, onSaveFile, onReadResult, onFocusSheet, onClose }: Props)
+export function EquationEditorWindow({ visible, activation, resultAvailable, result, onOpenFile, onSaveFile, onReadResult, onFocusSheet, onClose }: Props)
 {
   const title = useId();
   const ref = useRef<HTMLElement>(null);
@@ -30,6 +31,17 @@ export function EquationEditorWindow({ visible, activation, resultAvailable, onO
   const loading = operation !== null;
   const operationInProgress = useRef(false);
   const [error, setError] = useState("");
+  const displayedResult = useRef<Props["result"]>(undefined);
+  useEffect(() =>
+  {
+    if (!result || displayedResult.current === result || loading || replacement) { return; }
+    displayedResult.current = result;
+    const text = source + (source && !source.endsWith("\n") ? "\n" : "") + result.expression;
+    setSource(text);
+    setMode("edit");
+    setError("");
+    setCaret({ offset: text.length });
+  }, [result, loading, replacement, source]);
   const [position, setPosition] = useState(() => ({ x: Math.max(12, window.innerWidth - 800), y: 80 }));
   const drag = useRef<{ pointer: number; x: number; y: number } | null>(null);
   useLayoutEffect(() =>
@@ -114,7 +126,7 @@ export function EquationEditorWindow({ visible, activation, resultAvailable, onO
     void runOperation("Reading current result…", async () =>
     {
       const expression = await onReadResult();
-      if (expression == null) { setError("No current symbolic result. Run a symbolic AC analysis for this circuit and target."); return; }
+      if (expression == null) { setError("No current symbolic result. Run a symbolic analysis for this circuit and target."); return; }
       const prefix = source.slice(0, start);
       const insert = `${prefix && !prefix.endsWith("\n") && mode === "view" ? "\n" : ""}${expression}`;
       setSource(prefix + insert + source.slice(end)); setMode("edit");

@@ -31,6 +31,12 @@ pub struct TransientTiming {
     pub max_step: f64,
 }
 
+#[derive(Debug, Default)]
+pub struct EdgeSamples {
+    pub incoming: std::collections::BTreeMap<u64, Vec<f64>>,
+    pub outgoing_zero: Option<Vec<f64>>,
+}
+
 pub enum TransientOutput {
     AcceptedSteps { start: f64, stop: f64 },
     FixedGrid(Vec<f64>),
@@ -79,7 +85,11 @@ impl TransientTiming {
         })
     }
 
-    pub fn sample_external(&self, mut table: Table) -> Result<Table, String> {
+    pub(crate) fn sample_with_edges(
+        &self,
+        mut table: Table,
+        edges: &EdgeSamples,
+    ) -> Result<Table, String> {
         self.validate_external(&table)?;
         let samples = match &self.output {
             TransientOutput::AcceptedSteps { start, stop } => {
@@ -108,10 +118,24 @@ impl TransientTiming {
             {
                 lower = source.next().ok_or_else(invalid_samples)?;
             }
-            rows.push(
-                interpolate(lower, source.peek().map(|row| row.as_slice()), at)
-                    .ok_or_else(invalid_samples)?,
-            );
+            // Approach a jump using its incoming sample. At the edge and
+            // beyond, the ordinary row holds the outgoing value.
+            let upper = source.peek().map(|row| {
+                if row[0] > at + time_tolerance(at) {
+                    edges
+                        .incoming
+                        .get(&row[0].to_bits())
+                        .map_or(row.as_slice(), Vec::as_slice)
+                } else {
+                    row.as_slice()
+                }
+            });
+            let lower = if lower[0] == 0.0 && at > 0.0 {
+                edges.outgoing_zero.as_ref().unwrap_or(lower)
+            } else {
+                lower
+            };
+            rows.push(interpolate(lower, upper, at).ok_or_else(invalid_samples)?);
         }
         Ok(Table {
             columns: table.columns,
@@ -191,6 +215,21 @@ mod tests {
     use super::*;
 
     #[test]
+    fn external_interpolation_keeps_both_limits_at_startup_and_internal_edges() {
+        let timing = TransientTiming::new(0.25, 0.0, 1.0, 0.5).unwrap();
+        let raw = Table {
+            columns: vec!["time".into(), "V(1)".into()],
+            rows: vec![vec![0.0, 1.0], vec![0.5, 3.0], vec![1.0, 3.0]],
+        };
+        let edges = EdgeSamples {
+            incoming: [(0.5_f64.to_bits(), vec![0.5, -2.0])].into(),
+            outgoing_zero: Some(vec![0.0, -2.0]),
+        };
+        let result = timing.sample_with_edges(raw, &edges).unwrap();
+        assert_eq!(result.column("V(1)").unwrap(), [1.0, -2.0, 3.0, 3.0, 3.0]);
+    }
+
+    #[test]
     fn accepted_external_samples_preserve_rows_and_require_full_calculation() {
         let timing = TransientTiming::new(0.0, 0.3, 1.0, 0.5).unwrap();
         let table = |samples: &[f64]| Table {
@@ -199,7 +238,12 @@ mod tests {
         };
         let raw = table(&[0.0, 0.2, 0.55, 1.0]);
         let expected = table(&[0.55, 1.0]);
-        assert_eq!(timing.sample_external(raw).unwrap(), expected);
+        assert_eq!(
+            timing
+                .sample_with_edges(raw, &EdgeSamples::default())
+                .unwrap(),
+            expected
+        );
         for invalid in [
             &[0.1, 0.55, 1.0][..],
             &[0.0, 0.2, 0.55, 0.9],
@@ -207,7 +251,9 @@ mod tests {
             &[0.0, 0.5, 0.5, 1.0],
         ] {
             assert!(
-                timing.sample_external(table(invalid)).is_err(),
+                timing
+                    .sample_with_edges(table(invalid), &EdgeSamples::default())
+                    .is_err(),
                 "{invalid:?}"
             );
         }

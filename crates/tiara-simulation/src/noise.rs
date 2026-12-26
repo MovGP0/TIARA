@@ -1,6 +1,7 @@
 //! Small-signal Noise Analysis settings, circuit bindings and spectra.
 
 use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
 
 use crate::ac_response::{Curve, Plot};
 use crate::ac_solver::thermal_spectra;
@@ -11,6 +12,10 @@ use crate::spice_netlist::{self, Netlist, VoltageOutput};
 
 #[path = "noise_external.rs"]
 mod external;
+#[path = "noise_probes.rs"]
+mod probes;
+#[path = "noise_reference.rs"]
+mod reference;
 #[path = "noise_source.rs"]
 mod source;
 
@@ -95,10 +100,12 @@ fn number(label: &str, text: &str) -> Result<f64, String> {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum NoiseInputKind {
+pub enum NoiseQuantity {
     Voltage,
     Current,
 }
+
+pub use NoiseQuantity as NoiseInputKind;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct NoiseInput {
@@ -109,7 +116,8 @@ pub struct NoiseInput {
 #[derive(Debug, Clone, PartialEq)]
 pub struct NoiseChannel {
     pub name: String,
-    /// Noise amplitude spectral density at the voltage output, in V/√Hz.
+    pub output_kind: NoiseQuantity,
+    /// Noise amplitude spectral density at the output, in V/√Hz or A/√Hz.
     pub output_density: Vec<f64>,
     /// Input-referred amplitude spectral density, in V/√Hz or A/√Hz.
     pub input_density: Vec<Option<f64>>,
@@ -131,6 +139,7 @@ pub struct NoiseView {
 #[derive(Debug)]
 pub struct NoiseResultChannel {
     pub name: String,
+    pub output_kind: NoiseQuantity,
     pub samples: Vec<NoiseSample>,
 }
 
@@ -151,8 +160,15 @@ const DIAGRAM_ORDER: [NoiseDiagram; 4] = [
 const fn labels(
     diagram: NoiseDiagram,
     input_kind: NoiseInputKind,
+    output_kind: NoiseQuantity,
 ) -> (&'static str, &'static str, &'static str) {
     match diagram {
+        NoiseDiagram::Output if matches!(output_kind, NoiseQuantity::Current) => {
+            ("Output Noise", "Output noise [A/√Hz]", "A/√Hz")
+        }
+        NoiseDiagram::Total if matches!(output_kind, NoiseQuantity::Current) => {
+            ("Total Noise", "Total noise [A]", "A")
+        }
         NoiseDiagram::Output => ("Output Noise", "Output noise [V/√Hz]", "V/√Hz"),
         NoiseDiagram::Input => match input_kind {
             NoiseInputKind::Voltage => ("Input Noise", "Input noise [V/√Hz]", "V/√Hz"),
@@ -213,6 +229,7 @@ impl NoiseSpectra {
                     .collect();
                 Ok(NoiseResultChannel {
                     name: channel.name.clone(),
+                    output_kind: channel.output_kind,
                     samples,
                 })
             })
@@ -238,7 +255,16 @@ impl NoiseResult {
 
     fn view(&self, diagram: NoiseDiagram) -> Option<NoiseView> {
         const FREQUENCY_LABEL: &str = "Frequency [Hz]";
-        let (title, y_label, units) = labels(diagram, self.input_kind);
+        let first = self.channels.first()?.output_kind;
+        let (title, mut y_label, _) = labels(diagram, self.input_kind, first);
+        let mixed = matches!(diagram, NoiseDiagram::Output | NoiseDiagram::Total)
+            && self
+                .channels
+                .iter()
+                .any(|channel| channel.output_kind != first);
+        if mixed {
+            y_label = title;
+        }
         let mut columns = vec![FREQUENCY_LABEL.into()];
         let mut rows: Vec<_> = self
             .channels
@@ -249,6 +275,7 @@ impl NoiseResult {
             .collect();
         let mut curves = Vec::new();
         for channel in &self.channels {
+            let (_, _, units) = labels(diagram, self.input_kind, channel.output_kind);
             columns.push(format!("{} [{units}]", channel.name));
             let mut points = Vec::with_capacity(rows.len());
             for (row, &sample) in rows.iter_mut().zip(&channel.samples) {
@@ -257,7 +284,11 @@ impl NoiseResult {
                 points.push(Some([sample.frequency_hz, value]));
             }
             curves.push(Curve {
-                name: channel.name.clone(),
+                name: if mixed {
+                    format!("{} [{units}]", channel.name)
+                } else {
+                    channel.name.clone()
+                },
                 points,
             });
         }
@@ -304,23 +335,24 @@ pub enum NoiseEngine {
 pub struct PreparedNoise {
     deck: Netlist,
     input: NoiseInput,
+    reference: Option<VoltageOutput>,
+    /// Output node of each one-ohm current monitor and its sensing branch.
+    current_monitors: BTreeMap<String, String>,
     outputs: Vec<VoltageOutput>,
     frequencies: Vec<f64>,
 }
 
 impl PreparedNoise {
-    /// Resolves Noise Analysis inputs and voltage measurements on a schematic.
+    /// Resolves Noise Analysis inputs, voltage probes and ammeters on a schematic.
     ///
     /// # Errors
     /// Names missing or ambiguous bindings and unsupported circuit data.
     pub fn from_schematic(document: &Document, settings: &NoiseSettings) -> Result<Self, String> {
-        let outputs = spice_netlist::voltage_outputs(document)?;
-        Self::from_netlist(
-            spice_netlist::of(document, "TIARA Noise Analysis"),
-            None,
-            outputs,
-            settings,
-        )
+        let (deck, input) = spice_netlist::noise_deck(document)?;
+        let (outputs, monitors) = probes::resolve(document, &deck)?;
+        let mut prepared = Self::prepare(deck, input.as_deref(), outputs, monitors, settings)?;
+        prepared.reference = reference::resolve(document)?;
+        Ok(prepared)
     }
 
     /// Stages a circuit and an optional explicitly selected independent input.
@@ -328,9 +360,19 @@ impl PreparedNoise {
     /// # Errors
     /// Names invalid analysis settings, probes and source selections.
     pub fn from_netlist(
+        deck: Netlist,
+        input_name: Option<&str>,
+        outputs: Vec<VoltageOutput>,
+        settings: &NoiseSettings,
+    ) -> Result<Self, String> {
+        Self::prepare(deck, input_name, outputs, BTreeMap::new(), settings)
+    }
+
+    fn prepare(
         mut deck: Netlist,
         input_name: Option<&str>,
         outputs: Vec<VoltageOutput>,
+        current_monitors: BTreeMap<String, String>,
         settings: &NoiseSettings,
     ) -> Result<Self, String> {
         let frequencies = settings.frequencies()?;
@@ -364,11 +406,13 @@ impl PreparedNoise {
         if outputs.len().saturating_mul(frequencies.len()) > 1_000_000 {
             return Err("Select fewer Noise Analysis outputs or frequency points.".into());
         }
-        let input = noise_input(&deck, input_name)?;
+        let input = noise_input(&deck, input_name, &current_monitors)?;
         deck.asking = None;
         Ok(Self {
             deck,
             input,
+            reference: None,
+            current_monitors,
             outputs,
             frequencies,
         })
@@ -379,8 +423,14 @@ impl PreparedNoise {
     /// # Errors
     /// Reports the unsupported model or solver error and missing backend.
     pub fn run(&self) -> Result<(NoiseEngine, NoiseSpectra), String> {
-        match thermal_spectra(&self.deck, &self.input, &self.outputs, &self.frequencies) {
-            Ok(channels) => Ok((NoiseEngine::BuiltIn, self.spectra(channels))),
+        match thermal_spectra(
+            &self.deck,
+            &self.input,
+            &self.outputs,
+            &self.frequencies,
+            &self.current_monitors,
+        ) {
+            Ok(channels) => Ok((NoiseEngine::BuiltIn, self.spectra(channels, None)?)),
             Err(reason) => {
                 let simulator = Simulator::found().ok_or_else(|| {
                     format!("Noise Analysis cannot run on the built-in solver: {reason}. No external simulator was found.")
@@ -398,7 +448,12 @@ impl PreparedNoise {
     pub fn run_external(&self, simulator: &Simulator) -> Result<NoiseSpectra, String> {
         // RSpice uses the normal AC solution for input referral. Match the
         // built-in unit transfer by driving only the selected source.
-        let deck = source::with_unit_noise_input(&self.deck, &self.input.name);
+        let mut deck = source::with_unit_noise_input(&self.deck, &self.input.name);
+        for (node, branch) in &self.current_monitors {
+            // A CCVS with one ohm transresistance measures the ideal ammeter
+            // current without a series burden or an extra noise source.
+            deck.lines.push(format!("H_{node} {node} 0 {branch} 1"));
+        }
         let channels = self
             .outputs
             .iter()
@@ -413,15 +468,28 @@ impl PreparedNoise {
                 .map_err(|reason| format!("Noise Analysis for {}: {reason}", output.name))
             })
             .collect::<Result<_, _>>()?;
-        Ok(self.spectra(channels))
+        self.spectra(channels, Some(simulator))
     }
 
-    fn spectra(&self, channels: Vec<NoiseChannel>) -> NoiseSpectra {
-        NoiseSpectra {
-            input: self.input.clone(),
+    fn spectra(
+        &self,
+        mut channels: Vec<NoiseChannel>,
+        simulator: Option<&Simulator>,
+    ) -> Result<NoiseSpectra, String> {
+        for (channel, output) in channels.iter_mut().zip(&self.outputs) {
+            if self.current_monitors.contains_key(&output.node) {
+                channel.output_kind = NoiseQuantity::Current;
+            }
+        }
+        let input = match &self.reference {
+            Some(marker) => reference::refer(self, marker, &mut channels, simulator)?,
+            None => self.input.clone(),
+        };
+        Ok(NoiseSpectra {
+            input,
             frequencies: self.frequencies.clone(),
             channels,
-        }
+        })
     }
 }
 
@@ -432,12 +500,22 @@ fn spice_token(value: &str) -> bool {
         })
 }
 
-fn noise_input(deck: &Netlist, requested: Option<&str>) -> Result<NoiseInput, String> {
+fn noise_input(
+    deck: &Netlist,
+    requested: Option<&str>,
+    current_monitors: &BTreeMap<String, String>,
+) -> Result<NoiseInput, String> {
     let candidates: Vec<_> = deck
         .lines
         .iter()
         .filter_map(|line| {
             let name = line.split_whitespace().next()?;
+            if current_monitors
+                .values()
+                .any(|branch| branch.eq_ignore_ascii_case(name))
+            {
+                return None;
+            }
             let kind = match name.as_bytes().first().map(u8::to_ascii_uppercase) {
                 Some(b'V') => NoiseInputKind::Voltage,
                 Some(b'I') => NoiseInputKind::Current,
@@ -521,6 +599,7 @@ fn read_noise_channel(
     }
     let mut channel = NoiseChannel {
         name: output.name.clone(),
+        output_kind: NoiseQuantity::Voltage,
         output_density: Vec::with_capacity(frequencies.len()),
         input_density: Vec::with_capacity(frequencies.len()),
     };

@@ -88,14 +88,13 @@ struct AcceptedBatch {
 }
 
 impl AcceptedBatch {
-    fn new(settings: &AnalysisSettings, included: Included) -> Self {
+    fn new(editor: &Editor, included: Included) -> Self {
+        let settings = &editor.analysis_settings;
         let mut requests = Vec::new();
         if included.transient {
             requests.push((
                 BatchAnalysis::Transient,
-                AnalysisRequest::Transient {
-                    settings: settings.transient.clone(),
-                },
+                editor.transient_request(&settings.transient),
             ));
         }
         if included.ac_transfer {
@@ -215,16 +214,18 @@ impl Editor {
         if let Err(parser_error) = collect_settings(
             &mut self.analysis_settings,
             &mut self.batch_simulation,
+            tiara_circuit::spice_netlist::has_transient_model(self.sheet.document()),
             settings,
             &sources,
             &mut issues,
         ) {
             issues.push(parser_error);
         }
+        let accepted = issues
+            .is_empty()
+            .then(|| AcceptedBatch::new(self, self.batch_simulation.included));
         if let Some(session) = &mut self.batch_simulation.session {
-            session.accepted = issues.is_empty().then(|| {
-                AcceptedBatch::new(&self.analysis_settings, self.batch_simulation.included)
-            });
+            session.accepted = accepted;
         }
         Ok(issues)
     }
@@ -264,6 +265,7 @@ impl Editor {
 fn collect_settings(
     retained: &mut AnalysisSettings,
     state: &mut BatchState,
+    has_transient_model: bool,
     mut draft: BatchSettings,
     sources: &[String],
     issues: &mut Vec<BatchIssue>,
@@ -271,6 +273,9 @@ fn collect_settings(
     let transient = BatchAnalysis::Transient;
     let start = number(transient, "Start display", &draft.transient.start_display)?;
     let end = number(transient, "End display", &draft.transient.end_display)?;
+    if has_transient_model {
+        retained.transient.use_switch_model = draft.transient.use_switch_model;
+    }
     if start < 0.0 || end <= start {
         issues.push(BatchIssue::new(
             transient,

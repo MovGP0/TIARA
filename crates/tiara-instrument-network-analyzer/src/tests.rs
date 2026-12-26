@@ -127,3 +127,35 @@ fn response_calibration_is_local_and_changes_with_the_sweep() -> Result<(), Stri
     assert!(short.sweep(&Netlist::default()).is_err());
     Ok(())
 }
+#[test]
+fn matrix_modes_follow_a_resistive_pi_pad_and_preserve_the_device() -> Result<(), String> {
+    use NetworkMode::{H, Impedance, Reflection, Transmission, Y, Z};
+    let device = analyzer(3, ["a", "b"], Parameter::S21)?;
+    let pad = deck(&["R1 a 0 100", "R2 b 0 100", "R3 a b 100"]);
+    for (mode, index, want) in [
+        (Y, 0, 0.02),
+        (Y, 1, -0.01),
+        (Z, 0, 200.0 / 3.0),
+        (Z, 2, 100.0 / 3.0),
+        (H, 0, 50.0),
+        (H, 1, 0.5),
+        (H, 2, -0.5),
+        (H, 3, 0.015),
+        (Impedance, 0, 400.0 / 7.0),
+        (Transmission, 2, 4.0 / 15.0),
+        (Reflection, 0, 1.0 / 15.0),
+    ] {
+        let table = device.network_response(&pad, mode, index)?;
+        for row in table.rows {
+            close(row[1] * row[2].to_radians().cos(), want);
+        }
+    }
+    assert!(device.trace().is_none());
+    assert!(
+        device
+            .network_response(&deck(&["R1 a b 10"]), Z, 0)
+            .is_err()
+    );
+    assert!(device.network_response(&pad, Transmission, 0).is_err());
+    Ok(())
+}

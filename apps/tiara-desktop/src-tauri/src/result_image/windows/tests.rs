@@ -67,6 +67,7 @@ fn vector_clipboard_contains_paths_for_arcs_annotations_and_text() -> TestResult
     let bytes = unsafe { emf::bytes(metafile.handle())? };
     let mut at = 0;
     let mut fills = 0;
+    let mut drawing = false;
     while let Some(header) = bytes.get(at..at + 8) {
         let record = u32::from_le_bytes(header[..4].try_into()?);
         let size = usize::try_from(u32::from_le_bytes(header[4..8].try_into()?))?;
@@ -75,6 +76,16 @@ fn vector_clipboard_contains_paths_for_arcs_annotations_and_text() -> TestResult
             !matches!(record, 76 | 77 | 80 | 81 | 114 | 116),
             "Unexpected raster record {record}"
         );
+        // EMR_BEGINPATH through EMR_FILLPATH must have stable paint for
+        // readers resolving the brush before the path is filled.
+        if record == 59 {
+            drawing = true;
+        }
+        assert!(!(drawing && record == 37), "Brush changed while drawing");
+        // EMR_SELECTCLIPPATH also consumes the path (e.g. arrow markers).
+        if matches!(record, 62 | 67) {
+            drawing = false;
+        }
         if record == 62 {
             fills += 1;
         }

@@ -79,6 +79,123 @@ fn execute_checks_every_row_before_accepting_the_draft() {
 }
 
 #[test]
+fn temporary_native_batch_uses_analysis_specific_excitation_and_preserves_the_sheet()
+-> Result<(), String> {
+    let mut workspace = Workspace::default();
+    let editor = workspace.active_mut();
+    editor.open(&std::path::Path::new(env!("TIARA_TEST_FIXTURES")).join("analog/rc.tsc"))?;
+    let initial = editor.sheet.document().clone();
+    let settings = editor.analysis_settings.clone();
+    let node =
+        spice_netlist::node_at(&initial, Point::new(31, 20)).ok_or("Missing capacitor terminal")?;
+    let terminal = format!("V({node})");
+    let token = session(&mut workspace);
+    let rows = [
+        row(".noise", &format!("{terminal} VG1")),
+        row(".dc", "VG1 LIST 0 2 4"),
+        row(".ac", "LIN 2 100 300"),
+        row(".tran", "500u 2m 0 5u UIC"),
+    ];
+    let prepared = workspace.accept_spice_execution(&token, &rows)?;
+    let completed = prepared.execute(2);
+    assert!(completed.issues.is_empty(), "{:?}", completed.issues);
+    let [tran, ac, dc, noise] = &completed.pages[..] else {
+        return Err("Missing native command results".into());
+    };
+    let output = |page: &AnalysisRun| {
+        page.table
+            .columns
+            .iter()
+            .position(|name| name == &terminal)
+            .unwrap()
+    };
+    // The fixture is a 1 kOhm / 1 uF low pass driven by a 1 V peak, 50 Hz cosine.
+    let tau = 1e-3;
+    let omega = std::f64::consts::TAU * 50.0;
+    let ratio = omega * tau;
+    assert_eq!(tran.table.rows.len(), 5);
+    for (sample, t) in tran
+        .table
+        .rows
+        .iter()
+        .zip([0.0, 0.0005, 0.001, 0.0015, 0.002])
+    {
+        let expected = (ratio.mul_add((omega * t).sin(), (omega * t).cos()) - (-t / tau).exp())
+            / ratio.mul_add(ratio, 1.0);
+        assert!((sample[0] - t).abs() < 1e-12);
+        assert!(
+            (sample[output(tran)] - expected).abs() < 0.003,
+            "{sample:?}"
+        );
+    }
+    assert_eq!(ac.table.rows.len(), 3);
+    for (sample, hz) in ac.table.rows.iter().zip([100.0, 200.0, 300.0]) {
+        let gain = 1.0_f64.hypot(std::f64::consts::TAU * hz * tau).recip();
+        assert!((sample[0] - hz).abs() < 1e-12);
+        assert!(
+            (sample[output(ac)] - gain / 2.0_f64.sqrt()).abs() < 1e-9,
+            "{sample:?}"
+        );
+    }
+    assert_eq!(dc.table.rows.len(), 3);
+    for (sample, volts) in dc.table.rows.iter().zip([0.0, 2.0, 4.0]) {
+        assert!((sample[output(dc)] - volts).abs() < 1e-10);
+    }
+    assert_eq!(noise.title, "Output Noise");
+    let density = (4.0_f64 * 1.380_649e-23 * 300.15 * 1000.0).sqrt();
+    assert!(!noise.table.rows.is_empty());
+    for sample in &noise.table.rows {
+        let expected = density / 1.0_f64.hypot(std::f64::consts::TAU * sample[0] * tau);
+        assert!((sample[1] / expected - 1.0).abs() < 1e-8, "{sample:?}");
+    }
+    assert!(workspace.finish_spice_execution(completed).published);
+    let editor = workspace.active();
+    assert_eq!(editor.analysis_settings, settings);
+    assert!(editor.sheet.document().same_contents(&initial));
+    assert!(!editor.sheet.can_undo());
+    assert!(!editor.sheet.document().is_modified());
+    Ok(())
+}
+
+#[test]
+fn temporary_native_transient_uses_saved_charge_only_on_request() -> Result<(), String> {
+    let mut workspace = Workspace::default();
+    let editor = workspace.active_mut();
+    editor.symbols = crate::editor::measurement_symbols::symbols();
+    editor.open(
+        &std::path::Path::new(env!("TIARA_TEST_FIXTURES")).join("measurements/charged.tsc"),
+    )?;
+    for (startup, initial) in [("", 15.0), ("UIC", 6.0), ("SKIPBP", 6.0)] {
+        let token = session(&mut workspace);
+        let rows = [row(".tran", &format!("100u 500u 0 1u {startup}"))];
+        let completed = workspace.accept_spice_execution(&token, &rows)?.execute(2);
+        assert!(completed.issues.is_empty(), "{:?}", completed.issues);
+        let run = &completed.pages[0];
+        let column = output_column(run);
+        assert_eq!(run.table.rows.len(), 6);
+        for sample in &run.table.rows {
+            let expected = f64::mul_add(initial - 15.0, (-sample[0] / 1e-3).exp(), 15.0);
+            assert!(
+                (sample[column] - expected).abs() < 0.01,
+                "{startup} {sample:?}"
+            );
+        }
+        assert!(workspace.finish_spice_execution(completed).published);
+    }
+
+    let previous = workspace.active().analysis_status().result.unwrap().id;
+    let token = session(&mut workspace);
+    let rows = [row(".noise", "V(2) Missing")];
+    let completed = workspace.accept_spice_execution(&token, &rows)?.execute(2);
+    let report = workspace.finish_spice_execution(completed);
+    assert!(!report.published);
+    assert!(report.issues[0].contains("Missing"), "{:?}", report.issues);
+    assert_eq!(report.status.unwrap().result.unwrap().id, previous);
+    assert!(!workspace.active().sheet.can_undo());
+    Ok(())
+}
+
+#[test]
 fn execute_publishes_successes_in_analysis_order_and_retains_settings() {
     let mut workspace = rc_workspace();
     let prior = prior_page(&mut workspace);
@@ -1411,6 +1528,7 @@ fn execute_rejects_a_stale_worker_and_leaves_prior_results_on_solver_failure() {
     let prepared = workspace
         .accept_spice_execution(&token, &bad_source)
         .unwrap();
+    assert!(!prepared.has_prepared_analysis());
     let report = workspace.finish_spice_execution(prepared.execute(2));
     assert!(!report.published);
     assert!(report.issues[0].contains("Vmissing must name exactly one independent source"));

@@ -2190,17 +2190,17 @@ fn a_diode_driven_hard_still_settles() {
 }
 
 #[test]
-fn a_frequency_sweep_refuses_a_diode_rather_than_guessing_at_it() {
-    // A small-signal sweep wants the diode's conductance where it
-    // sits, which the sweep does not work out first.
+fn a_frequency_sweep_names_an_unresolved_diode_rather_than_guessing_at_it() {
     let found = crate::ac_solver::ac_sweep(
-        &a_netlist(&["V1 1 0 AC 1", "R1 1 2 1k", "D1 2 0 D"]),
+        &a_netlist(&["V1 1 0 AC 1", "R1 1 2 1k", "D1 2 0 UNKNOWN"]),
         crate::spice_netlist::Sweep::Decade,
         10,
         1.0,
         1000.0,
     );
-    assert_eq!(found, Err(Error::Beyond("a diode".to_owned())));
+    assert!(
+        matches!(found, Err(Error::Beyond(why)) if why.contains("D1") && why.contains("UNKNOWN"))
+    );
 }
 
 #[test]
@@ -2308,7 +2308,9 @@ fn a_frequency_sweep_refuses_a_transistor_by_name() {
         1.0,
         1000.0,
     );
-    assert_eq!(found, Err(Error::Beyond("a transistor".to_owned())));
+    assert!(
+        matches!(found, Err(Error::Beyond(why)) if why.contains("Q1") && why.contains("BC547"))
+    );
 }
 
 #[test]

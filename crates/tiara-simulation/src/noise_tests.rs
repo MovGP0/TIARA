@@ -50,6 +50,7 @@ fn all_noise_views_follow_the_native_order_and_integrate_output_power() -> Resul
         },
         frequencies: vec![20.0, 80.0, 200.0],
         channels: vec![NoiseChannel {
+            output_kind: NoiseQuantity::Voltage,
             name: "Out".into(),
             output_density: vec![1.0, 3.0, 5.0],
             input_density: vec![Some(2.0), Some(6.0), Some(10.0)],
@@ -383,6 +384,136 @@ fn schematic_noise_markers_measure_both_directions_before_the_voltage_pin() -> R
     assert_eq!(spectra.channels[0].name, "Out1");
     assert_eq!(spectra.channels[1].name, "Out2");
     check_differential_noise(&spectra);
+    Ok(())
+}
+
+#[test]
+fn input_marker_uses_the_differential_phasor_for_both_engines() -> Result<(), String> {
+    let mut sheet = schematic_with_noise_markers();
+    sheet.place_analysis_marker(NoteKind::Input, Point::new(2, 8), Point::new(2, 16));
+    let prepared = PreparedNoise::from_schematic(sheet.document(), &settings())?;
+    let check = |spectra: NoiseSpectra| {
+        // The two divider taps are 0.8 V and 0.7 V under unit excitation.
+        // When those same two nodes are the input and output, gain is one.
+        let expected = (4.0_f64 * 1.380_649e-23 * 300.15 * 1300.0).sqrt();
+        let differential = &spectra.channels[0];
+        close(differential.output_density[0], expected);
+        close(differential.input_density[0].unwrap(), expected);
+        let tap = &spectra.channels[2];
+        close(tap.input_density[0].unwrap(), tap.output_density[0] / 8.0);
+    };
+    check(prepared.run()?.1);
+    if std::env::var_os("TIARA_SPICE").is_some() {
+        check(prepared.run_external(&Simulator::found().unwrap())?);
+    }
+    sheet.place_analysis_marker(NoteKind::Input, Point::new(2, 0), Point::new(2, 32));
+    assert!(
+        PreparedNoise::from_schematic(sheet.document(), &settings())
+            .unwrap_err()
+            .contains("single Input marker")
+    );
+    Ok(())
+}
+
+mod meter_fixture {
+    include!(concat!(env!("TIARA_TEST_FIXTURES"), "/meters/symbols.rs"));
+}
+
+fn native_noise_document(relative: &str) -> Document {
+    let path = std::path::Path::new(env!("TIARA_TEST_FIXTURES")).join(relative);
+    tiara_circuit::schematic_file::read_with_symbols(&path, &mut meter_fixture::symbols()).unwrap()
+}
+
+#[test]
+fn native_noise_uses_saved_generator_selection_and_balanced_outputs() -> Result<(), String> {
+    let document = native_noise_document("meters/phasors.tsc");
+    let prepared = PreparedNoise::from_schematic(&document, &settings())?;
+    let check = |spectra: NoiseSpectra| {
+        assert_eq!(spectra.input.name, "Vin");
+        let gain = 1.0 / (std::f64::consts::TAU * 20.0 * 2200.0 * 220e-9).hypot(1.0);
+        let thermal = (4.0_f64 * 1.380_649e-23 * 300.15 * 2200.0).sqrt();
+        let channel = |name: &str| spectra.channels.iter().find(|c| c.name == name).unwrap();
+        close(channel("VC").output_density[0], thermal * gain);
+        close(channel("VC").input_density[0].unwrap(), thermal);
+        close(channel("VR").output_density[0], thermal * gain);
+    };
+    check(prepared.run()?.1);
+    if std::env::var_os("TIARA_SPICE").is_some() {
+        check(prepared.run_external(&Simulator::found().unwrap())?);
+    }
+    let duplicate = native_noise_document("analog/dual-noise.tsc");
+    let error = PreparedNoise::from_schematic(&duplicate, &settings()).unwrap_err();
+    assert!(error.contains("I1") && error.contains("I2"), "{error}");
+    Ok(())
+}
+
+#[test]
+fn draft_noise_excludes_the_ammeter_from_independent_drivers() -> Result<(), String> {
+    let mut sheet = Sheet::default();
+    for y in [0, 8, 16] {
+        sheet.draw_wire(Point::new(0, y), Point::new(4, y), WireKind::Wire);
+    }
+    let pins = |y| {
+        vec![
+            Pin::new("1", Point::new(0, 0)),
+            Pin::new("2", Point::new(0, y)),
+        ]
+    };
+    sheet.place_pinned_with_value("V", Point::new(4, 0), pins(16), "1");
+    sheet.place_pinned_with_value("R", Point::new(0, 0), pins(8), "1k");
+    sheet.place_pinned("Ammeter", Point::new(0, 8), pins(8));
+    sheet.place_pinned(
+        "GND",
+        Point::new(4, 16),
+        vec![Pin::new("1", Point::new(0, 0))],
+    );
+    let prepared = PreparedNoise::from_schematic(sheet.document(), &settings())?;
+    let (_, spectra) = prepared.run()?;
+    assert_eq!(spectra.input.name, "V1");
+    let expected = (4.0_f64 * 1.380_649e-23 * 300.15 / 1000.0).sqrt();
+    close(spectra.channels[0].output_density[0], expected);
+    close(
+        spectra.channels[0].input_density[0].unwrap(),
+        expected * 1000.0,
+    );
+    Ok(())
+}
+
+#[test]
+fn native_noise_ammeter_reads_series_current_and_reports_unsupported_power() -> Result<(), String> {
+    let document = native_noise_document("meters/divider.tsc");
+    let prepared = PreparedNoise::from_schematic(&document, &settings())?;
+    let check = |spectra: NoiseSpectra| -> Result<(), String> {
+        // With the driving current source open, the resistor noise drives a
+        // loop through 10k + 20k. A unit signal divides 1/3 into the 20k leg.
+        let expected = (4.0_f64 * 1.380_649e-23 * 300.15 / 30_000.0).sqrt();
+        let channel = &spectra.channels[0];
+        assert_eq!(channel.name, "I2");
+        assert_eq!(channel.output_kind, NoiseQuantity::Current);
+        assert_eq!(spectra.input.kind, NoiseQuantity::Current);
+        for (&output, &input) in channel.output_density.iter().zip(&channel.input_density) {
+            close(output, expected);
+            close(input.unwrap(), 3.0 * expected);
+        }
+        let views = spectra.summarize(1.0)?.views(&[
+            NoiseDiagram::Output,
+            NoiseDiagram::Input,
+            NoiseDiagram::Total,
+        ]);
+        assert_eq!(views[0].table.columns[1], "I2 [A/√Hz]");
+        assert_eq!(views[1].plot.y_label, "Input noise [A/√Hz]");
+        assert_eq!(views[2].plot.y_label, "Total noise [A]");
+        Ok(())
+    };
+    let (engine, spectra) = prepared.run()?;
+    assert_eq!(engine, NoiseEngine::BuiltIn);
+    check(spectra)?;
+    if std::env::var_os("TIARA_SPICE").is_some() {
+        check(prepared.run_external(&Simulator::found().unwrap())?)?;
+    }
+    let power = native_noise_document("meters/dc-power.tsc");
+    let error = PreparedNoise::from_schematic(&power, &settings()).unwrap_err();
+    assert!(error.contains("Power meter P"), "{error}");
     Ok(())
 }
 

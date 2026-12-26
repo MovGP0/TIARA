@@ -406,10 +406,63 @@ fn current_run_settings(
 pub(crate) fn operating_point_settings(
     document: &Document,
 ) -> Result<operating_point::Settings, String> {
+    single_run_settings(document, None)
+}
+
+/// Visible SPICE annotation on a native sheet. This is a draft source only.
+/// The separate command list may have been cleared while retaining the text.
+///
+/// # Errors
+/// Refuses ambiguous or formatted annotations that cannot be read as plain rows.
+pub fn spice_command_text(document: &Document) -> Result<Option<&str>, String> {
+    let mut notes = document.notes().iter().filter(|note| {
+        note.native_text
+            .as_ref()
+            .is_some_and(|text| text.mode == operating_point::SPICE_COMMAND_NOTE)
+    });
+    let Some(note) = notes.next() else {
+        return Ok(None);
+    };
+    if notes.next().is_some() {
+        return Err("The native circuit has multiple SPICE command notes.".into());
+    }
+    if !note.text_format.is_plain() {
+        return Err("Formatted native SPICE command text cannot be used as a draft.".into());
+    }
+    Ok(Some(&note.text))
+}
+
+pub(crate) fn spice_command_settings(
+    document: &Document,
+) -> Result<operating_point::Settings, String> {
+    single_run_settings(document, spice_command_text(document)?)
+}
+
+fn single_run_settings(
+    document: &Document,
+    command_text: Option<&str>,
+) -> Result<operating_point::Settings, String> {
     let source = document
         .native_source()
         .ok_or("The native circuit settings are unavailable.")?;
-    let container = decode_container(source).map_err(|error| error.to_string())?;
+    let mut container = decode_container(source).map_err(|error| error.to_string())?;
+    if let Some(text) = command_text {
+        // Only Execute supplies its own directives. Exempt the one decoded
+        // attachment from preflight on this temporary copy. Any additional
+        // or unrecognized command record still goes through validate_text.
+        let index = container
+            .records
+            .iter()
+            .position(|record| {
+                texts::project(record).is_some_and(|note| {
+                    note.native.mode == operating_point::SPICE_COMMAND_NOTE
+                        && note.text_format.is_plain()
+                        && note.text == text
+                })
+            })
+            .ok_or("The native SPICE command note no longer matches the original circuit.")?;
+        container.records.remove(index);
+    }
     let settings = current_run_settings(document, &container.records, false)?;
     if header::parameter_rows(&container.records).is_none() {
         return Err("The native global parameter assignments are invalid.".into());

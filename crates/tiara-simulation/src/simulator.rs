@@ -21,6 +21,8 @@ use crate::transient_timing::TransientTiming;
 mod result_csv;
 #[path = "simulator_transient_start.rs"]
 mod transient_start;
+#[path = "simulator_waveform.rs"]
+mod waveform;
 pub use result_csv::TableCsv;
 
 /// What the engine is called, and what to look for on the path.
@@ -41,6 +43,7 @@ struct RequestFiles {
     circuit: PathBuf,
     results: PathBuf,
     separate_results: Vec<PathBuf>,
+    integration_method: Option<&'static str>,
 }
 
 impl Drop for RequestFiles {
@@ -227,13 +230,17 @@ impl Simulator {
                 initial_state: *initial_state,
                 integration: *integration,
             });
+            let mut table = self.run_transient_deck(&request, *initial_state, true)?;
+            let incoming = waveform::publish_edges(self, &request, &mut table)?;
             return timing
-                .sample_external(self.run_transient_deck(&request, *initial_state, true)?)
+                .sample_with_edges(table, &incoming)
                 .map_err(Error::Unreadable);
         }
         if let Some((state, start)) = transient_start::request(netlist) {
             let include_zero = crate::expression::evaluate(start).is_ok_and(|at| at == 0.0);
-            return self.run_transient_deck(netlist, state, include_zero);
+            let mut table = self.run_transient_deck(netlist, state, include_zero)?;
+            waveform::publish_edges(self, netlist, &mut table)?;
+            return Ok(table);
         }
         self.run_deck(netlist)
     }
@@ -253,7 +260,7 @@ impl Simulator {
                 .map_err(|why| initial.could_not_solve(why))
         };
         let bias_sample = if let Some(bias) = &initial.bias {
-            validate_external_integration(&request)?;
+            external_integration(&request)?;
             let fixed = solve_initial()?;
             bias.seed(&mut request, &fixed)?;
             Some(fixed)
@@ -383,13 +390,18 @@ impl Simulator {
     }
 
     fn run_written(&self, written: &RequestFiles) -> Result<(), Error> {
-        let done = Command::new(&self.program)
+        let mut command = Command::new(&self.program);
+        command
             .arg("run")
             .arg(&written.circuit)
             .arg("--output")
             .arg(&written.results)
             .arg("--format")
-            .arg(FORMAT)
+            .arg(FORMAT);
+        if let Some(method) = written.integration_method {
+            command.arg("--integration-method").arg(method);
+        }
+        let done = command
             .output()
             .map_err(|error| Error::Io(error.to_string()))?;
 
@@ -484,16 +496,22 @@ fn read_csv(path: &Path, parse: impl FnOnce(&str) -> Result<Table, Error>) -> Re
 }
 
 fn read_one_noise_sample(path: &Path) -> Result<Table, Error> {
-    let table = read_table(path)
+    let mut table = read_table(path)
         .map_err(|error| Error::Unreadable(format!("{}: {error}", path.display())))?;
-    if table.rows.len() == 1 {
-        Ok(table)
-    } else {
-        Err(Error::Unreadable(format!(
+    let [row] = table.rows.as_mut_slice() else {
+        return Err(Error::Unreadable(format!(
             "{} must contain one noise sample.",
             path.display()
-        )))
+        )));
+    };
+    if table.columns == ["frequency", "onoise_spectrum"] && row.len() == 2 {
+        // Newer RSpice omits the input column at an exact null. The noise
+        // adapter re-solves every zero input entry on the unit-drive AC grid
+        // before publication, preserving nonzero gain and undefined inputs.
+        table.columns.push("inoise_spectrum".into());
+        row.push(0.0);
     }
+    Ok(table)
 }
 
 /// Where a simulator might be, in the order they are tried.
@@ -533,24 +551,32 @@ fn said(stderr: &[u8], stdout: &[u8]) -> String {
     }
 }
 
-fn validate_external_integration(netlist: &Netlist) -> Result<(), Error> {
-    if let Some(integration) = netlist
+fn external_integration(netlist: &Netlist) -> Result<Option<&'static str>, Error> {
+    use tiara_circuit::schematic_file::TransientIntegrationMethod::{Gear, Trapezoidal};
+    let Some(integration) = netlist
         .asking
         .as_ref()
         .and_then(crate::spice_netlist::Analysis::transient_integration)
-    {
-        integration.validate().map_err(Error::Refused)?;
-        return Err(Error::Refused(format!(
+    else {
+        return Ok(None);
+    };
+    integration.validate().map_err(Error::Refused)?;
+    // RSpice's explicit CLI override takes precedence over deck options.
+    // First order is backward Euler in both TIARA method families.
+    match (integration.method, integration.order) {
+        (_, 1) => Ok(Some("euler")),
+        (Trapezoidal, 2) => Ok(Some("trap")),
+        (Gear, 2) => Ok(Some("gear")),
+        _ => Err(Error::Refused(format!(
             "{integration} has no verified external simulator mapping."
-        )));
+        ))),
     }
-    Ok(())
 }
 
 /// Writes a netlist somewhere the simulator can read it.
 fn write_beside_nothing(netlist: &Netlist) -> Result<RequestFiles, Error> {
-    validate_external_integration(netlist)?;
-    for line in &netlist.lines {
+    let mut translated = external_nodesets(netlist)?;
+    for (index, line) in netlist.lines.iter().enumerate() {
         let mut words = line.split_whitespace();
         if let Some(name) = words.next() {
             if name.eq_ignore_ascii_case(crate::spice_netlist::NATIVE_INITIAL_VOLTAGE) {
@@ -559,31 +585,12 @@ fn write_beside_nothing(netlist: &Netlist) -> Result<RequestFiles, Error> {
                     "{device}: its startup voltage constraint has no verified external simulator mapping."
                 )));
             }
-            let native_waveform = words.skip(2).find_map(|word| {
-                let clause = word.split('(').next()?;
-                [
-                    (crate::spice_netlist::NATIVE_UNIT_STEP_CLAUSE, "unit step"),
-                    (crate::spice_netlist::NATIVE_PULSE_CLAUSE, "pulse"),
-                    (
-                        crate::spice_netlist::NATIVE_PWL_CLAUSE,
-                        "piecewise-linear waveform with native timing",
-                    ),
-                    (
-                        crate::spice_netlist::NATIVE_TRAPEZOID_CLAUSE,
-                        "general waveform",
-                    ),
-                ]
-                .into_iter()
-                .find_map(|(name, shape)| clause.eq_ignore_ascii_case(name).then_some(shape))
-            });
-            if let Some(shape) = native_waveform {
-                return Err(Error::Refused(format!(
-                    "{name}: its {shape} has no verified external simulator mapping."
-                )));
+            if let Some(shape) = waveform::native_shape(line) {
+                let replacement = waveform::translate(netlist, line, name, shape)?;
+                translated.get_or_insert_with(|| netlist.clone()).lines[index] = replacement;
             }
         }
     }
-    let translated = external_nodesets(netlist)?;
     write_to_directory(
         &std::env::temp_dir(),
         translated.as_ref().unwrap_or(netlist),
@@ -634,6 +641,7 @@ fn external_nodesets(netlist: &Netlist) -> Result<Option<Netlist>, Error> {
 }
 
 fn write_to_directory(directory: &Path, netlist: &Netlist) -> Result<RequestFiles, Error> {
+    let integration_method = external_integration(netlist)?;
     if !netlist.wanting.is_empty() {
         return Err(Error::Refused(netlist.wanting.join("\n")));
     }
@@ -648,6 +656,7 @@ fn write_to_directory(directory: &Path, netlist: &Netlist) -> Result<RequestFile
                     results: reserved.join(format!("circuit.{FORMAT}")),
                     directory: reserved,
                     separate_results: Vec::new(),
+                    integration_method,
                 };
             }
             Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => {}

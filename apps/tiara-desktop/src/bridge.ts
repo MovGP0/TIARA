@@ -78,9 +78,9 @@ export async function helpAnalysisOptions(session: string): Promise<void>
 {
   return requireNative("help_analysis_options", { session });
 }
-export async function selectAtmelStudioFolder(session: string): Promise<AnalysisOptionsReply>
+export async function selectAnalysisFolder(session: string, folder: import("./analysis-options/types").Folder): Promise<AnalysisOptionsReply>
 {
-  return requireNative("select_atmel_studio_folder", { session });
+  return requireNative("select_atmel_studio_folder", { session, folder });
 }
 
 export async function openInsertText(owner: string, at: Point): Promise<TextInsertionInfo>
@@ -152,6 +152,12 @@ export async function tinaLibraryImport(action: import("./tina-import/types").Ti
 export async function componentExplorer(action: ExplorerAction): Promise<ExplorerReply> { return requireNative("component_explorer", { action }); }
 
 export async function openAnalysisParameters(): Promise<AnalysisParametersInfo> { return requireNative("open_analysis_parameters"); }
+export async function parameterPreset(request: {
+  session: string; command: "open" | "save" | "saveAs"; values: string[]; description: string; restoreDefaults: boolean;
+}): Promise<AnalysisParametersInfo | null>
+{
+  return requireNative("analysis_parameter_preset", { request });
+}
 export async function changeAnalysisParameters(session: string, action: AnalysisParameterAction): Promise<Snapshot>
 {
   return requireNative("change_analysis_parameters", { session, action });
@@ -279,6 +285,7 @@ import type { SpectrumDialogInfo, SpectrumSettings } from "./fourier-spectrum/Fr
 import type { RulesOptions, RulesReport } from "./electrical-rules-check/types";
 import type { SymbolicReport } from "./symbolic-analysis/types";
 import type { AcOptimizationDraft, AcOptimizationInfo, AcOptimizationReport, OptimizationReport } from "./optimization/types";
+import type { TemperatureOptimizationDraft, TemperatureOptimizationInfo } from "./optimization/types";
 import type { ApplicationInfo } from "./about-box/types";
 
 export async function openMaterials(): Promise<MaterialsReport>
@@ -347,6 +354,12 @@ export async function readApplicationInfo(): Promise<ApplicationInfo> { return r
 export async function openSourceRepository(): Promise<void> { return requireNative("open_source_repository"); }
 
 export async function dcOptimization(): Promise<OptimizationReport> { return requireNative("dc_optimization"); }
+export async function openTemperatureOptimization(): Promise<TemperatureOptimizationInfo> { return requireNative("open_temperature_optimization"); }
+export async function cancelTemperatureOptimization(session: string): Promise<void> { return requireNative("cancel_temperature_optimization", { session }); }
+export async function temperatureOptimization(session: string, draft: TemperatureOptimizationDraft): Promise<OptimizationReport>
+{
+  return requireNative("temperature_optimization", { session, draft });
+}
 export async function openAcOptimization(): Promise<AcOptimizationInfo> { return requireNative("open_ac_optimization"); }
 export async function cancelAcOptimization(session: string): Promise<void> { return requireNative("cancel_ac_optimization", { session }); }
 export async function acOptimization(session: string, draft: AcOptimizationDraft): Promise<AcOptimizationReport> { return requireNative("ac_optimization", { session, draft }); }
@@ -364,6 +377,9 @@ export async function symbolicTransfer(): Promise<SymbolicReport>
 }
 export async function polesAndZeros(): Promise<SymbolicReport> { return requireNative("poles_and_zeros"); }
 export async function algebraicTransfer(): Promise<SymbolicReport> { return requireNative("algebraic_transfer"); }
+export async function symbolicDc(): Promise<SymbolicReport> { return requireNative("symbolic_dc"); }
+export async function semiSymbolicDc(): Promise<SymbolicReport> { return requireNative("semi_symbolic_dc"); }
+export async function symbolicTransient(): Promise<SymbolicReport> { return requireNative("symbolic_transient"); }
 export async function currentSymbolicExpression(): Promise<string | null> { return requireNative("current_symbolic_expression"); }
 export async function openEquationDocument(): Promise<string | null> { return requireNative("open_equation_document"); }
 export async function saveEquationDocument(source: string): Promise<boolean> { return requireNative("save_equation_document", { source }); }

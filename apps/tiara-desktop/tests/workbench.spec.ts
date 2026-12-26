@@ -185,7 +185,12 @@ test("a TSC can run DC from the toolbar, the Analysis menu, and the repeat short
   await analysis.click();
   await expect(page.locator('[data-command-id="RunLastSimulation"]')).toBeEnabled();
   await page.locator('[data-command-id="DCAnalysis"]').hover();
-  await expect(page.locator('[data-command-id="DCTransferCharacteristic"]')).toBeDisabled();
+  await page.locator('[data-command-id="DCTransferCharacteristic"]').click();
+  const sweep = page.getByRole("dialog", { name: "DC Transfer Characteristic" });
+  await expect(sweep).toBeVisible();
+  await sweep.getByRole("button", { name: "Cancel" }).click();
+  await analysis.click();
+  await page.locator('[data-command-id="DCAnalysis"]').hover();
   await page.locator('[data-command-id="CalculateOperatingPoint"]').click();
   await expect(button).toBeEnabled();
   await page.keyboard.press("Control+Alt+l");

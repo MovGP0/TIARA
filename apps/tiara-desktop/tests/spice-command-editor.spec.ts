@@ -9,7 +9,8 @@ test.beforeEach(async ({ page }) =>
   await mockTauri(page, (empty) =>
   {
     let rows = [{ command: ".AC", value: "DEC 10 1 1k" }];
-    const snapshot = { ...empty, documentId: "spice-document", interactiveOwner: "spice-owner" };
+    const temporary = location.search === "?native";
+    const snapshot = { ...empty, documentId: "spice-document", interactiveOwner: "spice-owner", format: temporary ? "tsc" : "tsm" };
     Object.assign(window, { isTauri: true, __TAURI_INTERNALS__: { invoke: async (command: string, args: Record<string, unknown> = {}) =>
     {
       switch (command)
@@ -21,14 +22,14 @@ test.beforeEach(async ({ page }) =>
           analysis: { sources: [], canRepeat: false, result: null, helpAvailable: false } };
         case "open_spice_commands":
           if (args.owner !== snapshot.interactiveOwner) { throw new Error("Wrong owner"); }
-          return { session: "spice-session", rows: structuredClone(rows), syntaxHints: [[".ac", "AC hint"], [".tran", "Transient hint"]] };
+          return { session: "spice-session", temporary, rows: structuredClone(rows), syntaxHints: [[".ac", "AC hint"], [".tran", "Transient hint"]] };
         case "execute_spice_commands": {
           if (args.session !== "spice-session") { throw new Error("Wrong session"); }
           const draft = args.rows as SpiceCommandRow[];
           const transient = draft[0]?.command.toLowerCase() === ".tran";
           if (transient && draft[0]?.value !== "29u 200u 50u 5u UIC") { throw new Error("Wrong transient timing or startup mode"); }
           if (!transient && draft[0]?.value !== "LIN 3 10 1010") { throw new Error("Row 1: .ac point count is invalid"); }
-          rows = draft.filter((row) => row.command && row.value);
+          if (!temporary) { rows = draft.filter((row) => row.command && row.value); }
           const result = transient ? {
             id: "spice-tran", title: "Transient Analysis", engine: "Built-in solver", summary: "6 samples",
             domain: "time", curveWidth: 2, table: { columns: ["time", "V(2)"], rows: [[50e-6, 0.47], [80e-6, 0.74], [110e-6, 0.98], [140e-6, 1.21], [170e-6, 1.43], [200e-6, 1.64]] },
@@ -38,7 +39,7 @@ test.beforeEach(async ({ page }) =>
               [[10, 5], [10 + 1000 / 3, 5], [1010 - 1000 / 3, 5], [1010, 5]] },
           };
           return {
-            document: { ...snapshot, modified: true },
+            document: { ...snapshot, modified: !temporary },
             status: { sources: [], canRepeat: false, result, helpAvailable: false },
             published: true, issues: [],
           };
@@ -76,6 +77,21 @@ test("Execute forwards transient timing and startup and opens the time-domain re
   await expect(page.getByRole("tabpanel", { name: "Curves" })).toContainText("Transient Analysis");
   await open(page);
   await expect(editor.getByLabel("Value 1")).toHaveValue("29u 200u 50u 5u UIC");
+});
+
+test("native TSC commands run once with storage and placement disabled", async ({ page }) =>
+{
+  await page.goto("/?native");
+  const editor = await open(page);
+  await expect(editor).toContainText("These commands run once");
+  await expect(editor).toContainText("The draft comes from the schematic’s SPICE note.");
+  await expect(editor.getByRole("button", { name: "OK", exact: true })).toBeDisabled();
+  await expect(editor.getByRole("button", { name: "Add to schematic" })).toBeDisabled();
+  await editor.getByLabel("Value 1").fill("LIN 3 10 1010");
+  await editor.getByRole("button", { name: "Execute", exact: true }).click();
+  await expect(page.getByRole("tabpanel", { name: "Curves" })).toContainText("AC Transfer Characteristic");
+  await open(page);
+  await expect(editor.getByLabel("Value 1")).toHaveValue("DEC 10 1 1k");
 });
 
 async function open(page: Page)

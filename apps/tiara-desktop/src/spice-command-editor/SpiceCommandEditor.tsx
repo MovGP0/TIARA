@@ -58,7 +58,10 @@ export function SpiceCommandEditor({ initial, onAction, onClose }: Props)
   return <Dialog title="SPICE Command Editor" className="spice-command-editor" busy={busy} error={error}
     showHelp={false} helpAvailable={false} initialFocus="[data-spice-command]"
     onSubmit={() => void send({ type: "accept", rows })} onCancel={() => void send({ type: "cancel" })}
-    actions={<button type="button" disabled={busy} onClick={() => void send({ type: "place", rows })}>Add to schematic</button>}>
+    submitDisabled={initial.temporary}
+    actions={<button type="button" disabled={busy || initial.temporary} onClick={() => void send({ type: "place", rows })}>Add to schematic</button>}>
+    {initial.temporary && <p>These commands run once. {initial.rows.some((row) => row.command || row.value) &&
+      "The draft comes from the schematic’s SPICE note. "}TIARA cannot save commands or change command notes in TSC files yet.</p>}
     <div className="spice-command-controls">
       <label className="dialog-field">Choose command<select value="" disabled={busy} onChange={(event) => updateRow(selected, "command", event.target.value)}>
         <option value="" disabled>Command for row {selected + 1}</option>

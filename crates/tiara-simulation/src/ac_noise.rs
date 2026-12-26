@@ -15,7 +15,21 @@ const DEFAULT_TEMPERATURE_KELVIN: f64 = 300.15;
 struct Endpoints(Option<usize>, Option<usize>);
 
 impl Endpoints {
-    fn of_probe(output: &VoltageOutput, nodes: &BTreeMap<String, usize>) -> Result<Self, Error> {
+    fn of_probe(
+        output: &VoltageOutput,
+        nodes: &BTreeMap<String, usize>,
+        branches: &BTreeMap<&str, usize>,
+        current_monitors: &BTreeMap<String, String>,
+    ) -> Result<Self, Error> {
+        if let Some(branch) = current_monitors.get(&output.node) {
+            // In the symmetric MNA system the current through an ideal
+            // ammeter is the unknown of its zero-volt source. The adjoint
+            // drive is one volt on that row, with all node RHSs zero.
+            let index = branches.get(branch.as_str()).copied().ok_or_else(|| {
+                Error::Beyond(format!("{} has no sensing branch {branch}", output.name))
+            })?;
+            return Ok(Self(Some(index), None));
+        }
         let resolve = |node: &str| match (node, nodes.get(node)) {
             (GROUND, _) => Ok(None),
             (_, Some(&index)) => Ok(Some(index)),
@@ -55,6 +69,7 @@ pub fn thermal_spectra(
     input: &NoiseInput,
     outputs: &[VoltageOutput],
     frequencies: &[f64],
+    current_monitors: &BTreeMap<String, String>,
 ) -> Result<Vec<NoiseChannel>, Error> {
     use crate::dc_solver::Part;
 
@@ -64,6 +79,7 @@ pub fn thermal_spectra(
     }
     let nodes = nodes_of(&parts);
     let mut driving = Excitations::default();
+    let mut branches = BTreeMap::new();
     let mut transfer = None;
     let mut resistors = Vec::new();
     let terminals = |part| {
@@ -75,6 +91,7 @@ pub fn thermal_spectra(
         let selected = name.eq_ignore_ascii_case(&input.name);
         match part {
             Part::Voltage { .. } => {
+                branches.insert(name, nodes.len() + driving.voltages.len());
                 if selected && input.kind == NoiseInputKind::Voltage {
                     transfer = Some(InputTransfer::VoltageBranch(
                         nodes.len() + driving.voltages.len(),
@@ -111,12 +128,13 @@ pub fn thermal_spectra(
         .ok_or_else(|| Error::Beyond(format!("{} is unavailable as a noise input", input.name)))?;
     let output_nodes: Vec<_> = outputs
         .iter()
-        .map(|output| Endpoints::of_probe(output, &nodes))
+        .map(|output| Endpoints::of_probe(output, &nodes, &branches, current_monitors))
         .collect::<Result<_, _>>()?;
     let mut channels: Vec<_> = outputs
         .iter()
         .map(|output| NoiseChannel {
             name: output.name.clone(),
+            output_kind: NoiseInputKind::Voltage,
             output_density: Vec::with_capacity(frequencies.len()),
             input_density: Vec::with_capacity(frequencies.len()),
         })

@@ -329,6 +329,38 @@ fn tick(workspace: &mut Workspace, session: &str, library: &ComponentLibrary) ->
 }
 
 #[test]
+fn integration_default_is_captured_for_both_interactive_transient_modes() {
+    use tiara_circuit::schematic_file::{TransientIntegration, TransientIntegrationMethod};
+    for mode in [Mode::Transient, Mode::TransientSingleShot] {
+        let mut workspace = rc_workspace();
+        let gear = TransientIntegration {
+            method: TransientIntegrationMethod::Gear,
+            order: 2,
+        };
+        workspace.configure_transient_integration(gear);
+        workspace.select_interactive_mode(mode);
+        let job = workspace
+            .begin_interactive(&ComponentLibrary::at(None), 2)
+            .unwrap()
+            .unwrap();
+        assert!(
+            matches!(&workspace.interactive.pending.as_ref().unwrap().repeat,
+            Some(AnalysisRequest::Transient { settings }) if settings.integration == Some(gear))
+        );
+        let status = workspace.finish_interactive(job.execute()).unwrap();
+        assert!(status.notice.is_none(), "{:?}", status.notice);
+        assert_eq!(
+            workspace
+                .active_mut()
+                .analysis_settings
+                .transient
+                .integration,
+            None
+        );
+    }
+}
+
+#[test]
 fn interactive_host_transient_stale_worker_restores_stored_energy_and_bounded_time_history() {
     let mut workspace = rc_workspace();
     let library = ComponentLibrary::at(None);

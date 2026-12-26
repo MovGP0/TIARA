@@ -6,6 +6,48 @@ use super::{Delay, GateModel, Id, Logic, Signal, TimedGate, Transition, Wired, m
 const STEP_PS: u64 = 300_000;
 
 #[test]
+fn indicator_display_code_only_observes_pin_one() {
+    use super::{Connections, Device, Network, Waveforms, hierarchy::Scope};
+    use tiara_circuit::schematic_document::{Pin, Point, Sheet};
+    let mut sheet = Sheet::default();
+    let id = sheet.place_pinned(
+        "LogicIndicator",
+        Point::new(0, 0),
+        vec![Pin::new("1", Point::new(0, 0))],
+    );
+    let connections = Connections {
+        pins: [((id, "1".into()), 7)].into(),
+        grounds: super::BTreeSet::new(),
+    };
+    let scope = Scope {
+        document: sheet.document(),
+        connections,
+        ports: super::BTreeSet::new(),
+        path: String::new(),
+    };
+    let part = &sheet.document().parts()[0];
+    for option in [false, true] {
+        let mut network = Network::default();
+        let device = Device::LogicIndicatorDisplay { option, display: 2 };
+        network
+            .add_part(
+                &scope,
+                part,
+                Some(&device),
+                &|_| None,
+                false,
+                &Waveforms::new(),
+            )
+            .unwrap();
+        assert_eq!(network.probes.len(), 1);
+        assert_eq!(network.probes[0].1.net, 7);
+        assert!(
+            network.inputs.is_empty() && network.sources.is_empty() && network.gates.is_empty()
+        );
+    }
+}
+
+#[test]
 fn two_pin_sources_drive_only_pin_two_and_need_ground_on_pin_one() {
     use tiara_circuit::schematic_document::{Pin, Point, Sheet};
     let mut sheet = Sheet::default();

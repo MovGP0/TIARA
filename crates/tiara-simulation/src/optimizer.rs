@@ -20,6 +20,8 @@
 use crate::dc_solver::{self, Error};
 use crate::spice_netlist::Netlist;
 
+pub mod temperature;
+
 /// How many halvings before the answer is called good enough.
 ///
 /// Each one halves what is left, so forty takes any range down by a factor

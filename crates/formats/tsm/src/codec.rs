@@ -87,6 +87,11 @@ pub enum Model {
     },
     DigitalHigh,
     LogicIndicator,
+    /// Version 37 retains the separate 0661 display property.
+    LogicIndicatorDisplay {
+        option: bool,
+        display: u8,
+    },
     /// Version 24 preserves the option on the second indicator symbol.
     LogicIndicator2 {
         option: bool,

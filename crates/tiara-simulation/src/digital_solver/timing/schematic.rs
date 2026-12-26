@@ -600,7 +600,11 @@ impl Network {
         let (gate, delay) = match device {
             // FUN_015232c0 routes registry codes 1120 and 1121 alike
             // to a passive observation of pin 1, independent of the option.
-            Some(Device::LogicIndicator | Device::LogicIndicator2 { .. }) => {
+            Some(
+                Device::LogicIndicator
+                | Device::LogicIndicatorDisplay { .. }
+                | Device::LogicIndicator2 { .. },
+            ) => {
                 self.probes
                     .push(probe(part, connections.digital_pin(part, "1")?));
                 return Ok(());

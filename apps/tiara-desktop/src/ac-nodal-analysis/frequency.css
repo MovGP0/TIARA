@@ -1,0 +1,9 @@
+.workbench-dialog.frequency-dialog { width: min(620px, 96vw); }
+.frequency-dialog .dialog-fields { max-height: calc(100dvh - 185px); overflow: auto; }
+.frequency-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(245px, 100%), 1fr)); gap: 12px 24px; }
+.frequency-grid .dialog-field { margin: 0; gap: 4px; }
+.frequency-grid .startup { grid-column: 1 / -1; }
+.frequency-grid .dialog-field :is(input, select) { width: 52%; }
+.frequency-dialog p { line-height: 1.5; font-size: 12px; }
+.frequency-plots { display: flex; flex-wrap: wrap; gap: 12px; border-top: 1px solid var(--line); padding-top: 12px; font-size: 12px; }
+.frequency-plots label { display: flex; align-items: center; gap: 4px; }

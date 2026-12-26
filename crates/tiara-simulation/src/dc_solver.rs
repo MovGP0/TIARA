@@ -68,6 +68,8 @@ mod fixed_grid;
 pub(crate) mod initial_voltage;
 #[path = "dc_solver_pwl.rs"]
 mod pwl;
+#[path = "dc_solver_small_signal.rs"]
+mod small_signal;
 #[path = "dc_solver_transient_adaptive.rs"]
 mod transient_adaptive;
 use initial_voltage::{VoltageForest, VoltagePreset};
@@ -92,7 +94,7 @@ pub mod diode {
 
     /// Beyond this the exponential is taken as a straight line, so that a
     /// step of the search cannot overflow to infinity and lose the answer.
-    const STRAIGHT_ABOVE: f64 = 0.8;
+    pub(super) const STRAIGHT_ABOVE: f64 = 0.8;
 
     /// The current through a diode at a voltage across it.
     #[must_use]
@@ -303,6 +305,9 @@ pub(crate) enum Part {
 /// value it cannot read, [`Error::NoGround`] where nothing is node 0, and
 /// [`Error::DoesNotSettle`] where the circuit has no single answer.
 pub fn operating_point(netlist: &crate::spice_netlist::Netlist) -> Result<Table, Error> {
+    if let Some(model) = crate::editable_netlist::schematic_models(netlist)? {
+        return model.schematic_bias();
+    }
     operating_point_with(netlist, Vec::new())
 }
 
@@ -328,7 +333,7 @@ pub(crate) fn small_signal_parts(
     if netlist.lines.iter().any(|line| pwl::behavioral(line)) {
         pwl::small_signal(netlist)
     } else {
-        read_netlist(netlist)
+        small_signal::incremental(netlist)
     }
 }
 
@@ -338,6 +343,23 @@ pub(crate) fn small_signal_parts(
 /// Refuses the first named missing capability, or a malformed component line.
 pub(crate) fn read_netlist(netlist: &crate::spice_netlist::Netlist) -> Result<Vec<Part>, Error> {
     Ok(Circuit::read(netlist)?.parts)
+}
+
+/// Independent sources must represent steps from zero, without hidden
+/// startup energy or time-dependent cards that would change the transform.
+pub(crate) fn read_step_parts(netlist: &crate::spice_netlist::Netlist) -> Result<Vec<Part>, Error> {
+    let circuit = Circuit::read(netlist)?;
+    if !circuit.drives.is_empty() {
+        return Err(Error::Beyond(
+            "a waveform source in a symbolic step response".into(),
+        ));
+    }
+    if !circuit.saved_storage.is_empty() || !circuit.voltage_presets.is_empty() {
+        return Err(Error::Beyond(
+            "an initial condition in a symbolic step response".into(),
+        ));
+    }
+    Ok(circuit.parts)
 }
 
 /// Parse device cards after the editor has bound local models separately.
@@ -438,8 +460,8 @@ fn read_cards(lines: &[String]) -> Result<Circuit, Error> {
             continue;
         }
 
-        // A diode's value is a model name rather than a number, and the
-        // port reads no model cards yet, so it is the default diode.
+        // The bare-card path uses the default diode. Explicit models are
+        // bound separately by the editable netlist compiler.
         if first == 'D' {
             parts.push(Part::Diode {
                 from: (*from).to_owned(),

@@ -1,10 +1,11 @@
 import { expect, test } from "@playwright/test";
 import { mockTauri } from "./fixtures/tauri";
 import { emptySnapshot } from "../src/types";
+import { defaultAc, defaultDc, defaultTemperature, defaultTransient, type AcTransferSettings } from "../src/analysis";
 
 test.beforeEach(async ({ page }) =>
 {
-  await mockTauri(page, (empty) =>
+  await mockTauri(page, ({ empty, retained }) =>
   {
     let result: unknown = null;
     const calls: { command: string; args: unknown }[] = [];
@@ -13,14 +14,19 @@ test.beforeEach(async ({ page }) =>
     {
       calls.push({ command, args });
       if (command === "library_snapshot") { return { installed: false, totalModels: 0, categories: [], groups: [] }; }
-      if (command === "analysis_status") { return { sources: ["V1"], canRepeat: result !== null, result, helpAvailable: true }; }
+      if (command === "analysis_status") { return { sources: ["V1"], canRepeat: result !== null, result, settings: retained, helpAvailable: true }; }
       if (command === "analysis_run")
       {
-        const request = args.request as { type: string; settings?: { diagrams: string[]; loopGainOnly: boolean; sweepType: string } };
-        if (request.settings?.loopGainOnly) { throw new Error("Show Loop Gain output only needs a loop-gain probe mapping, which is not supported yet"); }
+        const request = args.request as { type: string; settings?: AcTransferSettings };
+        if (request.settings?.loopGainOnly)
+        {
+          retained.acTransfer.loopGainOnly = true;
+          throw new Error("Show Loop Gain output only requires a loop-gain probe.");
+        }
         const settings = request.settings;
         if (settings)
         {
+          retained.acTransfer = settings;
           const log = settings.sweepType === "logarithmic";
           const plot = (title: string, yLabel: string) => ({ title, xLabel: "Frequency [Hz]", yLabel, logarithmic: log, curves: [{ name: "V(out)", points: [[10, 2], [100, 1], [1000, 0.5]] }] });
           const plots = settings.diagrams.flatMap((diagram) =>
@@ -36,7 +42,7 @@ test.beforeEach(async ({ page }) =>
       if (command === "help_contents") { return; }
       return structuredClone(state);
     } } });
-  }, emptySnapshot);
+  }, { empty: emptySnapshot, retained: { acTransfer: defaultAc, dcTransfer: defaultDc, transient: defaultTransient, temperature: defaultTemperature } });
   await page.goto("/");
 });
 
@@ -77,7 +83,7 @@ test("AC defaults and all controls produce exact settings and real logarithmic d
   } } } });
 });
 
-test("AC errors, rollback, diagram choices, linear scale, table-only and repeat remain functional", async ({ page }) =>
+test("AC retains the loop-gain preference after a missing probe and keeps diagram choices, table-only and repeat", async ({ page }) =>
 {
   await openAc(page);
   const dialog = page.getByRole("dialog");
@@ -86,7 +92,8 @@ test("AC errors, rollback, diagram choices, linear scale, table-only and repeat 
   await expect(dialog.getByRole("alert")).toContainText("loop-gain probe");
   await dialog.getByRole("button", { name: "Cancel" }).click();
   await openAc(page);
-  await expect(dialog.getByLabel("Show Loop Gain output only")).not.toBeChecked();
+  await expect(dialog.getByLabel("Show Loop Gain output only")).toBeChecked();
+  await dialog.getByLabel("Show Loop Gain output only").uncheck();
   await dialog.getByLabel("Ampl & Phase (Bode)", { exact: true }).uncheck();
   for (const label of ["Amplitude", "Phase", "Nyquist", "Group Delay"]) { await dialog.getByLabel(label, { exact: true }).check(); }
   await dialog.getByLabel("Linear", { exact: true }).check();

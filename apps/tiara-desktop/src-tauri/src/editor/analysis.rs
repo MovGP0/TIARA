@@ -33,13 +33,16 @@ use super::{
 };
 
 mod curve_groups;
+mod frequency;
+pub use frequency::FrequencyRequest;
 mod output_voltages;
 mod parameter_steps;
+mod regulator;
 mod spice_execution;
 pub use spice_execution::{CompletedSpiceExecution, PreparedSpiceExecution, SpiceExecutionReport};
 
 static NEXT_RESULT: AtomicU64 = AtomicU64::new(1);
-const NATIVE_ANALYSES: &str = "Native circuit solving currently supports DC operating points, AC nodal voltages, AC Transfer Characteristic, Phasor Diagram and Transient Analysis.";
+const NATIVE_ANALYSES: &str = "Native circuit solving currently supports DC operating points, DC Transfer Characteristic, AC nodal voltages, AC Transfer Characteristic, Phasor Diagram and Transient Analysis.";
 
 pub(super) fn next_result_id() -> String {
     format!(
@@ -58,6 +61,8 @@ pub enum AnalysisRequest {
     AcTransfer { settings: AcTransferSettings },
     AcNodal { frequency: String },
     AcPhasor,
+    AcTimeFunction { cycles: u32 },
+    Frequency { settings: Box<FrequencyRequest> },
     Noise { settings: NoiseSettings },
     Temperature { settings: TemperatureSettings },
     SteadyState { settings: crate::SteadyStateDraft },
@@ -127,6 +132,8 @@ pub struct AnalysisStatus {
     pub ac_nodal_frequency: Option<String>,
     pub sources: Vec<String>,
     pub can_repeat: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub repeat_symbolic: Option<&'static str>,
     pub repeat_series: Option<super::fourier::SeriesRepeat>,
     pub repeat_spectrum: bool,
     pub repeat_noise: bool,
@@ -153,13 +160,14 @@ impl<T> From<Result<T, String>> for NativeSetupStatus<T> {
 
 #[derive(Debug)]
 enum Plan {
+    Frequency(Box<FrequencyRequest>),
     Single(Analysis),
     Transient {
         analysis: Analysis,
         draw_excitation: bool,
         outputs: Vec<VoltageOutput>,
     },
-    Dc(dc_sweep::Request, Vec<VoltageOutput>),
+    Dc(dc_sweep::CommandRequest, Vec<VoltageOutput>),
     DcCommand(dc_sweep::CommandRequest),
     Ac(AcSweep, AcTransferSettings),
     AcNodal {
@@ -170,6 +178,7 @@ enum Plan {
         analysis: Analysis,
         frequency: f64,
         meters: Vec<MeterBinding>,
+        cycles: Option<u32>,
     },
     Noise(PreparedNoise, NoiseSettings),
 }
@@ -228,14 +237,24 @@ struct TableAttempt {
 }
 
 impl NativeTransientRun {
-    fn prepare(document: &Document, settings: &TransientSettings) -> Result<Self, String> {
-        let setup = native_setup(settings)?;
-        let edit = if schematic_file::transient_setup(document)?.is_none()
-            && setup == native_setup(&TransientSettings::default())?
-        {
-            None
-        } else {
-            schematic_file::prepare_transient_setup(document, setup)?
+    fn prepare(
+        document: &Document,
+        settings: &TransientSettings,
+        selected: Option<&TransientSettings>,
+    ) -> Result<Self, String> {
+        // A solver default must not upgrade a legacy record or dirty the sheet.
+        let edit = match selected {
+            Some(selected) => {
+                let setup = native_setup(selected)?;
+                if schematic_file::transient_setup(document)?.is_none()
+                    && setup == native_setup(&TransientSettings::default())?
+                {
+                    None
+                } else {
+                    schematic_file::prepare_transient_setup(document, setup)?
+                }
+            }
+            None => None,
         };
         Ok(Self {
             settings: settings.clone(),
@@ -273,7 +292,10 @@ impl Editor {
                     .map(display_exact_value)
             }),
             sources: self.analysis_sources(),
-            can_repeat: if self.series.repeat.is_some() {
+            repeat_symbolic: self.symbolic_repeat(),
+            can_repeat: if self.symbolic.repeat.is_some() {
+                self.symbolic_repeat().is_some()
+            } else if self.series.repeat.is_some() {
                 self.series_repeat_ready()
             } else {
                 self.spectrum.repeat || self.repeat_request().is_some() || self.digital_repeat
@@ -310,6 +332,7 @@ impl Editor {
     fn native_ac_transfer_settings(&self) -> Result<AcTransferSettings, String> {
         let setup = schematic_file::ac_transfer_setup(self.sheet.document())?.unwrap_or_default();
         let mut settings = AcTransferSettings {
+            loop_gain_only: self.analysis_settings.ac_transfer.loop_gain_only,
             start_frequency: display_exact_value(setup.start),
             end_frequency: display_exact_value(setup.stop),
             points: setup.points.to_string(),
@@ -330,11 +353,16 @@ impl Editor {
         self.last_request.as_ref().filter(|request| {
             let scoped = matches!(
                 request,
-                AnalysisRequest::AcNodal { .. } | AnalysisRequest::AcPhasor
+                AnalysisRequest::AcNodal { .. }
+                    | AnalysisRequest::AcPhasor
+                    | AnalysisRequest::Frequency { .. }
+                    | AnalysisRequest::AcTimeFunction { .. }
             ) || (self.native_file
                 && matches!(
                     request,
-                    AnalysisRequest::Transient { .. } | AnalysisRequest::AcTransfer { .. }
+                    AnalysisRequest::Transient { .. }
+                        | AnalysisRequest::AcTransfer { .. }
+                        | AnalysisRequest::Noise { .. }
                 ));
             !scoped
                 || self
@@ -353,22 +381,16 @@ impl Editor {
     }
 
     pub(super) fn analysis_sources(&self) -> Vec<String> {
-        let mut sources: Vec<_> = self
-            .sheet
-            .document()
-            .parts()
-            .iter()
-            .filter(|part| !part.hidden && part.catalogue.is_none())
-            .filter(|part| {
-                matches!(
-                    part.label.as_bytes().first().map(u8::to_ascii_uppercase),
-                    Some(b'V' | b'I')
-                )
-            })
-            .map(|part| part.label.clone())
-            .collect();
-        sources.sort();
-        sources.dedup();
+        let document = self.sheet.document();
+        let mut sources = spice_netlist::independent_sources(document);
+        sources.extend(
+            document
+                .global_parameters()
+                .rows
+                .iter()
+                .filter(|row| !row.name.trim().is_empty())
+                .map(|row| format!("PARAM {}", row.name.trim())),
+        );
         sources
     }
 
@@ -379,26 +401,75 @@ impl Editor {
         &mut self,
         request: AnalysisRequest,
     ) -> Result<PreparedAnalysis, String> {
+        if matches!(request, AnalysisRequest::Repeat) {
+            if self.series.repeat.is_some() {
+                return Err(
+                    "Open the Fourier Series dialog to repeat the previous analysis".into(),
+                );
+            }
+            if self.spectrum.repeat {
+                return Err(
+                    "Open the Frequency Spectrum dialog to repeat the previous analysis".into(),
+                );
+            }
+            return self.prepare_captured_analysis(
+                self.repeat_request()
+                    .cloned()
+                    .ok_or("No previous simulation request is available")?,
+            );
+        }
+        self.collect_model_options(&request);
+        if let AnalysisRequest::Transient { settings } = request {
+            return self.prepare_request(self.transient_request(&settings), Some(settings), true);
+        }
+        self.prepare_request(request, None, true)
+    }
+
+    /// Batch and Interactive already captured the effective integration choice.
+    /// Retaining it as a dialog edit would turn an inherited value into an override.
+    pub(crate) fn prepare_captured_analysis(
+        &mut self,
+        request: AnalysisRequest,
+    ) -> Result<PreparedAnalysis, String> {
+        self.prepare_request(request, None, false)
+    }
+
+    pub(super) fn transient_request(&self, selected: &TransientSettings) -> AnalysisRequest {
+        let mut settings = selected.clone();
+        settings.integration = settings.integration.or(self.default_integration);
+        AnalysisRequest::Transient { settings }
+    }
+
+    fn prepare_request(
+        &mut self,
+        request: AnalysisRequest,
+        selected_transient: Option<TransientSettings>,
+        from_dialog: bool,
+    ) -> Result<PreparedAnalysis, String> {
         if self.sheet.document().has_spice_command_data() {
             return Err(tiara_circuit::spice_commands::PROCESSING_UNSUPPORTED.to_owned());
         }
-        if matches!(request, AnalysisRequest::Repeat) && self.series.repeat.is_some() {
-            return Err("Open the Fourier Series dialog to repeat the previous analysis".into());
+        crate::analysis_parameters::check_run(
+            self.sheet.document(),
+            self.native_file,
+            matches!(
+                request,
+                AnalysisRequest::Transient { .. } | AnalysisRequest::SteadyState { .. }
+            ),
+        )?;
+        if let AnalysisRequest::Frequency { settings } = request {
+            return self.prepare_frequency(settings);
         }
-        if matches!(request, AnalysisRequest::Repeat) && self.spectrum.repeat {
-            return Err(
-                "Open the Frequency Spectrum dialog to repeat the previous analysis".into(),
-            );
-        }
-        let request = if matches!(request, AnalysisRequest::Repeat) {
-            self.repeat_request()
-                .cloned()
-                .ok_or("No previous simulation request is available")?
-        } else {
-            request
-        };
         if matches!(request, AnalysisRequest::AcPhasor) {
-            return self.prepare_phasor();
+            return self.prepare_phasor(None);
+        }
+        if let AnalysisRequest::AcTimeFunction { cycles } = request {
+            return self.prepare_phasor(Some(cycles));
+        }
+        if let Some(prepared) =
+            self.regulator_request(&request, selected_transient.as_ref(), from_dialog)?
+        {
+            return Ok(prepared);
         }
         if let (true, AnalysisRequest::AcTransfer { settings }) = (self.native_file, &request) {
             return self.prepare_native_transfer(settings);
@@ -407,23 +478,61 @@ impl Editor {
             && !matches!(
                 &request,
                 AnalysisRequest::OperatingPoint
+                    | AnalysisRequest::DcTransfer { .. }
                     | AnalysisRequest::Transient { .. }
+                    | AnalysisRequest::Noise { .. }
                     | AnalysisRequest::AcNodal { .. }
             )
         {
             return Err(NATIVE_ANALYSES.into());
         }
-        let (plan, title) = match &request {
+        let (plan, title) = self.plan_for_request(&request)?;
+        if self.native_file && matches!(&plan, Plan::Noise(..)) {
+            return Ok(self.capture_plan(plan, title, Netlist::default()));
+        }
+        if matches!(&plan, Plan::AcNodal { .. }) {
+            return self.prepare_plan(plan, title);
+        }
+        if self.native_file {
+            let native_transient = if let AnalysisRequest::Transient { settings } = &request {
+                Some(NativeTransientRun::prepare(
+                    self.sheet.document(),
+                    settings,
+                    selected_transient.as_ref(),
+                )?)
+            } else {
+                None
+            };
+            let mut prepared = self.prepare_plan(plan, title)?;
+            if matches!(
+                request,
+                AnalysisRequest::OperatingPoint | AnalysisRequest::DcTransfer { .. }
+            ) {
+                if from_dialog {
+                    self.retain_draft_analysis_settings(&request);
+                }
+                self.remember_analysis_request(request);
+            }
+            prepared.native_transient = native_transient;
+            return Ok(prepared);
+        }
+        if let Some(selected) = selected_transient {
+            self.analysis_settings.transient = selected;
+        } else if from_dialog {
+            self.retain_draft_analysis_settings(&request);
+        }
+        self.remember_analysis_request(request);
+        self.prepare_plan(plan, title)
+    }
+
+    fn plan_for_request(&self, request: &AnalysisRequest) -> Result<(Plan, &'static str), String> {
+        Ok(match request {
             AnalysisRequest::OperatingPoint => {
                 (Plan::Single(Analysis::OperatingPoint), "DC operating point")
             }
-            AnalysisRequest::DcTransfer { settings } => (
-                Plan::Dc(
-                    settings.request(&self.analysis_sources())?,
-                    spice_netlist::output_markers(self.sheet.document())?,
-                ),
-                "DC Transfer Characteristic",
-            ),
+            AnalysisRequest::DcTransfer { settings } => {
+                (self.dc_plan(settings)?, "DC Transfer Characteristic")
+            }
             AnalysisRequest::Transient { settings } => (
                 Plan::transient(settings, self.sheet.document())?,
                 "Transient Analysis",
@@ -453,41 +562,28 @@ impl Editor {
             AnalysisRequest::Temperature { settings } => {
                 (Plan::Single(settings.request()?), "Temperature Analysis")
             }
-            AnalysisRequest::Repeat | AnalysisRequest::AcPhasor => {
+            AnalysisRequest::Repeat
+            | AnalysisRequest::AcPhasor
+            | AnalysisRequest::Frequency { .. }
+            | AnalysisRequest::AcTimeFunction { .. } => {
                 return Err("No previous simulation request is available".into());
             }
-        };
-        if matches!(&plan, Plan::AcNodal { .. }) {
-            return self.prepare_plan(plan, title);
-        }
-        if self.native_file {
-            let native_transient = if let AnalysisRequest::Transient { settings } = &request {
-                Some(NativeTransientRun::prepare(
-                    self.sheet.document(),
-                    settings,
-                )?)
-            } else {
-                None
-            };
-            let mut prepared = self.prepare_plan(plan, title)?;
-            if matches!(request, AnalysisRequest::OperatingPoint) {
-                self.remember_analysis_request(request);
-            }
-            prepared.native_transient = native_transient;
-            return Ok(prepared);
-        }
-        self.retain_draft_analysis_settings(&request);
-        self.remember_analysis_request(request);
-        self.prepare_plan(plan, title)
+        })
+    }
+
+    fn dc_plan(&self, settings: &DcTransferSettings) -> Result<Plan, String> {
+        let document = self.sheet.document();
+        let sweep = settings.request(&self.analysis_sources())?;
+        Ok(Plan::Dc(
+            dc_sweep::CommandRequest::from_schematic(sweep, document)?,
+            spice_netlist::output_markers(document)?,
+        ))
     }
 
     fn retain_draft_analysis_settings(&mut self, request: &AnalysisRequest) {
         match request {
             AnalysisRequest::DcTransfer { settings } => {
                 self.analysis_settings.dc_transfer = settings.clone();
-            }
-            AnalysisRequest::Transient { settings } => {
-                self.analysis_settings.transient = settings.clone();
             }
             AnalysisRequest::AcTransfer { settings } => {
                 self.analysis_settings.ac_transfer = settings.clone();
@@ -499,14 +595,18 @@ impl Editor {
                 self.analysis_settings.temperature = settings.clone();
             }
             AnalysisRequest::OperatingPoint
+            | AnalysisRequest::Transient { .. }
             | AnalysisRequest::AcNodal { .. }
             | AnalysisRequest::AcPhasor
+            | AnalysisRequest::Frequency { .. }
+            | AnalysisRequest::AcTimeFunction { .. }
             | AnalysisRequest::Repeat
             | AnalysisRequest::SteadyState { .. } => {}
         }
     }
 
     fn remember_analysis_request(&mut self, request: AnalysisRequest) {
+        self.symbolic.repeat = None;
         self.last_request = Some(request);
         self.digital_repeat = false;
         self.series.repeat = None;
@@ -543,7 +643,7 @@ impl Editor {
                 .then(|| {
                     self.analysis_settings
                         .dc_transfer
-                        .request(&self.analysis_sources())
+                        .request(&spice_netlist::independent_sources(self.sheet.document()))
                 })
                 .transpose()?,
             ac_transfer: selection
@@ -589,6 +689,7 @@ impl Editor {
         if self.sheet.document().has_spice_command_data() {
             return Err(tiara_circuit::spice_commands::PROCESSING_UNSUPPORTED.to_owned());
         }
+        crate::analysis_parameters::check_run(self.sheet.document(), self.native_file, true)?;
         self.prepare_plan(Plan::Single(analysis), "Fourier source transient")
     }
 
@@ -621,7 +722,7 @@ impl Editor {
                 return Ok(prepared);
             }
             match &mut plan {
-                Plan::Single(Analysis::OperatingPoint) => {
+                Plan::Single(Analysis::OperatingPoint) | Plan::Dc(..) => {
                     spice_netlist::native_operating_point(document, "TIARA circuit")?
                 }
                 Plan::Transient { analysis, .. }
@@ -703,7 +804,15 @@ impl Editor {
         Ok(prepared)
     }
 
-    fn prepare_phasor(&self) -> Result<PreparedAnalysis, String> {
+    fn prepare_phasor(&self, cycles: Option<u32>) -> Result<PreparedAnalysis, String> {
+        if cycles.is_some_and(|n| !(1..=100).contains(&n)) {
+            return Err("Choose 1 to 100 complete cycles.".into());
+        }
+        let title = if cycles.is_some() {
+            "AC Time Function"
+        } else {
+            "Phasor Diagram"
+        };
         let document = self.sheet.document();
         let (netlist, frequency) = if self.native_file {
             let frequency = spice_netlist::native_phasor_frequency(document)?;
@@ -722,14 +831,17 @@ impl Editor {
         };
         let meters = spice_netlist::phasor_meters(document)?;
         if meters.is_empty() {
-            return Err("Phasor Diagram needs an output marker, voltage pin, or AC meter.".into());
+            return Err(format!(
+                "{title} needs an output marker, voltage pin, or AC meter."
+            ));
         }
         let plan = Plan::AcPhasor {
             analysis: single_ac_point(frequency),
             frequency,
             meters,
+            cycles,
         };
-        Ok(self.capture_plan(plan, "Phasor Diagram", netlist))
+        Ok(self.capture_plan(plan, title, netlist))
     }
 
     fn capture_plan(&self, plan: Plan, title: &'static str, netlist: Netlist) -> PreparedAnalysis {
@@ -818,9 +930,25 @@ impl Editor {
                 settings: settings.clone(),
             });
         }
-        if matches!(prepared.plan, Plan::AcPhasor { .. }) {
+        if self.native_file
+            && let Plan::Noise(_, settings) = &prepared.plan
+        {
             self.analysis_repeat_scope = Some(self.sheet.scope_path());
-            self.remember_analysis_request(AnalysisRequest::AcPhasor);
+            self.remember_analysis_request(AnalysisRequest::Noise {
+                settings: settings.clone(),
+            });
+        }
+        if let Plan::Frequency(settings) = &prepared.plan {
+            self.analysis_repeat_scope = Some(self.sheet.scope_path());
+            self.remember_analysis_request(AnalysisRequest::Frequency {
+                settings: settings.clone(),
+            });
+        }
+        if let Plan::AcPhasor { cycles, .. } = prepared.plan {
+            self.analysis_repeat_scope = Some(self.sheet.scope_path());
+            self.remember_analysis_request(cycles.map_or(AnalysisRequest::AcPhasor, |cycles| {
+                AnalysisRequest::AcTimeFunction { cycles }
+            }));
         }
     }
 
@@ -968,6 +1096,9 @@ impl PreparedAnalysis {
         deck: &Netlist,
         fallback: impl FnMut(&Netlist, &str) -> Result<Table, String>,
     ) -> Result<AnalysisRun, String> {
+        if let Plan::Frequency(settings) = &self.plan {
+            return self.frequency_result(settings);
+        }
         let frequency = match &self.plan {
             Plan::AcNodal { frequency, .. } => Some(value(frequency)?),
             Plan::AcPhasor { frequency, .. } => Some(*frequency),
@@ -994,7 +1125,15 @@ impl PreparedAnalysis {
         let (mut table, nodal_summary) = match result {
             Ok(projected) => projected,
             Err(error)
-                if voltage_solution_unavailable && nodal.impedances.values().any(Result::is_ok) =>
+                if voltage_solution_unavailable
+                    && !matches!(
+                        self.plan,
+                        Plan::AcPhasor {
+                            cycles: Some(_),
+                            ..
+                        }
+                    )
+                    && nodal.impedances.values().any(Result::is_ok) =>
             {
                 return Ok(self.impedance_only(frequency, nodal, &error));
             }
@@ -1050,18 +1189,29 @@ impl PreparedAnalysis {
                 rows: table.rows,
             },
         };
+        self.project_phasor(run, deck)
+    }
+
+    fn project_phasor(&self, run: AnalysisRun, deck: &Netlist) -> Result<AnalysisRun, String> {
         if let Plan::AcPhasor {
-            frequency, meters, ..
+            frequency,
+            meters,
+            cycles,
+            ..
         } = &self.plan
         {
-            return phasor_diagram::project(
+            let projected = phasor_diagram::project(
                 run,
                 self.source.circuit(),
                 deck,
                 meters,
                 *frequency,
                 self.ac_base_function,
-            );
+            )?;
+            return match cycles {
+                Some(n) => phasor_diagram::time_function(projected, *n),
+                None => Ok(projected),
+            };
         }
         Ok(run)
     }
@@ -1176,7 +1326,10 @@ impl PreparedAnalysis {
             }
             match nodal_result.unwrap_or_else(|| built_in(netlist)) {
                 Ok(table) => Ok(table),
-                Err(dc_solver::Error::PwlDomain(reason)) => Err(reason),
+                Err(
+                    dc_solver::Error::PwlDomain(reason)
+                    | dc_solver::Error::ConflictingPresets(reason),
+                ) => Err(reason),
                 Err(why) => {
                     external = true;
                     fallback(netlist, &why.to_string())
@@ -1192,16 +1345,11 @@ impl PreparedAnalysis {
             | Plan::AcPhasor { analysis, .. } => solve(&deck.clone().asking_for(analysis.clone())),
             // Resolve the original node columns before the sweep adds family
             // suffixes. Both built-in and external solutions take this path.
-            Plan::Dc(request, outputs) => request.run(deck, |deck| {
-                let mut table = solve(deck)?;
-                output_voltages::measure(
-                    &mut table,
-                    outputs,
-                    output_voltages::Traces::OutputsOnly,
-                )?;
+            Plan::Dc(request, outputs) => request.run_measured(deck, &mut solve, |table| {
+                output_voltages::measure(table, outputs, output_voltages::Traces::OutputsOnly)?;
                 // run_nested_grid verifies identical column identities for every family.
                 dc_width = table.columns.len().saturating_sub(1);
-                Ok(table)
+                Ok(())
             }),
             Plan::DcCommand(request) if request.sweeps_temperature() || request.sweeps_models() => {
                 external = true;
@@ -1213,7 +1361,7 @@ impl PreparedAnalysis {
                 request.run(deck, |netlist| fallback(netlist, reason))
             }
             Plan::DcCommand(request) => request.run(deck, &mut solve),
-            Plan::Noise(..) => {
+            Plan::Noise(..) | Plan::Frequency(..) => {
                 Err("Collect Noise Analysis with the multi-page execution path.".into())
             }
             Plan::Ac(AcSweep::SpiceEditorGrid(grid), _) => return self.solve_spice_ac_grid(grid),

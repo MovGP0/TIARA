@@ -243,6 +243,9 @@ pub(crate) fn solve_grid(
 ) -> Result<Table, Error> {
     // Solve nonlinear input loads once at the DC operating point, before
     // evaluating any frequencies. The original source cards still drive AC.
+    if let Some(model) = crate::editable_netlist::schematic_models(netlist)? {
+        return model.schematic_ac(grid, include_currents);
+    }
     let parts = crate::dc_solver::small_signal_parts(netlist)?;
     let driving = driving(&netlist.lines)?;
     let labels = crate::linear::labels(&parts);
@@ -487,6 +490,30 @@ fn frequency_matrix(
     let angular = std::f64::consts::TAU * frequency;
 
     for part in parts {
+        if let Part::Vccs {
+            from,
+            to,
+            sense_from,
+            sense_to,
+            gain,
+        } = part
+        {
+            for (output, sign) in [(from, 1.0), (to, -1.0)] {
+                let Some(&row) = nodes.get(output) else {
+                    continue;
+                };
+                for (input, value) in [(sense_from, sign * gain), (sense_to, -sign * gain)] {
+                    if let Some(&column) = nodes.get(input) {
+                        matrix[row][column].real += value;
+                    } else if input != GROUND {
+                        return Err(Error::Unreadable(format!(
+                            "Unconnected AC control node {input}"
+                        )));
+                    }
+                }
+            }
+            continue;
+        }
         let Some(admittance) = ac_admittance(part, angular)? else {
             continue;
         };

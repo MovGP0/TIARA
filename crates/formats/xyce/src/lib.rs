@@ -16,9 +16,16 @@ pub struct Xyce;
 
 impl Dialect for Xyce {
     const SUFFIX: &'static str = " (Xyce format)";
-    const OUTPUT_PREFIXES: &'static [&'static str] = &[".OPTIONS OUTPUT ", ".PRINT "];
+    const OUTPUT_PREFIXES: &'static [&'static str] =
+        &[".OPTIONS OUTPUT ", ".OPTIONS TIMEINT ", ".PRINT "];
     const LIBRARY: &'static str = ".INC";
 }
+
+/// `Xyce` User's Guide, time integration methods. Both first-order choices
+/// reduce to backward Euler. Leave MINORD at one for startup and breakpoints.
+pub const BACKWARD_EULER: &str = ".OPTIONS TIMEINT METHOD=TRAP MAXORD=1";
+pub const TRAPEZOIDAL: &str = ".OPTIONS TIMEINT METHOD=TRAP MAXORD=2";
+pub const GEAR: &str = ".OPTIONS TIMEINT METHOD=GEAR MAXORD=2";
 
 /// Ordered, lossless physical records with this simulator's output rules.
 pub type Deck = tiara_format_spice::Deck<Xyce>;

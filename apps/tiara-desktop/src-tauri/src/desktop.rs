@@ -30,6 +30,10 @@ mod proteus;
 mod result_clipboard;
 mod schematic_links;
 mod schematic_xml;
+#[cfg(all(test, feature = "ipc-tests"))]
+mod symbolic_response_ipc;
+#[cfg(all(test, feature = "ipc-tests"))]
+mod temperature_optimization_ipc;
 mod tina_import;
 mod title_blocks;
 
@@ -56,6 +60,7 @@ fn analysis_options_dialog(
     with_workspace(&workspace, |workspace| {
         let mut reply = options.handle(action, crate::help::file().is_some())?;
         if reply.committed {
+            workspace.configure_transient_integration(options.transient_integration()?);
             workspace.configure_analysis_erc(options.erc_options().clone());
             reply.document = Some(workspace.snapshot());
         }
@@ -67,12 +72,18 @@ fn analysis_options_dialog(
 async fn select_atmel_studio_folder(
     state: State<'_, Mutex<crate::AnalysisOptionsState>>,
     session: String,
+    folder: Option<crate::analysis_options::Folder>,
 ) -> Result<crate::AnalysisOptionsReply, String> {
+    use crate::analysis_options::Folder;
     let request = state
         .lock()
         .map_err(|_| "The Analysis Options lock failed.")?
-        .prepare_atmel_folder(&session)?;
-    let mut picker = rfd::AsyncFileDialog::new().set_title("Select Atmel Studio folder");
+        .prepare_folder(&session, folder.unwrap_or(Folder::Atmel))?;
+    let mut picker = rfd::AsyncFileDialog::new().set_title(match request.folder {
+        Folder::Atmel => "Select Atmel Studio folder",
+        Folder::Arduino => "Select Arduino AVR folder",
+        Folder::Library => "Add VHDL library folder",
+    });
     if !request.initial.as_os_str().is_empty() {
         picker = picker.set_directory(&request.initial);
     }
@@ -657,6 +668,38 @@ fn open_analysis_parameters(
 }
 
 #[tauri::command]
+async fn analysis_parameter_preset(
+    state: EditorState<'_>,
+    request: crate::analysis_parameters::presets::Request,
+) -> Result<Option<crate::AnalysisParametersInfo>, String> {
+    use crate::analysis_parameters::presets::Command;
+    let previous = with_workspace(&state, |workspace| request.destination(workspace))?;
+    let path = if request.command == Command::Save && previous.is_some() {
+        previous
+    } else {
+        let mut picker = rfd::AsyncFileDialog::new()
+            .set_title("Analysis Parameters")
+            .add_filter("Analysis parameters", &["prm"])
+            .add_filter("Positional text", &["txt"]);
+        if let Some(parent) = previous.as_deref().and_then(Path::parent) {
+            picker = picker.set_directory(parent);
+        }
+        let selected = if request.command == Command::Open {
+            picker.pick_file().await
+        } else {
+            let name = previous
+                .as_deref()
+                .and_then(Path::file_name)
+                .and_then(std::ffi::OsStr::to_str)
+                .unwrap_or("Parameters.prm");
+            picker.set_file_name(name).save_file().await
+        };
+        selected.map(|file| file.path().to_path_buf())
+    };
+    with_workspace(&state, |workspace| request.finish(workspace, path))
+}
+
+#[tauri::command]
 fn change_analysis_parameters(
     state: EditorState<'_>,
     session: String,
@@ -1197,6 +1240,21 @@ fn select_rules_result(
 }
 
 #[tauri::command]
+async fn symbolic_dc(state: EditorState<'_>) -> Result<crate::SymbolicReport, String> {
+    run_symbolic(state, Editor::prepare_symbolic_dc).await
+}
+
+#[tauri::command]
+async fn semi_symbolic_dc(state: EditorState<'_>) -> Result<crate::SymbolicReport, String> {
+    run_symbolic(state, Editor::prepare_semi_symbolic_dc).await
+}
+
+#[tauri::command]
+async fn symbolic_transient(state: EditorState<'_>) -> Result<crate::SymbolicReport, String> {
+    run_symbolic(state, Editor::prepare_symbolic_transient).await
+}
+
+#[tauri::command]
 async fn symbolic_transfer(state: EditorState<'_>) -> Result<crate::SymbolicReport, String> {
     run_symbolic(state, Editor::prepare_symbolic_transfer).await
 }
@@ -1264,6 +1322,38 @@ async fn dc_optimization(state: EditorState<'_>) -> Result<crate::OptimizationRe
         .await
         .map_err(|error| error.to_string())??;
     with_editor(&state, |editor| editor.finish_dc_optimization(completed))
+}
+
+#[tauri::command]
+fn open_temperature_optimization(
+    state: EditorState<'_>,
+) -> Result<crate::TemperatureOptimizationInfo, String> {
+    with_editor(&state, Editor::open_temperature_optimization)
+}
+
+#[tauri::command]
+fn cancel_temperature_optimization(state: EditorState<'_>, session: String) -> Result<(), String> {
+    with_workspace(&state, |workspace| {
+        workspace.cancel_temperature_optimization(&session);
+        Ok(())
+    })
+}
+
+#[tauri::command]
+async fn temperature_optimization(
+    state: EditorState<'_>,
+    session: String,
+    draft: crate::TemperatureOptimizationDraft,
+) -> Result<crate::OptimizationReport, String> {
+    let prepared = with_editor(&state, |editor| {
+        editor.prepare_temperature_optimization(&session, &draft)
+    })?;
+    let result = tauri::async_runtime::spawn_blocking(move || prepared.execute())
+        .await
+        .map_err(|why| why.to_string())??;
+    with_editor(&state, |editor| {
+        editor.finish_temperature_optimization(result)
+    })
 }
 
 #[tauri::command]
@@ -2107,7 +2197,7 @@ async fn run_batch_simulation(
     for (analysis, request) in std::mem::take(&mut batch.requests) {
         let prepared = with_editor(&state, |editor| {
             batch.validate_source(editor)?;
-            Ok(editor.prepare_analysis(request))
+            Ok(editor.prepare_captured_analysis(request))
         })?;
         let result = match prepared {
             Ok(prepared) => execute_analysis(&state, prepared, width).await,
@@ -2366,17 +2456,18 @@ async fn copy_result_image(
     let task = {
         let owner = window.hwnd().map_err(|error| error.to_string())?.0 as usize;
         tauri::async_runtime::spawn_blocking(move || {
-            crate::result_image::ResultImage::decode(&frame)?.copy_windows(owner)
+            crate::result_image::ResultImage::publish(&frame, |image| image.copy_windows(owner))
         })
     };
     #[cfg(not(windows))]
     let task = {
         let app = window.app_handle().clone();
         tauri::async_runtime::spawn_blocking(move || {
-            let image = crate::result_image::ResultImage::decode(&frame)?;
-            let image = tauri::image::Image::new(image.rgba, image.width, image.height);
-            app.clipboard().write_image(&image).map_err(|error| {
-                format!("The diagram could not be copied to the clipboard: {error}")
+            crate::result_image::ResultImage::publish(&frame, |image| {
+                let bitmap = tauri::image::Image::new(image.rgba, image.width, image.height);
+                app.clipboard().write_image(&bitmap).map_err(|error| {
+                    format!("The diagram could not be copied to the clipboard: {error}")
+                })
             })
         })
     };
@@ -2906,6 +2997,7 @@ fn initialize_preferences(app: &tauri::App) -> Result<(), Box<dyn std::error::Er
     with_workspace(&app.state::<Mutex<Workspace>>(), |workspace| {
         workspace.configure_pcb_library(&pcb_library);
         workspace.configure_rules(&rules_path);
+        workspace.configure_transient_integration(analysis.transient_integration()?);
         workspace.configure_analysis_erc(analysis.erc_options().clone());
         workspace.configure_ltspice_import(&import_path);
         Ok(())
@@ -2986,6 +3078,7 @@ const COMMAND_HANDLER: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = tauri::gener
     pcb_library,
     select_pcb_library,
     open_analysis_parameters,
+    analysis_parameter_preset,
     change_analysis_parameters,
     open_drawing_preferences,
     change_drawing_preferences,
@@ -3067,6 +3160,9 @@ const COMMAND_HANDLER: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = tauri::gener
     set_optimization_target,
     set_control_object,
     symbolic_transfer,
+    symbolic_dc,
+    semi_symbolic_dc,
+    symbolic_transient,
     digital_steps,
     run_digital_timing,
     open_digital_timing,
@@ -3074,6 +3170,9 @@ const COMMAND_HANDLER: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = tauri::gener
     algebraic_transfer,
     dc_optimization,
     open_ac_optimization,
+    open_temperature_optimization,
+    cancel_temperature_optimization,
+    temperature_optimization,
     cancel_ac_optimization,
     ac_optimization,
     current_symbolic_expression,

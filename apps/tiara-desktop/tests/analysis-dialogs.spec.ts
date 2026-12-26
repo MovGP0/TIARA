@@ -21,7 +21,7 @@ test.beforeEach(async ({ page }) =>
         const request = args.request as { type: string; settings?: { main?: { points: string }; useSwitchModel?: boolean; maxStep?: string } };
         if (request.settings?.main?.points === "1") { throw new Error("Main sweep Number of points must be an integer between 2 and 100000"); }
         if (request.settings?.maxStep === "0") { throw new Error("Maximum time step must be positive."); }
-        if (request.settings?.useSwitchModel) { throw new Error("Use switch model is not supported by the simulation adapter"); }
+        if (request.settings?.useSwitchModel) { throw new Error("Use switch model requires a placed SPICE macro with a binary TR_Mode parameter."); }
         canRepeat = true;
         const prepared = { title: request.type === "transient" ? "Transient Analysis" : "DC Transfer Characteristic", engine: "Built-in solver", summary: "2 curves over 2 points",
           table: { columns: ["V1", "V(out) [I1=0.001]", "V(out) [I1=0.01]"], rows: [[0, 0.5, 5], [2, 1.5, 6]] } };
@@ -65,10 +65,14 @@ test("DC dialog preserves all fields, nested settings and exact native request, 
   await expect(dialog.getByLabel("Number of points")).toHaveValue("100");
   await expect(dialog.getByLabel("Enable hysteresis run")).not.toBeChecked();
   await expect(dialog.getByLabel("Enable fine DC")).not.toBeChecked();
+  await expect(dialog.getByLabel("Input", { exact: true })).toHaveValue("I1");
+  await expect(dialog.getByText("A", { exact: true })).toHaveCount(2);
   await dialog.getByLabel("Input", { exact: true }).selectOption("V1");
+  await expect(dialog.getByText("V", { exact: true })).toHaveCount(2);
   await dialog.getByLabel("Number of points").fill("3");
   await dialog.getByRole("tab", { name: "Nested sweep" }).click();
   await dialog.getByLabel("Input", { exact: true }).selectOption("I1");
+  await expect(dialog.getByText("A", { exact: true })).toHaveCount(2);
   await dialog.getByLabel("Start value", { exact: true }).fill("1m");
   await dialog.getByLabel("End value", { exact: true }).fill("10m");
   await dialog.getByLabel("Number of points").fill("2");

@@ -42,6 +42,7 @@ pub(super) fn version(records: &[DigitalRecord]) -> u32 {
     records
         .iter()
         .map(|record| match &record.model {
+            Model::LogicIndicatorDisplay { .. } => 37,
             Model::Pulse { rows, .. } if coincident_rows(rows) => 23,
             Model::Pulse {
                 reference: Some(_), ..
@@ -168,6 +169,10 @@ fn decode(record: &Model) -> Result<DigitalModel, Error> {
         }),
         Model::DigitalSupply { volts } => Device::DigitalSupply { volts: *volts },
         Model::LogicIndicator => Device::LogicIndicator,
+        Model::LogicIndicatorDisplay { option, display } => Device::LogicIndicatorDisplay {
+            option: *option,
+            display: *display,
+        },
         Model::LogicIndicator2 { option } => Device::LogicIndicator2 { option: *option },
         Model::Latch { number } => match number.as_str() {
             "SN74100" => Device::Sn74100,
@@ -280,6 +285,9 @@ fn encode(model: DigitalModel) -> Result<Model, Error> {
         },
         DigitalModel::Device(Device::DigitalSupply { volts }) => Model::DigitalSupply { volts },
         DigitalModel::Device(Device::LogicIndicator) => Model::LogicIndicator,
+        DigitalModel::Device(Device::LogicIndicatorDisplay { option, display }) => {
+            Model::LogicIndicatorDisplay { option, display }
+        }
         DigitalModel::Device(Device::LogicIndicator2 { option }) => {
             Model::LogicIndicator2 { option }
         }

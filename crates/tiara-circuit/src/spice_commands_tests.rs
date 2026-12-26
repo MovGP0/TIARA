@@ -8,6 +8,40 @@ fn row(command: &str, value: &str) -> CommandRow {
 }
 
 #[test]
+fn editor_rows_and_netlist_cards_share_numeric_syntax_and_locate_bad_tokens() {
+    use tiara_format_spice::source::scan;
+
+    for (token, seconds) in [
+        ("+1.25E+2uS", 0.000_125_f64),
+        ("2MEG", 2_000_000.0),
+        (".2m", 0.0002),
+        ("2M", 0.002),
+        ("1N2s", 0.000_000_012),
+        ("2.5e-2K", 25.0),
+        ("1mil", 0.000_025_4),
+    ] {
+        let value = format!("\t 0\t{token}   sKiPbP ; ignore 1e+");
+        let rows = [row(".TrAn", &value)];
+        let deck = format!("Test\r\n.tRaN {value}\r\n.end");
+        let card = strict::parse(&scan(&deck).unwrap()).unwrap();
+        let editor = parse_directives(&rows).unwrap().transient.unwrap();
+        assert_eq!(editor, card.requests.transient.unwrap());
+        assert_eq!(editor.final_time.to_bits(), seconds.to_bits(), "{token}");
+        assert!(editor.startup_requested);
+    }
+
+    for token in ["1e+", "1eV", "1.2.3", "1k2m", "1e5k2", "1e308T", "2µs"] {
+        let rows = [CommandRow::default(), row(".TrAn", &format!("0 {token}"))];
+        let deck = format!("Test\r\n.tran 0\r\n+ {token}\r\n.end");
+        let diagnostic = strict::parse(&scan(&deck).unwrap()).unwrap_err();
+        let message = parse_directives(&rows).unwrap_err();
+        assert_eq!(&deck[diagnostic.bytes], token);
+        assert_eq!(message, format!("Row 2: {}", diagnostic.message));
+        assert!(message.contains(token));
+    }
+}
+
+#[test]
 fn loading_an_empty_command_list_retains_one_editable_row() {
     assert_eq!(rows_from_commands(&[]), [CommandRow::default()]);
 }

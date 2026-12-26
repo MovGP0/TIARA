@@ -6,6 +6,9 @@ use crate::global_parameters::Bindings;
 use crate::macro_interface::Source;
 #[path = "spice_netlist_blocks.rs"]
 mod blocks;
+#[path = "spice_netlist_subcircuits.rs"]
+mod subcircuits;
+pub use subcircuits::expand_transient_subcircuits;
 use tiara_format_spice_library::body::{Body, Call, CurrentTable, Definition, Statement, select};
 
 /// Flatten the visible macro instances with the solver's node numbers and
@@ -25,7 +28,7 @@ pub fn placed_macro_cards(document: &Document) -> Result<Vec<String>, String> {
         .filter(|p| !p.hidden && p.kind == "Macro")
     {
         cards.extend(
-            expand(document, part, &nets, &numbers, &bindings, &mut names)
+            expand(document, part, &nets, &numbers, &bindings, &mut names, None)
                 .map_err(|why| format!("{}: {why}", part.label))?,
         );
     }
@@ -39,10 +42,55 @@ pub(super) fn expand(
     numbers: &BTreeMap<u32, String>,
     bindings: &Bindings,
     names: &mut BTreeSet<String>,
+    switching: Option<bool>,
 ) -> Result<Vec<String>, String> {
     let mut expansion = Expansion::new(part.id.number());
+    expansion.switching = switching;
     expansion.placement(document, part, nets, numbers, bindings)?;
     expansion.finish(names)
+}
+
+fn declares_mode(defaults: &str) -> bool {
+    defaults.split_whitespace().any(|token| {
+        token
+            .split_once('=')
+            .is_some_and(|(key, _)| key.eq_ignore_ascii_case("TR_Mode"))
+    })
+}
+
+/// Whether an active placement explicitly declares the transient model selector.
+#[must_use]
+pub fn has_transient_model(document: &Document) -> bool {
+    document.parts().iter().any(|part| {
+        !part.hidden && document.macro_body(part.id).and_then(Document::macro_interface)
+            .is_some_and(|interface| matches!(&interface.source, Source::Spice { defaults, .. } if declares_mode(defaults)))
+    })
+}
+
+// Only the placed macro has an exposed property. A nested subcircuit may
+// have its own private parameter of the same name.
+fn mode_overrides(
+    root: &Definition,
+    switching: Option<bool>,
+) -> Result<BTreeMap<String, f64>, String> {
+    let mut overrides = BTreeMap::new();
+    if let Some(enabled) = switching
+        && declares_mode(&root.signature.defaults)
+    {
+        let defaults = parameters(&root.signature.defaults)?;
+        if !matches!(defaults.get("TR_MODE"), Some(0.0 | 1.0)) {
+            return Err("TR_Mode must be a binary model parameter (0 or 1).".into());
+        }
+        if !root.cards.iter().any(|card| {
+            card.text
+                .split_whitespace()
+                .any(|word| word.eq_ignore_ascii_case("{TR_Mode}"))
+        }) {
+            return Err("The macro declares TR_Mode without a supported scalar binding.".into());
+        }
+        overrides.insert("TR_MODE".to_owned(), f64::from(enabled));
+    }
+    Ok(overrides)
 }
 
 impl Expansion {
@@ -95,11 +143,16 @@ impl Expansion {
                 ".SUBCKT {model} differs from its saved declaration."
             ));
         }
+        let switching = if self.path.is_empty() {
+            self.switching
+        } else {
+            None
+        };
         self.instantiate(
             &selected,
             selected.root(),
             ordered.into_iter().cloned().collect(),
-            BTreeMap::new(),
+            mode_overrides(selected.root(), switching)?,
         )
     }
 }
@@ -134,6 +187,7 @@ fn compile(
 // repeated visits to the same small definition in a high-fanout library.
 struct Expansion {
     prefix: String,
+    switching: Option<bool>,
     // A schematic block has no SPICE declaration line.
     path: Vec<Option<usize>>,
     instances: usize,
@@ -150,6 +204,7 @@ impl Expansion {
     fn new(instance: u32) -> Self {
         Self {
             prefix: format!("XM{instance}_"),
+            switching: None,
             path: Vec::new(),
             instances: 0,
             bytes: 16 * 1024 * 1024,
@@ -423,10 +478,22 @@ impl Scope {
             word = words.next().ok_or_else(invalid)?;
         }
         let value = self.value(word)?;
-        if words.next().is_some() || (matches!(kind, 'R' | 'C' | 'L') && value <= 0.0) {
+        if matches!(kind, 'R' | 'C' | 'L') && value <= 0.0 {
             return Err(invalid());
         }
-        Ok(format!("{line} {value:e}"))
+        let line = format!("{line} {value:e}");
+        if let Some(clause) = words.next() {
+            let (key, preset) = clause.split_once('=').ok_or_else(invalid)?;
+            if !matches!(kind, 'C' | 'L')
+                || !key.eq_ignore_ascii_case("IC")
+                || words.next().is_some()
+            {
+                return Err(invalid());
+            }
+            let initial = self.value(preset)?;
+            return Ok(format!("{line} IC={initial:e}"));
+        }
+        Ok(line)
     }
 }
 

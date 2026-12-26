@@ -37,6 +37,14 @@ impl Body {
         &self.definitions[self.root]
     }
 
+    /// Resolve an instance outside any subcircuit declaration.
+    #[must_use]
+    pub fn global(&self, model: &str) -> Option<&Definition> {
+        self.globals
+            .get(&model.to_ascii_uppercase())
+            .map(|&index| &self.definitions[index])
+    }
+
     /// Resolve by declaration scope, independent of which instance called it.
     #[must_use]
     pub fn resolve(&self, from: &Definition, model: &str) -> Option<&Definition> {

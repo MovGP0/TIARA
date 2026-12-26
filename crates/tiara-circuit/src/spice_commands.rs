@@ -1,5 +1,18 @@
 //! Shared rows and parser boundary for the recovered SPICE command editor.
 //! This module has no window, simulator process or file dependency.
+//!
+//! The command editor and editable netlist share a supported subset of
+//! SPICE syntax. Directive names and keywords ignore ASCII case. Numeric
+//! arguments are separated by ASCII whitespace, and a semicolon starts
+//! an inline comment. Sweep counts use positive decimal integers through
+//! `i32::MAX`. The netlist scanner handles continuation lines separately.
+//!
+//! A signed decimal may include a decimal point and an `e` or `E` exponent
+//! with an optional sign and required digits. Scales are case-insensitive
+//! `T G MEG K M U N P F` (decimal exponents 12, 9, 6, 3, -3, -6, -9, -12, -15)
+//! and `MIL` (25.4 micrometres). In particular `M` means milli here. The
+//! schematic value editor has its own SI rules. See [`parse_number`] for
+//! embedded scales. The full native suffix table has not been verified.
 
 use std::fmt;
 
@@ -13,7 +26,8 @@ pub mod transient;
 
 pub const ANALYSIS_COMMANDS: [&str; 4] = [".ac", ".dc", ".noise", ".tran"];
 
-pub const PROCESSING_UNSUPPORTED: &str = "SPICE command processing is not implemented yet";
+pub const PROCESSING_UNSUPPORTED: &str =
+    "Use Execute in the SPICE Command Editor to run stored SPICE commands.";
 
 #[derive(Clone, Copy)]
 enum Scale {
@@ -138,14 +152,25 @@ pub struct Directives {
 /// Decodes complete editor rows into temporary analysis inputs.
 ///
 /// # Errors
-/// Identifies the first unsupported directive or invalid argument by row.
+/// Identifies the first unsupported or repeated directive or invalid argument by row.
 pub fn parse_directives(rows: &[CommandRow]) -> Result<Directives, String> {
     let mut directives = Directives::default();
+    let mut seen = [None; ANALYSIS_COMMANDS.len()];
     for (index, row) in rows.iter().enumerate() {
         if row.command.is_empty() || row.value.is_empty() {
             continue;
         }
         let directive = row.command.trim_ascii();
+        if let Some(slot) = ANALYSIS_COMMANDS
+            .iter()
+            .position(|name| name.eq_ignore_ascii_case(directive))
+            && let Some(first) = seen[slot].replace(index + 1)
+        {
+            return Err(format!(
+                "Row {}: duplicate {directive} directive (first used on row {first})",
+                index + 1
+            ));
+        }
         let result = match directive.to_ascii_lowercase().as_str() {
             ".ac" => ac::parse(&row.value).map(|arguments| directives.ac = Some(arguments)),
             ".dc" => dc::parse(&row.value).map(|arguments| directives.dc = Some(arguments)),

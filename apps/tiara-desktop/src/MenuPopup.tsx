@@ -37,10 +37,12 @@ export function MenuPopup({ id, label, items, anchor, nested, autoFocus, onKeyDo
       if (!anchor || !ref.current) { return; }
       const button = anchor.getBoundingClientRect();
       const popup = ref.current.getBoundingClientRect();
-      let left = nested ? button.right - 3 : button.left;
+      const footer = !nested && !!anchor.closest("dialog footer");
+      let left = nested ? button.right - 3 : footer ? button.right - popup.width : button.left;
       if (nested && left + popup.width > window.innerWidth - 8) { left = button.left - popup.width + 3; }
       left = Math.max(8, Math.min(left, window.innerWidth - popup.width - 8));
-      const top = Math.max(8, Math.min(nested ? button.top - 5 : button.bottom + 5, window.innerHeight - popup.height - 8));
+      const preferredTop = footer ? button.top - 5 - popup.height : nested ? button.top - 5 : button.bottom + 5;
+      const top = Math.max(8, Math.min(preferredTop, window.innerHeight - popup.height - 8));
       setPosition({ left, top });
     };
     place();

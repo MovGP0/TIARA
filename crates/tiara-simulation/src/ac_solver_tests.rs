@@ -12,6 +12,112 @@ fn a_netlist(lines: &[&str]) -> Netlist {
 }
 
 #[test]
+fn diode_increment_uses_the_released_bias_in_transfer_nodal_and_phasor_runs() {
+    let mut deck = a_netlist(&[
+        "Vdrive in 0 DC 1 AC 0.01 30 SIN(1 0.01 2k)",
+        "Rload in out 1k",
+        "D1 out 0 D",
+        "Cload out 0 1u",
+    ]);
+    let point = crate::dc_solver::operating_point(&deck).unwrap();
+    let bias = point.column("V(out)").unwrap()[0];
+    let current = (1.0 - bias) / 1000.0;
+    assert!(
+        1e-14_f64
+            .mul_add(-(bias / 0.025_852).exp_m1(), current)
+            .abs()
+            < 1e-11
+    );
+    let conductance = (current + 1e-14) / 0.025_852;
+    let sweep = super::ac_sweep_at(&deck, &[10.0, 2000.0]).unwrap();
+    let probe = |name: &str| crate::spice_netlist::VoltageOutput {
+        name: name.into(),
+        node: name.into(),
+        reference: "0".into(),
+    };
+    let transfer = voltage_transfer(&sweep, &probe("in"), &[probe("out")]).unwrap();
+    let nodal = super::ac_nodal(&deck, 2000.0).unwrap();
+    let hz = super::prepare_harmonic_sources(&mut deck).unwrap();
+    let phasor = super::ac_nodal(&deck, hz).unwrap();
+    assert_eq!(nodal, phasor);
+    for (i, hz) in [10.0, 2000.0].into_iter().enumerate() {
+        let real = conductance.mul_add(1000.0, 1.0);
+        let imaginary = std::f64::consts::TAU * hz * 1e-3;
+        let amplitude = 0.01 / real.hypot(imaginary);
+        let phase = 30.0 - imaginary.atan2(real).to_degrees();
+        assert!((transfer.column("H(out)").unwrap()[i] - amplitude / 0.01).abs() < 1e-9);
+        assert!((transfer.column("P(out)").unwrap()[i] - (phase - 30.0)).abs() < 1e-7);
+        assert!((sweep.column("V(out)").unwrap()[i] - amplitude).abs() < 1e-11);
+        assert!((sweep.column("P(out)").unwrap()[i] - phase).abs() < 1e-7);
+        if i == 1 {
+            assert!((nodal.column("V(out)").unwrap()[0] - amplitude).abs() < 1e-11);
+            assert!((nodal.column("P(out)").unwrap()[0] - phase).abs() < 1e-7);
+        }
+    }
+}
+
+#[test]
+fn bipolar_jacobian_matches_central_differences_in_both_polarities() {
+    for (model, sign) in [("NPN", 1.0_f64), ("PNP", -1.0)] {
+        for (drive_b, drive_c) in [(1.0, 0.0), (0.0, 1.0)] {
+            let circuit = |step: f64| {
+                a_netlist(&[
+                    &format!(
+                        "VB b 0 DC {} AC {drive_b}",
+                        step.mul_add(drive_b, sign * 0.6)
+                    ),
+                    &format!(
+                        "VC c 0 DC {} AC {drive_c}",
+                        step.mul_add(drive_c, sign * 0.02)
+                    ),
+                    &format!("Q1 c b 0 {model}"),
+                ])
+            };
+            let delta = 1e-6;
+            let high = crate::dc_solver::operating_point(&circuit(delta)).unwrap();
+            let low = crate::dc_solver::operating_point(&circuit(-delta)).unwrap();
+            let ac = super::ac_nodal(&circuit(0.0), 1e3).unwrap();
+            for (dc, branch) in [("I(V1)", "VB"), ("I(V2)", "VC")] {
+                let expected =
+                    (high.column(dc).unwrap()[0] - low.column(dc).unwrap()[0]) / (2.0 * delta);
+                let actual = ac.column(&format!("Re(I({branch}))")).unwrap()[0];
+                assert!(
+                    (expected - actual).abs() < expected.abs() * 1e-6,
+                    "{branch} {model} {expected} {actual}"
+                );
+                assert!(ac.column(&format!("Im(I({branch}))")).unwrap()[0].abs() < 1e-15);
+            }
+        }
+    }
+}
+
+#[test]
+fn explicit_model_binds_its_own_bias_charge_and_dc_current_ordinals() {
+    let deck = a_netlist(&[
+        "Vbias in 0 DC -2 AC 1",
+        "Rlimit in out 1k",
+        "D1 out 0 local",
+        ".MODEL local D(IS=1p CJO=1n M=0)",
+    ]);
+    let point = crate::dc_solver::operating_point(&deck).unwrap();
+    assert!((point.column("V(out)").unwrap()[0] + 2.0).abs() < 1e-7);
+    assert!(point.column("I(V1)").unwrap()[0].abs() < 1e-10);
+    let pole = 1e6 / std::f64::consts::TAU;
+    let table = super::ac_nodal(&deck, pole).unwrap();
+    assert!((table.column("V(out)").unwrap()[0] - std::f64::consts::FRAC_1_SQRT_2).abs() < 1e-7);
+    assert!((table.column("P(out)").unwrap()[0] + 45.0).abs() < 1e-5);
+    for component in ["Re", "Im"] {
+        assert!(
+            (table.column(&format!("{component}(I(Vbias))")).unwrap()[0] + 0.0005).abs() < 1e-10
+        );
+    }
+    let mut unsupported = deck;
+    unsupported.lines[3] = ".model local D(unknown=3)".into();
+    assert!(super::ac_nodal(&unsupported, pole).is_err());
+    assert!(crate::dc_solver::operating_point(&unsupported).is_err());
+}
+
+#[test]
 fn controlled_source_uses_differential_input_and_mixed_drive_phasors() {
     // At out, V/R + gm*(Vhi - Vlo) = Iin. The 1 mA current
     // leads the real voltage sources by a quarter turn.

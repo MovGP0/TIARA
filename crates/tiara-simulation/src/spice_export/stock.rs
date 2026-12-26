@@ -2,6 +2,7 @@
 
 use std::collections::BTreeSet;
 use std::fmt::Write as _;
+use tiara_circuit::schematic_file::{TransientIntegration, TransientIntegrationMethod};
 
 use crate::schematic_document::{Document, Part};
 use crate::spice_netlist::{Analysis, DcSweepRange, TransientInitialState};
@@ -64,16 +65,12 @@ impl NetlistBackend for StockCircuitExporter {
                 "{target} device conversion is not implemented yet."
             ));
         }
-        if let Some(integration) = requests
+        let options = requests
             .transient
             .as_ref()
             .and_then(Analysis::transient_integration)
-        {
-            integration.validate()?;
-            return Err(format!(
-                "{integration} has no verified {target} export mapping."
-            ));
-        }
+            .map(|choice| integration_options(target, choice))
+            .transpose()?;
         if matches!(
             requests.transient,
             Some(Analysis::TransientConfigured {
@@ -108,6 +105,10 @@ impl NetlistBackend for StockCircuitExporter {
             return simplis::generate(&lines, requests, title);
         }
         let mut directives = analysis_directives(graph, requests, target)?;
+        if let (Some(transient), Some(options)) = (&mut directives.transient, options) {
+            transient.push('\n');
+            transient.push_str(&options);
+        }
         decorate_statements(requests, target, &mut lines)?;
         if target == SpiceTarget::Xyce {
             xyce::add_prints(&mut directives, &lines)?;
@@ -119,6 +120,38 @@ impl NetlistBackend for StockCircuitExporter {
             ..GeneratedNetlist::default()
         })
     }
+}
+
+fn integration_options(
+    target: SpiceTarget,
+    choice: TransientIntegration,
+) -> Result<String, String> {
+    use TransientIntegrationMethod::{Gear, Trapezoidal};
+    choice.validate()?;
+    let unsupported = |why: &str| Err(format!("{target} cannot preserve {choice}. {why}"));
+    let option = match (target, choice.method, choice.order) {
+        (SpiceTarget::Simetrix, method, order) => {
+            return Ok(tiara_format_simetrix::integration(method == Gear, order));
+        }
+        (SpiceTarget::Xyce, _, 1) => tiara_format_xyce::BACKWARD_EULER,
+        (SpiceTarget::Xyce, Gear, 2) => tiara_format_xyce::GEAR,
+        (SpiceTarget::Xyce, Trapezoidal, 2) => tiara_format_xyce::TRAPEZOIDAL,
+        (SpiceTarget::LtSpice, Gear, 2) => tiara_format_ltspice::GEAR,
+        (SpiceTarget::LtSpice, Trapezoidal, 2) => tiara_format_ltspice::TRAPEZOIDAL,
+        (SpiceTarget::Xyce, ..) => return unsupported("The maximum Gear order is 2."),
+        (SpiceTarget::LtSpice, ..) => {
+            return unsupported("Only second-order methods are verified.");
+        }
+        // FUN_01a0bf10 emits METHOD=GEAR but does not establish a maximum order.
+        (SpiceTarget::Tina, ..) => return unsupported("No order directive is verified."),
+        (SpiceTarget::PSpice, ..) => {
+            return unsupported("PSpice combines integration methods automatically.");
+        }
+        (SpiceTarget::Simplis, ..) => {
+            return unsupported("SIMPLIS uses a piecewise-linear solver.");
+        }
+    };
+    Ok(option.into())
 }
 
 fn decorate_statements(

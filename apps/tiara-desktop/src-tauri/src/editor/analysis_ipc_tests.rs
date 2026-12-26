@@ -183,3 +183,141 @@ fn ipc_linear_analysis_uses_the_built_in_rc_network_and_repeats() -> Result<(), 
     assert_eq!(repeated["table"], fine["table"]);
     Ok(())
 }
+fn frequency_ipc(
+    workspace: Workspace,
+    valid: &Value,
+    invalid: &Value,
+    why: &str,
+    name: &str,
+    gain: f64,
+) -> Result<(), String> {
+    let app = test::mock_builder()
+        .manage(Mutex::new(workspace))
+        .manage(Mutex::new(ComponentLibrary::default()))
+        .manage(Mutex::new(ResultPreferences::new(
+            tiara_core::user_settings::UserSettings::default(),
+        )))
+        .manage(Mutex::new(EditorPreferences::read(std::path::Path::new(
+            "",
+        ))))
+        .invoke_handler(tauri::generate_handler![
+            crate::desktop::analysis_run,
+            crate::desktop::validate_result_print
+        ])
+        .build(test::mock_context(test::noop_assets()))
+        .map_err(|why| why.to_string())?;
+    let window = WebviewWindowBuilder::new(&app, "main", tauri::WebviewUrl::default())
+        .build()
+        .map_err(|why| why.to_string())?;
+    let command = |cmd: &str, body: Value| -> Result<Value, String> {
+        test::get_ipc_response(
+            &window,
+            InvokeRequest {
+                cmd: cmd.into(),
+                callback: CallbackFn(0),
+                error: CallbackFn(1),
+                url: url::Url::parse("http://tauri.localhost").map_err(|why| why.to_string())?,
+                body: InvokeBody::Json(body),
+                headers: tauri::http::HeaderMap::new(),
+                invoke_key: test::INVOKE_KEY.to_owned(),
+            },
+        )
+        .map_err(|why| why.to_string())?
+        .deserialize()
+        .map_err(|why| why.to_string())
+    };
+    let invoke = |request: Value| -> Result<Value, String> {
+        let run = command("analysis_run", json!({"request": request}))?;
+        assert_eq!(run["engine"], "Built-in solver");
+        Ok(run)
+    };
+
+    let result = invoke(json!({"type":"frequency","settings":valid}))?;
+    assert!((sample(&result, name)? - gain).abs() < 1e-8);
+    assert_eq!(result["domain"], "frequency");
+    assert_eq!(result["plots"][0]["title"], "Bode amplitude");
+    let error = invoke(json!({"type":"frequency","settings":invalid}))
+        .err()
+        .ok_or("Invalid request succeeded")?;
+    assert!(error.contains(why), "{error}");
+    let repeat = invoke(json!({"type":"repeat"}))?;
+    assert_eq!(result["table"], repeat["table"]);
+    Ok(())
+}
+
+#[test]
+fn ipc_frequency_multisine_measures_a_divider_and_keeps_repeat() -> Result<(), String> {
+    let mut workspace = Workspace::default();
+    workspace.new_document(true);
+    workspace
+        .active_mut()
+        .sheet
+        .place_analysis_marker(
+            tiara_circuit::schematic_document::NoteKind::Output,
+            Point::new(44, 20),
+            Point::new(44, 26),
+        )
+        .ok_or("Missing output")?;
+    let settings = json!({"kind":"multisine","sweep":{"startFrequency":"1k","endFrequency":"4k","points":"4","sweepType":"linear","diagrams":["bode"],"loopGainOnly":false},"amplitude":"0.1","source":"V1","cycles":2,"settling":"0","startingPoint":"zeroInitialValues","impulseWidth":null});
+    let mut invalid = settings.clone();
+    invalid["settling"] = json!("-1");
+    let probe =
+        tiara_circuit::spice_netlist::voltage_outputs(workspace.active_mut().sheet.document())?
+            .remove(0);
+    frequency_ipc(
+        workspace,
+        &settings,
+        &invalid,
+        "steady-state",
+        &format!("H({})", probe.name),
+        0.5,
+    )
+}
+
+#[test]
+fn ipc_frequency_network_uses_both_placed_ports_and_keeps_repeat() -> Result<(), String> {
+    let mut workspace = Workspace::default();
+    workspace.new_document(false);
+    let sheet = &mut workspace.active_mut().sheet;
+    let a = Point::new(6, -1);
+    let b = Point::new(-6, -1);
+    let g = Point::new(6, 1);
+    let h = Point::new(-6, 1);
+    sheet.place_pinned_with_designator(
+        "NetworkAnalyzer",
+        Point::default(),
+        vec![
+            Pin::new("P1+", a),
+            Pin::new("P1-", g),
+            Pin::new("P2+", b),
+            Pin::new("P2-", h),
+        ],
+        "",
+        Some("VNA"),
+    );
+    for pin in [a, b, g, h] {
+        let dx = if pin.x > 0 { 3 } else { -3 };
+        sheet.draw_wire(pin, pin.moved(dx, 0), crate::editor::WireKind::Wire);
+    }
+    sheet.place("GND", g);
+    sheet.place("GND", h);
+    for (p, n) in [(a, g), (a, b), (b, h)] {
+        sheet.place_pinned_with_value(
+            "R",
+            Point::default(),
+            vec![Pin::new("1", p), Pin::new("2", n)],
+            "100",
+        );
+    }
+    let settings = json!({"kind":"network","sweep":{"startFrequency":"1k","endFrequency":"1meg","points":"11","sweepType":"logarithmic","diagrams":["bode"],"loopGainOnly":false},"analyzer":"VNA1","mode":"s","entry":2,"reference":"50"});
+    let mut invalid = settings.clone();
+    invalid["analyzer"] = json!("missing");
+    frequency_ipc(
+        workspace,
+        &settings,
+        &invalid,
+        "Network analyzer",
+        "H(S21)",
+        4.0 / 15.0,
+    )
+}

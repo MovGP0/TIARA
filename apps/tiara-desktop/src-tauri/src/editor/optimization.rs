@@ -6,9 +6,14 @@ use tiara_simulation::optimizer::{self, Goal};
 use super::Editor;
 
 mod ac;
+mod thermal;
 pub use ac::{
     AcOptimizationDraft, AcOptimizationInfo, AcOptimizationReport, CompletedAcOptimization,
     PreparedAcOptimization,
+};
+pub use thermal::{
+    CompletedTemperatureOptimization, PreparedTemperatureOptimization,
+    TemperatureOptimizationDraft, TemperatureOptimizationInfo,
 };
 
 #[derive(Debug, Default)]
@@ -16,6 +21,8 @@ pub(super) struct OptimizationState {
     last: Option<CompletedOptimization>,
     ac_session: Option<ac::Session>,
     last_ac: Option<CompletedAcOptimization>,
+    temperature_session: Option<thermal::Session>,
+    last_temperature: Option<CompletedTemperatureOptimization>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -57,7 +64,7 @@ impl OptimizationSource {
     }
 }
 
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct PreparedOptimization {
     source: OptimizationSource,
     netlist: Netlist,
@@ -79,6 +86,10 @@ impl Editor {
     /// # Errors
     /// Refuses missing choices, unsupported parts, invalid values and ranges.
     pub fn prepare_dc_optimization(&self) -> Result<PreparedOptimization, String> {
+        self.prepare_voltage_control(true)
+    }
+
+    fn prepare_voltage_control(&self, read_goal: bool) -> Result<PreparedOptimization, String> {
         if self.native_file {
             return Err("Native circuit optimization remains disabled in this draft.".into());
         }
@@ -141,10 +152,14 @@ impl Editor {
                 "Control {name} is beyond the DC optimizer; choose a resistor or independent source."
             ));
         }
-        let value = number(
-            &target_part.value,
-            &format!("Target {} voltage goal", target.label),
-        )?;
+        let value = if read_goal {
+            number(
+                &target_part.value,
+                &format!("Target {} voltage goal", target.label),
+            )?
+        } else {
+            0.0
+        };
         let now = number(&control_part.value, &format!("Control {name} value"))?;
         let (from, to) = (now / 1e3, now * 1e3);
         if !(from > 0.0 && to > from && to.is_finite()) {

@@ -8,6 +8,10 @@ use crate::transient_storage::{
     check_parallel_presets, initial_condition, oriented_pair, preset_value,
 };
 
+#[path = "simulator_transient_currents.rs"]
+mod currents;
+#[path = "simulator_transient_distributed.rs"]
+mod distributed;
 #[path = "simulator_transient_voltage.rs"]
 mod voltage;
 use voltage::Bias;
@@ -28,6 +32,7 @@ pub(super) struct InitialSample {
     pub deck: Netlist,
     pub bias: Option<Bias>,
     currents: BTreeMap<String, InitialCurrent>,
+    redundant: Option<currents::Network>,
     markers: Vec<String>,
 }
 
@@ -59,6 +64,9 @@ pub(super) fn prepare(
     if !netlist.wanting.is_empty() {
         return Err(Error::Refused(netlist.wanting.join("\n")));
     }
+    let expanded =
+        crate::spice_netlist::expand_transient_subcircuits(netlist).map_err(Error::Refused)?;
+    let netlist = expanded.as_ref().unwrap_or(netlist);
     let (marker_lines, markers) = voltage::read_markers(netlist)?;
     let markers = if state == TransientInitialState::Zero {
         &[]
@@ -136,8 +144,15 @@ fn prepare_storage<'a>(
             return Err(unsupported(name, "a node initial-condition directive"));
         }
         let kind = upper.as_bytes()[0];
+        if matches!(kind, b'K' | b'T')
+            && let Some(sample) = initial.as_deref_mut()
+        {
+            distributed::prepare(netlist, index, name, sample, used_names)?;
+            previous_storage = Some(name);
+            continue;
+        }
         if initial.is_some()
-            && (matches!(kind, b'K' | b'O' | b'T' | b'U' | b'W' | b'X' | b'Y')
+            && (matches!(kind, b'O' | b'U' | b'W' | b'X' | b'Y')
                 || matches!(upper.as_str(), ".INC" | ".INCLUDE" | ".LIB" | ".SUBCKT"))
         {
             return Err(unsupported(
@@ -268,6 +283,7 @@ impl InitialSample {
             }),
             bias: (state == TransientInitialState::OperatingPoint).then(Bias::default),
             currents: BTreeMap::new(),
+            redundant: None,
             markers: markers.iter().map(|marker| marker.name.clone()).collect(),
         }
     }
@@ -344,7 +360,7 @@ impl InitialSample {
         };
         let fixed_values = zero_row(fixed).ok_or_else(error)?;
         zero_row(table).ok_or_else(error)?;
-        let by_name = fixed
+        let mut by_name = fixed
             .columns
             .iter()
             .zip(fixed_values)
@@ -352,6 +368,9 @@ impl InitialSample {
             .collect::<BTreeMap<_, _>>();
         if by_name.len() != fixed.columns.len() {
             return Err(error());
+        }
+        if let Some(network) = &self.redundant {
+            network.recover(&self.currents, &mut by_name)?;
         }
         let first = table
             .columns
@@ -361,6 +380,7 @@ impl InitialSample {
                 let (lookup, fraction) = self
                     .currents
                     .get(&key)
+                    .filter(|_| self.redundant.is_none() || !key.starts_with("I(C"))
                     .map_or((key.as_str(), 1.0), |current| {
                         (current.column.as_str(), current.fraction)
                     });

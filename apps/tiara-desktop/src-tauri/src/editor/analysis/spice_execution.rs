@@ -41,39 +41,60 @@ impl Editor {
         transient: Option<Analysis>,
     ) -> PreparedSpiceExecution {
         let document = self.sheet.document();
-        let netlist = spice_netlist::for_spice_command_execution(document, "TIARA circuit");
-        let prepare = |plan: Result<Plan, String>, title| {
-            let plan = plan?;
+        let draft = (!self.native_file)
+            .then(|| spice_netlist::for_spice_command_execution(document, "TIARA circuit"));
+        let deck = |analysis: Analysis| {
+            if let Some(netlist) = &draft {
+                return Ok(netlist.clone());
+            }
+            spice_netlist::native_command_deck(
+                document,
+                "TIARA circuit",
+                analysis,
+                self.path.as_deref().and_then(std::path::Path::parent),
+            )
+        };
+        let prepare = |plan: Plan, title, netlist: Netlist| {
             if !netlist.wanting.is_empty()
                 && !matches!(&plan, Plan::DcCommand(request) if request.sweeps_parameters())
             {
                 return Err(netlist.wanting.join("\n"));
             }
-            Ok(self.capture_plan(plan, title, netlist.clone()))
+            Ok(self.capture_plan(plan, title, netlist))
         };
         // FUN_01c92e80 runs each enabled analysis in this sequence.
         let mut jobs = Vec::new();
         if let Some(analysis) = transient {
             jobs.push((
                 ".tran",
-                prepare(Ok(Plan::Single(analysis)), "Transient Analysis"),
+                deck(analysis.clone()).and_then(|netlist| {
+                    prepare(Plan::Single(analysis), "Transient Analysis", netlist)
+                }),
             ));
         }
         if let Some(arguments) = directives.ac {
             jobs.push((
                 ".ac",
-                prepare(self.spice_ac_plan(arguments), "AC Transfer Characteristic"),
+                self.spice_ac_plan(arguments).and_then(|plan| {
+                    // The editor grid drives the solve. The AC request selects
+                    // the native sinusoidal excitation during compilation.
+                    let netlist = deck(super::single_ac_point(arguments.start_hz))?;
+                    prepare(plan, "AC Transfer Characteristic", netlist)
+                }),
             ));
         }
         if let Some(arguments) = directives.dc {
             jobs.push((
                 ".dc",
-                prepare(
-                    CommandRequest::from_spice(arguments)
-                        .and_then(|request| request.bind_document(document, &netlist))
-                        .map(Plan::DcCommand),
-                    "DC Transfer Characteristic",
-                ),
+                CommandRequest::from_spice(arguments).and_then(|request| {
+                    let netlist = deck(Analysis::OperatingPoint)?;
+                    let request = request.bind_document(document, &netlist)?;
+                    prepare(
+                        Plan::DcCommand(request),
+                        "DC Transfer Characteristic",
+                        netlist,
+                    )
+                }),
             ));
         }
         if let Some(noise::Arguments {
@@ -86,6 +107,7 @@ impl Editor {
             let prepared = (|| {
                 let output =
                     spice_netlist::command_voltage_output(document, &node, reference.as_deref())?;
+                let netlist = deck(Analysis::OperatingPoint)?;
                 let request =
                     PreparedNoise::from_netlist(netlist, Some(&source), vec![output], &settings)?;
                 Ok(self.capture_plan(

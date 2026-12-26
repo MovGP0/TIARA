@@ -49,6 +49,40 @@ enum Position {
 }
 
 impl CommandRequest {
+    /// Capture the dialog's point-count grid without applying the SPICE
+    /// command language's distinct interval limits and rounding rules.
+    ///
+    /// # Errors
+    /// Rejects invalid grids or parameters absent from this circuit.
+    pub fn from_schematic(request: super::Request, document: &Document) -> Result<Self, String> {
+        let grid = request.source_grid()?;
+        let axis = |axis: super::SourceAxis, linear| -> Result<_, String> {
+            let (target, linear) = if let Some(name) = axis.name.strip_prefix("PARAM ") {
+                if !document.global_parameters().contains(name) {
+                    return Err(format!("{name} is not a declared global parameter."));
+                }
+                (SweepTarget::Parameter(name.into()), None)
+            } else {
+                (SweepTarget::Source, linear)
+            };
+            Ok(CommandSweep {
+                label: axis.name,
+                values: axis.values,
+                target,
+                linear,
+            })
+        };
+        let mut captured = Self {
+            main: axis(grid.main, Some(request.main))?,
+            nested: grid.nested.map(|outer| axis(outer, None)).transpose()?,
+            document: None,
+        };
+        if captured.sweeps_parameters() {
+            captured.document = Some(Box::new(document.clone()));
+        }
+        Ok(captured)
+    }
+
     /// Number of complete sets of output columns in a successful solve.
     #[must_use]
     pub fn family_count(&self) -> usize {
@@ -102,13 +136,19 @@ impl CommandRequest {
     /// Captures the circuit and model definitions for temporary parameter cases.
     ///
     /// # Errors
-    /// Refuses an undeclared parameter or an incompatible model definition.
+    /// Refuses an unresolved source, undeclared parameter or incompatible model.
     pub fn bind_document(mut self, document: &Document, netlist: &Netlist) -> Result<Self, String> {
         let models = self
             .sweeps_models()
             .then(|| ModelParameters::from_netlist(netlist))
             .transpose()?;
         for sweep in std::iter::once(&mut self.main).chain(self.nested.as_mut()) {
+            // Detect unresolved sources before the editor stops an interactive
+            // run. Parameter cases can repair an incomplete baseline deck, so
+            // keep the per-case check in run_family as well.
+            if matches!(sweep.target, SweepTarget::Source) && netlist.wanting.is_empty() {
+                source_line(netlist, &sweep.label)?;
+            }
             if let Some(name) = sweep.parameter()
                 && !document.global_parameters().contains(name)
             {
@@ -178,18 +218,37 @@ impl CommandRequest {
     pub fn run(
         &self,
         netlist: &Netlist,
-        mut solve: impl FnMut(&Netlist) -> Result<Table, String>,
+        solve: impl FnMut(&Netlist) -> Result<Table, String>,
     ) -> Result<Table, String> {
+        self.run_measured(netlist, solve, |_| Ok(()))
+    }
+
+    /// Measure each complete family after inserting its horizontal axis but
+    /// before qualifying output columns with the nested sweep value.
+    ///
+    /// # Errors
+    /// Propagates solve, measurement and table alignment failures.
+    pub fn run_measured(
+        &self,
+        netlist: &Netlist,
+        mut solve: impl FnMut(&Netlist) -> Result<Table, String>,
+        mut measure: impl FnMut(&mut Table) -> Result<(), String>,
+    ) -> Result<Table, String> {
+        let mut family = |outer| {
+            let mut table = self.run_family(netlist, outer, &mut solve)?;
+            measure(&mut table)?;
+            Ok::<_, String>(table)
+        };
         if let Some(outer) = &self.nested {
             run_nested_grid(
                 &self.main.label,
                 &self.main.values,
                 &outer.label,
                 &outer.values,
-                |value| self.run_family(netlist, Some((outer, value)), &mut solve),
+                |value| family(Some((outer, value))),
             )
         } else {
-            let table = self.run_family(netlist, None, &mut solve)?;
+            let table = family(None)?;
             if let Some(range) = &self.main.linear {
                 validate_family(&table, &self.main.values, &range.source, None)?;
                 if table.rows.len().saturating_mul(table.columns.len()) > MAX_RESULT_CELLS {

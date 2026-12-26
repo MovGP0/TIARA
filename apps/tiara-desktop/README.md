@@ -379,6 +379,9 @@ and copy only `icon.ico`, `icon.png` and `icon.icns` into `src-tauri/icons`.
    In **Table**, both commands copy tab-separated samples beyond the displayed
    row range. Each trace keeps its own X values, including repeated times.
    On a phasor table, use **Copy all** to copy every vector.
+   In the [phasor diagram](https://github.com/MovGP0/TIARA/wiki/Editor-phasor-copy),
+   **Copy** includes angle arcs, labels and annotations. Windows supplies
+   editable metafile paths and a bitmap. Other platforms supply a bitmap.
 
    In **Curves**, copy sends an image to the clipboard. On Windows, analog
    and digital plots also include the sample text and, when the drawing fits
@@ -799,7 +802,7 @@ icons.
 | Native `.tsc` | Checked component and wire edits, history, and native save. Canonical stock pins are loaded before the saved checkpoint. Snapshot reads use prepared geometry. Unsupported edits and missing geometry are named. Unchanged copies retain every original byte. |
 | Draft persistence | TIARA `.tsm` format. Basic macros retain version 1. DDB catalogue identities use version 2. Registry parts, automatic packages, native macro references and component-catalogue references use version 3, including nested bodies. Older readers cannot silently discard identity. Unsupported native export is refused. |
 | Drawing scope | One sheet per circuit tab. Insert → Graphics places an embedded picture. Insert → Title Block adds editable template fields. File → Export → Picture captures the full sheet. Copy and Cut capture components, wires, buses, shapes, notes, and pictures together. Paste previews the selection in the active circuit. Click to place it or press Esc to cancel. On Windows, Paste also accepts clipboard metafiles and bitmaps. Select and drag a placed picture or double-click it to edit its properties. |
-| Analysis | Draft circuits support DC operating point, DC Transfer Characteristic, Transient Analysis and AC Transfer Characteristic. Supported native circuits can run DC operating point, AC nodal and transfer analyses, phasor diagrams and transient analysis. The solver checks the circuit and requested options before publishing results. An installed external simulator can handle some circuits beyond the built-in solvers. |
+| Analysis | Draft and supported native circuits can run DC operating point, DC Transfer Characteristic, Transient Analysis, AC nodal and transfer analyses, phasor diagrams and Noise Analysis. Batch Simulation runs selected analyses on the active draft. An installed external simulator can handle some circuits beyond the built-in solvers. |
 | Results surface | Full-size chart/table surface with all five reference menu roots and ten toolbar slots. Real curve selection, visibility, rectangle zoom, core-rule zoom out, automatic ranges, live axes/grid visibility and A/B sample cursors. All measured point columns are drawn in both views. Persistent future-curve/vector-label defaults and staged standard curve presentation are connected. Stable result identities retain presentation across status refresh and reopen. File → Print sends the current diagram or displayed table range to the system print dialog. Edit supports selected and full-page copy, tab-separated samples and temporary analog comparisons between results tabs. Phasor Diagram Copy publishes a bitmap and includes an enhanced metafile on Windows. The remaining file, processing, annotation, axis, property and advanced cursor commands are tracked in Beads. |
 | Layout | Side and bottom panel sizes, visibility and the toolbar preference persist in the workbench. Open circuits use document tabs. Drag docking and the full window catalogue remain open. |
 
@@ -821,14 +824,39 @@ changed library pin layout cannot silently replace the saved layout.
 
 Analysis uses the active macro sheet, as the reference does. A changed circuit
 or macro scope prevents an old pending result from replacing the current
-result. A failed run retains the last successful result. Cancel restores the
-last accepted dialog settings. Linear main DC sweeps and linear/logarithmic
-nested sweeps use the core request validation and combined case limit.
-Transient supports operating-point or zero initial values. Hysteresis, fine
-DC, main logarithmic spacing, saved initial conditions, switch-model mode and
-hidden excitation remain explicit refusals, as on main. Curves sample large
-tables for drawing and the paged table retains every returned value. Set
-`TIARA_SPICE` to the absolute path of a separately installed RSpice executable
+result. A failed run retains the last successful result. Linear main DC
+sweeps and linear or logarithmic nested sweeps share a combined case limit.
+Hysteresis, fine DC and logarithmic main sweeps remain unavailable. Curves
+sample large tables for drawing and the paged table retains every returned
+value.
+
+**Analysis → Batch Simulation** (**Ctrl+Alt+B**) validates all four frames,
+including excluded ones. Enabled analyses run in order after the dialog
+closes. Transient runs first, followed by AC Transfer, DC Transfer and Noise.
+A preflight failure is recorded and later analyses can still run. Cancel
+before validation leaves settings alone. Once validation starts, individual
+frames may retain choices even if another frame prevents the dialog closing.
+See [Batch Simulation](https://github.com/MovGP0/TIARA/wiki/Editor-batch-simulation).
+
+**Analysis → Options** supplies the default transient integration method and
+order. A per-run selection takes precedence. An accepted batch and Repeat
+retain the effective method. **Advanced Options** checks Arduino and Atmel
+Studio AVR tool folders and can rebuild a VHDL interface index. It does not
+run the selected executables. **Set Analysis Parameters** edits circuit
+settings such as the integration step ceiling and shunt conductance. Open
+and save presets as binary PRM or text. The solver names edited parameters
+it cannot apply.
+
+Transient runs can start at the operating point, use supported saved
+conditions or start from zero. **Draw excitation** controls the additional
+source traces. On a draft with a placed SPICE macro, **Use switch model**
+sets its explicitly declared binary `TR_Mode` parameter to 1. Clearing it
+sets the parameter to 0. The macro must use this parameter as a scalar
+element value. The choice updates the active netlist even when a parsed
+display range fails validation. Native TSC regulator properties still need
+verification. See [Switching models](https://github.com/MovGP0/TIARA/wiki/Editor-switching-model).
+
+Set `TIARA_SPICE` to the absolute path of a separately installed RSpice executable
 to select it explicitly. The adapter can also locate a compatible executable
 beside the application or on PATH. The application builds without RSpice.
 The built-in solver uses the [MIT Rust port of SpiceSharp](../../crates/spicesharp/README.md)
@@ -837,22 +865,51 @@ backward Euler or trapezoidal transient steps. Live instruments use the
 same transient step as batch runs. The application supplies the time grid,
 waveform breakpoints and source values. Gear, nonlinear circuits and
 special startup constraints retain their existing TIARA paths.
+The RSpice adapter can select backward Euler, trapezoidal or second-order
+Gear. It maps supported step, pulse and trapezoid waveforms onto the
+requested interval. Unsupported integration orders and unresolved jump
+responses produce diagnostics. SPICE export checks each target separately
+before writing an explicit integration setting.
 
 Help opens the installed CHM file and
 it is disabled when no help file is found.
 
-AC diagrams retain the source magnitude/degree-phase table. Amplitude is in V;
-Bode amplitude is in dBV (1 V reference), with a separate phase axis. Phase is
-unwrapped across continuous nonzero responses. Nyquist plots real against
-imaginary voltage on linear axes. Group delay is a numerical derivative of
-sampled phase in seconds; a finer sweep is needed near sharp phase changes.
+AC diagrams retain the magnitude and phase table. Node voltages use V or
+dBV, and voltage ratios use dimensionless gain or dB. Phase is in degrees
+on a separate axis and unwrapped across continuous nonzero responses.
+Nyquist plots use real and imaginary values on linear axes. Group delay
+measures the numerical derivative of phase in seconds. Use a finer sweep
+near sharp phase changes.
 Zero magnitude leaves gaps in phase, Bode magnitude and delay. Frequency axes
 follow the selected linear or logarithmic spacing. No selected diagrams gives
-a table-only result. The Loop Gain option reports its missing probe mapping.
+a table-only result.
 An AC external engine must supply paired `V(node)` and `P(node)` columns in V
 and degrees. Unknown phase conventions are refused. AC sweeps are limited to
 100,000 frequency samples and derived diagrams to 1,000,000 curve points.
 Large curves retain sampled extrema and never connect across missing values.
+
+Use [AC Time Function](https://github.com/MovGP0/TIARA/wiki/Editor-ac-time)
+for a steady-state trace at one generator frequency. On a draft circuit,
+[AC Multisine](https://github.com/MovGP0/TIARA/wiki/Editor-multisine)
+uses a transient run and 2–64 coherent tones. Place a voltage output and
+select the test source. For a passive two-port draft, place a network
+analyzer and connect both terminal pairs before opening
+[Network Analysis](https://github.com/MovGP0/TIARA/wiki/Editor-network).
+These two draft dialogs require at least one diagram.
+
+**Show Loop Gain output only** reports the complex return voltage divided
+by the feedback voltage. Connect a single AC voltage source in series
+between a feedback Input marker and a return Output probe. Reference both
+to ground. The choice survives a rejected frequency range in the active
+circuit. Automatic detection of proprietary regulator probes remains
+unverified. See [Loop gain](https://github.com/MovGP0/TIARA/wiki/Editor-loop-gain).
+
+**Noise Analysis** (**Ctrl+Alt+N**) uses the selected generator, optional
+input voltage reference and measured output terminals. Native circuits
+use the source I/O state. Voltage and ideal ammeter spectra use V/√Hz and
+A/√Hz respectively. A zero transfer leaves input referral undefined while
+retaining measurable output noise. Multiple inputs and unsupported meter
+types produce named diagnostics. See [Noise Analysis](https://github.com/MovGP0/TIARA/wiki/Editor-noise).
 
 Result defaults use the core's best-effort user-settings store in
 `result-preferences.json` under the Tauri app configuration directory. Width is

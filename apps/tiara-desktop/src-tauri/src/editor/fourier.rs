@@ -571,6 +571,7 @@ impl Editor {
         self.result_pages.publish(result.clone())?;
         self.series.reset();
         self.series.repeat = Some(SeriesRepeat { source });
+        self.symbolic.repeat = None;
         self.spectrum.repeat = false;
         Ok(result)
     }

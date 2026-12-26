@@ -17,7 +17,12 @@ pub struct LtSpice;
 
 impl Dialect for LtSpice {
     const SUFFIX: &'static str = " (LTSpice format)";
+    const OUTPUT_PREFIXES: &'static [&'static str] = &[".OPTIONS METHOD="];
 }
+
+/// Explicit, unmodified second-order integration (Analog Devices .OPTIONS).
+pub const TRAPEZOIDAL: &str = ".OPTIONS METHOD=TRAP";
+pub const GEAR: &str = ".OPTIONS METHOD=GEAR";
 
 /// Ordered, lossless physical records with this simulator's output rules.
 pub type Deck = tiara_format_spice::Deck<LtSpice>;

@@ -64,6 +64,8 @@ import type { ConverterAction, ConverterInfo, ConverterReply } from "./converter
 import { LtspiceImportDialog } from "./ltspice-import/LtspiceImportDialog";
 import type { LtspiceImportAction, LtspiceImportInfo, LtspiceImportReply } from "./ltspice-import/types";
 import { AcTransferDialog } from "./ac-transfer-analysis/AcTransferDialog";
+import { FrequencyDialog, type FrequencySettings } from "./ac-nodal-analysis/FrequencyDialog";
+import { AcTimeDialog } from "./ac-nodal-analysis/AcTimeDialog";
 import { AcNodalDialog } from "./ac-nodal-analysis/AcNodalDialog";
 import { NoiseAnalysisDialog } from "./noise-analysis/NoiseAnalysisDialog";
 import { DigitalTimingDialog } from "./DigitalTimingDialog";
@@ -73,6 +75,8 @@ import { BatchSimulationDialog } from "./batch-simulation/BatchSimulationDialog"
 import { batchAnalyses } from "./batch-simulation/types";
 import type { BatchDialogInfo, BatchSettings } from "./batch-simulation/types";
 import { AcOptimizationDialog } from "./optimization/AcOptimizationDialog";
+import { TemperatureOptimizationDialog } from "./optimization/TemperatureOptimizationDialog";
+import type { TemperatureOptimizationInfo } from "./optimization/types";
 import type { AcOptimizationDraft, AcOptimizationInfo } from "./optimization/types";
 import { FourierSeriesDialog } from "./fourier-series/FourierSeriesDialog";
 import { FrequencySpectrumDialog } from "./fourier-spectrum/FrequencySpectrumDialog";
@@ -223,6 +227,7 @@ export function Workbench()
   const [spiceCommands, setSpiceCommands] = useState<SpiceCommandInfo | null>(null);
   const [textInsertion, setTextInsertion] = useState<TextInsertionInfo | null>(null);
   const [acOptimization, setAcOptimization] = useState<AcOptimizationInfo | null>(null);
+  const [temperatureOptimization, setTemperatureOptimization] = useState<TemperatureOptimizationInfo | null>(null);
   const [converters, setConverters] = useState<ConverterInfo | null>(null);
   const [ltspiceImport, setLtspiceImport] = useState<LtspiceImportInfo | null>(null);
   const [tinaImport, setTinaImport] = useState<TinaImportInfo | null>(null);
@@ -316,6 +321,7 @@ export function Workbench()
   const [spiceExport, setSpiceExport] = useState<SpiceExportInfo | null>(null);
   const [automaticPrint, setAutomaticPrint] = useState(false);
   const [equationActivation, setEquationActivation] = useState(0);
+  const [equationResult, setEquationResult] = useState<{ expression: string }>();
   const [rulesReveal, setRulesReveal] = useState<number[] | null>(null);
   useEffect(() =>
   {
@@ -794,7 +800,7 @@ export function Workbench()
       else { setOutput("No result pages."); setOutputTab("Output"); }
     });
   }
-  const [dialog, setDialog] = useState<"dc" | "transient" | "ac" | "acNodal" | "temperature" | "series" | "spectrum" | "timing" | null>(null);
+  const [dialog, setDialog] = useState<"dc" | "transient" | "ac" | "acNodal" | "acTime" | "network" | "multisine" | "temperature" | "series" | "spectrum" | "timing" | null>(null);
   const [timingEnd, setTimingEnd] = useState("");
   const [seriesSource, setSeriesSource] = useState<SeriesSource | undefined>();
   function openSeries(source?: SeriesSource) { setSeriesSource(source); setDialog("series"); }
@@ -805,6 +811,8 @@ export function Workbench()
     if (status.result) { setOutput(runText(status.result)); }
     interactiveController.setPaused(false);
   }
+  const [frequencySettings, setFrequencySettings] = useState<Record<string, FrequencySettings>>({});
+  const frequencyKey = `${document.interactiveOwner}:${dialog}`;
   const [acSettings, setAcSettings] = useState(() => structuredClone(defaultAc));
   const [dcSettings, setDcSettings] = useState(() => structuredClone(defaultDc));
   const [dcTab, setDcTab] = useState(0);
@@ -931,6 +939,8 @@ export function Workbench()
       setTextInsertion(null);
       if (acOptimization) { void bridge.cancelAcOptimization(acOptimization.session).catch((reason) => setError(String(reason))); }
       setAcOptimization(null);
+      if (temperatureOptimization) { void bridge.cancelTemperatureOptimization(temperatureOptimization.session).catch((reason) => setError(String(reason))); }
+      setTemperatureOptimization(null);
       setMaterialsReport(null);
       setFinderInfo(null);
       setPrintPreview(null);
@@ -1113,7 +1123,7 @@ export function Workbench()
       return reply;
     });
   }
-  async function openAnalysis(kind: "dc" | "transient" | "ac" | "acNodal" | "temperature")
+  async function openAnalysis(kind: "dc" | "transient" | "ac" | "acNodal" | "acTime" | "network" | "multisine" | "temperature")
   {
     if (running.current) { return; }
     interactiveController.setPaused(true);
@@ -1208,7 +1218,8 @@ export function Workbench()
       }
       setAnalysis((status) => ({
         ...status,
-        ...(result.phasorDiagram ? { repeatSeries: null, repeatSpectrum: false, repeatNoise: false } : {}),
+        repeatSymbolic: undefined,
+        ...(result.phasorDiagram || request.type === "acTimeFunction" || request.type === "frequency" ? { repeatSeries: null, repeatSpectrum: false, repeatNoise: false } : {}),
         canRepeat: true, result, pages: result.id ? [...(status.pages ?? (status.result?.id ? [{ id: status.result.id, name: status.result.title, title: status.result.title, summary: status.result.summary }] : [])), { id: result.id, name: result.title, title: result.title, summary: result.summary }] : status.pages,
       }));
       setOutput(runText(result));
@@ -1471,7 +1482,7 @@ export function Workbench()
   const nativeEditable = editable && document.format === "tsc";
   const draftNodal = tsmEditable && (document.canSolveDraftNodal ?? analyzable);
   const canRunDc = document.parts.length > 0 && (draftNodal || nativeEditable);
-  const repeatSourceAvailable = analysis.repeatNoise ? tsmEditable :
+  const repeatSourceAvailable = analysis.repeatNoise ? tsmEditable || nativeEditable :
     !!analysis.repeatSeries?.source || analyzable || canRunDc;
   const interactiveStatus = interactive.status?.owner === document.interactiveOwner ? interactive.status : null;
   const nativeMeterAc = nativeEditable && interactiveStatus?.mode === "ac" &&
@@ -1617,10 +1628,29 @@ export function Workbench()
     void bridge.cancelComponentProperties(propertiesDialog.session).catch((reason) => setError(String(reason)));
     setPropertiesDialog(null);
   }
-  const semiSymbolicAcAction = { disabled: !analyzable || !document.parts.length,
-    run: () => { void perform(async () => (await bridge.symbolicTransfer()).text); } };
-  const symbolicAcAction = { disabled: !analyzable || !document.parts.length,
-    run: () => { void perform(async () => (await bridge.algebraicTransfer()).text); } };
+  function symbolicResponse(command: import("./symbolic-analysis/types").SymbolicResponse)
+  {
+    return { disabled: !analyzable || !document.parts.length, run: () => { void perform(async () =>
+    {
+      const report = await bridge[command]();
+      setEquationResult({ expression: report.expression });
+      setEquationVisible(true);
+      setEquationActivation((value) => value + 1);
+      setAnalysis((status) => ({ ...status, canRepeat: true, repeatSymbolic: command, repeatSeries: null, repeatSpectrum: false, repeatNoise: false }));
+      return report.text;
+    }); } };
+  }
+  function transferAction(calculate: typeof bridge.symbolicTransfer)
+  {
+    return { disabled: !analyzable || !document.parts.length, run: () => { void perform(async () =>
+    {
+      const report = await calculate();
+      setAnalysis((status) => status.repeatSymbolic ? { ...status, canRepeat: false, repeatSymbolic: undefined } : status);
+      return report.text;
+    }); } };
+  }
+  const semiSymbolicAcAction = transferAction(bridge.symbolicTransfer);
+  const symbolicAcAction = transferAction(bridge.algebraicTransfer);
   const dcOptimizationAction = { disabled: !analyzable || !document.parts.length,
     run: () => { void perform(async () => (await bridge.dcOptimization()).text); } };
   async function openAcOptimization()
@@ -1661,6 +1691,19 @@ export function Workbench()
     void rulesOperation(() => bridge.cancelAcOptimization(acOptimization.session))
       .catch((reason) => setError(String(reason)))
       .finally(() => { setAcOptimization(null); schematic.current?.focus(); });
+  }
+  async function openTemperatureOptimization()
+  {
+    await rulesOperation(async () =>
+    {
+      const info = await bridge.openTemperatureOptimization();
+      if (schematic.current?.documentId !== info.documentId)
+      {
+        await bridge.cancelTemperatureOptimization(info.session);
+        throw new Error("The circuit changed. Reopen Temperature Optimization.");
+      }
+      setTemperatureOptimization(info);
+    });
   }
   const acOptimizationAction = { disabled: !analyzable || !document.parts.length || acOptimization !== null,
     run: () => { void openAcOptimization().catch((reason) => setError(String(reason))); } };
@@ -1816,8 +1859,7 @@ export function Workbench()
     {
       void rulesOperation(async () => setGlobalParameters(await bridge.openGlobalParameters())).catch((reason) => setError(String(reason)));
     } },
-    mnSpiceCommands: { disabled: !tsmEditable || !document.interactiveOwner || spiceCommands !== null,
-      reason: document.format === "tsc" ? "Native TSC SPICE command storage is not supported yet." : undefined, run: () =>
+    mnSpiceCommands: { disabled: !(tsmEditable || nativeEditable) || !document.interactiveOwner || spiceCommands !== null, run: () =>
     {
       const owner = document.interactiveOwner;
       if (owner)
@@ -1839,7 +1881,7 @@ export function Workbench()
       void rulesOperation(async () => { setError(""); setBatchSimulation(await bridge.openBatchSimulation()); })
         .catch((reason) => setError(String(reason)));
     } },
-    Noise: { disabled: !tsmEditable || noiseAnalysis !== null, run: () =>
+    Noise: { disabled: !(tsmEditable || nativeEditable) || noiseAnalysis !== null, run: () =>
     {
       void rulesOperation(async () => { setError(""); setNoiseAnalysis(await bridge.openNoiseAnalysis()); })
         .catch((reason) => setError(String(reason)));
@@ -1916,12 +1958,16 @@ export function Workbench()
     DCOptimizationTransfer: dcOptimizationAction,
     ACOptimizationSingle: acOptimizationAction,
     ACOptimizationTransfer: acOptimizationAction,
+    TemperatureOptimization: { disabled: !analyzable || !document.parts.length || !!temperatureOptimization,
+      run: () => { void openTemperatureOptimization().catch((reason) => setError(String(reason))); } },
     mnSymbolicResults: { checked: equationVisible, run: () => { setEquationVisible(true); setEquationActivation((current) => current + 1); } },
     mnSPiceEditor: { checked: !!netlistEditor, disabled: !available, run: () => { void openNetlistEditor(); } },
     SymbolicACtrf1: symbolicAcAction,
+    SymbolicDCResult1: symbolicResponse("symbolicDc"),
+    SemisymbolicDCResult1: symbolicResponse("semiSymbolicDc"),
+    SymbolicTransient1: symbolicResponse("symbolicTransient"),
     SACResMnu: symbolicAcAction,
-    PolesAndZerosMnu: { disabled: !analyzable || !document.parts.length,
-      run: () => { void perform(async () => (await bridge.polesAndZeros()).text); } },
+    PolesAndZerosMnu: transferAction(bridge.polesAndZeros),
     SemisymbolicACtrf1: semiSymbolicAcAction,
     SSACResMnu: semiSymbolicAcAction,
     OptimizationTarget2: { disabled: !editable, checked: tool === "optimizationTarget", run: () => choose("optimizationTarget") },
@@ -2090,8 +2136,11 @@ export function Workbench()
     mnRedraw: { run: () => setDisplay({ ...display }) },
     CalculateOperatingPoint: { disabled: !canRunDc, run: () => { void runAnalysis({ type: "operatingPoint" }, true); } },
     CalculateNodalVoltages: { disabled: !canRunDc, run: () => { void openAnalysis("acNodal"); } },
+    ACMultiSine: { disabled: !analyzable, run: () => { void openAnalysis("multisine"); } },
+    NetworkAnalysisMnu: { disabled: !analyzable, run: () => { void openAnalysis("network"); } },
+    ACTimeFunctionMnu: { disabled: !canRunDc, run: () => { void openAnalysis("acTime"); } },
     ACVectorDiagram: { disabled: !canRunDc, run: () => { void runAnalysis({ type: "acPhasor" }); } },
-    DCTransferCharacteristic: { disabled: !draftNodal || !document.parts.length, run: () => { void openAnalysis("dc"); } },
+    DCTransferCharacteristic: { disabled: !canRunDc, run: () => { void openAnalysis("dc"); } },
     TemperatureAnalysis1: { disabled: !draftNodal || !document.parts.length, run: () => { void openAnalysis("temperature"); } },
     Transient: { disabled: !canRunDc, run: () => { void openAnalysis("transient"); } },
     DigitalTransient: { disabled: !available || !document.parts.length || interactiveActive, run: () =>
@@ -2108,7 +2157,8 @@ export function Workbench()
     ACTransferCharateristic: { disabled: !canRunDc, run: () => { void openAnalysis("ac"); } },
     RunLastSimulation: { disabled: !available || !analysis.canRepeat || !repeatSourceAvailable, run: () =>
     {
-      if (analysis.repeatSeries) { openSeries(analysis.repeatSeries.source ?? undefined); }
+      if (analysis.repeatSymbolic) { symbolicResponse(analysis.repeatSymbolic).run(); }
+      else if (analysis.repeatSeries) { openSeries(analysis.repeatSeries.source ?? undefined); }
       else if (analysis.repeatSpectrum) { setDialog("spectrum"); }
       else if (analysis.repeatNoise)
       {
@@ -2531,6 +2581,20 @@ export function Workbench()
       })}
       onClose={() => { setTinaImport(null); schematic.current?.focus(); }} />}
     {dialog === "ac" && <AcTransferDialog settings={acSettings} busy={busy} helpAvailable={analysis.helpAvailable} onSubmit={acceptAc} onCancel={() => setDialog(null)} onHelp={help} />}
+    {(dialog === "network" || dialog === "multisine") && <FrequencyDialog kind={dialog} initial={frequencySettings[frequencyKey]}
+      sources={analysis.sources} analyzers={document.parts.filter(part => !part.hidden && part.kind === "NetworkAnalyzer").map(part => part.label)}
+      busy={busy} onCancel={() => setDialog(null)} onSubmit={async settings =>
+      {
+        const error = await runAnalysis({ type: "frequency", settings });
+        if (!error) { setFrequencySettings(previous => ({ ...previous, [frequencyKey]: settings })); setDialog(null); }
+        return error;
+      }} />}
+    {dialog === "acTime" && <AcTimeDialog busy={busy} onCancel={() => setDialog(null)} onSubmit={async cycles =>
+    {
+      const error = await runAnalysis({ type: "acTimeFunction", cycles });
+      if (!error) { setDialog(null); }
+      return error;
+    }} />}
     {dialog === "acNodal" && <AcNodalDialog frequency={analysis.acNodalFrequency ?? ""} busy={busy} helpAvailable={analysis.helpAvailable} onSubmit={acceptAcNodal} onCancel={() => setDialog(null)} onHelp={help} />}
     {dialog === "timing" && <DigitalTimingDialog initialEnd={timingEnd} helpAvailable={analysis.helpAvailable}
       onClose={() => setDialog(null)} onResult={seriesDrawn} />}
@@ -2549,7 +2613,7 @@ export function Workbench()
         setNetlistEditor((current) => current === netlistEditor ? null : current); schematic.current?.focus();
         if (netlistEditor.getSnapshot().exitRequested) { void bridge.closeApplication().catch((reason) => setError(String(reason))); }
       }} />}
-    <EquationEditorWindow visible={equationVisible} activation={equationActivation} resultAvailable={available}
+    <EquationEditorWindow visible={equationVisible} activation={equationActivation} resultAvailable={available} result={equationResult}
       onOpenFile={bridge.native ? bridge.openEquationDocument : undefined}
       onSaveFile={bridge.native ? bridge.saveEquationDocument : undefined}
       onReadResult={bridge.currentSymbolicExpression} onFocusSheet={() => schematic.current?.focus()}
@@ -2602,7 +2666,7 @@ export function Workbench()
       onAction={(action) => rulesOperation(() => bridge.analysisModeDialog(action))} onHelp={bridge.helpAnalysisMode}
       onClose={() => closeAnalysisMode(analysisMode.session)} />}
     {analysisOptions && <AnalysisOptionsDialog key={analysisOptions.session} initial={analysisOptions} onAction={analysisOptionsAction}
-      onAtmelFolder={bridge.selectAtmelStudioFolder}
+      onFolder={bridge.selectAnalysisFolder}
       onHelp={bridge.helpAnalysisOptions} onClose={() => closeAnalysisOptions(analysisOptions.session)} />}
     {globalParameters && <GlobalParametersDialog key={globalParameters.session} initial={globalParameters} at={cursor} onAction={globalParameterAction} onClose={() => { setGlobalParameters(null); schematic.current?.focus(); }} />}
     {spiceCommands && <SpiceCommandEditor key={spiceCommands.session} initial={spiceCommands}
@@ -2617,6 +2681,14 @@ export function Workbench()
       onWriteEquation={bridge.writeTextEquation}
       onClose={(accepted) => { setTextInsertion(null); setTool(accepted && !textInsertion.existing ? "note:Text" : "select"); schematic.current?.focus(); }} />}
     {acOptimization && <AcOptimizationDialog key={acOptimization.session} initial={acOptimization} busy={busy} onSubmit={acceptAcOptimization} onCancel={cancelAcOptimization} />}
+    {temperatureOptimization && <TemperatureOptimizationDialog key={temperatureOptimization.session} initial={temperatureOptimization}
+      onClose={(report) =>
+      {
+        if (schematic.current?.documentId !== temperatureOptimization.documentId) { return; }
+        if (report) { setOutput(report); setOutputTab("Output"); setResults(true); }
+        setTemperatureOptimization(null);
+        schematic.current?.focus();
+      }} />}
     {componentExplorer && <ComponentExplorerWindow initial={componentExplorer} activation={explorerActivation}
       revision={JSON.stringify([document.documents, document.documentId, document.macroDepth, document.parts, document.wires, document.virtualLabels, document.notes, document.shapes])}
       blocked={busy || !!propertiesDialog || !!markerDialog || !!pictureProperties || !!titleDraft || !!wizardOwner || dialog !== null || pageSetupVisible || !!printPreview || !!finderInfo || !!materialsReport || !!spiceExport || !!drawingPreferences || !!analysisParameters || !!analysisOptions || !!globalParameters || !!spiceCommands || !!textInsertion || !!acOptimization || !!steadyState || !!batchSimulation || !!noiseAnalysis || !!ltspiceImport || !!tinaImport || !!converters || aboutVisible}

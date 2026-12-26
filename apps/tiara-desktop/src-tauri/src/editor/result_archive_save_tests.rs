@@ -425,6 +425,54 @@ fn computed_fourier_series_reopens_every_native_representation() -> TestResult {
 }
 
 #[test]
+fn native_noise_ammeter_archive_reopens_in_amperes_per_root_hertz() -> TestResult {
+    mod fixture {
+        include!(concat!(env!("TIARA_TEST_FIXTURES"), "/meters/symbols.rs"));
+    }
+    let mut workspace = Workspace::default();
+    let editor = workspace.active_mut();
+    editor.symbols = fixture::symbols();
+    let source = std::path::Path::new(env!("TIARA_TEST_FIXTURES")).join("meters/divider.tsc");
+    editor.open(&source)?;
+    let prepared = editor.prepare_analysis(crate::AnalysisRequest::Noise {
+        settings: NoiseSettings {
+            start_frequency: "20".into(),
+            end_frequency: "200".into(),
+            points: "2".into(),
+            ..NoiseSettings::default()
+        },
+    })?;
+    let pages = prepared.execute_pages()?;
+    let run = editor
+        .finish_analysis_pages(&prepared, pages)?
+        .ok_or("Missing ammeter output")?;
+    let plot = &run.plots.as_ref().ok_or("Missing ammeter plot")?[0];
+    let presentation = crate::ComputedArchivePlot {
+        drawings: vec![],
+        view: crate::ArchiveView::default(),
+        text: vec![],
+        rows: vec![],
+        x: computed_axis(plot.x_label, [20.0, 200.0], true),
+        y: computed_axis(plot.y_label, [0.0, 1e-12], false),
+        unzoomed_x: [20.0, 200.0],
+        unzoomed_y: [0.0, 1e-12],
+        curves: vec![computed_curve("I2")],
+    };
+    let save = editor.prepare_computed_archive_save(&run.id, None, vec![presentation])?;
+    let file = TestFile::new("tdr");
+    workspace.finish_computed_archive_save(save.encode()?, &file.0)?;
+    let archive = open(&mut Workspace::default(), &file.0)?
+        .result
+        .and_then(|run| run.archive)
+        .ok_or("Missing reopened ammeter plot")?;
+    assert_eq!(archive.plots[0].axes.y_label, "Output noise [A/√Hz]");
+    let expected = (4.0_f64 * 1.380_649e-23 * 300.15 / 30_000.0).sqrt();
+    let sample = archive.plots[0].curves[0].data.points[0].ok_or("Missing ammeter sample")?;
+    assert!((sample[1] / expected - 1.0).abs() < 1e-9);
+    Ok(())
+}
+
+#[test]
 fn computed_noise_views_save_and_open_with_both_output_channels() -> TestResult {
     let mut workspace = Workspace::default();
     let editor = workspace.active_mut();

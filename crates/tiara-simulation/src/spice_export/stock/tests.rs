@@ -147,9 +147,62 @@ fn canonical_pin_order_preserves_rotated_source_polarity_even_if_saved_pins_are_
 }
 
 #[test]
-fn selected_analysis_directives_use_normalized_numbers_and_preserve_source_excitation() {
-    use tiara_circuit::schematic_file::{TransientIntegration, TransientIntegrationMethod};
+fn selected_integration_is_preserved_or_refused_by_name_for_every_target() {
+    use TransientIntegrationMethod::{Gear, Trapezoidal};
+    let sheet = circuit();
+    let mut selected = AnalysisSelection::default();
+    selected.set(AnalysisKind::Transient, true);
+    for target in SpiceTarget::ALL {
+        for (method, keyword) in [(Trapezoidal, "TRAP"), (Gear, "GEAR")] {
+            for order in 1..=method.maximum_order() {
+                let choice = TransientIntegration { method, order };
+                let requests = StockExportAnalyses {
+                    transient: Some(Analysis::TransientConfigured {
+                        max_step: None,
+                        integration: Some(choice),
+                        step: "1u".into(),
+                        stop: "10u".into(),
+                        start: "0".into(),
+                        initial_state: TransientInitialState::OperatingPoint,
+                    }),
+                    ..StockExportAnalyses::default()
+                };
+                let result = StockCircuitExporter.generate(
+                    target,
+                    MacroMode::Reference,
+                    sheet.document(),
+                    &requests,
+                    &"Test".into(),
+                );
+                let expected = match target {
+                    SpiceTarget::Xyce if order <= 2 => {
+                        let method = if order == 1 { "TRAP" } else { keyword };
+                        format!(".OPTIONS TIMEINT METHOD={method} MAXORD={order}")
+                    }
+                    SpiceTarget::LtSpice if order == 2 => format!(".OPTIONS METHOD={keyword}"),
+                    SpiceTarget::Simetrix => format!(".OPTIONS METHOD={keyword} ORDER={order}"),
+                    _ => {
+                        let message = result.unwrap_err();
+                        assert!(message.contains(&choice.to_string()), "{message}");
+                        assert!(message.contains(&target.to_string()), "{message}");
+                        continue;
+                    }
+                };
+                let generated = result.unwrap();
+                let deck = target.writer().checked(selected, &generated).unwrap();
+                assert_eq!(deck.lines().filter(|line| *line == expected).count(), 1);
+                assert!(deck.contains(".TRAN "));
+                assert!(
+                    !assemble_netlist(target, AnalysisSelection::default(), &generated)
+                        .contains("METHOD=")
+                );
+            }
+        }
+    }
+}
 
+#[test]
+fn selected_analysis_directives_use_normalized_numbers_and_preserve_source_excitation() {
     let sheet = circuit();
     let mut requests = StockExportAnalyses {
         transient: Some(Analysis::TransientConfigured {

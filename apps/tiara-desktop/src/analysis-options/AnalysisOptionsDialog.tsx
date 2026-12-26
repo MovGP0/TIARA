@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { Dialog } from "../shared/Dialog";
+import type { Folder, LibraryAction } from "./types";
 import type { AdvancedInfo, AnalysisOptionsAction, AnalysisOptionsInfo, AnalysisOptionsReply, Choice, DelayMode, ErcFlags, IntegrationMethod, NonlinearSolver, OptionsMessage, OptionsPage } from "./types";
 import "./analysis-options.css";
 
@@ -7,7 +8,7 @@ interface Props
 {
   initial: AnalysisOptionsInfo;
   onAction: (action: AnalysisOptionsAction) => Promise<AnalysisOptionsReply>;
-  onAtmelFolder: (session: string) => Promise<AnalysisOptionsReply>;
+  onFolder: (session: string, folder: Folder) => Promise<AnalysisOptionsReply>;
   onHelp: (session: string) => Promise<void>;
   onClose: () => void;
 }
@@ -20,7 +21,7 @@ function OptionsSelect<T extends string>({ label, value, choices, onChange }: { 
   </select></label>;
 }
 
-export function AnalysisOptionsDialog({ initial, onAction, onAtmelFolder, onHelp, onClose }: Props)
+export function AnalysisOptionsDialog({ initial, onAction, onFolder, onHelp, onClose }: Props)
 {
   const [info, setInfo] = useState(initial);
   const [glitch, setGlitch] = useState(initial.glitchControlText);
@@ -107,24 +108,52 @@ export function AnalysisOptionsDialog({ initial, onAction, onAtmelFolder, onHelp
       <p className="dialog-hint">{info.runtimeNotice}</p>
     </Dialog>
     {info.advanced && <AdvancedOptionsDialog key={info.advanced.session} info={info.advanced} busy={busy} helpAvailable={info.helpAvailable} error={error}
-      onSend={send} onAtmelFolder={() => void run(() => onAtmelFolder(info.advanced!.session))} onHelp={() => void help(info.advanced!.session)} />}
+      onSend={send} onFolder={(session, folder) => void run(() => onFolder(session, folder))} onHelp={() => void help(info.advanced!.session)} />}
   </>;
 }
 
-function AdvancedOptionsDialog({ info, busy, helpAvailable, error, onSend, onAtmelFolder, onHelp }: { info: AdvancedInfo; busy: boolean; helpAvailable: boolean; error: string; onSend: (action: AnalysisOptionsAction) => Promise<void>; onAtmelFolder: () => void; onHelp: () => void })
+function AdvancedOptionsDialog({ info, busy, helpAvailable, error, onSend, onFolder, onHelp }: { info: AdvancedInfo; busy: boolean; helpAvailable: boolean; error: string; onSend: (action: AnalysisOptionsAction) => Promise<void>; onFolder: (session: string, folder: Folder) => void; onHelp: () => void })
 {
   const [libraries, setLibraries] = useState(info.options.librarySearchList);
   const [subdivision, setSubdivision] = useState(info.subdivision);
-  return <Dialog title="Advanced Options" className="advanced-options-dialog" busy={busy} error={error || info.error || ""}
+  const manager = info.manager;
+  function manage(action: LibraryAction)
+  {
+    if (!manager) { return; }
+    if (action.type === "accept") { setLibraries(manager.paths.join(";")); }
+    void onSend({ type: "library", session: manager.session, action });
+  }
+  return <><Dialog title="Advanced Options" className="advanced-options-dialog" busy={busy} error={error || info.error || ""}
     helpAvailable={helpAvailable} onHelp={onHelp} onSubmit={() => void onSend({ type: "advancedAccept", session: info.session, libraries, subdivision })}
     onCancel={() => void onSend({ type: "advancedCancel", session: info.session })}>
-    <label>Library search list<input value={libraries} onChange={(event) => setLibraries(event.target.value)} /></label>
+    <label>Library search list<span className="analysis-toolchain-folder">
+      <input aria-label="Library search list" value={libraries} onChange={(event) => setLibraries(event.target.value)} />
+      <button type="button" onClick={() => void onSend({ type: "manageLibraries", session: info.session, libraries })}>Manage Libraries…</button>
+    </span></label>
     <label className="analysis-option-check"><input type="checkbox" checked={info.options.rollbackEnabled} onChange={(event) => void onSend({ type: "advancedChange", session: info.session, message: { type: "rollbackToggled", value: event.target.checked } })} />Enable rollback</label>
     <label>Subdivision<input value={subdivision} onChange={(event) => setSubdivision(event.target.value)} /></label>
-    <dl><dt>Arduino</dt><dd>{info.options.arduinoPath || "Not configured"}</dd></dl>
-    <label>Atmel Studio folder<span className="analysis-toolchain-folder"><input aria-label="Atmel Studio folder" readOnly value={info.options.atmelStudioPath} placeholder="Not configured" />
-      <button type="button" onClick={onAtmelFolder} aria-label="Select Atmel Studio folder">Browse…</button></span></label>
-    <button type="button" disabled title="Library Manager has not been migrated yet.">Manage Libraries…</button>
-    <p className="dialog-hint">These settings are staged until the parent Analysis Options dialog is accepted. Atmel Studio folder selection does not validate the installation. Advanced runtime effects, automatic detection and Arduino folder selection are not available yet.</p>
-  </Dialog>;
+    {(["arduino", "atmel"] as const).map((folder, i) =>
+    {
+      const label = folder === "arduino" ? "Arduino folder" : "Atmel Studio folder";
+      return <label key={folder}>{label}<span className="analysis-toolchain-folder">
+        <input aria-label={label} readOnly value={folder === "arduino" ? info.options.arduinoPath : info.options.atmelStudioPath} placeholder="Not configured" />
+        <button type="button" onClick={() => onFolder(info.session, folder)} aria-label={`Select ${label}`}>Browse…</button>
+      </span><small className="dialog-hint">{info.tools[i]}</small></label>;
+    })}
+    <p className="dialog-hint">Choose OK here and in Analysis Options to save changes. Tool detection checks AVR files without running them. Rollback settings are stored only.</p>
+  </Dialog>
+  {manager && <Dialog title="HDL Library Manager" className="advanced-options-dialog" busy={busy} error={error || manager.error || ""}
+    onSubmit={() => manage({ type: "accept" })} onCancel={() => manage({ type: "cancel" })} helpAvailable={false}>
+    <label>VHDL search paths<select size={5} value={manager.selected ?? ""}
+      onChange={(event) => manage({ type: "select", index: Number(event.target.value) })}>
+      {manager.paths.map((path, index) => <option key={index} value={index}>{path}</option>)}
+    </select></label>
+    <div className="analysis-toolchain-folder">
+      <button type="button" onClick={() => onFolder(manager.session, "library")}>Add folder…</button>
+      <button type="button" disabled={manager.selected === null} onClick={() => manage({ type: "remove" })}>Remove path</button>
+      <button type="button" disabled={manager.selected === null} onClick={() => manage({ type: "rebuild" })}>Rebuild index</button>
+    </div>
+    <p className="dialog-hint">Rebuild lists design units in .vhd and .vhdl files in the selected folder. It leaves source files unchanged and does not compile hardware.</p>
+    {manager.output.length > 0 && <output className="analysis-hdl-report">{manager.output.join("\n")}</output>}
+  </Dialog>}</>;
 }

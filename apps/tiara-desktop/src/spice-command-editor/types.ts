@@ -10,6 +10,7 @@ export interface SpiceCommandRow
 export interface SpiceCommandInfo
 {
   session: string;
+  temporary: boolean;
   rows: SpiceCommandRow[];
   syntaxHints: [command: string, hint: string][];
 }

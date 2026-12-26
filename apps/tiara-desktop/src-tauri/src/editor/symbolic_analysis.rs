@@ -6,9 +6,14 @@ use tiara_simulation::symbolic::{self, Polynomial, Ratio};
 
 use super::Editor;
 
+#[path = "symbolic_response.rs"]
+mod response;
+use response::ResponseKind;
+
 #[derive(Debug, Default)]
 pub(super) struct SymbolicState {
     last: Option<CompletedSymbolic>,
+    pub(super) repeat: Option<&'static str>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -43,6 +48,9 @@ pub enum SymbolicEquation {
         denominator: Vec<SymbolicTerm>,
         symbols: Vec<String>,
     },
+    TimeResponse {
+        terms: Vec<response::TimeTerm>,
+    },
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -59,6 +67,7 @@ pub struct SymbolicRoot {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum SymbolicMode {
+    Response(ResponseKind),
     Transfer,
     PolesAndZeros,
     AlgebraicTransfer,
@@ -97,6 +106,7 @@ pub struct PreparedSymbolic {
 pub struct CompletedSymbolic {
     source: EquationSource,
     report: SymbolicReport,
+    repeat: Option<&'static str>,
 }
 
 impl Editor {
@@ -104,6 +114,10 @@ impl Editor {
     /// # Errors
     /// Refuses unsupported circuits, missing nodes and unsupported excitation.
     pub fn prepare_symbolic_transfer(&self) -> Result<PreparedSymbolic, String> {
+        self.prepare_symbolic_mode(SymbolicMode::Transfer)
+    }
+
+    fn prepare_symbolic_mode(&self, mode: SymbolicMode) -> Result<PreparedSymbolic, String> {
         if self.native_file {
             return Err("Native circuit solving remains disabled in this draft".into());
         }
@@ -130,13 +144,7 @@ impl Editor {
                     .map(|node| node.to_string())
             })
             .ok_or("The circuit has no signal node to work out.")?;
-        let mut sources = netlist
-            .lines
-            .iter()
-            .filter_map(|line| line.split_whitespace().next());
-        let excitation = sources.find(|name| name.as_bytes().first().map(u8::to_ascii_uppercase) == Some(b'V'))
-            .ok_or("Symbolic transfer needs a voltage source; current-source excitation is not supported.")?.to_owned();
-        let suppressed_sources = netlist
+        let sources = netlist
             .lines
             .iter()
             .filter_map(|line| line.split_whitespace().next())
@@ -144,12 +152,28 @@ impl Editor {
                 matches!(
                     name.as_bytes().first().map(u8::to_ascii_uppercase),
                     Some(b'V' | b'I')
-                ) && *name != excitation
+                )
             })
             .map(str::to_owned)
-            .collect();
+            .collect::<Vec<_>>();
+        let (excitation, suppressed_sources) = if matches!(mode, SymbolicMode::Response(_)) {
+            if sources.is_empty() {
+                return Err(
+                    "Symbolic response needs an independent voltage or current source.".into(),
+                );
+            }
+            (sources.join(", "), Vec::new())
+        } else {
+            let excitation=sources.iter().find(|name|name.starts_with(['V','v']))
+                .ok_or("Symbolic transfer needs a voltage source; current-source excitation is not supported.")?.clone();
+            let suppressed = sources
+                .into_iter()
+                .filter(|name| *name != excitation)
+                .collect();
+            (excitation, suppressed)
+        };
         Ok(PreparedSymbolic {
-            mode: SymbolicMode::Transfer,
+            mode,
             source: EquationSource {
                 generation: self.document_generation,
                 project: self.sheet.project_document(),
@@ -196,6 +220,13 @@ impl Editor {
             );
         }
         let report = result.report.clone();
+        if result.repeat.is_some() {
+            self.series.repeat = None;
+            self.spectrum.repeat = false;
+            self.digital_repeat = false;
+            self.last_request = None;
+        }
+        self.symbolic.repeat = result.repeat;
         self.symbolic.last = Some(result);
         Ok(report)
     }
@@ -203,6 +234,14 @@ impl Editor {
     #[must_use]
     pub fn symbolic_result(&self) -> Option<&SymbolicReport> {
         self.symbolic.last.as_ref().map(|last| &last.report)
+    }
+
+    pub(super) fn symbolic_repeat(&self) -> Option<&'static str> {
+        let last = self.symbolic.last.as_ref()?;
+        self.symbolic.repeat.filter(|_| {
+            last.source.generation == self.document_generation
+                && last.source.path == self.sheet.scope_path()
+        })
     }
 
     #[must_use]
@@ -227,10 +266,14 @@ impl PreparedSymbolic {
     /// # Errors
     /// Returns the engine's named refusal or a non-finite result error.
     pub fn execute(self) -> Result<CompletedSymbolic, String> {
+        if let SymbolicMode::Response(kind) = self.mode {
+            return self.response(kind);
+        }
         if self.mode == SymbolicMode::AlgebraicTransfer {
             let ratio =
                 algebra::transfer(&self.netlist, &self.node).map_err(|error| error.to_string())?;
             return Ok(CompletedSymbolic {
+                repeat: None,
                 source: self.source,
                 report: algebraic_report_of(
                     self.node,
@@ -271,6 +314,7 @@ impl PreparedSymbolic {
             report.root_match_tolerance = Some(symbolic::ROOT_MATCH_TOLERANCE);
         }
         Ok(CompletedSymbolic {
+            repeat: None,
             source: self.source,
             report,
         })
@@ -333,33 +377,15 @@ fn algebraic_report_of(
     {
         return Err("Fully symbolic transfer did not yield a finite expression ratio.".into());
     }
-    let mut symbols = ratio.above.symbols();
-    symbols.extend(ratio.below.symbols());
-    symbols.sort();
-    symbols.dedup();
     let expression = format!("V({node}) / {excitation} = {}", ratio.written());
     let text = format!(
         "Fully symbolic AC transfer\n{expression}\n\nExcitation: {excitation} = 1. Other independent sources are set to 0.\nComponent names are formal symbols; values are not substituted.\nEach expression is a sum of products; common factors may remain."
     );
-    let terms = |expression: algebra::Expression| {
-        expression
-            .0
-            .into_iter()
-            .map(|term| SymbolicTerm {
-                factor: term.factor,
-                powers: term.powers,
-            })
-            .collect()
-    };
     Ok(SymbolicReport {
         node,
         excitation,
         suppressed_sources,
-        equation: SymbolicEquation::Multivariate {
-            numerator: terms(ratio.above),
-            denominator: terms(ratio.below),
-            symbols,
-        },
+        equation: response::multivariate(ratio),
         poles: None,
         zeros: None,
         root_match_tolerance: None,

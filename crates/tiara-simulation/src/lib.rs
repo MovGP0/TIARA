@@ -22,6 +22,7 @@ mod independent_source;
 pub mod instrument;
 pub mod interactive;
 mod linear;
+pub mod multisine;
 pub mod noise;
 pub mod optimizer;
 pub mod proteus;

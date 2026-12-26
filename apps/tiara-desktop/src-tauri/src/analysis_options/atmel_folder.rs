@@ -1,14 +1,23 @@
-//! Ownership of the asynchronous Atmel Studio folder selector.
+//! Ownership of the asynchronous toolchain and library folder selectors.
 
 use std::path::PathBuf;
 
 use super::{AnalysisOptionsReply, AnalysisOptionsState, token};
+
+#[derive(Debug, Clone, Copy, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum Folder {
+    Atmel,
+    Arduino,
+    Library,
+}
 
 #[derive(Debug)]
 pub struct AtmelFolderRequest {
     session: String,
     request: String,
     pub(crate) initial: PathBuf,
+    pub(crate) folder: Folder,
 }
 
 impl AnalysisOptionsState {
@@ -16,18 +25,30 @@ impl AnalysisOptionsState {
     ///
     /// # Errors
     /// Rejects a stale child or a second picker for the same child.
-    pub(crate) fn prepare_atmel_folder(
+    pub(crate) fn prepare_folder(
         &mut self,
         session: &str,
+        folder: Folder,
     ) -> Result<AtmelFolderRequest, String> {
-        let child = self.child_mut(session)?;
-        let request = token("atmel-folder");
+        let child = match folder {
+            Folder::Library => self.manager_mut(session)?,
+            _ => self.child_mut(session)?,
+        };
+        if child.atmel_folder.is_some() {
+            return Err("Close the folder picker first.".into());
+        }
+        let request = token("options-folder");
         child.atmel_folder = Some(request.clone());
         child.error = None;
         Ok(AtmelFolderRequest {
-            session: session.into(),
+            session: child.id.clone(),
             request,
-            initial: child.dialog.working().atmel_studio_path.clone(),
+            folder,
+            initial: match folder {
+                Folder::Atmel => child.dialog.working().atmel_studio_path.clone(),
+                Folder::Arduino => child.dialog.working().arduino_path.clone(),
+                Folder::Library => PathBuf::new(),
+            },
         })
     }
 
@@ -48,10 +69,28 @@ impl AnalysisOptionsState {
     ) -> Result<AnalysisOptionsReply, String> {
         let child = self.child_session_mut(&request.session)?;
         if child.atmel_folder.as_deref() != Some(request.request.as_str()) {
-            return Err("This Atmel Studio folder request is no longer current.".into());
+            return Err("This folder request is no longer current.".into());
         }
         child.atmel_folder = None;
-        child.dialog.select_atmel_studio_path(selected);
+        match request.folder {
+            Folder::Atmel => child.dialog.select_atmel_studio_path(selected),
+            Folder::Arduino => {
+                child.error = child
+                    .dialog
+                    .select_arduino_path(selected, &mut super::tools::Discovery)
+                    .err()
+                    .map(|why| why.to_string());
+            }
+            Folder::Library => {
+                if let Some(path) = selected {
+                    child
+                        .manager
+                        .as_mut()
+                        .ok_or("The HDL Library Manager has closed.")?
+                        .add(&path);
+                }
+            }
+        }
         Ok(self.reply(help_available, false))
     }
 }

@@ -1,5 +1,78 @@
 use super::*;
 
+mod regulator;
+
+#[test]
+fn dc_dialog_and_batch_share_targets_fallback_and_bound_global_samples() -> Result<(), String> {
+    use tiara_circuit::global_parameters::{GlobalParameterRow, GlobalParameters};
+    let mut editor = Editor::default();
+    editor.example();
+    editor.sheet.set_global_parameters(GlobalParameters {
+        rows: vec![GlobalParameterRow::new("Load", "1k", true)],
+        ..GlobalParameters::default()
+    });
+    let id = editor
+        .sheet
+        .document()
+        .parts()
+        .iter()
+        .find(|part| part.label == "R2")
+        .unwrap()
+        .id;
+    editor.sheet.set_value(id, "Load");
+    let before = serde_json::to_value(editor.snapshot()).unwrap();
+    editor.analysis_settings.dc_transfer.main.input = "removed".into();
+    editor.analysis_settings.dc_transfer.nested.input = "PARAM Load".into();
+    let dialog = editor.open_batch_simulation()?;
+    assert_eq!(dialog.sources, ["V1", "PARAM Load"]);
+    assert_eq!(dialog.sources, editor.analysis_status().sources);
+    let mut draft = dialog.settings;
+    assert_eq!(draft.dc_transfer.main.input, "V1");
+    assert_eq!(draft.dc_transfer.nested.input, "PARAM Load");
+    draft.included.dc_transfer = true;
+    draft.dc_transfer.main.points = "3".into();
+    draft.dc_transfer.nested.start = "1k".into();
+    draft.dc_transfer.nested.end = "3k".into();
+    draft.dc_transfer.nested.points = "2".into();
+    assert!(
+        editor
+            .accept_batch_simulation(&dialog.session, draft.clone())?
+            .is_empty()
+    );
+    let batch = editor.take_batch_simulation(&dialog.session)?;
+    let (_, request) = batch.requests.into_iter().next().unwrap();
+    let result = editor.prepare_captured_analysis(request)?.execute()?;
+    for load in [1000.0, 3000.0] {
+        let label = format!("V(2) [PARAM Load={load}]");
+        let voltage = result
+            .table
+            .columns
+            .iter()
+            .position(|key| key == &label)
+            .unwrap();
+        for row in &result.table.rows {
+            assert!((row[voltage] - row[0] * load / (1000.0 + load)).abs() < 1e-9);
+        }
+    }
+    let mut settings = draft.dc_transfer;
+    std::mem::swap(&mut settings.main, &mut settings.nested);
+    let result = editor
+        .prepare_analysis(AnalysisRequest::DcTransfer { settings })?
+        .execute()?;
+    assert_eq!(result.table.columns[0], "PARAM Load");
+    let voltage = result
+        .table
+        .columns
+        .iter()
+        .position(|key| key == "V(2) [V1=5]")
+        .unwrap();
+    for row in &result.table.rows {
+        assert!((row[voltage] - 5.0 * row[0] / (1000.0 + row[0])).abs() < 1e-9);
+    }
+    assert_eq!(serde_json::to_value(editor.snapshot()).unwrap(), before);
+    Ok(())
+}
+
 #[test]
 fn excluded_frames_still_validate_and_cross_field_errors_allow_other_commits() -> Result<(), String>
 {
@@ -85,6 +158,35 @@ fn invalid_ceiling_keeps_the_batch_editable_and_the_previous_timing_intact() -> 
         editor.analysis_settings.transient.max_step.as_deref(),
         Some("500p")
     );
+    Ok(())
+}
+
+#[test]
+fn integration_default_is_captured_at_batch_acceptance() -> Result<(), String> {
+    use tiara_circuit::schematic_file::{TransientIntegration, TransientIntegrationMethod};
+    let mut editor = Editor::default();
+    editor.example();
+    let gear = TransientIntegration {
+        method: TransientIntegrationMethod::Gear,
+        order: 3,
+    };
+    editor.default_integration = Some(gear);
+    let dialog = editor.open_batch_simulation()?;
+    let mut draft = dialog.settings;
+    draft.included.transient = true;
+    assert!(
+        editor
+            .accept_batch_simulation(&dialog.session, draft)?
+            .is_empty()
+    );
+    editor.default_integration = None;
+    let batch = editor.take_batch_simulation(&dialog.session)?;
+    let (_, request) = batch.requests.into_iter().next().unwrap();
+    assert!(
+        matches!(&request, AnalysisRequest::Transient { settings } if settings.integration == Some(gear))
+    );
+    editor.prepare_captured_analysis(request)?;
+    assert_eq!(editor.analysis_settings.transient.integration, None);
     Ok(())
 }
 

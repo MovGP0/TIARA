@@ -39,6 +39,15 @@ pub struct ResultImage<'a> {
 }
 
 impl<'a> ResultImage<'a> {
+    /// Validate the complete, borrowed frame before invoking the platform
+    /// writer. An invalid frame must leave the previous clipboard untouched.
+    pub fn publish(
+        frame: &'a [u8],
+        write: impl FnOnce(&Self) -> Result<(), String>,
+    ) -> Result<(), String> {
+        write(&Self::decode(frame)?)
+    }
+
     pub fn decode(frame: &'a [u8]) -> Result<Self, String> {
         Self::decode_frame(frame, false)
     }
@@ -137,6 +146,52 @@ mod tests {
         assert!(ResultImage::decode(&pixels).is_err());
         assert!(SchematicArtwork::decode(&frame[..frame.len() - 1]).is_err());
         assert!(SchematicArtwork::decode(&frame[4..]).is_err());
+        Ok(())
+    }
+
+    #[test]
+    fn diagram_clipboard_round_trip_without_a_desktop() -> Result<(), String> {
+        #[derive(Default, Debug, PartialEq, Eq, Clone)]
+        struct MockClipboard {
+            size: (u32, u32),
+            pixels: Vec<u8>,
+            artwork: String,
+            writes: usize,
+        }
+        impl MockClipboard {
+            fn copy(&mut self, data: &[u8], busy: bool) -> Result<(), String> {
+                ResultImage::publish(data, |image| {
+                    if busy {
+                        return Err("The system clipboard is busy.".into());
+                    }
+                    self.writes += 1;
+                    self.size = (image.width, image.height);
+                    self.pixels = image.rgba.to_vec();
+                    self.artwork = image.svg.to_owned();
+                    Ok(())
+                })
+            }
+        }
+        let mut clipboard = MockClipboard::default();
+        let pixels = [2, 0, 0, 0, 1, 0, 0, 0, 255, 255, 255, 255, 34, 68, 102, 255];
+        let svg = r#"<svg xmlns="http://www.w3.org/2000/svg"><text>52.76°</text></svg>"#;
+        let mut frame = [pixels.as_slice(), svg.as_bytes()].concat();
+        clipboard.copy(&frame, false)?;
+        frame[8] = 0;
+        assert_eq!(clipboard.size, (2, 1));
+        assert_eq!(clipboard.pixels, &pixels[8..]);
+        assert_eq!(clipboard.artwork, svg);
+        let saved = clipboard.clone();
+        assert!(
+            clipboard
+                .copy(&frame, true)
+                .is_err_and(|e| e.contains("busy"))
+        );
+        assert!(clipboard.copy(&frame[..15], false).is_err());
+        assert_eq!(clipboard, saved);
+        clipboard.copy(&frame, false)?;
+        assert_eq!(clipboard.writes, 2);
+        assert_eq!(clipboard.pixels[0], 0);
         Ok(())
     }
 

@@ -46,7 +46,6 @@ desktop = [
     "dep:tiara-instrument-power-supply",
     "dep:tiara-instrument-rf-generator",
     "dep:tiara-instrument-spectrum-analyzer",
-    "dep:tiara-instrument-network-analyzer",
     "dep:tiara-instrument-signal-analyzer",
     "dep:tiara-instrument-xy-recorder",
     "dep:url",
@@ -81,6 +80,7 @@ tiara-format-jpeg = { workspace = true, optional = true }
 tiara-format-png = { workspace = true, optional = true }
 tiara-format-spice-library = { workspace = true, optional = true }
 tiara-format-tbt.workspace = true
+tiara-format-vhdl.workspace = true
 tiara-format-pdb.workspace = true
 tiara-format-wmf = { workspace = true, optional = true }
 tiara-format-ports.workspace = true
@@ -100,7 +100,7 @@ tiara-instrument-ammeter.workspace = true
 tiara-instrument-voltmeter.workspace = true
 tiara-instrument-rf-generator = { workspace = true, optional = true }
 tiara-instrument-spectrum-analyzer = { workspace = true, optional = true }
-tiara-instrument-network-analyzer = { workspace = true, optional = true }
+tiara-instrument-network-analyzer.workspace = true
 tiara-instrument-signal-analyzer = { workspace = true, optional = true }
 tiara-instrument-xy-recorder = { workspace = true, optional = true }
 tiara-instrument-waveform-generator.workspace = true
@@ -116,6 +116,7 @@ rfd = { workspace = true, optional = true }
 url = { workspace = true, optional = true }
 
 [dev-dependencies]
+tempfile.workspace = true
 # Preferences, links and image tests also run without the Tauri runtime.
 flate2.workspace = true
 tiara-instrument-electronic-load.workspace = true
@@ -124,7 +125,6 @@ tiara-instrument-pattern-generator.workspace = true
 tiara-instrument-power-supply.workspace = true
 tiara-instrument-rf-generator.workspace = true
 tiara-instrument-spectrum-analyzer.workspace = true
-tiara-instrument-network-analyzer.workspace = true
 tiara-instrument-signal-analyzer.workspace = true
 tiara-instrument-xy-recorder.workspace = true
 url.workspace = true

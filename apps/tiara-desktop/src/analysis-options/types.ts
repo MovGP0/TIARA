@@ -8,6 +8,8 @@ export interface Choice<T> { value: T; label: string }
 export interface ErcFlags { applyRules: boolean; warnUnconnectedPins: boolean; checkUnconnectedWires: boolean }
 export interface AdvancedInfo
 {
+  tools: [string, string];
+  manager: { session: string; paths: string[]; selected: number | null; output: string[]; error: string | null } | null;
   session: string;
   options: { rollbackEnabled: boolean; rollbackSubdivision: number; librarySearchList: string; arduinoPath: string; atmelStudioPath: string };
   subdivision: string;
@@ -53,11 +55,15 @@ export type OptionsMessage =
   | { type: "ercOptionsChanged"; value: ErcFlags }
   | { type: "resetErcDefaults" };
 export type AdvancedMessage = { type: "rollbackToggled"; value: boolean };
+export type Folder = "atmel" | "arduino" | "library";
+export type LibraryAction = { type: "select"; index: number } | { type: "remove" | "rebuild" | "accept" | "cancel" };
 export type AnalysisOptionsAction =
   | { type: "open" }
   | { type: "change"; session: string; message: OptionsMessage }
   | { type: "accept"; session: string; glitch: string; precision: number }
   | { type: "cancel" | "advancedOpen" | "advancedCancel"; session: string }
   | { type: "advancedChange"; session: string; message: AdvancedMessage }
+  | { type: "manageLibraries"; session: string; libraries: string }
+  | { type: "library"; session: string; action: LibraryAction }
   | { type: "advancedAccept"; session: string; libraries: string; subdivision: string };
 export interface AnalysisOptionsReply { info: AnalysisOptionsInfo | null; committed: boolean; document: Snapshot | null }

@@ -62,6 +62,50 @@ fn run(editor: &mut Editor) -> Result<OptimizationReport, String> {
 }
 
 #[test]
+fn temperature_optimizer_cancellation_and_changed_target_preserve_the_last_result()
+-> Result<(), String> {
+    let mut editor = divider("R1")?;
+    let info = editor.open_temperature_optimization()?;
+    let draft = super::TemperatureOptimizationDraft {
+        celsius: "127".into(),
+        ppm: "1000".into(),
+        volts: "2.5".into(),
+        from: "1k".into(),
+        to: "4k".into(),
+    };
+    let output = editor
+        .prepare_temperature_optimization(&info.session, &draft)?
+        .execute()?;
+    let retained = editor.finish_temperature_optimization(output)?;
+    assert!((retained.value - 3000.0 / 1.1).abs() < 1e-4);
+    let next = editor.open_temperature_optimization()?;
+    let pending = editor.prepare_temperature_optimization(&next.session, &draft)?;
+    editor.cancel_temperature_optimization(&next.session);
+    assert!(pending.execute().unwrap_err().contains("cancelled"));
+    let session = editor.open_temperature_optimization()?.session;
+    let pending = editor
+        .prepare_temperature_optimization(&session, &draft)?
+        .execute()?;
+    editor.set_optimization_target(None)?;
+    assert!(editor.finish_temperature_optimization(pending).is_err());
+    assert_eq!(
+        editor
+            .temperature_optimization_result()
+            .ok_or("lost result")?
+            .text,
+        retained.text
+    );
+    assert!(!editor.sheet.is_modified());
+    assert!(
+        divider("V1")?
+            .open_temperature_optimization()
+            .unwrap_err()
+            .contains("resistor control")
+    );
+    Ok(())
+}
+
+#[test]
 fn divider_search_matches_derived_resistor_and_source_values_and_preserves_state()
 -> Result<(), String> {
     for control in ["R1", "R2", "V1"] {

@@ -1,7 +1,7 @@
 use tiara_simulation::{dc_solver, editable_netlist::compile};
 
 #[test]
-fn forward_model_binding_retains_spelling_parameters_and_refuses_a_default_solution() {
+fn forward_model_binding_retains_spelling_and_uses_explicit_parameters_in_both_dc_paths() {
     let text = "Rectifier\nV1 in 0 1\nR1 IN OUT 1k\nd1 Out 0 local\n.model Local d(Is = 2p, N=1.2\n+ rs=4 Cjo=0.1pF)\n.end";
     let p = compile(text).unwrap();
     let model = &p.models[0];
@@ -18,13 +18,18 @@ fn forward_model_binding_retains_spelling_parameters_and_refuses_a_default_solut
     assert_eq!(diode.model.as_ref().unwrap().text, "local");
     assert_eq!(p.netlist.lines[2], "d1 OUT 0 Local");
     assert!(p.netlist.lines[3].starts_with(".MODEL Local D("));
-    assert!(dc_solver::operating_point(&p.netlist).is_err());
+    let bias = dc_solver::operating_point(&p.netlist).unwrap();
+    let mut unbound = p.netlist.clone();
+    unbound.lines[3] = ".MODEL Other D(IS=2p)".into();
+    assert!(dc_solver::operating_point(&unbound).is_err());
     let rows = p.dc_nodal_voltages().unwrap();
     let v = rows.iter().find(|r| r.node == "OUT").unwrap().volts;
     let current = (1. - v) / 1000.;
     let junction = (-4.0_f64).mul_add(current, v);
     let expected = junction.mul_add(1e-12, 2e-12 * (junction / (1.2 * VT)).exp_m1());
     assert!((current - expected).abs() < 1e-12);
+    assert!((bias.column("V(OUT)").unwrap()[0] - v).abs() < 1e-12);
+    assert!((bias.column("I(V1)").unwrap()[0] + expected).abs() < 1e-12);
 }
 
 #[test]

@@ -52,7 +52,8 @@ pub use editor::NoiseDialog;
 pub use editor::PictureProjection;
 pub use editor::{
     AcOptimizationDraft, AcOptimizationInfo, AcOptimizationReport, CompletedAcOptimization,
-    PreparedAcOptimization,
+    CompletedTemperatureOptimization, PreparedAcOptimization, PreparedTemperatureOptimization,
+    TemperatureOptimizationDraft, TemperatureOptimizationInfo,
 };
 pub use editor::{
     Access, AnalysisRequest, AnalysisRun, AnalysisStatus, CompletedOptimization, CompletedSeries,

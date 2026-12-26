@@ -17,6 +17,15 @@ pub struct Simetrix;
 impl Dialect for Simetrix {
     const SUFFIX: &'static str = " (SIMetrix format)";
     const PREFIX: &'static [&'static str] = &["*#SIMETRIX"];
+    const OUTPUT_PREFIXES: &'static [&'static str] = &[".OPTIONS METHOD="];
+}
+
+/// `SIMetrix` Simulator Reference, Accuracy and Integration Methods.
+/// ORDER=1 requests backward Euler for either method.
+#[must_use]
+pub fn integration(gear: bool, order: u8) -> String {
+    let method = if gear { "GEAR" } else { "TRAP" };
+    format!(".OPTIONS METHOD={method} ORDER={order}")
 }
 
 /// Ordered, lossless physical records with this simulator's output rules.

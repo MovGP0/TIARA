@@ -125,7 +125,8 @@ pub use fourier::{
 pub use macro_export::PreparedMacroExport;
 pub use optimization::{
     AcOptimizationDraft, AcOptimizationInfo, AcOptimizationReport, CompletedAcOptimization,
-    PreparedAcOptimization,
+    CompletedTemperatureOptimization, PreparedAcOptimization, PreparedTemperatureOptimization,
+    TemperatureOptimizationDraft, TemperatureOptimizationInfo,
 };
 pub use optimization::{CompletedOptimization, OptimizationReport, PreparedOptimization};
 pub use properties::{ComponentProperties, PulseDraft, PulseRow};
@@ -437,6 +438,7 @@ pub struct Editor {
     last_request: Option<AnalysisRequest>,
     digital_repeat: bool,
     analysis_settings: AnalysisSettings,
+    default_integration: Option<tiara_circuit::schematic_file::TransientIntegration>,
     digital_settings: tiara_core::digital_timing_dialog::DigitalTimingSettings,
     analysis_parameters: crate::AnalysisParametersState,
     analysis_repeat_scope: Option<Vec<tiara_circuit::schematic_document::ScopeStep>>,
@@ -484,6 +486,7 @@ impl Default for Editor {
             last_request: None,
             digital_repeat: false,
             analysis_settings: AnalysisSettings::default(),
+            default_integration: None,
             digital_settings: tiara_core::digital_timing_dialog::DigitalTimingSettings::default(),
             analysis_parameters: crate::AnalysisParametersState::default(),
             analysis_repeat_scope: None,
@@ -1067,9 +1070,11 @@ impl Editor {
 
     pub fn new_document(&mut self) -> Snapshot {
         let defaults = self.series.defaults.clone();
+        let integration = self.default_integration;
         let mut rules = std::mem::take(&mut self.rules);
         rules.clear_report();
         *self = Self::default();
+        self.default_integration = integration;
         self.series.defaults = defaults;
         self.rules = rules;
         self.snapshot()
@@ -1155,6 +1160,16 @@ impl Editor {
             })
     }
 
+    #[cfg(any(feature = "desktop", test))]
+    pub(crate) fn parameter_dialog(
+        &mut self,
+    ) -> (
+        &mut crate::AnalysisParametersState,
+        Vec<tiara_circuit::schematic_document::ScopeStep>,
+    ) {
+        (&mut self.analysis_parameters, self.sheet.scope_path())
+    }
+
     /// Accepts or cancels an Analysis Parameters dialog belonging to this editor.
     ///
     /// # Errors
@@ -1218,7 +1233,19 @@ impl Editor {
 
     #[must_use]
     pub fn netlist(&self) -> String {
-        let netlist = spice_netlist::of(self.sheet.document(), "TIARA circuit");
+        let document = self.sheet.document();
+        let netlist = if !self.native_file && spice_netlist::has_transient_model(document) {
+            match spice_netlist::transient_model_deck(
+                document,
+                "TIARA circuit",
+                self.analysis_settings.transient.use_switch_model,
+            ) {
+                Ok(deck) => deck,
+                Err(reason) => return format!("* {reason}\n"),
+            }
+        } else {
+            spice_netlist::of(document, "TIARA circuit")
+        };
         if self.sheet.document().has_spice_command_data()
             || self.sheet.document().parts().iter().any(|part| {
                 part.kind == "Macro"

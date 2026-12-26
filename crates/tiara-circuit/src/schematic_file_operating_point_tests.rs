@@ -8,6 +8,34 @@ use crate::schematic_file::{
 const DIVIDER: &str = "analog/divider.tsc";
 
 #[test]
+fn table_smoothing_resets_in_every_supported_native_revision() {
+    let mut defaults = NativeAnalysisParameterRecord::default();
+    defaults.configuration[336..344].copy_from_slice(&0.001_f64.to_le_bytes());
+    for version in (0x10..=0x19).chain(0x20..=0x24) {
+        let size = tiara_format_analysis_parameters::configuration_size(version).unwrap();
+        let mut data = vec![0; size];
+        if version >= 0x23 {
+            data[336..344].copy_from_slice(&0.02_f64.to_le_bytes());
+        }
+        if version >= 0x22 {
+            data.extend(0_u32.to_le_bytes());
+        }
+        let record = NativeRecord {
+            tag: 0xf28c,
+            version,
+            data,
+        };
+        let decoded =
+            crate::schematic_file::operating_point::configuration(Some(&record), &defaults)
+                .unwrap();
+        assert_eq!(
+            &decoded.configuration[336..344],
+            &defaults.configuration[336..344]
+        );
+    }
+}
+
+#[test]
 fn native_analysis_parameters_write_preserves_other_records_and_undoes() {
     let source = example(DIVIDER);
     let original = decode_container(&source).unwrap();
@@ -254,6 +282,7 @@ fn native_operating_point_rejects_spice_command_notes_but_accepts_quoted_command
     text.data.splice(68..end, paragraph_list);
     let quoted = decode(&encode_container(&container).unwrap()).unwrap();
     assert_eq!(validate_operating_point_settings(&quoted), Ok(()));
+    assert_eq!(crate::schematic_file::spice_command_text(&quoted), Ok(None));
 
     let text = container
         .records
@@ -265,7 +294,24 @@ fn native_operating_point_rejects_spice_command_notes_but_accepts_quoted_command
     let document = decode(&saved).unwrap();
     let error = validate_operating_point_settings(&document).unwrap_err();
     assert!(error.contains("saved SPICE command note"), "{error}");
+    assert_eq!(
+        crate::schematic_file::spice_command_text(&document),
+        Ok(Some(".TRAN 1m 10m"))
+    );
+    crate::schematic_file::spice_command_settings(&document).unwrap();
     assert_eq!(checked::encode(&document).unwrap().0, saved);
+
+    let mut ambiguous = container.clone();
+    let extra = ambiguous
+        .records
+        .iter()
+        .find(|r| r.tag == 0x0106)
+        .unwrap()
+        .clone();
+    ambiguous.records.insert(1, extra);
+    let duplicate = decode(&encode_container(&ambiguous).unwrap()).unwrap();
+    assert!(crate::schematic_file::spice_command_text(&duplicate).is_err());
+    assert!(crate::schematic_file::spice_command_settings(&duplicate).is_err());
 
     let text = container
         .records

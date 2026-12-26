@@ -16,6 +16,7 @@ pub(super) fn channel(
 ) -> Result<NoiseChannel, String> {
     let mut result = NoiseChannel {
         name: output.name.clone(),
+        output_kind: super::NoiseQuantity::Voltage,
         output_density: Vec::with_capacity(frequencies.len()),
         input_density: Vec::with_capacity(frequencies.len()),
     };
@@ -55,9 +56,9 @@ pub(super) fn channel(
     Ok(result)
 }
 
-// Some CLIs apply a minimum power gain of 1e-20 when referring noise
-// to the input. Verify the unit-drive transfer before treating any such
-// point as an exact null. A very small nonzero gain still carries signal.
+// Check every zero (including an omitted CSV input) and every apparent
+// minimum power gain of 1e-20 against the physical unit-drive transfer.
+// Even a very small nonzero gain still carries signal.
 fn restore_input_density(
     simulator: &Simulator,
     deck: &Netlist,

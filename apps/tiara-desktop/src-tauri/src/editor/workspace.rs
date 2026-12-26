@@ -103,6 +103,7 @@ pub struct Workspace {
     started: u64,
     rules_path: Option<PathBuf>,
     analysis_erc: tiara_core::analysis_options::ErcOptions,
+    default_integration: Option<tiara_circuit::schematic_file::TransientIntegration>,
     explorer: Option<explorer::Session>,
     ltspice: ltspice::State,
     converters: converters::State,
@@ -138,6 +139,7 @@ impl Default for Workspace {
             packages: packages::Libraries::default(),
             started: 1,
             rules_path: None,
+            default_integration: None,
             analysis_erc: tiara_core::electrical_rules::ElectricalRulesSettings::built_in_defaults(
             )
             .rules,
@@ -339,6 +341,13 @@ impl Workspace {
         }
     }
 
+    /// Cancel only the temperature search owned by this token.
+    pub fn cancel_temperature_optimization(&mut self, token: &str) {
+        for document in &mut self.open {
+            document.editor.cancel_temperature_optimization(token);
+        }
+    }
+
     /// Close only the AC dialog identified by this token.
     pub fn cancel_ac_optimization(&mut self, token: &str) {
         for document in &mut self.open {
@@ -395,8 +404,21 @@ impl Workspace {
         self.analysis_erc = settings;
     }
 
+    pub fn configure_transient_integration(
+        &mut self,
+        choice: tiara_circuit::schematic_file::TransientIntegration,
+    ) {
+        self.default_integration = Some(choice);
+        for document in &mut self.open {
+            document.editor.default_integration = Some(choice);
+        }
+    }
+
     fn fresh_editor(&self) -> Editor {
-        let mut editor = Editor::default();
+        let mut editor = Editor {
+            default_integration: self.default_integration,
+            ..Editor::default()
+        };
         if let Some(path) = &self.rules_path {
             editor.configure_rules(UserSettings::read(path));
         }

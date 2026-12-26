@@ -1,3 +1,22 @@
+export interface TemperatureOptimizationDraft
+{
+  celsius: string;
+  ppm: string;
+  volts: string;
+  from: string;
+  to: string;
+}
+
+export interface TemperatureOptimizationInfo
+{
+  session: string;
+  documentId: string;
+  control: string;
+  target: string;
+  node: string;
+  draft: TemperatureOptimizationDraft;
+}
+
 export interface OptimizationReport
 {
   control: string;

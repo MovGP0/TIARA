@@ -4,7 +4,8 @@ import type { NoiseSettings } from "../src/noise-analysis/types";
 import { emptySnapshot } from "../src/types";
 import { mockTauri } from "./fixtures/tauri";
 
-test("Noise Analysis opens from the menu and shortcut, validates, shows selected results, and repeats", async ({ page }) =>
+for (const format of ["tsm", "tsc"] as const)
+test(`Noise Analysis on ${format} opens from the menu and shortcut, validates, shows selected results, and repeats`, async ({ page }) =>
 {
   await mockTauri(page, ({ snapshot }) =>
   {
@@ -65,7 +66,7 @@ test("Noise Analysis opens from the menu and shortcut, validates, shows selected
         default: return snapshot;
       }
     } } });
-  }, { snapshot: { ...emptySnapshot, documentId: "noise-document", interactiveOwner: "noise-owner" } });
+  }, { snapshot: { ...emptySnapshot, format, documentId: "noise-document", interactiveOwner: "noise-owner" } });
 
   await page.goto("/");
   await page.getByRole("menuitem", { name: "Analysis", exact: true }).click();

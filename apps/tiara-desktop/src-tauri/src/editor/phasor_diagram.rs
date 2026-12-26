@@ -112,3 +112,55 @@ pub(super) fn project(
     });
     Ok(solution)
 }
+
+/// Reconstruct physical steady-state waveforms from peak phasors. Power
+/// and impedance are complex ratios/products, not peak waveform samples.
+pub(super) fn time_function(mut run: AnalysisRun, cycles: u32) -> Result<AnalysisRun, String> {
+    const SAMPLES: u32 = 128;
+    let diagram = run.phasor_diagram.take().ok_or("Missing AC solution")?;
+    let count = cycles * SAMPLES;
+    if diagram.vectors.len().saturating_mul(count as usize + 1) > 2_000_000 {
+        return Err(
+            "AC Time Function has too many samples. Select fewer cycles or outputs.".into(),
+        );
+    }
+    let period = diagram.frequency.recip();
+    if !(period > 0.0 && (period * f64::from(cycles)).is_finite()) {
+        return Err("AC period is outside the supported time range.".into());
+    }
+    run.table.columns = vec!["Time (s)".into()];
+    for vector in &diagram.vectors {
+        if !matches!(vector.unit, "V" | "A") {
+            return Err(format!(
+                "{} is a {} measurement. AC Time Function requires voltage or current.",
+                vector.name, vector.unit
+            ));
+        }
+        run.table
+            .columns
+            .push(format!("{} ({})", vector.name, vector.unit));
+    }
+    run.table.rows = (0..=count)
+        .map(|i| {
+            let turns = f64::from(i) / f64::from(SAMPLES);
+            let phase = std::f64::consts::TAU * turns.fract();
+            let (sin, cos) = phase.sin_cos();
+            let mut row = Vec::with_capacity(run.table.columns.len());
+            row.push(period * turns);
+            row.extend(diagram.vectors.iter().map(|v| match diagram.basis {
+                AcBaseFunction::Cosine => v.real.mul_add(cos, -v.imaginary * sin),
+                AcBaseFunction::Sine => v.real.mul_add(sin, v.imaginary * cos),
+            }));
+            row
+        })
+        .collect();
+    run.domain = "time";
+    run.plots = None;
+    run.nodal = super::analysis::NodalSamples::default();
+    run.summary = format!(
+        "{} Hz · {} cycles · Steady state",
+        display_exact_value(diagram.frequency),
+        cycles
+    );
+    Ok(run)
+}

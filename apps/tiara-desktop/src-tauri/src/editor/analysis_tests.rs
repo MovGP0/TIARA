@@ -1235,6 +1235,75 @@ fn native_dc_operating_point_uses_the_edited_generator_bias() -> Result<(), Stri
 }
 
 #[test]
+fn integration_default_applies_to_new_requests_and_repeat_freezes_the_result() -> Result<(), String>
+{
+    use tiara_circuit::schematic_file::{TransientIntegration, TransientIntegrationMethod};
+    let gear = TransientIntegration {
+        method: TransientIntegrationMethod::Gear,
+        order: 4,
+    };
+    let trap = TransientIntegration {
+        method: TransientIntegrationMethod::Trapezoidal,
+        order: 2,
+    };
+    let mut workspace = crate::Workspace::default();
+    workspace.configure_transient_integration(gear);
+    workspace.new_document(true);
+    let request = |integration| AnalysisRequest::Transient {
+        settings: TransientSettings {
+            integration,
+            ..TransientSettings::default()
+        },
+    };
+    let choice = |prepared: PreparedAnalysis| match prepared.plan {
+        Plan::Transient { analysis, .. } => analysis.transient_integration(),
+        _ => None,
+    };
+    assert_eq!(
+        choice(workspace.active_mut().prepare_analysis(request(None))?),
+        Some(gear)
+    );
+    workspace.configure_transient_integration(trap);
+    let editor = workspace.active_mut();
+    assert_eq!(
+        choice(editor.prepare_analysis(AnalysisRequest::Repeat)?),
+        Some(gear)
+    );
+    assert_eq!(editor.analysis_settings.transient.integration, None);
+    assert_eq!(choice(editor.prepare_analysis(request(None))?), Some(trap));
+    assert_eq!(
+        choice(editor.prepare_analysis(request(Some(gear)))?),
+        Some(gear)
+    );
+    // Keep a connected circuit while exercising the legacy 0x11 record.
+    editor.open(&native_example("analog/step.tsc"))?;
+    let mut legacy = schematic_file::transient_setup(editor.sheet.document())?.unwrap();
+    legacy.integration = None;
+    schematic_file::prepare_transient_setup(editor.sheet.document(), legacy)?
+        .unwrap()
+        .apply(&mut editor.sheet);
+    let settings = editor.native_transient_settings()?;
+    let prepared = editor.prepare_analysis(AnalysisRequest::Transient { settings })?;
+    assert!(prepared.native_transient.as_ref().unwrap().edit.is_none());
+    editor.accept_analysis_setup(&prepared);
+    assert_eq!(choice(prepared), Some(trap));
+    assert_eq!(editor.native_transient_settings()?.integration, None);
+    editor.default_integration = Some(gear);
+    let repeat = editor.prepare_analysis(AnalysisRequest::Repeat)?;
+    assert!(repeat.native_transient.as_ref().unwrap().edit.is_none());
+    assert_eq!(choice(repeat), Some(trap));
+    editor.open(&native_example("analog/step.tsc"))?;
+    let settings = editor.native_transient_settings()?;
+    let saved = settings.integration;
+    assert_ne!(saved, Some(gear));
+    assert_eq!(
+        choice(editor.prepare_analysis(AnalysisRequest::Transient { settings })?),
+        saved
+    );
+    Ok(())
+}
+
+#[test]
 fn native_transient_setup_is_scoped_to_the_current_open_circuit() -> Result<(), String> {
     use tiara_circuit::schematic_file::{TransientIntegration, TransientIntegrationMethod};
 
@@ -1527,6 +1596,53 @@ fn native_nodeset1_guides_bias_without_forcing_the_dc_or_transient_output() -> R
         let result = transient.execute()?;
         let (output, _) = energy_storage_columns(&result)?;
         assert!((result.table.rows[0][output] - initial).abs() < 1e-8);
+    }
+    Ok(())
+}
+
+#[test]
+fn contradictory_nodesets_keep_the_previous_page_and_never_request_a_second_solver()
+-> Result<(), String> {
+    let mut editor = Editor {
+        symbols: crate::editor::measurement_symbols::symbols(),
+        ..Editor::default()
+    };
+    editor.open(&native_example("measurements/hint.tsc"))?;
+    let previous = run(&mut editor, AnalysisRequest::OperatingPoint)?;
+    for request in [
+        AnalysisRequest::OperatingPoint,
+        AnalysisRequest::Transient {
+            settings: TransientSettings {
+                end_display: "500u".into(),
+                starting_point: StartingPoint::CalculateOperatingPoint,
+                ..TransientSettings::default()
+            },
+        },
+    ] {
+        let mut prepared = editor.prepare_analysis(request)?;
+        assert!(
+            prepared
+                .netlist
+                .lines
+                .iter()
+                .any(|line| line == ".TIARA_NODESET NS1 2 0 1.25e0")
+        );
+        // Reverse the terminal order of the second hint. Its signed voltage
+        // conflicts with the original 1.25 V at the capacitor's positive pin.
+        prepared
+            .netlist
+            .lines
+            .push(".TIARA_NODESET NS_CONFLICT 0 2 -2".into());
+        let error = prepared
+            .execute_with_fallback(|_, _| panic!("contradictory hints must stop before fallback"))
+            .unwrap_err();
+        assert!(
+            error.contains("NS_CONFLICT") && error.contains("conflicts"),
+            "{error}"
+        );
+        let retained = editor.analysis_status().result.unwrap();
+        assert_eq!(retained.id, previous.id);
+        assert_eq!(retained.table.rows, previous.table.rows);
     }
     Ok(())
 }
@@ -3091,6 +3207,10 @@ fn native_saved_timestep_caps_transient_repeat_and_fourier_sourcing() -> Result<
 }
 
 fn accept_grid_maximum_timestep(editor: &mut Editor, maximum: &str) -> Result<(), String> {
+    accept_grid_edit(editor, 23, maximum)
+}
+
+fn accept_grid_edit(editor: &mut Editor, slot: u64, text: &str) -> Result<(), String> {
     let dialog =
         serde_json::to_value(editor.open_analysis_parameters()?).map_err(|why| why.to_string())?;
     let session = dialog["session"]
@@ -3102,8 +3222,8 @@ fn accept_grid_maximum_timestep(editor: &mut Editor, maximum: &str) -> Result<()
     let values = rows
         .iter()
         .map(|row| {
-            if row["slot"].as_u64() == Some(23) {
-                return Ok(maximum.to_owned());
+            if row["slot"].as_u64() == Some(slot) {
+                return Ok(text.to_owned());
             }
             row["value"]
                 .as_str()
@@ -3115,10 +3235,58 @@ fn accept_grid_maximum_timestep(editor: &mut Editor, maximum: &str) -> Result<()
         session,
         crate::AnalysisParameterAction::Accept {
             values,
-            description: "Grid timestep test".into(),
+            description: "Grid simulation test".into(),
             restore_defaults: false,
         },
     )
+}
+
+#[test]
+fn accepted_shunt_is_owned_by_the_circuit_and_captured_in_each_request() -> Result<(), String> {
+    let mut first = Editor::default();
+    let mut second = Editor::default();
+    first.example();
+    second.example();
+    let node = spice_netlist::node_at(first.sheet.document(), Point::new(44, 12))
+        .ok_or("Missing divider output")?;
+    let voltage = |run: &AnalysisRun| {
+        let column = run
+            .table
+            .columns
+            .iter()
+            .position(|name| name == &format!("V({node})"))
+            .unwrap();
+        run.table.rows[0][column]
+    };
+    let original = first.prepare_analysis(AnalysisRequest::OperatingPoint)?;
+    accept_grid_edit(&mut first, 30, "1m")?;
+    let loaded = first.prepare_analysis(AnalysisRequest::OperatingPoint)?;
+    let dialog = serde_json::to_value(first.open_analysis_parameters()?).unwrap();
+    first.change_analysis_parameters(
+        dialog["session"].as_str().unwrap(),
+        crate::AnalysisParameterAction::Cancel,
+    )?;
+    let retained = first.prepare_analysis(AnalysisRequest::OperatingPoint)?;
+    accept_grid_edit(&mut first, 30, "2m")?;
+    let latest = first.prepare_analysis(AnalysisRequest::OperatingPoint)?;
+    let other = second.prepare_analysis(AnalysisRequest::OperatingPoint)?;
+    for (prepared, shunt) in [
+        (original, 0.0),
+        (loaded, 0.001),
+        (retained, 0.001),
+        (latest, 0.002),
+        (other, 0.0),
+    ] {
+        let expected = 10.0 / 1000.0_f64.mul_add(shunt, 2.0);
+        assert!((voltage(&prepared.execute()?) - expected).abs() < 1e-10);
+    }
+    accept_grid_edit(&mut first, 1, "35")?;
+    let error = first
+        .prepare_analysis(AnalysisRequest::OperatingPoint)
+        .err()
+        .ok_or("Unsupported temperature ignored")?;
+    assert!(error.contains("Temperature of environment") && error.contains("35"));
+    Ok(())
 }
 
 #[test]
@@ -4862,6 +5030,44 @@ fn dc_marker_sweep_preserves_terminal_order_and_external_column_identity() -> Re
 }
 
 #[test]
+fn native_dc_sweep_uses_the_compiled_source_identity_without_modifying_the_file()
+-> Result<(), String> {
+    let mut editor = Editor::default();
+    editor.open(&native_example("analog/divider.tsc"))?;
+    let before = serde_json::to_value(editor.snapshot()).unwrap();
+    let sources = editor.analysis_status().sources;
+    assert_eq!(sources.len(), 1);
+    let AnalysisRequest::DcTransfer { mut settings } = marker_sweep() else {
+        unreachable!()
+    };
+    settings.main.input.clone_from(&sources[0]);
+    let node = spice_netlist::node_at(editor.sheet.document(), Point::new(22, 12)).unwrap();
+    let result = run(&mut editor, AnalysisRequest::DcTransfer { settings })?;
+    let label = format!("V({node})");
+    let voltage = result
+        .table
+        .columns
+        .iter()
+        .position(|key| key == &label)
+        .unwrap();
+    assert_eq!(result.table.columns[0], sources[0]);
+    assert_eq!(result.table.rows.len(), 3);
+    for (row, input) in result.table.rows.iter().zip([0.0, 2.0, 4.0]) {
+        assert!((row[voltage] - input * 8.0 / (2.0 + 8.0)).abs() < 1e-10);
+    }
+    assert_eq!(
+        run(&mut editor, AnalysisRequest::Repeat)?.table.rows,
+        result.table.rows
+    );
+    assert_eq!(serde_json::to_value(editor.snapshot()).unwrap(), before);
+    editor.symbols = tiara_circuit::symbol_library::SymbolLibrary::at(None);
+    editor.open(&native_example("analog/current.tsc"))?;
+    // The generator and additional current source have no verified terminals.
+    assert_eq!(editor.analysis_status().sources, ["I1", "V"]);
+    Ok(())
+}
+
+#[test]
 fn nested_dc_and_repeat_use_real_core_values_without_document_edits() -> Result<(), String> {
     let mut editor = Editor::default();
     editor.example();
@@ -5383,5 +5589,63 @@ fn external_fallback_receives_the_original_request_only_after_a_builtin_refusal(
         .unwrap_err();
     assert!(refusal.contains("Owned engine refused"));
     assert!(editor.analysis_status().result.is_none());
+    Ok(())
+}
+
+#[test]
+fn ac_time_function_reconstructs_steady_state_and_repeats_in_either_basis() -> Result<(), String> {
+    use tiara_circuit::schematic_document::NoteKind;
+
+    let mut editor = Editor::default();
+    let snapshot = editor.example();
+    let source = snapshot
+        .parts
+        .iter()
+        .find(|part| part.kind == "V")
+        .ok_or("Missing source")?;
+    let [positive, negative] = source.joins().try_into().map_err(|_| "Missing terminals")?;
+    editor
+        .sheet
+        .place_analysis_marker(NoteKind::Output, positive, negative)
+        .ok_or("Missing output")?;
+    editor.sheet.set_value(source.id, "SIN(0 3 1k 0 0 90)");
+    for (basis, request) in [
+        (
+            AcBaseFunction::Cosine,
+            AnalysisRequest::AcTimeFunction { cycles: 2 },
+        ),
+        (AcBaseFunction::Sine, AnalysisRequest::Repeat),
+    ] {
+        let prepared = editor
+            .prepare_analysis(request)?
+            .with_ac_base_function(basis);
+        let result = editor.finish_analysis(&prepared, prepared.execute()?)?;
+        assert_eq!(result.domain, "time");
+        assert!(result.phasor_diagram.is_none());
+        assert_eq!(result.table.rows.len(), 257);
+        for (i, row) in (0..=256).zip(&result.table.rows) {
+            let time = f64::from(i) / 128_000.0;
+            assert!((row[0] - time).abs() < 1e-14);
+            assert!(
+                3.0_f64
+                    .mul_add(-(std::f64::consts::TAU * 1000.0 * time).cos(), row[1])
+                    .abs()
+                    < 1e-9
+            );
+        }
+    }
+    let pending = editor.prepare_analysis(AnalysisRequest::Repeat)?;
+    let old = pending.execute()?;
+    editor.sheet.set_value(source.id, "PWL(0 0 1m 1)");
+    assert!(editor.finish_analysis(&pending, old).is_err());
+    let failure = editor
+        .prepare_analysis(AnalysisRequest::Repeat)
+        .unwrap_err();
+    assert!(failure.contains(&source.label), "{failure}");
+    assert!(
+        editor
+            .prepare_analysis(AnalysisRequest::AcTimeFunction { cycles: 0 })
+            .is_err()
+    );
     Ok(())
 }

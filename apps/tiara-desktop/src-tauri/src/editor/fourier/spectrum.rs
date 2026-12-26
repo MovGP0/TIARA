@@ -481,6 +481,7 @@ impl Editor {
             transient.curve_width = width;
             self.result_pages.publish(transient)?;
             self.spectrum.repeat = true;
+            self.symbolic.repeat = None;
             self.series.repeat = None;
         }
         if let Some(mut result) = completed.result {

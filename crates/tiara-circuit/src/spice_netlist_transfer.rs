@@ -164,11 +164,50 @@ fn probe_layout(
     Ok((input, outputs))
 }
 
-fn selected_input(document: &Document) -> Result<&Part, String> {
-    let mut explicit = document.parts().iter().filter(|part| {
+fn selected_sources(document: &Document) -> impl Iterator<Item = &Part> {
+    document.parts().iter().filter(|part| {
         !part.hidden && matches!(part.native_linear_model.as_ref(),
             Some(Ok(NativeLinearModel::DcSource(model) | NativeLinearModel::Generator(model))) if model.analysis_input())
-    });
+    })
+}
+
+/// Prepare the bias and unit excitation for a single schematic noise run.
+/// Native generators use the saved I/O state independently of the waveform.
+///
+/// # Errors
+/// Rejects ambiguous excitation, unsupported native models or saved stepping.
+pub fn noise_deck(document: &Document) -> Result<(Netlist, Option<String>), String> {
+    const TITLE: &str = "TIARA Noise Analysis";
+    if document.native_source().is_none() {
+        return Ok((super::of(document, TITLE), None));
+    }
+    let mut sources = selected_sources(document);
+    let part = sources
+        .next()
+        .ok_or("Noise Analysis needs a native source or generator with I/O state Input.")?;
+    if let Some(other) = sources.next() {
+        return Err(format!(
+            "{} and {} are both Noise Analysis inputs. Select one source.",
+            part.label, other.label
+        ));
+    }
+    let kind = match document.native_component_class(part.id) {
+        Some(0x020e | 0x0210) => 'I',
+        Some(0x020f | 0x0211) => 'V',
+        _ => {
+            return Err(format!(
+                "{} has no supported Noise Analysis source type.",
+                part.label
+            ));
+        }
+    };
+    let name = native::reference(part, kind);
+    let deck = native_deck(document, TITLE, Analysis::OperatingPoint, Some(part.id))?;
+    Ok((deck, Some(name)))
+}
+
+fn selected_input(document: &Document) -> Result<&Part, String> {
+    let mut explicit = selected_sources(document);
     let part = explicit
         .next()
         .ok_or("AC Transfer Characteristic needs a native voltage source with I/O state Input.")?;

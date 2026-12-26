@@ -3,6 +3,8 @@
 //! same real reference impedance. Calibration is complex response normalization
 //! against a measured reference trace, without a fixture error model.
 
+mod matrix;
+pub use matrix::NetworkMode;
 use num_complex::Complex64;
 use serde::{Deserialize, Serialize};
 use tiara_circuit::spice_netlist::Netlist;

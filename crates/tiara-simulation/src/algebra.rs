@@ -24,6 +24,8 @@ use std::collections::BTreeMap;
 use crate::dc_solver::{Error, Part, ends_of, nodes_of, read_netlist};
 use crate::spice_netlist::{GROUND, Netlist};
 
+pub mod response;
+
 /// What the symbol for frequency is called.
 pub const FREQUENCY: &str = "s";
 

@@ -10,7 +10,16 @@ interface Props
 
 export function DcTransferDialog({ settings, initialTab, sources, busy, helpAvailable, onSubmit, onCancel, onHelp }: Props)
 {
-  const [draft, setDraft] = useState<DcTransferSettings>(() => ({ ...structuredClone(settings), main: { ...settings.main, input: settings.main.input || sources[0] || "" } }));
+  const [draft, setDraft] = useState<DcTransferSettings>(() =>
+  {
+    const restored = structuredClone(settings);
+    for (const sweep of [restored.main, restored.nested])
+    {
+      if (sweep === restored.nested && !sweep.input) { continue; }
+      sweep.input = sources.find(name => name.toUpperCase() === sweep.input.toUpperCase()) ?? sources[0] ?? "";
+    }
+    return restored;
+  });
   const [tab, setTab] = useState(initialTab);
   const [error, setError] = useState("");
   const sweep = tab === 0 ? draft.main : draft.nested;
@@ -33,8 +42,9 @@ export function DcSweepFields({ sweep, nested, sources, change, batch = false }:
   sweep: SweepSettings; nested: boolean; sources: string[]; change: (update: Partial<SweepSettings>) => void; batch?: boolean;
 })
 {
+  const unit = sweep.input === "TEMP" ? "°C" : ({ V: "V", I: "A", R: "Ω" } as Record<string, string>)[sweep.input.charAt(0).toUpperCase()];
   return <section role="tabpanel" aria-label={nested ? "Nested sweep" : "Main sweep"}>
-      {([['Start value', 'start'], ['End value', 'end'], ['Number of points', 'points']] as const).map(([label, key]) => <label className="dialog-field" key={key}>{label}<input value={sweep[key]} maxLength={256} onChange={(event) => change({ [key]: event.target.value })} /></label>)}
+      {([['Start value', 'start'], ['End value', 'end'], ['Number of points', 'points']] as const).map(([label, key]) => <label className="dialog-field" key={key}>{label}<input aria-label={label} value={sweep[key]} maxLength={256} onChange={(event) => change({ [key]: event.target.value })} />{key !== "points" && unit && <span>{unit}</span>}</label>)}
       <fieldset className="dialog-options"><legend>Sweep type</legend>{(["linear", "logarithmic"] as const).map((type) => <label key={type}><input type="radio" name="dc-spacing" checked={sweep.sweepType === type} onChange={() => change({ sweepType: type })} />{type === "linear" ? "Linear" : "Logarithmic"}</label>)}</fieldset>
       <label className="dialog-field">Input<select aria-label="Input" value={sweep.input} onChange={(event) => change({ input: event.target.value })}>
         <option value="">{nested && !batch ? "(No nested sweep)" : "Select an input"}</option>

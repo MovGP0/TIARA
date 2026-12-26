@@ -9,6 +9,24 @@ fn flatten(source: &str, names: &mut BTreeSet<String>) -> Result<Vec<String>, St
 }
 
 #[test]
+fn transient_mode_requires_a_bound_binary_parameter() -> Checked {
+    for (default, value, reason) in [("2", "{tr_mode}", "binary"), ("1", "3m", "scalar binding")] {
+        let text = format!(".subckt top a b params: TR_Mode={default}\nI1 a b {value}\n.ends");
+        let selected = select(&text, "top").map_err(|why| why.to_string())?;
+        assert!(mode_overrides(selected.root(), None)?.is_empty());
+        let err = mode_overrides(selected.root(), Some(true)).unwrap_err();
+        assert!(err.contains(reason), "{err}");
+    }
+    let text = ".subckt top a b params: TR_Mode=1\nI1 a b {tr_mode}\n.ends";
+    let selected = select(text, "top").map_err(|why| why.to_string())?;
+    for enabled in [false, true] {
+        let bindings = mode_overrides(selected.root(), Some(enabled))?;
+        assert_eq!(bindings.get("TR_MODE"), Some(&f64::from(enabled)));
+    }
+    Ok(())
+}
+
+#[test]
 fn private_nodes_and_optional_pins_are_per_instance() -> Checked {
     let source = ".subckt TOP a b params: r=3k
 X1 a m HALF params: R={r}

@@ -26,6 +26,7 @@ mod pressure;
 mod proximity;
 mod radio;
 mod rf_ic;
+mod samv;
 mod sensors;
 mod switched_capacitors;
 mod temperature;
@@ -271,6 +272,7 @@ fn library_bonds(name: &str) -> &'static [&'static [&'static str]] {
         .or_else(|| at90::bonds(name))
         .or_else(|| pic24::bonds(name))
         .or_else(|| pic32::bonds(name))
+        .or_else(|| samv::bonds(name))
         .or_else(|| avr_dx::bonds(name))
         .or_else(|| power_modules::bonds(name))
         .or_else(|| pressure::bonds(name))

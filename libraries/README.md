@@ -1444,3 +1444,9 @@ All 17 `MCU_Microchip_PIC32` entries have Standard and IEC 60617 views. Pin choi
 - On the [PIC32MM QFN](https://ww1.microchip.com/downloads/en/DeviceDoc/PIC32MM0064GPL036-Family-Data-Sheet-DS60001324C.pdf#page=6), pad 1 is RB0. The thermal pad has no internal electrical connection.
 - [MX1xx](https://ww1.microchip.com/downloads/en/DeviceDoc/PIC32MX1XX2XX-28-36-44-PIN-DS60001168K.pdf#page=12) and [MX2xx](https://ww1.microchip.com/downloads/en/DeviceDoc/PIC32MX1XX2XX-28-36-44-PIN-DS60001168K.pdf#page=13) parts with 16 or 32 KiB of Flash lack programming channel 4. Only the MX2xx group has USB.
 - The [MX575 entries](https://ww1.microchip.com/downloads/en/DeviceDoc/60001156J.pdf#page=5) target TQFP-64. A QFN board needs a separate exposed pad. On the [MX795](https://ww1.microchip.com/downloads/en/DeviceDoc/60001156J.pdf#page=30) and MX575, RG2 and RG3 are inputs in GPIO mode and bidirectional for USB.
+
+### Microchip SAM V71
+
+All three `MCU_Microchip_SAMV` symbols use LQFP-144 and offer Standard and IEC 60617 views. Pin 3 supplies the regulator output. NRST is active low and bidirectional. The [schematic checklist](https://ww1.microchip.com/downloads/aemDocuments/documents/MCU32/ProductDocuments/DataSheets/SAM-E70-S70-V70-V71-Family-Data-Sheet-DS60001527.pdf#page=1953) specifies the negative reference connection and the USB bias circuit.
+
+Use the selectable functions to distinguish JTAG from SWD and MII from RMII. The [revision history](https://ww1.microchip.com/downloads/aemDocuments/documents/MCU32/ProductDocuments/DataSheets/SAM-E70-S70-V70-V71-Family-Data-Sheet-DS60001527.pdf#page=1978) deprecates the SDRAM controller, so the pin choices omit its signals.

@@ -238,6 +238,7 @@ export function Workbench()
   const [explorerReveal, setExplorerReveal] = useState<{ owner: string; at: Point } | null>(null);
   const [modelName, setModelName] = useState("");
   const [libraryPackage, setLibraryPackage] = useState<{ instance: number; owner: string }>();
+  const [libraryModel, setLibraryModel] = useState<import("./parts/types").LocalModel>();
   const [libraryFunctions, setLibraryFunctions] = useState<Assignments>([]);
   const placementOwner = useRef(document.interactiveOwner);
   placementOwner.current = document.interactiveOwner;
@@ -1381,7 +1382,7 @@ export function Workbench()
       clipboardPlacement.owner === action.owner && clipboardPlacement.preview.id === action.id;
     const snapshot = await bridge.editDocument(selectionPlacement && renameDuplicateWireIds != null
       ? { ...action, renameDuplicateWireIds }
-      : action.type === "placeLibraryPart" ? { ...action, functions:libraryFunctions, package:libraryPackage } : action);
+      : action.type === "placeLibraryPart" ? { ...action, functions:libraryFunctions, package:libraryPackage, model:libraryModel } : action);
     if (action.type === "paste" && snapshot.interactiveOwner)
     {
       const owner = snapshot.interactiveOwner;
@@ -2647,10 +2648,11 @@ export function Workbench()
     {pageSetupVisible && pageInfo && <PageSetupDialog initial={pageInfo} onChange={setPageInfo} onClose={() => { setPageSetupVisible(false); schematic.current?.focus(); }} />}
     {printPreview && <PrintPreviewDialog key={printPreview.session} initial={printPreview} display={display} automatic={automaticPrint} onClose={() => { setPrintPreview(null); schematic.current?.focus(); }} />}
     {partsOpen && <PartsLibrary parts={document.parts} draft={document.format === "tsm"} onClose={() => setPartsOpen(false)}
-      onPlace={(id, unit, style, name, functions, instance) =>
+      onPlace={(id, unit, style, name, functions, instance, model) =>
       {
         setLibraryPackage(instance ? { instance, owner: document.interactiveOwner ?? "" } : undefined);
         setLibraryFunctions(functions);
+        setLibraryModel(model);
         setModelName(name);
         choose(`library:${id}:${unit}:${style}`);
         setPartsOpen(false);

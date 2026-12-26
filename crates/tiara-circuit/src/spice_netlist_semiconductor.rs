@@ -3,6 +3,11 @@
 use super::{Binding, Element, Params, scalar};
 use std::fmt::Write;
 
+use super::Symbol;
+#[path = "spice_netlist_local_model.rs"]
+mod local;
+pub use local::LocalModel;
+
 struct Family {
     prefix: char,
     model: &'static str,

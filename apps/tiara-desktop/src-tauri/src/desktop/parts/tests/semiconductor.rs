@@ -113,7 +113,39 @@ fn simulation_library_preserves_substrates_and_distinct_model_types() -> Result<
 
 #[test]
 fn library_diode_capacitance_changes_the_ac_response() -> Result<(), String> {
-    let mut deck = placed(&symbol(&library("Simulation_SPICE")?, "D")?, "21")?;
+    diode_response(&symbol(&library("Simulation_SPICE")?, "D")?, 10e-12)
+}
+
+#[test]
+fn selected_diode_survives_placement_and_reopen_without_a_file() -> Result<(), String> {
+    use tiara_circuit::device_catalogue::Symbol;
+    let items = library("Simulation_SPICE")?;
+    let mut entry = symbol(&items, "D")?;
+    let Symbol::Library { fields, .. } = &mut entry.symbol else {
+        return Err("library".into());
+    };
+    fields.retain(|(key, _)| key != "Sim.Params");
+    fields.extend([
+        ("Sim.Name".into(), "Example".into()),
+        ("Sim.Library".into(), "missing.lib".into()),
+        ("Sim.Params".into(), "rs=50m".into()),
+    ]);
+    let model = LocalModel::select(
+        &entry.symbol,
+        b".model unrelated npn\n.model example d (cjo=25p rs=100)",
+        "",
+    )?;
+    let wire = serde_json::to_string(&model).map_err(|why| why.to_string())?;
+    assert!(!wire.contains("missing.lib"));
+    serde_json::from_str::<LocalModel>(&wire)
+        .map_err(|why| why.to_string())?
+        .bind(&mut entry.symbol)?;
+    diode_response(&entry, 25e-12)?;
+    diode_response(&symbol(&items, "D")?, 10e-12)
+}
+
+fn diode_response(entry: &Entry, capacitance: f64) -> Result<(), String> {
+    let mut deck = placed(entry, "21")?;
     let words: Vec<_> = deck.lines[0].split_whitespace().collect();
     let (a, k) = (words[1], words[2]);
     // Drive the anode through a resistor and hold the cathode at zero.
@@ -123,7 +155,7 @@ fn library_diode_capacitance_changes_the_ac_response() -> Result<(), String> {
         format!("Rfeed in {a} 1k"),
         "Vin in 0 DC 0 AC 1".into(),
     ]);
-    let frequency = 1. / (std::f64::consts::TAU * 1000. * 10e-12);
+    let frequency = 1. / (std::f64::consts::TAU * 1000. * capacitance);
     let ac = ac_solver::ac_sweep_at(&deck, &[frequency]).map_err(|why| why.to_string())?;
     // At zero bias C=CJO. At this frequency its reactance is 1 kΩ.
     let actual = ac.column(&output).ok_or("AC voltage")?[0];

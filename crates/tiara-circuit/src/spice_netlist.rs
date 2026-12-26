@@ -54,6 +54,7 @@ mod catalogue;
 #[path = "spice_netlist_library.rs"]
 mod library;
 pub use catalogue::CatalogueBindings;
+pub use library::LocalModel;
 #[path = "spice_netlist_registry.rs"]
 mod registry;
 #[path = "spice_netlist_resistive.rs"]

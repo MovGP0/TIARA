@@ -3,7 +3,7 @@ import { partsLibrary } from "../bridge";
 import { Dialog } from "../shared/Dialog";
 import { pinStacks } from "./pinStacks";
 import { schematicPins, visible, SymbolPreview } from "./LibraryDrawing";
-import type { Detail, Page, SymbolPart, Pad } from "./types";
+import type { Detail, Page, SymbolPart, Pad, LocalModel } from "./types";
 import { implicitPins, PowerPins, validSupply } from "./PowerPins";
 import type { Part } from "../types";
 import { packages, PackagePads } from "./Package";
@@ -173,9 +173,11 @@ function Inspector({ id, detail, unit, setUnit, style, setStyle, open, load, ass
 
 export function PartsLibrary({ draft, parts, onClose, onPlace }: {
   parts: Part[];
-  draft: boolean; onClose: () => void; onPlace: (id: number, unit: number, style: number, name: string, functions: Assignments, instance?: number) => void;
+  draft: boolean; onClose: () => void; onPlace: (id: number, unit: number, style: number, name: string, functions: Assignments, instance?: number, model?: LocalModel) => void;
 })
 {
+  const [model, setModel] = useState<LocalModel>();
+  const [modelName, setModelName] = useState("");
   const [style, setStyle] = useState(1);
   const [choices,setChoices] = useState(new Map<string,number>());
   function select(number: string, choice: number)
@@ -189,6 +191,7 @@ export function PartsLibrary({ draft, parts, onClose, onPlace }: {
   {
     setChoices(new Map());
     setStyle(value);
+    setModel(undefined);
   }
   const [query, setQuery] = useState("");
   const [offset, setOffset] = useState(0);
@@ -201,6 +204,18 @@ export function PartsLibrary({ draft, parts, onClose, onPlace }: {
   const latestSearch = useRef(0);
   const latest = useRef(0);
   const [mapping, setMapping] = useState<Awaited<ReturnType<typeof partsLibrary.check>>>(null);
+
+  async function selectModel(id: number)
+  {
+    setBusy(true); setError("");
+    try
+    {
+      const choice = await partsLibrary.selectModel(id, unit, style, modelName);
+      if (choice) { setModel(choice); }
+    }
+    catch (why) { setError(String(why)); }
+    finally { setBusy(false); }
+  }
 
   async function checkModel(id: number)
   {
@@ -238,6 +253,7 @@ export function PartsLibrary({ draft, parts, onClose, onPlace }: {
       const symbol = detail.asset.kind === "symbol" ? detail.asset.data : undefined;
       const first = symbol ? symbolUnits(symbol)[0] : 1;
       changeStyle(symbol ? unitStyles(symbol, first)[0] ?? 1 : 1);
+      setModelName(symbol?.simulation?.model ?? "");
       setUnit(first);
       setInstance(undefined);
       setSelected({ id, detail });
@@ -269,6 +285,9 @@ export function PartsLibrary({ draft, parts, onClose, onPlace }: {
   }
 
   const symbol = selected?.detail.asset.kind === "symbol" ? selected.detail.asset.data : undefined;
+  const sim = symbol?.simulation;
+  const canBind = draft && !symbol?.exclude_from_sim && sim?.pins &&
+    ["D","NPN","PNP","NJFET","PJFET","NMOS","PMOS"].includes(sim.device) && sim.kind !== "VDMOS";
   const groups = symbol?.package_bonds;
   const linked = groups?.some(group => group.some(([owner]) => owner === unit));
   const options = linked && symbol && groups ? packages(parts, selected?.detail.library, symbol.name, groups) : undefined;
@@ -282,7 +301,7 @@ export function PartsLibrary({ draft, parts, onClose, onPlace }: {
   const supported = validPower && supplies.every(validSupply) && stacks !== null && pins.length > 0 && pads.length <= 512 &&
     pads.every(p => p.number.trim()) && new Set(pads.map(p => p.number)).size === pads.length;
   return <Dialog title="Parts library" className="parts-library" busy={busy} error={error} helpAvailable={false} showHelp={false}
-    onCancel={onClose} onSubmit={() => { if (selected && symbol && draft && supported) { onPlace(selected.id, unit, style, symbol.name, [...choices], target); } }}
+    onCancel={onClose} onSubmit={() => { if (selected && symbol && draft && supported) { onPlace(selected.id, unit, style, symbol.name, [...choices], target, model); } }}
     cancelLabel="Close" submitDisabled={!draft || !supported} submitLabel="Place on draft">
     <div className="parts-actions">
       <input type="search" aria-label="Search parts" placeholder="Search by name, library or property" maxLength={200} value={query} onChange={e => { setQuery(e.target.value); changePage(0); }} />
@@ -321,6 +340,26 @@ export function PartsLibrary({ draft, parts, onClose, onPlace }: {
           </select></label>
           <PackagePads bonds={groups} />
         </>}
+        {selected && supported && canBind && <div className="parts-link">
+          {model ? <>
+            <div className="parts-actions">
+              <strong>Selected model · {model.name} ({model.family})</strong>
+              <button type="button" onClick={() => setModel(undefined)}>Remove model</button>
+            </div>
+            <p>The draft will store the model values. Symbol parameters take precedence.</p>
+            <details><summary>File parameters ({Object.keys(model.values).length})</summary>
+              <Values entries={Object.entries(model.values).map(([name,value]) => [name, String(value)])} />
+            </details>
+          </> : <>
+            <div className="parts-actions">
+              <input aria-label="SPICE model name" readOnly={!!sim.model} maxLength={256} placeholder="Model name for multi-model files"
+                value={modelName} onChange={e => setModelName(e.target.value)}
+                onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); void selectModel(selected.id); } }} />
+              <button type="button" onClick={() => void selectModel(selected.id)}>Bind local model…</button>
+            </div>
+            <p>Choose a .MODEL file to copy numeric values into this placement.</p>
+          </>}
+        </div>}
         {selected && symbol?.simulation && <button type="button" onClick={() => void checkModel(selected.id)}>Check SPICE subcircuit…</button>}
         {selected && mapping && <>
           <h4>{mapping.name} · terminal order</h4>
@@ -335,7 +374,7 @@ export function PartsLibrary({ draft, parts, onClose, onPlace }: {
           <h3>{selected.detail.asset.data.name || selected.detail.library}</h3>
           <HttpLibrary id={selected.id} profile={selected.detail.asset.data} reveal={reveal} setBusy={setBusy} />
         </> : selected
-        ? <Inspector id={selected.id} style={style} setStyle={changeStyle} choices={choices} select={select} detail={selected.detail} unit={unit} setUnit={n => { setUnit(n); setInstance(undefined); }} open={id => void open(id)} load={() => void add(false,selected.id)} assign={key => void add(true,undefined,key)} />
+        ? <Inspector id={selected.id} style={style} setStyle={changeStyle} choices={choices} select={select} detail={selected.detail} unit={unit} setUnit={n => { setUnit(n); setInstance(undefined); setModel(undefined); }} open={id => void open(id)} load={() => void add(false,selected.id)} assign={key => void add(true,undefined,key)} />
         : <><h3>KiCad and TINA libraries</h3>
           <p>Open a TINA footprint library (.fpl) to inspect pads or compare them with a symbol.</p>
           <p>For KiCad, open a .kicad_sym or .kicad_mod file, a .kicad_symdir or .pretty folder, or a library table using the All files filter.</p><p>Open .kicad_dbl and .kicad_httplib profiles offline. You can connect after reviewing their settings.</p><p>Loaded parts stay available for this session.</p></>}</section>

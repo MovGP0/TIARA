@@ -10,6 +10,7 @@ use std::{
     path::{Path, PathBuf},
     sync::Mutex,
 };
+use tiara_circuit::spice_netlist::LocalModel;
 use tiara_parts::{Component, Footprint, LibrarySource};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize)]
@@ -702,6 +703,7 @@ pub fn place_library_part(
     style: Option<u16>,
     functions: Option<Vec<(String, u16)>>,
     package: Option<PackageTarget>,
+    model: Option<LocalModel>,
     at: tiara_circuit::schematic_document::Point,
 ) -> Result<super::Snapshot, String> {
     let mut entry = configured_placement(
@@ -710,6 +712,9 @@ pub fn place_library_part(
         style.unwrap_or(1),
         functions.as_deref().unwrap_or_default(),
     )?;
+    if let Some(choice) = model {
+        choice.bind(&mut entry.symbol)?;
+    }
     super::with_snapshot(&state, |editor| {
         if let Some(target) = package {
             if target.owner != editor.interactive_owner() {
@@ -721,13 +726,9 @@ pub fn place_library_part(
     })
 }
 
-#[tauri::command]
-pub async fn check_part_subcircuit(
-    store: tauri::State<'_, Store>,
-    id: usize,
-) -> Result<Option<simulation::Mapping>, String> {
+async fn pick_spice_file(title: &str) -> Result<Option<Vec<u8>>, String> {
     let Some(file) = rfd::AsyncFileDialog::new()
-        .set_title("Check the symbol against a SPICE subcircuit library")
+        .set_title(title)
         .add_filter(
             "SPICE model library",
             &["lib", "mod", "cir", "sub", "sp", "spi"],
@@ -737,13 +738,46 @@ pub async fn check_part_subcircuit(
     else {
         return Ok(None);
     };
-    let Asset::Symbol(component) = store.get()?.item(id)?.asset.clone() else {
-        return Err("Select a schematic symbol.".into());
-    };
     tauri::async_runtime::spawn_blocking(move || {
-        let bytes = super::library_files::read(file.path(), tiara_format_spice_library::MAX_BYTES)?;
-        simulation::check(&component, &bytes).map(Some)
+        super::library_files::read(file.path(), tiara_format_spice_library::MAX_BYTES).map(Some)
     })
     .await
     .map_err(|why| why.to_string())?
+}
+
+#[tauri::command]
+pub async fn select_part_model(
+    store: tauri::State<'_, Store>,
+    id: usize,
+    unit: u16,
+    style: u16,
+    name: String,
+) -> Result<Option<LocalModel>, String> {
+    let entry = configured_placement(store.get()?.item(id)?, unit, style, &[])?;
+    let Some(bytes) = pick_spice_file("Bind a local SPICE semiconductor model").await? else {
+        return Ok(None);
+    };
+    tauri::async_runtime::spawn_blocking(move || {
+        LocalModel::select(&entry.symbol, &bytes, &name).map(Some)
+    })
+    .await
+    .map_err(|why| why.to_string())?
+}
+
+#[tauri::command]
+pub async fn check_part_subcircuit(
+    store: tauri::State<'_, Store>,
+    id: usize,
+) -> Result<Option<simulation::Mapping>, String> {
+    let Asset::Symbol(component) = store.get()?.item(id)?.asset.clone() else {
+        return Err("Select a schematic symbol.".into());
+    };
+    let Some(bytes) =
+        pick_spice_file("Check the symbol against a SPICE subcircuit library").await?
+    else {
+        return Ok(None);
+    };
+    tauri::async_runtime::spawn_blocking(move || simulation::check(&component, &bytes).map(Some))
+        .await
+        .map_err(|why| why.to_string())?
 }

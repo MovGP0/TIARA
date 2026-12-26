@@ -608,7 +608,7 @@ export async function editDocument(edit: Edit): Promise<Snapshot>
 {
   if (edit.type === "optimizationTarget") { return requireNative("set_optimization_target", { id: edit.id }); }
   if (edit.type === "controlObject") { return requireNative("set_control_object", { id: edit.id }); }
-  if (edit.type === "placeLibraryPart") { return requireNative("place_library_part", { id: edit.id, unit: edit.unit, style: edit.style, functions: edit.functions, package: edit.package, at: edit.at }); }
+  if (edit.type === "placeLibraryPart") { return requireNative("place_library_part", { id: edit.id, unit: edit.unit, style: edit.style, functions: edit.functions, package: edit.package, model: edit.model, at: edit.at }); }
   if (edit.type === "placeModel") { return requireNative("place_model", { id: edit.id, at: edit.at }); }
   if (edit.type === "placeComponent") { return requireNative("place_component", { id: edit.id, at: edit.at }); }
   if (edit.type === "placePicture") { return requireNative("place_schematic_picture", { owner: edit.owner, id: edit.id, at: edit.at }); }
@@ -903,6 +903,8 @@ function requireNative<T>(command: string, args?: Record<string, unknown> | Uint
 }
 
 export const partsLibrary = {
+  selectModel: (id: number, unit: number, style: number, name: string) =>
+    requireNative<import("./parts/types").LocalModel | null>("select_part_model", { id, unit, style, name }),
   http: (id: number, action: import("./parts/types").HttpAction) =>
     requireNative<import("./parts/types").HttpView | null>("http_library", { id, action }),
   check: (id: number) => requireNative<{ name: string; terminals: [string, string][]; optionalTerminals: [string, string][]; defaults: string } | null>("check_part_subcircuit", { id }),

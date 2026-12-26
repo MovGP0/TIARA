@@ -31,6 +31,22 @@ impl<'a> Binding<'a> {
         else {
             return Err("Missing active library symbol".into());
         };
+        let physical: BTreeSet<_> = numbers.iter().map(String::as_str).collect();
+        let placed = part.pins.iter().map(|pin| pin.name.as_str()).chain(
+            crate::library_symbol::supplies(part)
+                .iter()
+                .map(|pin| pin.number.as_str()),
+        );
+        if physical.len() != numbers.len()
+            || placed.clone().count() != numbers.len()
+            || placed.collect::<BTreeSet<_>>() != physical
+        {
+            return Err("Placed pads disagree with symbol pin numbers".into());
+        }
+        Self::from_fields(fields, numbers)
+    }
+
+    fn from_fields(fields: &'a [(String, String)], numbers: &'a [String]) -> Result<Self, String> {
         let mut sim = BTreeMap::new();
         for (key, value) in fields {
             if key.starts_with("Spice_") && !value.is_empty() {
@@ -53,17 +69,6 @@ impl<'a> Binding<'a> {
             }
         }
         let physical: BTreeSet<_> = numbers.iter().map(String::as_str).collect();
-        let placed = part.pins.iter().map(|pin| pin.name.as_str()).chain(
-            crate::library_symbol::supplies(part)
-                .iter()
-                .map(|pin| pin.number.as_str()),
-        );
-        if physical.len() != numbers.len()
-            || placed.clone().count() != numbers.len()
-            || placed.collect::<BTreeSet<_>>() != physical
-        {
-            return Err("Placed pads disagree with symbol pin numbers".into());
-        }
         let pads = assignments(field("Sim.Pins"), &physical)?;
         if pads.is_empty() || pads.len() != numbers.len() {
             return Err("Sim.Pins must explicitly map every physical pad".into());
@@ -98,6 +103,7 @@ impl<'a> Binding<'a> {
 
 #[path = "spice_netlist_semiconductor.rs"]
 mod semiconductor;
+pub use semiconductor::LocalModel;
 
 fn node<'a>(
     part: &Part,

@@ -57,6 +57,18 @@ Each mapped semiconductor gets its own local `.MODEL` card. TIARA binds the mode
 
 Wire the fourth pad of a substrate symbol explicitly. TIARA checks all pads, including the [optional bipolar substrate](https://docs.kicad.org/doxygen/sim__model__ngspice__data__bjt_8cpp_source.html) when present. The three-pin **Simulation_SPICE** power MOSFETs specify `VDMOS`. That family is currently unsupported. Use **NMOS_Substrate** or **PMOS_Substrate** only when a four-terminal level-one MOSFET describes the circuit.
 
+### Bind a semiconductor from a local file
+
+In the Parts Library, select a symbol with one of the assignments above. Use **Bind local model…** to choose a file of standalone `.MODEL` declarations. TIARA uses the symbol’s `Sim.Name` when present. Otherwise, enter the model name for a file with several declarations or leave the name blank for a single declaration. Review **File parameters** before choosing **Place on draft**.
+
+The draft stores numeric values for that placement. It never follows `Sim.Library` or reopens the selected file. Repeated placements with the same tool reuse the selection. Opening the catalogue entry again starts with its original settings. To try the import with **Simulation_SPICE** → **D**, save this line as `example.lib`.
+
+```spice
+.model Example D (IS=2p N=1.5 RS=20)
+```
+
+The symbol’s `rs=50m` overrides the file’s `RS=20`. Its `cjo=10p` also stays in effect. SPICE file values use `M` for milli and `MEG` for mega. KiCad fields use `m` for milli and `M` for mega. TIARA rejects conflicting model families, unsupported levels, ambiguous names, includes and control statements.
+
 ## Changes by TIARA
 
 On 2026-12-23 TIARA packed the KiCad libraries with the upstream `tools/kicad_lib_pack.py` using the repository as input and its `sym-lib-table` for the table. TIARA made both tables portable, omitted the CERN database entry and made the CERN symbol libraries visible. The CERN symbol source comes from `SchLib`. The two trees keep separate namespaces so that identical part names can coexist.

@@ -1066,6 +1066,60 @@ test("KiCad polarity and clock marks survive preview and placement", async ({pag
   }
 });
 
+test("a local model is optional and belongs only to the chosen placement", async ({page}) =>
+{
+  await mockTauri(page, ({empty,analysis}) =>
+  {
+    let calls = 0;
+    const pins = ["K","A"].map((name,i) => ({
+      number:String(i+1), name, electrical:"passive", shape:"line", hidden:false, unit:1, style:1,
+      angle:i*180, position_nm:[i*5080000,0], length_nm:1270000, number_size_nm:900000, name_size_nm:900000,
+    }));
+    const rows = [{id:4,name:"Diode",library:"Local",kind:"symbol"}];
+    Object.assign(window, {isTauri:true, __TAURI_INTERNALS__:{ invoke:async (command:string,args:Record<string,unknown>={}) =>
+    {
+      if (command === "analysis_status") { return analysis; }
+      if (command === "library_snapshot") { return {installed:false,totalModels:0,categories:[],groups:[]}; }
+      if (command === "find_library_parts") { return {rows,total:1}; }
+      if (command === "library_part") {
+        const artwork = { show_names:true, show_numbers:true, name_offset_nm:200000, graphics:[] };
+        return {asset:{kind:"symbol",data:{name:"Diode",artwork,body_styles:["Standard"],fields:[],pins,
+          simulation:{device:"D",pins:"1=K 2=A",library:"unavailable.lib"}}},footprint_id:null,links:[]};
+      }
+      if (command === "select_part_model") {
+        if (args.name!=="Example" || args.unit!==1 || args.style!==1 || args.id!==4) { throw new Error("Wrong selection"); }
+        if (++calls===1) { return null; }
+        return {name:"Example",family:"D",values:{CJO:25e-12}};
+      }
+      if (command === "place_library_part") { Object.assign(window,{placement:args}); }
+      return structuredClone(empty);
+    }}});
+  },{empty:emptySnapshot,analysis:emptyAnalysis});
+  await page.goto("/");
+  await page.getByRole("button",{name:"Parts library",exact:true}).click();
+  const dialog = page.getByRole("dialog",{name:"Parts library"});
+  const part = dialog.getByRole("button",{name:/Diode.*Local/});
+  await part.click();
+  const name = dialog.getByLabel("SPICE model name");
+  const bind = dialog.getByText("Bind local model…");
+  await name.fill("Example");
+  await bind.click();
+  await expect(name).toHaveValue("Example");
+  await bind.click();
+  await expect(dialog.getByText("Selected model · Example (D)")).toBeVisible();
+  await dialog.getByText("Remove model").click();
+  await bind.click();
+  await part.click();
+  await expect(name).toHaveValue("");
+  await name.fill("Example");
+  await bind.click();
+  await dialog.getByText("Place on draft").click();
+  await page.locator(".schematic").click({position:{x:150,y:160}});
+  await expect.poll(() => page.evaluate(() => Reflect.get(window,"placement"))).toMatchObject({
+    id:4,model:{name:"Example",family:"D",values:{CJO:25e-12}},
+  });
+});
+
 test("database profile inspection stays offline and confirmation can be cancelled", async ({ page }) =>
 {
   await mockTauri(page, ({ empty, analysis }) =>

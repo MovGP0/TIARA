@@ -5578,6 +5578,7 @@ name = "tiara-format-spice-library"
 version = "0.1.0"
 dependencies = [
  "tiara-format-ports",
+ "tiara-format-spice",
 ]
 
 [[package]]

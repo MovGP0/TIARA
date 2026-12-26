@@ -336,7 +336,7 @@ fn token(text: &str) -> bool {
             .all(|c| c.is_ascii_alphanumeric() || matches!(c, b'_' | b'.' | b'+' | b'-'))
 }
 
-fn number(text: &str) -> Result<f64, String> {
+pub(super) fn number(text: &str) -> Result<f64, String> {
     // Embedded libraries use SPICE numeric literals, not the legacy editor's
     // special digit-infix notation. Render values as SI numbers on output.
     let numeric = text.trim_end_matches(|c: char| c.is_ascii_alphabetic());

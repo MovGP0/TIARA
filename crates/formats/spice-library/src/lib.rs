@@ -12,6 +12,7 @@ pub mod body;
 pub mod codec;
 pub use codec::index;
 pub mod mapper;
+pub mod models;
 pub mod selection;
 
 pub const FORMAT: Format = Format {

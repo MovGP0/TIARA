@@ -76,20 +76,28 @@ impl<'a> Binding<'a> {
         })
     }
 
-    fn ordered<const N: usize>(&self, terminals: [&str; N]) -> Result<[&'a str; N], String> {
-        if self.pads.len() != N {
-            return Err(format!("{} requires {N} terminals", self.device));
+    fn ordered(&self, terminals: &[&str]) -> Result<Vec<&'a str>, String> {
+        if self.pads.len() != terminals.len() {
+            return Err(format!(
+                "{} requires {} terminals",
+                self.device,
+                terminals.len()
+            ));
         }
-        let mut result = [""; N];
-        for (pad, terminal) in result.iter_mut().zip(terminals) {
-            *pad = self
-                .pads
-                .get(&terminal.to_ascii_lowercase())
-                .ok_or_else(|| format!("Missing Sim.Pins terminal {terminal}"))?;
-        }
-        Ok(result)
+        terminals
+            .iter()
+            .map(|name| {
+                self.pads
+                    .get(&name.to_ascii_lowercase())
+                    .copied()
+                    .ok_or_else(|| format!("Missing Sim.Pins terminal {name}"))
+            })
+            .collect()
     }
 }
+
+#[path = "spice_netlist_semiconductor.rs"]
+mod semiconductor;
 
 fn node<'a>(
     part: &Part,
@@ -116,7 +124,8 @@ fn node<'a>(
 
 struct Element<'a> {
     prefix: char,
-    pads: [&'a str; 2],
+    pads: Vec<&'a str>,
+    model: Option<(String, String)>,
     value: String,
 }
 
@@ -272,9 +281,9 @@ fn element(part: &Part) -> Result<Element<'_>, String> {
         "C" => 'C',
         "I" => 'I',
         "V" => 'V',
-        device => return Err(format!("Unsupported Sim.Device {device}")),
+        _ => return semiconductor::element(&binding, params, part.id.number()),
     };
-    let pads = binding.ordered(["+", "-"])?;
+    let pads = binding.ordered(&["+", "-"])?;
     let value = match prefix {
         'I' | 'V' => params.source(
             binding.kind,
@@ -302,6 +311,7 @@ fn element(part: &Part) -> Result<Element<'_>, String> {
         prefix,
         pads,
         value,
+        model: None,
     })
 }
 
@@ -312,24 +322,35 @@ pub(super) fn target(part: &Part, allowed: &[char]) -> Option<String> {
         .then(|| super::native::reference(part, prefix))
 }
 
+pub(super) struct Card {
+    pub line: String,
+    pub model: Option<(String, String)>,
+}
+
 pub(super) fn card(
     part: &Part,
     nets: &[Net],
     numbers: &BTreeMap<u32, String>,
     names: &mut BTreeSet<String>,
-) -> Result<String, String> {
+) -> Result<Card, String> {
     let Element {
         prefix,
-        pads: [positive, negative],
+        pads,
         value,
+        model,
     } = element(part)?;
-    let high = node(part, positive, nets, numbers)?;
-    let low = node(part, negative, nets, numbers)?;
+    let nodes = pads
+        .into_iter()
+        .map(|pad| node(part, pad, nets, numbers))
+        .collect::<Result<Vec<_>, _>>()?;
     let name = super::native::reference(part, prefix);
     if !names.insert(name.to_ascii_uppercase()) {
         return Err(format!("SPICE reference {name} is already in use"));
     }
-    Ok(format!("{name} {high} {low} {value}"))
+    Ok(Card {
+        line: format!("{name} {} {value}", nodes.join(" ")),
+        model,
+    })
 }
 
 #[cfg(test)]

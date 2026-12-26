@@ -139,6 +139,125 @@ fn invalid_waveforms_never_emit_partial_cards() {
 }
 
 #[test]
+fn terminal_order_and_model_scope() -> Result<(), String> {
+    for (device, kind, mapping, raw, pads, prefix, instance, declaration) in [
+        (
+            "D",
+            "",
+            "1=K 2=A",
+            "rs=50m cjo=10p temp=35",
+            "21",
+            'D',
+            " TEMP=3.5e1",
+            "D (CJO=1e-11 RS=5e-2)",
+        ),
+        (
+            "NPN",
+            "",
+            "1=B 2=E 3=C",
+            "bf=200 area=2",
+            "312",
+            'Q',
+            " AREA=2e0",
+            "NPN (BF=2e2)",
+        ),
+        (
+            "PNP",
+            "GUMMELPOON",
+            "1=<S> 2=B 3=C 4=E",
+            "",
+            "3241",
+            'Q',
+            "",
+            "PNP",
+        ),
+        (
+            "NJFET",
+            "SHICHMANHODGES",
+            "2=D 3=G 1=S",
+            "beta=2m vto=-2",
+            "231",
+            'J',
+            "",
+            "NJF (BETA=2e-3 VTO=-2e0)",
+        ),
+        (
+            "PJFET",
+            "SHICHMANHODGES",
+            "1=G 2=D 3=S",
+            "",
+            "213",
+            'J',
+            "",
+            "PJF",
+        ),
+        (
+            "NMOS",
+            "MOS1",
+            "2=D 1=G 4=S 3=B",
+            "kp=10u w=6u l=2u",
+            "2143",
+            'M',
+            " L=2e-6 W=6e-6",
+            "NMOS (LEVEL=1 KP=1e-5)",
+        ),
+        (
+            "PMOS",
+            "MOS1",
+            "3=D 2=G 1=S 4=B",
+            "vto=-2",
+            "3214",
+            'M',
+            "",
+            "PMOS (LEVEL=1 VTO=-2e0)",
+        ),
+    ] {
+        let physical = BTreeSet::from(["1", "2", "3", "4"]);
+        let binding = Binding {
+            device,
+            kind,
+            pads: assignments(mapping, &physical)?,
+            params: raw,
+        };
+        let element = semiconductor::element(
+            &binding,
+            Params(tiara_format_kicad_symbol::simulation::parameters(raw)?),
+            7,
+        )?;
+        assert_eq!(element.pads.concat(), pads);
+        assert_eq!(element.prefix, prefix);
+        assert_eq!(element.value, format!("TIARA_K7{instance}"));
+        assert_eq!(
+            element.model,
+            Some(("TIARA_K7".into(), format!(".MODEL TIARA_K7 {declaration}")))
+        );
+    }
+    Ok(())
+}
+
+#[test]
+fn failed_bindings_cannot_leave_declarations_or_substitute_a_model() {
+    for (device, kind, params) in [
+        ("D", "", "cjo=5p garbage=2"),
+        ("D", "", "rs=0.1\\n.include file"),
+        ("D", "", "rs=nan"),
+        ("D", "", "m=4"),
+        ("D", "", "is=1p IS=10p"),
+        ("D", "ZENER", ""),
+        ("NMOS", "VDMOS", ""),
+        ("PNP", "VBIC", ""),
+    ] {
+        let mut sheet = fixture(device, kind, "A=K B=A", params, false);
+        sheet.draw_wire(Point::new(2, 1), Point::new(2, 5), WireKind::Wire);
+        let deck = of(sheet.document(), "bad model");
+        assert!(
+            !deck.wanting.is_empty() && deck.lines.is_empty(),
+            "{device} {kind} {params}"
+        );
+    }
+}
+
+#[test]
 fn a_bus_is_not_a_scalar_connection() {
     let mut sheet = fixture("R", "", "A=+ B=-", "", false);
     sheet.draw_wire(Point::new(2, 1), Point::new(2, 5), WireKind::Bus);
@@ -152,7 +271,7 @@ fn explicit_map_is_independent_of_drawing_order() -> Result<(), String> {
     let doc = sheet.document();
     let part = &doc.parts()[0];
     let binding = Binding::read(part)?;
-    assert_eq!(binding.ordered(["+", "-"])?, ["B", "A"]);
+    assert_eq!(binding.ordered(&["+", "-"])?, ["B", "A"]);
     assert_eq!(
         (binding.device, binding.kind, binding.params),
         ("V", "DC", "dc=5")
@@ -178,7 +297,7 @@ fn reject_ambiguous_incomplete_or_unknown_pads() {
         let sheet = fixture("I", "DC", map, "", false);
         assert!(
             Binding::read(&sheet.document().parts()[0])
-                .and_then(|b| b.ordered(["+", "-"]))
+                .and_then(|b| b.ordered(&["+", "-"]))
                 .is_err(),
             "{map}"
         );

@@ -55,6 +55,7 @@ pub(super) struct Models {
     libraries: BTreeMap<PathBuf, Library>,
     used_libraries: BTreeMap<PathBuf, String>,
     model_origins: BTreeMap<String, PathBuf>,
+    inline: BTreeMap<String, String>,
 }
 
 impl Models {
@@ -74,6 +75,7 @@ impl Models {
             libraries: BTreeMap::new(),
             used_libraries: BTreeMap::new(),
             model_origins: BTreeMap::new(),
+            inline: BTreeMap::new(),
         }
     }
 
@@ -95,7 +97,21 @@ impl Models {
             identity.symbol,
             crate::device_catalogue::Symbol::Library { .. }
         ) {
-            return super::library::card(part, nets, numbers, names).map_err(|why| fail(&why));
+            let card =
+                super::library::card(part, nets, numbers, names).map_err(|why| fail(&why))?;
+            if let Some((name, declaration)) = card.model {
+                let key = name.to_ascii_lowercase();
+                if self.inline.contains_key(&key)
+                    || self
+                        .used_libraries
+                        .keys()
+                        .any(|lib| self.libraries[lib].declarations.contains_key(&key))
+                {
+                    return Err(fail(&format!("Duplicate SPICE model {name}")));
+                }
+                self.inline.insert(key, declaration);
+            }
+            return Ok(card.line);
         }
         let (library, declaration) = self.resolve(identity).map_err(|why| fail(&why))?;
         let (designator, terminals) = match (identity.kind, declaration) {
@@ -188,6 +204,13 @@ impl Models {
 
     fn add_library(&mut self, library: &Path, model: &str) -> Result<(), String> {
         let key = model.to_ascii_lowercase();
+        if let Some(name) = self
+            .inline
+            .keys()
+            .find(|k| self.libraries[library].declarations.contains_key(*k))
+        {
+            return Err(format!("Duplicate SPICE model {name}"));
+        }
         if !self.used_libraries.contains_key(library)
             && let Some((name, _)) = self.model_origins.iter().find(|(name, original)| {
                 *original != library && self.libraries[library].declarations.contains_key(*name)
@@ -212,6 +235,7 @@ impl Models {
     }
 
     pub(super) fn prepend_includes(self, lines: &mut Vec<String>) -> CatalogueBindings {
+        lines.extend(self.inline.into_values());
         if self.used_libraries.is_empty() {
             return CatalogueBindings::default();
         }

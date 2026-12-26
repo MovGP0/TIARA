@@ -4,12 +4,12 @@ import { readingText } from "./controls/units";
 const volts = (value: number) => readingText(value, "V");
 const time = (ps: number) => readingText(ps * 1e-12, "s");
 
-function Spectrogram({ capture }: { capture: SignalCapture })
+function Spectrogram({ capture, firstHz }: { capture: SignalCapture; firstHz: number })
 {
   const rows = capture.spectrogram;
   const count = rows[0].rmsVolts.length;
   const peak = Math.max(...rows.flatMap(row => row.rmsVolts));
-  const top = capture.binHz * (count - 1);
+  const top = firstHz + capture.binHz * (count - 1);
   function paint(value: number)
   {
     if (!value || !peak) { return "#102330"; }
@@ -17,13 +17,13 @@ function Spectrogram({ capture }: { capture: SignalCapture })
     return "hsl(" + (205 - intensity * 160) + " 85% " + (12 + 48 * intensity) + "%)";
   }
   return <>
-    <div className="receiver-row"><b>Spectrogram</b><span>0 to {readingText(top, "Hz")}</span>
+    <div className="receiver-row"><b>Spectrogram</b><span>{readingText(firstHz, "Hz")} to {readingText(top, "Hz")}</span>
       <span>{readingText(capture.binHz, "Hz")}/bin</span></div>
     <svg role="img" aria-label="RMS voltage by frequency, earliest time at top"
       width="100%" height="124" viewBox={"0 0 " + count + " " + rows.length} preserveAspectRatio="none" shapeRendering="crispEdges">
       {rows.map(({ atPs, rmsVolts }, i) => <g key={i}>
         {rmsVolts.map((value, j) => <rect key={j} x={j} y={i} width={1} height={1} fill={paint(value)}>
-          <title>{time(atPs)} · {readingText(capture.binHz * j, "Hz")} · {volts(value)} RMS</title>
+          <title>{time(atPs)} · {readingText(firstHz + capture.binHz * j, "Hz")} · {volts(value)} RMS</title>
         </rect>)}
       </g>)}
     </svg>
@@ -34,15 +34,14 @@ function Spectrogram({ capture }: { capture: SignalCapture })
   </>;
 }
 
-export function SignalPlot({ capture }: { capture?: SignalCapture | null })
+export function TimeRecord({ capture }: { capture: SignalCapture })
 {
-  if (!capture) { return <div className="receiver-screen"><div className="receiver-grid" />Awaiting capture</div>; }
   const { startPs, stepPs, volts: samples, minVolts, maxVolts, triggerPs } = capture;
   const span = (samples.length - 1) * stepPs;
   const scale = Math.max(Math.abs(minVolts), Math.abs(maxVolts)) || 1;
   const points = samples.map((v, i) => i * 1000 / (samples.length - 1) + "," + (200 - 180 * (v / scale))).join(" ");
   const triggerX = triggerPs === null ? null : 1000 * (triggerPs - startPs) / span;
-  return <div className="receiver-screen">
+  return <>
     <div className="receiver-row">
       <b>Time trace</b><span>Min {volts(minVolts)}</span><span>Max {volts(maxVolts)}</span>
       <span>Mean {volts(capture.meanVolts)}</span>
@@ -56,6 +55,14 @@ export function SignalPlot({ capture }: { capture?: SignalCapture | null })
     <div className="receiver-row"><span>{time(startPs)}</span>
       <b>{triggerPs === null ? "Auto" : "Trigger " + time(triggerPs)}</b>
       <span>{time(startPs + span)}</span></div>
-    <Spectrogram capture={capture} />
+  </>;
+}
+
+export function SignalPlot({ capture, firstHz = 0 }: { capture?: SignalCapture | null; firstHz?: number })
+{
+  if (!capture) { return <div className="receiver-screen"><div className="receiver-grid" />Awaiting capture</div>; }
+  return <div className="receiver-screen sa-time">
+    <TimeRecord capture={capture} />
+    <Spectrogram capture={capture} firstHz={firstHz} />
   </div>;
 }

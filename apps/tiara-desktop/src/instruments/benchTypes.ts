@@ -18,9 +18,11 @@ export interface Panels
 export type BenchDevice = keyof Panels;
 export type Snapshot = Panels[BenchDevice];
 export type BenchKey = "run" | "stop" | "single" | "reset" | "sync" | "calibrate" | "sweep" | "clear"
+  | { inspect: import("./signalTypes").SignalInspect }
   | { trigger: { source: "manual" | "external"; seconds: number } }
   | "storeReference" | { normalize: boolean } | { selectPair: number } | { limits: PeakLimits } | { search: "left" | "right" | "next" }
   | { mask: SpectrumMask } | "clearStatistics" | { measure: SpectrumMeasure }
+  | { zeroSpan: import("./spectrumTypes").ZeroSpan | null }
   | { output: boolean } | { pause: boolean };
 export type BenchControl = BenchKey | { settings: Snapshot["settings"] };
 

@@ -1,15 +1,19 @@
 //! Time record and spectrogram inspired by the [RSA5000](https://www.rigol.com/intl/products/spectrum-analyzer/RSA5000.html).
 //!
 //! Acquire a uniform voltage window on the shared simulation clock. Every
-//! spectrogram row is an RMS Fourier transform of a rectangular window
+//! spectrogram row is a gain-corrected RMS Fourier transform of a window
 //! centered at the indicated time, with 50 percent overlap.
 
 use serde::{Deserialize, Serialize};
 use std::fmt::Write as _;
-use tiara_simulation::{
-    fourier::transform,
-    instrument::{Connection, Frame, LAST_TICK, Port, Sample, picoseconds},
-};
+use tiara_simulation::instrument::{Connection, Frame, LAST_TICK, Port, Sample, picoseconds};
+mod inspection;
+mod mask;
+mod spectrum;
+pub use inspection::{Inspect, Inspection, Power};
+pub use mask::{Criterion, Mask};
+use spectrum::Plan;
+pub use spectrum::{Band, Window};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -17,6 +21,7 @@ pub enum Trigger {
     Auto,
     Rising,
     Falling,
+    Mask,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
@@ -28,6 +33,19 @@ pub struct Settings {
     pub trigger: Trigger,
     pub level_volts: f64,
     pub pretrigger_percent: f64,
+    #[serde(default)]
+    pub window: Window,
+    pub center_hz: Option<f64>,
+    pub span_hz: Option<f64>,
+    pub rbw: Option<u8>,
+    pub persistence_seconds: Option<f64>,
+    pub mask: Option<Mask>,
+    #[serde(default = "reference_ohms")]
+    pub impedance_ohms: f64,
+}
+
+const fn reference_ohms() -> f64 {
+    50.0
 }
 
 impl Default for Settings {
@@ -39,6 +57,13 @@ impl Default for Settings {
             trigger: Trigger::Auto,
             level_volts: 0.0,
             pretrigger_percent: 25.0,
+            window: Window::Rectangular,
+            center_hz: None,
+            span_hz: None,
+            rbw: None,
+            persistence_seconds: None,
+            mask: None,
+            impedance_ohms: reference_ohms(),
         }
     }
 }
@@ -47,6 +72,10 @@ impl Settings {
     /// # Errors
     /// Requires a representable clock and a radix-two FFT that fits the record.
     pub fn validate(&self) -> Result<(), String> {
+        self.plan().map(|_| ())
+    }
+
+    fn plan(&self) -> Result<Plan, String> {
         if !(1.0..=1e12).contains(&self.sample_rate_hz)
             || !(32..=1024).contains(&self.samples)
             || !(16..=self.samples).contains(&self.fft_size)
@@ -56,7 +85,23 @@ impl Settings {
         {
             return Err("Invalid signal acquisition, FFT size or trigger".into());
         }
-        Ok(())
+        if self
+            .persistence_seconds
+            .is_some_and(|s| !s.is_finite() || s <= 0.0)
+        {
+            return Err("Persistence must be positive or infinite.".into());
+        }
+        if !self.impedance_ohms.is_finite() || self.impedance_ohms <= 0.0 {
+            return Err("The reference impedance must be positive and finite.".into());
+        }
+        let plan = Plan::new(self)?;
+        if self.trigger == Trigger::Mask {
+            self.mask
+                .as_ref()
+                .ok_or("Define a frequency mask.")?
+                .validate(plan.band)?;
+        }
+        Ok(plan)
     }
 
     /// # Errors
@@ -73,18 +118,19 @@ impl Settings {
             .collect())
     }
 
-    fn trigger_index(self) -> usize {
+    fn trigger_index(&self) -> usize {
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
         let index =
             (f64::from(self.samples - 1) * self.pretrigger_percent / 100.0).round() as usize;
         index
     }
 
-    fn triggered(self, before: f64, after: f64) -> bool {
+    fn triggered(&self, before: f64, after: f64) -> bool {
         match self.trigger {
             Trigger::Auto => true,
             Trigger::Rising => before < self.level_volts && after >= self.level_volts,
             Trigger::Falling => before > self.level_volts && after <= self.level_volts,
+            Trigger::Mask => false,
         }
     }
 }
@@ -94,6 +140,9 @@ impl Settings {
 pub struct Row {
     pub at_ps: u64,
     pub rms_volts: Vec<f64>,
+    /// Full-band RMS before the FFT taper, including DC.
+    pub window_rms_volts: f64,
+    pub duration_ps: u64,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -112,20 +161,15 @@ pub struct Capture {
 }
 
 impl Capture {
-    fn new(settings: Settings, start_ps: u64, step_ps: u64, volts: &[f64]) -> Result<Self, String> {
+    fn new(settings: &Settings, plan: &Plan, start_ps: u64, volts: &[f64]) -> Result<Self, String> {
         let mut spectrogram = Vec::new();
-        let size = settings.fft_size as usize;
-        #[allow(clippy::cast_precision_loss)]
-        let duration = f64::from(settings.fft_size) * step_ps as f64 / 1e12;
+        let size = plan.band.fft_size as usize;
+        let step_ps = plan.step;
         for (offset, block) in volts.windows(size).enumerate().step_by(size / 2) {
-            let spectrum = transform(block, 0.0, duration, false)?;
             let at_ps = start_ps + (offset + size / 2) as u64 * step_ps;
-            spectrogram.push(Row {
-                at_ps,
-                rms_volts: spectrum.harmonics.into_iter().map(|h| h.rms).collect(),
-            });
+            spectrogram.push(plan.row(block, at_ps)?);
         }
-        let count = f64::from(settings.samples);
+        let count = f64::from(u32::try_from(volts.len()).map_err(|why| why.to_string())?);
         let min_volts = volts.iter().copied().fold(f64::INFINITY, f64::min);
         let max_volts = volts.iter().copied().fold(f64::NEG_INFINITY, f64::max);
         let mean_volts = volts.iter().map(|v| v / count).sum::<f64>();
@@ -135,8 +179,13 @@ impl Capture {
         if !mean_volts.is_finite() || !rms_volts.is_finite() {
             return Err("Signal measurements exceed numerical limits".into());
         }
-        let trigger_ps = (settings.trigger != Trigger::Auto)
-            .then(|| start_ps + settings.trigger_index() as u64 * step_ps);
+        let trigger_ps = match settings.trigger {
+            Trigger::Auto => None,
+            Trigger::Mask => Some(start_ps + (size / 2) as u64 * step_ps),
+            Trigger::Rising | Trigger::Falling => {
+                Some(start_ps + settings.trigger_index() as u64 * step_ps)
+            }
+        };
         Ok(Self {
             start_ps,
             step_ps,
@@ -146,7 +195,7 @@ impl Capture {
             max_volts,
             mean_volts,
             rms_volts,
-            bin_hz: duration.recip(),
+            bin_hz: plan.band.bin_hz,
             spectrogram,
         })
     }
@@ -159,6 +208,9 @@ pub struct Analyzer {
     history: Vec<f64>,
     last_ps: Option<u64>,
     capture: Option<Capture>,
+    memory: inspection::Memory,
+    scanner: mask::Scanner,
+    band: Band,
 }
 
 impl Analyzer {
@@ -168,9 +220,13 @@ impl Analyzer {
         if !matches!(connection.port(), Port::Terminals(_)) {
             return Err("Signal analyzer needs HI and LO terminals".into());
         }
+        let settings = Settings::default();
         Ok(Self {
             connection,
-            settings: Settings::default(),
+            settings,
+            band: settings.plan()?.band,
+            memory: inspection::Memory::default(),
+            scanner: mask::Scanner::default(),
             history: Vec::new(),
             last_ps: None,
             capture: None,
@@ -190,10 +246,39 @@ impl Analyzer {
         self.capture.as_ref()
     }
 
-    pub fn reset(&mut self) {
+    #[must_use]
+    pub const fn band(&self) -> Band {
+        self.band
+    }
+
+    #[must_use]
+    pub fn inspection(&self) -> Inspection {
+        self.memory.snapshot(
+            self.settings.persistence_seconds,
+            self.settings.impedance_ohms,
+        )
+    }
+
+    /// # Errors
+    /// Rejects missing or expired traces and markers outside the span.
+    pub fn inspect(&mut self, command: Inspect) -> Result<(), String> {
+        self.memory.inspect(command)
+    }
+
+    pub fn clear_density(&mut self) {
+        self.memory.clear_density();
+    }
+
+    pub fn arm(&mut self) {
         self.history.clear();
-        self.last_ps = None;
+        self.scanner = mask::Scanner::default();
         self.capture = None;
+    }
+
+    pub fn reset(&mut self) {
+        self.arm();
+        self.last_ps = None;
+        self.memory = inspection::Memory::default();
     }
 
     /// # Errors
@@ -210,11 +295,24 @@ impl Analyzer {
     /// # Errors
     /// Invalid acquisition controls leave previous records intact.
     pub fn configure(&mut self, settings: Settings) -> Result<(), String> {
-        settings.validate()?;
+        let plan = settings.plan()?;
         if self.settings != settings {
+            if settings
+                == (Settings {
+                    persistence_seconds: settings.persistence_seconds,
+                    impedance_ohms: settings.impedance_ohms,
+                    ..self.settings
+                })
+            {
+                if self.settings.persistence_seconds != settings.persistence_seconds {
+                    self.clear_density();
+                }
+            } else {
+                self.arm();
+                self.memory = inspection::Memory::default();
+            }
             self.settings = settings;
-            self.history.clear();
-            self.capture = None;
+            self.band = plan.band;
         }
         Ok(())
     }
@@ -226,7 +324,8 @@ impl Analyzer {
     /// Requires new frames at the programmed rate with a voltage on this channel.
     pub fn update(&mut self, frames: &[Frame]) -> Result<(), String> {
         let first = frames.first().ok_or("Missing signal samples")?.at_ps();
-        let step = picoseconds(self.settings.sample_rate_hz.recip())?;
+        let plan = self.settings.plan()?;
+        let step = plan.step;
         if self.last_ps.is_some_and(|last| last >= first)
             || frames
                 .windows(2)
@@ -234,7 +333,8 @@ impl Analyzer {
         {
             return Err("Signal samples must advance at the selected rate".into());
         }
-        let mut data = if self.last_ps.is_some_and(|last| last + step == first) {
+        let contiguous = self.last_ps.is_some_and(|last| last + step == first);
+        let mut data = if contiguous {
             self.history.clone()
         } else {
             Vec::new()
@@ -248,6 +348,24 @@ impl Analyzer {
         }
         let n = self.settings.samples as usize;
         let last = frames[frames.len() - 1].at_ps();
+        if self.settings.trigger == Trigger::Mask {
+            let mask = self
+                .settings
+                .mask
+                .as_ref()
+                .ok_or("Define a frequency mask.")?;
+            let mut scanner = if contiguous {
+                self.scanner.clone()
+            } else {
+                mask::Scanner::default()
+            };
+            if let Some((start, block)) = scanner.scan(&plan, mask, first, &data)? {
+                self.publish(Capture::new(&self.settings, &plan, start, &block)?);
+            }
+            self.scanner = scanner;
+            self.last_ps = Some(last);
+            return Ok(());
+        }
         if data.len() >= n {
             let before = self.settings.trigger_index();
             let start = if self.settings.trigger == Trigger::Auto {
@@ -260,10 +378,10 @@ impl Analyzer {
             };
             if let Some(i) = start {
                 let start_ps = last - (data.len() - 1 - i) as u64 * step;
-                self.capture = Some(Capture::new(
-                    self.settings,
+                self.publish(Capture::new(
+                    &self.settings,
+                    &plan,
                     start_ps,
-                    step,
                     &data[i..i + n],
                 )?);
             }
@@ -274,6 +392,13 @@ impl Analyzer {
         self.history = data;
         self.last_ps = Some(last);
         Ok(())
+    }
+
+    fn publish(&mut self, capture: Capture) {
+        for row in &capture.spectrogram {
+            self.memory.push(row, self.settings.persistence_seconds);
+        }
+        self.capture = Some(capture);
     }
 
     /// # Errors

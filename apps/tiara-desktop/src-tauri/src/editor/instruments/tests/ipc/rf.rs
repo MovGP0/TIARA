@@ -5,6 +5,9 @@ use tiara_instrument_network_analyzer::Settings as Network;
 use tiara_instrument_rf_generator::Settings;
 use tiara_instrument_xy_recorder::{Axis, Settings as Xy};
 
+mod signal;
+mod traces;
+
 #[test]
 fn ipc_xy_records_reversed_terminals_pauses_and_restarts_in_time_mode() -> Result<(), String> {
     let (client, start, input, _) = fixture(false)?;

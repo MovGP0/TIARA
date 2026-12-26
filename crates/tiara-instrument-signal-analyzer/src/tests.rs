@@ -1,4 +1,5 @@
 use super::*;
+mod receiver;
 use std::f64::consts::TAU;
 use tiara_simulation::instrument::{ChannelId, CircuitId, Clock, InstrumentId};
 

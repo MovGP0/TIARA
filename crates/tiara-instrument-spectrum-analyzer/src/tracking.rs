@@ -93,8 +93,7 @@ impl Analyzer {
     }
 
     fn tracking_trace(&self) -> Result<&Trace, String> {
-        self.trace
-            .as_ref()
+        self.trace()
             .filter(|_| self.settings.tracking)
             .ok_or_else(|| "Acquire a tracking sweep first".into())
     }
@@ -128,7 +127,10 @@ impl Analyzer {
     /// # Errors
     /// Requires one finite reference level at each measured frequency.
     pub fn normalized_trace(&self) -> Result<Trace, String> {
-        let trace = self.tracking_trace()?;
+        self.normalize_trace(self.tracking_trace()?)
+    }
+
+    pub(super) fn normalize_trace(&self, trace: &Trace) -> Result<Trace, String> {
         let reference = self
             .reference
             .as_ref()

@@ -7,6 +7,8 @@ import { useBench } from "./useBench";
 import type { Bin, Spectrum, SpectrumSettings } from "./spectrumTypes";
 import { SpectrumLimits } from "./SpectrumLimits";
 import { MeasurementBands, MeasurementControls, MeasurementReading } from "./SpectrumMeasurements";
+import { TraceControls, TraceLegend, traceLayers } from "./SpectrumTraces";
+import { EnvelopePanel, zeroSpanDefaults } from "./SpectrumEnvelope";
 import "./receiver.css";
 
 const hz = (frequency: number) => readingText(frequency, "Hz");
@@ -21,22 +23,24 @@ function SpectrumPlot({ panel, settings, unit }: { panel?: Spectrum; settings: S
   const testing = panel?.mask?.upper.enabled || panel?.mask?.lower.enabled;
   const { referenceDbm, markersHz } = settings;
   const bins = trace?.bins ?? [];
-  const start = bins[0]?.frequencyHz ?? settings.startHz;
-  const stop = bins.at(-1)?.frequencyHz ?? settings.stopHz;
+  const layers = traceLayers(panel);
+  const grid = layers.find(layer => layer.trace)?.trace;
+  const start = grid?.bins[0]?.frequencyHz ?? settings.startHz;
+  const stop = grid?.bins.at(-1)?.frequencyHz ?? settings.stopHz;
   const x = (bin: Bin) => (bin.frequencyHz - start) * 1000 / (stop - start || 1);
   const y = (bin: Bin) => bin.dbm === null ? 400 : Math.min(400, Math.max(0, 4 * (referenceDbm - bin.dbm)));
-  const points = bins.map(bin => x(bin) + "," + y(bin)).join(" ");
   // Moving the markers on a frozen trace must not advance the clock.
   const markers = bins.length ? markersHz.map(target => bins.reduce((a, b) =>
     Math.abs(b.frequencyHz - target) < Math.abs(a.frequencyHz - target) ? b : a)) : [];
   const [a, b] = markers;
   return <div className="receiver-screen">
     <div className="receiver-row"><b>Ref {referenceDbm} {unit}</b><span>10 dB/div</span>
-      <span>{trace ? "Resolution " + hz(trace.resolutionHz) : "Awaiting sweep"}</span></div>
-    <div className="receiver-grid" role="img" aria-label={trace ? "Peak " + describe(trace.peak, unit) : "No spectrum"}>
+      <span>{grid ? "Resolution " + hz(grid.resolutionHz) : "Awaiting sweep"}</span></div>
+    <div className="receiver-grid" role="img" aria-label={grid ? "Peak " + describe(grid.peak, unit) : "No spectrum"}>
       <svg viewBox="0 0 1000 400" preserveAspectRatio="none" aria-hidden="true">
-        {panel && trace && <MeasurementBands panel={panel} start={start} stop={stop} />}
-        <polyline points={points} />
+        {panel && grid && <MeasurementBands panel={panel} start={start} stop={stop} />}
+        {layers.map(({ trace: layer, name, color }) => layer && <polyline key={name} data-trace={name}
+          points={layer.bins.map(bin => x(bin) + "," + y(bin)).join(" ")} style={{ stroke: color }} />)}
         {markers.map((point, i) => <line key={i} x1={x(point)} x2={x(point)} y1={0} y2={400} />)}
       </svg>
       {markers.map((point, i) => <i key={i} style={{ left: x(point) / 10 + "%", top: y(point) / 4 + "%" }}>{i + 1}</i>)}
@@ -52,6 +56,7 @@ function SpectrumPlot({ panel, settings, unit }: { panel?: Spectrum; settings: S
       <div>Pair {panel?.pair ?? 1} · {panel?.limits?.nDb ?? -3} dB BW {bandwidth
         ? hz(bandwidth.widthHz) + " (" + hz(bandwidth.leftHz) + " – " + hz(bandwidth.rightHz) + ")" : "—"}</div>
     </>}
+    {panel && <TraceLegend panel={panel} unit={unit} />}
     {panel && <MeasurementReading panel={panel} />}
   </div>;
 }
@@ -66,6 +71,7 @@ function Receiver({ sheet, prefs }: PanelProps<"spectrum">)
   const ready = channels.some(c => c.number === 1) && (!tracking || channels.length === 2);
   const trace = panel?.trace;
   const marker = (i: number, value: number) => change({ markersHz: i === 0 ? [value, markersHz[1]] : [markersHz[0], value] });
+  const envelope = panel?.envelope;
   const enable = !!panel && ready;
   const level = settings.trackingDbm + (settings.trackingOffsetDb ?? 0);
   const range = settings.powerRangeDb ?? 0;
@@ -74,18 +80,21 @@ function Receiver({ sheet, prefs }: PanelProps<"spectrum">)
   return <>
     <div className="bench-keys vi-summary">
       <Indicator state={!ready ? "disconnected" : running ? "live" : "stopped"}
-        detail={trace ? describe(trace.peak, unit) : hz(stopHz - startHz)} />
+        detail={envelope ? "Zero span · " + hz(envelope.settings.centerHz) : trace ? describe(trace.peak, unit) : hz(stopHz - startHz)} />
       <PanelKey disabled={!enable && !running} onPress={() => send(running ? "stop" : "run")}>{running ? "Stop" : "Run"}</PanelKey>
       <PanelKey disabled={!enable} onPress={() => send("single")}>Single</PanelKey>
       <PanelKey disabled={!panel} onPress={() => send("reset")}>Clear</PanelKey>
-      <PanelKey disabled={!trace || trace.peak.dbm === null} onPress={() =>
+      <PanelKey disabled={!panel || tracking} pressed={!!envelope} onPress={() =>
+        send({ zeroSpan: envelope ? null : zeroSpanDefaults(settings) })}>Zero span</PanelKey>
+      {!envelope && <PanelKey disabled={!trace || trace.peak.dbm === null} onPress={() =>
       {
         if (trace) { void marker(0, trace.peak.frequencyHz); select("Markers"); }
-      }}>Peak → 1</PanelKey>
+      }}>Peak → 1</PanelKey>}
     </div>
     {error && <span role="alert">{error}</span>}
     {view.state === "error" && <PanelKey onPress={retry}>Retry</PanelKey>}
-    <div className="receiver">
+    {envelope ? <EnvelopePanel envelope={envelope} settings={settings} running={running}
+      apply={zeroSpan => send({ zeroSpan })} change={change} /> : <div className="receiver">
       <SpectrumPlot settings={settings} panel={panel} unit={unit} />
       <fieldset className="receiver-bank" disabled={!panel}>
         <div className="bench-pair">
@@ -114,14 +123,13 @@ function Receiver({ sheet, prefs }: PanelProps<"spectrum">)
             value={settings.impedanceOhms} onChange={impedanceOhms => change({ impedanceOhms })} />
         </>}
         {tab === "Trace" && <>
+          <TraceControls settings={settings} change={change} />
           <label>Detector<select value={settings.detector}
             onChange={event => change({ detector: event.target.value as SpectrumSettings["detector"] })}>
             <option value="sample">Sample</option><option value="peak">Peak</option>
             <option value="negativePeak">Negative peak</option><option value="normal">Normal</option>
             <option value="voltageAverage">Voltage average</option><option value="rms">RMS</option>
           </select></label>
-          <PanelKey pressed={settings.trace === "maxHold"}
-            onPress={() => change({ trace: settings.trace === "maxHold" ? "live" : "maxHold" })}>Max hold</PanelKey>
           <Dial label="RBW" unit="Hz" min={1} max={1e8} logarithmic coarse={2} fine={1.01}
             value={rbwHz} onChange={rbwHz => change({ rbwHz })} />
           <Dial label="VBW" unit="Hz" min={1} max={1e8} logarithmic coarse={2} fine={1.01}
@@ -147,10 +155,10 @@ function Receiver({ sheet, prefs }: PanelProps<"spectrum">)
             value={limits.threshold} onChange={threshold => send({ limits: { ...limits, threshold } })} />
         </>}
       </fieldset>
-    </div>
+    </div>}
     <div className="bench-fields">
       {port(0, "RF input")}
-      <PanelKey disabled={!panel} pressed={tracking} onPress={() => change({ tracking: !tracking })}>Tracking generator</PanelKey>
+      {!envelope && <PanelKey disabled={!panel} pressed={tracking} onPress={() => change({ tracking: !tracking })}>Tracking generator</PanelKey>}
     </div>
     {tracking && <div className="bench-fields">
       {port(1, "Tracking output")}
@@ -169,7 +177,7 @@ function Receiver({ sheet, prefs }: PanelProps<"spectrum">)
       <output>TG readout {db(level)}{settings.powerSweep && " → " + db(level + range)} dBm</output>
       <small>Offset changes the readout only. Applied power must stay between −20 and 0 dBm.</small>
     </div>}
-    <small>Tracking requires a positive start frequency and all other outputs off.</small>
+    {!envelope && <small>Tracking requires a positive start frequency and all other outputs off.</small>}
   </>;
 }
 

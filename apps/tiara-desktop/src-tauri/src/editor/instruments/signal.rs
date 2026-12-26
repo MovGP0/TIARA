@@ -3,7 +3,9 @@ use super::{
     analysis::{Job, Mode, Update},
 };
 use serde::{Deserialize, Serialize};
-use tiara_instrument_signal_analyzer::{Analyzer, Capture, Settings};
+use tiara_instrument_signal_analyzer::{
+    Analyzer, Band, Capture, Inspect, Inspection, Settings, Trigger,
+};
 use tiara_simulation::instrument::Port;
 
 #[derive(Clone, Copy, Deserialize)]
@@ -14,6 +16,8 @@ pub enum Control {
     Stop,
     Single,
     Reset,
+    Inspect(Inspect),
+    Clear,
 }
 
 #[derive(Clone, Debug)]
@@ -27,6 +31,8 @@ pub(super) struct Panel {
     settings: Settings,
     mode: Mode,
     capture: Option<Capture>,
+    band: Band,
+    inspection: Inspection,
 }
 
 impl From<&DeviceState> for Panel {
@@ -35,6 +41,8 @@ impl From<&DeviceState> for Panel {
             settings: device.analyzer.settings(),
             mode: device.mode,
             capture: device.analyzer.capture().cloned(),
+            band: device.analyzer.band(),
+            inspection: device.analyzer.inspection(),
         }
     }
 }
@@ -89,11 +97,21 @@ impl Editor {
             .and_then(|d| d.signal.as_deref_mut())
             .ok_or("Unknown signal analyzer")?;
         match control {
-            Control::Settings(settings) => panel.analyzer.configure(settings)?,
+            Control::Settings(settings) => {
+                panel.analyzer.configure(settings)?;
+                if settings.trigger == Trigger::Mask {
+                    panel.mode = Mode::Stop;
+                }
+            }
+            Control::Inspect(command) => panel.analyzer.inspect(command)?,
+            Control::Clear => panel.analyzer.clear_density(),
+            Control::Run if panel.analyzer.settings().trigger == Trigger::Mask => {
+                return Err("Use Single to arm a frequency mask.".into());
+            }
             Control::Run => panel.mode = Mode::Run,
             Control::Single => {
                 panel.mode = Mode::Single;
-                panel.analyzer.reset();
+                panel.analyzer.arm();
             }
             Control::Stop => panel.mode = Mode::Stop,
             Control::Reset => {

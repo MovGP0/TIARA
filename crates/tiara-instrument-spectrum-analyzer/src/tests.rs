@@ -4,6 +4,8 @@ use tiara_circuit::spice_netlist::Netlist;
 use tiara_simulation::instrument::{ChannelId, CircuitId, Clock, InstrumentId};
 
 mod measurement;
+mod traces;
+mod zero_span;
 
 const CIRCUIT: CircuitId = CircuitId(4);
 fn port(instance: u64, channel: u16, node: &str) -> Result<Connection, String> {
@@ -272,7 +274,7 @@ fn stopped_marker_bank_inspects_asymmetric_crossings_and_ranks_eligible_peaks() 
         markers_hz: [5000.0, 6000.0],
         ..Settings::default()
     })?;
-    analyzer.trace = Some(Trace::from_bins(
+    analyzer.traces.slots[0] = Some(Trace::from_bins(
         bins,
         1000.0,
         analyzer.settings.markers_hz,

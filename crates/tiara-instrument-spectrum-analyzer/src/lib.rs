@@ -14,8 +14,12 @@ use tiara_simulation::{
 mod markers;
 mod mask;
 mod measurement;
+mod traces;
+mod zero_span;
 pub use mask::{Boundary, Mask, Statistics};
 pub use measurement::{Measure, Measurement};
+pub use traces::{TraceDisplay, TraceMath};
+pub use zero_span::{Envelope, EnvelopePoint, TimeSweep, ZeroSpan};
 mod tracking;
 pub use markers::{Bandwidth, Limits, Search};
 
@@ -65,6 +69,11 @@ impl Detector {
 pub enum TraceMode {
     Live,
     MaxHold,
+    MinHold,
+    VideoAverage,
+    PowerAverage,
+    Freeze,
+    Blank,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
@@ -79,6 +88,12 @@ pub struct Settings {
     pub impedance_ohms: f64,
     pub detector: Detector,
     pub trace: TraceMode,
+    #[serde(default = "traces::blank")]
+    pub secondary: [TraceMode; 2],
+    #[serde(default = "traces::counts")]
+    pub averages: [u16; 3],
+    #[serde(default)]
+    pub math: TraceMath,
     pub markers_hz: [f64; 2],
     pub tracking: bool,
     pub tracking_dbm: f64,
@@ -102,6 +117,9 @@ impl Default for Settings {
             impedance_ohms: 50.0,
             detector: Detector::Peak,
             trace: TraceMode::Live,
+            secondary: traces::blank(),
+            averages: traces::counts(),
+            math: TraceMath::Off,
             markers_hz: [1e6, 1.1e6],
             tracking: false,
             tracking_dbm: -10.0,
@@ -116,6 +134,7 @@ impl Settings {
     /// # Errors
     /// Requires a valid display span and sufficient FFT sampling bandwidth.
     pub fn validate(&self) -> Result<(), String> {
+        self.validate_traces()?;
         if !(0.0..=1.5e9).contains(&self.start_hz)
             || !(self.start_hz..=1.5e9).contains(&self.stop_hz)
             || self.stop_hz <= self.start_hz
@@ -242,7 +261,7 @@ pub struct Analyzer {
     connection: Connection,
     settings: Settings,
     last_ps: Option<u64>,
-    trace: Option<Trace>,
+    traces: traces::Traces,
     video: Vec<f64>,
     reference: Option<Vec<Bin>>,
     normalize: bool,
@@ -264,7 +283,7 @@ impl Analyzer {
             connection,
             settings: Settings::default(),
             last_ps: None,
-            trace: None,
+            traces: traces::Traces::default(),
             video: Vec::new(),
             reference: None,
             normalize: false,
@@ -297,12 +316,12 @@ impl Analyzer {
     }
     #[must_use]
     pub const fn trace(&self) -> Option<&Trace> {
-        self.trace.as_ref()
+        self.traces.first()
     }
 
     pub fn reset(&mut self) {
         self.last_ps = None;
-        self.trace = None;
+        self.traces = traces::Traces::default();
         self.power = None;
         self.video.clear();
         self.clear_statistics();
@@ -321,15 +340,24 @@ impl Analyzer {
             markers_hz: settings.markers_hz,
             reference_dbm: settings.reference_dbm,
             tracking_offset_db: settings.tracking_offset_db,
+            trace: settings.trace,
+            secondary: settings.secondary,
+            averages: settings.averages,
+            math: settings.math,
             ..self.settings
         };
-        if settings != display {
-            self.trace = None;
+        if settings == display {
+            self.traces.configure(self.settings, settings);
+            if self.settings.trace != settings.trace
+                || self.settings.averages[0] != settings.averages[0]
+            {
+                self.clear_statistics();
+            }
+        } else {
+            self.traces = traces::Traces::default();
             self.power = None;
             self.video.clear();
             self.clear_statistics();
-        } else if let Some(trace) = &mut self.trace {
-            trace.place_markers(settings.markers_hz);
         }
         self.normalize &= settings.tracking;
         self.settings = settings;
@@ -416,17 +444,13 @@ impl Analyzer {
                 );
                 20.0_f64.mul_add(filtered.log10(), calibration)
             });
-            let bin = Bin { frequency_hz, dbm };
-            let held = self
-                .trace
-                .as_ref()
-                .and_then(|trace| trace.bins.get(i))
-                .filter(|old| settings.trace == TraceMode::MaxHold && old.dbm > dbm);
-            bins.push(held.copied().unwrap_or(bin));
+            bins.push(Bin { frequency_hz, dbm });
         }
-        self.trace = Some(Trace::from_bins(bins, resolution_hz, settings.markers_hz)?);
+        self.traces.push(bins, resolution_hz, settings)?;
         self.video = video;
-        self.evaluate_mask();
+        if !matches!(settings.trace, TraceMode::Freeze | TraceMode::Blank) {
+            self.evaluate_mask();
+        }
         Ok(())
     }
 }

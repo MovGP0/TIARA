@@ -1,3 +1,6 @@
+export type TraceMode = "live" | "maxHold" | "minHold" | "videoAverage" | "powerAverage" | "freeze" | "blank";
+export type TraceMath = { kind: "off" } | { kind: "difference"; a: number; b: number } | { kind: "offset"; a: number; db: number };
+
 export interface SpectrumSettings
 {
   startHz: number;
@@ -8,7 +11,10 @@ export interface SpectrumSettings
   vbwHz: number;
   impedanceOhms: number;
   detector: "sample" | "peak" | "rms" | "negativePeak" | "normal" | "voltageAverage";
-  trace: "live" | "maxHold";
+  trace: TraceMode;
+  secondary?: [TraceMode, TraceMode];
+  averages?: [number, number, number];
+  math?: TraceMath;
   markersHz: [number, number];
   tracking: boolean;
   trackingDbm: number;
@@ -18,6 +24,21 @@ export interface SpectrumSettings
 }
 
 export interface Bin { frequencyHz: number; dbm: number | null }
+export interface ZeroSpan
+{
+  centerHz: number;
+  sweepSeconds: number;
+  detector: SpectrumSettings["detector"];
+  videoDbm: number | null;
+  markersSeconds: [number, number];
+}
+export interface EnvelopePoint { seconds: number; dbm: number | null }
+export interface Envelope
+{
+  settings: ZeroSpan;
+  waiting: boolean;
+  sweep: { startPs: number; durationSeconds: number; points: EnvelopePoint[]; markers: [EnvelopePoint, EnvelopePoint] } | null;
+}
 export interface SpectrumTrace
 {
   bins: Bin[];
@@ -46,6 +67,10 @@ export interface Spectrum
   mode: "run" | "stop" | "single";
   settings: SpectrumSettings;
   trace: SpectrumTrace | null;
+  secondary?: [SpectrumTrace | null, SpectrumTrace | null];
+  mathTrace?: SpectrumTrace | null;
+  averageCounts?: number[];
+  envelope?: Envelope | null;
   mask?: SpectrumMask;
   statistics?: { passed: number; sweeps: number; failure: string | null };
   normalized?: boolean;

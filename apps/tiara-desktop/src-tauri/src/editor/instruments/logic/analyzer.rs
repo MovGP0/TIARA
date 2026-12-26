@@ -71,6 +71,13 @@ impl Device {
 impl Analyzer {
     fn check(&self) -> Result<(), String> {
         if self.mode != Mode::Stop
+            && let Some(serial) = self.settings.serial
+        {
+            serial.bus.connected(std::array::from_fn(|i| {
+                self.nets[i].is_some() && self.settings.channels[i].enabled
+            }))?;
+        }
+        if self.mode != Mode::Stop
             && !self
                 .settings
                 .channels
@@ -103,7 +110,7 @@ impl Analyzer {
                 .map(|bus| bus.words.len())
                 .sum::<usize>();
             *remaining = remaining
-                .checked_sub(transitions + words)
+                .checked_sub(transitions + words + capture.events.len())
                 .ok_or("Too many logic transitions. Reduce the time span or enabled channels")?;
             if self.mode == Mode::Single {
                 self.mode = Mode::Stop;
@@ -184,7 +191,9 @@ impl Rack {
             let Some(device) = d.analyzer.as_deref().filter(|a| a.mode != Mode::Stop) else {
                 continue;
             };
-            let span = if device.settings.trigger.kind == Kind::Auto {
+            let span = if device.settings.trigger.kind == Kind::Auto
+                && !device.settings.serial_trigger()
+            {
                 10.0 * device.settings.seconds_per_div
             } else {
                 20.0_f64.mul_add(device.settings.seconds_per_div, period)
@@ -214,7 +223,9 @@ impl Editor {
             .and_then(|d| d.analyzer.as_deref())
             .filter(|a| a.mode != Mode::Stop)
             .ok_or("Arm the logic analyzer before acquiring")?;
-        let divisions = if analyzer.settings.trigger.kind == Kind::Auto {
+        let divisions = if analyzer.settings.trigger.kind == Kind::Auto
+            && !analyzer.settings.serial_trigger()
+        {
             10.0
         } else {
             20.0

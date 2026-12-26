@@ -12,6 +12,7 @@ pub use timing::{PulseLevel, picoseconds};
 pub const LAST_TICK: u64 = timing::LAST_TICK;
 
 mod acquisition;
+pub mod can;
 pub use acquisition::{
     Acquisition, AcquisitionJob, AcquisitionReply, MAX_BATCH_FRAMES, MAX_BATCH_READINGS,
     TransientOptions,

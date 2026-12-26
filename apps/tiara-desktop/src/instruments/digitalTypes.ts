@@ -1,4 +1,5 @@
 import type { Terminal } from "./types";
+import type { SerialEvent, SerialSettings } from "./serialTypes";
 
 export interface Lane
 {
@@ -36,6 +37,7 @@ export interface LogicTiming
 
 export interface LogicSettings
 {
+  serial?: SerialSettings;
   channels: LogicChannel[];
   secondsPerDiv: number;
   positionDiv: number;
@@ -55,6 +57,7 @@ export interface Transition
 
 export interface LogicCapture
 {
+  events?: SerialEvent[];
   startPs: number;
   endPs: number;
   triggerPs: number | null;

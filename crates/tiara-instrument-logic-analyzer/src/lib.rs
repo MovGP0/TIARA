@@ -4,6 +4,7 @@
 //! least-significant bit. Digital inputs retain X and Z. Apply thresholds
 //! to sampled voltages only, using [`Channel::digitize`].
 
+pub mod serial;
 mod triggers;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
@@ -90,6 +91,8 @@ pub struct Cursors {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields, rename_all = "camelCase")]
 pub struct Settings {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub serial: Option<serial::Serial>,
     pub channels: [Channel; 16],
     pub seconds_per_div: f64,
     pub position_div: f64,
@@ -100,6 +103,7 @@ pub struct Settings {
 impl Default for Settings {
     fn default() -> Self {
         Self {
+            serial: None,
             channels: std::array::from_fn(|i| Channel {
                 enabled: true,
                 label: format!("D{i}"),
@@ -125,6 +129,7 @@ impl Default for Settings {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Capture {
+    pub events: Vec<serial::Event>,
     pub start_ps: u64,
     pub end_ps: u64,
     pub trigger_ps: Option<u64>,
@@ -174,9 +179,19 @@ fn window(edges: &[Transition], start: u64, end: u64) -> Vec<Transition> {
 }
 
 impl Settings {
+    /// Serial matching supersedes the lane trigger until returned to Observe.
+    #[must_use]
+    pub fn serial_trigger(&self) -> bool {
+        self.serial
+            .is_some_and(|s| s.on != serial::Condition::Observe)
+    }
+
     /// # Errors
     /// Checks the ten-division display and all digital controls.
     pub fn validate(&self) -> Result<(), String> {
+        if let Some(serial) = self.serial {
+            serial.validate()?;
+        }
         if !(1e-10..=100.0).contains(&self.seconds_per_div)
             || !(-5.0..=5.0).contains(&self.position_div)
             || self
@@ -267,17 +282,28 @@ impl Settings {
         let Some(last) = limit.checked_sub(width) else {
             return Ok(None);
         };
-        let trigger_ps = self.trigger.find(&inputs, before, last + before)?;
-        if self.trigger.kind != Kind::Auto && trigger_ps.is_none() {
+        let mut events = if let Some(serial) = self.serial {
+            serial.decode(&inputs, limit)?
+        } else {
+            Vec::new()
+        };
+        let trigger_ps = if let Some(serial) = self.serial.filter(|_| self.serial_trigger()) {
+            serial.trigger(&events, before, last + before)
+        } else {
+            self.trigger.find(&inputs, before, last + before)?
+        };
+        if (self.serial_trigger() || self.trigger.kind != Kind::Auto) && trigger_ps.is_none() {
             return Ok(None);
         }
         let start_ps = trigger_ps.map_or(0, |t| t - before);
         let end_ps = start_ps + width;
+        events.retain(|e| (start_ps..=end_ps).contains(&e.end_ps));
         let channels = inputs.map(|edges| window(edges, start_ps, end_ps));
         let buses = (1..=4)
             .filter_map(|group| self.bus(group, &channels))
             .collect();
         Ok(Some(Capture {
+            events,
             start_ps,
             end_ps,
             trigger_ps,

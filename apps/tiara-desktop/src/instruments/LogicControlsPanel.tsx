@@ -3,6 +3,7 @@ import { Dial } from "./controls/Dial";
 import { PanelKey } from "./controls/PanelControls";
 import type { LogicChannel, LogicSettings, LogicTiming } from "./digitalTypes";
 import { LogicWord } from "./logicControls";
+import { conditions, names } from "./serialTypes";
 
 type Props = { settings: LogicSettings; change: (patch: Partial<LogicSettings>) => void };
 type Trigger = LogicSettings["trigger"];
@@ -57,6 +58,11 @@ const defaults: LogicTiming = {
 
 export function LogicTrigger({ settings, connected, change }: Props & { connected: number[] })
 {
+  if (settings.serial && settings.serial.on !== "observe")
+  {
+    const { bus, on } = settings.serial;
+    return <small>Serial trigger · {names[bus.protocol]} · {conditions[on]}. Select Decode only to restore the lane trigger.</small>;
+  }
   const { trigger } = settings;
   const { kind, source, pattern, timing = defaults } = trigger;
   const check = kind === "setup" || kind === "hold" || kind === "setupHold";

@@ -273,3 +273,91 @@ test("decode a stopped record, locate a word and export its event table", async 
   expect(contents.trim().split("\n")).toHaveLength(11);
   expect(contents).toContain("time_ps,bits,value_base_16");
 });
+
+async function fourStateCapture(page: Page)
+{
+  await page.setViewportSize({ width: 1440, height: 1100 });
+  const { generator, launch, saved } = await open(page);
+  const data = generator.getByRole("textbox", { name: "Lane data" });
+  await data.fill("01XZ");
+  await data.press("Enter");
+  await generator.getByRole("button", { name: "Run", exact: true }).click();
+  await launch("LogicAnalyzer", "mnLAVirtual");
+  const panel = page.getByRole("region", { name: "Simulated logic analyzer" });
+  await panel.getByLabel("D0 probe").selectOption({ label: "R1 · 1" });
+  await panel.getByLabel("Group").selectOption("1");
+  const single = panel.getByRole("button", { name: "Single", exact: true });
+  await single.click();
+  await expect(panel.locator(".logic-bus")).toHaveText("Bus 1 · 1");
+  return { panel, data, single, saved };
+}
+
+test("all sixteen display rows can move and resize without rewiring a bus", async ({ page }) =>
+{
+  const { panel, saved } = await fourStateCapture(page);
+  const lanes = panel.locator(".timing-traces button");
+  await expect(lanes).toHaveCount(16);
+  await panel.getByText("Trace layout", { exact: false }).click();
+  await panel.getByText("Descending", { exact: true }).click();
+  await expect(lanes.first()).toContainText("D15");
+  await panel.getByText("Move up", { exact: true }).click();
+  await expect(lanes.nth(14)).toContainText("D0");
+  await panel.getByLabel("Trace height").selectOption("44");
+  await expect(lanes.nth(14)).toHaveCSS("height", "44px");
+  await expect(lanes.last()).toHaveCSS("height", "26px");
+  for (const [i, level] of ["high", "low", "edge"].entries())
+  {
+    const color = "#f3a00" + i;
+    await panel.locator(".logic-display").getByLabel(level, { exact: true }).fill(color);
+    await expect(lanes.nth(14).locator("path").nth(i)).toHaveAttribute("stroke", color);
+    await expect(lanes.nth(14).locator("path").nth(i)).toHaveAttribute("d", /M/);
+  }
+  await panel.getByText("Ascending", { exact: true }).click();
+  await expect(lanes.first()).toContainText("D0");
+  await expect(panel.locator(".logic-bus")).toHaveText("Bus 1 · 1");
+  await expect.poll(() => (saved.get("analyzer")?.settings as LogicSettings)?.channels.map(c => c.group))
+    .toEqual([1, ...Array(15).fill(0)]);
+  await page.setViewportSize({ width: 490, height: 700 });
+  expect(await panel.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+});
+
+test("two aligned reference traces keep X and Z through label edits and rearming", async ({ page }) =>
+{
+  const { panel, data, single } = await fourStateCapture(page);
+  await panel.getByText("Reference traces", { exact: false }).click();
+  const first = panel.getByRole("group", { name: "Reference 1" });
+  const second = panel.getByRole("group", { name: "Reference 2" });
+  const lanes = panel.locator(".timing-traces button");
+  const paths = lanes.first().locator("svg g");
+  const snapshot = (i: number) => paths.nth(i).locator("path").evaluateAll(items => items.map(p => p.getAttribute("d")));
+  const original = await snapshot(0);
+  expect(original.slice(3).every(d => d?.includes("M"))).toBeTruthy();
+  await first.getByText("Save D0").click();
+  await second.getByText("Save D0").click();
+  await expect(paths).toHaveCount(3);
+  await panel.getByLabel("Signal preset").selectOption("CLK");
+  await expect(lanes.first()).toContainText("CLK");
+  await expect(first).toContainText("R1 · D0");
+  await data.fill("1111");
+  await data.press("Enter");
+  await single.click();
+  await expect(paths).toHaveCount(3);
+  expect(await snapshot(0)).not.toEqual(original);
+  expect(await snapshot(1)).toEqual(original);
+  expect(await snapshot(2)).toEqual(original);
+  await first.getByLabel("Shift (ns)").fill("1000");
+  await first.getByLabel("Shift (ns)").press("Enter");
+  expect((await snapshot(1))[1]).toMatch(/^M100 /);
+  await first.getByLabel("Overlay on").selectOption("1");
+  await expect(lanes.nth(1).locator("svg")).toHaveCount(1);
+  await first.getByLabel("Show").uncheck();
+  await expect(lanes.nth(1).locator("svg")).toHaveCount(0);
+  await first.getByLabel("Show").check();
+  await first.getByText("Remove").click();
+  await expect(lanes.nth(1).locator("svg")).toHaveCount(0);
+  expect(await snapshot(1)).toEqual(original);
+  await lanes.nth(1).click();
+  await expect(first.getByText("Save D1")).toBeDisabled();
+  await second.getByText("Remove").click();
+  await expect(paths).toHaveCount(1);
+});

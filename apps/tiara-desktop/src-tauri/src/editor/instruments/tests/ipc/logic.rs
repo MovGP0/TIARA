@@ -115,6 +115,28 @@ fn ipc_analyzer_and_pattern_run_the_half_adder() -> Result<(), String> {
             .send(&json!({"type":"acquire","target":target(&done),"instance":id}))
             .is_err()
     );
+    // Sample D1 (0011) on the two rising edges of D0 (0101).
+    let mut profile = json!(settings);
+    profile["serial"] = json!({
+        "bus":{"protocol":"spi","clock":0,"mosi":1,"miso":null,"select":null,
+            "activeLow":true,"timeoutPs":3_000_000,"falling":false,"width":2,"lsb":false},
+        "on":"mosi","compare":"equal","value":1
+    });
+    let configured = client.send(&json!({
+        "type":"analyzer","target":target(&done),"instance":id,"control":{"settings":profile}
+    }))?;
+    let single = client.send(
+        &json!({"type":"analyzer","target":target(&configured),"instance":id,"control":"single"}),
+    )?;
+    let done = client.send(&json!({"type":"acquire","target":target(&single),"instance":id}))?;
+    let panel = &done["status"]["devices"][1]["analyzer"];
+    assert_eq!(panel["mode"], "stop");
+    let capture = &panel["capture"];
+    assert_eq!(capture["triggerPs"], 3_000_000);
+    assert_eq!(capture["events"][0]["kind"], "MOSI");
+    assert_eq!(capture["events"][0]["startPs"], 1_000_000);
+    assert_eq!(capture["events"][0]["endPs"], capture["triggerPs"]);
+    assert_eq!(capture["events"][0]["value"], 1);
     Ok(())
 }
 

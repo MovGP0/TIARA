@@ -1,0 +1,11 @@
+.timing .timing-traces svg { height: 100%; overflow: hidden; min-height: 0; }
+.logic-display { margin-top: 6px; padding: 5px 4px; border-top: 1px solid #334956; font-size: 12px; }
+.logic-display summary { cursor: pointer; color: #b7d6ef; }
+.logic-display > div { display: flex; flex-wrap: wrap; gap: 5px 8px; align-items: center; padding-top: 6px; }
+.logic-display label { display: inline-flex; gap: 4px; align-items: center; text-transform: capitalize; }
+.logic-display strong { overflow-wrap: anywhere; }
+.logic-display input[type="number"] { width: 76px; }
+.logic-display input[type="color"] { width: 35px; cursor: pointer; padding: 0; }
+.logic-display button { background: #254053; color: #e4f2fb; padding: 4px 7px; border: 1px solid #517187; border-radius: 4px; cursor: pointer; }
+.logic-display button:disabled { opacity: .5; cursor: default; }
+.logic-display button:hover:enabled { background: #365f79; }

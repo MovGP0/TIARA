@@ -1700,3 +1700,11 @@ In the G230 stack, pads 8, 26 and 55 correspond to IOVDD_0, IOVDD_3 and IOVDD_5.
 - A 1.7 V supply requires external supervision on packages with PDR_ON. The [F405 and F407](https://www.st.com/resource/en/datasheet/stm32f405oe.pdf#page=14) also limit that option to 0–70 °C.
 - On [F401 UFQFPN48](https://www.st.com/resource/en/datasheet/stm32f401cb.pdf#page=38), pin 9 supplies VDDA and VREF+. Connect [exposed pad 49](https://www.st.com/resource/en/datasheet/stm32f401cb.pdf#page=117) to PCB ground. TIARA shows the pad separately from the VSS pins.
 - Check EVENTOUT availability before selecting an oscillator pin. The [F411 alternate function table](https://www.st.com/resource/en/datasheet/stm32f411cc.pdf#page=53) leaves PH0 and PH1 blank.
+
+### STM32G4 reset, analog references and serial ports
+
+- Select NRST on PG10 and BOOT0 on PB8. Check the [pin configuration](https://www.st.com/resource/en/datasheet/stm32g431cb.pdf#page=51) and option bytes before using either as GPIO.
+- On [UFQFPN48](https://www.st.com/resource/en/datasheet/stm32g431cb.pdf#page=45), the exposed pad is the ground connection. Connect pad 49 to VSS. On UFQFPN32 the symbol shows EP 33 separately from pins 16 and 32.
+- [VREF+](https://www.st.com/resource/en/datasheet/stm32g431cb.pdf#page=22) accepts an external reference or supplies the output of the internal reference buffer. The [LQFP128 pin table](https://www.st.com/resource/en/datasheet/stm32g473cb.pdf#page=60) assigns VREF+ to both 43 and 44.
+- **Confirm PVD_IN on G431 before routing.** TIARA retains PB7 from [DS12589, page 59](https://www.st.com/resource/en/datasheet/stm32g431cb.pdf#page=59). ST's [open pin data](https://github.com/STMicroelectronics/STM32_open_pin_data/tree/45c04599e2e0a788c5ed9b6218dc5a28a36041f7/mcu) specifies PA10. Beads issue TIARA-s10v.212.125 tracks the discrepancy. [G441](https://www.st.com/resource/en/datasheet/stm32g441cb.pdf#page=57) and the other G4 families use PA10.
+- UART4 TX and RX on PC10 and PC11 are available on [G491 UFQFPN48](https://www.st.com/resource/en/datasheet/stm32g491cc.pdf#page=59) and [G4A1 UFQFPN48](https://www.st.com/resource/en/datasheet/stm32g4a1ce.pdf#page=61). Check the package before selecting these pins.

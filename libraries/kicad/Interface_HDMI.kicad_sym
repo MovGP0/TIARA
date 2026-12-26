@@ -3,6 +3,7 @@
 	(generator "kicad_symbol_editor")
 	(generator_version "10.0")
 	(symbol "ADV7611"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -52,7 +53,7 @@
 				)
 			)
 		)
-		(property "Description" "Low Power 165MHz HDMI Receiver, LQFP-64"
+		(property "Description" "165 MHz HDMI receiver with 24-bit pixel bus, LQFP-64 with exposed ground pad"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -74,7 +75,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "LQFP*1EP*10x10mm*P0.5mm*"
+		(property "ki_fp_filters" "LQFP?64-1EP_10x10mm_P0.5mm_EP5x5mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -99,20 +100,20 @@
 			)
 		)
 		(symbol "ADV7611_1_1"
-			(pin bidirectional line
+			(pin output line
 				(at -33.02 15.24 0)
 				(length 2.54)
 				(name "HPA_A/INT2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
@@ -123,14 +124,14 @@
 				(name "CVDD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
@@ -141,14 +142,14 @@
 				(name "RXA_C-"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
@@ -159,14 +160,14 @@
 				(name "RXA_C+"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
@@ -177,14 +178,14 @@
 				(name "TVDD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
@@ -195,14 +196,14 @@
 				(name "RXA_0-"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
@@ -213,14 +214,14 @@
 				(name "RXA_0+"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
@@ -231,14 +232,14 @@
 				(name "TVDD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
@@ -249,14 +250,14 @@
 				(name "RXA_1-"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
@@ -267,14 +268,14 @@
 				(name "RXA_1+"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
@@ -285,14 +286,14 @@
 				(name "TVDD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "11"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
@@ -303,14 +304,14 @@
 				(name "RXA_2-"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
@@ -321,14 +322,14 @@
 				(name "RXA_2+"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "13"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
@@ -339,14 +340,14 @@
 				(name "CVDD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
@@ -357,14 +358,14 @@
 				(name "P23"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "15"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
@@ -375,14 +376,14 @@
 				(name "P22"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "16"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
@@ -393,14 +394,14 @@
 				(name "P21"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "17"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
@@ -411,14 +412,14 @@
 				(name "P20"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "18"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
@@ -429,14 +430,14 @@
 				(name "P19"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "19"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
@@ -447,14 +448,14 @@
 				(name "P18"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "20"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
@@ -465,14 +466,14 @@
 				(name "P17"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "21"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
@@ -483,14 +484,14 @@
 				(name "P16"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "22"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
@@ -501,14 +502,14 @@
 				(name "DVDDIO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "23"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
@@ -519,14 +520,14 @@
 				(name "DVDD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "24"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
@@ -537,14 +538,14 @@
 				(name "LLC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "25"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
@@ -555,14 +556,14 @@
 				(name "P15"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "26"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
@@ -573,14 +574,14 @@
 				(name "P14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "27"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
@@ -591,14 +592,14 @@
 				(name "P13"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "28"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
@@ -609,14 +610,14 @@
 				(name "P12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "29"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
@@ -627,14 +628,14 @@
 				(name "P11"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "30"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
@@ -645,14 +646,14 @@
 				(name "P10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "31"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
@@ -663,14 +664,14 @@
 				(name "P9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "32"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
@@ -681,14 +682,14 @@
 				(name "P8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "33"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
@@ -699,14 +700,14 @@
 				(name "DVDDIO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "34"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
@@ -717,14 +718,14 @@
 				(name "P7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "35"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
@@ -735,14 +736,14 @@
 				(name "P6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "36"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
@@ -753,14 +754,14 @@
 				(name "P5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "37"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
@@ -771,14 +772,14 @@
 				(name "P4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "38"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
@@ -789,14 +790,14 @@
 				(name "P3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "39"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
@@ -807,14 +808,14 @@
 				(name "DVDD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "40"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
@@ -825,14 +826,14 @@
 				(name "P2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "41"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
@@ -843,14 +844,14 @@
 				(name "P1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "42"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
@@ -861,14 +862,14 @@
 				(name "P0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "43"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
@@ -879,14 +880,14 @@
 				(name "DVDDIO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "44"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
@@ -897,14 +898,14 @@
 				(name "DE"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "45"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
@@ -915,14 +916,14 @@
 				(name "HS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "46"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
@@ -933,14 +934,14 @@
 				(name "VS/FIELD/ALSB"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "47"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
@@ -951,14 +952,14 @@
 				(name "AP"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "48"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
@@ -969,14 +970,14 @@
 				(name "SCLK/INT2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "49"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
@@ -987,14 +988,14 @@
 				(name "LRCLK"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "50"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
@@ -1005,14 +1006,14 @@
 				(name "MCLK/INT2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "51"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
@@ -1023,14 +1024,14 @@
 				(name "DVDD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "52"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
@@ -1041,14 +1042,14 @@
 				(name "SCL"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "53"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
@@ -1059,14 +1060,14 @@
 				(name "SDA"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "54"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
@@ -1077,14 +1078,14 @@
 				(name "INT1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "55"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
@@ -1095,14 +1096,14 @@
 				(name "~{RESET}"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "56"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
@@ -1113,14 +1114,14 @@
 				(name "PVDD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "57"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
@@ -1131,14 +1132,14 @@
 				(name "XTALP"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "58"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
@@ -1149,14 +1150,14 @@
 				(name "XTALN"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "59"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
@@ -1167,14 +1168,14 @@
 				(name "DVDD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "60"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
@@ -1185,14 +1186,14 @@
 				(name "CEC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "61"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
@@ -1203,14 +1204,14 @@
 				(name "DDCA_SCL"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "62"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
@@ -1221,14 +1222,14 @@
 				(name "DDCA_SDA"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "63"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
@@ -1239,14 +1240,14 @@
 				(name "RXA_5V"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "64"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
@@ -1257,14 +1258,1478 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "65"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+		)
+		(symbol "ADV7611_1_2"
+			(rectangle
+				(start -27.94 48.26)
+				(end 27.94 -48.26)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "HDMI"
+				(at 0 17.78 0)
+				(effects
+					(font
+						(size 1.68 1.68)
+					)
+				)
+			)
+			(text "RX"
+				(at 0 13.97 0)
+				(effects
+					(font
+						(size 1.4 1.4)
+					)
+				)
+			)
+			(text "24 bit"
+				(at 16.51 13.97 0)
+				(effects
+					(font
+						(size 1.25 1.25)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 23.4 43.18)
+					(xy 22.86 43.18)
+					(xy 22.86 -15.24)
+					(xy 23.4 -15.24)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -15.78 27.94)
+					(xy -15.24 27.94)
+					(xy -15.24 25.4)
+					(xy -15.78 25.4)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -15.78 33.02)
+					(xy -15.24 33.02)
+					(xy -15.24 30.48)
+					(xy -15.78 30.48)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -15.78 38.1)
+					(xy -15.24 38.1)
+					(xy -15.24 35.56)
+					(xy -15.78 35.56)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -15.78 43.18)
+					(xy -15.24 43.18)
+					(xy -15.24 40.64)
+					(xy -15.78 40.64)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "TMDS"
+				(at -11.43 34.29 0)
+				(effects
+					(font
+						(size 1.3 1.3)
+					)
+				)
+			)
+			(text "DDC"
+				(at -11.43 19.05 0)
+				(effects
+					(font
+						(size 1.25 1.25)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -16.34 22.86)
+					(xy -14.14 22.86)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -15.72 23.34)
+					(xy -16.34 22.86)
+					(xy -15.72 22.38)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -14.76 23.34)
+					(xy -14.14 22.86)
+					(xy -14.76 22.38)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -16.34 17.78)
+					(xy -14.14 17.78)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -15.72 18.26)
+					(xy -16.34 17.78)
+					(xy -15.72 17.3)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -14.76 18.26)
+					(xy -14.14 17.78)
+					(xy -14.76 17.3)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -16.34 5.08)
+					(xy -14.14 5.08)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -15.72 5.56)
+					(xy -16.34 5.08)
+					(xy -15.72 4.6)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -14.76 5.56)
+					(xy -14.14 5.08)
+					(xy -14.76 4.6)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -16.34 15.24)
+					(xy -14.14 15.24)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -15.72 15.72)
+					(xy -16.34 15.24)
+					(xy -15.72 14.76)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "AUDIO"
+				(at 10.16 -36.83 0)
+				(effects
+					(font
+						(size 1.24 1.24)
+					)
+				)
+			)
+			(text "SYNC"
+				(at 10.16 -24.13 0)
+				(effects
+					(font
+						(size 1.24 1.24)
+					)
+				)
+			)
+			(pin output line
+				(at -33.02 15.24 0)
+				(length 5.08)
+				(name "HPA_A/INT2"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -20.32 50.8 270)
+				(length 2.54)
+				(name "CVDD"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -33.02 25.4 0)
+				(length 5.08)
+				(name "RXA_C-"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -33.02 27.94 0)
+				(length 5.08)
+				(name "RXA_C+"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 5.08 50.8 270)
+				(length 2.54)
+				(name "TVDD"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -33.02 30.48 0)
+				(length 5.08)
+				(name "RXA_0-"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -33.02 33.02 0)
+				(length 5.08)
+				(name "RXA_0+"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 7.62 50.8 270)
+				(length 2.54)
+				(name "TVDD"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -33.02 35.56 0)
+				(length 5.08)
+				(name "RXA_1-"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -33.02 38.1 0)
+				(length 5.08)
+				(name "RXA_1+"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 10.16 50.8 270)
+				(length 2.54)
+				(name "TVDD"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -33.02 40.64 0)
+				(length 5.08)
+				(name "RXA_2-"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -33.02 43.18 0)
+				(length 5.08)
+				(name "RXA_2+"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -17.78 50.8 270)
+				(length 2.54)
+				(name "CVDD"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 33.02 43.18 180)
+				(length 5.08)
+				(name "P23"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 33.02 40.64 180)
+				(length 5.08)
+				(name "P22"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 33.02 38.1 180)
+				(length 5.08)
+				(name "P21"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "17"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 33.02 35.56 180)
+				(length 5.08)
+				(name "P20"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "18"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 33.02 33.02 180)
+				(length 5.08)
+				(name "P19"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "19"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 33.02 30.48 180)
+				(length 5.08)
+				(name "P18"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "20"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 33.02 27.94 180)
+				(length 5.08)
+				(name "P17"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "21"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 33.02 25.4 180)
+				(length 5.08)
+				(name "P16"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "22"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 15.24 50.8 270)
+				(length 2.54)
+				(name "DVDDIO"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "23"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -12.7 50.8 270)
+				(length 2.54)
+				(name "DVDD"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "24"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 33.02 -27.94 180)
+				(length 5.08)
+				(name "LLC"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "25"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 33.02 22.86 180)
+				(length 5.08)
+				(name "P15"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "26"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 33.02 20.32 180)
+				(length 5.08)
+				(name "P14"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "27"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 33.02 17.78 180)
+				(length 5.08)
+				(name "P13"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "28"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 33.02 15.24 180)
+				(length 5.08)
+				(name "P12"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "29"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 33.02 12.7 180)
+				(length 5.08)
+				(name "P11"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "30"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 33.02 10.16 180)
+				(length 5.08)
+				(name "P10"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "31"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 33.02 7.62 180)
+				(length 5.08)
+				(name "P9"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "32"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 33.02 5.08 180)
+				(length 5.08)
+				(name "P8"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "33"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 17.78 50.8 270)
+				(length 2.54)
+				(name "DVDDIO"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "34"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 33.02 2.54 180)
+				(length 5.08)
+				(name "P7"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "35"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 33.02 0 180)
+				(length 5.08)
+				(name "P6"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "36"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 33.02 -2.54 180)
+				(length 5.08)
+				(name "P5"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "37"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 33.02 -5.08 180)
+				(length 5.08)
+				(name "P4"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "38"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 33.02 -7.62 180)
+				(length 5.08)
+				(name "P3"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "39"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -10.16 50.8 270)
+				(length 2.54)
+				(name "DVDD"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "40"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 33.02 -10.16 180)
+				(length 5.08)
+				(name "P2"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "41"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 33.02 -12.7 180)
+				(length 5.08)
+				(name "P1"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "42"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 33.02 -15.24 180)
+				(length 5.08)
+				(name "P0"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "43"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 20.32 50.8 270)
+				(length 2.54)
+				(name "DVDDIO"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "44"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 33.02 -20.32 180)
+				(length 5.08)
+				(name "DE"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "45"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 33.02 -22.86 180)
+				(length 5.08)
+				(name "HS"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "46"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 33.02 -25.4 180)
+				(length 5.08)
+				(name "VS/FIELD/ALSB"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "47"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 33.02 -33.02 180)
+				(length 5.08)
+				(name "AP"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "48"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 33.02 -35.56 180)
+				(length 5.08)
+				(name "SCLK/INT2"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "49"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 33.02 -38.1 180)
+				(length 5.08)
+				(name "LRCLK"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "50"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 33.02 -40.64 180)
+				(length 5.08)
+				(name "MCLK/INT2"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "51"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -7.62 50.8 270)
+				(length 2.54)
+				(name "DVDD"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "52"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -33.02 7.62 0)
+				(length 5.08)
+				(name "SCL"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "53"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -33.02 5.08 0)
+				(length 5.08)
+				(name "SDA"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "54"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 33.02 -43.18 180)
+				(length 5.08)
+				(name "INT1"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "55"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -33.02 0 0)
+				(length 5.08)
+				(name "~{RESET}"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "56"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 50.8 270)
+				(length 2.54)
+				(name "PVDD"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "57"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -33.02 -5.08 0)
+				(length 5.08)
+				(name "XTALP"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "58"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -33.02 -7.62 0)
+				(length 5.08)
+				(name "XTALN"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "59"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 50.8 270)
+				(length 2.54)
+				(name "DVDD"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "60"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -33.02 22.86 0)
+				(length 5.08)
+				(name "CEC"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "61"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -33.02 20.32 0)
+				(length 5.08)
+				(name "DDCA_SCL"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "62"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -33.02 17.78 0)
+				(length 5.08)
+				(name "DDCA_SDA"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "63"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -33.02 12.7 0)
+				(length 5.08)
+				(name "RXA_5V"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "64"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -50.8 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "65"
+					(effects
+						(font
+							(size 0.92 0.92)
 						)
 					)
 				)
@@ -1273,6 +2738,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "TPD12S520DBT"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -1311,7 +2777,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tpd12s520.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tpd12s520.pdf"
 			(at -3.81 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1322,7 +2788,7 @@
 				)
 			)
 		)
-		(property "Description" "HDMI Receiver Port Protection and Interface Device, TSSOP-38"
+		(property "Description" "HDMI receiver ESD protection with paired TMDS pads and control level translation, TSSOP-38"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1344,7 +2810,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TSSOP*4.4x9.7mm*P0.5mm*"
+		(property "ki_fp_filters" "TSSOP?38_4.4x9.7mm_P0.5mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1375,14 +2841,14 @@
 				(name "5V_SUPPLY"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
@@ -1393,14 +2859,14 @@
 				(name "LV_SUPPLY"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
@@ -1411,14 +2877,14 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
@@ -1429,14 +2895,14 @@
 				(name "TMDS_D2+"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
@@ -1447,14 +2913,14 @@
 				(name "TMDS_GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
@@ -1465,14 +2931,14 @@
 				(name "TMDS_D2-"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
@@ -1483,14 +2949,14 @@
 				(name "TMDS_D1+"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
@@ -1502,14 +2968,14 @@
 				(name "TMDS_GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
@@ -1520,14 +2986,14 @@
 				(name "TMDS_D1-"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
@@ -1538,14 +3004,14 @@
 				(name "TMDS_D0+"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
@@ -1557,14 +3023,14 @@
 				(name "TMDS_GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "11"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
@@ -1575,14 +3041,14 @@
 				(name "TMDS_D0-"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
@@ -1593,14 +3059,14 @@
 				(name "TMDS_CK+"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "13"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
@@ -1612,14 +3078,14 @@
 				(name "TMDS_GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
@@ -1630,14 +3096,14 @@
 				(name "TMDS_CK-"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "15"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
@@ -1648,14 +3114,14 @@
 				(name "CE_REMOTE_IN"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "16"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
@@ -1666,14 +3132,14 @@
 				(name "DDC_CLK_IN"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "17"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
@@ -1684,14 +3150,14 @@
 				(name "DDC_DAT_IN"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "18"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
@@ -1702,14 +3168,14 @@
 				(name "HOTPLUG_DET_IN"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "19"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
@@ -1720,14 +3186,14 @@
 				(name "HOTPLUG_DET_OUT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "20"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
@@ -1738,14 +3204,14 @@
 				(name "DDC_DAT_OUT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "21"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
@@ -1756,14 +3222,14 @@
 				(name "DDC_CLK_OUT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "22"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
@@ -1774,14 +3240,14 @@
 				(name "CE_REMOTE_OUT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "23"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
@@ -1793,14 +3259,14 @@
 				(name "TMDS_CK-"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "24"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
@@ -1812,14 +3278,14 @@
 				(name "TMDS_GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "25"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
@@ -1831,14 +3297,14 @@
 				(name "TMDS_CK+"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "26"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
@@ -1850,14 +3316,14 @@
 				(name "TMDS_D0-"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "27"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
@@ -1869,14 +3335,14 @@
 				(name "TMDS_GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "28"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
@@ -1888,14 +3354,14 @@
 				(name "TMDS_D0+"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "29"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
@@ -1907,14 +3373,14 @@
 				(name "TMDS_D1-"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "30"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
@@ -1926,14 +3392,14 @@
 				(name "TMDS_GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "31"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
@@ -1945,14 +3411,14 @@
 				(name "TMDS_D1+"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "32"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
@@ -1964,14 +3430,14 @@
 				(name "TMDS_D2-"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "33"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
@@ -1983,14 +3449,14 @@
 				(name "TMDS_GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "34"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
@@ -2002,14 +3468,14 @@
 				(name "TMDS_D2+"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "35"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
@@ -2021,14 +3487,14 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "36"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
@@ -2039,14 +3505,14 @@
 				(name "ESD_BYP"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "37"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
@@ -2058,14 +3524,968 @@
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
 						)
 					)
 				)
 				(number "38"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+		)
+		(symbol "TPD12S520DBT_1_2"
+			(rectangle
+				(start -17.78 25.4)
+				(end 17.78 -25.4)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "ESD"
+				(at 1.27 8.89 0)
+				(effects
+					(font
+						(size 1.35 1.35)
+					)
+				)
+			)
+			(text "TMDS"
+				(at -5.08 13.97 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -9.43 7.62)
+					(xy -8.89 7.62)
+					(xy -8.89 5.08)
+					(xy -9.43 5.08)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -9.43 12.7)
+					(xy -8.89 12.7)
+					(xy -8.89 10.16)
+					(xy -9.43 10.16)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -9.43 17.78)
+					(xy -8.89 17.78)
+					(xy -8.89 15.24)
+					(xy -9.43 15.24)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -9.43 22.86)
+					(xy -8.89 22.86)
+					(xy -8.89 20.32)
+					(xy -9.43 20.32)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.1 0)
+					(xy 1.1 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.48 0.48)
+					(xy -1.1 0)
+					(xy -0.48 -0.48)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.48 0.48)
+					(xy 1.1 0)
+					(xy 0.48 -0.48)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.1 -5.08)
+					(xy 1.1 -5.08)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.48 -4.6)
+					(xy -1.1 -5.08)
+					(xy -0.48 -5.56)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.48 -4.6)
+					(xy 1.1 -5.08)
+					(xy 0.48 -5.56)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.1 -7.62)
+					(xy 1.1 -7.62)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.48 -7.14)
+					(xy -1.1 -7.62)
+					(xy -0.48 -8.1)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.48 -7.14)
+					(xy 1.1 -7.62)
+					(xy 0.48 -8.1)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.1 -12.7)
+					(xy 1.1 -12.7)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.48 -12.22)
+					(xy -1.1 -12.7)
+					(xy -0.48 -13.18)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.48 -12.22)
+					(xy 1.1 -12.7)
+					(xy 0.48 -13.18)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin power_in line
+				(at -2.54 27.94 270)
+				(length 2.54)
+				(name "5V_SUPPLY"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 2.54 27.94 270)
+				(length 2.54)
+				(name "LV_SUPPLY"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -2.54 -27.94 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -20.32 22.86 0)
+				(length 2.54)
+				(name "TMDS_D2+"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 -27.94 90)
+				(length 2.54)
+				(name "TMDS_GND"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -20.32 20.32 0)
+				(length 2.54)
+				(name "TMDS_D2-"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -20.32 17.78 0)
+				(length 2.54)
+				(name "TMDS_D1+"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 -27.94 90)
+				(length 2.54)
+				(hide yes)
+				(name "TMDS_GND"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -20.32 15.24 0)
+				(length 2.54)
+				(name "TMDS_D1-"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -20.32 12.7 0)
+				(length 2.54)
+				(name "TMDS_D0+"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 -27.94 90)
+				(length 2.54)
+				(hide yes)
+				(name "TMDS_GND"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -20.32 10.16 0)
+				(length 2.54)
+				(name "TMDS_D0-"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -20.32 7.62 0)
+				(length 2.54)
+				(name "TMDS_CK+"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 -27.94 90)
+				(length 2.54)
+				(hide yes)
+				(name "TMDS_GND"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -20.32 5.08 0)
+				(length 2.54)
+				(name "TMDS_CK-"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -20.32 0 0)
+				(length 2.54)
+				(name "CE_REMOTE_IN"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -20.32 -5.08 0)
+				(length 2.54)
+				(name "DDC_CLK_IN"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "17"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -20.32 -7.62 0)
+				(length 2.54)
+				(name "DDC_DAT_IN"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "18"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -20.32 -12.7 0)
+				(length 2.54)
+				(name "HOTPLUG_DET_IN"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "19"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 20.32 -12.7 180)
+				(length 2.54)
+				(name "HOTPLUG_DET_OUT"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "20"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 20.32 -7.62 180)
+				(length 2.54)
+				(name "DDC_DAT_OUT"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "21"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 20.32 -5.08 180)
+				(length 2.54)
+				(name "DDC_CLK_OUT"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "22"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 20.32 0 180)
+				(length 2.54)
+				(name "CE_REMOTE_OUT"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "23"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -20.32 5.08 0)
+				(length 2.54)
+				(hide yes)
+				(name "TMDS_CK-"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "24"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 -27.94 90)
+				(length 2.54)
+				(hide yes)
+				(name "TMDS_GND"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "25"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -20.32 7.62 0)
+				(length 2.54)
+				(hide yes)
+				(name "TMDS_CK+"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "26"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -20.32 10.16 0)
+				(length 2.54)
+				(hide yes)
+				(name "TMDS_D0-"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "27"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 -27.94 90)
+				(length 2.54)
+				(hide yes)
+				(name "TMDS_GND"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "28"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -20.32 12.7 0)
+				(length 2.54)
+				(hide yes)
+				(name "TMDS_D0+"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "29"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -20.32 15.24 0)
+				(length 2.54)
+				(hide yes)
+				(name "TMDS_D1-"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "30"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 -27.94 90)
+				(length 2.54)
+				(hide yes)
+				(name "TMDS_GND"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "31"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -20.32 17.78 0)
+				(length 2.54)
+				(hide yes)
+				(name "TMDS_D1+"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "32"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -20.32 20.32 0)
+				(length 2.54)
+				(hide yes)
+				(name "TMDS_D2-"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "33"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 -27.94 90)
+				(length 2.54)
+				(hide yes)
+				(name "TMDS_GND"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "34"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -20.32 22.86 0)
+				(length 2.54)
+				(hide yes)
+				(name "TMDS_D2+"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "35"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -2.54 -27.94 90)
+				(length 2.54)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "36"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 20.32 22.86 180)
+				(length 2.54)
+				(name "ESD_BYP"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "37"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 17.78 20.32 180)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 0.92 0.92)
+						)
+					)
+				)
+				(number "38"
+					(effects
+						(font
+							(size 0.92 0.92)
 						)
 					)
 				)

@@ -238,6 +238,19 @@ On 2026-12-25 TIARA added IEC alternatives to thirteen entries covering sixteen 
 
 IEC 60617-12 references include 12-09-02 for hysteresis, 12-09-05 for sinking open outputs, 12-09-08 for three-state outputs, 12-29-10 for a transmission gate, 12-36-01 for a multiplexer and 12-42-07 for an edge-triggered D element. The [desktop tests](../apps/tiara-desktop/src-tauri/src/desktop/parts/tests/logic.rs) compare wiring after saving and reopening both styles. They also check that the rules engine accepts a driver at the switch and flags two push-pull outputs on one net.
 
+### KiCad line drivers, HDMI and telecom interfaces
+
+These 21 entries offer **Standard** and **IEC 60617** drawings. Both use the same terminals, including the shared enables on the four-channel parts. Check existing board assignments when refreshing a schematic from the library.
+
+| Family | What to check before wiring |
+| --- | --- |
+| [MC3486N](https://www.ti.com/lit/ds/symlink/mc3486.pdf#page=3) and [MC3487](https://www.ti.com/lit/ds/symlink/mc3487.pdf#page=3) | Use a 16-pin PDIP for the MC3486N. Enable 4 controls channels 1 and 2, enable 12 controls 3 and 4. MC3487 Y and Z have opposite polarity. |
+| [DS7820](https://radio-hobby.org/uploads/datasheet/39/ds78/ds7820.pdf) and [DS7830/8830](https://media.digikey.com/pdf/Data%20Sheets/National%20Semiconductor%20PDFs/DS7830%2C%20DS8830.pdf) | The receiver has outputs on 6 and 8. On the drivers, 5 and 9 are AND outputs, 6 and 8 are their complements. |
+| [ADV7611](https://www.analog.com/media/en/technical-documentation/data-sheets/adv7611.pdf#page=8) | Connect the exposed pad to ground. Analog Devices calls it pin 0 and the KiCad footprint numbers it 65. Pin 1 drives hot plug or interrupt 2. |
+| [TPD12S520DBT](https://www.ti.com/lit/ds/symlink/tpd12s520.pdf#page=3) | Each TMDS signal has two stacked pads. Route each pair together inline on the board. Leave 38 unconnected. |
+| [FX614](https://www.cmlmicro.com/wp-content/uploads/2017/06/FX614_ds.pdf#page=4) and [HT9170D](https://www.electrokit.com/upload/product/41015/41015186/HT9170D.pdf#page=2) | Pull up the FX614 open-drain ready output on 15. On the decoder, a high level on 10 enables the four data outputs. |
+| [Si3210](https://media.digikey.com/pdf/Data%20Sheets/Silicon%20Laboratories%20PDFs/Si3210_Si3211_Rev1.61_DS.pdf#page=126) | Pads 8 and 9 sense converter current. Pads 25, 26, 28 and 29 drive external transistors. Pull up the interrupt output on pad 2. |
+
 ### KiCad optical and USB HID interfaces
 
 All 43 optical and five USB HID symbols have **Standard** and **IEC 60617** drawings. Both keep the same wire endpoints. Arrows pointing into a detector indicate incident light. An overbar marks an active-low signal.

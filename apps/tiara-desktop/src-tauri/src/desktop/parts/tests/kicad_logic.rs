@@ -7,6 +7,7 @@ mod decoders;
 mod flip_flops;
 mod gate_pinouts;
 mod gates;
+mod interfaces;
 mod legacy_memory;
 mod line_drivers;
 mod memory;
@@ -51,6 +52,9 @@ const REVIEWED_LIBRARIES: &[(&str, usize)] = &[
     ("Interface_CurrentLoop", 3),
     ("Interface_Optical", 43),
     ("Interface_HID", 5),
+    ("Interface_LineDriver", 16),
+    ("Interface_HDMI", 2),
+    ("Interface_Telecom", 3),
     ("Timer_RTC", 49),
     ("4xxx_IEEE", 99),
 ];
@@ -81,6 +85,9 @@ fn kicad_logic_styles_keep_their_terminals_after_reload() -> Result<(), String> 
                     component.field("Footprint"),
                     "Package_SO:SOIC-8_5.3x6.2mm_P1.27mm"
                 );
+            }
+            if item.name == "MC3486N" {
+                assert_eq!(component.field("Footprint"), "Package_DIP:DIP-16_W7.62mm");
             }
             check_unused_pads(component, lib, &item.name, last);
             let units = component
@@ -158,6 +165,7 @@ fn kicad_logic_styles_keep_their_terminals_after_reload() -> Result<(), String> 
 fn verify_logic(body: &Drawing, lib: &str, name: &str, unit: u16) {
     gates::check(body, lib, name, unit);
     optical_hid::check(body, lib, name);
+    interfaces::check(body, lib, name, unit);
     clock_distribution::check(body, lib, name);
     programmable::check(body, lib, name);
     memory::check(body, lib, name);
@@ -225,7 +233,9 @@ fn verify_iec_mark(body: &Drawing, name: &str) {
         Geometry::Text { label } => Some(label.value.as_str()),
         _ => None,
     });
-    if let Some(expected) = optical_hid::function_mark(name) {
+    if let Some(expected) =
+        optical_hid::function_mark(name).or_else(|| interfaces::function_mark(name))
+    {
         assert_eq!(mark, Some(expected), "{name}");
     } else if matches!(name, "74LVC2G53" | "74AUC2G53") && body.has_stacks() {
         assert_eq!(body.pins.len(), 3);
@@ -662,6 +672,7 @@ fn check_unused_pads(component: &tiara_parts::Component, lib: &str, name: &str, 
         "74LS686" | "74LS687" => (&["7", "19"], 1, 1..=last),
         "74LS147" => (&["15"], 1, 1..=last),
         _ if lib == "Interface_HID" => (&["13"], 1, 1..=last),
+        "TPD12S520DBT" => (&["38"], 1, 1..=last),
         _ if lib.starts_with("Memory_") => {
             legacy_memory::check_package(component, name, last);
             (parallel_memory::unused_pads(name), 1, 1..=last)

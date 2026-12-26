@@ -1,6 +1,7 @@
 mod cellular;
 mod connectors;
 mod drivers;
+mod esp;
 mod minicircuits;
 mod modules;
 mod radio;
@@ -102,8 +103,12 @@ fn check_libraries<const N: usize>(
                         &mut editor,
                         part,
                         connected_pads(name, unit),
-                        // BC66 keeps the four former SPI endpoints visible to warn on stale wires.
-                        if name == "BC66" { 4 } else { 0 },
+                        // Warn on stale SPI wires and the WROVER PSRAM select.
+                        match name {
+                            "BC66" => 4,
+                            "ESP32-S2-WROVER" | "ESP32-S2-WROVER-I" => 1,
+                            _ => 0,
+                        },
                     )?;
                 }
             }
@@ -203,7 +208,8 @@ fn connected_pads(name: &str, unit: u16) -> &'static [&'static [&'static str]] {
         ("ADA4940-2", 4) => &[&["9", "10"], &["15", "16"]],
         ("INA327" | "INA821xDRG", 1) => &[&["5", "9"]],
         ("SE150A4", 2) => &[&["141", "142"]],
-        (_, 1) => cellular::bonds(name)
+        (_, 1) => esp::bonds(name)
+            .or_else(|| cellular::bonds(name))
             .or_else(|| modules::gnss_bonds(name))
             .unwrap_or_else(|| rf_ic::connected_pads(name)),
         _ => &[],

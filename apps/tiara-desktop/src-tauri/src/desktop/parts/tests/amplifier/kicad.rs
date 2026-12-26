@@ -199,7 +199,7 @@ fn connected_pads(name: &str, unit: u16) -> &'static [&'static [&'static str]] {
         ("ADA4940-2", 3) => &[&["3", "4"], &["21", "22"]],
         ("ADA4940-2", 4) => &[&["9", "10"], &["15", "16"]],
         ("INA327" | "INA821xDRG", 1) => &[&["5", "9"]],
-        (_, 1) => rf_ic::connected_pads(name),
+        (_, 1) => modules::gnss_bonds(name).unwrap_or_else(|| rf_ic::connected_pads(name)),
         _ => &[],
     }
 }

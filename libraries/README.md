@@ -1173,3 +1173,13 @@ On 2026-12-26 TIARA reviewed the last 23 entries in KiCad RF. All 66 entries hav
 - The nRF24L01 and nRF24L01+ footprints have pad 21. Leave it isolated following Nordic's reference layout. The breakout uses an eight-pin header. Check its orientation against the actual module.
 - On [DW1000](https://forum.qorvo.com/uploads/short-url/r5PMb4zRBEinG9SXIqpaYYXMQYD.pdf#page=8) connect 20 to 44 and ground FORCEON and TESTMODE. Pin 44 is passive in the symbol so the two ends of the same regulated rail can be joined. Pull reset low with an open-drain driver and release it.
 - AX5043 VDD_ANA pins supply local decoupling. Ground unused GPADC inputs. Si446x TX needs DC bias through the matching network. Check the revision of Synoxo F113, F115 and F117 before using the revised series ratings.
+
+### u-blox GNSS receivers
+
+On 2026-12-26 TIARA reviewed 21 u-blox receivers. All 26 KiCad RF_GPS entries now have Standard and IEC styles. Existing wire connection points stay in place. Check the precise module variant when updating a schematic.
+
+- [NEO-M8M](https://content.u-blox.com/sites/default/files/NEO-M8-FW3_DataSheet_UBX-15031086.pdf#page=18) accepts 1.65 to 3.6 V on VCC and reserves pin 14. NEO-M8N and NEO-M8Q use 2.7 to 3.6 V and drive LNA_EN on 14. NEO-M9N now has its own drawing with the manufacturer's USB and SPI names.
+- On [MAX-M10S](https://content.u-blox.com/sites/default/files/MAX-M10S_DataSheet_UBX-20035208.pdf#page=11) and [MIA-M10Q](https://content.u-blox.com/sites/default/files/documents/MIA-M10Q_DataSheet_UBX-22015849.pdf#page=12) the minimum VCC is 1.76 V. The 1.65 V minimum applies to V_BCKP. Ground VIO_SEL for 1.8 V I/O or leave it open for 3.3 V I/O. Keep V_IO at or below VCC.
+- [MIA-M10Q](https://content.u-blox.com/sites/default/files/documents/MIA-M10Q_DataSheet_UBX-22015849.pdf#page=10) needs D2 wired to E2. Provide separate zero-ohm links from F9 and G7 to ground. Without an RTC, ground RTC_O and leave RTC_I open.
+- [ZOE-M8](https://content.u-blox.com/sites/default/files/ZOE-M8_DataSheet_UBX-16008094.pdf#page=19) uses the opposite unused RTC connections. Ground RTC_I and leave RTC_O open. G9 is now accessible solely for the optional link to H9 (V_BCKP) when there is no backup supply. Otherwise leave G9 open.
+- [ZED-F9P-04B](https://content.u-blox.com/sites/default/files/ZED-F9P-04B_DataSheet_UBX-21044850.pdf#page=11) has 54 perimeter contacts. The KiCad footprint groups the central ground lands under pad 55. On LEA-M8F, connect V_BCKP to VCC. Keep the shared timing and safeboot pins on NEO-M8T and LEA-M8T high or undriven during startup.

@@ -1,3 +1,5 @@
+mod kicad;
+
 use super::{Asset, Fixture, files, placement};
 use std::path::Path;
 use tiara_circuit::{library_symbol, netlist, schematic_document::Point};

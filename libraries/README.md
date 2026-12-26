@@ -238,6 +238,23 @@ On 2026-12-25 TIARA added IEC alternatives to thirteen entries covering sixteen 
 
 IEC 60617-12 references include 12-09-02 for hysteresis, 12-09-05 for sinking open outputs, 12-09-08 for three-state outputs, 12-29-10 for a transmission gate, 12-36-01 for a multiplexer and 12-42-07 for an edge-triggered D element. The [desktop tests](../apps/tiara-desktop/src-tauri/src/desktop/parts/tests/logic.rs) compare wiring after saving and reopening both styles. They also check that the rules engine accepts a driver at the switch and flags two push-pull outputs on one net.
 
+### KiCad buffers, difference and instrumentation amplifiers
+
+These 72 entries have **Standard** and **IEC 60617** drawings. Both styles use the same terminals. The rectangular amplifiers show a gain qualifier, with a 1 for unity-gain stages. Differential signs indicate analog polarity. Bubbles mark active-low controls.
+
+**Check LM6321N boards before refreshing the library.** The previous plastic DIP symbol used the metal-can pad numbers. The [National Semiconductor package drawings](https://docs.rs-online.com/31d0/0900766b80024d09.pdf#page=1) show the following connections. The input, output and rail contacts keep their positions on the page.
+
+| Package | IN | OUT | V+ | V- | NC |
+| --- | --- | --- | --- | --- | --- |
+| LM6321N, DIP-8 | 2 | 7 | 6 | 1, 4, 5, 8 | 3 |
+| LM6321H, metal can | 8 | 4 | 2 | 6 | 1, 3, 5, 7 |
+| LM6321M, SOIC-14 | 5 | 12 | 11 | 3 and heat-sink pins 1, 2, 6, 7, 8, 9, 13, 14 | 4, 10 |
+
+- Connect the [BUF634A](https://www.ti.com/lit/ds/symlink/buf634a.pdf#page=3) exposed pad to V- on the DDA and DRB packages. The [BUF802](https://www.ti.com/lit/ds/symlink/buf802.pdf#page=3) exposed pad is electrically isolated.
+- The [AD8475](https://www.analog.com/media/en/technical-documentation/data-sheets/AD8475.pdf#page=6) LFCSP uses a nominal 1.5 mm square paddle. Recheck the land pattern when replacing the previous 1.6 mm default.
+- On ADA4938-1, ADA4940 and THS4551 RGT, the feedback outputs and load outputs have separate terminals. Connect the common-mode input to the desired output bias.
+- On [INA327](https://www.ti.com/lit/ds/symlink/ina326.pdf#page=2), the positive supply on 9 also feeds 5. The gain network connects to 1, 7 and 10. On AD8231, place all three units for the instrumentation amplifier, auxiliary op amp and shared controls.
+
 ### KiCad dual-port RAM, FIFOs and SDRAM
 
 All 102 entries in `Memory_RAM` now offer **Standard** and **IEC 60617** drawings. Both styles use the same connection points. Before refreshing an existing schematic, check these package and pin changes.

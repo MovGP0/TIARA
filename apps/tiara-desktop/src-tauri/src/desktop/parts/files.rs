@@ -156,6 +156,21 @@ pub(super) fn load(path: &Path, source: Option<(&str, Kind)>) -> Result<Vec<Item
         };
         return directory(path, nickname, expected);
     }
+    if ext == "kicad_dbl" && expected != Some(Kind::Footprint) {
+        use tiara_format_kicad_dbl::{Database, MAX_BYTES};
+        let profile = Database
+            .import(&read(path, MAX_BYTES)?)
+            .map_err(|why| why.to_string())?;
+        let db = super::database::Database {
+            path: path.to_owned(),
+            profile,
+        };
+        return Ok(vec![Item::new(
+            path,
+            alias,
+            Asset::Database(std::sync::Arc::new(db)),
+        )?]);
+    }
     if ext == "fpl" {
         if source.is_some() {
             return Err("Open FPL files directly from the Parts library.".into());

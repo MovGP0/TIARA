@@ -7,6 +7,7 @@
     "shortDescription": "TIARA circuit workbench",
     "licenseFile": "../../../LICENSE",
     "icon": ["icons/icon.ico", "icons/icon.png", "icons/icon.icns"],
+    "linux": { "deb": { "depends": ["libodbc2"] } },
     "windows": {
       "allowDowngrades": false,
       "webviewInstallMode": { "type": "downloadBootstrapper", "silent": true },

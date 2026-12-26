@@ -1065,3 +1065,55 @@ test("KiCad polarity and clock marks survive preview and placement", async ({pag
     }
   }
 });
+
+test("database profile inspection stays offline and confirmation can be cancelled", async ({ page }) =>
+{
+  await mockTauri(page, ({ empty, analysis }) =>
+  {
+    let count = 0, requests = 0;
+    const rows = [
+      { id: 0, name: "Inventory", library: "Stock", kind: "database" },
+      { id: 1, name: "Logic/A1", library: "Stock", kind: "symbol" },
+    ];
+    Object.assign(window, { isTauri: true, __TAURI_INTERNALS__: { invoke: async (command: string, args: Record<string, unknown> = {}) =>
+    {
+      if (command === "analysis_status") { return analysis; }
+      if (command === "library_snapshot") { return { installed: false, totalModels: 0, categories: [], groups: [] }; }
+      if (command === "add_part_library")
+      {
+        if (args.source == null) { count = 1; return 0; }
+        if (args.source !== 0 || args.folder) { throw new Error("Wrong profile"); }
+        if (++requests === 1) { return null; }
+        count = 2; return 1;
+      }
+      if (command === "find_library_parts") { return { rows: rows.slice(0,count), total: count }; }
+      if (command === "library_part" && args.id === 0)
+      {
+        return { asset: { kind:"database", data: { name:"Inventory", description:"Factory parts", global_keys:false, timeout_seconds:2, tables:[
+          { prefix:"Logic", table:"Gates", key:"SKU", symbol:"Base", fields:[
+            { field:"MPN",column:"Product",display:{chooser:true,inherit:true,placed:false,show_name:false} }
+          ],exclude_bom:"NoBom",exclude_board:"",exclude_sim:"" }
+        ] } }, links:[], footprint_id:null };
+      }
+      if (command === "library_part")
+      {
+        return { asset: { kind:"symbol", data: { name:"Logic/A1", fields:[{ name:"MPN",value:"L01" }], pins:[], body_styles:["Default"],
+          artwork:{show_numbers:true,show_names:true,name_offset_nm:0,graphics:[]} } }, links:[], footprint_id:null };
+      }
+      return structuredClone(empty);
+    } } });
+  }, { empty:emptySnapshot, analysis:emptyAnalysis });
+  await page.goto("/");
+  await page.getByRole("button", {name:"Parts library",exact:true}).click();
+  const dialog = page.getByRole("dialog",{name:"Parts library"});
+  await dialog.getByText("Open library file…").click();
+  await expect(dialog.getByText("Product · chooser · inherit display")).toBeVisible();
+  await expect(dialog.getByText("NoBom")).toBeVisible();
+  await expect(dialog.getByText("Place on draft")).toBeDisabled();
+  const connect = dialog.getByRole("button",{name:"Connect and import…"});
+  await connect.click();
+  await expect(dialog.getByText("1–1 of 1")).toBeVisible();
+  await connect.click();
+  await expect(dialog.getByText("L01")).toBeVisible();
+  await expect(dialog.getByRole("heading",{name:"Logic/A1"})).toBeVisible();
+});

@@ -97,6 +97,7 @@ function Inspector({ id, detail, unit, setUnit, style, setStyle, open, load, ass
   const symbol = asset.kind === "symbol" ? previewFunctions(asset.data,unit,style,choices) : null;
   const unavailable = asset.kind === "unavailableFootprint" ? asset.data : null;
   const footprint = asset.kind === "footprint" ? asset.data : null;
+  const db = asset.kind === "database" ? asset.data : null;
   const source = asset.kind === "source" ? asset.data[0] : null;
   const styles = symbol?.body_styles ?? [];
   const units = symbol ? symbolUnits(symbol) : [];
@@ -104,7 +105,21 @@ function Inspector({ id, detail, unit, setUnit, style, setStyle, open, load, ass
   const fields = symbol?.fields.filter(f => f.name !== "TIARA_Bonds" && f.name !== "TIARA_PackageBonds") ?? footprint?.fields ?? [];
   const pins = symbol && symbol.pins.filter(p => visible(p,unit,style));
   return <>
-    <h3>{symbol?.name ?? footprint?.name ?? unavailable?.name ?? source?.nickname}</h3>
+    <h3>{symbol?.name ?? footprint?.name ?? unavailable?.name ?? source?.nickname ?? (db?.name || detail.library)}</h3>
+    {db && <>
+      <p>{db.description}</p>
+      <p>ODBC · {db.global_keys ? "Global keys" : "Keys by sub-library"} · {db.timeout_seconds ? db.timeout_seconds + " s login timeout" : "No login timeout"}</p>
+      <p>This profile is local. Load the referenced symbol libraries first. Connecting requires confirmation and imports a snapshot.</p>
+      <button type="button" className="primary" onClick={load}>Connect and import…</button>
+      {db.tables.map(t => <div key={t.prefix}>
+        <h4>{t.prefix || t.table}</h4>
+        <Values entries={[["Table",t.table], ["Part key",t.key], ["Source symbol",t.symbol]]} />
+        <Values entries={t.fields.map(f => [f.field, [f.column,
+          f.display.chooser && "chooser", f.display.inherit ? "inherit display" : f.display.placed && "on schematic",
+          !f.display.inherit && f.display.show_name && "show name"].filter(Boolean).join(" · ")])} />
+        <Values entries={([["Exclude from BOM", t.exclude_bom], ["Exclude from board", t.exclude_board], ["Exclude from simulation", t.exclude_sim]] as [string,string][]).filter(([,v]) => v)} />
+      </div>)}
+    </>}
     {detail.record != null && <small>TINA footprint library · Record #{detail.record}</small>}
     {unavailable && <>
       <p>{[unavailable.description, unavailable.tags].filter(Boolean).join(" · ")}</p>
@@ -116,7 +131,7 @@ function Inspector({ id, detail, unit, setUnit, style, setStyle, open, load, ass
     </>}
     {source && <>
       <Values entries={[["Format", source.plugin], ["Description", source.description], ["Options", source.options], ["Visibility", source.hidden ? "Hidden" : "Listed"]]} />
-      <button type="button" className="primary" onClick={load} disabled={!source.enabled || source.plugin !== "KiCad"}>{source.enabled ? "Load library" : "Disabled library"}</button>
+      <button type="button" className="primary" onClick={load} disabled={!source.enabled || !/^(kicad|database)$/i.test(source.plugin)}>{source.enabled ? "Load library" : "Disabled library"}</button>
     </>}
     {symbol && units.length > 1 && <label>Unit <select value={unit} onChange={(e) => {
       const next = Number(e.target.value);

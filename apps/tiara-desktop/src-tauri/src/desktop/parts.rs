@@ -1,4 +1,5 @@
 //! In-memory parts catalogue. The webview addresses loaded records only by ID.
+mod database;
 mod files;
 mod models;
 mod simulation;
@@ -16,6 +17,7 @@ enum Kind {
     Symbol,
     Footprint,
     Source,
+    Database,
 }
 
 #[derive(Clone, Serialize)]
@@ -25,6 +27,7 @@ enum Asset {
     Footprint(Footprint),
     UnavailableFootprint(UnavailableFootprint),
     Source(LibrarySource, Kind),
+    Database(std::sync::Arc<database::Database>),
 }
 
 #[derive(Clone, Serialize)]
@@ -59,28 +62,49 @@ impl Item {
         )
     }
 
+    fn symbol(root: &Path, alias: &str, c: Component) -> Self {
+        let extra = c
+            .fields
+            .iter()
+            .map(|f| f.value.as_str())
+            .collect::<Vec<_>>()
+            .join("\n");
+        let name = c.name.clone();
+        let search = format!("{alias}\n{name}\n{extra}").to_lowercase();
+        Self {
+            record: None,
+            root: root.to_owned(),
+            library: alias.into(),
+            name,
+            kind: Kind::Symbol,
+            search,
+            asset: Asset::Symbol(c),
+        }
+    }
     fn new(path: &Path, alias: &str, asset: Asset) -> Result<Self, String> {
-        let (kind, name, extra) = match &asset {
-            Asset::Symbol(c) => (
-                Kind::Symbol,
-                c.name.clone(),
-                c.fields
-                    .iter()
-                    .map(|f| f.value.as_str())
-                    .collect::<Vec<_>>()
-                    .join("\n"),
+        let root = path.parent().ok_or("Missing library folder.")?;
+        let (kind, name, extra) = match asset {
+            Asset::Symbol(c) => return Ok(Self::symbol(root, alias, c)),
+            Asset::Database(ref db) => (
+                Kind::Database,
+                if db.profile.name.is_empty() {
+                    alias.into()
+                } else {
+                    db.profile.name.clone()
+                },
+                db.profile.description.clone(),
             ),
-            Asset::Footprint(f) => (
+            Asset::Footprint(ref f) => (
                 Kind::Footprint,
                 files::name(path)?,
                 format!("{} {} {}", f.name, f.description, f.tags),
             ),
-            Asset::UnavailableFootprint(f) => (
+            Asset::UnavailableFootprint(ref f) => (
                 Kind::Footprint,
                 f.name.clone(),
                 format!("{} {}", f.description, f.tags),
             ),
-            Asset::Source(s, _) => (
+            Asset::Source(ref s, _) => (
                 Kind::Source,
                 s.nickname.clone(),
                 format!("{} {}", s.description, s.uri),
@@ -89,7 +113,7 @@ impl Item {
         let search = format!("{alias}\n{name}\n{extra}").to_lowercase();
         Ok(Self {
             record: None,
-            root: path.parent().ok_or("Missing library folder.")?.to_owned(),
+            root: root.to_owned(),
             library: alias.into(),
             name,
             kind,
@@ -145,7 +169,35 @@ struct Link {
     status: String,
 }
 
+enum Load {
+    File(PathBuf, String, Kind),
+    Database(String, std::sync::Arc<database::Database>),
+}
+
 impl Catalogue {
+    fn source(&self, id: usize) -> Result<Load, String> {
+        let item = self.item(id)?;
+        if let Asset::Database(profile) = &item.asset {
+            return Ok(Load::Database(item.library.clone(), profile.clone()));
+        }
+        let Asset::Source(s, kind) = &item.asset else {
+            return Err("Expected a library table entry.".into());
+        };
+        let is_database = s.plugin.eq_ignore_ascii_case("Database") && *kind == Kind::Symbol;
+        if !s.enabled || !(is_database || s.plugin.eq_ignore_ascii_case("KiCad")) {
+            return Err("Select an enabled KiCad source.".into());
+        }
+        let path = files::resolve(&item.root, &s.uri, &self.variables)?;
+        if is_database
+            != path
+                .extension()
+                .is_some_and(|s| s.eq_ignore_ascii_case("kicad_dbl"))
+        {
+            return Err("Database sources require a .kicad_dbl file.".into());
+        }
+        Ok(Load::File(path, s.nickname.clone(), *kind))
+    }
+
     fn add(&mut self, items: Vec<Item>) -> Result<usize, String> {
         if items.is_empty() {
             return Err("No library entries found.".into());
@@ -300,7 +352,7 @@ impl Catalogue {
                     check(&model.path);
                 }
             }
-            Asset::UnavailableFootprint(_) => {}
+            Asset::UnavailableFootprint(_) | Asset::Database(_) => {}
             Asset::Source(s, _) => check(&s.uri),
         }
         let footprint_check = match footprint_id.map(|fp| self.compare(id, fp)).transpose() {
@@ -394,18 +446,11 @@ pub async fn add_part_library(
     variable: Option<String>,
 ) -> Result<Option<usize>, String> {
     let (path, alias) = if let Some(id) = source {
-        let db = store.get()?;
-        let item = db.item(id)?;
-        let Asset::Source(s, kind) = &item.asset else {
-            return Err("Expected a library table entry.".into());
-        };
-        if !s.enabled || !s.plugin.eq_ignore_ascii_case("KiCad") {
-            return Err("Select an enabled KiCad source.".into());
+        let request = store.get()?.source(id)?;
+        match request {
+            Load::File(path, name, kind) => (path, Some((name, kind))),
+            Load::Database(name, profile) => return database::load(&store, name, profile).await,
         }
-        (
-            files::resolve(&item.root, &s.uri, &db.variables)?,
-            Some((s.nickname.clone(), *kind)),
-        )
     } else {
         let dialog = rfd::AsyncFileDialog::new();
         let file = if folder || variable.is_some() {
@@ -416,9 +461,12 @@ pub async fn add_part_library(
         } else {
             dialog
                 .set_title("Open a parts library, footprint or library table")
-                .add_filter("KiCad and TINA files", &["kicad_sym", "kicad_mod", "fpl"])
+                .add_filter(
+                    "KiCad and TINA files",
+                    &["kicad_sym", "kicad_mod", "kicad_dbl", "fpl"],
+                )
                 .add_filter("TINA footprint libraries", &["fpl"])
-                .add_filter("KiCad files", &["kicad_sym", "kicad_mod"])
+                .add_filter("KiCad files", &["kicad_sym", "kicad_mod", "kicad_dbl"])
                 .add_filter("All files (including library tables)", &["*"])
                 .pick_file()
                 .await

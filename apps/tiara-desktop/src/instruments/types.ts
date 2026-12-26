@@ -1,3 +1,4 @@
+import type { Tick } from "./powerClock";
 import type { LcrControl, LcrPanel } from "./lcrTypes";
 import type { Scope, ScopeControl, ScopeSettings } from "./scopeTypes";
 import type { Generator, GeneratorControl, GeneratorSettings } from "./generatorTypes";
@@ -57,7 +58,7 @@ export type QuickStatistics = {
 };
 export interface BenchMeter {
   secondary?: BenchMeter["reading"] | null;
-  schedule?: { armed: boolean; completed: number; lastReadingPs: number | null; secondary?: boolean; nextPs: number } | null;
+  schedule?: { armed: boolean; completed: number; lastReadingPs: Tick | null; secondary?: boolean; nextPs: Tick } | null;
   continuity?: { connected: boolean; testVolts: number };
   statistics?: { count: number; minimum: number; maximum: number; average: number; paused: boolean } | null;
   settings: MultimeterSettings;
@@ -83,7 +84,7 @@ export interface Status {
   session: string | null;
   mode: Mode | null;
   ready: boolean;
-  lastPs: number | null;
+  lastPs: Tick | null;
   devices: Device[];
   maxFrames: number;
   maxReadings: number;
@@ -101,7 +102,7 @@ export type Reading = { instance: string; channel: number } & (
   | { type: "finite"; impedance: Quantity; admittance: Quantity }
 );
 interface Quantity { real: number; imaginary: number; magnitude: number; phase: number }
-export interface Frame { atPs: number; readings: Reading[] }
+export interface Frame { atPs: Tick; readings: Reading[] }
 
 export type Action =
   | { type: "status"; owner: string }
@@ -118,6 +119,7 @@ export type Action =
   | { type: BenchDevice; target: Target; instance: string; control: BenchControl }
   | { type: "addSupply" | "addLoad"; target: Target; channels: Channel[]; settings: PowerSettings }
   | { type: PowerDevice; target: Target; instance: string; control: PowerControl }
+  | { type: "advancePower"; target: Target; instance: string; deltaPs: Tick }
   | { type: "acquire"; target: Target; instance: string }
   | { type: "update"; target: Target; instance: string; channels: Channel[] }
   | { type: "lcr"; target: Target; instance: string; channel: number; control: LcrControl }
@@ -126,7 +128,7 @@ export type Action =
   | { type: "quickStatistics"; target: Target; instance: string; channel: number; control: QuickControl }
   | { type: "hold"; target: Target; instance: string; channel: number; hold: boolean }
   | { type: "remove"; target: Target; instance: string }
-  | { type: "read"; target: Target; ticks: number[] };
+  | { type: "read"; target: Target; ticks: Tick[] };
 
 export type Reply =
   | { type: "status"; status: Status; added: string | null }
@@ -152,4 +154,4 @@ export interface Settings {
 export type View =
   | { state: "connecting" | "disconnected" | "paused" | "ended" }
   | { state: "error"; message: string }
-  | { state: "live"; device: Device; frames: Frame[]; measurements: Reading[]; ended: boolean; editableInputs?: EditableInput[] };
+  | { state: "live"; device: Device; lastPs?: Tick | null; clockPaused?: boolean; frames: Frame[]; measurements: Reading[]; ended: boolean; editableInputs?: EditableInput[] };

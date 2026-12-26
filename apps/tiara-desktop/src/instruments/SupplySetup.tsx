@@ -6,6 +6,7 @@ import { useState } from "react";
 import { PanelKey } from "./controls/PanelControls";
 import { SupplyControls } from "./PowerControls";
 import { SupplyTimer } from "./SupplyTimer";
+import { tickReading } from "./powerClock";
 import { follows, type Power, type PowerControl, type SupplySettings, type Tracking } from "./powerTypes";
 import "./supply.css";
 
@@ -56,6 +57,7 @@ export function SupplySetup({ selected, settings, panel, send, digital }: {
   const anyDelay = !!panel?.delayers?.some(t => t.enabled);
   const channel = settings.channels[selected];
   const cursor = panel?.timers?.[selected];
+  const next = delay?.enabled ? delay.nextPs : cursor?.enabled ? cursor.nextPs : null;
   const linked = selected < 2 && settings.tracking?.channels.some(Boolean);
   const follower = follows(settings.tracking, selected);
   const pairedTimer = !!(linked && panel?.timers?.[1 - selected].enabled);
@@ -71,6 +73,7 @@ export function SupplySetup({ selected, settings, panel, send, digital }: {
         "Cycle " + delay.cycle + " · Group " + delay.group}</strong>}
       {cursor?.enabled && <strong className="supply-state">{cursor.group === null ? "Armed · waiting for output" :
         "Cycle " + cursor.cycle + " · Group " + cursor.group}</strong>}
+      {next != null && <strong className="supply-state">Next change · {tickReading(next)}</strong>}
     </div>
     {tab === "Setpoints" && <>
       {selected < 2 && <Track settings={settings} selected={selected} disabled={!panel || !!panel.timers?.slice(0, 2).some(t => t.enabled) || !!panel.delayers?.slice(0, 2).some(t => t.enabled)} update={update} />}

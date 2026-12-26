@@ -40,7 +40,11 @@ export async function placedLoad(page: Page, info: TestInfo, wiring: "legacy" | 
         channels: action.channels.map(c => ({ number: c.number, kind: c.port.type, frequencyHz: null, units: [] })) });
       return "8";
     }
-    if (action.type === "acquire") { return null; }
+    if (action.type === "acquire")
+    {
+      status.lastPs = status.lastPs == null ? 0 : Number(status.lastPs) + (host.settings.dynamic ? 1e8 : 1e9);
+      return null;
+    }
     if (action.type !== "load" || action.instance !== "8") { throw new Error("Wrong DL3021 target"); }
     const c = action.control;
     if (c === "reset" || "output" in c)

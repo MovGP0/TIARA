@@ -28,6 +28,16 @@
 .power-keys .vi-key { flex: auto; padding: 5px 7px; }
 .power-keys .vi-key > .vi-lamp { margin-right: 4px; }
 .power-keys .vi-key[data-channel] { color: var(--vi-color); }
+.power-clock { display: grid; min-width: 0; gap: 6px; color: #c5d5de; font-size: 12px; }
+.power-clock .power-keys { justify-content: space-between; }
+.power-clock .power-keys .vi-key { flex: 0 0 auto; }
+.power-clock b { font: bold 13px Consolas, monospace; color: #effaff; white-space: nowrap; }
+.power-clock label { display: flex; flex: 1 1 190px; align-items: center; gap: 6px; }
+.power-clock label input { flex: 1; width: 0; min-width: 0; padding: 5px 6px; border: 1px solid #536a79; border-radius: 4px;
+  background: #101f28; color: #eefaff; font: 13px Consolas, monospace; }
+.power-clock small { font-size: 12px; line-height: 1.4; }
+.power-clock [role="alert"] { color: #ffb39e; }
+.power-window .timer-preview > div { flex-wrap: wrap; gap: 4px; }
 .power-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(204px, 100%), 1fr)); gap: 8px 12px; }
 .power-window .vi-dial { display: grid; grid-template-columns: minmax(0, 1fr) 90px; gap: 4px; }
 .power-window .vi-entry { gap: 5px; }

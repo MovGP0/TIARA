@@ -1,3 +1,5 @@
+import type { Tick } from "./powerClock";
+
 export type TriggerSource = "manual" | "bus" | "digital";
 export type Step = { value: number; dwellSeconds: number; slewAmperesPerSecond: number | null };
 export type StepList = { steps: Step[]; cycles: number | null; end: "off" | "hold" };
@@ -28,6 +30,7 @@ export interface TestStatus
   phase: "idle" | "waiting" | "delay" | "running" | "cc" | "cv" | "stopped";
   reason: "pass" | "below" | "above" | "timeout" | "voltage" | "time" | "capacity" | "interrupted" | "protection" | null;
   elapsedSeconds: number;
+  elapsedPs?: Tick;
   mah: number;
   target: number | null;
   measured: number | null;

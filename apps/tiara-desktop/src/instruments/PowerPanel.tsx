@@ -11,6 +11,7 @@ import { Indicator, PanelKey } from "./controls/PanelControls";
 import { readingText } from "./controls/units";
 import type { PowerControl, PowerDevice, PowerReading, PowerSettings } from "./powerTypes";
 import { follows } from "./powerTypes";
+import { advanceTicks, maxPs, tickPs, tickSeconds, type Tick } from "./powerClock";
 import { LoadControls } from "./LoadControls";
 import { LoadWaveform } from "./LoadWaveform";
 import { SupplySetup } from "./SupplySetup";
@@ -46,6 +47,48 @@ function Readings({ reading, load }: { reading?: PowerReading; load: boolean })
     <strong>{show ? readingText(reading.watts, "W") : "— W"}</strong>
     {load && <strong>{show && reading.ohms !== null ? readingText(reading.ohms, "Ω") : "— Ω"}</strong>}
   </>;
+}
+
+function BenchClock({ last, paused, send }: {
+  last?: Tick | null; paused?: boolean; send: (action: PowerControl) => Promise<void>;
+})
+{
+  const [seconds, edit] = useState("1");
+  const [busy, setBusy] = useState(false);
+  const delta = advanceTicks(seconds);
+  const complete = last != null && tickPs(last) === maxPs;
+  async function apply(action: PowerControl)
+  {
+    if (busy) { return; }
+    setBusy(true);
+    try { await send(action); }
+    finally { setBusy(false); }
+  }
+  return <section className="power-clock" aria-label="DC bench clock">
+    <div className="power-keys">
+      <span>Simulation time <b>{last == null ? "—" : tickSeconds(last) + " s"}</b></span>
+      {complete ? <b>Clock limit reached</b> :
+        <PanelKey disabled={busy} onPress={() => apply({ clockPaused: !paused })}>{paused ? "Resume clock" : "Pause clock"}</PanelKey>}
+    </div>
+    {paused && !complete && <>
+      <div className="power-keys">
+        <label>Advance by (s)<input type="text" inputMode="decimal" spellCheck={false} aria-invalid={delta === null}
+          value={seconds} onChange={event => edit(event.target.value)} onKeyDown={event =>
+          {
+            if (event.key === "Enter" && delta !== null)
+            {
+              event.preventDefault();
+              event.stopPropagation();
+              void apply({ advancePs: delta });
+            }
+          }} /></label>
+        <PanelKey disabled={busy || delta === null} onPress={() => delta !== null && apply({ advancePs: delta })}>Advance</PanelKey>
+      </div>
+      {delta === null ? <small role="alert">Enter 1 ps to 1000000 s in whole picoseconds, e.g. 0.000000000001 or 288000.</small> :
+        <small>All DC instruments share this clock. {last == null && "The first step samples at zero. "}
+          Each advance stops at the next scheduled event or dynamic sample if it occurs sooner.</small>}
+    </>}
+  </section>;
 }
 
 function DevicePanel({ sheet, prefs, device }: { sheet: Snapshot; prefs: Preferences; device: PowerDevice })
@@ -98,6 +141,7 @@ function DevicePanel({ sheet, prefs, device }: { sheet: Snapshot; prefs: Prefere
       </PanelKey>) : <Readings reading={panel?.readings[0]} load />}
     </div>
     {supply && <MonitorAlerts monitors={panel?.monitors} />}
+    {panel && view.state === "live" && <BenchClock last={view.lastPs} paused={view.clockPaused} send={send} />}
     {panel && "mode" in settings && <LoadWaveform waveform={panel.waveform} settings={settings}
       display={display => send({ display })} />}
     {error && <span role="alert">{error}</span>}

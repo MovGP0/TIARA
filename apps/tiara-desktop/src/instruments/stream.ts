@@ -1,3 +1,4 @@
+import { maxPs as dcLimit, tickPs, toTick, type Tick } from "./powerClock";
 import type { QuickControl, StatisticsControl } from "./types";
 import type { Action, Channel, Device, Frame, InstrumentPort, Mode, Settings, Status, Target, View } from "./types";
 
@@ -58,7 +59,7 @@ function target(status: Status): Target
   return { session: status.session, revision: status.revision };
 }
 
-function ticks(status: Status, settings: Settings[]): number[]
+function ticks(status: Status, settings: Settings[]): Tick[]
 {
   const step = Math.min(...settings.map(item => item.stepPs));
   const channels = status.devices.reduce((count, item) => count + item.channels.length, 0);
@@ -68,13 +69,15 @@ function ticks(status: Status, settings: Settings[]): number[]
   {
     throw new Error("Choose a positive whole number of samples and picoseconds.");
   }
-  const end = status.mode?.type === "digital" ? Math.round(status.mode.endSeconds * 1e12) : Number.MAX_SAFE_INTEGER;
-  const result: number[] = [];
-  let previous = status.lastPs;
-  while (result.length < frames && previous !== end)
+  const end = status.mode?.type === "dc" ? dcLimit :
+    BigInt(status.mode?.type === "digital" ? Math.round(status.mode.endSeconds * 1e12) : Number.MAX_SAFE_INTEGER);
+  const result: Tick[] = [];
+  let previous = status.lastPs === null ? null : tickPs(status.lastPs);
+  while (result.length < frames && (previous === null || previous < end))
   {
-    previous = previous === null ? 0 : Math.min(end, previous + step);
-    result.push(previous);
+    const next: bigint = previous === null ? 0n : previous + BigInt(step);
+    previous = next > end ? end : next;
+    result.push(toTick(previous));
   }
   return result;
 }
@@ -92,6 +95,8 @@ export class InstrumentStream
   private status: Status | null = null;
   private generation = 0;
   private configuring = false;
+  private clockPaused = false;
+  private powerRead?: ReturnType<InstrumentPort>;
   private checkRevision = false;
   private nextSampler = 0;
   private timer: ReturnType<typeof setTimeout> | undefined;
@@ -230,7 +235,29 @@ export class InstrumentStream
       {
         const type = panel.settings.power?.device;
         if (!type) { throw new Error("Power instrument disconnected."); }
-        const { status } = await this.command({ type, target: target(this.status), instance, control: press.power });
+        const control = press.power;
+        let status = this.status;
+        if (typeof control === "object" && "clockPaused" in control)
+        {
+          // A solve already sent to the worker may still publish one more
+          // point. Use its accepted time before allowing manual steps.
+          const pending = await this.powerRead;
+          if (pending?.type === "status" && pending.status.session === status.session &&
+            pending.status.revision === status.revision && pending.status.owner === this.owner)
+          {
+            this.status = status = pending.status;
+          }
+          this.clockPaused = control.clockPaused;
+        }
+        else if (typeof control === "object" && "advancePs" in control)
+        {
+          if (!this.clockPaused) { throw new Error("Pause the DC clock before stepping."); }
+          status = (await this.command({ type: "advancePower", target: target(status), instance, deltaPs: control.advancePs })).status;
+        }
+        else
+        {
+          status = (await this.command({ type, target: target(status), instance, control })).status;
+        }
         const snapshot = status.devices.find(item => item.instance === instance)?.[type];
         if (!snapshot || panel !== this.panels.get(key)) { throw new Error("Power binding changed."); }
         panel.power = { settings: snapshot.settings, enabled: snapshot.enabled, timers: snapshot.timers, delayers: snapshot.delayers, short: snapshot.short };
@@ -405,6 +432,7 @@ export class InstrumentStream
         // A DC bench meter can follow a supply or a load on the same solver.
         // Preserve AC and resistance analyses in their own modes.
         const dc = panels.some(([, p]) => p.settings.power);
+        if (!dc) { this.clockPaused = false; }
         for (const [, panel] of panels)
         {
           const mode = panel.settings.meter?.initial.mode;
@@ -546,13 +574,16 @@ export class InstrumentStream
         if (needsAcquisition(snapshot) && device.channels.length) { receivers.push(subscription); }
       }
       const power = active.filter(({ panel }) => panel.settings.power);
+      if (power.length && status.lastPs != null && tickPs(status.lastPs) === dcLimit) { this.clockPaused = true; }
       for (const { panel, device } of power)
       {
         const snapshot = device[panel.settings.power!.device];
         if (!snapshot) { throw new Error("Missing power instrument status."); }
         panel.power = { settings: snapshot.settings, enabled: snapshot.enabled, timers: snapshot.timers, delayers: snapshot.delayers, short: snapshot.short };
-        panel.publish({ state: "live", device, frames: [], measurements: [], ended: false });
+        panel.publish({ state: "live", device, frames: [], measurements: [], ended: false,
+          lastPs: status.lastPs, clockPaused: this.clockPaused });
       }
+      if (power.length && this.clockPaused) { return; }
       sampler = power.find(({ panel, device }) => panel.power?.enabled.some(Boolean) ||
         (device.channels.length && (device.supply?.recorder?.running || device.supply?.delayers?.some(d => d.enabled) ||
           (device.supply && "channels" in device.supply.settings && device.supply.settings.triggers?.some((line, i) => line && device.channels.some(c => c.number === i + 4)))))) ?? sampler;
@@ -599,7 +630,12 @@ export class InstrumentStream
       }
       if (sampler)
       {
-        const result = await this.port({ type: "acquire", target: request, instance: sampler.device.instance });
+        const pending = this.port({ type: "acquire", target: request, instance: sampler.device.instance });
+        if (power.length) { this.powerRead = pending; }
+        const result = await pending.finally(() =>
+        {
+          if (this.powerRead === pending) { this.powerRead = undefined; }
+        });
         if (version !== this.generation) { return; }
         if (result.type !== "status" || result.status.owner !== this.owner || result.status.session !== request.session ||
             result.status.revision !== request.revision)

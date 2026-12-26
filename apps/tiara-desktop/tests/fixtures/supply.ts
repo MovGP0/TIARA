@@ -1,6 +1,7 @@
 import { expect, type Page } from "@playwright/test";
 import { draftSymbols } from "../../src/draftSymbols";
 import type { Part } from "../../src/types";
+import type { Status } from "../../src/instruments/types";
 import { type PowerControl, type Power, type SupplySettings, type TimerCursor } from "../../src/instruments/powerTypes";
 import { bench } from "./bench";
 
@@ -11,7 +12,7 @@ export const settings = (): SupplySettings => ({
 });
 export const idle = (): TimerCursor => ({ enabled: false, group: null, cycle: 0, nextPs: null, stop: null });
 
-export async function placed(page: Page, handler?: (host: Power<SupplySettings>, action: PowerControl) => void,
+export async function placed(page: Page, handler?: (host: Power<SupplySettings>, action: PowerControl, status: Status) => void,
   connected = [...Array<boolean>(6).fill(true), ...Array<boolean>(5).fill(false)])
 {
   const supply: Part = { id: 8, kind: "PowerSupply", label: "PS1", value: "", at: { x: 20, y: 20 },
@@ -47,7 +48,7 @@ export async function placed(page: Page, handler?: (host: Power<SupplySettings>,
         host.timers![channel - 1] = { ...idle(), enabled, stop: enabled ? null : "interrupted" };
         elapsed = 0;
       }
-      handler?.(host, c);
+      handler?.(host, c, status);
     }
     else if (action.type !== "acquire") { throw new Error("Unexpected action " + action.type); }
 

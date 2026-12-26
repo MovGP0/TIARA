@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { PanelKey } from "./controls/PanelControls";
 import { readingText } from "./controls/units";
+import { clockSeconds, pageDuration } from "./powerClock";
 import type { SupplySettings, PowerControl, TimerProgram, TimerCursor, TimerGroup } from "./powerTypes";
 
 const pageSize = 6;
@@ -25,7 +26,7 @@ function Preview({ groups, active }: { groups: TimerGroup[]; active: number | nu
   const path = (key: "v" | "a") => steps.map((step, i) => (i ? "V" : "M0 ") + step[key] + "H" + step.right).join(" ");
   const current = active === null ? null : steps[active];
   return <div className="timer-preview">
-    <div><span>V · {readingText(maxVolts, "V")}</span><b>Page · {readingText(seconds, "s")}</b>
+    <div><span>V · {readingText(maxVolts, "V")}</span><b>Page · {pageDuration(groups)}</b>
       <span>A · {readingText(maxCurrent, "A")}</span></div>
     <svg viewBox="0 0 448 100" preserveAspectRatio="none" role="img" aria-label="Timer voltage and current limit versus time">
       {current && <rect x={current.x} width={current.right - current.x} height="100" fill="#ffffff1c" />}
@@ -60,11 +61,11 @@ export function SupplyTimer({ settings, selected, cursor, disabled, blocked, sen
     const group = groups[i];
     return fields.some(field => !r[field].trim() || !Number.isFinite(group[field]))
       || group.volts < 0 || group.volts > limit || group.currentLimit < 0 || group.currentLimit > 3
-      || group.seconds < 1e-12 || group.seconds * 1e12 > Number.MAX_SAFE_INTEGER;
+      || group.seconds < 1e-12 || group.seconds > clockSeconds;
   });
   const error = Number(count) !== rows.length ? "Use 1–2048 groups." :
     !continuous && (!Number.isInteger(Number(cycles)) || Number(cycles) < 1 || Number(cycles) > 99999) ? "Use 1–99999 cycles." :
-    invalid !== -1 ? "Group " + invalid + " needs 0–" + limit + " V, 0–3 A and a positive duration." : "";
+    invalid !== -1 ? "Group " + invalid + " needs 0–" + limit + " V, 0–3 A and 1 ps to " + clockSeconds + " s." : "";
   function resize(value: string)
   {
     setCount(value);
@@ -96,7 +97,7 @@ export function SupplyTimer({ settings, selected, cursor, disabled, blocked, sen
       {page.map((r, i) => <div key={offset + i} className="timer-row" data-current={i === current}>
         <b>{offset + i}</b>
         {fields.map((field, j) => <input type="number" step="any" key={field}
-          min={j === 2 ? 1e-12 : 0} max={[limit, 3, undefined][j]}
+          min={j === 2 ? 1e-12 : 0} max={[limit, 3, clockSeconds][j]}
           aria-label={"Group " + (offset + i) + " " + ["voltage", "current limit", "duration"][j]}
           value={r[field]} onChange={e => setRows(rows.map((item, index) =>
             index === offset + i ? { ...item, [field]: e.target.value } : item))} />)}

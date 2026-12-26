@@ -6,7 +6,9 @@
   padding: 6px; border: 1px solid #536a79; border-radius: 6px;
   background: #0a151d; color: var(--trace-color); font: 12px Consolas, monospace;
 }
-.load-wave-display > div { display: flex; justify-content: space-between; padding: 0 8px; }
+.load-wave-display > div { display: flex; flex-wrap: wrap; gap: 4px; justify-content: space-between; padding: 0 8px; }
+.load-wave-display input[type="range"] { width: calc(100% - 16px); margin: 6px 8px 0; accent-color: var(--trace-color); cursor: pointer; }
+.load-wave-display line.load-cursor-line { stroke: #e1eff8; }
 .load-wave-display svg { display: block; width: 100%; }
 .load-wave-display line { stroke: #314858; stroke-width: 1; }
 .load-wave-display text { fill: #c3d7e3; font: 11px Consolas, monospace; }

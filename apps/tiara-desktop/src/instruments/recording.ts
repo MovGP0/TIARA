@@ -1,8 +1,9 @@
+import type { Tick } from "./powerClock";
 import type { View } from "./types";
 import { activeOutput } from "./digitalTypes";
 
 type Sample = Extract<View, { state: "live" }>;
-type Row = [number, string, number, number, number | string, string];
+type Row = [number, string, Tick, number, number | string, string];
 const limit = 65536;
 
 /** Bounded data owned by a schematic device. Never retain solver snapshots or UI elements here. */
@@ -12,6 +13,7 @@ export class Recording
   private start = 0;
   private sequence = 0;
   private cursor?: number;
+  private dcCursor?: Tick;
   private lastTrace?: string;
   private lastInstance?: string;
   private batch = 0;
@@ -27,7 +29,7 @@ export class Recording
 
   private resetCursor()
   {
-    this.lastInstance = this.cursor = this.lastTrace = undefined;
+    this.dcCursor = this.lastInstance = this.cursor = this.lastTrace = undefined;
   }
 
   csv()
@@ -40,7 +42,7 @@ export class Recording
     return lines.join("\n") + "\n";
   }
 
-  private add(axis: string, position: number, channel: number, value: number | string, unit: string)
+  private add(axis: string, position: Tick, channel: number, value: number | string, unit: string)
   {
     const row: Row = [this.batch, axis, position, channel, value, unit];
     if (this.length < limit) { this.rows.push(row); }
@@ -48,7 +50,7 @@ export class Recording
     this.sequence++;
   }
 
-  append({ device: d, measurements }: Sample)
+  append({ device: d, measurements, lastPs }: Sample)
   {
     if (this.lastInstance !== d.instance)
     {
@@ -56,7 +58,7 @@ export class Recording
       this.lastInstance = d.instance;
     }
     const before = this.sequence;
-    const add = (value: number | boolean, unit: string, channel = 1, position = this.batch, axis = "sample") =>
+    const add = (value: number | boolean, unit: string, channel = 1, position: Tick = this.batch, axis = "sample") =>
       this.add(axis, position, channel, Number(value), unit);
     const fresh = (at: number) => this.cursor === undefined || at > this.cursor;
     // Browsing stopped frames must never append replayed samples to CSV.
@@ -129,10 +131,10 @@ export class Recording
       // the same completed conversion. Only log the display that changed.
       const { schedule, held, reading, secondary } = d.meter;
       const at = schedule?.lastReadingPs;
-      if (schedule && at == null) { this.cursor = undefined; }
-      else if (at != null && at !== this.cursor)
+      if (schedule && at == null) { this.dcCursor = undefined; }
+      else if (at != null && at !== this.dcCursor)
       {
-        this.cursor = at;
+        this.dcCursor = at;
         const sample = schedule?.secondary ? secondary : reading;
         if (sample?.type === "value" && !held) { add(sample.value, sample.unit, schedule?.secondary ? 2 : 1, at, "ps"); }
       }
@@ -152,11 +154,20 @@ export class Recording
       const z = m.type === "finite" ? m.impedance : m.type === "lcr" ? m.panel.display?.impedance : null;
       if (z) { add(z.real, "ohm_real"); add(z.imaginary, "ohm_imag"); }
     }
-    (d.load ?? d.supply)?.readings.forEach((r, i) =>
+    const power = d.load ?? d.supply;
+    if (power && lastPs !== null && (lastPs === undefined || lastPs !== this.dcCursor))
     {
-      if (["off", "open", "waiting"].includes(r.state)) { return; }
-      add(r.volts, "V", i + 1); add(r.amperes, "A", i + 1); add(r.watts, "W", i + 1);
-    });
+      this.dcCursor = lastPs;
+      power.readings.forEach((r, i) =>
+      {
+        if (["off", "open", "waiting"].includes(r.state)) { return; }
+        const axis = lastPs === undefined ? "sample" : "ps";
+        add(r.volts, "V", i + 1, lastPs, axis);
+        add(r.amperes, "A", i + 1, lastPs, axis);
+        add(r.watts, "W", i + 1, lastPs, axis);
+      });
+    }
+    else if (power && lastPs === null) { this.dcCursor = undefined; }
     // Sources expose drive settings, not measured output voltages.
     d.generator?.settings.channels.forEach((c, i) =>
     {

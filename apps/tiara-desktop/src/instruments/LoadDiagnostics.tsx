@@ -2,6 +2,7 @@ import type { LoadTest, TestStatus } from "./loadTypes";
 import { LoadField } from "./LoadField";
 import { FactoryControls, FactoryStatus, factoryDefaults } from "./LoadFactory";
 import { readingText } from "./controls/units";
+import { clockSeconds, tickReading } from "./powerClock";
 
 export function diagnostic(kind: LoadTest["kind"]): LoadTest
 {
@@ -27,7 +28,7 @@ export function DiagnosticStatus({ test, status }: { test: LoadTest; status?: Te
   const unit = test.kind === "opp" ? "W" : "A";
   return <div className="load-status" data-failure={!!reason && ["below", "above", "timeout", "protection"].includes(reason)}>
     <b role="status">{reason ? reasons[reason] : phase.toUpperCase() + (test.kind === "charger" ? " phase" : "")}</b>
-    <span>Elapsed {readingText(elapsedSeconds, "s")}</span>
+    <span>Elapsed {status.elapsedPs == null ? readingText(elapsedSeconds, "s") : tickReading(status.elapsedPs)}</span>
     {test.kind === "battery" ? <span>{Number(mah.toPrecision(7))} mAh</span> :
       test.kind !== "charger" && <>
         {target != null && <span>Demand {readingText(target, unit)}</span>}
@@ -62,7 +63,7 @@ export function LoadDiagnostics({ test, max, change }: { test: LoadTest; max: nu
       <div className="load-grid">
         {current}
         {cutoff("stopVolts", "Voltage", "V", 3, 150)}
-        {cutoff("stopSeconds", "Time", "s", 3600, 9007)}
+        {cutoff("stopSeconds", "Time", "s", 3600, clockSeconds)}
         {cutoff("stopMah", "Capacity", "mAh", 1000, 100000)}
       </div>
       <small>Discharge stops at the first selected cutoff. Each start resets elapsed time and capacity.</small>
@@ -74,11 +75,11 @@ export function LoadDiagnostics({ test, max, change }: { test: LoadTest; max: nu
       change={value => change({ ...test, [key]: value })} />;
   return <div className="load-grid">
     {field("start", "Initial demand")}
-    {field("delaySeconds", "Start delay", "s", 0, 9007)}
+    {field("delaySeconds", "Start delay", "s", 0, clockSeconds)}
     {field("step", "Step size", unit, 1e-6)}
-    {field("stepSeconds", "Step time", "s", 1e-6, 9007)}
+    {field("stepSeconds", "Step time", "s", 1e-6, clockSeconds)}
     {field("tripVolts", "Trip voltage", "V", 0, 150)}
-    {field("timeoutSeconds", "Timeout", "s", 1e-6, 9007)}
+    {field("timeoutSeconds", "Timeout", "s", 1e-6, clockSeconds)}
     {field("minimum", "Pass minimum", unit, 0, test.maximum)}
     {field("maximum", "Pass maximum", unit, test.minimum)}
   </div>;

@@ -1,4 +1,5 @@
 import type { RecorderControl, RecorderReport } from "./SupplyRecorder";
+import type { Tick } from "./powerClock";
 import type { Monitor, MonitorStatus } from "./SupplyMonitor";
 import type { TriggerLine, TriggerStatus } from "./SupplyTrigger";
 import type { LoadProgram, LoadTest, ProgramStatus, TestStatus, TriggerSource } from "./loadTypes";
@@ -19,7 +20,7 @@ export interface TimerCursor
   enabled: boolean;
   group: number | null;
   cycle: number;
-  nextPs: number | null;
+  nextPs: Tick | null;
   stop: "finished" | "interrupted" | "protection" | null;
 }
 export interface DelayGroup { enabled: boolean; seconds: number }
@@ -86,7 +87,8 @@ export interface Power<T extends PowerSettings = PowerSettings>
   short?: boolean;
   waveform?: WaveformPanel;
 }
-export type PowerControl = "reset" | { settings: PowerSettings } | { timer: { channel: number; enabled: boolean } } |
+export type PowerControl = "reset" | { clockPaused: boolean } | { advancePs: Tick } |
+  { settings: PowerSettings } | { timer: { channel: number; enabled: boolean } } |
   { output: { channel: number; enabled: boolean } } | { all: boolean } | { trigger: TriggerSource } |
   { delayer: { channel: number; enabled: boolean } } | { recorder: RecorderControl } |
   { short: boolean } | { display: WaveformControl };

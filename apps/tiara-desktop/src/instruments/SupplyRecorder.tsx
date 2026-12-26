@@ -2,6 +2,7 @@ import { useState } from "react";
 import { PanelKey } from "./controls/PanelControls";
 import { readingText } from "./controls/units";
 import { downloadCsv } from "./csv";
+import { tickSeconds, type Tick } from "./powerClock";
 import type { PowerControl } from "./powerTypes";
 import "./supply-recorder.css";
 
@@ -11,7 +12,7 @@ const quantities = {
   power: ["Power", "watts", "W"],
 } as const;
 type Quantity = keyof typeof quantities;
-type Sample = { seconds: number; channels: { volts: number; amperes: number; watts: number }[] };
+type Sample = { seconds: number; atPs?: Tick; channels: { volts: number; amperes: number; watts: number }[] };
 type Window = { channel: number; quantity: Quantity; startSeconds: number; endSeconds: number };
 type Analysis = Window & { count: number; mean: number; variance: number; minimum: number; maximum: number; range: number };
 export type RecorderControl = { start: number } | "stop" | "clear" | { analyze: Window };
@@ -24,14 +25,19 @@ export interface RecorderReport
   analysis: Analysis | null;
 }
 type Props = { recorder?: RecorderReport; send: (action: PowerControl) => Promise<void> };
-type Point = { seconds: number; value: number };
+type Point = { seconds: number; atPs?: Tick; value: number };
 
 const idle: RecorderReport = { running: false, periodSeconds: 1, stop: null, samples: [], analysis: null };
 
 function download(samples: Sample[])
 {
-  downloadCsv("supply-record.csv", "elapsed_s,channel,volts,amperes,watts",
-    samples.flatMap(row => row.channels.map((p, index) => [row.seconds, index + 1, p.volts, p.amperes, p.watts])));
+  const timed = samples.some(row => row.atPs !== undefined);
+  downloadCsv("supply-record.csv", "elapsed_s,channel,volts,amperes,watts" + (timed ? ",time_ps,time_s" : ""),
+    samples.flatMap(row =>
+    {
+      const time = row.atPs === undefined ? ["", ""] : [row.atPs, tickSeconds(row.atPs)];
+      return row.channels.map((p, index) => [row.seconds, index + 1, p.volts, p.amperes, p.watts, ...(timed ? time : [])]);
+    }));
 }
 
 function Graph({ points, index, unit, label }: { points: Point[]; index: number; unit: string; label: string })
@@ -40,7 +46,9 @@ function Graph({ points, index, unit, label }: { points: Point[]; index: number;
   const low = Math.min(...values);
   const high = Math.max(...values);
   const pad = (high - low || Math.abs(high) || 1) * 0.1;
-  const x = (i: number) => points.length === 1 ? 200 : 4 + 392 * i / (points.length - 1);
+  const first = points[0].seconds;
+  const span = points.at(-1)!.seconds - first;
+  const x = (i: number) => span ? 4 + 392 * (points[i].seconds - first) / span : 200;
   const y = (v: number) => 120 * ((high - v + pad) / (high - low + 2 * pad));
   return <div className="recorder-graph">
     <div><span>{readingText(high + pad, unit)}</span><b>{label}</b></div>
@@ -83,9 +91,10 @@ function Analyzer({ report, send }: { report: RecorderReport; send: Props["send"
   const valid = Number.isInteger(startSeconds) && Number.isInteger(endSeconds)
     && startSeconds >= samples[0].seconds && endSeconds <= samples.at(-1)!.seconds && startSeconds <= endSeconds;
   const points = valid ? samples.filter(row => row.seconds >= startSeconds && row.seconds <= endSeconds)
-    .map(row => ({ seconds: row.seconds, value: row.channels[channel - 1][property] })) : [];
+    .map(row => ({ seconds: row.seconds, atPs: row.atPs, value: row.channels[channel - 1][property] })) : [];
   const index = Math.min(points.length - 1, position);
   const current = points[index];
+  const time = current?.atPs === undefined ? "" : "t = " + tickSeconds(current.atPs) + " s";
   const result = analysis?.channel === channel && analysis.quantity === quantity
     && analysis.startSeconds === startSeconds && analysis.endSeconds === endSeconds ? analysis : null;
   const view = { points, unit, label, index };
@@ -115,9 +124,10 @@ function Analyzer({ report, send }: { report: RecorderReport; send: Props["send"
         <div className="recorder-cursor">
           <span>{current.seconds} s · {readingText(current.value, unit)}</span>
           <input type="range" min={0} max={points.length - 1} aria-label="Current sample" value={index}
-            aria-valuetext={current.seconds + " s, " + readingText(current.value, unit)}
+            aria-valuetext={[current.seconds + " s", readingText(current.value, unit), time].filter(Boolean).join(", ")}
             onChange={event => move(Number(event.target.value))} />
         </div>
+        {time && <small>{time}</small>}
         {result && <div className="recorder-stats" role="status">
           <span>Mean <b>{readingText(result.mean, unit)}</b></span>
           <span>Variance <b>{Number(result.variance.toPrecision(7))} {unit}²</b></span>

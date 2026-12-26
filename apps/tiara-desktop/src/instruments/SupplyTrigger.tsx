@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useUnit } from "./DeviceContext";
 import { PanelKey } from "./controls/PanelControls";
-import { readingText } from "./controls/units";
+import { tickPs, tickReading, type Tick } from "./powerClock";
 import type { SupplySettings } from "./powerTypes";
 import { connections, type Leads } from "./InstrumentLeads";
 
@@ -12,8 +12,8 @@ type Output = { direction: "output"; channel: number; condition: { kind: "on" | 
 export type TriggerLine = Input | Output;
 export interface TriggerStatus
 {
-  connected: boolean; high: boolean | null; nextPs: number | null;
-  trace: { atPs: number; high: boolean }[];
+  connected: boolean; high: boolean | null; nextPs: Tick | null;
+  trace: { atPs: Tick; high: boolean }[];
 }
 
 const lines = [0, 1, 2, 3];
@@ -109,14 +109,13 @@ function TriggerTrace({ status }: { status?: TriggerStatus })
 {
   if (!status?.trace.length) { return null; }
   const last = status.trace.at(-1)!;
-  const start = status.trace[0].atPs;
-  const span = (status.nextPs ?? last.atPs) - start;
-  const at = (ps: number) => readingText(ps / 1e12, "s");
+  const start = tickPs(status.trace[0].atPs);
+  const span = Number(tickPs(status.nextPs ?? last.atPs) - start);
   return <div className="timer-preview">
-    <div><span>Last transition · {at(last.atPs)}</span><span>{status.nextPs !== null && "Next · " + at(status.nextPs)}</span></div>
+    <div><span>Last transition · {tickReading(last.atPs)}</span><span>{status.nextPs !== null && "Next · " + tickReading(status.nextPs)}</span></div>
     <svg viewBox="0 0 400 48" preserveAspectRatio="none" aria-label="Digital transitions">
       <path d={"M0 " + (status.trace[0].high ? 8 : 40) + status.trace.slice(1).map(t =>
-        " H" + 390 * (t.atPs - start) / Math.max(1, span) + " V" + (t.high ? 8 : 40)).join("") + " H400"}
+        " H" + 390 * Number(tickPs(t.atPs) - start) / Math.max(1, span) + " V" + (t.high ? 8 : 40)).join("") + " H400"}
         fill="none" stroke="#76dbff" strokeWidth="2" vectorEffect="non-scaling-stroke" />
     </svg>
   </div>;

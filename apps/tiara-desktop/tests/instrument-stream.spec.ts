@@ -57,7 +57,7 @@ async function open(page: Page, mode = "transient")
       {
         if (failure) { throw new Error(failure); }
         const { target, ticks } = action;
-        if (ticks.length > status.maxFrames || ticks[0] <= (status.lastPs ?? -1)) { throw new Error("Invalid ticks"); }
+        if (ticks.length > status.maxFrames || BigInt(ticks[0]) <= BigInt(status.lastPs ?? -1)) { throw new Error("Invalid ticks"); }
         const frames = ticks.map(atPs => ({ atPs, readings: devices.flatMap(device =>
           device.channels.map(channel => ({ instance: device.instance, channel: channel.number,
             type: "voltage" as const, volts: Number(device.instance) + (owner === "second" ? 100 : 0) }))) }));
@@ -66,7 +66,7 @@ async function open(page: Page, mode = "transient")
         {
           return { type: "frames", target, frames: frames.map(frame => ({ atPs: frame.atPs, readings:
             frame.readings.map(({ instance, channel }) => ({
-              instance, channel, type: "logic", level: frame.atPs < 1500 ? "low" : "high",
+              instance, channel, type: "logic", level: BigInt(frame.atPs) < 1500n ? "low" : "high",
             })) })) };
         }
         if (hold)

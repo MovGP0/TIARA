@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { PanelKey } from "./controls/PanelControls";
-import { readingText } from "./controls/units";
+import { clockSeconds, pageDuration } from "./powerClock";
 import type { Delay, DelayCondition, DelayCursor, DelayGroup, PowerControl, SupplySettings } from "./powerTypes";
 import "./supply-delay.css";
 
@@ -26,7 +26,7 @@ function Preview({ groups, offset, active }: { groups: DelayGroup[]; offset: num
   });
   const path = steps.map((step, i) => (i ? "V" : "M0 ") + step.y + "H" + step.right).join(" ");
   return <div className="timer-preview">
-    <div><span>Output state</span><b>Page · {readingText(time, "s")}</b></div>
+    <div><span>Output state</span><b>Page · {pageDuration(groups)}</b></div>
     <svg viewBox="0 0 442 96" role="img" aria-label="Delayer output state versus time">
       <text x="6" y="16">On</text><text x="6" y="88">Off</text>
       <g transform="translate(36 0)">
@@ -80,10 +80,10 @@ export function SupplyDelay({ settings, selected, cursor, disabled, blocked, sen
   const max = rule?.quantity === "current" ? 3 : rule?.quantity === "power" ? volts * 3 : volts;
   const delay: Delay = { groups, cycles: continuous ? null : Number(cycles), end,
     condition: rule ? { ...rule, value: Number(value) } : null };
-  const invalid = groups.findIndex(g => !(g.seconds >= 1e-12 && g.seconds * 1e12 <= Number.MAX_SAFE_INTEGER));
+  const invalid = groups.findIndex(g => !(g.seconds >= 1e-12 && g.seconds <= clockSeconds));
   const error = Number(count) !== rows.length ? "Use 1–2048 groups." :
     !continuous && (!Number.isInteger(Number(cycles)) || Number(cycles) < 1 || Number(cycles) > 99999) ? "Use 1–99999 cycles." :
-    invalid !== -1 ? "Group " + invalid + " needs a positive delay within the simulation clock." :
+    invalid !== -1 ? "Group " + invalid + " needs a delay of 1 ps to " + clockSeconds + " s." :
     rule && (!value || !(Number(value) >= 0 && Number(value) <= max)) ? "Use a stop value from 0 to " + max + " " + units[rule.quantity] + "." : "";
   const dirty = !saved || delay.cycles !== saved.cycles || end !== saved.end || condition !== key(saved.condition) ||
     delay.condition?.value !== saved.condition?.value || groups.length !== saved.groups.length ||
@@ -142,7 +142,7 @@ export function SupplyDelay({ settings, selected, cursor, disabled, blocked, sen
             onChange={e => change({ enabled: e.target.value === "on" })}>
             <option value="off">Off</option><option value="on">On</option>
           </select>
-          <input type="number" min={1e-12} step="any" aria-label={"Group " + index + " delay"}
+          <input type="number" min={1e-12} max={clockSeconds} step="any" aria-label={"Group " + index + " delay"}
             value={r.seconds} onChange={e => change({ seconds: e.target.value })} />
         </div>;
       })}

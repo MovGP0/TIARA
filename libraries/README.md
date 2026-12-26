@@ -1471,3 +1471,11 @@ All 87 `MCU_Microchip_SAMD` parts have Standard and IEC 60617 views. Select the 
 - D09, D10 and D11 start with active-low reset on PA28. Select PA28 as GPIO only if the firmware disables external reset. The QFN-24 symbols now expose footprint pad 25 as a passive EP.
 - On D21 and DA1, [QFN-32 pad 33](https://ww1.microchip.com/downloads/en/DeviceDoc/SAM_D21_DA1_Family_Data%20Sheet_DS40001882E.pdf#page=1072) is internally grounded. The exposed pads of QFN-48 and QFN-64 are isolated inside the package.
 - D51 uses VSW to drive the buck inductor. [QFN-64 pad 65](https://ww1.microchip.com/downloads/aemDocuments/documents/MCU32/ProductDocuments/DataSheets/SAM-D5x-E5x-Family-Data-Sheet-DS60001507.pdf#page=1949) has its own passive EP terminal. Check the recommended board ground connection when updating an existing design.
+
+### Raspberry Pi microcontrollers
+
+RP2040, RP2350A/B and RP2354A/B support Standard and IEC 60617 views. Select ADC and peripheral roles on the GPIO pins. On RP2350 and RP2354 the ADC inputs start at GPIO26 on package A and GPIO40 on package B. RUN is high to run and low to reset. QSPI chip select doubles as a boot input.
+
+- On [RP2040](https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf#page=14), ground TESTEN. VREG_VOUT is the regulator output.
+- On [RP2350 and RP2354](https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf#page=18), VREG_LX drives an inductor and VREG_FB senses the filtered voltage. Ground VREG_PGND externally.
+- [RP2354](https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf#page=1342) uses a 3.3 V QSPI supply for its in-package flash. The symbols reserve this bus for memory and expose secondary chip select on supported GPIOs.

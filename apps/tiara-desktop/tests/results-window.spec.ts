@@ -732,6 +732,12 @@ test("result export writes the selected curve and all unrounded table rows despi
   await expect(results.getByText("Rows 101–101 of 101")).toBeVisible();
 });
 
+// The browser's regional number format can differ from both navigator.language and Node.
+function exportDecimal(page: Page)
+{
+  return page.evaluate(() => (1.1).toLocaleString().slice(1, -1));
+}
+
 test("result export keeps the active diagram, original gaps and revision after cancelling", async ({ page }) =>
 {
   const results = await open(page, "ac");
@@ -743,7 +749,8 @@ test("result export keeps the active diagram, original gaps and revision after c
   const transient = await open(page, "audio");
   const output = await exportResults(page, transient, "As Text...");
   expect(output.meta).toMatchObject({ sampleRevision: "speaker-samples" });
-  expect(output.text).toContain("0.25\t1\t0\t0\r\n");
+  const decimal = await exportDecimal(page);
+  expect(output.text).toContain(`0${decimal}25\t1\t0\t0\r\n`);
 });
 
 test("result export retains digital holds in the image and original named member transitions in the table", async ({ page }) =>
@@ -756,14 +763,15 @@ test("result export retains digital holds in the image and original named member
   expect(clock).toContain("H");
   await results.getByLabel("Select Bus", { exact: true }).check();
   const diagram = await exportResults(page, results, "As Text...");
-  expect(diagram.text).toBe("Time\tMSB\tLSB\r\n0\t1\t0\r\n0.25\t1\t0\r\n0.25\tZ\tX\r\n0.25\tZ\tX\r\n0.25\t?\t1\r\n1\t?\t1\r\n");
+  const decimal = await exportDecimal(page);
+  expect(diagram.text).toBe(`Time\tMSB\tLSB\r\n0\t1\t0\r\n0${decimal}25\t1\t0\r\n0${decimal}25\tZ\tX\r\n0${decimal}25\tZ\tX\r\n0${decimal}25\t?\t1\r\n1\t?\t1\r\n`);
   const picture = await exportResults(page, results, "Picture...");
   expect(picture.meta).toMatchObject({ id: "owned-result-3", name: "Saved digital", target: "picture" });
   expect(picture.svg).toContain(clock);
   await results.getByRole("tab", { name: "Table", exact: true }).click();
   await results.getByLabel("Curve", { exact: true }).selectOption("3");
   const table = await exportResults(page, results, "As Text...");
-  expect(table.text).toBe("Time [s]\tMSB\tLSB\r\n0\t1\t0\r\n0.25\tZ\tX\r\n0.25\t?\t1\r\n");
+  expect(table.text).toBe(`Time [s]\tMSB\tLSB\r\n0\t1\t0\r\n0${decimal}25\tZ\tX\r\n0${decimal}25\t?\t1\r\n`);
 });
 
 test("result export draws every row of the active stack without exporting selection outlines", async ({ page }) =>
@@ -785,7 +793,8 @@ test("result export includes Fourier coefficients and frequency in text and mode
 {
   const results = await open(page, "series");
   const text = await exportResults(page, results, "As Text...");
-  expect(text.text).toBe("Harmonic\tFrequency [Hz]\tReal coefficient\tImaginary coefficient\r\n0\t0\t3\t0\r\n1\t1000\t2\t-1.5\r\n");
+  const decimal = await exportDecimal(page);
+  expect(text.text).toBe(`Harmonic\tFrequency [Hz]\tReal coefficient\tImaginary coefficient\r\n0\t0\t3\t0\r\n1\t1000\t2\t-1${decimal}5\r\n`);
   const diagram = results.locator("svg[data-result-canvas]");
   const size = await diagram.evaluate(node => ({ width: Math.round(node.getBoundingClientRect().width), height: Math.round(node.getBoundingClientRect().height) }));
   const stems = await diagram.locator("[data-result-stems]").getAttribute("d");

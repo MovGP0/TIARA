@@ -1154,3 +1154,11 @@ On 2026-12-26 TIARA reviewed 51 HFCN and 81 LFCN symbols. All 201 RF_Filter entr
 - Reassign LFCN-722 to FV1206-4 on existing boards. It has four contacts but the generic FV1206 pattern has different pad geometry. HFCN-1500+ specifies FV1206-15 with the PL-137 layout shared with FV1206.
 - Keep the suffix when choosing a footprint. HFCN-2700 has four pads and HFCN-2700A has six. Ground 2 and 4 on both, plus 5 and 6 on the six-pad part.
 - A DC rating on a high-pass port does not imply a DC path through the device. For the LFCN D variants, check the specified input-to-output current and temperature limits for the individual part.
+
+### RF gain blocks and ASK radios
+
+On 2026-12-26 TIARA reviewed 50 SOT-89 gain blocks and two Microchip radios. Both styles keep the same external connection points.
+
+- On the SPF5189Z family, including the ADL5610 and 48 Mini-Circuits parts, pad 3 carries the RF output and DC bias. Use the bias network recommended for the part. The KiCad SOT-89-3 footprint joins the tab to pad 2. Check impedance before substituting a gain block. The four PGA parts ending in -75 use 75 ohms.
+- [MICRF112](https://ww1.microchip.com/downloads/aemDocuments/documents/WSG/ProductDocuments/DataSheets/MICRF112-Data-Sheet-DS70005554.pdf#page=26) pin 5 switches the FSK tuning capacitor to ground. KiCad uses the open-collector electrical type for this open-drain switch.
+- [MICRF220](https://ww1.microchip.com/downloads/en/DeviceDoc/micrf220_Final.pdf#page=2) shuts down when pin 8 is high. Check any inverter or startup logic connected to the previous active-low label. Pins 12 and 13 connect to external capacitors. Leave pin 15 open.

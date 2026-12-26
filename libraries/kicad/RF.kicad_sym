@@ -18917,13 +18917,15 @@
 		(embedded_fonts no)
 	)
 	(symbol "MICRF112YMM"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -7.62 16.51 0)
+			(at 8.89 19.05 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -18934,7 +18936,7 @@
 			)
 		)
 		(property "Value" "MICRF112YMM"
-			(at 1.27 16.51 0)
+			(at 8.89 16.51 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -18955,7 +18957,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/MICRF112.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/aemDocuments/documents/WSG/ProductDocuments/DataSheets/MICRF112-Data-Sheet-DS70005554.pdf"
 			(at -7.62 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18966,7 +18968,7 @@
 				)
 			)
 		)
-		(property "Description" "ASK/FSK Transmitter, 1.8-3.6V, 300-450MHz, +10dBm, MSOP-10"
+		(property "Description" "300 to 450 MHz ASK/FSK transmitter, 1.8 to 3.6 V, +10 dBm typical at 3 V, MSOP-10"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18977,7 +18979,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "ask fsk ism transmitter"
+		(property "ki_keywords" "RF ASK FSK transmitter ISM PLL open-drain"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18988,7 +18990,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "MSOP*3x3mm*P0.5mm*"
+		(property "ki_fp_filters" "MSOP?10_3x3mm_P0.5mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18999,11 +19001,10 @@
 				)
 			)
 		)
-		(symbol "MICRF112YMM_0_1"
-			(polyline
-				(pts
-					(xy 7.62 15.24) (xy -7.62 15.24) (xy -7.62 -15.24) (xy 7.62 -15.24) (xy 7.62 15.24)
-				)
+		(symbol "MICRF112YMM_1_1"
+			(rectangle
+				(start -7.62 15.24)
+				(end 7.62 -15.24)
 				(stroke
 					(width 0.254)
 					(type default)
@@ -19012,22 +19013,137 @@
 					(type background)
 				)
 			)
-		)
-		(symbol "MICRF112YMM_1_1"
+			(text "TX"
+				(at 0 10.16 0)
+				(effects
+					(font
+						(size 1.16 1.16)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.84 -5.08)
+					(xy -0.12 -4.36)
+					(xy 0.6 -5.08)
+					(xy -0.12 -5.8)
+					(xy -0.84 -5.08)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.84 -5.8)
+					(xy 0.6 -5.8)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "ASK"
+				(at -6.11 7.62 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "XTLIN"
+				(at -5.43 2.54 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "XTLOUT"
+				(at -5.09 0 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "VSS"
+				(at -2.54 -14.16 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "XTAL_MOD"
+				(at -4.41 -5.08 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "FSK"
+				(at -6.11 10.16 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "EN"
+				(at 6.45 10.16 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "VSSPA"
+				(at 2.54 -14.16 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "PAOUT"
+				(at 5.43 2.54 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "VDD"
+				(at 0 14.16 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
 			(pin input line
 				(at -10.16 7.62 0)
 				(length 2.54)
 				(name "ASK"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -19038,14 +19154,14 @@
 				(name "XTLIN"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -19056,14 +19172,14 @@
 				(name "XTLOUT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -19074,32 +19190,32 @@
 				(name "VSS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin open_collector line
 				(at -10.16 -5.08 0)
 				(length 2.54)
 				(name "XTAL_MOD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -19110,14 +19226,14 @@
 				(name "FSK"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -19128,14 +19244,14 @@
 				(name "EN"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -19146,14 +19262,14 @@
 				(name "VSSPA"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -19164,14 +19280,14 @@
 				(name "PAOUT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -19182,14 +19298,355 @@
 				(name "VDD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+		)
+		(symbol "MICRF112YMM_1_2"
+			(rectangle
+				(start -7.62 15.24)
+				(end 7.62 -15.24)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "TX"
+				(at 0 10.16 0)
+				(effects
+					(font
+						(size 1.16 1.16)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 6.53)
+					(xy 1.27 5.08)
+					(xy -1.27 3.63)
+					(xy -1.27 6.53)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "ASK"
+				(at 0 -8.89 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(text "FSK"
+				(at 0 -11.43 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.84 -5.08)
+					(xy -0.12 -4.36)
+					(xy 0.6 -5.08)
+					(xy -0.12 -5.8)
+					(xy -0.84 -5.08)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.84 -5.8)
+					(xy 0.6 -5.8)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "ASK"
+				(at -6.11 7.62 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "XTLIN"
+				(at -5.43 2.54 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "XTLOUT"
+				(at -5.09 0 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "VSS"
+				(at -2.54 -14.16 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "XTAL_MOD"
+				(at -4.41 -5.08 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "FSK"
+				(at -6.11 10.16 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "EN"
+				(at 6.45 10.16 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "VSSPA"
+				(at 2.54 -14.16 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "PAOUT"
+				(at 5.43 2.54 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "VDD"
+				(at 0 14.16 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 7.62 0)
+				(length 2.54)
+				(name "ASK"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 2.54 0)
+				(length 2.54)
+				(name "XTLIN"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at -10.16 0 0)
+				(length 2.54)
+				(name "XTLOUT"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -2.54 -17.78 90)
+				(length 2.54)
+				(name "VSS"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin open_collector line
+				(at -10.16 -5.08 0)
+				(length 2.54)
+				(name "XTAL_MOD"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 10.16 0)
+				(length 2.54)
+				(name "FSK"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 10.16 10.16 180)
+				(length 2.54)
+				(name "EN"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 2.54 -17.78 90)
+				(length 2.54)
+				(name "VSSPA"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 10.16 2.54 180)
+				(length 2.54)
+				(name "PAOUT"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 17.78 270)
+				(length 2.54)
+				(name "VDD"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -19198,13 +19655,15 @@
 		(embedded_fonts no)
 	)
 	(symbol "MICRF220AYQS"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -7.62 16.51 0)
+			(at 8.89 19.05 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -19215,7 +19674,7 @@
 			)
 		)
 		(property "Value" "MICRF220AYQS"
-			(at 1.27 16.51 0)
+			(at 8.89 16.51 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -19236,7 +19695,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/micrf220.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/micrf220_Final.pdf"
 			(at 8.89 19.05 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19247,7 +19706,7 @@
 				)
 			)
 		)
-		(property "Description" "ASK Receiver 3.0-3.6V, 300-450MHz, -110dBm, QSOP-16"
+		(property "Description" "300 to 450 MHz ASK/OOK receiver, 3 to 3.6 V, -110 dBm at 433.92 MHz, 1 kbps and 0.1% BER, QSOP-16"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19258,7 +19717,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "ask receiver"
+		(property "ki_keywords" "RF ASK OOK receiver ISM RSSI squelch AGC"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19269,7 +19728,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "QSOP*3.9x4.9mm*P0.635mm*"
+		(property "ki_fp_filters" "QSOP?16_3.9x4.9mm_P0.635mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19280,35 +19739,152 @@
 				)
 			)
 		)
-		(symbol "MICRF220AYQS_0_1"
-			(polyline
-				(pts
-					(xy -7.62 15.24) (xy 7.62 15.24) (xy 7.62 -15.24) (xy -7.62 -15.24) (xy -7.62 15.24)
-				)
+		(symbol "MICRF220AYQS_1_1"
+			(rectangle
+				(start -7.62 15.24)
+				(end 7.62 -15.24)
 				(stroke
-					(width 0)
+					(width 0.254)
 					(type default)
 				)
 				(fill
 					(type background)
 				)
 			)
-		)
-		(symbol "MICRF220AYQS_1_1"
+			(text "RX"
+				(at 0 10.16 0)
+				(effects
+					(font
+						(size 1.16 1.16)
+					)
+				)
+			)
+			(text "RO1"
+				(at -6.11 7.62 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "GNDRF"
+				(at -2.54 -14.16 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "ANT"
+				(at -6.11 12.7 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "VDD"
+				(at 0 14.16 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "SQ"
+				(at -6.45 -7.62 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "SEL0"
+				(at 5.77 2.54 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "SHDN"
+				(at 5.77 -7.62 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "GND"
+				(at 2.54 -14.16 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "DO"
+				(at 6.45 12.7 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "SEL1"
+				(at 5.77 0 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "CTH"
+				(at -6.11 0 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "CAGC"
+				(at -5.77 -2.54 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "RSSI"
+				(at 5.77 7.62 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "RO2"
+				(at -6.11 5.08 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
 			(pin input line
 				(at -10.16 7.62 0)
 				(length 2.54)
 				(name "RO1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -19319,14 +19895,14 @@
 				(name "GNDRF"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -19337,14 +19913,14 @@
 				(name "ANT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -19356,14 +19932,14 @@
 				(name "GNDRF"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -19374,14 +19950,14 @@
 				(name "VDD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -19392,14 +19968,14 @@
 				(name "SQ"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -19410,14 +19986,14 @@
 				(name "SEL0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -19425,17 +20001,17 @@
 			(pin input line
 				(at 10.16 -7.62 180)
 				(length 2.54)
-				(name "~{SHDN}"
+				(name "SHDN"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -19446,14 +20022,14 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -19464,14 +20040,14 @@
 				(name "DO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -19482,50 +20058,50 @@
 				(name "SEL1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "11"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
 			)
-			(pin input line
+			(pin passive line
 				(at -10.16 0 0)
 				(length 2.54)
 				(name "CTH"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
 			)
-			(pin input line
+			(pin passive line
 				(at -10.16 -2.54 0)
 				(length 2.54)
 				(name "CAGC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "13"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -19536,33 +20112,33 @@
 				(name "RSSI"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
 			)
 			(pin no_connect line
 				(at 7.62 -5.08 180)
-				(length 2.54)
+				(length 0)
 				(hide yes)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "15"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -19573,14 +20149,468 @@
 				(name "RO2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "16"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+		)
+		(symbol "MICRF220AYQS_1_2"
+			(rectangle
+				(start -7.62 15.24)
+				(end 7.62 -15.24)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "RX"
+				(at 0 10.16 0)
+				(effects
+					(font
+						(size 1.16 1.16)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 6.53)
+					(xy 1.27 5.08)
+					(xy -1.27 3.63)
+					(xy -1.27 6.53)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "ASK"
+				(at 0 -10.16 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(text "OOK"
+				(at 0 -12.7 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(text "RO1"
+				(at -6.11 7.62 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "GNDRF"
+				(at -2.54 -14.16 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "ANT"
+				(at -6.11 12.7 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "VDD"
+				(at 0 14.16 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "SQ"
+				(at -6.45 -7.62 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "SEL0"
+				(at 5.77 2.54 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "SHDN"
+				(at 5.77 -7.62 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "GND"
+				(at 2.54 -14.16 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "DO"
+				(at 6.45 12.7 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "SEL1"
+				(at 5.77 0 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "CTH"
+				(at -6.11 0 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "CAGC"
+				(at -5.77 -2.54 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "RSSI"
+				(at 5.77 7.62 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "RO2"
+				(at -6.11 5.08 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 7.62 0)
+				(length 2.54)
+				(name "RO1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -2.54 -17.78 90)
+				(length 2.54)
+				(name "GNDRF"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 12.7 0)
+				(length 2.54)
+				(name "ANT"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -2.54 -17.78 90)
+				(length 2.54)
+				(hide yes)
+				(name "GNDRF"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 17.78 270)
+				(length 2.54)
+				(name "VDD"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 -7.62 0)
+				(length 2.54)
+				(name "SQ"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 10.16 2.54 180)
+				(length 2.54)
+				(name "SEL0"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 10.16 -7.62 180)
+				(length 2.54)
+				(name "SHDN"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 2.54 -17.78 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 10.16 12.7 180)
+				(length 2.54)
+				(name "DO"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 10.16 0 180)
+				(length 2.54)
+				(name "SEL1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -10.16 0 0)
+				(length 2.54)
+				(name "CTH"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -10.16 -2.54 0)
+				(length 2.54)
+				(name "CAGC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 10.16 7.62 180)
+				(length 2.54)
+				(name "RSSI"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 7.62 -5.08 180)
+				(length 0)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at -10.16 5.08 0)
+				(length 2.54)
+				(name "RO2"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 0.78 0.78)
 						)
 					)
 				)

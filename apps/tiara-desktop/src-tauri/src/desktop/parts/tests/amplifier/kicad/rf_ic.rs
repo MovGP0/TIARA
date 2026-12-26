@@ -2,7 +2,7 @@ use tiara_parts::Component;
 
 #[test]
 fn kicad_rf_ic_ports_and_bias_connections_survive_style_changes() -> Result<(), String> {
-    super::check_libraries([("RF", 41), ("RF_Amplifier", 28), ("RF_Switch", 31)], check)
+    super::check_libraries([("RF", 43), ("RF_Amplifier", 78), ("RF_Switch", 31)], check)
 }
 
 // Groups follow the manufacturer reference circuits. The GaN devices and
@@ -37,6 +37,7 @@ pub(super) fn connected_pads(name: &str) -> &'static [&'static [&'static str]] {
         ],
         "0900PC15J0013" => &[&["5", "6", "8", "9", "10"]],
         "DC4759J5020AHF-1" | "DC4759J5020AHF-2" => &[&["3", "4"]],
+        "MICRF220AYQS" => &[&["2", "4"]],
         "MAAVSS0004" => &[&["2", "3", "4", "5", "6", "7", "9", "10", "11", "12", "13"]],
         "PD4859J5050S2HF" => &[&["1", "3", "5"]],
         "SE5004L" => &[&["2", "4", "11", "12", "14", "15", "16", "17", "21"]],
@@ -266,9 +267,53 @@ fn check_front_end(component: &Component, name: &str, style: u16, pin: impl Fn(&
             }
         }
         "MC12080" | "MC12093D" => check_prescaler(component, name, style, pin),
-        _ => check_switch(name, pin),
+        _ => check_radio(component, name, pin),
     }
     check_route(component, name, style);
+}
+
+fn check_radio(component: &Component, name: &str, pin: impl Fn(&str, &str, &str)) {
+    match name {
+        "MICRF112YMM" => {
+            pin("5", "XTAL_MOD", "open_collector");
+            pin("7", "EN", "input");
+            pin("9", "PAOUT", "output");
+        }
+        "MICRF220AYQS" => {
+            pin("2", "GNDRF", "power_in");
+            pin("4", "GNDRF", "passive");
+            pin("8", "SHDN", "input");
+            pin("12", "CTH", "passive");
+            pin("13", "CAGC", "passive");
+            pin("15", "NC", "no_connect");
+        }
+        "SPF5189Z" | "ADL5610" => check_gain_block(component, pin),
+        n if ["GALI-", "GVA-", "PGA-", "PHA-"]
+            .iter()
+            .any(|prefix| n.starts_with(prefix)) =>
+        {
+            check_gain_block(component, pin);
+            let description = component.field("Description");
+            assert!(description.contains(if n.ends_with("-75") {
+                "75 Ohm"
+            } else {
+                "50 Ohm"
+            }));
+            if n == "GALI-29" {
+                assert!(description.contains("14.7 dB typical at 2 GHz"));
+            }
+        }
+        _ => check_switch(name, pin),
+    }
+}
+
+// The SOT-89 tab and center lead share pad 2. Bias reaches pad 3 through
+// the output network in the manufacturer's reference circuit.
+fn check_gain_block(component: &Component, pin: impl Fn(&str, &str, &str)) {
+    assert_eq!(component.field("Footprint"), "Package_TO_SOT_SMD:SOT-89-3");
+    pin("1", "RF_IN", "input");
+    pin("2", "GND", "power_in");
+    pin("3", "RF_OUT/BIAS", "output");
 }
 
 // The bits follow controls from top to bottom. Sorting the annotations

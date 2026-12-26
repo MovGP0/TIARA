@@ -2175,6 +2175,33 @@ test("Copy sends selected hidden curves of the active plot and leaves the live d
   expect(requests).toEqual(copies.map(() => ({ byteLength: expect.any(Number) })));
 });
 
+test("a busy clipboard preserves a hidden curve and its selection for retry", async ({ page }) =>
+{
+  const dialog = await open(page);
+  const canvas = dialog.getByRole("img");
+  const visible = dialog.getByLabel("Show I(out)", { exact: true });
+  const selected = dialog.getByLabel("Select I(out)", { exact: true });
+  await visible.uncheck();
+  await selected.check();
+  await canvas.focus();
+  const before = await canvas.evaluate(svg => svg.outerHTML);
+  await page.evaluate(() => Reflect.set(window, "__clipboardBusy", true));
+  await page.keyboard.press("Control+c");
+  await expect(dialog.getByRole("alert")).toContainText("clipboard is busy");
+  expect(await copyCount(page)).toBe(0);
+  await expect(visible).not.toBeChecked();
+  await expect(selected).toBeChecked();
+  expect(await canvas.evaluate(svg => svg.outerHTML)).toBe(before);
+
+  await dialog.getByRole("toolbar").getByRole("button", { name: "Copy", exact: true }).click();
+  await expect.poll(() => copyCount(page)).toBe(1);
+  await expect(dialog.getByRole("alert")).toHaveCount(0);
+  const [{ meta, image }] = await copiedSelections(page);
+  expect(meta.text).toContain("I(out)");
+  expect(meta.text).not.toContain("V(out)");
+  expect(image?.svg).toContain("I(out)");
+});
+
 test("Copy all sends every diagram of the page, including hidden curves", async ({ page }) =>
 {
   const dialog = await open(page, "diagrams");

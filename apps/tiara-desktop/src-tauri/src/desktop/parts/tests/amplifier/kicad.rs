@@ -1,7 +1,9 @@
+use super::super::super::configured_placement;
 mod cellular;
 mod connectors;
 mod drivers;
 mod esp;
+mod lora;
 mod minicircuits;
 mod modules;
 mod radio;
@@ -11,6 +13,19 @@ mod transistors;
 mod wireless;
 
 use super::{Asset, Fixture, Path, Point, check_amplifier_wires, files, library_symbol, placement};
+
+type Case = (
+    &'static str,
+    &'static [(&'static str, &'static str, &'static str)],
+);
+
+#[test]
+fn kicad_rf_modules_preserve_header_and_ground_wiring() -> Result<(), String> {
+    check_libraries([("RF_Module", 56)], |component, name, style| {
+        esp::check(component, name, style);
+        lora::check(component, name, style);
+    })
+}
 
 #[test]
 fn kicad_amplifiers_keep_wiring_and_package_pins_in_both_styles() -> Result<(), String> {
@@ -103,12 +118,8 @@ fn check_libraries<const N: usize>(
                         &mut editor,
                         part,
                         connected_pads(name, unit),
-                        // Warn on stale SPI wires and the WROVER PSRAM select.
-                        match name {
-                            "BC66" => 4,
-                            "ESP32-S2-WROVER" | "ESP32-S2-WROVER-I" => 1,
-                            _ => 0,
-                        },
+                        // Count wired contacts that the fitted variant must leave open.
+                        reserved_pads(name),
                     )?;
                 }
             }
@@ -209,6 +220,7 @@ fn connected_pads(name: &str, unit: u16) -> &'static [&'static [&'static str]] {
         ("INA327" | "INA821xDRG", 1) => &[&["5", "9"]],
         ("SE150A4", 2) => &[&["141", "142"]],
         (_, 1) => esp::bonds(name)
+            .or_else(|| lora::bonds(name))
             .or_else(|| cellular::bonds(name))
             .or_else(|| modules::gnss_bonds(name))
             .unwrap_or_else(|| rf_ic::connected_pads(name)),
@@ -363,5 +375,68 @@ fn check_isolation_reference_video(
             }
         }
         _ => (),
+    }
+}
+
+fn check_rf_functions(cases: &[Case]) -> Result<(), String> {
+    let f = Fixture::new()?;
+    let path =
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../libraries/kicad/RF_Module.kicad_sym");
+    let items = files::load(&path, None)?;
+    for &(name, choices) in cases {
+        let item = items.iter().find(|v| v.name == name).ok_or(name)?;
+        let Asset::Symbol(component) = &item.asset else {
+            return Err(name.to_owned());
+        };
+        for style in [1, 2] {
+            let mut selected = Vec::new();
+            for &(n, label, role) in choices {
+                let p = component
+                    .pins
+                    .iter()
+                    .find(|p| p.style == style && p.number == n)
+                    .ok_or(name)?;
+                assert!(p.name_size_nm > 0);
+                let idx = p
+                    .functions
+                    .iter()
+                    .position(|f| f.name == label && f.electrical == role)
+                    .ok_or(label)?;
+                selected.push((n.to_owned(), u16::try_from(idx).map_err(|_| label)?));
+            }
+            let entry = configured_placement(item, 1, style, &selected)?;
+            let mut editor = crate::Editor::default();
+            let state = editor.place_model(&entry, Point::new(100, 100))?;
+            let part = &state.parts[0];
+            let drawing = library_symbol::embedded(part).ok_or(name)?;
+            for &(n, label, role) in choices {
+                let pin = drawing.terminal(n).ok_or(name)?;
+                assert_eq!(pin.name, label);
+                assert_eq!(pin.electrical, role);
+            }
+            let nc = choices
+                .iter()
+                .filter(|(_, _, role)| *role == "no_connect")
+                .count();
+            check_amplifier_wires(
+                &f,
+                &mut editor,
+                part,
+                connected_pads(name, 1),
+                nc + reserved_pads(name),
+            )?;
+        }
+    }
+    Ok(())
+}
+
+fn reserved_pads(name: &str) -> usize {
+    match name {
+        "BC66" => 4,
+        "RAK4200" => 3,
+        "CMWX1ZZABZ-078" | "CMWX1ZZABZ-091" | "MM002" | "ESP32-S2-WROVER" | "ESP32-S2-WROVER-I" => {
+            1
+        }
+        _ => 0,
     }
 }

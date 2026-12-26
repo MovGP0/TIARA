@@ -1,16 +1,5 @@
-use super::super::super::configured_placement;
-use super::{Asset, Fixture, Path, Point, check_amplifier_wires, files, library_symbol};
+use super::Case;
 use tiara_parts::Component;
-
-type Case = (
-    &'static str,
-    &'static [(&'static str, &'static str, &'static str)],
-);
-
-#[test]
-fn kicad_esp_modules_preserve_header_and_ground_wiring() -> Result<(), String> {
-    super::check_libraries([("RF_Module", 24)], check)
-}
 
 pub(super) fn bonds(name: &str) -> Option<&'static [&'static [&'static str]]> {
     Some(match name {
@@ -36,7 +25,7 @@ pub(super) fn bonds(name: &str) -> Option<&'static [&'static [&'static str]]> {
     })
 }
 
-fn check(component: &Component, name: &str, style: u16) {
+pub(super) fn check(component: &Component, name: &str, style: u16) {
     let pad = |number: &str| {
         component
             .pins
@@ -93,10 +82,6 @@ fn check(component: &Component, name: &str, style: u16) {
 #[test]
 fn kicad_esp_selected_functions_keep_physical_pads_and_enforce_psram_exclusions()
 -> Result<(), String> {
-    let f = Fixture::new()?;
-    let path =
-        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../libraries/kicad/RF_Module.kicad_sym");
-    let items = files::load(&path, None)?;
     let cases: &[Case] = &[
         (
             "ESP32-C3-DevKitM-1",
@@ -132,43 +117,5 @@ fn kicad_esp_selected_functions_keep_physical_pads_and_enforce_psram_exclusions(
             ],
         ),
     ];
-    for &(name, choices) in cases {
-        let item = items.iter().find(|v| v.name == name).ok_or(name)?;
-        let Asset::Symbol(component) = &item.asset else {
-            return Err(name.to_owned());
-        };
-        for style in [1, 2] {
-            let mut selected = Vec::new();
-            for &(n, label, role) in choices {
-                let p = component
-                    .pins
-                    .iter()
-                    .find(|p| p.style == style && p.number == n)
-                    .ok_or(name)?;
-                assert!(p.name_size_nm > 0);
-                let idx = p
-                    .functions
-                    .iter()
-                    .position(|f| f.name == label && f.electrical == role)
-                    .ok_or(label)?;
-                selected.push((n.to_owned(), u16::try_from(idx).map_err(|_| label)?));
-            }
-            let entry = configured_placement(item, 1, style, &selected)?;
-            let mut editor = crate::Editor::default();
-            let state = editor.place_model(&entry, Point::new(100, 100))?;
-            let part = &state.parts[0];
-            let drawing = library_symbol::embedded(part).ok_or(name)?;
-            for &(n, label, role) in choices {
-                let pin = drawing.terminal(n).ok_or(name)?;
-                assert_eq!(pin.name, label);
-                assert_eq!(pin.electrical, role);
-            }
-            let nc = choices
-                .iter()
-                .filter(|(_, _, role)| *role == "no_connect")
-                .count();
-            check_amplifier_wires(&f, &mut editor, part, bonds(name).unwrap_or_default(), nc)?;
-        }
-    }
-    Ok(())
+    super::check_rf_functions(cases)
 }

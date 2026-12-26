@@ -1398,3 +1398,11 @@ All 35 entries in `Transistor_Power_Module` offer Standard and IEC 60617 views. 
 Each of the 24 `MCU_Microchip_PIC10` parts offers Standard and IEC 60617 views. Select a pin function to use ICSP, reset, a timer or a device-specific peripheral. GP3 and RA3 remain input only. Eight-lead parts include hidden NC pads 1 and 6. The DFN drawing exposes pad 9 separately without assuming a connection to VSS.
 
 The [PIC10F200 family](https://ww1.microchip.com/downloads/en/devicedoc/40001239F.pdf#page=2) adds comparator functions on the 204 and 206. The [PIC10F220 and 222](https://ww1.microchip.com/downloads/en/DeviceDoc/41270E.pdf#page=3) have two external ADC inputs and 16 and 23 bytes of SRAM respectively. The [PIC10F320 and 322](https://ww1.microchip.com/downloads/aemDocuments/documents/MCU08/ProductDocuments/DataSheets/PIC10%28L%29F320-322-Data-Sheet-40001585E.pdf#page=3) use RA pins and add PWM, logic and waveform functions.
+
+### Microchip PIC12
+
+All 114 `MCU_Microchip_PIC12` entries offer Standard and IEC 60617 views. Select a pin function for the intended peripheral and check the device configuration registers for alternative pin assignments. GP3 or RA3 remains input only. The 21 MC package variants have a separate passive connection for exposed pad 9.
+
+- [PIC12F752 and HV752](https://ww1.microchip.com/downloads/en/DeviceDoc/40001576D.pdf#page=3) use RA0 through RA5. The pad numbers and wire positions are unchanged.
+- [PIC12CE673 and CE674](https://ww1.microchip.com/downloads/en/DeviceDoc/30561b.pdf#page=1) have 16 bytes of data EEPROM. The [PIC12F519](https://ww1.microchip.com/downloads/en/DeviceDoc/41319B.pdf#page=4) has 64 bytes of data Flash.
+- The library retains the name `PIC12LF1840T48-xST` for existing circuits. Its [PIC12LF1840T48A datasheet](https://ww1.microchip.com/downloads/en/DeviceDoc/40001594C.pdf#page=289) shows readback on DATA in advanced mode. Pad 9 is bidirectional and RFOUT on pad 7 is an output. The radio supply and return are separate from the MCU supply and return.

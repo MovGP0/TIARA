@@ -2,12 +2,25 @@ use super::{Asset, Fixture, Path, Point, check_amplifier_wires, files, library_s
 
 #[test]
 fn kicad_amplifiers_keep_wiring_and_package_pins_in_both_styles() -> Result<(), String> {
-    let fixture = Fixture::new()?;
-    for (lib, minimum) in [
+    check_libraries([
         ("Amplifier_Buffer", 12),
         ("Amplifier_Difference", 18),
         ("Amplifier_Instrumentation", 42),
-    ] {
+    ])
+}
+
+#[test]
+fn kicad_isolators_current_references_and_video_keep_wiring_in_both_styles() -> Result<(), String> {
+    check_libraries([
+        ("Isolator_Analog", 18),
+        ("Reference_Current", 12),
+        ("Amplifier_Video", 3),
+    ])
+}
+
+fn check_libraries(libraries: [(&str, usize); 3]) -> Result<(), String> {
+    let fixture = Fixture::new()?;
+    for (lib, minimum) in libraries {
         let path = Path::new(env!("CARGO_MANIFEST_DIR"))
             .join(format!("../../../libraries/kicad/{lib}.kicad_sym"));
         let mut reviewed = 0;
@@ -25,8 +38,8 @@ fn kicad_amplifiers_keep_wiring_and_package_pins_in_both_styles() -> Result<(), 
             let name = item.name.as_str();
             assert_eq!(component.body_styles, ["Standard", "IEC 60617"], "{name}");
             let units = match name {
-                "ADA4940-2" => 4,
-                "AD8231" => 3,
+                "ADA4940-2" | "AD813" => 4,
+                "AD8231" | "REF200AU" => 3,
                 "ADA4938-1" | "ADA4940-1xCP" | "THS4551xRGT" => 2,
                 _ => 1,
             };
@@ -42,6 +55,12 @@ fn kicad_amplifiers_keep_wiring_and_package_pins_in_both_styles() -> Result<(), 
                 let mut endpoints = None;
                 for style in [1, 2] {
                     let entry = placement(&item, unit, style)?;
+                    if name == "REF200AU" {
+                        assert!(
+                            entry.pins.iter().any(|pad| pad == "6"),
+                            "unit {unit} lost SUB"
+                        );
+                    }
                     let mut editor = crate::Editor::default();
                     let state = editor.place_model(&entry, Point::new(100, 100))?;
                     let part = &state.parts[0];
@@ -77,6 +96,10 @@ fn kicad_amplifiers_keep_wiring_and_package_pins_in_both_styles() -> Result<(), 
 // plastic DIP and LM6321H metal can have different supply and signal pads.
 fn connected_pads(name: &str, unit: u16) -> &'static [&'static [&'static str]] {
     match (name, unit) {
+        ("LM334M", 1) => &[&["2", "3", "6", "7"]],
+        ("LT3092xDD", 1) => &[&["1", "2", "9"], &["7", "8"]],
+        ("LT3092xTS8", 1) => &[&["2", "3", "4"], &["7", "8"]],
+        ("AMC1351DWV", 1) => &[&["3", "4"]],
         ("BUF802", 1) => &[&["5", "8"]],
         ("LM6321N", 1) => &[&["1", "4", "5", "8"]],
         ("LM6321M", 1) => &[&["1", "2", "3", "6", "7", "8", "9", "13", "14"]],
@@ -182,6 +205,66 @@ fn check_package(component: &tiara_parts::Component, name: &str, style: u16) {
             check("3", "RG", "passive");
             check("6", "REF", "input");
             check("7", "OUT", "output");
+        }
+        _ => check_isolation_reference_video(component, name, check),
+    }
+}
+
+fn check_isolation_reference_video(
+    component: &tiara_parts::Component,
+    name: &str,
+    check: impl Fn(&str, &str, &str),
+) {
+    match name {
+        "LM334M" => {
+            check("1", "R", "passive");
+            check("4", "V+", "passive");
+            for n in ["5", "8"] {
+                check(n, "NC", "no_connect");
+            }
+        }
+        "LM334SM" => {
+            check("1", "V-", "passive");
+            check("2", "R", "passive");
+            check("3", "V+", "passive");
+            for n in ["4", "5", "6", "7", "8"] {
+                check(n, "NC", "no_connect");
+            }
+        }
+        "LT3092xDD" => check("9", "OUT", "passive"),
+        "PSSI2021SAY" => check("2", "IOUT", "output"),
+        "REF200AU" => {
+            check("4", "OUT", "output");
+            check("5", "IN", "input");
+            check("6", "SUB", "passive");
+        }
+        "AD813" => {
+            check("1", "~{DISABLE1}", "input");
+            check("7", "OUT1", "tri_state");
+            check("14", "OUT2", "tri_state");
+            check("8", "OUT3", "tri_state");
+        }
+        "MAX453" => check("7", "-IN", "input"),
+        "THS7374" => {
+            check("6", "DISABLE", "input");
+            check("9", "BYPASS", "input");
+        }
+        "ACPL-C870" | "ACPL-C87A" | "ACPL-C87B" => check("3", "SHDN", "input"),
+        "ACPL-C790" | "ACPL-C79A" | "ACPL-C79B" => check("3", "VIN-", "input"),
+        "ISO224xDWV" => {
+            check("1", "VCAP", "passive");
+            assert!(component.field("Description").contains("1/3 V/V"));
+        }
+        "AMC3330" => check("14", "~{DIAG}", "open_collector"),
+        "LOC112" | "LOC112P" | "LOC112S" => {
+            for (n, label) in [("3", "C1"), ("4", "E1"), ("5", "E2"), ("6", "C2")] {
+                check(n, label, "passive");
+            }
+        }
+        "IL300" => {
+            for (n, label) in [("3", "K1"), ("4", "A1"), ("5", "A2"), ("6", "K2")] {
+                check(n, label, "passive");
+            }
         }
         _ => (),
     }

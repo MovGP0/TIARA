@@ -238,6 +238,17 @@ On 2026-12-25 TIARA added IEC alternatives to thirteen entries covering sixteen 
 
 IEC 60617-12 references include 12-09-02 for hysteresis, 12-09-05 for sinking open outputs, 12-09-08 for three-state outputs, 12-29-10 for a transmission gate, 12-36-01 for a multiplexer and 12-42-07 for an edge-triggered D element. The [desktop tests](../apps/tiara-desktop/src-tauri/src/desktop/parts/tests/logic.rs) compare wiring after saving and reopening both styles. They also check that the rules engine accepts a driver at the switch and flags two push-pull outputs on one net.
 
+### KiCad current references, analog isolators and video amplifiers
+
+All 33 parts in `Reference_Current`, `Isolator_Analog` and `Amplifier_Video` have **Standard** and **IEC 60617** drawings. Both styles retain the existing connection points. Review these differences when updating a schematic.
+
+- **ACPL-C870, ACPL-C87A and ACPL-C87B** use pin 3 for [active-high shutdown](https://docs.broadcom.com/doc/AV02-3563EN#page=2). The ACPL-C79 series uses pin 3 for the negative analog input.
+- The [ISO224](https://www.ti.com/lit/gpn/ISO224#page=8) converts ±12 V to ±4 V differential at a gain of 1/3 V/V. The AMC1350 and AMC1351 have a gain of 0.4 V/V.
+- [IL300](https://www.vishay.com/docs/83622/il300.pdf#page=1) has two photodiodes. [LOC112](https://media.digikey.com/PDF/Data%20Sheets/Clare%20PDFs/LOC112.pdf#page=1) has two phototransistors. Pin 1 is the LED cathode on both parts.
+- [LM334M and LM334SM](https://www.ti.com/lit/ds/symlink/lm134.pdf#page=1) use the same SOIC-8 footprint with different connections. LM334M ties pins 2, 3, 6 and 7 to V−. LM334SM uses pin 1 for V− and leaves pins 4 through 8 open.
+- [REF200AU](https://www.ti.com/lit/ds/symlink/ref200.pdf#page=3) has two floating sources and a current mirror. Pin 6 is the substrate shared by all three units. The mirror common terminal is pin 3.
+- Each [AD813](https://www.analog.com/media/en/technical-documentation/data-sheets/AD813.pdf#page=17) channel has an active-low disable. Driving it low puts that channel’s output in a high-impedance state.
+
 ### KiCad buffers, difference and instrumentation amplifiers
 
 These 72 entries have **Standard** and **IEC 60617** drawings. Both styles use the same terminals. The rectangular amplifiers show a gain qualifier, with a 1 for unity-gain stages. Differential signs indicate analog polarity. Bubbles mark active-low controls.

@@ -4,7 +4,7 @@
 //! or current limit. Stop conditions use the settled operating point.
 use super::{Cursor, Reading, State, Stop, Supply, timer::Projection};
 use serde::{Deserialize, Serialize};
-use tiara_simulation::instrument::picoseconds;
+use tiara_simulation::instrument::dc_time::picoseconds;
 
 /// The timer and delayer share the same simulation-time cursor.
 pub type DelayCursor = Cursor;

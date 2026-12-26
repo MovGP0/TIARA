@@ -49,6 +49,43 @@ fn close(got: f64, want: f64) {
 }
 
 #[test]
+fn sparse_roll_keeps_eighty_hours_and_individual_picoseconds() -> Result<(), String> {
+    use waveform::{Control, View};
+    let mut load = Load::new(input(1, Some("a"))?)?;
+    load.set_all(true)?;
+    load.display(Control::Enabled(true))?;
+    load.display(Control::View(View {
+        seconds: 288_000.,
+        ..View::default()
+    }))?;
+    let edge = 1_u64 << 53;
+    let span = 80 * 3600 * 1000 * MS;
+    for tick in [0, edge - 1, edge, edge + 1, span] {
+        assert_eq!(load.next_event(tick), None);
+        settle(&mut load, tick, 5., 1.)?;
+    }
+    let panel = load.waveform();
+    assert_eq!(panel.samples.len(), 5);
+    assert_eq!(panel.samples[4].at_ps - panel.samples[0].at_ps, span);
+    let rows = serde_json::json!(&panel.samples);
+    assert_eq!(rows[1]["atPs"], edge - 1);
+    assert_eq!(rows[2]["atPs"], edge.to_string());
+    assert_eq!(rows[3]["atPs"], (edge + 1).to_string());
+    assert_eq!(rows[4]["atPs"], span.to_string());
+    assert!(load.drives(span - 1).is_err());
+    let mut frozen = load.clone();
+    frozen.display(Control::Paused(true))?;
+    for tick in [span + 1, span + edge, span + edge + 1] {
+        settle(&mut load, tick, 6., 1.)?;
+        settle(&mut frozen, tick, 6., 1.)?;
+    }
+    assert_eq!(frozen.waveform().samples, panel.samples);
+    assert_eq!(load.waveform().samples[0].at_ps, edge + 1);
+    assert!(load.drives(LAST_TICK + 1).is_err());
+    Ok(())
+}
+
+#[test]
 fn thevenin_source_settles_at_each_analytical_operating_point() -> Result<(), String> {
     let mut load = Load::new(input(1, Some("a"))?)?;
     load.set_all(true)?;

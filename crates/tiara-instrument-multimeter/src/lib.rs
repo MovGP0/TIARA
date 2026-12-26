@@ -335,7 +335,12 @@ impl Meter {
     }
 
     fn check_time(&self, at_ps: u64) -> Result<(), String> {
-        if at_ps > LAST_TICK || self.last_ps.is_some_and(|last| last >= at_ps) {
+        let limit = if matches!(self.active_mode(), Mode::DcVolts | Mode::DcAmperes) {
+            tiara_simulation::instrument::dc_time::LAST_TICK
+        } else {
+            LAST_TICK
+        };
+        if at_ps > limit || self.last_ps.is_some_and(|last| last >= at_ps) {
             return Err("Stale or out-of-range multimeter timestamp".into());
         }
         Ok(())

@@ -20,7 +20,7 @@ use terminals::Feedback;
 use serde::Serialize;
 pub use settings::{Mode, Range, Settings};
 use tiara_simulation::instrument::{
-    ChannelId, Connection, DcDrive, DcElement, LAST_TICK, Port, TerminalReading,
+    ChannelId, Connection, DcDrive, DcElement, Port, TerminalReading, dc_time::LAST_TICK,
 };
 
 /// Approximate low-voltage compliance by the 1 V at 40 A input slope.

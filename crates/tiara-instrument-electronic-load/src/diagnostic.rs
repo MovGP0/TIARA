@@ -7,7 +7,7 @@
 
 use crate::{Mode, Operating, Range, Reading};
 use serde::{Deserialize, Serialize};
-use tiara_simulation::instrument::{LAST_TICK, picoseconds};
+use tiara_simulation::instrument::dc_time::{LAST_TICK, picoseconds};
 
 mod protection;
 pub use protection::Protection;
@@ -77,6 +77,9 @@ pub(super) enum Action {
 pub struct TestState {
     pub phase: Phase,
     pub reason: Option<Reason>,
+    /// Exact active time excluding pauses. Keep seconds for existing meters.
+    #[serde(serialize_with = "tiara_simulation::instrument::dc_time::serialize")]
+    pub elapsed_ps: u64,
     pub elapsed_seconds: f64,
     pub mah: f64,
     /// Programmed demand in A or W, or in V during the CV stage.
@@ -89,20 +92,20 @@ pub struct TestState {
 
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 struct Clock {
-    active_ps: u64,
     last_ps: Option<u64>,
     amperes: f64,
     correction: f64,
 }
 
-// Simulation timestamps never exceed 2^53 - 1.
+// Only convert elapsed intervals and step counts for analog calculations.
+// Scheduling, ordering and JSON timestamps stay on the integer DC clock.
 #[allow(clippy::cast_precision_loss)]
 const fn count(value: u64) -> f64 {
     value as f64
 }
 
 fn valid_time(seconds: f64) -> bool {
-    (1e-6..=9007.).contains(&seconds)
+    seconds >= 1e-6 && picoseconds(seconds).is_ok()
 }
 
 // Allow only roundoff at an inclusive boundary, including the final
@@ -126,12 +129,12 @@ impl TestState {
         Self {
             phase: Phase::Idle,
             reason: None,
+            elapsed_ps: 0,
             elapsed_seconds: 0.,
             mah: 0.,
             target: None,
             measured: None,
             clock: Clock {
-                active_ps: 0,
                 last_ps: None,
                 amperes: 0.,
                 correction: 0.,
@@ -167,12 +170,12 @@ impl TestState {
     }
 
     fn elapsed(&self, at_ps: u64) -> u64 {
-        self.clock.active_ps + at_ps.saturating_sub(self.clock.last_ps.unwrap_or(at_ps))
+        self.elapsed_ps + at_ps.saturating_sub(self.clock.last_ps.unwrap_or(at_ps))
     }
 
     fn advance(&mut self, at_ps: u64) {
         let elapsed = self.elapsed(at_ps);
-        let dt = elapsed - self.clock.active_ps;
+        let dt = elapsed - self.elapsed_ps;
         if dt > 0 && self.clock.amperes > 0. {
             // The previous solved current held throughout this interval.
             // Compensate for rounding over long runs with many meter ticks.
@@ -181,7 +184,7 @@ impl TestState {
             self.clock.correction = (sum - self.mah) - delta;
             self.mah = sum;
         }
-        self.clock.active_ps = elapsed;
+        self.elapsed_ps = elapsed;
         self.clock.last_ps = Some(at_ps);
         self.elapsed_seconds = count(elapsed) / 1e12;
     }
@@ -196,7 +199,7 @@ impl TestState {
             let dt = picoseconds(remaining).ok()?.max(1);
             // Schedule the first whole tick that can reach the cutoff.
             let projected = count(dt).mul_add(self.clock.amperes / 3.6e12, self.mah);
-            Some(self.clock.active_ps + dt + u64::from(!reaches(projected, limit)))
+            Some(self.elapsed_ps + dt + u64::from(!reaches(projected, limit)))
         });
         time.into_iter().chain(charge).min()
     }
@@ -257,7 +260,7 @@ impl Test {
             return None;
         }
         let last = state.clock.last_ps?;
-        let elapsed = state.clock.active_ps;
+        let elapsed = state.elapsed_ps;
         let next = match self {
             Self::Ocp(p) | Self::Opp(p) => p.next(state.elapsed(after_ps)),
             Self::Battery {
@@ -303,7 +306,7 @@ impl Test {
                 }
                 if stop_seconds
                     .and_then(|s| picoseconds(s).ok())
-                    .is_some_and(|t| state.clock.active_ps >= t)
+                    .is_some_and(|t| state.elapsed_ps >= t)
                 {
                     return state.stop(Reason::Time);
                 }

@@ -4,7 +4,7 @@
 //! at the next circuit sample, never at the wall-clock time of the request.
 use super::{Mode, Operating, Settings};
 use serde::{Deserialize, Serialize};
-use tiara_simulation::instrument::{LAST_TICK, picoseconds};
+use tiara_simulation::instrument::dc_time::{LAST_TICK, picoseconds};
 
 mod dynamic;
 mod list;

@@ -6,7 +6,7 @@ use super::{
 };
 use serde::{Deserialize, Serialize};
 use std::collections::VecDeque;
-use tiara_simulation::instrument::picoseconds;
+use tiara_simulation::instrument::dc_time::picoseconds;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -136,6 +136,7 @@ impl Condition {
 #[derive(Debug, Clone, Copy, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Transition {
+    #[serde(serialize_with = "tiara_simulation::instrument::dc_time::serialize")]
     pub at_ps: u64,
     pub high: bool,
 }
@@ -145,6 +146,7 @@ pub struct Transition {
 pub struct Status {
     pub connected: bool,
     pub high: Option<bool>,
+    #[serde(serialize_with = "tiara_simulation::instrument::dc_time::serialize_optional")]
     pub next_ps: Option<u64>,
     pub trace: VecDeque<Transition>,
     #[serde(skip)]

@@ -260,7 +260,12 @@ fn largest_list_does_not_multiply_period_by_cycles_or_wrap_the_clock() -> Result
     assert_eq!(r.next_event(&s, 1), Some(hour));
     assert_eq!(r.next_event(&s, hour + 1), Some(2 * hour));
     at(&mut r, &s, hour, 1.)?;
-    assert!(r.point(&s, 2 * hour).is_err());
+    at(&mut r, &s, 80 * hour - 1, 1.)?;
+    assert_eq!(r.state().step, Some(80));
+    assert_eq!(r.next_event(&s, 80 * hour), Some(80 * hour));
+    at(&mut r, &s, 80 * hour, 1.)?;
+    assert_eq!(r.state().step, Some(81));
+    assert!(r.point(&s, LAST_TICK).is_err());
     Ok(())
 }
 

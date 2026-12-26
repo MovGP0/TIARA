@@ -328,6 +328,68 @@ fn one_way_and_two_way_tracking_preserve_current_limits_and_protection() -> Resu
 }
 
 #[test]
+fn long_groups_preserve_one_picosecond_transitions_and_cursor_times() -> Result<(), String> {
+    let origin = 123;
+    let due = origin + 99_999 * 1_000_000_000_000_u64;
+    for delay in [false, true] {
+        let mut d = device(End::Off, Some(1))?;
+        let mut settings = d.settings();
+        if delay {
+            settings.delays[0] = Some(Delay {
+                groups: vec![
+                    DelayGroup {
+                        enabled: false,
+                        seconds: 99_999.,
+                    },
+                    DelayGroup {
+                        enabled: true,
+                        seconds: 1e-12,
+                    },
+                ],
+                cycles: Some(1),
+                end: DelayEnd::Off,
+                condition: None,
+            });
+            d.configure(settings)?;
+            d.set_delayer(0, true)?;
+        } else {
+            let timer = settings.programs[0].as_mut().ok_or("Missing timer")?;
+            timer.groups[0].seconds = 99_999.;
+            timer.groups[1].seconds = 1e-12;
+            d.configure(settings)?;
+            d.set_timer(0, true)?;
+            d.set_enabled(0, true)?;
+        }
+        let cursor = |s: &Supply| {
+            if delay {
+                s.delayers()[0]
+            } else {
+                s.timers()[0]
+            }
+        };
+        settle(&mut d, origin, 10.)?;
+        assert_eq!(d.next_event(origin + 1), Some(due));
+        assert_eq!(serde_json::json!(cursor(&d))["nextPs"], due.to_string());
+        settle(&mut d, due - 1, 10.)?;
+        assert_eq!(cursor(&d).group, Some(0));
+        assert!(d.drives(due + 1).is_err());
+        settle(&mut d, due, 10.)?;
+        assert_eq!(cursor(&d).group, Some(1));
+        assert_eq!(
+            serde_json::json!(cursor(&d))["nextPs"],
+            (due + 1).to_string()
+        );
+        assert!(d.enabled()[0]);
+        settle(&mut d, due + 1, 10.)?;
+        assert_eq!(cursor(&d).stop, Some(Stop::Finished));
+        assert!(serde_json::json!(cursor(&d))["nextPs"].is_null());
+        assert!(!d.enabled()[0]);
+        assert!(d.drives(due).is_err());
+    }
+    Ok(())
+}
+
+#[test]
 fn timer_visits_every_boundary_once_and_never_uses_wall_time() -> Result<(), String> {
     for end in [End::Off, End::Last] {
         let mut device = device(end, Some(2))?;

@@ -8,11 +8,13 @@ use std::collections::BTreeMap;
 use crate::digital_solver::timing;
 pub use timing::{PulseLevel, picoseconds};
 
-/// Largest absolute timestamp in picoseconds accepted by the instrument clock.
+/// Limit for digital events, transient waveforms and the default clock.
+/// Sparse DC sessions opt into the longer [`dc_time`] range explicitly.
 pub const LAST_TICK: u64 = timing::LAST_TICK;
 
 mod acquisition;
 pub mod can;
+pub mod dc_time;
 pub use acquisition::{
     Acquisition, AcquisitionJob, AcquisitionReply, MAX_BATCH_FRAMES, MAX_BATCH_READINGS,
     SteppedVoltage, TransientOptions,
@@ -180,6 +182,7 @@ impl Frame {
 /// simulator seconds, or pass digital event ticks directly.
 #[derive(Debug)]
 pub struct Clock {
+    limit_ps: u64,
     circuit: CircuitId,
     last_ps: Option<u64>,
 }
@@ -189,12 +192,13 @@ impl Clock {
     pub const fn new(circuit: CircuitId) -> Self {
         Self {
             circuit,
+            limit_ps: LAST_TICK,
             last_ps: None,
         }
     }
 
     fn check_tick(&self, at_ps: u64) -> Result<(), String> {
-        if at_ps > LAST_TICK || self.last_ps.is_some_and(|last| at_ps <= last) {
+        if at_ps > self.limit_ps || self.last_ps.is_some_and(|last| at_ps <= last) {
             return Err("Instrument time must advance within the simulation range".into());
         }
         Ok(())

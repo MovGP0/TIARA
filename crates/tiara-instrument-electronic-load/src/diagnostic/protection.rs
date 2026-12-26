@@ -28,11 +28,13 @@ impl Protection {
             return Err("Use a positive step and an ordered protection window".into());
         }
         if !(0.0..=150.).contains(&self.trip_volts)
-            || !(0.0..=9007.).contains(&self.delay_seconds)
+            || picoseconds(self.delay_seconds).is_err()
             || !valid_time(self.step_seconds)
             || !valid_time(self.timeout_seconds)
         {
-            return Err("Use 0–150 V, delay 0–9007 s and step and timeout 1 µs–9007 s".into());
+            return Err(
+                "Use 0–150 V, delay 0–1000000 s and step and timeout 1 µs–1000000 s".into(),
+            );
         }
         Ok(())
     }
@@ -79,7 +81,7 @@ impl Protection {
         volts: f64,
         measured: f64,
     ) -> Action {
-        let elapsed = state.clock.active_ps;
+        let elapsed = state.elapsed_ps;
         if elapsed >= self.delay() + self.timeout() {
             return state.stop(Reason::Timeout);
         }

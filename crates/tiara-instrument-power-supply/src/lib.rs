@@ -14,7 +14,7 @@ pub mod trigger;
 pub use delay::{Comparison, Condition, Delay, DelayCursor, DelayEnd, DelayGroup, Quantity};
 mod tracking;
 use tiara_simulation::instrument::{
-    ChannelId, Connection, DcDrive, DcElement, LAST_TICK, Port, TerminalReading,
+    ChannelId, Connection, DcDrive, DcElement, Port, TerminalReading, dc_time::LAST_TICK,
 };
 pub use timer::{Cursor, End, Group, Program, Stop};
 pub use tracking::{Tracking, TrackingMode};

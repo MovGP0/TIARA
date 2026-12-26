@@ -51,6 +51,7 @@ impl Snapshot {
 /// Replacing or dropping the acquisition invalidates all outstanding jobs.
 #[derive(Debug)]
 pub struct Acquisition {
+    limit_ps: u64,
     circuit: CircuitId,
     snapshot: Arc<Snapshot>,
     pending: Option<Arc<()>>,
@@ -153,6 +154,17 @@ impl Acquisition {
         Self::start(circuit, netlist, logic, None)
     }
 
+    /// Sparse operating points have no transient history or digital diagram.
+    /// Their integer timestamps can extend beyond binary64 tick precision.
+    ///
+    /// # Errors
+    /// Propagates instrument initialization errors.
+    pub fn sparse_dc(circuit: CircuitId, netlist: Netlist) -> Result<Self, String> {
+        let mut clock = Self::new(circuit, netlist, None)?;
+        clock.limit_ps = super::dc_time::LAST_TICK;
+        Ok(clock)
+    }
+
     /// Integrate from time zero. Each request supplies the drives held from
     /// the previous accepted tick through the requested tick.
     ///
@@ -190,6 +202,7 @@ impl Acquisition {
             return Err("Invalid instrument logic timeline".into());
         }
         Ok(Self {
+            limit_ps: super::LAST_TICK,
             circuit,
             snapshot: Arc::new(Snapshot {
                 dc: DcCircuit::new(circuit, netlist),
@@ -324,6 +337,7 @@ impl Acquisition {
 
     fn clock(&self) -> Clock {
         Clock {
+            limit_ps: self.limit_ps,
             circuit: self.circuit,
             last_ps: self.last().map(Frame::at_ps),
         }

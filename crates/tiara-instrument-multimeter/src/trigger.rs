@@ -55,7 +55,9 @@ impl Trigger {
 pub struct Schedule {
     pub armed: bool,
     pub completed: u32,
+    #[serde(serialize_with = "tiara_simulation::instrument::dc_time::serialize")]
     pub next_ps: u64,
+    #[serde(serialize_with = "tiara_simulation::instrument::dc_time::serialize_optional")]
     pub last_reading_ps: Option<u64>,
     pub secondary: bool,
 }
@@ -97,6 +99,10 @@ impl Meter {
         state.completed = state.completed.saturating_add(1);
         state.last_reading_ps = Some(end);
         state.next_ps = (start + u64::from(trigger.interval_ms) * 1_000_000_000).max(end + 1);
+        if state.next_ps > tiara_simulation::instrument::dc_time::LAST_TICK {
+            state.next_ps = tiara_simulation::instrument::dc_time::LAST_TICK;
+            state.armed = false;
+        }
         if trigger
             .count
             .is_some_and(|count| state.completed >= u32::from(count))

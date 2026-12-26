@@ -4,7 +4,7 @@ use super::{Load, Reading, Settings, State, program::Kind};
 use serde::{Deserialize, Serialize};
 use std::collections::VecDeque;
 use std::sync::Arc;
-use tiara_simulation::instrument::{LAST_TICK, picoseconds};
+use tiara_simulation::instrument::dc_time::{LAST_TICK, picoseconds};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -69,8 +69,7 @@ impl View {
     }
 
     fn span(self) -> u64 {
-        // The DL3021 permits an 80 h window, wider than the simulation's
-        // exact picosecond timeline. It includes every representable tick.
+        // All validated Roll and Fast windows fit the DC clock.
         picoseconds(self.seconds).unwrap_or(LAST_TICK)
     }
 }
@@ -86,6 +85,7 @@ pub enum Control {
 #[derive(Debug, Clone, Copy, Serialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub struct Sample {
+    #[serde(serialize_with = "tiara_simulation::instrument::dc_time::serialize")]
     pub at_ps: u64,
     pub volts: f64,
     pub amperes: f64,

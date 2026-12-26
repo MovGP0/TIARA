@@ -175,6 +175,46 @@ fn stops_at_internal_capacity_and_preserves_record_on_reset() -> Result<(), Stri
 }
 
 #[test]
+fn maximum_period_samples_stay_independent_one_picosecond_apart() -> Result<(), String> {
+    let mut first = supply()?;
+    let mut second = supply()?;
+    let origin = (1_u64 << 53) - 1;
+    let period = 99_999 * PS_PER_SECOND;
+    for (recorder, tick) in [(&mut first, origin), (&mut second, origin + 1)] {
+        sample(recorder, tick, 10.)?;
+        recorder.record(Control::Start(99_999))?;
+    }
+    for n in 1..=2 {
+        let due = origin + n * period;
+        assert_eq!(first.next_event(due - 1), Some(due));
+        assert_eq!(second.next_event(due - 1), Some(due + 1));
+        sample(&mut first, due - 1, 10.)?;
+        sample(&mut first, due, 10.)?;
+        sample(&mut second, due, 20.)?;
+        assert_eq!(
+            first.recorder().samples.len(),
+            second.recorder().samples.len() + 1
+        );
+        sample(&mut second, due + 1, 20.)?;
+        let report = first.recorder();
+        let row = report.samples.last().ok_or("Missing due sample")?;
+        assert_eq!(row.at_ps, due);
+        assert_eq!(u64::from(row.seconds), n * 99_999);
+        assert_eq!(serde_json::json!(row)["atPs"], due.to_string());
+        assert_eq!(
+            second.recorder().samples.last().map(|r| r.at_ps),
+            Some(due + 1)
+        );
+    }
+    first.record(Control::Stop)?;
+    let stats = analyze(&mut first, 1, Quantity::Current, 99_999, 199_998)?;
+    assert_eq!(stats.count, 2);
+    assert!((stats.mean - 0.5).abs() < 1e-12);
+    assert!(second.recorder().running);
+    Ok(())
+}
+
+#[test]
 fn period_validation_clock_limit_and_missed_sample_are_explicit() -> Result<(), String> {
     let mut device = supply()?;
     assert!(device.record(Control::Start(0)).is_err());

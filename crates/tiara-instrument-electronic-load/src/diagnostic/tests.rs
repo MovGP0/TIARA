@@ -286,6 +286,53 @@ fn battery(stop_volts: Option<f64>, stop_seconds: Option<f64>, stop_mah: Option<
 }
 
 #[test]
+fn sparse_discharge_uses_integer_intervals_until_the_exact_time_cutoff() -> Result<(), String> {
+    let mut load = instrument(battery(None, Some(288_000.), None))?;
+    let origin = 17;
+    let edge = 1_u64 << 53;
+    let span = 288_000 * SECOND;
+    for dt in [0, edge - 1, edge, edge + 1, span - 1] {
+        solve(&mut load, origin + dt, 5., 1.)?;
+        let state = load.test();
+        assert_eq!(state.elapsed_ps, dt);
+        assert_eq!(state.phase, Phase::Running);
+        assert_eq!(load.next_event(origin + dt + 1), Some(origin + span));
+        if dt >= edge {
+            assert_eq!(serde_json::json!(state)["elapsedPs"], dt.to_string());
+        }
+    }
+    solve(&mut load, origin + span, 5., 1.)?;
+    assert_eq!(load.test().reason, Some(Reason::Time));
+    near(load.test().mah, 80. * 1000.);
+    assert!(instrument(battery(None, Some(1_000_001.), None)).is_err());
+    Ok(())
+}
+
+#[test]
+fn long_protection_delay_preserves_each_short_step() -> Result<(), String> {
+    let mut load = instrument(Test::Ocp(Protection {
+        delay_seconds: 99_999.,
+        step_seconds: 1e-6,
+        timeout_seconds: 2e-6,
+        ..limits()
+    }))?;
+    let start = 1;
+    let due = start + 99_999 * SECOND;
+    solve(&mut load, start, 12., 1.)?;
+    assert_eq!(load.next_event(start + 1), Some(due));
+    solve(&mut load, due - 1, 12., 1.)?;
+    assert_eq!(load.test().phase, Phase::Delay);
+    for (offset, level) in [(0, 0.5), (999_999, 0.5), (1_000_000, 1.)] {
+        solve(&mut load, due + offset, 12., 1.)?;
+        near(load.readings()[0].amperes, level);
+    }
+    assert_eq!(load.next_event(due + 1_000_001), Some(due + 2_000_000));
+    solve(&mut load, due + 2_000_000, 12., 1.)?;
+    assert_eq!(load.test().reason, Some(Reason::Timeout));
+    Ok(())
+}
+
+#[test]
 fn sampled_battery_cutoffs_use_actual_current_and_restart_from_zero() -> Result<(), String> {
     // The 10-ohm battery plus 25 milliohms of load compliance limits
     // 5.0125 V to 0.5 A, independent of the requested 1 A.

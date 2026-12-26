@@ -2,7 +2,7 @@
 //! same boundary. Only an accepted feedback sample advances the cursor.
 use super::{Channel, Reading, State, Supply};
 use serde::{Deserialize, Serialize};
-use tiara_simulation::instrument::{LAST_TICK, picoseconds};
+use tiara_simulation::instrument::dc_time::{LAST_TICK, picoseconds};
 
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields, rename_all = "camelCase")]
@@ -64,6 +64,7 @@ pub struct Cursor {
     pub enabled: bool,
     pub group: Option<usize>,
     pub cycle: u64,
+    #[serde(serialize_with = "tiara_simulation::instrument::dc_time::serialize_optional")]
     pub next_ps: Option<u64>,
     pub stop: Option<Stop>,
 }

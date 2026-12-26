@@ -5,7 +5,7 @@
 use super::{Reading, State, Supply};
 use serde::{Deserialize, Serialize};
 use std::sync::Arc;
-use tiara_simulation::instrument::LAST_TICK;
+use tiara_simulation::instrument::dc_time::LAST_TICK;
 
 mod analysis;
 pub use analysis::{Analysis, Quantity, Window};
@@ -54,7 +54,11 @@ impl From<Reading> for Measurement {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
 pub struct Sample {
+    /// Absolute simulation time. The analyzer uses elapsed whole seconds.
+    #[serde(serialize_with = "tiara_simulation::instrument::dc_time::serialize")]
+    pub at_ps: u64,
     pub seconds: u32,
     pub channels: [Measurement; 3],
 }
@@ -187,6 +191,7 @@ impl Supply {
         }
         let seconds = r.samples.last().map_or(0, |row| row.seconds) + r.period_seconds;
         Arc::make_mut(&mut r.samples).push(Sample {
+            at_ps: tick,
             seconds,
             channels: self.readings.map(Measurement::from),
         });

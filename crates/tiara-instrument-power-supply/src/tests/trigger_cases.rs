@@ -190,6 +190,36 @@ fn square_trigger_covers_exact_edges_stops_and_restarts_with_its_source() -> Res
 }
 
 #[test]
+fn trigger_trace_keeps_adjacent_edges_across_the_safe_integer_limit() -> Result<(), String> {
+    let mut device = with_digital(true)?;
+    let mut settings = device.settings();
+    settings.triggers[0] = Some(input(Edge::Rising, Response::On));
+    settings.triggers[1] = Some(output(
+        Condition::Auto,
+        false,
+        Some(Square {
+            seconds: 1.,
+            duty: 0.5,
+        }),
+    ));
+    device.configure(settings)?;
+    let edge = 1_u64 << 53;
+    for (tick, volts) in [(edge - 1, 0.), (edge, 3.3), (edge + 1, 0.)] {
+        observe_at(&mut device, tick, volts)?;
+    }
+    let report = serde_json::json!(device.triggers());
+    let trace = &report[0]["trace"];
+    assert_eq!(trace[0]["atPs"], edge - 1);
+    assert_eq!(trace[1]["atPs"], edge.to_string());
+    assert_eq!(trace[2]["atPs"], (edge + 1).to_string());
+    let next = edge - 1 + 500_000_000_000;
+    assert_eq!(report[1]["nextPs"], next.to_string());
+    observe_at(&mut device, next, 0.)?;
+    assert_eq!(device.triggers()[1].high, Some(false));
+    Ok(())
+}
+
+#[test]
 fn startup_drive_is_settled_before_the_first_input_level_is_sampled() -> Result<(), String> {
     let mut device = with_digital(true)?;
     let mut profile = device.settings();

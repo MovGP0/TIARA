@@ -2,7 +2,7 @@
 use super::{
     Load, Mode, Operating, ProgramState, Reading, Settings, State, TestState, Trigger, diagnostic,
 };
-use tiara_simulation::instrument::{ChannelId, TerminalReading, picoseconds};
+use tiara_simulation::instrument::{ChannelId, TerminalReading, dc_time::picoseconds};
 
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Ramp {

@@ -1419,3 +1419,11 @@ All 50 `MCU_Microchip_AVR_Dx` entries offer Standard and IEC 60617 views. PF6 is
 All 15 entries in `MCU_Microchip_8051` offer Standard and IEC 60617 views. On the [AT89C2051](https://ww1.microchip.com/downloads/en/DeviceDoc/doc0368.pdf#page=3) and [AT89C4051](https://ww1.microchip.com/downloads/en/DeviceDoc/doc1001.pdf#page=3), P1.0 and P1.1 double as comparator inputs. These pins require external pull-ups when used as digital I/O. The [AT89S2051 and S4051](https://ww1.microchip.com/downloads/en/DeviceDoc/doc3390.pdf#page=3) also support serial programming and a PWM output on P3.5.
 
 The three `AT89x51xx` keys follow the [AT89S51 pinout](https://ww1.microchip.com/downloads/en/DeviceDoc/doc2487.pdf#page=2). During programming the device receives MOSI and SCK and drives MISO. The external bus drives the read and write strobes. RST accepts an active-high reset and can drive high after a watchdog timeout. XTAL2 is the oscillator output.
+
+### Microchip AT90
+
+All 19 parts in `MCU_Microchip_AVR` have Standard and IEC 60617 views. Pin choices depend on the device and package.
+
+- [AT90CAN](https://ww1.microchip.com/downloads/en/DeviceDoc/doc7679.pdf#page=5) transmits on PD5 and receives on PD6. Programming uses PE0 and PE1.
+- [AT90PWM1](https://ww1.microchip.com/downloads/en/DeviceDoc/doc4378.pdf#page=68) uses PD2 and PD3 for alternate SPI data and serial programming. Select the function to set its electrical direction.
+- [AT90USB82 and 162](https://ww1.microchip.com/downloads/en/DeviceDoc/doc7707.pdf#page=3) share D+ and D− with PS/2 clock and data. For [64-pin USB parts](https://ww1.microchip.com/downloads/en/DeviceDoc/doc7593.pdf#page=246), only the AT90USB647 and 1287 offer the host signals UID and UVCON.

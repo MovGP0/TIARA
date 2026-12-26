@@ -21,7 +21,17 @@ function Recorder({ sheet, prefs }: PanelProps<"xy">)
   const bound = channels.filter(channel => !time || channel.number === 2);
   const { panel, settings, change, send, error, retry, view } = useBench("xy", sheet, prefs, { type: "waveform" }, bound);
   const { axis, mode, window: count, xPerDiv, yPerDiv, yOffset, cursors } = settings;
-  useEffect(() => setTime(axis === "time"), [axis]);
+  // Changing the active leads replaces the stream binding. Wait for the
+  // native axis reply so the in-flight settings command keeps its owner.
+  const appliedAxis = panel?.settings.axis;
+  useEffect(() =>
+  {
+    if (appliedAxis && (appliedAxis === "time") !== time)
+    {
+      setTime(appliedAxis === "time");
+      setFollow(appliedAxis === "time");
+    }
+  }, [appliedAxis, time]);
   const points = panel?.points ?? [];
   const last = points.at(-1);
   const xOffset = time && follow && last ? Math.min(settings.xOffset, 4.8 * xPerDiv - last.x) : settings.xOffset;
@@ -83,7 +93,6 @@ function Recorder({ sheet, prefs }: PanelProps<"xy">)
           <label>Horizontal<select value={axis} onChange={event =>
           {
             const timed = event.target.value === "time";
-            setFollow(timed);
             const scale = timed ? 64 / settings.sampleRateHz : 1;
             void change({ axis: timed ? "time" : "signal", xOffset: timed ? -4 * scale : 0, xPerDiv: scale });
           }}>

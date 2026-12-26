@@ -184,3 +184,45 @@ test("Lissajous guide compares manual peaks with intercepts only for matching fr
   await expect(guide).toHaveCount(0);
   await expect(button("Lissajous")).toHaveCount(0);
 });
+
+test("XY keeps its input binding until the axis change is accepted", async ({ page }) =>
+{
+  const { panel, calls, saved, button } = await launchRecorder(page);
+  const x = panel.getByLabel("CH1 x input");
+  const horizontal = panel.getByLabel("Horizontal");
+  await page.evaluate(() =>
+  {
+    const host = window as unknown as { instrument: (action: { type: string }) => Promise<unknown> };
+    const send = host.instrument;
+    let reject = true;
+    host.instrument = async action =>
+    {
+      if (action.type === "xy")
+      {
+        if (reject) { reject = false; throw new Error("Axis unavailable"); }
+        await new Promise<void>(resolve =>
+        {
+          window.addEventListener("release-axis", () => resolve(), { once: true });
+          document.body.dataset.axisPending = "true";
+        });
+      }
+      return send(action);
+    };
+  });
+  await horizontal.selectOption("time");
+  await expect(panel.getByRole("alert")).toContainText("Axis unavailable");
+  await expect(horizontal).toHaveValue("signal");
+  await expect(x).toBeVisible();
+  const updates = () => calls.filter(c => c.type === "update").map(c => c.channels.map(ch => ch.number));
+  const before = updates();
+  await horizontal.selectOption("time");
+  await expect(horizontal).toHaveValue("time");
+  await expect(page.locator("body")).toHaveAttribute("data-axis-pending", "true");
+  await expect(x).toBeVisible();
+  expect(updates()).toEqual(before);
+  await page.evaluate(() => window.dispatchEvent(new Event("release-axis")));
+  await expect.poll(updates).toEqual([...before, [2]]);
+  await expect(x).toHaveCount(0);
+  await expect.poll(() => saved.get("xy")?.settings.axis).toBe("time");
+  await expect(button("Record")).toBeEnabled();
+});

@@ -242,10 +242,8 @@ impl Rack {
                 .iter()
                 .zip(generator.enabled())
             {
-                if enabled && channel.shape != tiara_instrument_waveform_generator::Shape::Dc {
-                    hz = Some(hz.map_or(channel.frequency_hz, |prior: f64| {
-                        prior.min(channel.frequency_hz)
-                    }));
+                if enabled && let Some(frequency) = channel.fundamental_hz() {
+                    hz = Some(hz.map_or(frequency, |prior: f64| prior.min(frequency)));
                 }
             }
         }

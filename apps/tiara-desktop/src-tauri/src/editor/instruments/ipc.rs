@@ -142,7 +142,7 @@ pub enum Action {
     AddGenerator {
         target: Target,
         channels: Vec<Channel>,
-        settings: tiara_instrument_waveform_generator::Settings,
+        settings: Box<tiara_instrument_waveform_generator::Settings>,
     },
     Generator {
         target: Target,
@@ -689,11 +689,7 @@ impl Action {
                 target,
                 channels,
                 settings,
-            } => target.bind(
-                workspace,
-                channels,
-                super::Binding::AddGenerator(Box::new(settings)),
-            ),
+            } => target.bind(workspace, channels, super::Binding::AddGenerator(settings)),
             Self::AddSupply {
                 target,
                 channels,

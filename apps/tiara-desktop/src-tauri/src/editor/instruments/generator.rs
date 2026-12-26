@@ -4,8 +4,10 @@ use super::{
     AcquisitionJob, Binding, Connection, DcDrive, Device, Editor, InstrumentChannel, InstrumentId,
     InstrumentMode, InstrumentSession, Rack,
 };
+#[cfg(feature = "desktop")]
+use tiara_instrument_waveform_generator::{Channel, Entry};
 use tiara_instrument_waveform_generator::{Generator, Settings};
-use tiara_simulation::instrument::LAST_TICK;
+use tiara_simulation::instrument::{DriveSchedule, LAST_TICK, MAX_SOURCE_STEPS};
 
 impl Device {
     pub(super) fn attach_generator(
@@ -52,6 +54,9 @@ impl Rack {
         drives: Vec<DcDrive>,
         probes: Vec<Connection>,
     ) -> Result<AcquisitionJob, String> {
+        let start = self.clock_mut()?.last().map_or(0, super::Frame::at_ps);
+        let end = *ticks.last().ok_or("Missing waveform ticks")?;
+        let mut stops = std::collections::BTreeSet::new();
         let mut sources = Vec::new();
         let mut step_ps = LAST_TICK;
         #[cfg(feature = "desktop")]
@@ -73,14 +78,23 @@ impl Rack {
             if let Some(step) = source.max_step_ps()? {
                 step_ps = step_ps.min(step);
             }
+            stops.extend(source.integration_ticks(start, end)?);
+            if stops.len() as u64 > MAX_SOURCE_STEPS {
+                return Err("Too many generator transitions. Reduce the observation window".into());
+            }
             sources.push(source.clone());
         }
         #[cfg(feature = "desktop")]
-        let held = self.pod_steps(*ticks.last().ok_or("Missing waveform ticks")?)?;
+        let held = self.pod_steps(end)?;
         #[cfg(not(feature = "desktop"))]
         let held = Vec::new();
+        let schedule = DriveSchedule {
+            max_step_ps: step_ps,
+            held,
+            stops: stops.into_iter().collect(),
+        };
         self.clock_mut()?
-            .prepare_stepped_batch(ticks, drives, probes, step_ps, held, move |tick| {
+            .prepare_scheduled_batch(ticks, drives, probes, schedule, move |tick| {
                 let mut outputs = Vec::new();
                 #[cfg(feature = "desktop")]
                 for source in &carriers {
@@ -125,11 +139,13 @@ impl Editor {
         let mut updated = source.clone();
         match control {
             Control::Settings(settings) => updated.configure(*settings, at_ps)?,
+            Control::Entry { channel, value } => {
+                let mut settings = updated.settings().clone();
+                settings.channels[channel_index(channel)?].apply_entry(value)?;
+                updated.configure(settings, at_ps)?;
+            }
             Control::Output { channel, enabled } => {
-                let index = channel
-                    .checked_sub(1)
-                    .ok_or("Use generator channel 1 or 2")?;
-                updated.set_enabled(usize::from(index), enabled, at_ps)?;
+                updated.set_enabled(channel_index(channel)?, enabled, at_ps)?;
             }
             Control::Sync => updated.sync(at_ps)?,
             Control::Reset => updated.reset(),
@@ -147,10 +163,19 @@ impl Editor {
 }
 
 #[cfg(feature = "desktop")]
+fn channel_index(channel: u16) -> Result<usize, String> {
+    match channel {
+        1 | 2 => Ok(usize::from(channel - 1)),
+        _ => Err("Use generator channel 1 or 2".into()),
+    }
+}
+
+#[cfg(feature = "desktop")]
 #[derive(serde::Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub enum Control {
     Settings(Box<Settings>),
+    Entry { channel: u16, value: Entry },
     Output { channel: u16, enabled: bool },
     Sync,
     Reset,
@@ -158,8 +183,11 @@ pub enum Control {
 
 #[cfg(feature = "desktop")]
 #[derive(serde::Serialize)]
+#[serde(rename_all = "camelCase")]
 pub struct Panel {
     settings: Settings,
+    rms_volts: [Option<f64>; 2],
+    dbm: [Option<f64>; 2],
     enabled: [bool; 2],
     preview: [tiara_instrument_waveform_generator::Preview; 2],
 }
@@ -169,6 +197,12 @@ impl From<&Generator> for Panel {
     fn from(source: &Generator) -> Self {
         Self {
             settings: source.settings().clone(),
+            rms_volts: source
+                .settings()
+                .channels
+                .each_ref()
+                .map(Channel::rms_volts),
+            dbm: source.settings().channels.each_ref().map(Channel::dbm),
             enabled: source.enabled(),
             preview: source.preview(),
         }

@@ -137,16 +137,37 @@ fn ipc_generator_restores_waveform_but_never_arms_outputs() -> Result<(), Box<dy
     let mut profile = send(read.clone())?["profile"].clone();
     let save =
         |profile: &Value| send(json!({"type":"save","key":key,"revision":0,"profile":profile}));
+    // Prior profiles had none of the pulse, point clock or synthesis fields.
+    let first = &mut profile["settings"]["channels"][0];
+    for key in [
+        "riseSeconds",
+        "fallSeconds",
+        "sampleRateHz",
+        "noiseSeed",
+        "harmonics",
+    ] {
+        first.as_object_mut().ok_or("Missing channel")?.remove(key);
+    }
     profile["settings"]["channels"][1]["shape"] = json!("arbitrary");
     profile["settings"]["channels"][1]["samples"] = json!([1.0]);
     assert!(save(&profile).is_err());
     profile["settings"]["channels"][1]["samples"] = json!([0, 1, 1, 0, 0, -1, -1, 0]);
+    profile["settings"]["channels"][1]["sampleRateHz"] = json!(32_000.);
+    profile["settings"]["channels"][1]["noiseSeed"] = json!(47);
+    profile["settings"]["channels"][1]["harmonics"]["orders"][2]["phaseDegrees"] = json!(83.);
     let mut invalid = profile.clone();
     invalid["settings"]["enabled"] = json!([false, true]);
     assert!(save(&invalid).is_err());
     let stored = save(&profile)?;
     drop(send);
-    assert_eq!(client(&dir)?(read)?, stored);
+    let restored = client(&dir)?(read)?;
+    assert_eq!(restored, stored);
+    let channels = &restored["profile"]["settings"]["channels"];
+    assert_eq!(channels[0]["riseSeconds"], 1e-8);
+    assert!(channels[0]["sampleRateHz"].is_null());
+    assert_eq!(channels[1]["sampleRateHz"], 32_000.);
+    assert_eq!(channels[1]["noiseSeed"], 47);
+    assert_eq!(channels[1]["harmonics"]["orders"][2]["phaseDegrees"], 83.);
     Ok(())
 }
 

@@ -1,4 +1,6 @@
 use super::*;
+
+mod front_panel;
 use crate::editor::definition;
 use tiara_circuit::schematic_document::{Pin, WireKind};
 use tiara_instrument_waveform_generator::{Settings, Shape};

@@ -13,9 +13,9 @@ function format(value: number, unit: string, compact = false)
 }
 
 /** Show the value acknowledged by the generator between edits. */
-export function Field({ label, unit = "", value, min, max, apply, disabled, compact, check }: {
+export function Field({ label, unit = "", value, min, max, apply, disabled, compact, check, hasPendingEdit }: {
   label: string; unit?: string; value?: number | null; min: number; max: number; apply: (next: number) => void;
-  disabled?: boolean; compact?: boolean; check?: (next: number) => string | undefined;
+  hasPendingEdit?: () => boolean; disabled?: boolean; compact?: boolean; check?: (next: number) => string | undefined;
 })
 {
   const [draft, setDraft] = useState<string>();
@@ -29,15 +29,16 @@ export function Field({ label, unit = "", value, min, max, apply, disabled, comp
   {
     if (error || next === undefined || disabled) { return; }
     setDraft(undefined);
-    // Re-entering the shortened readout must not quantize the live value.
-    if (next !== value && next !== parseQuantity(shown, unit)) { apply(next); }
+    // Only a settled readout can identify a redundant entry. An earlier
+    // command may still change this linked value before this edit runs.
+    if (hasPendingEdit?.() || (next !== value && next !== parseQuantity(shown, unit))) { apply(next); }
   }
   return <label className="gen-entry">
     <span className={compact ? "vi-sr" : undefined}>{label}</span>
     <input type="text" spellCheck={false} aria-label={label} disabled={disabled}
       aria-invalid={!!error} aria-describedby={error ? id : undefined}
       value={draft ?? shown} title={value == null ? undefined : format(value, unit)}
-      onFocus={event => event.target.select()} onBlur={commit} onChange={event => setDraft(event.target.value)}
+      onFocus={event => event.target.select()} onBlur={commit} onInput={event => setDraft(event.currentTarget.value)}
       onKeyDown={event =>
       {
         if (event.key === "Escape") { setDraft(undefined); }
@@ -50,7 +51,9 @@ export function Field({ label, unit = "", value, min, max, apply, disabled, comp
   </label>;
 }
 
-export function Pulse({ wave, change, enter }: { wave: Waveform; change: Change; enter: Enter })
+export function Pulse({ wave, change, enter, hasPendingEdit }: {
+  wave: Waveform; change: Change; enter: Enter; hasPendingEdit: () => boolean;
+})
 {
   const { frequencyHz, dutyPercent, riseSeconds = 10e-9, fallSeconds = 10e-9 } = wave;
   const period = 1 / frequencyHz;
@@ -60,7 +63,7 @@ export function Pulse({ wave, change, enter }: { wave: Waveform; change: Change;
     <div className="gen-compact gen-four">
       <Field label="Duty" unit="%" min={0.001} max={99.999} value={dutyPercent}
         apply={dutyPercent => change({ dutyPercent })} />
-      <Field label="Pulse width" unit="s" min={Math.max(16e-9, period * 0.00001)} max={period * 0.99999}
+      <Field label="Pulse width" hasPendingEdit={hasPendingEdit} unit="s" min={Math.max(16e-9, period * 0.00001)} max={period * 0.99999}
         check={t => t >= period - 32e-9 ? "Leave more than 32 ns before the next pulse." : undefined}
         value={width} apply={widthSeconds => enter({ widthSeconds })} />
       <Field label="Rise time" unit="s" min={10e-9} max={edgeMax(fallSeconds)} value={riseSeconds}

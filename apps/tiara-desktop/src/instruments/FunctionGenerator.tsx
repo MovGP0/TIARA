@@ -35,6 +35,7 @@ function Panel({ sheet, prefs }: { sheet: Snapshot; prefs: Preferences })
   const [error, report] = useState("");
   const [draft, setDraft] = useState<GeneratorSettings>();
   const pending = useRef(0);
+  const channelEdits = useRef([0, 0]);
   const [retry, refresh] = useState(0);
   const channels = voltageChannels(nodes, probes);
   const circuit = useMemo(() => JSON.stringify([retry, sheet.parts, sheet.wires, sheet.netNames, sheet.virtualLabels, sheet.notes]), [sheet, retry]);
@@ -48,6 +49,9 @@ function Panel({ sheet, prefs }: { sheet: Snapshot; prefs: Preferences })
   async function send(command: GeneratorKey)
   {
     const editing = typeof command === "object" && "patch" in command;
+    const channel = editing ? command.channel :
+      typeof command === "object" && "entry" in command ? command.entry.channel : undefined;
+    if (channel) { channelEdits.current[channel - 1]++; }
     if (editing)
     {
       pending.current++;
@@ -63,6 +67,7 @@ function Panel({ sheet, prefs }: { sheet: Snapshot; prefs: Preferences })
     catch (why) { report(why instanceof Error ? why.message : String(why)); }
     finally
     {
+      if (channel) { channelEdits.current[channel - 1]--; }
       if (editing && --pending.current === 0) { setDraft(undefined); }
     }
   }
@@ -92,6 +97,7 @@ function Panel({ sheet, prefs }: { sheet: Snapshot; prefs: Preferences })
       !panel ? <Indicator state="connecting" /> : <GeneratorDisplay preview={panel.preview[selected]} selected={selected} />}
     {(view.state === "error" || error) && <span role="alert">{view.state === "error" ? view.message : error}</span>}
     <GeneratorControls key={selected} wave={wave} change={change} disabled={!panel} channel={selected ? 2 : 1}
+      hasPendingEdit={() => channelEdits.current[selected] > 0}
       rms={panel?.rmsVolts?.[selected]} dbm={panel?.dbm?.[selected]}
       enter={value => send({ entry: { channel: selected ? 2 : 1, value } })} />
     <div className="gen-leads">

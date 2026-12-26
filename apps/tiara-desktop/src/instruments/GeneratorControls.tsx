@@ -83,9 +83,9 @@ function continuousOnly(shape: Shape, wave: Waveform)
     (shape === "arbitrary" && wave.sampleRateHz != null);
 }
 
-export function GeneratorControls({ wave, channel, change, enter, rms, dbm, disabled }: {
+export function GeneratorControls({ wave, channel, change, enter, rms, dbm, disabled, hasPendingEdit }: {
   wave: Waveform; channel: 1 | 2; change: Change; enter: Enter; disabled: boolean;
-  rms?: number | null; dbm?: number | null;
+  rms?: number | null; dbm?: number | null; hasPendingEdit: () => boolean;
 })
 {
   const { shape, mode, loadOhms } = wave;
@@ -146,18 +146,18 @@ export function GeneratorControls({ wave, channel, change, enter, rms, dbm, disa
     </div>
     <div className="gen-compact gen-four" key={"levels-" + shape + point}>
       {!dc && <>
-        <Field label="High level" unit="V" min={-20} max={20} value={wave.offsetVolts + wave.amplitudeVpp / 2}
+        <Field label="High level" hasPendingEdit={hasPendingEdit} unit="V" min={-20} max={20} value={wave.offsetVolts + wave.amplitudeVpp / 2}
           apply={highVolts => enter({ highVolts })} />
-        <Field label="Low level" unit="V" min={-20} max={20} value={wave.offsetVolts - wave.amplitudeVpp / 2}
+        <Field label="Low level" hasPendingEdit={hasPendingEdit} unit="V" min={-20} max={20} value={wave.offsetVolts - wave.amplitudeVpp / 2}
           apply={lowVolts => enter({ lowVolts })} />
       </>}
       {periodic && <>
-        <Field label="RMS voltage" unit="V" min={0} max={20} value={rms}
+        <Field label="RMS voltage" hasPendingEdit={hasPendingEdit} unit="V" min={0} max={20} value={rms}
           apply={rmsVolts => enter({ rmsVolts })} />
-        <Field label="Level (dBm)" unit="dBm" min={-300} max={60} value={loadOhms === null ? null : dbm}
+        <Field label="Level (dBm)" hasPendingEdit={hasPendingEdit} unit="dBm" min={-300} max={60} value={loadOhms === null ? null : dbm}
           disabled={loadOhms === null} apply={dbm => enter({ dbm })} />
       </>}
-      {periodic && <Field label="Period" unit="s" min={1 / maximum} max={1e6} disabled={point}
+      {periodic && <Field label="Period" hasPendingEdit={hasPendingEdit} unit="s" min={1 / maximum} max={1e6} disabled={point}
         value={1 / frequencyHz} apply={periodSeconds => enter({ periodSeconds })} />}
       <label>Output load<select value={loadOhms === null ? "high" : "finite"}
         onChange={event => change({ loadOhms: event.target.value === "high" ? null : 50 })}>
@@ -170,7 +170,7 @@ export function GeneratorControls({ wave, channel, change, enter, rms, dbm, disa
       {periodic && <small className="gen-note">{loadOhms === null ? "dBm needs a resistive load." : "AC RMS at set load."}</small>}
     </div>
     {noise && <small>Repeatable noise at 50 MSa/s · The Vpp range is centered on the offset.</small>}
-    {shape === "pulse" && <Pulse wave={wave} change={change} enter={enter} />}
+    {shape === "pulse" && <Pulse wave={wave} change={change} enter={enter} hasPendingEdit={hasPendingEdit} />}
     {shape === "harmonic" && <Orders wave={wave} change={change} />}
     {shape === "arbitrary" && <Samples wave={wave} change={change} />}
   </fieldset>;

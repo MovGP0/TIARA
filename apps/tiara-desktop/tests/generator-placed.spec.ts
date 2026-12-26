@@ -1,11 +1,9 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { placedGenerator } from "./fixtures/generator";
 
-test("a shape click committing a linked edit on blur preserves the delayed result and the selected output", async ({ page }) =>
+async function delayEntry(page: Page)
 {
-  const { field, button, channel, wave, saved } = await placedGenerator(page);
-  // Hold the acknowledgement until the click has completed, independently
-  // of browser speed. The next edit must use the acknowledged amplitude.
+  // Hold the acknowledgement until the test releases it, independently of browser speed.
   let release!: () => void;
   const pending = new Promise<void>(resolve => { release = resolve; });
   let waiting = false;
@@ -23,9 +21,41 @@ test("a shape click committing a linked edit on blur preserves the delayed resul
       return response;
     };
   });
+  return { release, waiting: () => waiting };
+}
+
+test("a second level entry can restore the displayed dBm while RMS acknowledgement is pending", async ({ page }) =>
+{
+  const { field, select, edit, wave, channel, calls } = await placedGenerator(page);
+  await select("Output load").selectOption("finite");
+  await edit("Amplitude (Vpp)", "2 V");
+  await expect(field("Level (dBm)")).toHaveValue("10 dBm");
+  const { release, waiting } = await delayEntry(page);
+  await edit("RMS voltage", "500 mV");
+  await expect.poll(() => wave().amplitudeVpp).toBeCloseTo(Math.SQRT2, 10);
+  await expect.poll(waiting).toBe(true);
+  // Re-entering a rounded readout on the idle channel must preserve precision.
+  await channel(2);
+  await edit("RMS voltage", await field("RMS voltage").inputValue());
+  await channel(1);
+  // This is the old display, but the queued RMS command changes it.
+  await expect(field("Level (dBm)")).toHaveValue("10 dBm");
+  await edit("Level (dBm)", "10 dBm");
+  release();
+  await expect.poll(() => wave().amplitudeVpp).toBeCloseTo(2, 10);
+  await expect(field("Amplitude (Vpp)")).toHaveValue("2 V");
+  expect(wave(2).amplitudeVpp).toBe(1);
+  const channels = calls.flatMap(c => c.type === "generator" && typeof c.control === "object" && "entry" in c.control ? [c.control.entry.channel] : []);
+  expect(channels).toEqual([1, 1]);
+});
+
+test("a shape click committing a linked edit on blur preserves the delayed result and the selected output", async ({ page }) =>
+{
+  const { field, button, channel, wave, saved } = await placedGenerator(page);
+  const { release, waiting } = await delayEntry(page);
   await field("High level").fill("1.5 V");
   await button("Pulse").click();
-  await expect.poll(() => waiting).toBe(true);
+  await expect.poll(waiting).toBe(true);
   await channel(2);
   release();
   await expect.poll(() => wave()).toMatchObject({ shape: "pulse", amplitudeVpp: 2, offsetVolts: 0.5 });

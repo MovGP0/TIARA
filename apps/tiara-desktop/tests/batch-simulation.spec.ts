@@ -9,8 +9,10 @@ test("Batch Simulation opens by menu and shortcut, then validates and closes bef
   async ({ page }) => exerciseBatch(page, false));
 test("Batch Simulation shows successful results after a skipped AC request",
   async ({ page }) => exerciseBatch(page, true));
+test("native Batch Simulation reloads the sheet after collecting the switching selector",
+  async ({ page }) => exerciseBatch(page, true, "tsc"));
 
-async function exerciseBatch(page: Page, missingProbe: boolean)
+async function exerciseBatch(page: Page, missingProbe: boolean, format: "tsm" | "tsc" = "tsm")
 {
   await mockTauri(page, ({ snapshot, settings }) =>
   {
@@ -55,7 +57,7 @@ async function exerciseBatch(page: Page, missingProbe: boolean)
       }
     } } });
   }, {
-    snapshot: { ...emptySnapshot, documentId: "batch-document", interactiveOwner: "batch-owner" },
+    snapshot: { ...emptySnapshot, format, documentId: "batch-document", interactiveOwner: "batch-owner" },
     settings: {
       transient: defaultTransient, acTransfer: defaultAc,
       dcTransfer: { ...defaultDc, main: { ...defaultDc.main, input: "V1" }, nested: { ...defaultDc.nested, input: "I1" } },
@@ -113,7 +115,16 @@ async function exerciseBatch(page: Page, missingProbe: boolean)
   await expect(results.getByRole("tab", { name: "Output Noise", exact: true })).toHaveAttribute("aria-selected", "true");
   await expect(results.getByRole("img", { name: "Output Noise interactive plot" })).toBeVisible();
 
-  const calls = await page.evaluate(() => (window as unknown as { calls: { command: string; args: unknown }[] }).calls.filter(({ command }) => command.includes("batch_simulation")));
+  const allCalls = await page.evaluate(() => (window as unknown as { calls: { command: string; args: unknown }[] }).calls);
+  if (format === "tsc")
+  {
+    const commands = allCalls.map(({ command }) => command);
+    for (const [index, command] of commands.entries())
+    {
+      if (command === "accept_batch_simulation") { expect(commands[index + 1]).toBe("snapshot"); }
+    }
+  }
+  const calls = allCalls.filter(({ command }) => command.includes("batch_simulation"));
   expect(calls.map(({ command }) => command)).toEqual([
     "open_batch_simulation", "cancel_batch_simulation", "open_batch_simulation", "accept_batch_simulation", "accept_batch_simulation", "run_batch_simulation",
   ]);

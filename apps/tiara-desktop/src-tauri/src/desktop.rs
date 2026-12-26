@@ -2199,7 +2199,7 @@ async fn run_batch_simulation(
     for (analysis, request) in std::mem::take(&mut batch.requests) {
         let prepared = with_editor(&state, |editor| {
             batch.validate_source(editor)?;
-            Ok(editor.prepare_captured_analysis(request))
+            Ok(editor.prepare_batch_analysis(request))
         })?;
         let result = match prepared {
             Ok(prepared) => execute_analysis(&state, prepared, width).await,

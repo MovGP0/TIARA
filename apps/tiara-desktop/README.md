@@ -806,7 +806,7 @@ icons.
 | Native `.tsc` | Checked component and wire edits, history, and native save. Canonical stock pins are loaded before the saved checkpoint. Snapshot reads use prepared geometry. Unsupported edits and missing geometry are named. Unchanged copies retain every original byte. |
 | Draft persistence | TIARA `.tsm` format. Basic macros retain version 1. DDB catalogue identities use version 2. Registry parts, automatic packages, native macro references and component-catalogue references use version 3, including nested bodies. Older readers cannot silently discard identity. Unsupported native export is refused. |
 | Drawing scope | One sheet per circuit tab. Insert → Graphics places an embedded picture. Insert → Title Block adds editable template fields. File → Export → Picture captures the full sheet. Copy and Cut capture components, wires, buses, shapes, notes, and pictures together. Paste previews the selection in the active circuit. Click to place it or press Esc to cancel. On Windows, Paste also accepts clipboard metafiles and bitmaps. Select and drag a placed picture or double-click it to edit its properties. |
-| Analysis | Draft and supported native circuits can run DC operating point, DC Transfer Characteristic, Transient Analysis, AC nodal and transfer analyses, phasor diagrams and Noise Analysis. Batch Simulation runs selected analyses on the active draft. An installed external simulator can handle some circuits beyond the built-in solvers. |
+| Analysis | Draft and supported native circuits can run DC operating point, DC Transfer Characteristic, Transient Analysis, AC nodal and transfer analyses, phasor diagrams and Noise Analysis. Batch Simulation runs selected analyses on the active circuit. An installed external simulator can handle some circuits beyond the built-in solvers. |
 | Results surface | Full-size chart/table surface with all five reference menu roots and ten toolbar slots. Real curve selection, visibility, rectangle zoom, core-rule zoom out, automatic ranges, live axes/grid visibility and A/B sample cursors. All measured point columns are drawn in both views. Persistent future-curve/vector-label defaults and staged standard curve presentation are connected. Stable result identities retain presentation across status refresh and reopen. File → Print sends the current diagram or displayed table range to the system print dialog. Edit supports selected and full-page copy, tab-separated samples and temporary analog comparisons between results tabs. Phasor Diagram Copy publishes a bitmap and includes an enhanced metafile on Windows. The remaining file, processing, annotation, axis, property and advanced cursor commands are tracked in Beads. |
 | Layout | Side and bottom panel sizes, visibility and the toolbar preference persist in the workbench. Open circuits use document tabs. Drag docking and the full window catalogue remain open. |
 
@@ -857,8 +857,10 @@ source traces. On a draft with a placed SPICE macro, **Use switch model**
 sets its explicitly declared binary `TR_Mode` parameter to 1. Clearing it
 sets the parameter to 0. The macro must use this parameter as a scalar
 element value. The choice updates the active netlist even when a parsed
-display range fails validation. Native TSC regulator properties still need
-verification. See [Switching models](https://github.com/MovGP0/TIARA/wiki/Editor-switching-model).
+display range fails validation. On native TSC sheets with a binary global
+`TR_MODE` parameter, the same control updates that assignment as an undoable
+edit in ordinary and batch runs. Selectors private to unsupported native
+macros remain unavailable. See [Switching models](https://github.com/MovGP0/TIARA/wiki/Editor-switching-model).
 
 Set `TIARA_SPICE` to the absolute path of a separately installed RSpice executable
 to select it explicitly. The adapter can also locate a compatible executable

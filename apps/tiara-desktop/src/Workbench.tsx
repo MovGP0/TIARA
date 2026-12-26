@@ -1231,6 +1231,11 @@ export function Workbench()
     catch (reason)
     {
       const why = String(reason); if (!dialog && !steadyState) { setError(why); }
+      if (document.format === "tsc" && request.type === "transient")
+      {
+        // A parsed TR_Mode edit survives a rejected display range.
+        await bridge.readSnapshot().then(setDocument).catch((error) => setError(String(error)));
+      }
       await refreshAnalysis().catch(() => {}); return why;
     }
     finally { running.current = false; setBusy(false); interactiveController.setPaused(false); }
@@ -1270,6 +1275,7 @@ export function Workbench()
     return rulesOperation(async () =>
     {
       const failures = await bridge.acceptBatchSimulation(session, settings);
+      if (document.format === "tsc") { setDocument(await bridge.readSnapshot()); }
       if (failures.length) { return failures; }
       flushSync(() => setBatchSimulation(null));
       try
@@ -1876,7 +1882,7 @@ export function Workbench()
     {
       void openAnalysisOptions("schematic").catch((reason) => setError(String(reason)));
     } },
-    mnBatchSimulation: { disabled: !tsmEditable || batchSimulation !== null, run: () =>
+    mnBatchSimulation: { disabled: !(tsmEditable || nativeEditable) || batchSimulation !== null, run: () =>
     {
       void rulesOperation(async () => { setError(""); setBatchSimulation(await bridge.openBatchSimulation()); })
         .catch((reason) => setError(String(reason)));

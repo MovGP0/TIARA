@@ -152,11 +152,19 @@ impl PreparedBatch {
 
 impl Editor {
     /// # Errors
-    /// Refuses native files whose analysis settings and simulation cannot be used yet.
+    /// Reports an invalid saved native analysis setup before opening a session.
     pub fn open_batch_simulation(&mut self) -> Result<BatchDialog, String> {
-        if self.native_file {
-            return Err("Native circuit solving remains disabled in this draft".into());
-        }
+        let (transient, ac_transfer) = if self.native_file {
+            (
+                self.native_transient_settings()?,
+                self.native_ac_transfer_settings()?,
+            )
+        } else {
+            (
+                self.analysis_settings.transient.clone(),
+                self.analysis_settings.ac_transfer.clone(),
+            )
+        };
         let sources = self.analysis_sources();
         let mut dc_transfer = self.analysis_settings.dc_transfer.clone();
         let nested_enabled = !dc_transfer.nested.input.is_empty();
@@ -180,8 +188,8 @@ impl Editor {
         Ok(BatchDialog {
             session,
             settings: BatchSettings {
-                transient: self.analysis_settings.transient.clone(),
-                ac_transfer: self.analysis_settings.ac_transfer.clone(),
+                transient,
+                ac_transfer,
                 dc_transfer,
                 nested_enabled,
                 noise: self.analysis_settings.noise.clone(),
@@ -209,6 +217,24 @@ impl Editor {
         settings: BatchSettings,
     ) -> Result<Vec<BatchIssue>, String> {
         self.batch_session(id, false)?;
+        // A parsed selector is committed even if a later range check
+        // vetoes closing. Rebind this session only after our own edit.
+        let frame = &settings.transient;
+        if self.native_file
+            && number(
+                BatchAnalysis::Transient,
+                "Start display",
+                &frame.start_display,
+            )
+            .is_ok()
+            && number(BatchAnalysis::Transient, "End display", &frame.end_display).is_ok()
+        {
+            self.apply_native_switch_mode(frame.use_switch_model)?;
+            let source = DocumentContext::capture(self);
+            if let Some(session) = &mut self.batch_simulation.session {
+                session.source = source;
+            }
+        }
         let sources = self.analysis_sources();
         let mut issues = Vec::new();
         if let Err(parser_error) = collect_settings(

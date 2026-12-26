@@ -309,9 +309,13 @@ impl Editor {
         }
     }
 
-    fn native_transient_settings(&self) -> Result<TransientSettings, String> {
+    pub(super) fn native_transient_settings(&self) -> Result<TransientSettings, String> {
+        let use_switch_model = self.native_switch_mode()?.unwrap_or(false);
         let Some(setup) = schematic_file::transient_setup(self.sheet.document())? else {
-            return Ok(TransientSettings::default());
+            return Ok(TransientSettings {
+                use_switch_model,
+                ..TransientSettings::default()
+            });
         };
         Ok(TransientSettings {
             start_display: display_exact_value(setup.start),
@@ -324,12 +328,13 @@ impl Editor {
                 SavedTransientInitialState::Zero => StartingPoint::ZeroInitialValues,
             },
             draw_excitation: setup.draw_excitation,
+            use_switch_model,
             integration: setup.integration,
             ..TransientSettings::default()
         })
     }
 
-    fn native_ac_transfer_settings(&self) -> Result<AcTransferSettings, String> {
+    pub(super) fn native_ac_transfer_settings(&self) -> Result<AcTransferSettings, String> {
         let setup = schematic_file::ac_transfer_setup(self.sheet.document())?.unwrap_or_default();
         let mut settings = AcTransferSettings {
             loop_gain_only: self.analysis_settings.ac_transfer.loop_gain_only,
@@ -418,7 +423,7 @@ impl Editor {
                     .ok_or("No previous simulation request is available")?,
             );
         }
-        self.collect_model_options(&request);
+        self.collect_model_options(&request)?;
         if let AnalysisRequest::Transient { settings } = request {
             return self.prepare_request(self.transient_request(&settings), Some(settings), true);
         }
@@ -432,6 +437,20 @@ impl Editor {
         request: AnalysisRequest,
     ) -> Result<PreparedAnalysis, String> {
         self.prepare_request(request, None, false)
+    }
+
+    /// Batch frames have their own settings. Publishing the AC result must
+    /// not edit the native sweep record beneath subsequent frames.
+    #[cfg(any(feature = "desktop", test))]
+    pub(crate) fn prepare_batch_analysis(
+        &mut self,
+        request: AnalysisRequest,
+    ) -> Result<PreparedAnalysis, String> {
+        let mut prepared = self.prepare_captured_analysis(request)?;
+        if let Some(transfer) = &mut prepared.native_transfer {
+            transfer.edit = None;
+        }
+        Ok(prepared)
     }
 
     pub(super) fn transient_request(&self, selected: &TransientSettings) -> AnalysisRequest {
@@ -533,10 +552,23 @@ impl Editor {
             AnalysisRequest::DcTransfer { settings } => {
                 (self.dc_plan(settings)?, "DC Transfer Characteristic")
             }
-            AnalysisRequest::Transient { settings } => (
-                Plan::transient(settings, self.sheet.document())?,
-                "Transient Analysis",
-            ),
+            AnalysisRequest::Transient { settings } => {
+                let mut timing = settings.clone();
+                if self.native_file && settings.use_switch_model {
+                    if self.native_switch_mode()? != Some(true) {
+                        return Err(
+                            "Use switch model requires an active native TR_Mode selector.".into(),
+                        );
+                    }
+                    // The native compiler resolves the property in element
+                    // expressions. It is not a solver time-grid option.
+                    timing.use_switch_model = false;
+                }
+                (
+                    Plan::transient(&timing, self.sheet.document())?,
+                    "Transient Analysis",
+                )
+            }
             AnalysisRequest::AcTransfer { settings } => (
                 Plan::Ac(AcSweep::Directive(settings.request()?), settings.clone()),
                 "AC Transfer Characteristic",

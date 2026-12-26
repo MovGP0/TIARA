@@ -9,19 +9,77 @@ use tiara_circuit::schematic_document::NoteKind;
 const PROBE: &str = "Show Loop Gain output only requires a loop-gain probe. Connect a single AC voltage source in series between the feedback Input and the return Output, both measured to ground.";
 
 impl Editor {
+    // FUN_00f5cdb0 looks up the circuit-wide selector before scanning
+    // placed macros. FUN_0198b850 and FUN_0198bbb0 bind that same list
+    // (+0x438) to the second assignment list in 0x0200 revision 0x16+.
+    fn native_mode_row(&self) -> Result<Option<(usize, bool)>, String> {
+        if !self.native_file {
+            return Ok(None);
+        }
+        let mut rows = self
+            .sheet
+            .document()
+            .global_parameters()
+            .rows
+            .iter()
+            .enumerate()
+            .filter(|(_, row)| row.name.trim().eq_ignore_ascii_case("TR_Mode"));
+        let Some((index, row)) = rows.next() else {
+            return Ok(None);
+        };
+        if rows.next().is_some() {
+            return Err("The native circuit declares TR_Mode more than once.".into());
+        }
+        let enabled = match row.value.trim() {
+            "0" => false,
+            "1" => true,
+            _ => return Err("The native TR_Mode selector must be a literal 0 or 1.".into()),
+        };
+        Ok(Some((index, enabled)))
+    }
+
+    pub(super) fn native_switch_mode(&self) -> Result<Option<bool>, String> {
+        Ok(self.native_mode_row()?.map(|(_, enabled)| enabled))
+    }
+
+    pub(in crate::editor) fn apply_native_switch_mode(
+        &mut self,
+        enabled: bool,
+    ) -> Result<(), String> {
+        let Some((index, current)) = self.native_mode_row()? else {
+            return Ok(());
+        };
+        if current == enabled {
+            return Ok(());
+        }
+        let mut candidate = self.sheet.clone();
+        let mut parameters = candidate.document().global_parameters().clone();
+        parameters.rows[index].value = u8::from(enabled).to_string();
+        candidate.set_global_parameters(parameters);
+        tiara_circuit::schematic_file::validate_write(&candidate).map_err(|why| why.to_string())?;
+        self.sheet = candidate;
+        self.refresh_automatic_rules();
+        Ok(())
+    }
+
     // FUN_00F07E10 and FUN_00F5D4A0 write these individual choices once
     // the editors parse, before comparing the two endpoints. Neither a
     // rejected range nor Repeat should copy all the other fields back.
-    pub(super) fn collect_model_options(&mut self, request: &AnalysisRequest) {
+    pub(super) fn collect_model_options(
+        &mut self,
+        request: &AnalysisRequest,
+    ) -> Result<(), String> {
         let parsed =
             |text: &str| text.len() <= 256 && expression::evaluate(text).is_ok_and(f64::is_finite);
         match request {
             AnalysisRequest::Transient { settings }
-                if parsed(&settings.start_display)
-                    && parsed(&settings.end_display)
-                    && spice_netlist::has_transient_model(self.sheet.document()) =>
+                if parsed(&settings.start_display) && parsed(&settings.end_display) =>
             {
-                self.analysis_settings.transient.use_switch_model = settings.use_switch_model;
+                if self.native_file {
+                    self.apply_native_switch_mode(settings.use_switch_model)?;
+                } else if spice_netlist::has_transient_model(self.sheet.document()) {
+                    self.analysis_settings.transient.use_switch_model = settings.use_switch_model;
+                }
             }
             AnalysisRequest::AcTransfer { settings }
                 if parsed(&settings.start_frequency)
@@ -32,6 +90,7 @@ impl Editor {
             }
             _ => {}
         }
+        Ok(())
     }
 
     pub(super) fn regulator_request(

@@ -12,6 +12,7 @@ import { FootprintCheck } from "./FootprintCheck";
 import { AssemblyPreview } from "./AssemblyPreview";
 import { InspectModel } from "./InspectModel";
 import { PinFunctions, previewFunctions, type Assignments } from "./PinFunctions";
+import { HttpLibrary } from "./HttpLibrary";
 import "./parts.css";
 
 function Values({ entries }: { entries: [string, string][] })
@@ -131,7 +132,7 @@ function Inspector({ id, detail, unit, setUnit, style, setStyle, open, load, ass
     </>}
     {source && <>
       <Values entries={[["Format", source.plugin], ["Description", source.description], ["Options", source.options], ["Visibility", source.hidden ? "Hidden" : "Listed"]]} />
-      <button type="button" className="primary" onClick={load} disabled={!source.enabled || !/^(kicad|database)$/i.test(source.plugin)}>{source.enabled ? "Load library" : "Disabled library"}</button>
+      <button type="button" className="primary" onClick={load} disabled={!source.enabled || !/^(kicad|database|http)$/i.test(source.plugin)}>{source.enabled ? "Load library" : "Disabled library"}</button>
     </>}
     {symbol && units.length > 1 && <label>Unit <select value={unit} onChange={(e) => {
       const next = Number(e.target.value);
@@ -244,20 +245,23 @@ export function PartsLibrary({ draft, parts, onClose, onPlace }: {
     catch (why) { if (request === latest.current) { setError(String(why)); } }
   }
 
+  async function reveal(first: number)
+  {
+    const start = Math.floor(first / 100) * 100;
+    const request = ++latestSearch.current;
+    const results = await partsLibrary.search("", start);
+    if (request !== latestSearch.current) { return; }
+    setQuery(""); setOffset(start); setPage(results);
+    await open(first);
+  }
+
   async function add(folder: boolean, source?: number, variable?: string)
   {
     setBusy(true); setError("");
     try
     {
       const first = await partsLibrary.add(folder, source, variable);
-      if (first !== null)
-      {
-        const start = Math.floor(first / 100) * 100;
-        latestSearch.current++;
-        const results = await partsLibrary.search("", start);
-        setQuery(""); setOffset(start); setPage(results);
-        await open(first);
-      }
+      if (first !== null) { await reveal(first); }
       else if (variable && selected) { await open(selected.id); }
     }
     catch (why) { setError(String(why)); }
@@ -325,11 +329,14 @@ export function PartsLibrary({ draft, parts, onClose, onPlace }: {
           </>}
           {mapping.defaults && <p>Parameters <code>{mapping.defaults}</code></p>}
         </>}
-        {selected
+        {selected?.detail.asset.kind === "http" ? <>
+          <h3>{selected.detail.asset.data.name || selected.detail.library}</h3>
+          <HttpLibrary id={selected.id} profile={selected.detail.asset.data} reveal={reveal} setBusy={setBusy} />
+        </> : selected
         ? <Inspector id={selected.id} style={style} setStyle={changeStyle} choices={choices} select={select} detail={selected.detail} unit={unit} setUnit={n => { setUnit(n); setInstance(undefined); }} open={id => void open(id)} load={() => void add(false,selected.id)} assign={key => void add(true,undefined,key)} />
         : <><h3>KiCad and TINA libraries</h3>
           <p>Open a TINA footprint library (.fpl) to inspect pads or compare them with a symbol.</p>
-          <p>For KiCad, open a .kicad_sym or .kicad_mod file, a .kicad_symdir or .pretty folder, or a library table using the All files filter.</p><p>Loaded parts stay available for this session.</p></>}</section>
+          <p>For KiCad, open a .kicad_sym or .kicad_mod file, a .kicad_symdir or .pretty folder, or a library table using the All files filter.</p><p>Open .kicad_dbl and .kicad_httplib profiles offline. You can connect after reviewing their settings.</p><p>Loaded parts stay available for this session.</p></>}</section>
     </div>
   </Dialog>;
 }

@@ -156,6 +156,22 @@ pub(super) fn load(path: &Path, source: Option<(&str, Kind)>) -> Result<Vec<Item
         };
         return directory(path, nickname, expected);
     }
+    if ext == "kicad_httplib" && expected != Some(Kind::Footprint) {
+        use tiara_format_kicad_httplib::{HttpLibrary, MAX_BYTES};
+        let profile = HttpLibrary
+            .import(&read(path, MAX_BYTES)?)
+            .map_err(|why| why.to_string())?;
+        let library = super::http::Library {
+            path: path.to_owned(),
+            profile,
+            session: std::sync::Mutex::default(),
+        };
+        return Ok(vec![Item::new(
+            path,
+            alias,
+            Asset::Http(std::sync::Arc::new(library)),
+        )?]);
+    }
     if ext == "kicad_dbl" && expected != Some(Kind::Footprint) {
         use tiara_format_kicad_dbl::{Database, MAX_BYTES};
         let profile = Database

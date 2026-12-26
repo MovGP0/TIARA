@@ -3242,6 +3242,7 @@ const COMMAND_HANDLER: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = tauri::gener
     preview_component_signal,
     preview_draft_source,
     parts::add_part_library,
+    parts::http::http_library,
     parts::find_library_parts,
     parts::library_part,
     parts::compare_library_footprint,

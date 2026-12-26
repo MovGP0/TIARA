@@ -1,4 +1,4 @@
-export type Row = { id: number; record?: number | null; unavailable?: boolean; kind: "symbol" | "footprint" | "source" | "database"; library: string; name: string };
+export type Row = { id: number; record?: number | null; unavailable?: boolean; kind: "symbol" | "footprint" | "source" | "database" | "http"; library: string; name: string };
 export type Page = { rows: Row[]; total: number };
 type Field = { name: string; value: string };
 export type Point = [number, number];
@@ -20,7 +20,15 @@ type DatabaseProfile = {
     fields: { field: string; column: string; display: { placed: boolean; chooser: boolean; show_name: boolean; inherit: boolean } }[];
   }[];
 };
+export type HttpProfile = {
+  name: string; description: string; origin: string; categories_seconds: number; parts_seconds: number;
+};
+export type HttpAction = { kind:"status" | "connect" | "disconnect" }
+  | { kind:"category"; category:string } | { kind:"import"; category:string; part:string };
+type HttpEntry = { id:string; name:string; description:string; fields:Field[] };
+export type HttpView = { categories:HttpEntry[]; category:string | null; parts:HttpEntry[]; imported:number | null };
 type Asset =
+  | { kind:"http"; data: HttpProfile }
   | { kind: "database"; data: DatabaseProfile }
   | { kind: "unavailableFootprint"; data: { name: string; description: string; tags: string; pad_count: number; reason: string } }
   | { kind: "source"; data: [Source, string] } | { kind: "symbol"; data: SymbolPart } | { kind: "footprint"; data: Footprint };

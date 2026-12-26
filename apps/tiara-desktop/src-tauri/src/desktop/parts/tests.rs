@@ -9,6 +9,7 @@ mod displays;
 mod emitters;
 mod footprints;
 mod fpl;
+mod http_library;
 mod kicad_logic;
 mod logic;
 mod models;

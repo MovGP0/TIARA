@@ -903,6 +903,8 @@ function requireNative<T>(command: string, args?: Record<string, unknown> | Uint
 }
 
 export const partsLibrary = {
+  http: (id: number, action: import("./parts/types").HttpAction) =>
+    requireNative<import("./parts/types").HttpView | null>("http_library", { id, action }),
   check: (id: number) => requireNative<{ name: string; terminals: [string, string][]; optionalTerminals: [string, string][]; defaults: string } | null>("check_part_subcircuit", { id }),
   add: (folder: boolean, source?: number, variable?: string) =>
     requireNative<number | null>("add_part_library", { folder, source, variable }),

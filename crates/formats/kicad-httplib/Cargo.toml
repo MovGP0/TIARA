@@ -1,0 +1,19 @@
+[package]
+name = "tiara-format-kicad-httplib"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "KiCad HTTP library configuration and REST v1 adapter"
+publish = false
+
+[lints]
+workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+tiara-format-ports.workspace = true
+tiara-parts.workspace = true
+url.workspace = true

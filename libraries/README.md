@@ -18,6 +18,15 @@ These data files retain their upstream licences independently of the TIARA appli
 
 TIARA accepts configuration versions 0 and 1. The inspector reports KiCad's display preferences. TIARA uses its own schematic labels. The catalogue holds a session snapshot without background refresh or database writes. A missing source symbol, invalid exclusion flag or duplicate key cancels the entire import. Resolve the cause and retry. The catalogue limit is 50,000 entries including source libraries. A database import also limits row data to 32 MiB and expanded source symbols to 128 MiB.
 
+## Using a KiCad HTTP library
+
+1. Choose **Parts library → Open library file…** and select a [KiCad HTTP profile](https://docs.kicad.org/10.0/en/eeschema/eeschema.html#http-libraries) with the `.kicad_httplib` extension. You can also load an enabled **HTTP** entry from a local `sym-lib-table`. Opening the profile reads its settings offline.
+2. Check the displayed server. Choose **Connect to library…** and review the native confirmation before allowing TIARA to send the profile token. Use trusted profiles with HTTPS. Plain HTTP is available only on loopback. Keep files containing tokens out of source control.
+3. Pick a category and select **Browse parts**. Search by name, ID, description or field value. If more than 200 parts match, refine the filter. Load the referenced symbol library under its expected nickname, then choose **Import part** to fetch that part’s full details. TIARA keeps its local artwork and applies the remote fields, footprint and exclusion flags.
+4. Use **Place on draft** as for any other library symbol. To end access, select the profile again and choose **Disconnect**. This clears the cached lists. Imported symbols remain available locally. Closing the parts dialog leaves the session authorized until you disconnect or quit TIARA.
+
+TIARA supports the [KiCad REST v1 API](https://dev-docs.kicad.org/en/apis-and-binding/http-libraries/index.html). It uses direct requests to the configured server and refuses redirects. The category and current part lists refresh on a browse request after the configured cache intervals. TIARA defaults to 600 and 60 seconds respectively. Each response is limited to 4 MiB. Remote edits, background synchronization and automatic replacement of existing symbols are unavailable.
+
 ## Changes by TIARA
 
 On 2026-12-23 TIARA packed the KiCad libraries with the upstream `tools/kicad_lib_pack.py` using the repository as input and its `sym-lib-table` for the table. TIARA made both tables portable, omitted the CERN database entry and made the CERN symbol libraries visible. The CERN symbol source comes from `SchLib`. The two trees keep separate namespaces so that identical part names can coexist.

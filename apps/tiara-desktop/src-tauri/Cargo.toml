@@ -24,6 +24,8 @@ desktop = [
     "dep:tiara-format-kicad-library-table",
     "dep:odbc-api",
     "dep:tiara-format-kicad-dbl",
+    "dep:reqwest",
+    "dep:tiara-format-kicad-httplib",
     "dep:tiara-format-step",
     "dep:tiara-format-vrml",
     "dep:tiara-format-x3d",
@@ -62,6 +64,8 @@ tiara-parts = { workspace = true, optional = true }
 tiara-format-fpl = { workspace = true, optional = true }
 tiara-format-kicad-footprint = { workspace = true, optional = true }
 tiara-format-kicad-symbol = { workspace = true, optional = true }
+reqwest = { workspace = true, optional = true }
+tiara-format-kicad-httplib = { workspace = true, optional = true }
 tiara-format-kicad-dbl = { workspace = true, optional = true }
 tiara-format-kicad-library-table = { workspace = true, optional = true }
 tiara-format-step = { workspace = true, optional = true }

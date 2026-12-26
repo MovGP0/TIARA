@@ -143,6 +143,7 @@ tiara-format-verilog-a = { path = "crates/formats/verilog-a" }
 tiara-format-verilog-ams = { path = "crates/formats/verilog-ams" }
 tiara-format-ipr = { path = "crates/formats/ipr" }
 tiara-format-exa = { path = "crates/formats/exa" }
+tiara-format-kicad-httplib = { path = "crates/formats/kicad-httplib" }
 tiara-format-kicad-dbl = { path = "crates/formats/kicad-dbl" }
 tiara-format-kicad-library-table = { path = "crates/formats/kicad-library-table" }
 tiara-format-fpl = { path = "crates/formats/fpl" }
@@ -187,6 +188,7 @@ crc32fast = "=1.5.0"
 png = "=0.18.1"
 resvg = "=0.42.0"
 odbc-api = { version = "30.1.0", default-features = false }
+reqwest = { version = "=0.13.5", default-features = false, features = ["blocking", "native-tls-no-alpn"] }
 rfd = "0.17.2"
 same-file = "=1.0.6"
 tempfile = "=3.27.0"

@@ -1,6 +1,7 @@
 //! In-memory parts catalogue. The webview addresses loaded records only by ID.
 mod database;
 mod files;
+pub(super) mod http;
 mod models;
 mod simulation;
 use serde::Serialize;
@@ -18,6 +19,7 @@ enum Kind {
     Footprint,
     Source,
     Database,
+    Http,
 }
 
 #[derive(Clone, Serialize)]
@@ -28,6 +30,7 @@ enum Asset {
     UnavailableFootprint(UnavailableFootprint),
     Source(LibrarySource, Kind),
     Database(std::sync::Arc<database::Database>),
+    Http(std::sync::Arc<http::Library>),
 }
 
 #[derive(Clone, Serialize)]
@@ -85,6 +88,15 @@ impl Item {
         let root = path.parent().ok_or("Missing library folder.")?;
         let (kind, name, extra) = match asset {
             Asset::Symbol(c) => return Ok(Self::symbol(root, alias, c)),
+            Asset::Http(ref server) => (
+                Kind::Http,
+                if server.profile.name.is_empty() {
+                    alias.into()
+                } else {
+                    server.profile.name.clone()
+                },
+                server.profile.description.clone(),
+            ),
             Asset::Database(ref db) => (
                 Kind::Database,
                 if db.profile.name.is_empty() {
@@ -184,10 +196,18 @@ impl Catalogue {
             return Err("Expected a library table entry.".into());
         };
         let is_database = s.plugin.eq_ignore_ascii_case("Database") && *kind == Kind::Symbol;
-        if !s.enabled || !(is_database || s.plugin.eq_ignore_ascii_case("KiCad")) {
+        let is_http = s.plugin.eq_ignore_ascii_case("HTTP") && *kind == Kind::Symbol;
+        if !s.enabled || !(is_database || is_http || s.plugin.eq_ignore_ascii_case("KiCad")) {
             return Err("Select an enabled KiCad source.".into());
         }
         let path = files::resolve(&item.root, &s.uri, &self.variables)?;
+        if is_http
+            != path
+                .extension()
+                .is_some_and(|s| s.eq_ignore_ascii_case("kicad_httplib"))
+        {
+            return Err("HTTP sources require a .kicad_httplib file.".into());
+        }
         if is_database
             != path
                 .extension()
@@ -352,7 +372,7 @@ impl Catalogue {
                     check(&model.path);
                 }
             }
-            Asset::UnavailableFootprint(_) | Asset::Database(_) => {}
+            Asset::UnavailableFootprint(_) | Asset::Database(_) | Asset::Http(_) => {}
             Asset::Source(s, _) => check(&s.uri),
         }
         let footprint_check = match footprint_id.map(|fp| self.compare(id, fp)).transpose() {
@@ -463,10 +483,19 @@ pub async fn add_part_library(
                 .set_title("Open a parts library, footprint or library table")
                 .add_filter(
                     "KiCad and TINA files",
-                    &["kicad_sym", "kicad_mod", "kicad_dbl", "fpl"],
+                    &[
+                        "kicad_sym",
+                        "kicad_mod",
+                        "kicad_dbl",
+                        "kicad_httplib",
+                        "fpl",
+                    ],
                 )
                 .add_filter("TINA footprint libraries", &["fpl"])
-                .add_filter("KiCad files", &["kicad_sym", "kicad_mod", "kicad_dbl"])
+                .add_filter(
+                    "KiCad files",
+                    &["kicad_sym", "kicad_mod", "kicad_dbl", "kicad_httplib"],
+                )
                 .add_filter("All files (including library tables)", &["*"])
                 .pick_file()
                 .await

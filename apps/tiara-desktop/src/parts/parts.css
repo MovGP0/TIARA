@@ -18,6 +18,12 @@
 .parts-grid figure { margin: 10px 0; text-align: center; border: 1px solid var(--line); border-radius: 5px; padding: 8px; }
 .parts-grid svg { width: 100%; height: 150px; color: var(--accent-bright); }
 .parts-grid p, .parts-grid figcaption, .parts-grid dt, .parts-index span { color: var(--muted); font-size: 12px; line-height: 1.5; }
+.http-library { display: grid; min-width: 0; gap: 10px; padding: 10px; border: 1px solid var(--line); border-radius: 6px; }
+.http-choice { display: grid; grid-template-columns: minmax(0, 1fr) 108px; align-items: end; gap: 8px; }
+.http-choice button { min-height: 35px; }
+.http-library label { display: grid; gap: 5px; min-width: 0; }
+.http-library select, .http-library input { width: 100%; min-width: 0; }
+.http-library p { margin: 0; }
 .parts-grid h3 { margin: 0 0 10px; font-size: 16px; }
 .parts-grid h4 { margin: 16px 0 6px; color: var(--accent-bright); }
 .parts-grid dl { margin: 0; }

@@ -7,6 +7,7 @@ pub mod drawing;
 mod functions;
 pub mod mesh;
 mod pad_check;
+pub mod remote;
 pub use functions::{PinFunction, select_function};
 pub use pad_check::{PadCheck, PadGroup};
 

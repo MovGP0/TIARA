@@ -1117,3 +1117,72 @@ test("database profile inspection stays offline and confirmation can be cancelle
   await expect(dialog.getByText("L01")).toBeVisible();
   await expect(dialog.getByRole("heading",{name:"Logic/A1"})).toBeVisible();
 });
+
+test("HTTP library waits for consent, filters a category, imports one part and disconnects", async ({ page }) =>
+{
+  await mockTauri(page, ({ empty, analysis }) =>
+  {
+    let count = 0, connected = false, prompts = 0;
+    const rows = [
+      { id: 0, name:"Warehouse", library:"Inventory", kind:"http" },
+      { id: 1, name:"P-123", library:"Inventory", kind:"symbol" },
+    ];
+    const categories = [{id:"16",name:"Gates",description:"Logic devices",fields:[]}];
+    const parts = [
+      {id:"x",name:"P-000",description:"Old part",fields:[]},
+      {id:"y",name:"P-123",description:"New part",fields:[{name:"MPN",value:"H900"}]},
+    ];
+    Object.assign(window, { isTauri:true, __TAURI_INTERNALS__: { invoke: async (command:string, args:Record<string,unknown> = {}) =>
+    {
+      if (command === "analysis_status") { return analysis; }
+      if (command === "library_snapshot") { return { installed:false, totalModels:0, categories:[], groups:[] }; }
+      if (command === "add_part_library") { count = 1; return 0; }
+      if (command === "find_library_parts") { return {rows:rows.slice(0,count),total:count}; }
+      if (command === "library_part" && args.id === 0)
+      {
+        return {asset:{kind:"http",data:{name:"Warehouse",description:"ERP",origin:"https://stock.example",categories_seconds:600,parts_seconds:60}},links:[],footprint_id:null};
+      }
+      if (command === "http_library")
+      {
+        const action = args.action as {kind:string; category?:string; part?:string};
+        if (args.id !== 0 || Object.keys(args).length !== 2) { throw new Error("Unexpected profile request"); }
+        if (action.kind === "connect") { connected = ++prompts > 1; }
+        if (action.kind === "disconnect") { connected = false; }
+        if (!connected) { return null; }
+        if (action.kind === "category" && action.category !== "16") { throw new Error("Wrong category"); }
+        if (action.kind === "import")
+        {
+          if (action.category !== "16" || action.part !== "y") { throw new Error("Wrong part"); }
+          count = 2;
+          return { categories,category:"16",parts,imported:1 };
+        }
+        return action.kind === "category" ? {categories,category:"16",parts,imported:null} : {categories,category:null,parts:[],imported:null};
+      }
+      if (command === "library_part")
+      {
+        return {asset:{kind:"symbol",data:{name:"P-123",fields:[{name:"MPN",value:"H900"}],pins:[],body_styles:["Default"],
+          artwork:{show_numbers:true,show_names:true,name_offset_nm:0,graphics:[]}}},links:[],footprint_id:null};
+      }
+      return structuredClone(empty);
+    } } });
+  }, { empty:emptySnapshot, analysis:emptyAnalysis });
+  await page.goto("/");
+  await page.getByRole("button",{name:"Parts library",exact:true}).click();
+  const dialog = page.getByRole("dialog",{name:"Parts library"});
+  await dialog.getByText("Open library file…").click();
+  await expect(dialog.getByText("https://stock.example")).toBeVisible();
+  const connect = dialog.getByRole("button",{name:"Connect to library…"});
+  await connect.click();
+  await expect(connect).toBeEnabled();
+  await connect.click();
+  await expect(dialog.getByText("Logic devices")).toBeVisible();
+  await dialog.getByText("Browse parts").click();
+  await expect(dialog.getByText("Old part")).toBeVisible();
+  await dialog.getByRole("searchbox",{name:"Filter HTTP parts"}).fill("H900");
+  await expect(dialog.getByText("New part")).toBeVisible();
+  await dialog.getByText("Import part",{exact:true}).click();
+  await expect(dialog.getByRole("heading",{name:"P-123"})).toBeVisible();
+  await dialog.getByRole("button",{name:/Warehouse.*Inventory/}).click();
+  await dialog.getByRole("button",{name:"Disconnect"}).click();
+  await expect(connect).toBeEnabled();
+});

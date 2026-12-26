@@ -2,6 +2,7 @@ use super::super::super::configured_placement;
 mod cellular;
 mod connectors;
 mod current_amplifiers;
+mod current_sensors;
 mod drivers;
 mod energy;
 mod esp;
@@ -245,6 +246,7 @@ fn library_bonds(name: &str) -> &'static [&'static [&'static str]] {
         .or_else(|| energy::bonds(name))
         .or_else(|| magnetic::bonds(name))
         .or_else(|| optical::bonds(name))
+        .or_else(|| current_sensors::bonds(name))
         .or_else(|| current_amplifiers::bonds(name))
         .or_else(|| temperature::bonds(name))
         .or_else(|| motion::bonds(name))

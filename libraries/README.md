@@ -1679,3 +1679,9 @@ In the G230 stack, pads 8, 26 and 55 correspond to IOVDD_0, IOVDD_3 and IOVDD_5.
 - Check the UFQFPN32 center pad when changing parts. It carries [VSS on the L011](https://www.st.com/resource/en/datasheet/stm32l011k4.pdf#page=40). On the [L071](https://www.st.com/resource/en/datasheet/stm32l071k8.pdf#page=138) connect EP33 to ground in addition to pins 16 and 31. The UFQFPN48 pad is EP49.
 - On the [STM32L062C8](https://www.st.com/resource/en/datasheet/stm32l062c8.pdf#page=37), supply VDD on pin 1 and VDD_USB on pin 36. The drawing shows PB9 on pin 46, which the pin table omits. Confirm the multiplexed functions with ST before routing that pin.
 - ST [removed the 16 kB STM32L041](https://www.st.com/resource/en/datasheet/stm32l041c6.pdf#page=121) in 2017. The C4 and combined C4/C6 symbols retain the legacy option for existing designs.
+
+### STM32G0 shared pins and supplies
+
+- PA11 and PA12 are the default functions of the [remappable pins](https://www.st.com/resource/en/datasheet/stm32g031c4.pdf#page=39). Select PA9 or PA10 there only if firmware enables the corresponding remap. Larger packages also expose [dedicated PA9 and PA10 pads](https://www.st.com/resource/en/datasheet/stm32g031c4.pdf#page=38).
+- On [SO8N](https://www.st.com/resource/en/datasheet/stm32g030j6.pdf#page=34), several ports share each physical lead. Check all functions on a lead before driving it. PA14 shares BOOT0, and some parts offer PF2 on the reset lead.
+- Check the exact package suffix for the [VDDIO2 supply](https://www.st.com/resource/en/datasheet/stm32g0b1cb.pdf#page=52). For example, STM32G0B1CBTxN needs VDDIO2 on pin 31 where STM32G0B1CBTx has PC7. On WLCSP52 connect both E2 and [E12](https://www.st.com/resource/en/datasheet/stm32g0b1cb.pdf#page=47) to ground. When replacing an older symbol, wire each exposed VSS separately and check the EP33 or EP49 connection on UFQFPN packages.

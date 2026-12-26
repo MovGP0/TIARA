@@ -12,6 +12,8 @@ use tauri_plugin_clipboard_manager::ClipboardExt;
 use tiara_circuit::schematic_document::PasteLabels;
 mod altium_export;
 mod analysis_mode;
+#[cfg(all(test, feature = "ipc-tests"))]
+mod batch_simulation_ipc;
 mod gerber;
 mod graphics;
 mod ibis;

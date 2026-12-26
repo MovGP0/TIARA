@@ -3,7 +3,7 @@ use crate::ddb_device::Facing;
 use crate::device_catalogue::Symbol;
 use crate::schematic_document::{Document, Part, Pin, Point};
 use crate::symbol_library::SymbolDrawing;
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 pub use tiara_parts::drawing::Drawing;
 
 /// Embedded library metadata alone determines whether a component is a net marker.
@@ -61,6 +61,7 @@ fn project(symbol: &Symbol) -> Option<Vec<Pin>> {
     let grid = body.grid_nm;
     let applies = |u, s| (u == 0 || u == *unit) && (s == 0 || s == body.style);
     if !body.valid_connections()
+        || !body.valid_package(*unit)
         || *unit == 0
         || body.style == 0
         || body.style_name.trim().is_empty()
@@ -114,22 +115,74 @@ pub(crate) fn drawing(symbol: &Symbol) -> Option<SymbolDrawing> {
     })
 }
 
+/// Every unit on one sheet must agree on its package definition. The package
+/// survives removal of the first unit and is independent of editable labels.
+#[must_use]
+pub fn valid_packages(document: &Document) -> bool {
+    let mut groups = BTreeMap::new();
+    let mut units = BTreeSet::new();
+    for part in document.parts() {
+        let Some(identity) = &part.catalogue else {
+            continue;
+        };
+        let Symbol::Library {
+            unit,
+            drawing: Some(body),
+            ..
+        } = &identity.symbol
+        else {
+            continue;
+        };
+        let Some(package) = &body.package else {
+            continue;
+        };
+        let key = package.instance;
+        let definition = (
+            &identity.catalogue,
+            &identity.category,
+            &identity.name,
+            &identity.maker,
+            &package.bonds,
+        );
+        if key == 0
+            || key > part.id.number()
+            || !units.insert((key, *unit))
+            || *groups.entry(key).or_insert(definition) != definition
+        {
+            return false;
+        }
+    }
+    true
+}
+
+pub(crate) fn package_mut(part: &mut Part) -> Option<&mut tiara_parts::drawing::Package> {
+    let Symbol::Library {
+        drawing: Some(body),
+        ..
+    } = &mut part.catalogue.as_mut()?.symbol
+    else {
+        return None;
+    };
+    body.package.as_mut()
+}
+
 /// Check both the saved connection points and the catalogue's terminal order.
 /// Legacy library symbols keep their original automatically assigned offsets.
 #[must_use]
 pub fn valid(document: &Document) -> bool {
-    document.parts().iter().all(|part| {
-        if let Some(identity) = &part.catalogue
-            && let Symbol::Library {
-                drawing: Some(_),
-                numbers,
-                ..
-            } = &identity.symbol
-            && (identity.model_pins != *numbers
-                || project(&identity.symbol).as_deref() != Some(&part.pins))
-        {
-            return false;
-        }
-        document.macro_body(part.id).is_none_or(valid)
-    })
+    valid_packages(document)
+        && document.parts().iter().all(|part| {
+            if let Some(identity) = &part.catalogue
+                && let Symbol::Library {
+                    drawing: Some(_),
+                    numbers,
+                    ..
+                } = &identity.symbol
+                && (identity.model_pins != *numbers
+                    || project(&identity.symbol).as_deref() != Some(&part.pins))
+            {
+                return false;
+            }
+            document.macro_body(part.id).is_none_or(valid)
+        })
 }

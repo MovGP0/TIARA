@@ -1005,6 +1005,14 @@ The IEC drawings of six additional symbols cover 15 units with 32 pads. They fol
 
 Two entries have no matching manufacturer row in the pinned CERN catalogue. `LED x6 Red` is the original identifier. All six source units say Green. The IEC drawing uses D1 through D6 without assigning a colour. Even pads are anodes and odd pads are cathodes. `LED Green 1C 2A + Hidden Thermal Pad [alt]` exposes only cathode 1 and anode 2. Its companion entry has a separate THPAD terminal. Both drawings of the two-terminal entry keep its original pad count.
 
+### Placing separate units of one package
+
+In the parts library, choose a unit and a **Package**. The default **New package** starts an independent chip. To add a unit to a chip on this sheet, select the package number and check the existing component labels. The Properties panel shows the package number and its shared pads. Each unit can appear once per package. Copying a selection starts a new package for each copied group, even when copying just one unit.
+
+The [CD14538B pin diagram on page 1](https://www.ti.com/lit/ds/symlink/cd14538b.pdf#page=1) connects pins 1, 8 and 15 internally. TIARA's `4xxx:14538` records this as the hidden property `TIARA_PackageBonds` with value `8,1,15`. The two capacitor returns share a net even before placing the supply unit. The VSS pin represents that net in electrical checks once placed. Other 4538 variants keep their own wiring rules.
+
+List the power input first, followed by visible passive pads or power inputs on different units. Each member must be fixed, present in every body style of its unit and absent from all other bond groups. Separate independent groups with a semicolon. Keep both TIARA bond properties out of upstream KiCad patches. Drafts that store package connections require TSM version 38.
+
 ### Declaring internal pad connections
 
 The optional hidden KiCad user property `TIARA_Bonds` belongs to TIARA. The ASMT-MYB9 uses `1,3`. Separate independent groups with a semicolon, as in `1,3;4,6`. Use the property only for a documented permanent connection. Other applications may preserve the property without applying its electrical meaning.

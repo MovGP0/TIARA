@@ -68,6 +68,11 @@ fn schematic_on_nets(
         })
         .collect();
 
+    let bonds = netlist::internal_bonds(document);
+    let leaders: std::collections::BTreeMap<_, _> = bonds
+        .iter()
+        .flat_map(|group| group.iter().skip(1).map(|pad| (*pad, group[0])))
+        .collect();
     let nodes: Vec<ErcNode> = nets
         .iter()
         .map(|net| {
@@ -79,18 +84,15 @@ fn schematic_on_nets(
                     // The netlist tracks every physical pad. The ERC matrix
                     // compares logical endpoints. A stack or internal bond
                     // must not turn a single floating endpoint into a pair.
-                    if item.and_then(library_symbol::embedded).is_some_and(|body| {
-                        body.is_stack_companion(pin)
-                            || body.bonds.iter().any(|group| {
-                                group.split_first().is_some_and(|(first, others)| {
-                                    others.contains(pin)
-                                        && net
-                                            .pins
-                                            .iter()
-                                            .any(|(id, pad)| id == part && pad == first)
-                                })
+                    if item
+                        .and_then(library_symbol::embedded)
+                        .is_some_and(|body| body.is_stack_companion(pin))
+                        || leaders
+                            .get(&(*part, pin.as_str()))
+                            .is_some_and(|(id, lead)| {
+                                net.pins.iter().any(|(i, n)| i == id && n == lead)
                             })
-                    }) {
+                    {
                         return None;
                     }
                     Some(ErcPin {
@@ -171,13 +173,12 @@ pub fn check_with_classes(
     let nets = netlist::nets(document);
     let mut schematic = schematic_on_nets(document, class_of, &nets);
     let mut findings = power::findings(document, &nets, class_of);
+    let bonds = netlist::internal_bonds(document);
     for (id, number) in nets.iter().filter(|n| n.is_a_bus).flat_map(|n| &n.pins) {
-        if document
-            .parts()
+        if bonds
             .iter()
-            .find(|p| p.id == *id)
-            .and_then(library_symbol::embedded)
-            .is_some_and(|body| body.bonds.iter().any(|group| group.contains(number)))
+            .flatten()
+            .any(|(part, pad)| part == id && pad == number)
         {
             findings.push((
                 FindingSeverity::Error,

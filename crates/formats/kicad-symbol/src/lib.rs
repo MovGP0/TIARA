@@ -97,6 +97,7 @@ fn resolve<'a, 'r>(
         name: entry.name.into(),
         power: None,
         bonds: Vec::new(),
+        package_bonds: Vec::new(),
         fields: vec![],
         pins: vec![],
         body_styles: vec![],
@@ -168,6 +169,7 @@ fn resolve<'a, 'r>(
         return Err(invalid("Undeclared symbol body style"));
     }
     component.bonds = bonds::map(&component, budget)?;
+    component.package_bonds = bonds::package(&component, budget)?;
     component.simulation = simulation(&component);
     Ok(component)
 }

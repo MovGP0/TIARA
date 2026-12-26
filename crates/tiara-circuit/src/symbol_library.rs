@@ -62,6 +62,26 @@ pub struct SymbolDrawing {
     pub pins: Vec<Pin>,
 }
 
+// A package ID belongs to an instance. Placement and paste allocate IDs
+// after the geometry is resolved, so they cannot participate in its cache key.
+fn library_key(symbol: &Symbol) -> Option<String> {
+    let mut definition;
+    let key = if matches!(symbol,Symbol::Library{drawing:Some(d),..} if d.package.is_some()) {
+        definition = symbol.clone();
+        if let Symbol::Library {
+            drawing: Some(d), ..
+        } = &mut definition
+            && let Some(package) = &mut d.package
+        {
+            package.instance = 0;
+        }
+        &definition
+    } else {
+        symbol
+    };
+    Some(format!("library:{}", serde_json::to_string(key).ok()?))
+}
+
 /// The pins of every symbol, read as they are wanted.
 #[derive(Debug, Default, Clone)]
 pub struct SymbolLibrary {
@@ -187,7 +207,7 @@ impl SymbolLibrary {
             drawing: Some(_), ..
         } = symbol
         {
-            let key = format!("library:{}", serde_json::to_string(symbol).ok()?);
+            let key = library_key(symbol)?;
             if !self.read.contains_key(&key) {
                 let drawing = crate::library_symbol::drawing(symbol)?;
                 self.read
@@ -258,10 +278,7 @@ impl SymbolLibrary {
             drawing: Some(_), ..
         } = symbol
         {
-            return self
-                .read
-                .get(&format!("library:{}", serde_json::to_string(symbol).ok()?))?
-                .get("");
+            return self.read.get(&library_key(symbol)?)?.get("");
         }
         if let Symbol::Automatic(pins) | Symbol::Library { numbers: pins, .. } = symbol {
             return self

@@ -198,7 +198,7 @@ export interface PicturePropertyInfo
 export type Edit =
   | { type: "place"; kind: Kind; at: Point }
   | { type: "placeMacro"; at: Point }
-  | { type: "placeLibraryPart"; functions?: [string,number][]; id: number; unit: number; style: number; at: Point }
+  | { type: "placeLibraryPart"; package?: { instance: number; owner: string }; functions?: [string,number][]; id: number; unit: number; style: number; at: Point }
   | { type: "placeModel"; id: number; at: Point }
   | { type: "placeComponent"; id: string; at: Point }
   | { type: "placePicture"; owner: string; id: number; at: Point }

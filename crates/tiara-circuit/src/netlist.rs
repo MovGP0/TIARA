@@ -168,7 +168,7 @@ pub fn nets(document: &Document) -> Vec<Net> {
 pub fn connected_wires(document: &Document) -> Vec<Net> {
     let ground = has_ground_supply(document);
     let bridges = document.parts().iter().filter(|part| {
-        if label(document, part, ground).is_none() && bonds(part).is_empty() {
+        if label(document, part, ground).is_none() && !has_bonds(part) {
             return false;
         }
         // Rotation can negate either coordinate. A malformed terminal
@@ -195,7 +195,10 @@ fn connected<'a>(document: &Document, parts: impl Iterator<Item = &'a Part> + Cl
 
     // A part joins a net at each of its pins, or at its own place where it
     // has none.
-    let mut bonded = Vec::new();
+    let mut bonded = Contacts {
+        groups: bond_groups(parts.clone()),
+        ..Contacts::default()
+    };
     for part in parts {
         if part.hidden {
             continue;
@@ -209,9 +212,11 @@ fn connected<'a>(document: &Document, parts: impl Iterator<Item = &'a Part> + Cl
             }
             continue;
         }
-        let groups = bonds(part);
-        let mut attached = BTreeMap::new();
+        let bonded_part = has_bonds(part);
         for (name, at) in part.pin_places() {
+            if bonded_part {
+                bonded.locations.insert((part.id, name), at);
+            }
             let Some((index, net)) = found.iter_mut().enumerate().find(|(_, net)| {
                 net.holds(at) && (!net.terminal_only() || part.has_verified_grid_origin())
             }) else {
@@ -221,54 +226,88 @@ fn connected<'a>(document: &Document, parts: impl Iterator<Item = &'a Part> + Cl
                 net.parts.push(part.id);
             }
             net.pins.push((part.id, name.to_owned()));
-            if !groups.is_empty() {
-                attached.insert(name, index);
+            if bonded_part {
+                bonded.wired.insert((part.id, name), index);
             }
-        }
-        if !attached.is_empty() {
-            bonded.push(BondedPart { part, attached });
         }
     }
 
     join_connections(document, found, &bonded)
 }
 
-fn bonds(part: &Part) -> &[Vec<String>] {
-    embedded(part).map_or(&[], |body| body.bonds.as_slice())
+fn has_bonds(part: &Part) -> bool {
+    embedded(part).is_some_and(|body| !body.bonds.is_empty() || body.package.is_some())
 }
 
-struct BondedPart<'a> {
-    part: &'a Part,
-    attached: BTreeMap<&'a str, usize>,
+type Pad<'a> = (Id, &'a str);
+
+/// Resolve permanent contacts within a unit and across explicitly grouped units.
+/// The first present pad represents the logical endpoint for ERC.
+#[must_use]
+pub fn internal_bonds(document: &Document) -> Vec<Vec<Pad<'_>>> {
+    bond_groups(document.parts().iter())
 }
 
-// Work from the physical pin assignments, never from a label or proximity.
-// Only add the unwired members after all other parts have been attached.
-fn join_bonds(parts: &[BondedPart<'_>], nets: &mut [Net], joined: &mut [usize]) {
-    for BondedPart { part, attached } in parts {
-        let locations: BTreeMap<_, _> = part.pin_places().into_iter().collect();
-        for group in bonds(part) {
-            let mut wired = group
-                .iter()
-                .filter_map(|pad| attached.get(pad.as_str()).copied());
-            let Some(first) = wired.next() else { continue };
-            // A bus cannot be shorted to a scalar node. ERC reports this group.
-            if nets[first].is_a_bus || wired.clone().any(|index| nets[index].is_a_bus) {
-                continue;
-            }
-            for index in wired {
-                merge(joined, first, index);
-            }
-            for pad in group
-                .iter()
-                .filter(|pad| !attached.contains_key(pad.as_str()))
-            {
-                if let Some(&at) = locations.get(pad.as_str()) {
-                    let net = &mut nets[first];
-                    net.pins.push((part.id, pad.clone()));
-                    net.places.push(at);
-                    net.contacts.push(at);
+fn bond_groups<'a>(parts: impl Iterator<Item = &'a Part>) -> Vec<Vec<Pad<'a>>> {
+    let mut groups = Vec::new();
+    let mut packages = BTreeMap::new();
+    for part in parts.filter(|p| !p.hidden) {
+        let Some(body) = embedded(part) else { continue };
+        for group in &body.bonds {
+            groups.push(group.iter().map(|n| (part.id, n.as_str())).collect());
+        }
+        let Some(package) = &body.package else {
+            continue;
+        };
+        for (index, group) in package.bonds.iter().enumerate() {
+            for (priority, (unit, n)) in group.iter().enumerate() {
+                if body.terminal(n).is_some_and(|p| p.unit == *unit) {
+                    packages
+                        .entry((package.instance, index))
+                        .or_insert_with(BTreeMap::new)
+                        .insert(priority, (part.id, n.as_str()));
                 }
+            }
+        }
+    }
+    groups.extend(
+        packages
+            .into_values()
+            .filter(|g| g.len() > 1)
+            .map(|g| g.into_values().collect()),
+    );
+    groups
+}
+
+#[derive(Default)]
+struct Contacts<'a> {
+    groups: Vec<Vec<Pad<'a>>>,
+    locations: BTreeMap<Pad<'a>, Point>,
+    wired: BTreeMap<Pad<'a>, usize>,
+}
+
+// Add unwired members only after all physical pin assignments have been made.
+fn join_bonds(contacts: &Contacts<'_>, nets: &mut [Net], joined: &mut [usize]) {
+    for group in &contacts.groups {
+        let mut wired = group
+            .iter()
+            .filter_map(|pad| contacts.wired.get(pad).copied());
+        let Some(first) = wired.next() else { continue };
+        if nets[first].is_a_bus || wired.clone().any(|i| nets[i].is_a_bus) {
+            continue;
+        }
+        for index in wired {
+            merge(joined, first, index);
+        }
+        for pad in group.iter().filter(|p| !contacts.wired.contains_key(*p)) {
+            if let Some(&at) = contacts.locations.get(pad) {
+                let net = &mut nets[first];
+                if !net.parts.contains(&pad.0) {
+                    net.parts.push(pad.0);
+                }
+                net.pins.push((pad.0, pad.1.to_owned()));
+                net.places.push(at);
+                net.contacts.push(at);
             }
         }
     }
@@ -366,10 +405,10 @@ fn attach_supplies(document: &Document, nets: &mut Vec<Net>) {
 fn join_connections(
     document: &Document,
     mut physical: Vec<Net>,
-    bonded: &[BondedPart<'_>],
+    bonded: &Contacts<'_>,
 ) -> Vec<Net> {
     let labels = labels(document);
-    if labels.len() < 2 && bonded.is_empty() {
+    if labels.len() < 2 && bonded.groups.is_empty() {
         return physical;
     }
     let mut joined: Vec<_> = (0..physical.len()).collect();

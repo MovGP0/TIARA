@@ -12,6 +12,7 @@ mod kicad_logic;
 mod logic;
 mod models;
 mod no_connect;
+mod packages;
 mod passives;
 mod power;
 mod stacks;

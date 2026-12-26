@@ -303,8 +303,15 @@ impl Sheet {
         Self::offset_selection(&mut source, notes, offset, native)?;
         self.remember();
         self.document.selection.clear();
+        let mut packages = BTreeMap::new();
         for part in source.parts.iter().cloned() {
-            self.paste_part(&source, part, labels == PasteLabels::AssignNew, native);
+            self.paste_part(
+                &source,
+                part,
+                labels == PasteLabels::AssignNew,
+                native,
+                &mut packages,
+            );
         }
         self.paste_wires(&source);
         self.document.paste_virtual_labels(&self.clipboard.0);
@@ -368,8 +375,15 @@ impl Sheet {
         mut part: Part,
         assign_new_label: bool,
         native: bool,
+        packages: &mut BTreeMap<u32, u32>,
     ) {
         let id = self.pasted_id(source, part.id);
+        // Even a single pasted gate starts a fresh package, never a link to the original.
+        if let Some(package) = crate::library_symbol::package_mut(&mut part) {
+            package.instance = *packages
+                .entry(package.instance)
+                .or_insert_with(|| id.number());
+        }
         let class = source.native_component_class(part.id);
         if let Some(class) = class {
             self.document.native_classes.insert(id, class);

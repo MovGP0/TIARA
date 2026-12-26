@@ -794,7 +794,24 @@ impl Editor {
         }
         let preview = self.preview_model(entry)?;
         let mut candidate = self.sheet.clone();
+        if let tiara_circuit::device_catalogue::Symbol::Library {
+            drawing: Some(body),
+            ..
+        } = &entry.symbol
+            && let Some(package) = &body.package
+            && package.instance != 0
+            && !candidate.document().parts().iter().any(|part| {
+                tiara_circuit::library_symbol::embedded(part)
+                    .and_then(|b| b.package.as_ref())
+                    .is_some_and(|p| p.instance == package.instance)
+            })
+        {
+            return Err("The selected package is no longer on this sheet.".into());
+        }
         candidate.place_catalogue(entry.identity(), at, preview.part.pins);
+        if !tiara_circuit::library_symbol::valid_packages(candidate.document()) {
+            return Err("Choose a matching package with this unit still available.".into());
+        }
         self.sheet = candidate;
         self.projected_symbols = symbols::project_catalogue(self.sheet.document(), &self.symbols);
         self.refresh_automatic_rules();

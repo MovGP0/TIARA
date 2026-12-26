@@ -52,7 +52,10 @@ fn check(part: &Part) -> io::Result<()> {
     // A bonded pad may join a wired pad without changing the number of nets.
     // Generic component bodies cannot carry these implicit connections.
     if crate::library_symbol::embedded(part).is_some_and(|body| {
-        !body.supplies.is_empty() || !body.bonds.is_empty() || body.power.is_some()
+        !body.supplies.is_empty()
+            || !body.bonds.is_empty()
+            || body.package.is_some()
+            || body.power.is_some()
     }) {
         return Err(invalid(&format!(
             "{} uses hidden supplies, power markers or internal pad bonds unsupported by SchDoc export",

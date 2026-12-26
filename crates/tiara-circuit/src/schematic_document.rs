@@ -2028,6 +2028,11 @@ impl Sheet {
         };
         if let Some(part) = self.document.parts.iter_mut().find(|part| part.id == id) {
             part.catalogue = Some(identity);
+            if let Some(package) = crate::library_symbol::package_mut(part)
+                && package.instance == 0
+            {
+                package.instance = id.number();
+            }
         }
         id
     }

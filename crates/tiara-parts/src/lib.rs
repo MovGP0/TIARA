@@ -58,6 +58,9 @@ pub struct Component {
     /// Groups of pad numbers permanently connected inside the package.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub bonds: Vec<Vec<String>>,
+    /// Each pad is owned by a different, independently placed unit.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub package_bonds: drawing::PackageBonds,
     pub fields: Vec<Field>,
     pub pins: Vec<Terminal>,
     pub artwork: drawing::Artwork,

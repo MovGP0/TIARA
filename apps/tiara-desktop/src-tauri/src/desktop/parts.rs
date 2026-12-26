@@ -124,6 +124,7 @@ pub struct Page {
 }
 #[derive(Serialize)]
 pub struct Detail {
+    library: String,
     record: Option<usize>,
     asset: Asset,
     footprint_id: Option<usize>,
@@ -310,6 +311,7 @@ impl Catalogue {
             }
         };
         Ok(Detail {
+            library: item.library.clone(),
             record: item.record,
             asset: item.asset.clone(),
             footprint_id,
@@ -545,12 +547,21 @@ fn configured_placement(
         style_name,
         grid_nm,
         bonds: placement_bonds(&component.bonds, &pins),
+        package: component
+            .package_bonds
+            .iter()
+            .flatten()
+            .any(|(owner, _)| *owner == unit)
+            .then(|| tiara_parts::drawing::Package {
+                instance: 0,
+                bonds: component.package_bonds.clone(),
+            }),
         pins: terminals,
         supplies,
         power: component.power,
         artwork,
     };
-    if !body.valid_connections() {
+    if !body.valid_connections() || !body.valid_package(unit) {
         return Err("Invalid power symbol, hidden supply or internal pad connection.".into());
     }
     let drawing = Some(Box::new(body));
@@ -578,7 +589,34 @@ fn configured_placement(
     })
 }
 
+#[derive(serde::Deserialize)]
+pub struct PackageTarget {
+    instance: u32,
+    owner: String,
+}
+
+fn select_package(
+    entry: &mut tiara_circuit::device_catalogue::Entry,
+    instance: u32,
+) -> Result<(), String> {
+    if let tiara_circuit::device_catalogue::Symbol::Library {
+        drawing: Some(body),
+        ..
+    } = &mut entry.symbol
+        && let Some(package) = &mut body.package
+        && instance != 0
+    {
+        package.instance = instance;
+        return Ok(());
+    }
+    Err("This unit has no matching package connections.".into())
+}
+
 #[tauri::command]
+#[expect(
+    clippy::too_many_arguments,
+    reason = "Keep the existing placement IPC fields compatible when package is omitted"
+)]
 pub fn place_library_part(
     state: super::EditorState<'_>,
     store: tauri::State<'_, Store>,
@@ -586,15 +624,24 @@ pub fn place_library_part(
     unit: u16,
     style: Option<u16>,
     functions: Option<Vec<(String, u16)>>,
+    package: Option<PackageTarget>,
     at: tiara_circuit::schematic_document::Point,
 ) -> Result<super::Snapshot, String> {
-    let entry = configured_placement(
+    let mut entry = configured_placement(
         store.get()?.item(id)?,
         unit,
         style.unwrap_or(1),
         functions.as_deref().unwrap_or_default(),
     )?;
-    super::with_snapshot(&state, |editor| editor.place_model(&entry, at))
+    super::with_snapshot(&state, |editor| {
+        if let Some(target) = package {
+            if target.owner != editor.interactive_owner() {
+                return Err("The selected package belongs to another sheet.".into());
+            }
+            select_package(&mut entry, target.instance)?;
+        }
+        editor.place_model(&entry, at)
+    })
 }
 
 #[tauri::command]

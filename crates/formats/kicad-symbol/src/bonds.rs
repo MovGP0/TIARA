@@ -55,6 +55,71 @@ pub fn map(component: &Component, budget: &mut usize) -> Result<Vec<Vec<String>>
     Ok(groups)
 }
 
+/// Inter-unit groups opt in separately. Never infer them from names or a shared footprint.
+pub fn package(
+    component: &Component,
+    budget: &mut usize,
+) -> Result<tiara_parts::drawing::PackageBonds> {
+    let value = component.field("TIARA_PackageBonds");
+    if value.is_empty() {
+        return Ok(Vec::new());
+    }
+    let mut pads = BTreeMap::<_, Vec<_>>::new();
+    for pin in &component.pins {
+        pads.entry(pin.number.as_str()).or_default().push(pin);
+    }
+    let mut seen: BTreeSet<&str> = component
+        .bonds
+        .iter()
+        .flatten()
+        .map(String::as_str)
+        .collect();
+    let mut groups = Vec::new();
+    for list in value.split(';') {
+        let mut owners = BTreeSet::new();
+        let mut group = Vec::new();
+        for (index, id) in list.split(',').map(str::trim).enumerate() {
+            let bad = || {
+                invalid(format!(
+                    "Invalid TIARA_PackageBonds pad {id} on {}",
+                    component.name
+                ))
+            };
+            let pins = pads.get(id).ok_or_else(bad)?;
+            let owner = pins[0].unit;
+            let role = &pins[0].electrical;
+            let styles: BTreeSet<_> = pins.iter().map(|p| p.style).collect();
+            let complete = styles.len() == pins.len()
+                && (styles.len() == 1 && styles.contains(&0)
+                    || styles
+                        .iter()
+                        .copied()
+                        .map(usize::from)
+                        .eq(1..=component.body_styles.len()));
+            if component.power.is_some()
+                || !complete
+                || owner == 0
+                || !owners.insert(owner)
+                || id.is_empty()
+                || !seen.insert(id)
+                || !(role == "power_in" || (index > 0 && role == "passive"))
+                || pins.iter().any(|p| {
+                    p.unit != owner || p.hidden || !p.functions.is_empty() || p.electrical != *role
+                })
+            {
+                return Err(bad());
+            }
+            charge(budget, 64 + id.len())?;
+            group.push((owner, id.to_owned()));
+        }
+        if group.len() < 2 {
+            return Err(invalid("A package bond needs at least two units"));
+        }
+        groups.push(group);
+    }
+    Ok(groups)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -89,6 +154,41 @@ mod tests {
             )
             .as_bytes(),
         )
+    }
+
+    #[test]
+    fn package_groups_use_complete_distinct_units_and_fixed_visible_contacts() -> Result<()> {
+        let source = r#"(kicad_symbol_lib (version 20260101) (symbol "Dual"
+            (body_styles "Standard" "Alternate")
+            (property "TIARA_PackageBonds" "8,1,15")
+            (symbol "Dual_1_1" (pin passive line (at 0 0 0) (length 1) (name "C") (number "1")))
+            (symbol "Dual_1_2" (pin passive line (at 0 0 0) (length 1) (name "C") (number "1")))
+            (symbol "Dual_2_0" (pin passive line (at 0 0 0) (length 1) (name "C") (number "15")))
+            (symbol "Dual_3_0" (pin power_in line (at 0 0 0) (length 1) (name "VSS") (number "8")))))"#;
+        let symbols = Symbols.import(source.as_bytes())?;
+        assert_eq!(
+            symbols[0].package_bonds,
+            [[(3, "8".into()), (1, "1".into()), (2, "15".into())]]
+        );
+        for (old, new) in [
+            ("8,1,15", "1,8,15"),
+            ("8,1,15", "8,1,1"),
+            ("8,1,15", "8,17"),
+            ("8,1,15", "8"),
+            ("Dual_2_0", "Dual_1_0"),
+            ("Dual_2_0", "Dual_0_0"),
+            ("Dual_1_2", "Dual_1_1"),
+            ("Dual_2_0", "Dual_2_1"),
+            ("pin passive", "pin output"),
+            ("pin passive", "pin no_connect"),
+            ("(name \"VSS\")", "(hide yes) (name \"VSS\")"),
+        ] {
+            assert!(
+                Symbols.import(source.replace(old, new).as_bytes()).is_err(),
+                "{new}"
+            );
+        }
+        Ok(())
     }
 
     #[test]

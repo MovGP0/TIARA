@@ -102,6 +102,7 @@ import type { PageInfo } from "./page-setup/types";
 import { PrintPreviewDialog } from "./print-preview/PrintPreviewDialog";
 import { PartsLibrary } from "./parts/PartsLibrary";
 import { PowerPins } from "./parts/PowerPins";
+import { PackagePads } from "./parts/Package";
 import { PadBonds } from "./parts/PadBonds";
 import { PinFunctions, type Assignments } from "./parts/PinFunctions";
 import { Proteus, type Report as ProteusReport } from "./proteus/Proteus";
@@ -236,6 +237,7 @@ export function Workbench()
   const [explorerActivation, setExplorerActivation] = useState(0);
   const [explorerReveal, setExplorerReveal] = useState<{ owner: string; at: Point } | null>(null);
   const [modelName, setModelName] = useState("");
+  const [libraryPackage, setLibraryPackage] = useState<{ instance: number; owner: string }>();
   const [libraryFunctions, setLibraryFunctions] = useState<Assignments>([]);
   const placementOwner = useRef(document.interactiveOwner);
   placementOwner.current = document.interactiveOwner;
@@ -1379,7 +1381,7 @@ export function Workbench()
       clipboardPlacement.owner === action.owner && clipboardPlacement.preview.id === action.id;
     const snapshot = await bridge.editDocument(selectionPlacement && renameDuplicateWireIds != null
       ? { ...action, renameDuplicateWireIds }
-      : action.type === "placeLibraryPart" ? { ...action, functions:libraryFunctions } : action);
+      : action.type === "placeLibraryPart" ? { ...action, functions:libraryFunctions, package:libraryPackage } : action);
     if (action.type === "paste" && snapshot.interactiveOwner)
     {
       const owner = snapshot.interactiveOwner;
@@ -1423,7 +1425,7 @@ export function Workbench()
     }
     if (action.type === "optimizationTarget" || action.type === "controlObject" || action.type === "placePicture" || action.type === "placeSelection" ||
         (clipboardPlacement && (action.type === "copy" || action.type === "cut"))) { setTool("select"); }
-    if (!autoRepeat && ["place", "placeModel", "placeLibraryPart", "placeComponent"].includes(action.type))
+    if ((!autoRepeat || (action.type === "placeLibraryPart" && libraryPackage)) && ["place", "placeModel", "placeLibraryPart", "placeComponent"].includes(action.type))
     {
       setTool("select");
     }
@@ -2455,6 +2457,7 @@ export function Workbench()
               </>}
             </section>}
             <PowerPins pins={libraryDrawing?.supplies} />
+            {libraryDrawing?.package && <PackagePads {...libraryDrawing.package} />}
             {libraryDrawing && <PadBonds pins={libraryDrawing.pins} bonds={libraryDrawing.bonds} />}
             {libraryDrawing?.power && libraryDrawing.pins[0]?.electrical === "power_in" &&
               <p className="property-help">Value names the {libraryDrawing.power} power net.</p>}
@@ -2643,8 +2646,15 @@ export function Workbench()
     {finderInfo && <FindComponentDialog key={finderInfo.session} initial={finderInfo} onInsert={acceptFinder} onClose={() => { setFinderInfo(null); schematic.current?.focus(); }} />}
     {pageSetupVisible && pageInfo && <PageSetupDialog initial={pageInfo} onChange={setPageInfo} onClose={() => { setPageSetupVisible(false); schematic.current?.focus(); }} />}
     {printPreview && <PrintPreviewDialog key={printPreview.session} initial={printPreview} display={display} automatic={automaticPrint} onClose={() => { setPrintPreview(null); schematic.current?.focus(); }} />}
-    {partsOpen && <PartsLibrary draft={document.format === "tsm"} onClose={() => setPartsOpen(false)}
-      onPlace={(id, unit, style, name, functions) => { setLibraryFunctions(functions); setModelName(name); choose(`library:${id}:${unit}:${style}`); setPartsOpen(false); }} />}
+    {partsOpen && <PartsLibrary parts={document.parts} draft={document.format === "tsm"} onClose={() => setPartsOpen(false)}
+      onPlace={(id, unit, style, name, functions, instance) =>
+      {
+        setLibraryPackage(instance ? { instance, owner: document.interactiveOwner ?? "" } : undefined);
+        setLibraryFunctions(functions);
+        setModelName(name);
+        choose(`library:${id}:${unit}:${style}`);
+        setPartsOpen(false);
+      }} />}
     {proteus && <Proteus key={proteus.session} report={proteus} onClose={() =>
     {
       void bridge.closeProteus(proteus.session).catch(reason => setError(String(reason)));

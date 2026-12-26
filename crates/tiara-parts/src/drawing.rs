@@ -100,6 +100,16 @@ pub enum PowerScope {
     Local,
 }
 
+/// Ordered by ERC priority, starting with the supply pad.
+pub type PackageBonds = Vec<Vec<(u16, String)>>;
+
+/// Instance IDs are local to a sheet. The original unit may have been deleted.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Package {
+    pub instance: u32,
+    pub bonds: PackageBonds,
+}
+
 /// Self-contained unit. No references to the original library are needed.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Drawing {
@@ -113,6 +123,8 @@ pub struct Drawing {
     /// Each group belongs to this instance. Its first pad represents the ERC endpoint.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub bonds: Vec<Vec<String>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub package: Option<Package>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub power: Option<PowerScope>,
     pub artwork: Artwork,
@@ -171,6 +183,53 @@ impl Drawing {
                     && matches!(p.angle, 0 | 90 | 180 | 270)
                     && valid_supply_name(&p.name)
             })
+    }
+
+    /// Only explicit, visible, non-stacked terminals can join different units.
+    #[must_use]
+    pub fn valid_package(&self, unit: u16) -> bool {
+        let Some(package) = &self.package else {
+            return true;
+        };
+        let mut used = BTreeSet::new();
+        let mut participates = false;
+        let valid = package.bonds.iter().all(|group| {
+            let mut owners = BTreeSet::new();
+            group.len() >= 2
+                && group.iter().enumerate().all(|(index, (owner, pad))| {
+                    if *owner == 0
+                        || !owners.insert(owner)
+                        || !used.insert(pad)
+                        || pad.trim().is_empty()
+                        || pad.chars().count() > 128
+                        || pad.chars().any(char::is_control)
+                        || self.bonds.iter().flatten().any(|id| id == pad)
+                    {
+                        return false;
+                    }
+                    if *owner != unit {
+                        return self.terminal(pad).is_none();
+                    }
+                    participates = true;
+                    self.pins
+                        .iter()
+                        .find(|p| p.number == *pad)
+                        .is_some_and(|p| {
+                            p.unit == unit
+                                && !p.hidden
+                                && p.functions.is_empty()
+                                && (p.electrical == "power_in"
+                                    || (index != 0 && p.electrical == "passive"))
+                                && self
+                                    .pins
+                                    .iter()
+                                    .filter(|q| q.position_nm == p.position_nm)
+                                    .count()
+                                    == 1
+                        })
+                })
+        });
+        valid && participates && self.power.is_none()
     }
 
     fn valid_bonds(&self) -> bool {

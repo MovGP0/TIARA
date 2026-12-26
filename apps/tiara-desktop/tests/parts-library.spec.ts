@@ -393,6 +393,49 @@ test("preview, place and reassign an alternate pin without changing the physical
   await expect(page.locator(".schematic [data-library-unit] title").filter({hasText:"4 D3"})).toHaveCount(1);
 });
 
+test("separate library units only join an explicitly selected package", async ({ page }) =>
+{
+  await mockTauri(page, ({ empty, analysis }) =>
+  {
+    const artwork = { show_names: true, show_numbers: true, name_offset_nm: 200000, graphics: [] };
+    const bonds = [[[3, "8"], [1, "1"], [2, "15"]]];
+    const lead = { number: "1", name: "Cx", electrical: "passive", shape: "line", hidden: false,
+      position_nm: [-5080000, 0], angle: 0, length_nm: 2540000, number_size_nm: 900000, name_size_nm: 900000, unit: 1, style: 0 };
+    const pins = [lead, { ...lead, unit: 2, number: "15" }, { ...lead, unit: 3, number: "8", name: "VSS", electrical: "power_in" }];
+    const drawing = { style: 1, style_name: "Standard", grid_nm: 1270000, artwork, pins: [lead], package: { instance: 11, bonds } };
+    const catalogue = { name: "14538", category: "4xxx", symbol: { Library: { unit: 1, drawing, fields: [], numbers: ["1"], pin_names: ["Cx"] } } };
+    const part = { id: 11, catalogue, kind: "14538", at: { x: 30, y: 30 }, label: "U7", value: "14538", hidden: false,
+      locked: false, rotation: "None", mirrored: false, pins: [{ name: "1", offset: { x: -4, y: 0 } }] };
+    const draft = { ...empty, interactiveOwner: "test:sheet", selected: [11], parts: [part] };
+    Object.assign(window, { isTauri: true, __TAURI_INTERNALS__: { invoke: async (command: string, args: Record<string, unknown> = {}) =>
+    {
+      if (command === "analysis_status") { return analysis; }
+      if (command === "library_snapshot") { return { installed: false, totalModels: 0, categories: [], groups: [] }; }
+      if (command === "find_library_parts") { return { rows: [{ id: 0, name: "14538", library: "4xxx", kind: "symbol" }], total: 1 }; }
+      if (command === "library_part") { return { library: "4xxx", links: [], footprint_id: null, asset: { kind: "symbol",
+        data: { name: "14538", pins, package_bonds: bonds, artwork, fields: [{ name: "TIARA_PackageBonds", value: "8,1,15" }], body_styles: ["Standard"] } } }; }
+      if (command === "place_library_part") { Object.assign(window, { placedPackage: args }); }
+      return structuredClone(draft);
+    } } });
+  }, { empty: emptySnapshot, analysis: emptyAnalysis });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Parts library", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "Parts library" });
+  await dialog.getByRole("button", { name: /14538.*4xxx/ }).click();
+  const picker = dialog.getByRole("combobox", { name: "Package", exact: true });
+  await expect(picker).toHaveValue("");
+  await expect(picker.locator('option[value="11"]')).toHaveJSProperty("disabled", true);
+  await dialog.getByRole("combobox", { name: "Unit", exact: true }).selectOption("2");
+  await expect(picker.locator('option[value="11"]')).toHaveText("#11 · U7");
+  await expect(dialog.getByText("TIARA_PackageBonds")).toHaveCount(0);
+  await expect(dialog.getByRole("group", { name: "Package connections" })).toContainText("Unit 3 pad 8");
+  await picker.selectOption("11");
+  await dialog.getByText("Place on draft").click();
+  await page.locator(".schematic").click({ position: { x: 140, y: 150 } });
+  await expect.poll(() => page.evaluate(() => Reflect.get(window, "placedPackage"))).toMatchObject({ package: { instance: 11, owner: "test:sheet" }, unit: 2 });
+  await expect(page.getByLabel("Properties panel").getByRole("group", { name: "Package connections" })).toContainText("Package #11");
+});
+
 test("internal connections follow the selected unit and survive placement in Properties", async ({page}) =>
 {
   await mockTauri(page, ({ empty, analysis }) =>

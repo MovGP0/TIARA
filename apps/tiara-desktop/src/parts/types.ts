@@ -9,7 +9,8 @@ type Model = { path: string; offset_mm: number[]; rotation_deg: number[]; scale:
 export type ModelInspection = { format: string; bytes: number; counts: [string, number][] };
 type Source = { nickname: string; uri: string; enabled: boolean; hidden: boolean; plugin: string; description: string; options: string };
 export type PowerScope = "global" | "local";
-export type SymbolPart = { power?: PowerScope; bonds?: string[][]; name: string; fields: Field[]; pins: Pin[]; artwork: Artwork; body_styles: string[]; simulation: Record<string, string> | null; include_in_bom: boolean; on_board: boolean; exclude_from_sim: boolean };
+export type PackageBonds = [number, string][][];
+export type SymbolPart = { package_bonds?: PackageBonds; power?: PowerScope; bonds?: string[][]; name: string; fields: Field[]; pins: Pin[]; artwork: Artwork; body_styles: string[]; simulation: Record<string, string> | null; include_in_bom: boolean; on_board: boolean; exclude_from_sim: boolean };
 export type Footprint = { name: string; description: string; tags: string; layer: string; fields: Field[]; pads: Pad[]; models: Model[] };
 type Asset =
   | { kind: "unavailableFootprint"; data: { name: string; description: string; tags: string; pad_count: number; reason: string } }
@@ -24,6 +25,7 @@ export type FootprintComparison = {
   };
 };
 export type Detail = {
+  library?: string;
   record?: number | null;
   asset: Asset; links: { path: string; status: string }[]; footprint_id: number | null;
   footprint_issue: string | null; footprint_check: FootprintComparison | null;
@@ -46,7 +48,7 @@ export type Graphic = {
   stroke: { width_nm: number; pattern: string; color: Color | null };
   fill: { kind: "none" | "outline" | "background" } | { kind: "color"; rgba: Color };
 };
-export type Drawing = { power?: PowerScope; supplies?: Pin[]; bonds?: string[][]; style: number; style_name: string; grid_nm: number; pins: Pin[]; artwork: Artwork };
+export type Drawing = { package?: { instance: number; bonds: PackageBonds }; power?: PowerScope; supplies?: Pin[]; bonds?: string[][]; style: number; style_name: string; grid_nm: number; pins: Pin[]; artwork: Artwork };
 export type Artwork = { graphics: Graphic[]; show_names: boolean; show_numbers: boolean; name_offset_nm: number };
 
 export type Mesh = {

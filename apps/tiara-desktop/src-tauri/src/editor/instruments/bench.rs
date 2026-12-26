@@ -231,8 +231,9 @@ impl Rack {
         let mut hz = None;
         #[cfg(feature = "desktop")]
         for source in self.carriers() {
-            let frequency = source.frequency_hz(self.waveform_ps())?;
-            hz = Some(hz.map_or(frequency, |prior: f64| prior.min(frequency)));
+            if let Some(frequency) = source.lowest_hz(self.waveform_ps())? {
+                hz = Some(hz.map_or(frequency, |prior: f64| prior.min(frequency)));
+            }
         }
         for generator in self.devices.values().filter_map(|d| d.generator.as_ref()) {
             for (channel, enabled) in generator

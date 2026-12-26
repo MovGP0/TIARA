@@ -162,7 +162,13 @@ export class Recording
     {
       if (d.generator?.enabled[i]) { add(c.frequencyHz, "set_Hz", i + 1); add(c.amplitudeVpp, "set_Vpp", i + 1); }
     });
-    if (d.rf?.enabled && d.rf.frequencyHz != null) { add(d.rf.frequencyHz, "set_Hz"); add(d.rf.settings.levelDbm, "set_dBm"); }
+    if (d.rf?.enabled && d.rf.frequencyHz != null) { add(d.rf.frequencyHz, "set_Hz"); add(d.rf.levelDbm ?? d.rf.settings.levelDbm, "set_dBm"); }
+    if (d.rf?.lfEnabled && d.rf.settings.lf)
+    {
+      const { frequencyHz, volts } = d.rf.settings.lf;
+      add(frequencyHz, "set_Hz", 2);
+      add(volts, frequencyHz === 0 ? "set_V" : "set_Vpk", 2);
+    }
     if (d.pattern?.running)
     {
       const settings = d.pattern.settings;

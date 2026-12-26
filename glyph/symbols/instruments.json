@@ -2,6 +2,21 @@
   "spdxLicenseIdentifier": "MIT",
   "description": "Original TIARA functional symbols with instrument marks and labelled ports. Pin order follows the instrument channels, positive before reference.",
   "placements": {
+    "RFGenerator": {
+      "instrument": {"name": "RF signal generator", "designator": "RF", "summary": "RF carrier · modulation · independent LF output"},
+      "bounds": {"left": -48, "top": -48, "right": 72, "bottom": 48},
+      "pins": [
+        {"name": "+", "x": 6, "y": -1},
+        {"name": "-", "x": 6, "y": 1},
+        {"name": "LF+", "x": 6, "y": -3},
+        {"name": "LF-", "x": 6, "y": 3}
+      ],
+      "elements": [
+        {"type": "path", "d": "M-48 -48H48V48H-48ZM72 -36H48M72 -12H48M72 12H48M72 36H48"},
+        {"type": "circle", "cx": -7, "cy": 0, "r": 23},
+        {"type": "path", "d": "M-25 0q3-18 6 0t6 0t6 0t6 0t6 0t6 0"}
+      ]
+    },
     "PowerSupply": {
       "instrument": {"name": "DC power supply", "designator": "PS", "summary": "3 outputs · CV / CC · D0–D3 trigger I/O"},
       "bounds": {"left": -72, "top": -72, "right": 72, "bottom": 72},

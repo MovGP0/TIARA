@@ -2,12 +2,14 @@
 use super::{Device, Editor, Engine, Frame, InstrumentId, InstrumentMode, InstrumentSession, Rack};
 use serde::{Deserialize, Serialize};
 pub(super) use tiara_instrument_rf_generator::Generator as DeviceState;
-use tiara_instrument_rf_generator::{Event, PulseStatus, Settings};
+use tiara_instrument_rf_generator::{Event, PulseStatus, Settings, scan};
 
 #[derive(Clone, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub enum Control {
-    Settings(Settings),
+    Settings(Box<Settings>),
+    LfOutput(bool),
+    Scan(scan::Event),
     Event(Event),
     Output(bool),
     Reset,
@@ -18,6 +20,8 @@ pub enum Control {
 #[serde(rename_all = "camelCase")]
 pub(super) struct Panel {
     enabled: bool,
+    lf_enabled: bool,
+    scan: Option<scan::Status>,
     settings: Settings,
     frequency_hz: Option<f64>,
     level_dbm: Option<f64>,
@@ -29,6 +33,8 @@ impl Panel {
     pub(super) fn new(source: &DeviceState, tick: u64) -> Self {
         Self {
             enabled: source.enabled(),
+            lf_enabled: source.lf_enabled(),
+            scan: source.scan_status(tick).ok(),
             settings: source.settings().clone(),
             frequency_hz: source.frequency_hz(tick).ok(),
             level_dbm: source.level_dbm(tick).ok(),
@@ -48,9 +54,10 @@ impl Device {
         if !matches!(mode, InstrumentMode::Waveform) {
             return Err("Use waveform mode for RF".into());
         }
-        let [lead] = self.voltage_connections(id)?;
+        let [lead, lf] = self.voltage_connections(id)?;
         let mut source = DeviceState::new(lead)?;
         source.configure(settings, 0)?;
+        source.reconnect_lf(lf)?;
         self.rf = Some(Box::new(source));
         Ok(())
     }
@@ -60,9 +67,10 @@ impl Device {
         id: InstrumentId,
         previous: &DeviceState,
     ) -> Result<(), String> {
-        let [lead] = self.voltage_connections(id)?;
+        let [lead, lf] = self.voltage_connections(id)?;
         let mut source = previous.clone();
         source.reconnect(lead)?;
+        source.reconnect_lf(lf)?;
         self.rf = Some(Box::new(source));
         Ok(())
     }
@@ -80,7 +88,7 @@ impl Rack {
         self.devices
             .values()
             .filter_map(|d| d.rf.as_deref())
-            .filter(|source| source.enabled())
+            .filter(|source| source.driving())
     }
 }
 
@@ -100,7 +108,9 @@ impl Editor {
             .ok_or("Unknown RF source")?;
         let mut updated = radio.clone();
         match control {
-            Control::Settings(settings) => updated.configure(settings, tick)?,
+            Control::Settings(settings) => updated.configure(*settings, tick)?,
+            Control::LfOutput(enabled) => updated.set_lf_enabled(enabled, tick)?,
+            Control::Scan(event) => updated.scan_event(event, tick)?,
             Control::Event(event) => updated.event(event, tick)?,
             Control::Output(enabled) => updated.set_enabled(enabled, tick)?,
             Control::Sync => updated.sync(tick)?,

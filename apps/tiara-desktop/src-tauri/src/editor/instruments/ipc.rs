@@ -64,7 +64,7 @@ pub enum Action {
     AddRf {
         target: Target,
         channels: Vec<Channel>,
-        settings: tiara_instrument_rf_generator::Settings,
+        settings: Box<tiara_instrument_rf_generator::Settings>,
     },
     Rf {
         target: Target,

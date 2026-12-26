@@ -124,7 +124,7 @@ enum Binding {
     #[cfg(feature = "desktop")]
     AddSpectrum(tiara_instrument_spectrum_analyzer::Settings),
     #[cfg(feature = "desktop")]
-    AddRf(tiara_instrument_rf_generator::Settings),
+    AddRf(Box<tiara_instrument_rf_generator::Settings>),
     #[cfg(feature = "desktop")]
     AddPattern(Box<tiara_instrument_pattern_generator::Settings>),
     #[cfg(feature = "desktop")]
@@ -279,7 +279,7 @@ impl Editor {
             #[cfg(feature = "desktop")]
             Binding::AddSpectrum(settings) => device.attach_spectrum(rack.mode, id, settings)?,
             #[cfg(feature = "desktop")]
-            Binding::AddRf(settings) => device.attach_rf(rack.mode, id, settings)?,
+            Binding::AddRf(settings) => device.attach_rf(rack.mode, id, *settings)?,
             #[cfg(feature = "desktop")]
             Binding::AddPattern(settings) => device.attach_pattern(rack, settings)?,
             #[cfg(feature = "desktop")]

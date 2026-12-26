@@ -26,6 +26,24 @@ export interface RFPulse
 }
 export interface RFPulseStatus { triggerIn: boolean; pulseIn: boolean; gate: boolean; output: boolean | null }
 
+export interface RFLevelSettings {
+  unit: "dbm" | "dbmv" | "dbuv" | "volts" | "watts";
+  enabled: boolean;
+  rows: { frequencyHz: number; correctionDb: number }[];
+}
+type RFTrigger = "auto" | "key" | "bus" | "external";
+export interface RFScanSettings {
+  mode: "once" | "continuous" | "single";
+  sweep: RFTrigger;
+  point: RFTrigger;
+  falling: boolean;
+}
+export interface RFScanStatus {
+  phase: "idle" | "single" | "sweep" | "point" | "running" | "complete";
+  cycle: number;
+  point: number | null;
+}
+export type RFScanEvent = "single" | "reset" | "key" | "bus" | "rising" | "falling";
 export interface RFSettings
 {
   frequencyHz: number;
@@ -42,11 +60,17 @@ export interface RFSettings
   program?: RFProgram | null;
   analog?: RFAnalog;
   pulse?: RFPulse;
+  train?: import("./rfTrainList").RFTrainSettings;
+  lf?: { waveform: RFWave; frequencyHz: number; volts: number };
+  level?: RFLevelSettings;
+  scan?: RFScanSettings;
 }
 
 export interface RFSource
 {
   settings: RFSettings;
+  lfEnabled?: boolean;
+  scan?: RFScanStatus | null;
   enabled: boolean;
   frequencyHz: number | null;
   levelDbm?: number | null;

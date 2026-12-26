@@ -38,8 +38,8 @@ export function useVoltagePorts(sheet: Snapshot, count: number)
   const [leads, setLeads] = useLeads(() =>
     Array.from({ length: count }, () => ({ positive: "", reference: "ground" })));
   const channels = voltageChannels(nodes, leads);
-  const port = (index: number, label: string) => <div className="bench-pair">
-    <InstrumentLeads nodes={nodes} probes={leads} selected={index} change={setLeads} label={label} />
+  const port = (index: number, label: string, numbered = count > 1, reference = "Reference") => <div className="bench-pair">
+    <InstrumentLeads nodes={nodes} probes={leads} selected={index} change={setLeads} label={label} numbered={numbered} reference={reference} />
   </div>;
   return { channels, port };
 }

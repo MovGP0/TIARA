@@ -5,10 +5,14 @@ use tiara_instrument_network_analyzer::Settings as Network;
 use tiara_instrument_rf_generator::Settings;
 use tiara_instrument_xy_recorder::{Axis, Settings as Xy};
 
+mod calibration;
 mod dsg815;
+mod lf;
 mod network;
+mod scan;
 mod signal;
 mod traces;
+mod train;
 
 #[test]
 fn ipc_xy_records_reversed_terminals_pauses_and_restarts_in_time_mode() -> Result<(), String> {
@@ -316,6 +320,15 @@ fn fixture(filter: bool) -> Result<(Client, Value, Value, Value), String> {
     let mut workspace = Workspace::default();
     workspace.new_document(false);
     let editor = workspace.active_mut();
+    let part = if filter {
+        None
+    } else {
+        let placed = editor.edit(crate::editor::Edit::Place {
+            kind: "RFGenerator".into(),
+            at: Point::new(-4, 18),
+        })?;
+        Some(placed.parts.last().ok_or("Missing RF source")?.id)
+    };
     let sheet = &mut editor.sheet;
     sheet.place_pinned_with_value("R", Point::new(10, 17), definition("R").0, "50");
     let mut probe = |x: i32| -> Result<Value, String> {
@@ -326,7 +339,7 @@ fn fixture(filter: bool) -> Result<(Client, Value, Value, Value), String> {
         channel["number"] = json!(1);
         Ok(channel)
     };
-    let input = probe(2)?;
+    let mut input = probe(2)?;
     let output = probe(13)?;
     let ground = if filter {
         let pins = vec![
@@ -340,6 +353,16 @@ fn fixture(filter: bool) -> Result<(Client, Value, Value, Value), String> {
         17
     };
     sheet.place_pinned_with_value("GND", Point::new(18, ground), definition("GND").0, "");
+    if let Some(part) = part {
+        sheet.draw_wire(Point::new(2, 19), Point::new(18, 19), WireKind::Wire);
+        sheet.draw_wire(Point::new(18, 19), Point::new(18, 17), WireKind::Wire);
+        let pin = |name| json!({"type":"pin","value":{"part":part,"name":name}});
+        input["port"]["leads"] = json!([pin("+"), pin("-")]);
+        assert_eq!(
+            editor.snapshot().instrument_terminals[&part.number()],
+            [true, true, false, false]
+        );
+    }
     let owner = editor.interactive_owner();
     let client = Client::new(workspace, ComponentLibrary::at(None))?;
     let status = client.start(&owner, &json!({"type":"waveform"}))?;

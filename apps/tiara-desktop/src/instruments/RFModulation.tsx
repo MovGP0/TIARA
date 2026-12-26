@@ -1,5 +1,6 @@
 import { Dial } from "./controls/Dial";
 import { PanelKey } from "./controls/PanelControls";
+import { RFTrain } from "./RFTrain";
 import type { RFAnalog, RFEvent, RFPulse, RFPulseStatus, RFSettings, RFWave } from "./rfTypes";
 
 interface ModProps
@@ -20,6 +21,7 @@ function PulseControls({ settings, disabled, status, event, change }: ModProps)
   const { external, output, trigger, inverse } = pulse;
   const update = (patch: Partial<RFPulse>) => change({ pulse: { ...pulse, ...patch } });
   const locked = disabled || external;
+  const singleLocked = locked || !!settings.train?.enabled;
   const inactive = disabled || !settings.modulationEnabled;
   return <section className="rf-group" aria-label="Pulse modulation">
     <div className="bench-keys">
@@ -33,11 +35,12 @@ function PulseControls({ settings, disabled, status, event, change }: ModProps)
       </select></label>
       <PanelKey disabled={locked} pressed={!external && output} onPress={() => update({ output: !output })}>Pulse out</PanelKey>
     </div>
+    <RFTrain train={settings.train} disabled={locked} change={train => change({ train })} />
     <div className="bench-fields">
-      <Dial label="Period" value={pulse.periodSeconds} min={40e-9} max={170} disabled={locked}
+      <Dial label="Period" value={pulse.periodSeconds} min={40e-9} max={170} disabled={singleLocked}
         logarithmic unit="s" coarse={2} fine={1.01} onChange={periodSeconds => update({ periodSeconds })} />
       <Dial label="Width" value={pulse.widthSeconds} min={10e-9} max={Number((pulse.periodSeconds - 10e-9).toPrecision(14))}
-        disabled={locked} logarithmic unit="s" coarse={2} fine={1.01} onChange={widthSeconds => update({ widthSeconds })} />
+        disabled={singleLocked} logarithmic unit="s" coarse={2} fine={1.01} onChange={widthSeconds => update({ widthSeconds })} />
     </div>
     {!external && (trigger === "external" || trigger === "gate") && <div className="bench-fields">
       {trigger === "external" && <Dial label="Trigger delay" disabled={disabled} min={10e-9} max={170} value={pulse.delaySeconds}
@@ -58,7 +61,7 @@ function PulseControls({ settings, disabled, status, event, change }: ModProps)
       <small>Simulated TTL · Gate {status?.gate ? "high" : "low"}
         {!external && output && " · Pulse out " + (status?.output ? "high" : "low")}</small>
     </div>
-    {!external && <small>{Number((100 * pulse.widthSeconds / pulse.periodSeconds).toPrecision(6))}% duty · Minimum width and off time 10 ns</small>}
+    {!external && !settings.train?.enabled && <small>{Number((100 * pulse.widthSeconds / pulse.periodSeconds).toPrecision(6))}% duty · Minimum width and off time 10 ns</small>}
   </section>;
 }
 

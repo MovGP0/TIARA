@@ -30,7 +30,7 @@ export function useBench<D extends BenchDevice>(device: D, sheet: Snapshot, pref
     {
       const result = await bench(command);
       report("");
-      if (editing) { prefs.save(() => result.settings as Controls[D]); }
+      if (editing || (typeof command === "object" && "scan" in command && command.scan === "single")) { prefs.save(() => result.settings as Controls[D]); }
     }
     catch (why) { report(why instanceof Error ? why.message : String(why)); }
     finally { if (editing && --pending.current === 0) { setDraft(undefined); } }

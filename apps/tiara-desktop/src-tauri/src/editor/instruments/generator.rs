@@ -36,7 +36,7 @@ impl Device {
 
     pub(super) fn driving(&self) -> bool {
         #[cfg(feature = "desktop")]
-        if self.active_pod() || self.rf.as_ref().is_some_and(|source| source.enabled()) {
+        if self.active_pod() || self.rf.as_ref().is_some_and(|source| source.driving()) {
             return true;
         }
         self.generator

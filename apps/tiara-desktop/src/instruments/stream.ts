@@ -32,7 +32,7 @@ type Panel = {
   scope?: Pick<Scope, "settings" | "mode">;
   generator?: Pick<Generator, "settings" | "enabled">;
   power?: Pick<Power, "settings" | "enabled" | "timers" | "delayers" | "short">;
-  bench?: { settings: Snapshot["settings"]; running: boolean };
+  bench?: { settings: Snapshot["settings"]; running: boolean; lfEnabled?: boolean };
 };
 type Bound = { instance: string; channels: string };
 
@@ -222,7 +222,7 @@ export class InstrumentStream
           { type: "acquire", target: request, instance } : { type, target: request, instance, control: press.bench });
         const snapshot = status.devices.find(item => item.instance === instance)?.[type];
         if (!snapshot || panel !== this.panels.get(key)) { throw new Error("Instrument binding changed."); }
-        panel.bench = { settings: snapshot.settings, running: running(snapshot) };
+        panel.bench = { settings: snapshot.settings, running: running(snapshot), lfEnabled: "lfEnabled" in snapshot && snapshot.lfEnabled };
         press.resolve(snapshot);
         return;
       }
@@ -340,10 +340,18 @@ export class InstrumentStream
     const instance = prior?.instance ?? result.added;
     if (!instance) { throw new Error("Missing instrument identity."); }
     this.bound.set(key, { instance, channels: next });
-    if (!prior && settings.bench && panel.bench?.running && channels.length)
+    if (!prior && settings.bench && panel.bench && channels.length)
     {
       const type = settings.bench.device;
-      await this.command({ type, instance, target: target(result.status), control: type === "rf" ? { output: true } : "run" });
+      let updated = result.status;
+      if (panel.bench.running && (type !== "rf" || channels.some(c => c.number === 1)))
+      {
+        updated = (await this.command({ type, instance, target: target(updated), control: type === "rf" ? { output: true } : "run" })).status;
+      }
+      if (type === "rf" && panel.bench.lfEnabled && channels.some(c => c.number === 2))
+      {
+        await this.command({ type, instance, target: target(updated), control: { lfOutput: true } });
+      }
     }
     // Rebuild an existing live circuit after editing its values. A newly
     // opened panel has no live output state to restore.
@@ -533,7 +541,7 @@ export class InstrumentStream
         const type = panel.settings.bench!.device;
         const snapshot = device[type];
         if (!snapshot) { throw new Error("Missing instrument status."); }
-        panel.bench = { settings: snapshot.settings, running: running(snapshot) };
+        panel.bench = { settings: snapshot.settings, running: running(snapshot), lfEnabled: "lfEnabled" in snapshot && snapshot.lfEnabled };
         panel.publish({ state: "live", device, frames: [], measurements: [], ended: false, editableInputs: status.editableInputs });
         if (needsAcquisition(snapshot) && device.channels.length) { receivers.push(subscription); }
       }

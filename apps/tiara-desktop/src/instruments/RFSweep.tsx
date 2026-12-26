@@ -2,7 +2,8 @@ import { useState } from "react";
 import { Dial } from "./controls/Dial";
 import { PanelKey } from "./controls/PanelControls";
 import { quantity } from "./controls/units";
-import type { RFSettings, RFProgram } from "./rfTypes";
+import type { RFSettings, RFProgram, RFScanEvent, RFScanStatus } from "./rfTypes";
+import { RFScan } from "./RFScan";
 import { readRFList } from "./rfList";
 
 interface Props
@@ -10,13 +11,15 @@ interface Props
   settings: RFSettings;
   disabled: boolean;
   point?: number | null;
+  scan?: RFScanStatus | null;
+  event: (event: RFScanEvent) => void;
   change: (patch: Partial<RFSettings>) => void;
 }
 
 const initial: RFProgram = { manner: "frequency", down: false, triangle: false,
   sequence: { type: "step", points: 91, dwellSeconds: 0.2, stopDbm: 0, logarithmic: false } };
 
-export function RFSweep({ settings, disabled, point, change }: Props)
+export function RFSweep({ settings, disabled, point, change, scan, event }: Props)
 {
   const { sweep, program } = settings;
   const [list, setList] = useState(false);
@@ -56,7 +59,7 @@ export function RFSweep({ settings, disabled, point, change }: Props)
         const value = e.target.value;
         setFileError("");
         setList(value === "list");
-        if (value === "chirp") { change({ program: null }); }
+        if (value === "chirp") { change({ program: null, scan: settings.scan && { ...settings.scan, point: "auto" } }); }
         if (value === "step") { update({ sequence: initial.sequence }); }
       }}>
         <option value="chirp">Continuous ramp</option><option value="step">Step</option><option value="list">List</option>
@@ -125,6 +128,7 @@ export function RFSweep({ settings, disabled, point, change }: Props)
         <PanelKey disabled={(page + 1) * 8 >= rows.length} onPress={() => setPage(page + 1)}>Next</PanelKey>
       </div>}
     </>}
-    {sweep && <small>One pass, then hold. Restart returns to the first point.</small>}
+    {sweep && <RFScan settings={settings.scan} status={scan} discrete={!!program} disabled={blocked}
+      change={scan => change({ scan })} event={event} />}
   </section>;
 }

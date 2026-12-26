@@ -274,3 +274,24 @@ fn legacy_supply_preserves_all_six_power_pins_without_digital_io() -> Result<(),
     assert!(!body.svg().contains("DGND"));
     Ok(())
 }
+
+#[test]
+fn legacy_rf_preserves_both_original_pins_without_lf() -> Result<(), String> {
+    let path = editor_tests::test_file("legacy-source.tsm").map_err(|why| why.to_string())?;
+    let mut editor = Editor::default();
+    editor.sheet.place_pinned(
+        "RFGenerator",
+        Point::new(10, 20),
+        definition("RFGenerator").0,
+    );
+    let saved = editor.save(&path)?;
+    let mut reopened = Editor::default();
+    let loaded = reopened.open(&path)?;
+    std::fs::remove_file(path).map_err(|why| why.to_string())?;
+    assert_eq!(loaded.parts, saved.parts);
+    let source = loaded.parts.first().ok_or("Missing source")?;
+    assert_eq!(source.pins.len(), 2);
+    let body = tiara_circuit::draft_symbols::for_part(source).ok_or("Missing source drawing")?;
+    assert!(!body.svg().contains("LF+"));
+    Ok(())
+}

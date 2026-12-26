@@ -20,6 +20,7 @@ export type Snapshot = Panels[BenchDevice];
 export type BenchKey = "run" | "stop" | "single" | "reset" | "sync" | "calibrate" | "sweep" | "clear"
   | { inspect: import("./signalTypes").SignalInspect }
   | import("./networkTypes").NetworkControl
+  | { lfOutput: boolean } | { scan: import("./rfTypes").RFScanEvent }
   | { event: import("./rfTypes").RFEvent }
   | { trigger: { source: "manual" | "external"; seconds: number } }
   | "storeReference" | { normalize: boolean } | { selectPair: number } | { limits: PeakLimits } | { search: "left" | "right" | "next" }

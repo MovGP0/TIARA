@@ -236,12 +236,15 @@ fn legacy_owned_capacitor_rewrites_its_record_when_only_startup_changes() {
     use crate::schematic_file::StorageStartup;
 
     let mut body = vec![0, 0, 2, 0, 0, 0];
-    body.extend(super::obss_string("T_TIARA_0000000000000001"));
+    let identity = super::obss_string("T_TIARA_00000000000002A7");
+    body.extend_from_slice(&identity);
     body.extend(super::obss_string("TIARA_CAPACITOR_DEFAULTC"));
     body.resize(109, 0);
     body.extend_from_slice(b"1u\0");
     body.resize(128, 0);
-    let mut records = super::record(0x020b, 0x46, &modern("C1", &body));
+    let mut capacitor = modern("C1", &body);
+    capacitor[..9].copy_from_slice(&[17, 0, 0xfe, 0xff, 13, 27, 8, 201, 0xa0]);
+    let mut records = super::record(0x020b, 0x46, &capacitor);
     records.extend(super::record(0x00ff, 0, &[]));
     let source = super::circuit(&records, false);
 
@@ -269,12 +272,15 @@ fn legacy_owned_capacitor_rewrites_its_record_when_only_startup_changes() {
 
     let (encoded, _) = checked::encode(sheet.document()).unwrap();
     let container = decode_container(&encoded).unwrap();
-    assert!(
-        container
-            .records
-            .iter()
-            .any(|record| record.tag == 0x020b && record.version == 0x47)
-    );
+    assert!(container.records.iter().any(|record| {
+        record.tag == 0x020b
+            && record.version == 0x47
+            && record.data[..9] == capacitor[..9]
+            && record
+                .data
+                .windows(identity.len())
+                .any(|field| field == identity)
+    }));
     let reopened = decode(&encoded).unwrap();
     assert_eq!(reopened.parts()[0].native_storage_startup(), Some(preset));
     assert_eq!(reopened.parts()[0].value, "1u");

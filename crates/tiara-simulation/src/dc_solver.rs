@@ -70,6 +70,8 @@ pub(crate) mod initial_voltage;
 mod pwl;
 #[path = "dc_solver_small_signal.rs"]
 mod small_signal;
+#[path = "dc_solver_steady.rs"]
+pub mod steady;
 #[path = "dc_solver_transient_adaptive.rs"]
 mod transient_adaptive;
 use initial_voltage::{VoltageForest, VoltagePreset};

@@ -354,6 +354,10 @@ impl ComponentLibrary {
 
 pub fn native_registry_kind(entry: &component_registry::Entry) -> Option<&'static str> {
     let kind = match (entry.id.as_str(), entry.handler.as_str()) {
+        // For generators the stock device code and DLL-backed default drawing
+        // identify the native source, independent of the installed handler name.
+        ("id_component_voltage_generator", _) => "VG",
+        ("id_component_current_generator", _) => "IG",
         ("id_component_nodeset1", "TNodeset1") => "Nodeset1",
         ("id_component_charged_capacitor", "TEnergyCap") => "ChargedCapacitor",
         ("id_component_energy_storing_inductor", "TEnergyInd") => "EnergyStoringInductor",
@@ -361,22 +365,27 @@ pub fn native_registry_kind(entry: &component_registry::Entry) -> Option<&'stati
     };
     let code = u16::try_from(entry.code).ok()?;
     (tiara_circuit::stock_components::code_for_name(kind) == Some(code)
-        && entry.identity().is_some())
+        && matches!(
+            entry.identity()?.symbol,
+            tiara_circuit::device_catalogue::Symbol::Default(_)
+        ))
     .then_some(kind)
 }
 
 fn basic_kind(entry: &component_registry::Entry) -> Option<&'static str> {
+    use component_registry::LinearModel;
     if !matches!(&entry.source, Source::Library(_)) {
         return None;
     }
     match (entry.id.as_str(), entry.code) {
-        ("id_component_ground", 2) => Some("GND"),
-        ("id_component_resistor", 9) => Some("R"),
-        ("id_component_capacitor", 10) => Some("C"),
-        ("id_component_inductor", 11) => Some("L"),
         ("id_component_current_source", 13) => Some("I"),
         ("id_component_voltage_source", 14) => Some("V"),
-        _ => None,
+        _ => entry.identity()?.linear_model().map(|model| match model {
+            LinearModel::Ground => "GND",
+            LinearModel::Resistor => "R",
+            LinearModel::Capacitor => "C",
+            LinearModel::Inductor => "L",
+        }),
     }
 }
 

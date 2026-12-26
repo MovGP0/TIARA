@@ -1,6 +1,6 @@
 import type { Analyzer, Pattern } from "./digitalTypes";
 import type { RFSource } from "./rfTypes";
-import type { Spectrum } from "./spectrumTypes";
+import type { Spectrum, PeakLimits, SpectrumMask } from "./spectrumTypes";
 import type { XY } from "./xyTypes";
 import type { Signal } from "./signalTypes";
 import type { Network } from "./networkTypes";
@@ -18,6 +18,9 @@ export interface Panels
 export type BenchDevice = keyof Panels;
 export type Snapshot = Panels[BenchDevice];
 export type BenchKey = "run" | "stop" | "single" | "reset" | "sync" | "calibrate" | "sweep" | "clear"
+  | { trigger: { source: "manual" | "external"; seconds: number } }
+  | "storeReference" | { normalize: boolean } | { selectPair: number } | { limits: PeakLimits } | { search: "left" | "right" | "next" }
+  | { mask: SpectrumMask } | "clearStatistics"
   | { output: boolean } | { pause: boolean };
 export type BenchControl = BenchKey | { settings: Snapshot["settings"] };
 

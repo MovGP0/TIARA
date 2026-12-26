@@ -1,6 +1,70 @@
 use tiara_simulation::{dc_solver, editable_netlist::compile};
 
 #[test]
+fn authored_coupling_and_analysis_locations_survive_case_binding_and_continuations() {
+    let text = concat!(
+        "Coupled coils Ω 😀\r\n",
+        "kPair lDRIVE, ; first winding\r\n+ lSense .25\r",
+        "Isrc 0 Primary AC 1\n",
+        "Ldrive PRIMARY 0 1m\n",
+        "LSENSE Secondary 0 4m\n",
+        "Rload SECONDARY 0 2k\n",
+        ".aC LIN 2\r\n+ 10 100\n.end",
+    );
+    let p = compile(text).unwrap();
+    let [card] = p.coupling_cards.as_slice() else {
+        panic!("one authored coupling")
+    };
+    assert_eq!(card.reference.text, "kPair");
+    assert_eq!(&text[card.reference.bytes.clone()], "kPair");
+    assert_eq!(
+        &text[card.bytes.clone()],
+        "kPair lDRIVE, ; first winding\r\n+ lSense .25"
+    );
+    assert_eq!(&text[card.coefficient.clone()], ".25");
+    assert_eq!(card.windings.len(), 2);
+    for (name, written) in card.windings.iter().zip(["lDRIVE", "lSense"]) {
+        assert_eq!(name.text, written);
+        assert_eq!(&text[name.bytes.clone()], written);
+    }
+    assert_eq!(p.netlist.lines[1], "Ldrive Primary 0 1e-3");
+    assert_eq!(p.netlist.lines[3], "Rload Secondary 0 2e3");
+    assert_eq!(p.netlist.lines[4], "kPair Ldrive LSENSE 2.5e-1");
+    let ac = &p.analyses.locations[0];
+    assert_eq!(ac.keyword, ".aC");
+    assert_eq!(&text[ac.bytes.clone()], ".aC LIN 2\r\n+ 10 100");
+    assert_eq!(
+        ac.arguments
+            .iter()
+            .map(|r| &text[r.clone()])
+            .collect::<Vec<_>>(),
+        ["LIN", "2", "10", "100"]
+    );
+    for bad in ["Lunknown", "lDRIVE"] {
+        let changed = text.replace("lSense .25", &format!("{bad} .25"));
+        let problem = compile(&changed).unwrap_err();
+        let start = changed.rfind(bad).unwrap();
+        assert_eq!(problem.bytes, start..start + bad.len());
+    }
+}
+
+#[test]
+fn noise_binding_points_to_the_physical_terminal_or_drive_in_a_continued_selector() {
+    let source = "Noise Ω 😀\nV1 Vghost 0 1\nR1 Vghost 0 1k\n";
+    for (probe, expected) in [
+        ("V(Vghost,\r\n+ missing) V1", "missing"),
+        ("V (\r+ missing , 0 ) V1", "missing"),
+        ("V ( Vghost , 0 )\n+ Vghost LIN 3 10 20", "Vghost"),
+        ("V(Vghost,0)Vghost LIN 3 10 20", "Vghost"),
+    ] {
+        let text = format!("{source}.noise {probe}\n.end");
+        let problem = compile(&text).unwrap_err();
+        let start = text.rfind(expected).unwrap();
+        assert_eq!(problem.bytes, start..start + expected.len(), "{probe}");
+    }
+}
+
+#[test]
 fn forward_model_binding_retains_spelling_and_uses_explicit_parameters_in_both_dc_paths() {
     let text = "Rectifier\nV1 in 0 1\nR1 IN OUT 1k\nd1 Out 0 local\n.model Local d(Is = 2p, N=1.2\n+ rs=4 Cjo=0.1pF)\n.end";
     let p = compile(text).unwrap();

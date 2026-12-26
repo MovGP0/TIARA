@@ -7,8 +7,9 @@ import { Indicator, PanelKey } from "./controls/PanelControls";
 import { Dial } from "./controls/Dial";
 import { readingText } from "./controls/units";
 import { LogicWord, logicMode, useLogicProbes } from "./logicControls";
-import type { Lane } from "./digitalTypes";
+import { activeOutput, type Lane } from "./digitalTypes";
 import { LogicAnalyzer } from "./LogicAnalyzer";
+import { maxima, NumberField, PatternProgram } from "./PatternProgram";
 import "./digital-panel.css";
 
 export function DigitalPanel({ sheet, focusRequest, onClose, device }: {
@@ -31,12 +32,17 @@ export function DigitalPanel({ sheet, focusRequest, onClose, device }: {
 
 function PatternGenerator({ sheet, prefs }: { sheet: Snapshot; prefs: Preferences<"pattern"> })
 {
-  const { channels, input } = useLogicProbes(sheet);
+  const { channels, input } = useLogicProbes(sheet, false, true);
   const { panel, settings, change, send, error, retry, view } = useBench("pattern", sheet, prefs, logicMode, channels);
   const [selected, select] = useState(0);
+  const [eventTime, setEventTime] = useState(0);
   const lane = settings.lanes[selected];
+  const protocol = settings.protocol ?? { kind: "lanes" };
+  const schedule = settings.schedule ?? { kind: "auto", intervalSeconds: 0 };
+  const source = schedule.kind === "burst" ? schedule.source : undefined;
+  const lanes = protocol.kind === "lanes";
   const targets = view.state === "live" ? view.editableInputs ?? [] : [];
-  const connected = channels.some(c => settings.lanes[c.number - 1].enabled);
+  const connected = channels.some(c => activeOutput(settings, c.number - 1));
   function edit(patch: Partial<Lane>)
   {
     void change({ lanes: settings.lanes.map((item, i) => i === selected ? { ...item, ...patch } : item) });
@@ -50,57 +56,70 @@ function PatternGenerator({ sheet, prefs }: { sheet: Snapshot; prefs: Preference
       <Indicator state={!connected ? "disconnected" : panel?.running ? "live" : "stopped"}
         detail={readingText(settings.clockHz, "Hz")} />
       <PanelKey disabled={!panel || !connected && !panel.running}
-        onPress={() => send(panel?.running ? "stop" : "run")}>{panel?.running ? "Stop" : "Run"}</PanelKey>
+        onPress={() => send(panel?.running ? "stop" : "run")}>{panel?.running ? "Stop" : source ? "Arm" : "Run"}</PanelKey>
       <PanelKey disabled={!panel} onPress={() => send("reset")}>Reset</PanelKey>
     </div>
     {error && <span role="alert">{error}</span>}
     {view.state === "error" && <PanelKey onPress={retry}>Retry</PanelKey>}
+    <fieldset className="pattern-controls" disabled={!panel}>
     <div className="logic-fields">
-      <Dial label="Clock" unit="Hz" min={0.001} max={50e6} value={settings.clockHz} disabled={!panel}
+      <Dial label={protocol.kind === "rs232" ? "Baud" : "Clock"} unit={protocol.kind === "rs232" ? "Bd" : "Hz"}
+        min={lanes ? 0.001 : 1} max={maxima[protocol.kind].rate} value={settings.clockHz} disabled={!panel}
         logarithmic coarse={2} fine={1.05} onChange={clockHz => change({ clockHz })} />
       <div className="logic-pair">
-        <label>Length<input type="number" min={1} max={4096} step={1} key={settings.length} defaultValue={settings.length}
-          disabled={!panel} onKeyDown={event => { if (event.key === "Enter") { event.currentTarget.blur(); } }}
-          onBlur={event =>
-          {
-            const n = event.target.valueAsNumber;
-            if (Number.isInteger(n) && n >= 1 && n <= 4096) { resize(n); }
-            else { event.target.value = String(settings.length); }
-          }} /></label>
-        <label>Repeats<input type="number" min={0} max={65535} step={1} key={"r" + settings.repeats}
-          defaultValue={settings.repeats} disabled={!panel}
-          onKeyDown={event => { if (event.key === "Enter") { event.currentTarget.blur(); } }}
-          onBlur={event =>
-          {
-            const repeats = event.target.valueAsNumber;
-            if (Number.isInteger(repeats) && repeats >= 0 && repeats <= 65535) { void change({ repeats }); }
-            else { event.target.value = String(settings.repeats); }
-          }} /></label>
+        {lanes && <NumberField label="Length" min={1} max={4096} value={settings.length} change={resize} />}
+        {schedule.kind === "auto" && <NumberField label="Repeats" max={65535} value={settings.repeats} change={repeats => change({ repeats })} />}
       </div>
     </div>
-    <small>0 repeats runs continuously. One cycle lasts {readingText(settings.length / settings.clockHz, "s")}.</small>
+    <div className="logic-pair">
+      <label>Trigger<select value={schedule.kind} onChange={e => change({ schedule: e.target.value === "auto" ?
+        { kind: "auto", intervalSeconds: 0 } : { kind: "burst", source: "internal" } })}>
+        <option value="auto">Auto</option><option value="burst">Burst</option></select></label>
+      {schedule.kind === "auto" ? <NumberField label="Interval (s)" fraction max={30} value={schedule.intervalSeconds}
+        change={intervalSeconds => change({ schedule: { kind: "auto", intervalSeconds } })} /> :
+        <label>Trigger source<select value={source} onChange={e => change({ schedule: { kind: "burst", source: e.target.value as typeof schedule.source } })}>
+          <option value="internal">Internal</option><option value="manual">Manual</option><option value="external">Simulated external</option>
+        </select></label>}
+      {source && source !== "internal" && <>
+        <NumberField label="Event time (s)" fraction max={9007} value={eventTime} change={setEventTime} />
+        <PanelKey disabled={!panel?.running} onPress={() => send({ trigger: { source, seconds: eventTime } })}>
+          {source === "manual" ? "Trigger once" : "External edge"}
+        </PanelKey>
+      </>}
+    </div>
+    <small>{source ? source === "internal" ? "One cycle at time zero per arm." :
+      (panel?.events?.length ?? 0) + (panel?.events?.length === 1 ? " event." : " events.") + " Enter increasing simulation times. Overlapping bursts are refused. Edits and Stop clear events." :
+      "0 repeats runs continuously. Interval is idle time between cycles."}</small>
+    <PatternProgram protocol={protocol} settings={settings} input={i => input(i, targets)} selected={selected} change={change} />
+    {(lanes || protocol.kind === "parallel") && <>
     <div className="pattern-lanes" aria-label="Digital lanes">
       {settings.lanes.map((item, i) =>
         <PanelKey key={i} pressed={i === selected} onPress={() => select(i)}>
-          D{i} <small>{item.enabled ? item.kind : "off"}</small>
-          <strong>{item.kind === "data" ? item.bits : item.kind === "counter" ? "Bit " + i : item.kind}</strong>
+          D{i} <small>{item.enabled ? lanes ? item.kind : "on" : "off"}</small>
+          <strong>{!lanes ? protocol.kind === "parallel" && (protocol.triState & (1 << i)) !== 0 ? "Mask" : "Word" :
+            item.kind === "data" ? item.bits : item.kind === "counter" ? "Bit " + i : item.kind}</strong>
         </PanelKey>)}
     </div>
     <div className="logic-pair">
       {input(selected, targets)}
-      <label>Pattern<select value={lane.kind} disabled={!panel} onChange={e => edit({ kind: e.target.value as Lane["kind"] })}>
+      {lanes && <label>Pattern<select value={lane.kind} disabled={!panel} onChange={e => edit({ kind: e.target.value as Lane["kind"] })}>
         <option value="data">Data</option><option value="clock">Clock</option><option value="counter">Counter</option>
         <option value="low">Low</option><option value="high">High</option>
-      </select></label>
+        <option value="alternating">Alternating 01</option>
+        {[8,16,32].map(n => <option key={n} value={"prbs" + n}>PRBS {n}</option>)}
+      </select></label>}
     </div>
-    {panel && !targets.length && <small>Add a digital pulse source to the circuit to drive a lane.</small>}
     <div className="logic-actions">
       <PanelKey pressed={lane.enabled} disabled={!panel} onPress={() => edit({ enabled: !lane.enabled })}>
         D{selected} enabled
       </PanelKey>
-      {lane.kind === "data" && <LogicWord key={selected + "/" + settings.length} label="Lane data"
+      {lanes && lane.kind === "data" && <LogicWord key={selected + "/" + settings.length} label="Lane data"
         bits={lane.bits} length={settings.length} change={bits => edit({ bits })} />}
     </div>
-    <small>X is unknown. Z is high impedance.</small>
+    </>}
+    {lanes && <small>One cycle lasts {readingText(settings.length / settings.clockHz, "s")}. X is unknown. Z is high impedance.</small>}
+    {panel && !targets.length && <small>Add a digital pulse source to the circuit to drive a lane.</small>}
+    <small>Simulation limit per capture is 1,000,000 cycles and 1,000,000 edges.</small>
+    </fieldset>
   </>;
 }

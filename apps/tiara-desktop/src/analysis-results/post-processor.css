@@ -1,0 +1,14 @@
+.workbench-dialog.post-processor { width: min(660px, 96vw); }
+.post-processor .processor-lists { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 10px; }
+.post-processor .processor-lists > :is(label, div), .post-processor .processor-expressions > label {
+  display: flex; flex-direction: column; justify-content: center; gap: 5px; min-width: 0;
+}
+.post-processor .processor-lists select { height: 110px; }
+.post-processor .processor-edit { display: grid; gap: 10px; border-top: 1px solid var(--line); padding-top: 10px; }
+.post-processor .processor-actions, .post-processor .processor-expressions {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+}
+.post-processor .processor-expressions > label { flex: 1 1 170px; }
+.post-processor .processor-expressions input { font-family: monospace; }
+.post-processor p { margin: 0; }
+.post-processor .run-results { max-height: 186px; }

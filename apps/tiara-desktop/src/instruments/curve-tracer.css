@@ -1,0 +1,40 @@
+.dmm-bench:has(.dmm-tracer) { align-items: flex-start; }
+.dmm-bench .vi-panel:not([data-collapsed="true"]):has(.dmm-tracer) {
+  width: min(930px, 100vw - 24px); flex-shrink: 0;
+  max-height: calc(100vh - 100px); overflow-y: auto;
+}
+.dmm-tracer { display: grid; gap: 12px; min-width: 0; }
+.dmm-trace-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.dmm-trace-row strong { margin-right: auto; font-size: 15px; }
+.dmm-trace-row label { display: flex; align-items: center; gap: 4px; white-space: nowrap; }
+.dmm-tracer small, .dmm-port-map p, .dmm-trace-empty p { color: #b6cbda; font-size: 12px; margin: 0; }
+.dmm-trace-body { display: grid; grid-template-columns: 252px minmax(0, 1fr); gap: 12px; }
+.dmm-trace-body form, .dmm-curve-display { display: grid; align-content: start; gap: 10px; min-width: 0; }
+.dmm-trace-body form { padding: 9px; border: 1px solid #536a79; border-radius: 6px; background: #1d2b35; }
+.dmm-trace-body form .dmm-trace-row > button { flex: 1; }
+.dmm-trace-body form label { display: grid; gap: 4px; min-width: 0; color: #d3e2ec; font-size: 12px; }
+.dmm-trace-body form :is(input, select) { width: 100%; min-width: 0; padding: 6px; border: 1px solid #496375; border-radius: 4px; background: #111f2a; color: #f5fafc; }
+.dmm-trace-body form input { font: 13px Consolas, monospace; }
+.dmm-trace-fields { display: grid; gap: 8px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.dmm-tracer details[open] .dmm-trace-fields { margin-block: 9px; }
+.dmm-tracer summary { cursor: pointer; color: #99cfe8; }
+.dmm-tracer .vi-key.dmm-sweep { background: #72dfbd; color: #132d35; font-weight: 700; }
+.dmm-plot, .dmm-trace-empty { background: #0c1922; border: 1px solid #536a79; border-radius: 6px; padding: 12px; }
+.dmm-plot { display: grid; gap: 8px; min-width: 0; grid-template-columns: minmax(0, 1fr); }
+.dmm-plot > svg { width: 100%; cursor: crosshair; }
+.dmm-plot .dmm-graticule path { stroke: #344852; fill: none; }
+.dmm-plot .dmm-graticule text { font: 12px Consolas, monospace; fill: #b7cbd7; }
+.dmm-plot table { width: 100%; font: 12px Consolas, monospace; text-align: right; border-collapse: collapse; }
+.dmm-plot :is(th,td) { text-align: inherit; padding: 4px; border-top: 1px solid #263d4c; }
+.dmm-plot th:first-child { text-align: left; }
+.dmm-plot .dmm-trace-row button { display: inline-flex; gap: 5px; align-items: center; padding: 5px 8px; border: 1px solid #425967; border-radius: 4px; color: #cbdeeb; }
+.dmm-plot .dmm-trace-row button[aria-pressed=true] { border-color: #9adde9; color: white; }
+.dmm-cursor { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font: 13px Consolas, monospace; }
+.dmm-cursor input { flex: 1; min-width: 70px; accent-color: #6bdabe; }
+.dmm-port-map { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; color: #85dabf; }
+.dmm-trace-empty { display: grid; gap: 8px; align-content: center; min-height: 200px; text-align: center; }
+@media (max-width: 750px) {
+  .dmm-trace-body { grid-template-columns: minmax(0, 1fr); }
+  .dmm-plot { padding: 6px; }
+  .dmm-plot table { font-size: 11px; }
+}

@@ -430,15 +430,23 @@ fn native_current_source_round_trips_without_an_installed_library() -> Result<()
 }
 
 #[test]
-fn missing_native_generator_drawing_leaves_the_sheet_unchanged() -> Result<(), String> {
+fn missing_installed_generator_pins_leave_the_sheet_unchanged() -> Result<(), String> {
     let path = native_file("native-missing-library.tsc")?;
+    let incomplete = tiara_circuit::symbol_library::SymbolDrawing {
+        designator: "IG".into(),
+        figures: Vec::new(),
+        pins: Vec::new(),
+    };
     let mut editor = Editor {
-        symbols: tiara_circuit::symbol_library::SymbolLibrary::at(None),
+        symbols: tiara_circuit::symbol_library::SymbolLibrary::holding(
+            "DEVICES",
+            [("15".into(), incomplete)].into(),
+        ),
         ..Editor::default()
     };
     editor.open(&path)?;
     let before = serde_json::to_value(editor.snapshot()).unwrap();
-    // The waveform generator (IG) still requires a library drawing.
+    // Never mix the fallback contacts with a different installed body.
     let error = tiara_circuit::schematic_file::place_stock(
         &mut editor.sheet,
         &mut editor.symbols,
@@ -807,6 +815,41 @@ fn component(tag: u16, label: &str, nested: Option<&[u8]>) -> Vec<u8> {
         body.extend(b"owned opaque tail");
     }
     record(tag, 0x46, &body)
+}
+
+#[test]
+fn native_fractional_drag_checks_the_projection_before_committing() -> Result<(), String> {
+    let path = test_file("native-fractional-drag.tsc").map_err(|why| why.to_string())?;
+    let prefix = owned_native_classes();
+    let descriptor =
+        19 + usize::try_from(u32::from_le_bytes(prefix[15..19].try_into().unwrap())).unwrap();
+    let mut source = prefix[..descriptor].to_vec();
+    let mut resistor = component(0x20a, "R1", None);
+    resistor[8..12].copy_from_slice(&[33, 0, 41, 0]);
+    source.extend(resistor);
+    source.extend(record(0xff, 0, &[]));
+    std::fs::write(&path, &source).map_err(|why| why.to_string())?;
+    let mut editor = Editor::default();
+    let opened = editor.open(&path)?;
+    let selected = editor.edit(Edit::Select {
+        id: Some(opened.parts[0].id.number()),
+    })?;
+    let before = serde_json::to_value(selected).unwrap();
+    assert!(editor.edit(Edit::Move { dx: -5, dy: 0 }).is_err());
+    assert_eq!(serde_json::to_value(editor.snapshot()).unwrap(), before);
+    assert_eq!(std::fs::read(&path).unwrap(), source);
+    let moved = editor.edit(Edit::Move { dx: 1, dy: -1 })?;
+    assert_eq!(moved.parts[0].at, Point::new(5, 4));
+    assert_eq!(editor.edit(Edit::Undo {})?.parts[0].at, Point::new(4, 5));
+    editor.edit(Edit::Redo {})?;
+    editor.save(&path)?;
+    source[descriptor + 8..descriptor + 12].copy_from_slice(&[41, 0, 33, 0]);
+    assert_eq!(std::fs::read(&path).unwrap(), source);
+    let persisted = Editor::default().open(&path)?;
+    assert_eq!(persisted.parts[0].at, Point::new(5, 4));
+    assert!(!persisted.modified);
+    std::fs::remove_file(path).map_err(|why| why.to_string())?;
+    Ok(())
 }
 
 #[test]

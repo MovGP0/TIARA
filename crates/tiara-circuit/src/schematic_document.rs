@@ -2054,6 +2054,9 @@ impl Sheet {
             pins,
         );
         if let Some(part) = self.document.parts.iter_mut().find(|part| part.id == id) {
+            if let Some(model) = identity.linear_model() {
+                part.value = model.initial_value().into();
+            }
             part.registry = Some(identity);
         }
         id

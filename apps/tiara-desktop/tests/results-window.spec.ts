@@ -29,6 +29,12 @@ test.beforeEach(async ({ page }) =>
         title, xLabel: "Hz", yLabel: title, logarithmic: true,
         curves: ["A", "B"].map((name, i) => ({ name, points: [[10, i], [100, i + 1]] })),
       })) } : {}),
+      ...(fixture === "series" ? { title: "Fourier Series", domain: "frequency",
+        fourierSeries: { xLabel: "Base frequency 1kHz" },
+        table: { columns: ["Harmonic", "Frequency [Hz]", "Real coefficient", "Imaginary coefficient"], rows: [[0, 0, 3, 0], [1, 1000, 2, -1.5]] },
+        plots: [{ title: "Amplitude", xLabel: "Harmonic", yLabel: "Voltage [V]", logarithmic: false,
+          curves: [{ name: "V(out)", points: [[0, 3], [1, 5]] }] }],
+      } : {}),
       ...(audio ? { title: "Transient Analysis", domain: "time", sampleRevision: "speaker-samples",
         table: { columns: ["time", "V(out)", "SP1", "SP2"], rows: [[0.25, 1, 0, 0], [1, 2, 0.5, 0.2], [3, 0, 0.1, -0.5], [5, -1, 0, 0]] },
         speakerAudio: { sampleRate: 44100, curves: [{ column: 2, channel: "left" }, { column: 3, channel: "right" }] },
@@ -59,6 +65,47 @@ test.beforeEach(async ({ page }) =>
       }
       if (command === "library_snapshot") { return { installed: false, totalModels: 0, categories: [], groups: [] }; }
       if (command === "analysis_status") { return structuredClone(status()); }
+      if (command === "process_result_curves")
+      {
+        const request = args.request as {
+          id: string; name: string; sampleRevision?: string; plot: number; selected: number[];
+          definitions: { name: string; expression: string; xExpression?: string }[]; preview: boolean;
+        };
+        const source = stored.find(page => page.run.id === active);
+        if (!source || source.name !== request.name || source.run.id !== request.id || source.run.sampleRevision !== request.sampleRevision)
+        {
+          throw new Error("The result changed.");
+        }
+        if (!request.definitions.length) { return { type: "applied", status: structuredClone(status()) }; }
+        const definition = request.definitions[0];
+        if (definition.expression !== "SP1(t)-SP2(t)") { throw new Error("Undefined expression at sample 1"); }
+        const points = source.run.table.rows.map(row => [definition.xExpression ? row[2] : row[0], row[2] - row[3]]);
+        if (request.preview) { return { type: "preview", points }; }
+        source.run.table.columns.push(definition.name);
+        source.run.table.rows.forEach((row, i) => row.push(points[i][1]));
+        source.run.sampleRevision = "with-formula";
+        return { type: "applied", status: structuredClone(status()) };
+      }
+      if (command === "export_result")
+      {
+        if (!(args instanceof Uint8Array)) { throw new Error("Missing export frame."); }
+        const view = new DataView(args.buffer, args.byteOffset, args.byteLength);
+        const end = 4 + view.getUint32(0, true);
+        const decode = new TextDecoder();
+        const meta = JSON.parse(decode.decode(args.subarray(4, end)));
+        const data = args.subarray(end);
+        if (meta.target === "picture")
+        {
+          const width = view.getUint32(end, true);
+          const height = view.getUint32(end + 4, true);
+          const bytes = 8 + width * height * 4;
+          const rgba = data.subarray(8, bytes);
+          Reflect.set(window, "__resultExport", { meta, width, height, svg: decode.decode(data.subarray(bytes)),
+            opaque: rgba.every((v, i) => i % 4 !== 3 || v === 255), ink: rgba.some(value => value !== 255) });
+        }
+        else { Reflect.set(window, "__resultExport", { meta, text: decode.decode(data) }); }
+        return null;
+      }
       if (command === "export_result_wav")
       {
         const cancel = (window as unknown as { __cancelWavExport?: boolean }).__cancelWavExport;
@@ -494,6 +541,191 @@ async function setAudioRange(page: Page, results: Locator, lower: string, upper:
   await axis.getByRole("button", { name: "OK", exact: true }).click();
   await expect(axis).not.toBeVisible();
 }
+
+async function openProcessor(results: Locator, name: "Add curves..." | "Evaluate...")
+{
+  await results.getByRole("menuitem", { name: "Process", exact: true }).click();
+  await results.getByRole("menuitem", { name, exact: true }).click();
+  const dialog = results.getByRole("dialog", { name: "Post-processor", exact: true });
+  await expect(dialog).toBeVisible();
+  return dialog;
+}
+
+test("Post-processor adds captured curves by identity, reuses existing traces and cancels pending edits", async ({ page }) =>
+{
+  const results = await open(page, "audio");
+  await results.getByLabel("Show SP1", { exact: true }).uncheck();
+  const dialog = await openProcessor(results, "Add curves...");
+  await dialog.getByLabel("Filter", { exact: true }).fill("sp");
+  const available = dialog.getByRole("listbox", { name: "Available curves" });
+  const pending = dialog.getByRole("listbox", { name: "Curves to insert" });
+  await expect(available.locator("option")).toHaveText(["SP1", "SP2"]);
+  await available.selectOption(["1", "2"]);
+  await dialog.getByRole("button", { name: "Add >>", exact: true }).click();
+  await expect(available.locator("option")).toHaveCount(0);
+  await expect(pending.locator("option")).toHaveText(["SP1", "SP2"]);
+  await pending.selectOption("1");
+  await dialog.getByRole("button", { name: "<< Remove", exact: true }).click();
+  await expect(available.locator("option")).toHaveText(["SP2"]);
+  await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
+  await expect(results.getByLabel("Show SP1", { exact: true })).not.toBeChecked();
+  await openProcessor(results, "Add curves...");
+  await available.selectOption("1");
+  await dialog.getByRole("button", { name: "Add >>", exact: true }).click();
+  await dialog.getByRole("button", { name: "OK", exact: true }).click();
+  await expect(results.getByLabel("Show SP1", { exact: true })).toBeChecked();
+  await expect(results.locator("[data-result-curve]")).toHaveCount(3);
+});
+
+test("Post-processor validates a captured function before preview and creates only on OK", async ({ page }) =>
+{
+  const results = await open(page, "audio");
+  await viewCommand(results, "Separate curves");
+  await expect(results.locator("[data-curve-row]")).toHaveCount(3);
+  const dialog = await openProcessor(results, "Evaluate...");
+  const expression = dialog.getByLabel("Line Edit", { exact: true });
+  const name = dialog.getByLabel("New function name", { exact: true });
+  const create = dialog.getByRole("button", { name: "Create", exact: true });
+  await expression.fill("1/0");
+  await create.click();
+  await expect(dialog.getByRole("alert")).toContainText("Undefined expression at sample 1");
+  await expect(name).toHaveValue("MyFunction1");
+  await expect(dialog.getByRole("button", { name: "OK", exact: true })).toBeDisabled();
+  await expression.fill("");
+  const available = dialog.getByRole("listbox", { name: "Available curves" });
+  await available.selectOption("1");
+  await dialog.getByRole("button", { name: "Add curve", exact: true }).click();
+  await dialog.getByRole("combobox", { name: "Built-in functions", exact: true }).selectOption({ label: "-" });
+  await available.selectOption("2");
+  await dialog.getByRole("button", { name: "Add curve", exact: true }).click();
+  await expect(expression).toHaveValue("SP1(t)-SP2(t)");
+  await name.fill("Difference");
+  await dialog.getByRole("button", { name: "Preview", exact: true }).click();
+  await expect(dialog.getByRole("img", { name: "Analysis curves" })).toBeVisible();
+  await expect(name).toHaveValue("Difference");
+  await create.click();
+  await expect(name).toHaveValue("MyFunction2");
+  await expect(dialog.getByRole("listbox", { name: "Curves to insert" }).locator("option")).toHaveText(["Difference"]);
+  await expect(results.getByLabel("Show Difference", { exact: true })).toHaveCount(0);
+  await dialog.getByRole("button", { name: "OK", exact: true }).click();
+  await expect(results.getByLabel("Show Difference", { exact: true })).toBeChecked();
+  await expect(results.locator("[data-curve-row] h3")).toHaveText(["V(out)", "SP1", "SP2", "Difference"]);
+  await results.getByRole("tab", { name: "Table", exact: true }).click();
+  const cells = results.getByRole("table", { name: "Analysis values" }).locator("tbody tr").nth(1).locator("td");
+  await expect(cells).toHaveText([1, 2, 0.5, 0.2, 0.5 - 0.2].map(value => value.toPrecision(7)));
+});
+
+test("Post-processor keeps XY fields separate and refuses complex evaluation", async ({ page }) =>
+{
+  const results = await open(page, "audio");
+  const dialog = await openProcessor(results, "Evaluate...");
+  await dialog.getByLabel("XY Plot").check();
+  await dialog.getByLabel("Line Edit - X Part").fill("SP1(t)");
+  await dialog.getByLabel("Line Edit - Y Part").fill("SP1(t)-SP2(t)");
+  await dialog.getByRole("button", { name: "Preview", exact: true }).click();
+  await expect(dialog.getByRole("img", { name: "Analysis curves" })).toBeVisible();
+  const calls = await page.evaluate(() => (window as unknown as { __calls: { command: string; args: unknown }[] }).__calls);
+  expect(calls.filter(call => call.command === "process_result_curves").map(call => call.args)).toEqual([{ request: {
+    id: "owned-result-1", name: "Transient Analysis", plot: 0, selected: [], sampleRevision: "speaker-samples", preview: true,
+    definitions: [{ name: "MyFunction1", expression: "SP1(t)-SP2(t)", xExpression: "SP1(t)" }],
+  } }]);
+  await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
+  const ac = await open(page, "ac");
+  await ac.getByRole("menuitem", { name: "Process", exact: true }).click();
+  await expect(ac.getByRole("menuitem", { name: "Evaluate...", exact: true })).toBeDisabled();
+  await ac.getByRole("menuitem", { name: "Add curves...", exact: true }).click();
+  await expect(ac.getByRole("dialog", { name: "Post-processor" })).toContainText("Complex, digital and archived curves cannot be evaluated.");
+});
+
+async function exportResults(page: Page, results: Locator, name: "As Text..." | "Picture...")
+{
+  await page.evaluate(() => Reflect.deleteProperty(window, "__resultExport"));
+  await results.getByRole("menuitem", { name: "File", exact: true }).click();
+  await results.getByRole("menuitem", { name: "Export", exact: true }).click();
+  await results.getByRole("menuitem", { name, exact: true }).click();
+  await expect.poll(() => page.evaluate(() => Reflect.has(window, "__resultExport"))).toBe(true);
+  await expect(results.getByRole("alert")).toHaveCount(0);
+  return page.evaluate(() => Reflect.get(window, "__resultExport") as { meta: unknown; text: string; svg: string });
+}
+
+test("result export writes the selected curve and all unrounded table rows despite pagination", async ({ page }) =>
+{
+  const results = await open(page, "long");
+  await results.getByLabel("Select I(out)", { exact: true }).check();
+  const curve = await exportResults(page, results, "As Text...");
+  expect(curve.meta).toMatchObject({ target: "curve", id: "owned-result-1", plot: 0 });
+  expect(curve.text).toBe("V1\tI(out)\r\n" + Array.from({ length: 101 }, (_, i) => i + "\t" + 3 * i + "\r\n").join(""));
+  await expect(results.getByLabel("Select I(out)", { exact: true })).toBeChecked();
+  await results.getByRole("tab", { name: "Table", exact: true }).click();
+  await results.getByRole("button", { name: "Next analysis rows", exact: true }).click();
+  const table = await exportResults(page, results, "As Text...");
+  expect(table.text).toBe("V1\tV(out)\tI(out)\r\n" + Array.from({ length: 101 }, (_, i) => i + "\t" + 2 * i + "\t" + 3 * i + "\r\n").join(""));
+  await expect(results.getByText("Rows 101–101 of 101")).toBeVisible();
+});
+
+test("result export keeps the active diagram, original gaps and revision after cancelling", async ({ page }) =>
+{
+  const results = await open(page, "ac");
+  await results.getByLabel("Result diagram").selectOption("1");
+  const phase = await exportResults(page, results, "As Text...");
+  expect(phase.meta).toMatchObject({ target: "diagram", plot: 1 });
+  expect(phase.text).toBe("*Frequency\tV(out)\r\n10\t-170\r\n\t\r\n1000\t170\r\n");
+  await expect(results.getByLabel("Result diagram")).toHaveValue("1");
+  const transient = await open(page, "audio");
+  const output = await exportResults(page, transient, "As Text...");
+  expect(output.meta).toMatchObject({ sampleRevision: "speaker-samples" });
+  expect(output.text).toContain("0.25\t1\t0\t0\r\n");
+});
+
+test("result export retains digital holds in the image and original named member transitions in the table", async ({ page }) =>
+{
+  const results = await open(page);
+  await page.evaluate(() => Object.assign(window, { __archiveChoice: "fixture" }));
+  await results.getByRole("toolbar").getByRole("button", { name: "Open", exact: true }).click();
+  const waveforms = results.getByRole("img", { name: "Digital waveforms" });
+  const clock = await waveforms.locator(".digital-waveform path").first().getAttribute("d");
+  expect(clock).toContain("H");
+  await results.getByLabel("Select Bus", { exact: true }).check();
+  const diagram = await exportResults(page, results, "As Text...");
+  expect(diagram.text).toBe("Time\tMSB\tLSB\r\n0\t1\t0\r\n0.25\t1\t0\r\n0.25\tZ\tX\r\n0.25\tZ\tX\r\n0.25\t?\t1\r\n1\t?\t1\r\n");
+  const picture = await exportResults(page, results, "Picture...");
+  expect(picture.meta).toMatchObject({ id: "owned-result-3", name: "Saved digital", target: "picture" });
+  expect(picture.svg).toContain(clock);
+  await results.getByRole("tab", { name: "Table", exact: true }).click();
+  await results.getByLabel("Curve", { exact: true }).selectOption("3");
+  const table = await exportResults(page, results, "As Text...");
+  expect(table.text).toBe("Time [s]\tMSB\tLSB\r\n0\t1\t0\r\n0.25\tZ\tX\r\n0.25\t?\t1\r\n");
+});
+
+test("result export draws every row of the active stack without exporting selection outlines", async ({ page }) =>
+{
+  const results = await open(page, "diagrams");
+  await results.getByLabel("Select A", { exact: true }).check();
+  await viewCommand(results, "Separate curves");
+  const traces = results.locator("[data-result-curve] polyline.curve-line");
+  await expect(traces).toHaveCount(2);
+  const points = await traces.evaluateAll(nodes => nodes.map(node => node.getAttribute("points")));
+  const picture = await exportResults(page, results, "Picture...");
+  for (const title of ["A", "B"]) { expect(picture.svg).toContain(">" + title + "</text>"); }
+  for (const series of points) { expect(picture.svg).toContain(series); }
+  expect(picture.svg.match(/<polyline /g)).toHaveLength(2);
+  await expect(results.getByLabel("Select A", { exact: true })).toBeChecked();
+});
+
+test("result export includes Fourier coefficients and frequency in text and mode-2 stems at display size", async ({ page }) =>
+{
+  const results = await open(page, "series");
+  const text = await exportResults(page, results, "As Text...");
+  expect(text.text).toBe("Harmonic\tFrequency [Hz]\tReal coefficient\tImaginary coefficient\r\n0\t0\t3\t0\r\n1\t1000\t2\t-1.5\r\n");
+  const diagram = results.locator("svg[data-result-canvas]");
+  const size = await diagram.evaluate(node => ({ width: Math.round(node.getBoundingClientRect().width), height: Math.round(node.getBoundingClientRect().height) }));
+  const stems = await diagram.locator("[data-result-stems]").getAttribute("d");
+  expect(stems?.match(/V/g)).toHaveLength(2);
+  const picture = await exportResults(page, results, "Picture...");
+  expect(picture).toMatchObject({ ...size, ink: true, opaque: true });
+  expect(picture.svg).toContain(stems);
+  await expect(diagram.locator("[data-result-stems]")).toHaveAttribute("d", stems ?? "");
+});
 
 async function exportWav(results: Locator)
 {
@@ -1613,8 +1845,10 @@ test("Ctrl+P prints archived digital and analog pages by their current names", a
   const waveforms = dialog.getByRole("img", { name: "Digital waveforms" });
   await expectPrintedSurface(page, dialog, "Saved digital", waveforms.locator('g[aria-label="Bus (MSB, LSB)"]'));
   await page.emulateMedia({ media: "print" });
+  await expect(dialog.locator(".result-print-legend span")).toHaveText(["Bus (MSB, LSB)"]);
   await expect(waveforms.locator('g[aria-label="Clock"] > path').first()).toBeVisible();
   await expect(waveforms.getByText("10", { exact: true })).toBeVisible();
+  await expect(waveforms.getByText("?1", { exact: true })).toBeVisible();
   await page.emulateMedia({ media: "screen" });
 
   await tabs.getByRole("tab", { name: "Saved transfer" }).click();
@@ -1622,6 +1856,24 @@ test("Ctrl+P prints archived digital and analog pages by their current names", a
   await expect.poll(prints).toEqual([1, 2]);
   expect((await printRequests(page))[1]).toEqual({ id: "owned-result-2", name: "Saved transfer" });
   await expectPrintedSurface(page, dialog, "Saved transfer", dialog.locator("polyline.curve-line").first());
+});
+
+test("printed bus tables retain member order and both states at coincident transitions", async ({ page }) =>
+{
+  const prints = await observePrint(page);
+  const dialog = await open(page);
+  await page.evaluate(() => Reflect.set(window, "__archiveChoice", "fixture"));
+  await dialog.getByRole("toolbar").getByRole("button", { name: "Open", exact: true }).click();
+  await expect(dialog.getByRole("tab", { name: "Saved digital", selected: true })).toBeVisible();
+  await dialog.getByRole("tab", { name: "Table", exact: true }).click();
+  await dialog.getByLabel("Curve", { exact: true }).selectOption({ label: "Bus" });
+  await printFromMenu(dialog);
+  await expect.poll(prints).toEqual([1]);
+  await page.emulateMedia({ media: "print" });
+  const table = dialog.getByRole("table", { name: "Digital transitions" });
+  await expect(table.locator("caption")).toHaveText("Bus");
+  await expect(table.getByRole("columnheader")).toHaveText(["Time [s]", "MSB", "LSB"]);
+  await expect(table.getByRole("cell")).toHaveText(["0", "1", "0", "0.25", "Z", "X", "0.25", "?", "1"]);
 });
 
 test("a refused print request shows inline and never opens the print dialog", async ({ page }) =>
@@ -1763,6 +2015,30 @@ test("printing refuses empty graphs and reports a native dialog failure without 
   await expect(dialog.getByRole("alert")).toContainText("Printer unavailable");
   await expect(dialog.locator('[data-result-curve="0"] polyline.curve-line')).toBeVisible();
   expect(await prints()).toHaveLength(0);
+});
+
+test("a trace visibility change cancels pending print even when the canvas stays open", async ({ page }) =>
+{
+  const prints = await observePrint(page);
+  const dialog = await open(page);
+  await page.evaluate(() => Object.assign(window, { __delayPrint: true }));
+  await printFromMenu(dialog);
+  await expect.poll(async () => (await printRequests(page)).length).toBe(1);
+  await dialog.getByLabel("Show V(out)", { exact: true }).uncheck();
+  await expect(dialog.locator('[data-result-curve="1"] polyline.curve-line')).toBeVisible();
+  await page.evaluate(() =>
+  {
+    const state = window as unknown as { __delayPrint: boolean; __finishPrint: () => void };
+    state.__delayPrint = false;
+    state.__finishPrint();
+  });
+  await expect(dialog.getByRole("alert")).toContainText("displayed data changed");
+  expect(await prints()).toEqual([]);
+  await printFromMenu(dialog);
+  await expect.poll(prints).toEqual([2]);
+  await page.emulateMedia({ media: "print" });
+  await expect(dialog.locator(".result-print-legend span")).toHaveText(["I(out)"]);
+  await expect(dialog.locator('[data-result-curve="0"]')).toHaveCount(0);
 });
 
 test("a change of table range cancels pending print and a retry prints the new range", async ({ page }) =>

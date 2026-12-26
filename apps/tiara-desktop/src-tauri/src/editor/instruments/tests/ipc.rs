@@ -27,7 +27,8 @@ impl Client {
             .manage(Mutex::new(workspace))
             .manage(Mutex::new(library))
             .invoke_handler(tauri::generate_handler![
-                crate::desktop::instruments::instrument_action
+                crate::desktop::instruments::instrument_action,
+                crate::desktop::instruments::multimeter_characteristics
             ])
             .build(test::mock_context(test::noop_assets()))
             .map_err(|why| why.to_string())?;
@@ -38,12 +39,16 @@ impl Client {
     }
 
     fn send(&self, action: &Value) -> Result<Value, String> {
+        self.invoke("instrument_action", json!({"action":action}))
+    }
+
+    fn invoke(&self, command: &str, body: Value) -> Result<Value, String> {
         let request = InvokeRequest {
-            cmd: "instrument_action".into(),
+            cmd: command.into(),
             callback: CallbackFn(0),
             error: CallbackFn(1),
             url: url::Url::parse("http://tauri.localhost").map_err(|why| why.to_string())?,
-            body: InvokeBody::Json(json!({"action":action})),
+            body: InvokeBody::Json(body),
             headers: tauri::http::HeaderMap::new(),
             invoke_key: test::INVOKE_KEY.to_owned(),
         };

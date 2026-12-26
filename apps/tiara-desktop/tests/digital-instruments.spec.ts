@@ -1,6 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 import { parallelEvents, type ParallelConfig } from "../src/instruments/parallelDecode";
 import { bench } from "./fixtures/bench";
+import { draftSymbols } from "../src/draftSymbols";
+import type { Part } from "../src/types";
 import type { Pattern, PatternSettings, Analyzer, LogicSettings, Transition } from "../src/instruments/digitalTypes";
 
 const pattern: PatternSettings = {
@@ -38,7 +40,12 @@ async function open(page: Page)
         break;
       case "pattern":
         if (typeof action.control === "object" && "settings" in action.control) { source.settings = action.control.settings as PatternSettings; }
-        else { source.running = action.control === "run"; }
+        else if (typeof action.control === "object" && "trigger" in action.control)
+        {
+          if (!source.running) { throw new Error("Not armed"); }
+          source.events = [...(source.events ?? []), action.control.trigger.seconds];
+        }
+        else { source.running = action.control === "run"; source.events = []; }
         break;
       case "analyzer":
         if (typeof action.control === "object" && "settings" in action.control)
@@ -100,6 +107,137 @@ test("edit four-state patterns and restore settings without outputs", async ({ p
   await start();
   await expect(data).toHaveValue("01XZ0000");
   await expect(generator.getByRole("button", { name: "Run", exact: true })).toBeDisabled();
+});
+
+test("pattern memory retains addressed hex words and protocol controls independently of raw lanes", async ({ page }) =>
+{
+  const { generator, saved } = await open(page);
+  const settings = () => saved.get("pattern")?.settings;
+  const field = (name: string) => generator.getByRole("combobox", { name, exact: true });
+  const select = field("Output mode");
+  await field("Pattern").selectOption("prbs32");
+  await expect.poll(settings).toMatchObject({ lanes: expect.arrayContaining([expect.objectContaining({ kind: "prbs32" })]) });
+  const enter = async (label: string, value: string) =>
+  {
+    const field = generator.getByLabel(label, { exact: true });
+    await field.fill(value);
+    await field.press("Enter");
+  };
+  await select.selectOption("rs232");
+  await enter("Word address", "131071");
+  await enter("Data at 3FFFE", "abcd");
+  await enter("Output bytes", "1");
+  await enter("Byte offset", "262143");
+  await enter("Data bits", "7");
+  await field("Check bit").selectOption("odd");
+  await field("Stop bits").selectOption("3");
+  await expect.poll(settings).toMatchObject({
+    protocol: { kind:"rs232", dataBits:7, parity:"odd", stopHalves:3 },
+    memory: { words: { 131071:0xabcd }, count:1, offset:262143 },
+  });
+  await enter("Byte offset", "1");
+  await enter("Output bytes", "5");
+  await select.selectOption("spi");
+  await enter("Bytes per frame", "3");
+  await expect(field("CS lane").locator('option[value="0"]')).toHaveJSProperty("disabled", true);
+  await generator.getByLabel("CPHA 1").check();
+  await generator.getByLabel("Active-high CS").check();
+  await expect.poll(settings).toMatchObject({ protocol: { kind:"spi", frameBytes:3, cpha:true, csHigh:true } });
+  await select.selectOption("i2c");
+  await expect(field("Operation")).toBeDisabled();
+  await generator.getByLabel("Send address").check();
+  await enter("7-bit address", "75");
+  await field("Operation").selectOption("read");
+  await expect.poll(settings).toMatchObject({ protocol: { kind:"i2c", read:true, address:75 } });
+  await expect(generator).toContainText("No slave response");
+  await select.selectOption("parallel");
+  await field("Clock output").selectOption("1");
+  await expect(field("C1 output")).toBeVisible();
+  await field("Phase").selectOption("270");
+  await field("Mask lane").selectOption("3");
+  await generator.getByLabel("Tri-state D0").check();
+  await expect.poll(settings).toMatchObject({ protocol: { kind:"parallel", clock:1,phase:270,mask:3,triState:1 } });
+  await select.selectOption("lanes");
+  await expect(field("Pattern")).toHaveValue("prbs32");
+});
+
+test("burst arm gates simulated events and leaves auto timing controls out of burst mode", async ({ page }) =>
+{
+  const { generator, calls } = await open(page);
+  await generator.getByRole("combobox", { name:"Trigger", exact:true }).selectOption("burst");
+  await expect(generator.getByLabel("Repeats")).toHaveCount(0);
+  await expect(generator.getByLabel("Interval (s)")).toHaveCount(0);
+  await generator.getByLabel("Trigger source").selectOption("external");
+  const fire = generator.getByRole("button", { name: "External edge" });
+  await expect(fire).toBeDisabled();
+  await generator.getByRole("button", { name: "Arm" }).click();
+  await generator.getByLabel("Event time (s)").fill("0.000002");
+  await fire.click();
+  await expect(generator).toContainText("1 event.");
+  expect(calls).toContainEqual(expect.objectContaining({ type:"pattern", control:{ trigger:{ source:"external",seconds:2e-6 } } }));
+  await generator.getByRole("button", { name:"Stop" }).click();
+  await expect(fire).toBeDisabled();
+  await expect(generator).toContainText("0 events");
+});
+
+test("two placed generators keep separate schedules and pin wiring while logging", async ({ page }) =>
+{
+  const parts: Part[] = [1, 2].map(id => ({
+    id, kind: "PatternGenerator", label: "PAT" + id, value: "", at: { x: 16 * id, y: 13 },
+    rotation: "None", mirrored: false, hidden: false, locked: false,
+    pins: draftSymbols.PatternGenerator.pins.map(({ name, x, y }) => ({ name, offset: { x, y } })),
+  }));
+  const devices = new Map<string, Pattern>();
+  const { calls } = await bench(page, { pattern }, (action, status) =>
+  {
+    if (action.type === "addPattern" && "lanes" in action.settings)
+    {
+      const instance = String(devices.size + 1);
+      const panel: Pattern = { settings: action.settings, running: false, events: [] };
+      devices.set(instance, panel);
+      status.devices.push({ instance, pattern: panel,
+        channels: action.channels.map(c => ({ number: c.number, kind: c.port.type, frequencyHz: null, units: [] })) });
+      return instance;
+    }
+    if (action.type === "pattern")
+    {
+      const panel = devices.get(action.instance)!;
+      if (typeof action.control === "object")
+      {
+        if ("settings" in action.control && "lanes" in action.control.settings) { panel.settings = action.control.settings; }
+        else if ("trigger" in action.control) { panel.events!.push(action.control.trigger.seconds); }
+        else { throw new Error("Unexpected pattern control"); }
+      }
+      else { panel.running = action.control === "run"; }
+      return null;
+    }
+    throw new Error("Unexpected action " + action.type);
+  }, { parts, selected: [1], instrumentTerminals: { 1: [true, false], 2: [false, true] } });
+  for (const id of [1, 2])
+  {
+    if (id === 2) { await page.locator('[data-part-id="2"] .part-hit').click(); }
+    await page.getByRole("button", { name: "Open PAT" + id + " · Digital signal generator" }).click();
+    const panel = page.getByRole("region", { name: "PAT" + id + " · Simulated digital signal generator" });
+    if (id === 2)
+    {
+      await panel.getByRole("combobox", { name: "Trigger", exact: true }).selectOption("burst");
+      await panel.getByLabel("Trigger source").selectOption("manual");
+    }
+    await panel.getByRole("button", { name: id === 1 ? "Run" : "Arm", exact: true }).click();
+    if (id === 2) { await panel.getByRole("button", { name: "Trigger once" }).click(); }
+    await panel.getByRole("button", { name: "Log data" }).click();
+    await expect(panel.locator(".vi-record span")).not.toHaveText("0");
+    await panel.getByRole("button", { name: "Close digital signal generator" }).click();
+    await expect(panel).toHaveCount(0);
+  }
+  expect(calls.flatMap(action => action.type === "addPattern" ? [action.channels] : [])).toMatchObject([
+    [{ number: 1, port: { terminal: { value: { part: 1, name: "D0" } } } }],
+    [{ number: 2, port: { terminal: { value: { part: 2, name: "D1" } } } }],
+  ]);
+  expect(calls.some(action => action.type === "remove")).toBe(false);
+  expect(devices.get("1")).toMatchObject({ running: true, events: [] });
+  expect(devices.get("1")?.settings.schedule?.kind ?? "auto").toBe("auto");
+  expect(devices.get("2")).toMatchObject({ running: true, events: [0], settings: { schedule: { kind: "burst", source: "manual" } } });
 });
 
 test("logic captures keep X and Z distinct and show the bus word at both cursors", async ({ page }, testInfo) =>

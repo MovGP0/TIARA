@@ -5,6 +5,8 @@
 //! input impedance, omitting input capacitance, physical range limits and
 //! bandwidth. The host chooses SI prefixes from the unrounded reading.
 
+pub mod characteristics;
+
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use tiara_simulation::{

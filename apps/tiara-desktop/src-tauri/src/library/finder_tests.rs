@@ -64,7 +64,7 @@ fn library() -> Result<ComponentLibrary, String> {
                     id: "id_component_resistor".into(),
                     code: 9,
                     handler: "TResistor".into(),
-                    source: Source::Library("Owned.dll".into()),
+                    source: Source::Library("AnaComps.dll".into()),
                     icon: 0,
                     icon_path: "basic/resistor".into(),
                 },

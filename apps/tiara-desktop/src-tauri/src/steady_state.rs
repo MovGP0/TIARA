@@ -8,7 +8,9 @@
 use std::sync::atomic::{AtomicU64, Ordering};
 
 use serde::{Deserialize, Serialize};
-use tiara_circuit::spice_netlist::Analysis;
+use tiara_circuit::schematic_file::{TransientIntegration, TransientIntegrationMethod};
+use tiara_circuit::spice_netlist::TransientInitialState;
+use tiara_simulation::dc_solver::steady::Settings;
 
 mod options;
 pub use options::OptionsDraft;
@@ -73,9 +75,7 @@ impl Method {
     // for 2. All three then use the state-vector check in FUN_01333680.
     const fn unavailable(self) -> &'static str {
         match self {
-            Self::Transient => {
-                "Steady State Transient requires a state convergence solver that is unavailable. Use Transient Analysis for a time trace."
-            }
+            Self::Transient => unreachable!(),
             Self::FiniteDifferenceJacobian => {
                 "Finite-difference Jacobian requires an unavailable steady-state solver that recomputes the Jacobian."
             }
@@ -95,6 +95,8 @@ pub struct SteadyStateDraft {
     pub integration_method: IntegrationMethod,
     pub integration_order: u8,
     pub method: Method,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub options: Option<Box<OptionsDraft>>,
 }
 
 impl Default for SteadyStateDraft {
@@ -108,6 +110,7 @@ impl Default for SteadyStateDraft {
             integration_method: IntegrationMethod::default(),
             integration_order: 2,
             method: Method::default(),
+            options: None,
         }
     }
 }
@@ -134,7 +137,7 @@ impl SteadyStateDraft {
     /// Checks the reference mapping before a solver or repeat state can change.
     /// # Errors
     /// Names unavailable methods, invalid controls and nonfinite solver inputs.
-    pub fn request(&self) -> Result<Analysis, String> {
+    pub fn request(&self) -> Result<Settings, String> {
         self.validate_order()?;
         let mut values = [0.0; 4];
         for (index, field) in MAIN_FIELDS.iter().enumerate() {
@@ -149,11 +152,48 @@ impl SteadyStateDraft {
         if values[2] <= values[1] || values[1] < 0.0 {
             return Err(TIME_RANGE_ERROR.into());
         }
-        // FUN_0134d990 uses the checking time as the search horizon.
-        // FUN_01333680 compares state vectors against the accuracy
-        // fraction, stopping at convergence, the iteration limit or
-        // that horizon. Neither dialog time supplies a .TRAN step.
-        Err(self.method.unavailable().into())
+        if self.method != Method::Transient {
+            return Err(self.method.unavailable().into());
+        }
+        let iteration_limit = if let Some(options) = &self.options {
+            for (field, raw) in options::FIELDS.iter().zip(&options.values).take(6) {
+                if parse_number(raw, field.caption)? != 0. {
+                    return Err(format!(
+                        "{} is unavailable for transient iteration.",
+                        field.caption
+                    ));
+                }
+            }
+            options.values[6]
+                .trim()
+                .parse::<u32>()
+                .map_err(|_| "Iteration limit must be a nonnegative integer.")?
+        } else {
+            0
+        };
+        // FUN_01333680 compares storage against the accuracy fraction.
+        // Neither horizon is an integration step.
+        Ok(Settings {
+            display_start: values[0],
+            search_until: values[1],
+            check_until: values[2],
+            accuracy: values[3] / 100.,
+            iteration_limit,
+            initial: match self.transient_control {
+                TransientControl::CalculateOperatingPoint => TransientInitialState::OperatingPoint,
+                TransientControl::UseInitialConditions => TransientInitialState::Saved,
+                TransientControl::ZeroInitialValues => TransientInitialState::Zero,
+            },
+            integration: TransientIntegration {
+                method: match self.integration_method {
+                    IntegrationMethod::Trapezoidal => TransientIntegrationMethod::Trapezoidal,
+                    IntegrationMethod::Gear => TransientIntegrationMethod::Gear,
+                },
+                order: self.integration_order,
+            },
+            max_step: None,
+            draw_excitation: self.draw_excitation,
+        })
     }
 }
 
@@ -271,6 +311,7 @@ impl SteadyStateState {
                 integration_method: record.integration,
                 integration_order: 2,
                 method: shared.method,
+                options: None,
             },
             record,
             shared,
@@ -327,7 +368,12 @@ impl SteadyStateState {
             SteadyStateAction::Accept { main, .. } => {
                 self.set_main(main)?;
                 if self.apply_main() {
-                    return Ok(self.reply(Some(self.main.clone())));
+                    let mut request = self.main.clone();
+                    let options = self.shared.options;
+                    request.options = (options.iterations != 0
+                        || options.floats.iter().any(|&v| v != 0.))
+                    .then(|| Box::new(options::Model::new(options).draft));
+                    return Ok(self.reply(Some(request)));
                 }
                 let _ = self.guard.close();
             }

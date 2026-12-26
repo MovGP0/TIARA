@@ -6,7 +6,7 @@ use tiara_core::diagram_persistence::tdr::{self, AxisEdit, ChartRow, NewChartAxi
 
 use super::super::{ArchivedPlot, ArchivedResult, axis_label, project_pages};
 use super::computed::ComputedArchiveRow;
-use super::presentation::ComputedAxis;
+use super::presentation::{ComputedAxis, caption_edit};
 use crate::{AnalysisStatus, Editor};
 
 #[derive(Debug, Deserialize)]
@@ -16,19 +16,19 @@ pub struct ArchiveLayout {
     rows: Vec<ComputedArchiveRow>,
 }
 
-struct Row {
+struct Row<'a> {
     curves: Vec<u32>,
     x: ComputedAxis,
     y: ComputedAxis,
-    source: [u32; 2],
+    source: [&'a tdr::ChartAxis<'a>; 2],
 }
 
 fn edit<'a>(native: &tdr::ChartAxis<'_>, axis: NewChartAxis<'a>) -> AxisEdit<'a> {
-    let renamed = axis_label(native) != axis.caption;
+    let (caption, unit_suffix) = caption_edit(native, &axis_label(native), axis.caption);
     let format = axis.formatting;
     AxisEdit {
-        caption: renamed.then_some(axis.caption),
-        unit_suffix: renamed.then_some(axis.unit_suffix),
+        caption,
+        unit_suffix,
         mode: Some(axis.mode),
         current_range: Some(axis.current_range),
         saved_range: Some(axis.saved_range),
@@ -41,11 +41,12 @@ fn edit<'a>(native: &tdr::ChartAxis<'_>, axis: NewChartAxis<'a>) -> AxisEdit<'a>
     }
 }
 
-fn bind(
+fn bind<'a>(
     plot: &ArchivedPlot,
     group: &tdr::ChartCoordinates<'_>,
+    axes: &BTreeMap<u32, &'a tdr::ChartAxis<'a>>,
     row: ComputedArchiveRow,
-) -> Result<Row, String> {
+) -> Result<Row<'a>, String> {
     let curves = row
         .indexes
         .iter()
@@ -61,11 +62,18 @@ fn bind(
         .first()
         .and_then(|&index| group.curves.get(index))
         .ok_or("An archive row needs a source curve.")?;
+    let find_axis = |id| {
+        axes.get(&id)
+            .copied()
+            .ok_or("Missing source axis for a diagram row.")
+    };
+    let x = find_axis(first.x_axis)?;
+    let y = find_axis(first.y_axis)?;
     Ok(Row {
         curves,
-        x: ComputedAxis::new(row.x, row.unzoomed_x)?,
-        y: ComputedAxis::new(row.y, row.unzoomed_y)?,
-        source: [first.x_axis, first.y_axis],
+        x: ComputedAxis::with_template(row.x, row.unzoomed_x, Some(x))?,
+        y: ComputedAxis::with_template(row.y, row.unzoomed_y, Some(y))?,
+        source: [x, y],
     })
 }
 
@@ -97,12 +105,12 @@ fn rebind(
     let rows = layout
         .rows
         .into_iter()
-        .map(|row| bind(plot, group, row))
+        .map(|row| bind(plot, group, &axes, row))
         .collect::<Result<Vec<_>, _>>()?;
     let bindings = rows
         .iter()
         .map(|row| {
-            let [x, y] = row.source.map(|id| axes[&id]);
+            let [x, y] = row.source;
             Ok::<_, String>(ChartRow {
                 curves: row.curves.clone(),
                 x: edit(x, row.x.chart(0, x.decibels)?),

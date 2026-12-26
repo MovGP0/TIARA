@@ -16,6 +16,9 @@ use tiara_simulation::digital_solver::timing::{self, TimingResult};
 use super::{AnalysisRun, Editor, PreparedResultArchive, project_pages};
 use crate::ComponentLibrary;
 
+#[cfg(test)]
+mod tests;
+
 pub struct PreparedTiming {
     owner: PreparedResultArchive,
     document: Document,
@@ -108,25 +111,44 @@ const fn axis(caption: &str, orientation: u8, upper: f64) -> NewChartAxis<'_> {
     }
 }
 
+fn lane_transitions(
+    result: &TimingResult,
+    lane: &timing::Lane,
+) -> std::io::Result<Vec<DigitalTransition>> {
+    let edges = result
+        .nets
+        .get(&lane.net)
+        .filter(|edges| !edges.is_empty())
+        .ok_or_else(|| {
+            std::io::Error::new(
+                std::io::ErrorKind::InvalidInput,
+                format!(
+                    "Digital timing lane '{}' has no transitions for net {}.",
+                    lane.name, lane.net
+                ),
+            )
+        })?;
+    // Keep the solver's event order, even for multiple states at the same tick.
+    Ok(edges
+        .iter()
+        .map(|edge| DigitalTransition {
+            time: seconds(edge.at_ps),
+            state: match edge.level {
+                PulseLevel::Low => DigitalState::Low,
+                PulseLevel::High => DigitalState::High,
+                PulseLevel::DontCare => DigitalState::Indeterminate,
+                PulseLevel::HighImpedance => DigitalState::HighImpedance,
+            },
+        })
+        .collect())
+}
+
 fn encode(result: &TimingResult) -> std::io::Result<Vec<u8>> {
-    let traces: Vec<Vec<_>> = result
+    let traces = result
         .lanes
         .iter()
-        .map(|lane| {
-            result.nets[&lane.net]
-                .iter()
-                .map(|edge| DigitalTransition {
-                    time: seconds(edge.at_ps),
-                    state: match edge.level {
-                        PulseLevel::Low => DigitalState::Low,
-                        PulseLevel::High => DigitalState::High,
-                        PulseLevel::DontCare => DigitalState::Indeterminate,
-                        PulseLevel::HighImpedance => DigitalState::HighImpedance,
-                    },
-                })
-                .collect()
-        })
-        .collect();
+        .map(|lane| lane_transitions(result, lane))
+        .collect::<std::io::Result<Vec<_>>>()?;
     let mut axes = vec![axis("Time (", 0, seconds(result.end_ps))];
     let mut channels = Vec::new();
     let mut curves = Vec::new();

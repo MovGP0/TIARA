@@ -1,7 +1,7 @@
 import { benchPalette, type InstrumentKind } from "./instrumentSymbols.ts";
 
 export interface Point { x: number; y: number }
-export type Kind = "R" | "C" | "L" | "D" | "V" | "I" | "GND" | InstrumentKind;
+export type Kind = "R" | "C" | "L" | "D" | "V" | "I" | "VG" | "IG" | "GND" | InstrumentKind;
 export type ShapeKind = "Line" | "ArrowLinear" | "ArrowRoundedCorner" | "ArrowCircular" | "Polygon" | "Rectangle" | "Ellipse" | "Arc";
 export type AnalysisMarkerKind = "Input" | "Output";
 export type NoteKind = "Text" | AnalysisMarkerKind;

@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react";
-import type { KeyboardEvent, PointerEvent } from "react";
+import type { KeyboardEvent } from "react";
 import type { ExplorerAction, ExplorerInfo, ExplorerReply, ExplorerRow } from "./types";
+import { useExplorerLayout } from "./useExplorerLayout";
 import "./component-explorer.css";
 
 interface Props
@@ -22,7 +23,7 @@ type Pending =
 export function ComponentExplorerWindow({ initial, activation, revision, blocked, onAction, onClose, onFocusSheet }: Props)
 {
   const title = useId();
-  const panel = useRef<HTMLElement>(null);
+  const layout = useExplorerLayout();
   const search = useRef<HTMLInputElement>(null);
   const buttons = useRef(new Map<string, HTMLButtonElement>());
   const [info, setInfo] = useState(initial);
@@ -37,8 +38,6 @@ export function ComponentExplorerWindow({ initial, activation, revision, blocked
   const running = useRef(false);
   const closing = useRef(false);
   const alive = useRef(true);
-  const [position, setPosition] = useState({ x: 20, y: 90 });
-  const drag = useRef<{ pointer: number; x: number; y: number } | null>(null);
   useEffect(() => { alive.current = true; return () => { alive.current = false; queue.current = []; }; }, []);
   useEffect(() => { search.current?.focus(); search.current?.select(); }, [activation]);
   useEffect(() => { push({ type: "refresh" }); }, [revision]);
@@ -48,19 +47,6 @@ export function ComponentExplorerWindow({ initial, activation, revision, blocked
     const selected = info.rows.find((row) => row.identity === info.selected);
     if (selected) { buttons.current.get(selected.identity)?.scrollIntoView({ block: "nearest" }); }
   }, [scrollRevision, collapsed]);
-  useEffect(() =>
-  {
-    const fit = () =>
-    {
-      const box = panel.current?.getBoundingClientRect();
-      if (!box) { return; }
-      setPosition((current) => ({ x: Math.max(0, Math.min(window.innerWidth - box.width, current.x)), y: Math.max(0, Math.min(window.innerHeight - box.height, current.y)) }));
-    };
-    const observer = new ResizeObserver(fit);
-    if (panel.current) { observer.observe(panel.current); }
-    window.addEventListener("resize", fit);
-    return () => { observer.disconnect(); window.removeEventListener("resize", fit); };
-  }, []);
   function push(action: Pending)
   {
     if (closing.current) { return; }
@@ -137,30 +123,32 @@ export function ComponentExplorerWindow({ initial, activation, revision, blocked
     else { return; }
     event.preventDefault(); target && buttons.current.get(target.identity)?.focus();
   }
-  function move(x: number, y: number)
-  {
-    const box = panel.current?.getBoundingClientRect();
-    setPosition({ x: Math.max(0, Math.min(window.innerWidth - (box?.width ?? 340), x)), y: Math.max(0, Math.min(window.innerHeight - (box?.height ?? 440), y)) });
-  }
-  function startMove(event: PointerEvent<HTMLElement>)
-  {
-    if (event.button !== 0 || !event.isPrimary || (event.target as Element).closest("button")) { return; }
-    event.preventDefault(); event.currentTarget.focus(); drag.current = { pointer: event.pointerId, x: event.clientX - position.x, y: event.clientY - position.y };
-    event.currentTarget.setPointerCapture(event.pointerId);
-  }
-  return <section ref={panel} className="component-explorer-window island" role="dialog" aria-modal="false" aria-labelledby={title}
-    style={{ left: position.x, top: position.y }} onKeyDown={(event) =>
+  return <section data-dock={layout.dock} data-drop={layout.preview} className="component-explorer-window island" role="dialog" aria-modal="false" aria-labelledby={title}
+    style={layout.style} onKeyDown={(event) =>
     {
       event.stopPropagation();
       if (event.key === "Escape") { event.preventDefault(); push({ type: "close" }); }
       if (event.key === "F3") { event.preventDefault(); if (info.searchAvailable) { push({ type: "search", query, next: true }); } }
       if (event.key === "F5" || ((event.ctrlKey || event.metaKey) && ["n", "o", "s"].includes(event.key.toLowerCase()))) { event.preventDefault(); }
     }}>
-    <header tabIndex={0} aria-label="Move Component Explorer" onPointerDown={startMove}
-      onPointerMove={(event) => { if (drag.current?.pointer === event.pointerId) { move(event.clientX - drag.current.x, event.clientY - drag.current.y); } }}
-      onPointerUp={(event) => { if (drag.current?.pointer === event.pointerId) { drag.current = null; event.currentTarget.releasePointerCapture(event.pointerId); } }}
-      onPointerCancel={() => { drag.current = null; }} onLostPointerCapture={() => { drag.current = null; }}>
-      <h2 id={title}>Component Explorer</h2><button type="button" aria-label="Close Component Explorer" onClick={() => push({ type: "close" })}>×</button>
+    <header tabIndex={0} aria-label="Move Component Explorer" {...layout.pointer("move")}
+      onDoubleClick={(event) =>
+      {
+        if (layout.canDock && !(event.target as Element).closest("button")) { layout.choose(layout.dock === "floating" ? "left" : "floating"); }
+      }}>
+      <h2 id={title}>Component Explorer</h2>
+      {(["left", "right", "floating"] as const).map((side) =>
+      {
+        const label = side === "floating" ? "Float Component Explorer" : `Dock Component Explorer ${side}`;
+        return <button type="button" key={side} title={label} aria-label={label} aria-pressed={layout.dock === side}
+          disabled={side !== "floating" && !layout.canDock} onClick={() => layout.choose(side)}>
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor">
+            {side === "floating" ? <path d="M3 10H1.5V1.5H11V4 M5.5 5.5H14.5V14.5H5.5Z" /> :
+              <><rect x="1.5" y="2.5" width="13" height="11" rx="1" /><path d={side === "left" ? "M6 3V13" : "M10 3V13"} /></>}
+          </svg>
+        </button>;
+      })}
+      <button type="button" aria-label="Close Component Explorer" onClick={() => push({ type: "close" })}>×</button>
     </header>
     <input ref={search} className="component-explorer-search" aria-label="Search circuit tree" placeholder="<Search>" value={query}
       disabled={!info.searchAvailable || closing.current} title={info.searchAvailable ? "Search by prefix; F3 finds the next match" : "Locale-aware search requires Windows"}
@@ -185,5 +173,8 @@ export function ComponentExplorerWindow({ initial, activation, revision, blocked
       <button type="button" disabled={externalBlock || closing.current} onClick={onFocusSheet}>Focus schematic</button>
       <button type="button" disabled={!selected?.propertiesAvailable || externalBlock || closing.current} onClick={() => selected && select(selected, true)}>Properties</button>
       <span role="status">{pending ? "Working…" : `${info.rows.filter((row) => row.part !== null).length} components`}</span></footer>
+    <div role="separator" aria-label="Resize Component Explorer" aria-orientation="vertical" tabIndex={0}
+      aria-valuenow={layout.style.width} aria-valuemin={Math.min(layout.minimum, layout.maximum)} aria-valuemax={layout.maximum}
+      className="component-explorer-resize" {...layout.pointer("resize")} onKeyDown={layout.resizeKey} />
   </section>;
 }

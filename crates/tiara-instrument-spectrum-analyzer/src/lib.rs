@@ -11,7 +11,11 @@ use tiara_simulation::{
     instrument::{Connection, DcDrive, DcElement, Frame, LAST_TICK, Port, Sample},
 };
 
+mod markers;
+mod mask;
+pub use mask::{Boundary, Mask, Statistics};
 mod tracking;
+pub use markers::{Bandwidth, Limits, Search};
 
 const SAMPLES: u32 = 1024;
 const POINTS: usize = 256;
@@ -21,7 +25,38 @@ const POINTS: usize = 256;
 pub enum Detector {
     Sample,
     Peak,
+    NegativePeak,
+    Normal,
+    VoltageAverage,
     Rms,
+}
+
+impl Detector {
+    fn reduce(self, bucket: &[(f64, f64)], index: usize) -> Result<(f64, f64), String> {
+        let middle = bucket[bucket.len() / 2];
+        let count = f64::from(u32::try_from(bucket.len()).map_err(|why| why.to_string())?);
+        Ok(match self {
+            Self::Sample => middle,
+            Self::Peak | Self::NegativePeak | Self::Normal => {
+                // Display points are numbered from one, starting with a maximum.
+                let negative = self == Self::NegativePeak
+                    || (self == Self::Normal && !index.is_multiple_of(2));
+                bucket
+                    .iter()
+                    .copied()
+                    .max_by(|a, b| {
+                        let order = a.1.total_cmp(&b.1);
+                        if negative { order.reverse() } else { order }
+                    })
+                    .unwrap_or(middle)
+            }
+            Self::VoltageAverage => (middle.0, bucket.iter().map(|p| p.1 / count).sum()),
+            Self::Rms => {
+                let total = bucket.iter().fold(0.0_f64, |sum, point| sum.hypot(point.1));
+                (middle.0, total / count.sqrt())
+            }
+        })
+    }
 }
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -45,6 +80,12 @@ pub struct Settings {
     pub markers_hz: [f64; 2],
     pub tracking: bool,
     pub tracking_dbm: f64,
+    #[serde(default)]
+    pub power_sweep: bool,
+    #[serde(default)]
+    pub power_range_db: f64,
+    #[serde(default)]
+    pub tracking_offset_db: f64,
 }
 
 impl Default for Settings {
@@ -62,6 +103,9 @@ impl Default for Settings {
             markers_hz: [1e6, 1.1e6],
             tracking: false,
             tracking_dbm: -10.0,
+            power_sweep: false,
+            power_range_db: 0.0,
+            tracking_offset_db: 0.0,
         }
     }
 }
@@ -86,6 +130,14 @@ impl Settings {
         }
         if !(1.0..=1e8).contains(&self.rbw_hz) || !(1.0..=1e8).contains(&self.vbw_hz) {
             return Err("Invalid spectrum bandwidth".into());
+        }
+        if !(0.0..=20.0).contains(&self.power_range_db)
+            || !(-200.0..=200.0).contains(&self.tracking_offset_db)
+        {
+            return Err("Invalid tracking power range or readout offset".into());
+        }
+        if self.power_sweep && self.tracking_dbm + self.power_range_db > 0.0 {
+            return Err("Tracking power sweep must end at or below 0 dBm".into());
         }
         if self.tracking && self.start_hz <= 0.0 {
             return Err("Tracking requires a positive start frequency".into());
@@ -143,6 +195,28 @@ pub struct Trace {
 }
 
 impl Trace {
+    fn from_bins(bins: Vec<Bin>, resolution_hz: f64, markers_hz: [f64; 2]) -> Result<Self, String> {
+        let peak = bins
+            .iter()
+            .copied()
+            .max_by(|a, b| {
+                a.dbm
+                    .unwrap_or(f64::NEG_INFINITY)
+                    .total_cmp(&b.dbm.unwrap_or(f64::NEG_INFINITY))
+            })
+            .ok_or("No FFT bin within the requested span")?;
+        let mut trace = Self {
+            bins,
+            resolution_hz,
+            peak,
+            markers: [peak; 2],
+            delta_hz: 0.0,
+            delta_db: None,
+        };
+        trace.place_markers(markers_hz);
+        Ok(trace)
+    }
+
     fn place_markers(&mut self, frequencies: [f64; 2]) {
         self.markers = frequencies.map(|hz| {
             self.bins
@@ -168,6 +242,11 @@ pub struct Analyzer {
     last_ps: Option<u64>,
     trace: Option<Trace>,
     video: Vec<f64>,
+    reference: Option<Vec<Bin>>,
+    normalize: bool,
+    markers: markers::Markers,
+    mask: Mask,
+    statistics: Statistics,
 }
 
 impl Analyzer {
@@ -183,6 +262,11 @@ impl Analyzer {
             last_ps: None,
             trace: None,
             video: Vec::new(),
+            reference: None,
+            normalize: false,
+            markers: markers::Markers::default(),
+            mask: Mask::default(),
+            statistics: Statistics::default(),
         })
     }
 
@@ -214,6 +298,7 @@ impl Analyzer {
         self.last_ps = None;
         self.trace = None;
         self.video.clear();
+        self.clear_statistics();
     }
 
     /// # Errors
@@ -223,14 +308,17 @@ impl Analyzer {
         let display = Settings {
             markers_hz: settings.markers_hz,
             reference_dbm: settings.reference_dbm,
+            tracking_offset_db: settings.tracking_offset_db,
             ..self.settings
         };
         if settings != display {
             self.trace = None;
             self.video.clear();
+            self.clear_statistics();
         } else if let Some(trace) = &mut self.trace {
             trace.place_markers(settings.markers_hz);
         }
+        self.normalize &= settings.tracking;
         self.settings = settings;
         Ok(())
     }
@@ -297,20 +385,7 @@ impl Analyzer {
         let alpha = (settings.vbw_hz / settings.rbw_hz).min(1.0);
         let pad = 10.0_f64.powf(-settings.attenuation_db / 20.0);
         for (i, bucket) in points.chunks(stride).enumerate() {
-            let middle = bucket[bucket.len() / 2];
-            let (frequency_hz, rms) = match settings.detector {
-                Detector::Sample => middle,
-                Detector::Peak => bucket
-                    .iter()
-                    .copied()
-                    .max_by(|a, b| a.1.total_cmp(&b.1))
-                    .unwrap_or(middle),
-                Detector::Rms => {
-                    let total = bucket.iter().fold(0.0_f64, |sum, point| sum.hypot(point.1));
-                    let count = u32::try_from(bucket.len()).map_err(|why| why.to_string())?;
-                    (middle.0, total / f64::from(count).sqrt())
-                }
-            };
+            let (frequency_hz, rms) = settings.detector.reduce(bucket, i)?;
             let measured = rms * pad;
             let filtered = self.video.get(i).map_or(measured, |prev| {
                 (measured * alpha.sqrt()).hypot(prev * (1.0 - alpha).sqrt())
@@ -334,26 +409,9 @@ impl Analyzer {
                 .filter(|old| settings.trace == TraceMode::MaxHold && old.dbm > dbm);
             bins.push(held.copied().unwrap_or(bin));
         }
-        let peak = bins
-            .iter()
-            .copied()
-            .max_by(|a, b| {
-                a.dbm
-                    .unwrap_or(f64::NEG_INFINITY)
-                    .total_cmp(&b.dbm.unwrap_or(f64::NEG_INFINITY))
-            })
-            .ok_or("No FFT bin within the requested span")?;
-        let mut trace = Trace {
-            bins,
-            resolution_hz,
-            peak,
-            markers: [peak; 2],
-            delta_hz: 0.0,
-            delta_db: None,
-        };
-        trace.place_markers(settings.markers_hz);
-        self.trace = Some(trace);
+        self.trace = Some(Trace::from_bins(bins, resolution_hz, settings.markers_hz)?);
         self.video = video;
+        self.evaluate_mask();
         Ok(())
     }
 }

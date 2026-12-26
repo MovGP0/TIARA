@@ -75,6 +75,15 @@ pub fn resistive_sweep_targets(document: &Document) -> Vec<String> {
             {
                 format!("POT {}", part.label)
             }
+            None if part.pins.len() == 2
+                && part.registry.as_ref().is_some_and(|identity| {
+                    identity.linear_model()
+                        == Some(crate::component_registry::LinearModel::Resistor)
+                        && super::registry::numbered_pair(part)
+                }) =>
+            {
+                super::native::reference(part, 'R')
+            }
             None if is_potentiometer(part) && safe_reference(&part.label) => {
                 format!("POT {}", part.label)
             }

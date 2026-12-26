@@ -9,6 +9,7 @@ description = "TIARA five-function virtual bench multimeter"
 
 [dependencies]
 serde.workspace = true
+spicesharp.workspace = true
 tiara-simulation.workspace = true
 
 [dev-dependencies]

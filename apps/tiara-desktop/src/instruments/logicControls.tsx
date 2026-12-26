@@ -6,13 +6,16 @@ import type { Channel, Terminal } from "./types";
 
 export const logicMode = { type: "digital", endSeconds: 1e-6, ideal: true } as const;
 
-export function useLogicProbes(sheet: Snapshot, voltage = false)
+export function useLogicProbes(sheet: Snapshot, voltage = false, clocks = false)
 {
   const nodes = useMemo(() => connections(sheet), [sheet]);
-  const [patch, connect] = useState<(Terminal | undefined)[]>(() => Array(16).fill(undefined));
+  const [patch, connect] = useState<(Terminal | undefined)[]>(() => Array(clocks ? 18 : 16).fill(undefined));
   const unit = useUnit();
-  const leads: (Terminal | undefined)[] = unit ? unit.part.pins.map(({ name }, index) =>
-    unit.connected[index] ? { type: "pin", value: { part: unit.part.id, name } } : undefined) : patch;
+  const leads = [...patch];
+  unit?.part.pins.forEach(({ name }, index) =>
+  {
+    leads[index] = unit.connected[index] ? { type: "pin", value: { part: unit.part.id, name } } : undefined;
+  });
   const channels: Channel[] = [];
   leads.forEach((terminal, i) =>
   {
@@ -25,15 +28,16 @@ export function useLogicProbes(sheet: Snapshot, voltage = false)
   });
   function input(index: number, targets?: { terminal: Terminal; name: string }[])
   {
-    if (unit) { return <span className="vi-port">D{index} · {leads[index] ? "Connected" : "Open"}</span>; }
+    const label = index < 16 ? "D" + index : "C" + (index - 16);
+    if (unit && index < unit.part.pins.length) { return <span className="vi-port">{label} · {leads[index] ? "Connected" : "Open"}</span>; }
     const choices = targets ?? [...nodes.values()].filter(node => node.terminal.type !== "ground")
       .map(node => ({ terminal: node.terminal, name: node.label }));
     const current = JSON.stringify(leads[index]) ?? "";
-    return <label>D{index} {targets ? "output" : "probe"}
+    return <label>{label} {targets ? "output" : "probe"}
       <select value={current} onChange={event =>
       {
         const terminal = choices.find(item => JSON.stringify(item.terminal) === event.target.value)?.terminal;
-        connect(leads.map((prior, i) => i === index ? terminal : prior));
+        connect(patch.map((prior, i) => i === index ? terminal : prior));
       }}>
         <option value="">Disconnected</option>
         {current && !choices.some(item => JSON.stringify(item.terminal) === current) &&

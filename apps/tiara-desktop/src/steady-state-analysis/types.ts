@@ -6,6 +6,7 @@ export interface SteadyStateDraft
   integrationMethod: "trapezoidal" | "gear";
   integrationOrder: number;
   method: "transient" | "finiteDifferenceJacobian" | "broydenUpdateJacobian";
+  options?: OptionsDraft;
 }
 export interface OptionsDraft { values: [string, string, string, string, string, string, string] }
 export interface SteadyStateInfo

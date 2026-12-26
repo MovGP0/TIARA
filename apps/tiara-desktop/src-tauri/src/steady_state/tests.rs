@@ -196,6 +196,30 @@ fn options_commit_percentages_and_partial_writes_survive_child_and_parent_cancel
 }
 
 #[test]
+fn steady_state_iteration_limit_follows_the_accepted_options_into_repeat() {
+    let mut state = SteadyStateState::default();
+    let session = open(&mut state).session;
+    state
+        .handle(SteadyStateAction::OpenOptions {
+            session: session.clone(),
+            main: valid(),
+        })
+        .unwrap();
+    state
+        .handle(SteadyStateAction::AcceptOptions {
+            session: session.clone(),
+            options: OptionsDraft {
+                values: ["0", "0", "0", "0", "0", "0", "7"].map(str::to_owned),
+            },
+        })
+        .unwrap();
+    let accepted = accept(&mut state, &session, valid()).request.unwrap();
+    let encoded = serde_json::to_value(accepted).unwrap();
+    let decoded: SteadyStateDraft = serde_json::from_value(encoded).unwrap();
+    assert_eq!(decoded.request().unwrap().iteration_limit, 7);
+}
+
+#[test]
 fn options_require_an_integer_and_keep_earlier_floats_on_integer_failure() {
     let mut model = options::Model::new(options::Values::default());
     let mut values = options::Values::default();
@@ -269,7 +293,7 @@ fn real_edits_apply_prefixes_before_checking_the_numeric_limit() {
 }
 
 #[test]
-fn steady_state_methods_check_ranges_before_reporting_the_missing_engine() {
+fn steady_state_methods_check_ranges_before_selecting_the_engine() {
     let main = valid();
     for (method, name) in [
         (Method::Transient, "Steady State Transient"),
@@ -295,6 +319,13 @@ fn steady_state_methods_check_ranges_before_reporting_the_missing_engine() {
         assert!((state.shared.searching - 0.002).abs() < 1e-12);
         assert!((state.shared.checking - 0.005).abs() < 1e-12);
         assert!((state.shared.accuracy - 0.005).abs() < 1e-12);
+        if method == Method::Transient {
+            let settings = accepted.request().unwrap();
+            assert!((settings.accuracy - 0.005).abs() < 1e-12);
+            assert!((settings.search_until - 0.002).abs() < 1e-12);
+            assert!((settings.check_until - 0.005).abs() < 1e-12);
+            continue;
+        }
         let why = accepted.request().unwrap_err();
         assert!(why.starts_with(name) && why.contains("unavailable"));
         assert!(!why.contains(".TRAN"));

@@ -24,6 +24,7 @@
   .results-window .result-print-summary { display: grid; gap: 4pt; margin-bottom: 10pt; overflow-wrap: anywhere; break-after: avoid; }
   .result-print-summary strong { font-size: 15pt; white-space: pre-wrap; }
   .result-print-legend { display: flex; flex-wrap: wrap; gap: 4pt 12pt; font-weight: 600; }
+  .result-print-legend:empty { display: none; }
   .result-print-legend span::before { content: ""; display: inline-block; vertical-align: middle; width: 13pt; margin-right: 4pt; border-bottom: 2pt solid; }
   .results-window[open] :is(.results-window-body, .results-window-content, .run-results, .phasor-figure, .result-curve-stack section)
   {

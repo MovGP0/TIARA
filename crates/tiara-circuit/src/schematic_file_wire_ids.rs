@@ -8,6 +8,58 @@ use super::{
 };
 use crate::schematic_document::WireIdentifier;
 
+// The document IDs used by the stock writer are compacted when a file is
+// reopened. A new component can therefore reuse a surviving component's ID.
+// Only change the fixed-length identity in a newly added TIARA record.
+fn stock_digits(record: &NativeRecord) -> Option<Range<usize>> {
+    if record.tag == GROUND_RECORD_TAG
+        || !(FIRST_COMPONENT_TAG..FIRST_ANALYSIS_TAG).contains(&record.tag)
+        || !matches!(
+            record.version,
+            super::stock::LEGACY_VERSION | super::stock::VERSION
+        )
+    {
+        return None;
+    }
+    let (_, body) = component_label(record.version, &record.data)?;
+    let field = string_field(&record.data, body + 6)?;
+    let identity = &record.data[field.start + 1..field.end - 1];
+    let digits = identity.strip_prefix(b"T_TIARA_")?;
+    (digits.len() == 16 && digits.iter().all(u8::is_ascii_hexdigit))
+        .then_some(field.end - 17..field.end - 1)
+}
+
+pub(super) fn restore_stock_id(original: &NativeRecord, upgraded: &mut NativeRecord) {
+    if let (Some(source), Some(target)) = (stock_digits(original), stock_digits(upgraded)) {
+        upgraded.data[target].copy_from_slice(&original.data[source]);
+    }
+}
+
+pub(super) fn reserve_stock_ids(records: &mut [NativeRecord], existing: usize) {
+    if records.len() == existing {
+        return;
+    }
+    let mut used = BTreeSet::new();
+    let mut next = 1_u64;
+    for (index, record) in records.iter_mut().enumerate() {
+        let Some(range) = stock_digits(record) else {
+            continue;
+        };
+        let digits = &mut record.data[range];
+        if used.insert(digits.to_ascii_uppercase()) || index < existing {
+            continue;
+        }
+        loop {
+            let id = format!("{next:016X}");
+            next += 1;
+            if used.insert(id.as_bytes().to_vec()) {
+                digits.copy_from_slice(id.as_bytes());
+                break;
+            }
+        }
+    }
+}
+
 // FUN_017c0c80 reads the counted strings after the geometry, connections and
 // reference. The internal identity precedes the visible label since 0x16.
 fn first_string_offset(record: &NativeRecord) -> Option<usize> {

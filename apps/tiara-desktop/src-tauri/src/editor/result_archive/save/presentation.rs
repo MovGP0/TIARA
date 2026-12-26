@@ -6,7 +6,7 @@ use tiara_core::diagram_persistence::tdr::{
 use crate::result_axis::{AxisFont, AxisNumberFormat, AxisPresentation, AxisScale};
 use crate::result_presentation::{CurvePresentation, PenStyle};
 
-use super::super::legacy_text;
+use super::super::{legacy_text, project_font};
 
 pub(super) struct StagedAxis<'a> {
     edit: AxisEdit<'a>,
@@ -24,20 +24,27 @@ impl StagedAxis<'_> {
     }
 }
 
+pub(super) fn caption_edit<'a>(
+    native: &ChartAxis<'_>,
+    previous: &str,
+    title: &'a str,
+) -> (Option<&'a str>, Option<&'static [u8]>) {
+    if previous == title {
+        return (None, None);
+    }
+    let suffix = legacy_text(native.unit_suffix);
+    title.strip_suffix(&suffix).map_or_else(
+        || (Some(title), Some(b"".as_slice())),
+        |caption| (Some(caption), None),
+    )
+}
+
 pub(super) fn axis_edit<'a>(
     native: &ChartAxis<'a>,
     previous: &AxisPresentation,
     accepted: &'a AxisPresentation,
 ) -> Result<StagedAxis<'a>, String> {
-    let (caption, unit_suffix) = if previous.title == accepted.title {
-        (None, None)
-    } else {
-        let suffix = legacy_text(native.unit_suffix);
-        accepted.title.strip_suffix(&suffix).map_or_else(
-            || (Some(accepted.title.as_str()), Some(b"".as_slice())),
-            |caption| (Some(caption), None),
-        )
-    };
+    let (caption, unit_suffix) = caption_edit(native, &previous.title, &accepted.title);
     let range = (changed_number(previous.lower, accepted.lower).is_some()
         || changed_number(previous.upper, accepted.upper).is_some())
     .then_some(AxisRange::new(accepted.lower, accepted.upper));
@@ -108,6 +115,14 @@ impl NativeFont {
         if previous == accepted {
             return Ok(None);
         }
+        Self::edited(native, previous, accepted).map(Some)
+    }
+
+    fn edited(
+        native: ChartFont<'_>,
+        previous: &AxisFont,
+        accepted: &AxisFont,
+    ) -> Result<Self, String> {
         let family = if previous.family == accepted.family {
             native.family.to_vec()
         } else {
@@ -138,12 +153,12 @@ impl NativeFont {
                 style_flags = (style_flags & !(1 << index)) | (u32::from(new) << index);
             }
         }
-        Ok(Some(Self {
+        Ok(Self {
             family,
             color,
             size_points,
             style_flags,
-        }))
+        })
     }
 
     pub(super) fn as_font(&self) -> ChartFont<'_> {
@@ -204,13 +219,29 @@ pub(super) struct ComputedAxis {
 }
 
 impl ComputedAxis {
-    pub(super) fn new(
+    pub(super) fn new(view: AxisPresentation, range: [f64; 2]) -> Result<Self, String> {
+        Self::with_template(view, range, None)
+    }
+
+    // Imported row axes inherit the original record's system colors, legacy
+    // font names and unexposed style flags when splitting or collecting curves.
+    pub(super) fn with_template(
         view: AxisPresentation,
         [minimum, maximum]: [f64; 2],
+        template: Option<&ChartAxis<'_>>,
     ) -> Result<Self, String> {
         let view = view.validated()?;
-        let caption_font = NativeFont::from_view(&view.axis_font)?;
-        let number_font = NativeFont::from_view(&view.number_font)?;
+        let font = |native: Option<ChartFont<'_>>, accepted: &AxisFont| {
+            native.map_or_else(
+                || NativeFont::from_view(accepted),
+                |original| NativeFont::edited(original, &project_font(original), accepted),
+            )
+        };
+        let caption_font = font(template.map(|a| a.formatting.caption_font), &view.axis_font)?;
+        let number_font = font(
+            template.map(|a| a.formatting.number_font),
+            &view.number_font,
+        )?;
         Ok(Self {
             view,
             saved_range: AxisRange::new(minimum, maximum),

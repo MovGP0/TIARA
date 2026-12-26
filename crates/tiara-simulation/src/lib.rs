@@ -11,6 +11,7 @@ pub mod ac_solver;
 pub mod algebra;
 pub mod analysis_request;
 pub mod analysis_result_publishing;
+pub mod curve_formula;
 pub mod dc_solver;
 pub mod dc_sweep;
 pub mod digital_solver;

@@ -82,11 +82,27 @@ fn registry_projection_preserves_visible_order_and_does_not_guess_kinds() {
     let library = ComponentLibrary {
         registry: Registry::holding(vec![
             group("hidden", false, vec![]),
-            group("first", true, vec![entry("id_component_resistor", 9)]),
+            group(
+                "first",
+                true,
+                vec![Entry {
+                    handler: "TResistor".into(),
+                    source: Source::Library("AnaComps.dll".into()),
+                    ..entry("id_component_resistor", 9)
+                }],
+            ),
             group(
                 "second",
                 true,
-                vec![entry("unknown", 9), entry("id_component_resistor", 10)],
+                vec![
+                    entry("unknown", 9),
+                    entry("id_component_resistor", 10),
+                    entry("id_component_resistor", 9),
+                    Entry {
+                        handler: "TResistor".into(),
+                        ..entry("id_component_resistor", 9)
+                    },
+                ],
             ),
         ]),
         catalogue: Catalogue::default(),

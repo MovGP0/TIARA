@@ -338,3 +338,50 @@ fn ipc_rf_matched_carrier_resets_and_disarms_on_rewiring() -> Result<(), String>
     assert!(switch(&client, &open, id, &command).is_err());
     Ok(())
 }
+
+#[test]
+fn ipc_spectrum_normalization_and_marker_controls_inspect_the_stopped_receiver()
+-> Result<(), String> {
+    let (client, start, input, output) = fixture(true)?;
+    let mut source = input;
+    source["number"] = json!(2);
+    let settings = Spectrum {
+        tracking: true,
+        start_hz: 1e6,
+        ..Spectrum::default()
+    };
+    let added = spectrum(&client, &start, &json!([output, source]), settings)?;
+    let id = &added["added"];
+    let command = |state: &Value, control: Value| {
+        client.send(
+            &json!({"type":"spectrum","target":target(state),"instance":id,"control":control}),
+        )
+    };
+    let tracked = capture(&client, &added, id)?;
+    let stored = command(&tracked, json!("storeReference"))?;
+    let relative = command(&stored, json!({"normalize":true}))?;
+    let panel = &relative["status"]["devices"][0]["spectrum"];
+    assert_eq!(panel["normalized"], true);
+    assert_eq!(panel["hasReference"], true);
+    assert_eq!(panel["mode"], "stop");
+    level(&panel["trace"]["markers"][0]["dbm"], 0.0, 1e-10)?;
+    let second = command(&relative, json!({"selectPair":2}))?;
+    let changed = command(
+        &second,
+        json!({"limits":{"threshold":-60.0,"excursionDb":3.0,"nDb":-6.0}}),
+    )?;
+    let panel = &changed["status"]["devices"][0]["spectrum"];
+    assert_eq!(panel["pair"], 2);
+    assert_eq!(panel["limits"]["nDb"], -6.0);
+    assert!(panel["bandwidth"].is_null());
+    assert!(
+        command(&changed, json!({"search":"right"})).is_err_and(|e| e.contains("No peak found"))
+    );
+    let raw = command(&changed, json!({"normalize":false}))?;
+    assert_eq!(
+        raw["status"]["devices"][0]["spectrum"]["trace"],
+        tracked["status"]["devices"][0]["spectrum"]["trace"]
+    );
+    assert!(raw["status"]["lastPs"].is_null());
+    Ok(())
+}

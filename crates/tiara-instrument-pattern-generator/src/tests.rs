@@ -5,8 +5,10 @@ use tiara_circuit::{
 };
 use tiara_simulation::digital_solver::{
     Wired,
-    timing::{Delay, Signal, TimedGate, simulate},
+    timing::{Delay, Signal, TimedGate, Transition, simulate},
 };
+
+mod protocols;
 
 fn map() -> [Option<u32>; 16] {
     let mut nets = [None; 16];

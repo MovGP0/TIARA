@@ -11,7 +11,7 @@ use tiara_circuit::{
     schematic_document::{Document, WireKind},
     spice_netlist::Netlist,
 };
-use tiara_instrument_pattern_generator::Settings;
+use tiara_instrument_pattern_generator::{Settings, Trigger};
 use tiara_simulation::{
     digital_solver::timing,
     instrument::{MAX_BATCH_FRAMES, MAX_BATCH_READINGS, Port},
@@ -105,28 +105,30 @@ impl Circuit {
 pub(super) struct Pattern {
     pub(super) settings: Box<Settings>,
     running: bool,
+    events: Vec<f64>,
     #[serde(skip)]
-    nets: Nets,
+    nets: [Option<u32>; 18],
 }
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub enum Control {
     Settings(Box<Settings>),
+    Trigger { source: Trigger, seconds: f64 },
     Run,
     Stop,
     Reset,
 }
 
 impl Device {
-    fn logic_nets(&self) -> Result<Nets, String> {
-        let mut nets = [None; 16];
+    fn logic_nets<const N: usize>(&self) -> Result<[Option<u32>; N], String> {
+        let mut nets = [None; N];
         for lead in &self.probes {
-            let channel = lead.channel().channel;
-            let (1..=16, Port::Digital(net)) = (channel, lead.port()) else {
-                return Err("Use logic channels 1 through 16".into());
+            let channel = usize::from(lead.channel().channel);
+            let (true, Port::Digital(net)) = ((1..=N).contains(&channel), lead.port()) else {
+                return Err(format!("Use logic channels 1 through {N}"));
             };
-            nets[usize::from(channel - 1)] = Some(*net);
+            nets[channel - 1] = Some(*net);
         }
         Ok(nets)
     }
@@ -147,6 +149,7 @@ impl Device {
         self.pattern = Some(Box::new(Pattern {
             settings,
             running: false,
+            events: Vec::new(),
             nets,
         }));
         Ok(())
@@ -157,8 +160,8 @@ impl Pattern {
     fn outputs(&self) -> impl Iterator<Item = u32> + '_ {
         self.nets
             .iter()
-            .zip(&self.settings.lanes)
-            .filter_map(|(net, lane)| net.filter(|_| lane.enabled))
+            .enumerate()
+            .filter_map(|(index, net)| net.filter(|_| self.settings.drives(index)))
     }
 }
 
@@ -175,7 +178,22 @@ impl Editor {
             .get(&id)
             .and_then(|d| d.pattern.clone())
             .ok_or("Unknown pattern generator")?;
+        if !matches!(control, Control::Trigger { .. }) {
+            pattern.events.clear();
+        }
         match control {
+            Control::Trigger { source, seconds } => {
+                if !pattern.running {
+                    return Err("Arm the pattern generator before triggering".into());
+                }
+                if pattern.events.len() >= 4096 {
+                    return Err("Rearm after 4096 simulated burst events".into());
+                }
+                pattern
+                    .settings
+                    .check_event(source, pattern.events.last().copied(), seconds)?;
+                pattern.events.push(seconds);
+            }
             Control::Settings(settings) => {
                 settings.validate()?;
                 pattern.settings = settings;
@@ -322,7 +340,11 @@ impl Job {
             if self.owner.strong_count() == 0 {
                 return Err("Digital acquisition cancelled".into());
             }
-            for (net, edges) in pattern.settings.waveforms(pattern.nets, self.end_seconds)? {
+            for (net, edges) in
+                pattern
+                    .settings
+                    .scheduled(pattern.nets, self.end_seconds, &pattern.events)?
+            {
                 remaining = remaining
                     .checked_sub(edges.len())
                     .ok_or("Too many pattern edges")?;

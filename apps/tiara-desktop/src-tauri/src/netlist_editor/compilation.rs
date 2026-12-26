@@ -207,6 +207,44 @@ mod tests {
     }
 
     #[test]
+    fn bad_continued_noise_reference_replaces_success_with_a_navigable_diagnostic() {
+        let mut state = NetlistEditorState::default();
+        let source = "Edited 😀\r\nV1 a 0 5\nR1 a 0 1k\r.noise V(a, ; Ω\r\n+ 0) V1\n.end";
+        let initial = open(&mut state, source);
+        let ok = change(&mut state, &initial, compile(&initial))
+            .unwrap()
+            .unwrap();
+        assert!(ok.compilation.as_ref().unwrap().success);
+        let text = source.replace("+ 0)", "+ stale)");
+        let edit = change(
+            &mut state,
+            &ok,
+            Command::Text {
+                text: text.clone(),
+                selection: None,
+            },
+        )
+        .unwrap()
+        .unwrap();
+        let failed = change(&mut state, &edit, compile(&edit)).unwrap().unwrap();
+        let diagnostic = failed.compilation.unwrap();
+        assert!(!diagnostic.success);
+        assert!(
+            diagnostic.message.starts_with("Line 5"),
+            "{}",
+            diagnostic.message
+        );
+        let selected = failed.selection;
+        assert_eq!(&text[selected.start..selected.end], "stale");
+        assert_eq!(
+            text[..selected.start].encode_utf16().count(),
+            source[..source.find("0)").unwrap()].encode_utf16().count()
+        );
+        assert_eq!(failed.text, text);
+        assert!(failed.modified && failed.can_undo);
+    }
+
+    #[test]
     fn mixed_newline_diagnostic_selects_only_bad_token_even_in_read_only_source() {
         let mut state = NetlistEditorState::default();
         let text = "Test \u{1f600}\r\n* \u{3a9}\nR1 a 0\r+ 1e3k2\n.end";

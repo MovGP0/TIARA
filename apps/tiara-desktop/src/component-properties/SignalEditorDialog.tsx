@@ -1,7 +1,12 @@
-import { useEffect, useState } from "react";
-import { openPwlSignal, previewComponentSignal, savePwlSignal } from "../bridge";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { chooseAxisFont, openPwlSignal, previewComponentSignal, savePwlSignal } from "../bridge";
+import { fontStyle } from "../analysis-results/axes";
+import type { AxisFont } from "../analysis-results/axes";
 import { Dialog } from "../shared/Dialog";
+import { ObjectMenu } from "../shared/ObjectMenu";
+import type { ObjectMenuPosition } from "../shared/ObjectMenu";
 import type { GeneratorPreview, GeneratorSignal, GeneratorSignalKind } from "../types";
+import { SignalFontDialog } from "./SignalFontDialog";
 import { WavSignalFields } from "./WavSignalFields";
 import "./signal-editor.css";
 
@@ -47,11 +52,28 @@ export function SignalEditorDialog({ session, bias, initial, unit, helpAvailable
   const [fileBusy, setFileBusy] = useState(false);
   const [fileError, setFileError] = useState("");
   const [confirmNew, setConfirmNew] = useState(false);
+  const source = useRef<HTMLTextAreaElement>(null);
+  const [menu, setMenu] = useState<ObjectMenuPosition>();
+  const [sourceFont, setSourceFont] = useState<AxisFont>({
+    family: "Consolas", sizePoints: 10, bold: false, italic: false, underline: false, strikeout: false, color: null
+  });
+  const [fontBusy, setFontBusy] = useState(false);
+  const [fontError, setFontError] = useState("");
+  const restoreSourceFocus = useRef(false);
   const draft = drafts[kind] ?? defaultSignals[kind];
   const pwl = drafts.piecewiseLinear ?? defaultSignals.piecewiseLinear;
   const pwlChanged = pwl.values[0] !== pwlFile.text || pwl.values[1] !== pwlFile.repeat;
   const current = result?.draft === draft ? result : undefined;
   const preview = current && "preview" in current ? current.preview : undefined;
+
+  useLayoutEffect(() =>
+  {
+    if (restoreSourceFocus.current && !fontBusy && !fontError)
+    {
+      restoreSourceFocus.current = false;
+      source.current?.focus();
+    }
+  }, [fontBusy, fontError]);
 
   useEffect(() =>
   {
@@ -116,12 +138,29 @@ export function SignalEditorDialog({ session, bias, initial, unit, helpAvailable
     else { newPwl(); }
   }
 
-  return <Dialog title="Signal Editor" className="signal-editor" busy={fileBusy} submitDisabled={!preview || confirmNew}
+  // FUN_01127440 edits presentation only. In particular, keep the same
+  // waveform draft so the preview and file checkpoints remain current.
+  async function setFont()
+  {
+    const editor = source.current;
+    if (!editor || fileBusy || confirmNew || restoreSourceFocus.current) { return; }
+    restoreSourceFocus.current = true;
+    setFontBusy(true);
+    try
+    {
+      const selected = await chooseAxisFont(sourceFont, getComputedStyle(editor).getPropertyValue("--text").trim());
+      if (selected) { setSourceFont(selected); }
+    }
+    catch (why) { setFontError(String(why)); }
+    finally { setFontBusy(false); }
+  }
+
+  return <><Dialog title="Signal Editor" className="signal-editor" busy={fileBusy || fontBusy} submitDisabled={!preview || confirmNew}
     error={(["piecewiseLinear", "wav"].includes(kind) && fileError) || (current && "error" in current ? current.error : "")}
     onCancel={() => { if (confirmNew) { setConfirmNew(false); } else { onCancel(); } }} onSubmit={() => onAccept(draft)}
     helpAvailable={helpAvailable} onHelp={onHelp} initialFocus="select" onKeyDown={(event) =>
     {
-      if (kind !== "piecewiseLinear" || fileBusy || confirmNew || !(event.ctrlKey || event.metaKey)) { return; }
+      if (kind !== "piecewiseLinear" || fileBusy || fontBusy || confirmNew || !(event.ctrlKey || event.metaKey)) { return; }
       const key = event.key.toLowerCase();
       if (key === "n") { requestNew(); }
       if (key === "o") { void loadPwl(); }
@@ -146,6 +185,7 @@ export function SignalEditorDialog({ session, bias, initial, unit, helpAvailable
         <button type="button" disabled={confirmNew} onClick={() => { void loadPwl(); }}>Open…</button>
         <button type="button" disabled={confirmNew || (!!pwlFile.name && !pwlChanged)} onClick={() => { void savePwl(false); }}>Save</button>
         <button type="button" disabled={confirmNew} onClick={() => { void savePwl(true); }}>Save As…</button>
+        <button type="button" disabled={confirmNew} onClick={() => { void setFont(); }}>Set Font…</button>
         <span>{pwlFile.name}</span>
       </div>
       {confirmNew && <div className="pwl-file-actions" role="group" aria-label="Unsaved PWL text">
@@ -155,9 +195,18 @@ export function SignalEditorDialog({ session, bias, initial, unit, helpAvailable
         <button type="button" onClick={() => setConfirmNew(false)}>Keep editing</button>
       </div>}
       <label>PWL text
-        <textarea value={pwl.values[0]} rows={8} wrap="off" spellCheck={false} disabled={confirmNew}
+        <textarea ref={source} value={pwl.values[0]} rows={8} wrap="off" spellCheck={false} disabled={confirmNew}
+          style={{ ...fontStyle(sourceFont), fontFamily: `${sourceFont.family}, monospace`, color: sourceFont.color ?? undefined }}
+          onContextMenu={(event) =>
+          {
+            event.preventDefault();
+            const rect = event.currentTarget.getBoundingClientRect();
+            setMenu({ source: event.currentTarget, x: event.clientX || rect.left + 12, y: event.clientY || rect.top + 12 });
+          }}
           onChange={(event) => setPwl(event.target.value, pwl.values[1])} />
       </label>
+      {menu && <ObjectMenu position={menu} label="PWL text" onClose={() => setMenu(undefined)}
+        actions={[{ label: "Set Font…", run: () => { void setFont(); } }]} />}
       <label className="pwl-repeat">
         <input type="checkbox" checked={Number(pwl.values[1]) > 0} disabled={confirmNew}
           onChange={(event) => setPwl(pwl.values[0], event.target.checked ? "1" : "0")} />
@@ -173,7 +222,12 @@ export function SignalEditorDialog({ session, bias, initial, unit, helpAvailable
           }} />
         </label>)}
     </div>}
-  </Dialog>;
+  </Dialog>
+  {fontError && <SignalFontDialog initial={sourceFont} reason={fontError} onClose={(font) =>
+  {
+    if (font) { setSourceFont(font); }
+    setFontError("");
+  }} />}</>;
 }
 
 function NoiseFields({ signal, unit, onChange }: { signal: GeneratorSignal; unit: "V" | "A"; onChange: (signal: GeneratorSignal) => void })

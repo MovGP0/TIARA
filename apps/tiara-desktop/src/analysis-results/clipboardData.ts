@@ -40,7 +40,7 @@ export function editableCurves(entries: ClipboardPlot[]): ComparisonCurve[]
 }
 
 // Quote spreadsheet formulas in labels without changing numeric samples.
-function label(value: string)
+export function label(value: string)
 {
   const cell = value.replace(/[\t\r\n\0]/g, " ");
   return /^\s*[=+\-@]/.test(cell) ? "'" + cell : cell;

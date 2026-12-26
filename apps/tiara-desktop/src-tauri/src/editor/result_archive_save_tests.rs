@@ -18,6 +18,9 @@ use tiara_simulation::noise::{NoiseDiagram, NoiseSettings};
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 
+#[path = "result_archive_layout_tests.rs"]
+mod layout;
+
 #[test]
 fn digital_timing_opens_the_saved_time_with_default_checkbox_and_help() -> TestResult {
     let mut editor = Editor::default();

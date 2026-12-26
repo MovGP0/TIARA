@@ -1,5 +1,14 @@
 use super::{EditorState, LibraryState, with_library, with_workspace};
 use crate::editor::instrument_ipc::{Action, ReadJob, Reply};
+use tiara_instrument_multimeter::characteristics::{Curve, Request, trace};
+
+/// This isolated fixture never drives or mutates a schematic terminal.
+#[tauri::command]
+pub async fn multimeter_characteristics(request: Request) -> Result<Vec<Curve>, String> {
+    tauri::async_runtime::spawn_blocking(move || trace(&request))
+        .await
+        .map_err(|why| why.to_string())?
+}
 
 #[tauri::command]
 pub async fn instrument_action(

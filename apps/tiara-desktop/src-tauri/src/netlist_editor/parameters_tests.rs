@@ -73,6 +73,35 @@ fn edited_source_accepts_only_first_change_preserves_settings_and_undo() {
 }
 
 #[test]
+fn inserting_a_maximum_step_preserves_the_adjacent_selected_comment_and_undo() {
+    let mut state = NetlistEditorState::default();
+    let text = "RC 😀\nV1 in 0 1\nR1 in 0 1k\r\n.TRAN 1u 20u; Ω step\n+ UIC\n.end";
+    let initial = open(&mut state, text);
+    let start = text.find(';').unwrap();
+    let end = start + "; Ω step".len();
+    let begin = serde_json::from_value(json!({
+        "type":"beginParameters", "source":{"text":text, "generation":initial.generation,
+            "selection":{"start":start, "end":end}}
+    }))
+    .unwrap();
+    let opened = change(&mut state, &initial, begin).unwrap().unwrap();
+    let mut reply = submission(&opened);
+    reply["action"]["values"][22] = json!("100n");
+    let result = finish(&mut state, reply).unwrap().unwrap();
+    assert_eq!(result.text, text.replace("20u;", "20u 0 1e-7;"));
+    assert_eq!(
+        &result.text[result.selection.start..result.selection.end],
+        "; Ω step"
+    );
+    let restored = change(&mut state, &result, NetlistEditorCommand::Undo)
+        .unwrap()
+        .unwrap();
+    assert_eq!(restored.text, text);
+    assert_eq!(restored.selection.start..restored.selection.end, start..end);
+    assert!(!restored.modified && !restored.can_undo);
+}
+
+#[test]
 fn invalid_or_outdated_submissions_cannot_release_or_write_a_different_session() {
     let mut state = NetlistEditorState::default();
     let info = open(&mut state, "test\n.tran 1u 1m UIC\n.end\n");

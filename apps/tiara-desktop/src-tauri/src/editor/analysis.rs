@@ -34,6 +34,7 @@ use super::{
 
 mod curve_groups;
 mod frequency;
+mod steady;
 pub use frequency::FrequencyRequest;
 mod output_voltages;
 mod parameter_steps;
@@ -164,6 +165,7 @@ impl<T> From<Result<T, String>> for NativeSetupStatus<T> {
 #[derive(Debug)]
 enum Plan {
     Frequency(Box<FrequencyRequest>),
+    Steady(Box<steady::Run>),
     Single(Analysis),
     Transient {
         analysis: Analysis,
@@ -365,6 +367,7 @@ impl Editor {
                 AnalysisRequest::AcNodal { .. }
                     | AnalysisRequest::AcPhasor
                     | AnalysisRequest::Frequency { .. }
+                    | AnalysisRequest::SteadyState { .. }
                     | AnalysisRequest::AcTimeFunction { .. }
             ) || (self.native_file
                 && matches!(
@@ -489,6 +492,9 @@ impl Editor {
                 AnalysisRequest::Transient { .. } | AnalysisRequest::SteadyState { .. }
             ),
         )?;
+        if let AnalysisRequest::SteadyState { settings } = request {
+            return self.prepare_steady_state(settings);
+        }
         if let AnalysisRequest::Frequency { settings } = request {
             return self.prepare_frequency(settings);
         }
@@ -511,7 +517,6 @@ impl Editor {
                 &request,
                 AnalysisRequest::OperatingPoint
                     | AnalysisRequest::DcTransfer { .. }
-                    | AnalysisRequest::SteadyState { .. }
                     | AnalysisRequest::Transient { .. }
                     | AnalysisRequest::Noise { .. }
                     | AnalysisRequest::AcNodal { .. }
@@ -601,13 +606,11 @@ impl Editor {
                 ),
                 "Noise Analysis",
             ),
-            AnalysisRequest::SteadyState { settings } => {
-                (Plan::Single(settings.request()?), "Steady State Analysis")
-            }
             AnalysisRequest::Temperature { settings } => {
                 (Plan::Single(settings.request()?), "Temperature Analysis")
             }
             AnalysisRequest::Repeat
+            | AnalysisRequest::SteadyState { .. }
             | AnalysisRequest::AcPhasor
             | AnalysisRequest::Frequency { .. }
             | AnalysisRequest::AcTimeFunction { .. } => {
@@ -983,6 +986,12 @@ impl Editor {
                 settings: settings.clone(),
             });
         }
+        if let Plan::Steady(run) = &prepared.plan {
+            self.analysis_repeat_scope = Some(self.sheet.scope_path());
+            self.remember_analysis_request(AnalysisRequest::SteadyState {
+                settings: run.draft.clone(),
+            });
+        }
         if let Plan::Frequency(settings) = &prepared.plan {
             self.analysis_repeat_scope = Some(self.sheet.scope_path());
             self.remember_analysis_request(AnalysisRequest::Frequency {
@@ -1222,9 +1231,9 @@ impl PreparedAnalysis {
             summary,
             domain: match &self.plan {
                 Plan::Single(Analysis::OperatingPoint) => "point",
-                Plan::Transient { .. } | Plan::Single(Analysis::TransientConfigured { .. }) => {
-                    "time"
-                }
+                Plan::Transient { .. }
+                | Plan::Steady(_)
+                | Plan::Single(Analysis::TransientConfigured { .. }) => "time",
                 Plan::Ac(..) | Plan::AcNodal { .. } | Plan::AcPhasor { .. } => "frequency",
                 _ => "sweep",
             },
@@ -1282,6 +1291,7 @@ impl PreparedAnalysis {
         match &self.plan {
             Plan::Dc(_, outputs) => curve_groups::families(outputs, columns.len() - 1),
             Plan::Transient { outputs, .. } => curve_groups::transient(outputs, &columns[1..]),
+            Plan::Steady(run) => curve_groups::transient(&run.outputs, &columns[1..]),
             Plan::Ac(..) => self
                 .native_transfer
                 .as_ref()
@@ -1298,6 +1308,9 @@ impl PreparedAnalysis {
         table: &mut Table,
         external: bool,
     ) -> Result<Option<SpeakerAudio>, String> {
+        if let Plan::Steady(run) = &self.plan {
+            output_voltages::measure(table, &run.outputs, output_voltages::Traces::KeepNodes)?;
+        }
         if let Plan::Transient { outputs, .. } = &self.plan {
             output_voltages::measure(table, outputs, output_voltages::Traces::KeepNodes)?;
         }
@@ -1406,6 +1419,7 @@ impl PreparedAnalysis {
                 request.run(deck, |netlist| fallback(netlist, reason))
             }
             Plan::DcCommand(request) => request.run(deck, &mut solve),
+            Plan::Steady(run) => run.solver.solve(),
             Plan::Noise(..) | Plan::Frequency(..) => {
                 Err("Collect Noise Analysis with the multi-page execution path.".into())
             }

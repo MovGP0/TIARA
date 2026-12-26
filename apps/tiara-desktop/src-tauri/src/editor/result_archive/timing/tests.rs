@@ -1,0 +1,89 @@
+use super::{PulseLevel, TimingResult, encode, project_pages, timing};
+
+#[cfg(feature = "ipc-tests")]
+impl crate::Workspace {
+    pub(crate) fn digital_archive_fixture() -> Result<Self, String> {
+        let mut workspace = Self::default();
+        let editor = workspace.active_mut();
+        *editor = crate::editor::digital::tests::fixture_editor();
+        editor
+            .open(&std::path::Path::new(env!("TIARA_TEST_FIXTURES")).join("digital/adder.tsc"))?;
+        Ok(workspace)
+    }
+}
+
+fn timing_result() -> TimingResult {
+    let edge = |at_ps, level| timing::Transition { at_ps, level };
+    TimingResult {
+        end_ps: 100,
+        nets: [
+            (2, vec![edge(0, PulseLevel::High), edge(3, PulseLevel::Low)]),
+            (
+                9,
+                vec![
+                    edge(0, PulseLevel::DontCare),
+                    edge(42, PulseLevel::HighImpedance),
+                    edge(42, PulseLevel::High),
+                ],
+            ),
+        ]
+        .into(),
+        lanes: vec![
+            timing::Lane {
+                name: "Data".into(),
+                net: 9,
+            },
+            timing::Lane {
+                name: "Clock".into(),
+                net: 2,
+            },
+        ],
+        inputs: std::collections::BTreeMap::new(),
+        next_ps: None,
+    }
+}
+
+#[test]
+fn digital_timing_binds_by_net_in_probe_order_and_keeps_simultaneous_events()
+-> Result<(), Box<dyn std::error::Error>> {
+    let pages = project_pages(None, encode(&timing_result())?)?;
+    let plot = &pages[0]
+        .archive
+        .as_ref()
+        .ok_or("Missing timing chart")?
+        .plots[0];
+    let lanes = plot.digital.as_ref().ok_or("Missing timing lanes")?;
+    assert_eq!(lanes.len(), 2);
+    for (lane, name, expected) in [
+        (
+            &lanes[0],
+            "Data",
+            &[(0.0, "X"), (42e-12, "Z"), (42e-12, "1")][..],
+        ),
+        (&lanes[1], "Clock", &[(0.0, "1"), (3e-12, "0")][..]),
+    ] {
+        assert_eq!(lane.name, name);
+        assert_eq!(lane.events.len(), expected.len());
+        for (event, &(time, state)) in lane.events.iter().zip(expected) {
+            assert_eq!(event.time.to_bits(), f64::to_bits(time));
+            assert_eq!(event.value, state);
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn digital_timing_refuses_a_lane_without_a_stream() {
+    let mut result = timing_result();
+    let assert_missing = |result: &TimingResult| {
+        assert!(encode(result).is_err_and(|error| {
+            error.kind() == std::io::ErrorKind::InvalidInput
+                && error.to_string().contains("'Data'")
+                && error.to_string().contains("net 9")
+        }));
+    };
+    result.nets.remove(&9);
+    assert_missing(&result);
+    result.nets.insert(9, Vec::new());
+    assert_missing(&result);
+}

@@ -44,6 +44,57 @@ pub struct Identity {
     pub designator: String,
 }
 
+/// Stock analogue parts whose electrical interpretation is independent
+/// of the localized caption and the user's reference designator.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum LinearModel {
+    Ground,
+    Resistor,
+    Capacitor,
+    Inductor,
+}
+
+impl LinearModel {
+    pub(crate) const fn initial_value(self) -> &'static str {
+        match self {
+            Self::Ground => "",
+            Self::Resistor => "1k",
+            Self::Capacitor => "100n",
+            Self::Inductor => "1m",
+        }
+    }
+}
+
+impl Identity {
+    /// Require the registry handler, stock code and actual drawing together.
+    /// A library can reuse another provider's numeric device identifiers.
+    #[must_use]
+    pub fn linear_model(&self) -> Option<LinearModel> {
+        use crate::device_catalogue::Symbol;
+        if !self
+            .library
+            .rsplit(['/', '\\'])
+            .next()?
+            .eq_ignore_ascii_case("AnaComps.dll")
+            || !match &self.symbol {
+                Symbol::Default(symbol) => symbol == &self.code.to_string(),
+                Symbol::Component(code) => i32::from(*code) == self.code,
+                _ => false,
+            }
+        {
+            return None;
+        }
+        let (handler, model) = match (self.id.as_str(), self.code) {
+            ("id_component_ground", 2) => ("TGnd", LinearModel::Ground),
+            ("id_component_resistor", 9) => ("TResistor", LinearModel::Resistor),
+            ("id_component_capacitor", 10) => ("TCapacitor", LinearModel::Capacitor),
+            ("id_component_inductor", 11) => ("TInductor", LinearModel::Inductor),
+            _ => return None,
+        };
+        self.handler.eq_ignore_ascii_case(handler).then_some(model)
+    }
+}
+
 /// What the registry is called in the installation.
 pub const REGISTRY_FILE: &str = "compregy.tcr";
 

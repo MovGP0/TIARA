@@ -3,9 +3,9 @@
 //! The Rust standard library supplies file paths, recent-file ordering, and
 //! owned state. Text editing, grouped undo, search, clipboard payloads, help,
 //! and diagnostic navigation compose the existing `netlist_viewer` core.
-//! Analysis publication composes `AnalysisResultManager`; solver, compiler,
-//! printer, symbolic-engine, and application-window work stays behind typed
-//! ports because those services are owned by the TINA host.
+//! Compilation uses the shared editable netlist compiler on the captured
+//! text. Generation and source revision checks prevent stale requests from
+//! binding to a different draft. Analysis publication uses `AnalysisResultManager`.
 
 use std::path::{Path, PathBuf};
 

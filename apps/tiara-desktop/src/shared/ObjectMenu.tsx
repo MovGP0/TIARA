@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef } from "react";
 
 export interface ObjectMenuPosition
 {
-  source: SVGElement;
+  source: SVGElement | HTMLElement;
   x: number;
   y: number;
 }

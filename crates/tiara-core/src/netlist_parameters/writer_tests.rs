@@ -1,6 +1,7 @@
 use super::{SimulationParameterSnapshot, commit_parameter_update};
 use crate::{
     analysis_parameter_file::settings::SETTINGS,
+    netlist_editor::{EditorCompileKind, NetlistEditorDocument, compile_request},
     netlist_viewer::{NetlistDocument, SelectionMode},
 };
 
@@ -60,6 +61,83 @@ fn scalar_slots_replace_only_one_live_value_and_undo_restores_the_original_selec
         assert_eq!(doc.text, text);
         assert_eq!(doc.selection, mark..mark + 3);
         assert!(!doc.modified && !doc.undo());
+    }
+}
+
+#[test]
+fn all_parameter_insertions_keep_an_adjacent_unicode_comment_and_recompile() {
+    for (slot, value, assignment) in [
+        (0, -20., "TNOM=-20"),
+        (1, 2e-10, "ABSTOL=2e-10"),
+        (3, 2e-6, "VNTOL=2e-6"),
+        (4, 0.005, "RELTOL=0.005"),
+        (6, 0.002, "PIVREL=0.002"),
+        (7, 2e-14, "PIVTOL=2e-14"),
+        (10, 99., "ITL1=99"),
+        (11, 33., "ITL2=33"),
+        (15, 12., "ITL4=12"),
+        (21, 1e-13, "CHGTOL=1e-13"),
+        (22, 2e-9, "0 2e-9"),
+        (5, 1e-15, "GMIN=1e-15"),
+        (19, 9., "TRTOL=9"),
+    ] {
+        let card = if slot == 22 {
+            ".TrAn 1n 1u"
+        } else {
+            ".OpTions TEMP=35"
+        };
+        let comment = "; Ω 😀 original comment";
+        let suffix = if slot == 22 { "\r\n+ SKIPBP" } else { "" };
+        let text = format!("Title Ω\r\nV1 in 0 5\nR1 in 0 1k\r{card}{comment}{suffix}\r\n.end");
+        let mut owner = NetlistEditorDocument::default();
+        assert!(owner.show_netlist(&text));
+        let start = text.find(comment).unwrap();
+        let selected = start..start + comment.len();
+        owner
+            .editor
+            .set_selection(selected.clone(), SelectionMode::Column);
+        let before = compile_request(&owner, EditorCompileKind::Compile);
+        before.compile(&owner).unwrap();
+        assert!(apply(&mut owner.editor, slot, value).unwrap().is_some());
+        assert!(!before.is_current(&owner));
+        assert_eq!(
+            owner.editor.text,
+            text.replace(comment, &format!(" {assignment}{comment}"))
+        );
+        assert_eq!(&owner.editor.text[owner.editor.selection.clone()], comment);
+        assert_eq!(owner.editor.selection_mode, SelectionMode::Column);
+        let compiled = compile_request(&owner, EditorCompileKind::Compile)
+            .compile(&owner)
+            .unwrap();
+        if slot == 22 {
+            let tran = compiled.analyses.requests.transient.unwrap();
+            assert!(tran.startup_requested);
+            assert_eq!(tran.step_ceiling, Some(value));
+        } else {
+            assert_eq!(
+                compiled.analyses.temperatures.ambient().to_bits(),
+                35_f64.to_bits()
+            );
+        }
+        assert!(owner.editor.undo());
+        assert_eq!(owner.editor.text, text);
+        assert_eq!(owner.editor.selection, selected);
+        assert_eq!(owner.editor.selection_mode, SelectionMode::Column);
+        assert!(!owner.editor.modified && !owner.editor.can_undo());
+    }
+}
+
+#[test]
+fn insertion_at_the_end_of_a_selection_does_not_extend_it_or_move_a_caret() {
+    let text = "Circuit\n.options TEMP=27; keep\n.end";
+    let at = text.find(';').unwrap();
+    for selection in [at..at, text.find("TEMP").unwrap()..at] {
+        let mut document = NetlistDocument::default();
+        document.load(text.to_owned());
+        document.set_selection(selection.clone(), SelectionMode::Normal);
+        apply(&mut document, 5, 1e-15).unwrap();
+        assert_eq!(document.text, text.replace("; keep", " GMIN=1e-15; keep"));
+        assert_eq!(document.selection, selection);
     }
 }
 

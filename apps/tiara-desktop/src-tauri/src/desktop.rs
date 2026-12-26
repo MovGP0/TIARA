@@ -14,6 +14,8 @@ mod altium_export;
 mod analysis_mode;
 #[cfg(all(test, feature = "ipc-tests"))]
 mod batch_simulation_ipc;
+#[cfg(all(test, feature = "ipc-tests"))]
+mod digital_archive_ipc;
 mod gerber;
 mod graphics;
 mod ibis;
@@ -30,6 +32,7 @@ mod picture_export;
 mod printer_setup;
 mod proteus;
 mod result_clipboard;
+mod result_export;
 mod schematic_links;
 mod schematic_xml;
 #[cfg(all(test, feature = "ipc-tests"))]
@@ -1812,6 +1815,18 @@ fn probe_nodal_voltage(
 }
 
 #[tauri::command]
+async fn process_result_curves(
+    state: EditorState<'_>,
+    request: crate::editor::post_processor::Request,
+) -> Result<crate::editor::post_processor::Response, String> {
+    let captured = with_editor(&state, |editor| request.capture(editor))?;
+    let prepared = tauri::async_runtime::spawn_blocking(move || captured.calculate())
+        .await
+        .map_err(|why| format!("The Post-processor failed: {why}"))??;
+    with_editor(&state, |editor| prepared.apply(editor))
+}
+
+#[tauri::command]
 pub fn validate_result_print(
     state: EditorState<'_>,
     id: String,
@@ -3284,6 +3299,8 @@ const COMMAND_HANDLER: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = tauri::gener
     analysis_run,
     analysis_result_wav,
     export_result_wav,
+    result_export::export_result,
+    process_result_curves,
     open_noise_analysis,
     accept_noise_analysis,
     cancel_noise_analysis,
@@ -3327,6 +3344,7 @@ const COMMAND_HANDLER: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = tauri::gener
     choose_axis_font,
     interactive::interactive_status,
     instruments::instrument_action,
+    instruments::multimeter_characteristics,
     crate::instrument_preferences::instrument_preferences,
     interactive::interactive_start,
     interactive::interactive_tick,

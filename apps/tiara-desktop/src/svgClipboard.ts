@@ -6,12 +6,12 @@ const paint = [
   "stroke-linecap", "stroke-linejoin", "stroke-opacity", "opacity", "display", "visibility",
   "font-family", "font-size", "font-style", "font-weight", "text-decoration", "white-space",
 ];
-const margin = 10;
 
 /** Render an isolated, self-contained drawing to the native clipboard image frame. */
 export async function svgClipboardImage(
   copy: SVGSVGElement,
   measure: () => Pick<DOMRect, "x" | "y" | "width" | "height">,
+  target: "clipboard" | "picture" = "clipboard",
 ): Promise<Uint8Array>
 {
   const paper = document.createElement("div");
@@ -37,18 +37,23 @@ export async function svgClipboardImage(
   finally { paper.remove(); }
 
   const { x, y, width, height } = bounds;
+  const margin = target === "picture" ? 0 : 10;
   const across = width + 2 * margin, down = height + 2 * margin;
   if (![x, y, across, down].every(Number.isFinite) || across <= 0 || down <= 0)
   {
     throw new Error("The clipboard drawing bounds are invalid.");
   }
-  // Windows records the vector at logical size and expects two bitmap pixels
-  // per SVG unit. Round once, before doubling, even for large or fractional drawings.
-  const scale = Math.min(1, 1024 / Math.max(across, down));
+  // Clipboard clients expect a double-resolution bitmap. File export preserves
+  // the diagram rectangle, without clipboard margins or downsampling.
+  const scale = target === "picture" ? 1 : Math.min(1, 1024 / Math.max(across, down));
   const vectorWidth = Math.max(1, Math.round(across * scale));
   const vectorHeight = Math.max(1, Math.round(down * scale));
-  const pixelWidth = vectorWidth * 2;
-  const pixelHeight = vectorHeight * 2;
+  const pixelWidth = target === "picture" ? vectorWidth : vectorWidth * 2;
+  const pixelHeight = target === "picture" ? vectorHeight : vectorHeight * 2;
+  if (pixelWidth > 16384 || pixelHeight > 16384 || pixelWidth * pixelHeight > 15 * 1024 * 1024)
+  {
+    throw new Error("The diagram is too large to export at its displayed size.");
+  }
   copy.removeAttribute("class");
   copy.setAttribute("viewBox", [x - margin, y - margin, across, down].join(" "));
   copy.setAttribute("width", String(vectorWidth));

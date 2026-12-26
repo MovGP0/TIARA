@@ -36,6 +36,14 @@ test.beforeEach(async ({ page }) =>
         if (request.type === "steadyState")
         {
           const method = (args.request as { settings: SteadyStateDraft }).settings.method;
+          if (method === "transient")
+          {
+            canRepeat = true;
+            result = { id: "steady-trace", title: "Steady State Analysis", domain: "time",
+              engine: "Built-in solver", summary: "1 curve over 3 points",
+              table: { columns: ["time", "V(out)"], rows: [[0, 0], [0.002, 10 * (1 - Math.exp(-20))], [0.005, 10]] } };
+            return result;
+          }
           throw new Error(`Unavailable steady-state method: ${method}`);
         }
         if (request.settings?.main?.points === "1") { throw new Error("Main sweep Number of points must be an integer between 2 and 100000"); }
@@ -285,7 +293,7 @@ test("Steady State retains the chosen method and edits when a solver is unavaila
   await dialog.getByLabel("Final accuracy [%]").fill("0.5");
   await dialog.getByLabel("Gear").check();
   await dialog.getByLabel("Integration order").selectOption("4");
-  for (const [label, method] of [["Transient", "transient"], ["Finite-difference Jacobian", "finiteDifferenceJacobian"], ["Broyden update Jacobian", "broydenUpdateJacobian"]])
+  for (const [label, method] of [["Finite-difference Jacobian", "finiteDifferenceJacobian"], ["Broyden update Jacobian", "broydenUpdateJacobian"]])
   {
     await dialog.getByRole("radio", { name: label, exact: true }).check();
     await dialog.getByRole("button", { name: "OK", exact: true }).click();
@@ -293,6 +301,16 @@ test("Steady State retains the chosen method and edits when a solver is unavaila
     await expect(dialog.getByLabel("Final checking time [s]")).toHaveValue("5m");
     await expect(dialog.getByLabel("Integration order")).toHaveValue("4");
   }
-  await page.keyboard.press("Escape");
+  await dialog.getByRole("radio", { name: "Transient", exact: true }).check();
+  await dialog.getByRole("radio", { name: "Zero initial values" }).check();
+  await dialog.getByRole("button", { name: "OK", exact: true }).click();
   await expect(dialog).toHaveCount(0);
+  await expect(page.getByRole("img", { name: "Analysis curves" })).toBeVisible();
+  await page.getByRole("tab", { name: "Table", exact: true }).click();
+  await expect(page.getByRole("table", { name: "Analysis values" })).toContainText("V(out)");
+  const calls = await page.evaluate(() => (window as unknown as { __calls: unknown[] }).__calls);
+  expect(calls).toContainEqual({ command: "analysis_run", args: { request: { type: "steadyState", settings: {
+    values: ["0", "2m", "5m", "0.5"], method: "transient", transientControl: "zeroInitialValues",
+    drawExcitation: false, integrationMethod: "gear", integrationOrder: 4,
+  } } } });
 });

@@ -22,6 +22,8 @@ mod schematic_file_operating_point_tests;
 mod schematic_file_passive_tests;
 #[path = "schematic_file_picture_tests.rs"]
 mod schematic_file_picture_tests;
+#[path = "schematic_file_precision_tests.rs"]
+mod schematic_file_precision_tests;
 #[path = "schematic_file_source_tests.rs"]
 mod schematic_file_source_tests;
 #[path = "schematic_file_text_tests.rs"]
@@ -334,7 +336,8 @@ fn a_fine_native_wire_is_retained_until_an_unrepresentable_movement_is_requested
     let mut sheet = Sheet::holding(decode(&source).unwrap());
     assert_eq!(super::encode(sheet.document()).unwrap(), source);
     sheet.select(sheet.document().wires()[0].id, false);
-    sheet.move_selection(1, 0);
+    // Raw 1 shifted one cell left becomes -7, which projects to 0 rather than -1.
+    sheet.move_selection(-1, 0);
     assert!(matches!(
         super::validate_write(&sheet),
         Err(Error::NativeWriteUnsupported)
@@ -1535,7 +1538,7 @@ fn a_native_value_edit_keeps_subgrid_positions_reserved_fields_and_unknown_orien
     assert_eq!(&changed.data[..13], &body[..13]);
     assert_eq!(decode(&encoded).unwrap().parts()[0].value, "12k");
     sheet.select(id, false);
-    sheet.move_selection(1, 0);
+    sheet.move_selection(-5, 0); // 33 - 40 projects to 0, not -1.
     assert!(matches!(
         super::validate_write(&sheet),
         Err(Error::NativeWriteUnsupported)

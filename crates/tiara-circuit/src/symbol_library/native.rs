@@ -75,7 +75,7 @@ fn horizontal(kind: &str, body: Vec<Figure>, names: [&str; 2]) -> SymbolDrawing 
     )
 }
 
-fn source(generator: bool) -> SymbolDrawing {
+fn source(kind: &str) -> SymbolDrawing {
     let mut body = vec![
         line(0, 0, 10, 0),
         circle(20, 0, 10),
@@ -84,7 +84,14 @@ fn source(generator: bool) -> SymbolDrawing {
         line(2, -5, 6, -5),
         line(34, -5, 38, -5),
     ];
-    if generator {
+    if kind == "VS" {
+        body.extend([
+            line(14, -2, 26, -2),
+            line(14, 2, 16, 2),
+            line(19, 2, 21, 2),
+            line(24, 2, 26, 2),
+        ]);
+    } else {
         body.push(path(&[
             (13, 0),
             (15, -3),
@@ -95,15 +102,13 @@ fn source(generator: bool) -> SymbolDrawing {
             (25, 3),
             (27, 0),
         ]));
-    } else {
-        body.extend([
-            line(14, -2, 26, -2),
-            line(14, 2, 16, 2),
-            line(19, 2, 21, 2),
-            line(24, 2, 26, 2),
-        ]);
+        if kind == "IG" {
+            // Class 0x0210 drives current from + to -. Its two contacts
+            // span five grid squares, as in meters/divider.tsc.
+            body.extend([line(12, 14, 28, 14), path(&[(23, 11), (28, 14), (23, 17)])]);
+        }
     }
-    horizontal(if generator { "VG" } else { "VS" }, body, ["+", "-"])
+    horizontal(kind, body, ["+", "-"])
 }
 
 // Native class 0x020e drives from pin 1 to pin 2.
@@ -166,8 +171,9 @@ pub fn native_fallback(tag: u16) -> Option<&'static SymbolDrawing> {
         horizontal("L", body, ["1", "2"])
     });
     static CURRENT: LazyLock<SymbolDrawing> = LazyLock::new(current_source);
-    static DC: LazyLock<SymbolDrawing> = LazyLock::new(|| source(false));
-    static GENERATOR: LazyLock<SymbolDrawing> = LazyLock::new(|| source(true));
+    static DC: LazyLock<SymbolDrawing> = LazyLock::new(|| source("VS"));
+    static GENERATOR: LazyLock<SymbolDrawing> = LazyLock::new(|| source("VG"));
+    static CURRENT_GENERATOR: LazyLock<SymbolDrawing> = LazyLock::new(|| source("IG"));
     static GROUND: LazyLock<SymbolDrawing> = LazyLock::new(|| {
         drawing(
             "GND",
@@ -210,6 +216,7 @@ pub fn native_fallback(tag: u16) -> Option<&'static SymbolDrawing> {
         "C" => &CAPACITOR,
         "L" => &INDUCTOR,
         "VG" => &GENERATOR,
+        "IG" => &CURRENT_GENERATOR,
         "VS" => &DC,
         "IS" => &CURRENT,
         "GND" => &GROUND,

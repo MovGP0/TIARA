@@ -1,4 +1,5 @@
 import type { View } from "./types";
+import { activeOutput } from "./digitalTypes";
 
 type Sample = Extract<View, { state: "live" }>;
 type Row = [number, string, number, number, number | string, string];
@@ -104,7 +105,7 @@ export class Recording
     const sweep = d.network?.trace?.points ?? d.spectrum?.trace?.bins;
     if (sweep)
     {
-      const signature = JSON.stringify(sweep);
+      const signature = JSON.stringify([d.spectrum?.normalized, sweep]);
       if (this.lastTrace !== signature)
       {
         this.lastTrace = signature;
@@ -112,7 +113,7 @@ export class Recording
         {
           if ("dbm" in pt)
           {
-            if (pt.dbm !== null) { add(pt.dbm, "dBm", 1, pt.frequencyHz, "Hz"); }
+            if (pt.dbm !== null) { add(pt.dbm, d.spectrum?.normalized ? "dB" : "dBm", 1, pt.frequencyHz, "Hz"); }
           }
           else
           {
@@ -146,10 +147,20 @@ export class Recording
     if (d.rf?.enabled && d.rf.frequencyHz != null) { add(d.rf.frequencyHz, "set_Hz"); add(d.rf.settings.levelDbm, "set_dBm"); }
     if (d.pattern?.running)
     {
-      d.pattern.settings.lanes.forEach((lane, i) =>
+      const settings = d.pattern.settings;
+      for (let i = 0; i < 18; i++)
       {
-        if (lane.enabled) { this.add("pattern", this.batch, i, lane.bits, lane.kind); }
-      });
+        if (!activeOutput(settings, i)) { continue; }
+        const protocol = settings.protocol?.kind ?? "lanes";
+        if (protocol !== "lanes")
+        {
+          this.add("pattern", this.batch, i, settings.clockHz, protocol + "_Hz");
+          this.add("pattern", this.batch, i, settings.memory?.count ?? 2, protocol + "_bytes");
+          continue;
+        }
+        const lane = settings.lanes[i];
+        this.add("pattern", this.batch, i, lane.kind === "data" ? lane.bits : settings.length, lane.kind);
+      }
     }
     if (before !== this.sequence) { this.batch++; }
     return before !== this.sequence;

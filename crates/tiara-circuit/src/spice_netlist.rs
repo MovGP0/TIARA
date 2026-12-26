@@ -52,6 +52,8 @@ pub use probes::{Probe, ProbeKind, schematic_probes};
 #[path = "spice_netlist_catalogue.rs"]
 mod catalogue;
 pub use catalogue::CatalogueBindings;
+#[path = "spice_netlist_registry.rs"]
+mod registry;
 #[path = "spice_netlist_resistive.rs"]
 mod resistive;
 pub use resistive::{is_potentiometer, potentiometer_legs, resistive_sweep_targets};
@@ -235,6 +237,15 @@ pub struct Netlist {
 }
 
 impl Netlist {
+    fn refused(title: &str, asking: Option<Analysis>, error: String) -> Self {
+        Self {
+            title: title.to_owned(),
+            wanting: vec![error],
+            asking,
+            ..Self::default()
+        }
+    }
+
     /// The whole netlist as text, ready to be written or handed on.
     #[must_use]
     pub fn to_text(&self) -> String {
@@ -425,14 +436,7 @@ fn compile(
 ) -> Netlist {
     let bindings = match bindings_for_case(document, case) {
         Ok(values) => values,
-        Err(error) => {
-            return Netlist {
-                title: title.to_owned(),
-                wanting: vec![error],
-                asking: analysis,
-                ..Netlist::default()
-            };
-        }
+        Err(error) => return Netlist::refused(title, analysis, error),
     };
     let nets = netlist::nets(document);
     let numbers = number_the_nodes(document, &nets);
@@ -510,7 +514,15 @@ fn compile(
             }
             continue;
         }
-        append_draft_part(part, &nets, &numbers, &mut lines, &mut wanting, &bindings);
+        append_draft_part(
+            part,
+            &nets,
+            &numbers,
+            &mut lines,
+            &mut wanting,
+            &bindings,
+            &mut names,
+        );
     }
     // Keep source current ordinals stable for sheet instruments.
     lines.extend(instances);
@@ -570,6 +582,11 @@ fn draft_references(document: &Document) -> BTreeSet<String> {
             !part.hidden
                 && part.catalogue.is_none()
                 && !document.is_jumper(part)
+                && part
+                    .registry
+                    .as_ref()
+                    .and_then(crate::component_registry::Identity::linear_model)
+                    .is_none()
                 && document.native_component_class(part.id).is_none()
         })
         .map(|part| part.label.to_ascii_uppercase())
@@ -620,10 +637,15 @@ fn append_draft_part(
     lines: &mut Vec<String>,
     wanting: &mut Vec<String>,
     bindings: &crate::global_parameters::Bindings,
+    names: &mut BTreeSet<String>,
 ) {
     let name = &part.label;
-    if part.registry.is_some() {
-        wanting.push(format!("{name} is a registry component; its simulation and terminal mapping are not supported yet"));
+    if let Some(identity) = &part.registry {
+        match registry::card(part, identity, nets, numbers, bindings, names) {
+            Ok(Some(line)) => lines.push(line),
+            Ok(None) => {}
+            Err(reason) => wanting.push(format!("{name}: {reason}")),
+        }
         return;
     }
     if is_ground(&part.kind) || name.is_empty() {
@@ -1680,6 +1702,7 @@ fn number_the_nodes(document: &Document, nets: &[Net]) -> BTreeMap<u32, String> 
         .filter(|part| {
             !part.hidden
                 && (crate::library_symbol::power_ground(part)
+                    || registry::ground(part)
                     || (part.catalogue.is_none()
                         && part.registry.is_none()
                         && document

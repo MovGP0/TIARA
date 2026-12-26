@@ -122,6 +122,52 @@ impl Evaluation {
 }
 
 impl BipolarModel {
+    /// Intrinsic collector and base currents in amperes at signed Vbe and Vce.
+    /// Voltages exclude any series resistance. Currents enter the device.
+    ///
+    /// # Errors
+    /// Rejects invalid model parameters and nonfinite responses.
+    pub fn junction_currents(&self, vbe: f64, vce: f64) -> Result<[f64; 2], Error> {
+        if !self.valid() || !vbe.is_finite() || !vce.is_finite() {
+            return Err(Error::InvalidValue("bipolar model or bias".into()));
+        }
+        let sign = self.sign();
+        let point = self.evaluate([sign * vbe, sign * (vbe - vce)], 1.)?;
+        Ok(point.rows.map(|terminal| terminal.current))
+    }
+
+    /// Invert the intrinsic base-current equation for signed Vbe at fixed Vce.
+    /// The two transport junctions must have a common emission factor.
+    ///
+    /// # Errors
+    /// Rejects invalid parameters, extra base currents from leakage or shunts,
+    /// unequal emission factors and bias points without a finite solution.
+    pub fn intrinsic_base_voltage(&self, ib: f64, vce: f64) -> Result<f64, Error> {
+        if !self.valid()
+            || self.junction_shunt != 0.
+            || self.emitter_leakage != 0.
+            || self.collector_leakage != 0.
+            || self.forward_emission.to_bits() != self.reverse_emission.to_bits()
+            || !ib.is_finite()
+            || !vce.is_finite()
+        {
+            return Err(Error::InvalidValue("bipolar base-current inversion".into()));
+        }
+        // In normalized polarity let x = exp(Vbe / s) - 1 and z = -Vce / s.
+        // Ib / IS = x / BF + (x exp(z) + expm1(z)) / BR.
+        let sign = self.sign();
+        let scale = self.forward_emission * crate::thermal::voltage(self.kelvin);
+        let z = -sign * vce / scale;
+        let numerator = sign * ib / self.saturation_current - z.exp_m1() / self.reverse_beta;
+        let denominator = self.forward_beta.recip() + z.exp() / self.reverse_beta;
+        let voltage = sign * scale * (numerator / denominator).ln_1p();
+        if voltage.is_finite() {
+            Ok(voltage)
+        } else {
+            Err(Error::NonFinite)
+        }
+    }
+
     #[must_use]
     pub fn valid(&self) -> bool {
         let vt = crate::thermal::voltage(self.kelvin);

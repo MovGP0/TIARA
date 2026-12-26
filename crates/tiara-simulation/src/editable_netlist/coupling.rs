@@ -1,7 +1,16 @@
 //! Resolve magnetic declarations only after all branch names are known.
-use super::{BTreeMap, BTreeSet, Diagnostic, Program, Record, Token, number, problem};
+use super::{BTreeMap, BTreeSet, Diagnostic, Name, Program, Range, Record, Token, number, problem};
 use spicesharp::Couplings;
 use tiara_format_spice::coupling;
+
+/// Original case, physical ranges and winding order before normalization.
+#[derive(Debug)]
+pub struct CouplingCard {
+    pub reference: Name,
+    pub windings: Vec<Name>,
+    pub coefficient: Range<usize>,
+    pub bytes: Range<usize>,
+}
 
 impl Program {
     pub(super) fn requires_binding(&self) -> bool {
@@ -83,13 +92,13 @@ pub(super) fn bind(
     records: &[Record<'_>],
     windings: &[super::passive::Winding],
     lines: &mut Vec<String>,
-) -> Result<Couplings, Diagnostic> {
+) -> Result<(Couplings, Vec<CouplingCard>), Diagnostic> {
     let mut cards = records
         .iter()
         .filter(|r| r.head.text.starts_with(['K', 'k']))
         .peekable();
     let Some(first) = cards.peek().copied() else {
-        return Ok(Couplings::default());
+        return Ok((Couplings::default(), Vec::new()));
     };
     let names = windings
         .iter()
@@ -103,6 +112,7 @@ pub(super) fn bind(
     let mut pairs = Vec::new();
     let mut seen = BTreeSet::new();
     let mut locations = BTreeMap::new();
+    let mut authored = Vec::new();
     for r in cards {
         let card = coupling::parse(r).map_err(problem)?;
         let name = r.head.text;
@@ -115,6 +125,7 @@ pub(super) fn bind(
             ));
         }
         let mut group = Vec::new();
+        let mut references = Vec::new();
         for token in card.windings {
             let &winding = names
                 .get(&token.text.to_ascii_uppercase())
@@ -130,6 +141,7 @@ pub(super) fn bind(
                 ));
             }
             group.push(coil);
+            references.push(Name::read(&token)?);
         }
         let start = pairs.len();
         for (i, &(a, ma)) in group.iter().enumerate() {
@@ -141,8 +153,14 @@ pub(super) fn bind(
             }
         }
         normalized(lines, &mut reserved, &group, &pairs[start..]);
+        authored.push(CouplingCard {
+            reference: Name::read(&r.head)?,
+            windings: references,
+            coefficient: card.coefficient.bytes,
+            bytes: r.bytes(),
+        });
     }
-    Couplings::new(coils, pairs).map_err(|why| {
+    let bound = Couplings::new(coils, pairs).map_err(|why| {
         let at = match &why {
             spicesharp::Error::InvalidValue(name) | spicesharp::Error::NonPassiveCoupling(name) => {
                 locations.get(name.as_str()).copied()
@@ -150,5 +168,6 @@ pub(super) fn bind(
             _ => None,
         };
         Diagnostic::at(at.unwrap_or(&first.head), why.to_string())
-    })
+    })?;
+    Ok((bound, authored))
 }

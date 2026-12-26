@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import type { SweepRequest } from "../src/instruments/characteristics";
 import { emptySnapshot } from "../src/types";
 import { emptyAnalysis } from "../src/analysis";
 import type { Action, BenchMeter, Channel, Status } from "../src/instruments/types";
@@ -96,13 +97,14 @@ async function open(page: Page)
     const documents = ["RC", "Other"].map(name => ({ name, id: name, modified: false }));
     const quickMeters = [{ id: 2, device: "ammeter", positive: null, reference: null, branch: "AM2", error: null }];
     const sheet = { ...empty, documentId: "RC", interactiveOwner: "RC:[]", parts, quickMeters, documents };
-    const ports = window as unknown as { instrument: (a: unknown) => unknown; preferences: (a: unknown) => unknown };
+    const ports = window as unknown as { characteristics: (r: unknown) => unknown; instrument: (a: unknown) => unknown; preferences: (a: unknown) => unknown };
     Object.assign(window, { isTauri: true, __TAURI_INTERNALS__: { invoke: (command: string, args: Record<string, unknown> = {}) =>
     {
       switch (command)
       {
         case "instrument_preferences": return ports.preferences(args.action);
         case "instrument_action": return ports.instrument(args.action);
+        case "multimeter_characteristics": return ports.characteristics(args.request);
         case "analysis_status": return analysis;
         case "library_snapshot": return { installed: true, totalModels: 0, categories: [], groups: [] };
         case "interactive_status": return { owner: sheet.interactiveOwner, epoch: "1", mode: "dc", running: false, busy: false, analysis };
@@ -205,4 +207,69 @@ test("series current, AC and resistance bindings, restored mode and owner change
   await page.getByRole("tab", { name: "Other" }).press("Enter");
   await expect(panel(1)).toHaveCount(0);
   await expect.poll(() => calls.at(-1)?.type).toBe("stop");
+});
+
+test("trace diode and transistor families with signed port bias, temperature overlays and a cursor", async ({ page }) =>
+{
+  const requests: SweepRequest[] = [];
+  await page.exposeFunction("characteristics", (r: SweepRequest) =>
+  {
+    requests.push(r);
+    return r.temperaturesC.flatMap(temperatureC => (r.biases.length ? r.biases : [null]).map(bias => ({
+      temperatureC, bias, samples: Array.from({ length: r.points }, (_, index) =>
+      {
+        const voltage = r.startV + (r.stopV - r.startV) * index / (r.points - 1);
+        return [voltage, (bias ?? voltage * 0.001) * (1 + temperatureC / 100)];
+      }),
+    })));
+  });
+  const { panel, button } = await open(page);
+  const meter = panel(1);
+  await button("Device characteristics").click();
+  await button("Trace curves").click();
+  const plot = meter.getByRole("region", { name: "Measured characteristic curves" });
+  await expect(plot.getByRole("row")).toHaveCount(4);
+  expect(requests[0]).toMatchObject({ device: "diode", mode: "diode", temperaturesC: [0, 27, 60], biases: [], saturationA: 1e-14 });
+  const cursor = plot.getByRole("slider");
+  const before = await cursor.getAttribute("aria-valuetext");
+  await cursor.press("ArrowRight");
+  await expect(cursor).not.toHaveAttribute("aria-valuetext", before!);
+  await plot.getByLabel("Log |I|").check();
+  await button("NPN").click();
+  await expect(plot).toHaveCount(0);
+  await meter.locator("summary").filter({hasText:"Model and resolution"}).click();
+  await meter.getByLabel("Gain exponent XTB").fill("1.5");
+  await meter.getByLabel("Early VAF (V)").fill("100");
+  await button("Trace curves").click();
+  await expect(plot).toBeVisible();
+  expect(requests[1]).toMatchObject({ device: "npn", mode: "output", biases: [1e-5, 2e-5, 3e-5], earlyV: 100, betaExponent: 1.5 });
+  await button("IB 20 µA").click();
+  await expect(button("IB 20 µA")).toHaveAttribute("aria-pressed", "true");
+  const download = page.waitForEvent("download");
+  await button("Export curves CSV").click();
+  expect((await download).suggestedFilename()).toBe("npn-output.csv");
+  await button("PNP").click();
+  await button("Trace curves").click();
+  await expect(plot).toBeVisible();
+  expect(requests[2]).toMatchObject({ device: "pnp", mode: "output", stopV: -5, biases: [-1e-5,-2e-5,-3e-5] });
+  await meter.getByLabel("Characteristic", { exact: true }).selectOption("input");
+  await button("Trace curves").click();
+  await expect(plot).toBeVisible();
+  expect(requests[3]).toMatchObject({ mode: "input", biases: [-5], stopV: -0.78 });
+  await meter.getByLabel("Characteristic", { exact: true }).selectOption("transfer");
+  await meter.getByLabel("Junction temperatures").fill("27, 200");
+  await button("Trace curves").click();
+  await expect(meter.getByRole("alert")).toContainText("150");
+  expect(requests).toHaveLength(4);
+  await meter.getByLabel("Junction temperatures").fill("27, 50");
+  await button("Trace curves").click();
+  await expect(plot).toBeVisible();
+  await button("← Meter").click();
+  await button("+ Meter").click();
+  await button("Device characteristics", 2).click();
+  await expect(panel(2).getByRole("region", { name: "Measured characteristic curves" })).toHaveCount(0);
+  await button("Device characteristics").click();
+  await expect(plot).toBeVisible();
+  await page.setViewportSize({ width: 390, height: 760 });
+  expect(await meter.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
 });

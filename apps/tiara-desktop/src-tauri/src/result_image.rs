@@ -53,13 +53,26 @@ impl<'a> ResultImage<'a> {
     }
 
     pub fn decode_frame(frame: &'a [u8], allow_bitmap_only: bool) -> Result<Self, String> {
+        Self::read(frame, allow_bitmap_only, 2048)
+    }
+
+    #[cfg(feature = "desktop")]
+    pub fn decode_picture(frame: &'a [u8]) -> Result<Self, String> {
+        // A stack of plots can be taller than a clipboard thumbnail.
+        Self::read(frame, true, 16_384)
+    }
+
+    fn read(frame: &'a [u8], allow_bitmap_only: bool, limit: u32) -> Result<Self, String> {
         let Some((header, body)) = frame.split_first_chunk::<8>() else {
             return Err("The diagram image has no dimensions.".into());
         };
         let &[w0, w1, w2, w3, h0, h1, h2, h3] = header;
         let width = u32::from_le_bytes([w0, w1, w2, w3]);
         let height = u32::from_le_bytes([h0, h1, h2, h3]);
-        if !(1..=2048).contains(&width) || !(1..=2048).contains(&height) {
+        if !(1..=limit).contains(&width)
+            || !(1..=limit).contains(&height)
+            || width * height > 15 * 1024 * 1024
+        {
             return Err("The diagram image dimensions are out of range.".into());
         }
         let length = usize::try_from(width * height * 4).map_err(|error| error.to_string())?;

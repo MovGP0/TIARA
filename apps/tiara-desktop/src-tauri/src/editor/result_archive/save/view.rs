@@ -66,17 +66,36 @@ impl Editor {
         curve: usize,
         visible: bool,
     ) -> Result<(), String> {
-        let id = self
+        self.stage_archive_curves(page_id, plot, &[curve], visible)
+    }
+
+    pub(in crate::editor) fn stage_archive_curves(
+        &mut self,
+        page_id: &str,
+        plot: usize,
+        curves: &[usize],
+        visible: bool,
+    ) -> Result<(), String> {
+        let panel = self
             .archive_page(page_id)?
             .plots
             .get(plot)
-            .and_then(|p| p.native_curve(curve))
-            .ok_or("The selected trace no longer exists.")?;
+            .ok_or("The selected diagram no longer exists.")?;
+        let ids = curves
+            .iter()
+            .map(|&curve| {
+                panel
+                    .native_curve(curve)
+                    .ok_or("The selected trace no longer exists.")
+            })
+            .collect::<Result<Vec<_>, _>>()?;
         self.stage_archive_view_change(page_id, |view, _| {
-            if visible {
-                view.hidden.remove(&id);
-            } else {
-                view.hidden.insert(id);
+            for &id in &ids {
+                if visible {
+                    view.hidden.remove(&id);
+                } else {
+                    view.hidden.insert(id);
+                }
             }
         })
     }

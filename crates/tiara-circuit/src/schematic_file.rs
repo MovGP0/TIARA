@@ -51,6 +51,8 @@ pub(crate) mod passives;
 mod pictures;
 #[path = "schematic_file_potentiometer.rs"]
 pub(crate) mod potentiometer;
+#[path = "schematic_file_precision.rs"]
+mod precision;
 #[path = "schematic_file_properties.rs"]
 mod properties;
 #[path = "schematic_file_sources.rs"]
@@ -1214,13 +1216,18 @@ fn selection_templates(
     for record in source {
         if record.tag == WIRE_RECORD_TAG {
             let points = wire_points(&record.data)?;
-            for (segment, points) in points.windows(2).enumerate() {
-                if points[0] == points[1] {
+            let mut verified = false;
+            for (segment, edge) in points.windows(2).enumerate() {
+                if edge[0] == edge[1] {
                     continue;
                 }
                 let id = document.native_id(index);
                 index += 1;
                 if ids.is_none_or(|ids| ids.contains(&id)) {
+                    if !verified {
+                        precision::require_visible_edges(&record, &points)?;
+                        verified = true;
+                    }
                     records.push((id, isolate_wire_segment(&record, segment)?));
                 }
             }
@@ -1303,7 +1310,7 @@ pub(crate) fn place_clipboard_component(
     part: &mut Part,
 ) -> Result<NativeRecord, Error> {
     let mut record = template.clone();
-    part.at = shift_clipboard_point(&mut record.data, 0, part.at)?;
+    part.at = shift_native_point(&mut record.data, 0, part.at)?;
     Ok(record)
 }
 
@@ -1315,8 +1322,8 @@ pub(crate) fn place_clipboard_wire(
     if read_u16(&record.data, 8) != Some(2) {
         return Err(Error::NativeWriteUnsupported);
     }
-    wire.from = shift_clipboard_point(&mut record.data, 10, wire.from)?;
-    wire.to = shift_clipboard_point(&mut record.data, 14, wire.to)?;
+    wire.from = shift_native_point(&mut record.data, 10, wire.from)?;
+    wire.to = shift_native_point(&mut record.data, 14, wire.to)?;
     record.data.copy_within(10..18, 0);
     validate_wire_state(wire)?;
     Ok(record)
@@ -1339,7 +1346,7 @@ pub(crate) fn place_clipboard_note(
 
 // Shift the stored eighth-grid coordinates, retaining the fractional part
 // even when crossing zero changes the editor's truncated grid projection.
-fn shift_clipboard_point(data: &mut [u8], at: usize, target: Point) -> Result<Point, Error> {
+fn shift_native_point(data: &mut [u8], at: usize, target: Point) -> Result<Point, Error> {
     let prior = native_point(data, at).ok_or(Error::NativeWriteUnsupported)?;
     for (offset, start, end) in [(at, prior.x, target.x), (at + 2, prior.y, target.y)] {
         let raw = read_i16(data, offset).ok_or(Error::NativeWriteUnsupported)?;
@@ -1445,6 +1452,7 @@ fn append_new_records(
     encoded_ids: &mut Vec<u32>,
     new_records: &mut Vec<usize>,
 ) -> Result<(), Error> {
+    let first_new_component = encoded.len();
     for part in document
         .parts()
         .iter()
@@ -1472,6 +1480,7 @@ fn append_new_records(
         encoded.push(record);
         encoded_ids.push(part.id.number());
     }
+    wire_ids::reserve_stock_ids(encoded, first_new_component);
     let first_new_wire = encoded.len();
     let mut previous_group = None;
     for wire in document
@@ -1582,7 +1591,13 @@ fn encode_preserved_component(
         return if unchanged && !changed_signal && !changed_startup {
             Ok(record.clone())
         } else {
-            encode_new_component(part, document)
+            // The upgraded body owns the pose. Preserve the native anchor,
+            // reserved fields and caption orientation in the outer header.
+            let mut upgraded = encode_new_component(part, document)?;
+            wire_ids::restore_stock_id(record, &mut upgraded);
+            upgraded.data[..9].copy_from_slice(&record.data[..9]);
+            precision::move_point(&mut upgraded.data, 0, part.at)?;
+            Ok(upgraded)
         };
     }
     let mut changed = if unchanged {
@@ -1692,6 +1707,10 @@ fn encode_original_wire_record(
                 .and_then(|(_, wire)| wire.identifier.as_ref()),
         )?;
         encoded.push(record);
+    } else if !wire_template_on_grid(record)?
+        && let Some(moved) = precision::rigid_wire(record, &points, &current)?
+    {
+        encoded.push(moved);
     } else {
         let first = encoded.len();
         let mut previous_group = None;
@@ -1735,19 +1754,7 @@ fn encode_component_from_template(
     let original =
         decode_component(record.tag, record.version, &data).ok_or(Error::NativeWriteUnsupported)?;
     if part.at != original.at {
-        // The current document stores whole grid cells. Do not snap a finer
-        // original position as a side effect of accepting a movement command.
-        if [read_i16(&data, 0), read_i16(&data, 2)]
-            .into_iter()
-            .any(|coordinate| {
-                coordinate.is_none_or(|coordinate| {
-                    i32::from(coordinate) % NATIVE_UNITS_PER_GRID_SQUARE != 0
-                })
-            })
-        {
-            return Err(Error::NativeWriteUnsupported);
-        }
-        write_native_point(&mut data, 0, part.at)?;
+        precision::move_point(&mut data, 0, part.at)?;
     }
     if record.tag == GROUND_RECORD_TAG {
         validate_ground_state(part)?;
@@ -1933,16 +1940,10 @@ fn encode_wire_from_template(record: &NativeRecord, wire: &Wire) -> Result<Nativ
         .checked_add(count.checked_mul(4).ok_or(Error::NativeWriteUnsupported)?)
         .filter(|at| *at <= record.data.len())
         .ok_or(Error::NativeWriteUnsupported)?;
-    if record.data[10..tail_at]
-        .as_chunks::<2>()
-        .0
-        .iter()
-        .any(|bytes| {
-            let coordinate = i16::from_le_bytes([bytes[0], bytes[1]]);
-            i32::from(coordinate) % NATIVE_UNITS_PER_GRID_SQUARE != 0
-        })
-    {
-        return Err(Error::NativeWriteUnsupported);
+    if !wire_template_on_grid(record)? {
+        let points = wire_points(&record.data)?;
+        return precision::rigid_wire(record, &points, &[(0, wire)])?
+            .ok_or(Error::NativeWriteUnsupported);
     }
     let mut encoded = encode_wire_data(wire)?;
     encoded.extend_from_slice(&record.data[tail_at..]);

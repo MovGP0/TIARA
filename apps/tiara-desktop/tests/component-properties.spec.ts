@@ -50,7 +50,7 @@ async function start(page: Page, mode = "single")
         : { kind: "ChargedCapacitor", label: "C1", value: "1u" });
       storageStartup = { enabled: true, value: legacy ? "0.005" : "6" };
     }
-    if (["generator", "current-generator", "wav-playback"].includes(mode))
+    if (["generator", "current-generator", "wav-playback", "manual-font"].includes(mode))
     {
       state.format = "tsc";
       Object.assign(state.parts[0], { kind: mode === "current-generator" ? "IG" : "VG", label: "Drive", value: "0" });
@@ -128,6 +128,12 @@ async function start(page: Page, mode = "single")
       {
         if ((args.rows as PulseRow[]).at(-1)?.time === "0") { throw new Error("Row 3: enter a later time."); }
         return calls.filter((call) => call.command === command).length === 2 ? null : "new.psg";
+      }
+      if (command === "choose_axis_font")
+      {
+        if (mode === "manual-font") { throw new Error("System font picker unavailable."); }
+        if (calls.filter(call => call.command === command).length > 1) { return null; }
+        return { family: "Courier New", sizePoints: 15, bold: true, italic: true, underline: true, strikeout: true, color: "#bca041" };
       }
       if (command === "open_pwl_signal") { return { name: "generator.pwl", text: "0 0\n1m 2\n2m 0\n" }; }
       if (command === "save_pwl_signal") { return args.saveAs ? "new-waveform.pwl" : "generator.pwl"; }
@@ -636,6 +642,89 @@ test("the Signal Editor previews every waveform and stages edits until Propertie
   expect(await calls(page)).toContainEqual({ command: "apply_component_properties", args: {
     session: "owned-session", label: "Drive", value: "0.5", generatorSignal: { kind: "cosine", values: ["2.5", "50", "0"] }
   } });
+});
+
+test("Signal Editor Set Font seeds from the PWL source and cancellation preserves the accepted presentation", async ({ page }) =>
+{
+  await start(page, "generator");
+  await page.getByRole("button", { name: "Edit component properties" }).click();
+  const properties = page.getByRole("dialog", { name: "Properties of VG", exact: true });
+  await properties.getByRole("button", { name: "Edit signal" }).click();
+  const editor = page.getByRole("dialog", { name: "Signal Editor", exact: true });
+  await editor.getByRole("combobox", { name: "Waveform" }).selectOption("piecewiseLinear");
+  const text = editor.getByRole("textbox", { name: "PWL text" });
+  await editor.getByRole("button", { name: "Open…" }).click();
+  const source = "0 0\n1m 2\n2m 0\n";
+  await expect(text).toHaveValue(source);
+  const plot = editor.getByRole("img", { name: "Waveform preview in V" });
+  await expect(plot).toBeVisible();
+  const curve = await plot.locator("polyline").getAttribute("points");
+  const previews = async () => (await calls(page)).filter(call => call.command === "preview_component_signal");
+  const before = await previews();
+  const choose = editor.getByRole("button", { name: "Set Font…" });
+  await text.click({ button: "right" });
+  await editor.getByRole("menuitem", { name: "Set Font…" }).click();
+  await expect(text).toBeFocused();
+  await expect(text).toHaveCSS("font-size", "20px");
+  await expect(text).toHaveCSS("font-family", /Courier New/);
+  await expect(text).toHaveCSS("font-weight", "700");
+  await expect(text).toHaveCSS("font-style", "italic");
+  await expect(text).toHaveCSS("text-decoration-line", "underline line-through");
+  await expect(text).toHaveCSS("color", "rgb(188, 160, 65)");
+  const applied = await text.getAttribute("style");
+  await choose.click();
+  await expect(text).toBeFocused();
+  const picks = (await calls(page)).filter(call => call.command === "choose_axis_font");
+  expect(picks).toHaveLength(2);
+  expect(picks[0].args.font).toEqual({ family: "Consolas", sizePoints: 10, bold: false, italic: false, underline: false, strikeout: false, color: null });
+  expect(picks[0].args.themeColor).toMatch(/^#[0-9a-f]{6}$/i);
+  expect(picks[1].args.font).toEqual({ family: "Courier New", sizePoints: 15, bold: true, italic: true, underline: true, strikeout: true, color: "#bca041" });
+  await expect(text).toHaveAttribute("style", applied!);
+  await expect(text).toHaveValue(source);
+  await expect(editor.getByRole("button", { name: "Save", exact: true })).toBeDisabled();
+  await expect(editor.getByText("generator.pwl")).toBeVisible();
+  await expect(plot.locator("polyline")).toHaveAttribute("points", curve!);
+  expect(await previews()).toEqual(before);
+  await editor.getByRole("button", { name: "OK", exact: true }).click();
+  await properties.getByRole("button", { name: "OK", exact: true }).click();
+  const actions = await calls(page);
+  expect(actions.filter(call => call.command === "save_pwl_signal")).toHaveLength(0);
+  expect(actions).toContainEqual({ command: "apply_component_properties", args: {
+    session: "owned-session", label: "Drive", value: "0", generatorSignal: { kind: "piecewiseLinear", values: [source, "0"] }
+  } });
+});
+
+test("Signal Editor offers manual font controls when the system chooser is unavailable", async ({ page }) =>
+{
+  await start(page, "manual-font");
+  await page.getByRole("button", { name: "Edit component properties" }).click();
+  await page.getByRole("button", { name: "Edit signal" }).click();
+  const editor = page.getByRole("dialog", { name: "Signal Editor", exact: true });
+  await editor.getByRole("combobox", { name: "Waveform" }).selectOption("piecewiseLinear");
+  const text = editor.getByRole("textbox", { name: "PWL text" });
+  const source = "0 0\n1m 1\n3m 0\n";
+  await text.fill(source);
+  const choose = editor.getByRole("button", { name: "Set Font…" });
+  await choose.click();
+  const picker = page.getByRole("dialog", { name: "Set Font", exact: true });
+  await expect(picker.getByRole("alert")).toContainText("System font picker unavailable.");
+  const size = picker.getByLabel("Source font size");
+  await size.fill("19");
+  await picker.getByRole("button", { name: "Cancel", exact: true }).click();
+  await expect(text).toBeFocused();
+  await choose.click();
+  await expect(size).toHaveValue("10");
+  await size.fill("0");
+  const apply = picker.getByRole("button", { name: "OK", exact: true });
+  await expect(apply).toBeDisabled();
+  await size.fill("12");
+  await apply.click();
+  await expect(text).toHaveCSS("font-size", "16px");
+  await expect(text).toHaveValue(source);
+  await editor.getByRole("button", { name: "New", exact: true }).click();
+  await expect(choose).toBeDisabled();
+  await editor.getByRole("button", { name: "Keep editing" }).click();
+  await expect(text).toHaveValue(source);
 });
 
 test("the Signal Editor opens, edits, previews, saves and applies a PWL waveform", async ({ page }) =>

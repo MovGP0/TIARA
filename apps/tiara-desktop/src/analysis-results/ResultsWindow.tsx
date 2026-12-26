@@ -1,7 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import * as bridge from "../bridge";
 import { MenuBar } from "../MenuBar";
-import type { Menu, MenuItem } from "../MenuBar";
+import type { Menu } from "../MenuBar";
 import type { AnalysisRun, AnalysisStatus, DiagramView, ResultPageAction, ResultPageInfo } from "../analysis";
 import { FourierSeriesDialog } from "../fourier-series/FourierSeriesDialog";
 import type { SeriesSource } from "../fourier-series/types";
@@ -31,6 +31,9 @@ import type { ArchiveTextAction, ResultTextContent, ResultTextDraft, ResultTextT
 import { ObjectMenu as ResultObjectMenu } from "../shared/ObjectMenu";
 import type { ObjectMenuPosition } from "../shared/ObjectMenu";
 import { useResultClipboard } from "./useResultClipboard";
+import { resultPicture } from "./clipboardArtwork";
+import { resultText } from "./resultExport";
+import { PostProcessorDialog, evaluationLimit } from "./PostProcessorDialog";
 import { useResultPrint } from "./useResultPrint";
 import "./result-print.css";
 import { playbackSelection, useResultPlayback } from "./useResultPlayback";
@@ -66,6 +69,7 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, session, hel
   const [pageDialog, setPageDialog] = useState<"rename" | "clear" | null>(null);
   const [pageBusy, setPageBusy] = useState(false);
   const [series, setSeries] = useState(false);
+  const [processor, setProcessor] = useState<"add" | "evaluate">();
   const [spectrum, setSpectrum] = useState<SeriesSource | null>(null);
   const [spectrumMenu, setSpectrumMenu] = useState<{ left: number; top: number; source: SeriesSource } | null>(null);
   const pageFocus = useRef(false);
@@ -160,7 +164,7 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, session, hel
     : misplaced ? "Free TDR text belongs to the page. Place it on the first diagram and first row." : undefined;
   const canSave = !saveReason && !!run?.id && (!!run.archive || (analogSave && plots.some((diagram) => diagram.curves.length > 0)));
   const canPrint = !!run?.id && !pageBusy && (!!phasor || !!plot || (mode === "Table" && run.table.rows.length > 0));
-  const printResult = useResultPrint(ref, run, pageName, plotIndex, mode, !canPrint, setError);
+  const printResult = useResultPrint(ref, session, run, pageName, plotIndex, mode, !canPrint, setError);
   const clipboard = useResultClipboard({ dialog: ref, session, run, pageName, plots, states, plotIndex, rowIndex, mode, busy: pageBusy || !!drawing, setError });
   function update(change: Partial<PlotState>)
   {
@@ -263,6 +267,21 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, session, hel
     {
       if (status) { onResult(status); }
     }).catch((reason) => setError(String(reason))).finally(() => setPageBusy(false));
+  }
+  async function exportResult(picture: boolean)
+  {
+    const dialog = ref.current;
+    if (!dialog || !run?.id || pageBusy || pageDialog || comparing) { return; }
+    setPageBusy(true); setError("");
+    try
+    {
+      const tableIndex = dialog.querySelector<HTMLSelectElement>(".results-window-content .run-results select")?.selectedIndex ?? 0;
+      const output = picture ? { target: "picture" as const, image: await resultPicture(dialog) }
+        : resultText(run, session, plot, state, mode === "Table", tableIndex);
+      if (dialog.open) { await bridge.exportResult(run.id, pageName, run.sampleRevision, plotIndex, output); }
+    }
+    catch (reason) { setError(String(reason)); }
+    finally { setPageBusy(false); }
   }
   function exportWav()
   {
@@ -438,13 +457,18 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, session, hel
     else { setTool(kind); }
   }
   function zoomIn() { stopDrawing(); setPendingText(undefined); setTool("zoom"); }
-  const pending = (label: string, reason = "This results workflow is not available yet."): MenuItem => ({ label, disabled: true, reason });
+  const unavailable = !run?.id || !traces.length || pageBusy || hasComparisons || !!drawing;
+  const limit = run && evaluationLimit(run);
   const menus: Menu[] = [
     { id: "results-file", label: "File", accelerator: 0, items: [
       { label: "Open...", shortcut: "Ctrl+O", disabled: pageBusy, run: openArchive },
       { label: "Save", shortcut: "Ctrl+S", disabled: !canSave || pageBusy, run: () => saveArchive(false) },
       { label: "Save As...", shortcut: "Ctrl+Shift+S", disabled: !canSave || pageBusy, run: () => saveArchive(true) },
-      { label: "Export", disabled: !run?.id || !plot || pageBusy || comparing, children: [{ label: "WAV...", run: exportWav }] },
+      { label: "Export", disabled: !canPrint || comparing || !!drawing, children: [
+        { label: "As Text...", run: () => exportResult(false) },
+        { label: "Picture...", disabled: mode !== "Curves", run: () => exportResult(true) },
+        { label: "WAV...", disabled: !plot, run: exportWav },
+      ] },
       { label: "Print...", shortcut: "Ctrl+P", disabled: !canPrint, run: printResult }, { label: "Close", disabled: pageBusy, run: onClose },
     ] },
     { id: "results-edit", label: "Edit", accelerator: 0, items: [
@@ -473,7 +497,10 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, session, hel
       { label: "Round Y axis scale", checked: state?.adjust[1] ?? false, disabled: pageBusy || !plot || digital,
         run: () => state && void changeView({ adjust: [state.adjust[0], !state.adjust[1]] }) },
     ] },
-    { id: "results-process", label: "Process", accelerator: 0, items: [pending("Add curves..."), pending("Evaluate..."), { label: "Fourier...", children: [
+    { id: "results-process", label: "Process", accelerator: 0, items: [
+      { label: "Add curves...", disabled: unavailable, run: () => setProcessor("add") },
+      { label: "Evaluate...", disabled: unavailable || !!limit, reason: limit ?? undefined, run: () => setProcessor("evaluate") },
+      { label: "Fourier...", children: [
       { label: "Fourier Series...", disabled: !fourierSource, reason: "Select a time-domain curve for Fourier Series.", run: () => setSeries(true) },
       { label: "Fourier Spectrum...", disabled: !fourierSource, reason: "Select a time-domain curve for Fourier Spectrum.", run: () => setSpectrum(fourierSource ?? null) },
     ] }] },
@@ -588,8 +615,16 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, session, hel
     <div className="result-print-summary">
       <strong>{pageName}</strong>
       <span>{[phasor ? run?.summary : plot?.title, run?.engine].filter(value => value && value !== pageName).join(" · ")}</span>
-      {mode === "Curves" && !digital && plot && state && <div className="result-print-legend">
-        {traces.map((_, index) => state.visible.has(index) && <span key={index} className={`color-${index % 8}`} style={{ color: style(index).color ?? undefined }}>{style(index).title}</span>)}
+      {mode === "Curves" && plot && state && <div className="result-print-legend">
+        {traces.map((_, index) =>
+        {
+          const members = plot.digital?.[index]?.members;
+          if (!state.visible.has(index) || (digital && !members?.length)) { return null; }
+          const { title, color } = style(index);
+          return <span key={index} className={`color-${index % 8}`} style={{ color: color ?? undefined }}>
+            {members?.length ? `${title} (${members.join(", ")})` : title}
+          </span>;
+        })}
       </div>}
     </div>
     <div className="results-window-body">
@@ -675,6 +710,17 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, session, hel
         }}>Fourier Spectrum...</button>
       {textTools?.open && <button type="button" role="menuitem" onClick={() => { setSpectrumMenu(null); openText(); }}>Text...</button>}
     </div>}
+    {processor && run?.id && state && <PostProcessorDialog mode={processor} run={run} pageName={pageName}
+      plot={plotIndex} labels={traces.map((trace, i) => ({ name: trace.name, title: style(i).title }))}
+      helpAvailable={helpAvailable} onHelp={onHelp} onCancel={() => setProcessor(undefined)}
+      onApply={(status, indexes) =>
+      {
+        if (status.result && status.result.id === run.id)
+        {
+          session.acceptCurves(status.result, plotIndex, state, indexes, traces.length);
+        }
+        setProcessor(undefined); setMode("Curves"); onResult(status);
+      }} />}
     {spectrum && <FrequencySpectrumDialog source={spectrum} helpAvailable={helpAvailable} onHelp={onHelp} onClose={() => setSpectrum(null)}
       onResult={(status) => { setSpectrum(null); pageFocus.current = true; onResult(status); }} />}
     {axisDialog && plot && active && <AxisDialog axis={activeAxis} presentation={stagedAxis(plot, active, activeAxis)} imported={importedAxis} helpAvailable={helpAvailable} onHelp={onHelp} onCancel={() => setAxisDialog(false)} onSubmit={acceptAxis} />}

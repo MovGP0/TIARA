@@ -36,6 +36,19 @@ impl Edit {
             position.min(self.bytes.start + self.replacement.len())
         }
     }
+
+    fn selection(&self, prior: &Range<usize>) -> Range<usize> {
+        // An insertion immediately before a selected comment belongs to
+        // the directive. Keep the comment selected without the new field.
+        // A caret or a selection ending here stays before the insertion.
+        let start = if self.bytes.is_empty() && prior.start == self.bytes.start && !prior.is_empty()
+        {
+            prior.start + self.replacement.len()
+        } else {
+            self.relocate(prior.start)
+        };
+        start..self.relocate(prior.end)
+    }
 }
 
 const fn keyword(d: ParameterDirective) -> Option<&'static str> {
@@ -196,8 +209,7 @@ fn rewrite(
     let Some(edit) = edit else {
         return Ok(None);
     };
-    let start = edit.relocate(document.selection.start);
-    let end = edit.relocate(document.selection.end);
+    let selection = edit.selection(&document.selection);
     let mode = document.selection_mode;
     let mut text = document.text.clone();
     text.replace_range(edit.bytes, &edit.replacement);
@@ -211,7 +223,7 @@ fn rewrite(
         text: text[target.bytes()].to_string(),
     };
     document.record_editor_text(text);
-    document.set_selection(start..end, mode);
+    document.set_selection(selection, mode);
     Ok(Some(written))
 }
 

@@ -1,0 +1,98 @@
+import type { AnalysisRun, AnalysisPlot, DigitalLane } from "../analysis";
+import { label, phasorValues } from "./clipboardData";
+import type { PlotState, ResultSession } from "./resultPlot";
+
+type ExportText = { target: "curve" | "diagram"; text: string };
+const decimal = new Intl.NumberFormat().formatToParts(0.5).find(part => part.type === "decimal")?.value ?? ".";
+
+function number(value: number)
+{
+  // Keep the full sample precision, including small transition times.
+  return Number.isFinite(value) ? String(value).replace(".", decimal) : "";
+}
+
+function digitalRows(lines: string[], lane: DigitalLane, end?: number)
+{
+  function row(time: number, value: string)
+  {
+    const bits = lane.members.length ? [...value] : [value];
+    if (lane.members.length && bits.length !== lane.members.length) { throw new Error("Missing digital bus states."); }
+    lines.push([number(time), ...bits.map(label)].join("\t"));
+  }
+  // The table contains original transitions, including coincident events.
+  // As Text from a diagram also writes both ends of each held interval.
+  lane.events.forEach(({ time, value }, i) =>
+  {
+    if (end !== undefined && i) { row(time, lane.events[i - 1].value); }
+    row(time, value);
+  });
+  const last = lane.events.at(-1);
+  if (last && end !== undefined && end > last.time) { row(end, last.value); }
+}
+
+function sameGrid(a: AnalysisPlot["curves"][number], b: AnalysisPlot["curves"][number])
+{
+  return a.points.length === b.points.length && a.points.every((point, row) => point?.[0] === b.points[row]?.[0]);
+}
+
+/** Export plotted samples in diagram order, without interpolation, cursor
+ * clipping, display precision, axis scaling or pagination. */
+export function resultText(run: AnalysisRun, session: ResultSession, plot: AnalysisPlot | undefined,
+  state: PlotState | null, table: boolean, tableIndex: number): ExportText
+{
+  if (run.phasorDiagram) { return { target: "diagram", text: phasorValues(run, session) + "\r\n" }; }
+  const lines: string[] = [];
+  function finish(selected = false): ExportText
+  {
+    if (lines.length < 2) { throw new Error("No values are available to export."); }
+    return { target: selected ? "curve" : "diagram", text: lines.join("\r\n") + "\r\n" };
+  }
+  // Fourier plots contain only the displayed component. Their source table
+  // retains the harmonic orders, frequencies and unrounded coefficients.
+  if (!run.archive && (table || run.fourierSeries || run.domain === "point"))
+  {
+    lines.push(run.table.columns.map(label).join("\t"));
+    for (const row of run.table.rows) { lines.push(row.map(number).join("\t")); }
+    return finish();
+  }
+  if (!plot || !state) { throw new Error("No result diagram is active."); }
+  const traces = plot.digital ?? plot.curves;
+  const selected = table ? tableIndex : traces.findIndex((_, i) => state.selected.has(i));
+  const indexes = selected < 0 ? [...traces.keys()] : [selected];
+  if (!indexes.length || !traces[indexes[0]]) { throw new Error("The result has no matching curves."); }
+  const name = (i: number) => label(state.styles[i]?.title ?? traces[i].name);
+  const axis = state.axes.x.title || plot.xLabel || "X";
+  const x = table ? label(plot.xLabel || "X") : (selected < 0 ? "*" : "") + label(axis.split(/[\[(]/, 1)[0].trim());
+  if (plot.digital)
+  {
+    const end = table ? undefined : plot.xRange?.[1] ?? Math.max(...plot.digital.map(lane => lane.events.at(-1)?.time ?? 0));
+    for (const i of indexes)
+    {
+      const lane = plot.digital[i];
+      if (lines.length) { lines.push(""); }
+      lines.push([x, ...lane.members.length ? lane.members.map(label) : [name(i)]].join("\t"));
+      digitalRows(lines, lane, end);
+    }
+    return finish(selected >= 0);
+  }
+  // Adjacent curves sharing their X grid form one block. Separate grids retain
+  // their own X values and missing samples, even if the row counts happen to match.
+  const groups: number[][] = [];
+  for (const index of indexes)
+  {
+    const last = groups.at(-1);
+    if (last && sameGrid(plot.curves[last[0]], plot.curves[index])) { last.push(index); }
+    else { groups.push([index]); }
+  }
+  for (const group of groups)
+  {
+    if (lines.length) { lines.push(""); }
+    const columns = table ? [plot.yLabel ? label(plot.yLabel) : name(group[0])] : group.map(name);
+    lines.push([x, ...columns].join("\t"));
+    plot.curves[group[0]].points.forEach((point, row) =>
+    {
+      lines.push([point ? number(point[0]) : "", ...group.map(i => number(plot.curves[i].points[row]?.[1] ?? NaN))].join("\t"));
+    });
+  }
+  return finish(selected >= 0);
+}

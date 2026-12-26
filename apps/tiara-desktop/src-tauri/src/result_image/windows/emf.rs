@@ -128,12 +128,30 @@ impl Drop for Recording {
 }
 
 pub(super) fn record(svg: &str, bitmap_width: u32, bitmap_height: u32) -> Result<Metafile, String> {
+    record_frame(svg, bitmap_width, bitmap_height, false)
+}
+
+#[cfg(feature = "desktop")]
+pub(super) fn record_picture(svg: &str, width: u32, height: u32) -> Result<Metafile, String> {
+    record_frame(svg, width, height, true)
+}
+
+fn record_frame(
+    svg: &str,
+    bitmap_width: u32,
+    bitmap_height: u32,
+    file: bool,
+) -> Result<Metafile, String> {
     let tree = parse(svg)?;
     let size = tree.size();
     let [width, height] = [integer(size.width())?, integer(size.height())?];
-    if u32::try_from(width * 2) != Ok(bitmap_width)
-        || u32::try_from(height * 2) != Ok(bitmap_height)
-    {
+    // Clipboard artwork has a double-resolution bitmap. Diagram files use
+    // the displayed pixel rectangle for both the raster and the metafile.
+    let matches = |scale| {
+        u32::try_from(width * scale) == Ok(bitmap_width)
+            && u32::try_from(height * scale) == Ok(bitmap_height)
+    };
+    if !(matches(2) || file && matches(1)) {
         return Err("The diagram artwork and bitmap dimensions differ.".into());
     }
     if tree.root().children().is_empty() {

@@ -7,6 +7,8 @@ import type { PictureProperties, PicturePropertyInfo, PulseDraft, PulseLevel, Pu
 
 export const instrumentPort: InstrumentPort = action => requireNative("instrument_action", { action });
 export const instrumentPreferences: PreferencesPort = action => requireNative("instrument_preferences", { action });
+export const multimeterCharacteristics = (request: import("./instruments/characteristics").SweepRequest) =>
+  requireNative<import("./instruments/characteristics").Curve[]>("multimeter_characteristics", { request });
 
 export const interactivePort: InteractivePort =
 {
@@ -454,6 +456,14 @@ export async function validateResultPrint(id: string, name: string, sampleRevisi
 {
   return requireNative("validate_result_print", { id, name, sampleRevision });
 }
+export interface CurveDefinition { name: string; expression: string; xExpression?: string }
+export async function processResultCurves(request: {
+  id: string; name: string; sampleRevision?: string; plot: number; selected: number[];
+  definitions: CurveDefinition[]; preview: boolean;
+}): Promise<{ type: "preview"; points: [number, number][] } | { type: "applied"; status: AnalysisStatus }>
+{
+  return requireNative("process_result_curves", { request });
+}
 export async function changeResultPage(action: ResultPageAction): Promise<AnalysisStatus> { return requireNative("change_result_page", { action }); }
 export async function openResultArchive(): Promise<AnalysisStatus | null> { return requireNative("open_result_archive"); }
 export async function saveResultArchive(pageId: string, saveAs: boolean, plots?: import("./analysis-results/resultPlot").ComputedArchivePlot[], sampleRevision?: string): Promise<AnalysisStatus | null>
@@ -496,6 +506,14 @@ export async function readResultWavAudio(pageId: string, selectedColumns: number
 export async function exportResultWav(pageId: string, selectedColumns?: number[], sampleRevision?: string, plotIndex?: number): Promise<string | null>
 {
   return requireNative("export_result_wav", { pageId, selectedColumns, sampleRevision, ...(plotIndex === undefined ? {} : { plotIndex }) });
+}
+export async function exportResult(id: string, name: string, sampleRevision: string | undefined, plot: number,
+  output: { target: "curve" | "diagram"; text: string } | { target: "picture"; image: Uint8Array }): Promise<string | null>
+{
+  const encoder = new TextEncoder();
+  const metadata = encoder.encode(JSON.stringify({ id, name, sampleRevision, plot, target: output.target }));
+  const data = output.target === "picture" ? output.image : encoder.encode(output.text);
+  return requireNative("export_result", resultFrame(metadata, data));
 }
 export async function probeNodalVoltage(target: NodalProbeTarget): Promise<NodalVoltageReading | null> { return requireNative("probe_nodal_voltage", { target }); }
 export async function openNoiseAnalysis(): Promise<NoiseDialogInfo> { return requireNative("open_noise_analysis"); }
@@ -705,11 +723,15 @@ export async function copyResultSelection(id: string, name: string, sampleRevisi
 {
   const metadata = new TextEncoder().encode(JSON.stringify({ id, name, sampleRevision, text }));
   if (metadata.length > 32 * 1024 * 1024) { throw new Error("Too many values for the clipboard. Select fewer curves."); }
+  return requireNative("copy_result_selection", resultFrame(metadata, image));
+}
+function resultFrame(metadata: Uint8Array, image?: Uint8Array)
+{
   const frame = new Uint8Array(4 + metadata.length + (image?.length ?? 0));
   new DataView(frame.buffer).setUint32(0, metadata.length, true);
   frame.set(metadata, 4);
   if (image) { frame.set(image, 4 + metadata.length); }
-  return requireNative("copy_result_selection", frame);
+  return frame;
 }
 export async function resultClipboardMatches(token: string): Promise<boolean>
 {

@@ -1,6 +1,7 @@
 const assert = require("node:assert/strict");
 const { test } = require("node:test");
 const { NetlistEditorController } = require("../src/netlist-editor/controller.ts");
+const { sourceSelection, textareaSelection, textareaText } = require("../src/netlist-editor/selection.ts");
 
 function initial()
 {
@@ -16,6 +17,61 @@ function deferred()
   return { promise, resolve };
 }
 const tick = () => new Promise(setImmediate);
+
+test("Compile selects a continued terminal after mixed line endings and supplementary characters", async () =>
+{
+  const text = "Edited 😀\r\nV1 a 0 5\nR1 a 0 1k\r.noise V(a, ; Ω\r\n+ stale) V1\n.end";
+  const info = { ...initial(), text };
+  const start = Buffer.byteLength(text.slice(0, text.indexOf("stale")));
+  const controller = new NetlistEditorController(info, async ({ command }) =>
+  {
+    assert.deepEqual(command, { type: "compile", text, generation: info.generation });
+    return { ...info, revision: info.revision + 1, selection: { start, end: start + 5 },
+      compilation: { success: false, message: "Line 5 — Unknown noise terminal stale." } };
+  });
+  controller.compile();
+  await tick();
+  const state = controller.getSnapshot();
+  const range = textareaSelection(state.body, state.restoredSelection);
+  assert.equal(textareaText(state.body).slice(range.start, range.end), "stale");
+  assert.equal(state.body, text);
+  assert.equal(state.error, "Line 5 — Unknown noise terminal stale.");
+  assert.deepEqual(state.selected.selection, { start, end: start + 5 });
+});
+
+test("Set Parameters restores the original comment after inserting a transient step before it", async () =>
+{
+  const text = "RC 😀\nV1 in 0 1\nR1 in 0 1k\r\n.TRAN 1u 20u; Ω step\n+ UIC\n.end";
+  const comment = "; Ω step";
+  const start = textareaText(text).indexOf(comment);
+  const selection = sourceSelection(text, { start, end: start + comment.length });
+  const edited = text.replace("20u;", "20u 0 1e-7;");
+  const offset = Buffer.byteLength(edited.slice(0, edited.indexOf(comment)));
+  const info = { ...initial(), text };
+  const controller = new NetlistEditorController(info, async (action) =>
+  {
+    if (action.type === "change")
+    {
+      assert.deepEqual(action.command, { type: "beginParameters", source: { text, generation: info.generation, selection } });
+      return { ...info, revision: 2, parameters: { session: "parameters", rows: Array(45).fill({}) } };
+    }
+    assert.equal(action.type, "finishParameters");
+    assert.equal(action.revision, 2);
+    return { ...info, revision: 3, text: edited, canUndo: true, modified: true,
+      selection: { start: offset, end: offset + Buffer.byteLength(comment) } };
+  });
+  controller.select(selection);
+  controller.openParameters();
+  await tick();
+  const values = Array(45).fill("0");
+  values[22] = "100n";
+  await controller.finishParameters("parameters", { type: "accept", values, description: "", restoreDefaults: false });
+  const state = controller.getSnapshot();
+  const range = textareaSelection(state.body, state.restoredSelection);
+  assert.equal(textareaText(state.body).slice(range.start, range.end), comment);
+  assert.equal(state.selected.text, edited);
+  assert.equal(state.info.canUndo, true);
+});
 
 test("netlist edits stay ordered and an older acknowledgement does not replace newer typing", async () =>
 {

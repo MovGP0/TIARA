@@ -122,6 +122,24 @@ export class ResultSession
     }
   }
   getSnapshot = () => this._states;
+  // The native Post-processor has verified that only new columns were
+  // appended. Existing samples, cursor positions and row anchors stay valid.
+  acceptCurves(next: AnalysisRun, index: number, state: PlotState, selected: number[], previousCount: number)
+  {
+    const visible = new Set([...state.visible, ...selected]);
+    let groups = state.groups;
+    if (this._source && this._source.id === next.id && this._source.sampleRevision !== next.sampleRevision)
+    {
+      const additions = next.table.columns.slice(previousCount + 1).map((_, i) => previousCount + i);
+      for (const curve of additions) { visible.add(curve); }
+      if (groups?.length)
+      {
+        groups = groups.length === 1 ? [[...groups[0], ...additions]] : [...groups, ...additions.map(curve => [curve])];
+      }
+      this._source = next;
+    }
+    this.update(index, { ...state, visible, groups });
+  }
   getComparisons = () => this._comparisons;
   compare(index: number, row: number, plot: AnalysisPlot, run: AnalysisRun,
     additions: { points: AnalysisPlot["curves"][number]["points"]; style: CurveStyle }[])

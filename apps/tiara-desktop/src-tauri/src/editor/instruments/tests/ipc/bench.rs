@@ -137,3 +137,46 @@ fn ipc_multimeter_resistance_requires_an_isolated_unpowered_port() -> Result<(),
     assert!(acquire(&active, &meter, &meter["added"]).is_err());
     Ok(())
 }
+
+#[test]
+fn ipc_multimeter_characteristics_are_signed_and_isolated_from_live_acquisition()
+-> Result<(), String> {
+    let client = Client::new(Workspace::default(), ComponentLibrary::at(None))?;
+    let run = |request: &Value| {
+        client.invoke("multimeter_characteristics", json!({ "request": request }))
+    };
+    let mut request = json!({
+        "device":"diode","mode":"diode","startV":0.0,"stopV":0.6,"points":31,
+        "temperaturesC":[27.0,65.0],"biases":[],"saturationA":1e-14,"emission":1.0,"beta":100.0
+    });
+    let curves = run(&request)?;
+    let currents = curves
+        .as_array()
+        .ok_or("Missing curves")?
+        .iter()
+        .map(|curve| {
+            curve["samples"][30][1]
+                .as_f64()
+                .ok_or("Missing forward current")
+        })
+        .collect::<Result<Vec<_>, _>>()?;
+    assert_eq!(currents.len(), 2);
+    assert!(currents[1] > currents[0] && currents[0] > 0.0);
+    request["device"] = json!("pnp");
+    request["mode"] = json!("output");
+    request["biases"] = json!([-1e-5, -2e-5]);
+    request["stopV"] = json!(-5.0);
+    request["betaExponent"] = json!(1.5);
+    request["earlyV"] = json!(100.0);
+    let family = run(&request)?;
+    assert_eq!(family.as_array().map(Vec::len), Some(4));
+    assert_eq!(family[0]["samples"][30][0], -5.0);
+    assert!(
+        family[0]["samples"][30][1]
+            .as_f64()
+            .is_some_and(|ic| ic < 0.0)
+    );
+    request["points"] = json!(502);
+    assert!(run(&request).is_err());
+    Ok(())
+}

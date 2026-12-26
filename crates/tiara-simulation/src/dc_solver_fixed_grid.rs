@@ -84,7 +84,7 @@ impl Grid<'_> {
         )
     }
 
-    fn collect(
+    pub(super) fn collect(
         &mut self,
         columns: Vec<String>,
         mut at: f64,

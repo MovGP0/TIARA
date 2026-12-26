@@ -9,6 +9,7 @@ import { Indicator, PanelKey } from "./controls/PanelControls";
 import { readingText } from "./controls/units";
 import type { MultimeterSettings } from "./preferenceTypes";
 import { VoltageInput } from "./VoltageInput";
+import { CurveTracer, useCharacteristicSession } from "./CurveTracer";
 import type { Channel } from "./types";
 import "./multimeter.css";
 
@@ -53,6 +54,8 @@ function Panel({ sheet, prefs, add }: { sheet: Snapshot; prefs: Preferences; add
   const [paused, pause] = useState(false);
   const [held, hold] = useState(false);
   const [retry, refresh] = useState(0);
+  const [tracing, showTracer] = useState(false);
+  const session = useCharacteristicSession();
   const { mode } = settings;
   function change(next: MultimeterSettings)
   {
@@ -66,6 +69,7 @@ function Panel({ sheet, prefs, add }: { sheet: Snapshot; prefs: Preferences; add
     : voltageChannels(nodes, probes);
   const circuit = useMemo(() => JSON.stringify([retry, sheet.parts, sheet.wires, sheet.netNames, sheet.virtualLabels, sheet.notes]), [sheet, retry]);
 
+  if (tracing) { return <CurveTracer session={session} back={() => showTracer(false)} />; }
   return <>
     {paused ? <div className="vi-screen"><Indicator state="stopped" /><output>—</output></div> :
       <Live channels={channels} settings={settings} circuit={circuit} onHeld={hold} retry={() => refresh(retry + 1)} />}
@@ -93,6 +97,7 @@ function Panel({ sheet, prefs, add }: { sheet: Snapshot; prefs: Preferences; add
       {add && <PanelKey onPress={add}>+ Meter</PanelKey>}
       <PanelKey onPress={() => { hold(false); pause(!paused); }}>{paused ? "Run" : "Stop"}</PanelKey>
     </div>
+    <PanelKey disabled={held} onPress={() => showTracer(true)}>Device characteristics</PanelKey>
   </>;
 }
 

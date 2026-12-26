@@ -4,12 +4,20 @@ use super::{
     analysis::{Job, Mode, Update},
 };
 use serde::{Deserialize, Serialize};
-use tiara_instrument_spectrum_analyzer::{Analyzer, Settings, Trace};
+use tiara_instrument_spectrum_analyzer::{Analyzer, Bandwidth, Limits, Search, Settings, Trace};
+use tiara_instrument_spectrum_analyzer::{Mask, Statistics};
 
-#[derive(Clone, Copy, Deserialize)]
+#[derive(Clone, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub enum Control {
     Settings(Settings),
+    StoreReference,
+    Normalize(bool),
+    SelectPair(u8),
+    Limits(Limits),
+    Search(Search),
+    Mask(Mask),
+    ClearStatistics,
     Run,
     Stop,
     Single,
@@ -28,14 +36,44 @@ pub(super) struct Panel {
     settings: Settings,
     mode: Mode,
     trace: Option<Trace>,
+    #[serde(rename = "hasReference")]
+    has_reference: bool,
+    normalized: bool,
+    #[serde(rename = "referenceError")]
+    reference_error: Option<String>,
+    mask: Mask,
+    statistics: Statistics,
+    pair: u8,
+    limits: Limits,
+    bandwidth: Option<Bandwidth>,
 }
 
 impl From<&DeviceState> for Panel {
     fn from(device: &DeviceState) -> Self {
+        let receiver = &device.receiver;
+        let normalized = receiver.normalizing();
+        let (trace, reference_error) = if normalized && receiver.trace().is_some() {
+            match receiver.normalized_trace() {
+                Ok(trace) => (Some(trace), None),
+                Err(message) => (None, Some(message)),
+            }
+        } else {
+            (receiver.trace().cloned(), None)
+        };
         Self {
-            settings: device.receiver.settings(),
+            settings: receiver.settings(),
             mode: device.mode,
-            trace: device.receiver.trace().cloned(),
+            mask: receiver.mask().clone(),
+            statistics: receiver.statistics().clone(),
+            pair: receiver.active_pair(),
+            limits: receiver.limits(),
+            bandwidth: trace
+                .as_ref()
+                .and_then(|t| t.bandwidth(receiver.limits().n_db)),
+            trace,
+            normalized,
+            has_reference: receiver.has_reference(),
+            reference_error,
         }
     }
 }
@@ -107,6 +145,13 @@ impl Editor {
             .ok_or("Unknown spectrum analyzer")?;
         match control {
             Control::Settings(settings) => panel.receiver.configure(settings)?,
+            Control::StoreReference => panel.receiver.store_reference()?,
+            Control::Normalize(enable) => panel.receiver.normalize(enable)?,
+            Control::SelectPair(pair) => panel.receiver.select_pair(pair)?,
+            Control::Limits(limits) => panel.receiver.set_limits(limits)?,
+            Control::Search(search) => panel.receiver.search_peak(search)?,
+            Control::Mask(mask) => panel.receiver.set_mask(mask)?,
+            Control::ClearStatistics => panel.receiver.clear_statistics(),
             Control::Run => panel.mode = Mode::Run,
             Control::Single => panel.mode = Mode::Single,
             Control::Stop => panel.mode = Mode::Stop,

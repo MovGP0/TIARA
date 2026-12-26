@@ -2,8 +2,9 @@
 //!
 //! `FUN_01532880` commits the full parameter block on OK but selects at most
 //! one source directive. The default nominal temperature is a special baseline.
-//! Row metadata, numeric validation and source formatting belong to their own
-//! adapters; this model does not invent any of them.
+//! [`commit_parameter_update`] rewrites the first live matching `.OPTIONS`
+//! or `.TRAN` card in one undo step. Missing cards leave the source alone.
+//! The change keeps unrelated selections and comments in the original text.
 
 use crate::netlist_editor::{ParameterDirective, SimulationParameterSnapshot};
 
@@ -35,8 +36,8 @@ pub const PRIORITY: [(ParameterDirective, usize); 13] = [
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct ParameterChange {
     pub directive: ParameterDirective,
-    /// For `.TRAN`, this is the changed maximum step. The writer also needs
-    /// the separate transient run settings, which are not part of this block.
+    /// For `.TRAN`, this is the changed maximum step. The other timing
+    /// fields come from the existing card in the edited source.
     pub value: f64,
 }
 

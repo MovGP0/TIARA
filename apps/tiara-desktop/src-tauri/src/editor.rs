@@ -94,6 +94,8 @@ mod materials;
 pub use materials::{MaterialsReport, PreparedMaterialsExport};
 mod optimization;
 mod output_path;
+#[cfg(any(feature = "desktop", test))]
+pub mod post_processor;
 mod printing;
 mod spice_export;
 pub use spice_export::{PreparedSpiceExport, SpiceExportInfo, SpiceExportOptions};
@@ -549,7 +551,11 @@ impl Editor {
             notices.push("Native component simulation is not available in this draft.".into());
         }
         if document.parts().iter().any(|part| {
-            (part.catalogue.is_some() || part.registry.is_some())
+            (part.catalogue.is_some()
+                || part
+                    .registry
+                    .as_ref()
+                    .is_some_and(|entry| entry.linear_model().is_none()))
                 && !part.hidden
                 && !spice_netlist::is_potentiometer(part)
         }) {
@@ -891,6 +897,11 @@ impl Editor {
         kind: &str,
         at: Point,
     ) -> Result<(), String> {
+        if native && matches!(kind, "VG" | "IG") {
+            schematic_file::place_stock(sheet, symbols, kind, at, "")
+                .map_err(|why| format!("Cannot place {kind}: {why}"))?;
+            return Ok(());
+        }
         let Some(symbol) = tiara_circuit::draft_symbols::placement(kind) else {
             return Err(format!("{kind} is not in the draft palette"));
         };
@@ -1525,6 +1536,8 @@ mod diode_tests;
 mod draft_meter_tests;
 #[cfg(test)]
 mod editor_tests;
+#[cfg(test)]
+mod generator_placement_tests;
 #[cfg(test)]
 mod net_names_tests;
 #[cfg(test)]

@@ -4,9 +4,18 @@ import type { SerialEvent, SerialSettings } from "./serialTypes";
 export interface Lane
 {
   enabled: boolean;
-  kind: "data" | "clock" | "counter" | "low" | "high";
+  kind: "data" | "clock" | "counter" | "low" | "high" | "alternating" | "prbs8" | "prbs16" | "prbs32";
   bits: string;
 }
+
+export type PatternProtocol =
+  | { kind: "lanes" }
+  | { kind: "rs232"; tx: number; dataBits: number; parity: "none" | "odd" | "even" | "fixed0" | "fixed1"; stopHalves: number }
+  | { kind: "spi"; clock: number; data: number; cs: number; cpol: boolean; cpha: boolean; csHigh: boolean; lsbFirst: boolean; frameBytes: number }
+  | { kind: "i2c"; clock: number; data: number; address: number | null; read: boolean }
+  | { kind: "parallel"; clock: number; phase: number; msbFirst: boolean; mask: number | null; triState: number };
+export interface PatternMemory { words: Record<number, number>; offset: number; count: number }
+export type PatternSchedule = { kind: "auto"; intervalSeconds: number } | { kind: "burst"; source: "internal" | "external" | "manual" };
 
 export interface PatternSettings
 {
@@ -14,6 +23,22 @@ export interface PatternSettings
   length: number;
   repeats: number;
   lanes: Lane[];
+  memory?: PatternMemory;
+  protocol?: PatternProtocol;
+  schedule?: PatternSchedule;
+}
+
+export function activeOutput(settings: PatternSettings, i: number)
+{
+  const protocol = settings.protocol;
+  switch (protocol?.kind)
+  {
+    case "parallel": return i === 16 + protocol.clock || settings.lanes[i]?.enabled;
+    case "rs232": return i === protocol.tx;
+    case "spi": return i === protocol.cs || i === protocol.clock || i === protocol.data;
+    case "i2c": return i === protocol.clock || i === protocol.data;
+    default: return settings.lanes[i]?.enabled;
+  }
 }
 
 export interface LogicChannel
@@ -66,5 +91,5 @@ export interface LogicCapture
 }
 
 export interface EditableInput { net: number; name: string; terminal: Terminal }
-export interface Pattern { settings: PatternSettings; running: boolean }
+export interface Pattern { settings: PatternSettings; running: boolean; events?: number[] }
 export interface Analyzer { settings: LogicSettings; mode: "run" | "stop" | "single"; capture: LogicCapture | null }

@@ -2,6 +2,88 @@ use super::*;
 use tiara_instrument_logic_analyzer::Settings as Analyzer;
 use tiara_instrument_pattern_generator::Settings;
 
+#[test]
+fn ipc_pattern_bursts_are_armed_per_generator_and_keep_data_and_clock_wiring() -> Result<(), String>
+{
+    use tiara_instrument_pattern_generator::{Protocol, Schedule, Trigger};
+    let mut workspace = Workspace::default();
+    *workspace.active_mut() = crate::editor::digital::tests::fixture_editor();
+    let path = std::path::Path::new(env!("TIARA_TEST_FIXTURES")).join("digital/adder.tsc");
+    let owner = workspace.active_mut().open(&path)?.interactive_owner;
+    let client = Client::new(workspace, ComponentLibrary::at(None))?;
+    let initial = client.start(
+        &owner,
+        &json!({"type":"digital","endSeconds":10e-6,"ideal":true}),
+    )?;
+    let inputs = &initial["status"]["editableInputs"];
+    let line = |number, i: usize| json!({"number":number,"port":{"type":"logic","terminal":inputs[i]["terminal"]}});
+    let mut settings = Settings {
+        schedule: Schedule::Burst {
+            source: Trigger::Manual,
+        },
+        ..Settings::default()
+    };
+    settings.lanes[0].kind = tiara_instrument_pattern_generator::Kind::Alternating;
+    let first = add_pattern(&client, &initial, &json!([line(1, 0)]), &settings)?;
+    let id = &first["added"];
+    let event = |status: &Value, source: &str, seconds| {
+        client.send(&json!({
+        "type":"pattern","target":target(status),"instance":id,"control":{"trigger":{ "source":source, "seconds":seconds }}
+    }))
+    };
+    assert!(event(&first, "manual", 0.0).is_err());
+    let armed = run(&client, &first, id)?;
+    assert!(event(&armed, "external", 0.0).is_err());
+    let triggered = event(&armed, "manual", 1e-6)?;
+    assert!(event(&triggered, "manual", 2e-6).is_err());
+    let retriggered = event(&triggered, "manual", 6e-6)?;
+    let mut parallel = Settings {
+        protocol: Protocol::Parallel {
+            clock: 1,
+            phase: 0,
+            msb_first: false,
+            mask: None,
+            tri_state: 0,
+        },
+        schedule: Schedule::Auto {
+            interval_seconds: 1e-6,
+        },
+        repeats: 0,
+        ..Settings::default()
+    };
+    parallel.memory.words.insert(0, 0xabcd);
+    let other = add_pattern(&client, &retriggered, &json!([line(18, 1)]), &parallel)?;
+    let active = run(&client, &other, &other["added"])?;
+    let reply = client.send(&json!({"type":"read","target":target(&active),
+        "ticks":[0,1_000_000,2_000_000,5_000_000,6_000_000,7_000_000]}))?;
+    for (i, (a, b)) in [
+        ("highImpedance", "high"),
+        ("low", "low"),
+        ("high", "high"),
+        ("highImpedance", "low"),
+        ("low", "high"),
+        ("high", "low"),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let readings = &reply["frames"][i]["readings"];
+        assert_eq!(readings[0]["level"], a);
+        assert_eq!(readings[1]["level"], b);
+    }
+    let stopped = client
+        .send(&json!({"type":"pattern","target":target(&active),"instance":id,"control":"stop"}))?;
+    let rearmed = run(&client, &stopped, id)?;
+    assert_eq!(
+        rearmed["status"]["devices"][0]["pattern"]["events"],
+        json!([])
+    );
+    let reply =
+        client.send(&json!({"type":"read","target":target(&rearmed),"ticks":[2_000_000]}))?;
+    assert_eq!(reply["frames"][0]["readings"][0]["level"], "highImpedance");
+    Ok(())
+}
+
 fn arm(
     client: &Client,
     status: &Value,

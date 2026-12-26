@@ -17,7 +17,7 @@ const FORMATS: [Format; 5] = [
     tiara_format_gif::FORMAT,
 ];
 
-fn format_for(path: &Path) -> Result<Format, String> {
+pub(super) fn format_for(path: &Path) -> Result<Format, String> {
     let extension = path
         .extension()
         .and_then(|ext| ext.to_str())
@@ -43,7 +43,7 @@ fn decode(frame: &[u8]) -> Result<(&str, ResultImage<'_>), String> {
     Ok((source, ResultImage::decode_frame(body, true)?))
 }
 
-fn encode(image: &ResultImage<'_>, format: Format) -> Result<Vec<u8>, String> {
+pub(super) fn encode(image: &ResultImage<'_>, format: Format) -> Result<Vec<u8>, String> {
     let mut output = Vec::new();
     #[cfg(windows)]
     if format == tiara_format_emf::FORMAT && !image.svg.is_empty() {

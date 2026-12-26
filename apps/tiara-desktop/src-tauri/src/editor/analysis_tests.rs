@@ -5075,8 +5075,8 @@ fn native_dc_sweep_uses_the_compiled_source_identity_without_modifying_the_file(
     assert_eq!(serde_json::to_value(editor.snapshot()).unwrap(), before);
     editor.symbols = tiara_circuit::symbol_library::SymbolLibrary::at(None);
     editor.open(&native_example("analog/current.tsc"))?;
-    // The generator and additional current source have no verified terminals.
-    assert_eq!(editor.analysis_status().sources, ["I1", "V"]);
+    // The native IG fallback supplies both current-generator terminal pairs.
+    assert_eq!(editor.analysis_status().sources, ["I1", "IB", "Ig", "V"]);
     Ok(())
 }
 

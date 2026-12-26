@@ -6,6 +6,7 @@ pub use ac::AcNodeVoltage;
 pub use ac_transfer::{AcResponse, AcTransfer};
 mod bipolar;
 mod coupling;
+pub use coupling::CouplingCard;
 mod device;
 mod diode;
 mod jfet;
@@ -47,6 +48,8 @@ use tiara_format_spice::source::{self, Problem, Record, Token};
 pub struct Program {
     pub netlist: Netlist,
     pub elements: Vec<Element>,
+    /// One entry per authored K card, even when the solver needs several pairs.
+    pub coupling_cards: Vec<CouplingCard>,
     pub models: Vec<Model>,
     pub analyses: Analyses,
     axes: model_axes::Axes,
@@ -157,19 +160,28 @@ impl Symbols {
         {
             return Ok(());
         }
-        let field = card
-            .fields
-            .iter()
-            .find(|t| t.text.eq_ignore_ascii_case(name))
-            .unwrap_or(&card.head);
-        Err(Diagnostic::at(
-            field,
-            if allow_resistor {
+        let bytes = if card.head.text.eq_ignore_ascii_case(".NOISE") {
+            // A terminal can have the same spelling as the unavailable drive.
+            card.fields
+                .iter()
+                .flat_map(source::parts)
+                .skip_while(|part| part.text != ")")
+                .nth(1)
+                .map(|part| part.bytes)
+        } else {
+            card.fields
+                .iter()
+                .find(|t| t.text.eq_ignore_ascii_case(name))
+                .map(|token| token.bytes.clone())
+        };
+        Err(Diagnostic {
+            bytes: bytes.unwrap_or_else(|| card.head.bytes.clone()),
+            message: if allow_resistor {
                 format!("Expected an independent source or resistor, found {name}.")
             } else {
                 format!("Expected an independent source, found {name}.")
             },
-        ))
+        })
     }
 
     fn validate(&self, card: &Record<'_>, analyses: &Analyses) -> Result<(), Diagnostic> {
@@ -207,8 +219,21 @@ impl Symbols {
             self.validate_input(card, &noise.source, false)?;
             for node in std::iter::once(&noise.node).chain(&noise.reference) {
                 if !self.nodes.contains_key(&node.to_ascii_uppercase()) {
+                    // A continued differential selector can put the missing
+                    // terminal on a different physical line than the V prefix.
+                    let selector = &card.fields[0];
+                    let token = if selector.text.contains(')') {
+                        None
+                    } else {
+                        card.fields
+                            .iter()
+                            .flat_map(source::parts)
+                            .skip_while(|part| part.text != "(")
+                            .take_while(|part| part.text != ")")
+                            .find(|part| part.text == node)
+                    };
                     return Err(Diagnostic::at(
-                        &card.fields[0],
+                        token.as_ref().unwrap_or(selector),
                         format!("Unknown noise terminal {node}."),
                     ));
                 }
@@ -282,7 +307,6 @@ fn bind_cards(
     let mut elements = Vec::new();
     for card in &source.records {
         if card.head.text.starts_with(['K', 'k']) {
-            Name::read(&card.head)?;
             if !symbols
                 .references
                 .insert(card.head.text.to_ascii_uppercase())
@@ -295,7 +319,8 @@ fn bind_cards(
             elements.push(element);
         }
     }
-    let couplings = coupling::bind(&source.records, &symbols.windings, &mut netlist.lines)?;
+    let (couplings, coupling_cards) =
+        coupling::bind(&source.records, &symbols.windings, &mut netlist.lines)?;
     if elements.is_empty() {
         return Err(Diagnostic::at(&source.title, "No devices in the circuit."));
     }
@@ -309,6 +334,7 @@ fn bind_cards(
         axes: model_axes::Axes::default(),
         netlist,
         elements,
+        coupling_cards,
         models,
         analyses,
         couplings,

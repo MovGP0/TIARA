@@ -25,6 +25,13 @@
 .digital-window .vi-knob span { transform-origin: 50% 14px; height: 8px; top: 4px; }
 .digital-window [role="alert"] { overflow-wrap: anywhere; }
 .pattern-lanes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.pattern-controls, .pattern-memory { display: grid; gap: 8px; min-width: 0; border: 0; padding: 0; margin: 0; }
+.pattern-controls label { min-width: 0; }
+.pattern-controls input[type="checkbox"] { width: auto; }
+.pattern-words { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 6px; }
+.pattern-words label { font: 12px Consolas, monospace; }
+.pattern-words [data-active="true"] { color: #ffda64; }
+.pattern-memory small { align-self: center; }
 .pattern-lanes .vi-key { text-align: left; }
 .pattern-lanes small { float: right; }
 .pattern-lanes strong {

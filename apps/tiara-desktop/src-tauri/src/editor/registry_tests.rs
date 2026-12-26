@@ -153,3 +153,71 @@ fn registry_failures_are_atomic_and_saved_identity_never_falls_back_by_caption()
     std::fs::remove_file(path).map_err(|error| error.to_string())?;
     Ok(())
 }
+
+#[test]
+fn registry_resistor_and_capacitor_load_the_same_divider_after_reopening() -> Result<(), String> {
+    let drawing = |designator: &str| SymbolDrawing {
+        designator: designator.into(),
+        figures: vec![Figure::Line {
+            from: Place { x: 0, y: 0 },
+            to: Place { x: 0, y: 192 },
+        }],
+        // The drawing stores pin 2 before pin 1.
+        pins: vec![
+            Pin::new("2", Point::new(0, 24)),
+            Pin::new("1", Point::new(0, 0)),
+        ],
+    };
+    let mut editor = Editor::default();
+    editor.example();
+    editor.symbols = SymbolLibrary::holding(
+        "DEVICES",
+        BTreeMap::from([("9".into(), drawing("R")), ("10".into(), drawing("C"))]),
+    );
+    for (id, code, handler) in [
+        ("id_component_resistor", 9, "TResistor"),
+        ("id_component_capacitor", 10, "TCapacitor"),
+    ] {
+        let placed = editor.place_component(
+            &Entry {
+                handler: handler.into(),
+                source: Source::Library("AnaComps.dll".into()),
+                ..entry(id, code)
+            },
+            Point::new(44, 12),
+        )?;
+        assert!(
+            !placed
+                .notices
+                .iter()
+                .any(|message| message.contains("Catalogue model simulation"))
+        );
+    }
+    let measure = |editor: &mut Editor| -> Result<(), String> {
+        let node = spice_netlist::node_at(editor.sheet.document(), Point::new(44, 12))
+            .ok_or("missing output")?;
+        assert!(editor.analysis_status().sources.iter().any(|s| s == "R3"));
+        let prepared = editor.prepare_analysis(AnalysisRequest::OperatingPoint)?;
+        let pages = prepared.execute_pages()?;
+        let table = &pages[0].table;
+        let output = table
+            .columns
+            .iter()
+            .position(|key| key == &format!("V({node})"))
+            .ok_or("missing voltage")?;
+        let lower = 1.0 / (1.0 / 1000.0 + 1.0 / 1000.0);
+        let expected = 10.0 * lower / (1000.0 + lower);
+        assert!((table.rows[0][output] - expected).abs() < 1e-10);
+        Ok(())
+    };
+    measure(&mut editor)?;
+    let dir = tempfile::tempdir().map_err(|why| why.to_string())?;
+    let path = dir.path().join("registry.tsm");
+    editor.save(&path)?;
+    let mut reopened = Editor {
+        symbols: SymbolLibrary::at(None),
+        ..Editor::default()
+    };
+    reopened.open(&path)?;
+    measure(&mut reopened)
+}

@@ -39,11 +39,13 @@ const paint = [
   "white-space", "vector-effect",
 ];
 // Interaction state is not part of the copied picture.
-const affordances = [
-  ".result-cursor", ".result-playback-position", ".result-zoom-box", ".digital-cursor", ".result-selection",
+const decorations = [
+  ".result-playback-position", ".result-zoom-box", ".result-selection",
+  ".phasor-hit-target", ".phasor-drawing-hit", ".phasor-drawing-preview", ".phasor-drawing-target", ".curve-drawing-interactions",
   "[data-result-text-preview]", "[data-result-text-placement]", ".result-text-overlay", "[data-equation-link]",
   "rect[data-annotation-hit]", "line[data-annotation-hit][stroke=\"transparent\"]", "title",
 ].join(", ");
+const affordances = decorations + ", .result-cursor, .digital-cursor";
 let copies = 0;
 
 interface Block
@@ -89,7 +91,7 @@ async function settle(host: HTMLElement)
 }
 
 /** Copy the drawing with resolved paint so it no longer depends on page CSS. */
-function detach(source: SVGSVGElement, prefix: string): SVGSVGElement
+function detach(source: SVGSVGElement, prefix: string, omit = affordances): SVGSVGElement
 {
   const copy = source.cloneNode(true) as SVGSVGElement;
   const originals = [source, ...source.querySelectorAll<SVGElement>("*")];
@@ -100,7 +102,7 @@ function detach(source: SVGSVGElement, prefix: string): SVGSVGElement
     const values = paint.map((property) => style.getPropertyValue(property));
     paint.forEach((property, at) => { if (values[at]) { clones[index].style.setProperty(property, values[at]); } });
   });
-  for (const element of copy.querySelectorAll(affordances)) { element.remove(); }
+  for (const element of copy.querySelectorAll(omit)) { element.remove(); }
   // React ids repeat between copies and contain colons. Give each one a fresh name.
   const names = new Map<string, string>();
   for (const element of [copy, ...copy.querySelectorAll("[id]")])
@@ -132,6 +134,62 @@ function detach(source: SVGSVGElement, prefix: string): SVGSVGElement
     }
   }
   return copy;
+}
+
+/** Preserve every visible row of the active diagram, including scrolled rows,
+ * cursors and annotations. Resolve paint on a light copy without changing the
+ * live diagram or rerendering sampled curves on a different grid. */
+export function resultPicture(dialog: HTMLDialogElement): Promise<Uint8Array>
+{
+  const sources = [...dialog.querySelectorAll<SVGSVGElement>(".results-window-content svg[data-result-canvas]")];
+  if (!sources.length) { throw new Error("No visible diagram is available to export."); }
+  const rectangles = sources.map(source => source.getBoundingClientRect());
+  const headings = sources.map(source => source.closest("[data-curve-row]")?.querySelector("h3"));
+  const left = Math.min(...rectangles.map(rect => rect.left));
+  const top = Math.min(...rectangles.map((rect, i) => headings[i]?.getBoundingClientRect().top ?? rect.top));
+  const width = Math.max(...rectangles.map(rect => rect.right)) - left;
+  const height = Math.max(...rectangles.map(rect => rect.bottom)) - top;
+  const composed = svgElement("svg", { xmlns: svgNamespace });
+  const paper = document.createElement("div");
+  paper.className = "workbench";
+  paper.dataset.theme = "light";
+  paper.style.cssText = "position:fixed;left:-10000px;top:0;pointer-events:none";
+  paper.inert = true;
+  document.body.append(paper);
+  try
+  {
+    sources.forEach((source, i) =>
+    {
+      if (source.querySelector('[data-equation-text][visibility="hidden"], [data-equation-error]'))
+      {
+        throw new Error("Wait for the diagram text to finish formatting, then export again.");
+      }
+      const rect = rectangles[i];
+      const heading = headings[i];
+      if (heading)
+      {
+        const bounds = heading.getBoundingClientRect();
+        const title = svgElement("text", { x: bounds.left - left, y: bounds.top - top + 12 });
+        title.style.cssText = "font-size:12px;font-weight:bold;fill:#000";
+        title.textContent = heading.textContent;
+        composed.append(title);
+      }
+      const clone = source.cloneNode(true) as SVGSVGElement;
+      const host = document.createElement("div");
+      host.className = source.parentElement?.className ?? "";
+      paper.append(host);
+      host.append(clone);
+      const copy = detach(clone, "tiara-export-" + i, decorations);
+      copy.setAttribute("x", String(rect.left - left));
+      copy.setAttribute("y", String(rect.top - top));
+      copy.setAttribute("width", String(rect.width));
+      copy.setAttribute("height", String(rect.height));
+      composed.append(copy);
+      host.remove();
+    });
+  }
+  finally { paper.remove(); }
+  return svgClipboardImage(composed, () => ({ x: 0, y: 0, width, height }), "picture");
 }
 
 function prepare(item: ClipboardPlot, palette: (index: number) => string): { diagram: Diagram; drawings: ReactNode[] } | null

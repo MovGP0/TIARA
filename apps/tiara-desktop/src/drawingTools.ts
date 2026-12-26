@@ -11,6 +11,8 @@ export const drawingTools: { id: string; tool: Tool; name: string; native: boole
 
 export function toolName(tool: Tool): string | undefined
 {
+  if (tool === "VG") { return "Place voltage generator"; }
+  if (tool === "IG") { return "Place current generator"; }
   if (tool === "voltageProbe") { return "Voltage probe (Esc to exit)"; }
   if (tool === "note:Text") { return "Text: click to enter another text object; Escape cancels"; }
   if (tool === "zoomWindow") { return "Zoom window: click two corners or drag a box; Escape cancels"; }

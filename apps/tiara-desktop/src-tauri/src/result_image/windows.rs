@@ -27,7 +27,7 @@ mod emf;
 
 #[cfg(feature = "desktop")]
 pub fn vector_file(image: &ResultImage<'_>) -> Result<Vec<u8>, String> {
-    let recording = emf::record(image.svg, image.width, image.height)?;
+    let recording = emf::record_picture(image.svg, image.width, image.height)?;
     // SAFETY: The guard owns this recording until the copy completes.
     unsafe { emf::bytes(recording.handle()) }
 }

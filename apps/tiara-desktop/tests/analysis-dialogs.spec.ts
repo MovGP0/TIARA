@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { mockTauri } from "./fixtures/tauri";
+import type { SteadyStateAction, SteadyStateDraft } from "../src/steady-state-analysis/types";
 import { emptySnapshot } from "../src/types";
 
 test.beforeEach(async ({ page }) =>
@@ -16,9 +17,27 @@ test.beforeEach(async ({ page }) =>
       calls.push({ command, args });
       if (command === "library_snapshot") { return { installed: false, totalModels: 0, categories: [], groups: [] }; }
       if (command === "analysis_status") { return { sources: ["I1", "V1"], canRepeat, result, helpAvailable: true }; }
+      if (command === "steady_state_dialog")
+      {
+        const action = args.action as SteadyStateAction;
+        if (action.type === "cancel") { return { info: null, request: null }; }
+        const main: SteadyStateDraft = "main" in action ? action.main : {
+          values: ["0", "0", "0", "0"], transientControl: "calculateOperatingPoint", drawExcitation: false,
+          integrationMethod: "trapezoidal", integrationOrder: 2, method: "transient",
+        };
+        const mainFields = ["Start display", "Max searching time", "Final checking time", "Final accuracy"]
+          .map((caption, i) => ({ caption, unit: i === 3 ? "%" : "s" }));
+        return { info: { session: "steady", main, mainFields, options: null, error: null },
+          request: action.type === "accept" ? main : null };
+      }
       if (command === "analysis_run")
       {
         const request = args.request as { type: string; settings?: { main?: { points: string }; useSwitchModel?: boolean; maxStep?: string } };
+        if (request.type === "steadyState")
+        {
+          const method = (args.request as { settings: SteadyStateDraft }).settings.method;
+          throw new Error(`Unavailable steady-state method: ${method}`);
+        }
         if (request.settings?.main?.points === "1") { throw new Error("Main sweep Number of points must be an integer between 2 and 100000"); }
         if (request.settings?.maxStep === "0") { throw new Error("Maximum time step must be positive."); }
         if (request.settings?.useSwitchModel) { throw new Error("Use switch model requires a placed SPICE macro with a binary TR_Mode parameter."); }
@@ -254,4 +273,26 @@ test("reference Ctrl Alt analysis shortcuts open the same dialogs without placin
   const calls = await page.evaluate(() => (window as unknown as { __calls: { command: string; args: { request?: { type: string } } }[] }).__calls);
   expect(calls.filter((call) => call.command === "edit")).toHaveLength(0);
   expect(calls.filter((call) => call.command === "analysis_run").map((call) => call.args.request?.type)).toEqual(["operatingPoint", "transient", "repeat"]);
+});
+
+test("Steady State retains the chosen method and edits when a solver is unavailable", async ({ page }) =>
+{
+  await page.getByRole("menuitem", { name: "Analysis", exact: true }).click();
+  await page.locator('[data-command-id="SteadyStateSolver"]').click();
+  const dialog = page.getByRole("dialog", { name: "Steady State Analysis" });
+  await dialog.getByLabel("Max searching time [s]").fill("2m");
+  await dialog.getByLabel("Final checking time [s]").fill("5m");
+  await dialog.getByLabel("Final accuracy [%]").fill("0.5");
+  await dialog.getByLabel("Gear").check();
+  await dialog.getByLabel("Integration order").selectOption("4");
+  for (const [label, method] of [["Transient", "transient"], ["Finite-difference Jacobian", "finiteDifferenceJacobian"], ["Broyden update Jacobian", "broydenUpdateJacobian"]])
+  {
+    await dialog.getByRole("radio", { name: label, exact: true }).check();
+    await dialog.getByRole("button", { name: "OK", exact: true }).click();
+    await expect(dialog).toContainText(`Unavailable steady-state method: ${method}`);
+    await expect(dialog.getByLabel("Final checking time [s]")).toHaveValue("5m");
+    await expect(dialog.getByLabel("Integration order")).toHaveValue("4");
+  }
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
 });

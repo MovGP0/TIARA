@@ -3767,7 +3767,7 @@ fn stored_spice_commands_are_refused_without_changing_results_settings_or_repeat
 }
 
 #[test]
-fn steady_state_reference_time_conflict_is_refused_without_substituting_a_run() -> Result<(), String>
+fn steady_state_convergence_is_refused_without_substituting_a_transient_run() -> Result<(), String>
 {
     let mut editor = Editor::default();
     editor.example();
@@ -3781,8 +3781,8 @@ fn steady_state_reference_time_conflict_is_refused_without_substituting_a_run() 
     let refusal = editor
         .prepare_analysis(AnalysisRequest::SteadyState { settings })
         .unwrap_err();
-    assert!(refusal.contains(".TRAN 4 2 0.25"));
-    assert!(refusal.contains("time step greater than its stop time"));
+    assert!(refusal.contains("state convergence solver"));
+    assert!(!refusal.contains(".TRAN"));
     assert_eq!(editor.analysis_status().result.unwrap().id, previous.id);
     assert_eq!(serde_json::to_value(editor.snapshot()).unwrap(), before);
     assert_eq!(editor.analysis_settings.transient, transient);
@@ -3819,7 +3819,7 @@ fn steady_state_newton_and_native_requests_preserve_previous_repeat_and_results(
                     settings: settings.clone()
                 })
                 .unwrap_err()
-                .contains("original's own solver")
+                .contains("unavailable steady-state solver")
         );
         assert!(matches!(
             editor.last_request,
@@ -3833,7 +3833,7 @@ fn steady_state_newton_and_native_requests_preserve_previous_repeat_and_results(
         editor
             .prepare_analysis(AnalysisRequest::SteadyState { settings })
             .unwrap_err()
-            .contains("Native circuit solving")
+            .contains("state convergence solver")
     );
     assert!(matches!(
         editor.last_request,

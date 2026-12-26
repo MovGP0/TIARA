@@ -834,6 +834,11 @@ Hysteresis, fine DC and logarithmic main sweeps remain unavailable. Curves
 sample large tables for drawing and the paged table retains every returned
 value.
 
+**Analysis → Steady State Solver** checks the search and checking times,
+accuracy and integration settings. All three methods require a dedicated
+state convergence solver, which is unavailable. TIARA retains prior results
+and Repeat on refusal. See [Steady-state settings](https://github.com/MovGP0/TIARA/wiki/Editor-steady-state).
+
 **Analysis → DC Analysis → DC Transfer Characteristic** and the DC tab in
 Batch Simulation share the same inputs. Sweep independent sources in V or A,
 resistors in Ω or declared global parameters. The main sweep also accepts

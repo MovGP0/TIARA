@@ -511,6 +511,7 @@ impl Editor {
                 &request,
                 AnalysisRequest::OperatingPoint
                     | AnalysisRequest::DcTransfer { .. }
+                    | AnalysisRequest::SteadyState { .. }
                     | AnalysisRequest::Transient { .. }
                     | AnalysisRequest::Noise { .. }
                     | AnalysisRequest::AcNodal { .. }
@@ -600,10 +601,9 @@ impl Editor {
                 ),
                 "Noise Analysis",
             ),
-            AnalysisRequest::SteadyState { settings } => (
-                Plan::Single(settings.request()?),
-                "Steady State Analysis (reference transient)",
-            ),
+            AnalysisRequest::SteadyState { settings } => {
+                (Plan::Single(settings.request()?), "Steady State Analysis")
+            }
             AnalysisRequest::Temperature { settings } => {
                 (Plan::Single(settings.request()?), "Temperature Analysis")
             }

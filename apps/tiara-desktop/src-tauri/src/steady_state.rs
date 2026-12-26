@@ -68,15 +68,20 @@ pub enum Method {
 }
 
 impl Method {
-    const fn unavailable(self) -> Option<&'static str> {
+    // FUN_01339740 stores the selected index. FUN_01333d00 skips
+    // Jacobian construction for 0, recomputes it for 1, and updates it
+    // for 2. All three then use the state-vector check in FUN_01333680.
+    const fn unavailable(self) -> &'static str {
         match self {
-            Self::Transient => None,
-            Self::FiniteDifferenceJacobian => Some(
-                "Finite-difference Jacobian is the original's own solver and has no netlist to ask for it",
-            ),
-            Self::BroydenUpdateJacobian => Some(
-                "Broyden update Jacobian is the original's own solver and has no netlist to ask for it",
-            ),
+            Self::Transient => {
+                "Steady State Transient requires a state convergence solver that is unavailable. Use Transient Analysis for a time trace."
+            }
+            Self::FiniteDifferenceJacobian => {
+                "Finite-difference Jacobian requires an unavailable steady-state solver that recomputes the Jacobian."
+            }
+            Self::BroydenUpdateJacobian => {
+                "Broyden update Jacobian requires an unavailable steady-state solver that updates the Jacobian between iterations."
+            }
         }
     }
 }
@@ -131,9 +136,6 @@ impl SteadyStateDraft {
     /// Names unavailable methods, invalid controls and nonfinite solver inputs.
     pub fn request(&self) -> Result<Analysis, String> {
         self.validate_order()?;
-        if let Some(why) = self.method.unavailable() {
-            return Err(why.into());
-        }
         let mut values = [0.0; 4];
         for (index, field) in MAIN_FIELDS.iter().enumerate() {
             values[index] = parse_number(&self.values[index], field.caption)?;
@@ -147,18 +149,11 @@ impl SteadyStateDraft {
         if values[2] <= values[1] || values[1] < 0.0 {
             return Err(TIME_RANGE_ERROR.into());
         }
-        let reference = Analysis::Transient {
-            step: self.values[2].clone(),
-            stop: self.values[1].clone(),
-            start: self.values[0].clone(),
-        };
-        if values[2] > values[1] {
-            return Err(format!(
-                "Steady State transient solving is unavailable: the reference {} has a time step greater than its stop time. The native solver mapping needs further source review.",
-                reference.directive()
-            ));
-        }
-        Ok(reference)
+        // FUN_0134d990 uses the checking time as the search horizon.
+        // FUN_01333680 compares state vectors against the accuracy
+        // fraction, stopping at convergence, the iteration limit or
+        // that horizon. Neither dialog time supplies a .TRAN step.
+        Err(self.method.unavailable().into())
     }
 }
 
@@ -418,10 +413,14 @@ impl SteadyStateState {
 }
 
 fn parse_number(value: &str, field: &str) -> Result<f64, String> {
-    value
-        .trim()
-        .parse()
-        .map_err(|_| format!("{field} must be a number."))
+    // FUN_00b90090 calls the engineering-prefix parser (FUN_00b8f030)
+    // before applying the numeric edit's inclusive magnitude limit.
+    let parsed = tiara_formats::numeric_format::parse_engineering_number(value)
+        .map_err(|_| format!("{field} must be a number."))?;
+    if parsed.abs() > 1e50 {
+        return Err(format!("{field} must be between -1e50 and 1e50."));
+    }
+    Ok(parsed)
 }
 
 #[cfg(test)]

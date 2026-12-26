@@ -256,24 +256,48 @@ fn stale_sessions_and_wrong_panel_actions_cannot_mutate_retained_settings() {
 }
 
 #[test]
-fn reference_request_keeps_exact_time_text_and_names_unavailable_methods() {
-    let main = valid();
-    let why = main.request().unwrap_err();
-    assert!(why.contains(".TRAN 4 2 0.25"));
-    assert!(why.contains("time step greater than its stop time"));
-    for method in [
-        Method::FiniteDifferenceJacobian,
-        Method::BroydenUpdateJacobian,
-    ] {
-        assert!(
-            SteadyStateDraft {
-                method,
-                ..main.clone()
-            }
-            .request()
-            .unwrap_err()
-            .contains("original's own solver")
+fn real_edits_apply_prefixes_before_checking_the_numeric_limit() {
+    for value in ["-1e50", "1e50", "1meg", "20u"] {
+        assert!(parse_number(value, "Start display").is_ok());
+    }
+    for value in ["1e51", "-1e51", "inf"] {
+        assert_eq!(
+            parse_number(value, "Start display").unwrap_err(),
+            "Start display must be between -1e50 and 1e50."
         );
+    }
+}
+
+#[test]
+fn steady_state_methods_check_ranges_before_reporting_the_missing_engine() {
+    let main = valid();
+    for (method, name) in [
+        (Method::Transient, "Steady State Transient"),
+        (
+            Method::FiniteDifferenceJacobian,
+            "Finite-difference Jacobian",
+        ),
+        (Method::BroydenUpdateJacobian, "Broyden update Jacobian"),
+    ] {
+        let mut draft = SteadyStateDraft {
+            method,
+            ..main.clone()
+        };
+        for (search, check) in [("-1", "4"), ("2", "2"), ("3", "2")] {
+            draft.values = ["0", search, check, "0.5"].map(str::to_owned);
+            assert_eq!(draft.request().unwrap_err(), TIME_RANGE_ERROR);
+        }
+        let mut state = SteadyStateState::default();
+        let session = open(&mut state).session;
+        draft.values = ["0", "2m", "5m", "0.5"].map(str::to_owned);
+        let accepted = accept(&mut state, &session, draft).request.unwrap();
+        assert_eq!(state.shared.method, method);
+        assert!((state.shared.searching - 0.002).abs() < 1e-12);
+        assert!((state.shared.checking - 0.005).abs() < 1e-12);
+        assert!((state.shared.accuracy - 0.005).abs() < 1e-12);
+        let why = accepted.request().unwrap_err();
+        assert!(why.starts_with(name) && why.contains("unavailable"));
+        assert!(!why.contains(".TRAN"));
     }
     assert!(
         SteadyStateDraft {

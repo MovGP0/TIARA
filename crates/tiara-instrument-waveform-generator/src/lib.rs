@@ -3,12 +3,19 @@
 //! The [DG1022Z guide](https://au.rigol.com/Images/DG1000Z_UserGuide_EN_tcm7-2800.pdf)
 //! provides the output impedance, load compensation, carrier limits and internal
 //! sweep/burst behavior. TIARA models linear sweeps and repeating N-cycle bursts.
-//! The sampled model omits noise, jitter, DAC quantization and overload protection.
+//! Noise uses a repeatable, bounded sample stream. The model omits jitter,
+//! DAC quantization and overload protection.
 //! Output switches start off. Preserve only [Settings] between sessions.
 
+mod edges;
+mod entry;
+mod pulse;
 mod settings;
+mod synthesis;
 mod waveform;
+pub use entry::Entry;
 pub use settings::{Channel, Mode, Settings, Shape};
+pub use synthesis::{Harmonic, Harmonics, NOISE_RATE_HZ, Selection};
 use tiara_simulation::instrument::{ChannelId, Connection, DcDrive, DcElement, LAST_TICK, Port};
 pub use waveform::Preview;
 
@@ -95,7 +102,9 @@ impl Generator {
             let previous = &self.settings.channels[i];
             if channel.shape != previous.shape
                 || channel.mode != previous.mode
-                || channel.frequency_hz.to_bits() != previous.frequency_hz.to_bits()
+                || channel.fundamental_hz() != previous.fundamental_hz()
+                || channel.point_rate() != previous.point_rate()
+                || channel.shape == Shape::Noise && channel.noise_seed != previous.noise_seed
                 || channel.sweep_seconds.to_bits() != previous.sweep_seconds.to_bits()
                 || channel.stop_hz.to_bits() != previous.stop_hz.to_bits()
                 || channel.burst_period_seconds.to_bits() != previous.burst_period_seconds.to_bits()

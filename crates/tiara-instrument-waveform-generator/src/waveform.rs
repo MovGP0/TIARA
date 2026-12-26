@@ -1,4 +1,4 @@
-use crate::{Channel, Mode, OUTPUT_OHMS, Shape};
+use crate::{Channel, Mode, NOISE_RATE_HZ, OUTPUT_OHMS, Shape, synthesis::noise};
 use serde::Serialize;
 use std::f64::consts::TAU;
 
@@ -8,6 +8,8 @@ use std::f64::consts::TAU;
 #[serde(rename_all = "camelCase")]
 pub struct Preview {
     pub volts: Vec<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub times_seconds: Option<Vec<f64>>,
     pub duration_seconds: f64,
     pub clipped: bool,
 }
@@ -16,16 +18,73 @@ impl Channel {
     pub(crate) fn preview(&self) -> Preview {
         // Limit the span to a few cycles to avoid aliasing long sweeps or bursts.
         let duration_seconds = match self.mode {
-            Mode::Continuous => 2.0 / self.frequency_hz,
+            Mode::Continuous if self.shape == Shape::Noise => 256. / NOISE_RATE_HZ,
+            Mode::Continuous => self.point_rate().map_or(2.0 / self.frequency_hz, |rate| {
+                (2. * self.point_count()).min(128.) / rate
+            }),
             Mode::Sweep => self.sweep_seconds.min(4.0 / self.max_hz()),
             Mode::Burst => self.burst_period_seconds.min(4.0 / self.frequency_hz),
         };
         let gain = self.compensation();
-        let volts = (0..=256)
-            .map(|i| self.open_circuit(duration_seconds * f64::from(i) / 256.0) / gain)
-            .collect();
+        let mut clipped = self.exceeds_limits(gain);
+        let mut times = Vec::new();
+        let mut volts = Vec::new();
+        for time in self.preview_times(duration_seconds) {
+            // Draw the left limit and the new point at the same time so a
+            // held sample is never mistaken for a linear interpolation.
+            if self.point_rate().is_some()
+                && let Some(previous) = volts.last().copied()
+            {
+                times.push(time);
+                volts.push(previous);
+            }
+            let open = self.signal(time, gain);
+            clipped |= open.abs() > 10.;
+            times.push(time);
+            volts.push(open.clamp(-10., 10.) / gain);
+        }
+        Preview {
+            volts,
+            times_seconds: (self.shape == Shape::Pulse || self.point_rate().is_some())
+                .then_some(times),
+            duration_seconds,
+            clipped,
+        }
+    }
+
+    fn preview_times(&self, duration: f64) -> Vec<f64> {
+        if let Some(rate) = self.point_rate() {
+            let shift = (self.phase_degrees / 360. * self.point_count()).rem_euclid(1.);
+            return std::iter::once(0.)
+                .chain(
+                    (1..=128)
+                        .map(|i| (f64::from(i) - shift) / rate)
+                        .take_while(|&t| t < duration),
+                )
+                .chain(std::iter::once(duration))
+                .collect();
+        }
+        let mut times = (0..=256).map(|i| duration * f64::from(i) / 256.).collect();
+        if self.shape == Shape::Pulse {
+            self.insert_pulse_edges(&mut times, duration);
+        }
+        times
+    }
+
+    fn exceeds_limits(&self, gain: f64) -> bool {
         let (min, max) = match self.shape {
             Shape::Dc => (0.0, 0.0),
+            Shape::Harmonic => {
+                return self.amplitude_vpp * gain / 2. > self.max_peak()
+                    || self.harmonics.active().any(|(order, h)| {
+                        let limit = if order * self.frequency_hz > 10e6 {
+                            5.
+                        } else {
+                            10.
+                        };
+                        h.amplitude_vpp * gain / 2. > limit
+                    });
+            }
             Shape::Arbitrary => {
                 let initial = if self.mode == Mode::Burst {
                     0.0
@@ -40,14 +99,9 @@ impl Channel {
         };
         let peak = self.amplitude_vpp * gain / 2.0;
         let offset = self.offset_volts * gain;
-        let clipped = (self.shape != Shape::Dc && peak > self.max_peak())
+        (self.shape != Shape::Dc && peak > self.max_peak())
             || min.mul_add(peak, offset) < -10.0
-            || max.mul_add(peak, offset) > 10.0;
-        Preview {
-            volts,
-            duration_seconds,
-            clipped,
-        }
+            || max.mul_add(peak, offset) > 10.0
     }
 
     fn max_peak(&self) -> f64 {
@@ -61,11 +115,19 @@ impl Channel {
     /// The programmed load compensates both offset and amplitude. It never
     /// inserts a second load into the device under test.
     pub(crate) fn open_circuit(&self, elapsed: f64) -> f64 {
-        let gain = self.compensation();
+        self.signal(elapsed, self.compensation()).clamp(-10., 10.)
+    }
+
+    fn signal(&self, elapsed: f64, gain: f64) -> f64 {
         let peak = (self.amplitude_vpp * gain / 2.0).min(self.max_peak());
-        self.normalized(elapsed)
-            .mul_add(peak, self.offset_volts * gain)
-            .clamp(-10.0, 10.0)
+        let offset = self.offset_volts * gain;
+        if self.shape == Shape::Harmonic {
+            let phase =
+                fractional_cycle(elapsed.mul_add(self.frequency_hz, self.phase_degrees / 360.));
+            let extra = self.harmonics.signal(phase, self.frequency_hz, gain);
+            return (phase * TAU).sin().mul_add(peak, extra + offset);
+        }
+        self.normalized(elapsed).mul_add(peak, offset)
     }
 
     fn normalized(&self, elapsed: f64) -> f64 {
@@ -101,15 +163,7 @@ impl Channel {
                     -1.0
                 }
             }
-            Shape::Pulse => {
-                // 10 ns linear transitions beginning at phase zero and duty.
-                let edge = 10e-9 * self.frequency_hz;
-                if phase < duty {
-                    (phase / edge).min(1.0).mul_add(2.0, -1.0)
-                } else {
-                    ((phase - duty) / edge).min(1.0).mul_add(-2.0, 1.0)
-                }
-            }
+            Shape::Pulse => self.pulse(phase),
             Shape::Ramp => {
                 let height = if phase < duty {
                     phase / duty
@@ -118,9 +172,26 @@ impl Channel {
                 };
                 height.mul_add(2.0, -1.0)
             }
-            Shape::Arbitrary => interpolate(&self.samples, phase),
-            Shape::Dc => 0.0,
+            Shape::Arbitrary => self.arbitrary(elapsed, phase),
+            Shape::Noise => {
+                #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+                let index = whole_points(elapsed * NOISE_RATE_HZ) as u64;
+                noise(self.noise_seed, index)
+            }
+            Shape::Dc | Shape::Harmonic => 0.0,
         }
+    }
+
+    fn arbitrary(&self, elapsed: f64, phase: f64) -> f64 {
+        let n = self.point_count();
+        let point = self.point_rate().map_or(phase * n, |rate| {
+            let shift = self.phase_degrees / 360. * n;
+            whole_points(elapsed.mul_add(rate, shift)).rem_euclid(n)
+        });
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let i = point as usize % self.samples.len();
+        let next = self.samples[(i + 1) % self.samples.len()];
+        (next - self.samples[i]).mul_add(point.fract(), self.samples[i])
     }
 
     /// Bound the solver's hold interval by the period and shortest feature.
@@ -132,7 +203,21 @@ impl Channel {
             Shape::Square | Shape::Pulse => {
                 self.duty_percent.min(100.0 - self.duty_percent) / 400.0
             }
-            Shape::Arbitrary => 0.5 / point_count(&self.samples),
+            Shape::Arbitrary => {
+                if let Some(rate) = self.point_rate() {
+                    return Some(rate.recip());
+                }
+                0.5 / self.point_count()
+            }
+            Shape::Noise => return Some(NOISE_RATE_HZ.recip()),
+            Shape::Harmonic => {
+                let highest = self
+                    .harmonics
+                    .active()
+                    .map(|(order, _)| order)
+                    .fold(1., f64::max);
+                return Some((64. * highest * self.frequency_hz).recip());
+            }
             _ => 1.0,
         };
         Some(feature.min(1.0 / 64.0) / self.max_hz())
@@ -149,16 +234,11 @@ fn fractional_cycle(cycles: f64) -> f64 {
     }
 }
 
-#[allow(clippy::cast_precision_loss)]
-const fn point_count(samples: &[f64]) -> f64 {
-    // All tables have between 8 and 4096 samples.
-    samples.len() as f64
-}
-
-fn interpolate(samples: &[f64], phase: f64) -> f64 {
-    let point = phase * point_count(samples);
-    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-    let i = point as usize % samples.len();
-    let next = samples[(i + 1) % samples.len()];
-    (next - samples[i]).mul_add(point.fract(), samples[i])
+fn whole_points(value: f64) -> f64 {
+    let nearest = value.round();
+    if (value - nearest).abs() <= 2. * f64::EPSILON * value.abs().max(1.) {
+        nearest
+    } else {
+        value.floor()
+    }
 }

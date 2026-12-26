@@ -1,3 +1,4 @@
+use crate::Harmonics;
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -8,6 +9,8 @@ pub enum Shape {
     Pulse,
     Ramp,
     Arbitrary,
+    Noise,
+    Harmonic,
     Dc,
 }
 
@@ -31,6 +34,18 @@ pub struct Channel {
     pub phase_degrees: f64,
     /// High fraction on square and pulse, rising fraction on ramp.
     pub duty_percent: f64,
+    /// Time between the 10% and 90% crossings, in either direction.
+    #[serde(default = "edge_time")]
+    pub rise_seconds: f64,
+    #[serde(default = "edge_time")]
+    pub fall_seconds: f64,
+    /// Active only for an arbitrary shape. None selects frequency playback.
+    #[serde(default)]
+    pub sample_rate_hz: Option<f64>,
+    #[serde(default = "seed")]
+    pub noise_seed: u32,
+    #[serde(default)]
+    pub harmonics: Harmonics,
     pub load_ohms: Option<f64>,
     pub mode: Mode,
     pub stop_hz: f64,
@@ -39,6 +54,14 @@ pub struct Channel {
     pub burst_period_seconds: f64,
     /// One cycle of normalized points. The end wraps to the first point.
     pub samples: Vec<f64>,
+}
+
+const fn edge_time() -> f64 {
+    10e-9
+}
+
+const fn seed() -> u32 {
+    1
 }
 
 impl Default for Channel {
@@ -50,6 +73,11 @@ impl Default for Channel {
             offset_volts: 0.0,
             phase_degrees: 0.0,
             duty_percent: 50.0,
+            rise_seconds: edge_time(),
+            fall_seconds: edge_time(),
+            sample_rate_hz: None,
+            noise_seed: seed(),
+            harmonics: Harmonics::default(),
             load_ohms: None,
             mode: Mode::Continuous,
             stop_hz: 2000.0,
@@ -61,10 +89,24 @@ impl Default for Channel {
     }
 }
 
-#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Settings {
     pub channels: [Channel; 2],
+}
+
+impl Default for Settings {
+    fn default() -> Self {
+        Self {
+            channels: [
+                Channel::default(),
+                Channel {
+                    noise_seed: 2,
+                    ..Channel::default()
+                },
+            ],
+        }
+    }
 }
 
 impl Settings {
@@ -81,20 +123,47 @@ impl Settings {
 }
 
 impl Channel {
+    #[must_use]
+    pub const fn point_rate(&self) -> Option<f64> {
+        if matches!(self.shape, Shape::Arbitrary) {
+            self.sample_rate_hz
+        } else {
+            None
+        }
+    }
+
+    /// Repetition rate of the programmed carrier before sweep or burst.
+    #[must_use]
+    pub fn fundamental_hz(&self) -> Option<f64> {
+        match self.shape {
+            Shape::Dc | Shape::Noise => None,
+            _ => Some(
+                self.point_rate()
+                    .map_or(self.frequency_hz, |rate| rate / self.point_count()),
+            ),
+        }
+    }
+
+    #[allow(clippy::cast_precision_loss)]
+    pub(crate) const fn point_count(&self) -> f64 {
+        // The largest editable arbitrary waveform has 16,384 points.
+        self.samples.len() as f64
+    }
+
     pub(crate) fn max_hz(&self) -> f64 {
         if self.mode == Mode::Sweep {
             self.frequency_hz.max(self.stop_hz)
         } else {
-            self.frequency_hz
+            self.fundamental_hz().unwrap_or_default()
         }
     }
 
-    fn validate(&self) -> Result<(), &'static str> {
+    pub(crate) fn validate(&self) -> Result<(), &'static str> {
         let limit = match self.shape {
-            Shape::Sine | Shape::Square | Shape::Dc => 25e6,
+            Shape::Sine | Shape::Square | Shape::Dc | Shape::Noise => 25e6,
             Shape::Ramp => 500e3,
             Shape::Pulse => 15e6,
-            Shape::Arbitrary => 10e6,
+            Shape::Arbitrary | Shape::Harmonic => 10e6,
         };
         if !(1e-6..=limit).contains(&self.frequency_hz)
             || !(1e-6..=25e6).contains(&self.stop_hz)
@@ -119,13 +188,16 @@ impl Channel {
         if !duty_range.contains(&self.duty_percent) {
             return Err("Invalid duty or symmetry");
         }
-        if self.shape == Shape::Pulse
-            && self.duty_percent.min(100.0 - self.duty_percent) < 16e-9 * self.frequency_hz * 100.0
+        self.validate_pulse()?;
+        self.harmonics
+            .validate((self.shape == Shape::Harmonic).then_some(self.frequency_hz))?;
+        if matches!(self.shape, Shape::Dc | Shape::Noise | Shape::Harmonic)
+            && self.mode != Mode::Continuous
         {
-            return Err("Pulse high and low intervals must each be at least 16 ns");
+            return Err("DC, noise and harmonic outputs require continuous mode");
         }
-        if self.shape == Shape::Dc && self.mode != Mode::Continuous {
-            return Err("DC output only supports continuous mode");
+        if self.point_rate().is_some() && self.mode != Mode::Continuous {
+            return Err("Point-clocked output requires continuous mode");
         }
         if self.mode == Mode::Sweep && self.shape == Shape::Pulse {
             return Err("A pulse cannot be swept");
@@ -141,10 +213,24 @@ impl Channel {
         {
             return Err("Burst period must allow at least 1 µs after the last cycle");
         }
-        if !(8..=4096).contains(&self.samples.len())
+        if self
+            .sample_rate_hz
+            .is_some_and(|fs| !(1e-6..=60e6).contains(&fs))
+        {
+            return Err("Use an arbitrary sample rate from 1 µSa/s to 60 MSa/s");
+        }
+        if !(8..=16384).contains(&self.samples.len())
             || !self.samples.iter().all(|v| (-1.0..=1.0).contains(v))
         {
-            return Err("Enter 8 to 4096 arbitrary samples between -1 and 1");
+            return Err("Enter 8 to 16384 arbitrary samples between -1 and 1");
+        }
+        if self.shape == Shape::Arbitrary
+            && self.sample_rate_hz.is_none()
+            && self.samples.len() > 8192
+        {
+            return Err(
+                "Frequency mode supports at most 8192 points. Select sample rate for longer tables",
+            );
         }
         Ok(())
     }

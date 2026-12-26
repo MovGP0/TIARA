@@ -6,6 +6,10 @@ use tiara_simulation::instrument::{
     Acquisition, CircuitId, DcCircuit, InstrumentId, Sample, TransientOptions,
 };
 
+mod entries;
+mod synthesis;
+mod timing;
+
 const CIRCUIT: CircuitId = CircuitId(37);
 const MS: u64 = 1_000_000_000;
 
@@ -23,7 +27,7 @@ fn connect(instance: u64, channel: u16, node: &str) -> Result<Connection, String
     )
 }
 
-fn generator(instance: u64) -> Result<Generator, String> {
+pub fn generator(instance: u64) -> Result<Generator, String> {
     Generator::new([
         connect(instance, 1, "input")?,
         connect(instance, 2, "second")?,
@@ -51,6 +55,15 @@ fn source(output: &Generator, channel: usize, at_ps: u64) -> Result<f64, String>
             _ => None,
         })
         .ok_or_else(|| "Missing source".into())
+}
+
+fn matched(device: &Generator, at_ps: u64) -> Result<f64, String> {
+    let mut circuit = DcCircuit::new(CIRCUIT, netlist(&["Rload input 0 50", "R2 second 0 50"]));
+    let result = circuit.apply(&device.drives(at_ps)?)?;
+    Ok(result
+        .terminal(device.connections()[0].channel())
+        .ok_or("Missing terminal")?
+        .volts)
 }
 
 #[test]
@@ -304,7 +317,7 @@ fn shaped_drives_charge_an_rc_through_the_output_impedance() -> Result<(), Strin
                 }
                 Shape::Ramp => (phase - 0.5).abs().mul_add(-4.0, 1.0),
                 Shape::Arbitrary => (2.0 * sine.asin() * FRAC_2_PI).clamp(-1.0, 1.0),
-                Shape::Dc => unreachable!(),
+                Shape::Dc | Shape::Noise | Shape::Harmonic => unreachable!(),
             };
             if i > 0 {
                 expected = (expected - input).mul_add(decay, input);

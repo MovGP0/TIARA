@@ -10,6 +10,7 @@ mod pressure;
 mod radio;
 mod rf_ic;
 mod sensors;
+mod touch;
 mod transceivers;
 mod transistors;
 mod wireless;
@@ -80,7 +81,7 @@ fn check_libraries<const N: usize>(
                 "SE150A4" => 7,
                 "ADA4940-2" | "AD813" => 4,
                 "AD8231" | "REF200AU" => 3,
-                "ADA4938-1" | "ADA4940-1xCP" | "THS4551xRGT" => 2,
+                "ADA4938-1" | "ADA4940-1xCP" | "THS4551xRGT" | "PCA8886" => 2,
                 _ => 1,
             };
             assert_eq!(
@@ -224,6 +225,7 @@ fn connected_pads(name: &str, unit: u16) -> &'static [&'static [&'static str]] {
         ("SE150A4", 2) => &[&["141", "142"]],
         (_, 1) => esp::bonds(name)
             .or_else(|| pressure::bonds(name))
+            .or_else(|| touch::bonds(name))
             .or_else(|| lora::bonds(name))
             .or_else(|| transceivers::bonds(name))
             .or_else(|| cellular::bonds(name))

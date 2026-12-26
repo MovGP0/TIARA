@@ -1,4 +1,5 @@
 use super::*;
+mod sequence;
 use tiara_circuit::spice_netlist::Netlist;
 use tiara_simulation::instrument::{CircuitId, DcCircuit, InstrumentId};
 
@@ -130,7 +131,7 @@ fn controls_and_instances_are_independent() -> Result<(), String> {
     assert!(supply.reconnect(ports(2)?).is_err());
     let mut invalid = Settings::default();
     invalid.channels[2].volts = 5.1;
-    assert!(supply.configure(invalid).is_err());
+    assert!(supply.configure(invalid.clone()).is_err());
     invalid.channels[2].volts = 5.0;
     invalid.channels[1].ocp_amperes = Some(f64::NAN);
     assert!(supply.configure(invalid).is_err());

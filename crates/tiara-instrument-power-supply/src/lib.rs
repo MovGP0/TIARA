@@ -1,4 +1,4 @@
-//! Three independent DC outputs based on the [DP832 ratings](https://www.rigol.com/dam/global/downloads/brochures/en/user-manual/dc-powers/DP800_UserGuide_EN.pdf#page=123).
+//! Three DC outputs based on the [DP832 ratings](https://www.rigol.com/dam/global/downloads/brochures/en/user-manual/dc-powers/DP800_UserGuide_EN.pdf#page=123).
 //!
 //! Bind both terminals of each channel. Solve all active devices together,
 //! then call [`Supply::observe`]. Repeat at the same tick while it requests a
@@ -6,9 +6,13 @@
 //! without lead resistance or a physical supply's transient response.
 
 use serde::{Deserialize, Serialize};
+mod timer;
+mod tracking;
 use tiara_simulation::instrument::{
     ChannelId, Connection, DcDrive, DcElement, LAST_TICK, Port, TerminalReading,
 };
+pub use timer::{Cursor, End, Group, Program, Stop};
+pub use tracking::{Tracking, TrackingMode};
 
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields, rename_all = "camelCase")]
@@ -19,15 +23,21 @@ pub struct Channel {
     pub ocp_amperes: Option<f64>,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Settings {
     pub channels: [Channel; 3],
+    #[serde(default)]
+    pub tracking: Tracking,
+    #[serde(default)]
+    pub programs: Box<[Option<Program>; 3]>,
 }
 
 impl Default for Settings {
     fn default() -> Self {
         Self {
+            tracking: Tracking::default(),
+            programs: Box::default(),
             channels: [Channel {
                 volts: 5.0,
                 current_limit: 1.0,
@@ -42,8 +52,16 @@ impl Settings {
     /// # Errors
     /// All setpoints and protection thresholds must fit their channel ratings.
     pub fn validate(&self) -> Result<(), String> {
+        if self.tracking.mode == TrackingMode::Synchronous
+            && self.tracking.channels[0] != self.tracking.channels[1]
+        {
+            return Err("Synchronous tracking switches both channels together.".into());
+        }
         for (i, c) in self.channels.iter().enumerate() {
             let (rating, protection) = if i == 2 { (5.0, 5.5) } else { (30.0, 33.0) };
+            if let Some(program) = &self.programs[i] {
+                program.validate(rating)?;
+            }
             if !(0.0..=rating).contains(&c.volts)
                 || !(0.0..=3.0).contains(&c.current_limit)
                 || c.ovp_volts
@@ -154,6 +172,7 @@ impl Reading {
 pub struct Supply {
     connections: [Connection; 3],
     settings: Settings,
+    timers: [Cursor; 3],
     readings: [Reading; 3],
     last_ps: Option<u64>,
 }
@@ -175,6 +194,7 @@ impl Supply {
         Ok(Self {
             connections,
             settings: Settings::default(),
+            timers: [Cursor::OFF; 3],
             readings: [Reading::idle(State::Off); 3],
             last_ps: None,
         })
@@ -185,8 +205,8 @@ impl Supply {
         &self.connections
     }
     #[must_use]
-    pub const fn settings(&self) -> Settings {
-        self.settings
+    pub fn settings(&self) -> Settings {
+        self.settings.clone()
     }
     #[must_use]
     pub const fn readings(&self) -> [Reading; 3] {
@@ -209,6 +229,7 @@ impl Supply {
         }
         for (i, c) in replacement.connections.iter().enumerate() {
             if self.connections[i] != *c && self.readings[i].trip.is_none() {
+                self.interrupt(i);
                 self.readings[i] = Reading::idle(State::Off);
             }
         }
@@ -226,49 +247,19 @@ impl Supply {
     }
 
     /// # Errors
-    /// Invalid settings leave the current outputs unchanged.
-    pub fn configure(&mut self, settings: Settings) -> Result<(), String> {
-        settings.validate()?;
-        for (i, channel) in settings.channels.iter().enumerate() {
-            if self.settings.channels[i] != *channel && self.enabled()[i] {
-                self.readings[i] = self.start(i);
-            }
-        }
-        self.settings = settings;
-        Ok(())
-    }
-
-    /// # Errors
-    /// Select a zero-based channel and clear protection before re-enabling.
-    pub fn set_enabled(&mut self, channel: usize, enabled: bool) -> Result<(), String> {
-        let reading = self.readings.get(channel).ok_or("Unknown supply channel")?;
-        if reading.trip.is_some() {
-            if enabled {
-                return Err("Reset the supply protection first".into());
-            }
-        } else if enabled != self.enabled()[channel] {
-            self.readings[channel] = if enabled {
-                self.start(channel)
-            } else {
-                Reading::idle(State::Off)
-            };
-        }
-        Ok(())
-    }
-
-    /// # Errors
     /// All three outputs must be free of trips before enabling together.
     pub fn set_all(&mut self, enabled: bool) -> Result<(), String> {
         if enabled && self.readings.iter().any(|r| r.trip.is_some()) {
             return Err("Reset the supply protection first".into());
         }
         for i in 0..3 {
-            self.set_enabled(i, enabled)?;
+            self.switch(i, enabled);
         }
         Ok(())
     }
 
     pub const fn reset(&mut self) {
+        self.timers = [Cursor::OFF; 3];
         self.readings = [Reading::idle(State::Off); 3];
         self.last_ps = None;
     }
@@ -294,10 +285,13 @@ impl Supply {
     /// # Errors
     /// Rejects stale or invalid simulation timestamps.
     pub fn drives(&self, at_ps: u64) -> Result<Vec<DcDrive>, String> {
-        self.check_tick(at_ps)?;
+        let next = self.project(at_ps)?;
         let mut drives = Vec::new();
         for i in 0..3 {
-            let set = self.settings.channels[i];
+            if next.readings[i].state == State::Off {
+                continue;
+            }
+            let set = next.channels[i];
             let element = match self.initial(i, at_ps).state {
                 State::Waiting | State::Cv => DcElement::Volts(set.volts),
                 State::Cc => DcElement::Amperes(-set.current_limit),
@@ -320,21 +314,28 @@ impl Supply {
         at_ps: u64,
         terminal: impl Fn(ChannelId) -> Option<TerminalReading>,
     ) -> Result<bool, String> {
-        self.check_tick(at_ps)?;
-        let mut next = self.readings;
+        let mut next = self.project(at_ps)?;
         let mut retry = false;
-        for (i, reading) in next.iter_mut().enumerate() {
+        for (i, reading) in next.readings.iter_mut().enumerate() {
             if matches!(reading.state, State::Waiting | State::Cv | State::Cc) {
                 let sample = terminal(self.connections[i].channel())
                     .ok_or("Missing supply terminal feedback")?;
-                let (updated, changed) = self
-                    .initial(i, at_ps)
-                    .feedback(sample, self.settings.channels[i])?;
+                let (updated, changed) =
+                    self.initial(i, at_ps).feedback(sample, next.channels[i])?;
+                if updated.trip.is_some() && next.timers[i].enabled {
+                    next.timers[i].finish(Stop::Protection);
+                }
                 *reading = updated;
                 retry |= changed;
             }
         }
-        self.readings = next;
+        for i in 0..3 {
+            if self.timers[i].enabled && !next.timers[i].enabled {
+                self.hold(i, &next.channels);
+            }
+        }
+        self.timers = next.timers;
+        self.readings = next.readings;
         self.last_ps = Some(at_ps);
         Ok(retry)
     }

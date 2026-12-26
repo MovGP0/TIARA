@@ -1021,6 +1021,74 @@ fn digital_rs_latch_preserves_state_and_resolves_native_set_and_reset() -> Resul
     Ok(())
 }
 
+#[test]
+fn digital_rs_step_replays_the_release_and_recovers_with_one_input_held() -> Result<(), String> {
+    const RELEASE: u64 = 600_000_000_000;
+    let library = ComponentLibrary::at(None);
+    let mut editor = fixture_editor();
+    editor.open(&std::path::Path::new(env!("TIARA_TEST_FIXTURES")).join("digital/rs.tsc"))?;
+    let owner = editor.interactive_owner();
+    let page = |start, ideal, changes: &Waveforms| {
+        editor.digital_step_page_with_mode(&library, &owner, changes, start, ideal)
+    };
+    let original = Waveforms::new();
+    let before = page(0, true, &original)?;
+    assert_eq!(before.next_ps, Some(RELEASE));
+    assert!(before.nodes.iter().all(|node| {
+        !node.edges.is_empty() && node.edges.iter().all(|edge| edge.at_ps < RELEASE)
+    }));
+    let error = page(RELEASE, true, &original).unwrap_err();
+    assert!(
+        error.contains("oscillation") && error.contains(&RELEASE.to_string()),
+        "{error}"
+    );
+
+    // Both active-low inputs release together. The outputs start high,
+    // fall together after 15 ns and rise together another 22 ns later.
+    let delayed = page(RELEASE, false, &original)?;
+    for name in ["Q1", "~Q1~"] {
+        let output = delayed.nodes.iter().find(|node| node.name == name).unwrap();
+        assert_eq!(output.edges[0].level, High);
+        for (index, edge) in output.edges[1..7].iter().enumerate() {
+            let cycle = u64::try_from(index / 2).unwrap();
+            let falling = index % 2 == 0;
+            assert_eq!(
+                edge.at_ps,
+                RELEASE + cycle * 37_000 + if falling { 15_000 } else { 37_000 }
+            );
+            assert_eq!(edge.level, if falling { Low } else { High });
+        }
+    }
+
+    // The set input is the one asserted at 100 ms. Holding it active
+    // prevents the ideal race or breaks the delayed oscillation.
+    let set = before
+        .nodes
+        .iter()
+        .find(|node| {
+            node.input
+                && node
+                    .edges
+                    .iter()
+                    .any(|e| e.at_ps == 100_000_000_000 && e.level == Low)
+        })
+        .ok_or("Missing set input")?;
+    for (ideal, at_ps, settled) in [
+        (true, RELEASE - 1, RELEASE),
+        (false, RELEASE + 38_000, RELEASE + 52_000),
+    ] {
+        let changes = Waveforms::from([(set.net, vec![Transition { at_ps, level: Low }])]);
+        let fixed = page(settled, ideal, &changes)?;
+        for (name, level) in [("Q1", High), ("~Q1~", Low)] {
+            let output = fixed.nodes.iter().find(|node| node.name == name).unwrap();
+            assert_eq!(output.edges[0].level, level);
+        }
+    }
+    assert_eq!(page(0, true, &original)?.next_ps, Some(RELEASE));
+    assert!(!editor.sheet.document().is_modified());
+    Ok(())
+}
+
 fn isolate_clock_inverter(editor: &mut Editor) {
     // Retain the native clock and inverter and both remote jumper pairs.
     // The full circuit also has two cross-coupled NAND latches.

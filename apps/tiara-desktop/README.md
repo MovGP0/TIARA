@@ -467,8 +467,10 @@ and copy only `icon.ico`, `icon.png` and `icon.icns` into `src-tauri/icons`.
    an input. Use the level selector for all four states. Shared inputs
    cannot be changed manually. A manual change takes effect one picosecond after the displayed
    event and replaces that input's remaining pulses. **Reset** restores the
-   current schematic sequence and returns to time zero. These controls leave
-   the source file unchanged. Step-by-Step requests up to 256 future event
+   current schematic sequence and returns to time zero. While paused, toggle
+   **Ideal components** to restart with or without propagation delays. This
+   clears manual overrides. Reset keeps the selected mode. These controls
+   leave the source file unchanged. Step-by-Step requests up to 256 future event
    times per page. Each request reconstructs the circuit from time zero.
    Both that replay and a timing analysis stop with an error if the run
    exceeds one million transitions.
@@ -489,8 +491,10 @@ and copy only `icon.ico`, `icon.png` and `icon.icns` into `src-tauri/icons`.
    and set example, open `TC-01030400 Flip-flop elements, RS flip-flop.TSC`
    under `MEAS/Digital/Digital circuits` and run to `550m`. At 600 ms the
    example releases both active-low inputs together. Ideal gates report
-   non-convergence. Equal physical gate delays can produce repeated
-   transitions until the run ends or the transition limit is reached.
+   non-convergence. Step-by-Step keeps the last stable levels visible.
+   Try holding one input low before the release and stepping again.
+   Equal modeled gate delays can produce repeated transitions until the run
+   ends or the transition limit is reached.
 
    Open `TC-01030000 Logic Gates.TSC` in the same folder and run to
    `790m`. With **Ideal components**, XOR rises at 50 ms, stays high when

@@ -1755,7 +1755,7 @@ export function Workbench()
     } };
   }
   const steps = useDigitalSteps(document, available && !dialog && !interactiveActive,
-    (owner, changes, startPs) => rulesOperation(() => bridge.digitalSteps(owner, changes, startPs)), setError);
+    (owner, changes, startPs, ideal) => rulesOperation(() => bridge.digitalSteps(owner, changes, startPs, ideal)), setError);
   async function refreshComponentLibrary(mode?: bridge.LibraryIndexMode)
   {
     const result = await bridge.reloadLibrary(mode);

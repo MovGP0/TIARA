@@ -526,9 +526,9 @@ interface DigitalEdge { atPs: number; level: PulseLevel }
 export interface DigitalNode { net: number; at: Point | null; name: string; input: boolean; edges: DigitalEdge[] }
 export type DigitalChanges = Record<number, DigitalEdge[]>;
 export interface DigitalPage { nodes: DigitalNode[]; nextPs: number | null }
-export async function digitalSteps(owner: string, changes: DigitalChanges, startPs: number): Promise<DigitalPage>
+export async function digitalSteps(owner: string, changes: DigitalChanges, startPs: number, ideal: boolean): Promise<DigitalPage>
 {
-  return requireNative("digital_steps", { owner, changes, startPs });
+  return requireNative("digital_steps", { owner, changes, startPs, ideal });
 }
 export async function openWebsite(website: "designSoft" | "tina" | "tinaCloud" | "edisonLab"): Promise<void> { return requireNative("open_website", { website }); }
 

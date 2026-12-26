@@ -59,16 +59,32 @@ impl Editor {
         changes: &Waveforms,
         start_ps: u64,
     ) -> Result<DigitalPage, String> {
+        self.digital_step_page_with_mode(library, owner, changes, start_ps, false)
+    }
+
+    /// Rebuild the event stream with the selected component delays.
+    ///
+    /// # Errors
+    /// Rejects stale sessions, invalid stimuli and unsupported circuits.
+    pub fn digital_step_page_with_mode(
+        &self,
+        library: &ComponentLibrary,
+        owner: &str,
+        changes: &Waveforms,
+        start_ps: u64,
+        ideal: bool,
+    ) -> Result<DigitalPage, String> {
         if self.interactive_owner() != owner {
             return Err("The active schematic changed. Restart Digital Step-by-Step.".into());
         }
         let document = self.sheet.document();
         let classes = library.logic_classes(document)?;
-        let mut result = timing::step_sequence(
+        let mut result = timing::step_sequence_with_mode(
             document,
             &|kind| classes.get(kind).cloned(),
             changes,
             start_ps,
+            ideal,
         )?;
         let mut nodes = Vec::new();
         for net in tiara_circuit::netlist::nets(document) {

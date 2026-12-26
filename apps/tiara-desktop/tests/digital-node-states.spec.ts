@@ -14,7 +14,7 @@ async function openDigitalCircuit(page: Page)
   {
     const calls: string[] = [];
     Object.assign(window, { digitalStateCalls: calls, isTauri: true, __TAURI_INTERNALS__: {
-      invoke: async (command: string, args: { owner?: string; changes?: Record<number, { atPs: number; level: string }[]>; startPs?: number } = {}) =>
+      invoke: async (command: string, args: { owner?: string; changes?: Record<number, { atPs: number; level: string }[]>; startPs?: number; ideal?: boolean } = {}) =>
       {
         calls.push(command);
         if (command === "open_document") { return { ...snapshot, documentId: "other", interactiveOwner: "other:[]" }; }
@@ -28,7 +28,7 @@ async function openDigitalCircuit(page: Page)
           return { nodes: [
             { net: 3, at: { x: 8, y: 8 }, name: "Input_A", input: true, edges: [{ atPs: 0, level: "low" }, ...input] },
             { net: 2, at: { x: 24, y: 8 }, name: "Sum", input: false,
-              edges: [{ atPs: 0, level: "low" }, ...input.map((edge) => ({ ...edge, atPs: edge.atPs + 42000 }))] },
+              edges: [{ atPs: 0, level: "low" }, ...input.map((edge) => ({ ...edge, atPs: edge.atPs + (args.ideal ? 0 : 42000) }))] },
           ], nextPs: null };
         }
         return structuredClone(snapshot);
@@ -103,6 +103,40 @@ test("hiding digital node states keeps stepping and restores the current levels"
   await expect(page.getByRole("img", { name: "Sum low", exact: true })).toHaveCount(0);
   await expect(time).toHaveText("200042 ns");
   expect((await calls()).filter((command) => command === "digital_steps")).toHaveLength(1);
+});
+
+test("changing ideal components restarts step playback and resets manual inputs in the chosen mode", async ({ page }) =>
+{
+  await openDigitalCircuit(page);
+  const panel = await startSteps(page);
+  const ideal = panel.getByRole("checkbox", { name: "Ideal components" });
+  const step = panel.getByRole("button", { name: "Step Forward" });
+  const time = panel.getByLabel("Simulation time");
+  const high = page.getByRole("img", { name: "Sum high", exact: true });
+  await expect(ideal).not.toBeChecked();
+  await panel.getByRole("button", { name: "Input_A 0" }).click();
+  await expect(time).toHaveText("1 ps");
+  await expect(high).toHaveCount(0);
+  await ideal.click();
+  await expect(ideal).toBeChecked();
+  await expect(time).toHaveText("0 s");
+  await step.click();
+  await expect(time).toHaveText("200 µs");
+  await expect(high).toBeVisible();
+  await expect(step).toBeDisabled();
+  await panel.getByRole("button", { name: "Reset" }).click();
+  await panel.getByRole("button", { name: "Input_A 0" }).click();
+  await expect(time).toHaveText("1 ps");
+  await expect(high).toBeVisible();
+  await ideal.click();
+  await expect(ideal).not.toBeChecked();
+  await expect(time).toHaveText("0 s");
+  await step.click();
+  await expect(time).toHaveText("200 µs");
+  await expect(high).toHaveCount(0);
+  await step.click();
+  await expect(time).toHaveText("200042 ns");
+  await expect(high).toBeVisible();
 });
 
 test("the View menu toggles digital node states from the keyboard", async ({ page }) =>

@@ -273,13 +273,16 @@ test("Digital Timing Analysis cancels cleanly and publishes the selected run as 
   expect(await calls()).not.toContain("digital_timing");
 });
 
-test("the native Transient link loads the saved setup and unavailable analysis stays closed", async ({ page }) =>
+test("native Noise can be cancelled before the Transient link loads its saved setup", async ({ page }) =>
 {
   const calls = await openLinkedCircuit(page, "tsc");
   await page.getByRole("link", { name: "analysis.noise", exact: true }).click();
-  await expect(page.getByText("This analysis is unavailable for the current circuit.")).toBeVisible();
-  await expect(page.getByRole("dialog")).toHaveCount(0);
-  expect(await calls()).not.toContain("open_noise_analysis");
+  const noise = page.getByRole("dialog", { name: "Noise Analysis", exact: true });
+  await expect(noise).toBeVisible();
+  await noise.getByRole("button", { name: "Cancel", exact: true }).click();
+  await expect(noise).toHaveCount(0);
+  expect((await calls()).filter((name) => name.endsWith("_noise_analysis")))
+    .toEqual(["open_noise_analysis", "cancel_noise_analysis"]);
   await page.getByRole("link", { name: "analysis.tr", exact: true }).press("Enter");
   const dialog = page.getByRole("dialog", { name: "Transient Analysis", exact: true });
   await expect(dialog.getByLabel("End display [s]")).toHaveValue("20u");

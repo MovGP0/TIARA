@@ -1295,14 +1295,16 @@ fn digital_steps(
     owner: String,
     changes: tiara_simulation::digital_solver::timing::Waveforms,
     start_ps: Option<u64>,
+    ideal: Option<bool>,
 ) -> Result<crate::DigitalPage, String> {
     with_library(&library, |library| {
         with_workspace(&state, |workspace| {
-            let nodes = workspace.active_mut().digital_step_page(
+            let nodes = workspace.active_mut().digital_step_page_with_mode(
                 library,
                 &owner,
                 &changes,
                 start_ps.unwrap_or_default(),
+                ideal.unwrap_or_default(),
             )?;
             workspace.stop_interactive();
             Ok(nodes)

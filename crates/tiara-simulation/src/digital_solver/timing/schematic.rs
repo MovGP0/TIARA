@@ -441,6 +441,21 @@ pub fn step_sequence(
     changes: &Waveforms,
     start_ps: u64,
 ) -> Result<TimingResult, String> {
+    step_sequence_with_mode(document, class_of, changes, start_ps, false)
+}
+
+/// Replay a page with the same model delay selection as Digital Timing.
+///
+/// # Errors
+/// Rejects invalid inputs, unsupported devices and unstable feedback at
+/// or before the requested tick.
+pub fn step_sequence_with_mode(
+    document: &Document,
+    class_of: &impl Fn(&str) -> Option<String>,
+    changes: &Waveforms,
+    start_ps: u64,
+    ideal: bool,
+) -> Result<TimingResult, String> {
     if start_ps > LAST_TICK {
         return Err("The digital step time is out of range.".into());
     }
@@ -448,7 +463,7 @@ pub fn step_sequence(
         document,
         class_of,
         LAST_TICK,
-        false,
+        ideal,
         changes,
         Some(start_ps),
     )

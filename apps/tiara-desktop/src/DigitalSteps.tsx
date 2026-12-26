@@ -14,6 +14,7 @@ interface Session
   changes: DigitalChanges;
   tick: number;
   playing: boolean;
+  ideal: boolean;
 }
 
 // The latest event at or before a tick is the held level. The solver sends an
@@ -43,7 +44,7 @@ function clock(ps: number)
 }
 
 export function useDigitalSteps(source: Snapshot, enabled: boolean,
-  request: (owner: string, changes: DigitalChanges, startPs: number) => Promise<DigitalPage>, report: (message: string) => void)
+  request: (owner: string, changes: DigitalChanges, startPs: number, ideal: boolean) => Promise<DigitalPage>, report: (message: string) => void)
 {
   const [session, setSession] = useState<Session | null>(null);
   const current = session?.source === source ? session : null;
@@ -56,7 +57,7 @@ export function useDigitalSteps(source: Snapshot, enabled: boolean,
     return node.at ? [{ at: node.at, net: node.net, name: node.name, level: node.edges[index].level }] : [];
   });
 
-  async function loadPage(previous: Session, tick: number, changes: DigitalChanges)
+  async function loadPage(previous: Session, tick: number, changes: DigitalChanges, ideal = previous.ideal)
   {
     if (!source.interactiveOwner || previous.loading) { return; }
     // The workbench is busy while this request runs. Preserve Play across
@@ -66,8 +67,9 @@ export function useDigitalSteps(source: Snapshot, enabled: boolean,
     report("");
     try
     {
-      const page = await request(source.interactiveOwner, changes, tick);
-      setSession((latest) => latest === pending ? { ...previous, tick, page, changes } : latest);
+      const page = await request(source.interactiveOwner, changes, tick, ideal);
+      const original = ideal === previous.ideal ? previous.original : page;
+      setSession((latest) => latest === pending ? { ...previous, tick, page, changes, ideal, original } : latest);
     }
     catch (error)
     {
@@ -100,8 +102,8 @@ export function useDigitalSteps(source: Snapshot, enabled: boolean,
     report("");
     try
     {
-      const original = await request(source.interactiveOwner, {}, 0);
-      setSession({ source, original, page: original, changes: {}, tick: 0, playing: false, loading: false });
+      const original = await request(source.interactiveOwner, {}, 0, false);
+      setSession({ source, original, page: original, changes: {}, tick: 0, playing: false, loading: false, ideal: false });
     }
     catch (error) { report(String(error)); }
   }
@@ -124,7 +126,15 @@ export function useDigitalSteps(source: Snapshot, enabled: boolean,
     <button disabled={!enabled || current.loading || next == null} onClick={() => setSession({ ...current, playing: !current.playing })}>
       {current.playing ? "Pause" : "Play"}
     </button>
-    <button disabled={!enabled || current.loading} onClick={() => setSession({ ...current, tick: 0, playing: false, changes: {}, page: current.original })}>Reset</button>
+    <button disabled={!enabled || current.loading} onClick={() => {
+      report("");
+      setSession({ ...current, tick: 0, playing: false, changes: {}, page: current.original });
+    }}>Reset</button>
+    <label title="Restart at time zero with the saved inputs and no gate propagation delays">
+      <input type="checkbox" checked={current.ideal} disabled={!enabled || current.loading || current.playing}
+        onChange={(event) => void loadPage(current, 0, {}, event.target.checked)} />
+      Ideal components
+    </label>
     {current.page.nodes.filter((node) => node.input).map((node) =>
     {
       const state = level(node, current.tick);

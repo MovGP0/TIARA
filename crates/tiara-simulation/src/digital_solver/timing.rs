@@ -15,7 +15,10 @@ mod schematic;
 mod stimulus;
 mod storage;
 pub(crate) use schematic::LAST_TICK;
-pub use schematic::{Lane, TimingResult, analyze, analyze_with_inputs, picoseconds, step_sequence};
+pub use schematic::{
+    Lane, TimingResult, analyze, analyze_with_inputs, picoseconds, step_sequence,
+    step_sequence_with_mode,
+};
 use stimulus::Driver;
 use storage::{Memory, Register};
 
@@ -581,8 +584,23 @@ fn run_network(
         for (net, level) in changes {
             schedule.change(&circuit, now, net, level);
         }
-        schedule.propagate(&circuit, now, end_ps)?;
-        schedule.settle_registers(&circuit, now, end_ps)?;
+        let settled = schedule
+            .propagate(&circuit, now, end_ps)
+            .and_then(|()| schedule.settle_registers(&circuit, now, end_ps));
+        if let Err(why) = settled {
+            // A step page looks ahead. Keep the stable prefix so the user
+            // can inspect or override the inputs before an unstable edge.
+            // Replaying up to the edge itself reports the original error.
+            if after.is_some_and(|start| start < now) {
+                for wave in schedule.waves.values_mut() {
+                    if wave.last().is_some_and(|edge| edge.at_ps == now) {
+                        wave.pop();
+                    }
+                }
+                return Ok((schedule.waves, Some(now)));
+            }
+            return Err(why);
+        }
         if schedule.transitions > MAX_TRANSITIONS {
             let hint = if circuit.feedback_start < circuit.ordered.len() {
                 "Check for oscillating feedback or shorten the run."

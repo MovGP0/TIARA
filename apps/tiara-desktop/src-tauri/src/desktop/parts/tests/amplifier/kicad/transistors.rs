@@ -2,14 +2,17 @@ use tiara_parts::{Component, drawing::Geometry};
 
 #[test]
 fn kicad_transistors_keep_switching_polarity_and_tab_bonds() -> Result<(), String> {
-    super::check_libraries([
-        ("Transistor_Array", 26),
-        ("Transistor_FET_Other", 17),
-        ("Transistor_IGBT", 2),
-    ])
+    super::check_libraries(
+        [
+            ("Transistor_Array", 26),
+            ("Transistor_FET_Other", 17),
+            ("Transistor_IGBT", 2),
+        ],
+        check,
+    )
 }
 
-pub(super) fn check(component: &Component, name: &str, style: u16) {
+fn check(component: &Component, name: &str, style: u16) {
     let pad = |number: &str| {
         component
             .pins

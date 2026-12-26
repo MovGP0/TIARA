@@ -3,13 +3,15 @@
 	(generator "kicad_symbol_editor")
 	(generator_version "10.0")
 	(symbol "ICS-43434"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "MK"
-			(at -7.62 6.35 0)
+			(at 8.89 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -20,7 +22,7 @@
 			)
 		)
 		(property "Value" "ICS-43434"
-			(at 1.27 6.35 0)
+			(at 8.89 6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -41,7 +43,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.invensense.com/wp-content/uploads/2016/02/DS-000069-ICS-43434-v1.2.pdf"
+		(property "Datasheet" "https://product.tdk.com/system/files/dam/doc/product/sw_piezo/mic/mems-mic/data_sheet/ds-000069-ics-43434-v1.2.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -52,7 +54,7 @@
 				)
 			)
 		)
-		(property "Description" "TDK InvenSense MEMS Microphone, 24-bit I2S, 65 dBA SNR, LGA-6"
+		(property "Description" "24-bit I2S MEMS microphone, 65 dBA SNR, three-state data output, LGA-6"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -63,7 +65,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "microphone MEMS 24bit I2S ICS-43434 TDK InvenSense"
+		(property "ki_keywords" "MEMS microphone digital I2S TDK InvenSense"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -74,7 +76,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "InvenSense*ICS*43434*"
+		(property "ki_fp_filters" "InvenSense_ICS?43434-6_3.5x2.65mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -97,21 +99,12 @@
 					(type background)
 				)
 			)
+			(circle (center -2.54 0) (radius 1.66) (stroke (width 0.254) (type default)) (fill (type none)))
 			(polyline
 				(pts
-					(xy -5.08 1.27) (xy -5.08 -1.27)
+					(xy -4.2 -1.71)
+					(xy -4.2 1.71)
 				)
-				(stroke
-					(width 0.381)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center -3.81 0)
-				(radius 1.27)
 				(stroke
 					(width 0.254)
 					(type default)
@@ -120,20 +113,128 @@
 					(type none)
 				)
 			)
+			(polyline
+				(pts
+					(xy -3.2 -0.63)
+					(xy -3.2 0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.58 -0.63)
+					(xy -2.58 0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -3.2 0)
+					(xy -3.61 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.58 0)
+					(xy -1.51 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "I2S"
+				(at 0.96 0 0)
+				(effects
+					(font
+						(size 0.78 0.78)
+					)
+				)
+			)
+			(text "WS"
+				(at 6.36 2.54 0)
+				(effects
+					(font
+						(size 0.75 0.75)
+					)
+				)
+			)
+			(text "LR"
+				(at -6.36 2.54 0)
+				(effects
+					(font
+						(size 0.75 0.75)
+					)
+				)
+			)
+			(text "GND"
+				(at 0 -4.05 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "SCK"
+				(at 6.015 0 0)
+				(effects
+					(font
+						(size 0.75 0.75)
+					)
+				)
+			)
+			(text "VDD"
+				(at 0 4.05 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "SD"
+				(at 6.36 -2.54 0)
+				(effects
+					(font
+						(size 0.75 0.75)
+					)
+				)
+			)
 			(pin input line
 				(at 10.16 2.54 180)
 				(length 2.54)
 				(name "WS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -144,14 +245,14 @@
 				(name "LR"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -162,14 +263,14 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -180,14 +281,14 @@
 				(name "SCK"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -198,32 +299,251 @@
 				(name "VDD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 10.16 -2.54 180)
 				(length 2.54)
 				(name "SD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+		)
+		(symbol "ICS-43434_1_2"
+			(rectangle
+				(start -7.62 5.08)
+				(end 7.62 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(circle (center -2.54 0) (radius 1.66) (stroke (width 0.254) (type default)) (fill (type none)))
+			(polyline
+				(pts
+					(xy -4.2 -1.71)
+					(xy -4.2 1.71)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -4.38 -1.71)
+					(xy -4.38 1.71)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.28 -1.98)
+					(xy 2.65 -1.98)
+					(xy 1.965 -3.12)
+					(xy 1.28 -1.98)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "I2S"
+				(at 0.96 0 0)
+				(effects
+					(font
+						(size 0.78 0.78)
+					)
+				)
+			)
+			(text "WS"
+				(at 6.36 2.54 0)
+				(effects
+					(font
+						(size 0.75 0.75)
+					)
+				)
+			)
+			(text "LR"
+				(at -6.36 2.54 0)
+				(effects
+					(font
+						(size 0.75 0.75)
+					)
+				)
+			)
+			(text "GND"
+				(at 0 -4.05 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "SCK"
+				(at 6.015 0 0)
+				(effects
+					(font
+						(size 0.75 0.75)
+					)
+				)
+			)
+			(text "VDD"
+				(at 0 4.05 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "SD"
+				(at 6.36 -2.54 0)
+				(effects
+					(font
+						(size 0.75 0.75)
+					)
+				)
+			)
+			(pin input line
+				(at 10.16 2.54 180)
+				(length 2.54)
+				(name "WS"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 2.54 0)
+				(length 2.54)
+				(name "LR"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -7.62 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 10.16 0 180)
+				(length 2.54)
+				(name "SCK"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 7.62 270)
+				(length 2.54)
+				(name "VDD"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 10.16 -2.54 180)
+				(length 2.54)
+				(name "SD"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -232,16 +552,15 @@
 		(embedded_fonts no)
 	)
 	(symbol "IM69D120"
-		(pin_names
-			(offset 0.254)
-		)
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "MK"
-			(at -7.62 6.35 0)
+			(at 8.89 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -252,7 +571,7 @@
 			)
 		)
 		(property "Value" "IM69D120"
-			(at 1.27 6.35 0)
+			(at 8.89 6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -285,7 +604,7 @@
 				)
 			)
 		)
-		(property "Description" "High performance digital XENSIV MEMS microphone, -26 dBFS Sensitivity, LLGA-5"
+		(property "Description" "Digital PDM MEMS microphone, −26 dBFS sensitivity at 94 dB SPL, LLGA-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -296,7 +615,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "mems microphone"
+		(property "ki_keywords" "MEMS microphone digital PDM Infineon XENSIV"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -307,7 +626,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Infineon*PG*LLGA*"
+		(property "ki_fp_filters" "Infineon_PG?LLGA-5-1"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -318,7 +637,7 @@
 				)
 			)
 		)
-		(symbol "IM69D120_0_1"
+		(symbol "IM69D120_1_1"
 			(rectangle
 				(start -7.62 5.08)
 				(end 7.62 -5.08)
@@ -330,21 +649,12 @@
 					(type background)
 				)
 			)
+			(circle (center -2.54 0) (radius 1.66) (stroke (width 0.254) (type default)) (fill (type none)))
 			(polyline
 				(pts
-					(xy -5.08 1.27) (xy -5.08 -1.27)
+					(xy -4.2 -1.71)
+					(xy -4.2 1.71)
 				)
-				(stroke
-					(width 0.381)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center -3.81 0)
-				(radius 1.27)
 				(stroke
 					(width 0.254)
 					(type default)
@@ -353,22 +663,120 @@
 					(type none)
 				)
 			)
-		)
-		(symbol "IM69D120_1_1"
-			(pin output line
+			(polyline
+				(pts
+					(xy -3.2 -0.63)
+					(xy -3.2 0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.58 -0.63)
+					(xy -2.58 0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -3.2 0)
+					(xy -3.61 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.58 0)
+					(xy -1.51 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "PDM"
+				(at 0.96 0 0)
+				(effects
+					(font
+						(size 0.78 0.78)
+					)
+				)
+			)
+			(text "DATA"
+				(at 5.67 -2.54 0)
+				(effects
+					(font
+						(size 0.75 0.75)
+					)
+				)
+			)
+			(text "VDD"
+				(at 0 4.05 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "CLOCK"
+				(at 5.44 0 0)
+				(effects
+					(font
+						(size 0.7 0.7)
+					)
+				)
+			)
+			(text "SELECT"
+				(at 5.118 2.54 0)
+				(effects
+					(font
+						(size 0.7 0.7)
+					)
+				)
+			)
+			(text "GND"
+				(at 0 -4.05 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(pin tri_state line
 				(at 10.16 -2.54 180)
 				(length 2.54)
 				(name "DATA"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -379,14 +787,14 @@
 				(name "VDD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -397,14 +805,14 @@
 				(name "CLOCK"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -415,14 +823,14 @@
 				(name "SELECT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -433,14 +841,207 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+		)
+		(symbol "IM69D120_1_2"
+			(rectangle
+				(start -7.62 5.08)
+				(end 7.62 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(circle (center -2.54 0) (radius 1.66) (stroke (width 0.254) (type default)) (fill (type none)))
+			(polyline
+				(pts
+					(xy -4.2 -1.71)
+					(xy -4.2 1.71)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -4.38 -1.71)
+					(xy -4.38 1.71)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.28 -1.98)
+					(xy 2.65 -1.98)
+					(xy 1.965 -3.12)
+					(xy 1.28 -1.98)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "PDM"
+				(at 0.96 0 0)
+				(effects
+					(font
+						(size 0.78 0.78)
+					)
+				)
+			)
+			(text "DATA"
+				(at 5.67 -2.54 0)
+				(effects
+					(font
+						(size 0.75 0.75)
+					)
+				)
+			)
+			(text "VDD"
+				(at 0 4.05 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "CLOCK"
+				(at 5.44 0 0)
+				(effects
+					(font
+						(size 0.7 0.7)
+					)
+				)
+			)
+			(text "SELECT"
+				(at 5.118 2.54 0)
+				(effects
+					(font
+						(size 0.7 0.7)
+					)
+				)
+			)
+			(text "GND"
+				(at 0 -4.05 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 10.16 -2.54 180)
+				(length 2.54)
+				(name "DATA"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 7.62 270)
+				(length 2.54)
+				(name "VDD"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 10.16 0 180)
+				(length 2.54)
+				(name "CLOCK"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 10.16 2.54 180)
+				(length 2.54)
+				(name "SELECT"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -7.62 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -451,7 +1052,7 @@
 	(symbol "IM69D130"
 		(extends "IM69D120")
 		(property "Reference" "MK"
-			(at -7.62 6.35 0)
+			(at 8.89 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -462,7 +1063,7 @@
 			)
 		)
 		(property "Value" "IM69D130"
-			(at 1.27 6.35 0)
+			(at 8.89 6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -495,7 +1096,7 @@
 				)
 			)
 		)
-		(property "Description" "High performance digital XENSIV MEMS microphone, -36 dBFS Sensitivity, LLGA-5"
+		(property "Description" "Digital PDM MEMS microphone, −36 dBFS sensitivity at 94 dB SPL, LLGA-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -506,7 +1107,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "mems microphone"
+		(property "ki_keywords" "MEMS microphone digital PDM Infineon XENSIV"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -517,7 +1118,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Infineon*PG*LLGA*"
+		(property "ki_fp_filters" "Infineon_PG?LLGA-5-1"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -531,29 +1132,33 @@
 		(embedded_fonts no)
 	)
 	(symbol "IM73A135V01"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "MK"
-			(at 5.08 6.35 0)
+			(at 8.89 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "IM73A135V01"
-			(at 11.43 -6.35 0)
+			(at 8.89 6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Sensor_Audio:Infineon_PG-LLGA-5-2"
@@ -578,7 +1183,7 @@
 				)
 			)
 		)
-		(property "Description" "IP57 Water and Dust Resistant, Differential MEMS Microphone, 135dBSPL AOP, 73dB SNR, PG-LLGA-5-2"
+		(property "Description" "IP57 differential analog MEMS microphone, 73 dB SNR, PG-LLGA-5-2"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -589,7 +1194,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Microphone MEMS analog"
+		(property "ki_keywords" "MEMS microphone analog differential Infineon XENSIV"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -600,7 +1205,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Infineon*PG*LLGA*"
+		(property "ki_fp_filters" "Infineon_PG?LLGA-5-2"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -623,21 +1228,12 @@
 					(type background)
 				)
 			)
+			(circle (center -2.54 0) (radius 1.66) (stroke (width 0.254) (type default)) (fill (type none)))
 			(polyline
 				(pts
-					(xy -5.08 1.27) (xy -5.08 -1.27)
+					(xy -4.2 -1.71)
+					(xy -4.2 1.71)
 				)
-				(stroke
-					(width 0.381)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center -3.81 0)
-				(radius 1.27)
 				(stroke
 					(width 0.254)
 					(type default)
@@ -646,20 +1242,112 @@
 					(type none)
 				)
 			)
+			(polyline
+				(pts
+					(xy -3.2 -0.63)
+					(xy -3.2 0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.58 -0.63)
+					(xy -2.58 0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -3.2 0)
+					(xy -3.61 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.58 0)
+					(xy -1.51 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "DIFF"
+				(at 0.96 0 0)
+				(effects
+					(font
+						(size 0.78 0.78)
+					)
+				)
+			)
+			(text "OUT+"
+				(at 5.67 2.54 0)
+				(effects
+					(font
+						(size 0.75 0.75)
+					)
+				)
+			)
+			(text "VDD"
+				(at 0 4.05 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "OUT-"
+				(at 5.67 0 0)
+				(effects
+					(font
+						(size 0.75 0.75)
+					)
+				)
+			)
+			(text "GND"
+				(at 0 -4.05 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
 			(pin output line
 				(at 10.16 2.54 180)
 				(length 2.54)
 				(name "OUT+"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -667,17 +1355,17 @@
 			(pin power_in line
 				(at 0 7.62 270)
 				(length 2.54)
-				(name "V_{DD}"
+				(name "VDD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -688,14 +1376,14 @@
 				(name "OUT-"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -706,14 +1394,14 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -725,14 +1413,185 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+		)
+		(symbol "IM73A135V01_1_2"
+			(rectangle
+				(start -7.62 5.08)
+				(end 7.62 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(circle (center -2.54 0) (radius 1.66) (stroke (width 0.254) (type default)) (fill (type none)))
+			(polyline
+				(pts
+					(xy -4.2 -1.71)
+					(xy -4.2 1.71)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -4.38 -1.71)
+					(xy -4.38 1.71)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "DIFF"
+				(at 0.96 0 0)
+				(effects
+					(font
+						(size 0.78 0.78)
+					)
+				)
+			)
+			(text "OUT+"
+				(at 5.67 2.54 0)
+				(effects
+					(font
+						(size 0.75 0.75)
+					)
+				)
+			)
+			(text "VDD"
+				(at 0 4.05 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "OUT-"
+				(at 5.67 0 0)
+				(effects
+					(font
+						(size 0.75 0.75)
+					)
+				)
+			)
+			(text "GND"
+				(at 0 -4.05 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(pin output line
+				(at 10.16 2.54 180)
+				(length 2.54)
+				(name "OUT+"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 7.62 270)
+				(length 2.54)
+				(name "VDD"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 10.16 0 180)
+				(length 2.54)
+				(name "OUT-"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -7.62 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -7.62 90)
+				(length 2.54)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -741,13 +1600,15 @@
 		(embedded_fonts no)
 	)
 	(symbol "MP45DT02"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "MK"
-			(at -7.62 6.35 0)
+			(at 8.89 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -758,7 +1619,7 @@
 			)
 		)
 		(property "Value" "MP45DT02"
-			(at 1.27 -6.35 0)
+			(at 8.89 6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -781,7 +1642,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.st.com/st-web-ui/static/active/en/resource/technical/document/datasheet/DM00025467.pdf"
+		(property "Datasheet" "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/2196/MP45DT02.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -792,7 +1653,7 @@
 				)
 			)
 		)
-		(property "Description" "MEMS Omnidirectional Digital Microphone, HLGA-6"
+		(property "Description" "Omnidirectional MEMS microphone, PDM output with left/right selection, HLGA-6"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -803,7 +1664,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "MEMS Microphone"
+		(property "ki_keywords" "MEMS microphone digital PDM STMicroelectronics"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -814,7 +1675,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "ST*HLGA*3.76x4.72mm*P1.65mm*"
+		(property "ki_fp_filters" "ST_HLGA?6_3.76x4.72mm_P1.65mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -825,7 +1686,7 @@
 				)
 			)
 		)
-		(symbol "MP45DT02_0_1"
+		(symbol "MP45DT02_1_1"
 			(rectangle
 				(start -7.62 5.08)
 				(end 7.62 -5.08)
@@ -837,21 +1698,12 @@
 					(type background)
 				)
 			)
+			(circle (center -2.54 0) (radius 1.66) (stroke (width 0.254) (type default)) (fill (type none)))
 			(polyline
 				(pts
-					(xy -5.08 1.27) (xy -5.08 -1.27)
+					(xy -4.2 -1.71)
+					(xy -4.2 1.71)
 				)
-				(stroke
-					(width 0.381)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center -3.81 0)
-				(radius 1.27)
 				(stroke
 					(width 0.254)
 					(type default)
@@ -860,22 +1712,120 @@
 					(type none)
 				)
 			)
-		)
-		(symbol "MP45DT02_1_1"
+			(polyline
+				(pts
+					(xy -3.2 -0.63)
+					(xy -3.2 0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.58 -0.63)
+					(xy -2.58 0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -3.2 0)
+					(xy -3.61 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.58 0)
+					(xy -1.51 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "PDM"
+				(at 0.96 0 0)
+				(effects
+					(font
+						(size 0.78 0.78)
+					)
+				)
+			)
+			(text "GND"
+				(at 0 -4.05 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "LR"
+				(at 6.36 2.54 0)
+				(effects
+					(font
+						(size 0.75 0.75)
+					)
+				)
+			)
+			(text "CLK"
+				(at 6.015 0 0)
+				(effects
+					(font
+						(size 0.75 0.75)
+					)
+				)
+			)
+			(text "DOUT"
+				(at 5.67 -2.54 0)
+				(effects
+					(font
+						(size 0.75 0.75)
+					)
+				)
+			)
+			(text "VDD"
+				(at 0 4.05 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
 			(pin power_in line
 				(at 0 -7.62 90)
 				(length 2.54)
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -886,14 +1836,14 @@
 				(name "LR"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -905,14 +1855,14 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -923,32 +1873,32 @@
 				(name "CLK"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 10.16 -2.54 180)
 				(length 2.54)
 				(name "DOUT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -959,14 +1909,226 @@
 				(name "VDD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+		)
+		(symbol "MP45DT02_1_2"
+			(rectangle
+				(start -7.62 5.08)
+				(end 7.62 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(circle (center -2.54 0) (radius 1.66) (stroke (width 0.254) (type default)) (fill (type none)))
+			(polyline
+				(pts
+					(xy -4.2 -1.71)
+					(xy -4.2 1.71)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -4.38 -1.71)
+					(xy -4.38 1.71)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.28 -1.98)
+					(xy 2.65 -1.98)
+					(xy 1.965 -3.12)
+					(xy 1.28 -1.98)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "PDM"
+				(at 0.96 0 0)
+				(effects
+					(font
+						(size 0.78 0.78)
+					)
+				)
+			)
+			(text "GND"
+				(at 0 -4.05 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "LR"
+				(at 6.36 2.54 0)
+				(effects
+					(font
+						(size 0.75 0.75)
+					)
+				)
+			)
+			(text "CLK"
+				(at 6.015 0 0)
+				(effects
+					(font
+						(size 0.75 0.75)
+					)
+				)
+			)
+			(text "DOUT"
+				(at 5.67 -2.54 0)
+				(effects
+					(font
+						(size 0.75 0.75)
+					)
+				)
+			)
+			(text "VDD"
+				(at 0 4.05 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -7.62 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 10.16 2.54 180)
+				(length 2.54)
+				(name "LR"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -7.62 90)
+				(length 2.54)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 10.16 0 180)
+				(length 2.54)
+				(name "CLK"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 10.16 -2.54 180)
+				(length 2.54)
+				(name "DOUT"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 7.62 270)
+				(length 2.54)
+				(name "VDD"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -975,29 +2137,33 @@
 		(embedded_fonts no)
 	)
 	(symbol "SPH0641LU4H-1"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "MK"
-			(at 5.08 6.35 0)
+			(at 8.89 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "SPH0641LU4H-1"
-			(at 8.89 -6.35 0)
+			(at 8.89 6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Sensor_Audio:Knowles_LGA-5_3.5x2.65mm"
@@ -1011,7 +2177,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.knowles.com/docs/default-source/model-downloads/sph0641lu4h-1-revb.pdf"
+		(property "Datasheet" "https://pub-6bab7784affa4e918cecdeaf9b754429.r2.dev/syntiant.com/products/sensors/mems/SPH0641LU4H-1_More_Rev_B-1.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1022,7 +2188,7 @@
 				)
 			)
 		)
-		(property "Description" "Digital MEMS Microphone, LGA-5"
+		(property "Description" "Digital PDM MEMS microphone with ultrasonic support and channel select, LGA-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1033,7 +2199,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Microphone MEMS"
+		(property "ki_keywords" "MEMS microphone digital PDM Knowles SiSonic Syntiant"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1044,7 +2210,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Knowles*LGA*3.5x2.65mm*"
+		(property "ki_fp_filters" "Knowles_LGA?5_3.5x2.65mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1067,21 +2233,12 @@
 					(type background)
 				)
 			)
+			(circle (center -2.54 0) (radius 1.66) (stroke (width 0.254) (type default)) (fill (type none)))
 			(polyline
 				(pts
-					(xy -5.08 1.27) (xy -5.08 -1.27)
+					(xy -4.2 -1.71)
+					(xy -4.2 1.71)
 				)
-				(stroke
-					(width 0.381)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center -3.81 0)
-				(radius 1.27)
 				(stroke
 					(width 0.254)
 					(type default)
@@ -1090,20 +2247,120 @@
 					(type none)
 				)
 			)
-			(pin output line
+			(polyline
+				(pts
+					(xy -3.2 -0.63)
+					(xy -3.2 0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.58 -0.63)
+					(xy -2.58 0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -3.2 0)
+					(xy -3.61 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.58 0)
+					(xy -1.51 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "PDM"
+				(at 0.96 0 0)
+				(effects
+					(font
+						(size 0.78 0.78)
+					)
+				)
+			)
+			(text "DATA"
+				(at 5.67 -2.54 0)
+				(effects
+					(font
+						(size 0.75 0.75)
+					)
+				)
+			)
+			(text "SELECT"
+				(at 5.118 2.54 0)
+				(effects
+					(font
+						(size 0.7 0.7)
+					)
+				)
+			)
+			(text "GND"
+				(at 0 -4.05 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "CLOCK"
+				(at 5.44 0 0)
+				(effects
+					(font
+						(size 0.7 0.7)
+					)
+				)
+			)
+			(text "VDD"
+				(at 0 4.05 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(pin tri_state line
 				(at 10.16 -2.54 180)
 				(length 2.54)
 				(name "DATA"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -1111,17 +2368,17 @@
 			(pin input line
 				(at 10.16 2.54 180)
 				(length 2.54)
-				(name "SEL"
+				(name "SELECT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -1132,14 +2389,14 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -1150,14 +2407,14 @@
 				(name "CLOCK"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -1168,14 +2425,207 @@
 				(name "VDD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+		)
+		(symbol "SPH0641LU4H-1_1_2"
+			(rectangle
+				(start -7.62 5.08)
+				(end 7.62 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(circle (center -2.54 0) (radius 1.66) (stroke (width 0.254) (type default)) (fill (type none)))
+			(polyline
+				(pts
+					(xy -4.2 -1.71)
+					(xy -4.2 1.71)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -4.38 -1.71)
+					(xy -4.38 1.71)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.28 -1.98)
+					(xy 2.65 -1.98)
+					(xy 1.965 -3.12)
+					(xy 1.28 -1.98)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "PDM"
+				(at 0.96 0 0)
+				(effects
+					(font
+						(size 0.78 0.78)
+					)
+				)
+			)
+			(text "DATA"
+				(at 5.67 -2.54 0)
+				(effects
+					(font
+						(size 0.75 0.75)
+					)
+				)
+			)
+			(text "SELECT"
+				(at 5.118 2.54 0)
+				(effects
+					(font
+						(size 0.7 0.7)
+					)
+				)
+			)
+			(text "GND"
+				(at 0 -4.05 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "CLOCK"
+				(at 5.44 0 0)
+				(effects
+					(font
+						(size 0.7 0.7)
+					)
+				)
+			)
+			(text "VDD"
+				(at 0 4.05 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 10.16 -2.54 180)
+				(length 2.54)
+				(name "DATA"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 10.16 2.54 180)
+				(length 2.54)
+				(name "SELECT"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -7.62 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 10.16 0 180)
+				(length 2.54)
+				(name "CLOCK"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 7.62 270)
+				(length 2.54)
+				(name "VDD"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -1184,13 +2634,15 @@
 		(embedded_fonts no)
 	)
 	(symbol "SPH0645LM4H"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "MK"
-			(at -7.62 6.35 0)
+			(at 8.89 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -1201,7 +2653,7 @@
 			)
 		)
 		(property "Value" "SPH0645LM4H"
-			(at 1.27 6.35 0)
+			(at 8.89 6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -1222,7 +2674,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.knowles.com/docs/default-source/default-document-library/sph0645lm4h-1-datasheet.pdf"
+		(property "Datasheet" "https://core-electronics.com.au/attachments/localcontent/SPH0645LM4H-B_183084ea6a1.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1233,7 +2685,7 @@
 				)
 			)
 		)
-		(property "Description" "Knowles MEMS Microphone, 24-bit I2S, 65 dBA SNR, LGA-6"
+		(property "Description" "I2S MEMS microphone, 65 dBA SNR, three-state data output, LGA-6"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1244,7 +2696,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "microphone MEMS I2S 24bit Knowles SPH0645LM4H Crawford"
+		(property "ki_keywords" "MEMS microphone digital I2S Knowles SiSonic"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1255,7 +2707,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Knowles*SPH0645LM4H*"
+		(property "ki_fp_filters" "Knowles_SPH0645LM4H?6_3.5x2.65mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1278,21 +2730,12 @@
 					(type background)
 				)
 			)
+			(circle (center -2.54 0) (radius 1.66) (stroke (width 0.254) (type default)) (fill (type none)))
 			(polyline
 				(pts
-					(xy -5.08 1.27) (xy -5.08 -1.27)
+					(xy -4.2 -1.71)
+					(xy -4.2 1.71)
 				)
-				(stroke
-					(width 0.381)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center -3.81 0)
-				(radius 1.27)
 				(stroke
 					(width 0.254)
 					(type default)
@@ -1301,20 +2744,128 @@
 					(type none)
 				)
 			)
+			(polyline
+				(pts
+					(xy -3.2 -0.63)
+					(xy -3.2 0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.58 -0.63)
+					(xy -2.58 0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -3.2 0)
+					(xy -3.61 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.58 0)
+					(xy -1.51 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "I2S"
+				(at 0.96 0 0)
+				(effects
+					(font
+						(size 0.78 0.78)
+					)
+				)
+			)
+			(text "WS"
+				(at 6.36 2.54 0)
+				(effects
+					(font
+						(size 0.75 0.75)
+					)
+				)
+			)
+			(text "SELECT"
+				(at -5.118 2.54 0)
+				(effects
+					(font
+						(size 0.7 0.7)
+					)
+				)
+			)
+			(text "GND"
+				(at 0 -4.05 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "BCLK"
+				(at 5.67 0 0)
+				(effects
+					(font
+						(size 0.75 0.75)
+					)
+				)
+			)
+			(text "VDD"
+				(at 0 4.05 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "DATA"
+				(at 5.67 -2.54 0)
+				(effects
+					(font
+						(size 0.75 0.75)
+					)
+				)
+			)
 			(pin input line
 				(at 10.16 2.54 180)
 				(length 2.54)
 				(name "WS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -1322,17 +2873,17 @@
 			(pin input line
 				(at -10.16 2.54 0)
 				(length 2.54)
-				(name "SEL"
+				(name "SELECT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -1343,14 +2894,14 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -1361,14 +2912,14 @@
 				(name "BCLK"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -1379,32 +2930,251 @@
 				(name "VDD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 10.16 -2.54 180)
 				(length 2.54)
 				(name "DATA"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+		)
+		(symbol "SPH0645LM4H_1_2"
+			(rectangle
+				(start -7.62 5.08)
+				(end 7.62 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(circle (center -2.54 0) (radius 1.66) (stroke (width 0.254) (type default)) (fill (type none)))
+			(polyline
+				(pts
+					(xy -4.2 -1.71)
+					(xy -4.2 1.71)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -4.38 -1.71)
+					(xy -4.38 1.71)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.28 -1.98)
+					(xy 2.65 -1.98)
+					(xy 1.965 -3.12)
+					(xy 1.28 -1.98)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "I2S"
+				(at 0.96 0 0)
+				(effects
+					(font
+						(size 0.78 0.78)
+					)
+				)
+			)
+			(text "WS"
+				(at 6.36 2.54 0)
+				(effects
+					(font
+						(size 0.75 0.75)
+					)
+				)
+			)
+			(text "SELECT"
+				(at -5.118 2.54 0)
+				(effects
+					(font
+						(size 0.7 0.7)
+					)
+				)
+			)
+			(text "GND"
+				(at 0 -4.05 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "BCLK"
+				(at 5.67 0 0)
+				(effects
+					(font
+						(size 0.75 0.75)
+					)
+				)
+			)
+			(text "VDD"
+				(at 0 4.05 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "DATA"
+				(at 5.67 -2.54 0)
+				(effects
+					(font
+						(size 0.75 0.75)
+					)
+				)
+			)
+			(pin input line
+				(at 10.16 2.54 180)
+				(length 2.54)
+				(name "WS"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 2.54 0)
+				(length 2.54)
+				(name "SELECT"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -7.62 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 10.16 0 180)
+				(length 2.54)
+				(name "BCLK"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 7.62 270)
+				(length 2.54)
+				(name "VDD"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 10.16 -2.54 180)
+				(length 2.54)
+				(name "DATA"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -1413,29 +3183,33 @@
 		(embedded_fonts no)
 	)
 	(symbol "SPM0687LR5H-1"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "MK"
-			(at 5.08 6.35 0)
+			(at 8.89 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "SPM0687LR5H-1"
-			(at 8.89 -6.35 0)
+			(at 8.89 6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Sensor_Audio:Knowles_LGA-6_4.72x3.76mm"
@@ -1449,7 +3223,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.knowles.com/docs/default-source/default-document-library/spm0687lr5h-1_winfrey_datasheet.pdf?Status=Master&sfvrsn=ac3971b1_0"
+		(property "Datasheet" "https://www.rxelectronics.kr/datasheet/33/spm0687lr5h-1.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1460,7 +3234,7 @@
 				)
 			)
 		)
-		(property "Description" "Differential/Single-Ended Analog MEMS Microphone, LGA-6"
+		(property "Description" "Analog MEMS microphone with differential or single-ended output, LGA-6"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1471,7 +3245,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Microphone MEMS Knowles Sisonic winfrey"
+		(property "ki_keywords" "MEMS microphone analog differential Knowles SiSonic"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1482,7 +3256,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Knowles*LGA*4.72x3.76mm*"
+		(property "ki_fp_filters" "Knowles_LGA?6_4.72x3.76mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1505,21 +3279,12 @@
 					(type background)
 				)
 			)
+			(circle (center -2.54 0) (radius 1.66) (stroke (width 0.254) (type default)) (fill (type none)))
 			(polyline
 				(pts
-					(xy -5.08 1.27) (xy -5.08 -1.27)
+					(xy -4.2 -1.71)
+					(xy -4.2 1.71)
 				)
-				(stroke
-					(width 0.381)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center -3.81 0)
-				(radius 1.27)
 				(stroke
 					(width 0.254)
 					(type default)
@@ -1528,20 +3293,112 @@
 					(type none)
 				)
 			)
+			(polyline
+				(pts
+					(xy -3.2 -0.63)
+					(xy -3.2 0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.58 -0.63)
+					(xy -2.58 0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -3.2 0)
+					(xy -3.61 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.58 0)
+					(xy -1.51 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "DIFF"
+				(at 0.96 0 0)
+				(effects
+					(font
+						(size 0.78 0.78)
+					)
+				)
+			)
+			(text "OUT+"
+				(at 5.67 2.54 0)
+				(effects
+					(font
+						(size 0.75 0.75)
+					)
+				)
+			)
+			(text "GND"
+				(at 0 -4.05 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "VDD"
+				(at 0 4.05 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "OUT-"
+				(at 5.67 -2.54 0)
+				(effects
+					(font
+						(size 0.75 0.75)
+					)
+				)
+			)
 			(pin output line
 				(at 10.16 2.54 180)
 				(length 2.54)
 				(name "OUT+"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -1552,14 +3409,14 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -1571,14 +3428,14 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -1590,14 +3447,14 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -1605,17 +3462,17 @@
 			(pin power_in line
 				(at 0 7.62 270)
 				(length 2.54)
-				(name "Vdd"
+				(name "VDD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -1626,14 +3483,204 @@
 				(name "OUT-"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+		)
+		(symbol "SPM0687LR5H-1_1_2"
+			(rectangle
+				(start -7.62 5.08)
+				(end 7.62 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(circle (center -2.54 0) (radius 1.66) (stroke (width 0.254) (type default)) (fill (type none)))
+			(polyline
+				(pts
+					(xy -4.2 -1.71)
+					(xy -4.2 1.71)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -4.38 -1.71)
+					(xy -4.38 1.71)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "DIFF"
+				(at 0.96 0 0)
+				(effects
+					(font
+						(size 0.78 0.78)
+					)
+				)
+			)
+			(text "OUT+"
+				(at 5.67 2.54 0)
+				(effects
+					(font
+						(size 0.75 0.75)
+					)
+				)
+			)
+			(text "GND"
+				(at 0 -4.05 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "VDD"
+				(at 0 4.05 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "OUT-"
+				(at 5.67 -2.54 0)
+				(effects
+					(font
+						(size 0.75 0.75)
+					)
+				)
+			)
+			(pin output line
+				(at 10.16 2.54 180)
+				(length 2.54)
+				(name "OUT+"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -7.62 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -7.62 90)
+				(length 2.54)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -7.62 90)
+				(length 2.54)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 7.62 270)
+				(length 2.54)
+				(name "VDD"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 10.16 -2.54 180)
+				(length 2.54)
+				(name "OUT-"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.78 0.78)
 						)
 					)
 				)

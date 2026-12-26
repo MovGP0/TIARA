@@ -238,6 +238,24 @@ On 2026-12-25 TIARA added IEC alternatives to thirteen entries covering sixteen 
 
 IEC 60617-12 references include 12-09-02 for hysteresis, 12-09-05 for sinking open outputs, 12-09-08 for three-state outputs, 12-29-10 for a transmission gate, 12-36-01 for a multiplexer and 12-42-07 for an edge-triggered D element. The [desktop tests](../apps/tiara-desktop/src-tauri/src/desktop/parts/tests/logic.rs) compare wiring after saving and reopening both styles. They also check that the rules engine accepts a driver at the switch and flags two push-pull outputs on one net.
 
+### KiCad microphones, distance and humidity sensors
+
+All 28 entries in `Sensor_Audio`, `Sensor_Distance` and `Sensor_Humidity` offer **Standard** and **IEC 60617** drawings. Both styles use the same terminals.
+
+**Check existing Si7020-A20 and Si7021-A20 schematics before refreshing.** The old symbols exposed a passive lead on pad 7. Silicon Labs recommends a floating solder land for the internally grounded thermal paddle. The new symbols mark it as a hidden no-connect. Check for wires left at the old lead position.
+
+| Part | Board connection |
+| --- | --- |
+| [Si7020-A20](https://datasheet.lcsc.com/datasheet/pdf/8ca44c9bb874b54a90a5f36ba40c8ded.pdf?productCode=C3664346#page=28) and [Si7021-A20](https://engs28book.thayer.dartmouth.edu/external/datasheets/si7021.pdf#page=28) | Use pin 2 for ground. Leave 3 and 4 open in these symbols. The manufacturer also allows VDD on 3 and 4 and explicitly excludes ground. |
+| [HDC1080](https://www.ti.com/lit/ds/symlink/hdc1080.pdf#page=3) and [HDC2080](https://www.ti.com/lit/ds/symlink/hdc2080.pdf#page=34) | Leave pad 7 floating. HDC2080 pin 4 is a push-pull data-ready or interrupt output. |
+| [SHTC1](https://sensirion.com/media/documents/21BF77EA/63A5A411/Datasheet_SHTC1.pdf#page=6) and [SHTC3](https://sensirion.com/media/documents/643F9C8E/63A5A436/Datasheet_SHTC3.pdf#page=6) | The symbols group center pad 5 with VSS on pin 4. The manufacturer permits a grounded or floating land. |
+| [GXHTC3](https://resource.heltec.cn/download/sensor/GXHTC3_EN_V2.4.pdf#page=6) | Ground pins 6 and 7. Pad 7 has its own visible terminal. |
+| [SHT3x-DIS](https://sensirion.com/media/documents/213E6A3B/6B29480F/Sensirion_Datasheet_SHT3x-DIS_EN.pdf#page=8) and SHT3xA-DIS | Wire R on 7 to VSS on 8. Pad 9 shares VSS. Drive ADDR high or low. |
+
+The VL53L0X now selects `OptoDevice:ST_VL53L0X`. The VL53L1X retains `Sensor_Distance:ST_VL53L1x`. Check the package and optical openings if replacing a previously assigned model. Both have active-low shutdown on 5 and a floating pad on 8.
+
+The [TMF882x](https://look.ams-osram.com/m/52236c476132a095/original/TMF882X-DS000693.pdf#page=9) drawing groups supplies 1, 7 and 12 and grounds 2, 8 and 11. GPIO0 and GPIO1 are bidirectional. On digital microphones, the downward triangle in the IEC drawing marks a three-state data output. Select opposite channels when sharing one data line.
+
 ### KiCad transistor arrays, power switches and IGBTs
 
 The 45 entries in `Transistor_Array`, `Transistor_FET_Other` and `Transistor_IGBT` offer **Standard** and **IEC 60617** drawings. Both styles retain the existing wire positions.

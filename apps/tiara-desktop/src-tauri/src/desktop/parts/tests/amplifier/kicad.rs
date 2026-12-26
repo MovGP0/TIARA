@@ -1,26 +1,36 @@
+mod sensors;
 mod transistors;
 
 use super::{Asset, Fixture, Path, Point, check_amplifier_wires, files, library_symbol, placement};
 
 #[test]
 fn kicad_amplifiers_keep_wiring_and_package_pins_in_both_styles() -> Result<(), String> {
-    check_libraries([
-        ("Amplifier_Buffer", 12),
-        ("Amplifier_Difference", 18),
-        ("Amplifier_Instrumentation", 42),
-    ])
+    check_libraries(
+        [
+            ("Amplifier_Buffer", 12),
+            ("Amplifier_Difference", 18),
+            ("Amplifier_Instrumentation", 42),
+        ],
+        check_package,
+    )
 }
 
 #[test]
 fn kicad_isolators_current_references_and_video_keep_wiring_in_both_styles() -> Result<(), String> {
-    check_libraries([
-        ("Isolator_Analog", 18),
-        ("Reference_Current", 12),
-        ("Amplifier_Video", 3),
-    ])
+    check_libraries(
+        [
+            ("Isolator_Analog", 18),
+            ("Reference_Current", 12),
+            ("Amplifier_Video", 3),
+        ],
+        check_package,
+    )
 }
 
-fn check_libraries(libraries: [(&str, usize); 3]) -> Result<(), String> {
+fn check_libraries<const N: usize>(
+    libraries: [(&str, usize); N],
+    check: fn(&tiara_parts::Component, &str, u16),
+) -> Result<(), String> {
     let fixture = Fixture::new()?;
     for (lib, minimum) in libraries {
         let path = Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -51,11 +61,7 @@ fn check_libraries(libraries: [(&str, usize); 3]) -> Result<(), String> {
                 "{name}"
             );
             for style in [1, 2] {
-                if lib.starts_with("Transistor_") {
-                    transistors::check(component, name, style);
-                } else {
-                    check_package(component, name, style);
-                }
+                check(component, name, style);
             }
             for unit in 1..=units {
                 let mut endpoints = None;
@@ -70,7 +76,7 @@ fn check_libraries(libraries: [(&str, usize); 3]) -> Result<(), String> {
                     let mut editor = crate::Editor::default();
                     let state = editor.place_model(&entry, Point::new(100, 100))?;
                     let part = &state.parts[0];
-                    let body = library_symbol::embedded(part).ok_or("lost amplifier")?;
+                    let body = library_symbol::embedded(part).ok_or("lost library drawing")?;
                     assert_eq!(body.style, style, "{name}");
                     let places: std::collections::BTreeMap<_, _> = part
                         .pin_places()
@@ -102,6 +108,15 @@ fn check_libraries(libraries: [(&str, usize); 3]) -> Result<(), String> {
 // plastic DIP and LM6321H metal can have different supply and signal pads.
 fn connected_pads(name: &str, unit: u16) -> &'static [&'static [&'static str]] {
     match (name, unit) {
+        ("IM73A135V01" | "ENS210" | "SHTC1" | "SHTC3", 1) => &[&["4", "5"]],
+        ("MP45DT02", 1) => &[&["1", "3"]],
+        ("SPM0687LR5H-1", 1) => &[&["2", "3", "4"]],
+        ("TMF8820" | "TMF8821" | "TMF8828", 1) => &[&["1", "7", "12"], &["2", "8", "11"]],
+        ("VL53L0CXV0DH1" | "VL53L1CXV0FY1", 1) => &[&["3", "4", "6", "12"]],
+        (
+            "SHT30-DIS" | "SHT31-DIS" | "SHT35-DIS" | "SHT30A-DIS" | "SHT31A-DIS" | "SHT35A-DIS",
+            1,
+        ) => &[&["8", "9"]],
         ("BSP76" | "NCV8402xST" | "BTS4140N", 1) => &[&["2", "4"]],
         ("LM334M", 1) => &[&["2", "3", "6", "7"]],
         ("LT3092xDD", 1) => &[&["1", "2", "9"], &["7", "8"]],

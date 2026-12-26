@@ -3,29 +3,33 @@
 	(generator "kicad_symbol_editor")
 	(generator_version "10.0")
 	(symbol "TMF8820"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -6.35 13.97 0)
+			(at 8.89 16.51 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "TMF8820"
-			(at 12.065 13.97 0)
+			(at 8.89 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Sensor_Distance:AMS_OLGA12"
@@ -39,7 +43,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://ams.com/documents/20143/6015057/TMF882X_DS000693_8-00.pdf"
+		(property "Datasheet" "https://look.ams-osram.com/m/52236c476132a095/original/TMF882X-DS000693.pdf"
 			(at 0 -27.94 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -50,7 +54,7 @@
 				)
 			)
 		)
-		(property "Description" "5m distance ranging ToF sensor, 3x3 zones, LGA-12"
+		(property "Description" "Multizone time-of-flight distance sensor, 3×3 zones, I2C, optical LGA-12"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61,7 +65,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "TMF882x ToF"
+		(property "ki_keywords" "time of flight ToF distance ranging I2C VCSEL"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -72,7 +76,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "AMS*OLGA12*"
+		(property "ki_fp_filters" "AMS_OLGA12"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -83,7 +87,7 @@
 				)
 			)
 		)
-		(symbol "TMF8820_0_1"
+		(symbol "TMF8820_1_1"
 			(rectangle
 				(start -7.62 12.7)
 				(end 7.62 -12.7)
@@ -95,22 +99,167 @@
 					(type background)
 				)
 			)
-		)
-		(symbol "TMF8820_1_1"
+			(text "RANGE"
+				(at 3.1 5.08 0)
+				(effects
+					(font
+						(size 0.94 0.94)
+					)
+				)
+			)
+			(text "ToF"
+				(at 3.1 0 0)
+				(effects
+					(font
+						(size 1.18 1.18)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.8 -3.92)
+					(xy 5.08 -3.92)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.14 -4.437)
+					(xy 5.08 -3.92)
+					(xy 4.14 -3.403)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.08 -6.32)
+					(xy 0.8 -6.32)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.74 -5.803)
+					(xy 0.8 -6.32)
+					(xy 1.74 -6.837)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.68 -3.1)
+					(xy 5.68 -7.15)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "VDDC / VDD / VDDV"
+				(at 0 11.67 0)
+				(effects
+					(font
+						(size 0.64 0.64)
+					)
+				)
+			)
+			(text "GNDC / GND / GNDV"
+				(at 0 -11.67 0)
+				(effects
+					(font
+						(size 0.64 0.64)
+					)
+				)
+			)
+			(text "GPIO0"
+				(at -5.44 7.62 0)
+				(effects
+					(font
+						(size 0.7 0.7)
+					)
+				)
+			)
+			(text "INT"
+				(at -6.015 -5.08 0)
+				(effects
+					(font
+						(size 0.75 0.75)
+					)
+				)
+			)
+			(text "SCL"
+				(at -6.015 -2.54 0)
+				(effects
+					(font
+						(size 0.75 0.75)
+					)
+				)
+			)
+			(text "SDA"
+				(at -6.015 0 0)
+				(effects
+					(font
+						(size 0.75 0.75)
+					)
+				)
+			)
+			(text "EN"
+				(at -6.36 -7.62 0)
+				(effects
+					(font
+						(size 0.75 0.75)
+					)
+				)
+			)
+			(text "GPIO1"
+				(at -5.44 5.08 0)
+				(effects
+					(font
+						(size 0.7 0.7)
+					)
+				)
+			)
 			(pin power_in line
 				(at 0 15.24 270)
 				(length 2.54)
 				(name "VDD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -121,50 +270,50 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
 			)
-			(pin tri_state line
+			(pin bidirectional line
 				(at -10.16 7.62 0)
 				(length 2.54)
 				(name "GPIO0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
 			)
-			(pin open_collector line
+			(pin open_collector inverted
 				(at -10.16 -5.08 0)
 				(length 2.54)
-				(name "INT"
+				(name "~{INT}"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -175,14 +324,14 @@
 				(name "SCL"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -193,14 +342,14 @@
 				(name "SDA"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -212,14 +361,14 @@
 				(name "VDD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -231,14 +380,14 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -249,32 +398,32 @@
 				(name "EN"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
 			)
-			(pin tri_state line
+			(pin bidirectional line
 				(at -10.16 5.08 0)
 				(length 2.54)
 				(name "GPIO1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -286,14 +435,14 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "11"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -305,14 +454,457 @@
 				(name "VDD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+		)
+		(symbol "TMF8820_1_2"
+			(rectangle
+				(start -7.62 12.7)
+				(end 7.62 -12.7)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.98 5.08)
+					(xy 3.1 7.2)
+					(xy 5.22 5.08)
+					(xy 3.1 2.96)
+					(xy 0.98 5.08)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 3.52)
+					(xy 2.54 6.64)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.66 3.52)
+					(xy 3.66 6.64)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.87 -5.08)
+					(xy -2.15 -4.36)
+					(xy -1.43 -5.08)
+					(xy -2.15 -5.8)
+					(xy -2.87 -5.08)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.87 -5.8)
+					(xy -1.43 -5.8)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "ToF"
+				(at 3.1 0 0)
+				(effects
+					(font
+						(size 1.18 1.18)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.8 -3.92)
+					(xy 5.08 -3.92)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.14 -4.437)
+					(xy 5.08 -3.92)
+					(xy 4.14 -3.403)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.08 -6.32)
+					(xy 0.8 -6.32)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.74 -5.803)
+					(xy 0.8 -6.32)
+					(xy 1.74 -6.837)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.68 -3.1)
+					(xy 5.68 -7.15)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "VDDC / VDD / VDDV"
+				(at 0 11.67 0)
+				(effects
+					(font
+						(size 0.64 0.64)
+					)
+				)
+			)
+			(text "GNDC / GND / GNDV"
+				(at 0 -11.67 0)
+				(effects
+					(font
+						(size 0.64 0.64)
+					)
+				)
+			)
+			(text "GPIO0"
+				(at -5.44 7.62 0)
+				(effects
+					(font
+						(size 0.7 0.7)
+					)
+				)
+			)
+			(text "INT"
+				(at -6.015 -5.08 0)
+				(effects
+					(font
+						(size 0.75 0.75)
+					)
+				)
+			)
+			(text "SCL"
+				(at -6.015 -2.54 0)
+				(effects
+					(font
+						(size 0.75 0.75)
+					)
+				)
+			)
+			(text "SDA"
+				(at -6.015 0 0)
+				(effects
+					(font
+						(size 0.75 0.75)
+					)
+				)
+			)
+			(text "EN"
+				(at -6.36 -7.62 0)
+				(effects
+					(font
+						(size 0.75 0.75)
+					)
+				)
+			)
+			(text "GPIO1"
+				(at -5.44 5.08 0)
+				(effects
+					(font
+						(size 0.7 0.7)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 15.24 270)
+				(length 2.54)
+				(name "VDD"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -15.24 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -10.16 7.62 0)
+				(length 2.54)
+				(name "GPIO0"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin open_collector inverted
+				(at -10.16 -5.08 0)
+				(length 2.54)
+				(name "~{INT}"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 -2.54 0)
+				(length 2.54)
+				(name "SCL"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -10.16 0 0)
+				(length 2.54)
+				(name "SDA"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 15.24 270)
+				(length 2.54)
+				(hide yes)
+				(name "VDD"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -15.24 90)
+				(length 2.54)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 -7.62 0)
+				(length 2.54)
+				(name "EN"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -10.16 5.08 0)
+				(length 2.54)
+				(name "GPIO1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -15.24 90)
+				(length 2.54)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 15.24 270)
+				(length 2.54)
+				(hide yes)
+				(name "VDD"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -323,23 +915,25 @@
 	(symbol "TMF8821"
 		(extends "TMF8820")
 		(property "Reference" "U"
-			(at -6.35 13.97 0)
+			(at 8.89 16.51 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "TMF8821"
-			(at 12.065 13.97 0)
+			(at 8.89 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Sensor_Distance:AMS_OLGA12"
@@ -353,7 +947,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://ams.com/documents/20143/6015057/TMF882X_DS000693_8-00.pdf"
+		(property "Datasheet" "https://look.ams-osram.com/m/52236c476132a095/original/TMF882X-DS000693.pdf"
 			(at 2.54 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -364,7 +958,7 @@
 				)
 			)
 		)
-		(property "Description" "5m distance ranging ToF sensor, 3x3, 4x4, 3x6 zones, LGA-12"
+		(property "Description" "Multizone time-of-flight distance sensor, 3×3, 4×4 or 3×6 zones, I2C, optical LGA-12"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -375,7 +969,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "TMF882x ToF"
+		(property "ki_keywords" "time of flight ToF distance ranging I2C VCSEL"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -386,7 +980,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "AMS*OLGA12*"
+		(property "ki_fp_filters" "AMS_OLGA12"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -402,23 +996,25 @@
 	(symbol "TMF8828"
 		(extends "TMF8820")
 		(property "Reference" "U"
-			(at -6.35 13.97 0)
+			(at 8.89 16.51 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "TMF8828"
-			(at 12.065 13.97 0)
+			(at 8.89 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Sensor_Distance:AMS_OLGA12"
@@ -432,7 +1028,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://ams.com/documents/20143/6015057/TMF882X_DS000693_8-00.pdf"
+		(property "Datasheet" "https://look.ams-osram.com/m/52236c476132a095/original/TMF882X-DS000693.pdf"
 			(at 2.54 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -443,7 +1039,7 @@
 				)
 			)
 		)
-		(property "Description" "5m distance ranging ToF sensor, 3x3, 4x4, 3x6, 8x8 zones, LGA-12"
+		(property "Description" "Multizone time-of-flight distance sensor, 3×3, 4×4, 3×6 or 8×8 zones, I2C, optical LGA-12"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -454,7 +1050,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "TMF882x ToF"
+		(property "ki_keywords" "time of flight ToF distance ranging I2C VCSEL"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -465,7 +1061,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "AMS*OLGA12*"
+		(property "ki_fp_filters" "AMS_OLGA12"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -481,26 +1077,28 @@
 	(symbol "VL53L0CXV0DH1"
 		(extends "VL53L1CXV0FY1")
 		(property "Reference" "U"
-			(at -6.35 13.97 0)
+			(at 8.89 16.51 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "VL53L0CXV0DH1"
-			(at 12.065 13.97 0)
+			(at 8.89 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
-		(property "Footprint" "Sensor_Distance:ST_VL53L1x"
+		(property "Footprint" "OptoDevice:ST_VL53L0X"
 			(at 17.145 -13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -522,7 +1120,7 @@
 				)
 			)
 		)
-		(property "Description" "2m distance ranging ToF sensor, Optical LGA12"
+		(property "Description" "Time-of-flight distance sensor, up to 2 m, active-low shutdown and open-drain interrupt, optical LGA-12"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -533,7 +1131,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "VL53L0x ToF"
+		(property "ki_keywords" "time of flight ToF distance ranging I2C VCSEL"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -544,7 +1142,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "ST*VL53L1x*"
+		(property "ki_fp_filters" "ST_VL53L0X"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -558,29 +1156,33 @@
 		(embedded_fonts no)
 	)
 	(symbol "VL53L1CXV0FY1"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -6.35 13.97 0)
+			(at 8.89 16.51 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "VL53L1CXV0FY1"
-			(at 12.065 13.97 0)
+			(at 8.89 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Sensor_Distance:ST_VL53L1x"
@@ -605,7 +1207,7 @@
 				)
 			)
 		)
-		(property "Description" "4m distance ranging ToF sensor, Optical LGA12"
+		(property "Description" "Time-of-flight distance sensor, up to 4 m, active-low shutdown and open-drain interrupt, optical LGA-12"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -616,7 +1218,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "VL53L1x ToF"
+		(property "ki_keywords" "time of flight ToF distance ranging I2C VCSEL"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -627,7 +1229,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "ST*VL53L1x*"
+		(property "ki_fp_filters" "ST_VL53L1x"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -638,7 +1240,7 @@
 				)
 			)
 		)
-		(symbol "VL53L1CXV0FY1_0_1"
+		(symbol "VL53L1CXV0FY1_1_1"
 			(rectangle
 				(start -7.62 12.7)
 				(end 7.62 -12.7)
@@ -650,22 +1252,167 @@
 					(type background)
 				)
 			)
-		)
-		(symbol "VL53L1CXV0FY1_1_1"
+			(text "RANGE"
+				(at 3.1 5.08 0)
+				(effects
+					(font
+						(size 0.94 0.94)
+					)
+				)
+			)
+			(text "ToF"
+				(at 3.1 0 0)
+				(effects
+					(font
+						(size 1.18 1.18)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.8 -3.92)
+					(xy 5.08 -3.92)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.14 -4.437)
+					(xy 5.08 -3.92)
+					(xy 4.14 -3.403)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.08 -6.32)
+					(xy 0.8 -6.32)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.74 -5.803)
+					(xy 0.8 -6.32)
+					(xy 1.74 -6.837)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.68 -3.1)
+					(xy 5.68 -7.15)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "AVDDVCSEL"
+				(at 3.48 11.67 0)
+				(effects
+					(font
+						(size 0.64 0.64)
+					)
+				)
+			)
+			(text "AVSSVCSEL"
+				(at 3.48 -11.67 0)
+				(effects
+					(font
+						(size 0.64 0.64)
+					)
+				)
+			)
+			(text "GND"
+				(at -1.52 -11.67 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "XSHUT"
+				(at -5.44 -7.62 0)
+				(effects
+					(font
+						(size 0.7 0.7)
+					)
+				)
+			)
+			(text "GPIO1"
+				(at -5.44 5.08 0)
+				(effects
+					(font
+						(size 0.7 0.7)
+					)
+				)
+			)
+			(text "SDA"
+				(at -6.015 0 0)
+				(effects
+					(font
+						(size 0.75 0.75)
+					)
+				)
+			)
+			(text "SCL"
+				(at -6.015 -2.54 0)
+				(effects
+					(font
+						(size 0.75 0.75)
+					)
+				)
+			)
+			(text "AVDD"
+				(at -1.52 11.67 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
 			(pin power_in line
 				(at 2.54 15.24 270)
 				(length 2.54)
 				(name "AVDDVCSEL"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -676,14 +1423,14 @@
 				(name "AVSSVCSEL"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -694,14 +1441,14 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -713,32 +1460,32 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -10.16 -7.62 0)
 				(length 2.54)
-				(name "XSHUT"
+				(name "~{XSHUT}"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -750,14 +1497,14 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -768,14 +1515,14 @@
 				(name "GPIO1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -787,14 +1534,14 @@
 				(name "DNC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -805,14 +1552,14 @@
 				(name "SDA"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -823,14 +1570,14 @@
 				(name "SCL"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -841,14 +1588,14 @@
 				(name "AVDD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "11"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -860,14 +1607,457 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+		)
+		(symbol "VL53L1CXV0FY1_1_2"
+			(rectangle
+				(start -7.62 12.7)
+				(end 7.62 -12.7)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.98 5.08)
+					(xy 3.1 7.2)
+					(xy 5.22 5.08)
+					(xy 3.1 2.96)
+					(xy 0.98 5.08)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 3.52)
+					(xy 2.54 6.64)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.66 3.52)
+					(xy 3.66 6.64)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.87 5.08)
+					(xy -2.15 5.8)
+					(xy -1.43 5.08)
+					(xy -2.15 4.36)
+					(xy -2.87 5.08)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.87 4.36)
+					(xy -1.43 4.36)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "ToF"
+				(at 3.1 0 0)
+				(effects
+					(font
+						(size 1.18 1.18)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.8 -3.92)
+					(xy 5.08 -3.92)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.14 -4.437)
+					(xy 5.08 -3.92)
+					(xy 4.14 -3.403)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.08 -6.32)
+					(xy 0.8 -6.32)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.74 -5.803)
+					(xy 0.8 -6.32)
+					(xy 1.74 -6.837)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.68 -3.1)
+					(xy 5.68 -7.15)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "AVDDVCSEL"
+				(at 3.48 11.67 0)
+				(effects
+					(font
+						(size 0.64 0.64)
+					)
+				)
+			)
+			(text "AVSSVCSEL"
+				(at 3.48 -11.67 0)
+				(effects
+					(font
+						(size 0.64 0.64)
+					)
+				)
+			)
+			(text "GND"
+				(at -1.52 -11.67 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "XSHUT"
+				(at -5.44 -7.62 0)
+				(effects
+					(font
+						(size 0.7 0.7)
+					)
+				)
+			)
+			(text "GPIO1"
+				(at -5.44 5.08 0)
+				(effects
+					(font
+						(size 0.7 0.7)
+					)
+				)
+			)
+			(text "SDA"
+				(at -6.015 0 0)
+				(effects
+					(font
+						(size 0.75 0.75)
+					)
+				)
+			)
+			(text "SCL"
+				(at -6.015 -2.54 0)
+				(effects
+					(font
+						(size 0.75 0.75)
+					)
+				)
+			)
+			(text "AVDD"
+				(at -1.52 11.67 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(pin power_in line
+				(at 2.54 15.24 270)
+				(length 2.54)
+				(name "AVDDVCSEL"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 2.54 -15.24 90)
+				(length 2.54)
+				(name "AVSSVCSEL"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -15.24 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -15.24 90)
+				(length 2.54)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -10.16 -7.62 0)
+				(length 2.54)
+				(name "~{XSHUT}"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -15.24 90)
+				(length 2.54)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin open_collector line
+				(at -10.16 5.08 0)
+				(length 2.54)
+				(name "GPIO1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -7.62 7.62 0)
+				(length 2.54)
+				(hide yes)
+				(name "DNC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -10.16 0 0)
+				(length 2.54)
+				(name "SDA"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 -2.54 0)
+				(length 2.54)
+				(name "SCL"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 15.24 270)
+				(length 2.54)
+				(name "AVDD"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -15.24 90)
+				(length 2.54)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 0.78 0.78)
 						)
 					)
 				)

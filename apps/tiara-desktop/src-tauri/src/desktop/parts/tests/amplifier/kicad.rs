@@ -189,7 +189,7 @@ fn connected_pads(name: &str, unit: u16) -> &'static [&'static [&'static str]] {
     ) {
         return cypress::fx2lp_stacks(name);
     }
-    if let Some(pads) = silabs::ground_pads(name) {
+    if let Some(pads) = silabs::package_bonds(name) {
         return pads;
     }
     package_bonds(name, unit)

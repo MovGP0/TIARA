@@ -2,7 +2,7 @@ use tiara_parts::Component;
 
 const LIB: &str = "MCU_SiliconLabs";
 
-pub(super) fn ground_pads(name: &str) -> Option<&'static [&'static [&'static str]]> {
+pub(super) fn package_bonds(name: &str) -> Option<&'static [&'static [&'static str]]> {
     match name {
         "C8051F321-GM" => Some(&[&["3", "29"]]),
         "C8051F381-GM" | "C8051F383-GM" | "C8051F385-GM" | "C8051F387-GM" | "C8051F38C-GM" => {
@@ -11,19 +11,25 @@ pub(super) fn ground_pads(name: &str) -> Option<&'static [&'static [&'static str
         n if n.starts_with("EFM8BB10") && n.ends_with("QFN20") => Some(&[&["3", "12", "21"]]),
         "EFM8UB30F40G-A-QFN20" => Some(&[&["3", "12", "21"]]),
         "EFM8UB31F40G-A-QFN24" => Some(&[&["2", "25"]]),
+        "EFM32G230F128G-E-QFN64" => Some(&[&["8", "26", "55"], &["23", "27"]]),
+        n if n.starts_with("EFM32HG108") || n.starts_with("EFM32ZG") => {
+            Some(&[&["2", "22"], &["9", "12"]])
+        }
         _ => None,
     }
 }
 
 #[test]
-fn kicad_silabs_8051_keeps_both_styles_wired_by_package() -> Result<(), String> {
-    super::check_libraries([(LIB, 34)], |component, name, style| {
+fn kicad_silabs_keeps_both_styles_wired_by_package() -> Result<(), String> {
+    super::check_libraries([(LIB, 48)], |component, name, style| {
         if name.starts_with("C8051F3") {
             check_usb(component, name, style);
         } else if name.starts_with("EFM8BB10") {
             check_busy_bee(component, name, style);
         } else if name.starts_with("EFM8LB") || name.starts_with("EFM8UB") {
             check_laser_and_universal(component, name, style);
+        } else {
+            check_gecko(component, name, style);
         }
     })
 }
@@ -317,6 +323,120 @@ fn kicad_silabs_universal_bee_keeps_vbus_sense_separate_from_regulator() -> Resu
                     ("10", "C2D", "bidirectional"),
                     ("16", "CNVSTR", "input"),
                     ("18", "CLU1OUT", "output"),
+                ],
+            ),
+        ],
+    )
+}
+
+fn check_gecko(component: &Component, name: &str, style: u16) {
+    let desc = component.field("Description");
+    let pins: Vec<_> = component.pins.iter().filter(|p| p.style == style).collect();
+    let has = |label: &str| {
+        pins.iter()
+            .flat_map(|p| &p.functions)
+            .any(|f| f.name == label)
+    };
+    if name.starts_with("EFR32") {
+        assert_eq!(pins.len(), 49);
+        assert!(desc.contains("Cortex-M33"));
+        for (number, label, kind) in [
+            ("16", "SUBG_I1", "input"),
+            ("19", "SUBG_O0", "output"),
+            ("26", "PA01", "bidirectional"),
+            ("33", "PA08", "bidirectional"),
+            ("37", "VREGSW", "power_out"),
+            ("43", "PD05", "bidirectional"),
+        ] {
+            assert!(
+                pins.iter()
+                    .any(|p| p.number == number && p.name == label && p.electrical == kind)
+            );
+        }
+    } else if name.starts_with("EFM32G") {
+        assert_eq!(pins.len(), 65);
+        assert!(desc.contains("Cortex-M3") && desc.contains("16 kB RAM"));
+        assert!(pins.iter().any(|p| p.number == "7" && p.name == "PA6"));
+        assert!(has("ACMP0_CH3"));
+    } else {
+        assert_eq!(pins.len(), 25);
+        assert!(desc.contains("Cortex-M0+"));
+        let usb = name.starts_with("EFM32HG308");
+        let analog = name.starts_with("EFM32ZG110");
+        let ram = if usb || name.contains("F64") {
+            8
+        } else if name.contains("F4-") || name.contains("F8-") {
+            2
+        } else {
+            4
+        };
+        assert!(desc.contains(&format!("{ram} kB RAM")), "{name}");
+        assert_eq!(has("ADC0_CH6"), analog);
+        assert_eq!(has("IDAC0_OUT"), analog);
+        assert_eq!(has("US0_CLK"), name.starts_with("EFM32HG"));
+        assert_eq!(has("USB_DM"), usb);
+        assert_eq!(has("USB_DP"), usb);
+        assert_eq!(has("USB_DMPU"), usb);
+        assert_eq!(
+            pins.iter()
+                .any(|p| p.number == "16" && p.name == "USB_VREGO" && p.electrical == "power_out"),
+            usb
+        );
+    }
+}
+
+#[test]
+fn kicad_silabs_gecko_pin_functions_follow_device_tables() -> Result<(), String> {
+    super::check_functions(
+        LIB,
+        &[
+            (
+                "EFM32G230F128G-E-QFN64",
+                &[
+                    ("7", "LEU1_RX", "input"),
+                    ("9", "ACMP0_CH0", "input"),
+                    ("21", "DAC0_OUT0", "output"),
+                    ("50", "DBG_SWDIO", "bidirectional"),
+                ],
+            ),
+            (
+                "EFM32HG108F64G-C-QFN24",
+                &[
+                    ("13", "ACMP0_O", "output"),
+                    ("14", "I2C0_SCL", "bidirectional"),
+                ],
+            ),
+            (
+                "EFM32HG308F32G-C-QFN24",
+                &[
+                    ("1", "USB_DMPU", "output"),
+                    ("17", "USB_DM", "bidirectional"),
+                    ("18", "USB_DP", "bidirectional"),
+                ],
+            ),
+            (
+                "EFM32ZG108F8-B-QFN24",
+                &[
+                    ("13", "US1_RX", "bidirectional"),
+                    ("19", "DBG_SWCLK", "input"),
+                ],
+            ),
+            (
+                "EFM32ZG110F4-B-QFN24",
+                &[
+                    ("8", "IDAC0_OUT", "output"),
+                    ("13", "ADC0_CH6", "input"),
+                    ("14", "ADC0_CH7", "input"),
+                ],
+            ),
+            (
+                "EFR32xG23xxxxF512xM48",
+                &[
+                    ("26", "GPIO.SWCLK", "input"),
+                    ("27", "GPIO.SWDIO", "bidirectional"),
+                    ("29", "GPIO.TRACECLK", "output"),
+                    ("43", "LCD.COM3", "output"),
+                    ("48", "LFXO.LFXTAL_O", "output"),
                 ],
             ),
         ],

@@ -5,6 +5,8 @@ import { benchPanel, useVoltagePorts, type PanelProps } from "./BenchPanel";
 import { useBench } from "./useBench";
 import { downloadCsv } from "./csv";
 import { XYPlot } from "./XYPlot";
+import { XYGuide } from "./XYGuide";
+import { crossings, cursorAxis, type Crossing, type CursorAxis } from "./xyCursors";
 import type { XYSettings } from "./xyTypes";
 import "./receiver.css";
 
@@ -13,6 +15,9 @@ function Recorder({ sheet, prefs }: PanelProps<"xy">)
   const { port, channels } = useVoltagePorts(sheet, 2);
   const [time, setTime] = useState(prefs.settings.axis === "time");
   const [follow, setFollow] = useState(true);
+  const [linked, setLinked] = useState({ xDiv: false, yDiv: false });
+  const [polar, setPolar] = useState<Crossing[]>([]);
+  const [guide, setGuide] = useState(false);
   const bound = channels.filter(channel => !time || channel.number === 2);
   const { panel, settings, change, send, error, retry, view } = useBench("xy", sheet, prefs, { type: "waveform" }, bound);
   const { axis, mode, window: count, xPerDiv, yPerDiv, yOffset, cursors } = settings;
@@ -20,6 +25,7 @@ function Recorder({ sheet, prefs }: PanelProps<"xy">)
   const points = panel?.points ?? [];
   const last = points.at(-1);
   const xOffset = time && follow && last ? Math.min(settings.xOffset, 4.8 * xPerDiv - last.x) : settings.xOffset;
+  const displayed = { ...settings, xOffset };
   const ready = !!panel && bound.length === (time ? 1 : 2);
   const recording = !!panel && !panel.paused;
   const xUnit = time ? "s" : "V";
@@ -42,17 +48,13 @@ function Recorder({ sheet, prefs }: PanelProps<"xy">)
     setFollow(false);
     void change({ xOffset: x.offset, xPerDiv: x.scale, yOffset: y.offset, yPerDiv: y.scale });
   }
-  function cursor(horizontal: boolean, i: number)
+  function cursor(key: CursorAxis, i: number)
   {
-    const key = horizontal ? "xDiv" : "yDiv";
-    const scale = horizontal ? xPerDiv : yPerDiv;
-    const offset = horizontal ? xOffset : yOffset;
-    const limit = horizontal ? 5 : 4;
+    const horizontal = key === "xDiv";
+    const { values, scale, min, max, move } = cursorAxis(displayed, key);
     return <Dial label={(horizontal ? "X " : "Y ") + (i ? "B" : "A")} unit={horizontal ? xUnit : "V"}
-      disabled={!panel} value={cursors[key][i] * scale - offset} coarse={scale / 4} fine={scale / 40}
-      min={-limit * scale - offset} max={limit * scale - offset}
-      onChange={v => change({ cursors: { ...cursors, [key]: cursors[key].map((prior, j) =>
-        i === j ? Math.max(-limit, Math.min(limit, (v + offset) / scale)) : prior) } })} />;
+      disabled={!panel} value={values[i]} coarse={scale / 4} fine={scale / 40} min={min} max={max}
+      onChange={v => change({ cursors: { ...cursors, [key]: move(i, v, axis === "signal" && linked[key]) } })} />;
   }
   return <>
     <div className="bench-keys vi-summary">
@@ -68,13 +70,14 @@ function Recorder({ sheet, prefs }: PanelProps<"xy">)
       }}>Follow</PanelKey>}
       <PanelKey disabled={!panel} pressed={cursors.enabled}
         onPress={() => change({ cursors: { ...cursors, enabled: !cursors.enabled } })}>Cursors</PanelKey>
+      {axis === "signal" && <PanelKey pressed={guide} onPress={() => setGuide(!guide)}>Lissajous</PanelKey>}
       <PanelKey disabled={!panel} onPress={() => send("clear")}>Clear</PanelKey>
       <PanelKey disabled={!points.length} onPress={save}>Export CSV</PanelKey>
     </div>
     {error && <span role="alert">{error}</span>}
     {view.state === "error" && <PanelKey onPress={retry}>Retry</PanelKey>}
     <div className="receiver">
-      <XYPlot points={points} settings={{ ...settings, xOffset }} />
+      <XYPlot points={points} settings={displayed} polar={polar} />
       <fieldset className="receiver-bank" disabled={!panel}>
         <div className="bench-pair">
           <label>Horizontal<select value={axis} onChange={event =>
@@ -110,9 +113,29 @@ function Recorder({ sheet, prefs }: PanelProps<"xy">)
           value={yOffset} onChange={yOffset => change({ yOffset })} />
       </fieldset>
     </div>
-    {cursors.enabled && <div className="bench-fields">
-      {cursor(true, 0)}{cursor(false, 0)}{cursor(true, 1)}{cursor(false, 1)}
-    </div>}
+    {cursors.enabled && <>
+      {axis === "signal" && <div className="bench-keys">
+        <div className="bench-keys" role="group" aria-label="Link cursors">
+          Link
+          {(["xDiv", "yDiv"] as const).map(key =>
+            <PanelKey key={key} disabled={!panel} pressed={linked[key]}
+              onPress={() => setLinked({ ...linked, [key]: !linked[key] })}>
+              {key === "xDiv" ? "ABX" : "ABY"}
+            </PanelKey>)}
+        </div>
+        <div className="bench-keys" role="group" aria-label="Polar crossings">
+          Polar
+          {crossings.map(name => <PanelKey key={name} disabled={!panel} pressed={polar.includes(name)}
+            onPress={() => setPolar(polar.includes(name) ? polar.filter(p => p !== name) : [...polar, name])}>
+            {name}
+          </PanelKey>)}
+        </div>
+      </div>}
+      <div className="bench-fields">
+        {cursor("xDiv", 0)}{cursor("yDiv", 0)}{cursor("xDiv", 1)}{cursor("yDiv", 1)}
+      </div>
+    </>}
+    {guide && axis === "signal" && <XYGuide settings={displayed} />}
     <div className="bench-fields">{!time && port(0, "X input")}{port(1, "Y input")}</div>
   </>;
 }

@@ -47,6 +47,7 @@ mod sensors;
 mod silabs;
 mod stm32f2;
 mod stm32l5;
+mod stm32u0;
 mod stm32wl;
 mod switched_capacitors;
 mod temperature;
@@ -203,6 +204,9 @@ fn connected_pads(name: &str, unit: u16) -> &'static [&'static [&'static str]] {
     }
     if name.starts_with("STM32L5") {
         return stm32l5::ground_bonds(name);
+    }
+    if name.starts_with("STM32U0") {
+        return stm32u0::ground_bonds(name);
     }
     package_bonds(name, unit)
 }

@@ -17,6 +17,10 @@ pub use request::{LogarithmicRange, NestedSweep, Request, logarithmic_values};
 mod command;
 pub use command::CommandRequest;
 
+#[path = "dc_sweep_resistance.rs"]
+mod resistance;
+pub(crate) use resistance::validate_resistive_bounds;
+
 /// Ordered source values, kept numeric so an edited circuit can be bound
 /// once and evaluated repeatedly without round-tripping its model cards.
 pub(crate) struct SourceGrid {
@@ -282,6 +286,10 @@ fn validate_family(
 #[cfg(test)]
 #[path = "dc_sweep_tests.rs"]
 mod dc_sweep_tests;
+
+#[cfg(test)]
+#[path = "dc_sweep_resistance_tests.rs"]
+mod dc_sweep_resistance_tests;
 
 #[cfg(test)]
 #[path = "dc_logarithmic_tests.rs"]

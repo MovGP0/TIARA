@@ -1,6 +1,7 @@
 use super::*;
 
 mod regulator;
+mod resistive;
 
 #[test]
 fn dc_dialog_and_batch_share_targets_fallback_and_bound_global_samples() -> Result<(), String> {
@@ -24,7 +25,7 @@ fn dc_dialog_and_batch_share_targets_fallback_and_bound_global_samples() -> Resu
     editor.analysis_settings.dc_transfer.main.input = "removed".into();
     editor.analysis_settings.dc_transfer.nested.input = "PARAM Load".into();
     let dialog = editor.open_batch_simulation()?;
-    assert_eq!(dialog.sources, ["V1", "PARAM Load"]);
+    assert_eq!(dialog.sources, ["V1", "R1", "R2", "PARAM Load"]);
     assert_eq!(dialog.sources, editor.analysis_status().sources);
     let mut draft = dialog.settings;
     assert_eq!(draft.dc_transfer.main.input, "V1");

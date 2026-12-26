@@ -770,7 +770,7 @@ incompatible axes or split a partial coordinate system are refused.
 Marker measurements work in draft DC transfer and in supported draft and
 native transient runs. Transient results retain node and excitation data.
 Native AC transfer applies the same ordering across parameter steps.
-Native TSC DC transfer remains unavailable.
+Supported native TSC circuits can also run DC transfer sweeps.
 
 ## OpenIdea design reference
 
@@ -833,6 +833,14 @@ sweeps and linear or logarithmic nested sweeps share a combined case limit.
 Hysteresis, fine DC and logarithmic main sweeps remain unavailable. Curves
 sample large tables for drawing and the paged table retains every returned
 value.
+
+**Analysis → DC Analysis → DC Transfer Characteristic** and the DC tab in
+Batch Simulation share the same inputs. Sweep independent sources in V or A,
+resistors in Ω or declared global parameters. The main sweep also accepts
+potentiometer position from 0 to 100%. Use a KiCad `R_Potentiometer` with
+the explicit wiper binding and a value such as `1k 40%` (default 50%).
+Native potentiometers require verified numbered terminals and a supported
+saved position. See [Sweep a potentiometer under two loads](https://github.com/MovGP0/TIARA/wiki/Editor-dc-sweep).
 
 **Analysis → Batch Simulation** (**Ctrl+Alt+B**) validates all four frames,
 including excluded ones. Enabled analyses run in order after the dialog

@@ -52,6 +52,9 @@ pub use probes::{Probe, ProbeKind, schematic_probes};
 #[path = "spice_netlist_catalogue.rs"]
 mod catalogue;
 pub use catalogue::CatalogueBindings;
+#[path = "spice_netlist_resistive.rs"]
+mod resistive;
+pub use resistive::{is_potentiometer, potentiometer_legs, resistive_sweep_targets};
 #[path = "spice_netlist_native.rs"]
 mod native;
 pub(crate) use native::waveform_clause;
@@ -468,25 +471,21 @@ fn compile(
             }
             continue;
         }
-        let meter = measurement_code(document, part);
-        // Voltage inputs leave the circuit open. A meter's current
-        // path is a zero-volt branch in the circuit equations.
-        if matches!(
-            meter,
-            Some(VOLTAGE_PIN | VOLTMETER | OHMMETER | IMPEDANCE_METER)
+        if append_measurement(
+            document,
+            part,
+            &nets,
+            &numbers,
+            &mut names,
+            &mut lines,
+            &mut wanting,
         ) {
             continue;
         }
-        if matches!(meter, Some(AMMETER | POWER_METER)) {
-            if let Err(reason) = append_meter_branch(
-                part,
-                meter == Some(POWER_METER),
-                &nets,
-                &numbers,
-                &mut names,
-                &mut lines,
-            ) {
-                wanting.push(reason);
+        if resistive::has_track(document, part) {
+            match resistive::legs(part, &nets, &numbers, &mut names, &bindings) {
+                Ok(legs) => lines.extend(legs),
+                Err(why) => wanting.push(format!("{}: {why}", part.label)),
             }
             continue;
         }
@@ -1362,6 +1361,31 @@ fn impedance_port(
         terminals,
         supports_dc: kind == OHMMETER,
     })
+}
+
+fn append_measurement(
+    document: &Document,
+    part: &Part,
+    nets: &[Net],
+    numbers: &BTreeMap<u32, String>,
+    names: &mut BTreeSet<String>,
+    lines: &mut Vec<String>,
+    wanting: &mut Vec<String>,
+) -> bool {
+    // Voltage inputs leave the circuit open. A meter's current
+    // path is a zero-volt branch in the circuit equations.
+    match measurement_code(document, part) {
+        Some(VOLTAGE_PIN | VOLTMETER | OHMMETER | IMPEDANCE_METER) => true,
+        Some(meter @ (AMMETER | POWER_METER)) => {
+            if let Err(reason) =
+                append_meter_branch(part, meter == POWER_METER, nets, numbers, names, lines)
+            {
+                wanting.push(reason);
+            }
+            true
+        }
+        _ => false,
+    }
 }
 
 fn append_meter_branch(

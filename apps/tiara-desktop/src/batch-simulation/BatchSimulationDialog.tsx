@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { AcTransferFields } from "../ac-transfer-analysis/AcTransferDialog";
 import { DcSweepFields } from "../dc-transfer-analysis/DcTransferDialog";
+import { restoreDcInputs } from "../dc-transfer-analysis/sweepInputs";
 import { NoiseFields } from "../noise-analysis/NoiseAnalysisDialog";
 import { Dialog } from "../shared/Dialog";
 import { TransientFields } from "../transient-analysis/TransientDialog";
@@ -20,7 +21,10 @@ const pages = Object.keys(batchAnalyses) as BatchAnalysis[];
 
 export function BatchSimulationDialog({ info, busy, onSubmit, onCancel, onHelp }: Props)
 {
-  const [draft, setDraft] = useState(() => structuredClone(info.settings));
+  const [draft, setDraft] = useState(() => ({
+    ...structuredClone(info.settings),
+    dcTransfer: restoreDcInputs(info.settings.dcTransfer, info.sources, true),
+  }));
   const [page, setPage] = useState<BatchAnalysis>("transient");
   const [nested, setNested] = useState(false);
   const [issues, setIssues] = useState<BatchIssue[]>([]);

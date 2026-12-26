@@ -174,10 +174,20 @@ impl Editor {
                 .input
                 .clone_from(&self.batch_simulation.nested_input);
         }
-        for sweep in [&mut dc_transfer.main, &mut dc_transfer.nested] {
-            if !sources.contains(&sweep.input) {
-                sweep.input = sources.first().cloned().unwrap_or_default();
-            }
+        for (sweep, nested) in [
+            (&mut dc_transfer.main, false),
+            (&mut dc_transfer.nested, true),
+        ] {
+            let eligible = || {
+                sources
+                    .iter()
+                    .filter(|name| !nested || !name.starts_with("POT "))
+            };
+            sweep.input = eligible()
+                .find(|name| name.eq_ignore_ascii_case(&sweep.input))
+                .or_else(|| eligible().next())
+                .cloned()
+                .unwrap_or_default();
         }
         let session = format!("batch-{}", NEXT_SESSION.fetch_add(1, Ordering::Relaxed));
         self.batch_simulation.session = Some(Session {
@@ -392,7 +402,7 @@ fn dc_source_error(draft: &DcTransferSettings, sources: &[String]) -> Option<Bat
     let nested = &draft.nested.input;
     let missing = if !main.is_empty() && !sources.contains(main) {
         "Select an available main sweep source."
-    } else if !nested.is_empty() && !sources.contains(nested) {
+    } else if nested.starts_with("POT ") || (!nested.is_empty() && !sources.contains(nested)) {
         "Select an available nested sweep source."
     } else {
         return None;

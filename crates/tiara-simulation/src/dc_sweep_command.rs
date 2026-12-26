@@ -7,7 +7,7 @@ use tiara_circuit::spice_commands::dc::{Arguments, Sampling, Sweep, Target, list
 
 use super::{
     MAX_CASES, MAX_RESULT_CELLS, NestedSetting, linear_values, request::logarithmic_grid,
-    run_nested_grid, source_line, validate_family,
+    resistance::ResistiveTarget, run_nested_grid, source_line, validate_family,
 };
 use crate::simulator::Table;
 use crate::spice_netlist::{Analysis, DcSweepRange, Netlist, for_spice_command_case};
@@ -34,6 +34,7 @@ enum SweepTarget {
     Source,
     Temperature,
     Parameter(String),
+    Resistive(ResistiveTarget),
     Model {
         kind: String,
         model: String,
@@ -56,12 +57,16 @@ impl CommandRequest {
     /// Rejects invalid grids or parameters absent from this circuit.
     pub fn from_schematic(request: super::Request, document: &Document) -> Result<Self, String> {
         let grid = request.source_grid()?;
-        let axis = |axis: super::SourceAxis, linear| -> Result<_, String> {
+        let axis = |axis: super::SourceAxis, linear: Option<DcSweepRange>| -> Result<_, String> {
             let (target, linear) = if let Some(name) = axis.name.strip_prefix("PARAM ") {
                 if !document.global_parameters().contains(name) {
                     return Err(format!("{name} is not a declared global parameter."));
                 }
                 (SweepTarget::Parameter(name.into()), None)
+            } else if let Some(target) =
+                ResistiveTarget::capture(&axis, document, linear.is_none())?
+            {
+                (SweepTarget::Resistive(target), None)
             } else {
                 (SweepTarget::Source, linear)
             };
@@ -268,7 +273,7 @@ impl CommandRequest {
         let deck_for = |main| -> Result<_, String> {
             let mut deck = self.case_deck(base, [main, outer])?;
             if let Some((axis, value)) = outer
-                && !axis.is_parameter()
+                && !axis.changes_deck()
             {
                 let setting = if axis.is_temperature() {
                     NestedSetting::temperature(&deck)
@@ -279,7 +284,7 @@ impl CommandRequest {
             }
             Ok(deck)
         };
-        if self.main.is_parameter() {
+        if self.main.changes_deck() {
             let label = &self.main.label;
             return collect_exact(label, &self.main.values, |value| {
                 let mut deck = deck_for(Some((&self.main, value)))?.into_owned();
@@ -327,6 +332,13 @@ impl CommandRequest {
         }
         if !models.is_empty() {
             apply_parameter_values(deck.to_mut(), models)?;
+        }
+        // A PARAM case may have changed the total resistance. Bind the
+        // requested wiper position or resistor to that case's actual cards.
+        for (axis, value) in points.into_iter().flatten() {
+            if let SweepTarget::Resistive(target) = &axis.target {
+                target.apply(deck.to_mut(), value)?;
+            }
         }
         Ok(deck)
     }
@@ -404,10 +416,10 @@ impl CommandSweep {
         matches!(self.target, SweepTarget::Temperature)
     }
 
-    const fn is_parameter(&self) -> bool {
+    const fn changes_deck(&self) -> bool {
         matches!(
             self.target,
-            SweepTarget::Parameter(_) | SweepTarget::Model { .. }
+            SweepTarget::Parameter(_) | SweepTarget::Model { .. } | SweepTarget::Resistive(_)
         )
     }
 

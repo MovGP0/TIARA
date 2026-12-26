@@ -392,6 +392,7 @@ impl Editor {
     pub(super) fn analysis_sources(&self) -> Vec<String> {
         let document = self.sheet.document();
         let mut sources = spice_netlist::independent_sources(document);
+        sources.extend(spice_netlist::resistive_sweep_targets(document));
         sources.extend(
             document
                 .global_parameters()

@@ -49,6 +49,8 @@ pub(crate) mod parameter_steps;
 pub(crate) mod passives;
 #[path = "schematic_file_pictures.rs"]
 mod pictures;
+#[path = "schematic_file_potentiometer.rs"]
+pub(crate) mod potentiometer;
 #[path = "schematic_file_properties.rs"]
 mod properties;
 #[path = "schematic_file_sources.rs"]
@@ -86,6 +88,7 @@ pub use transient::{
 pub(crate) enum NativeLinearModel {
     InitialVoltage(initial_condition::Model),
     Passive(passives::Model),
+    Potentiometer(potentiometer::Model),
     DcSource(sources::Model),
     Generator(sources::Model),
     Speaker(speaker::Model),
@@ -715,6 +718,7 @@ fn load_component_record(
         .body_offset
         .and_then(|offset| record.data.get(offset..));
     let properties = if passives::is_passive(record.tag)
+        || record.tag == potentiometer::TAG
         || sources::is_source(record.tag)
         || record.tag == speaker::TAG
         || initial_condition::is_single_node_voltage(record.tag)
@@ -794,6 +798,8 @@ fn read_native_properties(
 
     let model = if inactive {
         Err(INACTIVE)
+    } else if tag == potentiometer::TAG {
+        potentiometer::read(version, body).map(NativeLinearModel::Potentiometer)
     } else if sources::is_generator(tag) {
         sources::read_model(tag, version, body).map(NativeLinearModel::Generator)
     } else if sources::is_source(tag) {
@@ -944,6 +950,9 @@ pub(crate) fn supports_package(tag: u16, kind: &str) -> bool {
 }
 
 fn component_kind(tag: u16, label: &str) -> String {
+    if tag == potentiometer::TAG {
+        return "POT".into();
+    }
     if tag == crate::symbol_library::LATCH_TAG {
         return "DLatch".into();
     }
@@ -1037,6 +1046,7 @@ fn component_value(tag: u16, version: u16, data: &[u8], after_label: usize) -> S
 
 fn nominal_offset(tag: u16, version: u16, body: &[u8]) -> Option<usize> {
     passives::nominal_offset(tag, version, body)
+        .or_else(|| potentiometer::nominal_offset(tag, version, body))
         .or_else(|| sources::nominal_offset(tag, version, body))
         .or_else(|| initial_condition::nominal_offset(tag, version, body))
 }

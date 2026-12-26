@@ -163,7 +163,12 @@ pub fn ac_nodal_request(text: &str) -> Result<Analysis, String> {
 }
 
 impl SweepSettings {
-    fn fields(&self, name: &str, sources: &[String]) -> Result<(String, f64, f64, usize), String> {
+    fn fields(
+        &self,
+        nested: bool,
+        sources: &[String],
+    ) -> Result<(String, f64, f64, usize), String> {
+        let name = if nested { "Nested sweep" } else { "Main sweep" };
         let matching: Vec<_> = sources
             .iter()
             .filter(|source| source.eq_ignore_ascii_case(self.input.trim()))
@@ -173,6 +178,7 @@ impl SweepSettings {
         }
         let from = number(&format!("{name} Start value"), &self.start)?;
         let to = number(&format!("{name} End value"), &self.end)?;
+        crate::dc_sweep::validate_resistive_bounds(matching[0], from, to, nested)?;
         if from.partial_cmp(&to) == Some(std::cmp::Ordering::Equal) {
             return Err(format!(
                 "{name} Start value and End value must be different"
@@ -193,13 +199,14 @@ impl SweepSettings {
         Ok((matching[0].clone(), from, to, count))
     }
 
-    fn linear(&self, name: &str, sources: &[String]) -> Result<(DcSweepRange, usize), String> {
+    fn linear(&self, nested: bool, sources: &[String]) -> Result<(DcSweepRange, usize), String> {
+        let name = if nested { "Nested sweep" } else { "Main sweep" };
         if self.sweep_type != Spacing::Linear {
             return Err(format!(
                 "{name}: logarithmic DC spacing is not supported yet"
             ));
         }
-        let (source, from, to, count) = self.fields(name, sources)?;
+        let (source, from, to, count) = self.fields(nested, sources)?;
         let intervals =
             u32::try_from(count - 1).map_err(|_| format!("{name} has too many points"))?;
         let step = (to - from) / f64::from(intervals);
@@ -232,7 +239,7 @@ impl DcTransferSettings {
     /// # Errors
     /// Names invalid fields, source choices, unsupported options and excessive runs.
     pub fn request(&self, sources: &[String]) -> Result<Request, String> {
-        let (main, main_count) = self.main.linear("Main sweep", sources)?;
+        let (main, main_count) = self.main.linear(false, sources)?;
         if self.hysteresis {
             return Err("Hysteresis DC runs are not supported yet".into());
         }
@@ -243,10 +250,10 @@ impl DcTransferSettings {
             None
         } else {
             let (nested, count) = if self.nested.sweep_type == Spacing::Linear {
-                let (range, count) = self.nested.linear("Nested sweep", sources)?;
+                let (range, count) = self.nested.linear(true, sources)?;
                 (NestedSweep::Linear(range), count)
             } else {
-                let (source, from, to, count) = self.nested.fields("Nested sweep", sources)?;
+                let (source, from, to, count) = self.nested.fields(true, sources)?;
                 (
                     NestedSweep::Logarithmic(LogarithmicRange {
                         source,

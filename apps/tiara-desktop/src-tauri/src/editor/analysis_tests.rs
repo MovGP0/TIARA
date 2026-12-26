@@ -5036,7 +5036,9 @@ fn native_dc_sweep_uses_the_compiled_source_identity_without_modifying_the_file(
     editor.open(&native_example("analog/divider.tsc"))?;
     let before = serde_json::to_value(editor.snapshot()).unwrap();
     let sources = editor.analysis_status().sources;
-    assert_eq!(sources.len(), 1);
+    assert_eq!(sources.len(), 3);
+    assert!(sources[0].starts_with('V'));
+    assert!(sources[1..].iter().all(|source| source.starts_with('R')));
     let AnalysisRequest::DcTransfer { mut settings } = marker_sweep() else {
         unreachable!()
     };
@@ -5059,6 +5061,17 @@ fn native_dc_sweep_uses_the_compiled_source_identity_without_modifying_the_file(
         run(&mut editor, AnalysisRequest::Repeat)?.table.rows,
         result.table.rows
     );
+    let AnalysisRequest::DcTransfer { mut settings } = marker_sweep() else {
+        unreachable!()
+    };
+    settings.main.input.clone_from(&sources[1]);
+    settings.main.start = "2".into();
+    let sweep = run(&mut editor, AnalysisRequest::DcTransfer { settings })?;
+    assert_eq!(sweep.table.columns[0], sources[1]);
+    assert_eq!(sweep.table.rows.len(), 3);
+    for (row, upper) in sweep.table.rows.iter().zip([2.0, 3.0, 4.0]) {
+        assert!((row[voltage] - 10.0 * 8.0 / (upper + 8.0)).abs() < 1e-10);
+    }
     assert_eq!(serde_json::to_value(editor.snapshot()).unwrap(), before);
     editor.symbols = tiara_circuit::symbol_library::SymbolLibrary::at(None);
     editor.open(&native_example("analog/current.tsc"))?;

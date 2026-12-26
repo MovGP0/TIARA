@@ -548,11 +548,11 @@ impl Editor {
         {
             notices.push("Native component simulation is not available in this draft.".into());
         }
-        if document
-            .parts()
-            .iter()
-            .any(|part| (part.catalogue.is_some() || part.registry.is_some()) && !part.hidden)
-        {
+        if document.parts().iter().any(|part| {
+            (part.catalogue.is_some() || part.registry.is_some())
+                && !part.hidden
+                && !spice_netlist::is_potentiometer(part)
+        }) {
             notices.push("Catalogue model simulation is not supported yet.".into());
         }
         notices.extend(

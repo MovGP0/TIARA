@@ -3,6 +3,7 @@ mod drivers;
 mod radio;
 mod sensors;
 mod transistors;
+mod wireless;
 
 use super::{Asset, Fixture, Path, Point, check_amplifier_wires, files, library_symbol, placement};
 
@@ -111,6 +112,18 @@ fn check_libraries<const N: usize>(
 // plastic DIP and LM6321H metal can have different supply and signal pads.
 fn connected_pads(name: &str, unit: u16) -> &'static [&'static [&'static str]] {
     match (name, unit) {
+        ("MCS3142", 1) => &[&["1", "8"], &["7", "11", "20"]],
+        ("Si4730-D60-GU" | "Si4731-D60-GU" | "Si4734-D60-GU" | "Si4735-D60-GU", 1) => {
+            &[&["10", "13"], &["11", "14"]]
+        }
+        ("USR-C322", 1) => &[&["1", "11", "12", "17", "28", "29", "44"]],
+        ("AT86RF233-Z", 1) => &[
+            &["3", "6", "27", "30", "31", "32"],
+            &["7", "12", "16", "18", "21"],
+            &["13", "14"],
+        ],
+        ("TWE-L-DP-W" | "MW-R-DP-W", 1) => &[&["1", "14"]],
+        ("TWE-L-WX" | "MW-R-WX", 1) => &[&["20", "28", "30", "31", "32"]],
         ("AD831AP", 1) => &[&["4", "13"]],
         ("ADE-6" | "ADEX-10", 1) => &[&["1", "4", "5"]],
         ("ADL5801", 1) => &[

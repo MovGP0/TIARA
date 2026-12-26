@@ -1080,3 +1080,13 @@ On 2026-12-26 TIARA updated 19 KiCad entries across RF_Mixer, RF_NFC and RF_RFID
 - ADL5801 needs manual footprint selection. [Analog Devices](https://www.analog.com/media/en/technical-documentation/data-sheets/ADL5801.pdf#page=40) specifies CP-24-8. The previous default referenced CP-24-3. Check bias paths for the open-collector mixer outputs.
 - On ST25R3911B, connect exposed pad 33 to VSS on the board. On ST25DV, leave the exposed pad floating. The eight-pin tag uses an open-drain interrupt. The twelve-pin version uses a CMOS interrupt with its own VDCG supply.
 - ST25DV16K-IER8C3 and ST25DV64K-IER8C3 remain available for existing designs without footprint assignments. [ST Table 261](https://www.st.com/resource/en/datasheet/st25dv04k.pdf#page=153) limits the C package to ST25DV04K. Check the actual order code and pinout before replacing either entry.
+
+### Broadcast receivers and wireless modules
+
+On 2026-12-26 TIARA updated 23 entries in RF_AM_FM, RF_WiFi and RF_ZigBee. Both styles retain the existing active terminal positions. Check these differences before updating older schematics.
+
+- On the four Si473x-D60-GU receivers, leave 6 and 7 floating. Pads 10 and 11 now join ground terminals 13 and 14 respectively. MCS3142 shows ground pad 11 and keeps pad 7 tied to VSS as Microchip specifies.
+- On MC13192, ground pads 3 and 4 and hold SM low for normal operation. Existing designs may show pads 3 and 4 as injection inputs. On AT86RF233, AVDD and DVDD represent the default internal regulator outputs. Check the regulator configuration before using external supplies.
+- CC2520 now includes NC pad 18. DCOUPL is for local decoupling only. Select the CC2520 and Si4362 footprints manually after checking the exposed pad and peripheral lands. The [TI example](https://www.ti.com/lit/ds/symlink/cc2520.pdf#page=130) uses 3.15 mm square copper. [Silicon Labs](https://www.silabs.com/documents/public/data-sheets/Si4362.pdf#page=43) specifies 2.55 to 2.65 mm on both axes.
+- HF-A11-SMT pads 12 and 13 are reserved. Its manual disagrees about pin 14 polarity. TIARA retains active-low nLink pending clarification. On USR-C322, disconnect any old wires on 6, 7 and 8. The module requires these pins to float.
+- XBee_SMT follows the Digi 868LP pin table. Check your module variant before using pin 36. Never drive RESET high. It also acts as an open-drain output.

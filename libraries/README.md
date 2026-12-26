@@ -1435,3 +1435,12 @@ All seven `MCU_Microchip_PIC24` parts have Standard and IEC 60617 views. Pin cho
 - On the [PIC24FV32KA304](https://ww1.microchip.com/downloads/en/devicedoc/39995c.pdf#page=6), pin 7 connects to the regulator capacitor. INT2 uses pin 10 and OC1 uses pin 43. RA5 is input only.
 - On the [PIC24FJ256DA210](https://ww1.microchip.com/downloads/en/DeviceDoc/39969b.pdf#page=31), VUSB powers the USB transceiver. VBUS senses the bus voltage on RF7.
 - The [GA306 QFN](https://ww1.microchip.com/downloads/aemDocuments/documents/OTH/ProductDocuments/DataSheets/30009996g.pdf#page=391) has a 7.15 mm square exposed pad. It is a separate passive terminal (65) because the package drawing does not specify an internal connection. Check the board connection with Microchip. TQFP parts have 64 terminals.
+
+### Microchip PIC32
+
+All 17 `MCU_Microchip_PIC32` entries have Standard and IEC 60617 views. Pin choices distinguish the GPIO direction from that of the selected peripheral.
+
+- On [PIC32MK GPD and GPE](https://ww1.microchip.com/downloads/en/DeviceDoc/PIC32MK_GP_MC_Familly_Datasheet_60001402G.pdf#page=6), connect VBAT to VDD as specified in note 7. RC13 and RB8 are input only in GPIO mode. SOSCO drives the crystal on pad 74.
+- On the [PIC32MM QFN](https://ww1.microchip.com/downloads/en/DeviceDoc/PIC32MM0064GPL036-Family-Data-Sheet-DS60001324C.pdf#page=6), pad 1 is RB0. The thermal pad has no internal electrical connection.
+- [MX1xx](https://ww1.microchip.com/downloads/en/DeviceDoc/PIC32MX1XX2XX-28-36-44-PIN-DS60001168K.pdf#page=12) and [MX2xx](https://ww1.microchip.com/downloads/en/DeviceDoc/PIC32MX1XX2XX-28-36-44-PIN-DS60001168K.pdf#page=13) parts with 16 or 32 KiB of Flash lack programming channel 4. Only the MX2xx group has USB.
+- The [MX575 entries](https://ww1.microchip.com/downloads/en/DeviceDoc/60001156J.pdf#page=5) target TQFP-64. A QFN board needs a separate exposed pad. On the [MX795](https://ww1.microchip.com/downloads/en/DeviceDoc/60001156J.pdf#page=30) and MX575, RG2 and RG3 are inputs in GPIO mode and bidirectional for USB.

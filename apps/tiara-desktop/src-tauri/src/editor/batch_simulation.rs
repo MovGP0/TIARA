@@ -216,6 +216,15 @@ impl Editor {
         id: &str,
         settings: BatchSettings,
     ) -> Result<Vec<BatchIssue>, String> {
+        self.accept_batch_simulation_saving(id, settings, |_| Ok(()))
+    }
+
+    pub(crate) fn accept_batch_simulation_saving(
+        &mut self,
+        id: &str,
+        settings: BatchSettings,
+        save_loop_gain: impl FnOnce(bool) -> Result<(), String>,
+    ) -> Result<Vec<BatchIssue>, String> {
         self.batch_session(id, false)?;
         // A parsed selector is committed even if a later range check
         // vetoes closing. Rebind this session only after our own edit.
@@ -237,6 +246,7 @@ impl Editor {
         }
         let sources = self.analysis_sources();
         let mut issues = Vec::new();
+        let previous = self.analysis_settings.ac_transfer.loop_gain_only;
         if let Err(parser_error) = collect_settings(
             &mut self.analysis_settings,
             &mut self.batch_simulation,
@@ -246,6 +256,13 @@ impl Editor {
             &mut issues,
         ) {
             issues.push(parser_error);
+        }
+        let selected = self.analysis_settings.ac_transfer.loop_gain_only;
+        if selected != previous
+            && let Err(error) = save_loop_gain(selected)
+        {
+            self.analysis_settings.ac_transfer.loop_gain_only = previous;
+            return Err(error);
         }
         let accepted = issues
             .is_empty()

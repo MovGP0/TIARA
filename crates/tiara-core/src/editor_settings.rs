@@ -84,6 +84,8 @@ pub struct EditorSettings {
     pub hdl_debugger: bool,
     pub fast_analytic: bool,
     pub ac_base_function: AcBaseFunction,
+    /// A missing choice uses the probe-specific default on first use.
+    pub loop_gain_only: Option<bool>,
 
     // How the editor behaves.
     pub schematic_locked: bool,
@@ -143,6 +145,7 @@ impl Default for EditorSettings {
             hdl_debugger: false,
             fast_analytic: false,
             ac_base_function: AcBaseFunction::Cosine,
+            loop_gain_only: None,
 
             schematic_locked: true,
             netlist_editor_docked: true,

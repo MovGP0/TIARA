@@ -14,7 +14,7 @@ test.beforeEach(async ({ page }) =>
     {
       calls.push({ command, args });
       if (command === "library_snapshot") { return { installed: false, totalModels: 0, categories: [], groups: [] }; }
-      if (command === "analysis_status") { return { sources: ["V1"], canRepeat: result !== null, result, settings: retained, helpAvailable: true }; }
+      if (command === "analysis_status") { return { loopGainAvailable: !(window as unknown as { noLoopProbe?: boolean }).noLoopProbe, sources: ["V1"], canRepeat: result !== null, result, settings: retained, helpAvailable: true }; }
       if (command === "analysis_run")
       {
         const request = args.request as { type: string; settings?: AcTransferSettings };
@@ -141,4 +141,17 @@ test("AC curves preserve sampled extrema and gaps and draw isolated values as po
   await page.getByRole("region", { name: "Phase diagram", exact: true }).getByLabel("V(out)", { exact: true }).uncheck();
   await expect(plot.locator("polyline")).toHaveCount(0);
   await expect(plot.locator("circle")).toHaveCount(2);
+});
+
+test("without a loop probe ordinary AC is available and the loop filter is hidden", async ({ page }) =>
+{
+  await page.evaluate(() => { Object.assign(window, { noLoopProbe: true }); });
+  await openAc(page);
+  const dialog = page.getByRole("dialog", { name: "AC Transfer Characteristic" });
+  await expect(dialog.getByLabel("Show Loop Gain output only")).toHaveCount(0);
+  await dialog.getByRole("button", { name: "OK", exact: true }).click();
+  await expect(dialog).toHaveCount(0);
+  const request = await page.evaluate(() =>
+    (window as unknown as { __calls: { command: string; args: unknown }[] }).__calls.find(call => call.command === "analysis_run")?.args);
+  expect(request).toMatchObject({ request: { settings: { loopGainOnly: false } } });
 });

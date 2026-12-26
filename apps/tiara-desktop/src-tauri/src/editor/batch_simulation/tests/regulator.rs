@@ -170,10 +170,19 @@ fn native_regulator_rejects_bad_syntax_but_saves_the_selector_before_a_range_vet
 // closes the feedback path, with zero DC voltage and unit AC voltage.
 // The switching model also injects the clock waveform at 1 S.
 fn regulator() -> Result<Editor, String> {
+    feedback_circuit("")
+}
+
+fn feedback_circuit(probes: &str) -> Result<Editor, String> {
     let mut editor = Editor::default();
     let sheet = &mut editor.sheet;
     let names = ["return", "feedback", "gnd", "clock"];
     let text = ".subckt dual return feedback gnd clock params: TR_Mode=0\nGfb return gnd feedback gnd 2m\nGsw return gnd clock gnd {tr_mode}\n.ends dual\n";
+    let injection = if probes.is_empty() {
+        ""
+    } else {
+        "Vinject return feedback DC 0 AC 2 35\n"
+    };
     let body = Document::default().with_macro_interface(Interface {
         name: "Dual".into(),
         source: Source::Spice {
@@ -181,7 +190,10 @@ fn regulator() -> Result<Editor, String> {
             model: "dual".into(),
             defaults: "TR_Mode=0".into(),
             link: None,
-            embedded: Some(text.into()),
+            embedded: Some(
+                text.replace(".ends dual", &format!("{injection}{probes}\n.ends dual"))
+                    .into(),
+            ),
         },
         terminals: names.map(str::to_owned).to_vec(),
         pins: names
@@ -209,7 +221,9 @@ fn regulator() -> Result<Editor, String> {
             Pin::new("2", Point::new(0, dy)),
         ]
     };
-    sheet.place_pinned_with_value("V", Point::new(16, 0), pair(8), "DC 0 AC 1");
+    if probes.is_empty() {
+        sheet.place_pinned_with_value("V", Point::new(16, 0), pair(8), "DC 0 AC 1");
+    }
     sheet.place_pinned_with_value(
         "V",
         Point::new(16, 24),
@@ -222,8 +236,10 @@ fn regulator() -> Result<Editor, String> {
         Point::new(8, 16),
         vec![Pin::new("1", Point::new(0, 0))],
     );
-    sheet.place_analysis_marker(NoteKind::Input, Point::new(2, 8), Point::new(2, 16));
-    sheet.place_analysis_marker(NoteKind::Output, Point::new(4, 0), Point::new(4, 16));
+    if probes.is_empty() {
+        sheet.place_analysis_marker(NoteKind::Input, Point::new(2, 8), Point::new(2, 16));
+        sheet.place_analysis_marker(NoteKind::Output, Point::new(4, 0), Point::new(4, 16));
+    }
     Ok(editor)
 }
 
@@ -378,4 +394,127 @@ fn regulator_requests_refuse_missing_bindings() {
         })
         .unwrap_err();
     assert!(error.contains("TR_Mode"), "{error}");
+}
+
+const PAIR: &str = "RloopgainIN feedback gnd 10k\nRLoopGainOut return gnd 10k";
+
+#[test]
+fn paired_macro_probes_include_both_loads_in_ordinary_and_batch_gain() -> Result<(), String> {
+    let mut editor = feedback_circuit(PAIR)?;
+    assert!(editor.load_loop_gain_preference(None));
+    let dialog = editor.open_batch_simulation()?;
+    let mut draft = dialog.settings;
+    assert!(draft.ac_transfer.loop_gain_only);
+    draft.included.ac_transfer = true;
+    let ordinary = editor
+        .prepare_analysis(AnalysisRequest::AcTransfer {
+            settings: draft.ac_transfer.clone(),
+        })?
+        .execute()?;
+    let expected = (0.002 + 1.0 / 10_000.0) / (1.0 / 1000.0 + 1.0 / 10_000.0);
+    assert_eq!(
+        ordinary.table.columns,
+        ["frequency", "H(Loop Gain)", "P(Loop Gain)"]
+    );
+    assert!(!ordinary.table.rows.is_empty());
+    for row in &ordinary.table.rows {
+        assert!((row[1] - expected).abs() < 1e-8, "{row:?}");
+        assert!((row[2].abs() - 180.0).abs() < 1e-8);
+    }
+    let issues = editor.accept_batch_simulation(&dialog.session, draft)?;
+    assert!(issues.is_empty(), "{issues:?}");
+    let (_, request) = editor
+        .take_batch_simulation(&dialog.session)?
+        .requests
+        .into_iter()
+        .find(|(kind, _)| *kind == BatchAnalysis::AcTransfer)
+        .ok_or("Missing AC request")?;
+    let batch = editor.prepare_batch_analysis(request)?.execute()?;
+    assert_eq!(batch.table.rows, ordinary.table.rows);
+    Ok(())
+}
+
+#[test]
+fn rejects_partial_or_disconnected_named_probes() -> Result<(), String> {
+    for probes in [
+        "RLoopGainOut return gnd 1k",
+        "RLoopGainIn feedback gnd 1k\nRLoopGainOut clock gnd 1k",
+        "RLoopGainIn feedback clock 1k\nRLoopGainOut return gnd 1k",
+    ] {
+        let mut editor = feedback_circuit(probes)?;
+        assert!(!editor.load_loop_gain_preference(Some(true)));
+        assert!(
+            !editor
+                .open_batch_simulation()?
+                .settings
+                .ac_transfer
+                .loop_gain_only
+        );
+        let error = editor
+            .prepare_analysis(AnalysisRequest::AcTransfer {
+                settings: AcTransferSettings {
+                    loop_gain_only: true,
+                    ..AcTransferSettings::default()
+                },
+            })
+            .unwrap_err();
+        assert!(error.contains("loop-gain probe"), "{error}");
+    }
+    Ok(())
+}
+
+#[test]
+fn saved_loop_gain_choice_survives_range_veto_and_batch_reopen() -> Result<(), String> {
+    use crate::EditorPreferences;
+    let directory = tempfile::tempdir().map_err(|why| why.to_string())?;
+    let path = directory.path().join("editor.json");
+    let mut prefs = EditorPreferences::read(&path);
+    let mut editor = feedback_circuit(PAIR)?;
+    editor.load_loop_gain_preference(prefs.loop_gain_only());
+    let mut settings = AcTransferSettings {
+        start_frequency: "bad".into(),
+        ..AcTransferSettings::default()
+    };
+    assert!(
+        editor
+            .prepare_analysis_saving(
+                AnalysisRequest::AcTransfer {
+                    settings: settings.clone()
+                },
+                |value| prefs.set_loop_gain_only(value)
+            )
+            .is_err()
+    );
+    assert!(!path.exists());
+    settings.start_frequency.clone_from(&settings.end_frequency);
+    assert!(
+        editor
+            .prepare_analysis_saving(AnalysisRequest::AcTransfer { settings }, |value| prefs
+                .set_loop_gain_only(value))
+            .is_err()
+    );
+    let mut prefs = EditorPreferences::read(&path);
+    assert_eq!(prefs.loop_gain_only(), Some(false));
+    let mut second = feedback_circuit(PAIR)?;
+    second.load_loop_gain_preference(prefs.loop_gain_only());
+    let dialog = second.open_batch_simulation()?;
+    let mut draft = dialog.settings;
+    assert!(!draft.ac_transfer.loop_gain_only);
+    draft.ac_transfer.loop_gain_only = true;
+    draft.ac_transfer.end_frequency = "1".into();
+    let issues = second.accept_batch_simulation_saving(&dialog.session, draft, |value| {
+        prefs.set_loop_gain_only(value)
+    })?;
+    assert_eq!(issues.len(), 1);
+    let saved = EditorPreferences::read(&path).loop_gain_only();
+    assert_eq!(saved, Some(true));
+    let mut third = regulator()?;
+    third.load_loop_gain_preference(saved);
+    assert!(third.analysis_settings.ac_transfer.loop_gain_only);
+    let mut unrelated = Editor::default();
+    unrelated.example();
+    unrelated.analysis_settings.ac_transfer.loop_gain_only = true;
+    assert!(!unrelated.load_loop_gain_preference(saved));
+    assert!(!unrelated.analysis_settings.ac_transfer.loop_gain_only);
+    Ok(())
 }

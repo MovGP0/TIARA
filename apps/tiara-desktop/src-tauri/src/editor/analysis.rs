@@ -122,6 +122,9 @@ pub(super) struct NodalSamples {
     reason = "The desktop status exposes capability flags."
 )]
 pub struct AnalysisStatus {
+    /// Set when opening analysis controls for the active circuit.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub loop_gain_available: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub settings: Option<AnalysisSettings>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -280,6 +283,7 @@ impl Editor {
     #[must_use]
     pub fn analysis_status(&self) -> AnalysisStatus {
         AnalysisStatus {
+            loop_gain_available: None,
             settings: (!self.native_file).then(|| self.analysis_settings.clone()),
             native_transient: self
                 .native_file
@@ -406,6 +410,14 @@ impl Editor {
         &mut self,
         request: AnalysisRequest,
     ) -> Result<PreparedAnalysis, String> {
+        self.prepare_analysis_saving(request, |_| Ok(()))
+    }
+
+    pub(crate) fn prepare_analysis_saving(
+        &mut self,
+        request: AnalysisRequest,
+        save_loop_gain: impl FnOnce(bool) -> Result<(), String>,
+    ) -> Result<PreparedAnalysis, String> {
         if matches!(request, AnalysisRequest::Repeat) {
             if self.series.repeat.is_some() {
                 return Err(
@@ -423,7 +435,7 @@ impl Editor {
                     .ok_or("No previous simulation request is available")?,
             );
         }
-        self.collect_model_options(&request)?;
+        self.collect_model_options(&request, save_loop_gain)?;
         if let AnalysisRequest::Transient { settings } = request {
             return self.prepare_request(self.transient_request(&settings), Some(settings), true);
         }

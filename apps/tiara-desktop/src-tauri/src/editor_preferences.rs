@@ -89,6 +89,28 @@ impl EditorPreferences {
         self.settings.ac_base_function
     }
 
+    #[must_use]
+    pub const fn loop_gain_only(&self) -> Option<bool> {
+        self.settings.loop_gain_only
+    }
+
+    /// # Errors
+    /// Retains the saved AC preference if the settings file cannot be updated.
+    pub fn set_loop_gain_only(&mut self, enabled: bool) -> Result<(), String> {
+        if self.loop_gain_only() == Some(enabled) {
+            return Ok(());
+        }
+        let settings = EditorSettings {
+            loop_gain_only: Some(enabled),
+            ..self.settings.clone()
+        };
+        settings
+            .write(&self.path)
+            .map_err(|why| format!("Could not save the loop gain preference: {why}"))?;
+        self.settings = settings;
+        Ok(())
+    }
+
     /// Saves the base function chosen in Editor Options.
     ///
     /// # Errors

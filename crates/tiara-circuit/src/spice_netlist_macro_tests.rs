@@ -142,3 +142,21 @@ fn bounded_depth_and_fanout() -> Checked {
     }
     Ok(())
 }
+
+#[test]
+fn injection_sources_keep_ac_bias_and_phase() -> Checked {
+    let source =
+        ".subckt top a b params: amp=2m\nVseries a b DC 1 AC {amp} -45\nItest b a AC 3\n.ends";
+    assert_eq!(
+        flatten(source, &mut BTreeSet::new())?,
+        [
+            "VXM7_Vseries 1 2 DC 1e0 AC 2e-3 -4.5e1",
+            "IXM7_Itest 2 1 DC 0e0 AC 3e0 0e0"
+        ]
+    );
+    for fields in ["AC", "DC 1 AC", "AC 1 2 3", "DC 1 AC {missing}", "DC AC 1"] {
+        let source = format!(".subckt top a b\nVseries a b {fields}\n.ends");
+        assert!(flatten(&source, &mut BTreeSet::new()).is_err(), "{fields}");
+    }
+    Ok(())
+}

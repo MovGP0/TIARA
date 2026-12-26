@@ -1773,9 +1773,32 @@ async fn choose_axis_font(
         .map_err(|error| format!("The font picker did not return a selection: {error}"))?
 }
 
+fn loop_gain_choice(preferences: &EditorPreferenceState<'_>) -> Result<Option<bool>, String> {
+    preferences
+        .lock()
+        .map(|prefs| prefs.loop_gain_only())
+        .map_err(|_| "The editor preferences lock failed.".into())
+}
+
+fn save_loop_gain(preferences: &EditorPreferenceState<'_>, choice: bool) -> Result<(), String> {
+    preferences
+        .lock()
+        .map_err(|_| "The editor preferences lock failed.")?
+        .set_loop_gain_only(choice)
+}
+
 #[tauri::command]
-fn analysis_status(state: EditorState<'_>) -> Result<crate::AnalysisStatus, String> {
-    with_editor(&state, |editor| Ok(editor.analysis_status()))
+fn analysis_status(
+    state: EditorState<'_>,
+    preferences: EditorPreferenceState<'_>,
+) -> Result<crate::AnalysisStatus, String> {
+    let choice = loop_gain_choice(&preferences)?;
+    with_editor(&state, |editor| {
+        let available = editor.load_loop_gain_preference(choice);
+        let mut status = editor.analysis_status();
+        status.loop_gain_available = Some(available);
+        Ok(status)
+    })
 }
 
 #[tauri::command]
@@ -1999,12 +2022,12 @@ pub async fn analysis_run(
                 .ok_or_else(|| "The Digital repeat returned no result".into());
         }
     }
-    let basis = ac_base_function(editor_preferences)?;
+    let basis = ac_base_function(editor_preferences.clone())?;
     let prepared = with_workspace(&state, |workspace| {
         workspace.stop_interactive();
         workspace
             .active_mut()
-            .prepare_analysis(request)
+            .prepare_analysis_saving(request, |value| save_loop_gain(&editor_preferences, value))
             .map(|prepared| prepared.with_ac_base_function(basis))
     })?;
     execute_analysis(&state, prepared, width)
@@ -2153,18 +2176,28 @@ async fn run_noise_analysis(
 }
 
 #[tauri::command]
-fn open_batch_simulation(state: EditorState<'_>) -> Result<crate::BatchDialog, String> {
-    with_editor(&state, Editor::open_batch_simulation)
+fn open_batch_simulation(
+    state: EditorState<'_>,
+    preferences: EditorPreferenceState<'_>,
+) -> Result<crate::BatchDialog, String> {
+    let choice = loop_gain_choice(&preferences)?;
+    with_editor(&state, |editor| {
+        editor.load_loop_gain_preference(choice);
+        editor.open_batch_simulation()
+    })
 }
 
 #[tauri::command]
 fn accept_batch_simulation(
     state: EditorState<'_>,
+    preferences: EditorPreferenceState<'_>,
     session: String,
     settings: crate::BatchSettings,
 ) -> Result<Vec<crate::BatchIssue>, String> {
     with_editor(&state, |editor| {
-        editor.accept_batch_simulation(&session, settings)
+        editor.accept_batch_simulation_saving(&session, settings, |value| {
+            save_loop_gain(&preferences, value)
+        })
     })
 }
 

@@ -4,7 +4,7 @@ import { Dialog } from "../shared/Dialog";
 
 interface Props
 {
-  settings: AcTransferSettings; busy: boolean; helpAvailable: boolean;
+  loopGainAvailable?: boolean; settings: AcTransferSettings; busy: boolean; helpAvailable: boolean;
   onSubmit: (settings: AcTransferSettings) => Promise<string | null>; onCancel: () => void; onHelp: () => void;
 }
 const diagrams: [AcDiagram, string][] = [["amplitude", "Amplitude"], ["phase", "Phase"], ["bode", "Ampl & Phase (Bode)"], ["nyquist", "Nyquist"], ["groupDelay", "Group Delay"]];
@@ -15,7 +15,7 @@ function integerText(value: string): string
   return /^\+?\d+$/.test(text) && Number(text) <= 4294967295 ? text : "100";
 }
 
-export function AcTransferDialog({ settings, busy, helpAvailable, onSubmit, onCancel, onHelp }: Props)
+export function AcTransferDialog({ loopGainAvailable = true, settings, busy, helpAvailable, onSubmit, onCancel, onHelp }: Props)
 {
   const [draft, setDraft] = useState(() => structuredClone(settings));
   const [error, setError] = useState("");
@@ -26,11 +26,11 @@ export function AcTransferDialog({ settings, busy, helpAvailable, onSubmit, onCa
       const accepted = { ...draft, points: integerText(draft.points) };
       setDraft(accepted); void onSubmit(accepted).then((why) => { if (why) { setError(why); } });
     }}>
-    <AcTransferFields draft={draft} change={change} normalizePoints />
+    <AcTransferFields draft={draft} change={change} loopGainAvailable={loopGainAvailable} normalizePoints />
   </Dialog>;
 }
 
-export function AcTransferFields({ draft, change, normalizePoints = false }: { draft: AcTransferSettings; change: (update: Partial<AcTransferSettings>) => void; normalizePoints?: boolean })
+export function AcTransferFields({ draft, change, loopGainAvailable = false, normalizePoints = false }: { loopGainAvailable?: boolean; draft: AcTransferSettings; change: (update: Partial<AcTransferSettings>) => void; normalizePoints?: boolean })
 {
   return <>
     <label className="dialog-field">Start frequency [Hz]<input value={draft.startFrequency} maxLength={256} onChange={(event) => change({ startFrequency: event.target.value })} /></label>
@@ -46,6 +46,6 @@ export function AcTransferFields({ draft, change, normalizePoints = false }: { d
         change({ diagrams: diagrams.map(([diagram]) => diagram).filter((diagram) => selected.has(diagram)) });
       }} />{label}</label>)}
     </fieldset>
-    <label className="dialog-check"><input type="checkbox" checked={draft.loopGainOnly} onChange={(event) => change({ loopGainOnly: event.target.checked })} />Show Loop Gain output only</label>
+    {loopGainAvailable && <label className="dialog-check"><input type="checkbox" checked={draft.loopGainOnly} onChange={(event) => change({ loopGainOnly: event.target.checked })} />Show Loop Gain output only</label>}
   </>;
 }

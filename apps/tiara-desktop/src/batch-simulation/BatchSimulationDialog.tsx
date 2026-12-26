@@ -51,7 +51,8 @@ export function BatchSimulationDialog({ info, busy, onSubmit, onCancel, onHelp }
         onChange={(event) => change({ included: { ...draft.included, [page]: event.target.checked } })} />
         Add {batchAnalyses[page]} to batch</label>
       {page === "transient" && <TransientFields draft={draft.transient} change={(update) => change({ transient: { ...draft.transient, ...update } })} />}
-      {page === "acTransfer" && <AcTransferFields draft={draft.acTransfer} change={(update) => change({ acTransfer: { ...draft.acTransfer, ...update } })} />}
+      {/* FUN_01c49730 hides the shared preference in the batch frame. */}
+      {page === "acTransfer" && <AcTransferFields loopGainAvailable={false} draft={draft.acTransfer} change={(update) => change({ acTransfer: { ...draft.acTransfer, ...update } })} />}
       {page === "dcTransfer" && <>
         <div className="dialog-tabs" role="tablist" aria-label="DC sweep settings">
           {[false, true].map((isNested) => <button key={String(isNested)} type="button" role="tab" aria-selected={nested === isNested}

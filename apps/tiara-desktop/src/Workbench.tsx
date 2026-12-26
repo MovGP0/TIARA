@@ -2586,7 +2586,7 @@ export function Workbench()
         return reply;
       })}
       onClose={() => { setTinaImport(null); schematic.current?.focus(); }} />}
-    {dialog === "ac" && <AcTransferDialog settings={acSettings} busy={busy} helpAvailable={analysis.helpAvailable} onSubmit={acceptAc} onCancel={() => setDialog(null)} onHelp={help} />}
+    {dialog === "ac" && <AcTransferDialog loopGainAvailable={analysis.loopGainAvailable !== false} settings={acSettings} busy={busy} helpAvailable={analysis.helpAvailable} onSubmit={acceptAc} onCancel={() => setDialog(null)} onHelp={help} />}
     {(dialog === "network" || dialog === "multisine") && <FrequencyDialog kind={dialog} initial={frequencySettings[frequencyKey]}
       sources={analysis.sources} analyzers={document.parts.filter(part => !part.hidden && part.kind === "NetworkAnalyzer").map(part => part.label)}
       busy={busy} onCancel={() => setDialog(null)} onSubmit={async settings =>

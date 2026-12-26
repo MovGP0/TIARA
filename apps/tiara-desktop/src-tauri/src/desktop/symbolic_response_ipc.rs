@@ -12,13 +12,19 @@ fn symbolic_response_ipc_owns_the_expression_and_repeat_mode()
 -> Result<(), Box<dyn std::error::Error>> {
     let mut workspace = crate::Workspace::default();
     workspace.new_document(true);
+    let directory = tempfile::tempdir()?;
+    let path = directory.path().join("editor.json");
+    let mut preferences = crate::EditorPreferences::read(&path);
+    preferences.set_loop_gain_only(true)?;
     let app = test::mock_builder()
+        .manage(Mutex::new(preferences))
         .manage(Mutex::new(workspace))
         .invoke_handler(tauri::generate_handler![
             super::symbolic_dc,
             super::semi_symbolic_dc,
             super::symbolic_transient,
             super::current_symbolic_expression,
+            super::open_batch_simulation,
             super::analysis_status
         ])
         .build(test::mock_context(test::noop_assets()))?;
@@ -41,6 +47,16 @@ fn symbolic_response_ipc_owns_the_expression_and_repeat_mode()
         .deserialize::<Value>()
         .map_err(|why| why.to_string())
     };
+    // A previous regulator's preference must not filter this divider.
+    let status = invoke("analysis_status")?;
+    assert_eq!(status["loopGainAvailable"], false);
+    assert_eq!(status["settings"]["acTransfer"]["loopGainOnly"], false);
+    let batch = invoke("open_batch_simulation")?;
+    assert_eq!(batch["settings"]["acTransfer"]["loopGainOnly"], false);
+    assert_eq!(
+        crate::EditorPreferences::read(&path).loop_gain_only(),
+        Some(true)
+    );
     let modes = [
         ("symbolic_dc", "symbolicDc", "DC Result"),
         (

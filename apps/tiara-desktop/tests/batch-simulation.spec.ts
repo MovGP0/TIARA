@@ -59,7 +59,7 @@ async function exerciseBatch(page: Page, missingProbe: boolean, format: "tsm" | 
   }, {
     snapshot: { ...emptySnapshot, format, documentId: "batch-document", interactiveOwner: "batch-owner" },
     settings: {
-      transient: defaultTransient, acTransfer: defaultAc,
+      transient: defaultTransient, acTransfer: { ...defaultAc, loopGainOnly: missingProbe },
       dcTransfer: { ...defaultDc, main: { ...defaultDc.main, input: "V1" }, nested: { ...defaultDc.nested, input: "I1" } },
       nestedEnabled: false,
       noise: { startFrequency: "10", endFrequency: "1meg", points: "100", signalAmplitude: "1m", diagrams: ["output"] },
@@ -86,7 +86,7 @@ async function exerciseBatch(page: Page, missingProbe: boolean, format: "tsm" | 
   if (missingProbe)
   {
     await dialog.getByLabel("Add AC Transfer to batch").check();
-    await dialog.getByLabel("Show Loop Gain output only").check();
+    await expect(dialog.getByLabel("Show Loop Gain output only")).toHaveCount(0);
   }
   await dialog.getByRole("tab", { name: "DC Transfer", exact: true }).click();
   await expect(dialog.getByLabel("Input")).toHaveValue("V1");

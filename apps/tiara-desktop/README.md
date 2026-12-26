@@ -906,9 +906,13 @@ These two draft dialogs require at least one diagram.
 **Show Loop Gain output only** reports the complex return voltage divided
 by the feedback voltage. Connect a single AC voltage source in series
 between a feedback Input marker and a return Output probe. Reference both
-to ground. The choice survives a rejected frequency range in the active
-circuit. Automatic detection of proprietary regulator probes remains
-unverified. See [Loop gain](https://github.com/MovGP0/TIARA/wiki/Editor-loop-gain).
+to ground. A placed SPICE macro can instead use one matched pair of
+`RLoopGainIn` and `RLoopGainOut` resistors with a common reference and
+a series AC source. Both resistors contribute to the measured load.
+The AC dialog shows the checkbox for a compatible loop and saves the choice
+even if a parsed frequency range is reversed. Batch Simulation uses the
+same choice without exposing a second checkbox.
+Opaque native regulator models remain unsupported. See [Loop gain](https://github.com/MovGP0/TIARA/wiki/Editor-loop-gain).
 
 **Noise Analysis** (**Ctrl+Alt+N**) uses the selected generator, optional
 input voltage reference and measured output terminals. Native circuits

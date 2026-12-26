@@ -441,6 +441,27 @@ impl Scope {
         number(word)
     }
 
+    // A regulator may embed its injection source beside the two probes.
+    // Preserve the DC bias and AC phase as separate source clauses.
+    fn ac_source<'a>(
+        &self,
+        line: &str,
+        bias: f64,
+        mut fields: impl Iterator<Item = &'a str>,
+    ) -> Result<String, String> {
+        let invalid = || format!("Expected AC magnitude and optional phase on {line}.");
+        let magnitude = self.value(fields.next().ok_or_else(invalid)?)?;
+        let phase = fields
+            .next()
+            .map(|value| self.value(value))
+            .transpose()?
+            .unwrap_or(0.0);
+        if fields.next().is_some() {
+            return Err(invalid());
+        }
+        Ok(format!("{line} DC {bias:e} AC {magnitude:e} {phase:e}"))
+    }
+
     fn element(
         &mut self,
         card: &Statement,
@@ -474,12 +495,26 @@ impl Scope {
             }
         }
         let mut word = words.next().ok_or_else(invalid)?;
-        if matches!(kind, 'V' | 'I') && word.eq_ignore_ascii_case("DC") {
-            word = words.next().ok_or_else(invalid)?;
+        if matches!(kind, 'V' | 'I') {
+            if word.eq_ignore_ascii_case("AC") {
+                return self.ac_source(&line, 0.0, words);
+            }
+            if word.eq_ignore_ascii_case("DC") {
+                word = words.next().ok_or_else(invalid)?;
+            }
         }
         let value = self.value(word)?;
         if matches!(kind, 'R' | 'C' | 'L') && value <= 0.0 {
             return Err(invalid());
+        }
+        if matches!(kind, 'V' | 'I')
+            && words
+                .clone()
+                .next()
+                .is_some_and(|s| s.eq_ignore_ascii_case("AC"))
+        {
+            words.next();
+            return self.ac_source(&line, value, words);
         }
         let line = format!("{line} {value:e}");
         if let Some(clause) = words.next() {

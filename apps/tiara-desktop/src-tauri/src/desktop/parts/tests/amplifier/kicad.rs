@@ -8,6 +8,7 @@ mod cellular;
 mod connectors;
 mod current_amplifiers;
 mod current_sensors;
+mod cypress;
 mod drivers;
 mod energy;
 mod esp;
@@ -181,6 +182,16 @@ fn check_libraries<const N: usize>(
 // The pad groups come from the individual package drawings. The LM6321N
 // plastic DIP and LM6321H metal can have different supply and signal pads.
 fn connected_pads(name: &str, unit: u16) -> &'static [&'static [&'static str]] {
+    if matches!(
+        name,
+        "CY7C68013A-56LTX" | "CY7C68013A-56PVX" | "CY7C68014A-56LTX" | "CY7C68014A-56PVX"
+    ) {
+        return cypress::fx2lp_stacks(name);
+    }
+    package_bonds(name, unit)
+}
+
+fn package_bonds(name: &str, unit: u16) -> &'static [&'static [&'static str]] {
     match (name, unit) {
         ("LPC433xxET100", 1) => lpc_large::LPC433X_POWER_STACKS,
         ("DA14691" | "DA14695", 1) => &[

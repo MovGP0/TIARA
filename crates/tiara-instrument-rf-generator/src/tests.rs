@@ -1,4 +1,5 @@
 use super::*;
+mod programs;
 use tiara_circuit::spice_netlist::Netlist;
 use tiara_simulation::{
     fourier::transform,
@@ -61,20 +62,23 @@ fn matched_load_receives_calibrated_power_and_disabled_rf_is_absent() -> Result<
 fn coherent_am_has_an_independent_carrier_and_two_sidebands() -> Result<(), String> {
     let settings = Settings {
         frequency_hz: 1e6,
-        modulation_hz: 125e3,
+        modulation_hz: 62.5e3,
         modulation_enabled: true,
         depth_percent: 40.0,
         level_dbm: 0.0,
         ..Settings::default()
     };
     let samples = (0..1024)
-        .map(|i| settings.sample(f64::from(i) * 62_500.0) / 2.0)
+        .map(|i| {
+            let ps = f64::from(i) * 62_500.;
+            settings.voltage(ps, settings.carrier_phase(ps), settings.level_dbm, true) / 2.0
+        })
         .collect::<Vec<_>>();
     let bins = transform(&samples, 0.0, 1024.0 / 16e6, false)?.harmonics;
     let carrier = (50.0_f64 * 1e-3).sqrt();
     close(bins[64].frequency, 1e6);
     close(bins[64].rms, carrier);
-    for sideband in [56, 72] {
+    for sideband in [60, 68] {
         close(bins[sideband].rms, carrier * 0.4 / 2.0);
     }
     let mut device = generator(1)?;
@@ -108,7 +112,12 @@ fn gigahertz_phase_survives_the_full_clock_range() -> Result<(), String> {
                 let quadratic = f64::from(offset).powi(2) * 5e-19;
                 let t = 250_000_000_000_000.0 + f64::from(offset);
                 close(
-                    device.settings().sample(t) / peak,
+                    device.settings().voltage(
+                        t,
+                        device.settings().carrier_phase(t),
+                        device.settings().level_dbm,
+                        true,
+                    ) / peak,
                     (TAU * (turns + quadratic)).sin(),
                 );
             }

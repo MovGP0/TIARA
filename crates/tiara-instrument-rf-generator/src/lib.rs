@@ -1,12 +1,19 @@
 //! Synthesized RF source based on the [DSG815](https://www.rigol.com/dam/global/downloads/brochures/en/user-manual/rf-signal-generators/DSG800_UserGuide_EN.pdf#page=95).
 //!
 //! The dBm setting specifies unmodulated power into 50 ohms. The model
-//! represents that source with a Norton pair. A sweep runs once and holds
-//! its stop frequency. Modulation and RF output are independent switches.
+//! represents that source with a Norton pair. Each scan holds the last
+//! point. Modulation and RF output are independent switches.
 
 use serde::{Deserialize, Serialize};
 use std::f64::consts::{SQRT_2, TAU};
+use std::sync::Arc;
 use tiara_simulation::instrument::{ChannelId, Connection, DcDrive, DcElement, LAST_TICK, Port};
+mod modulation;
+mod sweep;
+pub use modulation::{Analog, Coupling, Event, External, Pulse, PulseStatus, Trigger, Wave};
+use modulation::{Inputs, Timing};
+use sweep::Segment;
+pub use sweep::{Manner, Point, Sequence, Sweep};
 
 pub const OUTPUT_OHMS: f64 = 50.0;
 
@@ -19,7 +26,7 @@ pub enum Modulation {
     Pulse,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields, rename_all = "camelCase")]
 pub struct Settings {
     pub frequency_hz: f64,
@@ -33,6 +40,13 @@ pub struct Settings {
     pub sweep: bool,
     pub stop_hz: f64,
     pub sweep_seconds: f64,
+    /// Omitted for the original continuous one-shot chirp.
+    #[serde(default)]
+    pub program: Option<Box<Sweep>>,
+    #[serde(default)]
+    pub analog: Analog,
+    #[serde(default)]
+    pub pulse: Pulse,
 }
 
 impl Default for Settings {
@@ -49,8 +63,23 @@ impl Default for Settings {
             sweep: false,
             stop_hz: 2e6,
             sweep_seconds: 0.01,
+            program: None,
+            analog: Analog::default(),
+            pulse: Pulse::default(),
         }
     }
+}
+
+#[allow(
+    clippy::cast_precision_loss,
+    reason = "The clock restricts ticks to exact binary64 integers."
+)]
+const fn ticks(ps: u64) -> f64 {
+    ps as f64
+}
+
+fn matched(level: f64) -> f64 {
+    (OUTPUT_OHMS * 10.0_f64.powf((level - 30.0) / 10.0)).sqrt()
 }
 
 // A GHz carrier can accumulate trillions of whole cycles. Recover the low
@@ -66,6 +95,10 @@ impl Settings {
     /// # Errors
     /// Rejects invalid control values and nonpositive FM excursions.
     pub fn validate(&self) -> Result<(), String> {
+        self.compile().map(|_| ())
+    }
+
+    fn compile(&self) -> Result<(Timing, Arc<[Segment]>), String> {
         if !(9e3..=1.5e9).contains(&self.frequency_hz)
             || !(9e3..=1.5e9).contains(&self.stop_hz)
             || !(-110.0..=20.0).contains(&self.level_dbm)
@@ -73,31 +106,45 @@ impl Settings {
         {
             return Err("Invalid RF carrier, level or sweep time".into());
         }
-        let minimum = if self.sweep {
-            self.frequency_hz.min(self.stop_hz)
+        self.analog.validate(self.modulation_hz)?;
+        let timing = self.pulse.timing()?;
+        let steps = self
+            .program
+            .as_ref()
+            .map(|p| p.compile(self))
+            .transpose()?
+            .unwrap_or_default();
+        let (minimum, maximum) = if self.sweep && !steps.is_empty() {
+            steps.iter().fold((f64::INFINITY, 0_f64), |(min, max), s| {
+                (min.min(s.point.frequency_hz), max.max(s.point.frequency_hz))
+            })
+        } else if self.sweep {
+            (
+                self.frequency_hz.min(self.stop_hz),
+                self.frequency_hz.max(self.stop_hz),
+            )
         } else {
-            self.frequency_hz
+            (self.frequency_hz, self.frequency_hz)
         };
-        if !(1.0..=1e6).contains(&self.modulation_hz)
-            || !(0.0..=100.0).contains(&self.depth_percent)
+        if !(0.0..=100.0).contains(&self.depth_percent)
             || !(0.0..=1e8).contains(&self.deviation_hz)
             || !(0.0..=360.0).contains(&self.phase_degrees)
             || (self.modulation_enabled
                 && self.modulation == Modulation::Fm
-                && self.deviation_hz >= minimum)
+                && (self.deviation_hz >= minimum || maximum + self.deviation_hz > 1.5e9))
         {
             return Err("Invalid RF modulation".into());
         }
-        Ok(())
+        Ok((timing, if self.sweep { steps } else { Arc::default() }))
     }
 
     /// RMS carrier voltage across a matched termination.
     #[must_use]
     pub fn matched_rms_volts(&self) -> f64 {
-        (OUTPUT_OHMS * 10.0_f64.powf((self.level_dbm - 30.0) / 10.0)).sqrt()
+        matched(self.level_dbm)
     }
 
-    fn frequency(self, t: f64) -> f64 {
+    fn frequency(&self, t: f64) -> f64 {
         if self.sweep {
             (self.stop_hz - self.frequency_hz)
                 .mul_add((t / self.sweep_seconds).min(1.0), self.frequency_hz)
@@ -106,7 +153,7 @@ impl Settings {
         }
     }
 
-    fn carrier_phase(self, ps: f64) -> f64 {
+    fn carrier_phase(&self, ps: f64) -> f64 {
         let start = self.frequency_hz;
         if !self.sweep {
             return phase(start, ps);
@@ -126,19 +173,21 @@ impl Settings {
         phase(start, ps) + phase(stop, scaled / 2.0) - phase(start, scaled / 2.0) + correction
     }
 
-    fn sample(self, ps: f64) -> f64 {
-        let mut angle = TAU * self.carrier_phase(ps);
-        let mut peak = self.matched_rms_volts() * SQRT_2 * 2.0;
+    fn voltage(&self, ps: f64, turns: f64, level: f64, gate: bool) -> f64 {
+        let mut angle = TAU * turns;
+        let mut peak = matched(level) * SQRT_2 * 2.0;
         if self.modulation_enabled {
-            let modulation = phase(self.modulation_hz, ps);
-            let tone = (TAU * modulation).sin();
+            let (tone, integral, bias) = self.analog.signal(self.modulation_hz, ps);
             match self.modulation {
                 Modulation::Am => peak *= tone.mul_add(self.depth_percent / 100.0, 1.0),
                 Modulation::Fm => {
-                    angle = tone.mul_add(self.deviation_hz / self.modulation_hz, angle);
+                    let extra = self
+                        .deviation_hz
+                        .mul_add(integral, phase(self.deviation_hz * bias, ps));
+                    angle = TAU.mul_add(extra.fract(), angle);
                 }
                 Modulation::Pm => angle = tone.mul_add(self.phase_degrees.to_radians(), angle),
-                Modulation::Pulse if modulation.rem_euclid(1.0) >= 0.5 => return 0.0,
+                Modulation::Pulse if !gate => return 0.0,
                 Modulation::Pulse => {}
             }
         }
@@ -153,6 +202,10 @@ pub struct Generator {
     enabled: bool,
     origin: u64,
     changed: u64,
+    steps: Arc<[Segment]>,
+    timing: Timing,
+    inputs: Inputs,
+    pulse_start: u64,
 }
 
 impl Generator {
@@ -162,9 +215,15 @@ impl Generator {
         if connection.channel().channel != 1 || !matches!(connection.port(), Port::Terminals(_)) {
             return Err("RF generator needs a terminal pair on channel 1".into());
         }
+        let settings = Settings::default();
+        let (timing, steps) = settings.compile()?;
         Ok(Self {
             connection,
-            settings: Settings::default(),
+            settings,
+            timing,
+            steps,
+            inputs: Inputs::default(),
+            pulse_start: 0,
             enabled: false,
             origin: 0,
             changed: 0,
@@ -180,6 +239,7 @@ impl Generator {
         if connection != self.connection {
             self.connection = Self::new(connection)?.connection;
             self.enabled = false;
+            self.inputs = Inputs::default();
         }
         Ok(())
     }
@@ -189,8 +249,8 @@ impl Generator {
         &self.connection
     }
     #[must_use]
-    pub const fn settings(&self) -> Settings {
-        self.settings
+    pub const fn settings(&self) -> &Settings {
+        &self.settings
     }
     #[must_use]
     pub const fn enabled(&self) -> bool {
@@ -201,29 +261,50 @@ impl Generator {
         self.enabled = false;
         self.origin = 0;
         self.changed = 0;
+        self.pulse_start = 0;
+        self.inputs = Inputs {
+            pulse: false,
+            trigger: false,
+            event: None,
+        };
     }
 
-    fn elapsed_ps(&self, at_ps: u64) -> Result<f64, String> {
+    fn elapsed_ps(&self, at_ps: u64) -> Result<u64, String> {
         if at_ps > LAST_TICK || at_ps < self.changed {
             return Err("Invalid RF timestamp".into());
         }
-        // Clock ticks through LAST_TICK have exact binary64 representations.
-        #[allow(clippy::cast_precision_loss)]
-        Ok((at_ps - self.origin) as f64)
+        Ok(at_ps - self.origin)
     }
 
     /// # Errors
     /// Invalid controls and stale ticks leave the running generator untouched.
     pub fn configure(&mut self, settings: Settings, at_ps: u64) -> Result<(), String> {
         self.elapsed_ps(at_ps)?;
-        settings.validate()?;
+        let (timing, steps) = settings.compile()?;
         if self.settings.frequency_hz.to_bits() != settings.frequency_hz.to_bits()
             || self.settings.sweep != settings.sweep
             || self.settings.stop_hz.to_bits() != settings.stop_hz.to_bits()
             || self.settings.sweep_seconds.to_bits() != settings.sweep_seconds.to_bits()
+            || self.settings.program != settings.program
+            || (settings.sweep
+                && settings.program.is_some()
+                && self.settings.level_dbm.to_bits() != settings.level_dbm.to_bits())
         {
             self.origin = at_ps;
         }
+        // Monitoring the pulse output must not disturb an armed trigger.
+        if timing != self.timing
+            || settings.pulse.trigger != self.settings.pulse.trigger
+            || settings.pulse.external != self.settings.pulse.external
+            || settings.pulse.inverse != self.settings.pulse.inverse
+            || settings.modulation != self.settings.modulation
+            || settings.modulation_enabled != self.settings.modulation_enabled
+        {
+            self.inputs = Inputs::default();
+            self.pulse_start = at_ps;
+        }
+        self.timing = timing;
+        self.steps = steps;
         self.settings = settings;
         self.changed = at_ps;
         Ok(())
@@ -251,6 +332,8 @@ impl Generator {
     pub fn sync(&mut self, at_ps: u64) -> Result<(), String> {
         self.elapsed_ps(at_ps)?;
         self.origin = at_ps;
+        self.pulse_start = at_ps;
+        self.inputs.event = None;
         self.changed = at_ps;
         Ok(())
     }
@@ -260,7 +343,32 @@ impl Generator {
     /// # Errors
     /// Rejects invalid or stale ticks.
     pub fn frequency_hz(&self, at_ps: u64) -> Result<f64, String> {
-        Ok(self.settings.frequency(self.elapsed_ps(at_ps)? / 1e12))
+        let elapsed = self.elapsed_ps(at_ps)?;
+        Ok(self.segment(elapsed).map_or_else(
+            || self.settings.frequency(ticks(elapsed) / 1e12),
+            |s| s.point.frequency_hz,
+        ))
+    }
+
+    fn segment(&self, elapsed: u64) -> Option<&Segment> {
+        let count = self.steps.partition_point(|s| s.at <= elapsed);
+        self.steps.get(count.checked_sub(1)?)
+    }
+
+    /// Programmed dBm before applying modulation.
+    /// # Errors
+    /// Rejects stale simulation ticks.
+    pub fn level_dbm(&self, at_ps: u64) -> Result<f64, String> {
+        Ok(self
+            .segment(self.elapsed_ps(at_ps)?)
+            .map_or(self.settings.level_dbm, |s| s.point.level_dbm))
+    }
+
+    /// Original point number, including on the return leg.
+    /// # Errors
+    /// Rejects stale simulation ticks.
+    pub fn point(&self, at_ps: u64) -> Result<Option<usize>, String> {
+        Ok(self.segment(self.elapsed_ps(at_ps)?).map(|s| s.index))
     }
 
     /// # Errors
@@ -269,22 +377,33 @@ impl Generator {
         if !self.enabled {
             return Ok(None);
         }
-        let s = self.settings;
-        let mut hz = if s.sweep {
+        let s = &self.settings;
+        let mut hz = if !self.steps.is_empty() {
+            self.steps
+                .iter()
+                .map(|s| s.point.frequency_hz)
+                .fold(0., f64::max)
+        } else if s.sweep {
             s.frequency_hz.max(s.stop_hz)
         } else {
             s.frequency_hz
         };
-        if s.modulation_enabled {
-            hz += s.modulation_hz
+        let mut limit = f64::INFINITY;
+        if s.modulation_enabled && s.modulation == Modulation::Pulse {
+            if !s.pulse.external {
+                limit = self.timing.step();
+            }
+        } else if s.modulation_enabled {
+            let rate = s.analog.rate(s.modulation_hz);
+            hz += rate
                 + match s.modulation {
                     Modulation::Fm => s.deviation_hz,
-                    Modulation::Pm => s.phase_degrees.to_radians() * s.modulation_hz,
+                    Modulation::Pm => s.phase_degrees.to_radians() * rate,
                     _ => 0.0,
                 };
         }
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-        let ticks = (1e12 / (64.0 * hz)).floor() as u64;
+        let ticks = (1e12 / (64.0 * hz)).min(limit).floor() as u64;
         if ticks == 0 {
             return Err("RF carrier exceeds clock resolution".into());
         }
@@ -298,6 +417,24 @@ impl Generator {
         if !self.enabled {
             return Ok(Vec::new());
         }
+        let (turns, level) = self.segment(elapsed).map_or_else(
+            || {
+                (
+                    self.settings.carrier_phase(ticks(elapsed)),
+                    self.settings.level_dbm,
+                )
+            },
+            |s| {
+                (
+                    s.turns + phase(s.point.frequency_hz, ticks(elapsed - s.at)),
+                    s.point.level_dbm,
+                )
+            },
+        );
+        let gate = self
+            .inputs
+            .high(self.settings.pulse, self.timing, at_ps, self.pulse_start);
+        let voltage = self.settings.voltage(ticks(elapsed), turns, level, gate);
         let id = self.connection.channel();
         let shunt = id.instrument.circuit.connect(
             ChannelId { channel: 2, ..id },
@@ -306,7 +443,7 @@ impl Generator {
         Ok(vec![
             DcDrive {
                 connection: self.connection.clone(),
-                element: DcElement::Amperes(-self.settings.sample(elapsed) / OUTPUT_OHMS),
+                element: DcElement::Amperes(-voltage / OUTPUT_OHMS),
             },
             DcDrive {
                 connection: shunt,

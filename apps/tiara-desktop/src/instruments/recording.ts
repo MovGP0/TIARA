@@ -171,7 +171,27 @@ export class Recording
     // Sources expose drive settings, not measured output voltages.
     d.generator?.settings.channels.forEach((c, i) =>
     {
-      if (d.generator?.enabled[i]) { add(c.frequencyHz, "set_Hz", i + 1); add(c.amplitudeVpp, "set_Vpp", i + 1); }
+      if (!d.generator?.enabled[i]) { return; }
+      const channel = i + 1;
+      if (c.shape === "dc") { add(c.offsetVolts, "set_V", channel); return; }
+      if (c.shape === "arbitrary" && c.sampleRateHz)
+      {
+        add(c.sampleRateHz, "set_Sa/s", channel);
+        add(c.sampleRateHz / c.samples.length, "set_Hz", channel);
+      }
+      else if (c.shape === "noise") { add(c.noiseSeed ?? 1, "seed", channel); }
+      else { add(c.frequencyHz, "set_Hz", channel); }
+      add(c.amplitudeVpp, "set_Vpp", channel);
+      if (c.shape === "pulse")
+      {
+        add(c.dutyPercent / (100 * c.frequencyHz), "width_s", channel);
+        add(c.riseSeconds ?? 10e-9, "rise_s", channel);
+        add(c.fallSeconds ?? 10e-9, "fall_s", channel);
+      }
+      const rms = d.generator.rmsVolts?.[i];
+      const dbm = d.generator.dbm?.[i];
+      if (rms != null) { add(rms, "set_Vrms", channel); }
+      if (dbm != null) { add(dbm, "set_dBm", channel); }
     });
     if (d.rf?.enabled && d.rf.frequencyHz != null) { add(d.rf.frequencyHz, "set_Hz"); add(d.rf.levelDbm ?? d.rf.settings.levelDbm, "set_dBm"); }
     if (d.rf?.lfEnabled && d.rf.settings.lf)

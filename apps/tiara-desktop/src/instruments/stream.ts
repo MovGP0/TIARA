@@ -5,14 +5,14 @@ import type { Action, Channel, Device, Frame, InstrumentPort, Mode, Settings, St
 import type { LcrControl, LcrPanel } from "./lcrTypes";
 import type { Scope, ScopeControl } from "./scopeTypes";
 import { scopeInputs } from "./scopeTypes";
-import type { Generator, GeneratorControl } from "./generatorTypes";
+import { editGenerator, type Generator, type GeneratorKey } from "./generatorTypes";
 import { restoreOutput, type Power, type PowerControl } from "./powerTypes";
 import { addCommand, needsAcquisition, running, type BenchControl, type Snapshot } from "./benchTypes";
 
 type KeyAction =
   | { bench: BenchControl; resolve: (value: Snapshot) => void }
   | { power: PowerControl; resolve: (value: Power) => void }
-  | { generator: GeneratorControl; resolve: (value: Generator) => void }
+  | { generator: GeneratorKey; resolve: (value: Generator) => void }
   | { scope: ScopeControl; resolve: (value: Scope) => void }
   | { control: LcrControl; resolve: (value: LcrPanel) => void }
   | { arm: boolean; resolve: () => void }
@@ -157,7 +157,7 @@ export class InstrumentStream
     return new Promise((resolve, reject) => this.enqueue(key, 0, { scope, resolve }, reject));
   }
 
-  generator(key: symbol, generator: GeneratorControl): Promise<Generator>
+  generator(key: symbol, generator: GeneratorKey): Promise<Generator>
   {
     return new Promise((resolve, reject) => this.enqueue(key, 0, { generator, resolve }, reject));
   }
@@ -266,7 +266,15 @@ export class InstrumentStream
       }
       if ("generator" in press)
       {
-        const { status } = await this.command({ type: "generator", target: target(this.status), instance, control: press.generator });
+        // A linked field may have just committed on blur. Merge direct edits
+        // here so they preserve the settings acknowledged by that command.
+        let control = press.generator;
+        if (typeof control === "object" && "patch" in control)
+        {
+          if (!panel.generator) { throw new Error("Missing generator settings."); }
+          control = { settings: editGenerator(panel.generator.settings, control) };
+        }
+        const { status } = await this.command({ type: "generator", target: target(this.status), instance, control });
         const snapshot = status.devices.find(item => item.instance === instance)?.generator;
         if (!snapshot || panel !== this.panels.get(key)) { throw new Error("Generator binding changed."); }
         panel.generator = { settings: snapshot.settings, enabled: snapshot.enabled };

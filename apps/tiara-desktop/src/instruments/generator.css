@@ -10,7 +10,7 @@
 }
 .gen-window .vi-panel > header strong { font-size: 15px; }
 .gen-window .vi-panel > header { border-bottom: 1px solid #536a79; padding-bottom: 6px; }
-.gen-window .vi-panel, .gen-window fieldset { gap: 8px; }
+.gen-window .vi-panel, .gen-window fieldset { gap: 6px; }
 .gen-window fieldset { display: grid; min-width: 0; margin: 0; padding: 0; border: 0; }
 .gen-window .vi-panel label select { font: 13px "Segoe UI", sans-serif; margin-top: 3px; }
 .gen-tabs, .gen-leads { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
@@ -33,16 +33,35 @@
 .gen-row .vi-key { flex: auto; padding: 5px 7px; }
 .gen-row .vi-key > .vi-lamp { margin-right: 4px; }
 .gen-row .vi-key[data-channel] { color: var(--vi-color); }
-.gen-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(184px, 100%), 1fr)); gap: 8px 12px; }
+.gen-shapes, .gen-four { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.gen-window .gen-shapes .vi-key { padding-inline: 3px; }
+.gen-fields, .gen-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 12px; }
 .gen-fields .vi-dial { display: grid; grid-template-columns: minmax(0, 1fr) 84px; gap: 4px; }
 .gen-fields .vi-entry { gap: 5px; }
 .gen-window .vi-panel .vi-entry input:focus-visible { outline-offset: 0; }
 .gen-window .vi-panel .vi-entry input { font: 600 14px Consolas, monospace; }
-.gen-fields .vi-adjust { gap: 3px; font-size: 11px; text-align: center; }
+.gen-fields .vi-adjust { gap: 3px; font-size: 10px; text-align: center; }
 .gen-fields .vi-knob { width: 40px; height: 40px; }
 .gen-fields .vi-knob span { transform-origin: 50% 14px; height: 8px; top: 4px; }
+.gen-compact { align-items: start; gap: 5px 7px; }
+.gen-compact label, .gen-entry { display: grid; min-width: 0; align-content: start; gap: 3px; }
+.gen-window .gen-compact :is(select,input), .gen-window .gen-entry input { height: 29px; font-size: 13px; padding: 3px 4px; margin: 0; }
+.gen-window .gen-compact .gen-entry input { font: 12px Consolas, monospace; }
+.gen-compact .gen-note { align-self: center; }
+.gen-compact label:has(select) + .gen-note { grid-column: span 2; }
+.gen-window .gen-entry input:disabled { opacity: .58; }
+.gen-window .gen-entry input[aria-invalid="true"] { border-color: #ff977e; }
+.gen-section { display: grid; gap: 4px; padding-top: 6px; border-top: 1px solid #536a79; }
+.gen-harmonics { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr); align-items: end; gap: 8px; }
+.gen-order { display: grid; grid-template-columns: 58px 1fr 1.1fr 1fr; gap: 6px; min-width: 0; align-items: center; }
+.gen-order span { font-size: 12px; color: #bed0da; overflow-wrap: anywhere; }
+.gen-order[data-active="true"] > :is(label,span) { color: #96f2cc; }
+.gen-order label:has(input[type="checkbox"]) { display: flex; align-items: center; gap: 5px; }
+.gen-order input[type="checkbox"] { width: 15px; height: 15px; accent-color: #96f2cc; margin: 0; }
+.gen-window .gen-order input[type="text"] { height: 25px; }
+.gen-order-head { margin-top: 3px; }
 .gen-samples textarea {
-  display: block; width: 100%; resize: vertical; font: 13px Consolas, monospace; padding: 5px;
+  display: block; box-sizing: border-box; width: 100%; resize: vertical; font: 13px Consolas, monospace; padding: 5px;
   margin: 3px 0 6px; color: #e8eff4; background: #0c1820; border: 1px solid #536a79; border-radius: 4px;
 }
 .gen-samples textarea[aria-invalid="true"] { border-color: #ff977e; }
@@ -50,6 +69,16 @@
 .gen-leads { padding-top: 6px; border-top: 1px solid #536a79; }
 .gen-window [role="alert"] { overflow-wrap: anywhere; }
 .gen-window:has(> [data-collapsed="true"]) { width: min(350px, 100vw - 24px); }
+@media (max-width: 455px) {
+  .gen-fields .vi-dial { grid-template-columns: minmax(0, 1fr) 34px; }
+  .gen-fields .vi-adjust > span { position: absolute; clip-path: inset(50%); height: 1px; width: 1px; }
+  .gen-fields .vi-knob { width: 30px; height: 30px; }
+  .gen-fields .vi-knob span { transform-origin: 50% 10px; height: 6px; top: 3px; }
+  .gen-fields { gap: 5px 8px; }
+  .gen-four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .gen-window .gen-shapes .vi-key { font-size: 11px; }
+  .gen-shapes .vi-lamp { display: none; }
+}
 @media (max-width: 720px) {
   .scope-window:has(> [data-collapsed="true"]) ~ .gen-window:has(> [data-collapsed="true"]) { top: 185px; }
 }

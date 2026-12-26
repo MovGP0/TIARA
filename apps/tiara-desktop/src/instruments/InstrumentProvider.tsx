@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import type { LcrControl } from "./lcrTypes";
 import type { ScopeControl } from "./scopeTypes";
-import type { GeneratorControl } from "./generatorTypes";
+import type { GeneratorKey } from "./generatorTypes";
 import type { PowerControl } from "./powerTypes";
 import type { BenchControl } from "./benchTypes";
 import { InstrumentStream } from "./stream";
@@ -100,7 +100,7 @@ export function useControlledInstrument(settings: Settings)
     if (!owner) { throw new Error("Oscilloscope disconnected."); }
     return sessions.get(owner).scope(key, control);
   };
-  const generator = (control: GeneratorControl) =>
+  const generator = (control: GeneratorKey) =>
   {
     if (!owner) { throw new Error("Function generator disconnected."); }
     return sessions.get(owner).generator(key, control);

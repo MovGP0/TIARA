@@ -120,7 +120,7 @@ async function open(page: Page)
           {
             panel.enabled[action.control.output.channel - 1] = action.control.output.enabled;
           }
-          else
+          else if ("settings" in action.control)
           {
             if (action.control.settings.channels.some(w => w.mode === "burst" && w.burstPeriodSeconds <= w.burstCycles / w.frequencyHz))
             {

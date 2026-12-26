@@ -6,7 +6,7 @@ import { useInstrumentPreferences } from "./useInstrumentPreferences";
 import { InstrumentPanel } from "./controls/InstrumentPanel";
 import { Indicator, PanelKey } from "./controls/PanelControls";
 import { GeneratorControls, GeneratorDisplay } from "./GeneratorControls";
-import type { GeneratorControl, GeneratorSettings, Waveform } from "./generatorTypes";
+import { editGenerator, type GeneratorKey, type GeneratorSettings, type Waveform } from "./generatorTypes";
 import "./generator.css";
 
 type Preferences = Extract<ReturnType<typeof useInstrumentPreferences<"generator">>, { settings: GeneratorSettings }>;
@@ -45,26 +45,30 @@ function Panel({ sheet, prefs }: { sheet: Snapshot; prefs: Preferences })
   const settings = draft ?? panel?.settings ?? prefs.settings;
   const wave = settings.channels[selected];
 
-  async function send(command: GeneratorControl)
+  async function send(command: GeneratorKey)
   {
-    if (typeof command === "object" && "settings" in command) { pending.current++; setDraft(command.settings); }
+    const editing = typeof command === "object" && "patch" in command;
+    if (editing)
+    {
+      pending.current++;
+      setDraft(previous => editGenerator(previous ?? settings, command));
+    }
     try
     {
       const result = await generator(command);
       report("");
-      if (command === "reset" || (typeof command === "object" && "settings" in command)) { prefs.save(() => result.settings); }
+      if (command === "reset" || (typeof command === "object" && !("output" in command)))
+      { prefs.save(() => result.settings); }
     }
     catch (why) { report(why instanceof Error ? why.message : String(why)); }
     finally
     {
-      if (typeof command === "object" && "settings" in command && --pending.current === 0) { setDraft(undefined); }
+      if (editing && --pending.current === 0) { setDraft(undefined); }
     }
   }
   function change(patch: Partial<Waveform>)
   {
-    const next: GeneratorSettings = { channels: [...settings.channels] };
-    next.channels[selected] = { ...wave, ...patch };
-    void send({ settings: next });
+    void send({ channel: selected ? 2 : 1, patch });
   }
 
   return <>
@@ -87,7 +91,9 @@ function Panel({ sheet, prefs }: { sheet: Snapshot; prefs: Preferences })
     {view.state === "error" ? <PanelKey onPress={() => refresh(retry + 1)}>Retry</PanelKey> :
       !panel ? <Indicator state="connecting" /> : <GeneratorDisplay preview={panel.preview[selected]} selected={selected} />}
     {(view.state === "error" || error) && <span role="alert">{view.state === "error" ? view.message : error}</span>}
-    <GeneratorControls key={selected} wave={wave} change={change} disabled={!panel} />
+    <GeneratorControls key={selected} wave={wave} change={change} disabled={!panel} channel={selected ? 2 : 1}
+      rms={panel?.rmsVolts?.[selected]} dbm={panel?.dbm?.[selected]}
+      enter={value => send({ entry: { channel: selected ? 2 : 1, value } })} />
     <div className="gen-leads">
       <InstrumentLeads nodes={nodes} probes={probes} selected={selected} label="Output"
         change={next => { report(""); connect(next); }} />

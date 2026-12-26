@@ -15,6 +15,7 @@ mod multiplexers;
 mod optical_hid;
 mod parallel_memory;
 mod programmable;
+mod ram;
 mod registers;
 mod selectors;
 mod serial_memory;
@@ -48,7 +49,7 @@ const REVIEWED_LIBRARIES: &[(&str, usize)] = &[
     ("Memory_UniqueID", 2),
     ("Memory_EEPROM", 100),
     ("Memory_Flash", 64),
-    ("Memory_RAM", 64),
+    ("Memory_RAM", 102),
     ("Interface_CurrentLoop", 3),
     ("Interface_Optical", 43),
     ("Interface_HID", 5),
@@ -172,6 +173,9 @@ fn verify_logic(body: &Drawing, lib: &str, name: &str, unit: u16) {
     legacy_memory::check(body, lib, name);
     serial_memory::check(body, lib, name);
     parallel_memory::check(body, lib, name);
+    if lib == "Memory_RAM" {
+        ram::check(body, name, unit);
+    }
     timekeeping::check(body, lib, name);
     timers_translators::check(body, lib, name, unit);
     switch_registers::check(body, lib, name, unit);
@@ -675,7 +679,7 @@ fn check_unused_pads(component: &tiara_parts::Component, lib: &str, name: &str, 
         "TPD12S520DBT" => (&["38"], 1, 1..=last),
         _ if lib.starts_with("Memory_") => {
             legacy_memory::check_package(component, name, last);
-            (parallel_memory::unused_pads(name), 1, 1..=last)
+            ram::unused_pads(name, last)
         }
         _ => return,
     };

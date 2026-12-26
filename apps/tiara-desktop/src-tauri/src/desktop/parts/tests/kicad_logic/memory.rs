@@ -44,24 +44,52 @@ pub(super) fn check_capacity(body: &Drawing, name: &str, description: &str) {
     for (depth, width) in labels.iter().filter_map(|s| s.split_once(" × ")) {
         let scale = match depth.as_bytes().last() {
             Some(b'M') => 1 << 20,
+            Some(b'G') => 1 << 30,
             Some(b'k') => 1 << 10,
             _ => 1,
         };
-        let words = depth.trim_end_matches(['k', 'M']);
+        let words = depth.trim_end_matches(['k', 'M', 'G']);
         let count = words
             .parse::<u64>()
             .unwrap_or_else(|_| panic!("{name} depth {depth}"));
         let bits = width
             .parse::<u64>()
             .unwrap_or_else(|_| panic!("{name} width {width}"));
-        assert_eq!(count * scale * bits, density, "{name} {depth} × {width}");
+        // The two LPDDR4 channels are drawn as separate 16-bit units.
+        let channels = if name.starts_with("IS43LQ32256A") {
+            2
+        } else {
+            1
+        };
+        assert_eq!(
+            count * scale * bits * channels,
+            density,
+            "{name} {depth} × {width}"
+        );
         widths.push(bits);
     }
     widths.sort_unstable();
     let expected: &[u64] = match name {
         "XC18V01SO20" | "XCF08P" => &[1, 8],
         "AM29PDL128G" => &[16, 32],
-        "AS6C1616" => &[16],
+        "AS6C1616" | "IDT7027_TQ100" | "H5AN8G6NAFR-xxC" => &[16],
+        "IDT71V65903S" => &[18],
+        _ if name.starts_with("IDT720") => &[9],
+        _ if name.starts_with("MT48LC64M4") => &[4],
+        _ if [
+            "AS4C",
+            "MT40A512M16",
+            "MT41K256M16",
+            "MT48LC16M16",
+            "IS42S16400J",
+            "IS43LQ32256A",
+            "W9812G6KH",
+        ]
+        .iter()
+        .any(|prefix| name.starts_with(prefix)) =>
+        {
+            &[16]
+        }
         "MK4116N" | "MK4164N" | "HM50256P" | "TMM41256AP" | "EPC2Lx20" => &[1],
         "uPD41264C" | "TMS4C1050N" => &[4],
         _ if name == "28F400" || name.starts_with("AM29F400") => &[8, 16],

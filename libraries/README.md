@@ -238,6 +238,18 @@ On 2026-12-25 TIARA added IEC alternatives to thirteen entries covering sixteen 
 
 IEC 60617-12 references include 12-09-02 for hysteresis, 12-09-05 for sinking open outputs, 12-09-08 for three-state outputs, 12-29-10 for a transmission gate, 12-36-01 for a multiplexer and 12-42-07 for an edge-triggered D element. The [desktop tests](../apps/tiara-desktop/src-tauri/src/desktop/parts/tests/logic.rs) compare wiring after saving and reopening both styles. They also check that the rules engine accepts a driver at the switch and flags two push-pull outputs on one net.
 
+### KiCad dual-port RAM, FIFOs and SDRAM
+
+All 102 entries in `Memory_RAM` now offer **Standard** and **IEC 60617** drawings. Both styles use the same connection points. Before refreshing an existing schematic, check these package and pin changes.
+
+| Family | What to check before wiring |
+| --- | --- |
+| IDT7006PF, IDT7027_TQ100, IDT7132 | BUSY is an output on a master and an input on a slave for the 7006 and 7027. The 7132 has open-drain BUSY outputs. The 7027 uses active-high CE1 and active-low CE0 on both ports. |
+| IDT71V65903S | The 512k × 18 part has 16 data lines and two parity lines. Select a verified 13 × 15 mm BGA-165 land pattern separately. |
+| IDT7201 through IDT7208 | Choose the DIP width from the ordering code. IDT7207 and IDT7208 require 15.24 mm between rows. The earlier parts also support 7.62 mm. Each drawing shows its own FIFO depth. |
+| H5AN8G8NAFR-UHC | Leave F2, G2, G8 and N7 unconnected. Refreshing this part removes those four terminals. |
+| IS43LQ32256A and AL | Place both 256M × 16 channels for the complete 8 Gbit device. Unit B carries the shared reset and calibration pins. LPDDR4X ignores ODT_CA. |
+
 ### KiCad line drivers, HDMI and telecom interfaces
 
 These 21 entries offer **Standard** and **IEC 60617** drawings. Both use the same terminals, including the shared enables on the four-channel parts. Check existing board assignments when refreshing a schematic from the library.

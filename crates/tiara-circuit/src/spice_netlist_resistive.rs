@@ -87,6 +87,10 @@ pub fn resistive_sweep_targets(document: &Document) -> Vec<String> {
             None if is_potentiometer(part) && safe_reference(&part.label) => {
                 format!("POT {}", part.label)
             }
+            None if part.catalogue.is_some() => {
+                names.extend(super::library::target(part, &['R']));
+                continue;
+            }
             None if part.kind == "R"
                 && part.pins.len() == 2
                 && part.registry.is_none()

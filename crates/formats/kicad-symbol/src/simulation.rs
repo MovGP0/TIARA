@@ -1,0 +1,166 @@
+//! `KiCad` simulation property syntax. Values remain data, never SPICE statements.
+use std::collections::{BTreeMap, BTreeSet};
+use tiara_formats::numeric_format::parse_scaled_decimal;
+
+/// Index physical pad numbers by case-insensitive model terminal.
+/// # Errors
+/// Reject malformed assignments, absent pads and ambiguous connections.
+pub fn assignments<'a>(
+    pins: &'a str,
+    numbers: &BTreeSet<&str>,
+) -> Result<BTreeMap<String, &'a str>, String> {
+    let mut used = BTreeSet::new();
+    let mut map = BTreeMap::new();
+    for pair in pins.split_whitespace() {
+        let (pin, terminal) = pair
+            .split_once('=')
+            .ok_or("Expected Sim.Pins assignments such as 1=IN 2=OUT.")?;
+        if pin.is_empty() || terminal.is_empty() || terminal.contains('=') || !numbers.contains(pin)
+        {
+            return Err(format!("Invalid symbol pin assignment {pair}."));
+        }
+        if !used.insert(pin) || map.insert(terminal.to_ascii_lowercase(), pin).is_some() {
+            return Err(format!("Duplicate pin or terminal assignment {pair}."));
+        }
+    }
+    Ok(map)
+}
+
+/// Read scalar or quoted Sim.Params values, including PWL time/value lists.
+/// # Errors
+/// Reject missing, duplicate or malformed parameters.
+pub fn parameters(mut text: &str) -> Result<BTreeMap<String, &str>, String> {
+    let mut result = BTreeMap::new();
+    let invalid = "Invalid Sim.Params assignment";
+    loop {
+        text = text.trim_start();
+        if text.is_empty() {
+            return Ok(result);
+        }
+        let (name, rest) = text.split_once('=').ok_or(invalid)?;
+        let name = name.trim_end().to_ascii_lowercase();
+        if name.is_empty() || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_') {
+            return Err(invalid.into());
+        }
+        let rest = rest.trim_start();
+        let (value, tail) = if let Some(quoted) = rest.strip_prefix('"') {
+            quoted.split_once('"').ok_or(invalid)?
+        } else {
+            rest.split_at(rest.find(char::is_whitespace).unwrap_or(rest.len()))
+        };
+        if value.is_empty()
+            || value.contains(['=', '"'])
+            || !(tail.is_empty() || tail.starts_with(char::is_whitespace))
+        {
+            return Err(invalid.into());
+        }
+        if result.insert(name.clone(), value).is_some() {
+            return Err(format!("Duplicate Sim.Params parameter {name}"));
+        }
+        text = tail;
+    }
+}
+
+const fn power(prefix: char) -> Option<i8> {
+    Some(match prefix {
+        'a' => -18,
+        'f' => -15,
+        'p' => -12,
+        'n' => -9,
+        'u' | 'µ' | 'μ' => -6,
+        'm' => -3,
+        'R' => 0,
+        'k' | 'K' => 3,
+        'M' => 6,
+        'G' => 9,
+        'T' => 12,
+        'P' => 15,
+        'E' => 18,
+        _ => return None,
+    })
+}
+
+fn scaled(text: &str, scale: i8) -> Option<f64> {
+    let number = parse_scaled_decimal(text, scale)?;
+    let mantissa = text.split(['e', 'E']).next()?;
+    (number.is_finite()
+        && (number != 0.0 || !mantissa.contains(['1', '2', '3', '4', '5', '6', '7', '8', '9'])))
+    .then_some(number)
+}
+
+/// Parse `KiCad` SI or RKM values with an optional matching unit, keeping
+/// milli and mega distinct before the value reaches a SPICE reader.
+#[must_use]
+pub fn number(input: &str, unit: &str) -> Option<f64> {
+    let text = input.trim();
+    if unit != "Ω" && text.contains('R') {
+        return None;
+    }
+    let text = text.strip_suffix(unit).unwrap_or(text).trim_end();
+    if let Some(value) = scaled(text, 0) {
+        return Some(value);
+    }
+    let (at, last) = text.char_indices().next_back()?;
+    if let Some(prefix) = power(last) {
+        return scaled(text[..at].trim_end(), prefix);
+    }
+    let at = text.find(|c| power(c).is_some() && c != 'E')?;
+    let (whole, rest) = text.split_at(at);
+    let mut chars = rest.chars();
+    let prefix = power(chars.next()?)?;
+    let fraction = chars.as_str();
+    if !whole
+        .trim_start_matches(['+', '-'])
+        .bytes()
+        .all(|c| c.is_ascii_digit())
+        || !fraction.bytes().all(|c| c.is_ascii_digit())
+    {
+        return None;
+    }
+    scaled(&format!("{whole}.{fraction}"), prefix)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn prefixes_and_embedded_decimal_points() {
+        for (text, unit, expected) in [
+            ("4k7", "Ω", 4700.0),
+            ("R47", "Ω", 0.47),
+            ("10R", "Ω", 10.0),
+            ("1MΩ", "Ω", 1e6),
+            ("1m", "", 1e-3),
+            ("3e-4k", "", 0.3),
+            ("1P", "", 1e15),
+            ("1p", "", 1e-12),
+            ("1E-2", "", 0.01),
+            ("-2µ2F", "F", -2.2e-6),
+            ("1.5 mA", "A", 0.0015),
+        ] {
+            assert_eq!(number(text, unit), Some(expected), "{text}");
+        }
+        for text in [
+            "", "NaN", "infinity", "2V", "4m7k", "1e-500", "1e309", "1\n.end", "2+3", "2.3k5",
+        ] {
+            assert_eq!(number(text, "Ω"), None, "{text}");
+        }
+    }
+    #[test]
+    fn quoted_values_and_repeated_parameters() -> Result<(), String> {
+        let params = parameters(r#"pwL="0 1 1m -2" ac = 5"#)?;
+        assert_eq!(params["pwl"], "0 1 1m -2");
+        assert_eq!(params["ac"], "5");
+        for bad in [
+            "pwl=\"1 2",
+            "ac=2 AC=3",
+            "ac=",
+            "a=b=c",
+            "r=2 .end",
+            "r=\"2\"foo=1",
+        ] {
+            assert!(parameters(bad).is_err(), "{bad}");
+        }
+        Ok(())
+    }
+}

@@ -35,6 +35,7 @@ serde = { workspace = true, features = ["rc"] }
 serde_json.workspace = true
 tiara-formats.workspace = true
 tiara-parts.workspace = true
+tiara-format-kicad-symbol.workspace = true
 tiara-text.workspace = true
 
 [lints]

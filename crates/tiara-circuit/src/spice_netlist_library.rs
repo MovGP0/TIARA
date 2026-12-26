@@ -1,0 +1,337 @@
+//! Bind physical pads on placed library symbols to explicit SPICE terminals.
+use super::{BTreeMap, BTreeSet, Net, Part};
+use crate::device_catalogue::Symbol;
+use tiara_format_kicad_symbol::simulation::assignments;
+
+pub(super) fn excluded(part: &Part) -> bool {
+    matches!(
+        part.catalogue.as_ref().map(|id| &id.symbol),
+        Some(Symbol::Library {
+            exclude_from_sim: true,
+            ..
+        })
+    )
+}
+
+struct Binding<'a> {
+    device: &'a str,
+    kind: &'a str,
+    params: &'a str,
+    pads: BTreeMap<String, &'a str>,
+}
+
+impl<'a> Binding<'a> {
+    fn read(part: &'a Part) -> Result<Self, String> {
+        let Some(Symbol::Library {
+            fields,
+            numbers,
+            exclude_from_sim: false,
+            ..
+        }) = part.catalogue.as_ref().map(|id| &id.symbol)
+        else {
+            return Err("Missing active library symbol".into());
+        };
+        let mut sim = BTreeMap::new();
+        for (key, value) in fields {
+            if key.starts_with("Spice_") && !value.is_empty() {
+                return Err(format!("Unsupported legacy simulation field {key}"));
+            }
+            if key.starts_with("Sim.") && sim.insert(key.as_str(), value.trim()).is_some() {
+                return Err(format!("Duplicate simulation field {key}"));
+            }
+        }
+        let field = |key| sim.get(key).copied().unwrap_or_default();
+        let device = field("Sim.Device");
+        if device.is_empty() {
+            return Err("the imported library part has no verified SPICE binding".into());
+        }
+        for (&key, &value) in &sim {
+            if !value.is_empty()
+                && !matches!(key, "Sim.Device" | "Sim.Type" | "Sim.Pins" | "Sim.Params")
+            {
+                return Err(format!("Unsupported {device} assignment with {key}"));
+            }
+        }
+        let physical: BTreeSet<_> = numbers.iter().map(String::as_str).collect();
+        let placed = part.pins.iter().map(|pin| pin.name.as_str()).chain(
+            crate::library_symbol::supplies(part)
+                .iter()
+                .map(|pin| pin.number.as_str()),
+        );
+        if physical.len() != numbers.len()
+            || placed.clone().count() != numbers.len()
+            || placed.collect::<BTreeSet<_>>() != physical
+        {
+            return Err("Placed pads disagree with symbol pin numbers".into());
+        }
+        let pads = assignments(field("Sim.Pins"), &physical)?;
+        if pads.is_empty() || pads.len() != numbers.len() {
+            return Err("Sim.Pins must explicitly map every physical pad".into());
+        }
+        Ok(Self {
+            device,
+            kind: field("Sim.Type"),
+            params: field("Sim.Params"),
+            pads,
+        })
+    }
+
+    fn ordered<const N: usize>(&self, terminals: [&str; N]) -> Result<[&'a str; N], String> {
+        if self.pads.len() != N {
+            return Err(format!("{} requires {N} terminals", self.device));
+        }
+        let mut result = [""; N];
+        for (pad, terminal) in result.iter_mut().zip(terminals) {
+            *pad = self
+                .pads
+                .get(&terminal.to_ascii_lowercase())
+                .ok_or_else(|| format!("Missing Sim.Pins terminal {terminal}"))?;
+        }
+        Ok(result)
+    }
+}
+
+fn node<'a>(
+    part: &Part,
+    pad: &str,
+    nets: &[Net],
+    numbers: &'a BTreeMap<u32, String>,
+) -> Result<&'a str, String> {
+    let mut connections = nets.iter().filter(|net| {
+        net.pins
+            .iter()
+            .any(|(id, name)| *id == part.id && name == pad)
+    });
+    let net = connections
+        .next()
+        .ok_or_else(|| format!("Unconnected pad {pad}"))?;
+    if net.is_a_bus || connections.next().is_some() {
+        return Err(format!("Pad {pad} requires one scalar net"));
+    }
+    numbers
+        .get(&net.number)
+        .map(String::as_str)
+        .ok_or_else(|| format!("Unnumbered pad {pad}"))
+}
+
+struct Element<'a> {
+    prefix: char,
+    pads: [&'a str; 2],
+    value: String,
+}
+
+struct Params<'a>(BTreeMap<String, &'a str>);
+
+impl Params<'_> {
+    fn optional(&mut self, key: &str, unit: &str) -> Result<Option<f64>, String> {
+        self.0
+            .remove(key)
+            .map(|raw| scalar(key, raw, unit))
+            .transpose()
+    }
+
+    fn principal(&mut self, key: &str, unit: &str, value: &str) -> Result<f64, String> {
+        self.optional(key, unit)?
+            .map_or_else(|| scalar(key, value, unit), Ok)
+    }
+
+    fn required(&mut self, key: &str, unit: &str) -> Result<f64, String> {
+        self.optional(key, unit)?
+            .ok_or_else(|| format!("Missing Sim.Params parameter {key}"))
+    }
+
+    fn sine(&mut self, unit: &str) -> Result<String, String> {
+        let offset = self.optional("dc", unit)?.unwrap_or_default();
+        let amplitude = self.required("ampl", unit)?;
+        let frequency = self.required("f", "Hz")?;
+        let delay = self.optional("td", "s")?.unwrap_or_default();
+        let damping = self.optional("theta", "")?.unwrap_or_default();
+        let phase = self.optional("phase", "°")?.unwrap_or_default();
+        if frequency <= 0.0
+            || delay < 0.0
+            || damping < 0.0
+            || !(offset.abs() + amplitude.abs()).is_finite()
+        {
+            return Err("Invalid SIN frequency, timing or amplitude".into());
+        }
+        Ok(format!(
+            "DC {offset:e} SIN({offset:e} {amplitude:e} {frequency:e} {delay:e} {damping:e} {phase:e})"
+        ))
+    }
+
+    fn pulse(&mut self, unit: &str) -> Result<String, String> {
+        let low = self.required("y1", unit)?;
+        let high = self.required("y2", unit)?;
+        let delay = self.optional("td", "s")?.unwrap_or_default();
+        let rise = self.required("tr", "s")?;
+        let fall = self.required("tf", "s")?;
+        let width = self.required("tw", "s")?;
+        let period = self.required("per", "s")?;
+        let duration = rise + width + fall;
+        if delay < 0.0
+            || rise < 0.0
+            || fall < 0.0
+            || width < 0.0
+            || period <= 0.0
+            || !(delay + period).is_finite()
+            || !duration.is_finite()
+            || duration - period > 4.0 * f64::EPSILON * duration
+        {
+            return Err("Invalid PULSE timing or period".into());
+        }
+        Ok(format!(
+            "PULSE({low:e} {high:e} {delay:e} {rise:e} {fall:e} {width:e} {period:e})"
+        ))
+    }
+
+    fn exponential(&mut self, unit: &str) -> Result<String, String> {
+        let low = self.required("y1", unit)?;
+        let high = self.required("y2", unit)?;
+        let start = self.required("td1", "s")?;
+        let rise = self.required("tau1", "s")?;
+        let stop = self.required("td2", "s")?;
+        let fall = self.required("tau2", "s")?;
+        if start < 0.0 || stop < start || rise <= 0.0 || fall <= 0.0 || !(high - low).is_finite() {
+            return Err("Invalid EXP delays, levels or time constants".into());
+        }
+        Ok(format!(
+            "EXP({low:e} {high:e} {start:e} {rise:e} {stop:e} {fall:e})"
+        ))
+    }
+
+    fn pwl(&mut self, unit: &str) -> Result<String, String> {
+        use std::fmt::Write;
+        let mut words = self
+            .0
+            .remove("pwl")
+            .ok_or("Missing PWL time/value pairs")?
+            .split_whitespace();
+        let mut result = String::from("PWL(");
+        let mut last = None;
+        while let Some(time) = words.next() {
+            let time = scalar("pwl time", time, "s")?;
+            let level = scalar("pwl level", words.next().ok_or("Unpaired PWL time")?, unit)?;
+            if time < 0.0 || last.is_some_and(|t| t >= time) {
+                return Err("PWL times must increase from a nonnegative start".into());
+            }
+            if last.is_some() {
+                result.push(' ');
+            }
+            let _ = write!(result, "{time:e} {level:e}");
+            last = Some(time);
+        }
+        if last.is_none() {
+            return Err("Empty PWL data".into());
+        }
+        result.push(')');
+        Ok(result)
+    }
+
+    fn source(&mut self, kind: &str, unit: &str, value: &str) -> Result<String, String> {
+        use std::fmt::Write;
+        let mut source = match kind {
+            "DC" => format!("DC {:e}", self.principal("dc", unit, value)?),
+            "SIN" => self.sine(unit)?,
+            "EXP" => self.exponential(unit)?,
+            "PULSE" => self.pulse(unit)?,
+            "PWL" => self.pwl(unit)?,
+            _ => return Err(format!("Unsupported source Sim.Type {kind}")),
+        };
+        if !matches!(kind, "DC" | "SIN")
+            && let Some(dc) = self.optional("dc", unit)?
+        {
+            source = format!("DC {dc:e} {source}");
+        }
+        if let Some(ac) = self.optional("ac", unit)? {
+            let phase = self.optional("ph", "°")?.unwrap_or_default();
+            if ac < 0.0 {
+                return Err("Negative AC magnitude".into());
+            }
+            let _ = write!(source, " AC {ac:e} {phase:e}");
+        } else if kind == "DC" {
+            // TIARA otherwise reuses a scalar DC level as a small-signal drive.
+            source.push_str(" AC 0");
+        }
+        Ok(source)
+    }
+}
+
+fn scalar(key: &str, text: &str, unit: &str) -> Result<f64, String> {
+    tiara_format_kicad_symbol::simulation::number(text, unit)
+        .ok_or_else(|| format!("Invalid numeric {key} value"))
+}
+
+fn element(part: &Part) -> Result<Element<'_>, String> {
+    let binding = Binding::read(part)?;
+    let mut params = Params(tiara_format_kicad_symbol::simulation::parameters(
+        binding.params,
+    )?);
+    let prefix = match binding.device {
+        "R" => 'R',
+        "L" => 'L',
+        "C" => 'C',
+        "I" => 'I',
+        "V" => 'V',
+        device => return Err(format!("Unsupported Sim.Device {device}")),
+    };
+    let pads = binding.ordered(["+", "-"])?;
+    let value = match prefix {
+        'I' | 'V' => params.source(
+            binding.kind,
+            if prefix == 'V' { "V" } else { "A" },
+            &part.value,
+        )?,
+        _ if binding.kind.is_empty() => {
+            let (key, unit) = match prefix {
+                'R' => ("r", "Ω"),
+                'L' => ("l", "H"),
+                _ => ("c", "F"),
+            };
+            let amount = params.principal(key, unit, &part.value)?;
+            if amount <= 0.0 {
+                return Err(format!("{prefix} requires a positive value"));
+            }
+            format!("{amount:e}")
+        }
+        _ => return Err(format!("Unsupported {prefix} Sim.Type {}", binding.kind)),
+    };
+    if let Some((key, _)) = params.0.first_key_value() {
+        return Err(format!("Unsupported {prefix} parameter {key}"));
+    }
+    Ok(Element {
+        prefix,
+        pads,
+        value,
+    })
+}
+
+pub(super) fn target(part: &Part, allowed: &[char]) -> Option<String> {
+    let prefix = element(part).ok()?.prefix;
+    allowed
+        .contains(&prefix)
+        .then(|| super::native::reference(part, prefix))
+}
+
+pub(super) fn card(
+    part: &Part,
+    nets: &[Net],
+    numbers: &BTreeMap<u32, String>,
+    names: &mut BTreeSet<String>,
+) -> Result<String, String> {
+    let Element {
+        prefix,
+        pads: [positive, negative],
+        value,
+    } = element(part)?;
+    let high = node(part, positive, nets, numbers)?;
+    let low = node(part, negative, nets, numbers)?;
+    let name = super::native::reference(part, prefix);
+    if !names.insert(name.to_ascii_uppercase()) {
+        return Err(format!("SPICE reference {name} is already in use"));
+    }
+    Ok(format!("{name} {high} {low} {value}"))
+}
+
+#[cfg(test)]
+#[path = "spice_netlist_library_tests.rs"]
+mod tests;

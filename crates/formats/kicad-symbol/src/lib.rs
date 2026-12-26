@@ -11,6 +11,7 @@ use tiara_parts::{Component, Field, PinFunction, Simulation, Terminal};
 mod bonds;
 pub mod codec;
 mod drawing;
+pub mod simulation;
 use codec::{Definition, SymbolLibrary};
 pub struct Symbols;
 pub struct SymbolMapper;

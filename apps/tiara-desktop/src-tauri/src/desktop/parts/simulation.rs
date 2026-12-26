@@ -1,6 +1,6 @@
 //! Verify an explicit pin map against a local subcircuit interface.
 //! This does not evaluate expressions, load includes or run any SPICE statements.
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeSet;
 use tiara_format_ports::Import;
 use tiara_format_spice_library::Subcircuits;
 use tiara_parts::Component;
@@ -34,23 +34,7 @@ pub(super) fn check(component: &Component, bytes: &[u8]) -> Result<Mapping, Stri
         .filter(|pin| pin.style <= 1)
         .map(|p| p.number.as_str())
         .collect::<BTreeSet<_>>();
-    let mut used = BTreeSet::new();
-    let mut assignments = BTreeMap::new();
-    for pair in sim.pins.split_whitespace() {
-        let (pin, terminal) = pair
-            .split_once('=')
-            .ok_or("Expected assignments such as 1=IN 2=OUT.")?;
-        if pin.is_empty() || terminal.is_empty() || !numbers.contains(pin) {
-            return Err(format!("Invalid symbol pin assignment {pair}."));
-        }
-        if !used.insert(pin)
-            || assignments
-                .insert(terminal.to_ascii_lowercase(), pin)
-                .is_some()
-        {
-            return Err(format!("Duplicate pin or terminal assignment {pair}."));
-        }
-    }
+    let mut assignments = tiara_format_kicad_symbol::simulation::assignments(&sim.pins, &numbers)?;
     let terminals = interface
         .terminals
         .into_iter()

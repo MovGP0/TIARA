@@ -14,4 +14,5 @@ workspace = true
 [dependencies]
 tiara-format-ports.workspace = true
 tiara-parts.workspace = true
+tiara-formats.workspace = true
 tiara-kicad-sexpr.workspace = true

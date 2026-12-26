@@ -297,7 +297,9 @@ export function PartsLibrary({ draft, parts, onClose, onPlace }: {
       : supported && supplies.length ? "Hidden power inputs connect by name. Check their pad numbers and supply names below."
       : stackError ? stackError
       : supported && stacks && stacks.size < pins.length ? `${pins.length} physical pins share ${stacks.size} connection ${stacks.size === 1 ? "point" : "points"}. A wire connects every pad in its stack.`
-      : supported ? "Placement keeps this body and its pin positions. SPICE assignments are saved for inspection."
+      : supported && symbol.exclude_from_sim ? "This part is excluded from simulation."
+      : supported && symbol.simulation ? "Simulation checks the assigned device, pin map and parameters. External model files stay closed."
+      : supported ? "Placement keeps this body and its pin positions. Simulation requires an explicit SPICE assignment."
       : "Placement needs 1–512 uniquely numbered pins and a visible lead at each connection."}</p>}
     <div className="parts-grid">
       <div className="parts-index">

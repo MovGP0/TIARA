@@ -91,6 +91,12 @@ impl Models {
                 part.label, identity.name
             )
         };
+        if matches!(
+            identity.symbol,
+            crate::device_catalogue::Symbol::Library { .. }
+        ) {
+            return super::library::card(part, nets, numbers, names).map_err(|why| fail(&why));
+        }
         let (library, declaration) = self.resolve(identity).map_err(|why| fail(&why))?;
         let (designator, terminals) = match (identity.kind, declaration) {
             (Kind::Subcircuit, Declaration::Subcircuit(formals)) => {
@@ -118,12 +124,6 @@ impl Models {
     }
 
     fn resolve(&mut self, identity: &Identity) -> Result<(PathBuf, &Declaration), String> {
-        if matches!(
-            identity.symbol,
-            crate::device_catalogue::Symbol::Library { .. }
-        ) {
-            return Err("the imported library part has no verified SPICE binding".into());
-        }
         if !matches!(identity.kind, Kind::Subcircuit | Kind::Model) {
             return Err("this catalogue entry is not an analogue SPICE model".into());
         }

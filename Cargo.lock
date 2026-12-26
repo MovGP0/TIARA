@@ -5026,6 +5026,7 @@ dependencies = [
  "tiara-format-asc",
  "tiara-format-ddb",
  "tiara-format-edif",
+ "tiara-format-kicad-symbol",
  "tiara-format-ms14",
  "tiara-format-msjs",
  "tiara-format-pdsprj",
@@ -5419,6 +5420,7 @@ name = "tiara-format-kicad-symbol"
 version = "0.1.0"
 dependencies = [
  "tiara-format-ports",
+ "tiara-formats",
  "tiara-kicad-sexpr",
  "tiara-parts",
 ]

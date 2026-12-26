@@ -17,6 +17,7 @@ mod no_connect;
 mod packages;
 mod passives;
 mod power;
+mod simulation_binding;
 mod stacks;
 mod suppressors;
 mod visible;

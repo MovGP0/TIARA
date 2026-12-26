@@ -27,6 +27,23 @@ TIARA accepts configuration versions 0 and 1. The inspector reports KiCad's disp
 
 TIARA supports the [KiCad REST v1 API](https://dev-docs.kicad.org/en/apis-and-binding/http-libraries/index.html). It uses direct requests to the configured server and refuses redirects. The category and current part lists refresh on a browse request after the configured cache intervals. TIARA defaults to 600 and 60 seconds respectively. Each response is limited to 4 MiB. Remote edits, background synchronization and automatic replacement of existing symbols are unavailable.
 
+## Simulating a placed symbol
+
+Open a draft, place a library symbol and wire its terminals to scalar nets. Inspect **SPICE assignment** in the parts library. TIARA reads the saved [KiCad simulation fields](https://docs.kicad.org/10.0/en/eeschema/eeschema.html#simulation-model-editor) and checks the physical pad numbers each time it generates the netlist. For example, `Sim.Pins` set to `2=+ 1=-` makes pad 2 the positive terminal even if pad 1 appears first in the drawing.
+
+| Sim.Device | Sim.Type | Sim.Params |
+| --- | --- | --- |
+| `R`, `L`, `C` | Empty | Positive `r`, `l` or `c` |
+| `V`, `I` | `DC` | `dc` |
+| `V`, `I` | `SIN` | `ampl`, `f` and optional `dc`, `td`, `theta`, `phase` |
+| `V`, `I` | `PULSE` | `y1`, `y2`, `tr`, `tf`, `tw`, `per` and optional `td` |
+| `V`, `I` | `EXP` | `y1`, `y2`, `td1`, `tau1`, `td2`, `tau2` |
+| `V`, `I` | `PWL` | Quoted, increasing time and level pairs such as `pwl="0 0 1u 5 2u 0"` |
+
+For an ideal passive or DC source, edit **Value** on the placed part when the principal parameter is absent. An explicit parameter takes precedence. Enter `4k7` for 4700 Ω, `1M` for one million or `1m` for one thousandth. Add `ac=1 ph=30` for a unit small-signal drive at 30 degrees. Omitting `ac` gives zero AC drive. For a sine source, `dc` also sets the waveform offset. The other transient sources accept an optional DC bias for operating-point analysis.
+
+The **Simulation_SPICE** library includes voltage and current sources with explicit assignments. A reference or drawing alone cannot establish the model. Excluded symbols produce no device card. Missing or conflicting maps, extra parameters, expressions and unsupported devices produce diagnostics. Checking a local subcircuit interface does not authorize loading its file during a simulation.
+
 ## Changes by TIARA
 
 On 2026-12-23 TIARA packed the KiCad libraries with the upstream `tools/kicad_lib_pack.py` using the repository as input and its `sym-lib-table` for the table. TIARA made both tables portable, omitted the CERN database entry and made the CERN symbol libraries visible. The CERN symbol source comes from `SchLib`. The two trees keep separate namespaces so that identical part names can coexist.

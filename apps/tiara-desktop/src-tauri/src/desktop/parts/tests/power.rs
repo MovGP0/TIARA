@@ -18,11 +18,11 @@ fn entry(file: &str, name: &str, unit: u16) -> Result<Entry, String> {
     placement(item, unit, 1)
 }
 
-fn power(name: &str) -> Result<Entry, String> {
+pub(super) fn power(name: &str) -> Result<Entry, String> {
     entry("kicad/power.kicad_sym", name, 1)
 }
 
-fn load(editor: &mut crate::Editor, path: &Path) -> Result<Document, String> {
+pub(super) fn load(editor: &mut crate::Editor, path: &Path) -> Result<Document, String> {
     editor.save(path)?;
     Ok(tiara_core::macro_file::read(path)
         .map_err(|why| why.to_string())?

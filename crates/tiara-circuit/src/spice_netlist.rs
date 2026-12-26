@@ -51,6 +51,8 @@ pub use markers::{AnalysisMarkerNodes, analysis_marker_nodes};
 pub use probes::{Probe, ProbeKind, schematic_probes};
 #[path = "spice_netlist_catalogue.rs"]
 mod catalogue;
+#[path = "spice_netlist_library.rs"]
+mod library;
 pub use catalogue::CatalogueBindings;
 #[path = "spice_netlist_registry.rs"]
 mod registry;
@@ -468,7 +470,7 @@ fn skip_non_electrical(
         }
         return true;
     }
-    false
+    library::excluded(part)
 }
 
 fn compile(
@@ -611,6 +613,7 @@ fn connection_errors(
 fn missing_supply_messages(document: &Document, nets: &[Net]) -> Vec<String> {
     netlist::missing_supplies(document, nets)
         .into_iter()
+        .filter(|(part, _)| !library::excluded(part))
         .map(|(part, pin)| {
             format!(
                 "{} pad {} has no wired {} supply",
@@ -646,11 +649,14 @@ pub fn independent_sources(document: &Document) -> Vec<String> {
     let mut names = BTreeSet::new();
     for part in document.parts() {
         if part.hidden
-            || part.catalogue.is_some()
             || document.is_jumper(part)
-            || part.pins.len() != 2
+            || (part.catalogue.is_none() && part.pins.len() != 2)
             || document.macro_body(part.id).is_some()
         {
+            continue;
+        }
+        if part.catalogue.is_some() {
+            names.extend(library::target(part, &['V', 'I']));
             continue;
         }
         let name = match document.native_component_class(part.id) {

@@ -5,23 +5,25 @@
 	(symbol "004-0-0010"
 		(extends "004-0-0013")
 		(property "Reference" "U"
-			(at -11.43 8.89 0)
+			(at 13.969999999999999 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "004-0-0010"
-			(at 7.62 8.89 0)
+			(at 13.969999999999999 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -46,7 +48,7 @@
 				)
 			)
 		)
-		(property "Description" "S8 Commercial, CO2 sensor, 400-2000 PPM, 1kHz PWM output, Modbus, THT"
+		(property "Description" "Senseair S8 Commercial, 400 to 2000 ppm, NDIR CO2 sensor with Modbus UART and 1 kHz PWM, through-hole"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -68,7 +70,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Senseair*S8*"
+		(property "ki_fp_filters" "Senseair_S8_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -82,29 +84,33 @@
 		(embedded_fonts no)
 	)
 	(symbol "004-0-0013"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -11.43 8.89 0)
+			(at 13.969999999999999 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "004-0-0013"
-			(at 7.62 8.89 0)
+			(at 13.969999999999999 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -129,7 +135,7 @@
 				)
 			)
 		)
-		(property "Description" "S8 Residential, CO2 sensor, 400-2000 PPM, 1kHz PWM output, Modbus, THT"
+		(property "Description" "Senseair S8 Residential, 400 to 2000 ppm, NDIR CO2 sensor with Modbus UART and 1 kHz PWM, through-hole"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -151,7 +157,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Senseair*S8*"
+		(property "ki_fp_filters" "Senseair_S8_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -162,7 +168,7 @@
 				)
 			)
 		)
-		(symbol "004-0-0013_0_1"
+		(symbol "004-0-0013_1_1"
 			(rectangle
 				(start -12.7 7.62)
 				(end 12.7 -7.62)
@@ -174,22 +180,100 @@
 					(type background)
 				)
 			)
-		)
-		(symbol "004-0-0013_1_1"
+			(text "CO2"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.16 1.16)
+					)
+				)
+			)
+			(text "G+"
+				(at 0 6.5 0)
+				(effects
+					(font
+						(size 0.7 0.7)
+					)
+				)
+			)
+			(text "G0"
+				(at 0 -6.5 0)
+				(effects
+					(font
+						(size 0.7 0.7)
+					)
+				)
+			)
+			(text "Alarm_OC"
+				(at 9.5956 5.08 0)
+				(effects
+					(font
+						(size 0.66 0.66)
+					)
+				)
+			)
+			(text "PWM"
+				(at 11.0932 0 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "bCAL_IN"
+				(at -9.9124 -5.08 0)
+				(effects
+					(font
+						(size 0.66 0.66)
+					)
+				)
+			)
+			(text "UART_R/T"
+				(at -9.5956 5.08 0)
+				(effects
+					(font
+						(size 0.66 0.66)
+					)
+				)
+			)
+			(text "UART_TxD"
+				(at -9.5956 2.54 0)
+				(effects
+					(font
+						(size 0.66 0.66)
+					)
+				)
+			)
+			(text "UART_RxD"
+				(at -9.5956 0 0)
+				(effects
+					(font
+						(size 0.66 0.66)
+					)
+				)
+			)
+			(text "DVCC_OUT"
+				(at 9.5956 -5.08 0)
+				(effects
+					(font
+						(size 0.66 0.66)
+					)
+				)
+			)
 			(pin power_in line
 				(at 0 10.16 270)
 				(length 2.54)
 				(name "G+"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -200,14 +284,14 @@
 				(name "G0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -215,17 +299,17 @@
 			(pin open_collector line
 				(at 15.24 5.08 180)
 				(length 2.54)
-				(name "ALARM_OC"
+				(name "Alarm_OC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -233,17 +317,17 @@
 			(pin output line
 				(at 15.24 0 180)
 				(length 2.54)
-				(name "PWM_1KHZ"
+				(name "PWM"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -251,17 +335,17 @@
 			(pin input line
 				(at -15.24 -5.08 0)
 				(length 2.54)
-				(name "BCAL_IN"
+				(name "bCAL_IN"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -272,14 +356,14 @@
 				(name "UART_R/T"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -287,17 +371,17 @@
 			(pin output line
 				(at -15.24 2.54 0)
 				(length 2.54)
-				(name "UART_TXD"
+				(name "UART_TxD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -305,17 +389,17 @@
 			(pin input line
 				(at -15.24 0 0)
 				(length 2.54)
-				(name "UART_RXD"
+				(name "UART_RxD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -326,14 +410,335 @@
 				(name "DVCC_OUT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+		)
+		(symbol "004-0-0013_1_2"
+			(rectangle
+				(start -12.7 7.62)
+				(end 12.7 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.17 1.9)
+					(xy 2.27 1.9)
+					(xy 2.27 -1.9)
+					(xy -2.17 -1.9)
+					(xy -2.17 1.9)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.17 -1.9)
+					(xy 2.27 1.9)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "CO2"
+				(at -0.88 0.91 0)
+				(effects
+					(font
+						(size 0.55 0.55)
+					)
+				)
+			)
+			(text "D"
+				(at 1.09 -0.85 0)
+				(effects
+					(font
+						(size 0.7 0.7)
+					)
+				)
+			)
+			(text "G+"
+				(at 0 6.5 0)
+				(effects
+					(font
+						(size 0.7 0.7)
+					)
+				)
+			)
+			(text "G0"
+				(at 0 -6.5 0)
+				(effects
+					(font
+						(size 0.7 0.7)
+					)
+				)
+			)
+			(text "Alarm_OC"
+				(at 9.5956 5.08 0)
+				(effects
+					(font
+						(size 0.66 0.66)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.2012 5.08)
+					(xy 5.9212 5.8)
+					(xy 6.6412 5.08)
+					(xy 5.9212 4.36)
+					(xy 5.2012 5.08)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.2012 4.36)
+					(xy 6.6412 4.36)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "PWM"
+				(at 11.0932 0 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "bCAL_IN"
+				(at -9.9124 -5.08 0)
+				(effects
+					(font
+						(size 0.66 0.66)
+					)
+				)
+			)
+			(text "UART_R/T"
+				(at -9.5956 5.08 0)
+				(effects
+					(font
+						(size 0.66 0.66)
+					)
+				)
+			)
+			(text "UART_TxD"
+				(at -9.5956 2.54 0)
+				(effects
+					(font
+						(size 0.66 0.66)
+					)
+				)
+			)
+			(text "UART_RxD"
+				(at -9.5956 0 0)
+				(effects
+					(font
+						(size 0.66 0.66)
+					)
+				)
+			)
+			(text "DVCC_OUT"
+				(at 9.5956 -5.08 0)
+				(effects
+					(font
+						(size 0.66 0.66)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 10.16 270)
+				(length 2.54)
+				(name "G+"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -10.16 90)
+				(length 2.54)
+				(name "G0"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin open_collector line
+				(at 15.24 5.08 180)
+				(length 2.54)
+				(name "Alarm_OC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 15.24 0 180)
+				(length 2.54)
+				(name "PWM"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -15.24 -5.08 0)
+				(length 2.54)
+				(name "bCAL_IN"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at -15.24 5.08 0)
+				(length 2.54)
+				(name "UART_R/T"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at -15.24 2.54 0)
+				(length 2.54)
+				(name "UART_TxD"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -15.24 0 0)
+				(length 2.54)
+				(name "UART_RxD"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin power_out line
+				(at 15.24 -5.08 180)
+				(length 2.54)
+				(name "DVCC_OUT"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -344,23 +749,25 @@
 	(symbol "004-0-0050"
 		(extends "004-0-0013")
 		(property "Reference" "U"
-			(at -11.43 8.89 0)
+			(at 13.969999999999999 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "004-0-0050"
-			(at 7.62 8.89 0)
+			(at 13.969999999999999 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -385,7 +792,7 @@
 				)
 			)
 		)
-		(property "Description" "S8 2%, CO2 sensor, 0.04-2% by volume, 1kHz PWM output, Modbus, THT"
+		(property "Description" "Senseair S8 2%, 0.04 to 2% by volume, NDIR CO2 sensor with Modbus UART and 1 kHz PWM, through-hole"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -407,7 +814,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Senseair*S8*"
+		(property "ki_fp_filters" "Senseair_S8_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -423,23 +830,25 @@
 	(symbol "004-0-0053"
 		(extends "004-0-0013")
 		(property "Reference" "U"
-			(at -11.43 8.89 0)
+			(at 13.969999999999999 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "004-0-0053"
-			(at 7.62 8.89 0)
+			(at 13.969999999999999 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -464,7 +873,7 @@
 				)
 			)
 		)
-		(property "Description" "S8 LP, CO2 sensor, 400-2000 PPM, 1kHz PWM output, Modbus, THT"
+		(property "Description" "Senseair S8 LP, 400 to 10000 ppm, NDIR CO2 sensor with Modbus UART and 1 kHz PWM, through-hole"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -486,7 +895,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Senseair*S8*"
+		(property "ki_fp_filters" "Senseair_S8_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -502,23 +911,25 @@
 	(symbol "004-0-0071"
 		(extends "004-0-0013")
 		(property "Reference" "U"
-			(at -11.43 8.89 0)
+			(at 13.969999999999999 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "004-0-0071"
-			(at 7.62 8.89 0)
+			(at 13.969999999999999 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -543,7 +954,7 @@
 				)
 			)
 		)
-		(property "Description" "S8 5%, CO2 sensor, 0.04-5% by volume, 1kHz PWM output, Modbus, THT"
+		(property "Description" "Senseair S8 5%, 0.04 to 5% by volume, NDIR CO2 sensor with Modbus UART and 1 kHz PWM, through-hole"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -565,7 +976,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Senseair*S8*"
+		(property "ki_fp_filters" "Senseair_S8_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -581,23 +992,25 @@
 	(symbol "004-0-0075"
 		(extends "004-0-0013")
 		(property "Reference" "U"
-			(at -11.43 8.89 0)
+			(at 13.969999999999999 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "004-0-0075"
-			(at 7.62 8.89 0)
+			(at 13.969999999999999 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -622,7 +1035,7 @@
 				)
 			)
 		)
-		(property "Description" "S8 Commercial, CO2 sensor, 400-2000 PPM, 1kHz PWM output, Modbus, THT"
+		(property "Description" "Senseair S8 Commercial, 400 to 2000 ppm, NDIR CO2 sensor with Modbus UART and 1 kHz PWM, through-hole"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -644,7 +1057,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Senseair*S8*"
+		(property "ki_fp_filters" "Senseair_S8_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -658,29 +1071,33 @@
 		(embedded_fonts no)
 	)
 	(symbol "3SP-H2S-50_110-304"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at 6.35 6.35 0)
+			(at 8.89 8.255 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "3SP-H2S-50_110-304"
-			(at 0 -6.35 0)
+			(at 8.89 5.715 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Sensor:SPEC_110-xxx_SMD-10Pin_20x20mm_P4.0mm"
@@ -694,7 +1111,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.spec-sensors.com/wp-content/uploads/2016/10/3SP_H2S_50-C-Package-110-304.pdf"
+		(property "Datasheet" "https://www.interlinkelectronics.com/downloads/subsidiary-docs/spec-sensors/Hydrogen-Sulfide-Sensor-110303_110304_110306_1.pdf"
 			(at 0 -11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -705,7 +1122,7 @@
 				)
 			)
 		)
-		(property "Description" "SPEC Sensors electrochemical H2S gas sensor"
+		(property "Description" "Electrochemical hydrogen sulfide sensor, 0 to 50 ppm H2S, 10-pad thin castellated package"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -727,7 +1144,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SPEC*110*10Pin*"
+		(property "ki_fp_filters" "SPEC_110?xxx_SMD-10Pin_20x20mm_P4.0mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -738,7 +1155,7 @@
 				)
 			)
 		)
-		(symbol "3SP-H2S-50_110-304_0_1"
+		(symbol "3SP-H2S-50_110-304_1_1"
 			(rectangle
 				(start -7.62 4.445)
 				(end 7.62 -4.445)
@@ -750,22 +1167,166 @@
 					(type background)
 				)
 			)
-		)
-		(symbol "3SP-H2S-50_110-304_1_1"
-			(pin output line
+			(text "H2S"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 0.98 0.98)
+					)
+				)
+			)
+			(text "WE"
+				(at 6.3588 0 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "RE"
+				(at -6.3588 -2.54 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "CE"
+				(at -6.3588 2.54 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(pin passive line
 				(at 10.16 0 180)
 				(length 2.54)
-				(name "Working"
+				(name "WE"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -3.81 -1.27 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -3.81 0 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -3.81 1.27 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 3.81 1.27 180)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 3.81 0 180)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 3.81 -1.27 180)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -773,54 +1334,323 @@
 			(pin passive line
 				(at -10.16 -2.54 0)
 				(length 2.54)
-				(name "Reference"
+				(name "RE"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
 			)
-			(pin input line
+			(pin passive line
 				(at -10.16 2.54 0)
 				(length 2.54)
-				(name "Counter"
+				(name "CE"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
 			)
-			(pin output line
+			(pin passive line
 				(at 10.16 0 180)
 				(length 2.54)
 				(hide yes)
-				(name "Working"
+				(name "WE"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+		)
+		(symbol "3SP-H2S-50_110-304_1_2"
+			(rectangle
+				(start -7.62 4.445)
+				(end 7.62 -4.445)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.1 1.9)
+					(xy 2.34 1.9)
+					(xy 2.34 -1.9)
+					(xy -2.1 -1.9)
+					(xy -2.1 1.9)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.1 -1.9)
+					(xy 2.34 1.9)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "H2S"
+				(at -0.81 0.91 0)
+				(effects
+					(font
+						(size 0.55 0.55)
+					)
+				)
+			)
+			(text "I"
+				(at 1.16 -0.85 0)
+				(effects
+					(font
+						(size 0.7 0.7)
+					)
+				)
+			)
+			(text "WE"
+				(at 6.3588 0 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "RE"
+				(at -6.3588 -2.54 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "CE"
+				(at -6.3588 2.54 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 0 180)
+				(length 2.54)
+				(name "WE"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -3.81 -1.27 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -3.81 0 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -3.81 1.27 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 3.81 1.27 180)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 3.81 0 180)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 3.81 -1.27 180)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -10.16 -2.54 0)
+				(length 2.54)
+				(name "RE"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -10.16 2.54 0)
+				(length 2.54)
+				(name "CE"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 0 180)
+				(length 2.54)
+				(hide yes)
+				(name "WE"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -829,29 +1659,33 @@
 		(embedded_fonts no)
 	)
 	(symbol "CCS811"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -8.89 13.97 0)
+			(at 8.89 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "CCS811"
-			(at -6.35 11.43 0)
+			(at 8.89 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Package_LGA:AMS_LGA-10-1EP_2.7x4mm_P0.6mm"
@@ -865,7 +1699,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.sciosense.com/wp-content/uploads/documents/SC-001232-DS-3-CCS811B-Datasheet-Revision-2.pdf"
+		(property "Datasheet" "https://download.mikroe.com/documents/datasheets/CCS811.pdf"
 			(at 0 -5.08 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -876,7 +1710,7 @@
 				)
 			)
 		)
-		(property "Description" "Ultra-low power digital gas sensor for monitoring indoor air quality"
+		(property "Description" "Indoor air quality sensor with eCO2 and eTVOC estimates, I2C with clock stretching, LGA-10 with ground pad, pin 8 NC per CCS811B rev 3"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -898,7 +1732,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "AMS?LGA*EP*2.7x4mm*P0.6mm*"
+		(property "ki_fp_filters" "AMS_LGA?10-1EP_2.7x4mm_P0.6mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -909,7 +1743,7 @@
 				)
 			)
 		)
-		(symbol "CCS811_0_1"
+		(symbol "CCS811_1_1"
 			(rectangle
 				(start -7.62 10.16)
 				(end 7.62 -10.16)
@@ -921,58 +1755,144 @@
 					(type background)
 				)
 			)
-		)
-		(symbol "CCS811_1_1"
+			(text "IAQ"
+				(at 0 -2.54 0)
+				(effects
+					(font
+						(size 0.9 0.9)
+					)
+				)
+			)
+			(text "ADDR"
+				(at -5.6676 7.62 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "RESET"
+				(at -5.466 -5.08 0)
+				(effects
+					(font
+						(size 0.66 0.66)
+					)
+				)
+			)
+			(text "INT"
+				(at -6.0132 5.08 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "PWM"
+				(at 6.0132 5.08 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "Sense"
+				(at 5.466 2.54 0)
+				(effects
+					(font
+						(size 0.66 0.66)
+					)
+				)
+			)
+			(text "VDD"
+				(at 0 9.04 0)
+				(effects
+					(font
+						(size 0.7 0.7)
+					)
+				)
+			)
+			(text "WAKE"
+				(at -5.6676 -7.62 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "SDA"
+				(at -6.0132 2.54 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "SCL"
+				(at -6.0132 0 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "GND"
+				(at 0 -9.04 0)
+				(effects
+					(font
+						(size 0.7 0.7)
+					)
+				)
+			)
 			(pin input line
 				(at -10.16 7.62 0)
 				(length 2.54)
 				(name "ADDR"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -10.16 -5.08 0)
 				(length 2.54)
 				(name "~{RESET}"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
 			)
-			(pin output line
+			(pin output inverted
 				(at -10.16 5.08 0)
 				(length 2.54)
 				(name "~{INT}"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -983,32 +1903,32 @@
 				(name "PWM"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin input line
 				(at 10.16 2.54 180)
 				(length 2.54)
 				(name "Sense"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -1019,50 +1939,51 @@
 				(name "VDD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -10.16 -7.62 0)
 				(length 2.54)
 				(name "~{WAKE}"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
 			)
-			(pin input line
+			(pin no_connect line
 				(at 10.16 -2.54 180)
 				(length 2.54)
-				(name "AUX"
+				(hide yes)
+				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -1073,32 +1994,32 @@
 				(name "SDA"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
 			)
-			(pin input line
+			(pin bidirectional line
 				(at -10.16 0 0)
 				(length 2.54)
 				(name "SCL"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -1109,14 +2030,351 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "11"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+		)
+		(symbol "CCS811_1_2"
+			(rectangle
+				(start -7.62 10.16)
+				(end 7.62 -10.16)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.82 -0.65)
+					(xy 2.62 -0.65)
+					(xy 2.62 -4.45)
+					(xy -1.82 -4.45)
+					(xy -1.82 -0.65)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.82 -4.45)
+					(xy 2.62 -0.65)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "GAS"
+				(at -0.53 -1.64 0)
+				(effects
+					(font
+						(size 0.55 0.55)
+					)
+				)
+			)
+			(text "D"
+				(at 1.44 -3.4 0)
+				(effects
+					(font
+						(size 0.7 0.7)
+					)
+				)
+			)
+			(text "ADDR"
+				(at -5.6676 7.62 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "RESET"
+				(at -5.466 -5.08 0)
+				(effects
+					(font
+						(size 0.66 0.66)
+					)
+				)
+			)
+			(text "INT"
+				(at -6.0132 5.08 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "PWM"
+				(at 6.0132 5.08 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "Sense"
+				(at 5.466 2.54 0)
+				(effects
+					(font
+						(size 0.66 0.66)
+					)
+				)
+			)
+			(text "VDD"
+				(at 0 9.04 0)
+				(effects
+					(font
+						(size 0.7 0.7)
+					)
+				)
+			)
+			(text "WAKE"
+				(at -5.6676 -7.62 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "SDA"
+				(at -6.0132 2.54 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "SCL"
+				(at -6.0132 0 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "GND"
+				(at 0 -9.04 0)
+				(effects
+					(font
+						(size 0.7 0.7)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 7.62 0)
+				(length 2.54)
+				(name "ADDR"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -10.16 -5.08 0)
+				(length 2.54)
+				(name "~{RESET}"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin output inverted
+				(at -10.16 5.08 0)
+				(length 2.54)
+				(name "~{INT}"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 10.16 5.08 180)
+				(length 2.54)
+				(name "PWM"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 10.16 2.54 180)
+				(length 2.54)
+				(name "Sense"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 12.7 270)
+				(length 2.54)
+				(name "VDD"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -10.16 -7.62 0)
+				(length 2.54)
+				(name "~{WAKE}"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 10.16 -2.54 180)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -10.16 2.54 0)
+				(length 2.54)
+				(name "SDA"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -10.16 0 0)
+				(length 2.54)
+				(name "SCL"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -12.7 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -1125,29 +2383,33 @@
 		(embedded_fonts no)
 	)
 	(symbol "GM-402B"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at 0 8.89 0)
+			(at 7.62 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "GM-402B"
-			(at 0 6.35 0)
+			(at 7.62 6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Sensor:Winson_GM-402B_5x5mm_P1.27mm"
@@ -1161,7 +2423,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.winsen-sensor.com/d/files/me2/mems--gm-402b--manual-v1_1.pdf"
+		(property "Datasheet" "https://www.cnwinsen.com/wp-content/uploads/2021/08/MEMS-GM-402B-Manual-V1.2.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1172,7 +2434,7 @@
 				)
 			)
 		)
-		(property "Description" "MEMS Combustible Gas Sensor"
+		(property "Description" "Winsen MEMS combustible gas sensor with independent heater and sensing resistor, 5 x 5 mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1194,7 +2456,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Winson?GM?402B*"
+		(property "ki_fp_filters" "Winson_GM?402B_5x5mm_P1.27mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1205,7 +2467,7 @@
 				)
 			)
 		)
-		(symbol "GM-402B_0_1"
+		(symbol "GM-402B_1_1"
 			(rectangle
 				(start -5.08 5.08)
 				(end 5.08 -5.08)
@@ -1217,33 +2479,52 @@
 					(type background)
 				)
 			)
-			(rectangle
-				(start 7.62 0.254)
-				(end 7.62 0.254)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
+			(text "Rh1"
+				(at 3.6316 -2.54 0)
+				(effects
+					(font
+						(size 0.61 0.61)
+					)
 				)
 			)
-		)
-		(symbol "GM-402B_1_1"
+			(text "Rh2"
+				(at -3.6316 -2.54 0)
+				(effects
+					(font
+						(size 0.61 0.61)
+					)
+				)
+			)
+			(text "Rs1"
+				(at 3.6316 2.54 0)
+				(effects
+					(font
+						(size 0.61 0.61)
+					)
+				)
+			)
+			(text "Rs2"
+				(at -3.6316 2.54 0)
+				(effects
+					(font
+						(size 0.61 0.61)
+					)
+				)
+			)
 			(pin passive line
 				(at 7.62 -2.54 180)
 				(length 2.54)
 				(name "Rh1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -1255,14 +2536,14 @@
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -1273,14 +2554,14 @@
 				(name "Rh2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -1292,14 +2573,14 @@
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -1310,14 +2591,14 @@
 				(name "Rs1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -1329,14 +2610,14 @@
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -1347,14 +2628,14 @@
 				(name "Rs2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -1366,14 +2647,313 @@
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+		)
+		(symbol "GM-402B_1_2"
+			(rectangle
+				(start -5.08 5.08)
+				(end 5.08 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.12 -3.09)
+					(xy 1.12 -3.09)
+					(xy 1.12 -1.99)
+					(xy -1.12 -1.99)
+					(xy -1.12 -3.09)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.12 -2.54)
+					(xy -1.76 -2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.12 -2.54)
+					(xy 1.76 -2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.12 1.99)
+					(xy 1.12 1.99)
+					(xy 1.12 3.09)
+					(xy -1.12 3.09)
+					(xy -1.12 1.99)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.12 2.54)
+					(xy -1.76 2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.12 2.54)
+					(xy 1.76 2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.8 1.61)
+					(xy 0.8 3.47)
+					(xy 0.29 3.47)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "GAS"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 0.7 0.7)
+					)
+				)
+			)
+			(text "Rh1"
+				(at 3.6316 -2.54 0)
+				(effects
+					(font
+						(size 0.61 0.61)
+					)
+				)
+			)
+			(text "Rh2"
+				(at -3.6316 -2.54 0)
+				(effects
+					(font
+						(size 0.61 0.61)
+					)
+				)
+			)
+			(text "Rs1"
+				(at 3.6316 2.54 0)
+				(effects
+					(font
+						(size 0.61 0.61)
+					)
+				)
+			)
+			(text "Rs2"
+				(at -3.6316 2.54 0)
+				(effects
+					(font
+						(size 0.61 0.61)
+					)
+				)
+			)
+			(pin passive line
+				(at 7.62 -2.54 180)
+				(length 2.54)
+				(name "Rh1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 0 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -7.62 -2.54 0)
+				(length 2.54)
+				(name "Rh2"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 0 -5.08 90)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 7.62 2.54 180)
+				(length 2.54)
+				(name "Rs1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 5.08 0 180)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -7.62 2.54 0)
+				(length 2.54)
+				(name "Rs2"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 0 5.08 270)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -1382,29 +2962,33 @@
 		(embedded_fonts no)
 	)
 	(symbol "LuminOX_LOX-O2"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at 2.54 6.35 0)
+			(at 7.62 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "LuminOX_LOX-O2"
-			(at 10.16 -6.35 0)
+			(at 7.62 6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Sensor:LuminOX_LOX-O2"
@@ -1418,7 +3002,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://sstsensing.com/wp-content/uploads/2021/08/DS0030rev15_LuminOx.pdf"
+		(property "Datasheet" "https://sstsensing.com/wp-content/uploads/2025/05/DS0030REV17_LuminOx-LOX-02.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1429,7 +3013,7 @@
 				)
 			)
 		)
-		(property "Description" "SST LuminOX Luminescence-based O2 sensor"
+		(property "Description" "LuminOx LOX-02 optical oxygen, temperature and barometric pressure sensor, 5 V supply, 3.3 V UART"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1451,7 +3035,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "LuminOX?LOX?O2*"
+		(property "ki_fp_filters" "LuminOX_LOX?O2"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1462,18 +3046,7 @@
 				)
 			)
 		)
-		(symbol "LuminOX_LOX-O2_0_1"
-			(rectangle
-				(start -24.13 12.7)
-				(end -24.13 12.7)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
+		(symbol "LuminOX_LOX-O2_1_1"
 			(rectangle
 				(start -5.08 5.08)
 				(end 5.08 -5.08)
@@ -1485,22 +3058,60 @@
 					(type background)
 				)
 			)
-		)
-		(symbol "LuminOX_LOX-O2_1_1"
+			(text "O2"
+				(at 1.44 0 0)
+				(effects
+					(font
+						(size 1.01 1.01)
+					)
+				)
+			)
+			(text "Vs"
+				(at 0 3.96 0)
+				(effects
+					(font
+						(size 0.7 0.7)
+					)
+				)
+			)
+			(text "GND"
+				(at 0 -3.96 0)
+				(effects
+					(font
+						(size 0.7 0.7)
+					)
+				)
+			)
+			(text "TXD"
+				(at -3.4732 2.54 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "RXD"
+				(at -3.4732 0 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
 			(pin power_in line
 				(at 0 7.62 270)
 				(length 2.54)
 				(name "Vs"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -1511,14 +3122,14 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -1529,14 +3140,14 @@
 				(name "TXD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -1547,14 +3158,176 @@
 				(name "RXD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+		)
+		(symbol "LuminOX_LOX-O2_1_2"
+			(rectangle
+				(start -5.08 5.08)
+				(end 5.08 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.69 1.9)
+					(xy 3.75 1.9)
+					(xy 3.75 -1.9)
+					(xy -0.69 -1.9)
+					(xy -0.69 1.9)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.69 -1.9)
+					(xy 3.75 1.9)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "O2"
+				(at 0.6 0.91 0)
+				(effects
+					(font
+						(size 0.55 0.55)
+					)
+				)
+			)
+			(text "D"
+				(at 2.57 -0.85 0)
+				(effects
+					(font
+						(size 0.7 0.7)
+					)
+				)
+			)
+			(text "Vs"
+				(at 0 3.96 0)
+				(effects
+					(font
+						(size 0.7 0.7)
+					)
+				)
+			)
+			(text "GND"
+				(at 0 -3.96 0)
+				(effects
+					(font
+						(size 0.7 0.7)
+					)
+				)
+			)
+			(text "TXD"
+				(at -3.4732 2.54 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "RXD"
+				(at -3.4732 0 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 7.62 270)
+				(length 2.54)
+				(name "Vs"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -7.62 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at -7.62 2.54 0)
+				(length 2.54)
+				(name "TXD"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 0 0)
+				(length 2.54)
+				(name "RXD"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -1563,29 +3336,33 @@
 		(embedded_fonts no)
 	)
 	(symbol "MQ-6"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -6.35 8.89 0)
+			(at 8.89 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "MQ-6"
-			(at 3.81 8.89 0)
+			(at 8.89 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Sensor:MQ-6"
@@ -1610,7 +3387,7 @@
 				)
 			)
 		)
-		(property "Description" "Semiconductor Sensor for Flammable Gas"
+		(property "Description" "Heated resistive sensor for LPG and flammable gases, AC or DC heater on 2 and 5, through-hole"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1632,7 +3409,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*MQ*6*"
+		(property "ki_fp_filters" "MQ?6"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1643,7 +3420,7 @@
 				)
 			)
 		)
-		(symbol "MQ-6_0_1"
+		(symbol "MQ-6_1_1"
 			(rectangle
 				(start -7.62 7.62)
 				(end 7.62 -7.62)
@@ -1655,94 +3432,97 @@
 					(type background)
 				)
 			)
-		)
-		(symbol "MQ-6_1_1"
+			(text "LPG"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.06 1.06)
+					)
+				)
+			)
+			(text "B"
+				(at 6.7044 2.54 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "H"
+				(at 0 6.5 0)
+				(effects
+					(font
+						(size 0.7 0.7)
+					)
+				)
+			)
+			(text "H"
+				(at 0 -6.5 0)
+				(effects
+					(font
+						(size 0.7 0.7)
+					)
+				)
+			)
+			(text "A"
+				(at -6.7044 2.54 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
 			(pin passive line
 				(at 10.16 2.54 180)
 				(length 2.54)
-				(name "B1"
+				(name "B"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 0 10.16 270)
 				(length 2.54)
-				(name "VH+"
+				(name "H"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
 			)
 			(pin passive line
-				(at 10.16 -2.54 180)
+				(at 10.16 2.54 180)
 				(length 2.54)
-				(name "B2"
+				(hide yes)
+				(name "B"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at -10.16 -2.54 0)
-				(length 2.54)
-				(name "A2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "4"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin power_in line
-				(at 0 -10.16 90)
-				(length 2.54)
-				(name "VH-"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "5"
-					(effects
-						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -1750,17 +3530,315 @@
 			(pin passive line
 				(at -10.16 2.54 0)
 				(length 2.54)
-				(name "A1"
+				(hide yes)
+				(name "A"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -10.16 90)
+				(length 2.54)
+				(name "H"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -10.16 2.54 0)
+				(length 2.54)
+				(name "A"
+					(effects
+						(font
+							(size 0 0)
 						)
 					)
 				)
 				(number "6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+		)
+		(symbol "MQ-6_1_2"
+			(rectangle
+				(start -7.62 7.62)
+				(end 7.62 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.7 1.99)
+					(xy 1.7 1.99)
+					(xy 1.7 3.09)
+					(xy -1.7 3.09)
+					(xy -1.7 1.99)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -4.5 2.54)
+					(xy -1.7 2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.5 2.54)
+					(xy 1.7 2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.88 1.51)
+					(xy 0.88 3.57)
+					(xy 0.36 3.57)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "LPG"
+				(at 0 0.1 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -1.03)
+					(xy 0 -1.78)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.55 -1.78)
+					(xy 0.55 -1.78)
+					(xy 0.55 -4.18)
+					(xy -0.55 -4.18)
+					(xy -0.55 -1.78)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -4.18)
+					(xy 0 -5.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "B"
+				(at 6.7044 2.54 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "H"
+				(at 0 6.5 0)
+				(effects
+					(font
+						(size 0.7 0.7)
+					)
+				)
+			)
+			(text "H"
+				(at 0 -6.5 0)
+				(effects
+					(font
+						(size 0.7 0.7)
+					)
+				)
+			)
+			(text "A"
+				(at -6.7044 2.54 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 2.54 180)
+				(length 2.54)
+				(name "B"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 10.16 270)
+				(length 2.54)
+				(name "H"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 2.54 180)
+				(length 2.54)
+				(hide yes)
+				(name "B"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -10.16 2.54 0)
+				(length 2.54)
+				(hide yes)
+				(name "A"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -10.16 90)
+				(length 2.54)
+				(name "H"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -10.16 2.54 0)
+				(length 2.54)
+				(name "A"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -1769,29 +3847,33 @@
 		(embedded_fonts no)
 	)
 	(symbol "MiCS-5524"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -5.08 6.35 0)
+			(at 7.62 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "MiCS-5524"
-			(at 0 -6.35 0)
+			(at 7.62 6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Sensor:Sensortech_MiCS_5x7mm_P1.25mm"
@@ -1816,7 +3898,7 @@
 				)
 			)
 		)
-		(property "Description" "Compact MOS CO sensor"
+		(property "Description" "Resistive MEMS gas sensor for CO and combustible gases, separate heater, 5 x 7 mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1838,7 +3920,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Sensortech?MiCS?5x7mm*P1.25mm*"
+		(property "ki_fp_filters" "Sensortech_MiCS_5x7mm_P1.25mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1849,7 +3931,7 @@
 				)
 			)
 		)
-		(symbol "MiCS-5524_0_1"
+		(symbol "MiCS-5524_1_1"
 			(rectangle
 				(start -5.08 5.08)
 				(end 5.08 -5.08)
@@ -1861,8 +3943,38 @@
 					(type background)
 				)
 			)
-		)
-		(symbol "MiCS-5524_1_1"
+			(text "Rh1"
+				(at 3.6316 -2.54 0)
+				(effects
+					(font
+						(size 0.61 0.61)
+					)
+				)
+			)
+			(text "Rs1"
+				(at 3.6316 2.54 0)
+				(effects
+					(font
+						(size 0.61 0.61)
+					)
+				)
+			)
+			(text "Rh2"
+				(at -3.6316 -2.54 0)
+				(effects
+					(font
+						(size 0.61 0.61)
+					)
+				)
+			)
+			(text "Rs2"
+				(at -3.6316 2.54 0)
+				(effects
+					(font
+						(size 0.61 0.61)
+					)
+				)
+			)
 			(pin no_connect line
 				(at 0 5.08 270)
 				(length 2.54)
@@ -1870,14 +3982,14 @@
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "A"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -1889,50 +4001,50 @@
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "B"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
 			)
-			(pin output line
+			(pin passive line
 				(at 7.62 -2.54 180)
 				(length 2.54)
 				(name "Rh1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "C"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
 			)
-			(pin output line
+			(pin passive line
 				(at 7.62 2.54 180)
 				(length 2.54)
 				(name "Rs1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "D"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -1944,50 +4056,50 @@
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "E"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
 			)
-			(pin input line
+			(pin passive line
 				(at -7.62 -2.54 0)
 				(length 2.54)
 				(name "Rh2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "F"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
 			)
-			(pin input line
+			(pin passive line
 				(at -7.62 2.54 0)
 				(length 2.54)
 				(name "Rs2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "G"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -1999,14 +4111,14 @@
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "H"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -2018,14 +4130,14 @@
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "J"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -2037,14 +4149,351 @@
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "K"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+		)
+		(symbol "MiCS-5524_1_2"
+			(rectangle
+				(start -5.08 5.08)
+				(end 5.08 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.12 -3.09)
+					(xy 1.12 -3.09)
+					(xy 1.12 -1.99)
+					(xy -1.12 -1.99)
+					(xy -1.12 -3.09)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.12 -2.54)
+					(xy -1.76 -2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.12 -2.54)
+					(xy 1.76 -2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.12 1.99)
+					(xy 1.12 1.99)
+					(xy 1.12 3.09)
+					(xy -1.12 3.09)
+					(xy -1.12 1.99)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.12 2.54)
+					(xy -1.76 2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.12 2.54)
+					(xy 1.76 2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.8 1.61)
+					(xy 0.8 3.47)
+					(xy 0.29 3.47)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "CO"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 0.7 0.7)
+					)
+				)
+			)
+			(text "Rh1"
+				(at 3.6316 -2.54 0)
+				(effects
+					(font
+						(size 0.61 0.61)
+					)
+				)
+			)
+			(text "Rs1"
+				(at 3.6316 2.54 0)
+				(effects
+					(font
+						(size 0.61 0.61)
+					)
+				)
+			)
+			(text "Rh2"
+				(at -3.6316 -2.54 0)
+				(effects
+					(font
+						(size 0.61 0.61)
+					)
+				)
+			)
+			(text "Rs2"
+				(at -3.6316 2.54 0)
+				(effects
+					(font
+						(size 0.61 0.61)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 0 5.08 270)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "A"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 0 -5.08 90)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "B"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 7.62 -2.54 180)
+				(length 2.54)
+				(name "Rh1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "C"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 7.62 2.54 180)
+				(length 2.54)
+				(name "Rs1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "D"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -2.54 -5.08 90)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "E"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -7.62 -2.54 0)
+				(length 2.54)
+				(name "Rh2"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "F"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -7.62 2.54 0)
+				(length 2.54)
+				(name "Rs2"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "G"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 2.54 -5.08 90)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "H"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -2.54 5.08 270)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "J"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 2.54 5.08 270)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "K"
+					(effects
+						(font
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -2053,29 +4502,33 @@
 		(embedded_fonts no)
 	)
 	(symbol "SCD40-D-R2"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -7.62 6.35 0)
+			(at 8.89 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "SCD40-D-R2"
-			(at 6.985 6.35 0)
+			(at 8.89 6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Sensor:Sensirion_SCD4x-1EP_10.1x10.1mm_P1.25mm_EP4.8x4.8mm"
@@ -2100,7 +4553,7 @@
 				)
 			)
 		)
-		(property "Description" "Photoacoustic CO2 sensor, 40 000 ppm, I2C, 2.4-5.5 V, Base accuracy  400 - 2000 ppm"
+		(property "Description" "Photoacoustic CO2 sensor, specified accuracy from 400 to 2000 ppm, relative humidity and temperature, I2C, LGA-20 with exposed pad"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2122,7 +4575,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Sensirion*SCD4?*"
+		(property "ki_fp_filters" "Sensirion_SCD4x?1EP_10.1x10.1mm_P1.25mm_EP4.8x4.8mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2133,10 +4586,10 @@
 				)
 			)
 		)
-		(symbol "SCD40-D-R2_0_1"
+		(symbol "SCD40-D-R2_1_1"
 			(rectangle
-				(start 7.62 5.08)
-				(end -7.62 -5.08)
+				(start -7.62 5.08)
+				(end 7.62 -5.08)
 				(stroke
 					(width 0.254)
 					(type default)
@@ -2145,22 +4598,326 @@
 					(type background)
 				)
 			)
-		)
-		(symbol "SCD40-D-R2_1_1"
+			(text "CO2"
+				(at -2.4 0 0)
+				(effects
+					(font
+						(size 0.97 0.97)
+					)
+				)
+			)
+			(text "GND"
+				(at 0 -3.96 0)
+				(effects
+					(font
+						(size 0.7 0.7)
+					)
+				)
+			)
+			(text "VDD / VDDH"
+				(at 0 3.96 0)
+				(effects
+					(font
+						(size 0.7 0.7)
+					)
+				)
+			)
+			(text "SCL"
+				(at 6.0132 0 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "SDA"
+				(at 6.0132 2.54 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
 			(pin power_in line
 				(at 0 -7.62 90)
 				(length 2.54)
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -2.54 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -3.81 -2.54 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -2.54 -2.54 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -1.27 -2.54 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 0 -2.54 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 1.27 -2.54 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 2.54 -2.54 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 2.54 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -3.81 2.54 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -2.54 2.54 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -1.27 2.54 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 0 2.54 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 1.27 2.54 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "17"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 2.54 2.54 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "18"
+					(effects
+						(font
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -2171,14 +4928,14 @@
 				(name "VDD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -2189,14 +4946,14 @@
 				(name "SCL"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -2207,14 +4964,14 @@
 				(name "SDA"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -2226,14 +4983,14 @@
 				(name "VDD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "19"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -2245,14 +5002,14 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "20"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -2264,14 +5021,499 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "21"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+		)
+		(symbol "SCD40-D-R2_1_2"
+			(rectangle
+				(start -7.62 5.08)
+				(end 7.62 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -4.61 1.9)
+					(xy -0.17 1.9)
+					(xy -0.17 -1.9)
+					(xy -4.61 -1.9)
+					(xy -4.61 1.9)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -4.61 -1.9)
+					(xy -0.17 1.9)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "CO2"
+				(at -3.32 0.91 0)
+				(effects
+					(font
+						(size 0.55 0.55)
+					)
+				)
+			)
+			(text "D"
+				(at -1.35 -0.85 0)
+				(effects
+					(font
+						(size 0.7 0.7)
+					)
+				)
+			)
+			(text "GND"
+				(at 0 -3.96 0)
+				(effects
+					(font
+						(size 0.7 0.7)
+					)
+				)
+			)
+			(text "VDD / VDDH"
+				(at 0 3.96 0)
+				(effects
+					(font
+						(size 0.7 0.7)
+					)
+				)
+			)
+			(text "SCL"
+				(at 6.0132 0 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "SDA"
+				(at 6.0132 2.54 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -7.62 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -2.54 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -3.81 -2.54 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -2.54 -2.54 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -1.27 -2.54 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 0 -2.54 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 1.27 -2.54 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 2.54 -2.54 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 2.54 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -3.81 2.54 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -2.54 2.54 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -1.27 2.54 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 0 2.54 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 1.27 2.54 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "17"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 2.54 2.54 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "18"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 7.62 270)
+				(length 2.54)
+				(name "VDD"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 10.16 0 180)
+				(length 2.54)
+				(name "SCL"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 10.16 2.54 180)
+				(length 2.54)
+				(name "SDA"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 7.62 270)
+				(length 2.54)
+				(hide yes)
+				(name "VDD"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "19"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -7.62 90)
+				(length 2.54)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "20"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -7.62 90)
+				(length 2.54)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "21"
+					(effects
+						(font
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -2282,23 +5524,25 @@
 	(symbol "SCD41-D-R2"
 		(extends "SCD40-D-R2")
 		(property "Reference" "U"
-			(at -7.62 6.35 0)
+			(at 8.89 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "SCD41-D-R2"
-			(at 6.985 6.35 0)
+			(at 8.89 6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Sensor:Sensirion_SCD4x-1EP_10.1x10.1mm_P1.25mm_EP4.8x4.8mm"
@@ -2323,7 +5567,7 @@
 				)
 			)
 		)
-		(property "Description" "Photoacoustic CO2 sensor, 40 000 ppm, I2C, 2.4-5.5 V, High accuracy  400 - 5000 ppm"
+		(property "Description" "Photoacoustic CO2 sensor, specified accuracy from 400 to 5000 ppm, relative humidity and temperature, I2C, LGA-20 with exposed pad"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2345,7 +5589,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Sensirion*SCD4?*"
+		(property "ki_fp_filters" "Sensirion_SCD4x?1EP_10.1x10.1mm_P1.25mm_EP4.8x4.8mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2359,29 +5603,33 @@
 		(embedded_fonts no)
 	)
 	(symbol "TGS-5141"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at 0 8.89 0)
+			(at 7.62 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "TGS-5141"
-			(at 0 6.35 0)
+			(at 7.62 6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Sensor:TGS-5141"
@@ -2395,7 +5643,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://figarosensor.com/product/docs/tgs5141-p00_product%20infomation%28fusa%29_rev07.pdf"
+		(property "Datasheet" "https://www.figarosensor.com/product/docs/tgs5141-p00_product%20infomation%28fusa%29_rev09.pdf"
 			(at -2.54 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2406,7 +5654,7 @@
 				)
 			)
 		)
-		(property "Description" "Figaro Carbon Monoxide sensor"
+		(property "Description" "Figaro TGS5141-P00 two-electrode electrochemical carbon monoxide sensor, through-hole"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2428,7 +5676,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TGS?5141*"
+		(property "ki_fp_filters" "TGS?5141"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2439,7 +5687,7 @@
 				)
 			)
 		)
-		(symbol "TGS-5141_0_1"
+		(symbol "TGS-5141_1_1"
 			(rectangle
 				(start -5.08 5.08)
 				(end 5.08 -5.08)
@@ -2451,22 +5699,44 @@
 					(type background)
 				)
 			)
-		)
-		(symbol "TGS-5141_1_1"
+			(text "CO"
+				(at 1.18 0 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(text "WE"
+				(at -3.8188 2.54 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "CE"
+				(at -3.8188 -2.54 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
 			(pin passive line
 				(at -7.62 2.54 0)
 				(length 2.54)
-				(name "Working"
+				(name "WE"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -2474,17 +5744,127 @@
 			(pin passive line
 				(at -7.62 -2.54 0)
 				(length 2.54)
-				(name "Counter"
+				(name "CE"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+		)
+		(symbol "TGS-5141_1_2"
+			(rectangle
+				(start -5.08 5.08)
+				(end 5.08 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.17 1.9)
+					(xy 3.27 1.9)
+					(xy 3.27 -1.9)
+					(xy -1.17 -1.9)
+					(xy -1.17 1.9)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.17 -1.9)
+					(xy 3.27 1.9)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "CO"
+				(at 0.12 0.91 0)
+				(effects
+					(font
+						(size 0.55 0.55)
+					)
+				)
+			)
+			(text "I"
+				(at 2.09 -0.85 0)
+				(effects
+					(font
+						(size 0.7 0.7)
+					)
+				)
+			)
+			(text "WE"
+				(at -3.8188 2.54 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "CE"
+				(at -3.8188 -2.54 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(pin passive line
+				(at -7.62 2.54 0)
+				(length 2.54)
+				(name "WE"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -7.62 -2.54 0)
+				(length 2.54)
+				(name "CE"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.78 0.78)
 						)
 					)
 				)

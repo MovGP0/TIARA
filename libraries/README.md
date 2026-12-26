@@ -1063,3 +1063,11 @@ The revised descriptions correct the row and position wording, punctuation and s
 All three generic connector libraries now have standard and alternative drawings throughout. The 355 numeric two-row entries retain their original ordering. Odd and even pins alternate across the two sides. Top-to-bottom numbering finishes the left column before starting at the top of the right column. Counterclockwise numbering starts the right column at the bottom. For the 108 odd-pin entries, the last odd contact has no partner on the right.
 
 The count filters distinguish the number of positions per row from the total in `2Rows-…Pins` footprints. Verify physical pin order when choosing a package. `Conn_02x40_Top_Bottom_Shielded_1` has the same drawing and pin map as the unsuffixed entry. Both names remain available. Its Value now includes the suffix.
+
+### Drivers, fiber optics and gas sensors
+
+On 2026-12-26 TIARA updated 10 drivers, 2 optical modules and 15 gas sensors. Both styles use the same terminals. Before replacing a symbol in an existing schematic, check these connections.
+
+- MQ-6 now groups pads 1 and 3 together and pads 4 and 6 together. Move wires from the two lower electrode positions to the matching upper terminals. Pads 2 and 5 are the heater.
+- AFBR-2624Z exposes pin 4 for signal ground. AFBR-1624Z has no physical pin 2. CCS811 follows the CCS811B revision 3 pinout with pad 8 unused. Check the revision before replacing older parts wired to AUX.
+- DRV8860 uses a rising-edge latch and needs a pull-up on DOUT. DRV8860_PWPR and TPL9201_TSSOP have package filters but no default footprint. Check the thermal pad and mask opening against the TI package drawing before assigning a footprint.

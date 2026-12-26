@@ -1804,3 +1804,16 @@ In the G230 stack, pads 8, 26 and 55 correspond to IOVDD_0, IOVDD_3 and IOVDD_5.
 - [VREF+](https://www.st.com/resource/en/datasheet/stm32g431cb.pdf#page=22) accepts an external reference or supplies the output of the internal reference buffer. The [LQFP128 pin table](https://www.st.com/resource/en/datasheet/stm32g473cb.pdf#page=60) assigns VREF+ to both 43 and 44.
 - **Confirm PVD_IN on G431 before routing.** TIARA retains PB7 from [DS12589, page 59](https://www.st.com/resource/en/datasheet/stm32g431cb.pdf#page=59). ST's [open pin data](https://github.com/STMicroelectronics/STM32_open_pin_data/tree/45c04599e2e0a788c5ed9b6218dc5a28a36041f7/mcu) specifies PA10. Beads issue TIARA-s10v.212.125 tracks the discrepancy. [G441](https://www.st.com/resource/en/datasheet/stm32g441cb.pdf#page=57) and the other G4 families use PA10.
 - UART4 TX and RX on PC10 and PC11 are available on [G491 UFQFPN48](https://www.st.com/resource/en/datasheet/stm32g491cc.pdf#page=59) and [G4A1 UFQFPN48](https://www.st.com/resource/en/datasheet/stm32g4a1ce.pdf#page=61). Check the package before selecting these pins.
+
+### STM32H5 and U5 package choices
+
+- Select the full order code before assigning a function. The [H563](https://www.st.com/resource/en/datasheet/stm32h563vi.pdf#page=17) and [H573](https://www.st.com/resource/en/datasheet/stm32h573vi.pdf#page=17) LQFP100 and LQFP144 SMPS variants lack Ethernet. Their LDO counterparts retain it. Select SWD or JTAG functions on the GPIO pins for debugging.
+- The [H503 WLCSP25](https://www.st.com/resource/en/datasheet/stm32h503eb.pdf#page=48) combines VDD, VDDA and VREF+ at D4. C3 carries the corresponding grounds and VREF−. The UFQFPN32 uses exposed pad 33 for ground and VREF−.
+- On the UFBGA144 versions of [U5F9](https://www.st.com/resource/en/datasheet/stm32u5f9zj.pdf#page=98) and [U5G9](https://www.st.com/resource/en/datasheet/stm32u5g9zj.pdf#page=102), check the regulator connections to VDD11 at D4 and J9 when updating a schematic. Older symbols omitted these pads.
+- U5F parts lack [FDCAN](https://www.st.com/resource/en/datasheet/stm32u5f9zj.pdf#page=351). Use SDMMC2 on the U5F9 and U5G9 LQFP100 SMPS parts. For U599 and U5A9 in WLCSP208, select PC9 at D9 for the DAC trigger on EXTI line 9. TIARA omits the disputed PC5 route on P19.
+
+### STM32L4 regulator and serial pins
+
+- The P option can change the ball map. Recheck all connections to [STM32L452REYxP](https://www.st.com/resource/en/datasheet/stm32l452re.pdf#page=60) when updating from an older library. VDD12 is on B7 and H3. The 48-pin STM32L452CETxP retains its imported symbol pending confirmation of the external supply pinout.
+- For [STM32L4P5QGIxS](https://www.st.com/resource/en/datasheet/stm32l4p5qg.pdf#page=308), S identifies the sawing option. C6 and L11 carry PG14 and PB11. The P variant uses those contacts for VDD12.
+- Select UART5 on PC12, PD2, PB4 and PB5 of [STM32L4Q5RGTx](https://www.st.com/resource/en/datasheet/stm32l4q5rg.pdf#page=126). PB4 can carry RTS or DE. The TxP variant lacks PD2.

@@ -2,6 +2,7 @@
 //! integer nanometres with Y up. Physical footprint dimensions are in mm.
 #![forbid(unsafe_code)]
 use serde::{Deserialize, Serialize};
+pub mod database;
 pub mod drawing;
 mod functions;
 pub mod mesh;

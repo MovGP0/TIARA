@@ -290,7 +290,9 @@ fn add_terminals(
     Ok(())
 }
 
-fn simulation(c: &Component) -> Option<Simulation> {
+/// Resolve the current field values, including overrides from a parts database.
+#[must_use]
+pub fn simulation(c: &Component) -> Option<Simulation> {
     let field = |modern, legacy| {
         let value = c.field(modern);
         if value.is_empty() {

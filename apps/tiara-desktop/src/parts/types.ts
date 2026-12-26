@@ -1,4 +1,4 @@
-export type Row = { id: number; record?: number | null; unavailable?: boolean; kind: "symbol" | "footprint" | "source"; library: string; name: string };
+export type Row = { id: number; record?: number | null; unavailable?: boolean; kind: "symbol" | "footprint" | "source" | "database"; library: string; name: string };
 export type Page = { rows: Row[]; total: number };
 type Field = { name: string; value: string };
 export type Point = [number, number];
@@ -12,7 +12,16 @@ export type PowerScope = "global" | "local";
 export type PackageBonds = [number, string][][];
 export type SymbolPart = { package_bonds?: PackageBonds; power?: PowerScope; bonds?: string[][]; name: string; fields: Field[]; pins: Pin[]; artwork: Artwork; body_styles: string[]; simulation: Record<string, string> | null; include_in_bom: boolean; on_board: boolean; exclude_from_sim: boolean };
 export type Footprint = { name: string; description: string; tags: string; layer: string; fields: Field[]; pads: Pad[]; models: Model[] };
+type DatabaseProfile = {
+  name: string; description: string; global_keys: boolean; timeout_seconds: number;
+  tables: {
+    prefix: string; table: string; key: string; symbol: string;
+    exclude_bom: string; exclude_board: string; exclude_sim: string;
+    fields: { field: string; column: string; display: { placed: boolean; chooser: boolean; show_name: boolean; inherit: boolean } }[];
+  }[];
+};
 type Asset =
+  | { kind: "database"; data: DatabaseProfile }
   | { kind: "unavailableFootprint"; data: { name: string; description: string; tags: string; pad_count: number; reason: string } }
   | { kind: "source"; data: [Source, string] } | { kind: "symbol"; data: SymbolPart } | { kind: "footprint"; data: Footprint };
 export type FootprintComparison = {

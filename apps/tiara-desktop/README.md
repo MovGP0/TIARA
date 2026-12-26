@@ -21,6 +21,14 @@ The named TINA examples in the walkthroughs refer to optional files from
 a user's installation. The public tests use original inputs in
 [`tests/fixtures`](../../tests/fixtures/) and run without those examples.
 
+Linux desktop builds need the unixODBC development package (`unixodbc-dev` on Ubuntu).
+Windows builds use the system ODBC driver manager and macOS builds use iODBC.
+For [KiCad database libraries](../../libraries/README.md#using-a-kicad-database-library),
+install a driver for your data source. To exercise the Windows ODBC integration test,
+set `TIARA_TEST_ODBC_TEXT=1` on a machine with the Microsoft Access Text Driver and
+run `cargo test -p tiara-desktop --features ipc-tests --lib db_library`. It reads
+a synthetic local CSV file in the temporary directory.
+
 On Windows, install the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/):
 the Rust MSVC toolchain, C++ build tools, and WebView2. Use Node 22.12 or later.
 From the repository root:

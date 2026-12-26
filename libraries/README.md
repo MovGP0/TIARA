@@ -9,6 +9,15 @@ These data files retain their upstream licences independently of the TIARA appli
 | [KiCad Libraries contributors](https://gitlab.com/kicad/libraries/kicad-symbols/-/tree/63659d9742145fe38f5a04081971d3ca3944c313) | 10.0.9 | 22,937 symbols in 223 libraries and `Simulation_SPICE.sp`, [CC BY-SA 4.0 with KiCad design exception](kicad/LICENSE.md) |
 | [CERN KiCad libraries](https://gitlab.com/ohwr/cern-kicad-libs/-/tree/4195920508ceb0670d11939a9a8e62dadd9b35bd) | 41959205 | 8,377 symbols in 29 libraries, [© 2024–2025 CERN](cern/.reuse/dep5), [CERN-OHL-P-2.0](cern/LICENSES/CERN-OHL-P-2.0.txt) |
 
+## Using a KiCad database library
+
+1. Open **Parts library** and load the symbol libraries that your database references. Their nicknames must match the database. For example, a row that uses `Device:R` needs the `Device` library. You can load footprint libraries separately for pad checks.
+2. Choose **Open library file…** and select a [KiCad database profile](https://docs.kicad.org/10.0/en/eeschema/eeschema.html#database-libraries) with the `.kicad_dbl` extension. You can also load an enabled **Database** entry from a local `sym-lib-table`. Check the part key, source symbol, field mappings and exclusions. Inspection works offline.
+3. Check the destination and credentials in the trusted source file. Choose **Connect and import…** and confirm the native prompt to read the mapped columns through an installed ODBC driver. Use a read-only account. The profile can use a DSN or an installed driver name in a connection string. A connection string takes precedence. Login details stay in the native application.
+4. Search the imported snapshot by part key or field value. A sub-library named `Resistors` with key `R47` produces `Resistors/R47`. Global keys and unnamed sub-libraries use `R47` directly. Placement preserves the base drawing and terminals with the mapped fields, footprint, SPICE assignment and exclusion flags.
+
+TIARA accepts configuration versions 0 and 1. The inspector reports KiCad's display preferences. TIARA uses its own schematic labels. The catalogue holds a session snapshot without background refresh or database writes. A missing source symbol, invalid exclusion flag or duplicate key cancels the entire import. Resolve the cause and retry. The catalogue limit is 50,000 entries including source libraries. A database import also limits row data to 32 MiB and expanded source symbols to 128 MiB.
+
 ## Changes by TIARA
 
 On 2026-12-23 TIARA packed the KiCad libraries with the upstream `tools/kicad_lib_pack.py` using the repository as input and its `sym-lib-table` for the table. TIARA made both tables portable, omitted the CERN database entry and made the CERN symbol libraries visible. The CERN symbol source comes from `SchLib`. The two trees keep separate namespaces so that identical part names can coexist.

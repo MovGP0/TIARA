@@ -45,6 +45,7 @@ mod saml;
 mod samv;
 mod sensors;
 mod silabs;
+mod stm32f2;
 mod stm32wl;
 mod switched_capacitors;
 mod temperature;
@@ -195,6 +196,9 @@ fn connected_pads(name: &str, unit: u16) -> &'static [&'static [&'static str]] {
     }
     if name.starts_with("STM32WL") && name.ends_with("Ix") {
         return &[&["B7", "D9", "E3", "G5"], &["G6", "G7", "G8", "H6"]];
+    }
+    if name.starts_with("STM32F2") {
+        return stm32f2::ground_bonds(name);
     }
     package_bonds(name, unit)
 }

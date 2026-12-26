@@ -173,13 +173,24 @@ fn compile(
     ordered: impl Iterator<Item = String>,
     names: &mut BTreeSet<String>,
 ) -> Result<Vec<String>, String> {
-    let mut expansion = Expansion::new(instance);
-    expansion.instantiate(
+    compile_with_overrides(
         selected,
-        selected.root(),
+        instance,
         ordered.collect(),
         BTreeMap::new(),
-    )?;
+        names,
+    )
+}
+
+pub(super) fn compile_with_overrides(
+    selected: &Body,
+    instance: u32,
+    ordered: Vec<String>,
+    overrides: BTreeMap<String, f64>,
+    names: &mut BTreeSet<String>,
+) -> Result<Vec<String>, String> {
+    let mut expansion = Expansion::new(instance);
+    expansion.instantiate(selected, selected.root(), ordered, overrides)?;
     expansion.finish(names)
 }
 

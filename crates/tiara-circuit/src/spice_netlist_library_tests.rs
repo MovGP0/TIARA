@@ -16,6 +16,7 @@ fn fixture(device: &str, kind: &str, map: &str, params: &str, exclude: bool) -> 
         kind: Kind::Model,
         model_pins: numbers.clone(),
         symbol: Symbol::Library {
+            subcircuit: None,
             unit: 1,
             drawing: None,
             fields: [
@@ -214,6 +215,7 @@ fn terminal_order_and_model_scope() -> Result<(), String> {
     ] {
         let physical = BTreeSet::from(["1", "2", "3", "4"]);
         let binding = Binding {
+            name: "",
             device,
             kind,
             pads: assignments(mapping, &physical)?,

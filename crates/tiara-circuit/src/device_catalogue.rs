@@ -113,6 +113,9 @@ pub enum Symbol {
         /// Version 26 files have only the automatic package layout.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         drawing: Option<Box<crate::library_symbol::Drawing>>,
+        /// Explicitly selected local definitions. Revalidated at simulation time.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        subcircuit: Option<Box<crate::spice_netlist::LocalSubcircuit>>,
         fields: Vec<(String, String)>,
         numbers: Vec<String>,
         pin_names: Vec<String>,

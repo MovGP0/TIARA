@@ -150,6 +150,7 @@ mod tests {
     fn diode() -> Symbol {
         Symbol::Library {
             unit: 1,
+            subcircuit: None,
             drawing: None,
             fields: [
                 ("Sim.Device", "D"),

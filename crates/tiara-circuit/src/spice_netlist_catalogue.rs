@@ -79,24 +79,26 @@ impl Models {
         }
     }
 
-    pub(super) fn card(
+    pub(super) fn cards(
         &mut self,
         part: &Part,
         identity: &Identity,
         nets: &[Net],
         numbers: &BTreeMap<u32, String>,
         names: &mut BTreeSet<String>,
-    ) -> Result<String, String> {
+    ) -> Result<Vec<String>, String> {
         let fail = |detail: &str| {
             format!(
                 "{} (catalogue model {}): {detail}",
                 part.label, identity.name
             )
         };
-        if matches!(
-            identity.symbol,
-            crate::device_catalogue::Symbol::Library { .. }
-        ) {
+        if let Symbol::Library { subcircuit, .. } = &identity.symbol {
+            if let Some(selected) = subcircuit {
+                return selected
+                    .cards(part, nets, numbers, names)
+                    .map_err(|why| fail(&why));
+            }
             let card =
                 super::library::card(part, nets, numbers, names).map_err(|why| fail(&why))?;
             if let Some((name, declaration)) = card.model {
@@ -111,7 +113,7 @@ impl Models {
                 }
                 self.inline.insert(key, declaration);
             }
-            return Ok(card.line);
+            return Ok(vec![card.line]);
         }
         let (library, declaration) = self.resolve(identity).map_err(|why| fail(&why))?;
         let (designator, terminals) = match (identity.kind, declaration) {
@@ -136,7 +138,11 @@ impl Models {
         self.add_library(&library, &identity.name)
             .map_err(|why| fail(&why))?;
         names.insert(key);
-        Ok(format!("{name} {} {}", nodes.join(" "), identity.name))
+        Ok(vec![format!(
+            "{name} {} {}",
+            nodes.join(" "),
+            identity.name
+        )])
     }
 
     fn resolve(&mut self, identity: &Identity) -> Result<(PathBuf, &Declaration), String> {

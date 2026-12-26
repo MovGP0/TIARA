@@ -20,6 +20,7 @@ fn loaded_track() -> Editor {
         kind: Kind::Model,
         model_pins: numbers.clone(),
         symbol: Symbol::Library {
+            subcircuit: None,
             unit: 1,
             drawing: None,
             fields: [

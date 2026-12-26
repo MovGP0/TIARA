@@ -69,6 +69,14 @@ The draft stores numeric values for that placement. It never follows `Sim.Librar
 
 The symbol’s `rs=50m` overrides the file’s `RS=20`. Its `cjo=10p` also stays in effect. SPICE file values use `M` for milli and `MEG` for mega. KiCad fields use `m` for milli and `M` for mega. TIARA rejects conflicting model families, unsupported levels, ambiguous names, includes and control statements.
 
+### Bind a local subcircuit
+
+For a `SUBCKT` symbol, **Check SPICE subcircuit…** compares terminals without changing the placement. To simulate it, choose **Bind local model…** and review **Subcircuit definitions saved in the draft**. TIARA copies the chosen declaration and its local dependencies into that placement. It checks the stored definitions again before generating the circuit.
+
+Map every physical pad, including hidden supplies, to a named terminal in `Sim.Pins`. Numeric `Sim.Params` override matching defaults. Each placement gets independent internal nodes and element names. Optional terminals must have a resolvable default. Explicit overrides of optional terminals are unsupported.
+
+This path accepts self-contained subcircuits supported by TIARA’s macro compiler, including passive networks and calls to other supported local subcircuits. It rejects includes, control statements, unknown parameters, recursive calls and unsupported elements or expressions.
+
 ## Changes by TIARA
 
 On 2026-12-23 TIARA packed the KiCad libraries with the upstream `tools/kicad_lib_pack.py` using the repository as input and its `sym-lib-table` for the table. TIARA made both tables portable, omitted the CERN database entry and made the CERN symbol libraries visible. The CERN symbol source comes from `SchLib`. The two trees keep separate namespaces so that identical part names can coexist.

@@ -1066,9 +1066,13 @@ test("KiCad polarity and clock marks survive preview and placement", async ({pag
   }
 });
 
-test("a local model is optional and belongs only to the chosen placement", async ({page}) =>
+for (const device of ["D","SUBCKT"])
 {
-  await mockTauri(page, ({empty,analysis}) =>
+test(`a local ${device} model is optional and belongs only to the chosen placement`, async ({page}) =>
+{
+  const model = device === "D" ? {name:"Example",family:"D",values:{CJO:25e-12}}
+    : {name:"Example",definition:".subckt Example K A\nR1 K A 1k\n.ends"};
+  await mockTauri(page, ({empty,analysis,device,model}) =>
   {
     let calls = 0;
     const pins = ["K","A"].map((name,i) => ({
@@ -1084,17 +1088,17 @@ test("a local model is optional and belongs only to the chosen placement", async
       if (command === "library_part") {
         const artwork = { show_names:true, show_numbers:true, name_offset_nm:200000, graphics:[] };
         return {asset:{kind:"symbol",data:{name:"Diode",artwork,body_styles:["Standard"],fields:[],pins,
-          simulation:{device:"D",pins:"1=K 2=A",library:"unavailable.lib"}}},footprint_id:null,links:[]};
+          simulation:{device,pins:"1=K 2=A",library:"unavailable.lib"}}},footprint_id:null,links:[]};
       }
       if (command === "select_part_model") {
         if (args.name!=="Example" || args.unit!==1 || args.style!==1 || args.id!==4) { throw new Error("Wrong selection"); }
         if (++calls===1) { return null; }
-        return {name:"Example",family:"D",values:{CJO:25e-12}};
+        return model;
       }
       if (command === "place_library_part") { Object.assign(window,{placement:args}); }
       return structuredClone(empty);
     }}});
-  },{empty:emptySnapshot,analysis:emptyAnalysis});
+  },{empty:emptySnapshot,analysis:emptyAnalysis,device,model});
   await page.goto("/");
   await page.getByRole("button",{name:"Parts library",exact:true}).click();
   const dialog = page.getByRole("dialog",{name:"Parts library"});
@@ -1106,7 +1110,11 @@ test("a local model is optional and belongs only to the chosen placement", async
   await bind.click();
   await expect(name).toHaveValue("Example");
   await bind.click();
-  await expect(dialog.getByText("Selected model · Example (D)")).toBeVisible();
+  await expect(dialog.getByText(`Selected model · Example (${device})`)).toBeVisible();
+  if (device === "SUBCKT") {
+    await dialog.getByText("Subcircuit definitions saved in the draft").click();
+    await expect(dialog.locator("pre")).toContainText("R1 K A 1k");
+  }
   await dialog.getByText("Remove model").click();
   await bind.click();
   await part.click();
@@ -1116,9 +1124,10 @@ test("a local model is optional and belongs only to the chosen placement", async
   await dialog.getByText("Place on draft").click();
   await page.locator(".schematic").click({position:{x:150,y:160}});
   await expect.poll(() => page.evaluate(() => Reflect.get(window,"placement"))).toMatchObject({
-    id:4,model:{name:"Example",family:"D",values:{CJO:25e-12}},
+    id:4,model,
   });
 });
+}
 
 test("database profile inspection stays offline and confirmation can be cancelled", async ({ page }) =>
 {

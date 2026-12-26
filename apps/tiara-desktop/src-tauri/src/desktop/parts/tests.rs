@@ -20,6 +20,7 @@ mod power;
 mod semiconductor;
 mod simulation_binding;
 mod stacks;
+mod subcircuit;
 mod suppressors;
 mod visible;
 mod wiring;

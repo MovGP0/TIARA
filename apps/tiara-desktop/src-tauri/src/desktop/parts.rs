@@ -10,8 +10,15 @@ use std::{
     path::{Path, PathBuf},
     sync::Mutex,
 };
-use tiara_circuit::spice_netlist::LocalModel;
+use tiara_circuit::spice_netlist::{LocalModel, LocalSubcircuit};
 use tiara_parts::{Component, Footprint, LibrarySource};
+
+#[derive(serde::Serialize, serde::Deserialize)]
+#[serde(untagged)]
+pub enum Selection {
+    Device(LocalModel),
+    Subcircuit(LocalSubcircuit),
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -556,6 +563,20 @@ fn placement_bonds(bonds: &[Vec<String>], pins: &[String]) -> Vec<Vec<String>> {
         .collect()
 }
 
+fn apply_pin_functions(
+    terminals: &mut [tiara_parts::Terminal],
+    functions: &[(String, u16)],
+) -> Result<(), String> {
+    let mut assigned = BTreeSet::new();
+    for (number, choice) in functions {
+        if !assigned.insert(number) {
+            return Err("Duplicate pin function assignment.".into());
+        }
+        tiara_parts::select_function(terminals, number, *choice)?;
+    }
+    Ok(())
+}
+
 fn configured_placement(
     item: &Item,
     unit: u16,
@@ -608,13 +629,7 @@ fn configured_placement(
         return Err("Each physical pin needs a distinct number.".into());
     }
     let grid_nm = placement_grid_nm(&terminals)?;
-    let mut assigned = BTreeSet::new();
-    for (number, choice) in functions {
-        if !assigned.insert(number) {
-            return Err("Duplicate pin function assignment.".into());
-        }
-        tiara_parts::select_function(&mut terminals, number, *choice)?;
-    }
+    apply_pin_functions(&mut terminals, functions)?;
     let all = terminals.iter().chain(&supplies);
     let pins: Vec<_> = all.clone().map(|p| p.number.clone()).collect();
     let pin_names = all.map(|p| p.name.clone()).collect();
@@ -648,6 +663,7 @@ fn configured_placement(
         kind: DeviceKind::Model,
         symbol: Symbol::Library {
             unit,
+            subcircuit: None,
             drawing,
             numbers: pins.clone(),
             pin_names,
@@ -703,7 +719,7 @@ pub fn place_library_part(
     style: Option<u16>,
     functions: Option<Vec<(String, u16)>>,
     package: Option<PackageTarget>,
-    model: Option<LocalModel>,
+    model: Option<Selection>,
     at: tiara_circuit::schematic_document::Point,
 ) -> Result<super::Snapshot, String> {
     let mut entry = configured_placement(
@@ -713,7 +729,10 @@ pub fn place_library_part(
         functions.as_deref().unwrap_or_default(),
     )?;
     if let Some(choice) = model {
-        choice.bind(&mut entry.symbol)?;
+        match choice {
+            Selection::Device(model) => model.bind(&mut entry.symbol)?,
+            Selection::Subcircuit(model) => model.bind(&mut entry.symbol)?,
+        }
     }
     super::with_snapshot(&state, |editor| {
         if let Some(target) = package {
@@ -752,13 +771,25 @@ pub async fn select_part_model(
     unit: u16,
     style: u16,
     name: String,
-) -> Result<Option<LocalModel>, String> {
+) -> Result<Option<Selection>, String> {
     let entry = configured_placement(store.get()?.item(id)?, unit, style, &[])?;
-    let Some(bytes) = pick_spice_file("Bind a local SPICE semiconductor model").await? else {
+    let Some(bytes) = pick_spice_file("Bind a local SPICE model").await? else {
         return Ok(None);
     };
     tauri::async_runtime::spawn_blocking(move || {
-        LocalModel::select(&entry.symbol, &bytes, &name).map(Some)
+        if let tiara_circuit::device_catalogue::Symbol::Library { fields, .. } = &entry.symbol
+            && fields
+                .iter()
+                .any(|(key, value)| key == "Sim.Device" && value.trim() == "SUBCKT")
+        {
+            LocalSubcircuit::select(&entry.symbol, &bytes, &name)
+                .map(Selection::Subcircuit)
+                .map(Some)
+        } else {
+            LocalModel::select(&entry.symbol, &bytes, &name)
+                .map(Selection::Device)
+                .map(Some)
+        }
     })
     .await
     .map_err(|why| why.to_string())?

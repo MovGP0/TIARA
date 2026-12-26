@@ -287,7 +287,7 @@ export function PartsLibrary({ draft, parts, onClose, onPlace }: {
   const symbol = selected?.detail.asset.kind === "symbol" ? selected.detail.asset.data : undefined;
   const sim = symbol?.simulation;
   const canBind = draft && !symbol?.exclude_from_sim && sim?.pins &&
-    ["D","NPN","PNP","NJFET","PJFET","NMOS","PMOS"].includes(sim.device) && sim.kind !== "VDMOS";
+    ["D","NPN","PNP","NJFET","PJFET","NMOS","PMOS","SUBCKT"].includes(sim.device) && sim.kind !== "VDMOS";
   const groups = symbol?.package_bonds;
   const linked = groups?.some(group => group.some(([owner]) => owner === unit));
   const options = linked && symbol && groups ? packages(parts, selected?.detail.library, symbol.name, groups) : undefined;
@@ -317,6 +317,7 @@ export function PartsLibrary({ draft, parts, onClose, onPlace }: {
       : stackError ? stackError
       : supported && stacks && stacks.size < pins.length ? `${pins.length} physical pins share ${stacks.size} connection ${stacks.size === 1 ? "point" : "points"}. A wire connects every pad in its stack.`
       : supported && symbol.exclude_from_sim ? "This part is excluded from simulation."
+      : supported && model ? `Simulation will use ${model.name} from this draft. No file is needed after placement.`
       : supported && symbol.simulation ? "Simulation checks the assigned device, pin map and parameters. External model files stay closed."
       : supported ? "Placement keeps this body and its pin positions. Simulation requires an explicit SPICE assignment."
       : "Placement needs 1–512 uniquely numbered pins and a visible lead at each connection."}</p>}
@@ -343,24 +344,30 @@ export function PartsLibrary({ draft, parts, onClose, onPlace }: {
         {selected && supported && canBind && <div className="parts-link">
           {model ? <>
             <div className="parts-actions">
-              <strong>Selected model · {model.name} ({model.family})</strong>
+              <strong>Selected model · {model.name} ({"family" in model ? model.family : "SUBCKT"})</strong>
               <button type="button" onClick={() => setModel(undefined)}>Remove model</button>
             </div>
-            <p>The draft will store the model values. Symbol parameters take precedence.</p>
-            <details><summary>File parameters ({Object.keys(model.values).length})</summary>
-              <Values entries={Object.entries(model.values).map(([name,value]) => [name, String(value)])} />
-            </details>
+            {"definition" in model ? <details>
+              <summary>Subcircuit definitions saved in the draft</summary>
+              <pre className="parts-definition">{model.definition}</pre>
+            </details> : <>
+              <p>The draft will store the model values. Symbol parameters take precedence.</p>
+              <details><summary>File parameters ({Object.keys(model.values).length})</summary>
+                <Values entries={Object.entries(model.values).map(([name,value]) => [name, String(value)])} />
+              </details>
+            </>}
           </> : <>
             <div className="parts-actions">
-              <input aria-label="SPICE model name" readOnly={!!sim.model} maxLength={256} placeholder="Model name for multi-model files"
+              <input aria-label="SPICE model name" readOnly={!!sim.model} maxLength={256} placeholder={sim.device === "SUBCKT" ? "Subcircuit name" : "Model name for multi-model files"}
                 value={modelName} onChange={e => setModelName(e.target.value)}
                 onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); void selectModel(selected.id); } }} />
               <button type="button" onClick={() => void selectModel(selected.id)}>Bind local model…</button>
             </div>
-            <p>Choose a .MODEL file to copy numeric values into this placement.</p>
+            <p>{sim.device === "SUBCKT" ? "Choose a .SUBCKT file to copy the selected definition and its dependencies into this placement." : "Choose a .MODEL file to copy numeric values into this placement."}</p>
           </>}
         </div>}
-        {selected && symbol?.simulation && <button type="button" onClick={() => void checkModel(selected.id)}>Check SPICE subcircuit…</button>}
+        {selected && sim && (!canBind || sim.device === "SUBCKT") &&
+          <button type="button" onClick={() => void checkModel(selected.id)}>Check SPICE subcircuit…</button>}
         {selected && mapping && <>
           <h4>{mapping.name} · terminal order</h4>
           <Values entries={mapping.terminals.map(([terminal,pin]) => [terminal,"Pin " + pin])} />

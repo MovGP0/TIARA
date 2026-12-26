@@ -54,7 +54,7 @@ mod catalogue;
 #[path = "spice_netlist_library.rs"]
 mod library;
 pub use catalogue::CatalogueBindings;
-pub use library::LocalModel;
+pub use library::{LocalModel, LocalSubcircuit};
 #[path = "spice_netlist_registry.rs"]
 mod registry;
 #[path = "spice_netlist_resistive.rs"]
@@ -557,8 +557,8 @@ fn compile(
             continue;
         }
         if let Some(identity) = &part.catalogue {
-            match models.card(part, identity, &nets, &numbers, &mut names) {
-                Ok(card) => lines.push(card),
+            match models.cards(part, identity, &nets, &numbers, &mut names) {
+                Ok(cards) => lines.extend(cards),
                 Err(reason) => wanting.push(reason),
             }
             continue;

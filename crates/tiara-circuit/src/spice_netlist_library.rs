@@ -15,6 +15,7 @@ pub(super) fn excluded(part: &Part) -> bool {
 
 struct Binding<'a> {
     device: &'a str,
+    name: &'a str,
     kind: &'a str,
     params: &'a str,
     pads: BTreeMap<String, &'a str>,
@@ -62,9 +63,9 @@ impl<'a> Binding<'a> {
             return Err("the imported library part has no verified SPICE binding".into());
         }
         for (&key, &value) in &sim {
-            if !value.is_empty()
-                && !matches!(key, "Sim.Device" | "Sim.Type" | "Sim.Pins" | "Sim.Params")
-            {
+            let supported = matches!(key, "Sim.Device" | "Sim.Type" | "Sim.Pins" | "Sim.Params")
+                || (device == "SUBCKT" && matches!(key, "Sim.Library" | "Sim.Name"));
+            if !value.is_empty() && !supported {
                 return Err(format!("Unsupported {device} assignment with {key}"));
             }
         }
@@ -75,6 +76,7 @@ impl<'a> Binding<'a> {
         }
         Ok(Self {
             device,
+            name: field("Sim.Name"),
             kind: field("Sim.Type"),
             params: field("Sim.Params"),
             pads,
@@ -104,6 +106,9 @@ impl<'a> Binding<'a> {
 #[path = "spice_netlist_semiconductor.rs"]
 mod semiconductor;
 pub use semiconductor::LocalModel;
+#[path = "spice_netlist_local_subcircuit.rs"]
+mod subcircuit;
+pub use subcircuit::LocalSubcircuit;
 
 fn node<'a>(
     part: &Part,
@@ -287,6 +292,7 @@ fn element(part: &Part) -> Result<Element<'_>, String> {
         "C" => 'C',
         "I" => 'I',
         "V" => 'V',
+        "SUBCKT" => return Err("Bind a local SPICE subcircuit before simulation.".into()),
         _ => return semiconductor::element(&binding, params, part.id.number()),
     };
     let pads = binding.ordered(&["+", "-"])?;

@@ -1,6 +1,7 @@
 use super::super::super::configured_placement;
 mod cellular;
 mod connectors;
+mod current_amplifiers;
 mod drivers;
 mod energy;
 mod esp;
@@ -84,6 +85,9 @@ fn check_libraries<const N: usize>(
             assert_eq!(component.body_styles, ["Standard", "IEC 60617"], "{name}");
             let units = match name {
                 "SE150A4" => 7,
+                "AD8213" => 2,
+                "INA2180AxxDSG" | "INA2180AxxDGK" => 3,
+                _ if name.starts_with("INA4180") => 5,
                 "ADA4940-2" | "AD813" => 4,
                 "AD8231" | "REF200AU" => 3,
                 "ADA4938-1" | "ADA4940-1xCP" | "THS4551xRGT" | "PCA8886" => 2,
@@ -240,6 +244,7 @@ fn library_bonds(name: &str) -> &'static [&'static [&'static str]] {
         .or_else(|| energy::bonds(name))
         .or_else(|| magnetic::bonds(name))
         .or_else(|| optical::bonds(name))
+        .or_else(|| current_amplifiers::bonds(name))
         .or_else(|| motion::bonds(name))
         .or_else(|| pressure::bonds(name))
         .or_else(|| touch::bonds(name))

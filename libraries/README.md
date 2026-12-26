@@ -1305,3 +1305,15 @@ The 75 `Sensor_Optical` entries offer Standard and IEC 60617 views. Both use inw
 - For [Lepton](https://groupgets-files.s3.amazonaws.com/lepton/Lepton%20Engineering%20Datasheet%20Rev%20400%20%28500-0659-00-09%29.pdf#page=71), leave 17 open during normal operation and remove any data or clock connections on 28, 29, 31 and 32. Rev 400 reserves those four pins. Use VoSPI for video and select VSYNC on 2 when enabled. The symbol has no default socket.
 - [AS7262](https://look.ams-osram.com/m/663487deeb7089a7/original/AS7262-DS000486.pdf#page=4) and its AS7261 and AS7263 relatives drive the flash clock and chip selects. Select RX and TX on 11 and 12 for UART. For [AS72651](https://look.ams-osram.com/m/76ce4c0d80cd1565/original/AS7265x-DS000612.pdf#page=5), the pinout assumes firmware 11 or later.
 - The two generic photomultiplier tubes have logical terminal names only. Check the socket wiring and the eight dynode connections against your tube before assigning a footprint.
+
+### Current-sense amplifiers
+
+The 152 entries in `Amplifier_Current` offer Standard and IEC 60617 views. Switching views keeps the same external wire positions. For AD8213 the supply pins are on the first channel. Place the separate supply unit for INA2180 and INA4180.
+
+**Check these connections when updating a board.**
+
+- [INA240](https://www.ti.com/lit/ds/symlink/ina240.pdf#page=3) pad 4 on SOIC or 1 on TSSOP and [INA282 through INA286](https://www.ti.com/lit/ds/symlink/ina282.pdf#page=3) pad 4 can float or connect to ground. These pads are now visible. To retain an existing ground connection, wire the pad explicitly. [INA241](https://www.ti.com/lit/ds/symlink/ina241a.pdf#page=2) requires pad 4 grounded on all three packages. It stays tied to pad 2.
+- [INA253](https://www.ti.com/lit/ds/symlink/ina253.pdf#page=3) requires pad 15 grounded. Leave 7 and 14 floating. Route SH+ and SH− to the amplifier inputs according to the selected filtering circuit.
+- On [AD8218](https://www.analog.com/media/en/technical-documentation/data-sheets/AD8218.pdf), leaving VS open lets IN+ power the monitor. Select the supply function on IN+ or VS to match the circuit. [AD8219](https://www.analog.com/media/en/technical-documentation/data-sheets/AD8219.pdf) requires a connection on VS. [LTC6102](https://www.analog.com/media/en/technical-documentation/data-sheets/6102fe.pdf#page=10) uses VREG for bypassing only.
+- [MAX471](https://www.analog.com/media/en/technical-documentation/data-sheets/MAX471-MAX472.pdf) exposes both shunt connections on each side. Join pads 2 and 3 together and pads 6 and 7 together on the board.
+- On the three-lead [ZXCT1009F](https://www.diodes.com/datasheet/download/ZXCT1009.pdf), [ZXCT1107 and ZXCT1109](https://www.diodes.com/assets/Datasheets/ZXCT1107_10.pdf), KiCad SOT-23 pad 3 is the single lead. Use the package drawing to match the sense leads. For [ZXCT1010](https://www.diodes.com/datasheet/download/ZXCT1010.pdf), page 1 shows pin 4 toward the supply and pin 5 toward the load. The names in the page 2 table conflict with its descriptions. The symbol follows the drawing and preserves the previous polarity.

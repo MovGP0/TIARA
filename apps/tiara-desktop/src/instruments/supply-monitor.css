@@ -1,0 +1,30 @@
+.supply-monitor { display: grid; gap: 8px; }
+.power-window .supply-monitor > fieldset { display: grid; gap: 8px; }
+.supply-monitor .power-keys small { color: #b6cbd6; }
+.supply-monitor .monitor-term {
+  display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.2fr) minmax(72px, 0.7fr);
+  gap: 8px; align-items: start;
+}
+.supply-monitor .monitor-term label { min-width: 0; display: grid; align-content: start; gap: 3px; }
+.power-window .supply-monitor .monitor-term :is(select, input) {
+  box-sizing: border-box; margin: 0; width: 100%; min-width: 0; height: 32px;
+  padding: 5px 7px; color: #eefaff; background: #101f28; border: 1px solid #536a79; border-radius: 4px;
+}
+.supply-monitor .monitor-term input { font: 600 14px Consolas, monospace; }
+.supply-monitor .monitor-term :disabled:is(select, input) { color: #b6cbd6; background: #1d2c36; opacity: 1; }
+.supply-monitor .monitor-term input[aria-invalid=true] { border-color: #ff977e; }
+.supply-monitor [role=alert] { color: #ff977e; }
+.supply-monitor .monitor-response { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+.supply-monitor .monitor-response label { display: flex; align-items: center; gap: 6px; min-height: 26px; }
+.power-window .supply-monitor input[type=checkbox] { width: 15px; height: 15px; margin: 0; accent-color: #58dfac; }
+.supply-monitor .monitor-rule, .power-window .monitor-alert {
+  padding: 8px 10px; font: 600 13px/1.45 Consolas, monospace; background: #0a151d;
+  border: 1px solid #536a79; border-radius: 6px; color: #8de7cf;
+}
+.power-window .monitor-alert { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px; color: #dcedf6; }
+.power-window .monitor-alert b { color: #ffda64; }
+.power-window .monitor-alert[role=alert] { border-color: #d69a4b; }
+@media (max-width: 440px) {
+  .supply-monitor .monitor-term { gap: 5px; font-size: 11px; }
+  .power-window .supply-monitor .monitor-term :is(select, input) { padding: 4px; }
+}

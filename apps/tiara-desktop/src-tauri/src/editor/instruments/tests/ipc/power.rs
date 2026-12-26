@@ -3,11 +3,15 @@ use crate::editor::definition;
 use tiara_circuit::schematic_document::WireKind;
 use tiara_instrument_electronic_load::{Mode, Settings as LoadSettings};
 use tiara_instrument_power_supply::Settings;
+mod delay;
 mod diagnostic;
 mod limits;
+mod monitor;
 mod program;
+mod recorder;
 mod sequence;
 mod terminals;
+mod trigger;
 mod waveform;
 
 fn circuit() -> Result<(Client, Value, Value), String> {

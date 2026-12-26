@@ -1,0 +1,47 @@
+.supply-recorder { display: grid; min-width: 0; gap: 8px; }
+.supply-recorder .power-keys { align-items: end; }
+.supply-recorder .power-keys label { width: 90px; }
+.supply-recorder .recorder-grid {
+  display: grid; grid-template-columns: 1fr 1.3fr 1fr 1fr; gap: 8px;
+}
+.supply-recorder label { min-width: 0; }
+.power-window .supply-recorder :is(select, input[type="number"]) {
+  width: 100%; min-width: 0; height: 32px; border: 1px solid #536a79; padding: 4px 6px;
+  background: #101f28; color: #eefaff; border-radius: 4px; font: 13px Consolas, monospace;
+  box-sizing: border-box; margin-top: 3px;
+}
+.supply-recorder small { color: #c5d5de; font-size: 12px; }
+.supply-recorder [role="alert"] { color: #ffb39e; }
+.recorder-summary, .recorder-graph > div, .recorder-cursor {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 5px;
+  color: #bfced9; font: 13px Consolas, monospace;
+}
+.recorder-summary strong { color: #80e5a6; }
+.recorder-display {
+  --signal: #ffda64; min-width: 0; padding: 10px 12px; border-radius: 7px;
+  border: 1px solid #536a79; background: #0a151d;
+}
+.recorder-display[data-channel="2"] { --signal: #68d6ff; }
+.recorder-display[data-channel="3"] { --signal: #fb9ff3; }
+.recorder-graph svg {
+  display: block; width: 100%; height: 126px; color: var(--signal); margin-block: 4px;
+  border: 1px solid #435a69;
+  background: repeating-linear-gradient(#20323d 0 1px, transparent 1px 25%),
+              repeating-linear-gradient(90deg, #20323d 0 1px, transparent 1px 12.5%);
+}
+.recorder-graph b, .recorder-cursor span, .recorder-display tr[aria-current="true"] { color: var(--signal); }
+.recorder-cursor { margin-top: 6px; gap: 12px; }
+.power-window .recorder-cursor input[type="range"] {
+  flex: auto; min-width: 60px; width: 40%; padding: 0; accent-color: var(--signal); cursor: pointer;
+}
+.recorder-display table { width: 100%; font: 13px/1.6 Consolas, monospace; color: #dcedf6; border-collapse: collapse; }
+.recorder-display th, .recorder-display td { text-align: right; padding: 3px; border-bottom: 1px solid #314555; }
+.recorder-stats {
+  display: grid; grid-template-columns: 1fr 1.25fr; gap: 5px 12px; margin-top: 6px; padding-top: 8px;
+  border-top: 1px solid #435a69; color: #bfd0db; font: 13px Consolas, monospace;
+}
+.recorder-stats b { color: #f2faff; }
+@media (max-width: 470px) {
+  .supply-recorder .recorder-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .recorder-stats { grid-template-columns: minmax(0, 1fr); overflow-wrap: anywhere; }
+}

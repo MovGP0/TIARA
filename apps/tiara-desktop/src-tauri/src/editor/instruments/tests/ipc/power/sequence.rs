@@ -1,7 +1,7 @@
 use super::*;
 use crate::editor::Edit;
 
-fn placed() -> Result<(Client, Value, Value), String> {
+pub(super) fn placed() -> Result<(Client, Value, Value), String> {
     let mut workspace = Workspace::default();
     workspace.new_document(false);
     let editor = workspace.active_mut();
@@ -31,7 +31,9 @@ fn placed() -> Result<(Client, Value, Value), String> {
     }
     assert_eq!(
         editor.snapshot().instrument_terminals[&id.number()],
-        [true; 6]
+        [
+            true, true, true, true, true, true, false, false, false, false, false
+        ]
     );
     let owner = editor.interactive_owner();
     let client = Client::new(workspace, ComponentLibrary::at(None))?;
@@ -41,7 +43,7 @@ fn placed() -> Result<(Client, Value, Value), String> {
     Ok((client, added, instance))
 }
 
-fn panel(reply: &Value) -> &Value {
+pub(super) fn panel(reply: &Value) -> &Value {
     &reply["status"]["devices"][0]["supply"]
 }
 

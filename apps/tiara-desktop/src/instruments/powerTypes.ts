@@ -1,3 +1,6 @@
+import type { RecorderControl, RecorderReport } from "./SupplyRecorder";
+import type { Monitor, MonitorStatus } from "./SupplyMonitor";
+import type { TriggerLine, TriggerStatus } from "./SupplyTrigger";
 import type { LoadProgram, LoadTest, ProgramStatus, TestStatus, TriggerSource } from "./loadTypes";
 import type { WaveformControl, WaveformPanel } from "./LoadWaveform";
 
@@ -19,7 +22,19 @@ export interface TimerCursor
   nextPs: number | null;
   stop: "finished" | "interrupted" | "protection" | null;
 }
-export interface SupplySettings { channels: SupplyChannel[]; tracking?: Tracking; programs?: (TimerProgram | null)[] }
+export interface DelayGroup { enabled: boolean; seconds: number }
+export interface DelayCondition { quantity: "voltage" | "current" | "power"; comparison: "below" | "above"; value: number }
+export interface Delay { groups: DelayGroup[]; cycles: number | null; end: "on" | "off" | "last"; condition: DelayCondition | null }
+export interface DelayCursor extends Omit<TimerCursor, "stop"> { stop: TimerCursor["stop"] | "condition" }
+export interface SupplySettings
+{
+  channels: SupplyChannel[];
+  tracking?: Tracking;
+  programs?: (TimerProgram | null)[];
+  delays?: (Delay | null)[];
+  monitors?: (Monitor | null)[];
+  triggers?: (TriggerLine | null)[];
+}
 export interface LoadSettings
 {
   mode: "cc" | "cv" | "cr" | "cp";
@@ -62,6 +77,10 @@ export interface Power<T extends PowerSettings = PowerSettings>
   readings: PowerReading[];
   applied?: SupplyChannel[];
   timers?: TimerCursor[];
+  delayers?: DelayCursor[];
+  recorder?: RecorderReport;
+  monitors?: MonitorStatus[];
+  triggers?: TriggerStatus[];
   program?: ProgramStatus;
   test?: TestStatus;
   short?: boolean;
@@ -69,6 +88,7 @@ export interface Power<T extends PowerSettings = PowerSettings>
 }
 export type PowerControl = "reset" | { settings: PowerSettings } | { timer: { channel: number; enabled: boolean } } |
   { output: { channel: number; enabled: boolean } } | { all: boolean } | { trigger: TriggerSource } |
+  { delayer: { channel: number; enabled: boolean } } | { recorder: RecorderControl } |
   { short: boolean } | { display: WaveformControl };
 
 export function follows(tracking: Tracking | undefined, index: number)
@@ -78,9 +98,9 @@ export function follows(tracking: Tracking | undefined, index: number)
 
 // A recompiled circuit loses its previous simulation clock. Never rearm a
 // sequence or energize the follower of an interrupted/tripped output.
-export function restoreOutput(panel: Pick<Power, "settings" | "enabled" | "timers" | "short">, i: number)
+export function restoreOutput(panel: Pick<Power, "settings" | "enabled" | "timers" | "delayers" | "short">, i: number)
 {
-  if (!panel.enabled[i] || panel.timers?.[i].enabled) { return false; }
+  if (!panel.enabled[i] || panel.timers?.[i].enabled || panel.delayers?.[i].enabled) { return false; }
   if (!("channels" in panel.settings))
   {
     return !panel.short && !panel.settings.dynamic && !panel.settings.program?.list && !panel.settings.test;
@@ -88,6 +108,6 @@ export function restoreOutput(panel: Pick<Power, "settings" | "enabled" | "timer
   if (i === 2) { return true; }
   const { tracking } = panel.settings;
   if (!tracking?.channels.some(Boolean)) { return true; }
-  if (panel.timers?.[1 - i].enabled) { return false; }
+  if (panel.timers?.[1 - i].enabled || panel.delayers?.[1 - i].enabled) { return false; }
   return !tracking.output || (!follows(tracking, i) && panel.enabled[1 - i]);
 }

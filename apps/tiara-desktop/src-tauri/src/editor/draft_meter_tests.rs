@@ -253,3 +253,24 @@ fn legacy_electronic_load_reopens_with_only_its_original_force_pins() -> Result<
     assert!(!body.svg().contains("S+"));
     Ok(())
 }
+
+#[test]
+fn legacy_supply_preserves_all_six_power_pins_without_digital_io() -> Result<(), String> {
+    let path = editor_tests::test_file("legacy-supply.tsm").map_err(|why| why.to_string())?;
+    let mut editor = Editor::default();
+    editor.sheet.place_pinned(
+        "PowerSupply",
+        Point::new(10, 20),
+        definition("PowerSupply").0,
+    );
+    let saved = editor.save(&path)?;
+    let mut reopened = Editor::default();
+    let loaded = reopened.open(&path)?;
+    std::fs::remove_file(path).map_err(|why| why.to_string())?;
+    assert_eq!(loaded.parts, saved.parts);
+    let supply = loaded.parts.first().ok_or("Missing supply")?;
+    assert_eq!(supply.pins.len(), 6);
+    let body = tiara_circuit::draft_symbols::for_part(supply).ok_or("Missing supply drawing")?;
+    assert!(!body.svg().contains("DGND"));
+    Ok(())
+}

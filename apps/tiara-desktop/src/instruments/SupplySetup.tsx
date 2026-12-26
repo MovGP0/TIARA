@@ -1,3 +1,7 @@
+import { SupplyDelay } from "./SupplyDelay";
+import { SupplyMonitor } from "./SupplyMonitor";
+import { SupplyRecorder } from "./SupplyRecorder";
+import { SupplyTrigger, type DigitalLeads } from "./SupplyTrigger";
 import { useState } from "react";
 import { PanelKey } from "./controls/PanelControls";
 import { SupplyControls } from "./PowerControls";
@@ -42,11 +46,14 @@ function Track({ settings, selected, disabled, update }: {
   </fieldset>;
 }
 
-export function SupplySetup({ selected, settings, panel, send }: {
-  selected: number; settings: SupplySettings; panel?: Power; send: (action: PowerControl) => Promise<void>;
+export function SupplySetup({ selected, settings, panel, send, digital }: {
+  digital: DigitalLeads; selected: number; settings: SupplySettings; panel?: Power; send: (action: PowerControl) => Promise<void>;
 })
 {
-  const [timer, showTimer] = useState(false);
+  const [tab, show] = useState("Setpoints");
+  const delay = panel?.delayers?.[selected];
+  const anyTimer = !!panel?.timers?.some(t => t.enabled);
+  const anyDelay = !!panel?.delayers?.some(t => t.enabled);
   const channel = settings.channels[selected];
   const cursor = panel?.timers?.[selected];
   const linked = selected < 2 && settings.tracking?.channels.some(Boolean);
@@ -54,21 +61,31 @@ export function SupplySetup({ selected, settings, panel, send }: {
   const pairedTimer = !!(linked && panel?.timers?.[1 - selected].enabled);
   const update = (settings: SupplySettings) => send({ settings });
   const active = cursor?.enabled || pairedTimer;
+  const pairedDelay = !!(linked && panel?.delayers?.[1 - selected].enabled);
+  const switchLinked = !!(linked && settings.tracking?.output);
   return <>
     <div className="power-keys">
-      <PanelKey pressed={!timer} onPress={() => showTimer(false)}>Setpoints</PanelKey>
-      <PanelKey pressed={timer} onPress={() => showTimer(true)}>Timer</PanelKey>
+      {["Setpoints", "Timer", "Delayer", "Monitor", "Recorder", "Trigger"].map(name =>
+        <PanelKey key={name} pressed={tab === name} onPress={() => show(name)}>{name}</PanelKey>)}
+      {delay?.enabled && <strong className="supply-state">{delay.group === null ? "Delayer armed" :
+        "Cycle " + delay.cycle + " · Group " + delay.group}</strong>}
       {cursor?.enabled && <strong className="supply-state">{cursor.group === null ? "Armed · waiting for output" :
         "Cycle " + cursor.cycle + " · Group " + cursor.group}</strong>}
     </div>
-    {!timer && <>
-      {selected < 2 && <Track settings={settings} selected={selected} disabled={!panel || !!panel.timers?.slice(0, 2).some(t => t.enabled)} update={update} />}
+    {tab === "Setpoints" && <>
+      {selected < 2 && <Track settings={settings} selected={selected} disabled={!panel || !!panel.timers?.slice(0, 2).some(t => t.enabled) || !!panel.delayers?.slice(0, 2).some(t => t.enabled)} update={update} />}
       <SupplyControls channel={active && panel?.applied ? panel.applied[selected] : channel} selected={selected}
-        disabled={!panel || !!cursor?.enabled} lockVoltage={follower || pairedTimer}
+        disabled={!panel || !!cursor?.enabled || !!delay?.enabled} lockVoltage={follower || pairedTimer || pairedDelay}
         change={patch => update({ ...settings, channels: settings.channels.map((c, i) =>
           i === selected ? { ...c, ...patch } : linked && i < 2 && patch.volts !== undefined ? { ...c, volts: patch.volts } : c) })} />
     </>}
-    {timer && <SupplyTimer settings={settings} selected={selected} cursor={cursor} disabled={!panel} blocked={follower || pairedTimer}
+    {tab === "Timer" && <SupplyTimer settings={settings} selected={selected} cursor={cursor} disabled={!panel} blocked={follower || pairedTimer || anyDelay}
       send={send} />}
+    {tab === "Delayer" && <SupplyDelay settings={settings} selected={selected} cursor={delay} disabled={!panel}
+      blocked={anyTimer || (switchLinked && (follower || pairedDelay))} send={send} />}
+    {tab === "Monitor" && <SupplyMonitor settings={settings} selected={selected} disabled={!panel} update={update} />}
+    {tab === "Recorder" && <SupplyRecorder recorder={panel?.recorder} send={send} />}
+    {tab === "Trigger" && <SupplyTrigger settings={settings} status={panel?.triggers} disabled={!panel}
+      update={update} digital={digital} />}
   </>;
 }

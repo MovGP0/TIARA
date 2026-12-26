@@ -8,7 +8,9 @@ use serde::{Deserialize, Serialize};
 use tiara_instrument_electronic_load::{
     Load, ProgramState, Reading as LoadReading, Settings as LoadSettings, TestState, Trigger,
 };
-use tiara_instrument_power_supply::{Channel, Cursor, Reading, Settings, Supply};
+use tiara_instrument_power_supply::{
+    Channel, Cursor, DelayCursor, Reading, Settings, Supply, monitor, recorder, trigger,
+};
 use tiara_simulation::instrument::{DcSolution, picoseconds};
 
 #[derive(Clone, Copy, Deserialize)]
@@ -16,6 +18,8 @@ use tiara_simulation::instrument::{DcSolution, picoseconds};
 pub enum Control<T> {
     Settings(T),
     Output { channel: u16, enabled: bool },
+    Delayer { channel: u16, enabled: bool },
+    Recorder(recorder::Control),
     Timer { channel: u16, enabled: bool },
     Trigger(Trigger),
     Short(bool),
@@ -29,6 +33,10 @@ pub(super) struct SupplyPanel {
     settings: Settings,
     applied: [Channel; 3],
     timers: [Cursor; 3],
+    delayers: [DelayCursor; 3],
+    monitors: [monitor::Status; 3],
+    recorder: recorder::Report,
+    triggers: [trigger::Status; 4],
     enabled: [bool; 3],
     readings: [Reading; 3],
 }
@@ -39,6 +47,10 @@ impl From<&Supply> for SupplyPanel {
             settings: device.settings(),
             applied: device.applied(),
             timers: device.timers(),
+            delayers: device.delayers(),
+            monitors: device.monitors(),
+            recorder: device.recorder(),
+            triggers: device.triggers(),
             enabled: device.enabled(),
             readings: device.readings(),
         }
@@ -110,7 +122,9 @@ impl Device {
         if !matches!(mode, InstrumentMode::Dc) {
             return Err("The power supply needs a DC session".into());
         }
-        let mut supply = Supply::new(self.voltage_connections(id)?)?;
+        let [a, b, c, d0, d1, d2, d3] = self.voltage_connections(id)?;
+        let mut supply = Supply::new([a, b, c])?;
+        supply.set_digital([d0, d1, d2, d3])?;
         supply.configure(settings)?;
         self.supply = Some(Box::new(supply));
         Ok(())
@@ -122,7 +136,9 @@ impl Device {
         prior: &Supply,
     ) -> Result<(), String> {
         let mut supply = prior.clone();
-        supply.reconnect(self.voltage_connections(id)?)?;
+        let [a, b, c, d0, d1, d2, d3] = self.voltage_connections(id)?;
+        supply.reconnect([a, b, c])?;
+        supply.set_digital([d0, d1, d2, d3])?;
         self.supply = Some(Box::new(supply));
         Ok(())
     }
@@ -151,7 +167,9 @@ impl Editor {
             Control::Short(enabled) => load.set_short(enabled)?,
             Control::Display(display) => load.display(display)?,
             Control::All(enabled) => load.set_all(enabled)?,
-            Control::Timer { .. } => return Err("Select a power supply for the timer".into()),
+            Control::Timer { .. } | Control::Delayer { .. } | Control::Recorder(_) => {
+                return Err("Select a power supply for this control".into());
+            }
             Control::Reset => load.reset(),
         }
         rack.cancel()?;
@@ -189,6 +207,13 @@ impl Editor {
                     .ok_or("Use supply channel 1, 2 or 3")?;
                 supply.set_timer(usize::from(index), enabled)?;
             }
+            Control::Delayer { channel, enabled } => {
+                let index = channel
+                    .checked_sub(1)
+                    .ok_or("Use supply channel 1, 2 or 3")?;
+                supply.set_delayer(usize::from(index), enabled)?;
+            }
+            Control::Recorder(control) => supply.record(control)?,
             Control::Reset => supply.reset(),
         }
         rack.cancel()?;
@@ -327,7 +352,7 @@ impl Devices {
         let mut shutdown = false;
         for (_, supply) in &mut self.supplies {
             let before = supply.readings();
-            retry |= supply.observe(tick, |channel| point.terminal(channel))?;
+            retry |= supply.regulate(tick, |channel| point.terminal(channel))?;
             shutdown |= before
                 .into_iter()
                 .zip(supply.readings())
@@ -345,6 +370,23 @@ impl Devices {
                 retry |= load.regulate(tick, |channel| point.terminal(channel))?;
             }
         }
+        if !retry {
+            for (_, supply) in &mut self.supplies {
+                retry |= supply.commit_monitors() || supply.commit_delays();
+            }
+        }
+        // A shared digital net must be solved with the new output voltage
+        // before any receiver can classify it as a level or an edge.
+        if !retry {
+            for (_, supply) in &mut self.supplies {
+                retry |= supply.drive_triggers(tick)?;
+            }
+        }
+        if !retry {
+            for (_, supply) in &mut self.supplies {
+                retry |= supply.sample_triggers(tick, |channel| point.terminal(channel))?;
+            }
+        }
         // Do not advance a test while a neighboring load is still iterating.
         if !retry {
             for (_, load) in &mut self.loads {
@@ -354,6 +396,9 @@ impl Devices {
         if !retry {
             for (_, load) in &mut self.loads {
                 load.capture(tick);
+            }
+            for (_, supply) in &mut self.supplies {
+                supply.capture(tick)?;
             }
         }
         Ok(retry)

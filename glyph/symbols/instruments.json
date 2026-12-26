@@ -2,6 +2,28 @@
   "spdxLicenseIdentifier": "MIT",
   "description": "Original TIARA functional symbols with instrument marks and labelled ports. Pin order follows the instrument channels, positive before reference.",
   "placements": {
+    "PowerSupply": {
+      "instrument": {"name": "DC power supply", "designator": "PS", "summary": "3 outputs · CV / CC · D0–D3 trigger I/O"},
+      "bounds": {"left": -72, "top": -72, "right": 72, "bottom": 72},
+      "pins": [
+        {"name": "CH1+", "x": 6, "y": -5},
+        {"name": "CH1-", "x": 6, "y": -3},
+        {"name": "CH2+", "x": 6, "y": -1},
+        {"name": "CH2-", "x": 6, "y": 1},
+        {"name": "CH3+", "x": 6, "y": 3},
+        {"name": "CH3-", "x": 6, "y": 5},
+        {"name": "D0", "x": -6, "y": -5},
+        {"name": "D1", "x": -6, "y": -3},
+        {"name": "D2", "x": -6, "y": -1},
+        {"name": "D3", "x": -6, "y": 1},
+        {"name": "DGND", "x": -6, "y": 5}
+      ],
+      "elements": [
+        {"type": "path", "d": "M-48 -72H48V72H-48ZM72 -60H48M72 -36H48M72 -12H48M72 12H48M72 36H48M72 60H48M-72-60H-48M-72-36H-48M-72-12H-48M-72 12H-48M-72 60H-48"},
+        {"type": "circle", "cx": -5, "cy": 0, "r": 15},
+        {"type": "path", "d": "M-16-3H6M-16 3H-11M-8 3H-3M0 3H5"}
+      ]
+    },
     "ElectronicLoad": {
       "instrument": {"name": "Electronic load", "designator": "EL", "summary": "CC / CV / CR / CP · Remote sense"},
       "bounds": {"left": -72, "top": -48, "right": 48, "bottom": 48},

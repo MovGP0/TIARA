@@ -28,3 +28,10 @@
 @media (max-width: 440px) {
   .power-window .timer-parameters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+.power-window .supply-trigger { padding: 8px; border: 1px solid #536a79; border-radius: 6px; background: #101f28; }
+.power-window .supply-trigger small { color: #b6cbd6; font-size: 12px; }
+.power-window .supply-trigger .timer-preview svg { height: 54px; }
+.power-window .trigger-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.power-window .supply-trigger :is(input, select) { display: block; width: 100%; min-width: 0; height: 30px;
+  margin-top: 3px; border: 1px solid #536a79; padding: 4px 6px; background: #0a151d;
+  color: #eefaff; border-radius: 4px; font: 13px Consolas, monospace; }

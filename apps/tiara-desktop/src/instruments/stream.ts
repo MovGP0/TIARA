@@ -31,7 +31,7 @@ type Panel = {
   publish: (view: View) => void;
   scope?: Pick<Scope, "settings" | "mode">;
   generator?: Pick<Generator, "settings" | "enabled">;
-  power?: Pick<Power, "settings" | "enabled" | "timers" | "short">;
+  power?: Pick<Power, "settings" | "enabled" | "timers" | "delayers" | "short">;
   bench?: { settings: Snapshot["settings"]; running: boolean };
 };
 type Bound = { instance: string; channels: string };
@@ -233,7 +233,7 @@ export class InstrumentStream
         const { status } = await this.command({ type, target: target(this.status), instance, control: press.power });
         const snapshot = status.devices.find(item => item.instance === instance)?.[type];
         if (!snapshot || panel !== this.panels.get(key)) { throw new Error("Power binding changed."); }
-        panel.power = { settings: snapshot.settings, enabled: snapshot.enabled, timers: snapshot.timers, short: snapshot.short };
+        panel.power = { settings: snapshot.settings, enabled: snapshot.enabled, timers: snapshot.timers, delayers: snapshot.delayers, short: snapshot.short };
         press.resolve(snapshot);
         return;
       }
@@ -542,10 +542,12 @@ export class InstrumentStream
       {
         const snapshot = device[panel.settings.power!.device];
         if (!snapshot) { throw new Error("Missing power instrument status."); }
-        panel.power = { settings: snapshot.settings, enabled: snapshot.enabled, timers: snapshot.timers, short: snapshot.short };
+        panel.power = { settings: snapshot.settings, enabled: snapshot.enabled, timers: snapshot.timers, delayers: snapshot.delayers, short: snapshot.short };
         panel.publish({ state: "live", device, frames: [], measurements: [], ended: false });
       }
-      sampler = power.find(({ panel }) => panel.power?.enabled.some(Boolean)) ?? sampler;
+      sampler = power.find(({ panel, device }) => panel.power?.enabled.some(Boolean) ||
+        (device.channels.length && (device.supply?.recorder?.running || device.supply?.delayers?.some(d => d.enabled) ||
+          (device.supply && "channels" in device.supply.settings && device.supply.settings.triggers?.some((line, i) => line && device.channels.some(c => c.number === i + 4)))))) ?? sampler;
       if (status.mode?.type === "waveform")
       {
         for (const { panel, device } of active)

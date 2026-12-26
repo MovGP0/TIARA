@@ -1,0 +1,7 @@
+.power-window .supply-delay .timer-row { grid-template-columns: 38px repeat(2, minmax(0, 1fr)); }
+.power-window .supply-delay .timer-row[data-current=true] { background: #76dbff12; }
+.power-window .supply-delay .timer-preview text { fill: #c5d5de; font: 13px Consolas, monospace; }
+.power-window .supply-delay .delay-condition { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.power-window .supply-delay .delay-condition label { min-width: 0; }
+.power-window .supply-delay .power-keys select { width: auto; margin: 0; }
+.power-window .supply-delay .timer-row select { margin: 0; }

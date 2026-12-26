@@ -36,8 +36,8 @@ export function draftDefinition(part: Part): DraftSymbol | undefined
   if (part.catalogue) { return undefined; }
   const definition = draftSymbols[part.kind];
   if (definition && matchesSavedPins(part, definition)) { return definition; }
-  // Saved two-terminal devices retain their original pin count and offsets.
-  if (part.kind === "Multimeter" || part.kind === "ElectronicLoad")
+  // Older instrument drafts retain their original pin count and offsets.
+  if (part.kind === "Multimeter" || part.kind === "ElectronicLoad" || part.kind === "PowerSupply")
   {
     const legacy = instruments.symbols[part.kind] as DraftSymbol;
     return matchesSavedPins(part, legacy) ? legacy : undefined;

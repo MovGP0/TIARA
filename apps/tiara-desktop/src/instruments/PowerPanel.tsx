@@ -1,3 +1,5 @@
+import { MonitorAlerts } from "./SupplyMonitor";
+import { useDigitalLeads } from "./SupplyTrigger";
 import { useMemo, useRef, useState } from "react";
 import type { Snapshot } from "../types";
 import { connections, InstrumentLeads, voltageChannels, useLeads } from "./InstrumentLeads";
@@ -59,7 +61,8 @@ function DevicePanel({ sheet, prefs, device }: { sheet: Snapshot; prefs: Prefere
   const [draft, setDraft] = useState<PowerSettings>();
   const pending = useRef(0);
   const [retry, refresh] = useState(0);
-  const channels = voltageChannels(nodes, probes);
+  const digital = useDigitalLeads(nodes);
+  const channels = voltageChannels(nodes, supply ? [...probes, ...digital.leads] : probes);
   const circuit = useMemo(() => JSON.stringify([retry, sheet.parts, sheet.wires, sheet.netNames, sheet.virtualLabels, sheet.notes]), [sheet, retry]);
   const { view, power } = useControlledInstrument({
     channels, mode: { type: "dc" }, power: { initial, circuit, device }, frames: 1, stepPs: 1,
@@ -94,11 +97,12 @@ function DevicePanel({ sheet, prefs, device }: { sheet: Snapshot; prefs: Prefere
         CH{i + 1} <Readings reading={panel?.readings[i]} load={false} />
       </PanelKey>) : <Readings reading={panel?.readings[0]} load />}
     </div>
+    {supply && <MonitorAlerts monitors={panel?.monitors} />}
     {panel && "mode" in settings && <LoadWaveform waveform={panel.waveform} settings={settings}
       display={display => send({ display })} />}
     {error && <span role="alert">{error}</span>}
     {"channels" in settings ?
-      <SupplySetup key={selected} selected={selected} settings={settings} panel={panel} send={send} /> :
+      <SupplySetup digital={digital} key={selected} selected={selected} settings={settings} panel={panel} send={send} /> :
       <LoadControls settings={settings} panel={panel} connected={connected} trigger={trigger => send({ trigger })}
         change={patch => send({ settings: { ...settings, ...patch } })} />}
     <div className="power-leads">
@@ -133,7 +137,7 @@ function DevicePanel({ sheet, prefs, device }: { sheet: Snapshot; prefs: Prefere
         disabled={!panel?.enabled[0] || !connected || settings.dynamic || !!settings.program?.list || !!settings.test}
         onPress={() => send({ short: !short })}>Short</PanelKey>}
       {supply && <>
-        <PanelKey disabled={!panel || !channels.length} onPress={() => send({ all: true })}>All on</PanelKey>
+        <PanelKey disabled={!panel || !channels.some(c => c.number <= 3)} onPress={() => send({ all: true })}>All on</PanelKey>
         <PanelKey disabled={!panel} onPress={() => send({ all: false })}>All off</PanelKey>
       </>}
       <PanelKey disabled={!panel} onPress={() => send("reset")}>Reset trips</PanelKey>

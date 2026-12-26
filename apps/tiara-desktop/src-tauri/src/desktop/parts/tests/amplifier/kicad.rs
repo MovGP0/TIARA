@@ -1,5 +1,6 @@
 mod connectors;
 mod drivers;
+mod minicircuits;
 mod modules;
 mod radio;
 mod sensors;
@@ -197,6 +198,7 @@ fn connected_pads(name: &str, unit: u16) -> &'static [&'static [&'static str]] {
         ("ADA4940-2", 3) => &[&["3", "4"], &["21", "22"]],
         ("ADA4940-2", 4) => &[&["9", "10"], &["15", "16"]],
         ("INA327" | "INA821xDRG", 1) => &[&["5", "9"]],
+        (_, 1) => minicircuits::connected_pads(name),
         _ => &[],
     }
 }

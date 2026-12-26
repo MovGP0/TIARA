@@ -1101,3 +1101,12 @@ On 2026-12-26 TIARA updated 23 entries in RF_Bluetooth, RF_GPS and RF_GSM. Check
 - On BM83, pads 18 and 19 receive digital microphone data. Leave pad 25 open. On SPBTLE-RF and RF0, disconnect pads 1 through 3.
 - On L70-R leave 16 and 17 open and reserve a zero-ohm link to ground at 18. On L80-R leave 7, 8 and 11 open. SIM28ML hardware guide V1.01 requires leaving EXTINT open and only documents serial operation on 16 and 17.
 - SIM7020E and SIM7020C use the SIM800C land pattern. Check the electrical assignments before swapping modules. SIM7020 pad 28 is reset while SIM800C uses it for the RTC supply.
+
+### Mini-Circuits RF components, filters and switches
+
+On 2026-12-26 TIARA updated 30 KiCad entries across RF, RF_Filter and RF_Switch. The Standard and IEC styles keep the same external terminals. RF filters, attenuators and directional couplers use passive ports for ERC. Their labels still identify the manufacturer's reference direction.
+
+- ADCH-80 and ADCH-80A use different pins for the RF and DC connections. Check the CD542 layout against PL-210 or PL-026 respectively. Avoid using the directional coupler footprint for either choke. ADC-10-1R isolates pin 4.
+- The [TCP-2-10X circuit](https://www.minicircuits.com/pdfs/TCP-2-10X%2B.pdf#page=1) requires a PCB connection between 2 and 5. TIARA groups both pads at C_EXT. Install a 1.5 pF capacitor to ground at each pad and 100 ohms between 3 and 4.
+- RBPF-246 passes 236 to 256 MHz. Leave pad 14 open. SXBP-202 uses the shorter HF1317 case with the same PL-230 copper layout as HF1139. Check 3D model height separately.
+- KSW and KSWA use pin 5 for RF_OUT1. MSWA-2-20 uses pin 8 and MSW-2-20 uses pin 6. These switches require complementary negative control voltages. Choose the XX112 land pattern manually for the KSW family, including the underside ground contact. On the DQ1225 switches connect pad 13 to ground and check the land pattern against the manufacturer's recommendation before fabrication.

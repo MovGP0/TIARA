@@ -617,29 +617,33 @@
 		(embedded_fonts no)
 	)
 	(symbol "ADC-10-1R"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -6.35 7.62 0)
+			(at 7.62 10.16 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "ADC-10-1R"
-			(at 6.35 7.62 0)
+			(at 7.62 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "RF_Mini-Circuits:Mini-Circuits_CD542_LandPatternPL-094"
@@ -653,7 +657,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.minicircuits.com/pdfs/ADC-10-1R.pdf"
+		(property "Datasheet" "https://www.minicircuits.com/pdfs/ADC-10-1R%2B.pdf"
 			(at 5.08 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -664,7 +668,7 @@
 				)
 			)
 		)
-		(property "Description" "Directional Coupler, 5 to 900 MHz, 10 dB Coupling, 50 Ohm, Mini-Circuits CD542"
+		(property "Description" "Mini-Circuits 10 dB directional coupler, 5 to 900 MHz, 50 Ohm, leave pin 4 open, CD542 PL-094"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -686,7 +690,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Mini?Circuits*CD542*"
+		(property "ki_fp_filters" "Mini?Circuits_CD542_LandPatternPL-094"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -697,7 +701,7 @@
 				)
 			)
 		)
-		(symbol "ADC-10-1R_0_1"
+		(symbol "ADC-10-1R_1_1"
 			(rectangle
 				(start -6.35 6.35)
 				(end 6.35 -6.35)
@@ -711,19 +715,8 @@
 			)
 			(polyline
 				(pts
-					(xy -6.35 2.54) (xy 6.35 2.54)
-				)
-				(stroke
-					(width 0.508)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 6.35 -2.54) (xy 5.08 -1.27)
+					(xy -3.55 2.54)
+					(xy 3.55 2.54)
 				)
 				(stroke
 					(width 0.254)
@@ -735,7 +728,9 @@
 			)
 			(polyline
 				(pts
-					(xy 6.35 -2.54) (xy 5.08 -3.81)
+					(xy 2.83 2.144)
+					(xy 3.55 2.54)
+					(xy 2.83 2.936)
 				)
 				(stroke
 					(width 0.254)
@@ -747,7 +742,10 @@
 			)
 			(polyline
 				(pts
-					(xy 6.35 -2.54) (xy 3.81 -2.54) (xy 3.81 0) (xy -3.81 0) (xy -3.81 -2.54)
+					(xy -2.76 0.86)
+					(xy 2.76 0.86)
+					(xy 2.76 -2.54)
+					(xy 3.62 -2.54)
 				)
 				(stroke
 					(width 0.254)
@@ -757,58 +755,96 @@
 					(type none)
 				)
 			)
-		)
-		(symbol "ADC-10-1R_1_1"
-			(pin input line
+			(text "10 dB"
+				(at 0 -4.43 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
+				)
+			)
+			(text "IN"
+				(at -5.299 2.54 0)
+				(effects
+					(font
+						(size 0.65 0.65)
+					)
+				)
+			)
+			(text "GND"
+				(at -4.69 -5.31 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "CPL"
+				(at 4.9935 -2.54 0)
+				(effects
+					(font
+						(size 0.65 0.65)
+					)
+				)
+			)
+			(text "OUT"
+				(at 4.9935 2.54 0)
+				(effects
+					(font
+						(size 0.65 0.65)
+					)
+				)
+			)
+			(pin passive line
 				(at -10.16 2.54 0)
 				(length 3.81)
 				(name "IN"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at -5.08 -10.16 90)
 				(length 3.81)
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
 			)
-			(pin output line
+			(pin passive line
 				(at 10.16 -2.54 180)
 				(length 3.81)
 				(name "CPL"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -817,17 +853,17 @@
 				(at 6.35 0 180)
 				(length 3.81)
 				(hide yes)
-				(name "NC"
+				(name "DNC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -839,32 +875,228 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
 			)
-			(pin output line
+			(pin passive line
 				(at 10.16 2.54 180)
 				(length 3.81)
 				(name "OUT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+		)
+		(symbol "ADC-10-1R_1_2"
+			(rectangle
+				(start -6.35 6.35)
+				(end 6.35 -6.35)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(circle (center 0 1.32) (radius 2.46) (stroke (width 0.254) (type default)) (fill (type none)))
+			(polyline
+				(pts
+					(xy -3.75 2.54)
+					(xy -3.2 2.54)
+					(xy -3.2 1.32)
+					(xy 3.04 1.32)
+					(xy 3.04 2.54)
+					(xy 3.67 2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.46 1.32)
+					(xy 0 0.14)
+					(xy 0 -2.54)
+					(xy 3.49 -2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "10 dB"
+				(at 0 -4.43 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
+				)
+			)
+			(text "IN"
+				(at -5.299 2.54 0)
+				(effects
+					(font
+						(size 0.65 0.65)
+					)
+				)
+			)
+			(text "GND"
+				(at -4.69 -5.31 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "CPL"
+				(at 4.9935 -2.54 0)
+				(effects
+					(font
+						(size 0.65 0.65)
+					)
+				)
+			)
+			(text "OUT"
+				(at 4.9935 2.54 0)
+				(effects
+					(font
+						(size 0.65 0.65)
+					)
+				)
+			)
+			(pin passive line
+				(at -10.16 2.54 0)
+				(length 3.81)
+				(name "IN"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -10.16 90)
+				(length 3.81)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 -2.54 180)
+				(length 3.81)
+				(name "CPL"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 6.35 0 180)
+				(length 3.81)
+				(hide yes)
+				(name "DNC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -10.16 90)
+				(length 3.81)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 2.54 180)
+				(length 3.81)
+				(name "OUT"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -873,13 +1105,15 @@
 		(embedded_fonts no)
 	)
 	(symbol "ADCH-80"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "L"
-			(at -7.62 6.35 0)
+			(at 8.89 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -890,14 +1124,14 @@
 			)
 		)
 		(property "Value" "ADCH-80"
-			(at 7.62 6.35 0)
+			(at 8.89 6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify right)
+				(justify left)
 			)
 		)
 		(property "Footprint" "RF_Mini-Circuits:Mini-Circuits_CD542_H2.84mm"
@@ -911,7 +1145,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.minicircuits.com/pdfs/ADCH-80+.pdf"
+		(property "Datasheet" "https://www.minicircuits.com/pdfs/ADCH-80%2B.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -922,7 +1156,7 @@
 				)
 			)
 		)
-		(property "Description" "50-10000MHz, RF Choke, Mini-Circuits CD542"
+		(property "Description" "Mini-Circuits wideband RF choke, 50 MHz to 10 GHz, CD542, RF+DC on 2 and DC on 5, PL-210"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -944,7 +1178,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Mini?Circuits*CD542*"
+		(property "ki_fp_filters" "Mini?Circuits_CD542_H2.84mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -952,31 +1186,6 @@
 			(effects
 				(font
 					(size 1.27 1.27)
-				)
-			)
-		)
-		(symbol "ADCH-80_0_1"
-			(polyline
-				(pts
-					(xy -2.54 2.54) (xy -3.81 2.54)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(rectangle
-				(start 2.54 2.54)
-				(end 3.81 2.54)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
 				)
 			)
 		)
@@ -992,52 +1201,50 @@
 					(type background)
 				)
 			)
-			(arc
-				(start -2.54 2.54)
-				(mid -1.905 3.1723)
-				(end -1.27 2.54)
+			(polyline
+				(pts
+					(xy -7.62 0)
+					(xy -2.52 0)
+				)
 				(stroke
-					(width 0)
+					(width 0.254)
 					(type default)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(arc
-				(start -1.27 2.54)
-				(mid -0.635 3.1723)
-				(end 0 2.54)
+			(polyline
+				(pts
+					(xy 2.52 0)
+					(xy 7.62 0)
+				)
 				(stroke
-					(width 0)
+					(width 0.254)
 					(type default)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(arc
-				(start 0 2.54)
-				(mid 0.635 3.1723)
-				(end 1.27 2.54)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
+			(arc (start -2.52 0) (mid -1.89 0.63) (end -1.26 0) (stroke (width 0.254) (type default)) (fill (type none)))
+			(arc (start -1.26 0) (mid -0.63 0.63) (end 0 0) (stroke (width 0.254) (type default)) (fill (type none)))
+			(arc (start 0 0) (mid 0.63 0.63) (end 1.26 0) (stroke (width 0.254) (type default)) (fill (type none)))
+			(arc (start 1.26 0) (mid 1.89 0.63) (end 2.52 0) (stroke (width 0.254) (type default)) (fill (type none)))
+			(text "RF+DC"
+				(at -5.77 -1.29 0)
+				(effects
+					(font
+						(size 0.6 0.6)
+					)
 				)
 			)
-			(arc
-				(start 1.27 2.54)
-				(mid 1.905 3.1723)
-				(end 2.54 2.54)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
+			(text "DC"
+				(at 6.569 -1.29 0)
+				(effects
+					(font
+						(size 0.65 0.65)
+					)
 				)
 			)
 			(pin no_connect line
@@ -1047,14 +1254,14 @@
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -1062,17 +1269,17 @@
 			(pin passive line
 				(at -10.16 0 0)
 				(length 2.54)
-				(name "RF&DC"
+				(name "RF+DC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -1084,14 +1291,14 @@
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -1103,14 +1310,14 @@
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -1121,14 +1328,14 @@
 				(name "DC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -1140,14 +1347,193 @@
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+		)
+		(symbol "ADCH-80_1_2"
+			(rectangle
+				(start -7.62 5.08)
+				(end 7.62 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -7.62 0)
+					(xy -3.2 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.2 0)
+					(xy 7.62 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start -3.2 0) (mid -2.4 0.8) (end -1.6 0) (stroke (width 0.254) (type default)) (fill (type none)))
+			(arc (start -1.6 0) (mid -0.8 0.8) (end 0 0) (stroke (width 0.254) (type default)) (fill (type none)))
+			(arc (start 0 0) (mid 0.8 0.8) (end 1.6 0) (stroke (width 0.254) (type default)) (fill (type none)))
+			(arc (start 1.6 0) (mid 2.4 0.8) (end 3.2 0) (stroke (width 0.254) (type default)) (fill (type none)))
+			(text "RFC"
+				(at 0 -2.22 0)
+				(effects
+					(font
+						(size 0.91 0.91)
+					)
+				)
+			)
+			(text "RF+DC"
+				(at -5.77 -1.29 0)
+				(effects
+					(font
+						(size 0.6 0.6)
+					)
+				)
+			)
+			(text "DC"
+				(at 6.569 -1.29 0)
+				(effects
+					(font
+						(size 0.65 0.65)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -5.08 90)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -10.16 0 0)
+				(length 2.54)
+				(name "RF+DC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -2.54 -5.08 90)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 0 -5.08 90)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 0 180)
+				(length 2.54)
+				(name "DC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 2.54 -5.08 90)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -1156,13 +1542,15 @@
 		(embedded_fonts no)
 	)
 	(symbol "ADCH-80A"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "L"
-			(at -7.62 6.35 0)
+			(at 8.89 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -1173,14 +1561,14 @@
 			)
 		)
 		(property "Value" "ADCH-80A"
-			(at 7.62 6.35 0)
+			(at 8.89 6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify right)
+				(justify left)
 			)
 		)
 		(property "Footprint" "RF_Mini-Circuits:Mini-Circuits_CD542_H2.84mm"
@@ -1194,7 +1582,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.minicircuits.com/pdfs/ADCH-80A+.pdf"
+		(property "Datasheet" "https://www.minicircuits.com/pdfs/ADCH-80A%2B.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1205,7 +1593,7 @@
 				)
 			)
 		)
-		(property "Description" "50-10000MHz, RF Choke, Mini-Circuits CD542"
+		(property "Description" "Mini-Circuits wideband RF choke, 50 MHz to 10 GHz, CD542, RF+DC on 6 and DC on 3, PL-026"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1227,7 +1615,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Mini?Circuits*CD542*"
+		(property "ki_fp_filters" "Mini?Circuits_CD542_H2.84mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1252,73 +1640,48 @@
 			)
 			(polyline
 				(pts
-					(xy -2.54 2.54) (xy -3.81 2.54)
+					(xy -7.62 0)
+					(xy -2.52 0)
 				)
 				(stroke
-					(width 0)
+					(width 0.254)
 					(type default)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(arc
-				(start -2.54 2.54)
-				(mid -1.905 3.1723)
-				(end -1.27 2.54)
+			(polyline
+				(pts
+					(xy 2.52 0)
+					(xy 7.62 0)
+				)
 				(stroke
-					(width 0)
+					(width 0.254)
 					(type default)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(arc
-				(start -1.27 2.54)
-				(mid -0.635 3.1723)
-				(end 0 2.54)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(arc
-				(start 0 2.54)
-				(mid 0.635 3.1723)
-				(end 1.27 2.54)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
+			(arc (start -2.52 0) (mid -1.89 0.63) (end -1.26 0) (stroke (width 0.254) (type default)) (fill (type none)))
+			(arc (start -1.26 0) (mid -0.63 0.63) (end 0 0) (stroke (width 0.254) (type default)) (fill (type none)))
+			(arc (start 0 0) (mid 0.63 0.63) (end 1.26 0) (stroke (width 0.254) (type default)) (fill (type none)))
+			(arc (start 1.26 0) (mid 1.89 0.63) (end 2.52 0) (stroke (width 0.254) (type default)) (fill (type none)))
+			(text "DC"
+				(at 6.569 -1.29 0)
+				(effects
+					(font
+						(size 0.65 0.65)
+					)
 				)
 			)
-			(arc
-				(start 1.27 2.54)
-				(mid 1.905 3.1723)
-				(end 2.54 2.54)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(rectangle
-				(start 2.54 2.54)
-				(end 3.81 2.54)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
+			(text "RF+DC"
+				(at -5.77 -1.29 0)
+				(effects
+					(font
+						(size 0.6 0.6)
+					)
 				)
 			)
 			(pin no_connect line
@@ -1328,14 +1691,14 @@
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -1347,14 +1710,14 @@
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -1365,14 +1728,14 @@
 				(name "DC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -1384,14 +1747,14 @@
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -1403,14 +1766,14 @@
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -1418,17 +1781,196 @@
 			(pin passive line
 				(at -10.16 0 0)
 				(length 2.54)
-				(name "RF&DC"
+				(name "RF+DC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+		)
+		(symbol "ADCH-80A_1_2"
+			(rectangle
+				(start -7.62 5.08)
+				(end 7.62 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -7.62 0)
+					(xy -3.2 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.2 0)
+					(xy 7.62 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start -3.2 0) (mid -2.4 0.8) (end -1.6 0) (stroke (width 0.254) (type default)) (fill (type none)))
+			(arc (start -1.6 0) (mid -0.8 0.8) (end 0 0) (stroke (width 0.254) (type default)) (fill (type none)))
+			(arc (start 0 0) (mid 0.8 0.8) (end 1.6 0) (stroke (width 0.254) (type default)) (fill (type none)))
+			(arc (start 1.6 0) (mid 2.4 0.8) (end 3.2 0) (stroke (width 0.254) (type default)) (fill (type none)))
+			(text "RFC"
+				(at 0 -2.22 0)
+				(effects
+					(font
+						(size 0.91 0.91)
+					)
+				)
+			)
+			(text "DC"
+				(at 6.569 -1.29 0)
+				(effects
+					(font
+						(size 0.65 0.65)
+					)
+				)
+			)
+			(text "RF+DC"
+				(at -5.77 -1.29 0)
+				(effects
+					(font
+						(size 0.6 0.6)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -5.08 90)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -2.54 -5.08 90)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 0 180)
+				(length 2.54)
+				(name "DC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 0 -5.08 90)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 2.54 -5.08 90)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -10.16 0 0)
+				(length 2.54)
+				(name "RF+DC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -1846,29 +2388,33 @@
 		(embedded_fonts no)
 	)
 	(symbol "ADP-2-1W"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -6.35 7.62 0)
+			(at 7.62 10.16 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "ADP-2-1W"
-			(at 6.35 7.62 0)
+			(at 7.62 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "RF_Mini-Circuits:Mini-Circuits_CD636_LandPatternPL-035"
@@ -1882,7 +2428,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.minicircuits.com/pdfs/ADP-2-1W.pdf"
+		(property "Datasheet" "https://www.minicircuits.com/pdfs/ADP-2-1W%2B.pdf"
 			(at -1.27 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1893,7 +2439,7 @@
 				)
 			)
 		)
-		(property "Description" "Power splitter combiner, 1 to 650 MHz, 2 way 0-degree, 50 ohm, Mini-Circuits CD636"
+		(property "Description" "Mini-Circuits two-way 0 degree splitter/combiner, 1 to 650 MHz, 50 Ohm, CD636"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1915,7 +2461,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Mini?Circuits*CD636*"
+		(property "ki_fp_filters" "Mini?Circuits_CD636_LandPatternPL-035"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1926,7 +2472,7 @@
 				)
 			)
 		)
-		(symbol "ADP-2-1W_0_1"
+		(symbol "ADP-2-1W_1_1"
 			(rectangle
 				(start -6.35 6.35)
 				(end 6.35 -6.35)
@@ -1940,10 +2486,12 @@
 			)
 			(polyline
 				(pts
-					(xy -5.08 0) (xy 0 0) (xy 5.08 5.08)
+					(xy -3.54 0)
+					(xy 0 0)
+					(xy 2.28 3.65)
 				)
 				(stroke
-					(width 0.508)
+					(width 0.254)
 					(type default)
 				)
 				(fill
@@ -1952,32 +2500,71 @@
 			)
 			(polyline
 				(pts
-					(xy 0 0) (xy 5.08 -5.08)
+					(xy 0 0)
+					(xy 2.28 -3.65)
 				)
 				(stroke
-					(width 0.508)
+					(width 0.254)
 					(type default)
 				)
 				(fill
 					(type none)
 				)
 			)
-		)
-		(symbol "ADP-2-1W_1_1"
+			(text "0 deg"
+				(at 0.12 -4.94 0)
+				(effects
+					(font
+						(size 0.69 0.69)
+					)
+				)
+			)
+			(text "SUM"
+				(at -4.9935 0 0)
+				(effects
+					(font
+						(size 0.65 0.65)
+					)
+				)
+			)
+			(text "PORT1"
+				(at 4.5 5.08 0)
+				(effects
+					(font
+						(size 0.6 0.6)
+					)
+				)
+			)
+			(text "PORT2"
+				(at 4.5 -5.08 0)
+				(effects
+					(font
+						(size 0.6 0.6)
+					)
+				)
+			)
+			(text "GND"
+				(at -4.69 -5.31 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
 			(pin passive line
 				(at -10.16 0 0)
-				(length 5.08)
+				(length 3.81)
 				(name "SUM"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -1989,50 +2576,50 @@
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
 			)
 			(pin passive line
 				(at 10.16 5.08 180)
-				(length 5.08)
+				(length 3.81)
 				(name "PORT1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
 			)
 			(pin passive line
 				(at 10.16 -5.08 180)
-				(length 5.08)
+				(length 3.81)
 				(name "PORT2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -2044,14 +2631,14 @@
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -2062,14 +2649,232 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+		)
+		(symbol "ADP-2-1W_1_2"
+			(rectangle
+				(start -6.35 6.35)
+				(end 6.35 -6.35)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -3.54 0)
+					(xy -1.2 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.2 2.95)
+					(xy -1.2 -2.95)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start -1.2 2.95) (mid 1.75 0) (end -1.2 -2.95) (stroke (width 0.254) (type default)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0.886 -2.086)
+					(xy 2.38 -3.58)
+					(xy 2.38 -4.29)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.886 2.086)
+					(xy 2.38 3.58)
+					(xy 2.38 4.29)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "0 deg"
+				(at 0.12 -4.94 0)
+				(effects
+					(font
+						(size 0.69 0.69)
+					)
+				)
+			)
+			(text "SUM"
+				(at -4.9935 0 0)
+				(effects
+					(font
+						(size 0.65 0.65)
+					)
+				)
+			)
+			(text "PORT1"
+				(at 4.5 5.08 0)
+				(effects
+					(font
+						(size 0.6 0.6)
+					)
+				)
+			)
+			(text "PORT2"
+				(at 4.5 -5.08 0)
+				(effects
+					(font
+						(size 0.6 0.6)
+					)
+				)
+			)
+			(text "GND"
+				(at -4.69 -5.31 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(pin passive line
+				(at -10.16 0 0)
+				(length 3.81)
+				(name "SUM"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 5.08 2.54 180)
+				(length 5.08)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 5.08 180)
+				(length 3.81)
+				(name "PORT1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 -5.08 180)
+				(length 3.81)
+				(name "PORT2"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 5.08 -2.54 180)
+				(length 5.08)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -10.16 90)
+				(length 3.81)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -2078,29 +2883,33 @@
 		(embedded_fonts no)
 	)
 	(symbol "AMK-2-13"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -6.35 7.62 0)
+			(at 7.62 10.16 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "AMK-2-13"
-			(at 6.35 7.62 0)
+			(at 7.62 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "RF_Mini-Circuits:Mini-Circuits_CD542_LandPatternPL-052"
@@ -2114,7 +2923,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.minicircuits.com/pdfs/AMK-2-13+.pdf"
+		(property "Datasheet" "https://www.minicircuits.com/pdfs/AMK-2-13%2B.pdf"
 			(at -3.81 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2125,7 +2934,7 @@
 				)
 			)
 		)
-		(property "Description" "2x Frequency Multiplier, output 20 to 1000 MHz, 50 Ohm, Mini-Circuits CD542"
+		(property "Description" "Mini-Circuits frequency doubler, 10 to 500 MHz input, 20 to 1000 MHz output, 50 Ohm, CD542 PL-052"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2147,7 +2956,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Mini?Circuits*CD542*"
+		(property "ki_fp_filters" "Mini?Circuits_CD542_LandPatternPL-052"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2158,17 +2967,7 @@
 				)
 			)
 		)
-		(symbol "AMK-2-13_0_0"
-			(text "2x"
-				(at 0 3.81 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-		)
-		(symbol "AMK-2-13_0_1"
+		(symbol "AMK-2-13_1_1"
 			(rectangle
 				(start -6.35 6.35)
 				(end 6.35 -6.35)
@@ -2180,22 +2979,53 @@
 					(type background)
 				)
 			)
-		)
-		(symbol "AMK-2-13_1_1"
-			(pin power_in line
+			(circle (center 0 1.8) (radius 1.96) (stroke (width 0.254) (type default)) (fill (type none)))
+			(text "x2"
+				(at 0 1.8 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(text "GND"
+				(at 0 -5.31 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "F_IN"
+				(at -4.688 0 0)
+				(effects
+					(font
+						(size 0.65 0.65)
+					)
+				)
+			)
+			(text "2F_OUT"
+				(at 4.218 0 0)
+				(effects
+					(font
+						(size 0.6 0.6)
+					)
+				)
+			)
+			(pin passive line
 				(at 0 -10.16 90)
 				(length 3.81)
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -2207,14 +3037,14 @@
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -2225,14 +3055,14 @@
 				(name "F_IN"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -2244,14 +3074,14 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -2263,14 +3093,14 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -2281,14 +3111,191 @@
 				(name "2F_OUT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+		)
+		(symbol "AMK-2-13_1_2"
+			(rectangle
+				(start -6.35 6.35)
+				(end 6.35 -6.35)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -4.58 -4.58)
+					(xy 4.58 4.58)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "f"
+				(at -1.95 2.61 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "2f"
+				(at 1.81 -2.61 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "GND"
+				(at 0 -5.31 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "F_IN"
+				(at -4.688 0 0)
+				(effects
+					(font
+						(size 0.65 0.65)
+					)
+				)
+			)
+			(text "2F_OUT"
+				(at 4.218 0 0)
+				(effects
+					(font
+						(size 0.6 0.6)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -10.16 90)
+				(length 3.81)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -6.35 -2.54 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 0 0)
+				(length 3.81)
+				(name "F_IN"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -10.16 90)
+				(length 3.81)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -10.16 90)
+				(length 3.81)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 10.16 0 180)
+				(length 3.81)
+				(name "2F_OUT"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -7931,29 +8938,33 @@
 		(embedded_fonts no)
 	)
 	(symbol "LAT-3"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -6.35 7.62 0)
+			(at 7.62 10.16 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "LAT-3"
-			(at 6.35 7.62 0)
+			(at 7.62 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "RF_Mini-Circuits:Mini-Circuits_MMM168_LandPatternPL-225"
@@ -7967,7 +8978,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.minicircuits.com/pdfs/LAT-3+.pdf"
+		(property "Datasheet" "https://www.minicircuits.com/pdfs/LAT-3%2B.pdf"
 			(at 0 0.635 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7978,7 +8989,7 @@
 				)
 			)
 		)
-		(property "Description" "Attenuator, 3dB, 0.5W, DC to 2500 MHz, 50 Ohm, Mini-Circuits MMM168"
+		(property "Description" "Mini-Circuits fixed attenuator, 3 dB, DC to 2.5 GHz, 50 Ohm, 0.5 W at 25 C, MMM168"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8000,7 +9011,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Mini?Circuits*MMM168*"
+		(property "ki_fp_filters" "Mini?Circuits_MMM168_LandPatternPL-225"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8011,7 +9022,7 @@
 				)
 			)
 		)
-		(symbol "LAT-3_0_1"
+		(symbol "LAT-3_1_1"
 			(rectangle
 				(start -6.35 6.35)
 				(end 6.35 -6.35)
@@ -8025,8 +9036,16 @@
 			)
 			(polyline
 				(pts
-					(xy 0 -5.715) (xy 0 -4.445) (xy -1.27 -3.175) (xy 1.27 -1.905) (xy -1.27 -0.635) (xy 1.27 0.635)
-					(xy -1.27 1.905) (xy 1.27 3.175) (xy 0 4.445) (xy 0 5.715)
+					(xy -3.4 0)
+					(xy -2.64 0)
+					(xy -2.2 0.86)
+					(xy -1.32 -0.86)
+					(xy -0.44 0.86)
+					(xy 0.44 -0.86)
+					(xy 1.32 0.86)
+					(xy 2.2 -0.86)
+					(xy 2.64 0)
+					(xy 3.4 0)
 				)
 				(stroke
 					(width 0.254)
@@ -8036,40 +9055,70 @@
 					(type none)
 				)
 			)
-		)
-		(symbol "LAT-3_1_1"
-			(pin power_in line
+			(text "3 dB"
+				(at 0 -2.52 0)
+				(effects
+					(font
+						(size 0.88 0.88)
+					)
+				)
+			)
+			(text "GND"
+				(at -4.69 -5.31 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "OUT"
+				(at 4.9935 0 0)
+				(effects
+					(font
+						(size 0.65 0.65)
+					)
+				)
+			)
+			(text "IN"
+				(at -5.299 0 0)
+				(effects
+					(font
+						(size 0.65 0.65)
+					)
+				)
+			)
+			(pin passive line
 				(at -5.08 -10.16 90)
 				(length 3.81)
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
 			)
-			(pin output line
+			(pin passive line
 				(at 10.16 0 180)
 				(length 3.81)
 				(name "OUT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -8081,32 +9130,158 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
 			)
-			(pin input line
+			(pin passive line
 				(at -10.16 0 0)
 				(length 3.81)
 				(name "IN"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+		)
+		(symbol "LAT-3_1_2"
+			(rectangle
+				(start -6.35 6.35)
+				(end 6.35 -6.35)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "A"
+				(at 0 0.26 0)
+				(effects
+					(font
+						(size 1.75 1.75)
+					)
+				)
+			)
+			(text "3 dB"
+				(at 0 -2.52 0)
+				(effects
+					(font
+						(size 0.88 0.88)
+					)
+				)
+			)
+			(text "GND"
+				(at -4.69 -5.31 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "OUT"
+				(at 4.9935 0 0)
+				(effects
+					(font
+						(size 0.65 0.65)
+					)
+				)
+			)
+			(text "IN"
+				(at -5.299 0 0)
+				(effects
+					(font
+						(size 0.65 0.65)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -10.16 90)
+				(length 3.81)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 0 180)
+				(length 3.81)
+				(name "OUT"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -10.16 90)
+				(length 3.81)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -10.16 0 0)
+				(length 3.81)
+				(name "IN"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -8115,29 +9290,33 @@
 		(embedded_fonts no)
 	)
 	(symbol "LRPS-2-1"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -6.35 7.62 0)
+			(at 7.62 10.16 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "LRPS-2-1"
-			(at 6.35 7.62 0)
+			(at 7.62 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "RF_Mini-Circuits:Mini-Circuits_QQQ130_LandPattern_PL-236_ClockwisePinNumbering"
@@ -8151,7 +9330,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.minicircuits.com/pdfs/LRPS-2-1.pdf"
+		(property "Datasheet" "https://www.minicircuits.com/WebStore/dashboardPdf?model=LRPS-2-1"
 			(at -1.27 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8162,7 +9341,7 @@
 				)
 			)
 		)
-		(property "Description" "Power Splitter/Combiner, 5 to 500 MHz, 50 Ohm"
+		(property "Description" "Mini-Circuits two-way 0 degree splitter/combiner, 5 to 500 MHz, 50 Ohm, QQQ130 clockwise numbering"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8184,7 +9363,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Mini?Circuits*QQQ130*"
+		(property "ki_fp_filters" "Mini?Circuits_QQQ130_LandPattern_PL-236_ClockwisePinNumbering"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8195,7 +9374,7 @@
 				)
 			)
 		)
-		(symbol "LRPS-2-1_0_1"
+		(symbol "LRPS-2-1_1_1"
 			(rectangle
 				(start -6.35 6.35)
 				(end 6.35 -6.35)
@@ -8209,10 +9388,12 @@
 			)
 			(polyline
 				(pts
-					(xy -5.08 0) (xy 0 0) (xy 5.08 5.08)
+					(xy -3.54 0)
+					(xy 0 0)
+					(xy 2.28 3.65)
 				)
 				(stroke
-					(width 0.508)
+					(width 0.254)
 					(type default)
 				)
 				(fill
@@ -8221,32 +9402,71 @@
 			)
 			(polyline
 				(pts
-					(xy 0 0) (xy 5.08 -5.08)
+					(xy 0 0)
+					(xy 2.28 -3.65)
 				)
 				(stroke
-					(width 0.508)
+					(width 0.254)
 					(type default)
 				)
 				(fill
 					(type none)
 				)
 			)
-		)
-		(symbol "LRPS-2-1_1_1"
+			(text "0 deg"
+				(at 0.12 -4.94 0)
+				(effects
+					(font
+						(size 0.69 0.69)
+					)
+				)
+			)
+			(text "GND"
+				(at -4.69 -5.31 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "PORT2"
+				(at 4.5 -5.08 0)
+				(effects
+					(font
+						(size 0.6 0.6)
+					)
+				)
+			)
+			(text "PORT1"
+				(at 4.5 5.08 0)
+				(effects
+					(font
+						(size 0.6 0.6)
+					)
+				)
+			)
+			(text "SUM"
+				(at -4.9935 0 0)
+				(effects
+					(font
+						(size 0.65 0.65)
+					)
+				)
+			)
 			(pin passive line
 				(at -5.08 -10.16 90)
 				(length 3.81)
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -8258,50 +9478,50 @@
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
 			)
 			(pin passive line
 				(at 10.16 -5.08 180)
-				(length 5.08)
+				(length 3.81)
 				(name "PORT2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
 			)
 			(pin passive line
 				(at 10.16 5.08 180)
-				(length 5.08)
+				(length 3.81)
 				(name "PORT1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -8313,32 +9533,250 @@
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
 			)
 			(pin passive line
 				(at -10.16 0 0)
-				(length 5.08)
+				(length 3.81)
 				(name "SUM"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+		)
+		(symbol "LRPS-2-1_1_2"
+			(rectangle
+				(start -6.35 6.35)
+				(end 6.35 -6.35)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -3.54 0)
+					(xy -1.2 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.2 2.95)
+					(xy -1.2 -2.95)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start -1.2 2.95) (mid 1.75 0) (end -1.2 -2.95) (stroke (width 0.254) (type default)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0.886 -2.086)
+					(xy 2.38 -3.58)
+					(xy 2.38 -4.29)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.886 2.086)
+					(xy 2.38 3.58)
+					(xy 2.38 4.29)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "0 deg"
+				(at 0.12 -4.94 0)
+				(effects
+					(font
+						(size 0.69 0.69)
+					)
+				)
+			)
+			(text "GND"
+				(at -4.69 -5.31 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "PORT2"
+				(at 4.5 -5.08 0)
+				(effects
+					(font
+						(size 0.6 0.6)
+					)
+				)
+			)
+			(text "PORT1"
+				(at 4.5 5.08 0)
+				(effects
+					(font
+						(size 0.6 0.6)
+					)
+				)
+			)
+			(text "SUM"
+				(at -4.9935 0 0)
+				(effects
+					(font
+						(size 0.65 0.65)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -10.16 90)
+				(length 3.81)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 5.08 2.54 180)
+				(length 5.08)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 -5.08 180)
+				(length 3.81)
+				(name "PORT2"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 5.08 180)
+				(length 3.81)
+				(name "PORT1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 5.08 -2.54 180)
+				(length 5.08)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -10.16 0 0)
+				(length 3.81)
+				(name "SUM"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -13114,29 +14552,33 @@
 		(embedded_fonts no)
 	)
 	(symbol "RMK-3-451"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -6.35 7.62 0)
+			(at 7.62 10.16 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "RMK-3-451"
-			(at 6.35 7.62 0)
+			(at 7.62 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "RF_Mini-Circuits:Mini-Circuits_TT1224_LandPatternPL-258_ClockwisePinNumbering"
@@ -13150,7 +14592,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.minicircuits.com/pdfs/RMK-3-451+.pdf"
+		(property "Datasheet" "https://www.minicircuits.com/pdfs/RMK-3-451%2B.pdf"
 			(at -3.81 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13161,7 +14603,7 @@
 				)
 			)
 		)
-		(property "Description" "3x Frequency Multiplier, output 300 to 450 MHz, 50 Ohm, Mini-Circuits TT1224"
+		(property "Description" "Mini-Circuits x3 frequency multiplier, 300 to 450 MHz output, 50 Ohm, TT1224 clockwise numbering"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13183,7 +14625,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Mini?Circuits*TT1224*"
+		(property "ki_fp_filters" "Mini?Circuits_TT1224_LandPatternPL-258_ClockwisePinNumbering"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13194,17 +14636,7 @@
 				)
 			)
 		)
-		(symbol "RMK-3-451_0_0"
-			(text "3x"
-				(at 0 3.81 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-		)
-		(symbol "RMK-3-451_0_1"
+		(symbol "RMK-3-451_1_1"
 			(rectangle
 				(start -6.35 6.35)
 				(end 6.35 -6.35)
@@ -13216,40 +14648,71 @@
 					(type background)
 				)
 			)
-		)
-		(symbol "RMK-3-451_1_1"
+			(circle (center 0 1.8) (radius 1.96) (stroke (width 0.254) (type default)) (fill (type none)))
+			(text "x3"
+				(at 0 1.8 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(text "F_IN"
+				(at -4.688 0 0)
+				(effects
+					(font
+						(size 0.65 0.65)
+					)
+				)
+			)
+			(text "GND"
+				(at -4.69 -5.31 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "3F_OUT"
+				(at 4.218 0 0)
+				(effects
+					(font
+						(size 0.6 0.6)
+					)
+				)
+			)
 			(pin input line
 				(at -10.16 0 0)
 				(length 3.81)
 				(name "F_IN"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at -5.08 -10.16 90)
 				(length 3.81)
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -13261,14 +14724,14 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -13279,14 +14742,14 @@
 				(name "3F_OUT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -13298,14 +14761,14 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -13317,14 +14780,191 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+		)
+		(symbol "RMK-3-451_1_2"
+			(rectangle
+				(start -6.35 6.35)
+				(end 6.35 -6.35)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -4.58 -4.58)
+					(xy 4.58 4.58)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "f"
+				(at -1.95 2.61 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "3f"
+				(at 1.81 -2.61 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "F_IN"
+				(at -4.688 0 0)
+				(effects
+					(font
+						(size 0.65 0.65)
+					)
+				)
+			)
+			(text "GND"
+				(at -4.69 -5.31 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "3F_OUT"
+				(at 4.218 0 0)
+				(effects
+					(font
+						(size 0.6 0.6)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 0 0)
+				(length 3.81)
+				(name "F_IN"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -10.16 90)
+				(length 3.81)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -10.16 90)
+				(length 3.81)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 10.16 0 180)
+				(length 3.81)
+				(name "3F_OUT"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -10.16 90)
+				(length 3.81)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -10.16 90)
+				(length 3.81)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -13333,29 +14973,33 @@
 		(embedded_fonts no)
 	)
 	(symbol "RMK-5-51"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -6.35 7.62 0)
+			(at 7.62 10.16 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "RMK-5-51"
-			(at 6.35 7.62 0)
+			(at 7.62 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "RF_Mini-Circuits:Mini-Circuits_TT1224_LandPatternPL-258_ClockwisePinNumbering"
@@ -13369,7 +15013,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.minicircuits.com/pdfs/RMK-5-51+.pdf"
+		(property "Datasheet" "https://www.minicircuits.com/pdfs/RMK-5-51%2B.pdf"
 			(at -3.81 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13380,7 +15024,7 @@
 				)
 			)
 		)
-		(property "Description" "5x Frequency Multiplier, Output 37.5 to 52.5 MHz, 50 Ohm, Mini-Circuits TT1224"
+		(property "Description" "Mini-Circuits x5 frequency multiplier, 37.5 to 52.5 MHz output, 50 Ohm, TT1224 clockwise numbering"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13402,7 +15046,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Mini?Circuits*TT1224*"
+		(property "ki_fp_filters" "Mini?Circuits_TT1224_LandPatternPL-258_ClockwisePinNumbering"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13413,17 +15057,7 @@
 				)
 			)
 		)
-		(symbol "RMK-5-51_0_0"
-			(text "5x"
-				(at 0 3.81 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-		)
-		(symbol "RMK-5-51_0_1"
+		(symbol "RMK-5-51_1_1"
 			(rectangle
 				(start -6.35 6.35)
 				(end 6.35 -6.35)
@@ -13435,40 +15069,71 @@
 					(type background)
 				)
 			)
-		)
-		(symbol "RMK-5-51_1_1"
+			(circle (center 0 1.8) (radius 1.96) (stroke (width 0.254) (type default)) (fill (type none)))
+			(text "x5"
+				(at 0 1.8 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(text "F_IN"
+				(at -4.688 0 0)
+				(effects
+					(font
+						(size 0.65 0.65)
+					)
+				)
+			)
+			(text "GND"
+				(at -4.69 -5.31 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "5F_OUT"
+				(at 4.218 0 0)
+				(effects
+					(font
+						(size 0.6 0.6)
+					)
+				)
+			)
 			(pin input line
 				(at -10.16 0 0)
 				(length 3.81)
 				(name "F_IN"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at -5.08 -10.16 90)
 				(length 3.81)
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -13480,14 +15145,14 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -13498,14 +15163,14 @@
 				(name "5F_OUT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -13517,14 +15182,14 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -13536,14 +15201,191 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+		)
+		(symbol "RMK-5-51_1_2"
+			(rectangle
+				(start -6.35 6.35)
+				(end 6.35 -6.35)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -4.58 -4.58)
+					(xy 4.58 4.58)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "f"
+				(at -1.95 2.61 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "5f"
+				(at 1.81 -2.61 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "F_IN"
+				(at -4.688 0 0)
+				(effects
+					(font
+						(size 0.65 0.65)
+					)
+				)
+			)
+			(text "GND"
+				(at -4.69 -5.31 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "5F_OUT"
+				(at 4.218 0 0)
+				(effects
+					(font
+						(size 0.6 0.6)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 0 0)
+				(length 3.81)
+				(name "F_IN"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -10.16 90)
+				(length 3.81)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -10.16 90)
+				(length 3.81)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 10.16 0 180)
+				(length 3.81)
+				(name "5F_OUT"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -10.16 90)
+				(length 3.81)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -10.16 90)
+				(length 3.81)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -17348,23 +19190,25 @@
 	(symbol "SYPD-1"
 		(extends "SYPD-2")
 		(property "Reference" "U"
-			(at -6.35 7.62 0)
+			(at 7.62 10.16 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "SYPD-1"
-			(at 6.35 7.62 0)
+			(at 7.62 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "RF_Mini-Circuits:Mini-Circuits_TTT167_LandPatternPL-079"
@@ -17378,7 +19222,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.minicircuits.com/pdfs/SYPD-1+.pdf"
+		(property "Datasheet" "https://www.minicircuits.com/pdfs/SYPD-1%2B.pdf"
 			(at 5.08 -7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17389,7 +19233,7 @@
 				)
 			)
 		)
-		(property "Description" "Phase Detector, 1 to 100 MHz, 50 Ohm, Mini-Circuits TTT167"
+		(property "Description" "Mini-Circuits phase detector, 1 to 100 MHz, 50 Ohm, reference input on 2 and DC output on 3, TTT167"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17411,7 +19255,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Mini?Circuits*TTT167*"
+		(property "ki_fp_filters" "Mini?Circuits_TTT167_LandPatternPL-079"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17425,29 +19269,33 @@
 		(embedded_fonts no)
 	)
 	(symbol "SYPD-2"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -6.35 7.62 0)
+			(at 7.62 10.16 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "SYPD-2"
-			(at 6.35 7.62 0)
+			(at 7.62 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "RF_Mini-Circuits:Mini-Circuits_TTT167_LandPatternPL-079"
@@ -17461,7 +19309,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.minicircuits.com/pdfs/SYPD-2.pdf"
+		(property "Datasheet" "https://www.minicircuits.com/pdfs/SYPD-2%2B.pdf"
 			(at 5.08 -7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17472,7 +19320,7 @@
 				)
 			)
 		)
-		(property "Description" "Phase Detector, 10 to 200 MHz, 50 Ohm, Mini-Circuits TTT167"
+		(property "Description" "Mini-Circuits phase detector, 10 to 200 MHz, 50 Ohm, reference input on 2 and DC output on 3, TTT167"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17494,7 +19342,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Mini?Circuits*TTT167*"
+		(property "ki_fp_filters" "Mini?Circuits_TTT167_LandPatternPL-079"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17505,7 +19353,189 @@
 				)
 			)
 		)
-		(symbol "SYPD-2_0_1"
+		(symbol "SYPD-2_1_1"
+			(rectangle
+				(start -6.35 6.35)
+				(end 6.35 -6.35)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(circle (center -0.66 0.14) (radius 2.08) (stroke (width 0.254) (type default)) (fill (type none)))
+			(polyline
+				(pts
+					(xy -2.13 1.61)
+					(xy 0.81 -1.33)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.13 -1.33)
+					(xy 0.81 1.61)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "RF1"
+				(at -4.9935 0 0)
+				(effects
+					(font
+						(size 0.65 0.65)
+					)
+				)
+			)
+			(text "RF2_REF"
+				(at 3.936 0 0)
+				(effects
+					(font
+						(size 0.6 0.6)
+					)
+				)
+			)
+			(text "DC_OUT"
+				(at 0 -5.31 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "GND"
+				(at -4.69 -5.31 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 0 0)
+				(length 3.81)
+				(name "RF1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 10.16 0 180)
+				(length 3.81)
+				(name "RF2_REF"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 0 -10.16 90)
+				(length 3.81)
+				(name "DC_OUT"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -10.16 90)
+				(length 3.81)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -10.16 90)
+				(length 3.81)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -10.16 90)
+				(length 3.81)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+		)
+		(symbol "SYPD-2_1_2"
 			(rectangle
 				(start -6.35 6.35)
 				(end 6.35 -6.35)
@@ -17519,21 +19549,14 @@
 			)
 			(polyline
 				(pts
-					(xy -3.175 -3.81) (xy 3.175 3.81)
+					(xy -1.48 -1.86)
+					(xy -1.48 3.18)
+					(xy 1.04 3.18)
+					(xy 1.04 -1.86)
+					(xy -1.48 -1.86)
 				)
 				(stroke
-					(width 0.127)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 0 0)
-				(radius 5.08)
-				(stroke
-					(width 0.127)
+					(width 0.254)
 					(type default)
 				)
 				(fill
@@ -17542,86 +19565,162 @@
 			)
 			(polyline
 				(pts
-					(xy 3.81 -3.175) (xy -3.175 3.81)
+					(xy 1.04 3.18)
+					(xy -1.48 0.66)
+					(xy 1.04 -1.86)
 				)
 				(stroke
-					(width 0.127)
+					(width 0.254)
 					(type default)
 				)
 				(fill
 					(type none)
 				)
 			)
-		)
-		(symbol "SYPD-2_1_1"
+			(polyline
+				(pts
+					(xy -3.43 0)
+					(xy -2.51 0)
+					(xy -2.51 4.16)
+					(xy -0.22 4.16)
+					(xy -0.22 3.18)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.04 0.66)
+					(xy 1.54 0.66)
+					(xy 1.54 0)
+					(xy 1.68 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.22 -1.86)
+					(xy -0.22 -3.72)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "RF1"
+				(at -4.9935 0 0)
+				(effects
+					(font
+						(size 0.65 0.65)
+					)
+				)
+			)
+			(text "RF2_REF"
+				(at 3.936 0 0)
+				(effects
+					(font
+						(size 0.6 0.6)
+					)
+				)
+			)
+			(text "DC_OUT"
+				(at 0 -5.31 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "GND"
+				(at -4.69 -5.31 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
 			(pin input line
 				(at -10.16 0 0)
-				(length 5.08)
+				(length 3.81)
 				(name "RF1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
 			)
 			(pin input line
 				(at 10.16 0 180)
-				(length 5.08)
-				(name "RF2"
+				(length 3.81)
+				(name "RF2_REF"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
 			)
 			(pin output line
 				(at 0 -10.16 90)
-				(length 5.08)
-				(name "DC"
+				(length 3.81)
+				(name "DC_OUT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at -5.08 -10.16 90)
 				(length 3.81)
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -17633,14 +19732,14 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -17652,14 +19751,14 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -17670,23 +19769,25 @@
 	(symbol "SYPD-52"
 		(extends "SYPD-2")
 		(property "Reference" "U"
-			(at -6.35 7.62 0)
+			(at 7.62 10.16 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "SYPD-52"
-			(at 6.35 7.62 0)
+			(at 7.62 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "RF_Mini-Circuits:Mini-Circuits_TTT167_LandPatternPL-079"
@@ -17700,7 +19801,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.minicircuits.com/pdfs/SYPD-52+.pdf"
+		(property "Datasheet" "https://www.minicircuits.com/WebStore/dashboardPdf?model=SYPD-52%2B"
 			(at 5.08 -7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17711,7 +19812,7 @@
 				)
 			)
 		)
-		(property "Description" "Phase Detector, 400 to 500 MHz, 50 Ohm, Mini-Circuits TTT167"
+		(property "Description" "Mini-Circuits phase detector, 400 to 500 MHz, 50 Ohm, reference input on 2 and DC output on 3, TTT167"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17733,7 +19834,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Mini?Circuits*TTT167*"
+		(property "ki_fp_filters" "Mini?Circuits_TTT167_LandPatternPL-079"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18749,29 +20850,33 @@
 		(embedded_fonts no)
 	)
 	(symbol "TCP-2-10X"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -6.35 7.62 0)
+			(at 7.62 10.16 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "TCP-2-10X"
-			(at 6.35 7.62 0)
+			(at 7.62 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "RF_Mini-Circuits:Mini-Circuits_DB1627"
@@ -18785,7 +20890,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.minicircuits.com/pdfs/TCP-2-10X+.pdf"
+		(property "Datasheet" "https://www.minicircuits.com/pdfs/TCP-2-10X%2B.pdf"
 			(at -1.27 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18796,7 +20901,7 @@
 				)
 			)
 		)
-		(property "Description" "Power splitter combiner, 5 to 1000 MHz, 2 way 0-degree, 50 ohm, Mini-Circuits DB1627"
+		(property "Description" "Mini-Circuits two-way 0 degree splitter/combiner, 5 to 1000 MHz, 50 Ohm, join 2 and 5, use two 1.5 pF capacitors to ground and 100 Ohm across 3 and 4, DB1627"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18818,7 +20923,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Mini?Circuits*DB1627*"
+		(property "ki_fp_filters" "Mini?Circuits_DB1627"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18829,7 +20934,7 @@
 				)
 			)
 		)
-		(symbol "TCP-2-10X_0_1"
+		(symbol "TCP-2-10X_1_1"
 			(rectangle
 				(start -6.35 6.35)
 				(end 6.35 -6.35)
@@ -18843,10 +20948,12 @@
 			)
 			(polyline
 				(pts
-					(xy -5.08 0) (xy 0 0) (xy 5.08 5.08)
+					(xy -3.54 0)
+					(xy 0 0)
+					(xy 2.28 3.65)
 				)
 				(stroke
-					(width 0.508)
+					(width 0.254)
 					(type default)
 				)
 				(fill
@@ -18855,32 +20962,79 @@
 			)
 			(polyline
 				(pts
-					(xy 0 0) (xy 5.08 -5.08)
+					(xy 0 0)
+					(xy 2.28 -3.65)
 				)
 				(stroke
-					(width 0.508)
+					(width 0.254)
 					(type default)
 				)
 				(fill
 					(type none)
 				)
 			)
-		)
-		(symbol "TCP-2-10X_1_1"
+			(text "0 deg"
+				(at 0.12 -4.94 0)
+				(effects
+					(font
+						(size 0.69 0.69)
+					)
+				)
+			)
+			(text "GND"
+				(at -4.69 -5.31 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "PORT1"
+				(at 4.5 5.08 0)
+				(effects
+					(font
+						(size 0.6 0.6)
+					)
+				)
+			)
+			(text "PORT2"
+				(at 4.5 -5.08 0)
+				(effects
+					(font
+						(size 0.6 0.6)
+					)
+				)
+			)
+			(text "C_EXT"
+				(at -4.5 2.54 0)
+				(effects
+					(font
+						(size 0.6 0.6)
+					)
+				)
+			)
+			(text "SUM"
+				(at -4.9935 0 0)
+				(effects
+					(font
+						(size 0.65 0.65)
+					)
+				)
+			)
 			(pin passive line
 				(at -5.08 -10.16 90)
 				(length 3.81)
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -18889,53 +21043,53 @@
 				(at -10.16 2.54 0)
 				(length 3.81)
 				(hide yes)
-				(name "CON"
+				(name "C_EXT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
 			)
 			(pin passive line
 				(at 10.16 5.08 180)
-				(length 5.08)
+				(length 3.81)
 				(name "PORT1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
 			)
 			(pin passive line
 				(at 10.16 -5.08 180)
-				(length 5.08)
+				(length 3.81)
 				(name "PORT2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -18943,35 +21097,260 @@
 			(pin passive line
 				(at -10.16 2.54 0)
 				(length 3.81)
-				(name "CON"
+				(name "C_EXT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
 			)
 			(pin passive line
 				(at -10.16 0 0)
-				(length 5.08)
+				(length 3.81)
 				(name "SUM"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+		)
+		(symbol "TCP-2-10X_1_2"
+			(rectangle
+				(start -6.35 6.35)
+				(end 6.35 -6.35)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -3.54 0)
+					(xy -1.2 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.2 2.95)
+					(xy -1.2 -2.95)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start -1.2 2.95) (mid 1.75 0) (end -1.2 -2.95) (stroke (width 0.254) (type default)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0.886 -2.086)
+					(xy 2.38 -3.58)
+					(xy 2.38 -4.29)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.886 2.086)
+					(xy 2.38 3.58)
+					(xy 2.38 4.29)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "0 deg"
+				(at 0.12 -4.94 0)
+				(effects
+					(font
+						(size 0.69 0.69)
+					)
+				)
+			)
+			(text "GND"
+				(at -4.69 -5.31 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "PORT1"
+				(at 4.5 5.08 0)
+				(effects
+					(font
+						(size 0.6 0.6)
+					)
+				)
+			)
+			(text "PORT2"
+				(at 4.5 -5.08 0)
+				(effects
+					(font
+						(size 0.6 0.6)
+					)
+				)
+			)
+			(text "C_EXT"
+				(at -4.5 2.54 0)
+				(effects
+					(font
+						(size 0.6 0.6)
+					)
+				)
+			)
+			(text "SUM"
+				(at -4.9935 0 0)
+				(effects
+					(font
+						(size 0.65 0.65)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -10.16 90)
+				(length 3.81)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -10.16 2.54 0)
+				(length 3.81)
+				(hide yes)
+				(name "C_EXT"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 5.08 180)
+				(length 3.81)
+				(name "PORT1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 -5.08 180)
+				(length 3.81)
+				(name "PORT2"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -10.16 2.54 0)
+				(length 3.81)
+				(name "C_EXT"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -10.16 0 0)
+				(length 3.81)
+				(name "SUM"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.78 0.78)
 						)
 					)
 				)

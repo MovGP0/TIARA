@@ -1162,3 +1162,14 @@ On 2026-12-26 TIARA reviewed 50 SOT-89 gain blocks and two Microchip radios. Bot
 - On the SPF5189Z family, including the ADL5610 and 48 Mini-Circuits parts, pad 3 carries the RF output and DC bias. Use the bias network recommended for the part. The KiCad SOT-89-3 footprint joins the tab to pad 2. Check impedance before substituting a gain block. The four PGA parts ending in -75 use 75 ohms.
 - [MICRF112](https://ww1.microchip.com/downloads/aemDocuments/documents/WSG/ProductDocuments/DataSheets/MICRF112-Data-Sheet-DS70005554.pdf#page=26) pin 5 switches the FSK tuning capacitor to ground. KiCad uses the open-collector electrical type for this open-drain switch.
 - [MICRF220](https://ww1.microchip.com/downloads/en/DeviceDoc/micrf220_Final.pdf#page=2) shuts down when pin 8 is high. Check any inverter or startup logic connected to the previous active-low label. Pins 12 and 13 connect to external capacitors. Leave pin 15 open.
+
+### Sub-GHz, 2.4 GHz and ultra-wideband radios
+
+On 2026-12-26 TIARA reviewed the last 23 entries in KiCad RF. All 66 entries have Standard and IEC styles. Check existing wires before refreshing placed radios, especially these connections.
+
+- Float [MRF89XA](https://ww1.microchip.com/downloads/aemDocuments/documents/WSG/ProductDocuments/DataSheets/MRF89XA-Data-Sheet-DS70000622.pdf#page=15) pin 13 (RST/TEST8) during power-on. For manual reset drive it high for 100 microseconds and then release it. Pin 32 is marked NC in the pin table but must join the ground group in normal use.
+- Leave SX1272/73 pin 21 (RF_MOD) open. Check existing wires before refreshing this now hidden lead.
+- SX1231 and SX1272/73 reset on a high pulse. SX1261/62 and SX1276/77/78/79 reset low. On SX1278, connect 21 and 22 to ground. They carry high-band RF on SX1276/77/79. Connect [SX1261/62](https://cdn.sparkfun.com/assets/6/b/5/1/4/SX1262_datasheet.pdf#page=12) pin 1 to pin 7 for SX1261 or to pin 10 for SX1262.
+- The nRF24L01 and nRF24L01+ footprints have pad 21. Leave it isolated following Nordic's reference layout. The breakout uses an eight-pin header. Check its orientation against the actual module.
+- On [DW1000](https://forum.qorvo.com/uploads/short-url/r5PMb4zRBEinG9SXIqpaYYXMQYD.pdf#page=8) connect 20 to 44 and ground FORCEON and TESTMODE. Pin 44 is passive in the symbol so the two ends of the same regulated rail can be joined. Pull reset low with an open-drain driver and release it.
+- AX5043 VDD_ANA pins supply local decoupling. Ground unused GPADC inputs. Si446x TX needs DC bias through the matching network. Check the revision of Synoxo F113, F115 and F117 before using the revised series ratings.

@@ -2,7 +2,7 @@ use tiara_parts::Component;
 
 #[test]
 fn kicad_rf_ic_ports_and_bias_connections_survive_style_changes() -> Result<(), String> {
-    super::check_libraries([("RF", 43), ("RF_Amplifier", 78), ("RF_Switch", 31)], check)
+    super::check_libraries([("RF", 66), ("RF_Amplifier", 78), ("RF_Switch", 31)], check)
 }
 
 // Groups follow the manufacturer reference circuits. The GaN devices and
@@ -37,6 +37,15 @@ pub(super) fn connected_pads(name: &str) -> &'static [&'static [&'static str]] {
         ],
         "0900PC15J0013" => &[&["5", "6", "8", "9", "10"]],
         "DC4759J5020AHF-1" | "DC4759J5020AHF-2" => &[&["3", "4"]],
+        "AX5043" => &[&["2", "6", "29"]],
+        "DW1000" => &[&["32", "43"]],
+        "MRF89XA" => &[&["1", "2", "8", "9", "12", "24", "25", "30", "32", "33"]],
+        "Si4460" | "Si4461" | "Si4463" | "Si4464" => &[&["18", "21"]],
+        "SX1231IMLTRT" => &[&["14", "20", "22", "25"]],
+        "SX1261IMLTRT" | "SX1262IMLTRT" => &[&["2", "5", "8", "20", "25"]],
+        "SX1272" | "SX1273" => &[&["16", "22", "26", "29"]],
+        "SX1276" | "SX1277" | "SX1279" => &[&["15", "23", "26", "29"]],
+        "SX1278" => &[&["15", "21", "22", "23", "26", "29"]],
         "MICRF220AYQS" => &[&["2", "4"]],
         "MAAVSS0004" => &[&["2", "3", "4", "5", "6", "7", "9", "10", "11", "12", "13"]],
         "PD4859J5050S2HF" => &[&["1", "3", "5"]],
@@ -267,12 +276,12 @@ fn check_front_end(component: &Component, name: &str, style: u16, pin: impl Fn(&
             }
         }
         "MC12080" | "MC12093D" => check_prescaler(component, name, style, pin),
-        _ => check_radio(component, name, pin),
+        _ => check_radio(component, name, style, pin),
     }
     check_route(component, name, style);
 }
 
-fn check_radio(component: &Component, name: &str, pin: impl Fn(&str, &str, &str)) {
+fn check_radio(component: &Component, name: &str, style: u16, pin: impl Fn(&str, &str, &str)) {
     match name {
         "MICRF112YMM" => {
             pin("5", "XTAL_MOD", "open_collector");
@@ -303,7 +312,119 @@ fn check_radio(component: &Component, name: &str, pin: impl Fn(&str, &str, &str)
                 assert!(description.contains("14.7 dB typical at 2 GHz"));
             }
         }
+        _ => check_transceiver(component, name, style, pin),
+    }
+}
+
+fn check_transceiver(
+    component: &Component,
+    name: &str,
+    style: u16,
+    pin: impl Fn(&str, &str, &str),
+) {
+    let inverted = |number: &str| {
+        let pad = component
+            .pins
+            .iter()
+            .find(|p| p.number == number && p.style == style)
+            .unwrap_or_else(|| panic!("{name} pad {number}"));
+        assert_eq!(pad.shape, "inverted", "{name} pad {number}");
+    };
+    let description = component.field("Description");
+    match name {
+        "AX5043" => {
+            pin("1", "VDD_ANA", "power_out");
+            pin("7", "VDD_ANA", "power_out");
+            inverted("14");
+            pin("16", "MISO", "tri_state");
+        }
+        "DW1000" => {
+            pin("20", "VDDREG", "power_out");
+            pin("44", "VDDDIG", "passive");
+            inverted("24");
+            inverted("27");
+            pin("40", "SPIMISO", "tri_state");
+        }
+        "F113" | "F115" | "F117" => {
+            pin("1", "PAOUT", "output");
+            assert!(description.contains("2.0 to 3.6 V"));
+        }
+        "MRF89XA" => {
+            pin("13", "RST/TEST8", "bidirectional");
+            pin("16", "SDO", "tri_state");
+            pin("32", "GND", "passive");
+        }
+        "NRF24L01" | "nRF24L01P" => {
+            inverted("2");
+            inverted("6");
+            pin("5", "MISO", "tri_state");
+            pin("11", "VDD_PA", "power_out");
+            pin("19", "DVDD", "power_out");
+            pin("21", "EP", "no_connect");
+        }
+        "NRF24L01_Breakout" => {
+            inverted("4");
+            inverted("8");
+            pin("7", "MISO", "tri_state");
+        }
+        "Si4012-C1001xT" => {
+            pin("6", "LED", "output");
+            inverted("7");
+            pin("9", "SCL", "open_collector");
+            pin("10", "SDA", "open_collector");
+        }
+        "Si4460" | "Si4461" | "Si4463" | "Si4464" => {
+            pin("4", "TX", "open_collector");
+            pin("7", "TXRAMP", "output");
+            inverted("11");
+            inverted("15");
+        }
+        n if n.starts_with("SX12") => check_semtech(name, description, inverted, pin),
         _ => check_switch(name, pin),
+    }
+}
+
+fn check_semtech(
+    name: &str,
+    description: &str,
+    inverted: impl Fn(&str),
+    pin: impl Fn(&str, &str, &str),
+) {
+    match name {
+        "SX1231IMLTRT" => {
+            pin("6", "RESET", "bidirectional");
+            pin("19", "RXTX", "output");
+        }
+        "SX1261IMLTRT" | "SX1262IMLTRT" => {
+            pin("1", "VDD_IN", "power_in");
+            pin("7", "VREG", "power_out");
+            inverted("15");
+            assert!(description.contains(if name == "SX1261IMLTRT" {
+                "VDD_IN to VREG"
+            } else {
+                "VDD_IN to VBAT"
+            }));
+        }
+        "SX1272" | "SX1273" => {
+            pin("6", "RESET", "bidirectional");
+            inverted("20");
+            pin("21", "RF_MOD", "no_connect");
+        }
+        "SX1276" | "SX1277" | "SX1278" | "SX1279" => {
+            inverted("7");
+            inverted("19");
+            if name == "SX1278" {
+                pin("21", "GND", "passive");
+                pin("22", "GND", "passive");
+            } else {
+                pin("21", "RFI_HF", "input");
+                pin("22", "RFO_HF", "output");
+            }
+            if name == "SX1277" {
+                assert!(description.contains("137 to 1020 MHz, SF6 to SF9"));
+            }
+        }
+        _ => panic!("missing Semtech checks for {name}"),
     }
 }
 

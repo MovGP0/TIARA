@@ -1266,3 +1266,14 @@ All 35 `Sensor_Motion` entries offer Standard and IEC 60617 views. In the IEC vi
 - `KX122-1042` remains searchable with a **CHECK P/N** warning. The [original submission](https://gitlab.com/kicad/libraries/kicad-symbols/-/merge_requests/1545) points to a different part, KX112-1042. Confirm the ordering code and pinout before assigning a footprint or wiring this entry.
 
 Review reserved connections when refreshing existing designs. [IIM-42652](https://product.tdk.com/system/files/dam/doc/product/sensor/mortion-inertial/imu/data_sheet/ds-000440-iim-42652-typ-v1.1.pdf#page=20) requires ground at pad 7. Pads 2, 3, 10 and 11 may float or connect to ground. [IIS3DWB](https://www.st.com/resource/en/datasheet/iis3dwb.pdf) allows ground or VDD_IO on pads 2 and 3, and open or VDD_IO on 10 and 11. [BNO055](https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bno055-ds000.pdf) exposes debug pins 7 and 8. Leave them unused for normal operation.
+
+### Energy sensors
+
+The 46 `Sensor_Energy` entries offer Standard and IEC 60617 views. The IEC measuring transducer shows P for power, E for energy or U for voltage, with # for digital output. Changing styles preserves pad numbers and wire locations. Choose the correct alert polarity, serial interface and GPIO mode to match the device configuration.
+
+**Check these connections when updating a schematic.**
+
+- [MCP39F521](https://ww1.microchip.com/downloads/en/DeviceDoc/20005442A.pdf#page=11) requires DR on pin 28 to float. TIARA now hides that pin and marks it as no-connect. Remove any existing wire to DR. Join COMMONB and COMMONA on pins 4 and 5, and connect exposed pad 29 to DGND.
+- The [PAC1942-2](https://ww1.microchip.com/downloads/aemDocuments/documents/MSLD/ProductDocuments/DataSheets/PAC194X-Family-Data-Sheet-DS20006543.pdf#page=18) and [PAC1952-2](https://ww1.microchip.com/downloads/en/DeviceDoc/PAC195X-Family-Data-Sheet-20006539B.pdf#page=18) WLCSP drawings show **CHECK CH2**. In each datasheet, Table 3-2 assigns C1, D1, D2 and D3 to the second channel, while note 2 calls them inactive. TIARA retains the provisional signal locations and leaves the footprint blank. Confirm the ball assignments with Microchip before routing. The VQFN versions use different pads and a separate note.
+- [INA260](https://www.ti.com/lit/ds/symlink/ina260.pdf#page=4) senses bus voltage on pin 12. Pin 13 may float or connect to ground. Pads 1–3 and 14–16 carry the current through the integrated shunt.
+- On [ATM90E26-YU](https://ww1.microchip.com/downloads/aemDocuments/documents/OTH/ProductDocuments/DataSheets/Atmel-46002-SE-M90E26-Datasheet.pdf#page=9), select UTX and URX on 26 and 27 for UART operation. Tie CS high and SCLK low in that mode.

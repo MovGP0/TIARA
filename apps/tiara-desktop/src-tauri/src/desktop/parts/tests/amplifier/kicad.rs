@@ -42,6 +42,7 @@ mod transceivers;
 mod transistors;
 mod video;
 mod wireless;
+mod wireless_mcu;
 
 use super::{Asset, Fixture, Path, Point, check_amplifier_wires, files, library_symbol, placement};
 
@@ -172,6 +173,12 @@ fn check_libraries<const N: usize>(
 // plastic DIP and LM6321H metal can have different supply and signal pads.
 fn connected_pads(name: &str, unit: u16) -> &'static [&'static [&'static str]] {
     match (name, unit) {
+        ("DA14691" | "DA14695", 1) => &[
+            &["A6", "A7", "A9", "A10", "B7", "D9", "D10"],
+            &["F4", "G3", "G4"],
+            &["F5", "G5"],
+            &["J3", "K9", "K10"],
+        ],
         ("ATSAMA5D21" | "SAMA7D65-4HB", _) => sama::bonds(name, unit),
         ("AT89x51xxA", 1) => &[&["16", "17"]],
         ("BM78SPPS5MC2" | "BM78SPPS5NC2", 1) => &[&["1", "2", "3", "31", "32", "33"]],

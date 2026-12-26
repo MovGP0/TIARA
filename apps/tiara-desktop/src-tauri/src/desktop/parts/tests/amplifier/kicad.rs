@@ -45,6 +45,7 @@ mod saml;
 mod samv;
 mod sensors;
 mod silabs;
+mod stm32c0;
 mod stm32f2;
 mod stm32l5;
 mod stm32u0;
@@ -207,6 +208,9 @@ fn connected_pads(name: &str, unit: u16) -> &'static [&'static [&'static str]] {
     }
     if name.starts_with("STM32U0") {
         return stm32u0::ground_bonds(name);
+    }
+    if name.starts_with("STM32C0") {
+        return stm32c0::ground_bonds(name);
     }
     package_bonds(name, unit)
 }

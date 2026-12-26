@@ -45,6 +45,7 @@ mod saml;
 mod samv;
 mod sensors;
 mod silabs;
+mod stm32wl;
 mod switched_capacitors;
 mod temperature;
 mod thyristors;
@@ -191,6 +192,9 @@ fn connected_pads(name: &str, unit: u16) -> &'static [&'static [&'static str]] {
     }
     if let Some(pads) = silabs::package_bonds(name) {
         return pads;
+    }
+    if name.starts_with("STM32WL") && name.ends_with("Ix") {
+        return &[&["B7", "D9", "E3", "G5"], &["G6", "G7", "G8", "H6"]];
     }
     package_bonds(name, unit)
 }

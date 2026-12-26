@@ -8,6 +8,82 @@ const TRAPEZOIDAL: TransientIntegration = TransientIntegration {
 };
 
 #[test]
+fn schematic_model_sweep_preserves_independent_diode_laws() -> Result<(), Error> {
+    let circuit = a_netlist(&[
+        "I1 0 a 1m",
+        "D1 a 0 LocalA",
+        "I2 0 b 1m",
+        "D2 b 0 LocalB",
+        ".MODEL LocalA D (IS=2p N=1.5 RS=20)",
+        ".MODEL LocalB D (IS=100p N=1 RS=5)",
+    ]);
+    let table = dc_sweep(&circuit, "I1", 1e-3, 3e-3, 1e-3)?;
+    assert_eq!(table.rows.len(), 3);
+    for row in &table.rows {
+        for (node, current, scale, emission, rs) in
+            [("a", row[0], 2e-12, 1.5, 20.), ("b", 1e-3, 1e-10, 1., 5.)]
+        {
+            let i = table
+                .columns
+                .iter()
+                .position(|k| *k == format!("V({node})"))
+                .ok_or(Error::DoesNotSettle)?;
+            let junction = (-current).mul_add(rs, row[i]);
+            let thermal = 1.380_649e-23 * 300.15 / 1.602_176_634e-19;
+            let evaluated =
+                junction.mul_add(1e-12, scale * (junction / (emission * thermal)).exp_m1());
+            assert!(
+                (evaluated - current).abs() < current * 1e-5,
+                "{evaluated} vs {current}"
+            );
+        }
+    }
+    assert!(dc_sweep(&circuit, "D1", 0., 1., 1.).is_err());
+    Ok(())
+}
+
+#[test]
+fn schematic_mosfet_dimensions_reach_all_transient_grids() -> Result<(), Error> {
+    let netlist = a_netlist(&[
+        "Vd d 0 5",
+        "Vg g 0 2",
+        "M1 d g 0 0 local L=2u W=8u",
+        ".MODEL local NMOS (LEVEL=1 KP=200u VTO=1)",
+    ]);
+    let state = TransientInitialState::OperatingPoint;
+    let mut live = super::TransientState::new(&netlist, state)?;
+    let expected = -0.5 * 200e-6 * (8. / 2.) * (2_f64 - 1.).powi(2);
+    for table in [
+        operating_point(&netlist)?,
+        super::transient_with_initial_state(&netlist, 1e-6, 3e-6, state)?,
+        super::transient_with_ceiling(&netlist, 1e-6, 0., 3e-6, 0.5e-6, state, None)?,
+        live.advance(&netlist, 1e-6)?.clone(),
+    ] {
+        let currents = table.column("I(V1)").ok_or(Error::DoesNotSettle)?;
+        assert!(!currents.is_empty());
+        for actual in currents {
+            assert!((actual - expected).abs() < 1e-9, "{actual} vs {expected}");
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn schematic_invalid_model_cannot_fall_back_to_a_default() {
+    let deck = a_netlist(&["V1 a 0 0.3", "D1 a 0 invalid", ".MODEL invalid D (IS=-2p)"]);
+    for result in [
+        operating_point(&deck),
+        dc_sweep(&deck, "V1", 0., 0.3, 0.1),
+        transient(&deck, 1e-6, 2e-6),
+    ] {
+        assert!(
+            matches!(result,Err(Error::Beyond(ref why)) if why.contains("IS")),
+            "{result:?}"
+        );
+    }
+}
+
+#[test]
 fn nodesets_find_and_release_the_selected_nonlinear_operating_point() {
     use super::{Circuit, diode, nodeset_operating_point};
 

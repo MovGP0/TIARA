@@ -60,11 +60,7 @@ impl Program {
             return Err(problem("Expected a transient request.".into()));
         };
         let node_count = Self::checked_nodes(&self.elements, true)?.len();
-        let bindings = self.bind_transient(&problem)?;
-        self.netlist.lines.truncate(self.elements.len());
-        self.netlist
-            .lines
-            .retain(|line| !line.starts_with(super::DIRECT));
+        let bindings = self.prepare_transient(&problem)?;
         let mut table =
             dc_solver::edited_transient(&self.netlist, &request, bindings, &mut omitted).map_err(
                 |why| {
@@ -115,6 +111,30 @@ impl Program {
             .map_err(problem)?;
         }
         Ok((TransientRun::Results(table), omitted))
+    }
+
+    pub(crate) fn schematic_transient_models(
+        &mut self,
+    ) -> Result<dc_solver::EditedModels, dc_solver::Error> {
+        Self::checked_nodes(&self.elements, true)
+            .map_err(|why| dc_solver::Error::Beyond(why.message))?;
+        self.prepare_transient(&|message| Diagnostic {
+            bytes: 0..0,
+            message,
+        })
+        .map_err(|why| dc_solver::Error::Beyond(why.message))
+    }
+
+    fn prepare_transient(
+        &mut self,
+        problem: &impl Fn(String) -> Diagnostic,
+    ) -> Result<dc_solver::EditedModels, Diagnostic> {
+        let bindings = self.bind_transient(problem)?;
+        self.netlist.lines.truncate(self.elements.len());
+        self.netlist
+            .lines
+            .retain(|line| !line.starts_with(super::DIRECT));
+        Ok(bindings)
     }
 
     fn bind_transient(

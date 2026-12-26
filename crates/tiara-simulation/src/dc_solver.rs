@@ -1205,11 +1205,13 @@ pub fn dc_sweep(
     let mut columns: Vec<String> = Vec::new();
     let mut rows: Vec<Vec<f64>> = Vec::new();
 
+    if !source.starts_with(['V', 'v', 'I', 'i', 'R', 'r']) {
+        return Err(Error::Beyond(source.to_owned()));
+    }
+    let mut trial = netlist.clone();
     for value in values {
-        let mut lines = netlist.lines.clone();
-        lines[which] = swept(&netlist.lines[which], value)?;
-        let circuit = read_cards(&lines)?;
-        let table = solve_with_nodesets(&circuit.parts, &circuit.nodesets, false)?;
+        trial.lines[which] = swept(&netlist.lines[which], value)?;
+        let table = operating_point(&trial)?;
 
         if columns.is_empty() {
             columns.push(source.to_owned());
@@ -1302,7 +1304,7 @@ pub fn transient_with_integration(
     if until / step > f64::from(MAX_TRANSIENT_STEPS) {
         return Err(transient_step_limit());
     }
-    let circuit = pwl::read(netlist)?;
+    let circuit = transient_circuit(netlist)?;
     // Accumulating dt can leave a rounding-sized final integration interval.
     // Index the grid directly and include the requested end exactly once.
     let samples = (0..=MAX_TRANSIENT_STEPS)
@@ -1335,7 +1337,13 @@ pub fn transient_with_ceiling(
 ) -> Result<Table, Error> {
     let rule = TransientRule::selected(integration)?;
     let timing = TransientTiming::new(interval, start, stop, max_step).map_err(Error::Beyond)?;
-    timed_run(&pwl::read(netlist)?, timing, interval, initial_state, rule)
+    timed_run(
+        &transient_circuit(netlist)?,
+        timing,
+        interval,
+        initial_state,
+        rule,
+    )
 }
 
 pub(crate) struct EditedModels {
@@ -1352,36 +1360,20 @@ pub(crate) struct EditedModels {
     pub couplings: spicesharp::Couplings,
 }
 
-pub(crate) fn edited_transient(
+// Keep the schematic report layout while sharing the editor's typed device
+// bindings. The plain reader must never see a semiconductor stripped of its model.
+fn transient_circuit(netlist: &crate::spice_netlist::Netlist) -> Result<Circuit, Error> {
+    if let Some(mut program) = crate::editable_netlist::schematic_models(netlist)? {
+        let bindings = program.schematic_transient_models()?;
+        return bind_models(&program.netlist, bindings);
+    }
+    pwl::read(netlist)
+}
+
+fn bind_models(
     netlist: &crate::spice_netlist::Netlist,
-    request: &crate::spice_netlist::Analysis,
     bindings: EditedModels,
-    omitted: &mut Vec<f64>,
-) -> Result<Table, Error> {
-    let crate::spice_netlist::Analysis::TransientConfigured {
-        step,
-        start,
-        stop,
-        max_step,
-        initial_state,
-        integration,
-    } = request
-    else {
-        return Err(Error::Beyond("Expected a transient request".into()));
-    };
-    let parse = |text: &str| expression::evaluate(text).map_err(|_| Error::Unreadable(text.into()));
-    let interval = parse(step)?;
-    let timing = TransientTiming::new(
-        interval,
-        parse(start)?,
-        parse(stop)?,
-        max_step
-            .as_deref()
-            .map(parse)
-            .transpose()?
-            .unwrap_or(interval),
-    )
-    .map_err(Error::Beyond)?;
+) -> Result<Circuit, Error> {
     let EditedModels {
         tolerances,
         pivoting,
@@ -1414,6 +1406,40 @@ pub(crate) fn edited_transient(
     circuit.mosfets = mosfets;
     circuit.bipolars = bipolars;
     circuit.switches = switches;
+    Ok(circuit)
+}
+
+pub(crate) fn edited_transient(
+    netlist: &crate::spice_netlist::Netlist,
+    request: &crate::spice_netlist::Analysis,
+    bindings: EditedModels,
+    omitted: &mut Vec<f64>,
+) -> Result<Table, Error> {
+    let crate::spice_netlist::Analysis::TransientConfigured {
+        step,
+        start,
+        stop,
+        max_step,
+        initial_state,
+        integration,
+    } = request
+    else {
+        return Err(Error::Beyond("Expected a transient request".into()));
+    };
+    let parse = |text: &str| expression::evaluate(text).map_err(|_| Error::Unreadable(text.into()));
+    let interval = parse(step)?;
+    let timing = TransientTiming::new(
+        interval,
+        parse(start)?,
+        parse(stop)?,
+        max_step
+            .as_deref()
+            .map(parse)
+            .transpose()?
+            .unwrap_or(interval),
+    )
+    .map_err(Error::Beyond)?;
+    let circuit = bind_models(netlist, bindings)?;
     timed_run_detailed(
         &circuit,
         timing,
@@ -2108,7 +2134,7 @@ impl TransientState {
             ));
         }
         let rule = TransientRule::selected(integration)?;
-        let mut circuit = pwl::read(netlist)?;
+        let mut circuit = transient_circuit(netlist)?;
         let retain_circuit =
             !instruments.is_empty() || !matches!(rule, TransientRule::BackwardEuler);
         circuit.parts.extend(instruments);
@@ -2159,7 +2185,7 @@ impl TransientState {
         if !next.is_finite() || next <= self.time {
             return Err(Error::DoesNotSettle);
         }
-        let mut circuit = pwl::read(netlist)?;
+        let mut circuit = transient_circuit(netlist)?;
         let first = circuit.parts.len();
         let native_drives = circuit.drives.len();
         circuit.parts.extend(instruments);
@@ -2245,7 +2271,7 @@ fn transient_columns(circuit: &Circuit) -> Vec<String> {
 pub fn transient_output_columns(
     netlist: &crate::spice_netlist::Netlist,
 ) -> Result<Vec<String>, Error> {
-    Ok(transient_columns(&pwl::read(netlist)?))
+    Ok(transient_columns(&transient_circuit(netlist)?))
 }
 
 fn solve_at_fixed_storage(

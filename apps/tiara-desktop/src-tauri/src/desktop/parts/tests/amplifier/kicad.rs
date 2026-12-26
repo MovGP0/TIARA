@@ -44,6 +44,7 @@ mod same;
 mod saml;
 mod samv;
 mod sensors;
+mod silabs;
 mod switched_capacitors;
 mod temperature;
 mod thyristors;
@@ -187,6 +188,9 @@ fn connected_pads(name: &str, unit: u16) -> &'static [&'static [&'static str]] {
         "CY7C68013A-56LTX" | "CY7C68013A-56PVX" | "CY7C68014A-56LTX" | "CY7C68014A-56PVX"
     ) {
         return cypress::fx2lp_stacks(name);
+    }
+    if let Some(pads) = silabs::ground_pads(name) {
+        return pads;
     }
     package_bonds(name, unit)
 }

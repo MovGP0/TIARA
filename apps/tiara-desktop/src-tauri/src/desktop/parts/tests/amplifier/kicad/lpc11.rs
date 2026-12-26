@@ -4,12 +4,16 @@ const LIB: &str = "MCU_NXP_LPC";
 
 #[test]
 fn kicad_lpc11_preserves_package_wiring_and_series_options() -> Result<(), String> {
-    super::check_libraries([(LIB, 82)], check)
+    super::check_libraries([(LIB, 93)], check)
 }
 
 fn check(component: &Component, name: &str, style: u16) {
     if name.starts_with("LPC122") {
         super::lpc122x::check(component, name, style);
+        return;
+    }
+    if name.starts_with("LPC8") {
+        super::lpc8xx::check(component, name, style);
         return;
     }
     let pins: Vec<_> = component.pins.iter().filter(|p| p.style == style).collect();

@@ -1552,3 +1552,10 @@ The twelve `MCU_Nordic` entries share wire positions across Standard and IEC 606
 
 - [NXP tables 2 through 4](https://www.nxp.com/docs/en/data-sheet/LPC122X.pdf#page=4) map 39 GPIOs on the 48-pin package and 55 on the 64-pin package. Only the latter exposes port 2. VREF_CMP accepts the comparator reference. VDD feeds the regulator and ADC, while VDDIO supplies the I/O pins. PIO0_10 and PIO0_11 use open-drain drivers.
 - At reset, pads 10 and 11 carry SWDIO and SWCLK respectively. Select PIO1_2 and PIO0_18 for the alternate debug route. [In deep power-down](https://www.nxp.com/docs/en/data-sheet/LPC122X.pdf#page=26), use an external pull-up on WAKEUP and hold RESET high.
+
+### LPC81x, LPC82x and LPC83x microcontrollers
+
+- [LPC81xM tables 1 and 2](https://www.nxp.com/docs/en/data-sheet/LPC81XM.pdf#page=3) list LPC812M101JDH16 for the 16-pin LPC812 TSSOP. The symbol retains the old lookup key LPC812M001JDH16. The SO20 version offers two USARTs and one SPI. The TSSOP20 version offers three USARTs and two SPI controllers.
+- Select a fixed function or a switch matrix route on a GPIO. Each pin can drive at most one output. PIO0_10 and PIO0_11 are open-drain. Use these pins for full I2C compliance on LPC81xM. [LPC82x](https://www.nxp.com/docs/en/data-sheet/LPC82X.pdf#page=7) and [LPC83x](https://www.nxp.com/docs/en/data-sheet/LPC83X.pdf#page=7) fix I2C0 to this pair. Only LPC82x has additional movable I2C buses.
+- LPC81xM revisions 1A and 2A use PIO0_1 for ISP entry. The symbols show PIO0_12 for later revisions of these packages. Check the silicon revision before wiring the boot strap.
+- HVQFN33 pad 33 is VSS. Compare the generic 3.45 mm center land with the 3.75 mm reflow examples in [LPC82x figure 47](https://www.nxp.com/docs/en/data-sheet/LPC82X.pdf#page=76) and [LPC83x figure 45](https://www.nxp.com/docs/en/data-sheet/LPC83X.pdf#page=72) before layout.

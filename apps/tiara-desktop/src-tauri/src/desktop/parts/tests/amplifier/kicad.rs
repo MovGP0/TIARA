@@ -17,6 +17,7 @@ mod hc12;
 mod lora;
 mod lpc11;
 mod lpc122x;
+mod lpc8xx;
 mod magnetic;
 mod minicircuits;
 mod modules;

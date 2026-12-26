@@ -5357,7 +5357,7 @@
 				)
 			)
 		)
-		(property "Sim.Pins" "1=C 2=B 3=E"
+		(property "Sim.Pins" "1=C 2=B 3=E 4=<S>"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6995,7 +6995,7 @@
 				)
 			)
 		)
-		(property "Sim.Pins" "1=C 2=B 3=E"
+		(property "Sim.Pins" "1=C 2=B 3=E 4=<S>"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

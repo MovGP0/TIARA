@@ -44,11 +44,28 @@ For an ideal passive or DC source, edit **Value** on the placed part when the pr
 
 The **Simulation_SPICE** library includes voltage and current sources with explicit assignments. A reference or drawing alone cannot establish the model. Excluded symbols produce no device card. Missing or conflicting maps, extra parameters, expressions and unsupported devices produce diagnostics. Checking a local subcircuit interface does not authorize loading its file during a simulation.
 
+### Semiconductor models
+
+Each mapped semiconductor gets its own local `.MODEL` card. TIARA binds the model and instance parameters together for operating points, DC sweeps, AC and transient analysis. For example, the **Simulation_SPICE** diode specifies `rs=50m cjo=10p`, giving a series resistance of 50 mΩ and zero-bias capacitance of 10 pF. Changing the displayed part value does not select a different semiconductor model.
+
+| Sim.Device | Sim.Type | Model terminals in SPICE order | Example Sim.Params |
+| --- | --- | --- | --- |
+| `D` | Empty | `A K` | `is=2p n=1.5 rs=20` |
+| `NPN`, `PNP` | Empty or `GUMMELPOON` | `C B E`, optional `<S>` | `bf=150 area=2` |
+| `NJFET`, `PJFET` | `SHICHMANHODGES` | `D G S` | `beta=2m vto=-2` for an N-channel part |
+| `NMOS`, `PMOS` | `MOS1` | `D G S B` | `kp=200u vto=1 w=8u l=2u` for an N-channel part |
+
+Wire the fourth pad of a substrate symbol explicitly. TIARA checks all pads, including the [optional bipolar substrate](https://docs.kicad.org/doxygen/sim__model__ngspice__data__bjt_8cpp_source.html) when present. The three-pin **Simulation_SPICE** power MOSFETs specify `VDMOS`. That family is currently unsupported. Use **NMOS_Substrate** or **PMOS_Substrate** only when a four-terminal level-one MOSFET describes the circuit.
+
 ## Changes by TIARA
 
 On 2026-12-23 TIARA packed the KiCad libraries with the upstream `tools/kicad_lib_pack.py` using the repository as input and its `sym-lib-table` for the table. TIARA made both tables portable, omitted the CERN database entry and made the CERN symbol libraries visible. The CERN symbol source comes from `SchLib`. The two trees keep separate namespaces so that identical part names can coexist.
 
 The [IEC 60617 database](https://webstore.iec.ch/en/publication/2723) is the reference for the symbol review under Beads epic `TIARA-thzb`. The review is in progress. Inclusion in this collection does not imply conformance.
+
+### Simulation symbols
+
+TIARA added `4=<S>` to `Sim.Pins` for `NPN_Substrate` and `PNP_Substrate` in [Simulation_SPICE](kicad/Simulation_SPICE.kicad_sym). KiCad 10.0.9 already exports all four pads in the same order. The explicit mapping lets TIARA verify every pad. Re-place existing copies to pick up the assignment.
 
 ### Operational amplifiers
 

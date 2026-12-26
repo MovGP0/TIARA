@@ -1685,3 +1685,11 @@ In the G230 stack, pads 8, 26 and 55 correspond to IOVDD_0, IOVDD_3 and IOVDD_5.
 - PA11 and PA12 are the default functions of the [remappable pins](https://www.st.com/resource/en/datasheet/stm32g031c4.pdf#page=39). Select PA9 or PA10 there only if firmware enables the corresponding remap. Larger packages also expose [dedicated PA9 and PA10 pads](https://www.st.com/resource/en/datasheet/stm32g031c4.pdf#page=38).
 - On [SO8N](https://www.st.com/resource/en/datasheet/stm32g030j6.pdf#page=34), several ports share each physical lead. Check all functions on a lead before driving it. PA14 shares BOOT0, and some parts offer PF2 on the reset lead.
 - Check the exact package suffix for the [VDDIO2 supply](https://www.st.com/resource/en/datasheet/stm32g0b1cb.pdf#page=52). For example, STM32G0B1CBTxN needs VDDIO2 on pin 31 where STM32G0B1CBTx has PC7. On WLCSP52 connect both E2 and [E12](https://www.st.com/resource/en/datasheet/stm32g0b1cb.pdf#page=47) to ground. When replacing an older symbol, wire each exposed VSS separately and check the EP33 or EP49 connection on UFQFPN packages.
+
+### STM32F7 reset, USB and display connections
+
+- On [STM32F768 and STM32F778](https://www.st.com/resource/en/datasheet/stm32f778ai.pdf#page=33) the regulator is off. Connect external core power to VCAP_1 and VCAP_2. PA0 on M13 monitors reset and cannot serve as GPIO. On packages with BYPASS_REG, select V12_RESET on PA0 when bypassing the regulator.
+- The [integrated high-speed PHY](https://www.st.com/resource/en/datasheet/stm32f730i8.pdf#page=27) uses OTG_HS_REXT and VDD12OTGHS. STM32F730R8 and V8 use external ULPI, while I8 and Z8 use the integrated PHY.
+- For DSI, connect [VCAPDSI to VDD12DSI](https://www.st.com/resource/en/datasheet/stm32f769ai.pdf#page=30) externally. Data lane 0 is bidirectional.
+- Select [RTC_TAMP3 on PC1](https://www.st.com/resource/en/datasheet/stm32f769ai.pdf#page=69). Use PC13 for RTC_TS.
+- At 1.7 V, use an [external supply supervisor](https://www.st.com/resource/en/datasheet/stm32f723ve.pdf#page=30) with PDR_ON low. Packages without PDR_ON require at least 1.8 V.

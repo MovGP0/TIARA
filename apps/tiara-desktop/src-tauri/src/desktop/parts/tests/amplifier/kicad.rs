@@ -50,6 +50,7 @@ mod stm32f0;
 mod stm32f1;
 mod stm32f2;
 mod stm32f3;
+mod stm32f7;
 mod stm32g0;
 mod stm32l0;
 mod stm32l1;
@@ -348,6 +349,7 @@ fn library_bonds(name: &str) -> &'static [&'static [&'static str]] {
         .or_else(|| stm32f3::bonds(name))
         .or_else(|| stm32l1::bonds(name))
         .or_else(|| stm32l0::bonds(name))
+        .or_else(|| stm32f7::bonds(name))
         .or_else(|| stm32wb::bonds(name))
         .or_else(|| rp::bonds(name))
         .or_else(|| samd::bonds(name))

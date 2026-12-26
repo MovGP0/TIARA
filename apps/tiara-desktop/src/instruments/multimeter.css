@@ -39,3 +39,11 @@
 .dmm-math dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; grid-column: 1 / -1; }
 .dmm-math dt { text-transform: capitalize; color: #b6c7d4; }
 .dmm-math dd { margin: 3px 0 0; font: 14px Consolas, monospace; overflow-wrap: anywhere; }
+.dmm-math > .dmm-pairs {
+  display: grid; grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 28px;
+  max-height: 155px; overflow: auto; gap: 4px; font-size: 12px;
+}
+.dmm-pairs > div { display: contents; }
+.dmm-pairs button { align-self: stretch; margin-top: 4px; }
+.dmm-sensor-help { grid-column: 1 / -1; }
+.dmm-bench:has(.dmm-pairs) { align-items: flex-start; }

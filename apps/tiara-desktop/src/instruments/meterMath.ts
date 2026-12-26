@@ -2,12 +2,13 @@ import type { BenchMeter } from "./types";
 import type { MultimeterSettings } from "./preferenceTypes";
 
 type Mode = MultimeterSettings["mode"];
-export type Operation = "off" | "relative" | "dBm" | "dB" | "statistics" | "limits";
+export type Operation = "off" | "relative" | "dBm" | "dB" | "statistics" | "limits" | "sensor";
 export interface References {
   mode: Mode;
   operation: Operation;
   lower: string;
   upper: string;
+  sensor: string;
   zero: string;
   resistance: string;
   level: string;
@@ -15,7 +16,7 @@ export interface References {
 
 export function resetReferences(mode: Mode): References
 {
-  return { mode, operation: "off", lower: "", upper: "", zero: "", resistance: "1000", level: "0" };
+  return { mode, operation: "off", sensor: "", lower: "", upper: "", zero: "", resistance: "1000", level: "0" };
 }
 
 export function voltageMode(mode: Mode)
@@ -38,7 +39,7 @@ function numeric(text: string)
 /** Display conversion only. Reference resistance never becomes a circuit element. */
 export function derivedReading(ref: References, raw?: BenchMeter["reading"]): Result
 {
-  if (ref.operation === "off" || ref.operation === "statistics" || ref.operation === "limits") { return; }
+  if (ref.operation === "off" || ref.operation === "statistics" || ref.operation === "limits" || ref.operation === "sensor") { return; }
   const sample = raw?.type === "value" && raw.unit === unit(ref.mode) && Number.isFinite(raw.value) ? raw.value : undefined;
   if (ref.operation === "relative")
   {

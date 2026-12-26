@@ -44,10 +44,10 @@ function Multimeter({ slot, sheet, add }: { slot: number; sheet: Snapshot; add?:
   {
     return <><Indicator state="error" detail={prefs.message} /><PanelKey onPress={prefs.reload}>Reload</PanelKey></>;
   }
-  return <Panel sheet={sheet} prefs={prefs} add={add} />;
+  return <Panel slot={slot} sheet={sheet} prefs={prefs} add={add} />;
 }
 
-function Panel({ sheet, prefs, add }: { sheet: Snapshot; prefs: Preferences; add?: () => void })
+function Panel({ sheet, prefs, add, slot }: { slot: number; sheet: Snapshot; prefs: Preferences; add?: () => void })
 {
   const nodes = useMemo(() => connections(sheet), [sheet]);
   const [probes, connect] = useLeads([{ positive: "", reference: "ground" }]);
@@ -83,7 +83,7 @@ function Panel({ sheet, prefs, add }: { sheet: Snapshot; prefs: Preferences; add
   if (tracing) { return <CurveTracer session={session} back={() => showTracer(false)} />; }
   return <>
     {paused ? <div className="vi-screen"><Indicator state="stopped" /><output>—</output></div> :
-      <Live refs={refs} revise={revise} channels={channels} settings={settings} circuit={circuit} onHeld={hold} retry={() => refresh(retry + 1)} />}
+      <Live slot={slot} refs={refs} revise={revise} channels={channels} settings={settings} circuit={circuit} onHeld={hold} retry={() => refresh(retry + 1)} />}
     <div className="dmm-keys">
       {(Object.keys(modes) as Mode[]).map(next =>
         <PanelKey key={next} pressed={mode === next} disabled={held} onPress={() =>
@@ -144,7 +144,8 @@ function Panel({ sheet, prefs, add }: { sheet: Snapshot; prefs: Preferences; add
 // Manual DC bands allow 20% headroom except the highest. Keep the actual reading visible.
 const dcLimits = { "200mV": 0.24, "2V": 2.4, "20V": 24, "200V": 240, "1000V": 1000 };
 
-function Live({ channels, settings, circuit, onHeld, retry, refs, revise }: {
+function Live({ channels, settings, circuit, onHeld, retry, refs, revise, slot }: {
+  slot: number;
   refs: References; revise: (next: References) => void;
   channels: Channel[]; settings: MultimeterSettings; circuit: string; onHeld: (held: boolean) => void; retry: () => void;
 })
@@ -175,7 +176,7 @@ function Live({ channels, settings, circuit, onHeld, retry, refs, revise }: {
       <output>{reading?.type === "value" ? readingText(reading.value, reading.unit) :
         reading?.type === "open" || !channels.length ? "Open" : "—"}</output>
     </div>
-    <MeterMath refs={refs} change={revise} held={!!meter?.held}
+    <MeterMath slot={slot} refs={refs} change={revise} held={!!meter?.held}
       statistics={meter?.statistics} control={async action =>
       {
         try { await statistics(action); report(""); }

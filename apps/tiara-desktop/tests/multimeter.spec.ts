@@ -415,7 +415,7 @@ test("dBm and dB use measured voltage without sending references to the circuit"
   await math.selectOption("dBm");
   await expect(result).toHaveText("-9.0309 dBm");
   await button("DCI").click();
-  await expect(math.locator("option")).toHaveCount(4);
+  await expect(math.locator("option")).toHaveCount(5);
 });
 
 test("meter statistics pause independently and pass/fail includes both endpoints", async ({ page }, info) =>
@@ -460,4 +460,72 @@ test("meter statistics pause independently and pass/fail includes both endpoints
   await expect(result).toHaveText("Above");
   await panel(1).getByLabel("HI", { exact: true }).selectOption("");
   await expect(result).toHaveText("—");
+});
+
+test("saved sensor segments follow live values and stay local to the selected meter", async ({ page }, info) =>
+{
+  const { button, connect, panel, reading, update, launch } = await open(page);
+  const math = (slot = 1) => panel(slot).getByRole("combobox", { name: "Math", exact: true });
+  const result = panel(1).getByLabel("Sensor reading");
+  const sensors = (slot = 1) => panel(slot).getByRole("combobox", { name: "Saved sensor" });
+  await connect();
+  await math().selectOption("sensor");
+  await panel(1).getByLabel("Sensor name").fill("Probe A");
+  await panel(1).getByLabel("Output unit").fill("°C");
+  const pair = async (i: number, x: number, y: number) =>
+  {
+    await panel(1).getByLabel("Measured " + i).fill(String(x));
+    await panel(1).getByLabel("Quantity " + i).fill(String(y));
+  };
+  await pair(1, 0, -10);
+  await pair(2, 0, 30);
+  await expect(button("Save")).toBeDisabled();
+  await expect(panel(1).getByRole("alert")).toContainText("duplicates");
+  await pair(2, 1, 30);
+  await button("Add pair").click();
+  await pair(3, 2, 40);
+  await expect(reading()).toHaveText("750 mV");
+  await expect(result).toHaveText("20 °C");
+  await panel(1).screenshot({ path: info.outputPath("sensor.png") });
+  await button("Save").click();
+  await expect(sensors()).toHaveValue("Probe A");
+  for (const [raw, text] of [[0, "-10 °C"], [1, "30 °C"], [1.5, "35 °C"], [2, "40 °C"],
+    [2.01, "Outside curve"], [-0.1, "Outside curve"]] as const)
+  {
+    update(raw);
+    await expect(result).toHaveText(text);
+  }
+  await button("Edit sensor").click();
+  await pair(1, 0, -20);
+  await button("Save").click();
+  await button("+ Meter").click();
+  await math(2).selectOption("sensor");
+  await expect(sensors(2).locator("option")).toHaveCount(1);
+  await button("Close multimeter 2", 2).click();
+  await button("Close multimeter 1").click();
+  await launch();
+  await math().selectOption("sensor");
+  await sensors().selectOption("Probe A");
+  await expect(result).toHaveText("—");
+  update(0);
+  await connect();
+  await expect(result).toHaveText("-20 °C");
+  await button("ACV").click();
+  await expect(math().locator('[value=sensor]')).toHaveJSProperty("disabled", true);
+  await button("Ω").click();
+  await math().selectOption("sensor");
+  await expect(sensors().locator("option")).toHaveCount(1);
+  await panel(1).getByLabel("Sensor name").fill("Thermistor");
+  await panel(1).getByLabel("Output unit").fill("°C");
+  await pair(1, 2000, 40);
+  await pair(2, 4000, 20);
+  await expect(result).toHaveText("30 °C");
+  await button("DCI").click();
+  await panel(1).getByLabel("Series ammeter").selectOption({ label: "AM2" });
+  await math().selectOption("sensor");
+  await panel(1).getByLabel("Sensor name").fill("Loop");
+  await panel(1).getByLabel("Output unit").fill("%");
+  await pair(1, -0.02, 100);
+  await pair(2, -0.004, 0);
+  await expect(result).toHaveText("100 %");
 });

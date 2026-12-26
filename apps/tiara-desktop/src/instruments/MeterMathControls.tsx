@@ -1,9 +1,11 @@
+import { SensorConversion } from "./SensorConversion";
 import { PanelKey } from "./controls/PanelControls";
 import { readingText } from "./controls/units";
 import { compareLimits, derivedReading, unit, voltageMode, type Operation, type References } from "./meterMath";
 import type { BenchMeter, StatisticsControl } from "./types";
 
-export function MeterMath({ refs, change, reading, held, statistics, control }: {
+export function MeterMath({ refs, change, reading, held, statistics, control, slot }: {
+  slot: number;
   refs: References; change: (next: References) => void; reading?: BenchMeter["reading"]; held: boolean;
   statistics: BenchMeter["statistics"]; control: (action: StatisticsControl) => void;
 })
@@ -25,10 +27,13 @@ export function MeterMath({ refs, change, reading, held, statistics, control }: 
         <option value="relative">REL</option>
         <option value="statistics">Statistics</option>
         <option value="limits">Pass / Fail</option>
+        <option value="sensor" disabled={refs.mode === "acVolts" || refs.mode === "acAmperes"}>Sensor</option>
         {voltageMode(refs.mode) && <><option>dBm</option><option>dB</option></>}
       </select>
     </label>
-    {refs.operation === "statistics" ? <>
+    {refs.operation === "sensor"
+      ? <SensorConversion refs={refs} change={change} reading={reading} slot={slot} />
+      : refs.operation === "statistics" ? <>
       <strong aria-label="Sample count">{statistics?.count ?? 0} samples</strong>
       <dl>
         {(["minimum", "average", "maximum"] as const).map(field =>

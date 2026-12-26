@@ -1,3 +1,6 @@
+import type { LoadProgram, LoadTest, ProgramStatus, TestStatus, TriggerSource } from "./loadTypes";
+import type { WaveformControl, WaveformPanel } from "./LoadWaveform";
+
 export interface SupplyChannel
 {
   volts: number;
@@ -32,10 +35,17 @@ export interface LoadSettings
   lowSeconds: number;
   highSeconds: number;
   slewAmperesPerSecond: number;
+  range?: "auto" | "low" | "high";
+  staticSlew?: number | null;
+  vonVolts?: number;
+  vonLatch?: boolean;
+  remoteSense?: boolean;
+  program?: LoadProgram;
+  test?: LoadTest | null;
 }
 export interface PowerReading
 {
-  state: "off" | "open" | "waiting" | "cv" | "cc" | "cp" | "cr" | "limited" | "tripped";
+  state: "off" | "open" | "waiting" | "armed" | "short" | "cv" | "cc" | "cp" | "cr" | "limited" | "tripped";
   volts: number;
   amperes: number;
   watts: number;
@@ -52,9 +62,14 @@ export interface Power<T extends PowerSettings = PowerSettings>
   readings: PowerReading[];
   applied?: SupplyChannel[];
   timers?: TimerCursor[];
+  program?: ProgramStatus;
+  test?: TestStatus;
+  short?: boolean;
+  waveform?: WaveformPanel;
 }
 export type PowerControl = "reset" | { settings: PowerSettings } | { timer: { channel: number; enabled: boolean } } |
-  { output: { channel: number; enabled: boolean } } | { all: boolean };
+  { output: { channel: number; enabled: boolean } } | { all: boolean } | { trigger: TriggerSource } |
+  { short: boolean } | { display: WaveformControl };
 
 export function follows(tracking: Tracking | undefined, index: number)
 {
@@ -63,10 +78,14 @@ export function follows(tracking: Tracking | undefined, index: number)
 
 // A recompiled circuit loses its previous simulation clock. Never rearm a
 // sequence or energize the follower of an interrupted/tripped output.
-export function restoreOutput(panel: Pick<Power, "settings" | "enabled" | "timers">, i: number)
+export function restoreOutput(panel: Pick<Power, "settings" | "enabled" | "timers" | "short">, i: number)
 {
   if (!panel.enabled[i] || panel.timers?.[i].enabled) { return false; }
-  if (!("channels" in panel.settings) || i === 2) { return true; }
+  if (!("channels" in panel.settings))
+  {
+    return !panel.short && !panel.settings.dynamic && !panel.settings.program?.list && !panel.settings.test;
+  }
+  if (i === 2) { return true; }
   const { tracking } = panel.settings;
   if (!tracking?.channels.some(Boolean)) { return true; }
   if (panel.timers?.[1 - i].enabled) { return false; }

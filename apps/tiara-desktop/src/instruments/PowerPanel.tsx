@@ -2,13 +2,15 @@ import { useMemo, useRef, useState } from "react";
 import type { Snapshot } from "../types";
 import { connections, InstrumentLeads, voltageChannels, useLeads } from "./InstrumentLeads";
 import { useControlledInstrument } from "./InstrumentProvider";
+import { useUnit } from "./DeviceContext";
 import { useInstrumentPreferences } from "./useInstrumentPreferences";
 import { InstrumentPanel } from "./controls/InstrumentPanel";
 import { Indicator, PanelKey } from "./controls/PanelControls";
 import { readingText } from "./controls/units";
 import type { PowerControl, PowerDevice, PowerReading, PowerSettings } from "./powerTypes";
 import { follows } from "./powerTypes";
-import { LoadControls } from "./PowerControls";
+import { LoadControls } from "./LoadControls";
+import { LoadWaveform } from "./LoadWaveform";
 import { SupplySetup } from "./SupplySetup";
 import "./power.css";
 
@@ -50,8 +52,9 @@ function DevicePanel({ sheet, prefs, device }: { sheet: Snapshot; prefs: Prefere
   const supply = device === "supply";
   const [initial] = useState(prefs.settings);
   const [selected, select] = useState(0);
-  const [probes, connect] = useLeads(() =>
-    Array.from({ length: supply ? 3 : 1 }, () => ({ positive: "", reference: "ground" })));
+  const unit = useUnit();
+  const [probes, connect] = useLeads(() => Array.from({ length: supply ? 3 : 2 },
+    (_, i) => ({ positive: "", reference: supply || i === 0 ? "ground" : "" })));
   const [error, report] = useState("");
   const [draft, setDraft] = useState<PowerSettings>();
   const pending = useRef(0);
@@ -63,6 +66,10 @@ function DevicePanel({ sheet, prefs, device }: { sheet: Snapshot; prefs: Prefere
   });
   const panel = view.state === "live" ? view.device[device] : undefined;
   const settings = draft ?? panel?.settings ?? prefs.settings;
+  const missingSense = "mode" in settings && !!settings.remoteSense && !channels.some(c => c.number === 2);
+  const connected = channels.some(c => c.number === 1) && !missingSense;
+  const short = !!panel?.short;
+  const legacyPins = unit && unit.part.pins.length < 4;
 
   async function send(command: PowerControl)
   {
@@ -87,27 +94,44 @@ function DevicePanel({ sheet, prefs, device }: { sheet: Snapshot; prefs: Prefere
         CH{i + 1} <Readings reading={panel?.readings[i]} load={false} />
       </PanelKey>) : <Readings reading={panel?.readings[0]} load />}
     </div>
+    {panel && "mode" in settings && <LoadWaveform waveform={panel.waveform} settings={settings}
+      display={display => send({ display })} />}
     {error && <span role="alert">{error}</span>}
     {"channels" in settings ?
       <SupplySetup key={selected} selected={selected} settings={settings} panel={panel} send={send} /> :
-      <LoadControls settings={settings} disabled={!panel}
+      <LoadControls settings={settings} panel={panel} connected={connected} trigger={trigger => send({ trigger })}
         change={patch => send({ settings: { ...settings, ...patch } })} />}
     <div className="power-leads">
-      <InstrumentLeads nodes={nodes} probes={probes} selected={selected} label="Positive" reference="Negative"
+      <InstrumentLeads nodes={nodes} probes={probes} selected={selected} label="Positive" reference="Negative" numbered={supply}
         change={next => { report(""); connect(next); }} />
     </div>
+    {"mode" in settings && <fieldset className="load-sense" disabled={!panel || panel.enabled[0]}>
+      <label>Voltage sense<select value={settings.remoteSense ? "remote" : "local"}
+        onChange={event => send({ settings: { ...settings, remoteSense: event.target.value === "remote" } })}>
+        <option value="local">Local</option><option value="remote">Remote</option>
+      </select></label>
+      {!legacyPins && <div className="power-leads">
+        <InstrumentLeads nodes={nodes} probes={probes} selected={1} label="Sense positive" reference="Sense negative"
+          numbered={false} change={next => { report(""); connect(next); }} />
+      </div>}
+      {missingSense && <small role="alert">{legacyPins ? "Use a four-pin load for remote sense, or select Local." :
+        "Connect both sense terminals at the source, or select Local."}</small>}
+    </fieldset>}
     <div className="power-keys">
-      {probes.map((_, i) =>
+      {probes.slice(0, supply ? 3 : 1).map((_, i) =>
       {
         const channel = i + 1;
         const enabled = !!panel?.enabled[i];
         const linked = "channels" in settings && settings.tracking?.output && follows(settings.tracking, i);
         return <PanelKey key={i} channel={colors[i]} pressed={enabled}
-          disabled={!panel || linked || (!enabled && !channels.some(c => c.number === channel))}
+          disabled={!panel || linked || (!enabled && (missingSense || !channels.some(c => c.number === channel)))}
           onPress={() => send({ output: { channel, enabled: !enabled } })}>
           {supply ? "Out " + channel : "Input"}
         </PanelKey>;
       })}
+      {"mode" in settings && <PanelKey pressed={short}
+        disabled={!panel?.enabled[0] || !connected || settings.dynamic || !!settings.program?.list || !!settings.test}
+        onPress={() => send({ short: !short })}>Short</PanelKey>}
       {supply && <>
         <PanelKey disabled={!panel || !channels.length} onPress={() => send({ all: true })}>All on</PanelKey>
         <PanelKey disabled={!panel} onPress={() => send({ all: false })}>All off</PanelKey>

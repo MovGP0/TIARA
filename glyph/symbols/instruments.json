@@ -2,6 +2,20 @@
   "spdxLicenseIdentifier": "MIT",
   "description": "Original TIARA functional symbols with instrument marks and labelled ports. Pin order follows the instrument channels, positive before reference.",
   "placements": {
+    "ElectronicLoad": {
+      "instrument": {"name": "Electronic load", "designator": "EL", "summary": "CC / CV / CR / CP · Remote sense"},
+      "bounds": {"left": -72, "top": -48, "right": 48, "bottom": 48},
+      "pins": [
+        {"name": "+", "x": -6, "y": -1},
+        {"name": "-", "x": -6, "y": 1},
+        {"name": "S+", "x": -6, "y": -3},
+        {"name": "S-", "x": -6, "y": 3}
+      ],
+      "elements": [
+        {"type": "path", "d": "M-48 -48H48V48H-48ZM-72 -36H-48M-72 -12H-48M-72 12H-48M-72 36H-48"},
+        {"type": "path", "d": "M6-23V-14M-2-14H14V14H-2ZM6 14V23M-12 18L24-18 22-10"}
+      ]
+    },
     "Multimeter": {
       "instrument": {"name": "Bench multimeter", "designator": "DMM", "summary": "V / A / Ω / 4W / F · AC and DC"},
       "bounds": {"left": -72, "top": -48, "right": 48, "bottom": 48},

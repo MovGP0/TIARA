@@ -1,0 +1,43 @@
+.load-grid, .load-steps {
+  display: grid; gap: 6px 12px; align-items: end;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.load-controls .load-cutoff { display: grid; gap: 2px; align-self: stretch; }
+.load-controls .load-check, .load-controls .load-cutoff label:has(input[type="checkbox"]) {
+  display: flex; gap: 6px; align-items: center;
+}
+.load-controls .load-check { min-height: 34px; }
+.load-controls input[type="checkbox"] { margin: 0; width: 15px; height: 15px; accent-color: #58dfac; }
+.load-controls input[type="text"], .load-controls select { width: 100%; min-width: 0; box-sizing: border-box; }
+.load-controls input[type="text"] { font: 600 14px Consolas, monospace; margin-top: 3px; }
+.load-controls input[aria-invalid="true"] { border-color: #ff977e; }
+.load-controls [role="alert"] { color: #ff977e; }
+.load-controls input:disabled, .load-controls select:disabled { color: #bbd2de; opacity: 1; background-color: #1d2c36; }
+.load-steps { grid-template-columns: 2em repeat(2, minmax(0, 1fr)); gap: 3px 6px; align-items: center; }
+.load-steps[data-cc="true"] { grid-template-columns: 2em repeat(3, minmax(0, 1fr)); }
+.load-steps > div { display: contents; }
+.load-steps b { color: #ffda64; }
+.load-status {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 8px;
+  background: #0a151d; border: 1px solid #536a79; border-radius: 6px;
+  color: #dcedf6; font: 600 14px Consolas, monospace;
+}
+.load-status b { color: #80e5a6; }
+.load-status[data-failure="true"] b { color: #ff977e; }
+.load-status button { margin-left: auto; }
+.power-window .load-protection { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; border-top: 1px solid #536a79; padding-top: 8px; }
+.load-protection > span { flex: auto; }
+.load-protection .power-threshold { display: flex; gap: 8px; }
+.load-protection .power-threshold:has(.vi-dial) { width: 100%; order: 1; }
+.load-protection .vi-dial { flex: auto; min-width: 0; }
+.load-protection .vi-key { min-width: 70px; }
+.power-window .load-sense { grid-template-columns: minmax(100px, 1fr) minmax(0, 2fr); align-items: end; }
+.load-sense .power-leads { border: 0; padding: 0; align-self: center; }
+.load-sense [role="alert"] { color: #ffda64; grid-column: 1 / -1; }
+@media (max-width: 420px) {
+  .power-window .load-sense { grid-template-columns: minmax(0, 1fr); }
+  .load-grid { gap: 6px; }
+  .load-controls .load-steps input[type="text"] { padding-inline: 3px; font-size: 12px; }
+  .load-protection > span { flex-basis: 100%; }
+  .load-protection .power-threshold:has(.vi-dial) { flex-wrap: wrap; }
+}

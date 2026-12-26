@@ -36,10 +36,10 @@ export function draftDefinition(part: Part): DraftSymbol | undefined
   if (part.catalogue) { return undefined; }
   const definition = draftSymbols[part.kind];
   if (definition && matchesSavedPins(part, definition)) { return definition; }
-  // Saved two-terminal meters retain their original pin count and offsets.
-  if (part.kind === "Multimeter")
+  // Saved two-terminal devices retain their original pin count and offsets.
+  if (part.kind === "Multimeter" || part.kind === "ElectronicLoad")
   {
-    const legacy = instruments.symbols.Multimeter as DraftSymbol;
+    const legacy = instruments.symbols[part.kind] as DraftSymbol;
     return matchesSavedPins(part, legacy) ? legacy : undefined;
   }
   if (!Object.hasOwn(catalogue.placements, part.kind)) { return undefined; }

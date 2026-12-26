@@ -69,7 +69,7 @@ pub enum Profile {
     Spectrum(Spectrum),
     Rf(Rf),
     Supply(Supply),
-    Load(Load),
+    Load(Box<Load>),
     Pattern(Box<Pattern>),
     Analyzer(Box<Analyzer>),
 }
@@ -90,7 +90,7 @@ impl Device {
             Self::Spectrum => Profile::Spectrum(Spectrum::default()),
             Self::Rf => Profile::Rf(Rf::default()),
             Self::Supply => Profile::Supply(Supply::default()),
-            Self::Load => Profile::Load(Load::default()),
+            Self::Load => Profile::Load(Box::default()),
             Self::Pattern => Profile::Pattern(Box::default()),
             Self::Analyzer => Profile::Analyzer(Box::default()),
         }

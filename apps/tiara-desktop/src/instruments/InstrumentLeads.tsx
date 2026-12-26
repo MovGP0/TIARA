@@ -54,9 +54,9 @@ export function voltageChannels(nodes: Map<string, Node>, probes: Leads[]): Chan
   return channels;
 }
 
-export function InstrumentLeads({ nodes, probes, selected, change, label, reference = "Reference" }: {
+export function InstrumentLeads({ nodes, probes, selected, change, label, reference = "Reference", numbered = probes.length > 1 }: {
   nodes: Map<string, Node>; probes: Leads[]; selected: number; change: (probes: Leads[]) => void; label: string;
-  reference?: string;
+  reference?: string; numbered?: boolean;
 })
 {
   const unit = useUnit();
@@ -68,7 +68,7 @@ export function InstrumentLeads({ nodes, probes, selected, change, label, refere
       const pin = unit.part.pins[2 * selected + (field === "positive" ? 0 : 1)];
       return <span className="vi-port">{caption} · {pin?.name} · {id ? "Connected" : "Open"}</span>;
     }
-    return <label>{caption}<select aria-label={probes.length === 1 ? caption : "CH" + (selected + 1) + " " + caption.toLowerCase()}
+    return <label>{caption}<select aria-label={numbered ? "CH" + (selected + 1) + " " + caption.toLowerCase() : caption}
       value={id} onChange={event =>
       {
         const value = event.target.value;

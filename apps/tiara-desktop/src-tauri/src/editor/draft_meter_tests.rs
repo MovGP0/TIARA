@@ -22,7 +22,7 @@ fn bench_instruments_are_distinct_persistent_parts_without_phantom_spice_cards()
             assert_ne!(part.label, previous);
             previous.clone_from(&part.label);
             assert!(tiara_circuit::draft_symbols::is_bench_instrument(part));
-            if kind == "Multimeter" {
+            if matches!(kind, "Multimeter" | "ElectronicLoad") {
                 assert_eq!(
                     part.pins
                         .iter()
@@ -227,4 +227,29 @@ fn draft_meter_placement_cannot_substitute_for_a_native_symbol() {
         assert!(result.unwrap_err().contains("Native TSC placement"));
         assert!(editor.snapshot().parts.is_empty());
     }
+}
+
+#[test]
+fn legacy_electronic_load_reopens_with_only_its_original_force_pins() -> Result<(), String> {
+    let path = editor_tests::test_file("legacy-el.tsm").map_err(|why| why.to_string())?;
+    let mut editor = Editor::default();
+    editor.sheet.place_pinned(
+        "ElectronicLoad",
+        Point::new(8, 10),
+        vec![
+            tiara_circuit::schematic_document::Pin::new("+", Point::new(-6, -1)),
+            tiara_circuit::schematic_document::Pin::new("-", Point::new(-6, 1)),
+        ],
+    );
+    let saved = editor.save(&path)?;
+    let mut reopened = Editor::default();
+    let loaded = reopened.open(&path)?;
+    std::fs::remove_file(path).map_err(|why| why.to_string())?;
+    assert_eq!(loaded.parts, saved.parts);
+    let load = loaded.parts.first().ok_or("Missing saved load")?;
+    assert_eq!(load.pins.len(), 2);
+    assert!(tiara_circuit::draft_symbols::is_bench_instrument(load));
+    let body = tiara_circuit::draft_symbols::for_part(load).ok_or("Missing load drawing")?;
+    assert!(!body.svg().contains("S+"));
+    Ok(())
 }

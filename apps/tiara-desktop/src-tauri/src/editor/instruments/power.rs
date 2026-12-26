@@ -5,7 +5,9 @@ use super::{
     InstrumentMode, InstrumentSession, Rack,
 };
 use serde::{Deserialize, Serialize};
-use tiara_instrument_electronic_load::{Load, Reading as LoadReading, Settings as LoadSettings};
+use tiara_instrument_electronic_load::{
+    Load, ProgramState, Reading as LoadReading, Settings as LoadSettings, TestState, Trigger,
+};
 use tiara_instrument_power_supply::{Channel, Cursor, Reading, Settings, Supply};
 use tiara_simulation::instrument::{DcSolution, picoseconds};
 
@@ -15,6 +17,9 @@ pub enum Control<T> {
     Settings(T),
     Output { channel: u16, enabled: bool },
     Timer { channel: u16, enabled: bool },
+    Trigger(Trigger),
+    Short(bool),
+    Display(tiara_instrument_electronic_load::waveform::Control),
     All(bool),
     Reset,
 }
@@ -45,11 +50,19 @@ pub(super) struct LoadPanel {
     settings: LoadSettings,
     enabled: [bool; 1],
     readings: [LoadReading; 1],
+    program: ProgramState,
+    test: TestState,
+    short: bool,
+    waveform: tiara_instrument_electronic_load::waveform::Panel,
 }
 
 impl From<&Load> for LoadPanel {
     fn from(device: &Load) -> Self {
         Self {
+            program: device.program(),
+            test: device.test(),
+            short: device.shorted(),
+            waveform: device.waveform(),
             settings: device.settings(),
             enabled: device.enabled(),
             readings: device.readings(),
@@ -71,7 +84,9 @@ impl Device {
         if !matches!(mode, InstrumentMode::Dc) {
             return Err("The electronic load needs a DC session".into());
         }
-        let mut load = Load::new(self.voltage_connections(id)?)?;
+        let [power, sense] = self.voltage_connections(id)?;
+        let mut load = Load::new([power])?;
+        load.set_sense(sense)?;
         load.configure(settings)?;
         self.load = Some(Box::new(load));
         Ok(())
@@ -79,7 +94,9 @@ impl Device {
 
     pub(super) fn reconnect_load(&mut self, id: InstrumentId, prior: &Load) -> Result<(), String> {
         let mut load = prior.clone();
-        load.reconnect(self.voltage_connections(id)?)?;
+        let [power, sense] = self.voltage_connections(id)?;
+        load.reconnect([power])?;
+        load.set_sense(sense)?;
         self.load = Some(Box::new(load));
         Ok(())
     }
@@ -130,6 +147,9 @@ impl Editor {
                 let index = channel.checked_sub(1).ok_or("Use load channel 1")?;
                 load.set_enabled(usize::from(index), enabled)?;
             }
+            Control::Trigger(source) => load.trigger(source)?,
+            Control::Short(enabled) => load.set_short(enabled)?,
+            Control::Display(display) => load.display(display)?,
             Control::All(enabled) => load.set_all(enabled)?,
             Control::Timer { .. } => return Err("Select a power supply for the timer".into()),
             Control::Reset => load.reset(),
@@ -158,6 +178,9 @@ impl Editor {
                     .checked_sub(1)
                     .ok_or("Use supply channel 1, 2 or 3")?;
                 supply.set_enabled(usize::from(index), enabled)?;
+            }
+            Control::Trigger(_) | Control::Short(_) | Control::Display(_) => {
+                return Err("Select an electronic load for this control".into());
             }
             Control::All(enabled) => supply.set_all(enabled)?,
             Control::Timer { channel, enabled } => {
@@ -271,6 +294,11 @@ impl Devices {
             .supplies
             .iter()
             .filter_map(|(_, s)| s.next_event(start))
+            .chain(
+                self.loads
+                    .iter()
+                    .filter_map(|(_, load)| load.next_event(start)),
+            )
             .min();
         let Some(at) = boundary else {
             return if dynamic {
@@ -296,14 +324,36 @@ impl Devices {
 
     fn feedback(&mut self, tick: u64, point: &DcSolution) -> Result<bool, String> {
         let mut retry = false;
+        let mut shutdown = false;
         for (_, supply) in &mut self.supplies {
+            let before = supply.readings();
             retry |= supply.observe(tick, |channel| point.terminal(channel))?;
+            shutdown |= before
+                .into_iter()
+                .zip(supply.readings())
+                .any(|(old, new)| old.trip.is_none() && new.trip.is_some());
+        }
+        if shutdown {
+            for (_, load) in &mut self.loads {
+                load.source_shutdown(tick, |channel| point.terminal(channel));
+            }
         }
         // A supply can move into current limit. Only a settled source
         // voltage should count towards the load's power protection.
         if !retry {
             for (_, load) in &mut self.loads {
-                retry |= load.observe(tick, |channel| point.terminal(channel))?;
+                retry |= load.regulate(tick, |channel| point.terminal(channel))?;
+            }
+        }
+        // Do not advance a test while a neighboring load is still iterating.
+        if !retry {
+            for (_, load) in &mut self.loads {
+                retry |= load.commit();
+            }
+        }
+        if !retry {
+            for (_, load) in &mut self.loads {
+                load.capture(tick);
             }
         }
         Ok(retry)

@@ -164,7 +164,7 @@ async function open(page: Page, device: PowerDevice)
     await input.fill(value);
     await input.press("Enter");
   };
-  const connect = (index = 1) => panel.getByLabel(device === "supply" ? "CH" + index + " positive" : "Positive")
+  const connect = (index = 1) => panel.getByLabel(device === "supply" ? "CH" + index + " positive" : "Positive", { exact: true })
     .selectOption({ label: "R" + index + " · 1" });
   return { calls, panel, launch, button, connect, edit, monitor: panel.locator(".power-monitor") };
 }
@@ -210,19 +210,37 @@ test("CC, CV, CR, CP, dynamic controls, disconnect and owner switching", async (
   await edit("Power", "10 W");
   await expect(monitor).toContainText("CP5 V2 A10 W2.5 Ω");
   await button("CC").click();
+  await expect(button("Dynamic")).toBeDisabled();
+  await button("Input").click();
   await button("Dynamic").press("Enter");
   await edit("High current", "4 A");
   await edit("High time", "2 ms");
   await edit("Slew rate", "5 kA/s");
   await button("OPP").click();
   await expect(panel.getByRole("textbox", { name: "Slew rate" })).toHaveValue("5 kA/s");
+  await button("Input").click();
+  await expect(button("Input")).toHaveAttribute("aria-pressed", "true");
   await panel.screenshot({ path: info.outputPath("load.png") });
-  await panel.getByLabel("Negative").selectOption("");
+  await panel.getByLabel("Negative", { exact: true }).selectOption("");
   await expect(button("Input")).toBeDisabled();
   await expect(monitor).toContainText("OFF");
   await page.getByRole("tab", { name: "Other" }).press("Enter");
   await expect(panel).toHaveCount(0);
   await expect.poll(() => calls.at(-1)?.type).toBe("stop");
+});
+
+test("standalone load requires two sense selectors for remote measurement", async ({ page }) =>
+{
+  const { panel, connect, button, calls } = await open(page, "load");
+  await connect();
+  await panel.getByLabel("Voltage sense").selectOption("remote");
+  await expect(button("Input")).toBeDisabled();
+  await panel.getByLabel("Sense positive").selectOption({ label: "R2 · 1" });
+  await expect(button("Input")).toBeDisabled();
+  await panel.getByLabel("Sense negative").selectOption({ label: "Ground" });
+  await button("Input").click();
+  await expect(panel.getByLabel("Sense positive")).toBeDisabled();
+  expect(calls.some(c => c.type === "update" && c.channels.length === 2 && c.channels[1].number === 2)).toBe(true);
 });
 
 test("DC meter follows a subsequently added supply and returns to a waveform session", async ({ page }) =>

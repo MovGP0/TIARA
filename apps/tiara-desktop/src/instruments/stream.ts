@@ -31,7 +31,7 @@ type Panel = {
   publish: (view: View) => void;
   scope?: Pick<Scope, "settings" | "mode">;
   generator?: Pick<Generator, "settings" | "enabled">;
-  power?: Pick<Power, "settings" | "enabled" | "timers">;
+  power?: Pick<Power, "settings" | "enabled" | "timers" | "short">;
   bench?: { settings: Snapshot["settings"]; running: boolean };
 };
 type Bound = { instance: string; channels: string };
@@ -233,7 +233,7 @@ export class InstrumentStream
         const { status } = await this.command({ type, target: target(this.status), instance, control: press.power });
         const snapshot = status.devices.find(item => item.instance === instance)?.[type];
         if (!snapshot || panel !== this.panels.get(key)) { throw new Error("Power binding changed."); }
-        panel.power = { settings: snapshot.settings, enabled: snapshot.enabled, timers: snapshot.timers };
+        panel.power = { settings: snapshot.settings, enabled: snapshot.enabled, timers: snapshot.timers, short: snapshot.short };
         press.resolve(snapshot);
         return;
       }
@@ -357,6 +357,8 @@ export class InstrumentStream
         if (settings.power)
         {
           if (!panel.power || !restoreOutput(panel.power, channel - 1)) { continue; }
+          if ("remoteSense" in panel.power.settings && panel.power.settings.remoteSense &&
+              !channels.some(c => c.number === 2)) { continue; }
           updated = (await this.command({ type: settings.power.device, instance, target: target(updated),
             control: { output: { channel, enabled: true } } })).status;
         }
@@ -540,7 +542,7 @@ export class InstrumentStream
       {
         const snapshot = device[panel.settings.power!.device];
         if (!snapshot) { throw new Error("Missing power instrument status."); }
-        panel.power = { settings: snapshot.settings, enabled: snapshot.enabled, timers: snapshot.timers };
+        panel.power = { settings: snapshot.settings, enabled: snapshot.enabled, timers: snapshot.timers, short: snapshot.short };
         panel.publish({ state: "live", device, frames: [], measurements: [], ended: false });
       }
       sampler = power.find(({ panel }) => panel.power?.enabled.some(Boolean)) ?? sampler;

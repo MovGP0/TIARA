@@ -1,0 +1,19 @@
+.load-waveform { display: grid; gap: 6px; min-width: 0; --trace-color: #ffda64; }
+.load-waveform[data-quantity="voltage"] { --trace-color: #68d6ff; }
+.load-waveform[data-quantity="power"] { --trace-color: #82e4b7; }
+.load-waveform[data-quantity="resistance"] { --trace-color: #daaaff; }
+.load-wave-display {
+  padding: 6px; border: 1px solid #536a79; border-radius: 6px;
+  background: #0a151d; color: var(--trace-color); font: 12px Consolas, monospace;
+}
+.load-wave-display > div { display: flex; justify-content: space-between; padding: 0 8px; }
+.load-wave-display svg { display: block; width: 100%; }
+.load-wave-display line { stroke: #314858; stroke-width: 1; }
+.load-wave-display text { fill: #c3d7e3; font: 11px Consolas, monospace; }
+.load-wave-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.load-wave-options label { display: grid; align-content: start; font-size: 12px; }
+.load-wave-options :is(input, select) { box-sizing: border-box; min-width: 0; width: 100%; margin-top: 3px; }
+.load-wave-options input {
+  border: 1px solid #627989; border-radius: 3px; background: #0a151d; color: #e2edf4;
+  padding: 5px 6px; font: 13px Consolas, monospace;
+}

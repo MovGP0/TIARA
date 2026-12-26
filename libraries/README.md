@@ -1463,3 +1463,11 @@ All 16 `MCU_Microchip_SAME` symbols offer Standard and IEC 60617 views. Pin func
 All 20 `MCU_Microchip_SAML` symbols support Standard and IEC 60617 views. VDDCORE is the [internal regulator output](https://ww1.microchip.com/downloads/aemDocuments/documents/MCU32/ProductDocuments/DataSheets/SAM-L21-Family-Data-Sheet-DS60001477.pdf#page=36). Descriptions list system SRAM and low-power SRAM separately.
 
 [Ground the exposed pad on every QFN board](https://ww1.microchip.com/downloads/aemDocuments/documents/MCU32/ProductDocuments/DataSheets/SAM-L21-Family-Data-Sheet-DS60001477.pdf#page=1147). QFN-32 pad 33 is bonded internally to ground. QFN-48 pad 49 and QFN-64 pad 65 are isolated inside the package and now have separate passive EP terminals. Recheck their connections after updating existing schematics.
+
+### Microchip SAM D and DA1
+
+All 87 `MCU_Microchip_SAMD` parts have Standard and IEC 60617 views. Select the exact order code before choosing pin functions. D11 adds USB to the small packages. D21 L variants use a different analog and PWM pinout and omit USB. The D21 17D and 17L parts add TCC3.
+
+- D09, D10 and D11 start with active-low reset on PA28. Select PA28 as GPIO only if the firmware disables external reset. The QFN-24 symbols now expose footprint pad 25 as a passive EP.
+- On D21 and DA1, [QFN-32 pad 33](https://ww1.microchip.com/downloads/en/DeviceDoc/SAM_D21_DA1_Family_Data%20Sheet_DS40001882E.pdf#page=1072) is internally grounded. The exposed pads of QFN-48 and QFN-64 are isolated inside the package.
+- D51 uses VSW to drive the buck inductor. [QFN-64 pad 65](https://ww1.microchip.com/downloads/aemDocuments/documents/MCU32/ProductDocuments/DataSheets/SAM-D5x-E5x-Family-Data-Sheet-DS60001507.pdf#page=1949) has its own passive EP terminal. Check the recommended board ground connection when updating an existing design.

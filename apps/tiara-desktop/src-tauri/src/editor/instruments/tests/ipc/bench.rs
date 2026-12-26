@@ -398,3 +398,176 @@ fn ipc_multimeter_counts_input_periods_across_acquisitions() -> Result<(), Strin
     near(reading(&third, 0), "Hz", 1000.)?;
     near(reading(&third, 1), "s", 1.0 / 1000.0)
 }
+
+#[test]
+fn ipc_multimeter_bursts_alternate_on_one_load_without_stopping_the_other_meter()
+-> Result<(), String> {
+    let mut workspace = Workspace::default();
+    workspace.new_document(true);
+    let mut terminal = voltage(output(workspace.active_mut())?);
+    terminal["number"] = json!(1);
+    let (client, initial) = start(workspace, "waveform")?;
+    let settings = json!({"mode":"dcVolts","acFilter":true,"secondary":"acVolts",
+        "trigger":{"speed":"fast","intervalMs":8,"count":2}});
+    let single = client.send(&json!({"type":"addMeter","target":target(&initial),
+        "settings":settings,"channels":[terminal]}))?;
+    let id = &single["added"];
+    assert!(acquire(&client, &single, id).is_err());
+    let other = client.send(&json!({"type":"addMeter","target":target(&single),
+        "settings":{"mode":"dcVolts","ideal":true,"trigger":{"speed":"fast","intervalMs":8}},"channels":[terminal]}))?;
+    let trigger = |current: &Value, arm| {
+        client.send(&json!({"type":"meterTrigger",
+        "target":target(current),"instance":id,"arm":arm}))
+    };
+    let armed = trigger(&other, true)?;
+    assert!(trigger(&other, false).is_err());
+    let first = acquire(&client, &armed, id)?;
+    let value = 5. * 10e6 / (500. + 10e6);
+    near(reading(&first, 0), "V", value)?;
+    near(reading(&first, 1), "V", value)?;
+    let panel = &first["status"]["devices"][0]["meter"];
+    assert_eq!(panel["secondary"]["type"], "waiting");
+    assert_eq!(panel["settings"]["acFilter"], true);
+    let second = acquire(&client, &first, id)?;
+    let meter = &second["status"]["devices"][0]["meter"];
+    near(&meter["secondary"], "V", 0.)?;
+    assert_eq!(meter["schedule"]["completed"], 2);
+    assert_eq!(meter["schedule"]["armed"], false);
+    assert_eq!(meter["statistics"]["count"], 1);
+    assert!(acquire(&client, &second, id).is_err());
+    let next = acquire(&client, &second, &other["added"])?;
+    assert_eq!(next["status"]["devices"][0]["meter"], *meter);
+    assert_eq!(
+        next["status"]["devices"][1]["meter"]["statistics"]["count"],
+        3
+    );
+    let rearmed = trigger(&next, true)?;
+    let cancelled = trigger(&rearmed, false)?;
+    assert!(acquire(&client, &cancelled, id).is_err());
+    assert_eq!(
+        cancelled["status"]["devices"][0]["meter"]["schedule"]["completed"],
+        0
+    );
+    Ok(())
+}
+
+#[test]
+fn ipc_multimeter_disabling_the_secondary_preserves_the_primary_and_rebinding_clears_it()
+-> Result<(), String> {
+    let mut workspace = Workspace::default();
+    workspace.new_document(true);
+    let mut terminal = voltage(output(workspace.active_mut())?);
+    terminal["number"] = json!(1);
+    let (client, initial) = start(workspace, "waveform")?;
+    let pair = client.send(&json!({"type":"addMeter","target":target(&initial),
+        "settings":{"mode":"dcVolts","secondary":"dcVolts","acFilter":true},"channels":[terminal]}))?;
+    let first = acquire(&client, &pair, &pair["added"])?;
+    assert_eq!(
+        &first["status"]["devices"][0]["meter"]["secondary"],
+        reading(&first, 0)
+    );
+    let rebind = |status: &Value, probe: &Value| {
+        client.send(&json!({"type":"meter","instance":pair["added"],
+        "target":target(status),"settings":{"mode":"dcVolts","acFilter":true},"channels":[probe]}))
+    };
+    let primary = rebind(&first, &terminal)?;
+    assert_eq!(reading(&first, 0), reading(&primary, 0));
+    assert!(primary["status"]["devices"][0]["meter"]["secondary"].is_null());
+    terminal["port"]["leads"]
+        .as_array_mut()
+        .ok_or("Missing leads")?
+        .reverse();
+    let reverse = rebind(&primary, &terminal)?;
+    assert_eq!(reading(&reverse, 0)["type"], "waiting");
+    let last = acquire(&client, &reverse, &pair["added"])?;
+    near(reading(&last, 0), "V", -5. * 10e6 / (500. + 10e6))
+}
+
+#[test]
+fn ipc_multimeter_diode_drive_is_polarized_and_never_part_of_the_sheet() -> Result<(), String> {
+    use tiara_circuit::schematic_document::{Pin, WireKind};
+    let mut workspace = Workspace::default();
+    workspace.new_document(false);
+    let sheet = &mut workspace.active_mut().sheet;
+    let a = Point::new(8, 10);
+    let k = Point::new(14, 10);
+    sheet.place_pinned_with_value(
+        "D",
+        Point::default(),
+        vec![Pin::new("A", a), Pin::new("K", k)],
+        "D",
+    );
+    sheet.place_pinned("GND", k, vec![Pin::new("1", Point::default())]);
+    sheet.draw_wire(k, k.moved(3, 0), WireKind::Wire);
+    let anode = sheet
+        .draw_wire(a, a.moved(-3, 0), WireKind::Wire)
+        .ok_or("Missing anode wire")?;
+    let (client, initial) = start(workspace, "impedance")?;
+    let mut terminal = voltage(anode);
+    terminal["number"] = json!(1);
+    let first = add(&client, &initial, &json!([terminal]), "diode")?;
+    let id = &first["added"];
+    let result = acquire(&client, &first, id)?;
+    let forward = reading(&result, 0);
+    assert_eq!(forward["unit"], "V");
+    let volts = forward["value"].as_f64().ok_or("Missing drop")?;
+    assert!((tiara_simulation::dc_solver::diode::current(volts) - 1e-3).abs() < 1e-9);
+    let rebind = |status: &Value, channels: Value| {
+        client.send(&json!({
+        "type":"meter","instance":id,"target":target(status),"settings":{"mode":"diode"},"channels":channels
+    }))
+    };
+    let leads = terminal["port"]["leads"]
+        .as_array_mut()
+        .ok_or("Missing leads")?;
+    leads.reverse();
+    let reverse = rebind(&result, json!([terminal]))?;
+    let result = acquire(&client, &reverse, id)?;
+    assert_eq!(reading(&result, 0)["type"], "open");
+    terminal["port"]["leads"][1] = json!({"type":"ground"});
+    let short = rebind(&result, json!([terminal]))?;
+    let result = acquire(&client, &short, id)?;
+    near(reading(&result, 0), "V", 0.)?;
+    let removed = rebind(&result, json!([]))?;
+    assert!(acquire(&client, &removed, id).is_err());
+    assert_eq!(reading(&removed, 0)["type"], "open");
+    let mut powered = Workspace::default();
+    powered.new_document(true);
+    let mut probe = voltage(output(powered.active_mut())?);
+    probe["number"] = json!(1);
+    let (other, initial) = start(powered, "impedance")?;
+    let attached = add(&other, &initial, &json!([probe]), "diode")?;
+    assert!(acquire(&other, &attached, &attached["added"]).is_err_and(|e| e.contains("unpowered")));
+    Ok(())
+}
+
+#[test]
+fn ipc_multimeter_voltage_and_current_pair_is_one_shared_voltage_load() -> Result<(), String> {
+    let (mut workspace, _, meter) = super::quick::divider("SIN(4 3 1k)", true);
+    let wire = workspace
+        .active_mut()
+        .sheet
+        .document()
+        .wires()
+        .iter()
+        .find(|w| w.from == Point::new(33, 17))
+        .map(|w| w.id)
+        .ok_or("Missing wire")?;
+    let mut probe = voltage(wire);
+    probe["number"] = json!(2);
+    let (client, initial) = start(workspace, "waveform")?;
+    let both = json!([{"number":1,"port":{"type":"current","meter":meter}},probe]);
+    let first = client.send(
+        &json!({"type":"addMeter","target":target(&initial),"channels":both,
+        "settings":{"mode":"dcAmperes","secondary":"acVolts"}}),
+    )?;
+    let dc = acquire(&client, &first, &first["added"])?;
+    let ac = acquire(&client, &dc, &first["added"])?;
+    let load = (0.001_f64 + 1.0 / 1e6).recip();
+    near(reading(&ac, 0), "A", -4.0 / (1000.0 + load))?;
+    near(
+        &ac["status"]["devices"][0]["meter"]["secondary"],
+        "V",
+        3.0 / std::f64::consts::SQRT_2 * load / (1000.0 + load),
+    )
+}

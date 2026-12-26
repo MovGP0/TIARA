@@ -4,12 +4,14 @@ import { readingText } from "./controls/units";
 import { compareLimits, derivedReading, unit, voltageMode, type Operation, type References } from "./meterMath";
 import type { BenchMeter, StatisticsControl } from "./types";
 
-export function MeterMath({ refs, change, reading, held, statistics, control, slot }: {
+export function MeterMath({ refs, change, reading, held, statistics, control, slot, secondary }: {
+  secondary?: References["mode"];
   slot: number;
   refs: References; change: (next: References) => void; reading?: BenchMeter["reading"]; held: boolean;
   statistics: BenchMeter["statistics"]; control: (action: StatisticsControl) => void;
 })
 {
+  const alternate = !!secondary && secondary !== refs.mode;
   const verdict = compareLimits(refs, reading);
   const label = unit(refs.mode);
   const result = derivedReading(refs, reading);
@@ -25,10 +27,10 @@ export function MeterMath({ refs, change, reading, held, statistics, control, sl
       <select value={refs.operation} onChange={event => change({ ...refs, operation: event.target.value as Operation })}>
         <option value="off">Off</option>
         <option value="relative">REL</option>
-        <option value="statistics">Statistics</option>
-        <option value="limits">Pass / Fail</option>
-        <option value="sensor" disabled={!["dcVolts", "dcAmperes", "resistance"].includes(refs.mode)}>Sensor</option>
-        {voltageMode(refs.mode) && <><option>dBm</option><option>dB</option></>}
+        <option disabled={alternate} value="statistics">Statistics</option>
+        <option disabled={!!secondary} value="limits">Pass / Fail</option>
+        <option value="sensor" disabled={alternate || !["dcVolts", "dcAmperes", "resistance"].includes(refs.mode)}>Sensor</option>
+        {!alternate && voltageMode(refs.mode) && <><option>dBm</option><option>dB</option></>}
       </select>
     </label>
     {refs.operation === "sensor"

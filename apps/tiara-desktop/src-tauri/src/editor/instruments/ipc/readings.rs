@@ -205,7 +205,8 @@ impl ReadJob {
                 if bench
                     .meter
                     .as_ref()
-                    .is_none_or(tiara_instrument_multimeter::Meter::is_held)
+                    .and_then(tiara_instrument_multimeter::Meter::next_trigger)
+                    .is_none()
                 {
                     return Err("Connect the multimeter and release Hold before testing".into());
                 }

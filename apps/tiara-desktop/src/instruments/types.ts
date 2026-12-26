@@ -50,6 +50,8 @@ export type Port =
 export interface Channel { number: number; port: Port }
 export type StatisticsControl = "pause" | "resume" | "clear";
 export interface BenchMeter {
+  secondary?: BenchMeter["reading"] | null;
+  schedule?: { armed: boolean; completed: number; lastReadingPs: number | null; secondary?: boolean; nextPs: number } | null;
   continuity?: { connected: boolean; testVolts: number };
   statistics?: { count: number; minimum: number; maximum: number; average: number; paused: boolean } | null;
   settings: MultimeterSettings;
@@ -113,6 +115,7 @@ export type Action =
   | { type: "acquire"; target: Target; instance: string }
   | { type: "update"; target: Target; instance: string; channels: Channel[] }
   | { type: "lcr"; target: Target; instance: string; channel: number; control: LcrControl }
+  | { type: "meterTrigger"; target: Target; instance: string; arm: boolean }
   | { type: "meterStatistics"; target: Target; instance: string; control: StatisticsControl }
   | { type: "hold"; target: Target; instance: string; channel: number; hold: boolean }
   | { type: "remove"; target: Target; instance: string }

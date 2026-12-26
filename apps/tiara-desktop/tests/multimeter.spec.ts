@@ -15,6 +15,7 @@ function read(settings: MultimeterSettings, channels: Channel[], volts: number, 
     return { type: "value", value: settings.mode === "dcAmperes" ? -0.02 : 0.0012, unit: "A" };
   }
   if (port.type !== "voltage") { throw new Error("Missing tester leads"); }
+  if (settings.mode === "diode") { return port.leads[0].type === "ground" ? { type: "open" } : { type: "value", value: 0.6548, unit: "V" }; }
   if (settings.mode === "capacitance") { return { type: "value", value: 47e-9, unit: "F" }; }
   if (settings.mode === "frequency") { return { type: "value", value: 2500, unit: "Hz" }; }
   if (settings.mode === "period") { return { type: "value", value: 1 / 2500, unit: "s" }; }
@@ -73,16 +74,25 @@ async function open(page: Page)
       case "addMeter": case "meter":
       {
         const instance = action.type === "addMeter" ? (added = String(++next)) : action.instance;
-        const impedance = ["resistance", "continuity", "kelvin", "capacitance"].includes(action.settings.mode);
+        const impedance = ["resistance", "continuity", "kelvin", "capacitance", "diode"].includes(action.settings.mode);
         samples.set(instance, 0);
         expect(status.mode?.type).toBe(impedance ? "impedance" : "waveform");
         bindings.set(instance, action.channels);
         status.devices = [...status.devices.filter(item => item.instance !== instance), {
           instance, meter: { settings: action.settings, held: false,
+            schedule: action.channels.length ? { armed: !action.settings.trigger?.count, completed: 0, lastReadingPs: null, nextPs: 0 } : null,
             statistics: { paused: false, count: 0, minimum: 0, average: 0, maximum: 0 }, reading: { type: action.channels.length ? "waiting" : "open" } },
           channels: action.channels.map(c => ({ number: c.number,
             kind: impedance ? "impedance" : c.port.type, frequencyHz: null, units: [] })),
         }];
+        break;
+      }
+      case "meterTrigger":
+      {
+        const meter = status.devices.find(d => d.instance === action.instance)?.meter;
+        if (!meter?.schedule || !meter.settings.trigger?.count) { throw new Error("Missing single trigger"); }
+        meter.schedule.armed = action.arm;
+        if (action.arm) { meter.schedule.completed = 0; }
         break;
       }
       case "meterStatistics":
@@ -103,7 +113,12 @@ async function open(page: Page)
       case "acquire":
         for (const { instance, meter } of status.devices)
         {
-          if (!meter || meter.held) { continue; }
+          if (!meter || meter.held || !meter.schedule?.armed) { continue; }
+          if (meter.settings.secondary)
+          {
+            meter.secondary = read({ ...meter.settings, mode: meter.settings.secondary }, bindings.get(instance)!.slice(-1), volts, ohms);
+          }
+          if (++meter.schedule.completed === meter.settings.trigger?.count) { meter.schedule.armed = false; }
           const reading = meter.reading = read(meter.settings, bindings.get(instance)!, volts, ohms);
           meter.continuity = meter.settings.mode === "continuity" && reading.type === "value"
             ? { connected: ohms <= (meter.settings.continuityOhms ?? 10), testVolts: ohms / 1000 } : undefined;
@@ -137,7 +152,9 @@ async function open(page: Page)
     }));
     parts.push({ ...parts[0], id: 3, label: "DUT", pins: [
       { name: "1", offset: { x: 0, y: -2 } }, { name: "2", offset: { x: 0, y: 2 } }] },
-      { ...parts[0], id: 4, kind: "C", label: "C1", value: "47n" });
+      { ...parts[0], id: 4, kind: "C", label: "C1", value: "47n" },
+      { ...parts[0], id: 5, kind: "D", label: "D1", value: "D", at: { x: 34, y: 14 },
+        pins: [{ name: "A", offset: { x: -3, y: 0 } }, { name: "K", offset: { x: 3, y: 0 } }] });
     const documents = ["RC", "Other"].map(name => ({ name, id: name, modified: false }));
     const quickMeters = [{ id: 2, device: "ammeter", positive: null, reference: null, branch: "AM2", error: null }];
     const sheet = { ...empty, documentId: "RC", interactiveOwner: "RC:[]", parts, quickMeters, documents };
@@ -687,4 +704,109 @@ test("reciprocal readouts use the same leads with Hold and SI prefixes", async (
   expect(commands.at(-1)?.settings.mode).toBe("period");
   expect(commands.at(-1)?.channels).toEqual(commands.find(a =>
     a.settings.mode === "frequency" && a.channels.length)?.channels);
+});
+
+test("secondary mode uses the existing pair and DC filtering is local to each meter", async ({page},info) =>
+{
+  const { connect, button, panel, reading, calls } = await open(page);
+  await connect();
+  const first = panel(1);
+  const secondary = first.getByLabel("Second display");
+  await expect(secondary.locator("option")).toHaveText(["Off","DCV · raw","DCI","ACV","ACI"]);
+  await secondary.selectOption("acVolts");
+  await expect(first.getByLabel("Secondary reading")).toContainText("ACV · 353.553");
+  await expect(reading()).toContainText("750 mV");
+  await expect(first.getByRole("combobox", { name: "Math", exact: true }).locator('option[value="limits"]')).toHaveJSProperty("disabled", true);
+  await button("AC filter").click();
+  await expect(first.getByText(/Simulated DC filter/)).toBeVisible();
+  await expect.poll(() => calls.some(action => action.type === "meter" && action.channels.length === 1 &&
+    action.settings.acFilter && action.settings.secondary === "acVolts")).toBe(true);
+  await expect(first.getByLabel("Secondary reading")).toContainText("ACV · 353.553");
+  await first.screenshot({path: info.outputPath("filter.png")});
+  await button("Hold").click();
+  await expect(secondary).toBeDisabled();
+  await button("Hold").click();
+  await secondary.selectOption("dcVolts");
+  await first.getByRole("combobox", { name: "Math", exact: true }).selectOption("relative");
+  await button("Capture").click();
+  await expect(first.getByLabel("Math reading")).toHaveText("REL 0 V");
+  await expect(reading()).toHaveText("REL 0 V");
+  await expect(first.getByLabel("Secondary reading")).toContainText("DCV · 750 mV");
+  await first.screenshot({path: info.outputPath("secondary.png")});
+  await secondary.selectOption("");
+  await expect(first.getByLabel("Secondary reading")).toHaveCount(0);
+  await expect(reading()).toContainText("750 mV");
+  await button("+ Meter").click();
+  await expect(button("AC filter",2)).toHaveAttribute("aria-pressed","false");
+  await button("DCI").click();
+  await expect(secondary.locator("option")).toHaveText(["Off","DCV","DCI · raw","ACV","ACI"]);
+  await secondary.selectOption("acVolts");
+  await first.getByLabel("Series ammeter").selectOption("2");
+  await expect(first.getByLabel("Secondary reading")).toContainText("ACV · 353.553");
+  await expect.poll(() => calls.some(action => action.type === "meter" && action.channels.length === 2 &&
+    action.channels[0].port.type === "current" && action.channels[1].port.type === "voltage" &&
+    action.channels[1].number === 2)).toBe(true);
+  await button("Hz").click();
+  await expect(secondary.locator("option")).toHaveText(["Off","ACV","Hz · raw","Period"]);
+  await button("Cont").click();
+  await expect(secondary).toHaveCount(0);
+});
+
+test("trigger uses configured intervals, exact burst counts, cancel and rearm", async ({page},info) =>
+{
+  const { connect, button, panel, calls } = await open(page);
+  await connect();
+  const first = panel(1);
+  await first.getByText("Trigger · Auto · slow · 400 ms").click();
+  const interval = first.getByLabel("Interval (ms)");
+  await first.getByLabel("Speed").selectOption("middle");
+  await expect(interval).toHaveValue("50");
+  await interval.fill("49");
+  await interval.press("Enter");
+  await expect(interval).toHaveValue("50");
+  await first.getByLabel("Speed").selectOption("fast");
+  await expect(interval).toHaveValue("8");
+  await interval.fill("25");
+  await interval.press("Enter");
+  await first.getByLabel("Trigger mode").selectOption("single");
+  const count = first.getByLabel("Readings", {exact:true});
+  await count.fill("2001");
+  await count.press("Enter");
+  await expect(count).toHaveValue("1");
+  await count.fill("3");
+  await count.press("Enter");
+  await button("Trigger").click();
+  await expect(first.getByText("Complete · 3 of 3")).toBeVisible();
+  await expect.poll(() => calls.some(action => action.type === "meter" &&
+    action.settings.trigger?.count === 3 && action.settings.trigger.intervalMs === 25)).toBe(true);
+  await first.screenshot({path: info.outputPath("burst.png")});
+  await count.fill("2000");
+  await count.press("Enter");
+  await button("Trigger").click();
+  await button("Cancel burst").click();
+  await expect(button("Rearm")).toBeEnabled();
+  await button("Rearm").click();
+  await expect(button("Cancel burst")).toBeEnabled();
+  await button("Cancel burst").click();
+  await first.getByLabel("Trigger mode").selectOption("auto");
+  await expect(first.getByText("Trigger · Auto · fast · 25 ms")).toBeVisible();
+});
+
+test("diode test is an isolated drive and releases it on Stop or disconnect", async ({page},info) =>
+{
+  const { button, panel, reading, calls } = await open(page);
+  await button("Diode").click();
+  await panel(1).getByLabel("HI", {exact:true}).selectOption({label:"D1 · A"});
+  await panel(1).getByLabel("LO", {exact:true}).selectOption({label:"D1 · K"});
+  await expect(reading()).toHaveText("654.8 mV");
+  await expect(panel(1).getByText("Forward drop at 1 mA")).toBeVisible();
+  await expect(panel(1).getByLabel("Input model")).toHaveCount(0);
+  await panel(1).screenshot({path: info.outputPath("diode-test.png")});
+  await button("Stop").click();
+  await expect.poll(() => calls.at(-1)?.type).toBe("stop");
+  await button("Run").click();
+  await expect(reading()).toHaveText("654.8 mV");
+  await panel(1).getByLabel("HI", {exact:true}).selectOption("");
+  await expect(reading()).toHaveText("Open");
+  await expect.poll(() => calls.some(action => action.type === "meter" && action.channels.length === 0)).toBe(true);
 });

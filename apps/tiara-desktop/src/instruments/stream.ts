@@ -14,6 +14,7 @@ type KeyAction =
   | { generator: GeneratorControl; resolve: (value: Generator) => void }
   | { scope: ScopeControl; resolve: (value: Scope) => void }
   | { control: LcrControl; resolve: (value: LcrPanel) => void }
+  | { arm: boolean; resolve: () => void }
   | { statistics: StatisticsControl; resolve: () => void }
   | { hold: boolean; resolve: () => void };
 type KeyPress = KeyAction & { key: symbol; panel: Panel; channel: number; reject: (error: unknown) => void };
@@ -125,6 +126,11 @@ export class InstrumentStream
     return new Promise((resolve, reject) => this.enqueue(key, channel, { control, resolve }, reject));
   }
 
+  triggerMeter(key: symbol, arm: boolean): Promise<void>
+  {
+    return new Promise((resolve, reject) => this.enqueue(key, 1, { arm, resolve }, reject));
+  }
+
   statistics(key: symbol, statistics: StatisticsControl): Promise<void>
   {
     return new Promise((resolve, reject) => this.enqueue(key, 1, { statistics, resolve }, reject));
@@ -171,6 +177,14 @@ export class InstrumentStream
     {
       if (!this.status || !bound || panel !== this.panels.get(key)) { throw new Error("Meter disconnected."); }
       const { instance } = bound;
+      if ("arm" in press)
+      {
+        const { status } = await this.command({ type: "meterTrigger", target: target(this.status), instance, arm: press.arm });
+        if (status.devices.find(item => item.instance === instance)?.meter?.schedule?.armed !== press.arm ||
+          panel !== this.panels.get(key)) { throw new Error("Cannot change this meter trigger."); }
+        press.resolve();
+        return;
+      }
       if ("statistics" in press)
       {
         const { status } = await this.command({ type: "meterStatistics", target: target(this.status), instance,
@@ -489,7 +503,7 @@ export class InstrumentStream
         if (!device.meter) { throw new Error("Missing multimeter status."); }
         panel.publish({ state: "live", device, frames: [], measurements: [], ended: false });
       }
-      const meter = meters.find(({ device }) => !device.meter?.held && device.channels.length);
+      const meter = meters.find(({ device }) => !device.meter?.held && device.meter?.schedule?.armed !== false && device.channels.length);
       let sampler = meter;
       const bench = active.filter(({ panel }) => panel.settings.bench);
       const receivers: typeof bench = [];

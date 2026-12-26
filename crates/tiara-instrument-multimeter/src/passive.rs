@@ -12,6 +12,36 @@ use tiara_simulation::{
 const CAP_HZ: f64 = 1000.0;
 
 impl Meter {
+    /// Apply a solved diode-test voltage only to the fixture that requested it.
+    ///
+    /// # Errors
+    /// Refuses other functions, invalid drops and foreign meter channels.
+    pub fn observe_diode(
+        &mut self,
+        at_ps: u64,
+        drops: &BTreeMap<ChannelId, Option<f64>>,
+    ) -> Result<(), String> {
+        if self.settings.mode != Mode::Diode {
+            return Err("Choose diode test before applying a forward voltage".into());
+        }
+        if self.next_trigger().is_some_and(|next| at_ps >= next) {
+            self.latest = match *drops
+                .get(&self.connection.channel())
+                .ok_or("Missing diode test")?
+            {
+                None => Reading::Open,
+                Some(value) if value.is_finite() && value >= 0.0 => Reading::Value {
+                    value,
+                    unit: super::Unit::Volts,
+                },
+                _ => return Err("Invalid forward voltage".into()),
+            };
+            self.completed_reading();
+            self.schedule_next(at_ps, at_ps);
+        }
+        Ok(())
+    }
+
     /// Bind one force and one unloaded differential sense channel.
     ///
     /// # Errors
@@ -54,6 +84,21 @@ impl Meter {
             method,
             frequency_hz,
         })
+    }
+
+    /// # Errors
+    /// Like measurement, but only when the isolated bridge clock reaches
+    /// this meter's trigger time.
+    pub fn observe_test(
+        &mut self,
+        at_ps: u64,
+        results: &BTreeMap<ChannelId, PortImpedance>,
+    ) -> Result<(), String> {
+        if self.next_trigger().is_some_and(|next| at_ps >= next) {
+            self.measurement(&self.request()?, results)?;
+            self.schedule_next(at_ps, at_ps);
+        }
+        Ok(())
     }
 
     /// # Errors

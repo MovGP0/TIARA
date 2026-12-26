@@ -8,6 +8,9 @@
 pub mod characteristics;
 mod continuity;
 mod counter;
+mod display;
+mod trigger;
+pub use trigger::{Schedule, Speed, Trigger};
 mod passive;
 mod reading_hold;
 mod statistics;
@@ -35,6 +38,7 @@ pub enum Mode {
     Continuity,
     Kelvin,
     Capacitance,
+    Diode,
     Frequency,
     Period,
 }
@@ -82,6 +86,16 @@ pub struct Settings {
         skip_serializing_if = "Option::is_none"
     )]
     pub reading_hold: Option<Tolerance>,
+    #[serde(
+        default,
+        rename = "acFilter",
+        skip_serializing_if = "std::ops::Not::not"
+    )]
+    pub ac_filter: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub secondary: Option<Mode>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub trigger: Option<Trigger>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -104,7 +118,7 @@ impl Mode {
     #[must_use]
     pub const fn unit(self) -> Unit {
         match self {
-            Self::DcVolts | Self::AcVolts => Unit::Volts,
+            Self::DcVolts | Self::AcVolts | Self::Diode => Unit::Volts,
             Self::DcAmperes | Self::AcAmperes => Unit::Amperes,
             Self::Resistance | Self::Continuity | Self::Kelvin => Unit::Ohms,
             Self::Capacitance => Unit::Farads,
@@ -138,6 +152,12 @@ pub struct Meter {
     statistics: Statistics,
     window: reading_hold::Window,
     counter: counter::Counter,
+    filter: display::Filter,
+    secondary_filter: display::Filter,
+    alternate: bool,
+    secondary: Reading,
+    held_secondary: Option<Reading>,
+    schedule: Schedule,
 }
 
 impl Meter {
@@ -147,6 +167,9 @@ impl Meter {
     pub fn new(connection: Connection, settings: Settings) -> Result<Self, String> {
         if settings.mode == Mode::Kelvin {
             return Err("Kelvin resistance requires separate force and sense leads".into());
+        }
+        if settings.cross_port() {
+            return Err("Connect a series ammeter and a voltage pair for a mixed reading".into());
         }
         Self::with_leads(connection, None, settings)
     }
@@ -168,6 +191,12 @@ impl Meter {
             statistics: Statistics::EMPTY,
             window: reading_hold::Window::default(),
             counter: counter::Counter::new(),
+            filter: display::Filter::default(),
+            secondary_filter: display::Filter::default(),
+            alternate: false,
+            secondary: Reading::Waiting,
+            held_secondary: None,
+            schedule: Schedule::default(),
         };
         meter.reset();
         Ok(meter)
@@ -201,10 +230,23 @@ impl Meter {
     pub fn configure(&mut self, settings: Settings) -> Result<(), String> {
         settings.validate()?;
         Self::validate_port(&self.connection, settings.mode)?;
-        if (settings.mode == Mode::Kelvin) != self.sense.is_some() {
+        if settings.cross_port() && !self.settings.cross_port() {
+            return Err("Connect the second port before enabling mixed measurements".into());
+        }
+        if (settings.mode == Mode::Kelvin) != (self.settings.mode == Mode::Kelvin) {
             return Err("Reconnect the force and sense pairs when changing wiring".into());
         }
-        if self.settings != settings {
+        if self.settings.cross_port() && !settings.cross_port() {
+            self.sense = None;
+        }
+        if self.settings.secondary != settings.secondary
+            && (Settings {
+                secondary: settings.secondary,
+                ..self.settings
+            }) == settings
+        {
+            self.change_display(settings);
+        } else if self.settings != settings {
             self.settings = settings;
             self.clear_display();
         }
@@ -222,7 +264,12 @@ impl Meter {
         self.held = None;
         self.statistics = Statistics::EMPTY;
         self.window.reset();
-        self.counter = counter::Counter::new();
+        self.change_display(self.settings);
+        self.filter = display::Filter::default();
+        self.schedule = Schedule {
+            armed: self.settings.trigger.unwrap_or_default().count.is_none(),
+            ..Schedule::default()
+        };
         self.latest = if self.disconnected() {
             Reading::Open
         } else {
@@ -251,8 +298,10 @@ impl Meter {
         if !hold {
             self.window.reset();
             self.held = None;
+            self.held_secondary = None;
         } else if self.held.is_none() && matches!(self.latest, Reading::Value { .. }) {
             self.held = Some(self.latest);
+            self.held_secondary = Some(self.secondary);
         }
     }
 
@@ -261,11 +310,16 @@ impl Meter {
     pub fn input_load(&self) -> Option<DcDrive> {
         // DM3058E Reading Hold forces the 10 MΩ DCV input, even when a
         // different input model is selected for ordinary measurements.
-        let forced_dc = self.settings.reading_hold.is_some() && self.settings.mode == Mode::DcVolts;
+        let (mode, input) = if self.settings.mode.unit() == Unit::Amperes {
+            (self.settings.secondary?, self.other_input()?)
+        } else {
+            (self.settings.mode, &self.connection)
+        };
+        let forced_dc = self.settings.reading_hold.is_some() && mode == Mode::DcVolts;
         if (self.settings.ideal && !forced_dc) || self.disconnected() {
             return None;
         }
-        let ohms = match self.settings.mode {
+        let ohms = match mode {
             Mode::DcVolts if forced_dc => 10e6,
             Mode::DcVolts => match self.settings.dc_high_range {
                 Some(HighImpedanceRange::Millivolts200 | HighImpedanceRange::Volts2) => 20e9,
@@ -275,7 +329,7 @@ impl Meter {
             _ => return None,
         };
         Some(DcDrive {
-            connection: self.connection.clone(),
+            connection: input.clone(),
             element: DcElement::Ohms(ohms),
         })
     }
@@ -288,15 +342,7 @@ impl Meter {
     }
 
     fn publish(&mut self, at_ps: u64, value: f64) -> Result<Reading, String> {
-        if !value.is_finite() {
-            return Err("Non-finite multimeter result".into());
-        }
-        self.latest = Reading::Value {
-            value,
-            unit: self.settings.mode.unit(),
-        };
-        self.last_ps = Some(at_ps);
-        Ok(self.completed_reading())
+        self.complete_display(at_ps, value)
     }
 
     /// # Errors
@@ -306,7 +352,7 @@ impl Meter {
             return Ok(Reading::Open);
         }
         self.check_time(at_ps)?;
-        let value = match (self.settings.mode, point.read(&self.connection)?) {
+        let value = match (self.active_mode(), point.read(self.active_input())?) {
             (Mode::DcVolts, PointReading::DcVolts(v))
             | (Mode::DcAmperes, PointReading::DcAmperes(v)) => v,
             (Mode::AcVolts, PointReading::AcVolts { rms: (re, im), .. })
@@ -326,20 +372,33 @@ impl Meter {
         if self.disconnected() {
             return Ok(Reading::Open);
         }
-        let quantity = match self.settings.mode.unit() {
+        let mode = self.active_mode();
+        if mode == Mode::Diode {
+            return Err("Diode test requires an isolated DC fixture".into());
+        }
+        let quantity = match mode.unit() {
+            Unit::Hertz | Unit::Seconds
+                if matches!(self.active_input().port(), Port::Branch(_)) =>
+            {
+                Quantity::Amperes
+            }
             Unit::Volts | Unit::Hertz | Unit::Seconds => Quantity::Volts,
             Unit::Amperes => Quantity::Amperes,
             Unit::Ohms | Unit::Farads => {
                 return Err("Passive measurements require a separate test".into());
             }
         };
-        let window = sample_window(frames, self.connection.channel(), quantity)?;
+        let window = sample_window(frames, self.active_input().channel(), quantity)?;
         self.check_time(window.first_ps())?;
-        if matches!(self.settings.mode, Mode::Frequency | Mode::Period) {
+        if matches!(mode, Mode::Frequency | Mode::Period) {
             return self.count_periods(frames, window);
         }
-        let value = if self.settings.mode.is_ac() {
+        let value = if mode.is_ac() {
             window.ac_rms()?
+        } else if self.settings.ac_filter && self.alternate {
+            self.secondary_filter.push(window.mean())
+        } else if self.settings.ac_filter {
+            self.filter.push(window.mean())
         } else {
             window.mean()
         };

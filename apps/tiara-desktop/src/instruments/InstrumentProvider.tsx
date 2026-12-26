@@ -75,6 +75,11 @@ export function useControlledInstrument(settings: Settings)
     if (!owner) { throw new Error("Meter disconnected."); }
     return sessions.get(owner).press(key, channel, control);
   };
+  const triggerMeter = (arm: boolean) =>
+  {
+    if (!owner) { throw new Error("Meter disconnected."); }
+    return sessions.get(owner).triggerMeter(key, arm);
+  };
   const statistics = (control: StatisticsControl) =>
   {
     if (!owner) { throw new Error("Meter disconnected."); }
@@ -105,5 +110,5 @@ export function useControlledInstrument(settings: Settings)
     if (!owner) { throw new Error("Instrument disconnected."); }
     return sessions.get(owner).bench(key, control);
   };
-  return { view, press, hold, statistics, scope, generator, power, bench };
+  return { view, press, hold, statistics, triggerMeter, scope, generator, power, bench };
 }

@@ -1827,6 +1827,45 @@ fn nodes_of(
     (nodes, loose)
 }
 
+/// Resolve the A/K order of isolated draft diodes using the same node map
+/// as the bench leads.
+///
+/// An empty model or D selects the built-in junction
+/// only in this test fixture. Never substitute it for a named vendor part.
+///
+/// # Errors
+/// Refuses powered, mixed, custom-model and unverified devices.
+pub fn diode_test_ports(document: &Document) -> Result<Vec<[String; 2]>, String> {
+    let nets = netlist::nets(document);
+    let numbers = number_the_nodes(document, &nets);
+    let mut ports = Vec::new();
+    for part in document.parts() {
+        if part.hidden || crate::draft_symbols::is_bench_instrument(part) || is_ground(&part.kind) {
+            continue;
+        }
+        if part.kind != "D"
+            || part.registry.is_some()
+            || part.catalogue.is_some()
+            || document.native_component_class(part.id).is_some()
+            || !matches!(part.value.trim(), "" | "D" | "d")
+        {
+            return Err(format!(
+                "{}: diode test requires isolated, unpowered generic diodes",
+                part.label
+            ));
+        }
+        let (nodes, loose) = nodes_of(part, &nets, &numbers);
+        let [a, k] = &part.pins[..] else {
+            return Err("Use a two-terminal diode".into());
+        };
+        if !loose.is_empty() || a.name != "A" || k.name != "K" {
+            return Err(format!("Connect the A and K pins of {}", part.label));
+        }
+        ports.push(nodes.try_into().map_err(|_| "Invalid diode terminals")?);
+    }
+    Ok(ports)
+}
+
 #[cfg(test)]
 #[path = "spice_netlist_tests.rs"]
 mod spice_netlist_tests;

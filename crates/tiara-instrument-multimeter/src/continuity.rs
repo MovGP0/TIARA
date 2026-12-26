@@ -17,6 +17,12 @@ impl Settings {
     /// # Errors
     /// The continuity threshold must be between 1 Ω and 2 kΩ inclusive.
     pub fn validate(self) -> Result<(), String> {
+        self.trigger.unwrap_or_default().validate()?;
+        if !self.valid_pair() {
+            return Err(
+                "Secondary measurement must use a compatible function on the same leads".into(),
+            );
+        }
         if let Some(value) = self.continuity_ohms
             && !(1..=2000).contains(&value)
         {

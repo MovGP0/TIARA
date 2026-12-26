@@ -123,7 +123,21 @@ export class Recording
         }
       }
     }
-    if (d.meter?.reading.type === "value" && !d.meter.held) { add(d.meter.reading.value, d.meter.reading.unit); }
+    if (d.meter)
+    {
+      // A shared scope or a faster meter can publish many snapshots of
+      // the same completed conversion. Only log the display that changed.
+      const { schedule, held, reading, secondary } = d.meter;
+      const at = schedule?.lastReadingPs;
+      if (schedule && at == null) { this.cursor = undefined; }
+      else if (at != null && at !== this.cursor)
+      {
+        this.cursor = at;
+        const sample = schedule?.secondary ? secondary : reading;
+        if (sample?.type === "value" && !held) { add(sample.value, sample.unit, schedule?.secondary ? 2 : 1, at, "ps"); }
+      }
+      else if (!schedule && !held && reading.type === "value") { add(reading.value, reading.unit); }
+    }
     for (const m of measurements)
     {
       if ((m.type === "voltmeter" || m.type === "ammeter") && !m.held && m.reading.type === "value")

@@ -188,17 +188,20 @@ impl Rack {
                 .bench
                 .as_ref()
                 .and_then(|b| b.meter.as_ref())
-                .is_none_or(tiara_instrument_multimeter::Meter::is_held)
+                .and_then(tiara_instrument_multimeter::Meter::next_trigger)
+                .is_none()
         {
             return Err("Select a connected instrument and release Hold".into());
         }
         let (held, mut probes) = self.connections()?;
         let mut devices = Devices::default();
         let mut step_ps = 1_000_000_000;
+        let mut dynamic = false;
         for (&key, d) in &self.devices {
             if let Some(load) = &d.load {
                 let settings = load.settings();
                 if load.enabled()[0] && settings.dynamic {
+                    dynamic = true;
                     step_ps = step_ps.min(picoseconds(
                         settings.low_seconds.min(settings.high_seconds) / 10.0,
                     )?);
@@ -222,10 +225,15 @@ impl Rack {
                 }
             }
         }
-        let tick = self
+        let mut tick = self
             .clock_mut()?
             .last()
             .map_or(0, |frame| frame.at_ps() + step_ps);
+        // A static DC operating point can advance straight to the next
+        // conversion. A dynamic load must still visit every switching step.
+        if !dynamic && let Some(due) = self.next_bench_trigger(tick.saturating_sub(step_ps)) {
+            tick = tick.max(due);
+        }
         let drives = devices.drives(tick, &held)?;
         if drives.is_empty() && probes.is_empty() {
             return Err("Connect a DC instrument before acquiring".into());

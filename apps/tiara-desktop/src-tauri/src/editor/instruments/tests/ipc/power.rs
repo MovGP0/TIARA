@@ -127,12 +127,10 @@ fn ipc_load_crosses_cc_knee_with_two_independent_voltage_pairs() -> Result<(), S
     let sag = 0.1 / (1.0 / 20.0 + 1.0 / 10e6 + 1.0 / (100.0 + lower));
     check(&cc, "cc", sag, -5.0 * ratio)?;
     let released = hold(&cc, false)?;
-    check(
-        &acquire(&client, &released, source)?,
-        "cc",
-        sag,
-        -sag * ratio,
-    )?;
+    // Both meters share the next slow conversion after releasing Hold.
+    let resumed = acquire(&client, &released, source)?;
+    assert_eq!(resumed["status"]["lastPs"], 800_000_000_000_u64);
+    check(&resumed, "cc", sag, -sag * ratio)?;
     let off = client.send(
         &json!({"type":"load","target":target(&released),"instance":id,"control":{"all":false}}),
     )?;
@@ -259,7 +257,8 @@ fn ipc_supply_serves_two_meters_regulates_and_trips_before_publish() -> Result<(
     settings.channels[0].current_limit = 0.02;
     let limit = control(&client, &live, id, &json!({"settings":settings}))?;
     let settled = acquire(&client, &limit, &panels[1]["instance"])?;
-    assert_eq!(settled["status"]["lastPs"], 1_000_000_000);
+    // The static solver jumps directly to the slow meter's 400 ms trigger.
+    assert_eq!(settled["status"]["lastPs"], 400_000_000_000_u64);
     let output = &settled["status"]["devices"];
     assert_eq!(output[0]["supply"]["readings"][0]["state"], "cc");
     for index in 1..=2 {

@@ -1,9 +1,13 @@
 /** Matches the device-owned settings accepted by instrument_preferences. */
 export type ImpedanceSettings = { mode: "resistance" } | { mode: "impedance"; frequencyHz: number };
 export type MeterSettings = { mode: "dc" | "acRms" };
+export type MeterTrigger = { speed: "slow" | "middle" | "fast"; intervalMs: number; count?: number };
 export type MultimeterSettings = {
   mode: "dcVolts" | "acVolts" | "dcAmperes" | "acAmperes" | "resistance" | "continuity" | "kelvin" | "capacitance"
-    | "frequency" | "period";
+    | "frequency" | "period" | "diode";
+  secondary?: MultimeterSettings["mode"];
+  acFilter?: boolean;
+  trigger?: MeterTrigger;
   continuityOhms?: number;
   readingHold?: "0.01%" | "0.1%" | "1%" | "10%";
   ideal?: boolean;

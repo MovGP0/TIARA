@@ -140,6 +140,7 @@ impl Device {
 
 #[derive(Debug)]
 pub(super) struct Bridge {
+    last_test_ps: u64,
     source: Arc<Source>,
     pending: Option<Arc<()>>,
 }
@@ -149,6 +150,7 @@ pub struct ImpedanceJob {
     owner: Weak<()>,
     source: Arc<Source>,
     tests: Vec<ImpedanceTest>,
+    diodes: Vec<super::Connection>,
     displays: Vec<Display>,
 }
 
@@ -156,6 +158,7 @@ pub struct ImpedanceJob {
 pub struct ImpedanceReply {
     owner: Weak<()>,
     readings: Result<ImpedanceReadings, String>,
+    drops: BTreeMap<ChannelId, Option<f64>>,
     displays: Vec<Display>,
 }
 
@@ -180,6 +183,7 @@ impl Bridge {
             );
         }
         Ok(Self {
+            last_test_ps: 0,
             source: Arc::new(Source {
                 circuit,
                 document,
@@ -277,9 +281,26 @@ impl Editor {
         session: InstrumentSession,
     ) -> Result<ImpedanceJob, String> {
         let rack = self.rack(session)?;
+        let diodes: Vec<_> = rack
+            .devices
+            .values()
+            .filter_map(|device| {
+                let meter = device.bench.as_ref()?.meter.as_ref()?;
+                (meter.settings().mode == tiara_instrument_multimeter::Mode::Diode
+                    && meter.next_trigger().is_some())
+                .then(|| meter.connection().clone())
+            })
+            .collect();
         let mut tests: Vec<_> = rack
             .devices
             .values()
+            .filter(|device| {
+                device
+                    .bench
+                    .as_ref()
+                    .and_then(|b| b.meter.as_ref())
+                    .is_none_or(|m| m.schedule().armed)
+            })
             .flat_map(|device| device.tests.iter().cloned())
             .collect();
         let displays: Vec<_> = rack
@@ -290,7 +311,7 @@ impl Editor {
         let Engine::Impedance(bridge) = rack.engine_mut()? else {
             return Err("Select impedance mode for active tests".into());
         };
-        if tests.is_empty() && displays.is_empty() {
+        if tests.is_empty() && displays.is_empty() && diodes.is_empty() {
             return Err("No connected virtual impedance meters".into());
         }
         // A schematic meter has one drive even when several panels watch it.
@@ -310,6 +331,7 @@ impl Editor {
             owner: Arc::downgrade(owner),
             source: Arc::clone(&bridge.source),
             tests,
+            diodes,
             displays,
         })
     }
@@ -334,6 +356,14 @@ impl Editor {
         }
         bridge.cancel();
         let readings = reply.readings?;
+        let previous = bridge.last_test_ps;
+        let time = rack
+            .devices
+            .values()
+            .filter_map(|device| device.bench.as_ref()?.meter.as_ref()?.next_trigger())
+            .min()
+            .unwrap_or(previous)
+            .max(previous);
         let mut updates = Vec::new();
         for meter in rack
             .devices
@@ -341,7 +371,11 @@ impl Editor {
             .filter_map(|device| device.bench.as_mut()?.meter.as_mut())
         {
             let mut next = meter.clone();
-            next.measurement(&meter.request()?, &readings)?;
+            if next.settings().mode == tiara_instrument_multimeter::Mode::Diode {
+                next.observe_diode(time, &reply.drops)?;
+            } else {
+                next.observe_test(time, &readings)?;
+            }
             updates.push((meter, next));
         }
         // The pending token covers all bindings. Commit memory only after
@@ -357,6 +391,9 @@ impl Editor {
         {
             debug_assert_eq!(current.target, updated.target);
             *current = updated;
+        }
+        if let Engine::Impedance(bridge) = rack.engine_mut()? {
+            bridge.last_test_ps = time;
         }
         Ok(readings)
     }
@@ -398,10 +435,36 @@ impl ImpedanceJob {
         Ok(deck)
     }
 
+    fn execute_diodes(self) -> ImpedanceReply {
+        let solve = || {
+            if self.owner.strong_count() == 0 {
+                return Err("Cancelled diode measurement".into());
+            }
+            if !self.tests.is_empty() || !self.displays.is_empty() {
+                return Err("Disconnect other test sources before driving a diode".into());
+            }
+            let junctions = spice_netlist::diode_test_ports(&self.source.document)?;
+            self.source.circuit.test_diodes(&junctions, &self.diodes)
+        };
+        let (readings, drops) = match solve() {
+            Ok(drops) => (Ok(BTreeMap::new()), drops),
+            Err(error) => (Err(error), BTreeMap::new()),
+        };
+        ImpedanceReply {
+            owner: self.owner,
+            readings,
+            drops,
+            displays: self.displays,
+        }
+    }
+
     /// Run outside the workspace lock. Stock meter channels participate in
     /// interference checks and stay out of the virtual device readout.
     #[must_use]
     pub fn execute(mut self) -> ImpedanceReply {
+        if !self.diodes.is_empty() {
+            return self.execute_diodes();
+        }
         let readings = self
             .source
             .circuit
@@ -442,6 +505,7 @@ impl ImpedanceJob {
         ImpedanceReply {
             owner: self.owner,
             readings,
+            drops: BTreeMap::new(),
             displays: self.displays,
         }
     }

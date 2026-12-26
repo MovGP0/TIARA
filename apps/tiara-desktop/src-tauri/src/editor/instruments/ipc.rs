@@ -169,6 +169,11 @@ pub enum Action {
         channel: u16,
         control: tiara_instrument_lcr_meter::Control,
     },
+    MeterTrigger {
+        target: Target,
+        instance: String,
+        arm: bool,
+    },
     MeterStatistics {
         target: Target,
         instance: String,
@@ -802,6 +807,15 @@ impl Action {
             } => {
                 let (editor, session) = target.resolve(workspace)?;
                 editor.control_lcr(session, instance(session, &id)?, channel, control)?;
+                editor
+            }
+            Self::MeterTrigger {
+                target,
+                instance: id,
+                arm,
+            } => {
+                let (editor, session) = target.resolve(workspace)?;
+                editor.trigger_meter(session, instance(session, &id)?, arm)?;
                 editor
             }
             Self::MeterStatistics {

@@ -47,3 +47,12 @@
 .dmm-pairs button { align-self: stretch; margin-top: 4px; }
 .dmm-sensor-help { grid-column: 1 / -1; }
 .dmm-bench:has(.dmm-pairs) { align-items: flex-start; }
+.dmm-secondary { grid-column: 1 / -1; color: #a9deff; text-align: right; font: 600 18px/1.3 Consolas, monospace; }
+.dmm-trigger { color: #b6c7d4; font-size: 13px; }
+.dmm-trigger summary { cursor: pointer; }
+.dmm-trigger .dmm-footer { margin: 6px 0 0; padding: 0; border: 0; min-width: 0; }
+.dmm-trigger label { font-size: 12px; }
+.dmm-trigger input { width: 100%; margin-top: 4px; min-width: 0; }
+.dmm-trigger .dmm-footer select { padding-inline: 3px; }
+.dmm-bench:has(.dmm-trigger[open]) { align-items: flex-start; }
+.dmm-keys .vi-key:last-child { grid-column: span 4; }

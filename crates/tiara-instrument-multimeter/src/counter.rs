@@ -81,10 +81,10 @@ impl Meter {
     ) -> Result<Reading, String> {
         let mut previous = self.last_ps;
         for frame in frames {
-            let volts = match frame.sample(self.connection.channel()) {
-                Some(Sample::Volts(v)) => v,
+            let sample = match frame.sample(self.active_input().channel()) {
+                Some(Sample::Volts(v) | Sample::Amperes(v)) => v,
                 Some(Sample::Terminal(pair)) => pair.volts,
-                _ => return Err("Missing voltage for frequency measurement".into()),
+                _ => return Err("Missing input for frequency measurement".into()),
             };
             if let Some(last) = previous {
                 let step = frame.at_ps() - last;
@@ -96,11 +96,11 @@ impl Meter {
             if self.counter.samples.len() == HISTORY {
                 self.counter.samples.pop_front();
             }
-            self.counter.samples.push_back(volts);
+            self.counter.samples.push_back(sample);
             previous = Some(frame.at_ps());
         }
         if let Some(period) = self.counter.period() {
-            let value = if self.settings.mode == Mode::Frequency {
+            let value = if self.active_mode() == Mode::Frequency {
                 period.recip()
             } else {
                 period
@@ -108,6 +108,10 @@ impl Meter {
             self.publish(window.last_ps(), value)
         } else {
             self.last_ps = Some(window.last_ps());
+            if self.alternate {
+                self.secondary = Reading::Waiting;
+                return Ok(self.reading());
+            }
             self.latest = Reading::Waiting;
             Ok(self.completed_reading())
         }

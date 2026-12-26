@@ -17,6 +17,7 @@ pub use acquisition::{
     Acquisition, AcquisitionJob, AcquisitionReply, MAX_BATCH_FRAMES, MAX_BATCH_READINGS,
     SteppedVoltage, TransientOptions,
 };
+mod diode_test;
 mod impedance;
 pub use impedance::{ImpedanceError, ImpedanceMethod, ImpedanceTest};
 mod drive;

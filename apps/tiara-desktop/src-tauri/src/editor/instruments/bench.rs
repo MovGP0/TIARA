@@ -21,6 +21,8 @@ pub(super) struct Panel {
     settings: Settings,
     held: bool,
     reading: tiara_instrument_multimeter::Reading,
+    secondary: Option<tiara_instrument_multimeter::Reading>,
+    schedule: Option<tiara_instrument_multimeter::Schedule>,
     statistics: Option<tiara_instrument_multimeter::Statistics>,
     #[serde(skip_serializing_if = "Option::is_none")]
     continuity: Option<tiara_instrument_multimeter::Continuity>,
@@ -31,6 +33,8 @@ impl Bench {
     pub(super) fn panel(&self) -> Panel {
         Panel {
             settings: self.settings,
+            secondary: self.meter.as_ref().and_then(Meter::secondary),
+            schedule: self.meter.as_ref().map(Meter::schedule),
             continuity: self.meter.as_ref().and_then(Meter::continuity),
             statistics: self.meter.as_ref().map(Meter::statistics),
             held: self.meter.as_ref().is_some_and(Meter::is_held),
@@ -43,11 +47,19 @@ impl Bench {
 
     pub(super) fn append(&self, probes: &mut Vec<Connection>, drives: &mut Vec<DcDrive>) {
         if let Some(meter) = &self.meter {
-            if let Some(load) = meter.input_load() {
-                drives.push(load);
-            } else if !matches!(self.settings.mode.unit(), Unit::Ohms | Unit::Farads) {
-                probes.push(meter.connection().clone());
+            if self.settings.mode == Mode::Diode {
+                return;
             }
+            if matches!(self.settings.mode.unit(), Unit::Ohms | Unit::Farads) {
+                return;
+            }
+            let load = meter.input_load();
+            for input in std::iter::once(meter.connection()).chain(meter.other_input()) {
+                if load.as_ref().is_none_or(|d| d.connection != *input) {
+                    probes.push(input.clone());
+                }
+            }
+            drives.extend(load);
         }
     }
 
@@ -66,6 +78,36 @@ impl Bench {
     }
 }
 
+fn check_mode(settings: Settings, mode: InstrumentMode) -> Result<(), String> {
+    settings.validate()?;
+    if !matches!(
+        (settings.mode, mode),
+        (
+            Mode::Resistance | Mode::Continuity | Mode::Kelvin | Mode::Capacitance | Mode::Diode,
+            InstrumentMode::Impedance
+        ) | (Mode::DcAmperes | Mode::DcVolts, InstrumentMode::Dc)
+            | (
+                Mode::AcAmperes
+                    | Mode::DcAmperes
+                    | Mode::AcVolts
+                    | Mode::DcVolts
+                    | Mode::Frequency
+                    | Mode::Period,
+                InstrumentMode::Waveform
+            )
+    ) {
+        return Err("Use impedance mode for passive tests, waveform for AC, or DC or waveform for DC readings".into());
+    }
+    if matches!(mode, InstrumentMode::Dc)
+        && settings
+            .secondary
+            .is_some_and(|secondary| !matches!(secondary, Mode::DcVolts | Mode::DcAmperes))
+    {
+        return Err("AC and frequency readings require a waveform session".into());
+    }
+    Ok(())
+}
+
 impl Device {
     fn bench_meter(
         rack: &Rack,
@@ -73,26 +115,8 @@ impl Device {
         channels: &[InstrumentChannel],
         settings: Settings,
     ) -> Result<Self, String> {
-        settings.validate()?;
+        check_mode(settings, rack.mode)?;
         let passive = matches!(settings.mode.unit(), Unit::Ohms | Unit::Farads);
-        if !matches!(
-            (settings.mode, rack.mode),
-            (
-                Mode::Resistance | Mode::Continuity | Mode::Kelvin | Mode::Capacitance,
-                InstrumentMode::Impedance
-            ) | (Mode::DcAmperes | Mode::DcVolts, InstrumentMode::Dc)
-                | (
-                    Mode::AcAmperes
-                        | Mode::DcAmperes
-                        | Mode::AcVolts
-                        | Mode::DcVolts
-                        | Mode::Frequency
-                        | Mode::Period,
-                    InstrumentMode::Waveform
-                )
-        ) {
-            return Err("Use impedance mode for passive tests, waveform for AC, or DC or waveform for DC readings".into());
-        }
         let mut device = Self::default();
         let connect = |number, port: &InstrumentPort| {
             id.circuit.connect(
@@ -119,6 +143,21 @@ impl Device {
                 device.tests.push(meter.request()?);
                 Some(meter)
             }
+            [
+                InstrumentChannel {
+                    number: 1,
+                    port: first @ (InstrumentPort::Voltage(_) | InstrumentPort::SeriesMeter(_)),
+                },
+                InstrumentChannel {
+                    number: 2,
+                    port: second @ (InstrumentPort::Voltage(_) | InstrumentPort::SeriesMeter(_)),
+                },
+            ] if settings.cross_port() => {
+                let meter = Meter::paired(connect(1, first)?, connect(2, second)?, settings)?;
+                device.probes.push(meter.connection().clone());
+                device.probes.extend(meter.other_input().cloned());
+                Some(meter)
+            }
             _ if settings.mode == Mode::Kelvin => {
                 return Err("Connect both force leads and both sense leads".into());
             }
@@ -139,6 +178,25 @@ impl Device {
             }
             _ => return Err("Use one HI/LO pair or one series current meter on channel 1".into()),
         };
+        let mut meter = meter;
+        // Toggling the second display does not disconnect the physical input.
+        if let Some(old) = rack
+            .devices
+            .get(&id)
+            .and_then(|d| d.bench.as_ref()?.meter.as_ref())
+            && let Some(new) = meter.as_mut()
+            && old.connection() == new.connection()
+            && (!settings.cross_port() || old.other_input() == new.other_input())
+            && old.settings().secondary != settings.secondary
+            && (Settings {
+                secondary: settings.secondary,
+                ..old.settings()
+            }) == settings
+            && rack.devices[&id].tests == device.tests
+        {
+            *new = old.clone();
+            new.configure(settings)?;
+        }
         device.bench = Some(Bench { settings, meter });
         Ok(device)
     }
@@ -154,11 +212,19 @@ impl Rack {
             .values_mut()
             .filter_map(|d| d.bench.as_mut()?.meter.as_mut())
         {
-            if frames.len() >= 2 || !meter.settings().mode.is_ac() {
-                meter.update(frames)?;
-            }
+            meter.observe(frames)?;
         }
         Ok(())
+    }
+
+    pub(super) fn next_bench_trigger(&self, last_ps: u64) -> Option<u64> {
+        self.devices
+            .values()
+            .filter_map(|d| d.bench.as_ref()?.meter.as_ref()?.next_trigger())
+            // A new or overdue meter (e.g. after Hold) joins the next
+            // scheduled window instead of shifting its peers by one step.
+            .filter(|&at| at > last_ps)
+            .min()
     }
 
     fn generator_interval(&self) -> Result<Option<u64>, String> {
@@ -239,8 +305,8 @@ impl Editor {
             .get(&id)
             .and_then(|d| d.bench.as_ref()?.meter.as_ref())
             .ok_or("Connect the multimeter leads")?;
-        if meter.is_held() {
-            return Err("Release multimeter Hold before acquiring".into());
+        if meter.next_trigger().is_none() {
+            return Err("Release Hold or arm Single before acquiring".into());
         }
         self.prepare_waveform_meter_window(session)
     }
@@ -257,7 +323,14 @@ impl Editor {
             Some(step) => step,
             None => waveform.interval.clone()?,
         };
-        let start = clock.last().map_or(0, |frame| frame.at_ps() + step);
+        let mut start = clock.last().map_or(0, |frame| frame.at_ps() + step);
+        // Only a rack of meters may skip the interval between conversions.
+        // Live generators, scopes and other instruments need continuous steps.
+        if rack.devices.values().all(|d| d.bench.is_some())
+            && let Some(due) = rack.next_bench_trigger(clock.last().map_or(0, Frame::at_ps))
+        {
+            start = start.max(due);
+        }
         let ticks: Vec<_> = (0..METER_SAMPLES)
             .map(|i| start + u64::from(i) * step)
             .collect();
@@ -267,6 +340,23 @@ impl Editor {
 
 #[cfg(feature = "desktop")]
 impl Editor {
+    pub(super) fn trigger_meter(
+        &mut self,
+        session: InstrumentSession,
+        id: InstrumentId,
+        arm: bool,
+    ) -> Result<(), String> {
+        let rack = self.rack(session)?;
+        rack.devices
+            .get_mut(&id)
+            .and_then(|d| d.bench.as_mut()?.meter.as_mut())
+            .ok_or("Connect the multimeter before triggering")?
+            .trigger(arm)?;
+        rack.cancel()?;
+        self.instrument_revision = self.instrument_revision.wrapping_add(1);
+        Ok(())
+    }
+
     pub(super) fn control_meter_statistics(
         &mut self,
         session: InstrumentSession,

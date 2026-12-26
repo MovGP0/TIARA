@@ -26,6 +26,7 @@ export function voltageMode(mode: Mode)
 
 export function unit(mode: Mode)
 {
+  if (mode === "diode") { return "V"; }
   if (mode === "capacitance") { return "F"; }
   if (mode === "frequency") { return "Hz"; }
   if (mode === "period") { return "s"; }

@@ -1,4 +1,5 @@
 use super::*;
+mod acquisition;
 mod counter;
 mod passive;
 use std::f64::consts::{SQRT_2, TAU};

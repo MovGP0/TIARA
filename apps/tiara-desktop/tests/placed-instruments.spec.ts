@@ -247,3 +247,23 @@ test("two placed scopes keep separate logs when their panels close", async ({ pa
   expect(calls.filter(a => a.type === "addScope").map(a => a.channels)).toEqual(parts.map(({ id }) =>
     [{ number: 1, port: { type: "voltage", leads: ["CH1+", "CH1-"].map(name => ({ type: "pin", value: { part: id, name } })) } }]));
 });
+
+test("meter CSV counts completed conversions once and identifies alternating readings", () =>
+{
+  const log = new Recording();
+  const push = (at: number | null, secondary = false) => log.append({
+    state: "live", frames: [], measurements: [], ended: false, device: { instance: "1", channels: [], meter: {
+      settings: { mode: "dcVolts", secondary: "acVolts" }, held: false,
+      schedule: { armed: true, completed: 1, nextPs: 100, lastReadingPs: at, secondary },
+      reading: { type: "value", value: 5, unit: "V" }, secondary: { type: "value", value: 1.5, unit: "V" },
+    } },
+  });
+  expect(push(null)).toBe(false);
+  expect(push(0)).toBe(true);
+  expect(push(0)).toBe(false);
+  expect(push(10, true)).toBe(true);
+  expect(push(10, true)).toBe(false);
+  expect(log.csv()).toContain("ps,0,1,5,V");
+  expect(log.csv()).toContain("ps,10,2,1.5,V");
+  expect(log.length).toBe(2);
+});

@@ -18,6 +18,7 @@ mod motion;
 mod optical;
 mod pic10;
 mod pic12;
+mod pic24;
 mod potentiometers;
 mod power_modules;
 mod pressure;
@@ -267,6 +268,7 @@ fn library_bonds(name: &str) -> &'static [&'static [&'static str]] {
         .or_else(|| temperature::bonds(name))
         .or_else(|| motion::bonds(name))
         .or_else(|| at90::bonds(name))
+        .or_else(|| pic24::bonds(name))
         .or_else(|| avr_dx::bonds(name))
         .or_else(|| power_modules::bonds(name))
         .or_else(|| pressure::bonds(name))

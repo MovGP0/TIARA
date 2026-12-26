@@ -1427,3 +1427,11 @@ All 19 parts in `MCU_Microchip_AVR` have Standard and IEC 60617 views. Pin choic
 - [AT90CAN](https://ww1.microchip.com/downloads/en/DeviceDoc/doc7679.pdf#page=5) transmits on PD5 and receives on PD6. Programming uses PE0 and PE1.
 - [AT90PWM1](https://ww1.microchip.com/downloads/en/DeviceDoc/doc4378.pdf#page=68) uses PD2 and PD3 for alternate SPI data and serial programming. Select the function to set its electrical direction.
 - [AT90USB82 and 162](https://ww1.microchip.com/downloads/en/DeviceDoc/doc7707.pdf#page=3) share D+ and D− with PS/2 clock and data. For [64-pin USB parts](https://ww1.microchip.com/downloads/en/DeviceDoc/doc7593.pdf#page=246), only the AT90USB647 and 1287 offer the host signals UID and UVCON.
+
+### Microchip PIC24
+
+All seven `MCU_Microchip_PIC24` parts have Standard and IEC 60617 views. Pin choices reflect the package and voltage variant. Select the function that matches the peripheral configuration.
+
+- On the [PIC24FV32KA304](https://ww1.microchip.com/downloads/en/devicedoc/39995c.pdf#page=6), pin 7 connects to the regulator capacitor. INT2 uses pin 10 and OC1 uses pin 43. RA5 is input only.
+- On the [PIC24FJ256DA210](https://ww1.microchip.com/downloads/en/DeviceDoc/39969b.pdf#page=31), VUSB powers the USB transceiver. VBUS senses the bus voltage on RF7.
+- The [GA306 QFN](https://ww1.microchip.com/downloads/aemDocuments/documents/OTH/ProductDocuments/DataSheets/30009996g.pdf#page=391) has a 7.15 mm square exposed pad. It is a separate passive terminal (65) because the package drawing does not specify an internal connection. Check the board connection with Microchip. TQFP parts have 64 terminals.

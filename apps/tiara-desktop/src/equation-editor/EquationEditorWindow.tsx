@@ -1,7 +1,18 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import type { PointerEvent } from "react";
+import { native, prepareResultText } from "../bridge";
+import { initialResultText } from "../analysis-results/resultText";
+import { EquationDrawing } from "../formatted-text/EquationDrawing";
+import type { EquationLayout, EquationText } from "../formatted-text/types";
+import { TextMemo } from "../insert-text/memo";
 import { Dialog } from "../shared/Dialog";
 import "./equation-editor.css";
+
+const templates = [
+  ["Fraction", "EEFractBtn", "insertFraction"], ["Exponent", "EEExponBtn", "insertExponent"],
+  ["Index", "EEIndxBtn", "insertIndex"], ["Special character", "EESpecBtn", "insertSpecialCharacter"],
+  ["Symbol", "EESymbolBtn", "insertSymbol"], ["Anchor", "EEAnchorBtn", "insertAnchor"],
+] as const;
 
 interface Props
 {
@@ -21,7 +32,9 @@ export function EquationEditorWindow({ visible, activation, resultAvailable, res
   const title = useId();
   const ref = useRef<HTMLElement>(null);
   const editor = useRef<HTMLTextAreaElement>(null);
-  const view = useRef<HTMLPreElement>(null);
+  const view = useRef<HTMLDivElement>(null);
+  const [preview, setPreview] = useState<EquationText>();
+  const [layout, setLayout] = useState<EquationLayout>();
   const [source, setSource] = useState("");
   const [checkpoint, setCheckpoint] = useState("");
   const [caret, setCaret] = useState<{ offset: number } | null>(null);
@@ -119,6 +132,36 @@ export function EquationEditorWindow({ visible, activation, resultAvailable, res
       if (await onSaveFile(source)) { setCheckpoint(source); }
     });
   }
+  function insertTemplate(action: typeof templates[number][2])
+  {
+    const pane = editor.current;
+    if (!pane || mode !== "edit" || operationInProgress.current) { return; }
+    // The six template commands preserve selected text and insert at SelStart.
+    const memo = new TextMemo(source, "Tina");
+    try
+    {
+      memo.select({ start: pane.selectionStart, end: pane.selectionEnd, direction: pane.selectionDirection });
+      memo[action]();
+      const { body, range } = memo.getSnapshot();
+      setError("");
+      setSource(body);
+      setCaret({ offset: range.start });
+    }
+    catch (reason) { setError(String(reason)); pane.focus(); }
+  }
+  function showPreview()
+  {
+    void runOperation("Formatting equation…", async () =>
+    {
+      // Parse the staged memo without creating an Insert Text session or
+      // committing a diagram label. The empty document has a blank view.
+      const content = native && source.length ?
+        await prepareResultText({ ...initialResultText, format: "Tina", body: source }) : undefined;
+      setPreview(content);
+      setLayout(undefined);
+      setMode("view");
+    });
+  }
   function insertResult()
   {
     const start = mode === "edit" ? editor.current?.selectionStart ?? source.length : source.length;
@@ -169,13 +212,23 @@ export function EquationEditorWindow({ visible, activation, resultAvailable, res
       <button type="button" disabled={loading || !onSaveFile} onClick={saveDocument}>Save</button>
       <button type="button" disabled={loading || !onSaveFile} onClick={saveDocument}>Save As…</button>
       <button type="button" disabled={loading} aria-pressed={mode === "edit"} onClick={() => setMode("edit")}>Edit</button>
-      <button type="button" disabled={loading} aria-pressed={mode === "view"} onClick={() => setMode("view")}>View</button>
+      <button type="button" disabled={loading} aria-pressed={mode === "view"} onClick={showPreview}>View</button>
       <span className="toolbar-spacer" />
       <button type="button" disabled={loading || !resultAvailable} onClick={insertResult}>Insert current result</button>
     </div>
+    {mode === "edit" && <div className="equation-window-toolbar equation-templates" role="toolbar" aria-label="Equation templates">
+      {templates.map(([name, command, action]) =>
+        <button type="button" key={command} data-command-id={command} disabled={loading}
+          title={"Insert " + name.toLowerCase() + " at the caret"} onClick={() => insertTemplate(action)}>{name}</button>)}
+    </div>}
     <textarea ref={editor} hidden={mode !== "edit"} aria-label="Equation source" spellCheck={false} readOnly={loading}
-      value={source} onChange={(event) => setSource(event.target.value)} />
-    <pre ref={view} hidden={mode !== "view"} tabIndex={0} aria-label="Equation source view">{source}</pre>
+      value={source} onChange={(event) => { setSource(event.target.value); setError(""); }} />
+    {mode === "view" && <div ref={view} className="equation-preview" role="region" aria-label="Equation preview" tabIndex={0}>
+      {preview ? <svg role="img" aria-label="Formatted equation" width={Math.ceil(layout?.width ?? 300) + 20}
+        height={Math.ceil(layout?.height ?? 100) + 20}>
+        <g transform="translate(10 10)"><EquationDrawing content={preview} onLayout={setLayout} /></g>
+      </svg> : source}
+    </div>}
     {error && <p className="dialog-error" role="alert">{error}</p>}
     <footer><span role="status">{operation ?? (mode === "edit" ? "Edit mode" : "View mode")}</span>
       <span className="toolbar-spacer" /><button type="button" onClick={onFocusSheet}>Focus schematic</button>

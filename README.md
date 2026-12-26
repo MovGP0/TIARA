@@ -22,6 +22,19 @@ cover all 17 devices, from taking a voltage reading to
 [capturing a waveform](https://github.com/MovGP0/TIARA/wiki/Oscilloscope)
 and [measuring network response](https://github.com/MovGP0/TIARA/wiki/Network-analyzer).
 
+## Run a SPICE netlist without the desktop
+
+Run the [headless netlist tool](https://github.com/MovGP0/TIARA/wiki/Netlist-command-line)
+from the repository root with Rust alone. This example reports the 12 V
+input and 4 V output of a resistive divider as JSON.
+
+```sh
+cargo run --locked -q -p tiara-simulation --bin tiara-netlist -- op crates/tiara-simulation/tests/fixtures/divider.cir
+```
+
+Use `-` for standard input. Run `tiara-netlist --help` for the supported
+analyses and exit codes.
+
 ## Build and test
 
 Clone this repository with Git LFS and install Rust 1.100.1 or later.

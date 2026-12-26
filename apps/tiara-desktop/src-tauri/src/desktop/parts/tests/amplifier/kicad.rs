@@ -26,6 +26,7 @@ mod pressure;
 mod proximity;
 mod radio;
 mod rf_ic;
+mod rp;
 mod samd;
 mod same;
 mod saml;
@@ -275,6 +276,7 @@ fn library_bonds(name: &str) -> &'static [&'static [&'static str]] {
         .or_else(|| at90::bonds(name))
         .or_else(|| pic24::bonds(name))
         .or_else(|| pic32::bonds(name))
+        .or_else(|| rp::bonds(name))
         .or_else(|| samd::bonds(name))
         .or_else(|| same::bonds(name))
         .or_else(|| saml::bonds(name))

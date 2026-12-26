@@ -16,8 +16,8 @@ mod acquisition;
 pub mod can;
 pub mod dc_time;
 pub use acquisition::{
-    Acquisition, AcquisitionJob, AcquisitionReply, MAX_BATCH_FRAMES, MAX_BATCH_READINGS,
-    SteppedVoltage, TransientOptions,
+    Acquisition, AcquisitionJob, AcquisitionReply, DriveSchedule, MAX_BATCH_FRAMES,
+    MAX_BATCH_READINGS, MAX_SOURCE_STEPS, SteppedVoltage, TransientOptions,
 };
 mod diode_test;
 mod impedance;

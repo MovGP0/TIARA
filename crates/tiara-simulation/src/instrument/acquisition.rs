@@ -14,7 +14,17 @@ pub use stepped::SteppedVoltage;
 /// Limit both the number of frames and the total readings sent in one update.
 pub const MAX_BATCH_FRAMES: usize = 1024;
 pub const MAX_BATCH_READINGS: usize = 65_536;
-const MAX_SOURCE_STEPS: u64 = 65_536;
+/// Bound work and memory per batch, including generator breakpoints.
+pub const MAX_SOURCE_STEPS: u64 = 65_536;
+
+/// Integration constraints shared by digital and analog sources.
+/// Stops are absolute picosecond ticks and never become extra recorded frames.
+#[derive(Debug)]
+pub struct DriveSchedule {
+    pub max_step_ps: u64,
+    pub held: Vec<SteppedVoltage>,
+    pub stops: Vec<u64>,
+}
 
 /// Analog integration between instrument ticks, independent of display rate.
 #[derive(Debug, Clone, Copy)]
@@ -281,12 +291,43 @@ impl Acquisition {
     pub fn prepare_stepped_batch(
         &mut self,
         ticks: &[u64],
-        mut drives: Vec<DcDrive>,
+        drives: Vec<DcDrive>,
         probes: Vec<Connection>,
         max_step_ps: u64,
         held: Vec<SteppedVoltage>,
         evaluate: impl Fn(u64) -> Result<Vec<DcDrive>, String> + Send + 'static,
     ) -> Result<AcquisitionJob, String> {
+        self.prepare_scheduled_batch(
+            ticks,
+            drives,
+            probes,
+            DriveSchedule {
+                max_step_ps,
+                held,
+                stops: Vec::new(),
+            },
+            evaluate,
+        )
+    }
+
+    /// Keep known analog corners and sample-and-hold boundaries even when the
+    /// requested output frames straddle them. Validate before taking ownership.
+    ///
+    /// # Errors
+    /// Rejects invalid drive schedules and batches over the integration budget.
+    pub fn prepare_scheduled_batch(
+        &mut self,
+        ticks: &[u64],
+        mut drives: Vec<DcDrive>,
+        probes: Vec<Connection>,
+        schedule: DriveSchedule,
+        evaluate: impl Fn(u64) -> Result<Vec<DcDrive>, String> + Send + 'static,
+    ) -> Result<AcquisitionJob, String> {
+        let DriveSchedule {
+            max_step_ps,
+            held,
+            mut stops,
+        } = schedule;
         let options = self
             .snapshot
             .transient
@@ -300,7 +341,12 @@ impl Acquisition {
         }
         let start = self.last().map_or(0, Frame::at_ps);
         let end = *ticks.last().ok_or("Missing instrument ticks")?;
-        let stops = stepped::breakpoints(&held, start, end)?;
+        if stops.len() as u64 > MAX_SOURCE_STEPS || stops.iter().any(|&t| t <= start || t > end) {
+            return Err("Invalid or oversized drive breakpoint schedule".into());
+        }
+        stops.extend(stepped::breakpoints(&held, start, end)?);
+        stops.sort_unstable();
+        stops.dedup();
         let mut previous = start;
         let mut budget_used = u64::try_from(stops.len()).map_err(|why| why.to_string())?;
         for &tick in ticks {

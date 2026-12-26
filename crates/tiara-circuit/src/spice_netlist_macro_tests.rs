@@ -76,13 +76,94 @@ R3 mid REF 4k
 }
 
 #[test]
+fn scoped_arithmetic_preserves_spice_units_and_refuses_unsafe_input() -> Checked {
+    let source = ".subckt top a b params: GAIN=20k POLE=20
+R1 a b {gain/100u}
+C1 a b {1/(6.28*(GAIN/100u)*POLE)}
+X1 a b leaf r={1+1}
+.ends
+.subckt leaf p n params: r=1
+R1 p n {r}
+.ends";
+    let lines = flatten(source, &mut BTreeSet::new())?;
+    let value = |i: usize| {
+        lines[i]
+            .split_whitespace()
+            .last()
+            .ok_or("value")?
+            .parse::<f64>()
+            .map_err(|_| "number")
+    };
+    let r = 20e3 / 100e-6;
+    assert_eq!(value(0)?.to_bits(), f64::to_bits(r));
+    let coefficient = 628.0 / 100.0;
+    let c = 1. / (coefficient * r * 20.);
+    assert!((value(1)? / c - 1.).abs() < 1e-12);
+    assert_eq!(value(2)?.to_bits(), 2.0_f64.to_bits());
+    for expr in [
+        "1/0",
+        "1/(1/0)",
+        "1/(1e308*1e308)",
+        "x(1)",
+        "1k2",
+        "1.2e",
+        "2^3",
+        "2*-",
+        "-0",
+        "1;quit",
+        &"-".repeat(512),
+    ] {
+        let text = format!(".subckt top a b\nR1 a b {{{expr}}}\n.ends");
+        assert!(flatten(&text, &mut BTreeSet::new()).is_err(), "{expr}");
+    }
+    Ok(())
+}
+
+#[test]
+fn diode_models_are_local_to_each_call_and_support_forward_references() -> Checked {
+    let source = ".subckt top p n
+X1 p n clamp
+X2 n p clamp
+.ends
+.subckt clamp a b
+D1 a b protector
+.model PROTECTOR D (N=0.01 IS=2p)
+.ends";
+    let lines = flatten(source, &mut BTreeSet::new())?;
+    assert_eq!(lines.len(), 4);
+    let mut keys = BTreeSet::new();
+    for pair in lines.as_chunks::<2>().0 {
+        let key = pair[0].split_whitespace().nth(1).ok_or("model name")?;
+        assert!(keys.insert(key));
+        assert_eq!(pair[0], format!(".MODEL {key} D (IS=2e-12 N=1e-2)"));
+        assert!(pair[1].ends_with(key));
+    }
+    for bad in [
+        "D1 p n missing",
+        "D1 p n lim 2",
+        "D1 p n lim\n.model lim D N=1 N=2",
+        ".model lim D\n.model LIM D",
+        ".model lim D temp=1",
+        ".model lim D n={x}",
+        ".model lim D\n.include other",
+        ".model lim NPN",
+    ] {
+        let text = format!(".subckt top p n\n{bad}\n.ends");
+        let mut names = BTreeSet::new();
+        assert!(flatten(&text, &mut names).is_err(), "{bad}");
+        assert!(names.is_empty());
+    }
+    Ok(())
+}
+
+#[test]
 fn invalid_calls_do_not_reserve_names() {
     for (calls, why) in [
         ("X1 a leaf", "terminals"),
         ("X1 a b c leaf", "terminals"),
         ("X1 a b leaf q=1", "Unknown parameter"),
         ("X1 a b leaf r={r}", "Unknown scalar"),
-        ("X1 a b leaf r={1+1}", "Unknown scalar"),
+        ("X1 a b leaf r={1+missing}", "Unknown scalar"),
         ("X1 a b leaf r=1 R=2", "repeated"),
         ("X1 a b leaf\nx1 a b leaf", "duplicate instance"),
         ("X1 a b top", "Recursive"),
@@ -166,13 +247,14 @@ fn bounded_depth_and_fanout() -> Checked {
 
 #[test]
 fn injection_sources_keep_ac_bias_and_phase() -> Checked {
-    let source =
-        ".subckt top a b params: amp=2m\nVseries a b DC 1 AC {amp} -45\nItest b a AC 3\n.ends";
+    let source = ".subckt top a b params: amp=2m\nVseries a b DC 1 AC {amp} -45\nItest b a AC 3\nVoff a b DC 10m\nIbias b a 4u\n.ends";
     assert_eq!(
         flatten(source, &mut BTreeSet::new())?,
         [
             "VXM7_Vseries 1 2 DC 1e0 AC 2e-3 -4.5e1",
-            "IXM7_Itest 2 1 DC 0e0 AC 3e0 0e0"
+            "IXM7_Itest 2 1 DC 0e0 AC 3e0 0e0",
+            "VXM7_Voff 1 2 DC 1e-2 AC 0",
+            "IXM7_Ibias 2 1 DC 4e-6 AC 0"
         ]
     );
     for fields in ["AC", "DC 1 AC", "AC 1 2 3", "DC 1 AC {missing}", "DC AC 1"] {

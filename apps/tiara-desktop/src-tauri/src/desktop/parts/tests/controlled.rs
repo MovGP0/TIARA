@@ -105,3 +105,78 @@ fn selected_differential_probe_senses_signed_input_after_reload() -> Result<(), 
     assert!((actual - expected).abs() < 1e-10);
     Ok(())
 }
+
+fn amplifier(params: Option<&str>, drive: f64) -> Result<(Netlist, String), String> {
+    let mut entry = placement(&load("OPAMP")?, 1, 1)?;
+    let bytes = fs::read(folder().join("Simulation_SPICE.sp")).map_err(|why| why.to_string())?;
+    if let Some(params) = params {
+        let Symbol::Library { fields, .. } = &mut entry.symbol else {
+            return Err("symbol".into());
+        };
+        fields.push(("Sim.Params".into(), params.into()));
+    }
+    LocalSubcircuit::select(&entry.symbol, &bytes, "kicad_builtin_opamp")?
+        .bind(&mut entry.symbol)?;
+    let (mut deck, n) = saved(&entry)?;
+    assert!(deck.wanting.is_empty(), "{:?}", deck.wanting);
+    deck.lines.extend([
+        format!("Vdrive {} 0 DC {drive:e} AC 1", n["1"]),
+        format!("Vminus {} 0 DC 0 AC 0", n["2"]),
+        format!("Vhi {} 0 DC 12 AC 0", n["3"]),
+        format!("Vlo {} 0 DC -9 AC 0", n["4"]),
+        format!("Rload {} 0 1k", n["5"]),
+    ]);
+    Ok((deck, n["5"].clone()))
+}
+
+#[test]
+fn single_pole_opamp_respects_offset_load_and_pole_after_reload() -> Result<(), String> {
+    for (params, gain, pole, offset, rout) in [
+        (None, 20_000.0, 20.0, 0.010, 10.0),
+        (
+            Some("gain=1000 pole=75 voff=2m rout=50"),
+            1000.0,
+            75.0,
+            0.002,
+            50.0,
+        ),
+    ] {
+        let (deck, node) = amplifier(params, offset + 0.0001)?;
+        let out = format!("V({node})");
+        let bias = dc_solver::operating_point(&deck).map_err(|why| why.to_string())?;
+        let actual = bias.column(&out).ok_or("output")?[0];
+        // Each reverse-biased clamp adds a 1 pS shunt to its rail.
+        // Equal saturation currents cancel. Solve KCL at the gain node.
+        let shunt_ratio = (gain / 100e-6) * 1e-12;
+        let damping = 2.0_f64.mul_add(shunt_ratio, 1.0);
+        let load = 1000.0 / (1000.0 + rout);
+        let expected = (12.0_f64 - 9.0).mul_add(shunt_ratio, 0.0001 * gain) * load / damping;
+        assert!((actual - expected).abs() < 1e-8, "{actual} {expected}");
+        let loaded = gain * load / damping;
+        // The bundled capacitor uses 6.28 in place of tau.
+        let corner = (628. / 100.) * pole * damping / std::f64::consts::TAU;
+        let ac =
+            tiara_core::ac_solver::ac_sweep_at(&deck, &[corner]).map_err(|why| why.to_string())?;
+        let amplitude = ac.column(&out).ok_or("AC output")?[0];
+        let phase = ac.column(&format!("P({node})")).ok_or("AC phase")?[0];
+        assert!(
+            (amplitude / loaded - std::f64::consts::FRAC_1_SQRT_2).abs() < 1e-5,
+            "{amplitude} {loaded}"
+        );
+        assert!((phase + 45.0).abs() < 1e-4, "{phase}");
+    }
+    Ok(())
+}
+
+#[test]
+fn single_pole_opamp_clips_at_both_wired_rails() -> Result<(), String> {
+    for (drive, rail) in [(0.011, 12.), (0.009, -9.)] {
+        let (deck, node) = amplifier(None, drive)?;
+        let bias = dc_solver::operating_point(&deck).map_err(|why| why.to_string())?;
+        let output = bias.column(&format!("V({node})")).ok_or("output")?[0];
+        let internal = output * 1010. / 1000.;
+        let drop = (internal - rail) * f64::signum(rail);
+        assert!((0.0..0.02).contains(&drop), "{internal} {rail}");
+    }
+    Ok(())
+}

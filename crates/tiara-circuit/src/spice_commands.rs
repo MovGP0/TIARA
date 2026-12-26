@@ -98,6 +98,16 @@ pub fn parse_number(token: &str) -> Result<f64, String> {
     value.is_finite().then_some(value).ok_or_else(invalid)
 }
 
+pub(crate) fn library_number(text: &str) -> Result<f64, String> {
+    // Embedded libraries use SPICE numeric literals, not the legacy editor's
+    // special digit-infix notation. Render values as SI numbers on output.
+    let numeric = text.trim_end_matches(|c: char| c.is_ascii_alphabetic());
+    if numeric.parse::<f64>().is_err() {
+        return Err(format!("Unsupported SPICE value {text}."));
+    }
+    parse_number(text)
+}
+
 fn repeated_scale(unit: &str) -> bool {
     // F is also the unit of capacitance (uF, nF, pF).
     !unit.eq_ignore_ascii_case("F") && scale(unit).is_some()

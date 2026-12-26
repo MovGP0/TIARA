@@ -4,6 +4,7 @@
 use super::{BTreeMap, BTreeSet, Document, Net, Part, nodes_of};
 use crate::global_parameters::Bindings;
 use crate::macro_interface::Source;
+use crate::spice_commands::library_number as number;
 #[path = "spice_netlist_blocks.rs"]
 mod blocks;
 #[path = "spice_netlist_subcircuits.rs"]
@@ -284,8 +285,25 @@ impl Expansion {
         let prefix = self.enter(Some(definition.line))?;
         let mut scope = Scope::new(definition, prefix, nodes, overrides)
             .map_err(|why| format!("{model} line {}: {}", definition.line, brief(&why)))?;
+        // Resolve forward references before expanding any device. Only the
+        // typed model importer can produce declarations in the flat deck.
+        for card in definition.cards.iter().filter(|card| is_model(card)) {
+            self.charge(card.text.len())?;
+            let generated = format!("TIARA_{}D{}", scope.prefix, scope.diodes.len());
+            let (key, line) = super::LocalModel::scoped_diode(&card.text, &generated)
+                .map_err(|why| format!("{model} line {}: {}", card.line, brief(&why)))?;
+            if !token(&key)
+                || scope
+                    .diodes
+                    .insert(key.to_ascii_uppercase(), generated)
+                    .is_some()
+            {
+                return Err(format!("Invalid or duplicate diode model {}.", brief(&key)));
+            }
+            self.emit(line)?;
+        }
         let mut calls = BTreeSet::new();
-        for card in &definition.cards {
+        for card in definition.cards.iter().filter(|card| !is_model(card)) {
             self.charge(card.text.len())?;
             if card.text.starts_with(['X', 'x']) {
                 self.child(library, definition, &mut scope, &mut calls, &card.text)
@@ -347,16 +365,6 @@ fn token(text: &str) -> bool {
             .all(|c| c.is_ascii_alphanumeric() || matches!(c, b'_' | b'.' | b'+' | b'-'))
 }
 
-pub(super) fn number(text: &str) -> Result<f64, String> {
-    // Embedded libraries use SPICE numeric literals, not the legacy editor's
-    // special digit-infix notation. Render values as SI numbers on output.
-    let numeric = text.trim_end_matches(|c: char| c.is_ascii_alphabetic());
-    if numeric.parse::<f64>().is_err() {
-        return Err(format!("Unsupported SPICE value {text}."));
-    }
-    crate::spice_commands::parse_number(text)
-}
-
 fn parameters(text: &str) -> Result<BTreeMap<String, f64>, String> {
     let mut values = BTreeMap::new();
     for pair in text.split_whitespace() {
@@ -375,7 +383,15 @@ fn parameters(text: &str) -> Result<BTreeMap<String, f64>, String> {
     Ok(values)
 }
 
+fn is_model(card: &Statement) -> bool {
+    card.text
+        .split_whitespace()
+        .next()
+        .is_some_and(|s| s.eq_ignore_ascii_case(".MODEL"))
+}
+
 struct Scope {
+    diodes: BTreeMap<String, String>,
     prefix: String,
     nodes: BTreeMap<String, String>,
     parameters: BTreeMap<String, f64>,
@@ -401,6 +417,7 @@ impl Scope {
             prefix,
             nodes: BTreeMap::from([("0".into(), "0".into())]),
             parameters: parameters(&signature.defaults)?,
+            diodes: BTreeMap::new(),
         };
         for (key, value) in overrides {
             *scope
@@ -443,11 +460,17 @@ impl Scope {
 
     fn value(&self, word: &str) -> Result<f64, String> {
         if let Some(key) = word.strip_prefix('{').and_then(|s| s.strip_suffix('}')) {
-            return self
-                .parameters
-                .get(&key.to_ascii_uppercase())
-                .copied()
-                .ok_or_else(|| format!("Unknown scalar parameter {word}."));
+            // Exact names keep precedence for legacy parameters containing
+            // punctuation such as minus signs.
+            if let Some(value) = self.parameters.get(&key.to_ascii_uppercase()) {
+                return Ok(*value);
+            }
+            return crate::expression::subcircuit(key, &self.parameters).map_err(|why| match why {
+                crate::expression::Error::Unknown(name) => {
+                    format!("Unknown scalar parameter {name}.")
+                }
+                _ => format!("Invalid subcircuit expression {}. {why}", brief(word)),
+            });
         }
         number(word)
     }
@@ -481,7 +504,7 @@ impl Scope {
         let mut words = card.text.split_whitespace();
         let name = words.next().unwrap_or_default();
         let kind = name.chars().next().unwrap_or_default().to_ascii_uppercase();
-        if !token(name) || !matches!(kind, 'R' | 'C' | 'L' | 'I' | 'V' | 'G' | 'E' | 'B') {
+        if !token(name) || !matches!(kind, 'R' | 'C' | 'L' | 'I' | 'V' | 'G' | 'E' | 'B' | 'D') {
             return Err(format!("Unsupported SPICE card {name}."));
         }
         let id = format!("{kind}{}{name}", self.prefix);
@@ -494,6 +517,17 @@ impl Scope {
         let from = self.node(a)?;
         let to = self.node(b)?;
         let mut line = format!("{id} {from} {to}");
+        if kind == 'D' {
+            let model = words.next().ok_or_else(invalid)?;
+            if words.next().is_some() {
+                return Err(invalid());
+            }
+            let diode = self
+                .diodes
+                .get(&model.to_ascii_uppercase())
+                .ok_or_else(|| format!("Unknown local diode model {}.", brief(model)))?;
+            return Ok(format!("{line} {diode}"));
+        }
         if kind == 'B' {
             let expression = words.collect::<Vec<_>>().join(" ");
             let law = CurrentTable::parse(a, b, &expression)?;
@@ -518,14 +552,14 @@ impl Scope {
         if matches!(kind, 'R' | 'C' | 'L') && value <= 0.0 {
             return Err(invalid());
         }
-        if matches!(kind, 'V' | 'I')
-            && words
-                .clone()
-                .next()
-                .is_some_and(|s| s.eq_ignore_ascii_case("AC"))
-        {
-            words.next();
-            return self.ac_source(&line, value, words);
+        if matches!(kind, 'V' | 'I') {
+            return match words.next() {
+                Some(ac) if ac.eq_ignore_ascii_case("AC") => self.ac_source(&line, value, words),
+                Some(_) => Err(invalid()),
+                // TIARA also uses bare schematic sources as AC drives.
+                // A SPICE subcircuit bias must stay silent in AC analysis.
+                None => Ok(format!("{line} DC {value:e} AC 0")),
+            };
         }
         let line = format!("{line} {value:e}");
         if let Some(clause) = words.next() {

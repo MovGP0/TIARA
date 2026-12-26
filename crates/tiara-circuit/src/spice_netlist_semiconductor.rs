@@ -17,17 +17,21 @@ struct Family {
 }
 
 impl Family {
+    const fn diode() -> Self {
+        Self {
+            prefix: 'D',
+            model: "D",
+            terminals: &["A", "K"],
+            model_keys: "IS N RS CJO TT VJ BV IBV KF AF EG TNOM XTI TRS1 TRS2 TCV",
+            instance_keys: "TEMP DTEMP",
+        }
+    }
+
     fn select(binding: &Binding<'_>) -> Result<Self, String> {
         let device = binding.device;
         let kind = binding.kind;
         Ok(match (device, kind) {
-            ("D", "") => Self {
-                prefix: 'D',
-                model: "D",
-                terminals: &["A", "K"],
-                model_keys: "IS N RS CJO TT VJ BV IBV KF AF EG TNOM XTI TRS1 TRS2 TCV",
-                instance_keys: "TEMP DTEMP",
-            },
+            ("D", "") => Self::diode(),
             ("NPN" | "PNP", "" | "GUMMELPOON") => Self {
                 prefix: 'Q',
                 model: if device == "NPN" { "NPN" } else { "PNP" },

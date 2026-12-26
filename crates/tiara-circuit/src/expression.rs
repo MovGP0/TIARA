@@ -123,10 +123,53 @@ pub(crate) fn evaluate_resolving(
     tina_suffixes: bool,
     resolve: &mut dyn FnMut(&str) -> Result<Option<f64>, Error>,
 ) -> Result<f64, Error> {
+    evaluate_mode(
+        expression,
+        if tina_suffixes {
+            Mode::Tina
+        } else {
+            Mode::General
+        },
+        resolve,
+    )
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Mode {
+    Tina,
+    General,
+    Subcircuit,
+}
+
+/// Only scalar arithmetic over the current instance's parameters is allowed
+/// in a library. Bound the text and all recursive syntax before descending.
+pub(crate) fn subcircuit(expression: &str, parameters: &Names) -> Result<f64, Error> {
+    if expression.len() > 1024
+        || !expression.is_ascii()
+        || expression
+            .bytes()
+            .filter(|b| matches!(b, b'(' | b'+' | b'-'))
+            .count()
+            > 48
+    {
+        return Err(Error::NotANumber(
+            "oversized or non-ASCII subcircuit expression".into(),
+        ));
+    }
+    evaluate_mode(expression, Mode::Subcircuit, &mut |name| {
+        Ok(parameters.get(&name.to_ascii_uppercase()).copied())
+    })
+}
+
+fn evaluate_mode(
+    expression: &str,
+    mode: Mode,
+    resolve: &mut dyn FnMut(&str) -> Result<Option<f64>, Error>,
+) -> Result<f64, Error> {
     let mut reader = Reader {
         text: expression.chars().collect(),
         at: 0,
-        tina_suffixes,
+        mode,
         resolve,
     };
     reader.skip_space();
@@ -142,11 +185,18 @@ pub(crate) fn evaluate_resolving(
 struct Reader<'a> {
     text: Vec<char>,
     at: usize,
-    tina_suffixes: bool,
+    mode: Mode,
     resolve: &'a mut dyn FnMut(&str) -> Result<Option<f64>, Error>,
 }
 
 impl Reader<'_> {
+    fn check_intermediate(&self, value: f64) -> Result<(), Error> {
+        if self.mode == Mode::Subcircuit && !value.is_finite() {
+            return Err(Error::NotANumber("nonfinite subcircuit result".into()));
+        }
+        Ok(())
+    }
+
     /// What is at the reading position, if anything.
     fn peek(&self) -> Option<char> {
         self.text.get(self.at).copied()
@@ -179,6 +229,7 @@ impl Reader<'_> {
             } else {
                 return Ok(value);
             }
+            self.check_intermediate(value)?;
         }
     }
 
@@ -193,6 +244,7 @@ impl Reader<'_> {
             } else {
                 return Ok(value);
             }
+            self.check_intermediate(value)?;
         }
     }
 
@@ -215,7 +267,7 @@ impl Reader<'_> {
     /// The exponent is read as a signed thing, so `2^-3` is an eighth.
     fn power(&mut self) -> Result<f64, Error> {
         let base = self.term()?;
-        if self.takes('^') {
+        if self.mode != Mode::Subcircuit && self.takes('^') {
             let exponent = self.sign()?;
             return Ok(base.powf(exponent));
         }
@@ -282,7 +334,11 @@ impl Reader<'_> {
         let letters: String = self.text[letters_from..self.at].iter().collect();
         self.skip_space();
 
-        let suffix = if self.tina_suffixes && letters == "M" {
+        if self.mode == Mode::Subcircuit {
+            let raw = digits + &letters;
+            return crate::spice_commands::library_number(&raw).map_err(|_| Error::NotANumber(raw));
+        }
+        let suffix = if self.mode == Mode::Tina && letters == "M" {
             "meg"
         } else {
             &letters
@@ -300,6 +356,9 @@ impl Reader<'_> {
         let lowered = word.to_lowercase();
         self.skip_space();
 
+        if self.mode == Mode::Subcircuit {
+            return (self.resolve)(&lowered)?.ok_or(Error::Unknown(word));
+        }
         if self.peek() == Some('(') {
             self.at += 1;
             self.skip_space();

@@ -83,6 +83,14 @@ Map every physical pad, including hidden supplies, to a terminal in `Sim.Pins`. 
 
 This path accepts self-contained subcircuits supported by TIARA’s macro compiler, including passive networks and calls to other supported local subcircuits. It rejects includes, control statements, unknown parameters, recursive calls and unsupported elements or expressions.
 
+### Simulate the single-pole op-amp
+
+Place **OPAMP** from **Simulation_SPICE**, wire both inputs, both supplies and the output, then bind `kicad_builtin_opamp` from [Simulation_SPICE.sp](kicad/Simulation_SPICE.sp). The model subtracts a 10 mV input offset before applying its default gain of 20,000. A 20 Hz pole shapes its response. The 10 Ω series resistance forms a divider with your load. The clamp diodes limit the internal voltage near the rails, so the loaded output can fall short of the supply voltage. This is a generic model without device-specific slew rate or output current limits.
+
+To measure small-signal gain, bias the positive input 10 mV above the negative input and apply an AC signal. Set the supply drives to zero for AC. Inside the imported subcircuit, sources without an AC clause contribute only to the bias. You can override `POLE`, `GAIN`, `VOFF` and `ROUT` using numeric `Sim.Params` entries.
+
+The compiler supports single-token scalar expressions such as `{GAIN/100u}` using parentheses, addition, subtraction, multiplication and division. In SPICE literals, `M` means milli and `Meg` means mega. Each instance has its own local diode definitions. Unknown parameters, nonfinite results, functions and unsupported model cards stop expansion.
+
 ## Changes by TIARA
 
 On 2026-12-23 TIARA packed the KiCad libraries with the upstream `tools/kicad_lib_pack.py` using the repository as input and its `sym-lib-table` for the table. TIARA made both tables portable, omitted the CERN database entry and made the CERN symbol libraries visible. The CERN symbol source comes from `SchLib`. The two trees keep separate namespaces so that identical part names can coexist.

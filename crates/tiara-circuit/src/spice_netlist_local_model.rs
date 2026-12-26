@@ -47,21 +47,25 @@ impl LocalModel {
         } else {
             requested
         };
+        let choice = Self::read(bytes, wanted)?;
+        choice.fields(symbol)?;
+        Ok(choice)
+    }
+
+    fn read(bytes: &[u8], wanted: &str) -> Result<Self, String> {
         let model = tiara_format_spice_library::models::select(bytes, wanted)?;
         let mut values = BTreeMap::new();
         for (key, raw) in model.assignments {
-            let number = crate::spice_netlist::macros::number(&raw)?;
+            let number = crate::spice_commands::library_number(&raw)?;
             if values.insert(key.clone(), number).is_some() {
                 return Err(format!("Duplicate model parameter {key}"));
             }
         }
-        let choice = Self {
+        Ok(Self {
             name: model.name,
             family: model.family,
             values,
-        };
-        choice.fields(symbol)?;
-        Ok(choice)
+        })
     }
 
     /// Apply to one placement. Recheck even if the UI previously selected it.
@@ -124,6 +128,18 @@ impl LocalModel {
         let overrides = parameters(&combined)?
             .into_keys()
             .collect::<std::collections::BTreeSet<_>>();
+        self.append(&family, &overrides, &mut combined)?;
+        family.cards(Params(parameters(&combined)?), &self.name)?;
+        fields.push(("Sim.Params".into(), combined.trim().into()));
+        Ok(fields)
+    }
+
+    fn append(
+        &self,
+        family: &Family,
+        overrides: &std::collections::BTreeSet<String>,
+        combined: &mut String,
+    ) -> Result<(), String> {
         for (key, value) in &self.values {
             if key == "LEVEL" && value.to_bits() == 1.0_f64.to_bits() {
                 continue;
@@ -138,9 +154,23 @@ impl LocalModel {
                 let _ = write!(combined, " {key}={value:e}");
             }
         }
-        family.cards(Params(parameters(&combined)?), &self.name)?;
-        fields.push(("Sim.Params".into(), combined.trim().into()));
-        Ok(fields)
+        Ok(())
+    }
+
+    /// Rebuild a subcircuit's local diode definition with an instance-private name.
+    pub(in crate::spice_netlist) fn scoped_diode(
+        text: &str,
+        name: &str,
+    ) -> Result<(String, String), String> {
+        let chosen = Self::read(text.as_bytes(), "")?;
+        if chosen.family != "D" {
+            return Err(format!("Unsupported local model family {}.", chosen.family));
+        }
+        let family = Family::diode();
+        let mut combined = String::new();
+        chosen.append(&family, &std::collections::BTreeSet::new(), &mut combined)?;
+        let (_, card) = family.cards(Params(parameters(&combined)?), name)?;
+        Ok((chosen.name, card))
     }
 }
 

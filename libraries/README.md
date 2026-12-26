@@ -1136,3 +1136,12 @@ On 2026-12-26 TIARA reviewed 40 entries in RF, RF_Amplifier and RF_Filter. Both 
 - When updating BGA28xx amplifiers, wire the newly visible GND1 on pin 4 to ground. Pins 2 and 5 still share GND2. The gain in each description is a typical value at the stated frequency and supply voltage.
 - PAT1220-C shows the attenuation on the body. The 0 dB Standard drawing shows a through path. The other ten show the resistive pi network. Ground pad 3 in each case.
 - Check the impedance before replacing a filter. BFCN-152W-75 uses 75 Ohm ports. BFCN-5100 has its output on pin 5 and ground on pin 3. The high-pass descriptions give both the passband and the 3 dB cutoff.
+
+### RF prescalers and band-pass filters
+
+On 2026-12-26 TIARA reviewed 46 KiCad entries in RF and RF_Filter. Both styles keep the existing connection points.
+
+- Count the open SW pins in the prescaler table. Drive the remaining switches high as specified by the manufacturer. Each open switch doubles the divisor. On MC12093D drive SB low for standby. MC12080 needs an external output load.
+- The 39 BFCN filters in this group use input 1, output 3 and ground on 2 and 4. Check the exact FV1206 variant before layout.
+- The SAW filters now use passive ports and FL references. TA0232A has balanced input and output pairs. TA0970B uses input B and output E, mapped to footprint pads 2 and 5. B3715 uses a smaller 3 mm package.
+- STA0232A and STA1090EC keep their imported connection points for existing designs. Both show CHECK PINS and have no default footprint. Verify the manufacturer pinout before assigning a package or fabricating a board.

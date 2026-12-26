@@ -4,24 +4,26 @@
 	(generator_version "10.0")
 	(symbol "B3715"
 		(extends "TA0970B")
-		(property "Reference" "X"
-			(at 5.08 7.62 0)
+		(property "Reference" "FL"
+			(at 7.62 10.16 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "B3715"
-			(at -2.54 7.62 0)
+			(at 7.62 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Filter:Filter_SAW_Epcos_DCC6C_3x3mm"
@@ -35,7 +37,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.mouser.de/datasheet/2/842/epcos16633_1-2300371.pdf"
+		(property "Datasheet" "https://media.digikey.com/pdf/Data%20Sheets/Qualcomm%20PDFs/B39871B3715U410_DS.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -46,7 +48,7 @@
 				)
 			)
 		)
-		(property "Description" "Bandpass Filter, 869MHz, SAW filter 6-pin"
+		(property "Description" "B39871B3715U410 SAW band-pass filter, 869 MHz, 50 Ohm, DCC6C, 3 x 3 mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -57,7 +59,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "SAW Filter 869 bandpass"
+		(property "ki_keywords" "RF SAW filter band pass"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -68,7 +70,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Filter*SAW*DCC6C*3x3mm*"
+		(property "ki_fp_filters" "Filter_SAW_Epcos_DCC6C_3x3mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -82,29 +84,33 @@
 		(embedded_fonts no)
 	)
 	(symbol "BFCN-1445"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "FL"
-			(at 0 10.795 0)
+			(at 8.89 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "BFCN-1445"
-			(at 0 8.89 0)
+			(at 8.89 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Filter:Filter_Mini-Circuits_FV1206"
@@ -118,7 +124,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.minicircuits.com/pdfs/BFCN-1445+.pdf"
+		(property "Datasheet" "https://www.minicircuits.com/pdfs/BFCN-1445%2B.pdf"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -129,7 +135,7 @@
 				)
 			)
 		)
-		(property "Description" "1420-1470MHz 50 Ohm Passive Band Pass Filter, FV1206"
+		(property "Description" "Mini-Circuits band-pass filter, passband 1420 to 1470 MHz, 50 Ohm, FV1206"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -140,7 +146,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Mini-Circuits band pass filter"
+		(property "ki_keywords" "RF Mini-Circuits band pass filter"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -151,7 +157,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Filter*Mini?Circuits*FV1206*"
+		(property "ki_fp_filters" "Filter_Mini?Circuits_FV1206"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -162,7 +168,7 @@
 				)
 			)
 		)
-		(symbol "BFCN-1445_0_1"
+		(symbol "BFCN-1445_1_1"
 			(rectangle
 				(start -7.62 7.62)
 				(end 7.62 -7.62)
@@ -174,45 +180,12 @@
 					(type background)
 				)
 			)
-			(arc
-				(start -3.81 3.81)
-				(mid -1.905 4.8295)
-				(end 0 3.81)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(arc
-				(start -3.81 1.27)
-				(mid -1.905 2.2895)
-				(end 0 1.27)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(arc
-				(start -3.81 -1.27)
-				(mid -1.905 -0.2505)
-				(end 0 -1.27)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
+			(arc (start -2.41 2.36) (mid -1.205 3.22) (end 0 2.36) (stroke (width 0.254) (type default)) (fill (type none)))
+			(arc (start 0 2.36) (mid 1.205 1.5) (end 2.41 2.36) (stroke (width 0.254) (type default)) (fill (type none)))
 			(polyline
 				(pts
-					(xy -1.27 2.54) (xy 1.27 5.08)
+					(xy -0.64 1.7)
+					(xy 0.64 3.02)
 				)
 				(stroke
 					(width 0.254)
@@ -222,9 +195,14 @@
 					(type none)
 				)
 			)
+			(arc (start -2.41 0) (mid -1.205 0.86) (end 0 0) (stroke (width 0.254) (type default)) (fill (type none)))
+			(arc (start 0 0) (mid 1.205 -0.86) (end 2.41 0) (stroke (width 0.254) (type default)) (fill (type none)))
+			(arc (start -2.41 -2.36) (mid -1.205 -1.5) (end 0 -2.36) (stroke (width 0.254) (type default)) (fill (type none)))
+			(arc (start 0 -2.36) (mid 1.205 -3.22) (end 2.41 -2.36) (stroke (width 0.254) (type default)) (fill (type none)))
 			(polyline
 				(pts
-					(xy -1.27 -2.54) (xy 1.27 0)
+					(xy -0.64 -3.02)
+					(xy 0.64 -1.7)
 				)
 				(stroke
 					(width 0.254)
@@ -234,58 +212,44 @@
 					(type none)
 				)
 			)
-			(arc
-				(start 3.81 3.81)
-				(mid 1.905 2.7905)
-				(end 0 3.81)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
+			(text "RF_IN"
+				(at -5.566 0 0)
+				(effects
+					(font
+						(size 0.68 0.68)
+					)
 				)
 			)
-			(arc
-				(start 3.81 1.27)
-				(mid 1.905 0.2505)
-				(end 0 1.27)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
+			(text "GND"
+				(at 0 -6.53 0)
+				(effects
+					(font
+						(size 0.68 0.68)
+					)
 				)
 			)
-			(arc
-				(start 3.81 -1.27)
-				(mid 1.905 -2.2895)
-				(end 0 -1.27)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
+			(text "RF_OUT"
+				(at 5.2532 0 0)
+				(effects
+					(font
+						(size 0.68 0.68)
+					)
 				)
 			)
-		)
-		(symbol "BFCN-1445_1_1"
 			(pin passive line
 				(at -10.16 0 0)
 				(length 2.54)
-				(name "IN"
+				(name "RF_IN"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -296,14 +260,14 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -311,17 +275,17 @@
 			(pin passive line
 				(at 10.16 0 180)
 				(length 2.54)
-				(name "OUT"
+				(name "RF_OUT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -333,14 +297,156 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+		)
+		(symbol "BFCN-1445_1_2"
+			(rectangle
+				(start -7.62 7.62)
+				(end 7.62 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(arc (start -1.88 2.36) (mid -0.94 2.98) (end 0 2.36) (stroke (width 0.254) (type default)) (fill (type none)))
+			(arc (start 0 2.36) (mid 0.94 1.74) (end 1.88 2.36) (stroke (width 0.254) (type default)) (fill (type none)))
+			(polyline
+				(pts
+					(xy -0.64 1.7)
+					(xy 0.64 3.02)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start -1.88 0) (mid -0.94 0.62) (end 0 0) (stroke (width 0.254) (type default)) (fill (type none)))
+			(arc (start 0 0) (mid 0.94 -0.62) (end 1.88 0) (stroke (width 0.254) (type default)) (fill (type none)))
+			(arc (start -1.88 -2.36) (mid -0.94 -1.74) (end 0 -2.36) (stroke (width 0.254) (type default)) (fill (type none)))
+			(arc (start 0 -2.36) (mid 0.94 -2.98) (end 1.88 -2.36) (stroke (width 0.254) (type default)) (fill (type none)))
+			(polyline
+				(pts
+					(xy -0.64 -3.02)
+					(xy 0.64 -1.7)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "RF_IN"
+				(at -5.566 0 0)
+				(effects
+					(font
+						(size 0.68 0.68)
+					)
+				)
+			)
+			(text "GND"
+				(at 0 -6.53 0)
+				(effects
+					(font
+						(size 0.68 0.68)
+					)
+				)
+			)
+			(text "RF_OUT"
+				(at 5.2532 0 0)
+				(effects
+					(font
+						(size 0.68 0.68)
+					)
+				)
+			)
+			(pin passive line
+				(at -10.16 0 0)
+				(length 2.54)
+				(name "RF_IN"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -10.16 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 0 180)
+				(length 2.54)
+				(name "RF_OUT"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -10.16 90)
+				(length 2.54)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -351,23 +457,25 @@
 	(symbol "BFCN-1525"
 		(extends "BFCN-1445")
 		(property "Reference" "FL"
-			(at 0 10.795 0)
+			(at 8.89 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "BFCN-1525"
-			(at 0 8.89 0)
+			(at 8.89 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Filter:Filter_Mini-Circuits_FV1206"
@@ -381,7 +489,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.minicircuits.com/pdfs/BFCN-1525+.pdf"
+		(property "Datasheet" "https://www.minicircuits.com/WebStore/dashboardPdf?model=BFCN-1525%2B"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -392,7 +500,7 @@
 				)
 			)
 		)
-		(property "Description" "1480-1570MHz 50 Ohm Passive Band Pass Filter, FV1206"
+		(property "Description" "Mini-Circuits band-pass filter, passband 1480 to 1570 MHz, 50 Ohm, FV1206"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -403,7 +511,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Mini-Circuits band pass filter"
+		(property "ki_keywords" "RF Mini-Circuits band pass filter"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -414,7 +522,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Filter*Mini?Circuits*FV1206*"
+		(property "ki_fp_filters" "Filter_Mini?Circuits_FV1206"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1210,23 +1318,25 @@
 	(symbol "BFCN-1575"
 		(extends "BFCN-1445")
 		(property "Reference" "FL"
-			(at 0 10.795 0)
+			(at 8.89 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "BFCN-1575"
-			(at 0 8.89 0)
+			(at 8.89 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Filter:Filter_Mini-Circuits_FV1206"
@@ -1240,7 +1350,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.minicircuits.com/pdfs/BFCN-1575+.pdf"
+		(property "Datasheet" "https://www.minicircuits.com/WebStore/dashboardPdf?model=BFCN-1575%2B"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1251,7 +1361,7 @@
 				)
 			)
 		)
-		(property "Description" "1530-1620MHz 50 Ohm Passive Band Pass Filter, FV1206"
+		(property "Description" "Mini-Circuits band-pass filter, passband 1530 to 1620 MHz, 50 Ohm, FV1206"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1262,7 +1372,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Mini-Circuits band pass filter"
+		(property "ki_keywords" "RF Mini-Circuits band pass filter"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1273,7 +1383,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Filter*Mini?Circuits*FV1206*"
+		(property "ki_fp_filters" "Filter_Mini?Circuits_FV1206"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1370,23 +1480,25 @@
 	(symbol "BFCN-1840"
 		(extends "BFCN-1445")
 		(property "Reference" "FL"
-			(at 0 10.795 0)
+			(at 8.89 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "BFCN-1840"
-			(at 0 8.89 0)
+			(at 8.89 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Filter:Filter_Mini-Circuits_FV1206"
@@ -1400,7 +1512,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.minicircuits.com/pdfs/BFCN-1840+.pdf"
+		(property "Datasheet" "https://www.minicircuits.com/pdfs/BFCN-1840%2B.pdf"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1411,7 +1523,7 @@
 				)
 			)
 		)
-		(property "Description" "1750-1930MHz 50 Ohm Passive Band Pass Filter, FV1206"
+		(property "Description" "Mini-Circuits band-pass filter, passband 1750 to 1930 MHz, 50 Ohm, FV1206"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1422,7 +1534,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Mini-Circuits band pass filter"
+		(property "ki_keywords" "RF Mini-Circuits band pass filter"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1433,7 +1545,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Filter*Mini?Circuits*FV1206*"
+		(property "ki_fp_filters" "Filter_Mini?Circuits_FV1206"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1449,23 +1561,25 @@
 	(symbol "BFCN-1855"
 		(extends "BFCN-1445")
 		(property "Reference" "FL"
-			(at 0 10.795 0)
+			(at 8.89 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "BFCN-1855"
-			(at 0 8.89 0)
+			(at 8.89 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Filter:Filter_Mini-Circuits_FV1206"
@@ -1479,7 +1593,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.minicircuits.com/pdfs/BFCN-1855+.pdf"
+		(property "Datasheet" "https://www.minicircuits.com/WebStore/dashboardPdf?model=BFCN-1855%2B"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1490,7 +1604,7 @@
 				)
 			)
 		)
-		(property "Description" "1790-1920MHz 50 Ohm Passive Band Pass Filter, FV1206"
+		(property "Description" "Mini-Circuits band-pass filter, passband 1790 to 1920 MHz, 50 Ohm, FV1206"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1501,7 +1615,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Mini-Circuits band pass filter"
+		(property "ki_keywords" "RF Mini-Circuits band pass filter"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1512,7 +1626,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Filter*Mini?Circuits*FV1206*"
+		(property "ki_fp_filters" "Filter_Mini?Circuits_FV1206"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1526,29 +1640,33 @@
 		(embedded_fonts no)
 	)
 	(symbol "BFCN-1860"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "FL"
-			(at 0 10.795 0)
+			(at 8.89 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "BFCN-1860"
-			(at 0 8.89 0)
+			(at 8.89 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Filter:Filter_Mini-Circuits_FV1206-4"
@@ -1562,7 +1680,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.minicircuits.com/pdfs/BFCN-1860+.pdf"
+		(property "Datasheet" "https://www.minicircuits.com/WebStore/dashboardPdf?model=BFCN-1860%2B"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1573,7 +1691,7 @@
 				)
 			)
 		)
-		(property "Description" "1580-2200MHz 50 Ohm Passive Band Pass Filter, FV1206-4"
+		(property "Description" "Mini-Circuits band-pass filter, passband 1580 to 2200 MHz, 50 Ohm, FV1206-4"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1584,7 +1702,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Mini-Circuits band pass filter"
+		(property "ki_keywords" "RF Mini-Circuits band pass filter"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1595,7 +1713,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Filter*Mini?Circuits*FV1206?4*"
+		(property "ki_fp_filters" "Filter_Mini?Circuits_FV1206-4"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1606,7 +1724,7 @@
 				)
 			)
 		)
-		(symbol "BFCN-1860_0_1"
+		(symbol "BFCN-1860_1_1"
 			(rectangle
 				(start -7.62 7.62)
 				(end 7.62 -7.62)
@@ -1618,45 +1736,12 @@
 					(type background)
 				)
 			)
-			(arc
-				(start -3.81 3.81)
-				(mid -1.905 4.8295)
-				(end 0 3.81)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(arc
-				(start -3.81 1.27)
-				(mid -1.905 2.2895)
-				(end 0 1.27)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(arc
-				(start -3.81 -1.27)
-				(mid -1.905 -0.2505)
-				(end 0 -1.27)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
+			(arc (start -2.41 2.36) (mid -1.205 3.22) (end 0 2.36) (stroke (width 0.254) (type default)) (fill (type none)))
+			(arc (start 0 2.36) (mid 1.205 1.5) (end 2.41 2.36) (stroke (width 0.254) (type default)) (fill (type none)))
 			(polyline
 				(pts
-					(xy -1.27 2.54) (xy 1.27 5.08)
+					(xy -0.64 1.7)
+					(xy 0.64 3.02)
 				)
 				(stroke
 					(width 0.254)
@@ -1666,9 +1751,14 @@
 					(type none)
 				)
 			)
+			(arc (start -2.41 0) (mid -1.205 0.86) (end 0 0) (stroke (width 0.254) (type default)) (fill (type none)))
+			(arc (start 0 0) (mid 1.205 -0.86) (end 2.41 0) (stroke (width 0.254) (type default)) (fill (type none)))
+			(arc (start -2.41 -2.36) (mid -1.205 -1.5) (end 0 -2.36) (stroke (width 0.254) (type default)) (fill (type none)))
+			(arc (start 0 -2.36) (mid 1.205 -3.22) (end 2.41 -2.36) (stroke (width 0.254) (type default)) (fill (type none)))
 			(polyline
 				(pts
-					(xy -1.27 -2.54) (xy 1.27 0)
+					(xy -0.64 -3.02)
+					(xy 0.64 -1.7)
 				)
 				(stroke
 					(width 0.254)
@@ -1678,58 +1768,44 @@
 					(type none)
 				)
 			)
-			(arc
-				(start 3.81 3.81)
-				(mid 1.905 2.7905)
-				(end 0 3.81)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
+			(text "RF_IN"
+				(at -5.566 0 0)
+				(effects
+					(font
+						(size 0.68 0.68)
+					)
 				)
 			)
-			(arc
-				(start 3.81 1.27)
-				(mid 1.905 0.2505)
-				(end 0 1.27)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
+			(text "GND"
+				(at 0 -6.53 0)
+				(effects
+					(font
+						(size 0.68 0.68)
+					)
 				)
 			)
-			(arc
-				(start 3.81 -1.27)
-				(mid 1.905 -2.2895)
-				(end 0 -1.27)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
+			(text "RF_OUT"
+				(at 5.2532 0 0)
+				(effects
+					(font
+						(size 0.68 0.68)
+					)
 				)
 			)
-		)
-		(symbol "BFCN-1860_1_1"
 			(pin passive line
 				(at -10.16 0 0)
 				(length 2.54)
-				(name "IN"
+				(name "RF_IN"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -1740,14 +1816,14 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -1755,17 +1831,17 @@
 			(pin passive line
 				(at 10.16 0 180)
 				(length 2.54)
-				(name "OUT"
+				(name "RF_OUT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -1777,14 +1853,156 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+		)
+		(symbol "BFCN-1860_1_2"
+			(rectangle
+				(start -7.62 7.62)
+				(end 7.62 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(arc (start -1.88 2.36) (mid -0.94 2.98) (end 0 2.36) (stroke (width 0.254) (type default)) (fill (type none)))
+			(arc (start 0 2.36) (mid 0.94 1.74) (end 1.88 2.36) (stroke (width 0.254) (type default)) (fill (type none)))
+			(polyline
+				(pts
+					(xy -0.64 1.7)
+					(xy 0.64 3.02)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start -1.88 0) (mid -0.94 0.62) (end 0 0) (stroke (width 0.254) (type default)) (fill (type none)))
+			(arc (start 0 0) (mid 0.94 -0.62) (end 1.88 0) (stroke (width 0.254) (type default)) (fill (type none)))
+			(arc (start -1.88 -2.36) (mid -0.94 -1.74) (end 0 -2.36) (stroke (width 0.254) (type default)) (fill (type none)))
+			(arc (start 0 -2.36) (mid 0.94 -2.98) (end 1.88 -2.36) (stroke (width 0.254) (type default)) (fill (type none)))
+			(polyline
+				(pts
+					(xy -0.64 -3.02)
+					(xy 0.64 -1.7)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "RF_IN"
+				(at -5.566 0 0)
+				(effects
+					(font
+						(size 0.68 0.68)
+					)
+				)
+			)
+			(text "GND"
+				(at 0 -6.53 0)
+				(effects
+					(font
+						(size 0.68 0.68)
+					)
+				)
+			)
+			(text "RF_OUT"
+				(at 5.2532 0 0)
+				(effects
+					(font
+						(size 0.68 0.68)
+					)
+				)
+			)
+			(pin passive line
+				(at -10.16 0 0)
+				(length 2.54)
+				(name "RF_IN"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -10.16 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 0 180)
+				(length 2.54)
+				(name "RF_OUT"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -10.16 90)
+				(length 2.54)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -2166,23 +2384,25 @@
 	(symbol "BFCN-1945"
 		(extends "BFCN-1445")
 		(property "Reference" "FL"
-			(at 0 10.795 0)
+			(at 8.89 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "BFCN-1945"
-			(at 0 8.89 0)
+			(at 8.89 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Filter:Filter_Mini-Circuits_FV1206"
@@ -2196,7 +2416,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.minicircuits.com/pdfs/BFCN-1945+.pdf"
+		(property "Datasheet" "https://www.minicircuits.com/pdfs/BFCN-1945%2B.pdf"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2207,7 +2427,7 @@
 				)
 			)
 		)
-		(property "Description" "1850-2040MHz 50 Ohm Passive Band Pass Filter, FV1206"
+		(property "Description" "Mini-Circuits band-pass filter, passband 1850 to 2040 MHz, 50 Ohm, FV1206"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2218,7 +2438,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Mini-Circuits band pass filter"
+		(property "ki_keywords" "RF Mini-Circuits band pass filter"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2229,7 +2449,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Filter*Mini?Circuits*FV1206*"
+		(property "ki_fp_filters" "Filter_Mini?Circuits_FV1206"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2245,23 +2465,25 @@
 	(symbol "BFCN-2275"
 		(extends "BFCN-1445")
 		(property "Reference" "FL"
-			(at 0 10.795 0)
+			(at 8.89 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "BFCN-2275"
-			(at 0 8.89 0)
+			(at 8.89 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Filter:Filter_Mini-Circuits_FV1206"
@@ -2275,7 +2497,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.minicircuits.com/pdfs/BFCN-2275+.pdf"
+		(property "Datasheet" "https://www.minicircuits.com/WebStore/dashboardPdf?model=BFCN-2275%2B"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2286,7 +2508,7 @@
 				)
 			)
 		)
-		(property "Description" "2170-2380MHz 50 Ohm Passive Band Pass Filter, FV1206"
+		(property "Description" "Mini-Circuits band-pass filter, passband 2170 to 2380 MHz, 50 Ohm, FV1206"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2297,7 +2519,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Mini-Circuits band pass filter"
+		(property "ki_keywords" "RF Mini-Circuits band pass filter"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2308,7 +2530,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Filter*Mini?Circuits*FV1206*"
+		(property "ki_fp_filters" "Filter_Mini?Circuits_FV1206"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2324,23 +2546,25 @@
 	(symbol "BFCN-2360"
 		(extends "BFCN-1445")
 		(property "Reference" "FL"
-			(at 0 10.795 0)
+			(at 8.89 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "BFCN-2360"
-			(at 0 8.89 0)
+			(at 8.89 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Filter:Filter_Mini-Circuits_FV1206"
@@ -2354,7 +2578,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.minicircuits.com/pdfs/BFCN-2360+.pdf"
+		(property "Datasheet" "https://www.minicircuits.com/pdfs/BFCN-2360%2B.pdf"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2365,7 +2589,7 @@
 				)
 			)
 		)
-		(property "Description" "2250-2470MHz 50 Ohm Passive Band Pass Filter, FV1206"
+		(property "Description" "Mini-Circuits band-pass filter, passband 2250 to 2470 MHz, 50 Ohm, FV1206"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2376,7 +2600,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Mini-Circuits band pass filter"
+		(property "ki_keywords" "RF Mini-Circuits band pass filter"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2387,7 +2611,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Filter*Mini?Circuits*FV1206*"
+		(property "ki_fp_filters" "Filter_Mini?Circuits_FV1206"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2403,23 +2627,25 @@
 	(symbol "BFCN-2435"
 		(extends "BFCN-1445")
 		(property "Reference" "FL"
-			(at 0 10.795 0)
+			(at 8.89 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "BFCN-2435"
-			(at 0 8.89 0)
+			(at 8.89 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Filter:Filter_Mini-Circuits_FV1206"
@@ -2433,7 +2659,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.minicircuits.com/pdfs/BFCN-2435+.pdf"
+		(property "Datasheet" "https://www.minicircuits.com/WebStore/dashboardPdf?model=BFCN-2435%2B"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2444,7 +2670,7 @@
 				)
 			)
 		)
-		(property "Description" "2340-2530MHz 50 Ohm Passive Band Pass Filter, FV1206"
+		(property "Description" "Mini-Circuits band-pass filter, passband 2340 to 2530 MHz, 50 Ohm, FV1206"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2455,7 +2681,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Mini-Circuits band pass filter"
+		(property "ki_keywords" "RF Mini-Circuits band pass filter"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2466,7 +2692,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Filter*Mini?Circuits*FV1206*"
+		(property "ki_fp_filters" "Filter_Mini?Circuits_FV1206"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2482,23 +2708,25 @@
 	(symbol "BFCN-2450"
 		(extends "BFCN-1860")
 		(property "Reference" "FL"
-			(at 0 10.795 0)
+			(at 8.89 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "BFCN-2450"
-			(at 0 8.89 0)
+			(at 8.89 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Filter:Filter_Mini-Circuits_FV1206-4"
@@ -2512,7 +2740,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.minicircuits.com/pdfs/BFCN-2450+.pdf"
+		(property "Datasheet" "https://www.minicircuits.com/pdfs/BFCN-2450%2B.pdf"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2523,7 +2751,7 @@
 				)
 			)
 		)
-		(property "Description" "2400-2550MHz 50 Ohm Passive Band Pass Filter, FV1206-4"
+		(property "Description" "Mini-Circuits band-pass filter, passband 2400 to 2550 MHz, 50 Ohm, FV1206-4"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2534,7 +2762,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Mini-Circuits band pass filter"
+		(property "ki_keywords" "RF Mini-Circuits band pass filter"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2545,7 +2773,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Filter*Mini?Circuits*FV1206?4*"
+		(property "ki_fp_filters" "Filter_Mini?Circuits_FV1206-4"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2561,23 +2789,25 @@
 	(symbol "BFCN-2500"
 		(extends "BFCN-1860")
 		(property "Reference" "FL"
-			(at 0 10.795 0)
+			(at 8.89 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "BFCN-2500"
-			(at 0 8.89 0)
+			(at 8.89 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Filter:Filter_Mini-Circuits_FV1206-4"
@@ -2591,7 +2821,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.minicircuits.com/pdfs/BFCN-2500+.pdf"
+		(property "Datasheet" "https://www.minicircuits.com/pdfs/BFCN-2500%2B.pdf"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2602,7 +2832,7 @@
 				)
 			)
 		)
-		(property "Description" "2100-2900MHz 50 Ohm Passive Band Pass Filter, FV1206-4"
+		(property "Description" "Mini-Circuits band-pass filter, passband 2100 to 2900 MHz, 50 Ohm, FV1206-4"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2613,7 +2843,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Mini-Circuits band pass filter"
+		(property "ki_keywords" "RF Mini-Circuits band pass filter"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2624,7 +2854,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Filter*Mini?Circuits*FV1206?4*"
+		(property "ki_fp_filters" "Filter_Mini?Circuits_FV1206-4"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2721,23 +2951,25 @@
 	(symbol "BFCN-2700"
 		(extends "BFCN-1445")
 		(property "Reference" "FL"
-			(at 0 10.795 0)
+			(at 8.89 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "BFCN-2700"
-			(at 0 8.89 0)
+			(at 8.89 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Filter:Filter_Mini-Circuits_FV1206"
@@ -2751,7 +2983,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.minicircuits.com/pdfs/BFCN-2700+.pdf"
+		(property "Datasheet" "https://www.minicircuits.com/WebStore/dashboardPdf?model=BFCN-2700%2B"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2762,7 +2994,7 @@
 				)
 			)
 		)
-		(property "Description" "2600-2800MHz 50 Ohm Passive Band Pass Filter, FV1206"
+		(property "Description" "Mini-Circuits band-pass filter, passband 2600 to 2800 MHz, 50 Ohm, FV1206"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2773,7 +3005,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Mini-Circuits band pass filter"
+		(property "ki_keywords" "RF Mini-Circuits band pass filter"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2784,7 +3016,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Filter*Mini?Circuits*FV1206*"
+		(property "ki_fp_filters" "Filter_Mini?Circuits_FV1206"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2800,23 +3032,25 @@
 	(symbol "BFCN-2840"
 		(extends "BFCN-1445")
 		(property "Reference" "FL"
-			(at 0 10.795 0)
+			(at 8.89 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "BFCN-2840"
-			(at 0 8.89 0)
+			(at 8.89 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Filter:Filter_Mini-Circuits_FV1206"
@@ -2830,7 +3064,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.minicircuits.com/pdfs/BFCN-2840+.pdf"
+		(property "Datasheet" "https://www.minicircuits.com/WebStore/dashboardPdf?model=BFCN-2840%2B"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2841,7 +3075,7 @@
 				)
 			)
 		)
-		(property "Description" "2750-2930MHz 50 Ohm Passive Band Pass Filter, FV1206"
+		(property "Description" "Mini-Circuits band-pass filter, passband 2750 to 2930 MHz, 50 Ohm, FV1206"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2852,7 +3086,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Mini-Circuits band pass filter"
+		(property "ki_keywords" "RF Mini-Circuits band pass filter"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2863,7 +3097,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Filter*Mini?Circuits*FV1206*"
+		(property "ki_fp_filters" "Filter_Mini?Circuits_FV1206"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2879,23 +3113,25 @@
 	(symbol "BFCN-2850"
 		(extends "BFCN-1445")
 		(property "Reference" "FL"
-			(at 0 10.795 0)
+			(at 8.89 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "BFCN-2850"
-			(at 0 8.89 0)
+			(at 8.89 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Filter:Filter_Mini-Circuits_FV1206"
@@ -2909,7 +3145,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.minicircuits.com/pdfs/BFCN-2850+.pdf"
+		(property "Datasheet" "https://www.minicircuits.com/WebStore/dashboardPdf?model=BFCN-2850%2B"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2920,7 +3156,7 @@
 				)
 			)
 		)
-		(property "Description" "2750-2950MHz 50 Ohm Passive Band Pass Filter, FV1206"
+		(property "Description" "Mini-Circuits band-pass filter, passband 2750 to 2950 MHz, 50 Ohm, FV1206"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2931,7 +3167,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Mini-Circuits band pass filter"
+		(property "ki_keywords" "RF Mini-Circuits band pass filter"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2942,7 +3178,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Filter*Mini?Circuits*FV1206*"
+		(property "ki_fp_filters" "Filter_Mini?Circuits_FV1206"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3039,23 +3275,25 @@
 	(symbol "BFCN-2910"
 		(extends "BFCN-1445")
 		(property "Reference" "FL"
-			(at 0 10.795 0)
+			(at 8.89 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "BFCN-2910"
-			(at 0 8.89 0)
+			(at 8.89 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Filter:Filter_Mini-Circuits_FV1206"
@@ -3069,7 +3307,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.minicircuits.com/pdfs/BFCN-2910+.pdf"
+		(property "Datasheet" "https://www.minicircuits.com/pdfs/BFCN-2910%2B.pdf"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3080,7 +3318,7 @@
 				)
 			)
 		)
-		(property "Description" "2850-2970MHz 50 Ohm Passive Band Pass Filter, FV1206"
+		(property "Description" "Mini-Circuits band-pass filter, passband 2850 to 2970 MHz, 50 Ohm, FV1206"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3091,7 +3329,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Mini-Circuits band pass filter"
+		(property "ki_keywords" "RF Mini-Circuits band pass filter"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3102,7 +3340,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Filter*Mini?Circuits*FV1206*"
+		(property "ki_fp_filters" "Filter_Mini?Circuits_FV1206"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3118,23 +3356,25 @@
 	(symbol "BFCN-2975"
 		(extends "BFCN-1445")
 		(property "Reference" "FL"
-			(at 0 10.795 0)
+			(at 8.89 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "BFCN-2975"
-			(at 0 8.89 0)
+			(at 8.89 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Filter:Filter_Mini-Circuits_FV1206"
@@ -3148,7 +3388,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.minicircuits.com/pdfs/BFCN-2975+.pdf"
+		(property "Datasheet" "https://www.minicircuits.com/WebStore/dashboardPdf?model=BFCN-2975%2B"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3159,7 +3399,7 @@
 				)
 			)
 		)
-		(property "Description" "2570-3440MHz 50 Ohm Passive Band Pass Filter, FV1206"
+		(property "Description" "Mini-Circuits band-pass filter, passband 2570 to 3440 MHz, 50 Ohm, FV1206"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3170,7 +3410,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Mini-Circuits band pass filter"
+		(property "ki_keywords" "RF Mini-Circuits band pass filter"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3181,7 +3421,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Filter*Mini?Circuits*FV1206*"
+		(property "ki_fp_filters" "Filter_Mini?Circuits_FV1206"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3197,23 +3437,25 @@
 	(symbol "BFCN-3010"
 		(extends "BFCN-1445")
 		(property "Reference" "FL"
-			(at 0 10.795 0)
+			(at 8.89 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "BFCN-3010"
-			(at 0 8.89 0)
+			(at 8.89 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Filter:Filter_Mini-Circuits_FV1206"
@@ -3227,7 +3469,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.minicircuits.com/pdfs/BFCN-3010+.pdf"
+		(property "Datasheet" "https://www.minicircuits.com/pdfs/BFCN-3010%2B.pdf"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3238,7 +3480,7 @@
 				)
 			)
 		)
-		(property "Description" "2920-3100MHz 50 Ohm Passive Band Pass Filter, FV1206"
+		(property "Description" "Mini-Circuits band-pass filter, passband 2920 to 3100 MHz, 50 Ohm, FV1206"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3249,7 +3491,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Mini-Circuits band pass filter"
+		(property "ki_keywords" "RF Mini-Circuits band pass filter"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3260,7 +3502,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Filter*Mini?Circuits*FV1206*"
+		(property "ki_fp_filters" "Filter_Mini?Circuits_FV1206"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3276,23 +3518,25 @@
 	(symbol "BFCN-3085"
 		(extends "BFCN-1445")
 		(property "Reference" "FL"
-			(at 0 10.795 0)
+			(at 8.89 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "BFCN-3085"
-			(at 0 8.89 0)
+			(at 8.89 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Filter:Filter_Mini-Circuits_FV1206"
@@ -3306,7 +3550,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.minicircuits.com/pdfs/BFCN-3085+.pdf"
+		(property "Datasheet" "https://www.minicircuits.com/WebStore/dashboardPdf?model=BFCN-3085%2B"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3317,7 +3561,7 @@
 				)
 			)
 		)
-		(property "Description" "2800-3400MHz 50 Ohm Passive Band Pass Filter, FV1206"
+		(property "Description" "Mini-Circuits band-pass filter, passband 2800 to 3400 MHz, 50 Ohm, FV1206"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3328,7 +3572,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Mini-Circuits band pass filter"
+		(property "ki_keywords" "RF Mini-Circuits band pass filter"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3339,7 +3583,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Filter*Mini?Circuits*FV1206*"
+		(property "ki_fp_filters" "Filter_Mini?Circuits_FV1206"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3355,23 +3599,25 @@
 	(symbol "BFCN-3085A"
 		(extends "BFCN-1445")
 		(property "Reference" "FL"
-			(at 0 10.795 0)
+			(at 8.89 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "BFCN-3085A"
-			(at 0 8.89 0)
+			(at 8.89 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Filter:Filter_Mini-Circuits_FV1206"
@@ -3385,7 +3631,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.minicircuits.com/pdfs/BFCN-3085A+.pdf"
+		(property "Datasheet" "https://www.minicircuits.com/WebStore/dashboardPdf?model=BFCN-3085A%2B"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3396,7 +3642,7 @@
 				)
 			)
 		)
-		(property "Description" "2800-3400MHz 50 Ohm Passive Band Pass Filter, FV1206"
+		(property "Description" "Mini-Circuits band-pass filter, passband 2800 to 3400 MHz, 50 Ohm, FV1206"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3407,7 +3653,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Mini-Circuits band pass filter"
+		(property "ki_keywords" "RF Mini-Circuits band pass filter"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3418,7 +3664,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Filter*Mini?Circuits*FV1206*"
+		(property "ki_fp_filters" "Filter_Mini?Circuits_FV1206"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3434,23 +3680,25 @@
 	(symbol "BFCN-3115"
 		(extends "BFCN-1445")
 		(property "Reference" "FL"
-			(at 0 10.795 0)
+			(at 8.89 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "BFCN-3115"
-			(at 0 8.89 0)
+			(at 8.89 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Filter:Filter_Mini-Circuits_FV1206"
@@ -3464,7 +3712,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.minicircuits.com/pdfs/BFCN-3115+.pdf"
+		(property "Datasheet" "https://www.minicircuits.com/pdfs/BFCN-3115%2B.pdf"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3475,7 +3723,7 @@
 				)
 			)
 		)
-		(property "Description" "2720-3570MHz 50 Ohm Passive Band Pass Filter, FV1206"
+		(property "Description" "Mini-Circuits band-pass filter, passband 2720 to 3570 MHz, 50 Ohm, FV1206"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3486,7 +3734,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Mini-Circuits band pass filter"
+		(property "ki_keywords" "RF Mini-Circuits band pass filter"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3497,7 +3745,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Filter*Mini?Circuits*FV1206*"
+		(property "ki_fp_filters" "Filter_Mini?Circuits_FV1206"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3513,23 +3761,25 @@
 	(symbol "BFCN-3600"
 		(extends "BFCN-1445")
 		(property "Reference" "FL"
-			(at 0 10.795 0)
+			(at 8.89 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "BFCN-3600"
-			(at 0 8.89 0)
+			(at 8.89 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Filter:Filter_Mini-Circuits_FV1206"
@@ -3543,7 +3793,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.minicircuits.com/pdfs/BFCN-3600+.pdf"
+		(property "Datasheet" "https://www.minicircuits.com/pdfs/BFCN-3600%2B.pdf"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3554,7 +3804,7 @@
 				)
 			)
 		)
-		(property "Description" "3300-3900MHz 50 Ohm Passive Band Pass Filter, FV1206"
+		(property "Description" "Mini-Circuits band-pass filter, passband 3300 to 3900 MHz, 50 Ohm, FV1206"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3565,7 +3815,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Mini-Circuits band pass filter"
+		(property "ki_keywords" "RF Mini-Circuits band pass filter"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3576,7 +3826,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Filter*Mini?Circuits*FV1206*"
+		(property "ki_fp_filters" "Filter_Mini?Circuits_FV1206"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3592,23 +3842,25 @@
 	(symbol "BFCN-3700"
 		(extends "BFCN-1860")
 		(property "Reference" "FL"
-			(at 0 10.795 0)
+			(at 8.89 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "BFCN-3700"
-			(at 0 8.89 0)
+			(at 8.89 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Filter:Filter_Mini-Circuits_FV1206-4"
@@ -3622,7 +3874,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.minicircuits.com/pdfs/BFCN-3700+.pdf"
+		(property "Datasheet" "https://www.minicircuits.com/WebStore/dashboardPdf?model=BFCN-3700%2B"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3633,7 +3885,7 @@
 				)
 			)
 		)
-		(property "Description" "3000-4600MHz 50 Ohm Passive Band Pass Filter, FV1206-4"
+		(property "Description" "Mini-Circuits band-pass filter, passband 3000 to 4600 MHz, 50 Ohm, FV1206-4"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3644,7 +3896,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Mini-Circuits band pass filter"
+		(property "ki_keywords" "RF Mini-Circuits band pass filter"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3655,7 +3907,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Filter*Mini?Circuits*FV1206?4*"
+		(property "ki_fp_filters" "Filter_Mini?Circuits_FV1206-4"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3671,23 +3923,25 @@
 	(symbol "BFCN-4100"
 		(extends "BFCN-1445")
 		(property "Reference" "FL"
-			(at 0 10.795 0)
+			(at 8.89 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "BFCN-4100"
-			(at 0 8.89 0)
+			(at 8.89 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Filter:Filter_Mini-Circuits_FV1206"
@@ -3701,7 +3955,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.minicircuits.com/pdfs/BFCN-4100+.pdf"
+		(property "Datasheet" "https://www.minicircuits.com/WebStore/dashboardPdf?model=BFCN-4100%2B"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3712,7 +3966,7 @@
 				)
 			)
 		)
-		(property "Description" "3700-4500MHz 50 Ohm Passive Band Pass Filter, FV1206"
+		(property "Description" "Mini-Circuits band-pass filter, passband 3700 to 4500 MHz, 50 Ohm, FV1206"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3723,7 +3977,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Mini-Circuits band pass filter"
+		(property "ki_keywords" "RF Mini-Circuits band pass filter"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3734,7 +3988,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Filter*Mini?Circuits*FV1206*"
+		(property "ki_fp_filters" "Filter_Mini?Circuits_FV1206"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3750,23 +4004,25 @@
 	(symbol "BFCN-4440"
 		(extends "BFCN-1445")
 		(property "Reference" "FL"
-			(at 0 10.795 0)
+			(at 8.89 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "BFCN-4440"
-			(at 0 8.89 0)
+			(at 8.89 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Filter:Filter_Mini-Circuits_FV1206"
@@ -3780,7 +4036,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.minicircuits.com/pdfs/BFCN-4440+.pdf"
+		(property "Datasheet" "https://www.minicircuits.com/WebStore/dashboardPdf?model=BFCN-4440%2B"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3791,7 +4047,7 @@
 				)
 			)
 		)
-		(property "Description" "4200-4700MHz 50 Ohm Passive Band Pass Filter, FV1206"
+		(property "Description" "Mini-Circuits band-pass filter, passband 4200 to 4700 MHz, 50 Ohm, FV1206"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3802,7 +4058,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Mini-Circuits band pass filter"
+		(property "ki_keywords" "RF Mini-Circuits band pass filter"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3813,7 +4069,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Filter*Mini?Circuits*FV1206*"
+		(property "ki_fp_filters" "Filter_Mini?Circuits_FV1206"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3829,23 +4085,25 @@
 	(symbol "BFCN-4800"
 		(extends "BFCN-1445")
 		(property "Reference" "FL"
-			(at 0 10.795 0)
+			(at 8.89 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "BFCN-4800"
-			(at 0 8.89 0)
+			(at 8.89 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Filter:Filter_Mini-Circuits_FV1206"
@@ -3859,7 +4117,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.minicircuits.com/pdfs/BFCN-4800+.pdf"
+		(property "Datasheet" "https://www.minicircuits.com/WebStore/dashboardPdf?model=BFCN-4800%2B"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3870,7 +4128,7 @@
 				)
 			)
 		)
-		(property "Description" "4400-5200MHz 50 Ohm Passive Band Pass Filter, FV1206"
+		(property "Description" "Mini-Circuits band-pass filter, passband 4400 to 5200 MHz, 50 Ohm, FV1206"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3881,7 +4139,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Mini-Circuits band pass filter"
+		(property "ki_keywords" "RF Mini-Circuits band pass filter"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3892,7 +4150,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Filter*Mini?Circuits*FV1206*"
+		(property "ki_fp_filters" "Filter_Mini?Circuits_FV1206"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4431,23 +4689,25 @@
 	(symbol "BFCN-5200"
 		(extends "BFCN-1860")
 		(property "Reference" "FL"
-			(at 0 10.795 0)
+			(at 8.89 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "BFCN-5200"
-			(at 0 8.89 0)
+			(at 8.89 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Filter:Filter_Mini-Circuits_FV1206-4"
@@ -4461,7 +4721,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.minicircuits.com/pdfs/BFCN-5200+.pdf"
+		(property "Datasheet" "https://www.minicircuits.com/WebStore/dashboardPdf?model=BFCN-5200%2B"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4472,7 +4732,7 @@
 				)
 			)
 		)
-		(property "Description" "4250-6300MHz 50 Ohm Passive Band Pass Filter, FV1206-4"
+		(property "Description" "Mini-Circuits band-pass filter, passband 4250 to 6300 MHz, 50 Ohm, FV1206-4"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4483,7 +4743,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Mini-Circuits band pass filter"
+		(property "ki_keywords" "RF Mini-Circuits band pass filter"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4494,7 +4754,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Filter*Mini?Circuits*FV1206?4*"
+		(property "ki_fp_filters" "Filter_Mini?Circuits_FV1206-4"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4510,23 +4770,25 @@
 	(symbol "BFCN-5540"
 		(extends "BFCN-1860")
 		(property "Reference" "FL"
-			(at 0 10.795 0)
+			(at 8.89 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "BFCN-5540"
-			(at 0 8.89 0)
+			(at 8.89 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Filter:Filter_Mini-Circuits_FV1206-4"
@@ -4540,7 +4802,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.minicircuits.com/pdfs/BFCN-5540+.pdf"
+		(property "Datasheet" "https://www.minicircuits.com/pdfs/BFCN-5540%2B.pdf"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4551,7 +4813,7 @@
 				)
 			)
 		)
-		(property "Description" "4620-6640MHz 50 Ohm Passive Band Pass Filter, FV1206-4"
+		(property "Description" "Mini-Circuits band-pass filter, passband 4620 to 6640 MHz, 50 Ohm, FV1206-4"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4562,7 +4824,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Mini-Circuits band pass filter"
+		(property "ki_keywords" "RF Mini-Circuits band pass filter"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4573,7 +4835,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Filter*Mini?Circuits*FV1206?4*"
+		(property "ki_fp_filters" "Filter_Mini?Circuits_FV1206-4"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4589,23 +4851,25 @@
 	(symbol "BFCN-5750"
 		(extends "BFCN-1860")
 		(property "Reference" "FL"
-			(at 0 10.795 0)
+			(at 8.89 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "BFCN-5750"
-			(at 0 8.89 0)
+			(at 8.89 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Filter:Filter_Mini-Circuits_FV1206-4"
@@ -4619,7 +4883,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.minicircuits.com/pdfs/BFCN-5750+.pdf"
+		(property "Datasheet" "https://www.minicircuits.com/pdfs/BFCN-5750%2B.pdf"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4630,7 +4894,7 @@
 				)
 			)
 		)
-		(property "Description" "5650-5850MHz 50 Ohm Passive Band Pass Filter, FV1206-4"
+		(property "Description" "Mini-Circuits band-pass filter, passband 5650 to 5850 MHz, 50 Ohm, FV1206-4"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4641,7 +4905,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Mini-Circuits band pass filter"
+		(property "ki_keywords" "RF Mini-Circuits band pass filter"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4652,7 +4916,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Filter*Mini?Circuits*FV1206?4*"
+		(property "ki_fp_filters" "Filter_Mini?Circuits_FV1206-4"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4668,23 +4932,25 @@
 	(symbol "BFCN-7200"
 		(extends "BFCN-1860")
 		(property "Reference" "FL"
-			(at 0 10.795 0)
+			(at 8.89 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "BFCN-7200"
-			(at 0 8.89 0)
+			(at 8.89 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Filter:Filter_Mini-Circuits_FV1206-4"
@@ -4698,7 +4964,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.minicircuits.com/pdfs/BFCN-7200+.pdf"
+		(property "Datasheet" "https://www.minicircuits.com/WebStore/dashboardPdf?model=BFCN-7200%2B"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4709,7 +4975,7 @@
 				)
 			)
 		)
-		(property "Description" "7100-7300MHz 50 Ohm Passive Band Pass Filter, FV1206-4"
+		(property "Description" "Mini-Circuits band-pass filter, passband 7100 to 7300 MHz, 50 Ohm, FV1206-4"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4720,7 +4986,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Mini-Circuits band pass filter"
+		(property "ki_keywords" "RF Mini-Circuits band pass filter"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4731,7 +4997,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Filter*Mini?Circuits*FV1206?4*"
+		(property "ki_fp_filters" "Filter_Mini?Circuits_FV1206-4"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4747,23 +5013,25 @@
 	(symbol "BFCN-7331"
 		(extends "BFCN-1860")
 		(property "Reference" "FL"
-			(at 0 10.795 0)
+			(at 8.89 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "BFCN-7331"
-			(at 0 8.89 0)
+			(at 8.89 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Filter:Filter_Mini-Circuits_FV1206-4"
@@ -4777,7 +5045,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.minicircuits.com/pdfs/BFCN-7331+.pdf"
+		(property "Datasheet" "https://www.minicircuits.com/WebStore/dashboardPdf?model=BFCN-7331%2B"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4788,7 +5056,7 @@
 				)
 			)
 		)
-		(property "Description" "6850-7850MHz 50 Ohm Passive Band Pass Filter, FV1206-4"
+		(property "Description" "Mini-Circuits band-pass filter, passband 6850 to 7850 MHz, 50 Ohm, FV1206-4"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4799,7 +5067,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Mini-Circuits band pass filter"
+		(property "ki_keywords" "RF Mini-Circuits band pass filter"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4810,7 +5078,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Filter*Mini?Circuits*FV1206?4*"
+		(property "ki_fp_filters" "Filter_Mini?Circuits_FV1206-4"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4826,23 +5094,25 @@
 	(symbol "BFCN-7350"
 		(extends "BFCN-1860")
 		(property "Reference" "FL"
-			(at 0 10.795 0)
+			(at 8.89 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "BFCN-7350"
-			(at 0 8.89 0)
+			(at 8.89 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Filter:Filter_Mini-Circuits_FV1206-4"
@@ -4856,7 +5126,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.minicircuits.com/pdfs/BFCN-7350+.pdf"
+		(property "Datasheet" "https://www.minicircuits.com/pdfs/BFCN-7350%2B.pdf"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4867,7 +5137,7 @@
 				)
 			)
 		)
-		(property "Description" "7150-7550MHz 50 Ohm Passive Band Pass Filter, FV1206-4"
+		(property "Description" "Mini-Circuits band-pass filter, passband 7150 to 7550 MHz, 50 Ohm, FV1206-4"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4878,7 +5148,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Mini-Circuits band pass filter"
+		(property "ki_keywords" "RF Mini-Circuits band pass filter"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4889,7 +5159,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Filter*Mini?Circuits*FV1206?4*"
+		(property "ki_fp_filters" "Filter_Mini?Circuits_FV1206-4"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4905,23 +5175,25 @@
 	(symbol "BFCN-7500"
 		(extends "BFCN-1860")
 		(property "Reference" "FL"
-			(at 0 10.795 0)
+			(at 8.89 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "BFCN-7500"
-			(at 0 8.89 0)
+			(at 8.89 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Filter:Filter_Mini-Circuits_FV1206-4"
@@ -4935,7 +5207,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.minicircuits.com/pdfs/BFCN-7500+.pdf"
+		(property "Datasheet" "https://www.minicircuits.com/WebStore/dashboardPdf?model=BFCN-7500%2B"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4946,7 +5218,7 @@
 				)
 			)
 		)
-		(property "Description" "7450-7650MHz 50 Ohm Passive Band Pass Filter, FV1206-4"
+		(property "Description" "Mini-Circuits band-pass filter, passband 7450 to 7650 MHz, 50 Ohm, FV1206-4"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4957,7 +5229,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Mini-Circuits band pass filter"
+		(property "ki_keywords" "RF Mini-Circuits band pass filter"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4968,7 +5240,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Filter*Mini?Circuits*FV1206?4*"
+		(property "ki_fp_filters" "Filter_Mini?Circuits_FV1206-4"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4984,23 +5256,25 @@
 	(symbol "BFCN-7700"
 		(extends "BFCN-1860")
 		(property "Reference" "FL"
-			(at 0 10.795 0)
+			(at 8.89 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "BFCN-7700"
-			(at 0 8.89 0)
+			(at 8.89 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Filter:Filter_Mini-Circuits_FV1206-4"
@@ -5014,7 +5288,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.minicircuits.com/pdfs/BFCN-7700+.pdf"
+		(property "Datasheet" "https://www.minicircuits.com/WebStore/dashboardPdf?model=BFCN-7700%2B"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5025,7 +5299,7 @@
 				)
 			)
 		)
-		(property "Description" "7500-7900MHz 50 Ohm Passive Band Pass Filter, FV1206-4"
+		(property "Description" "Mini-Circuits band-pass filter, passband 7500 to 7900 MHz, 50 Ohm, FV1206-4"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5036,7 +5310,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Mini-Circuits band pass filter"
+		(property "ki_keywords" "RF Mini-Circuits band pass filter"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5047,7 +5321,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Filter*Mini?Circuits*FV1206?4*"
+		(property "ki_fp_filters" "Filter_Mini?Circuits_FV1206-4"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5063,23 +5337,25 @@
 	(symbol "BFCN-7900"
 		(extends "BFCN-1860")
 		(property "Reference" "FL"
-			(at 0 10.795 0)
+			(at 8.89 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "BFCN-7900"
-			(at 0 8.89 0)
+			(at 8.89 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Filter:Filter_Mini-Circuits_FV1206-4"
@@ -5093,7 +5369,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.minicircuits.com/pdfs/BFCN-7900+.pdf"
+		(property "Datasheet" "https://www.minicircuits.com/pdfs/BFCN-7900%2B.pdf"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5104,7 +5380,7 @@
 				)
 			)
 		)
-		(property "Description" "7800-8100MHz 50 Ohm Passive Band Pass Filter, FV1206-4"
+		(property "Description" "Mini-Circuits band-pass filter, passband 7800 to 8100 MHz, 50 Ohm, FV1206-4"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5115,7 +5391,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Mini-Circuits band pass filter"
+		(property "ki_keywords" "RF Mini-Circuits band pass filter"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5126,7 +5402,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Filter*Mini?Circuits*FV1206?4*"
+		(property "ki_fp_filters" "Filter_Mini?Circuits_FV1206-4"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5142,23 +5418,25 @@
 	(symbol "BFCN-8000"
 		(extends "BFCN-1860")
 		(property "Reference" "FL"
-			(at 0 10.795 0)
+			(at 8.89 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "BFCN-8000"
-			(at 0 8.89 0)
+			(at 8.89 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Filter:Filter_Mini-Circuits_FV1206-4"
@@ -5172,7 +5450,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.minicircuits.com/pdfs/BFCN-8000+.pdf"
+		(property "Datasheet" "https://www.minicircuits.com/WebStore/dashboardPdf?model=BFCN-8000%2B"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5183,7 +5461,7 @@
 				)
 			)
 		)
-		(property "Description" "7900-8100MHz 50 Ohm Passive Band Pass Filter, FV1206-4"
+		(property "Description" "Mini-Circuits band-pass filter, passband 7900 to 8100 MHz, 50 Ohm, FV1206-4"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5194,7 +5472,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Mini-Circuits band pass filter"
+		(property "ki_keywords" "RF Mini-Circuits band pass filter"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5205,7 +5483,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Filter*Mini?Circuits*FV1206?4*"
+		(property "ki_fp_filters" "Filter_Mini?Circuits_FV1206-4"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5221,23 +5499,25 @@
 	(symbol "BFCN-8350"
 		(extends "BFCN-1860")
 		(property "Reference" "FL"
-			(at 0 10.795 0)
+			(at 8.89 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "BFCN-8350"
-			(at 0 8.89 0)
+			(at 8.89 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Filter:Filter_Mini-Circuits_FV1206-4"
@@ -5251,7 +5531,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.minicircuits.com/pdfs/BFCN-8350+.pdf"
+		(property "Datasheet" "https://www.minicircuits.com/WebStore/dashboardPdf?model=BFCN-8350%2B"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5262,7 +5542,7 @@
 				)
 			)
 		)
-		(property "Description" "8250-8450MHz 50 Ohm Passive Band Pass Filter, FV1206-4"
+		(property "Description" "Mini-Circuits band-pass filter, passband 8250 to 8450 MHz, 50 Ohm, FV1206-4"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5273,7 +5553,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Mini-Circuits band pass filter"
+		(property "ki_keywords" "RF Mini-Circuits band pass filter"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5284,7 +5564,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Filter*Mini?Circuits*FV1206?4*"
+		(property "ki_fp_filters" "Filter_Mini?Circuits_FV1206-4"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5300,23 +5580,25 @@
 	(symbol "BFCN-8450"
 		(extends "BFCN-1860")
 		(property "Reference" "FL"
-			(at 0 10.795 0)
+			(at 8.89 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "BFCN-8450"
-			(at 0 8.89 0)
+			(at 8.89 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Filter:Filter_Mini-Circuits_FV1206-4"
@@ -5330,7 +5612,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.minicircuits.com/pdfs/BFCN-8450+.pdf"
+		(property "Datasheet" "https://www.minicircuits.com/pdfs/BFCN-8450%2B.pdf"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5341,7 +5623,7 @@
 				)
 			)
 		)
-		(property "Description" "8350-8550MHz 50 Ohm Passive Band Pass Filter, FV1206-4"
+		(property "Description" "Mini-Circuits band-pass filter, passband 8350 to 8550 MHz, 50 Ohm, FV1206-4"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5352,7 +5634,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Mini-Circuits band pass filter"
+		(property "ki_keywords" "RF Mini-Circuits band pass filter"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5363,7 +5645,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Filter*Mini?Circuits*FV1206?4*"
+		(property "ki_fp_filters" "Filter_Mini?Circuits_FV1206-4"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5379,23 +5661,25 @@
 	(symbol "BFCN-8650"
 		(extends "BFCN-1860")
 		(property "Reference" "FL"
-			(at 0 10.795 0)
+			(at 8.89 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "BFCN-8650"
-			(at 0 8.89 0)
+			(at 8.89 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Filter:Filter_Mini-Circuits_FV1206-4"
@@ -5409,7 +5693,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.minicircuits.com/pdfs/BFCN-8650+.pdf"
+		(property "Datasheet" "https://www.minicircuits.com/WebStore/dashboardPdf?model=BFCN-8650%2B"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5420,7 +5704,7 @@
 				)
 			)
 		)
-		(property "Description" "8550-8750MHz 50 Ohm Passive Band Pass Filter, FV1206-4"
+		(property "Description" "Mini-Circuits band-pass filter, passband 8550 to 8750 MHz, 50 Ohm, FV1206-4"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5431,7 +5715,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Mini-Circuits band pass filter"
+		(property "ki_keywords" "RF Mini-Circuits band pass filter"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5442,7 +5726,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Filter*Mini?Circuits*FV1206?4*"
+		(property "ki_fp_filters" "Filter_Mini?Circuits_FV1206-4"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21125,28 +21409,36 @@
 		(embedded_fonts no)
 	)
 	(symbol "STA0232A"
-		(extends "TA0232A")
-		(property "Reference" "X"
-			(at -5.08 10.16 0)
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "FL"
+			(at 7.62 10.16 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "STA0232A"
-			(at -1.27 7.62 0)
+			(at 7.62 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
-		(property "Footprint" "Filter:Filter_SAW-8_3.8x3.8mm"
+		(property "Footprint" ""
 			(at 0 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21157,7 +21449,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.golledge.com/media/1831/ma05497.pdf"
+		(property "Datasheet" "https://sawtron.com/portfolio/rf-1-2ghz/"
 			(at -5.08 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21168,7 +21460,7 @@
 				)
 			)
 		)
-		(property "Description" "Bandpass Filter, 1090MHz, SAW filter 8-pin"
+		(property "Description" "Sawtron 1090 MHz SAW band-pass filter, 3.8 x 3.8 mm, verify inherited 8-pad pinout before use"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21179,7 +21471,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "SAW Filter 1090 bandpass"
+		(property "ki_keywords" "RF SAW filter band pass"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21190,42 +21482,535 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Filter*SAW*3.8x3.8mm*"
-			(at 0 0 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
+		(symbol "STA0232A_1_1"
+			(rectangle
+				(start -6.35 6.35)
+				(end 6.35 -6.35)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(arc (start -2.41 2.36) (mid -1.205 3.22) (end 0 2.36) (stroke (width 0.254) (type default)) (fill (type none)))
+			(arc (start 0 2.36) (mid 1.205 1.5) (end 2.41 2.36) (stroke (width 0.254) (type default)) (fill (type none)))
+			(polyline
+				(pts
+					(xy -0.64 1.7)
+					(xy 0.64 3.02)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start -2.41 0) (mid -1.205 0.86) (end 0 0) (stroke (width 0.254) (type default)) (fill (type none)))
+			(arc (start 0 0) (mid 1.205 -0.86) (end 2.41 0) (stroke (width 0.254) (type default)) (fill (type none)))
+			(arc (start -2.41 -2.36) (mid -1.205 -1.5) (end 0 -2.36) (stroke (width 0.254) (type default)) (fill (type none)))
+			(arc (start 0 -2.36) (mid 1.205 -3.22) (end 2.41 -2.36) (stroke (width 0.254) (type default)) (fill (type none)))
+			(polyline
+				(pts
+					(xy -0.64 -3.02)
+					(xy 0.64 -1.7)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "SAW"
+				(at 0 4.52 0)
+				(effects
+					(font
+						(size 0.78 0.78)
+					)
+				)
+			)
+			(text "CHECK PINS"
+				(at 0.73 -4.76 0)
+				(effects
+					(font
+						(size 0.66 0.66)
+					)
+				)
+			)
+			(text "IN1"
+				(at -4.9216 2.54 0)
+				(effects
+					(font
+						(size 0.68 0.68)
+					)
+				)
+			)
+			(text "IN2"
+				(at -4.9216 -2.54 0)
+				(effects
+					(font
+						(size 0.68 0.68)
+					)
+				)
+			)
+			(text "GND"
+				(at -4.66 -5.26 0)
+				(effects
+					(font
+						(size 0.68 0.68)
+					)
+				)
+			)
+			(text "OUT1"
+				(at 4.6088 2.54 0)
+				(effects
+					(font
+						(size 0.68 0.68)
+					)
+				)
+			)
+			(text "OUT2"
+				(at 4.6088 -2.54 0)
+				(effects
+					(font
+						(size 0.68 0.68)
+					)
+				)
+			)
+			(pin passive line
+				(at -10.16 2.54 0)
+				(length 3.81)
+				(name "IN1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -10.16 -2.54 0)
+				(length 3.81)
+				(name "IN2"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -10.16 90)
+				(length 3.81)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -10.16 90)
+				(length 3.81)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 2.54 180)
+				(length 3.81)
+				(name "OUT1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 -2.54 180)
+				(length 3.81)
+				(name "OUT2"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -10.16 90)
+				(length 3.81)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -10.16 90)
+				(length 3.81)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+		)
+		(symbol "STA0232A_1_2"
+			(rectangle
+				(start -6.35 6.35)
+				(end 6.35 -6.35)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(arc (start -1.88 2.36) (mid -0.94 2.98) (end 0 2.36) (stroke (width 0.254) (type default)) (fill (type none)))
+			(arc (start 0 2.36) (mid 0.94 1.74) (end 1.88 2.36) (stroke (width 0.254) (type default)) (fill (type none)))
+			(polyline
+				(pts
+					(xy -0.64 1.7)
+					(xy 0.64 3.02)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start -1.88 0) (mid -0.94 0.62) (end 0 0) (stroke (width 0.254) (type default)) (fill (type none)))
+			(arc (start 0 0) (mid 0.94 -0.62) (end 1.88 0) (stroke (width 0.254) (type default)) (fill (type none)))
+			(arc (start -1.88 -2.36) (mid -0.94 -1.74) (end 0 -2.36) (stroke (width 0.254) (type default)) (fill (type none)))
+			(arc (start 0 -2.36) (mid 0.94 -2.98) (end 1.88 -2.36) (stroke (width 0.254) (type default)) (fill (type none)))
+			(polyline
+				(pts
+					(xy -0.64 -3.02)
+					(xy 0.64 -1.7)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "SAW"
+				(at 0 4.52 0)
+				(effects
+					(font
+						(size 0.78 0.78)
+					)
+				)
+			)
+			(text "CHECK PINS"
+				(at 0.73 -4.76 0)
+				(effects
+					(font
+						(size 0.66 0.66)
+					)
+				)
+			)
+			(text "IN1"
+				(at -4.9216 2.54 0)
+				(effects
+					(font
+						(size 0.68 0.68)
+					)
+				)
+			)
+			(text "IN2"
+				(at -4.9216 -2.54 0)
+				(effects
+					(font
+						(size 0.68 0.68)
+					)
+				)
+			)
+			(text "GND"
+				(at -4.66 -5.26 0)
+				(effects
+					(font
+						(size 0.68 0.68)
+					)
+				)
+			)
+			(text "OUT1"
+				(at 4.6088 2.54 0)
+				(effects
+					(font
+						(size 0.68 0.68)
+					)
+				)
+			)
+			(text "OUT2"
+				(at 4.6088 -2.54 0)
+				(effects
+					(font
+						(size 0.68 0.68)
+					)
+				)
+			)
+			(pin passive line
+				(at -10.16 2.54 0)
+				(length 3.81)
+				(name "IN1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -10.16 -2.54 0)
+				(length 3.81)
+				(name "IN2"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -10.16 90)
+				(length 3.81)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -10.16 90)
+				(length 3.81)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 2.54 180)
+				(length 3.81)
+				(name "OUT1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 -2.54 180)
+				(length 3.81)
+				(name "OUT2"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -10.16 90)
+				(length 3.81)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -10.16 90)
+				(length 3.81)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "STA1090EC"
-		(extends "TA0970B")
-		(property "Reference" "X"
-			(at -5.08 10.16 0)
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "FL"
+			(at 7.62 10.16 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "STA1090EC"
-			(at -1.27 7.62 0)
+			(at 7.62 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
-		(property "Footprint" "Filter:Filter_SAW-6_3.8x3.8mm"
+		(property "Footprint" ""
 			(at 0 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21236,7 +22021,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.golledge.com/media/3785/mp08167.pdf"
+		(property "Datasheet" ""
 			(at -5.08 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21247,7 +22032,7 @@
 				)
 			)
 		)
-		(property "Description" "Bandpass Filter, 1090MHz, SAW filter 6-pin"
+		(property "Description" "1090 MHz SAW band-pass filter alias, verify part number and inherited 6-pad pinout before use"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21258,7 +22043,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "SAW Filter 1090 bandpass"
+		(property "ki_keywords" "RF SAW filter band pass"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21269,14 +22054,395 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Filter*SAW*3.8x3.8mm*"
-			(at 0 0 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
+		(symbol "STA1090EC_1_1"
+			(rectangle
+				(start -6.35 6.35)
+				(end 6.35 -6.35)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(arc (start -2.41 2.36) (mid -1.205 3.22) (end 0 2.36) (stroke (width 0.254) (type default)) (fill (type none)))
+			(arc (start 0 2.36) (mid 1.205 1.5) (end 2.41 2.36) (stroke (width 0.254) (type default)) (fill (type none)))
+			(polyline
+				(pts
+					(xy -0.64 1.7)
+					(xy 0.64 3.02)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start -2.41 0) (mid -1.205 0.86) (end 0 0) (stroke (width 0.254) (type default)) (fill (type none)))
+			(arc (start 0 0) (mid 1.205 -0.86) (end 2.41 0) (stroke (width 0.254) (type default)) (fill (type none)))
+			(arc (start -2.41 -2.36) (mid -1.205 -1.5) (end 0 -2.36) (stroke (width 0.254) (type default)) (fill (type none)))
+			(arc (start 0 -2.36) (mid 1.205 -3.22) (end 2.41 -2.36) (stroke (width 0.254) (type default)) (fill (type none)))
+			(polyline
+				(pts
+					(xy -0.64 -3.02)
+					(xy 0.64 -1.7)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "SAW"
+				(at 0 4.52 0)
+				(effects
+					(font
+						(size 0.78 0.78)
+					)
+				)
+			)
+			(text "CHECK PINS"
+				(at 0.73 -4.76 0)
+				(effects
+					(font
+						(size 0.66 0.66)
+					)
+				)
+			)
+			(text "GND"
+				(at -4.66 -5.26 0)
+				(effects
+					(font
+						(size 0.68 0.68)
+					)
+				)
+			)
+			(text "IN"
+				(at -5.2344 0 0)
+				(effects
+					(font
+						(size 0.68 0.68)
+					)
+				)
+			)
+			(text "OUT"
+				(at 4.9216 0 0)
+				(effects
+					(font
+						(size 0.68 0.68)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -10.16 90)
+				(length 3.81)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -10.16 0 0)
+				(length 3.81)
+				(name "IN"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -10.16 90)
+				(length 3.81)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -10.16 90)
+				(length 3.81)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 0 180)
+				(length 3.81)
+				(name "OUT"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -10.16 90)
+				(length 3.81)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+		)
+		(symbol "STA1090EC_1_2"
+			(rectangle
+				(start -6.35 6.35)
+				(end 6.35 -6.35)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(arc (start -1.88 2.36) (mid -0.94 2.98) (end 0 2.36) (stroke (width 0.254) (type default)) (fill (type none)))
+			(arc (start 0 2.36) (mid 0.94 1.74) (end 1.88 2.36) (stroke (width 0.254) (type default)) (fill (type none)))
+			(polyline
+				(pts
+					(xy -0.64 1.7)
+					(xy 0.64 3.02)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start -1.88 0) (mid -0.94 0.62) (end 0 0) (stroke (width 0.254) (type default)) (fill (type none)))
+			(arc (start 0 0) (mid 0.94 -0.62) (end 1.88 0) (stroke (width 0.254) (type default)) (fill (type none)))
+			(arc (start -1.88 -2.36) (mid -0.94 -1.74) (end 0 -2.36) (stroke (width 0.254) (type default)) (fill (type none)))
+			(arc (start 0 -2.36) (mid 0.94 -2.98) (end 1.88 -2.36) (stroke (width 0.254) (type default)) (fill (type none)))
+			(polyline
+				(pts
+					(xy -0.64 -3.02)
+					(xy 0.64 -1.7)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "SAW"
+				(at 0 4.52 0)
+				(effects
+					(font
+						(size 0.78 0.78)
+					)
+				)
+			)
+			(text "CHECK PINS"
+				(at 0.73 -4.76 0)
+				(effects
+					(font
+						(size 0.66 0.66)
+					)
+				)
+			)
+			(text "GND"
+				(at -4.66 -5.26 0)
+				(effects
+					(font
+						(size 0.68 0.68)
+					)
+				)
+			)
+			(text "IN"
+				(at -5.2344 0 0)
+				(effects
+					(font
+						(size 0.68 0.68)
+					)
+				)
+			)
+			(text "OUT"
+				(at 4.9216 0 0)
+				(effects
+					(font
+						(size 0.68 0.68)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -10.16 90)
+				(length 3.81)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -10.16 0 0)
+				(length 3.81)
+				(name "IN"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -10.16 90)
+				(length 3.81)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -10.16 90)
+				(length 3.81)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 0 180)
+				(length 3.81)
+				(name "OUT"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -10.16 90)
+				(length 3.81)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
 				)
 			)
 		)
@@ -22049,32 +23215,33 @@
 		(embedded_fonts no)
 	)
 	(symbol "TA0232A"
-		(pin_names
-			(hide yes)
-		)
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
-		(property "Reference" "X"
-			(at -5.08 10.16 0)
+		(property "Reference" "FL"
+			(at 7.62 10.16 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "TA0232A"
-			(at -1.27 7.62 0)
+			(at 7.62 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Filter:Filter_SAW-8_3.8x3.8mm"
@@ -22088,7 +23255,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.golledge.com/media/1831/ma05497.pdf"
+		(property "Datasheet" "https://www.taisaw.com/assets/PDF/TA0232A%20_Rev.6.0_.pdf"
 			(at -5.08 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22099,7 +23266,7 @@
 				)
 			)
 		)
-		(property "Description" "Bandpass Filter, 1090MHz, SAW filter 8-pin"
+		(property "Description" "Tai-Saw balanced SAW band-pass filter, 1090 MHz, 50 Ohm, 8 pads, 3.8 x 3.8 mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22110,7 +23277,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "SAW Filter 1090 bandpass"
+		(property "ki_keywords" "RF SAW filter band pass"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22121,7 +23288,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Filter*SAW*3.8x3.8mm*"
+		(property "ki_fp_filters" "Filter_SAW?8_3.8x3.8mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22144,9 +23311,12 @@
 					(type background)
 				)
 			)
+			(arc (start -2.41 2.36) (mid -1.205 3.22) (end 0 2.36) (stroke (width 0.254) (type default)) (fill (type none)))
+			(arc (start 0 2.36) (mid 1.205 1.5) (end 2.41 2.36) (stroke (width 0.254) (type default)) (fill (type none)))
 			(polyline
 				(pts
-					(xy -2.54 1.27) (xy 2.54 3.81)
+					(xy -0.64 1.7)
+					(xy 0.64 3.02)
 				)
 				(stroke
 					(width 0.254)
@@ -22156,9 +23326,14 @@
 					(type none)
 				)
 			)
+			(arc (start -2.41 0) (mid -1.205 0.86) (end 0 0) (stroke (width 0.254) (type default)) (fill (type none)))
+			(arc (start 0 0) (mid 1.205 -0.86) (end 2.41 0) (stroke (width 0.254) (type default)) (fill (type none)))
+			(arc (start -2.41 -2.36) (mid -1.205 -1.5) (end 0 -2.36) (stroke (width 0.254) (type default)) (fill (type none)))
+			(arc (start 0 -2.36) (mid 1.205 -3.22) (end 2.41 -2.36) (stroke (width 0.254) (type default)) (fill (type none)))
 			(polyline
 				(pts
-					(xy -2.54 -3.81) (xy 2.54 -1.27)
+					(xy -0.64 -3.02)
+					(xy 0.64 -1.7)
 				)
 				(stroke
 					(width 0.254)
@@ -22168,128 +23343,104 @@
 					(type none)
 				)
 			)
-			(arc
-				(start -2.54 2.54)
-				(mid -1.27 3.8045)
-				(end 0 2.54)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
+			(text "SAW"
+				(at 0 4.52 0)
+				(effects
+					(font
+						(size 0.78 0.78)
+					)
 				)
 			)
-			(arc
-				(start -2.54 0)
-				(mid -1.27 1.2645)
-				(end 0 0)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
+			(text "IN1"
+				(at -4.9216 2.54 0)
+				(effects
+					(font
+						(size 0.68 0.68)
+					)
 				)
 			)
-			(arc
-				(start -2.54 -2.54)
-				(mid -1.27 -1.2755)
-				(end 0 -2.54)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
+			(text "IN2"
+				(at -4.9216 -2.54 0)
+				(effects
+					(font
+						(size 0.68 0.68)
+					)
 				)
 			)
-			(arc
-				(start 2.54 2.54)
-				(mid 1.27 1.2755)
-				(end 0 2.54)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
+			(text "GND"
+				(at -4.66 -5.26 0)
+				(effects
+					(font
+						(size 0.68 0.68)
+					)
 				)
 			)
-			(arc
-				(start 2.54 0)
-				(mid 1.27 -1.2645)
-				(end 0 0)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
+			(text "OUT1"
+				(at 4.6088 2.54 0)
+				(effects
+					(font
+						(size 0.68 0.68)
+					)
 				)
 			)
-			(arc
-				(start 2.54 -2.54)
-				(mid 1.27 -3.8045)
-				(end 0 -2.54)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
+			(text "OUT2"
+				(at 4.6088 -2.54 0)
+				(effects
+					(font
+						(size 0.68 0.68)
+					)
 				)
 			)
-			(pin input line
+			(pin passive line
 				(at -10.16 2.54 0)
 				(length 3.81)
-				(name "IN_1"
+				(name "IN1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
 			)
-			(pin input line
+			(pin passive line
 				(at -10.16 -2.54 0)
 				(length 3.81)
-				(name "IN_2"
+				(name "IN2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at -5.08 -10.16 90)
 				(length 3.81)
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -22301,50 +23452,50 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
 			)
-			(pin output line
+			(pin passive line
 				(at 10.16 2.54 180)
 				(length 3.81)
-				(name "OUT_1"
+				(name "OUT1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
 			)
-			(pin output line
+			(pin passive line
 				(at 10.16 -2.54 180)
 				(length 3.81)
-				(name "OUT_2"
+				(name "OUT2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -22356,14 +23507,14 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -22375,14 +23526,254 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+		)
+		(symbol "TA0232A_1_2"
+			(rectangle
+				(start -6.35 6.35)
+				(end 6.35 -6.35)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(arc (start -1.88 2.36) (mid -0.94 2.98) (end 0 2.36) (stroke (width 0.254) (type default)) (fill (type none)))
+			(arc (start 0 2.36) (mid 0.94 1.74) (end 1.88 2.36) (stroke (width 0.254) (type default)) (fill (type none)))
+			(polyline
+				(pts
+					(xy -0.64 1.7)
+					(xy 0.64 3.02)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start -1.88 0) (mid -0.94 0.62) (end 0 0) (stroke (width 0.254) (type default)) (fill (type none)))
+			(arc (start 0 0) (mid 0.94 -0.62) (end 1.88 0) (stroke (width 0.254) (type default)) (fill (type none)))
+			(arc (start -1.88 -2.36) (mid -0.94 -1.74) (end 0 -2.36) (stroke (width 0.254) (type default)) (fill (type none)))
+			(arc (start 0 -2.36) (mid 0.94 -2.98) (end 1.88 -2.36) (stroke (width 0.254) (type default)) (fill (type none)))
+			(polyline
+				(pts
+					(xy -0.64 -3.02)
+					(xy 0.64 -1.7)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "SAW"
+				(at 0 4.52 0)
+				(effects
+					(font
+						(size 0.78 0.78)
+					)
+				)
+			)
+			(text "IN1"
+				(at -4.9216 2.54 0)
+				(effects
+					(font
+						(size 0.68 0.68)
+					)
+				)
+			)
+			(text "IN2"
+				(at -4.9216 -2.54 0)
+				(effects
+					(font
+						(size 0.68 0.68)
+					)
+				)
+			)
+			(text "GND"
+				(at -4.66 -5.26 0)
+				(effects
+					(font
+						(size 0.68 0.68)
+					)
+				)
+			)
+			(text "OUT1"
+				(at 4.6088 2.54 0)
+				(effects
+					(font
+						(size 0.68 0.68)
+					)
+				)
+			)
+			(text "OUT2"
+				(at 4.6088 -2.54 0)
+				(effects
+					(font
+						(size 0.68 0.68)
+					)
+				)
+			)
+			(pin passive line
+				(at -10.16 2.54 0)
+				(length 3.81)
+				(name "IN1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -10.16 -2.54 0)
+				(length 3.81)
+				(name "IN2"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -10.16 90)
+				(length 3.81)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -10.16 90)
+				(length 3.81)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 2.54 180)
+				(length 3.81)
+				(name "OUT1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 -2.54 180)
+				(length 3.81)
+				(name "OUT2"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -10.16 90)
+				(length 3.81)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -10.16 90)
+				(length 3.81)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -22391,32 +23782,33 @@
 		(embedded_fonts no)
 	)
 	(symbol "TA0970B"
-		(pin_names
-			(hide yes)
-		)
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
-		(property "Reference" "X"
-			(at -5.08 10.16 0)
+		(property "Reference" "FL"
+			(at 7.62 10.16 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "TA0970B"
-			(at -1.27 7.62 0)
+			(at 7.62 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Filter:Filter_SAW-6_3.8x3.8mm"
@@ -22430,7 +23822,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.golledge.com/media/3785/mp08167.pdf"
+		(property "Datasheet" "https://www.taisaw.com/assets/PDF/TA0970B%20_Rev.1.0_.pdf"
 			(at -5.08 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22441,7 +23833,7 @@
 				)
 			)
 		)
-		(property "Description" "Bandpass Filter, 1090MHz, SAW filter 6-pin"
+		(property "Description" "Tai-Saw SAW band-pass filter, 1090 MHz, 30 MHz bandwidth, 50 Ohm, 6 pads, 3.8 x 3.8 mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22452,7 +23844,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "SAW Filter 1090 bandpass MP08167"
+		(property "ki_keywords" "RF SAW filter band pass"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22463,7 +23855,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Filter*SAW*3.8x3.8mm*"
+		(property "ki_fp_filters" "Filter_SAW?6_3.8x3.8mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22486,9 +23878,12 @@
 					(type background)
 				)
 			)
+			(arc (start -2.41 2.36) (mid -1.205 3.22) (end 0 2.36) (stroke (width 0.254) (type default)) (fill (type none)))
+			(arc (start 0 2.36) (mid 1.205 1.5) (end 2.41 2.36) (stroke (width 0.254) (type default)) (fill (type none)))
 			(polyline
 				(pts
-					(xy -2.54 1.27) (xy 2.54 3.81)
+					(xy -0.64 1.7)
+					(xy 0.64 3.02)
 				)
 				(stroke
 					(width 0.254)
@@ -22498,9 +23893,14 @@
 					(type none)
 				)
 			)
+			(arc (start -2.41 0) (mid -1.205 0.86) (end 0 0) (stroke (width 0.254) (type default)) (fill (type none)))
+			(arc (start 0 0) (mid 1.205 -0.86) (end 2.41 0) (stroke (width 0.254) (type default)) (fill (type none)))
+			(arc (start -2.41 -2.36) (mid -1.205 -1.5) (end 0 -2.36) (stroke (width 0.254) (type default)) (fill (type none)))
+			(arc (start 0 -2.36) (mid 1.205 -3.22) (end 2.41 -2.36) (stroke (width 0.254) (type default)) (fill (type none)))
 			(polyline
 				(pts
-					(xy -2.54 -3.81) (xy 2.54 -1.27)
+					(xy -0.64 -3.02)
+					(xy 0.64 -1.7)
 				)
 				(stroke
 					(width 0.254)
@@ -22510,110 +23910,70 @@
 					(type none)
 				)
 			)
-			(arc
-				(start -2.54 2.54)
-				(mid -1.27 3.8045)
-				(end 0 2.54)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
+			(text "SAW"
+				(at 0 4.52 0)
+				(effects
+					(font
+						(size 0.78 0.78)
+					)
 				)
 			)
-			(arc
-				(start -2.54 0)
-				(mid -1.27 1.2645)
-				(end 0 0)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
+			(text "GND"
+				(at -4.66 -5.26 0)
+				(effects
+					(font
+						(size 0.68 0.68)
+					)
 				)
 			)
-			(arc
-				(start -2.54 -2.54)
-				(mid -1.27 -1.2755)
-				(end 0 -2.54)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
+			(text "IN"
+				(at -5.2344 0 0)
+				(effects
+					(font
+						(size 0.68 0.68)
+					)
 				)
 			)
-			(arc
-				(start 2.54 2.54)
-				(mid 1.27 1.2755)
-				(end 0 2.54)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
+			(text "OUT"
+				(at 4.9216 0 0)
+				(effects
+					(font
+						(size 0.68 0.68)
+					)
 				)
 			)
-			(arc
-				(start 2.54 0)
-				(mid 1.27 -1.2645)
-				(end 0 0)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(arc
-				(start 2.54 -2.54)
-				(mid 1.27 -3.8045)
-				(end 0 -2.54)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(pin power_in line
+			(pin passive line
 				(at -5.08 -10.16 90)
 				(length 3.81)
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
 			)
-			(pin input line
+			(pin passive line
 				(at -10.16 0 0)
 				(length 3.81)
 				(name "IN"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -22625,14 +23985,14 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -22644,32 +24004,32 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
 			)
-			(pin output line
+			(pin passive line
 				(at 10.16 0 180)
 				(length 3.81)
 				(name "OUT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -22681,14 +24041,202 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+		)
+		(symbol "TA0970B_1_2"
+			(rectangle
+				(start -6.35 6.35)
+				(end 6.35 -6.35)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(arc (start -1.88 2.36) (mid -0.94 2.98) (end 0 2.36) (stroke (width 0.254) (type default)) (fill (type none)))
+			(arc (start 0 2.36) (mid 0.94 1.74) (end 1.88 2.36) (stroke (width 0.254) (type default)) (fill (type none)))
+			(polyline
+				(pts
+					(xy -0.64 1.7)
+					(xy 0.64 3.02)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start -1.88 0) (mid -0.94 0.62) (end 0 0) (stroke (width 0.254) (type default)) (fill (type none)))
+			(arc (start 0 0) (mid 0.94 -0.62) (end 1.88 0) (stroke (width 0.254) (type default)) (fill (type none)))
+			(arc (start -1.88 -2.36) (mid -0.94 -1.74) (end 0 -2.36) (stroke (width 0.254) (type default)) (fill (type none)))
+			(arc (start 0 -2.36) (mid 0.94 -2.98) (end 1.88 -2.36) (stroke (width 0.254) (type default)) (fill (type none)))
+			(polyline
+				(pts
+					(xy -0.64 -3.02)
+					(xy 0.64 -1.7)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "SAW"
+				(at 0 4.52 0)
+				(effects
+					(font
+						(size 0.78 0.78)
+					)
+				)
+			)
+			(text "GND"
+				(at -4.66 -5.26 0)
+				(effects
+					(font
+						(size 0.68 0.68)
+					)
+				)
+			)
+			(text "IN"
+				(at -5.2344 0 0)
+				(effects
+					(font
+						(size 0.68 0.68)
+					)
+				)
+			)
+			(text "OUT"
+				(at 4.9216 0 0)
+				(effects
+					(font
+						(size 0.68 0.68)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -10.16 90)
+				(length 3.81)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -10.16 0 0)
+				(length 3.81)
+				(name "IN"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -10.16 90)
+				(length 3.81)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -10.16 90)
+				(length 3.81)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 0 180)
+				(length 3.81)
+				(name "OUT"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -10.16 90)
+				(length 3.81)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.78 0.78)
 						)
 					)
 				)

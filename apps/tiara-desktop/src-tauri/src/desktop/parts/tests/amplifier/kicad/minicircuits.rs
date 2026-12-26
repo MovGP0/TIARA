@@ -2,7 +2,7 @@ use tiara_parts::Component;
 
 #[test]
 fn kicad_minicircuits_rf_ports_and_control_lines_keep_package_wiring() -> Result<(), String> {
-    super::check_libraries([("RF", 13), ("RF_Filter", 25), ("RF_Switch", 7)], check)
+    super::check_libraries([("RF", 13), ("RF_Filter", 69), ("RF_Switch", 7)], check)
 }
 
 // Based on the Mini-Circuits pin tables. TCP-2-10X uses an external
@@ -31,8 +31,8 @@ pub(super) fn connected_pads(name: &str) -> &'static [&'static [&'static str]] {
         "MSW2-50" | "MSWA2-50" => &[&["4", "6", "7", "9", "10", "12", "13"]],
         "BFCN-1560" | "BFCN-1690" | "BFCN-2555" | "BFCN-2900" => &[&["2", "4", "5", "6"]],
         "BFCN-5100" => &[&["2", "3", "4", "6", "7", "8"]],
-        "BFCN-1900" | "HFCN-1322" | "HFCN-9700" | "LFCN-113" | "LFCN-123" | "LFCN-1282"
-        | "LFCN-8400" | "LFCN-8440" | "LFCN-9170" => &[&["2", "4"]],
+        "BFCN-152W-75" => &[],
+        n if chip_filter(n) => &[&["2", "4"]],
         _ => &[],
     }
 }
@@ -127,15 +127,37 @@ fn check(component: &Component, name: &str, style: u16) {
             check_pin("2", "NC", "no_connect");
             passive("13", "GND");
         }
-        _ => check_chip_filter(component, name, passive),
+        _ => check_filter(component, name, passive),
     }
 }
 
-fn check_chip_filter(component: &Component, name: &str, passive: impl Fn(&str, &str)) {
-    if !["BFCN-", "HFCN-", "LFCN-"]
+fn chip_filter(name: &str) -> bool {
+    ["BFCN-", "HFCN-", "LFCN-"]
         .iter()
         .any(|prefix| name.starts_with(prefix))
-    {
+}
+
+fn check_filter(component: &Component, name: &str, passive: impl Fn(&str, &str)) {
+    if matches!(name, "STA0232A" | "STA1090EC") {
+        assert!(component.field("Footprint").is_empty());
+        assert!(component.field("Description").contains("verify"));
+    }
+    match name {
+        "TA0232A" | "STA0232A" => {
+            passive("1", "IN1");
+            passive("2", "IN2");
+            passive("5", "OUT1");
+            passive("6", "OUT2");
+            passive("3", "GND");
+        }
+        "TA0970B" | "STA1090EC" | "B3715" => {
+            passive("2", "IN");
+            passive("5", "OUT");
+            passive("1", "GND");
+        }
+        _ => (),
+    }
+    if !chip_filter(name) {
         return;
     }
     passive("1", "RF_IN");

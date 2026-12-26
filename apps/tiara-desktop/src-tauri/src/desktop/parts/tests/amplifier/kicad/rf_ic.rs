@@ -2,7 +2,7 @@ use tiara_parts::Component;
 
 #[test]
 fn kicad_rf_ic_ports_and_bias_connections_survive_style_changes() -> Result<(), String> {
-    super::check_libraries([("RF", 39), ("RF_Amplifier", 28), ("RF_Switch", 31)], check)
+    super::check_libraries([("RF", 41), ("RF_Amplifier", 28), ("RF_Switch", 31)], check)
 }
 
 // Groups follow the manufacturer reference circuits. The GaN devices and
@@ -54,6 +54,8 @@ pub(super) fn connected_pads(name: &str) -> &'static [&'static [&'static str]] {
         "SGL0622Z" => &[&["2", "9"]],
         "SKY65404" => &[&["2", "5"]],
         n if n.starts_with("BGA28") => &[&["2", "5"]],
+        "TA0232A" | "STA0232A" => &[&["3", "4", "7", "8"]],
+        "TA0970B" | "STA1090EC" | "B3715" => &[&["1", "3", "4", "6"]],
         _ => super::minicircuits::connected_pads(name),
     }
 }
@@ -263,6 +265,7 @@ fn check_front_end(component: &Component, name: &str, style: u16, pin: impl Fn(&
                 assert!(component.field("Description").contains("DC to 750 MHz"));
             }
         }
+        "MC12080" | "MC12093D" => check_prescaler(component, name, style, pin),
         _ => check_switch(name, pin),
     }
     check_route(component, name, style);
@@ -307,4 +310,49 @@ fn check_route(component: &Component, name: &str, style: u16) {
         expected,
         "{name} style {style}"
     );
+}
+
+// Each open switch doubles the minimum ratio, regardless of switch order.
+// SB is a separate active-low control on the MC12093D.
+fn check_prescaler(component: &Component, name: &str, style: u16, pin: impl Fn(&str, &str, &str)) {
+    use tiara_parts::drawing::Geometry;
+    pin("1", "IN+", "input");
+    pin("8", "IN-", "input");
+    pin("4", "OUT", "output");
+    let (minimum, switches) = if name == "MC12080" {
+        pin("3", "SW1", "input");
+        pin("6", "SW2", "input");
+        pin("7", "SW3", "input");
+        (10, 3)
+    } else {
+        pin("6", "SW1", "input");
+        pin("3", "SW2", "input");
+        assert!(component.pins.iter().any(|p| p.style == style
+            && p.number == "7"
+            && p.shape == "inverted"
+            && p.electrical == "input"));
+        (2, 2)
+    };
+    if style == 2 {
+        let find = |text: &str| {
+            component
+                .artwork
+                .graphics
+                .iter()
+                .find_map(|g| match &g.geometry {
+                    Geometry::Text { label } if g.style == style && label.value == text => {
+                        Some(label.at)
+                    }
+                    _ => None,
+                })
+                .unwrap_or_else(|| panic!("{name} missing {text}"))
+        };
+        let heading = find("OPEN");
+        for open in 0..=switches {
+            let code = find(&open.to_string());
+            let value = find(&format!("÷{}", minimum << open));
+            assert_eq!(heading[0], code[0]);
+            assert!(code[0] < value[0] && code[1] == value[1], "{name} {open}");
+        }
+    }
 }

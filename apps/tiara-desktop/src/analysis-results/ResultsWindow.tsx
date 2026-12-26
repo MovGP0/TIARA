@@ -1,7 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import * as bridge from "../bridge";
 import { MenuBar } from "../MenuBar";
-import { setTheme, useTheme, type Theme } from "../workbenchTheme";
+import { setTheme, useBlackCanvas, useTheme, type Theme } from "../workbenchTheme";
 import type { Menu } from "../MenuBar";
 import type { AnalysisRun, AnalysisStatus, DiagramView, ResultPageAction, ResultPageInfo } from "../analysis";
 import { FourierSeriesDialog } from "../fourier-series/FourierSeriesDialog";
@@ -472,6 +472,7 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, session, hel
   function zoomIn() { stopDrawing(); setPendingText(undefined); setTool("zoom"); }
   const unavailable = !run?.id || !traces.length || pageBusy || hasComparisons || !!drawing;
   const limit = run && evaluationLimit(run);
+  const plotBackground = useBlackCanvas("results");
   const menus: Menu[] = [
     { id: "results-file", label: "File", accelerator: 0, items: [
       { label: "Open...", shortcut: "Ctrl+O", disabled: pageBusy, run: openArchive },
@@ -504,6 +505,7 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, session, hel
         if (phasor) { session.updatePhasor({ ...phasorPresentation, showAxes: !axes }); }
         else { void changeView({ showAxes: !axes }); }
       } },
+      { label: "Black results background", checked: plotBackground.black, run: plotBackground.toggle },
       { label: "Display grid", checked: grid, disabled: pageBusy || !plot, run: () => void changeView({ showGrid: !grid }) },
       { label: "Round X axis scale", checked: state?.adjust[0] ?? false, disabled: pageBusy || !plot,
         run: () => state && void changeView({ adjust: [!state.adjust[0], state.adjust[1]] }) },

@@ -338,6 +338,25 @@ kbd { font-family: inherit; color: var(--muted); font-size: 11px; white-space: n
 /* High contrast overrides low-contrast stored pen colors on screen only.
    The original colors stay in the document and return in either regular theme. */
 @media screen {
+  .workbench[data-black-sheet] .canvas-area,
+  .workbench[data-black-results] .results-window-content:has([data-result-canvas]) {
+    --sheet: #000;
+    --panel: #121419;
+    --raised: #232831;
+    --grid: #555;
+    --line: #585e6a;
+    --text: #fff;
+    --muted: #bec7d6;
+    --symbol: #f4f6ff;
+    --wire: #46ffdf;
+    --warning: #ffba67;
+    --accent: #b6b3ff;
+    --accent-bright: #cbc9ff;
+    color: var(--text);
+    color-scheme: dark;
+  }
+  .workbench[data-black-sheet] .schematic [data-library-background] { fill: #39352c; }
+  .workbench[data-black-results] .results-window-content:has([data-result-canvas]),
   .workbench[data-theme="contrast"] {
     .color-0 { color: #ff9eff !important; } .color-1 { color: #46ffdf !important; }
     .color-2 { color: #ffef85 !important; } .color-3 { color: #ffad68 !important; }

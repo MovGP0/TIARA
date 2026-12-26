@@ -136,7 +136,7 @@ import { canStartInteractive, canStopInteractive, interactiveModeState } from ".
 import type { InteractiveOperation, InteractiveStatus } from "./interactive/types";
 import { boundPanelSize, packageNumbersPreference, panelSizes, readTolerancePreference, readWorkbenchLayout, saveTolerancePreference, saveWorkbenchLayout } from "./workbenchLayout";
 import type { PanelSide, WorkbenchLayout } from "./workbenchLayout";
-import { setTheme, useTheme } from "./workbenchTheme";
+import { setTheme, useBlackCanvas, useTheme } from "./workbenchTheme";
 
 interface DocumentView
 {
@@ -246,6 +246,8 @@ export function Workbench()
   const handledWorkspaceRefresh = useRef(0);
   const [error, setError] = useState("");
   const theme = useTheme();
+  const sheetBackground = useBlackCanvas("schematic");
+  const plotBackground = useBlackCanvas("results");
   const [layout, setLayout] = useState(readWorkbenchLayout);
   const { library, properties, showToolbar, sizes: { left: leftWidth, right: rightWidth, bottom: bottomHeight } } = layout;
   // A new run can reveal the results panel without changing its saved visibility.
@@ -2215,6 +2217,8 @@ export function Workbench()
       { label: library ? "Hide component library" : "Show component library", run: () => changeLayout({ library: !library }) },
       { label: properties ? "Hide properties" : "Show properties", run: () => changeLayout({ properties: !properties }) },
       { label: results ? "Hide results" : "Show results", run: () => changeResultsVisibility(!results) },
+      { id: "sheet-black", label: "Black schematic background", checked: sheetBackground.black, run: sheetBackground.toggle },
+      { id: "plot-black", label: "Black results background", checked: plotBackground.black, run: plotBackground.toggle },
       { id: "theme-light", label: "Use light theme", checked: theme === "light", run: () => setTheme("light") },
       { id: "theme-dark", label: "Use dark theme", checked: theme === "dark", run: () => setTheme("dark") },
       { id: "theme-contrast", label: "Use high contrast theme", checked: theme === "contrast", run: () => setTheme("contrast") },
@@ -2322,7 +2326,8 @@ export function Workbench()
   });
   return <InstrumentProvider port={bridge.instrumentPort} owner={document.interactiveOwner}>
     <DeviceProvider sheet={document}>
-    <div className="workbench" data-theme={theme}>
+    <div className="workbench" data-theme={theme} data-black-sheet={sheetBackground.black || undefined}
+      data-black-results={plotBackground.black || undefined}>
     <header className="title-bar">
       <img className="brand" src={wordmark} alt="TIARA" />
       <MenuBar menus={menus} />

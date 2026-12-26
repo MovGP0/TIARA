@@ -2895,3 +2895,45 @@ test("curve drawing switches pages without carrying a draft and zooms a linked l
   await expect(line).toBeVisible();
   await expect(canvas.locator("[data-result-figure]")).toHaveCount(3);
 });
+
+test("black results background changes only screen ink and leaves print and picture export intact", async ({page},info) =>
+{
+  const dialog = await open(page, "diagrams");
+  await dialog.getByRole("combobox", { name: "Theme", exact: true }).selectOption("light");
+  const content = dialog.locator(".results-window-content");
+  const plot = dialog.locator("[data-result-curve] .curve-line").first();
+  const chrome = dialog.locator(".results-window-toolbar");
+  const paper = await exportResults(page, dialog, "Picture...");
+  const stroke = () => plot.evaluate(line => getComputedStyle(line).stroke);
+  const original = await stroke();
+  const samples = await plot.getAttribute("points");
+  const controls = await chrome.evaluate(node => getComputedStyle(node).backgroundColor);
+  await page.emulateMedia({media:"print"});
+  const printed = await stroke();
+  await page.emulateMedia({media:"screen"});
+  const toggle = async () =>
+  {
+    await dialog.getByRole("menubar").getByRole("menuitem", { name: "View", exact: true }).click();
+    await dialog.getByRole("menuitemcheckbox", { name: "Black results background", exact: true }).click();
+  };
+  await toggle();
+  await expect(content).toHaveCSS("background-color","rgb(0, 0, 0)");
+  await expect(page.locator(".canvas-area")).toHaveCSS("background-color","rgb(247, 248, 252)");
+  await expect(chrome).toHaveCSS("background-color",controls);
+  await expect(plot).toHaveAttribute("points",samples!);
+  expect(await stroke()).not.toBe(original);
+  await expect(dialog.getByRole("combobox", { name: "Theme", exact: true })).toHaveValue("light");
+  const second = await exportResults(page,dialog,"Picture...");
+  expect(second.svg).toEqual(paper.svg);
+  await dialog.screenshot({path: info.outputPath("black-results.png")});
+  await page.emulateMedia({media:"print"});
+  expect(await stroke()).toBe(printed);
+  await expect(content).toHaveCSS("background-color","rgb(255, 255, 255)");
+  await page.emulateMedia({media:"screen"});
+  await page.reload();
+  await page.getByRole("button", { name: "Open Analysis results", exact: true }).click();
+  await expect(content).toHaveCSS("background-color","rgb(0, 0, 0)");
+  await toggle();
+  await expect(content).toHaveCSS("background-color","rgb(247, 248, 252)");
+  expect(await stroke()).toBe(original);
+});

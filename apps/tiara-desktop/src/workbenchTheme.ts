@@ -1,54 +1,67 @@
 import { useSyncExternalStore } from "react";
 
-const storageKey = "tiara.workbench-theme.v1";
 export type Theme = "dark" | "light" | "contrast";
 
-function parse(value: string | null): Theme
+// Each canvas can opt into a black background without changing the controls.
+// Same-window views remain synchronized even with WebView storage disabled.
+function preference<T extends string>(key: string, parse: (value: string | null) => T)
 {
-  return value === "light" || value === "contrast" ? value : "dark";
-}
-
-function initialTheme(): Theme
-{
-  try { return parse(window.localStorage.getItem(storageKey)); }
-  catch { return "dark"; }
-}
-
-// Keep same-window dialogs in sync even when WebView storage is unavailable.
-let current = initialTheme();
-const listeners = new Set<() => void>();
-
-function publish(theme: Theme)
-{
-  if (current === theme) { return; }
-  current = theme;
-  for (const listener of listeners) { listener(); }
-}
-
-function onStorage(event: StorageEvent)
-{
-  if (event.key === storageKey || event.key === null) { publish(initialTheme()); }
-}
-
-function subscribe(notify: () => void)
-{
-  if (!listeners.size) { window.addEventListener("storage", onStorage); }
-  listeners.add(notify);
-  return () =>
+  function read()
   {
-    listeners.delete(notify);
-    if (!listeners.size) { window.removeEventListener("storage", onStorage); }
-  };
+    try { return parse(window.localStorage.getItem(key)); }
+    catch { return parse(null); }
+  }
+
+  let current = read();
+  const listeners = new Set<() => void>();
+  function publish(value: T)
+  {
+    if (current === value) { return; }
+    current = value;
+    for (const listener of listeners) { listener(); }
+  }
+  function onStorage(event: StorageEvent)
+  {
+    if (event.key === key || event.key === null) { publish(read()); }
+  }
+  function subscribe(notify: () => void)
+  {
+    if (!listeners.size) { window.addEventListener("storage", onStorage); }
+    listeners.add(notify);
+    return () =>
+    {
+      listeners.delete(notify);
+      if (!listeners.size) { window.removeEventListener("storage", onStorage); }
+    };
+  }
+  function set(value: T)
+  {
+    try { window.localStorage.setItem(key, value); }
+    catch { /* The active session still uses this selection. */ }
+    publish(value);
+  }
+  return { subscribe, snapshot: () => current, set };
 }
+
+const theme = preference<Theme>("tiara.workbench-theme.v1", value =>
+  value === "light" || value === "contrast" ? value : "dark");
+
+export const setTheme = theme.set;
 
 export function useTheme()
 {
-  return useSyncExternalStore(subscribe, () => current);
+  return useSyncExternalStore(theme.subscribe, theme.snapshot);
 }
 
-export function setTheme(theme: Theme)
+const background = (value: string | null) => value === "black" ? "black" : "theme";
+const canvases = {
+  schematic: preference("tiara.schematic-background.v1", background),
+  results: preference("tiara.results-background.v1", background),
+};
+
+export function useBlackCanvas(name: keyof typeof canvases)
 {
-  try { window.localStorage.setItem(storageKey, theme); }
-  catch { /* The active session still uses this selection. */ }
-  publish(theme);
+  const store = canvases[name];
+  const black = useSyncExternalStore(store.subscribe, store.snapshot) === "black";
+  return { black, toggle: () => store.set(black ? "theme" : "black") };
 }

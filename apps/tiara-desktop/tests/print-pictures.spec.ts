@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
-import { emptySnapshot, type SheetPicture, type Snapshot } from "../src/types";
+import { emptySnapshot, type Part, type SheetPicture, type Snapshot } from "../src/types";
+import { draftSymbols } from "../src/draftSymbols";
 import { mockTauri } from "./fixtures/tauri";
 
 type Mode = "success" | "delayed" | "rejected" | "corrupt";
@@ -10,12 +11,12 @@ const owner = "picture-print:[]";
 const picture: SheetPicture = { id: 7, x: 10.625, y: 4.5, width: 6.25, height: 3.5,
   inset: .25, borderWidth: .125, border: "#123456", background: "#ffffff", media: "gif" };
 
-async function open(page: Page, mode: Mode)
+async function open(page: Page, mode: Mode, sheet?: Partial<Snapshot>)
 {
   const snapshot: Snapshot = { ...emptySnapshot, documentId: "picture-print", interactiveOwner: owner, name: "Picture print",
     parts: [{ id: 1, kind: "R", value: "1k", label: "R1", at: { x: 4, y: 12 }, rotation: "None", mirrored: false, hidden: false, locked: false, pins: [] }],
     wires: [{ id: 2, kind: "Wire", from: { x: 2, y: 2 }, to: { x: 20, y: 2 } }],
-    pictures: mode === "success" ? [{ ...picture, id: 9, x: 10 }, picture] : [picture] } as Snapshot;
+    pictures: mode === "success" ? [{ ...picture, id: 9, x: 10 }, picture] : [picture], ...sheet } as Snapshot;
   await mockTauri(page, ({ snapshot, mode }) =>
   {
     const gif = "R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
@@ -162,3 +163,38 @@ for (const [mode, reason] of [["rejected", /encoding is unavailable/], ["corrupt
     await expect(dialog).toHaveCount(0);
   });
 }
+
+test("black schematic background keeps light controls, visible ink and white print paper", async ({ page }, info) =>
+{
+  const part = (id: number, kind: string, label: string, value: string, x: number, y: number, rotation: Part["rotation"] = "None"): Part =>
+    ({ id, kind, label, value, at: { x, y }, rotation, hidden: false, locked: false, mirrored: false,
+      pins: draftSymbols[kind].pins.map(({ name, x, y }) => ({ name, offset: { x, y } })) });
+  await open(page, "success", {
+    name: "Voltage divider", pictures: [],
+    parts: [part(1, "V", "V1", "10", 11, 20), part(2, "R", "R1", "1k", 24, 9),
+      part(3, "R", "R2", "1k", 36, 20, "Quarter"), part(4, "GND", "GND1", "", 36, 31),
+      part(5, "Voltmeter", "VM1", "", 52, 20)],
+    wires: [[11,17,11,9], [11,9,21,9], [27,9,36,9], [36,9,36,17], [36,23,36,31],
+      [36,31,11,31], [11,31,11,23], [36,9,46,9], [46,9,46,19], [46,19,49,19],
+      [36,31,46,31], [46,31,46,21], [46,21,49,21]].map(([x,y,u,v], index) =>
+        ({ id: index + 6, kind: "Wire", from: { x, y }, to: { x: u, y: v } })),
+  });
+  const select = async (command: string) =>
+  {
+    await page.getByRole("menuitem", {name:"View",exact:true}).click();
+    await page.locator('[data-command-id="' + command + '"]').click();
+  };
+  await select("theme-light");
+  await select("sheet-black");
+  const canvas = page.locator(".canvas-area");
+  await expect(canvas).toHaveCSS("background-color","rgb(0, 0, 0)");
+  await expect(canvas.locator(".wire").first()).toHaveCSS("stroke", "rgb(70, 255, 223)");
+  await expect(canvas.locator(".part").first()).toHaveCSS("stroke", "rgb(244, 246, 255)");
+  await expect(page.locator(".workbench")).toHaveAttribute("data-theme","light");
+  await page.reload();
+  await expect(canvas).toHaveCSS("background-color","rgb(0, 0, 0)");
+  await page.screenshot({path: info.outputPath("black-sheet.png")});
+  const preview = await file(page,"mnPrintPreview");
+  await expect(preview.locator(".print-preview-paper svg")).toHaveCSS("background-color","rgb(255, 255, 255)");
+  await expect(preview.locator("[data-print-sheet] [data-print-item] > line").first()).toHaveCSS("stroke","rgb(0, 0, 0)");
+});

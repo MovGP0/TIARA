@@ -2,7 +2,7 @@ use tiara_parts::Component;
 
 #[test]
 fn kicad_rf_ic_ports_and_bias_connections_survive_style_changes() -> Result<(), String> {
-    super::check_libraries([("RF", 21), ("RF_Amplifier", 9), ("RF_Switch", 16)], check)
+    super::check_libraries([("RF", 28), ("RF_Amplifier", 14), ("RF_Switch", 31)], check)
 }
 
 // Groups follow the manufacturer reference circuits. The GaN devices and
@@ -35,6 +35,24 @@ pub(super) fn connected_pads(name: &str) -> &'static [&'static [&'static str]] {
             &["4", "6", "7", "8", "13", "14", "15", "16"],
             &["10", "11", "17"],
         ],
+        "0900PC15J0013" => &[&["5", "6", "8", "9", "10"]],
+        "DC4759J5020AHF-1" | "DC4759J5020AHF-2" => &[&["3", "4"]],
+        "MAAVSS0004" => &[&["2", "3", "4", "5", "6", "7", "9", "10", "11", "12", "13"]],
+        "PD4859J5050S2HF" => &[&["1", "3", "5"]],
+        "SE5004L" => &[&["2", "4", "11", "12", "14", "15", "16", "17", "21"]],
+        "MASWSS0178" => &[&["4", "6", "7", "9"]],
+        "SKY13380-350LF" => &[&["1", "5", "7", "9", "10", "12", "14", "17"]],
+        "SKY13575-639LF" => &[&["1", "3", "4", "6", "11", "13", "15"]],
+        "CMX901" => &[
+            &[
+                "2", "4", "6", "7", "9", "10", "11", "12", "13", "15", "21", "22", "23", "25",
+                "27", "29",
+            ],
+            &["3", "5"],
+            &["16", "17", "18", "19", "20"],
+        ],
+        "SGL0622Z" => &[&["2", "9"]],
+        "SKY65404" => &[&["2", "5"]],
         _ => super::minicircuits::connected_pads(name),
     }
 }
@@ -131,7 +149,7 @@ fn check(component: &Component, name: &str, style: u16) {
                 pin(n, "NC", "passive");
             }
         }
-        _ => check_switch(name, pin),
+        _ => check_front_end(component, name, style, pin),
     }
 }
 
@@ -158,4 +176,118 @@ fn check_switch(name: &str, pin: impl Fn(&str, &str, &str)) {
         }
         _ => (),
     }
+}
+
+fn check_front_end(component: &Component, name: &str, style: u16, pin: impl Fn(&str, &str, &str)) {
+    let passive = |n: &str, label: &str| pin(n, label, "passive");
+    match name {
+        "0900PC15J0013" => {
+            passive("3", "TRX");
+            passive("7", "ANT");
+        }
+        "DC4759J5020AHF-1" => {
+            passive("6", "IN");
+            passive("5", "CPL");
+            passive("2", "ISO");
+            passive("1", "DIR");
+        }
+        "DC4759J5020AHF-2" => {
+            passive("1", "IN");
+            passive("2", "CPL");
+            passive("5", "ISO");
+            passive("6", "DIR");
+        }
+        "PD4859J5050S2HF" => {
+            passive("2", "IN");
+            passive("4", "OUT1");
+            passive("6", "OUT2");
+        }
+        "MAADSS0008" => pin("5", "V2", "input"),
+        "MAAVSS0004" => {
+            pin("1", "VC", "input");
+            passive("14", "RF1");
+        }
+        "SE5004L" => {
+            pin("1", "NU", "no_connect");
+            pin("2", "GND", "power_in");
+            pin("10", "DET", "output");
+        }
+        "CMX901" => {
+            pin("16", "RFOUT", "output");
+            passive("20", "RFOUT");
+            pin("24", "VGS3", "input");
+        }
+        "MMZ09332BT1" => {
+            pin("8", "VCC2/RFOUT", "output");
+            for n in ["7", "9"] {
+                passive(n, "VCC2/RFOUT");
+            }
+        }
+        "QPL9547" => {
+            pin("6", "SHDN", "input");
+            pin("9", "GND", "power_in");
+            for n in ["3", "4", "5", "8"] {
+                passive(n, "NC");
+            }
+        }
+        "SGL0622Z" => {
+            pin("1", "RFOUT/VD", "output");
+            for n in ["3", "5", "6", "7", "8"] {
+                pin(n, "NC", "no_connect");
+            }
+        }
+        "SKY65404" => pin("1", "V_ENABLE", "input"),
+        "SKY13380-350LF" => {
+            pin("16", "NC", "no_connect");
+            passive("17", "GND");
+            passive("11", "ANT");
+        }
+        "SKY13575-639LF" => {
+            passive("15", "GND");
+            passive("2", "RFC");
+        }
+        _ => check_switch(name, pin),
+    }
+    check_route(component, name, style);
+}
+
+// The bits follow controls from top to bottom. Sorting the annotations
+// by height catches inherited symbols that select the opposite RF throw.
+fn check_route(component: &Component, name: &str, style: u16) {
+    use tiara_parts::drawing::Geometry;
+    let expected: &[&str] = match name {
+        "MASWSS0143" | "MASWSS0179" => {
+            assert_eq!(component.field("Footprint"), "Package_TO_SOT_SMD:SOT-23-6");
+            &["10", "01"]
+        }
+        "MASWSS0176" => {
+            assert_eq!(component.field("Footprint"), "Package_TO_SOT_SMD:SOT-23-6");
+            &["01", "10"]
+        }
+        "MASW-007221" | "MASWSS0192" | "MASWSS0178" | "AS179-92LF" => &["10", "01"],
+        "MASWSS0115" | "MASWSS0136" | "MASWSS0151" | "MASWSS0166" | "SKY13351-378LF" => {
+            &["01", "10"]
+        }
+        "BGS12WN6E6327" => &["1", "0"],
+        "SKY13380-350LF" | "SKY13575-639LF" => &["00", "01", "10", "11"],
+        _ => return,
+    };
+    let mut codes = component
+        .artwork
+        .graphics
+        .iter()
+        .filter(|g| g.style == style)
+        .filter_map(|g| match &g.geometry {
+            Geometry::Text { label } if expected.contains(&label.value.as_str()) => {
+                Some((label.at[1], label.value.as_str()))
+            }
+            _ => None,
+        })
+        .collect::<Vec<_>>();
+    codes.sort_unstable_by_key(|item| std::cmp::Reverse(item.0));
+    assert_eq!(
+        codes.into_iter().map(|(_, code)| code).collect::<Vec<_>>(),
+        expected,
+        "{name} style {style}"
+    );
 }

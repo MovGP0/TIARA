@@ -5426,29 +5426,33 @@
 		(embedded_fonts no)
 	)
 	(symbol "AS179-92LF"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -7.62 7.62 0)
+			(at 8.89 10.16 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "AS179-92LF"
-			(at 2.54 7.62 0)
+			(at 8.89 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Package_TO_SOT_SMD:SOT-363_SC-70-6"
@@ -5462,7 +5466,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.skyworksinc.com/uploads/documents/AS179_92LF_200176H.pdf"
+		(property "Datasheet" "https://www.skyworksinc.com/-/media/SkyWorks/Documents/Products/1-100/AS179-92LF_200176J.pdf"
 			(at 2.54 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5473,7 +5477,7 @@
 				)
 			)
 		)
-		(property "Description" "20 MHz to 4.0 GHz GaAs SPDT Switch, SC-70"
+		(property "Description" "20 MHz to 4 GHz GaAs SPDT switch, V1 high and V2 low selects J3, SC-70-6"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5484,7 +5488,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "rf spdt switch"
+		(property "ki_keywords" "Skyworks SPDT RF switch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5495,7 +5499,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT*363*"
+		(property "ki_fp_filters" "SOT?363_SC-70-6"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5507,162 +5511,9 @@
 			)
 		)
 		(symbol "AS179-92LF_1_1"
-			(polyline
-				(pts
-					(xy -3.175 -3.81) (xy -2.54 -3.81)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center -3.048 2.54)
-				(radius 0.2794)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy -2.794 2.54) (xy 2.921 5.207)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy -1.905 -3.81) (xy -1.27 -3.81)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy -0.635 -3.81) (xy 0 -3.81)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0 3.175) (xy 0 3.81)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0 1.905) (xy 0 2.54)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0 0.635) (xy 0 1.27)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0 -0.635) (xy 0 0)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0 -1.905) (xy 0 -1.27)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0 -3.175) (xy 0 -2.54)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 3.048 0)
-				(radius 0.2794)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 3.175 5.207)
-				(radius 0.2794)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
 			(rectangle
-				(start 7.62 -7.62)
-				(end -7.62 6.35)
+				(start -7.62 6.35)
+				(end 7.62 -7.62)
 				(stroke
 					(width 0.254)
 					(type default)
@@ -5671,20 +5522,147 @@
 					(type background)
 				)
 			)
+			(polyline
+				(pts
+					(xy -4.26 2.54)
+					(xy -2.51 2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center -2.27 2.54) (radius 0.24) (stroke (width 0.254) (type default)) (fill (type none)))
+			(circle (center 2.27 5.08) (radius 0.24) (stroke (width 0.254) (type default)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 2.51 5.08)
+					(xy 4.12 5.08)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 2.27 0) (radius 0.24) (stroke (width 0.254) (type default)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 2.51 0)
+					(xy 4.12 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.04 2.413)
+					(xy 2.04 0.127)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "10"
+				(at 0.76 5.28 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "01"
+				(at 0.76 -0.41 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "SPDT"
+				(at -0.64 -3.81 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "J3"
+				(at 6.5283 5.08 0)
+				(effects
+					(font
+						(size 0.71 0.71)
+					)
+				)
+			)
+			(text "GND"
+				(at 2.54 -6.54 0)
+				(effects
+					(font
+						(size 0.73 0.73)
+					)
+				)
+			)
+			(text "J2"
+				(at 6.5283 0 0)
+				(effects
+					(font
+						(size 0.71 0.71)
+					)
+				)
+			)
+			(text "V1"
+				(at -6.5283 -2.54 0)
+				(effects
+					(font
+						(size 0.71 0.71)
+					)
+				)
+			)
+			(text "J1"
+				(at -6.5283 2.54 0)
+				(effects
+					(font
+						(size 0.71 0.71)
+					)
+				)
+			)
+			(text "V2"
+				(at -6.5283 -5.08 0)
+				(effects
+					(font
+						(size 0.71 0.71)
+					)
+				)
+			)
 			(pin passive line
 				(at 10.16 5.08 180)
 				(length 2.54)
 				(name "J3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -5695,14 +5673,14 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -5713,14 +5691,14 @@
 				(name "J2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -5731,14 +5709,14 @@
 				(name "V1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -5749,14 +5727,14 @@
 				(name "J1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -5767,14 +5745,392 @@
 				(name "V2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+		)
+		(symbol "AS179-92LF_1_2"
+			(rectangle
+				(start -7.62 6.35)
+				(end 7.62 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -4.26 2.54)
+					(xy -2.51 2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center -2.27 2.54) (radius 0.24) (stroke (width 0.254) (type default)) (fill (type none)))
+			(circle (center 2.27 5.08) (radius 0.24) (stroke (width 0.254) (type default)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 2.51 5.08)
+					(xy 4.12 5.08)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 2.27 0) (radius 0.24) (stroke (width 0.254) (type default)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 2.51 0)
+					(xy 4.12 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.04 2.413)
+					(xy 2.04 0.127)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "10"
+				(at 0.76 5.28 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "01"
+				(at 0.76 -0.41 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.92 -5.04)
+					(xy -2.92 -2.58)
+					(xy 1.64 -2.58)
+					(xy 1.64 -5.04)
+					(xy -2.92 -5.04)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.54 -3.81)
+					(xy -0.91 -3.81)
+					(xy -0.18 -3.09)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.91 -3.81)
+					(xy -0.18 -4.53)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.91 -3.13)
+					(xy -0.91 -4.49)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.64 -2.58)
+					(xy -0.64 -1.95)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.64 -1.49)
+					(xy -0.64 -0.86)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.64 -0.4)
+					(xy -0.64 0.23)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.64 0.69)
+					(xy -0.64 1.32)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -4.96 -2.54)
+					(xy -4.73 -2.54)
+					(xy -4.73 -3.27)
+					(xy -2.92 -3.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -4.96 -5.08)
+					(xy -4.73 -5.08)
+					(xy -4.73 -4.35)
+					(xy -2.92 -4.35)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "J3"
+				(at 6.5283 5.08 0)
+				(effects
+					(font
+						(size 0.71 0.71)
+					)
+				)
+			)
+			(text "GND"
+				(at 2.54 -6.54 0)
+				(effects
+					(font
+						(size 0.73 0.73)
+					)
+				)
+			)
+			(text "J2"
+				(at 6.5283 0 0)
+				(effects
+					(font
+						(size 0.71 0.71)
+					)
+				)
+			)
+			(text "V1"
+				(at -6.5283 -2.54 0)
+				(effects
+					(font
+						(size 0.71 0.71)
+					)
+				)
+			)
+			(text "J1"
+				(at -6.5283 2.54 0)
+				(effects
+					(font
+						(size 0.71 0.71)
+					)
+				)
+			)
+			(text "V2"
+				(at -6.5283 -5.08 0)
+				(effects
+					(font
+						(size 0.71 0.71)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 5.08 180)
+				(length 2.54)
+				(name "J3"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 2.54 -10.16 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 0 180)
+				(length 2.54)
+				(name "J2"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 -2.54 0)
+				(length 2.54)
+				(name "V1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -10.16 2.54 0)
+				(length 2.54)
+				(name "J1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 -5.08 0)
+				(length 2.54)
+				(name "V2"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -5783,13 +6139,15 @@
 		(embedded_fonts no)
 	)
 	(symbol "BGS12WN6E6327"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -10.16 11.43 0)
+			(at 11.43 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5800,7 +6158,7 @@
 			)
 		)
 		(property "Value" "BGS12WN6E6327"
-			(at 1.27 11.43 0)
+			(at 11.43 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5832,7 +6190,7 @@
 				)
 			)
 		)
-		(property "Description" "SPDT DC-9GHz switch, 45dB isolation at 960MHz, PG-TSNP-6-10"
+		(property "Description" "50 MHz to 9 GHz reflective SPDT switch, CTRL low selects RF1, PG-TSNP-6-10"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5843,7 +6201,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "RF Mux SPDT switch CMOS"
+		(property "ki_keywords" "Infineon BGS12WN6 RF CMOS SPDT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5854,7 +6212,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*PG?TSNP*0.7x1.1mm*P0.4mm*"
+		(property "ki_fp_filters" "Infineon_PG?TSNP-6-10_0.7x1.1mm_0.7x1.1mm_P0.4mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5865,7 +6223,7 @@
 				)
 			)
 		)
-		(symbol "BGS12WN6E6327_0_0"
+		(symbol "BGS12WN6E6327_1_1"
 			(rectangle
 				(start -10.16 10.16)
 				(end 10.16 -10.16)
@@ -5879,10 +6237,40 @@
 			)
 			(polyline
 				(pts
-					(xy -4.318 -1.524) (xy -4.318 -3.556) (xy -2.54 -2.54) (xy -4.318 -1.524)
+					(xy -4.26 2.54)
+					(xy -2.51 2.54)
 				)
 				(stroke
-					(width 0)
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center -2.27 2.54) (radius 0.24) (stroke (width 0.254) (type default)) (fill (type none)))
+			(circle (center 2.27 5.08) (radius 0.24) (stroke (width 0.254) (type default)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 2.51 5.08)
+					(xy 4.12 5.08)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 2.27 0) (radius 0.24) (stroke (width 0.254) (type default)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 2.51 0)
+					(xy 4.12 0)
+				)
+				(stroke
+					(width 0.254)
 					(type default)
 				)
 				(fill
@@ -5891,256 +6279,103 @@
 			)
 			(polyline
 				(pts
-					(xy -4.318 -2.54) (xy -4.826 -2.54)
+					(xy -2.04 2.413)
+					(xy 2.04 0.127)
 				)
 				(stroke
-					(width 0)
+					(width 0.254)
 					(type default)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(circle
-				(center -3.81 2.54)
-				(radius 0.254)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type outline)
+			(text "1"
+				(at 0.76 5.28 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
 				)
 			)
-			(polyline
-				(pts
-					(xy -3.81 2.54) (xy -5.588 2.54)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
+			(text "0"
+				(at 0.76 -0.41 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
 				)
 			)
-			(polyline
-				(pts
-					(xy -2.794 0) (xy -3.81 0) (xy -3.81 5.08) (xy -2.794 5.08)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
+			(text "SPDT"
+				(at -0.64 -2.54 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
 				)
 			)
-			(circle
-				(center -2.286 -2.54)
-				(radius 0.254)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
+			(text "RF2"
+				(at 8.7374 5.08 0)
+				(effects
+					(font
+						(size 0.71 0.71)
+					)
 				)
 			)
-			(polyline
-				(pts
-					(xy -1.27 5.08) (xy -1.27 4.318)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
+			(text "GND"
+				(at 0 -9.08 0)
+				(effects
+					(font
+						(size 0.73 0.73)
+					)
 				)
 			)
-			(polyline
-				(pts
-					(xy -1.27 3.81) (xy -1.27 3.048)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
+			(text "RF1"
+				(at 8.7374 0 0)
+				(effects
+					(font
+						(size 0.71 0.71)
+					)
 				)
 			)
-			(polyline
-				(pts
-					(xy -1.27 2.54) (xy -1.27 1.778)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
+			(text "VDD"
+				(at 0 9.08 0)
+				(effects
+					(font
+						(size 0.73 0.73)
+					)
 				)
 			)
-			(polyline
-				(pts
-					(xy -1.27 1.27) (xy -1.27 0.508)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
+			(text "RFIN"
+				(at -8.4066 2.54 0)
+				(effects
+					(font
+						(size 0.71 0.71)
+					)
 				)
 			)
-			(polyline
-				(pts
-					(xy -1.27 -1.27) (xy -1.27 -0.508)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
+			(text "CTRL"
+				(at -8.4066 -2.54 0)
+				(effects
+					(font
+						(size 0.71 0.71)
+					)
 				)
 			)
-			(polyline
-				(pts
-					(xy -1.27 -2.54) (xy -2.032 -2.54)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy -1.27 -2.54) (xy -1.27 -1.778)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.254 5.08) (xy 5.588 5.08)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.254 0) (xy 5.588 0)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-		)
-		(symbol "BGS12WN6E6327_0_1"
-			(circle
-				(center -2.54 5.08)
-				(radius 0.254)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center -2.54 0)
-				(radius 0.254)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy -2.286 5.08) (xy -0.254 5.842)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy -2.286 0) (xy 0.127 0.381)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 0 5.08)
-				(radius 0.254)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 0 0)
-				(radius 0.254)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-		)
-		(symbol "BGS12WN6E6327_1_1"
 			(pin passive line
 				(at 12.7 5.08 180)
 				(length 2.54)
 				(name "RF2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -6151,14 +6386,14 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -6169,14 +6404,14 @@
 				(name "RF1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -6187,14 +6422,14 @@
 				(name "VDD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -6205,14 +6440,14 @@
 				(name "RFIN"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -6223,14 +6458,362 @@
 				(name "CTRL"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+		)
+		(symbol "BGS12WN6E6327_1_2"
+			(rectangle
+				(start -10.16 10.16)
+				(end 10.16 -10.16)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -4.26 2.54)
+					(xy -2.51 2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center -2.27 2.54) (radius 0.24) (stroke (width 0.254) (type default)) (fill (type none)))
+			(circle (center 2.27 5.08) (radius 0.24) (stroke (width 0.254) (type default)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 2.51 5.08)
+					(xy 4.12 5.08)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 2.27 0) (radius 0.24) (stroke (width 0.254) (type default)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 2.51 0)
+					(xy 4.12 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.04 2.413)
+					(xy 2.04 0.127)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "1"
+				(at 0.76 5.28 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "0"
+				(at 0.76 -0.41 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.92 -3.77)
+					(xy -2.92 -1.31)
+					(xy 1.64 -1.31)
+					(xy 1.64 -3.77)
+					(xy -2.92 -3.77)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.54 -2.54)
+					(xy -0.91 -2.54)
+					(xy -0.18 -1.82)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.91 -2.54)
+					(xy -0.18 -3.26)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.91 -1.86)
+					(xy -0.91 -3.22)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.64 -1.31)
+					(xy -0.64 -0.68)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.64 -0.22)
+					(xy -0.64 0.41)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.64 0.87)
+					(xy -0.64 1.5)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.7 -2.54)
+					(xy -2.92 -2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "RF2"
+				(at 8.7374 5.08 0)
+				(effects
+					(font
+						(size 0.71 0.71)
+					)
+				)
+			)
+			(text "GND"
+				(at 0 -9.08 0)
+				(effects
+					(font
+						(size 0.73 0.73)
+					)
+				)
+			)
+			(text "RF1"
+				(at 8.7374 0 0)
+				(effects
+					(font
+						(size 0.71 0.71)
+					)
+				)
+			)
+			(text "VDD"
+				(at 0 9.08 0)
+				(effects
+					(font
+						(size 0.73 0.73)
+					)
+				)
+			)
+			(text "RFIN"
+				(at -8.4066 2.54 0)
+				(effects
+					(font
+						(size 0.71 0.71)
+					)
+				)
+			)
+			(text "CTRL"
+				(at -8.4066 -2.54 0)
+				(effects
+					(font
+						(size 0.71 0.71)
+					)
+				)
+			)
+			(pin passive line
+				(at 12.7 5.08 180)
+				(length 2.54)
+				(name "RF2"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -12.7 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 12.7 0 180)
+				(length 2.54)
+				(name "RF1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 12.7 270)
+				(length 2.54)
+				(name "VDD"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -12.7 2.54 0)
+				(length 2.54)
+				(name "RFIN"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 -2.54 0)
+				(length 2.54)
+				(name "CTRL"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -11008,25 +11591,33 @@
 		(embedded_fonts no)
 	)
 	(symbol "MASW-007221"
-		(extends "MASWSS0136")
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -7.62 7.62 0)
+			(at 8.89 10.16 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "MASW-007221"
-			(at 3.81 7.62 0)
+			(at 8.89 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Package_TO_SOT_SMD:SOT-363_SC-70-6"
@@ -11040,7 +11631,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://cdn.macom.com/datasheets/masw-007221.pdf"
+		(property "Datasheet" "https://cdn.macom.com/datasheets/MASW-007221.pdf"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11051,7 +11642,7 @@
 				)
 			)
 		)
-		(property "Description" "Macom GaAs RF SPDT switch, DC-3GHz, 0.56/12dB loss/isolation, SOT-363"
+		(property "Description" "DC to 3 GHz GaAs SPDT switch, VCTL1 high and VCTL2 low selects RF1, SOT-363"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11062,7 +11653,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "RF SWITCH SPDT"
+		(property "ki_keywords" "MACOM RF switch SPDT SC-70"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11073,7 +11664,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT*363*"
+		(property "ki_fp_filters" "SOT?363_SC-70-6"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11081,6 +11672,632 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "MASW-007221_1_1"
+			(rectangle
+				(start -7.62 6.35)
+				(end 7.62 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -4.26 2.54)
+					(xy -2.51 2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center -2.27 2.54) (radius 0.24) (stroke (width 0.254) (type default)) (fill (type none)))
+			(circle (center 2.27 5.08) (radius 0.24) (stroke (width 0.254) (type default)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 2.51 5.08)
+					(xy 4.12 5.08)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 2.27 0) (radius 0.24) (stroke (width 0.254) (type default)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 2.51 0)
+					(xy 4.12 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.04 2.413)
+					(xy 2.04 0.127)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "10"
+				(at 0.76 5.28 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "01"
+				(at 0.76 -0.41 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "SPDT"
+				(at -0.64 -3.81 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "RF1"
+				(at 6.1974 5.08 0)
+				(effects
+					(font
+						(size 0.71 0.71)
+					)
+				)
+			)
+			(text "GND"
+				(at 2.54 -6.54 0)
+				(effects
+					(font
+						(size 0.73 0.73)
+					)
+				)
+			)
+			(text "RF2"
+				(at 6.1974 0 0)
+				(effects
+					(font
+						(size 0.71 0.71)
+					)
+				)
+			)
+			(text "VCTL2"
+				(at -5.5357 -5.08 0)
+				(effects
+					(font
+						(size 0.71 0.71)
+					)
+				)
+			)
+			(text "RFC"
+				(at -6.1974 2.54 0)
+				(effects
+					(font
+						(size 0.71 0.71)
+					)
+				)
+			)
+			(text "VCTL1"
+				(at -5.5357 -2.54 0)
+				(effects
+					(font
+						(size 0.71 0.71)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 5.08 180)
+				(length 2.54)
+				(name "RF1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 2.54 -10.16 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 0 180)
+				(length 2.54)
+				(name "RF2"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 -5.08 0)
+				(length 2.54)
+				(name "VCTL2"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -10.16 2.54 0)
+				(length 2.54)
+				(name "RFC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 -2.54 0)
+				(length 2.54)
+				(name "VCTL1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+		)
+		(symbol "MASW-007221_1_2"
+			(rectangle
+				(start -7.62 6.35)
+				(end 7.62 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -4.26 2.54)
+					(xy -2.51 2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center -2.27 2.54) (radius 0.24) (stroke (width 0.254) (type default)) (fill (type none)))
+			(circle (center 2.27 5.08) (radius 0.24) (stroke (width 0.254) (type default)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 2.51 5.08)
+					(xy 4.12 5.08)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 2.27 0) (radius 0.24) (stroke (width 0.254) (type default)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 2.51 0)
+					(xy 4.12 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.04 2.413)
+					(xy 2.04 0.127)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "10"
+				(at 0.76 5.28 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "01"
+				(at 0.76 -0.41 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.92 -5.04)
+					(xy -2.92 -2.58)
+					(xy 1.64 -2.58)
+					(xy 1.64 -5.04)
+					(xy -2.92 -5.04)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.54 -3.81)
+					(xy -0.91 -3.81)
+					(xy -0.18 -3.09)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.91 -3.81)
+					(xy -0.18 -4.53)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.91 -3.13)
+					(xy -0.91 -4.49)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.64 -2.58)
+					(xy -0.64 -1.95)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.64 -1.49)
+					(xy -0.64 -0.86)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.64 -0.4)
+					(xy -0.64 0.23)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.64 0.69)
+					(xy -0.64 1.32)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -3.48 -2.54)
+					(xy -3.25 -2.54)
+					(xy -3.25 -3.27)
+					(xy -2.92 -3.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -3.48 -5.08)
+					(xy -3.25 -5.08)
+					(xy -3.25 -4.35)
+					(xy -2.92 -4.35)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "RF1"
+				(at 6.1974 5.08 0)
+				(effects
+					(font
+						(size 0.71 0.71)
+					)
+				)
+			)
+			(text "GND"
+				(at 2.54 -6.54 0)
+				(effects
+					(font
+						(size 0.73 0.73)
+					)
+				)
+			)
+			(text "RF2"
+				(at 6.1974 0 0)
+				(effects
+					(font
+						(size 0.71 0.71)
+					)
+				)
+			)
+			(text "VCTL2"
+				(at -5.5357 -5.08 0)
+				(effects
+					(font
+						(size 0.71 0.71)
+					)
+				)
+			)
+			(text "RFC"
+				(at -6.1974 2.54 0)
+				(effects
+					(font
+						(size 0.71 0.71)
+					)
+				)
+			)
+			(text "VCTL1"
+				(at -5.5357 -2.54 0)
+				(effects
+					(font
+						(size 0.71 0.71)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 5.08 180)
+				(length 2.54)
+				(name "RF1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 2.54 -10.16 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 0 180)
+				(length 2.54)
+				(name "RF2"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 -5.08 0)
+				(length 2.54)
+				(name "VCTL2"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -10.16 2.54 0)
+				(length 2.54)
+				(name "RFC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 -2.54 0)
+				(length 2.54)
+				(name "VCTL1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
 				)
 			)
 		)
@@ -11089,23 +12306,25 @@
 	(symbol "MASWSS0115"
 		(extends "MASWSS0136")
 		(property "Reference" "U"
-			(at -7.62 7.62 0)
+			(at 8.89 10.16 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "MASWSS0115"
-			(at 3.81 7.62 0)
+			(at 8.89 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Package_TO_SOT_SMD:SOT-363_SC-70-6"
@@ -11119,7 +12338,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://cdn.macom.com/datasheets/maswss0115.pdf"
+		(property "Datasheet" "https://cdn.macom.com/datasheets/MASWSS0115.pdf"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11130,7 +12349,7 @@
 				)
 			)
 		)
-		(property "Description" "Macom GaAs RF SPDT switch, DC-3GHz, 0.3/22dB loss/isolation, SOT-363"
+		(property "Description" "DC to 3 GHz GaAs SPDT switch, V1 low and V2 high selects RF1, SOT-363"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11141,7 +12360,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "RF SWITCH SPDT"
+		(property "ki_keywords" "MACOM RF switch SPDT SC-70"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11152,7 +12371,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT*363*"
+		(property "ki_fp_filters" "SOT?363_SC-70-6"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11166,29 +12385,33 @@
 		(embedded_fonts no)
 	)
 	(symbol "MASWSS0136"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -7.62 7.62 0)
+			(at 8.89 10.16 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "MASWSS0136"
-			(at 3.81 7.62 0)
+			(at 8.89 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Package_TO_SOT_SMD:SOT-363_SC-70-6"
@@ -11213,7 +12436,7 @@
 				)
 			)
 		)
-		(property "Description" "Macom GaAs RF SPDT switch, DC-3GHz, 0.4/27dB loss/isolation, SOT-363"
+		(property "Description" "DC to 3 GHz GaAs SPDT switch, V1 low and V2 high selects RF1, SOT-363"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11224,7 +12447,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "RF SWITCH SPDT"
+		(property "ki_keywords" "MACOM RF switch SPDT SC-70"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11235,7 +12458,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT*363*"
+		(property "ki_fp_filters" "SOT?363_SC-70-6"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11246,163 +12469,10 @@
 				)
 			)
 		)
-		(symbol "MASWSS0136_0_1"
-			(polyline
-				(pts
-					(xy -3.175 -3.81) (xy -2.54 -3.81)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center -3.048 2.54)
-				(radius 0.2794)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy -2.794 2.54) (xy 2.921 5.207)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy -1.905 -3.81) (xy -1.27 -3.81)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy -0.635 -3.81) (xy 0 -3.81)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0 3.175) (xy 0 3.81)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0 1.905) (xy 0 2.54)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0 0.635) (xy 0 1.27)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0 -0.635) (xy 0 0)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0 -1.905) (xy 0 -1.27)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0 -3.175) (xy 0 -2.54)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 3.048 0)
-				(radius 0.2794)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 3.175 5.207)
-				(radius 0.2794)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
+		(symbol "MASWSS0136_1_1"
 			(rectangle
-				(start 7.62 -7.62)
-				(end -7.62 6.35)
+				(start -7.62 6.35)
+				(end 7.62 -7.62)
 				(stroke
 					(width 0.254)
 					(type default)
@@ -11411,22 +12481,147 @@
 					(type background)
 				)
 			)
-		)
-		(symbol "MASWSS0136_1_1"
+			(polyline
+				(pts
+					(xy -4.26 2.54)
+					(xy -2.51 2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center -2.27 2.54) (radius 0.24) (stroke (width 0.254) (type default)) (fill (type none)))
+			(circle (center 2.27 5.08) (radius 0.24) (stroke (width 0.254) (type default)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 2.51 5.08)
+					(xy 4.12 5.08)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 2.27 0) (radius 0.24) (stroke (width 0.254) (type default)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 2.51 0)
+					(xy 4.12 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.04 2.667)
+					(xy 2.04 4.953)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "01"
+				(at 0.76 5.55 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "10"
+				(at 0.76 0.23 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "SPDT"
+				(at -0.64 -3.81 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "RF1"
+				(at 6.1974 5.08 0)
+				(effects
+					(font
+						(size 0.71 0.71)
+					)
+				)
+			)
+			(text "GND"
+				(at 2.54 -6.54 0)
+				(effects
+					(font
+						(size 0.73 0.73)
+					)
+				)
+			)
+			(text "RF2"
+				(at 6.1974 0 0)
+				(effects
+					(font
+						(size 0.71 0.71)
+					)
+				)
+			)
+			(text "V2"
+				(at -6.5283 -5.08 0)
+				(effects
+					(font
+						(size 0.71 0.71)
+					)
+				)
+			)
+			(text "RFC"
+				(at -6.1974 2.54 0)
+				(effects
+					(font
+						(size 0.71 0.71)
+					)
+				)
+			)
+			(text "V1"
+				(at -6.5283 -2.54 0)
+				(effects
+					(font
+						(size 0.71 0.71)
+					)
+				)
+			)
 			(pin passive line
 				(at 10.16 5.08 180)
 				(length 2.54)
 				(name "RF1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -11437,14 +12632,14 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -11455,14 +12650,14 @@
 				(name "RF2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -11473,14 +12668,14 @@
 				(name "V2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -11491,14 +12686,14 @@
 				(name "RFC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -11509,14 +12704,418 @@
 				(name "V1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+		)
+		(symbol "MASWSS0136_1_2"
+			(rectangle
+				(start -7.62 6.35)
+				(end 7.62 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -4.26 2.54)
+					(xy -2.51 2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center -2.27 2.54) (radius 0.24) (stroke (width 0.254) (type default)) (fill (type none)))
+			(circle (center 2.27 5.08) (radius 0.24) (stroke (width 0.254) (type default)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 2.51 5.08)
+					(xy 4.12 5.08)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 2.27 0) (radius 0.24) (stroke (width 0.254) (type default)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 2.51 0)
+					(xy 4.12 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.04 2.667)
+					(xy 2.04 4.953)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "01"
+				(at 0.76 5.55 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "10"
+				(at 0.76 0.23 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.92 -5.04)
+					(xy -2.92 -2.58)
+					(xy 1.64 -2.58)
+					(xy 1.64 -5.04)
+					(xy -2.92 -5.04)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.54 -3.81)
+					(xy -0.91 -3.81)
+					(xy -0.18 -3.09)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.91 -3.81)
+					(xy -0.18 -4.53)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.91 -3.13)
+					(xy -0.91 -4.49)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.64 -2.58)
+					(xy -0.64 -1.95)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.64 -1.49)
+					(xy -0.64 -0.86)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.64 -0.4)
+					(xy -0.64 0.23)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.64 0.69)
+					(xy -0.64 1.32)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.64 1.78)
+					(xy -0.64 2.41)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.64 2.87)
+					(xy -0.64 3.4544)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -4.96 -2.54)
+					(xy -4.73 -2.54)
+					(xy -4.73 -3.27)
+					(xy -2.92 -3.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -4.96 -5.08)
+					(xy -4.73 -5.08)
+					(xy -4.73 -4.35)
+					(xy -2.92 -4.35)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "RF1"
+				(at 6.1974 5.08 0)
+				(effects
+					(font
+						(size 0.71 0.71)
+					)
+				)
+			)
+			(text "GND"
+				(at 2.54 -6.54 0)
+				(effects
+					(font
+						(size 0.73 0.73)
+					)
+				)
+			)
+			(text "RF2"
+				(at 6.1974 0 0)
+				(effects
+					(font
+						(size 0.71 0.71)
+					)
+				)
+			)
+			(text "V2"
+				(at -6.5283 -5.08 0)
+				(effects
+					(font
+						(size 0.71 0.71)
+					)
+				)
+			)
+			(text "RFC"
+				(at -6.1974 2.54 0)
+				(effects
+					(font
+						(size 0.71 0.71)
+					)
+				)
+			)
+			(text "V1"
+				(at -6.5283 -2.54 0)
+				(effects
+					(font
+						(size 0.71 0.71)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 5.08 180)
+				(length 2.54)
+				(name "RF1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 2.54 -10.16 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 0 180)
+				(length 2.54)
+				(name "RF2"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 -5.08 0)
+				(length 2.54)
+				(name "V2"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -10.16 2.54 0)
+				(length 2.54)
+				(name "RFC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 -2.54 0)
+				(length 2.54)
+				(name "V1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -11525,28 +13124,36 @@
 		(embedded_fonts no)
 	)
 	(symbol "MASWSS0143"
-		(extends "MASWSS0136")
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -7.62 7.62 0)
+			(at 8.89 10.16 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "MASWSS0143"
-			(at 3.81 7.62 0)
+			(at 8.89 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_SMD:SOT-363_SC-70-6"
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-23-6"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11568,7 +13175,7 @@
 				)
 			)
 		)
-		(property "Description" "Macom GaAs RF SPDT switch, DC-3GHz, 0.4/16dB loss/isolation, IP 58dB@1GHz, SOT-363"
+		(property "Description" "DC to 3 GHz GaAs SPDT switch, VA high and VB low selects RF1, SOT-26"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11579,7 +13186,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "RF SWITCH SPDT"
+		(property "ki_keywords" "MACOM RF switch SPDT SOT-23-6"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11590,7 +13197,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT*363*"
+		(property "ki_fp_filters" "SOT?23-6"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11598,6 +13205,632 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "MASWSS0143_1_1"
+			(rectangle
+				(start -7.62 6.35)
+				(end 7.62 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -4.26 2.54)
+					(xy -2.51 2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center -2.27 2.54) (radius 0.24) (stroke (width 0.254) (type default)) (fill (type none)))
+			(circle (center 2.27 5.08) (radius 0.24) (stroke (width 0.254) (type default)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 2.51 5.08)
+					(xy 4.12 5.08)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 2.27 0) (radius 0.24) (stroke (width 0.254) (type default)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 2.51 0)
+					(xy 4.12 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.04 2.413)
+					(xy 2.04 0.127)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "10"
+				(at 0.76 5.28 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "01"
+				(at 0.76 -0.41 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "SPDT"
+				(at -0.64 -3.81 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "RF1"
+				(at 6.1974 5.08 0)
+				(effects
+					(font
+						(size 0.71 0.71)
+					)
+				)
+			)
+			(text "GND"
+				(at 2.54 -6.54 0)
+				(effects
+					(font
+						(size 0.73 0.73)
+					)
+				)
+			)
+			(text "RF2"
+				(at 6.1974 0 0)
+				(effects
+					(font
+						(size 0.71 0.71)
+					)
+				)
+			)
+			(text "VB"
+				(at -6.5283 -5.08 0)
+				(effects
+					(font
+						(size 0.71 0.71)
+					)
+				)
+			)
+			(text "RFC"
+				(at -6.1974 2.54 0)
+				(effects
+					(font
+						(size 0.71 0.71)
+					)
+				)
+			)
+			(text "VA"
+				(at -6.5283 -2.54 0)
+				(effects
+					(font
+						(size 0.71 0.71)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 5.08 180)
+				(length 2.54)
+				(name "RF1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 2.54 -10.16 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 0 180)
+				(length 2.54)
+				(name "RF2"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 -5.08 0)
+				(length 2.54)
+				(name "VB"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -10.16 2.54 0)
+				(length 2.54)
+				(name "RFC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 -2.54 0)
+				(length 2.54)
+				(name "VA"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+		)
+		(symbol "MASWSS0143_1_2"
+			(rectangle
+				(start -7.62 6.35)
+				(end 7.62 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -4.26 2.54)
+					(xy -2.51 2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center -2.27 2.54) (radius 0.24) (stroke (width 0.254) (type default)) (fill (type none)))
+			(circle (center 2.27 5.08) (radius 0.24) (stroke (width 0.254) (type default)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 2.51 5.08)
+					(xy 4.12 5.08)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 2.27 0) (radius 0.24) (stroke (width 0.254) (type default)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 2.51 0)
+					(xy 4.12 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.04 2.413)
+					(xy 2.04 0.127)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "10"
+				(at 0.76 5.28 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "01"
+				(at 0.76 -0.41 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.92 -5.04)
+					(xy -2.92 -2.58)
+					(xy 1.64 -2.58)
+					(xy 1.64 -5.04)
+					(xy -2.92 -5.04)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.54 -3.81)
+					(xy -0.91 -3.81)
+					(xy -0.18 -3.09)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.91 -3.81)
+					(xy -0.18 -4.53)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.91 -3.13)
+					(xy -0.91 -4.49)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.64 -2.58)
+					(xy -0.64 -1.95)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.64 -1.49)
+					(xy -0.64 -0.86)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.64 -0.4)
+					(xy -0.64 0.23)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.64 0.69)
+					(xy -0.64 1.32)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -4.96 -2.54)
+					(xy -4.73 -2.54)
+					(xy -4.73 -3.27)
+					(xy -2.92 -3.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -4.96 -5.08)
+					(xy -4.73 -5.08)
+					(xy -4.73 -4.35)
+					(xy -2.92 -4.35)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "RF1"
+				(at 6.1974 5.08 0)
+				(effects
+					(font
+						(size 0.71 0.71)
+					)
+				)
+			)
+			(text "GND"
+				(at 2.54 -6.54 0)
+				(effects
+					(font
+						(size 0.73 0.73)
+					)
+				)
+			)
+			(text "RF2"
+				(at 6.1974 0 0)
+				(effects
+					(font
+						(size 0.71 0.71)
+					)
+				)
+			)
+			(text "VB"
+				(at -6.5283 -5.08 0)
+				(effects
+					(font
+						(size 0.71 0.71)
+					)
+				)
+			)
+			(text "RFC"
+				(at -6.1974 2.54 0)
+				(effects
+					(font
+						(size 0.71 0.71)
+					)
+				)
+			)
+			(text "VA"
+				(at -6.5283 -2.54 0)
+				(effects
+					(font
+						(size 0.71 0.71)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 5.08 180)
+				(length 2.54)
+				(name "RF1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 2.54 -10.16 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 0 180)
+				(length 2.54)
+				(name "RF2"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 -5.08 0)
+				(length 2.54)
+				(name "VB"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -10.16 2.54 0)
+				(length 2.54)
+				(name "RFC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 -2.54 0)
+				(length 2.54)
+				(name "VA"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
 				)
 			)
 		)
@@ -11606,23 +13839,25 @@
 	(symbol "MASWSS0151"
 		(extends "MASWSS0136")
 		(property "Reference" "U"
-			(at -7.62 7.62 0)
+			(at 8.89 10.16 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "MASWSS0151"
-			(at 3.81 7.62 0)
+			(at 8.89 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Package_TO_SOT_SMD:SOT-363_SC-70-6"
@@ -11647,7 +13882,7 @@
 				)
 			)
 		)
-		(property "Description" "Macom GaAs RF SPDT switch, DC-3GHz, 0.65/21dB loss/isolation, SOT-363"
+		(property "Description" "DC to 3 GHz GaAs SPDT switch, V1 low and V2 high selects RF1, SOT-363"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11658,7 +13893,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "RF SWITCH SPDT"
+		(property "ki_keywords" "MACOM RF switch SPDT SC-70"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11669,7 +13904,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT*363*"
+		(property "ki_fp_filters" "SOT?363_SC-70-6"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11685,23 +13920,25 @@
 	(symbol "MASWSS0166"
 		(extends "MASWSS0136")
 		(property "Reference" "U"
-			(at -7.62 7.62 0)
+			(at 8.89 10.16 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "MASWSS0166"
-			(at 3.81 7.62 0)
+			(at 8.89 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Package_TO_SOT_SMD:SOT-363_SC-70-6"
@@ -11726,7 +13963,7 @@
 				)
 			)
 		)
-		(property "Description" "Macom GaAs RF SPDT switch, DC-3GHz, 0.3/12dB loss/isolation, SOT-363"
+		(property "Description" "DC to 3 GHz GaAs SPDT switch, V1 low and V2 high selects RF1, SOT-363"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11737,7 +13974,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "RF SWITCH SPDT"
+		(property "ki_keywords" "MACOM RF switch SPDT SC-70"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11748,7 +13985,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT*363*"
+		(property "ki_fp_filters" "SOT?363_SC-70-6"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11764,26 +14001,28 @@
 	(symbol "MASWSS0176"
 		(extends "MASWSS0136")
 		(property "Reference" "U"
-			(at -7.62 7.62 0)
+			(at 8.89 10.16 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "MASWSS0176"
-			(at 3.81 7.62 0)
+			(at 8.89 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_SMD:SOT-363_SC-70-6"
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-23-6"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11805,7 +14044,7 @@
 				)
 			)
 		)
-		(property "Description" "Macom GaAs RF SPDT switch, DC-3GHz, 0.35/21dB loss/isolation, SOT-363"
+		(property "Description" "50 MHz to 3 GHz GaAs SPDT switch, V1 low and V2 high selects RF1, SOT-26"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11816,7 +14055,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "RF SWITCH SPDT"
+		(property "ki_keywords" "MACOM RF switch SPDT SOT-23-6"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11827,7 +14066,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT*363*"
+		(property "ki_fp_filters" "SOT?23-6"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11841,29 +14080,33 @@
 		(embedded_fonts no)
 	)
 	(symbol "MASWSS0178"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -8.89 8.89 0)
+			(at 11.43 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "MASWSS0178"
-			(at 3.556 8.89 0)
+			(at 11.43 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Package_SO:MSOP-8-1EP_3x3mm_P0.65mm_EP1.73x1.85mm_ThermalVias"
@@ -11888,7 +14131,7 @@
 				)
 			)
 		)
-		(property "Description" "SPDT High Isolation Terminated Switch, 0.01-3.0 GHz, MSOP-8"
+		(property "Description" "10 MHz to 3 GHz terminated SPDT switch with internal 50 Ohm loads, MSOP-8-1EP"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11899,7 +14142,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "RF switch SPDT"
+		(property "ki_keywords" "MACOM RF GaAs absorptive SPDT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11910,7 +14153,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "MSOP*3x3mm*P0.65mm*"
+		(property "ki_fp_filters" "MSOP?8-1EP_3x3mm_P0.65mm_EP1.73x1.85mm_ThermalVias"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11918,44 +14161,6 @@
 			(effects
 				(font
 					(size 1.27 1.27)
-				)
-			)
-		)
-		(symbol "MASWSS0178_0_1"
-			(polyline
-				(pts
-					(xy -4.318 2.54) (xy -5.842 2.54)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy -2.286 1.524) (xy -0.508 1.524)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy -0.508 3.556) (xy -2.286 3.556)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
 				)
 			)
 		)
@@ -11971,11 +14176,42 @@
 					(type background)
 				)
 			)
-			(circle
-				(center -4.064 2.54)
-				(radius 0.254)
+			(polyline
+				(pts
+					(xy -4.26 2.54)
+					(xy -2.51 2.54)
+				)
 				(stroke
-					(width 0)
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center -2.27 2.54) (radius 0.24) (stroke (width 0.254) (type default)) (fill (type none)))
+			(circle (center 2.27 5.08) (radius 0.24) (stroke (width 0.254) (type default)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 2.51 5.08)
+					(xy 4.12 5.08)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 2.27 0) (radius 0.24) (stroke (width 0.254) (type default)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 2.51 0)
+					(xy 4.12 0)
+				)
+				(stroke
+					(width 0.254)
 					(type default)
 				)
 				(fill
@@ -11984,235 +14220,94 @@
 			)
 			(polyline
 				(pts
-					(xy -3.81 2.54) (xy -2.286 3.302)
+					(xy -2.04 2.413)
+					(xy 2.04 0.127)
 				)
 				(stroke
-					(width 0)
+					(width 0.254)
 					(type default)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(circle
-				(center -2.54 3.556)
-				(radius 0.254)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center -2.54 1.524)
-				(radius 0.254)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center -0.254 3.556)
-				(radius 0.254)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center -0.254 1.524)
-				(radius 0.254)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 0.508 5.08)
-				(radius 0.254)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.508 4.826) (xy 0 3.302)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.508 0.254) (xy 1.016 1.778)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 0.508 0)
-				(radius 0.254)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.762 5.08) (xy 5.08 5.08)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.762 0) (xy 5.08 0)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 1.27 3.556)
-				(radius 0.254)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 1.27 1.524)
-				(radius 0.254)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.524 3.556) (xy 2.54 3.556)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.524 1.524) (xy 2.54 1.524)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(rectangle
-				(start 2.54 3.048)
-				(end 4.826 4.064)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(rectangle
-				(start 2.54 1.016)
-				(end 4.826 2.032)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 4.826 3.556) (xy 5.588 3.556) (xy 5.588 3.048) (xy 6.35 3.556) (xy 5.588 4.064) (xy 5.588 3.556)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 4.826 1.524) (xy 5.588 1.524) (xy 5.588 1.016) (xy 6.35 1.524) (xy 5.588 2.032) (xy 5.588 1.524)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(text "50"
-				(at 3.683 3.556 0)
+			(text "10"
+				(at 0.76 5.28 0)
 				(effects
 					(font
-						(size 0.635 0.635)
+						(size 0.67 0.67)
 					)
 				)
 			)
-			(text "50"
-				(at 3.683 1.524 0)
+			(text "01"
+				(at 0.76 -0.41 0)
 				(effects
 					(font
-						(size 0.635 0.635)
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "SPDT"
+				(at -0.64 -3.81 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "50 Ohm"
+				(at 5.51 -3.81 0)
+				(effects
+					(font
+						(size 0.81 0.81)
+					)
+				)
+			)
+			(text "CTL1"
+				(at -8.4066 -2.54 0)
+				(effects
+					(font
+						(size 0.71 0.71)
+					)
+				)
+			)
+			(text "CTL2"
+				(at -8.4066 -5.08 0)
+				(effects
+					(font
+						(size 0.71 0.71)
+					)
+				)
+			)
+			(text "RFC"
+				(at -8.7374 2.54 0)
+				(effects
+					(font
+						(size 0.71 0.71)
+					)
+				)
+			)
+			(text "GND"
+				(at 0 -6.54 0)
+				(effects
+					(font
+						(size 0.73 0.73)
+					)
+				)
+			)
+			(text "RF2"
+				(at 8.7374 0 0)
+				(effects
+					(font
+						(size 0.71 0.71)
+					)
+				)
+			)
+			(text "RF1"
+				(at 8.7374 5.08 0)
+				(effects
+					(font
+						(size 0.71 0.71)
 					)
 				)
 			)
@@ -12222,14 +14317,14 @@
 				(name "CTL1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -12240,14 +14335,14 @@
 				(name "CTL2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -12258,14 +14353,14 @@
 				(name "RFC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -12276,14 +14371,14 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -12294,14 +14389,14 @@
 				(name "RF2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -12313,14 +14408,14 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -12332,14 +14427,14 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -12350,14 +14445,14 @@
 				(name "RF1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -12369,14 +14464,457 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+		)
+		(symbol "MASWSS0178_1_2"
+			(rectangle
+				(start -10.16 7.62)
+				(end 10.16 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -4.26 2.54)
+					(xy -2.51 2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center -2.27 2.54) (radius 0.24) (stroke (width 0.254) (type default)) (fill (type none)))
+			(circle (center 2.27 5.08) (radius 0.24) (stroke (width 0.254) (type default)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 2.51 5.08)
+					(xy 4.12 5.08)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 2.27 0) (radius 0.24) (stroke (width 0.254) (type default)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 2.51 0)
+					(xy 4.12 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.04 2.413)
+					(xy 2.04 0.127)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "10"
+				(at 0.76 5.28 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "01"
+				(at 0.76 -0.41 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.92 -5.04)
+					(xy -2.92 -2.58)
+					(xy 1.64 -2.58)
+					(xy 1.64 -5.04)
+					(xy -2.92 -5.04)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.54 -3.81)
+					(xy -0.91 -3.81)
+					(xy -0.18 -3.09)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.91 -3.81)
+					(xy -0.18 -4.53)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.91 -3.13)
+					(xy -0.91 -4.49)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.64 -2.58)
+					(xy -0.64 -1.95)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.64 -1.49)
+					(xy -0.64 -0.86)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.64 -0.4)
+					(xy -0.64 0.23)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.64 0.69)
+					(xy -0.64 1.32)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -4.96 -2.54)
+					(xy -4.73 -2.54)
+					(xy -4.73 -3.27)
+					(xy -2.92 -3.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -4.96 -5.08)
+					(xy -4.73 -5.08)
+					(xy -4.73 -4.35)
+					(xy -2.92 -4.35)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "50 Ohm"
+				(at 5.51 -3.81 0)
+				(effects
+					(font
+						(size 0.81 0.81)
+					)
+				)
+			)
+			(text "CTL1"
+				(at -8.4066 -2.54 0)
+				(effects
+					(font
+						(size 0.71 0.71)
+					)
+				)
+			)
+			(text "CTL2"
+				(at -8.4066 -5.08 0)
+				(effects
+					(font
+						(size 0.71 0.71)
+					)
+				)
+			)
+			(text "RFC"
+				(at -8.7374 2.54 0)
+				(effects
+					(font
+						(size 0.71 0.71)
+					)
+				)
+			)
+			(text "GND"
+				(at 0 -6.54 0)
+				(effects
+					(font
+						(size 0.73 0.73)
+					)
+				)
+			)
+			(text "RF2"
+				(at 8.7374 0 0)
+				(effects
+					(font
+						(size 0.71 0.71)
+					)
+				)
+			)
+			(text "RF1"
+				(at 8.7374 5.08 0)
+				(effects
+					(font
+						(size 0.71 0.71)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 -2.54 0)
+				(length 2.54)
+				(name "CTL1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 -5.08 0)
+				(length 2.54)
+				(name "CTL2"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -12.7 2.54 0)
+				(length 2.54)
+				(name "RFC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -10.16 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 12.7 0 180)
+				(length 2.54)
+				(name "RF2"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -10.16 90)
+				(length 2.54)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -10.16 90)
+				(length 2.54)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 12.7 5.08 180)
+				(length 2.54)
+				(name "RF1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -10.16 90)
+				(length 2.54)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -12385,29 +14923,33 @@
 		(embedded_fonts no)
 	)
 	(symbol "MASWSS0179"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -7.62 7.62 0)
+			(at 8.89 10.16 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "MASWSS0179"
-			(at 3.81 7.62 0)
+			(at 8.89 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Package_TO_SOT_SMD:SOT-23-6"
@@ -12432,7 +14974,7 @@
 				)
 			)
 		)
-		(property "Description" "Macom GaAs RF SPDT switch, DC-2GHz, 0.6/22dB loss/isolation, SOT-26 (SOT-23-6)"
+		(property "Description" "DC to 2 GHz GaAs SPDT switch, A high and B low selects RF1, SOT-26"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12443,7 +14985,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "RF SWITCH SPDT"
+		(property "ki_keywords" "MACOM RF switch SPDT SOT-23-6"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12454,7 +14996,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23-6"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12465,163 +15007,10 @@
 				)
 			)
 		)
-		(symbol "MASWSS0179_0_1"
-			(polyline
-				(pts
-					(xy -3.175 -3.81) (xy -2.54 -3.81)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center -3.048 2.54)
-				(radius 0.2794)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy -2.794 2.54) (xy 2.921 5.207)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy -1.905 -3.81) (xy -1.27 -3.81)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy -0.635 -3.81) (xy 0 -3.81)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0 3.175) (xy 0 3.81)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0 1.905) (xy 0 2.54)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0 0.635) (xy 0 1.27)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0 -0.635) (xy 0 0)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0 -1.905) (xy 0 -1.27)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0 -3.175) (xy 0 -2.54)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 3.048 0)
-				(radius 0.2794)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 3.175 5.207)
-				(radius 0.2794)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
+		(symbol "MASWSS0179_1_1"
 			(rectangle
-				(start 7.62 -7.62)
-				(end -7.62 6.35)
+				(start -7.62 6.35)
+				(end 7.62 -7.62)
 				(stroke
 					(width 0.254)
 					(type default)
@@ -12630,22 +15019,147 @@
 					(type background)
 				)
 			)
-		)
-		(symbol "MASWSS0179_1_1"
+			(polyline
+				(pts
+					(xy -4.26 2.54)
+					(xy -2.51 2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center -2.27 2.54) (radius 0.24) (stroke (width 0.254) (type default)) (fill (type none)))
+			(circle (center 2.27 5.08) (radius 0.24) (stroke (width 0.254) (type default)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 2.51 5.08)
+					(xy 4.12 5.08)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 2.27 0) (radius 0.24) (stroke (width 0.254) (type default)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 2.51 0)
+					(xy 4.12 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.04 2.413)
+					(xy 2.04 0.127)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "10"
+				(at 0.76 5.28 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "01"
+				(at 0.76 -0.41 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "SPDT"
+				(at -0.64 -3.81 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "RF1"
+				(at 6.1974 5.08 0)
+				(effects
+					(font
+						(size 0.71 0.71)
+					)
+				)
+			)
+			(text "GND"
+				(at 2.54 -6.54 0)
+				(effects
+					(font
+						(size 0.73 0.73)
+					)
+				)
+			)
+			(text "RF2"
+				(at 6.1974 0 0)
+				(effects
+					(font
+						(size 0.71 0.71)
+					)
+				)
+			)
+			(text "B"
+				(at -6.8591 -5.08 0)
+				(effects
+					(font
+						(size 0.71 0.71)
+					)
+				)
+			)
+			(text "RFC"
+				(at -6.1974 2.54 0)
+				(effects
+					(font
+						(size 0.71 0.71)
+					)
+				)
+			)
+			(text "A"
+				(at -6.8591 -2.54 0)
+				(effects
+					(font
+						(size 0.71 0.71)
+					)
+				)
+			)
 			(pin passive line
 				(at 10.16 5.08 180)
 				(length 2.54)
 				(name "RF1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -12656,14 +15170,14 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -12674,14 +15188,14 @@
 				(name "RF2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -12689,17 +15203,17 @@
 			(pin input line
 				(at -10.16 -5.08 0)
 				(length 2.54)
-				(name "V2"
+				(name "B"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -12710,14 +15224,14 @@
 				(name "RFC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -12725,17 +15239,395 @@
 			(pin input line
 				(at -10.16 -2.54 0)
 				(length 2.54)
-				(name "V1"
+				(name "A"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+		)
+		(symbol "MASWSS0179_1_2"
+			(rectangle
+				(start -7.62 6.35)
+				(end 7.62 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -4.26 2.54)
+					(xy -2.51 2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center -2.27 2.54) (radius 0.24) (stroke (width 0.254) (type default)) (fill (type none)))
+			(circle (center 2.27 5.08) (radius 0.24) (stroke (width 0.254) (type default)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 2.51 5.08)
+					(xy 4.12 5.08)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 2.27 0) (radius 0.24) (stroke (width 0.254) (type default)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 2.51 0)
+					(xy 4.12 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.04 2.413)
+					(xy 2.04 0.127)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "10"
+				(at 0.76 5.28 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "01"
+				(at 0.76 -0.41 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.92 -5.04)
+					(xy -2.92 -2.58)
+					(xy 1.64 -2.58)
+					(xy 1.64 -5.04)
+					(xy -2.92 -5.04)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.54 -3.81)
+					(xy -0.91 -3.81)
+					(xy -0.18 -3.09)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.91 -3.81)
+					(xy -0.18 -4.53)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.91 -3.13)
+					(xy -0.91 -4.49)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.64 -2.58)
+					(xy -0.64 -1.95)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.64 -1.49)
+					(xy -0.64 -0.86)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.64 -0.4)
+					(xy -0.64 0.23)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.64 0.69)
+					(xy -0.64 1.32)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -4.96 -2.54)
+					(xy -4.73 -2.54)
+					(xy -4.73 -3.27)
+					(xy -2.92 -3.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -4.96 -5.08)
+					(xy -4.73 -5.08)
+					(xy -4.73 -4.35)
+					(xy -2.92 -4.35)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "RF1"
+				(at 6.1974 5.08 0)
+				(effects
+					(font
+						(size 0.71 0.71)
+					)
+				)
+			)
+			(text "GND"
+				(at 2.54 -6.54 0)
+				(effects
+					(font
+						(size 0.73 0.73)
+					)
+				)
+			)
+			(text "RF2"
+				(at 6.1974 0 0)
+				(effects
+					(font
+						(size 0.71 0.71)
+					)
+				)
+			)
+			(text "B"
+				(at -6.8591 -5.08 0)
+				(effects
+					(font
+						(size 0.71 0.71)
+					)
+				)
+			)
+			(text "RFC"
+				(at -6.1974 2.54 0)
+				(effects
+					(font
+						(size 0.71 0.71)
+					)
+				)
+			)
+			(text "A"
+				(at -6.8591 -2.54 0)
+				(effects
+					(font
+						(size 0.71 0.71)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 5.08 180)
+				(length 2.54)
+				(name "RF1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 2.54 -10.16 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 0 180)
+				(length 2.54)
+				(name "RF2"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 -5.08 0)
+				(length 2.54)
+				(name "B"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -10.16 2.54 0)
+				(length 2.54)
+				(name "RFC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 -2.54 0)
+				(length 2.54)
+				(name "A"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -12744,25 +15636,33 @@
 		(embedded_fonts no)
 	)
 	(symbol "MASWSS0192"
-		(extends "MASWSS0136")
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -7.62 7.62 0)
+			(at 8.89 10.16 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "MASWSS0192"
-			(at 3.81 7.62 0)
+			(at 8.89 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Package_TO_SOT_SMD:SOT-363_SC-70-6"
@@ -12787,7 +15687,7 @@
 				)
 			)
 		)
-		(property "Description" "Macom GaAs RF SPDT switch, DC-3GHz, 0.33/13.5dB loss/isolation, SOT-363"
+		(property "Description" "DC to 3 GHz GaAs SPDT switch, V1 high and V2 low selects RF1, SOT-363"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12798,7 +15698,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "RF SWITCH SPDT"
+		(property "ki_keywords" "MACOM RF switch SPDT SC-70"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12809,7 +15709,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT*363*"
+		(property "ki_fp_filters" "SOT?363_SC-70-6"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12817,6 +15717,632 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "MASWSS0192_1_1"
+			(rectangle
+				(start -7.62 6.35)
+				(end 7.62 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -4.26 2.54)
+					(xy -2.51 2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center -2.27 2.54) (radius 0.24) (stroke (width 0.254) (type default)) (fill (type none)))
+			(circle (center 2.27 5.08) (radius 0.24) (stroke (width 0.254) (type default)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 2.51 5.08)
+					(xy 4.12 5.08)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 2.27 0) (radius 0.24) (stroke (width 0.254) (type default)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 2.51 0)
+					(xy 4.12 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.04 2.413)
+					(xy 2.04 0.127)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "10"
+				(at 0.76 5.28 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "01"
+				(at 0.76 -0.41 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "SPDT"
+				(at -0.64 -3.81 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "RF1"
+				(at 6.1974 5.08 0)
+				(effects
+					(font
+						(size 0.71 0.71)
+					)
+				)
+			)
+			(text "GND"
+				(at 2.54 -6.54 0)
+				(effects
+					(font
+						(size 0.73 0.73)
+					)
+				)
+			)
+			(text "RF2"
+				(at 6.1974 0 0)
+				(effects
+					(font
+						(size 0.71 0.71)
+					)
+				)
+			)
+			(text "V2"
+				(at -6.5283 -5.08 0)
+				(effects
+					(font
+						(size 0.71 0.71)
+					)
+				)
+			)
+			(text "RFC"
+				(at -6.1974 2.54 0)
+				(effects
+					(font
+						(size 0.71 0.71)
+					)
+				)
+			)
+			(text "V1"
+				(at -6.5283 -2.54 0)
+				(effects
+					(font
+						(size 0.71 0.71)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 5.08 180)
+				(length 2.54)
+				(name "RF1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 2.54 -10.16 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 0 180)
+				(length 2.54)
+				(name "RF2"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 -5.08 0)
+				(length 2.54)
+				(name "V2"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -10.16 2.54 0)
+				(length 2.54)
+				(name "RFC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 -2.54 0)
+				(length 2.54)
+				(name "V1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+		)
+		(symbol "MASWSS0192_1_2"
+			(rectangle
+				(start -7.62 6.35)
+				(end 7.62 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -4.26 2.54)
+					(xy -2.51 2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center -2.27 2.54) (radius 0.24) (stroke (width 0.254) (type default)) (fill (type none)))
+			(circle (center 2.27 5.08) (radius 0.24) (stroke (width 0.254) (type default)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 2.51 5.08)
+					(xy 4.12 5.08)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 2.27 0) (radius 0.24) (stroke (width 0.254) (type default)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 2.51 0)
+					(xy 4.12 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.04 2.413)
+					(xy 2.04 0.127)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "10"
+				(at 0.76 5.28 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "01"
+				(at 0.76 -0.41 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.92 -5.04)
+					(xy -2.92 -2.58)
+					(xy 1.64 -2.58)
+					(xy 1.64 -5.04)
+					(xy -2.92 -5.04)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.54 -3.81)
+					(xy -0.91 -3.81)
+					(xy -0.18 -3.09)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.91 -3.81)
+					(xy -0.18 -4.53)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.91 -3.13)
+					(xy -0.91 -4.49)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.64 -2.58)
+					(xy -0.64 -1.95)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.64 -1.49)
+					(xy -0.64 -0.86)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.64 -0.4)
+					(xy -0.64 0.23)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.64 0.69)
+					(xy -0.64 1.32)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -4.96 -2.54)
+					(xy -4.73 -2.54)
+					(xy -4.73 -3.27)
+					(xy -2.92 -3.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -4.96 -5.08)
+					(xy -4.73 -5.08)
+					(xy -4.73 -4.35)
+					(xy -2.92 -4.35)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "RF1"
+				(at 6.1974 5.08 0)
+				(effects
+					(font
+						(size 0.71 0.71)
+					)
+				)
+			)
+			(text "GND"
+				(at 2.54 -6.54 0)
+				(effects
+					(font
+						(size 0.73 0.73)
+					)
+				)
+			)
+			(text "RF2"
+				(at 6.1974 0 0)
+				(effects
+					(font
+						(size 0.71 0.71)
+					)
+				)
+			)
+			(text "V2"
+				(at -6.5283 -5.08 0)
+				(effects
+					(font
+						(size 0.71 0.71)
+					)
+				)
+			)
+			(text "RFC"
+				(at -6.1974 2.54 0)
+				(effects
+					(font
+						(size 0.71 0.71)
+					)
+				)
+			)
+			(text "V1"
+				(at -6.5283 -2.54 0)
+				(effects
+					(font
+						(size 0.71 0.71)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 5.08 180)
+				(length 2.54)
+				(name "RF1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 2.54 -10.16 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 0 180)
+				(length 2.54)
+				(name "RF2"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 -5.08 0)
+				(length 2.54)
+				(name "V2"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -10.16 2.54 0)
+				(length 2.54)
+				(name "RFC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 -2.54 0)
+				(length 2.54)
+				(name "V1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
 				)
 			)
 		)
@@ -16539,29 +20065,33 @@
 		(embedded_fonts no)
 	)
 	(symbol "SKY13351-378LF"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -7.62 11.43 0)
+			(at 8.89 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "SKY13351-378LF"
-			(at 8.89 -11.43 0)
+			(at 8.89 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "RF:Skyworks_SKY13351_378LF"
@@ -16586,7 +20116,7 @@
 				)
 			)
 		)
-		(property "Description" "20 MHz to 6.0 GHz GaAs SPDT Switch, MLPD-6"
+		(property "Description" "20 MHz to 6 GHz reflective GaAs SPDT switch, VCTL1 low and VCTL2 high selects OUTPUT1, MLPD-6"
 			(at 0 -21.59 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16597,7 +20127,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "rf spdt switch skyworks"
+		(property "ki_keywords" "Skyworks SPDT RF switch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16608,7 +20138,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*SKY13351?378LF*"
+		(property "ki_fp_filters" "Skyworks_SKY13351_378LF"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16633,21 +20163,40 @@
 			)
 			(polyline
 				(pts
-					(xy -3.175 -3.81) (xy -2.54 -3.81)
+					(xy -3.59 2.54)
+					(xy -2.51 2.54)
 				)
 				(stroke
-					(width 0)
+					(width 0.254)
 					(type default)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(circle
-				(center -3.048 1.27)
-				(radius 0.2794)
+			(circle (center -2.27 2.54) (radius 0.24) (stroke (width 0.254) (type default)) (fill (type none)))
+			(circle (center 2.27 5.08) (radius 0.24) (stroke (width 0.254) (type default)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 2.51 5.08)
+					(xy 2.85 5.08)
+				)
 				(stroke
-					(width 0)
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 2.27 0) (radius 0.24) (stroke (width 0.254) (type default)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 2.51 0)
+					(xy 2.85 0)
+				)
+				(stroke
+					(width 0.254)
 					(type default)
 				)
 				(fill
@@ -16656,120 +20205,87 @@
 			)
 			(polyline
 				(pts
-					(xy -2.794 1.27) (xy 2.921 3.937)
+					(xy -2.04 2.667)
+					(xy 2.04 4.953)
 				)
 				(stroke
-					(width 0)
+					(width 0.254)
 					(type default)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(polyline
-				(pts
-					(xy -1.905 -3.81) (xy -1.27 -3.81)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
+			(text "01"
+				(at 0.76 5.55 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
 				)
 			)
-			(polyline
-				(pts
-					(xy -0.635 -3.81) (xy 0 -3.81)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
+			(text "10"
+				(at 0.76 0.23 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
 				)
 			)
-			(polyline
-				(pts
-					(xy 0 1.905) (xy 0 2.54)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
+			(text "SPDT"
+				(at -0.64 -3.81 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
 				)
 			)
-			(polyline
-				(pts
-					(xy 0 0.635) (xy 0 1.27)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
+			(text "OUTPUT1"
+				(at 5.298 5.08 0)
+				(effects
+					(font
+						(size 0.58 0.58)
+					)
 				)
 			)
-			(polyline
-				(pts
-					(xy 0 -0.635) (xy 0 0)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
+			(text "GND"
+				(at 0 -9.08 0)
+				(effects
+					(font
+						(size 0.73 0.73)
+					)
 				)
 			)
-			(polyline
-				(pts
-					(xy 0 -1.905) (xy 0 -1.27)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
+			(text "OUTPUT2"
+				(at 5.298 0 0)
+				(effects
+					(font
+						(size 0.58 0.58)
+					)
 				)
 			)
-			(polyline
-				(pts
-					(xy 0 -3.175) (xy 0 -2.54)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
+			(text "VCTL2"
+				(at -5.8386 -5.08 0)
+				(effects
+					(font
+						(size 0.58 0.58)
+					)
 				)
 			)
-			(circle
-				(center 3.048 1.27)
-				(radius 0.2794)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
+			(text "INPUT"
+				(at -5.8386 2.54 0)
+				(effects
+					(font
+						(size 0.58 0.58)
+					)
 				)
 			)
-			(circle
-				(center 3.175 3.937)
-				(radius 0.2794)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
+			(text "VCTL1"
+				(at -5.8386 -2.54 0)
+				(effects
+					(font
+						(size 0.58 0.58)
+					)
 				)
 			)
 			(pin passive line
@@ -16778,14 +20294,14 @@
 				(name "OUTPUT1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -16796,14 +20312,14 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -16814,14 +20330,14 @@
 				(name "OUTPUT2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -16832,14 +20348,14 @@
 				(name "VCTL2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -16850,14 +20366,14 @@
 				(name "INPUT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -16868,14 +20384,418 @@
 				(name "VCTL1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+		)
+		(symbol "SKY13351-378LF_1_2"
+			(rectangle
+				(start -7.62 10.16)
+				(end 7.62 -10.16)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -3.59 2.54)
+					(xy -2.51 2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center -2.27 2.54) (radius 0.24) (stroke (width 0.254) (type default)) (fill (type none)))
+			(circle (center 2.27 5.08) (radius 0.24) (stroke (width 0.254) (type default)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 2.51 5.08)
+					(xy 2.85 5.08)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 2.27 0) (radius 0.24) (stroke (width 0.254) (type default)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 2.51 0)
+					(xy 2.85 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.04 2.667)
+					(xy 2.04 4.953)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "01"
+				(at 0.76 5.55 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "10"
+				(at 0.76 0.23 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.92 -5.04)
+					(xy -2.92 -2.58)
+					(xy 1.64 -2.58)
+					(xy 1.64 -5.04)
+					(xy -2.92 -5.04)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.54 -3.81)
+					(xy -0.91 -3.81)
+					(xy -0.18 -3.09)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.91 -3.81)
+					(xy -0.18 -4.53)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.91 -3.13)
+					(xy -0.91 -4.49)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.64 -2.58)
+					(xy -0.64 -1.95)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.64 -1.49)
+					(xy -0.64 -0.86)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.64 -0.4)
+					(xy -0.64 0.23)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.64 0.69)
+					(xy -0.64 1.32)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.64 1.78)
+					(xy -0.64 2.41)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.64 2.87)
+					(xy -0.64 3.4544)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -3.48 -2.54)
+					(xy -3.25 -2.54)
+					(xy -3.25 -3.27)
+					(xy -2.92 -3.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -3.48 -5.08)
+					(xy -3.25 -5.08)
+					(xy -3.25 -4.35)
+					(xy -2.92 -4.35)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "OUTPUT1"
+				(at 5.298 5.08 0)
+				(effects
+					(font
+						(size 0.58 0.58)
+					)
+				)
+			)
+			(text "GND"
+				(at 0 -9.08 0)
+				(effects
+					(font
+						(size 0.73 0.73)
+					)
+				)
+			)
+			(text "OUTPUT2"
+				(at 5.298 0 0)
+				(effects
+					(font
+						(size 0.58 0.58)
+					)
+				)
+			)
+			(text "VCTL2"
+				(at -5.8386 -5.08 0)
+				(effects
+					(font
+						(size 0.58 0.58)
+					)
+				)
+			)
+			(text "INPUT"
+				(at -5.8386 2.54 0)
+				(effects
+					(font
+						(size 0.58 0.58)
+					)
+				)
+			)
+			(text "VCTL1"
+				(at -5.8386 -2.54 0)
+				(effects
+					(font
+						(size 0.58 0.58)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 5.08 180)
+				(length 2.54)
+				(name "OUTPUT1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -12.7 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 0 180)
+				(length 2.54)
+				(name "OUTPUT2"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 -5.08 0)
+				(length 2.54)
+				(name "VCTL2"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -10.16 2.54 0)
+				(length 2.54)
+				(name "INPUT"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 -2.54 0)
+				(length 2.54)
+				(name "VCTL1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -16884,29 +20804,33 @@
 		(embedded_fonts no)
 	)
 	(symbol "SKY13380-350LF"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -6.35 8.89 0)
+			(at 8.89 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "SKY13380-350LF"
-			(at 10.16 8.89 0)
+			(at 8.89 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Package_DFN_QFN:QFN-16-1EP_3x3mm_P0.5mm_EP1.7x1.7mm"
@@ -16920,7 +20844,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.skyworksinc.com/-/media/SkyWorks/Documents/Products/601-700/201486C.pdf"
+		(property "Datasheet" "https://www.skyworksinc.com/-/media/A118306E996D4481A5FAC8ECE29EB4AD.pdf"
 			(at -1.27 -13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16931,7 +20855,7 @@
 				)
 			)
 		)
-		(property "Description" "SP4T 20MHz-3GHz high power switch, 50 Ohm, QFN-16"
+		(property "Description" "20 MHz to 3 GHz high-power SP4T antenna switch with two-bit decoder, QFN-16-1EP"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16942,7 +20866,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "rf switch sp4t"
+		(property "ki_keywords" "Skyworks SP4T RF discontinued"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16953,7 +20877,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*QFN*1EP*3x3mm*"
+		(property "ki_fp_filters" "QFN?16-1EP_3x3mm_P0.5mm_EP1.7x1.7mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16964,7 +20888,7 @@
 				)
 			)
 		)
-		(symbol "SKY13380-350LF_0_1"
+		(symbol "SKY13380-350LF_1_1"
 			(rectangle
 				(start -7.62 7.62)
 				(end 7.62 -7.62)
@@ -16976,22 +20900,234 @@
 					(type background)
 				)
 			)
-		)
-		(symbol "SKY13380-350LF_1_1"
+			(polyline
+				(pts
+					(xy -3.59 2.54)
+					(xy -2.51 2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center -2.27 2.54) (radius 0.24) (stroke (width 0.254) (type default)) (fill (type none)))
+			(circle (center 2.27 5.08) (radius 0.24) (stroke (width 0.254) (type default)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 2.51 5.08)
+					(xy 4.12 5.08)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 2.27 2.54) (radius 0.24) (stroke (width 0.254) (type default)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 2.51 2.54)
+					(xy 4.12 2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 2.27 -2.54) (radius 0.24) (stroke (width 0.254) (type default)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 2.51 -2.54)
+					(xy 4.12 -2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 2.27 -5.08) (radius 0.24) (stroke (width 0.254) (type default)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 2.51 -5.08)
+					(xy 4.12 -5.08)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.04 2.667)
+					(xy 2.04 4.953)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "00"
+				(at 3.36 5.99 0)
+				(effects
+					(font
+						(size 0.57 0.57)
+					)
+				)
+			)
+			(text "01"
+				(at 3.36 3.45 0)
+				(effects
+					(font
+						(size 0.57 0.57)
+					)
+				)
+			)
+			(text "10"
+				(at 3.36 -1.63 0)
+				(effects
+					(font
+						(size 0.57 0.57)
+					)
+				)
+			)
+			(text "11"
+				(at 3.36 -4.17 0)
+				(effects
+					(font
+						(size 0.57 0.57)
+					)
+				)
+			)
+			(text "SP4T"
+				(at -0.64 -2.54 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "GND"
+				(at 0 -6.54 0)
+				(effects
+					(font
+						(size 0.73 0.73)
+					)
+				)
+			)
+			(text "VDD"
+				(at 0 6.54 0)
+				(effects
+					(font
+						(size 0.73 0.73)
+					)
+				)
+			)
+			(text "CTRL2"
+				(at -5.6988 -2.54 0)
+				(effects
+					(font
+						(size 0.64 0.64)
+					)
+				)
+			)
+			(text "CTRL1"
+				(at -5.6988 0 0)
+				(effects
+					(font
+						(size 0.64 0.64)
+					)
+				)
+			)
+			(text "RF4"
+				(at 6.2953 -5.08 0)
+				(effects
+					(font
+						(size 0.64 0.64)
+					)
+				)
+			)
+			(text "RF3"
+				(at 6.2953 -2.54 0)
+				(effects
+					(font
+						(size 0.64 0.64)
+					)
+				)
+			)
+			(text "ANT"
+				(at -6.2953 2.54 0)
+				(effects
+					(font
+						(size 0.64 0.64)
+					)
+				)
+			)
+			(text "RF1"
+				(at 6.2953 5.08 0)
+				(effects
+					(font
+						(size 0.64 0.64)
+					)
+				)
+			)
+			(text "RF2"
+				(at 6.2953 2.54 0)
+				(effects
+					(font
+						(size 0.64 0.64)
+					)
+				)
+			)
 			(pin power_in line
 				(at 0 -10.16 90)
 				(length 2.54)
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -10.16 90)
+				(length 2.54)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "17"
+					(effects
+						(font
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -17002,14 +21138,14 @@
 				(name "VDD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -17020,14 +21156,14 @@
 				(name "CTRL2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -17038,14 +21174,14 @@
 				(name "CTRL1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -17057,14 +21193,14 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -17075,14 +21211,14 @@
 				(name "RF4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -17094,14 +21230,14 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -17112,14 +21248,14 @@
 				(name "RF3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -17131,14 +21267,14 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -17150,14 +21286,14 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -17168,14 +21304,14 @@
 				(name "ANT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "11"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -17187,14 +21323,14 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -17205,14 +21341,14 @@
 				(name "RF1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "13"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -17224,14 +21360,14 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -17242,14 +21378,14 @@
 				(name "RF2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "15"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -17261,14 +21397,678 @@
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "16"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+		)
+		(symbol "SKY13380-350LF_1_2"
+			(rectangle
+				(start -7.62 7.62)
+				(end 7.62 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -3.59 2.54)
+					(xy -2.51 2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center -2.27 2.54) (radius 0.24) (stroke (width 0.254) (type default)) (fill (type none)))
+			(circle (center 2.27 5.08) (radius 0.24) (stroke (width 0.254) (type default)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 2.51 5.08)
+					(xy 4.12 5.08)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 2.27 2.54) (radius 0.24) (stroke (width 0.254) (type default)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 2.51 2.54)
+					(xy 4.12 2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 2.27 -2.54) (radius 0.24) (stroke (width 0.254) (type default)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 2.51 -2.54)
+					(xy 4.12 -2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 2.27 -5.08) (radius 0.24) (stroke (width 0.254) (type default)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 2.51 -5.08)
+					(xy 4.12 -5.08)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.04 2.667)
+					(xy 2.04 4.953)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "00"
+				(at 3.36 5.99 0)
+				(effects
+					(font
+						(size 0.57 0.57)
+					)
+				)
+			)
+			(text "01"
+				(at 3.36 3.45 0)
+				(effects
+					(font
+						(size 0.57 0.57)
+					)
+				)
+			)
+			(text "10"
+				(at 3.36 -1.63 0)
+				(effects
+					(font
+						(size 0.57 0.57)
+					)
+				)
+			)
+			(text "11"
+				(at 3.36 -4.17 0)
+				(effects
+					(font
+						(size 0.57 0.57)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.92 -3.77)
+					(xy -2.92 -1.31)
+					(xy 1.64 -1.31)
+					(xy 1.64 -3.77)
+					(xy -2.92 -3.77)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.54 -2.54)
+					(xy -0.91 -2.54)
+					(xy -0.18 -1.82)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.91 -2.54)
+					(xy -0.18 -3.26)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.91 -1.86)
+					(xy -0.91 -3.22)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.64 -1.31)
+					(xy -0.64 -0.68)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.64 -0.22)
+					(xy -0.64 0.41)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.64 0.87)
+					(xy -0.64 1.5)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.64 1.96)
+					(xy -0.64 2.59)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.64 3.05)
+					(xy -0.64 3.4544)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -4.03 0)
+					(xy -3.64 0)
+					(xy -3.64 -2)
+					(xy -2.92 -2)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -4.13 -2.54)
+					(xy -4.13 -3.08)
+					(xy -2.92 -3.08)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "GND"
+				(at 0 -6.54 0)
+				(effects
+					(font
+						(size 0.73 0.73)
+					)
+				)
+			)
+			(text "VDD"
+				(at 0 6.54 0)
+				(effects
+					(font
+						(size 0.73 0.73)
+					)
+				)
+			)
+			(text "CTRL2"
+				(at -5.6988 -2.54 0)
+				(effects
+					(font
+						(size 0.64 0.64)
+					)
+				)
+			)
+			(text "CTRL1"
+				(at -5.6988 0 0)
+				(effects
+					(font
+						(size 0.64 0.64)
+					)
+				)
+			)
+			(text "RF4"
+				(at 6.2953 -5.08 0)
+				(effects
+					(font
+						(size 0.64 0.64)
+					)
+				)
+			)
+			(text "RF3"
+				(at 6.2953 -2.54 0)
+				(effects
+					(font
+						(size 0.64 0.64)
+					)
+				)
+			)
+			(text "ANT"
+				(at -6.2953 2.54 0)
+				(effects
+					(font
+						(size 0.64 0.64)
+					)
+				)
+			)
+			(text "RF1"
+				(at 6.2953 5.08 0)
+				(effects
+					(font
+						(size 0.64 0.64)
+					)
+				)
+			)
+			(text "RF2"
+				(at 6.2953 2.54 0)
+				(effects
+					(font
+						(size 0.64 0.64)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -10.16 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -10.16 90)
+				(length 2.54)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "17"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 10.16 270)
+				(length 2.54)
+				(name "VDD"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 -2.54 0)
+				(length 2.54)
+				(name "CTRL2"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 0 0)
+				(length 2.54)
+				(name "CTRL1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -10.16 90)
+				(length 2.54)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 -5.08 180)
+				(length 2.54)
+				(name "RF4"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -10.16 90)
+				(length 2.54)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 -2.54 180)
+				(length 2.54)
+				(name "RF3"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -10.16 90)
+				(length 2.54)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -10.16 90)
+				(length 2.54)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -10.16 2.54 0)
+				(length 2.54)
+				(name "ANT"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -10.16 90)
+				(length 2.54)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 5.08 180)
+				(length 2.54)
+				(name "RF1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -10.16 90)
+				(length 2.54)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 2.54 180)
+				(length 2.54)
+				(name "RF2"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 7.62 0 180)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -17277,29 +22077,33 @@
 		(embedded_fonts no)
 	)
 	(symbol "SKY13575-639LF"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -6.35 8.89 0)
+			(at 8.89 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "SKY13575-639LF"
-			(at 10.16 8.89 0)
+			(at 8.89 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "RF:Skyworks_SKY13575_639LF"
@@ -17313,7 +22117,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.skyworksinc.com/-/media/SkyWorks/Documents/Products/2201-2300/SKY13575_639LF_203270D.pdf"
+		(property "Datasheet" "https://www.skyworksinc.com/-/media/SkyWorks/Documents/Products/2201-2300/SKY13575-639LF_203270E.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17324,7 +22128,7 @@
 				)
 			)
 		)
-		(property "Description" "SP4T 100MHz-6GHz absorptive switch, 50 Ohm, QFN-14"
+		(property "Description" "Dual-band SP4T switch with 50 Ohm off-port terminations, 0.1 to 2.5 and 4.8 to 6 GHz, QFN-14-1EP"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17335,7 +22139,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "rf switch sp4t absorptive"
+		(property "ki_keywords" "Skyworks RF Wi-Fi absorptive SP4T"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17346,7 +22150,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*SKY13575?639LF*"
+		(property "ki_fp_filters" "Skyworks_SKY13575_639LF"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17357,7 +22161,7 @@
 				)
 			)
 		)
-		(symbol "SKY13575-639LF_0_1"
+		(symbol "SKY13575-639LF_1_1"
 			(rectangle
 				(start -7.62 7.62)
 				(end 7.62 -7.62)
@@ -17369,22 +22173,215 @@
 					(type background)
 				)
 			)
-		)
-		(symbol "SKY13575-639LF_1_1"
+			(polyline
+				(pts
+					(xy -3.59 2.54)
+					(xy -2.51 2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center -2.27 2.54) (radius 0.24) (stroke (width 0.254) (type default)) (fill (type none)))
+			(circle (center 2.27 5.08) (radius 0.24) (stroke (width 0.254) (type default)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 2.51 5.08)
+					(xy 4.12 5.08)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 2.27 2.54) (radius 0.24) (stroke (width 0.254) (type default)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 2.51 2.54)
+					(xy 4.12 2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 2.27 -2.54) (radius 0.24) (stroke (width 0.254) (type default)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 2.51 -2.54)
+					(xy 4.12 -2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 2.27 -5.08) (radius 0.24) (stroke (width 0.254) (type default)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 2.51 -5.08)
+					(xy 4.12 -5.08)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.04 2.667)
+					(xy 2.04 4.953)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "00"
+				(at 3.36 5.99 0)
+				(effects
+					(font
+						(size 0.57 0.57)
+					)
+				)
+			)
+			(text "01"
+				(at 3.36 3.45 0)
+				(effects
+					(font
+						(size 0.57 0.57)
+					)
+				)
+			)
+			(text "10"
+				(at 3.36 -1.63 0)
+				(effects
+					(font
+						(size 0.57 0.57)
+					)
+				)
+			)
+			(text "11"
+				(at 3.36 -4.17 0)
+				(effects
+					(font
+						(size 0.57 0.57)
+					)
+				)
+			)
+			(text "SP4T"
+				(at -0.64 -2.54 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "GND"
+				(at 0 -6.54 0)
+				(effects
+					(font
+						(size 0.73 0.73)
+					)
+				)
+			)
+			(text "RFC"
+				(at -6.2953 2.54 0)
+				(effects
+					(font
+						(size 0.64 0.64)
+					)
+				)
+			)
+			(text "RF4"
+				(at 6.2953 -5.08 0)
+				(effects
+					(font
+						(size 0.64 0.64)
+					)
+				)
+			)
+			(text "RF3"
+				(at 6.2953 -2.54 0)
+				(effects
+					(font
+						(size 0.64 0.64)
+					)
+				)
+			)
+			(text "VC1"
+				(at -6.2953 0 0)
+				(effects
+					(font
+						(size 0.64 0.64)
+					)
+				)
+			)
+			(text "VC2"
+				(at -6.2953 -2.54 0)
+				(effects
+					(font
+						(size 0.64 0.64)
+					)
+				)
+			)
+			(text "VDD"
+				(at 0 6.54 0)
+				(effects
+					(font
+						(size 0.73 0.73)
+					)
+				)
+			)
+			(text "RF2"
+				(at 6.2953 2.54 0)
+				(effects
+					(font
+						(size 0.64 0.64)
+					)
+				)
+			)
+			(text "RF1"
+				(at 6.2953 5.08 0)
+				(effects
+					(font
+						(size 0.64 0.64)
+					)
+				)
+			)
 			(pin power_in line
 				(at 0 -10.16 90)
 				(length 2.54)
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -17395,14 +22392,14 @@
 				(name "RFC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -17414,14 +22411,14 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -17433,14 +22430,14 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -17451,14 +22448,14 @@
 				(name "RF4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -17470,14 +22467,14 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -17488,14 +22485,14 @@
 				(name "RF3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -17506,14 +22503,14 @@
 				(name "VC1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -17524,14 +22521,14 @@
 				(name "VC2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -17542,14 +22539,14 @@
 				(name "VDD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -17561,14 +22558,14 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "11"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -17579,14 +22576,14 @@
 				(name "RF2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -17598,14 +22595,14 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "13"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -17616,14 +22613,14 @@
 				(name "RF1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
@@ -17635,14 +22632,640 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "15"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+		)
+		(symbol "SKY13575-639LF_1_2"
+			(rectangle
+				(start -7.62 7.62)
+				(end 7.62 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -3.59 2.54)
+					(xy -2.51 2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center -2.27 2.54) (radius 0.24) (stroke (width 0.254) (type default)) (fill (type none)))
+			(circle (center 2.27 5.08) (radius 0.24) (stroke (width 0.254) (type default)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 2.51 5.08)
+					(xy 4.12 5.08)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 2.27 2.54) (radius 0.24) (stroke (width 0.254) (type default)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 2.51 2.54)
+					(xy 4.12 2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 2.27 -2.54) (radius 0.24) (stroke (width 0.254) (type default)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 2.51 -2.54)
+					(xy 4.12 -2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 2.27 -5.08) (radius 0.24) (stroke (width 0.254) (type default)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 2.51 -5.08)
+					(xy 4.12 -5.08)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.04 2.667)
+					(xy 2.04 4.953)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "00"
+				(at 3.36 5.99 0)
+				(effects
+					(font
+						(size 0.57 0.57)
+					)
+				)
+			)
+			(text "01"
+				(at 3.36 3.45 0)
+				(effects
+					(font
+						(size 0.57 0.57)
+					)
+				)
+			)
+			(text "10"
+				(at 3.36 -1.63 0)
+				(effects
+					(font
+						(size 0.57 0.57)
+					)
+				)
+			)
+			(text "11"
+				(at 3.36 -4.17 0)
+				(effects
+					(font
+						(size 0.57 0.57)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.92 -3.77)
+					(xy -2.92 -1.31)
+					(xy 1.64 -1.31)
+					(xy 1.64 -3.77)
+					(xy -2.92 -3.77)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.54 -2.54)
+					(xy -0.91 -2.54)
+					(xy -0.18 -1.82)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.91 -2.54)
+					(xy -0.18 -3.26)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.91 -1.86)
+					(xy -0.91 -3.22)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.64 -1.31)
+					(xy -0.64 -0.68)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.64 -0.22)
+					(xy -0.64 0.41)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.64 0.87)
+					(xy -0.64 1.5)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.64 1.96)
+					(xy -0.64 2.59)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.64 3.05)
+					(xy -0.64 3.4544)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -4.03 0)
+					(xy -3.64 0)
+					(xy -3.64 -2)
+					(xy -2.92 -2)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -4.13 -2.54)
+					(xy -4.13 -3.08)
+					(xy -2.92 -3.08)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "GND"
+				(at 0 -6.54 0)
+				(effects
+					(font
+						(size 0.73 0.73)
+					)
+				)
+			)
+			(text "RFC"
+				(at -6.2953 2.54 0)
+				(effects
+					(font
+						(size 0.64 0.64)
+					)
+				)
+			)
+			(text "RF4"
+				(at 6.2953 -5.08 0)
+				(effects
+					(font
+						(size 0.64 0.64)
+					)
+				)
+			)
+			(text "RF3"
+				(at 6.2953 -2.54 0)
+				(effects
+					(font
+						(size 0.64 0.64)
+					)
+				)
+			)
+			(text "VC1"
+				(at -6.2953 0 0)
+				(effects
+					(font
+						(size 0.64 0.64)
+					)
+				)
+			)
+			(text "VC2"
+				(at -6.2953 -2.54 0)
+				(effects
+					(font
+						(size 0.64 0.64)
+					)
+				)
+			)
+			(text "VDD"
+				(at 0 6.54 0)
+				(effects
+					(font
+						(size 0.73 0.73)
+					)
+				)
+			)
+			(text "RF2"
+				(at 6.2953 2.54 0)
+				(effects
+					(font
+						(size 0.64 0.64)
+					)
+				)
+			)
+			(text "RF1"
+				(at 6.2953 5.08 0)
+				(effects
+					(font
+						(size 0.64 0.64)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -10.16 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -10.16 2.54 0)
+				(length 2.54)
+				(name "RFC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -10.16 90)
+				(length 2.54)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -10.16 90)
+				(length 2.54)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 -5.08 180)
+				(length 2.54)
+				(name "RF4"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -10.16 90)
+				(length 2.54)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 -2.54 180)
+				(length 2.54)
+				(name "RF3"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 0 0)
+				(length 2.54)
+				(name "VC1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 -2.54 0)
+				(length 2.54)
+				(name "VC2"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 10.16 270)
+				(length 2.54)
+				(name "VDD"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -10.16 90)
+				(length 2.54)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 2.54 180)
+				(length 2.54)
+				(name "RF2"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -10.16 90)
+				(length 2.54)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 5.08 180)
+				(length 2.54)
+				(name "RF1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -10.16 90)
+				(length 2.54)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 0.78 0.78)
 						)
 					)
 				)

@@ -1,8 +1,8 @@
 import { useId, useState } from "react";
 import { parseQuantity, quantity } from "./controls/units";
-import type { GeneratorEntry, Harmonics, HarmonicOrder, Waveform } from "./generatorTypes";
+import type { GeneratorEntry, GeneratorPatch, Harmonics, HarmonicOrder, Waveform } from "./generatorTypes";
 
-export type Change = (patch: Partial<Waveform>) => void;
+export type Change = (patch: GeneratorPatch) => void;
 export type Enter = (value: GeneratorEntry) => void;
 
 function format(value: number, unit: string, compact = false)

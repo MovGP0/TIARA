@@ -3,14 +3,12 @@ import { Dial } from "./controls/Dial";
 import { PanelKey } from "./controls/PanelControls";
 import { readingText } from "./controls/units";
 import { Field, Orders, Pulse, harmonicLimit, type Change, type Enter } from "./GeneratorFields";
-import type { Preview, Shape, Waveform } from "./generatorTypes";
+import { ModulationControls, SumControls, usesArbitrary } from "./GeneratorModulation";
+import { canSum, frequencyLimit, type Preview, type Shape, type Waveform } from "./generatorTypes";
 
 const shapes: Record<Shape, string> = {
   sine: "Sine", square: "Square", pulse: "Pulse", ramp: "Ramp",
   arbitrary: "Arbitrary", noise: "Noise", harmonic: "Harmonic", dc: "DC",
-};
-const frequencyLimit: Record<Shape, number> = {
-  sine: 25e6, square: 25e6, pulse: 15e6, ramp: 500e3, arbitrary: 10e6, dc: 25e6, noise: 25e6, harmonic: 10e6,
 };
 
 export function GeneratorDisplay({ preview, selected }: { preview?: Preview; selected: number })
@@ -38,8 +36,7 @@ export function GeneratorDisplay({ preview, selected }: { preview?: Preview; sel
 function Samples({ wave, change }: { wave: Waveform; change: Change })
 {
   const [draft, setDraft] = useState<string>();
-  const point = wave.sampleRateHz != null;
-  const limit = point ? 16384 : 8192;
+  const limit = wave.shape === "arbitrary" && wave.sampleRateHz == null ? 8192 : 16384;
   const text = draft ?? wave.samples.join(", ");
   const samples = draft === undefined ? wave.samples : text.trim().split(/\s*,\s*|\s+/).map(item => item ? Number(item) : NaN);
   const valid = samples.length >= 8 && samples.length <= limit &&
@@ -77,12 +74,6 @@ function PointClock({ wave, change }: { wave: Waveform; change: Change })
   </div>;
 }
 
-function continuousOnly(shape: Shape, wave: Waveform)
-{
-  return shape === "dc" || shape === "noise" || shape === "harmonic" ||
-    (shape === "arbitrary" && wave.sampleRateHz != null);
-}
-
 export function GeneratorControls({ wave, channel, change, enter, rms, dbm, disabled, hasPendingEdit }: {
   wave: Waveform; channel: 1 | 2; change: Change; enter: Enter; disabled: boolean;
   rms?: number | null; dbm?: number | null; hasPendingEdit: () => boolean;
@@ -94,26 +85,29 @@ export function GeneratorControls({ wave, channel, change, enter, rms, dbm, disa
   const point = shape === "arbitrary" && wave.sampleRateHz != null;
   const frequencyHz = point ? wave.sampleRateHz! / wave.samples.length : wave.frequencyHz;
   const periodic = !dc && !noise;
-  const only = continuousOnly(shape, wave);
+  const only = !periodic || shape === "harmonic" || point;
+  const modulated = mode === "modulation";
+  const summed = !!wave.sum?.enabled;
   const maximum = shape === "harmonic" ? harmonicLimit(wave.harmonics) : frequencyLimit[shape];
   const ratio = { logarithmic: true, coarse: 2, fine: 1.05, disabled };
-  function choose(next: Shape)
-  {
-    const continuous = continuousOnly(next, wave) || (next === "pulse" && mode === "sweep");
-    change({ shape: next, mode: continuous ? "continuous" : mode });
-  }
   return <fieldset disabled={disabled}>
     <div className="gen-row gen-shapes">
       {(Object.keys(shapes) as Shape[]).map(key =>
-        <PanelKey key={key} pressed={shape === key} onPress={() => choose(key)}>{shapes[key]}</PanelKey>)}
+        <PanelKey key={key} pressed={shape === key} onPress={() => change({ shape: key })}>{shapes[key]}</PanelKey>)}
     </div>
-    <div className="gen-row">
+    <div className="gen-row gen-modes">
       <PanelKey pressed={mode === "continuous"} onPress={() => change({ mode: "continuous" })}>Continuous</PanelKey>
       <PanelKey pressed={mode === "sweep"} disabled={only || shape === "pulse"}
         onPress={() => change({ mode: "sweep" })}>Sweep</PanelKey>
       <PanelKey pressed={mode === "burst"} disabled={only}
         onPress={() => change({ mode: "burst" })}>Burst</PanelKey>
+      <PanelKey pressed={modulated} disabled={only}
+        onPress={() => change({ mode: "modulation" })}>Modulation</PanelKey>
+      <PanelKey pressed={summed} disabled={!canSum(wave)}
+        onPress={() => change({ sum: { enabled: !summed } })}>Sum</PanelKey>
     </div>
+    {modulated && <ModulationControls wave={wave} change={change} />}
+    {wave.sum?.enabled && <SumControls sum={wave.sum} amplitude={wave.amplitudeVpp} change={change} />}
     {shape === "arbitrary" && <PointClock wave={wave} change={change} />}
     <div className="gen-fields" key={shape + point}>
       {periodic &&
@@ -124,7 +118,7 @@ export function GeneratorControls({ wave, channel, change, enter, rms, dbm, disa
           value={wave.amplitudeVpp} coarse={0.1} fine={0.001} onChange={amplitudeVpp => change({ amplitudeVpp })} />}
       <Dial label="Offset" unit="V" min={-10} max={10} disabled={disabled}
         value={wave.offsetVolts} coarse={0.1} fine={0.001} onChange={offsetVolts => change({ offsetVolts })} />
-      {periodic && <Dial label="Phase" unit="°" min={-360} max={360} disabled={disabled}
+      {periodic && <Dial label="Phase" unit="°" min={-360} max={360} disabled={disabled || (modulated && wave.modulation?.kind === "pm")}
         value={wave.phaseDegrees} coarse={15} fine={1} onChange={phaseDegrees => change({ phaseDegrees })} />}
       {(shape === "square" || shape === "ramp") &&
         <Dial label={shape === "ramp" ? "Symmetry" : "Duty"} unit="%" min={shape === "square" ? 0.01 : 0}
@@ -167,11 +161,12 @@ export function GeneratorControls({ wave, channel, change, enter, rms, dbm, disa
         value={loadOhms} apply={loadOhms => change({ loadOhms })} />}
       {noise && <Field label="Noise seed" min={0} max={4294967295}
         value={wave.noiseSeed ?? channel} apply={noiseSeed => change({ noiseSeed })} />}
-      {periodic && <small className="gen-note">{loadOhms === null ? "dBm needs a resistive load." : "AC RMS at set load."}</small>}
+      {periodic && <small className="gen-note">{modulated || summed ? "Carrier RMS and dBm only." :
+        loadOhms === null ? "dBm needs a resistive load." : "AC RMS at set load."}</small>}
     </div>
     {noise && <small>Repeatable noise at 50 MSa/s · The Vpp range is centered on the offset.</small>}
     {shape === "pulse" && <Pulse wave={wave} change={change} enter={enter} hasPendingEdit={hasPendingEdit} />}
     {shape === "harmonic" && <Orders wave={wave} change={change} />}
-    {shape === "arbitrary" && <Samples wave={wave} change={change} />}
+    {usesArbitrary(wave) && <Samples wave={wave} change={change} />}
   </fieldset>;
 }

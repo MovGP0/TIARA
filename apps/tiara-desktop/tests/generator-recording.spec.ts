@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { Recording } from "../src/instruments/recording";
-import type { Generator, Waveform } from "../src/instruments/generatorTypes";
+import { sine } from "./fixtures/generator";
+import { defaultModulation, defaultSum, type Generator, type Waveform } from "../src/instruments/generatorTypes";
 
 test("generator logs the active clock, asymmetric edges and loaded levels per channel", () =>
 {
@@ -33,4 +34,39 @@ test("generator logs the active clock, asymmetric edges and loaded levels per ch
   expect(log.csv()).toContain(",1,0.00002,fall_s");
   expect(log.csv()).not.toContain("set_Sa/s");
   expect(log.csv()).not.toContain("seed");
+});
+
+test("generator records only the active modulation and sum parameters on each output", () =>
+{
+  const log = new Recording();
+  const first = sine(1);
+  first.mode = "modulation";
+  first.modulation = { ...defaultModulation, kind: "fsk", hopHz: 2400, inverted: true,
+    source: "external", externalRateHz: 600, bits: [false, true, true] };
+  const second = sine(2);
+  second.sum = { ...defaultSum, enabled: true, source: "ramp", frequencyHz: 800, ratioPercent: 35 };
+  const preview = { volts: [], durationSeconds: 0.001, clipped: false };
+  const generator: Generator = {
+    settings: { channels: [first, second] }, enabled: [true, true], preview: [preview, preview],
+  };
+  const record = () => log.append({ state: "live", frames: [], measurements: [], ended: false,
+    device: { instance: "1", channels: [], generator } });
+  record();
+  expect(log.csv()).toContain(",1,600,fsk_external_Sa/s");
+  expect(log.csv()).toContain(",1,2400,hop_Hz");
+  expect(log.csv()).toContain(",1,1,inverted");
+  expect(log.csv()).toContain(",2,800,sum_ramp_Hz");
+  expect(log.csv()).toContain(",2,35,sum_%");
+  expect(log.csv()).not.toContain("depth_%");
+  log.clear();
+  first.modulation = { ...defaultModulation, rateHz: 50, depthPercent: 60, suppressed: true };
+  second.sum.enabled = false;
+  record();
+  expect(log.csv()).toContain(",1,50,am_Hz");
+  expect(log.csv()).toContain(",1,60,dsb_sc_%");
+  expect(log.csv()).not.toMatch(/inverted|hop_Hz|sum_|external_Sa/);
+  log.clear();
+  first.mode = "continuous";
+  record();
+  expect(log.csv()).not.toMatch(/am_Hz|dsb_sc/);
 });

@@ -3,8 +3,9 @@ import { join } from "node:path";
 import { draftSymbols } from "../../src/draftSymbols";
 import type { Generator, GeneratorControl, GeneratorSettings, Preview, Waveform } from "../../src/instruments/generatorTypes";
 import { bench } from "./bench";
+import { modulationPreview } from "./generatorModulation";
 
-function sine(noiseSeed: number): Waveform
+export function sine(noiseSeed: number): Waveform
 {
   return {
     shape: "sine", frequencyHz: 1000, amplitudeVpp: 1, offsetVolts: 0, phaseDegrees: 0, dutyPercent: 50,
@@ -12,6 +13,10 @@ function sine(noiseSeed: number): Waveform
     samples: [0, 0.5, 1, 0.5, 0, -0.5, -1, -0.5], riseSeconds: 1e-8, fallSeconds: 1e-8, sampleRateHz: null, noiseSeed,
     harmonics: { selection: "even", orders: Array.from({ length: 7 }, (_, i) =>
       ({ enabled: i === 0, amplitudeVpp: 0.1, phaseDegrees: 0 })) },
+    modulation: { kind: "am", source: "internal", waveform: "sine", rateHz: 100, depthPercent: 100, suppressed: false,
+      deviationHz: 1000, deviationDegrees: 90, widthDeviationSeconds: 0.0002, alternateVpp: 2, hopHz: 10000,
+      alternateDegrees: 180, inverted: false, externalRateHz: 1000, externalVolts: [-5, 0, 5, 0], bits: [false, true] },
+    sum: { enabled: false, source: "sine", frequencyHz: 1000, ratioPercent: 10 },
   };
 }
 
@@ -28,6 +33,7 @@ function preview(w: Waveform): Preview
 {
   const period = 1 / w.frequencyHz;
   const durationSeconds = w.shape === "noise" ? 256 / 50e6 : period * 2;
+  if (w.shape === "dc") { return { volts: [w.offsetVolts, w.offsetVolts], durationSeconds, clipped: false }; }
   const half = w.amplitudeVpp / 2;
   if (w.shape === "arbitrary" && w.sampleRateHz)
   {
@@ -88,9 +94,15 @@ function report(settings: GeneratorSettings, enabled: Generator["enabled"]): Gen
     return { rms, dbm: w.loadOhms && rms ? 10 * Math.log10(rms ** 2 * 1000 / w.loadOhms) : null };
   }
   const [a, b] = settings.channels;
-  const traces: Generator["preview"] = [preview(a), preview(b)];
-  const x = levels(a, traces[0]);
-  const y = levels(b, traces[1]);
+  function display(w: Waveform)
+  {
+    const nominal = preview(w);
+    const trace = w.mode === "modulation" || w.sum?.enabled ? modulationPreview(w) : nominal;
+    return { trace, ...levels(w, nominal) };
+  }
+  const x = display(a);
+  const y = display(b);
+  const traces: Generator["preview"] = [x.trace, y.trace];
   return { settings, enabled, preview: traces, rmsVolts: [x.rms, y.rms], dbm: [x.dbm, y.dbm] };
 }
 

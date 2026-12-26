@@ -6,7 +6,7 @@ import { useInstrumentPreferences } from "./useInstrumentPreferences";
 import { InstrumentPanel } from "./controls/InstrumentPanel";
 import { Indicator, PanelKey } from "./controls/PanelControls";
 import { GeneratorControls, GeneratorDisplay } from "./GeneratorControls";
-import { editGenerator, type GeneratorKey, type GeneratorSettings, type Waveform } from "./generatorTypes";
+import { editGenerator, type GeneratorKey, type GeneratorPatch, type GeneratorSettings } from "./generatorTypes";
 import "./generator.css";
 
 type Preferences = Extract<ReturnType<typeof useInstrumentPreferences<"generator">>, { settings: GeneratorSettings }>;
@@ -71,7 +71,7 @@ function Panel({ sheet, prefs }: { sheet: Snapshot; prefs: Preferences })
       if (editing && --pending.current === 0) { setDraft(undefined); }
     }
   }
-  function change(patch: Partial<Waveform>)
+  function change(patch: GeneratorPatch)
   {
     void send({ channel: selected ? 2 : 1, patch });
   }

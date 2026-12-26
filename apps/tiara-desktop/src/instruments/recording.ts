@@ -188,6 +188,29 @@ export class Recording
         add(c.riseSeconds ?? 10e-9, "rise_s", channel);
         add(c.fallSeconds ?? 10e-9, "fall_s", channel);
       }
+      if (c.mode === "modulation" && c.modulation)
+      {
+        const m = c.modulation;
+        if (m.source === "external") { add(m.externalRateHz, m.kind + "_external_Sa/s", channel); }
+        else { add(m.rateHz, m.kind + "_Hz", channel); }
+        switch (m.kind)
+        {
+          case "am": add(m.depthPercent, m.suppressed ? "dsb_sc_%" : "depth_%", channel); break;
+          case "fm": add(m.deviationHz, "deviation_Hz", channel); break;
+          case "pm": add(m.deviationDegrees, "deviation_deg", channel); break;
+          case "pwm": add(m.widthDeviationSeconds, "deviation_s", channel); break;
+          case "ask": add(m.alternateVpp, "alternate_Vpp", channel); break;
+          case "fsk": add(m.hopHz, "hop_Hz", channel); break;
+          case "psk": add(m.alternateDegrees, "alternate_deg", channel); break;
+        }
+        if (m.kind === "ask" || m.kind === "fsk" || m.kind === "psk")
+        { add(Number(m.inverted), "inverted", channel); }
+      }
+      if (c.sum?.enabled)
+      {
+        add(c.sum.frequencyHz, "sum_" + c.sum.source + "_Hz", channel);
+        add(c.sum.ratioPercent, "sum_%", channel);
+      }
       const rms = d.generator.rmsVolts?.[i];
       const dbm = d.generator.dbm?.[i];
       if (rms != null) { add(rms, "set_Vrms", channel); }

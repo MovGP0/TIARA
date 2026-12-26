@@ -23,6 +23,7 @@ mod temperature;
 mod touch;
 mod transceivers;
 mod transistors;
+mod video;
 mod wireless;
 
 use super::{Asset, Fixture, Path, Point, check_amplifier_wires, files, library_symbol, placement};
@@ -248,6 +249,7 @@ fn library_bonds(name: &str) -> &'static [&'static [&'static str]] {
         .or_else(|| energy::bonds(name))
         .or_else(|| magnetic::bonds(name))
         .or_else(|| optical::bonds(name))
+        .or_else(|| video::bonds(name))
         .or_else(|| switched_capacitors::bonds(name))
         .or_else(|| current_sensors::bonds(name))
         .or_else(|| current_amplifiers::bonds(name))

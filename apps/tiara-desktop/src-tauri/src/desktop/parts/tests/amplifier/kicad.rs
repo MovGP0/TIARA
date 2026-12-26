@@ -10,6 +10,7 @@ mod current_sensors;
 mod drivers;
 mod energy;
 mod esp;
+mod espressif_mcu;
 mod lora;
 mod magnetic;
 mod minicircuits;
@@ -263,6 +264,7 @@ fn connected_pads(name: &str, unit: u16) -> &'static [&'static [&'static str]] {
 
 fn library_bonds(name: &str) -> &'static [&'static [&'static str]] {
     esp::bonds(name)
+        .or_else(|| espressif_mcu::bonds(name))
         .or_else(|| energy::bonds(name))
         .or_else(|| magnetic::bonds(name))
         .or_else(|| optical::bonds(name))
@@ -503,7 +505,7 @@ fn reserved_pads(name: &str) -> usize {
         "BC66" => 4,
         "RAK4200" => 3,
         "CMWX1ZZABZ-078" | "CMWX1ZZABZ-091" | "MM002" | "TD1208" | "ESP32-S2-WROVER"
-        | "ESP32-S2-WROVER-I" => 1,
+        | "ESP32-S2-WROVER-I" | "ESP8266EX" => 1,
         _ => 0,
     }
 }

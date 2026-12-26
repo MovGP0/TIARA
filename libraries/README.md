@@ -1479,3 +1479,12 @@ RP2040, RP2350A/B and RP2354A/B support Standard and IEC 60617 views. Select ADC
 - On [RP2040](https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf#page=14), ground TESTEN. VREG_VOUT is the regulator output.
 - On [RP2350 and RP2354](https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf#page=18), VREG_LX drives an inductor and VREG_FB senses the filtered voltage. Ground VREG_PGND externally.
 - [RP2354](https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf#page=1342) uses a 3.3 V QSPI supply for its in-package flash. The symbols reserve this bus for memory and expose secondary chip select on supported GPIOs.
+
+### Espressif microcontrollers
+
+The seven `MCU_Espressif` parts share pad positions between Standard and IEC 60617 views. Select a pin function to use its signal name and electrical direction. Verify boot straps and external memory wiring before reassigning GPIOs.
+
+- [ESP32-C3](https://www.espressif.com/sites/default/files/documentation/esp32-c3_datasheet_en.pdf#page=23) uses GPIO2, GPIO8 and GPIO9 for startup. Use GPIO11 only with a separate flash supply. USB uses GPIO18 and GPIO19.
+- [ESP32-S2](https://www.espressif.com/sites/default/files/documentation/esp32-s2_datasheet_en.pdf#page=23) samples GPIO0, GPIO45 and GPIO46. [ESP32-S3](https://www.espressif.com/sites/default/files/documentation/esp32-s3_datasheet_en.pdf#page=26) also samples GPIO3. GPIO46 is input-only on S2 and bidirectional on S3. Both use GPIO19 and GPIO20 for USB. These symbols describe the base chips with external flash.
+- [ESP32-PICO variants](https://www.espressif.com/sites/default/files/documentation/esp32-pico_series_datasheet_en.pdf#page=22) reserve different pins for flash. Only V3-02 uses pads 28 and 29 for internal PSRAM. On all three, check GPIO0, GPIO2, GPIO5, GPIO12 and GPIO15 at reset. TIARA clears the generic QFN-48 assignment. Check existing boards against [Figure 16](https://www.espressif.com/sites/default/files/documentation/esp32-pico_series_datasheet_en.pdf#page=59), which specifies a 4.50 mm opening for ground pad 49 and 6.73 mm between opposite rows of pads.
+- [ESP8266EX](https://www.espressif.com/sites/default/files/documentation/0a-esp8266ex_datasheet_en.pdf#page=9) requires pad 5 to remain open. Check older designs for a supply connection there. Pad 31 takes a 12 kΩ resistor to ground. The [package drawing](https://www.espressif.com/sites/default/files/documentation/0a-esp8266ex_datasheet_en.pdf#page=27) gives a nominal 3.70 mm square exposed pad.

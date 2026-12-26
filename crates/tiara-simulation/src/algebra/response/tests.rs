@@ -12,6 +12,72 @@ fn close(actual: f64, expected: f64) {
 }
 
 #[test]
+fn ac_result_keeps_each_phasor_and_superposes_voltage_and_current() {
+    let text = "Driven\nV1 in 0 DC 6 AC 3 90\nR1 in out 2k\nI1 0 out AC 2m -30\nC1 out 0 1u\nV2 bias 0 7\n.END";
+    for substitute in [false, true] {
+        let program = crate::editable_netlist::compile(text).unwrap();
+        let result = program.symbolic_ac("out", None, substitute).unwrap();
+        let drives = result.drives;
+        close(drives[0].magnitude, 3.);
+        close(drives[0].degrees, 90.);
+        close(drives[1].magnitude, 0.002);
+        close(drives[1].degrees, -30.);
+        close(drives[2].magnitude, 0.);
+        let formula = result.formula;
+        assert_eq!(formula.written().contains("R1"), !substitute);
+        assert_eq!(formula.written().contains("C1"), !substitute);
+        // Check real and imaginary excitation components separately on the real s axis.
+        for component in [f64::sin, f64::cos] {
+            let voltage = 3. * component(90_f64.to_radians());
+            let current = 0.002 * component((-30_f64).to_radians());
+            let values = [
+                ("V1".into(), voltage),
+                ("I1".into(), current),
+                ("R1".into(), 2000.),
+                ("C1".into(), 1e-6),
+                ("s".into(), 500.),
+            ]
+            .into();
+            close(
+                formula.at(&values),
+                2000_f64.mul_add(current, voltage) / (2000_f64 * 1e-6).mul_add(500., 1.),
+            );
+        }
+    }
+}
+
+#[test]
+fn ac_transfer_selects_the_requested_unit_drive_regardless_of_card_order() {
+    let text = "Filter\nV1 in 0 6\nR1 in out 2k\nI1 out 0 1m\nC1 out 0 1u\n.END";
+    let transfer = |input| {
+        crate::editable_netlist::compile(text)
+            .unwrap()
+            .symbolic_ac("out", input, true)
+    };
+    let values = [("s".into(), 500.)].into();
+    close(transfer(Some("V1")).unwrap().formula.at(&values), 0.5);
+    close(transfer(Some("i1")).unwrap().formula.at(&values), -1000.);
+    assert!(transfer(Some("R1")).is_err());
+    close(transfer(None).unwrap().drives[0].magnitude, 6.);
+}
+
+#[test]
+fn ac_response_preserves_tiny_coefficients_and_explicitly_quiet_sources() {
+    let text = "Tiny\nV1 in 0 5\nR1 in out 1\nC1 out 0 1e-18\n.AC LIN 2 10 20\n.END";
+    let result = crate::editable_netlist::compile(text)
+        .unwrap()
+        .symbolic_ac("out", None, true)
+        .unwrap();
+    close(result.drives[0].magnitude, 0.);
+    close(
+        result
+            .formula
+            .at(&[("s".into(), 1e18), ("V1".into(), 2.)].into()),
+        1.,
+    );
+}
+
+#[test]
 fn symbolic_example_divider_has_a_positive_denominator() {
     let network = deck(&["V1 1 0 10", "R1 1 2 1k", "R2 2 0 1k"]);
     assert_eq!(

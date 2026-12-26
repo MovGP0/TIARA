@@ -59,6 +59,21 @@ impl Program {
         }
     }
 
+    /// Derive the driven AC voltage or the transfer from one independent source.
+    ///
+    /// # Errors
+    /// Rejects unsupported cards, missing terminals, invalid sources and singular networks.
+    pub fn symbolic_ac(
+        mut self,
+        node: &str,
+        source: Option<&str>,
+        substitute: bool,
+    ) -> Result<crate::algebra::response::AcResult, Diagnostic> {
+        self.prepare_ac();
+        crate::algebra::response::ac(&self.netlist, node, source, substitute)
+            .map_err(|why| circuit_error(&why))
+    }
+
     /// Return phasor magnitudes and angles relative to ground at one frequency.
     ///
     /// # Errors

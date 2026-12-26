@@ -7,6 +7,9 @@ use super::{
 use crate::dc_solver::read_step_parts;
 use std::collections::BTreeSet;
 
+mod ac;
+pub(crate) use ac::ac;
+pub use ac::{AcResult, Phasor};
 mod time;
 pub use time::TimeTerm;
 
@@ -29,7 +32,7 @@ pub struct DcResult {
 /// Returns the first invalid part, missing reference, excessive expression
 /// size, or an indeterminate voltage.
 pub fn dc(netlist: &Netlist, node: &str, substitute: bool) -> Result<DcResult, Error> {
-    let (mut formula, values) = response(netlist, node, false)?;
+    let (mut formula, values) = response(netlist, node, &read_netlist(netlist)?, false)?;
     let volts = formula.at(&values);
     if !volts.is_finite() {
         return Err(Error::DoesNotSettle);
@@ -77,23 +80,23 @@ pub fn dc(netlist: &Netlist, node: &str, substitute: bool) -> Result<DcResult, E
 /// Refuses unsupported source waveforms, initial conditions, non-linear
 /// circuits, improper transforms and orders higher than two.
 pub fn step(netlist: &Netlist, node: &str) -> Result<Vec<TimeTerm>, Error> {
-    let (result, values) = response(netlist, node, true)?;
+    let (result, values) = response(netlist, node, &read_step_parts(netlist)?, true)?;
     time::invert(result, &values)
 }
 
-fn response(netlist: &Netlist, node: &str, dynamic: bool) -> Result<(Ratio, Values), Error> {
-    let parts = if dynamic {
-        read_step_parts(netlist)?
-    } else {
-        read_netlist(netlist)?
-    };
+fn response(
+    netlist: &Netlist,
+    node: &str,
+    parts: &[Part],
+    dynamic: bool,
+) -> Result<(Ratio, Values), Error> {
     if parts.len() != netlist.lines.len() {
         return Err(Error::Beyond("symbolic node presets".into()));
     }
     if !parts.iter().flat_map(ends_of).any(|n| n == GROUND) {
         return Err(Error::NoGround);
     }
-    let nodes = nodes_of(&parts);
+    let nodes = nodes_of(parts);
     let at = *nodes
         .get(node)
         .ok_or_else(|| Error::Beyond(node.to_owned()))?;

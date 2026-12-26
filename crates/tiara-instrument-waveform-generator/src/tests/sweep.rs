@@ -5,6 +5,7 @@ fn swept(wave: Channel) -> Result<Generator, String> {
     device.configure(
         Settings {
             channels: [wave, Channel::default()],
+            ..Settings::default()
         },
         0,
     )?;

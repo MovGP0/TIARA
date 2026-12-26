@@ -6,7 +6,10 @@ import { useInstrumentPreferences } from "./useInstrumentPreferences";
 import { InstrumentPanel } from "./controls/InstrumentPanel";
 import { Indicator, PanelKey } from "./controls/PanelControls";
 import { GeneratorControls, GeneratorDisplay } from "./GeneratorControls";
-import { editGenerator, type GeneratorKey, type GeneratorPatch, type GeneratorSettings } from "./generatorTypes";
+import { GeneratorLinks } from "./GeneratorLinks";
+import {
+  couplingActive, defaultCoupling, editGenerator, type GeneratorKey, type GeneratorPatch, type GeneratorSettings,
+} from "./generatorTypes";
 import "./generator.css";
 
 type Preferences = Extract<ReturnType<typeof useInstrumentPreferences<"generator">>, { settings: GeneratorSettings }>;
@@ -30,7 +33,9 @@ function Panel({ sheet, prefs }: { sheet: Snapshot; prefs: Preferences })
 {
   const nodes = useMemo(() => connections(sheet), [sheet]);
   const [initial] = useState(prefs.settings);
-  const [selected, select] = useState(0);
+  const [selectedTab, select] = useState(0);
+  const [linkBusy, setLinkBusy] = useState(false);
+  const [copyRevision, setCopyRevision] = useState(0);
   const [probes, connect] = useLeads(() => [0, 1].map(() => ({ positive: "", reference: "ground" })));
   const [error, report] = useState("");
   const [draft, setDraft] = useState<GeneratorSettings>();
@@ -44,32 +49,49 @@ function Panel({ sheet, prefs }: { sheet: Snapshot; prefs: Preferences })
   });
   const panel = view.state === "live" ? view.device.generator : undefined;
   const settings = draft ?? panel?.settings ?? prefs.settings;
+  const tracking = (settings.track ?? "off") !== "off";
+  const selected = tracking ? 0 : selectedTab;
+  // Tracking shares a clock and a trigger. The device reports an off
+  // state on a disabled output, even when its partner is running.
+  const live = tracking && !panel?.enabled[0] && panel?.enabled[1] ? 1 : selected;
   const wave = settings.channels[selected];
 
   async function send(command: GeneratorKey)
   {
     const editing = typeof command === "object" && "patch" in command;
+    const couple = typeof command === "object" && "couple" in command ? command.couple : undefined;
+    const replace = typeof command === "object" && ("track" in command || "copy" in command);
     const channel = editing ? command.channel :
       typeof command === "object" && "entry" in command ? command.entry.channel : undefined;
     if (channel) { channelEdits.current[channel - 1]++; }
-    if (editing)
+    if (replace) { setLinkBusy(true); }
+    if (editing || couple)
     {
       pending.current++;
-      setDraft(previous => editGenerator(previous ?? settings, command));
+      setDraft(previous =>
+      {
+        const base = previous ?? settings;
+        // A blur may immediately be followed by enabling that relation.
+        // Keep its exact value visible until the last command completes.
+        if (couple) { return { ...base, coupling: { ...(base.coupling ?? defaultCoupling), [couple.axis]: couple.relation } }; }
+        return editing ? editGenerator(base, command) : base;
+      });
     }
     try
     {
       const result = await generator(command);
       report("");
-      if (command === "reset" || (typeof command === "object" &&
-        ("entry" in command || "settings" in command || "patch" in command)))
+      if (replace && "track" in command) { select(0); }
+      if (replace && "copy" in command && command.copy.from !== selected + 1) { setCopyRevision(v => v + 1); }
+      if (command === "reset" || replace || couple || channel || (typeof command === "object" && "settings" in command))
       { prefs.save(() => result.settings); }
     }
     catch (why) { report(why instanceof Error ? why.message : String(why)); }
     finally
     {
       if (channel) { channelEdits.current[channel - 1]--; }
-      if (editing && --pending.current === 0) { setDraft(undefined); }
+      if (replace) { setLinkBusy(false); }
+      if ((editing || couple) && --pending.current === 0) { setDraft(undefined); }
     }
   }
   function change(patch: GeneratorPatch)
@@ -79,13 +101,13 @@ function Panel({ sheet, prefs }: { sheet: Snapshot; prefs: Preferences })
 
   return <>
     <div className="gen-tabs vi-summary" role="tablist" aria-label="Generator channels">
-      {([0, 1] as const).map(i => <button key={i} type="button" className="vi-key" role="tab"
+      {(tracking ? [0] : [0, 1]).map(i => <button key={i} type="button" className="vi-key" role="tab"
         data-channel={i ? "ch2" : "ch1"} aria-selected={selected === i} aria-label={"CH" + (i + 1)}
         tabIndex={selected === i ? 0 : -1} onClick={() => select(i)}
         onKeyDown={event =>
         {
           if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) { return; }
-          const index = event.key === "Home" ? 0 : event.key === "End" ? 1 : 1 - i;
+          const index = tracking || event.key === "Home" ? 0 : event.key === "End" ? 1 : 1 - i;
           event.preventDefault();
           select(index);
           event.currentTarget.parentElement?.querySelectorAll("button")[index].focus();
@@ -93,19 +115,28 @@ function Panel({ sheet, prefs }: { sheet: Snapshot; prefs: Preferences })
         CH{i + 1} · {settings.channels[i].shape.toUpperCase()}
         <small>{panel?.enabled[i] ? "On" : "Off"}</small>
       </button>)}
+      {tracking && <span className="gen-follower" role="presentation">
+        CH2 · {settings.track === "invert" ? "Inverted" : "Tracking"}
+        <small>{panel?.enabled[1] ? "On" : "Off"}</small>
+      </span>}
     </div>
+    <GeneratorLinks settings={settings} disabled={!panel || linkBusy} send={send} />
     {view.state === "error" ? <PanelKey onPress={() => refresh(retry + 1)}>Retry</PanelKey> :
-      !panel ? <Indicator state="connecting" /> : <GeneratorDisplay preview={panel.preview[selected]} selected={selected} />}
+      !panel ? <Indicator state="connecting" /> : <GeneratorDisplay preview={panel.preview[selected]} selected={selected}
+        tracked={tracking ? panel.preview[1] : undefined} />}
     {(view.state === "error" || error) && <span role="alert">{view.state === "error" ? view.message : error}</span>}
-    <GeneratorControls key={selected} wave={wave} change={change} disabled={!panel} channel={selected ? 2 : 1}
-      timing={panel?.timing?.[selected]} enabled={!!panel?.enabled[selected]} fire={send}
-      hasPendingEdit={() => channelEdits.current[selected] > 0}
+    <GeneratorControls key={selected + "-" + copyRevision} wave={wave} change={change} disabled={!panel || linkBusy}
+      channel={selected ? 2 : 1} coupling={settings.coupling}
+      timing={panel?.timing?.[live]} enabled={!!panel?.enabled[live]} fire={send}
+      hasPendingEdit={() => channelEdits.current[selected] > 0 || (couplingActive(settings.coupling) &&
+        (pending.current > 0 || channelEdits.current[1 - selected] > 0))}
       rms={panel?.rmsVolts?.[selected]} dbm={panel?.dbm?.[selected]}
       enter={value => send({ entry: { channel: selected ? 2 : 1, value } })} />
-    <div className="gen-leads">
-      <InstrumentLeads nodes={nodes} probes={probes} selected={selected} label="Output"
+    {(tracking ? [0, 1] : [selected]).map(index => <div key={index} className="gen-leads" data-tracked={tracking}>
+      {tracking && <strong>CH{index + 1}</strong>}
+      <InstrumentLeads nodes={nodes} probes={probes} selected={index} label="Output"
         change={next => { report(""); connect(next); }} />
-    </div>
+    </div>)}
     <div className="gen-row">
       {([1, 2] as const).map(channel => <PanelKey key={channel} channel={channel === 1 ? "ch1" : "ch2"}
         disabled={!panel || !channels.some(c => c.number === channel)} pressed={!!panel?.enabled[channel - 1]}

@@ -6,6 +6,7 @@ import type { Scope } from "../src/instruments/scopeTypes";
 import type { Generator, GeneratorSettings, Waveform } from "../src/instruments/generatorTypes";
 import type { PreferenceAction } from "../src/instruments/preferenceTypes";
 import { mockTauri } from "./fixtures/tauri";
+import { linkedSettings } from "./fixtures/generatorCoupling";
 
 const sine: Waveform = {
   shape: "sine", frequencyHz: 1000, amplitudeVpp: 1, offsetVolts: 0, phaseDegrees: 0, dutyPercent: 50,
@@ -128,6 +129,7 @@ async function open(page: Page)
             }
             panel.settings = action.control.settings;
           }
+          else if ("track" in action.control) { panel.settings = linkedSettings(panel.settings, action.control); }
         }
         else if (action.control === "reset") { panel.settings = initial; panel.enabled = [false, false]; }
         break;
@@ -182,6 +184,23 @@ async function open(page: Page)
   };
   return { calls, region, launch, button, field, edit, saved: () => saved };
 }
+
+test("tracking still permits patching both menu-generator terminal pairs", async ({ page }) =>
+{
+  const { region, button, calls } = await open(page);
+  await button("Channel links").click();
+  await region.getByRole("combobox", { name: "Track", exact: true }).selectOption("normal");
+  await expect(region.getByRole("tab", { name: "CH2" })).toHaveCount(0);
+  await region.getByLabel("CH1 output").selectOption({ label: "R1 · 1" });
+  await region.getByLabel("CH2 output").selectOption({ label: "R2 · 1" });
+  await region.getByLabel("CH2 reference").selectOption({ label: "R1 · 1" });
+  await expect(region.getByLabel("CH1 reference")).toHaveValue("ground");
+  await expect.poll(() => calls.filter(c => c.type === "update").at(-1)?.channels).toEqual([
+    { number: 1, port: { type: "voltage", leads: [{ type: "pin", value: { part: 1, name: "1" } }, { type: "ground" }] } },
+    { number: 2, port: { type: "voltage", leads: [2, 1].map(part => ({ type: "pin", value: { part, name: "1" } })) } },
+  ]);
+  for (const n of [1, 2]) { await expect(button("Output " + n)).toBeEnabled(); }
+});
 
 test("independent generator channels, clipped preview and live output switching", async ({ page }, info) =>
 {

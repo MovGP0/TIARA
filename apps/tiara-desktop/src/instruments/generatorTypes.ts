@@ -111,7 +111,34 @@ export interface Waveform
   harmonics?: Harmonics;
 }
 
-export interface GeneratorSettings { channels: [Waveform, Waveform] }
+export type Axis = "frequency" | "amplitude" | "phase";
+export type Track = "off" | "normal" | "invert";
+export interface Relation { enabled: boolean; kind: "deviation" | "ratio"; value: number }
+export type Coupling = Record<Axis, Relation>;
+export const defaultCoupling: Coupling = {
+  frequency: { enabled: false, kind: "deviation", value: 0 },
+  amplitude: { enabled: false, kind: "deviation", value: 0 },
+  phase: { enabled: false, kind: "deviation", value: 0 },
+};
+
+export interface GeneratorSettings
+{
+  channels: [Waveform, Waveform];
+  coupling?: Coupling;
+  track?: Track;
+}
+
+export function couplingActive(coupling: Coupling = defaultCoupling)
+{
+  return coupling.frequency.enabled || coupling.amplitude.enabled || coupling.phase.enabled;
+}
+
+export function couplingCarrier(wave: Waveform)
+{
+  return wave.mode === "continuous" && (wave.shape === "sine" || wave.shape === "square" ||
+    wave.shape === "ramp" || (wave.shape === "arbitrary" && wave.sampleRateHz == null && wave.samples.length <= 8192));
+}
+
 export interface Preview { volts: number[]; durationSeconds: number; timesSeconds?: number[]; clipped: boolean }
 export interface Generator
 {
@@ -127,7 +154,8 @@ export type GeneratorEntry = { periodSeconds: number } | { highVolts: number } |
   { rmsVolts: number } | { dbm: number } | { widthSeconds: number };
 
 export type GeneratorEvent = { trigger: { channel: 1 | 2 } } | { external: { channel: 1 | 2; high: boolean } };
-export type GeneratorControl = "reset" | "sync" | GeneratorEvent | { settings: GeneratorSettings } |
+export type GeneratorLink = { couple: { axis: Axis; relation: Relation } } | { track: Track } | { copy: { from: 1 | 2 } };
+export type GeneratorControl = "reset" | "sync" | GeneratorEvent | GeneratorLink | { settings: GeneratorSettings } |
   { entry: { channel: 1 | 2; value: GeneratorEntry } } |
   { output: { channel: 1 | 2; enabled: boolean } };
 
@@ -274,5 +302,5 @@ export function editGenerator(settings: GeneratorSettings, edit: ChannelEdit): G
     if (wave.fallSeconds !== undefined && !("fallSeconds" in edit.patch)) { wave.fallSeconds = Math.min(wave.fallSeconds, bound); }
   }
   channels[index] = wave;
-  return { channels };
+  return { ...settings, channels };
 }

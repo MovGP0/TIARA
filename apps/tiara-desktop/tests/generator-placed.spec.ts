@@ -1,28 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
-import { placedGenerator } from "./fixtures/generator";
-
-async function delayEntry(page: Page)
-{
-  // Hold the acknowledgement until the test releases it, independently of browser speed.
-  let release!: () => void;
-  const pending = new Promise<void>(resolve => { release = resolve; });
-  let waiting = false;
-  await page.exposeFunction("waitForEntry", () => { waiting = true; return pending; });
-  await page.evaluate(() =>
-  {
-    type Request = { type: string; control?: unknown };
-    const port = window as unknown as { instrument: (request: Request) => Promise<unknown>; waitForEntry: () => Promise<void> };
-    const send = port.instrument;
-    port.instrument = async request =>
-    {
-      const response = await send(request);
-      if (request.type === "generator" && typeof request.control === "object" && request.control && "entry" in request.control)
-      { await port.waitForEntry(); }
-      return response;
-    };
-  });
-  return { release, waiting: () => waiting };
-}
+import { expect, test } from "@playwright/test";
+import { delayEntry, placedGenerator } from "./fixtures/generator";
 
 test("a second level entry can restore the displayed dBm while RMS acknowledgement is pending", async ({ page }) =>
 {

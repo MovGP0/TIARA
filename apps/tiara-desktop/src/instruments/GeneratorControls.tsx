@@ -5,31 +5,38 @@ import { readingText } from "./controls/units";
 import { Field, Orders, Pulse, harmonicLimit, type Change, type Enter } from "./GeneratorFields";
 import { ModulationControls, SumControls, usesArbitrary } from "./GeneratorModulation";
 import { GeneratorTiming, type TimingProps } from "./GeneratorTiming";
-import { canSum, frequencyLimit, type Preview, type Shape, type Waveform } from "./generatorTypes";
+import {
+  canSum, couplingActive, couplingCarrier, frequencyLimit,
+  type Coupling, type Preview, type Shape, type Waveform,
+} from "./generatorTypes";
 
 const shapes: Record<Shape, string> = {
   sine: "Sine", square: "Square", pulse: "Pulse", ramp: "Ramp",
   arbitrary: "Arbitrary", noise: "Noise", harmonic: "Harmonic", dc: "DC",
 };
 
-export function GeneratorDisplay({ preview, selected }: { preview?: Preview; selected: number })
+export function GeneratorDisplay({ preview, selected, tracked }: { preview?: Preview; selected: number; tracked?: Preview })
 {
   if (!preview) { return null; }
-  const { volts, durationSeconds, clipped, timesSeconds } = preview;
-  const x = (i: number) => timesSeconds?.length === volts.length && durationSeconds > 0 ?
-    timesSeconds[i] / durationSeconds : i / Math.max(1, volts.length - 1);
-  const high = Math.max(...volts);
-  const low = Math.min(...volts);
+  const { volts, durationSeconds, clipped } = preview;
+  const high = Math.max(...volts, ...(tracked?.volts ?? []));
+  const low = Math.min(...volts, ...(tracked?.volts ?? []));
   const extent = Math.max(Math.abs(high), Math.abs(low)) || 1;
+  function points({ volts, durationSeconds, timesSeconds }: Preview)
+  {
+    const x = (i: number) => timesSeconds?.length === volts.length && durationSeconds > 0 ?
+      timesSeconds[i] / durationSeconds : i / Math.max(1, volts.length - 1);
+    return volts.map((v, i) => (400 * x(i)).toFixed(2) + "," + (56 - v / extent * 49).toFixed(2)).join(" ");
+  }
   return <div className="gen-preview">
     <div><small>Preview · {readingText(durationSeconds, "s")}</small>
-      {clipped && <strong role="status">Clipped</strong>}
+      {(clipped || tracked?.clipped) && <strong role="status">Clipped</strong>}
       <span>{readingText(low, "V")} to {readingText(high, "V")}</span>
     </div>
     <svg viewBox="0 0 400 112" preserveAspectRatio="none" role="img" aria-label={"CH" + (selected + 1) + " waveform preview"}>
       <path d="M0 56h400M200 0v112" stroke="#718491" />
-      <polyline className="vi-trace" data-channel={selected ? "ch2" : "ch1"} fill="none"
-        points={volts.map((v, i) => (400 * x(i)).toFixed(2) + "," + (56 - v / extent * 49).toFixed(2)).join(" ")} />
+      <polyline className="vi-trace" data-channel={selected ? "ch2" : "ch1"} fill="none" points={points(preview)} />
+      {tracked && <polyline className="vi-trace" data-channel="ch2" fill="none" strokeDasharray="5 5" points={points(tracked)} />}
     </svg>
   </div>;
 }
@@ -54,17 +61,17 @@ function Samples({ wave, change }: { wave: Waveform; change: Change })
   </div>;
 }
 
-function PointClock({ wave, change }: { wave: Waveform; change: Change })
+function PointClock({ wave, change, coupled }: { wave: Waveform; change: Change; coupled: boolean })
 {
   const point = wave.sampleRateHz != null;
   const rate = wave.sampleRateHz ?? wave.frequencyHz * wave.samples.length;
   return <div className="gen-section">
     <div className="gen-compact gen-two">
-      <label>Arbitrary timing<select value={point ? "sampleRate" : "frequency"} onChange={event =>
+      <label>Arbitrary timing<select disabled={coupled} value={point ? "sampleRate" : "frequency"} onChange={event =>
         change(event.target.value === "frequency" ? { sampleRateHz: null } :
           { sampleRateHz: Math.min(rate, 60e6), mode: "continuous" })}>
         <option value="frequency" disabled={wave.samples.length > 8192}>Frequency</option>
-        <option value="sampleRate">Sample rate</option>
+        <option value="sampleRate" disabled={coupled}>Sample rate</option>
       </select></label>
       <Field label="Sample rate" unit="Sa/s" min={1e-6} max={60e6} disabled={!point} value={point ? rate : null}
         apply={sampleRateHz => change({ sampleRateHz })} />
@@ -75,9 +82,9 @@ function PointClock({ wave, change }: { wave: Waveform; change: Change })
   </div>;
 }
 
-export function GeneratorControls({ wave, channel, change, enter, rms, dbm, disabled, hasPendingEdit, timing, enabled, fire }: TimingProps & {
+export function GeneratorControls({ wave, channel, change, enter, rms, dbm, disabled, hasPendingEdit, timing, enabled, fire, coupling }: TimingProps & {
   wave: Waveform; channel: 1 | 2; change: Change; enter: Enter; disabled: boolean;
-  rms?: number | null; dbm?: number | null; hasPendingEdit: () => boolean;
+  rms?: number | null; dbm?: number | null; hasPendingEdit: () => boolean; coupling?: Coupling;
 })
 {
   const { shape, mode, loadOhms } = wave;
@@ -86,7 +93,8 @@ export function GeneratorControls({ wave, channel, change, enter, rms, dbm, disa
   const point = shape === "arbitrary" && wave.sampleRateHz != null;
   const frequencyHz = point ? wave.sampleRateHz! / wave.samples.length : wave.frequencyHz;
   const periodic = !dc && !noise;
-  const only = !periodic || shape === "harmonic" || point;
+  const coupled = couplingActive(coupling);
+  const only = coupled || !periodic || shape === "harmonic" || point;
   const modulated = mode === "modulation";
   const summed = !!wave.sum?.enabled;
   const maximum = shape === "harmonic" ? harmonicLimit(wave.harmonics) : frequencyLimit[shape];
@@ -96,7 +104,8 @@ export function GeneratorControls({ wave, channel, change, enter, rms, dbm, disa
   return <fieldset disabled={disabled}>
     <div className="gen-row gen-shapes">
       {(Object.keys(shapes) as Shape[]).map(key =>
-        <PanelKey key={key} pressed={shape === key} onPress={() => change({ shape: key })}>{shapes[key]}</PanelKey>)}
+        <PanelKey key={key} pressed={shape === key} disabled={coupled && !couplingCarrier({ ...wave, shape: key })}
+          onPress={() => change({ shape: key })}>{shapes[key]}</PanelKey>)}
     </div>
     <div className="gen-row gen-modes">
       <PanelKey pressed={mode === "continuous"} onPress={() => change({ mode: "continuous" })}>Continuous</PanelKey>
@@ -114,17 +123,20 @@ export function GeneratorControls({ wave, channel, change, enter, rms, dbm, disa
         change={change} hasPendingEdit={hasPendingEdit} />}
     {modulated && <ModulationControls wave={wave} change={change} />}
     {wave.sum?.enabled && <SumControls sum={wave.sum} amplitude={wave.amplitudeVpp} change={change} />}
-    {shape === "arbitrary" && <PointClock wave={wave} change={change} />}
+    {shape === "arbitrary" && <PointClock wave={wave} change={change} coupled={coupled} />}
     <div className="gen-fields" key={shape + point}>
       {periodic &&
         <Dial label="Frequency" unit="Hz" min={minimum} max={maximum} {...ratio} disabled={disabled || point}
+          linked={coupling?.frequency.enabled} hasPendingEdit={hasPendingEdit}
           value={frequencyHz} onChange={frequencyHz => change({ frequencyHz })} />}
       {!dc &&
         <Dial label="Amplitude (Vpp)" unit="V" min={0} max={20} disabled={disabled}
+          linked={coupling?.amplitude.enabled} hasPendingEdit={hasPendingEdit}
           value={wave.amplitudeVpp} coarse={0.1} fine={0.001} onChange={amplitudeVpp => change({ amplitudeVpp })} />}
       <Dial label="Offset" unit="V" min={-10} max={10} disabled={disabled}
         value={wave.offsetVolts} coarse={0.1} fine={0.001} onChange={offsetVolts => change({ offsetVolts })} />
       {periodic && <Dial label="Phase" unit="°" min={-360} max={360} disabled={disabled || (modulated && wave.modulation?.kind === "pm")}
+        linked={coupling?.phase.enabled} hasPendingEdit={hasPendingEdit}
         value={wave.phaseDegrees} coarse={15} fine={1} onChange={phaseDegrees => change({ phaseDegrees })} />}
       {(shape === "square" || shape === "ramp") &&
         <Dial label={shape === "ramp" ? "Symmetry" : "Duty"} unit="%" min={shape === "square" ? 0.01 : 0}

@@ -7,6 +7,7 @@ use tiara_simulation::instrument::{
 };
 
 mod burst;
+mod coupling;
 mod entries;
 mod keying;
 mod modulation;
@@ -14,6 +15,7 @@ mod sum;
 mod sweep;
 mod synthesis;
 mod timing;
+mod tracking;
 
 const CIRCUIT: CircuitId = CircuitId(37);
 const MS: u64 = 1_000_000_000;
@@ -242,7 +244,8 @@ fn invalid_controls_and_timestamps_are_atomic() -> Result<(), String> {
             device
                 .configure(
                     Settings {
-                        channels: [changed, invalid]
+                        channels: [changed, invalid],
+                        ..Settings::default()
                     },
                     MS * 2
                 )

@@ -6,11 +6,15 @@
 //! Noise uses a repeatable, bounded sample stream. The model omits jitter,
 //! DAC quantization and overload protection.
 //! Output switches start off. Preserve only [Settings] between sessions.
+//! [`Generator::couple`] links carrier parameters. [`Generator::track`] shares
+//! one signal clock, while [`Generator::copy_channel`] snapshots settings only.
 
 mod burst;
+mod coupling;
 mod edges;
 mod entry;
 mod modulation;
+mod pair;
 mod pulse;
 mod settings;
 mod sum;
@@ -19,6 +23,7 @@ mod synthesis;
 mod timing;
 mod waveform;
 pub use burst::{Burst, BurstKind, Idle};
+pub use coupling::{Axis, Coupling, Relation, RelationKind, Track};
 pub use entry::Entry;
 use modulation::Integral;
 pub use modulation::{ModWave, Modulation, ModulationKind, Source};
@@ -42,6 +47,7 @@ pub const OUTPUT_OHMS: f64 = 50.0;
 pub struct Generator {
     connections: [Connection; 2],
     settings: Settings,
+    configured: bool,
     integrals: [Integral; 2],
     enabled: [bool; 2],
     origins: [u64; 2],
@@ -57,6 +63,7 @@ impl Generator {
         Ok(Self {
             connections,
             settings: Settings::default(),
+            configured: false,
             integrals: Default::default(),
             enabled: [false; 2],
             origins: [0; 2],
@@ -85,8 +92,7 @@ impl Generator {
         }
         for (i, connection) in connections.iter().enumerate() {
             if self.connections[i] != *connection {
-                self.enabled[i] = false;
-                self.runs[i] = Run::RESET;
+                self.switch(i, false, self.last_change);
             }
         }
         self.connections = connections;
@@ -108,26 +114,19 @@ impl Generator {
         self.enabled
     }
 
-    /// # Errors
-    /// Invalid controls or timestamps leave both channels unchanged.
+    /// A fresh device accepts a validated stored pair. Subsequent edits
+    /// propagate active relations and cannot replace their configuration.
     /// Timing edits restart only the affected carrier. Changing amplitude,
     /// offset or load preserves the phase of a running output.
-    pub fn configure(&mut self, settings: Settings, at_ps: u64) -> Result<(), String> {
+    ///
+    /// # Errors
+    /// Invalid controls or timestamps leave both channels unchanged.
+    pub fn configure(&mut self, mut settings: Settings, at_ps: u64) -> Result<(), String> {
         self.check_time(at_ps)?;
-        settings.validate()?;
-        for (i, channel) in settings.channels.iter().enumerate() {
-            let previous = &self.settings.channels[i];
-            if channel.timing_changed(previous) {
-                self.origins[i] = at_ps;
-                self.runs[i] = Run::RESET;
-            }
-            if channel != previous {
-                self.integrals[i] = Integral::new(channel);
-            }
+        if self.configured {
+            settings.propagate(&self.settings)?;
         }
-        self.settings = settings;
-        self.last_change = at_ps;
-        Ok(())
+        self.install(settings, at_ps)
     }
 
     fn check_time(&self, at_ps: u64) -> Result<(), String> {
@@ -148,11 +147,7 @@ impl Generator {
         if enabled && !matches!(port.port(), Port::Terminals([Some(a),Some(b)]) if a!=b) {
             return Err("Connect both generator leads to distinct nodes".into());
         }
-        if self.enabled[channel] != enabled {
-            self.enabled[channel] = enabled;
-            self.origins[channel] = at_ps;
-            self.runs[channel] = Run::RESET;
-        }
+        self.switch(channel, enabled, at_ps);
         self.last_change = at_ps;
         Ok(())
     }
@@ -179,7 +174,15 @@ impl Generator {
 
     #[must_use]
     pub fn preview(&self) -> [Preview; 2] {
-        std::array::from_fn(|i| self.settings.channels[i].preview(&self.integrals[i]))
+        std::array::from_fn(|i| {
+            let mut display = self.settings.channels[i].preview(&self.integrals[i]);
+            if self.inverted(i) {
+                for v in &mut display.volts {
+                    *v = -*v;
+                }
+            }
+            display
+        })
     }
 
     /// Largest recommended step for transient integration. DC needs no limit.
@@ -235,6 +238,7 @@ impl Generator {
             let elapsed = (at_ps - self.origins[i]) as f64 / 1e12;
             let volts =
                 self.settings.channels[i].open_circuit(elapsed, &self.integrals[i], self.runs[i]);
+            let volts = if self.inverted(i) { -volts } else { volts };
             drives.push(DcDrive {
                 connection: source.clone(),
                 element: DcElement::Amperes(-volts / OUTPUT_OHMS),

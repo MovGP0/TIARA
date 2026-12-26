@@ -1,6 +1,6 @@
 //! Triggered playback on the acquisition clock. Sampling never consumes an
 //! event, so the solver may replay part of a run after rejecting a step.
-use crate::{BurstKind, Channel, Generator, Mode, Shape, waveform::whole_points};
+use crate::{BurstKind, Channel, Generator, Mode, Shape, Track, waveform::whole_points};
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
@@ -128,6 +128,13 @@ impl Generator {
         self.settings.channels[i].timing(self.elapsed(i, at_ps), self.runs[i], self.enabled[i])
     }
 
+    fn waiting(&self, i: usize, at_ps: u64) -> bool {
+        self.settings.channels[i]
+            .timing(self.elapsed(i, at_ps), self.runs[i], true)
+            .state
+            == State::Waiting
+    }
+
     fn check_trigger(&self, channel: usize, at_ps: u64, source: Trigger) -> Result<(), String> {
         self.check_time(at_ps)?;
         let wave = self
@@ -135,7 +142,10 @@ impl Generator {
             .channels
             .get(channel)
             .ok_or("Unknown generator channel")?;
-        if !self.enabled[channel] {
+        if self.settings.track != Track::Off && channel != 0 {
+            return Err("Use the CH1 trigger controls while tracking".into());
+        }
+        if !(self.enabled[channel] || self.settings.track != Track::Off && self.enabled[1]) {
             return Err("Turn on the generator output before triggering".into());
         }
         if wave.trigger_source() != source {
@@ -151,11 +161,12 @@ impl Generator {
     /// trigger sources and overlapping runs.
     pub fn trigger(&mut self, channel: usize, at_ps: u64) -> Result<(), String> {
         self.check_trigger(channel, at_ps, Trigger::Manual)?;
-        if self.channel_timing(channel, at_ps).state != State::Waiting {
+        if !self.waiting(channel, at_ps) {
             return Err("Wait for the current sweep or burst to finish".into());
         }
         self.runs[channel].triggered = true;
         self.origins[channel] = at_ps;
+        self.follow_run();
         self.last_change = at_ps;
         Ok(())
     }
@@ -169,7 +180,7 @@ impl Generator {
         self.check_trigger(channel, at_ps, Trigger::External)?;
         let wave = &self.settings.channels[channel];
         if self.runs[channel].external_high != high {
-            let waiting = self.channel_timing(channel, at_ps).state == State::Waiting;
+            let waiting = self.waiting(channel, at_ps);
             let burst = wave.mode == Mode::Burst;
             let falling = if burst {
                 wave.burst.falling
@@ -193,6 +204,7 @@ impl Generator {
                 self.runs[channel].triggered = true;
             }
             self.runs[channel].external_high = high;
+            self.follow_run();
         }
         self.last_change = at_ps;
         Ok(())

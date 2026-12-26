@@ -2,6 +2,7 @@ use super::*;
 
 use tiara_circuit::schematic_document::virtual_connections::ConnectionEnd;
 
+mod coupling;
 mod modulation;
 mod timing;
 
@@ -11,13 +12,21 @@ fn placed() -> Result<(Client, Value, Value), String> {
     let mut workspace = Workspace::default();
     workspace.new_document(false);
     let editor = workspace.active_mut();
+    let pairs = place_generator(editor, 0)?;
+    let owner = editor.interactive_owner();
+    let client = Client::new(workspace, ComponentLibrary::at(None))?;
+    let status = client.start(&owner, &json!({"type":"waveform"}))?;
+    Ok((client, status, pairs))
+}
+
+fn place_generator(editor: &mut crate::editor::Editor, shift: i32) -> Result<Value, String> {
     let placed = editor.edit(crate::editor::Edit::Place {
         kind: "FunctionGenerator".into(),
-        at: Point::new(30, 30),
+        at: Point::new(30 + shift, 30),
     })?;
     let part = placed.parts.last().ok_or("Missing generator")?;
     let mut pairs = Vec::new();
-    for (number, x, resistance) in [(1, 10, "50"), (2, 45, "100")] {
+    for (number, x, resistance) in [(1, 10 + shift, "50"), (2, 45 + shift, "100")] {
         editor
             .sheet
             .place_pinned_with_value("R", Point::new(x, 10), definition("R").0, resistance);
@@ -43,10 +52,7 @@ fn placed() -> Result<(Client, Value, Value), String> {
         }
         pairs.push(json!({"number":number,"port":{"type":"voltage","leads":leads}}));
     }
-    let owner = editor.interactive_owner();
-    let client = Client::new(workspace, ComponentLibrary::at(None))?;
-    let status = client.start(&owner, &json!({"type":"waveform"}))?;
-    Ok((client, status, json!(pairs)))
+    Ok(json!(pairs))
 }
 
 fn program(client: &Client, status: &Value, value: &Value) -> Result<Value, String> {

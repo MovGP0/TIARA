@@ -19,6 +19,7 @@ pub(super) fn running(channel: Channel) -> Result<Generator, String> {
     device.configure(
         Settings {
             channels: [channel, Channel::default()],
+            ..Settings::default()
         },
         0,
     )?;

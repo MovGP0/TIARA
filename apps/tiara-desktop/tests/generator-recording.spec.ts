@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { Recording } from "../src/instruments/recording";
 import { sine } from "./fixtures/generator";
-import { defaultBurst, defaultModulation, defaultSum, defaultSweep, type Generator, type Waveform } from "../src/instruments/generatorTypes";
+import { defaultBurst, defaultCoupling, defaultModulation, defaultSum, defaultSweep, type Generator, type Waveform } from "../src/instruments/generatorTypes";
 
 test("generator logs the active clock, asymmetric edges and loaded levels per channel", () =>
 {
@@ -112,4 +112,44 @@ test("generator logs live sweep and gate state per clock tick and omits inactive
   expect(log.csv()).toContain(",2," + b.burstCycles + ",cycles");
   expect(log.csv()).toContain(",2," + b.burstPeriodSeconds + ",burst_period_s");
   expect(log.csv()).not.toMatch(/sweep|marker|active_low|idle_point|state|instant_Hz/);
+});
+
+test("generator logs only active channel relations and the signed follower offset", () =>
+{
+  const log = new Recording();
+  const first = { ...sine(1), offsetVolts: 0.25, phaseDegrees: 10 };
+  const second = { ...sine(2), frequencyHz: 2000, phaseDegrees: -20 };
+  const preview = { volts: [], durationSeconds: 0.001, clipped: false };
+  const generator: Generator = {
+    settings: { channels: [first, second], coupling: {
+      ...defaultCoupling,
+      frequency: { enabled: true, kind: "ratio", value: 2 },
+      phase: { enabled: true, kind: "deviation", value: -30 },
+    } },
+    enabled: [true, true], preview: [preview, preview],
+  };
+  const record = () => log.append({ state: "live", frames: [], measurements: [], ended: false, lastPs: 10000,
+    device: { instance: "1", channels: [], generator } });
+  record();
+  const coupled = log.csv();
+  expect(coupled).toContain(",ps,10000,1,2,frequency_ratio");
+  expect(coupled).toContain(",2,2000,set_Hz");
+  expect(coupled).toContain(",2,-30,phase_deviation_deg");
+  expect(coupled).toContain(",2,-20,set_deg");
+  expect(coupled).not.toMatch(/amplitude_deviation|track/);
+  log.clear();
+  generator.settings = { channels: [first, first], track: "invert" };
+  record();
+  const tracked = log.csv();
+  expect(tracked).toContain(",1,1,track_sign");
+  expect(tracked).toContain(",2,invert,track");
+  expect(tracked).toContain(",2,-1,track_sign");
+  expect(tracked).toContain(",2,-0.25,offset_V");
+  expect(tracked).not.toMatch(/frequency_ratio|phase_deviation/);
+  log.clear();
+  first.shape = "dc";
+  generator.enabled[0] = false;
+  record();
+  expect(log.csv()).toContain(",2,-0.25,set_V");
+  expect(log.csv()).not.toContain(",1,1,track_sign");
 });

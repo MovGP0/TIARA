@@ -30,7 +30,10 @@ export function armed(w: Waveform, enabled: boolean, triggered = false): Timing
 export function triggerEvent(generator: Generator, event: GeneratorEvent)
 {
   const manual = "trigger" in event;
-  const i = (manual ? event.trigger : event.external).channel - 1;
+  const channel = (manual ? event.trigger : event.external).channel;
+  const tracked = generator.settings.track && generator.settings.track !== "off";
+  if (tracked && channel !== 1) { throw new Error("Track triggers use the CH1 controls"); }
+  const i = tracked && !generator.enabled[0] ? 1 : channel - 1;
   const timing = generator.timing![i];
   const w = generator.settings.channels[i];
   const settings = w.mode === "sweep" ? w.sweep : w.mode === "burst" ? w.burst : undefined;

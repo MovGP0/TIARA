@@ -218,7 +218,28 @@ export class Recording
     {
       if (!d.generator?.enabled[i]) { return; }
       const channel = i + 1;
-      if (c.shape === "dc") { add(c.offsetVolts, "set_V", channel); return; }
+      const { coupling, track = "off" } = d.generator.settings;
+      const write = (value: string | number, unit: string) =>
+        this.add(lastPs == null ? "sample" : "ps", lastPs ?? this.batch, channel, value, unit);
+      const polarity = i === 1 && track === "invert" ? -1 : 1;
+      if (track !== "off")
+      {
+        write(track, "track");
+        write(polarity, "track_sign");
+      }
+      if (c.shape === "dc") { add(polarity * c.offsetVolts, "set_V", channel); return; }
+      if (coupling)
+      {
+        for (const axis of ["frequency", "amplitude", "phase"] as const)
+        {
+          const relation = coupling[axis];
+          if (!relation.enabled) { continue; }
+          const unit = { frequency: "Hz", amplitude: "Vpp", phase: "deg" }[axis];
+          write(relation.value, axis + (relation.kind === "ratio" ? "_ratio" : "_deviation_" + unit));
+        }
+      }
+      if (track !== "off" || coupling?.phase.enabled) { write(c.phaseDegrees, "set_deg"); }
+      if (track !== "off") { write(polarity * c.offsetVolts, "offset_V"); }
       if (c.shape === "arbitrary" && c.sampleRateHz)
       {
         add(c.sampleRateHz, "set_Sa/s", channel);
@@ -235,8 +256,7 @@ export class Recording
       }
       if (c.mode === "sweep" || c.mode === "burst")
       {
-        recordTiming(c, d.generator.timing?.[i], (value, unit) =>
-          this.add(lastPs == null ? "sample" : "ps", lastPs ?? this.batch, channel, value, unit));
+        recordTiming(c, d.generator.timing?.[i], write);
       }
       if (c.mode === "modulation" && c.modulation)
       {

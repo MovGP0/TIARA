@@ -137,7 +137,12 @@ fn ipc_generator_restores_waveform_but_never_arms_outputs() -> Result<(), Box<dy
     let mut profile = send(read.clone())?["profile"].clone();
     let save =
         |profile: &Value| send(json!({"type":"save","key":key,"revision":0,"profile":profile}));
-    // Prior profiles had none of the pulse, point clock or synthesis fields.
+    // Older profiles only had the independent channel settings.
+    let settings = profile["settings"]
+        .as_object_mut()
+        .ok_or("Missing settings")?;
+    settings.remove("track");
+    settings.remove("coupling");
     let first = &mut profile["settings"]["channels"][0];
     for key in [
         "riseSeconds",
@@ -169,6 +174,11 @@ fn ipc_generator_restores_waveform_but_never_arms_outputs() -> Result<(), Box<dy
     let channels = &restored["profile"]["settings"]["channels"];
     assert_eq!(channels[0]["riseSeconds"], 1e-8);
     assert!(channels[0]["sampleRateHz"].is_null());
+    assert_eq!(restored["profile"]["settings"]["track"], "off");
+    assert_eq!(
+        restored["profile"]["settings"]["coupling"]["phase"]["enabled"],
+        false
+    );
     assert_eq!(channels[0]["sweep"]["kind"], "linear");
     assert_eq!(channels[0]["burst"]["kind"], "finite");
     assert_eq!(channels[0]["burst"]["trigger"], "internal");
@@ -208,6 +218,36 @@ fn ipc_generator_saves_timing_controls_without_trigger_or_gate_state()
     let restored = client(&dir)?(read)?;
     assert_eq!(restored["profile"], profile);
     assert!(restored["profile"]["settings"].get("timing").is_none());
+    Ok(())
+}
+
+#[test]
+fn ipc_generator_restores_distinct_coupling_and_tracking_profiles()
+-> Result<(), Box<dyn std::error::Error>> {
+    let dir = Scratch::new()?;
+    let send = client(&dir)?;
+    let key = |slot| json!({"device":"generator","slot":slot});
+    let read = |slot| json!({"type":"read","key":key(slot)});
+    let save = |slot, profile: &Value| {
+        send(json!({"type":"save","key":key(slot),"revision":0,"profile":profile}))
+    };
+    let mut coupled = send(read(1))?["profile"].clone();
+    let mut tracked = send(read(2))?["profile"].clone();
+    coupled["settings"]["coupling"]["frequency"] =
+        json!({"enabled":true,"kind":"ratio","value":2.});
+    assert!(save(1, &coupled).is_err());
+    coupled["settings"]["channels"][1]["frequencyHz"] = json!(2000.);
+    save(1, &coupled)?;
+    tracked["settings"]["track"] = json!("invert");
+    tracked["settings"]["channels"][1] = tracked["settings"]["channels"][0].clone();
+    let mut mixed = tracked.clone();
+    mixed["settings"]["coupling"]["phase"]["enabled"] = json!(true);
+    assert!(save(2, &mixed).is_err());
+    save(2, &tracked)?;
+    drop(send);
+    let load = client(&dir)?;
+    assert_eq!(load(read(1))?["profile"], coupled);
+    assert_eq!(load(read(2))?["profile"], tracked);
     Ok(())
 }
 

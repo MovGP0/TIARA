@@ -15,6 +15,8 @@ interface DialProps
   /** Positive scales can span many decades. Use a ratio per detent. */
   logarithmic?: boolean;
   disabled?: boolean;
+  linked?: boolean;
+  hasPendingEdit?: () => boolean;
   onChange: (value: number) => void;
 }
 
@@ -27,7 +29,7 @@ interface Drag
   moved: boolean;
 }
 
-export function Dial({ label, unit, value, min, max, coarse, fine, logarithmic, disabled, onChange }: DialProps)
+export function Dial({ label, unit, value, min, max, coarse, fine, logarithmic, disabled, linked, hasPendingEdit, onChange }: DialProps)
 {
   const id = useId();
   const dial = useRef<HTMLDivElement>(null);
@@ -46,7 +48,8 @@ export function Dial({ label, unit, value, min, max, coarse, fine, logarithmic, 
     const next = Math.min(max, Math.max(min, Number(adjusted.toPrecision(14))));
     setDraft(null);
     setError(false);
-    if (next !== value) { onChange(next); }
+    // A linked dial can be awaiting a change from the other channel.
+    if (next !== value || hasPendingEdit?.()) { onChange(next); }
   }
 
   useEffect(() =>
@@ -95,11 +98,11 @@ export function Dial({ label, unit, value, min, max, coarse, fine, logarithmic, 
 
   return <div className="vi-dial">
     <div className="vi-entry">
-      <label htmlFor={id}>{label}</label>
+      <label htmlFor={id}>{linked && <span aria-hidden="true" className="vi-linked">*</span>}{label}</label>
       <input id={id} type="text" spellCheck={false} value={draft ?? text} disabled={disabled}
         aria-invalid={error} aria-describedby={error ? id + "-error" : undefined}
         onFocus={event => event.target.select()} onBlur={commit}
-        onChange={event => { setDraft(event.target.value); setError(false); }}
+        onInput={event => { setDraft(event.currentTarget.value); setError(false); }}
         onKeyDown={event =>
         {
           if (event.key === "Escape") { setDraft(null); setError(false); }

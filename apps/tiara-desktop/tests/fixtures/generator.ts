@@ -3,8 +3,32 @@ import { join } from "node:path";
 import { draftSymbols } from "../../src/draftSymbols";
 import type { Generator, GeneratorControl, GeneratorSettings, Preview, Waveform } from "../../src/instruments/generatorTypes";
 import { bench } from "./bench";
+import { linkedSettings } from "./generatorCoupling";
 import { modulationPreview } from "./generatorModulation";
 import { armed, timingPreview, triggerEvent } from "./generatorTiming";
+
+export async function delayEntry(page: Page, command: "entry" | "settings" | "couple" = "entry")
+{
+  // Hold the acknowledgement until the test releases it, independently of browser speed.
+  let release!: () => void;
+  const pending = new Promise<void>(resolve => { release = resolve; });
+  let waiting = false;
+  await page.exposeFunction("waitForEntry", () => { waiting = true; return pending; });
+  await page.evaluate(command =>
+  {
+    type Request = { type: string; control?: unknown };
+    const port = window as unknown as { instrument: (request: Request) => Promise<unknown>; waitForEntry: () => Promise<void> };
+    const send = port.instrument;
+    port.instrument = async request =>
+    {
+      const response = await send(request);
+      if (request.type === "generator" && typeof request.control === "object" && request.control && command in request.control)
+      { await port.waitForEntry(); }
+      return response;
+    };
+  }, command);
+  return { release, waiting: () => waiting };
+}
 
 export function sine(noiseSeed: number): Waveform
 {
@@ -63,7 +87,7 @@ function preview(w: Waveform): Preview
   const orders = w.shape === "harmonic" ? activeOrders(w) : [];
   const volts = Array.from({ length: 257 }, (_, i) =>
   {
-    const phase = i % 128 / 128;
+    const phase = (i / 128 + w.phaseDegrees / 360 + 1) % 1;
     const angle = phase * Math.PI * 2;
     if (w.shape === "noise")
     {
@@ -89,12 +113,20 @@ function report(settings: GeneratorSettings, enabled: Generator["enabled"]): Gen
   function levels(w: Waveform, rendered: Preview)
   {
     if (w.shape === "noise" || w.shape === "dc") { return { rms: null, dbm: null }; }
-    const volts = rendered.volts.slice(0, -1);
+    const arbitrary = w.shape === "arbitrary";
+    const volts = arbitrary ? w.samples.map(v => v * w.amplitudeVpp / 2) : rendered.volts.slice(0, -1);
     const mean = volts.reduce((sum, v) => sum + v, 0) / volts.length;
     const duty = w.dutyPercent / 100;
     const rms = w.shape === "pulse" ?
       w.amplitudeVpp * Math.sqrt(duty * (1 - duty) - (w.riseSeconds! + w.fallSeconds!) * w.frequencyHz / 4.8) :
-      Math.sqrt(volts.reduce((sum, v) => sum + (v - mean) ** 2, 0) / volts.length);
+      Math.sqrt(volts.reduce((sum, v, i) =>
+      {
+        const a = v - mean;
+        if (!arbitrary || w.sampleRateHz) { return sum + a * a; }
+        // Integrate the square between knots, including the wrap to the first sample.
+        const b = volts[(i + 1) % volts.length] - mean;
+        return sum + (a * a + a * b + b * b) / 3;
+      }, 0) / volts.length);
     return { rms, dbm: w.loadOhms && rms ? 10 * Math.log10(rms ** 2 * 1000 / w.loadOhms) : null };
   }
   const [a, b] = settings.channels;
@@ -106,6 +138,7 @@ function report(settings: GeneratorSettings, enabled: Generator["enabled"]): Gen
   }
   const x = display(a);
   const y = display(b);
+  if (settings.track === "invert") { y.trace.volts = y.trace.volts.map(value => -value); }
   const traces: Generator["preview"] = [x.trace, y.trace];
   return { settings, enabled, preview: traces, rmsVolts: [x.rms, y.rms], dbm: [x.dbm, y.dbm],
     timing: [armed(a, enabled[0]), armed(b, enabled[1])] };
@@ -174,7 +207,9 @@ export async function placedGenerator(page: Page, generator: GeneratorSettings =
       else if ("trigger" in control || "external" in control) { triggerEvent(source, control); }
       else
       {
-        const next = "entry" in control ? entered(source.settings, control.entry) : control.settings;
+        const request = "entry" in control ? entered(source.settings, control.entry) :
+          "settings" in control ? control.settings : control;
+        const next = linkedSettings(source.settings, request);
         for (const w of next.channels)
         {
           if (w.shape === "harmonic" && activeOrders(w).some(o => o.amplitudeVpp && o.order * w.frequencyHz > 25e6))

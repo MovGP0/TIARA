@@ -5,7 +5,7 @@ use super::{
     InstrumentMode, InstrumentSession, Rack,
 };
 #[cfg(feature = "desktop")]
-use tiara_instrument_waveform_generator::{Channel, Entry, Timing};
+use tiara_instrument_waveform_generator::{Axis, Channel, Entry, Relation, Timing, Track};
 use tiara_instrument_waveform_generator::{Generator, Settings};
 use tiara_simulation::instrument::{DriveSchedule, LAST_TICK, MAX_SOURCE_STEPS};
 
@@ -144,6 +144,9 @@ impl Editor {
                 settings.channels[channel_index(channel)?].apply_entry(value)?;
                 updated.configure(settings, at_ps)?;
             }
+            Control::Couple { axis, relation } => updated.couple(axis, relation, at_ps)?,
+            Control::Track(mode) => updated.track(mode, at_ps)?,
+            Control::Copy { from } => updated.copy_channel(channel_index(from)?, at_ps)?,
             Control::Output { channel, enabled } => {
                 updated.set_enabled(channel_index(channel)?, enabled, at_ps)?;
             }
@@ -180,6 +183,9 @@ fn channel_index(channel: u16) -> Result<usize, String> {
 pub enum Control {
     Settings(Box<Settings>),
     Entry { channel: u16, value: Entry },
+    Couple { axis: Axis, relation: Relation },
+    Track(Track),
+    Copy { from: u16 },
     Output { channel: u16, enabled: bool },
     Trigger { channel: u16 },
     External { channel: u16, high: bool },

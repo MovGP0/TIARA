@@ -1,4 +1,4 @@
-use crate::{Burst, BurstKind, Harmonics, Modulation, Sum, Sweep};
+use crate::{Burst, BurstKind, Coupling, Harmonics, Modulation, Sum, Sweep, Track};
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -106,6 +106,10 @@ impl Default for Channel {
 #[serde(deny_unknown_fields)]
 pub struct Settings {
     pub channels: [Channel; 2],
+    #[serde(default)]
+    pub coupling: Coupling,
+    #[serde(default)]
+    pub track: Track,
 }
 
 impl Default for Settings {
@@ -118,6 +122,8 @@ impl Default for Settings {
                     ..Channel::default()
                 },
             ],
+            coupling: Coupling::default(),
+            track: Track::Off,
         }
     }
 }
@@ -131,7 +137,7 @@ impl Settings {
                 .validate()
                 .map_err(|why| format!("Generator CH{}: {why}", i + 1))?;
         }
-        Ok(())
+        self.validate_pair()
     }
 }
 

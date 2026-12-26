@@ -656,6 +656,24 @@ impl Editor {
         self.edit_with_wire_routing(edit, false)
     }
 
+    // Large library tests only inspect the completed circuit. Apply each real
+    // wire edit but clone the undo history and build a UI snapshot just once.
+    #[cfg(all(test, feature = "desktop"))]
+    pub(crate) fn wire_test_terminals(&mut self, wires: &[(Point, Point)]) -> Result<(), String> {
+        let mut candidate = self.sheet.clone();
+        for &(from, to) in wires {
+            Self::apply_edit(
+                &mut candidate,
+                &mut self.symbols,
+                self.native_file,
+                Edit::Wire { from, to },
+                false,
+            )?;
+        }
+        self.accept_sheet(candidate, false)?;
+        Ok(())
+    }
+
     /// Routes UI wire gestures with the persisted preference at command time.
     /// Raw edits remain available without automatic routing through `edit`.
     /// # Errors

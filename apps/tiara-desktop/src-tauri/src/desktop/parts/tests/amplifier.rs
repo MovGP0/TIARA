@@ -300,6 +300,7 @@ fn check_amplifier_wires(
 
     let body = library_symbol::embedded(part).ok_or("lost amplifier")?;
     let places = part.pin_places();
+    let mut wires = Vec::with_capacity(places.len());
     for (pad, from) in &places {
         let pin = body.terminal(pad).ok_or("lost amplifier pin")?;
         let to = match pin.angle {
@@ -309,8 +310,9 @@ fn check_amplifier_wires(
             270 => Point::new(from.x, from.y - 3),
             _ => return Err(format!("unexpected orientation on pad {pad}")),
         };
-        editor.edit(crate::Edit::Wire { from: *from, to })?;
+        wires.push((*from, to));
     }
+    editor.wire_test_terminals(&wires)?;
     let file = fixture.0.join("amplifier.tsm");
     editor.save(&file)?;
     let doc = tiara_core::macro_file::read(&file)

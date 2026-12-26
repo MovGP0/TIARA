@@ -1,4 +1,5 @@
 use super::super::super::configured_placement;
+mod adi_mcu;
 mod analog;
 mod at89;
 mod at90;
@@ -291,6 +292,7 @@ fn library_bonds(name: &str) -> &'static [&'static [&'static str]] {
         .or_else(|| at90::bonds(name))
         .or_else(|| pic24::bonds(name))
         .or_else(|| pic32::bonds(name))
+        .or_else(|| adi_mcu::bonds(name))
         .or_else(|| nordic::bonds(name))
         .or_else(|| rp::bonds(name))
         .or_else(|| samd::bonds(name))

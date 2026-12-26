@@ -3,13 +3,15 @@
 	(generator "kicad_symbol_editor")
 	(generator_version "10.0")
 	(symbol "ADUC816BSZ"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 0.65))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -18.796 46.228 0)
+			(at 20.32 45.72 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -20,7 +22,7 @@
 			)
 		)
 		(property "Value" "ADUC816BSZ"
-			(at -18.796 43.688 0)
+			(at 20.32 43.18 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -41,7 +43,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.analog.com/static/imported-files/data_sheets/ADUC816.pdf"
+		(property "Datasheet" "https://www.analog.com/media/en/technical-documentation/data-sheets/aduc816.pdf"
 			(at 0 -53.34 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -52,7 +54,7 @@
 				)
 			)
 		)
-		(property "Description" "MicroConverter, Dual-Channel 16-bit ADCs with Embedded Flash MCU, 12-bit DAC, 256 Bytes User RAM, 8KB Flash/EE Program Memory, 640 Bytes Flash/EE Data Memory, PQFP-52 (MQFP-52, case S-52-2)"
+		(property "Description" "8051 MicroConverter, 12.58 MHz, dual 16-bit ADC, 12-bit DAC, 8 kB program and 640 bytes data Flash/EE, 256 bytes RAM, MQFP-52 (S-52-2)"
 			(at 0 -51.054 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -63,7 +65,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "8051-CORE microcontroller EEPROM sigma-delta-ADC UART I2C SPI WDT"
+		(property "ki_keywords" "Analog Devices ADI MCU 8051 EEPROM sigma-delta ADC DAC UART I2C SPI"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -74,7 +76,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*MO112AC1*PQFP*10x10mm*P0.65mm*"
+		(property "ki_fp_filters" "MO112AC1_PQFP?52_10x10mm_P0.65mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -85,7 +87,7 @@
 				)
 			)
 		)
-		(symbol "ADUC816BSZ_0_1"
+		(symbol "ADUC816BSZ_1_1"
 			(rectangle
 				(start -19.05 41.91)
 				(end 19.05 -41.91)
@@ -97,79 +99,83 @@
 					(type background)
 				)
 			)
-		)
-		(symbol "ADUC816BSZ_1_1"
 			(pin bidirectional line
 				(at -22.86 33.02 0)
 				(length 3.81)
-				(name "P1.0/T2"
+				(name "P1.0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "T2" input line)
 			)
 			(pin bidirectional line
 				(at -22.86 30.48 0)
 				(length 3.81)
-				(name "P1.1/T2EX"
+				(name "P1.1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "T2EX" input line)
 			)
-			(pin bidirectional line
+			(pin input line
 				(at -22.86 27.94 0)
 				(length 3.81)
-				(name "P1.2/DAC/IEXC1"
+				(name "P1.2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "DAC" output line)
+				(alternate "IEXC1" output line)
 			)
-			(pin bidirectional line
+			(pin input line
 				(at -22.86 25.4 0)
 				(length 3.81)
-				(name "P1.3/AIN5/IEXC2"
+				(name "P1.3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "AIN5" input line)
+				(alternate "IEXC2" output line)
 			)
 			(pin power_in line
 				(at -2.54 45.72 270)
@@ -177,14 +183,14 @@
 				(name "AV_{DD}"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
@@ -195,50 +201,50 @@
 				(name "AGND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin input line
 				(at -22.86 5.08 0)
 				(length 3.81)
 				(name "REFIN(-)"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin input line
 				(at -22.86 10.16 0)
 				(length 3.81)
 				(name "REFIN(+)"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
@@ -246,74 +252,79 @@
 			(pin input line
 				(at -22.86 22.86 0)
 				(length 3.81)
-				(name "P1.4/AIN1"
+				(name "P1.4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "AIN1" input line)
 			)
 			(pin input line
 				(at -22.86 20.32 0)
 				(length 3.81)
-				(name "P1.5/AIN2"
+				(name "P1.5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "AIN2" input line)
 			)
 			(pin input line
 				(at -22.86 17.78 0)
 				(length 3.81)
-				(name "P1.6/AIN3"
+				(name "P1.6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "11"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "AIN3" input line)
 			)
-			(pin bidirectional line
+			(pin input line
 				(at -22.86 15.24 0)
 				(length 3.81)
-				(name "P1.7/AIN4/DAC"
+				(name "P1.7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "AIN4" input line)
+				(alternate "DAC" output line)
 			)
 			(pin input line
 				(at -22.86 -15.24 0)
@@ -321,32 +332,32 @@
 				(name "~{SS}"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "13"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
 			)
-			(pin input line
+			(pin bidirectional line
 				(at -22.86 -12.7 0)
 				(length 3.81)
 				(name "MISO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
@@ -357,14 +368,14 @@
 				(name "RESET"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "15"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
@@ -372,74 +383,78 @@
 			(pin bidirectional line
 				(at 22.86 -7.62 180)
 				(length 3.81)
-				(name "RXD/P3.0"
+				(name "P3.0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "16"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "RXD" input line)
 			)
 			(pin bidirectional line
 				(at 22.86 -10.16 180)
 				(length 3.81)
-				(name "TXD/P3.1"
+				(name "P3.1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "17"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "TXD" output line)
 			)
 			(pin bidirectional line
 				(at 22.86 -12.7 180)
 				(length 3.81)
-				(name "~{INT0}/P3.2"
+				(name "P3.2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "18"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "~{INT0}" input line)
 			)
 			(pin bidirectional line
 				(at 22.86 -15.24 180)
 				(length 3.81)
-				(name "~{INT1}/P3.3"
+				(name "P3.3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "19"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "~{INT1}" input line)
 			)
 			(pin power_in line
 				(at 2.54 45.72 270)
@@ -447,14 +462,14 @@
 				(name "DV_{DD}"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "20"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
@@ -465,14 +480,14 @@
 				(name "DGND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "21"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
@@ -480,74 +495,78 @@
 			(pin bidirectional line
 				(at 22.86 -17.78 180)
 				(length 3.81)
-				(name "T0/P3.4"
+				(name "P3.4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "22"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "T0" input line)
 			)
 			(pin bidirectional line
 				(at 22.86 -20.32 180)
 				(length 3.81)
-				(name "T1/P3.5"
+				(name "P3.5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "23"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "T1" input line)
 			)
 			(pin bidirectional line
 				(at 22.86 -25.4 180)
 				(length 3.81)
-				(name "~{WR}/P3.6"
+				(name "P3.6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "24"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "~{WR}" output line)
 			)
 			(pin bidirectional line
 				(at 22.86 -27.94 180)
 				(length 3.81)
-				(name "~{RD}/P3.7"
+				(name "P3.7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "25"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "~{RD}" output line)
 			)
 			(pin bidirectional line
 				(at -22.86 -7.62 0)
@@ -555,107 +574,119 @@
 				(name "SCLOCK"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "26"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "SPI_SCLK" bidirectional line)
+				(alternate "I2C_SCL" bidirectional line)
 			)
 			(pin bidirectional line
 				(at -22.86 -10.16 0)
 				(length 3.81)
-				(name "SDATA/MOSI"
+				(name "SDATA"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "27"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "MOSI" bidirectional line)
+				(alternate "I2C_SDA" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 22.86 15.24 180)
 				(length 3.81)
-				(name "A8/P2.0"
+				(name "P2.0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "28"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "A8" output line)
+				(alternate "A16" output line)
 			)
 			(pin bidirectional line
 				(at 22.86 12.7 180)
 				(length 3.81)
-				(name "A9/P2.1"
+				(name "P2.1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "29"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "A9" output line)
+				(alternate "A17" output line)
 			)
 			(pin bidirectional line
 				(at 22.86 10.16 180)
 				(length 3.81)
-				(name "A10/P2.2"
+				(name "P2.2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "30"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "A10" output line)
+				(alternate "A18" output line)
 			)
 			(pin bidirectional line
 				(at 22.86 7.62 180)
 				(length 3.81)
-				(name "A11/P2.3"
+				(name "P2.3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "31"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "A11" output line)
+				(alternate "A19" output line)
 			)
 			(pin input line
 				(at -22.86 -33.02 0)
@@ -663,14 +694,14 @@
 				(name "XTAL1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "32"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
@@ -681,14 +712,14 @@
 				(name "XTAL2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "33"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
@@ -700,14 +731,14 @@
 				(name "DV_{DD}"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "34"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
@@ -719,14 +750,14 @@
 				(name "DGND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "35"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
@@ -734,92 +765,101 @@
 			(pin bidirectional line
 				(at 22.86 5.08 180)
 				(length 3.81)
-				(name "A12/P2.4"
+				(name "P2.4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "36"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "A12" output line)
+				(alternate "A20" output line)
 			)
 			(pin bidirectional line
 				(at 22.86 2.54 180)
 				(length 3.81)
-				(name "A13/P2.5"
+				(name "P2.5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "37"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "A13" output line)
+				(alternate "A21" output line)
 			)
 			(pin bidirectional line
 				(at 22.86 0 180)
 				(length 3.81)
-				(name "A14/P2.6"
+				(name "P2.6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "38"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "A14" output line)
+				(alternate "A22" output line)
 			)
 			(pin bidirectional line
 				(at 22.86 -2.54 180)
 				(length 3.81)
-				(name "A15/P2.7"
+				(name "P2.7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "39"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "A15" output line)
+				(alternate "A23" output line)
 			)
-			(pin bidirectional line
+			(pin input line
 				(at 22.86 -38.1 180)
 				(length 3.81)
 				(name "~{EA}"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "40"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "EMU_IO" bidirectional line)
 			)
 			(pin output line
 				(at 22.86 -33.02 180)
@@ -827,17 +867,18 @@
 				(name "~{PSEN}"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "41"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "~{SERIAL_DOWNLOAD}" input line)
 			)
 			(pin output line
 				(at 22.86 -30.48 180)
@@ -845,14 +886,14 @@
 				(name "ALE"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "42"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
@@ -860,74 +901,78 @@
 			(pin bidirectional line
 				(at 22.86 38.1 180)
 				(length 3.81)
-				(name "AD0/P0.0"
+				(name "P0.0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "43"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "AD0" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 22.86 35.56 180)
 				(length 3.81)
-				(name "AD1/P0.1"
+				(name "P0.1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "44"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "AD1" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 22.86 33.02 180)
 				(length 3.81)
-				(name "AD2/P0.2"
+				(name "P0.2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "45"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "AD2" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 22.86 30.48 180)
 				(length 3.81)
-				(name "AD3/P0.3"
+				(name "P0.3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "46"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "AD3" bidirectional line)
 			)
 			(pin passive line
 				(at 2.54 -45.72 90)
@@ -936,14 +981,14 @@
 				(name "DGND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "47"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
@@ -955,14 +1000,14 @@
 				(name "DV_{DD}"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "48"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
@@ -970,86 +1015,1139 @@
 			(pin bidirectional line
 				(at 22.86 27.94 180)
 				(length 3.81)
-				(name "AD4/P0.4"
+				(name "P0.4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "49"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "AD4" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 22.86 25.4 180)
 				(length 3.81)
-				(name "AD5/P0.5"
+				(name "P0.5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "50"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "AD5" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 22.86 22.86 180)
 				(length 3.81)
-				(name "AD6/P0.6"
+				(name "P0.6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "51"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "AD6" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 22.86 20.32 180)
 				(length 3.81)
-				(name "AD7/P0.7"
+				(name "P0.7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "52"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "AD7" bidirectional line)
+			)
+		)
+		(symbol "ADUC816BSZ_1_2"
+			(rectangle
+				(start -19.05 41.91)
+				(end 19.05 -41.91)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "MCU"
+				(at 0 3.8 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(text "8051"
+				(at 0 0.9 0)
+				(effects
+					(font
+						(size 1.04 1.04)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -3 -0.56)
+					(xy 3 -0.56)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "ADC / DAC"
+				(at 0 -2.16 0)
+				(effects
+					(font
+						(size 0.94 0.94)
+					)
+				)
+			)
+			(text "ADUC816"
+				(at 0 -4.7 0)
+				(effects
+					(font
+						(size 1.02 1.02)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -22.86 33.02 0)
+				(length 3.81)
+				(name "P1.0"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "T2" input line)
+			)
+			(pin bidirectional line
+				(at -22.86 30.48 0)
+				(length 3.81)
+				(name "P1.1"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "T2EX" input line)
+			)
+			(pin input line
+				(at -22.86 27.94 0)
+				(length 3.81)
+				(name "P1.2"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "DAC" output line)
+				(alternate "IEXC1" output line)
+			)
+			(pin input line
+				(at -22.86 25.4 0)
+				(length 3.81)
+				(name "P1.3"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "AIN5" input line)
+				(alternate "IEXC2" output line)
+			)
+			(pin power_in line
+				(at -2.54 45.72 270)
+				(length 3.81)
+				(name "AV_{DD}"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -2.54 -45.72 90)
+				(length 3.81)
+				(name "AGND"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -22.86 5.08 0)
+				(length 3.81)
+				(name "REFIN(-)"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -22.86 10.16 0)
+				(length 3.81)
+				(name "REFIN(+)"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -22.86 22.86 0)
+				(length 3.81)
+				(name "P1.4"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "AIN1" input line)
+			)
+			(pin input line
+				(at -22.86 20.32 0)
+				(length 3.81)
+				(name "P1.5"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "AIN2" input line)
+			)
+			(pin input line
+				(at -22.86 17.78 0)
+				(length 3.81)
+				(name "P1.6"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "AIN3" input line)
+			)
+			(pin input line
+				(at -22.86 15.24 0)
+				(length 3.81)
+				(name "P1.7"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "AIN4" input line)
+				(alternate "DAC" output line)
+			)
+			(pin input line
+				(at -22.86 -15.24 0)
+				(length 3.81)
+				(name "~{SS}"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -22.86 -12.7 0)
+				(length 3.81)
+				(name "MISO"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -22.86 38.1 0)
+				(length 3.81)
+				(name "RESET"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 22.86 -7.62 180)
+				(length 3.81)
+				(name "P3.0"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "RXD" input line)
+			)
+			(pin bidirectional line
+				(at 22.86 -10.16 180)
+				(length 3.81)
+				(name "P3.1"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "17"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "TXD" output line)
+			)
+			(pin bidirectional line
+				(at 22.86 -12.7 180)
+				(length 3.81)
+				(name "P3.2"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "18"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "~{INT0}" input line)
+			)
+			(pin bidirectional line
+				(at 22.86 -15.24 180)
+				(length 3.81)
+				(name "P3.3"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "19"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "~{INT1}" input line)
+			)
+			(pin power_in line
+				(at 2.54 45.72 270)
+				(length 3.81)
+				(name "DV_{DD}"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "20"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 2.54 -45.72 90)
+				(length 3.81)
+				(name "DGND"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "21"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 22.86 -17.78 180)
+				(length 3.81)
+				(name "P3.4"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "22"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "T0" input line)
+			)
+			(pin bidirectional line
+				(at 22.86 -20.32 180)
+				(length 3.81)
+				(name "P3.5"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "23"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "T1" input line)
+			)
+			(pin bidirectional line
+				(at 22.86 -25.4 180)
+				(length 3.81)
+				(name "P3.6"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "24"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "~{WR}" output line)
+			)
+			(pin bidirectional line
+				(at 22.86 -27.94 180)
+				(length 3.81)
+				(name "P3.7"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "25"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "~{RD}" output line)
+			)
+			(pin bidirectional line
+				(at -22.86 -7.62 0)
+				(length 3.81)
+				(name "SCLOCK"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "26"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "SPI_SCLK" bidirectional line)
+				(alternate "I2C_SCL" bidirectional line)
+			)
+			(pin bidirectional line
+				(at -22.86 -10.16 0)
+				(length 3.81)
+				(name "SDATA"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "27"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "MOSI" bidirectional line)
+				(alternate "I2C_SDA" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 22.86 15.24 180)
+				(length 3.81)
+				(name "P2.0"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "28"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "A8" output line)
+				(alternate "A16" output line)
+			)
+			(pin bidirectional line
+				(at 22.86 12.7 180)
+				(length 3.81)
+				(name "P2.1"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "29"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "A9" output line)
+				(alternate "A17" output line)
+			)
+			(pin bidirectional line
+				(at 22.86 10.16 180)
+				(length 3.81)
+				(name "P2.2"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "30"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "A10" output line)
+				(alternate "A18" output line)
+			)
+			(pin bidirectional line
+				(at 22.86 7.62 180)
+				(length 3.81)
+				(name "P2.3"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "31"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "A11" output line)
+				(alternate "A19" output line)
+			)
+			(pin input line
+				(at -22.86 -33.02 0)
+				(length 3.81)
+				(name "XTAL1"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "32"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at -22.86 -38.1 0)
+				(length 3.81)
+				(name "XTAL2"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "33"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 45.72 270)
+				(length 3.81)
+				(hide yes)
+				(name "DV_{DD}"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "34"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 -45.72 90)
+				(length 3.81)
+				(hide yes)
+				(name "DGND"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "35"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 22.86 5.08 180)
+				(length 3.81)
+				(name "P2.4"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "36"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "A12" output line)
+				(alternate "A20" output line)
+			)
+			(pin bidirectional line
+				(at 22.86 2.54 180)
+				(length 3.81)
+				(name "P2.5"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "37"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "A13" output line)
+				(alternate "A21" output line)
+			)
+			(pin bidirectional line
+				(at 22.86 0 180)
+				(length 3.81)
+				(name "P2.6"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "38"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "A14" output line)
+				(alternate "A22" output line)
+			)
+			(pin bidirectional line
+				(at 22.86 -2.54 180)
+				(length 3.81)
+				(name "P2.7"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "39"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "A15" output line)
+				(alternate "A23" output line)
+			)
+			(pin input line
+				(at 22.86 -38.1 180)
+				(length 3.81)
+				(name "~{EA}"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "40"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "EMU_IO" bidirectional line)
+			)
+			(pin output line
+				(at 22.86 -33.02 180)
+				(length 3.81)
+				(name "~{PSEN}"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "41"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "~{SERIAL_DOWNLOAD}" input line)
+			)
+			(pin output line
+				(at 22.86 -30.48 180)
+				(length 3.81)
+				(name "ALE"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "42"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 22.86 38.1 180)
+				(length 3.81)
+				(name "P0.0"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "43"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "AD0" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 22.86 35.56 180)
+				(length 3.81)
+				(name "P0.1"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "44"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "AD1" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 22.86 33.02 180)
+				(length 3.81)
+				(name "P0.2"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "45"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "AD2" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 22.86 30.48 180)
+				(length 3.81)
+				(name "P0.3"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "46"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "AD3" bidirectional line)
+			)
+			(pin passive line
+				(at 2.54 -45.72 90)
+				(length 3.81)
+				(hide yes)
+				(name "DGND"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "47"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 45.72 270)
+				(length 3.81)
+				(hide yes)
+				(name "DV_{DD}"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "48"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 22.86 27.94 180)
+				(length 3.81)
+				(name "P0.4"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "49"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "AD4" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 22.86 25.4 180)
+				(length 3.81)
+				(name "P0.5"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "50"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "AD5" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 22.86 22.86 180)
+				(length 3.81)
+				(name "P0.6"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "51"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "AD6" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 22.86 20.32 180)
+				(length 3.81)
+				(name "P0.7"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "52"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "AD7" bidirectional line)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "MAX32660GTP"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 0.65))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -16.51 25.4 0)
+			(at 17.78 25.4 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -1060,7 +2158,7 @@
 			)
 		)
 		(property "Value" "MAX32660GTP"
-			(at -16.51 22.86 0)
+			(at 17.78 22.86 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -1092,7 +2190,7 @@
 				)
 			)
 		)
-		(property "Description" "Cortex-M4 Microcontroller, WQFN-20 (Maxim T2044+5C)"
+		(property "Description" "Arm Cortex-M4F MCU, 96 MHz, 256 kB flash, 96 kB SRAM, 14 GPIO, TQFN-20 with exposed pad (T2044+5C)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1103,7 +2201,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "ARM 32-bit Cortex-M4 Maxim ADI Darwin"
+		(property "ki_keywords" "Maxim Analog Devices ADI Darwin MCU Arm Cortex-M4F RTC I2S SPI I2C UART"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1114,7 +2212,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*WQFN*4x4mm?P0.5mm?EP2.7*x2.7*mm*"
+		(property "ki_fp_filters" "WQFN?20-1EP_4x4mm_P0.5mm_EP2.7x2.7mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1125,7 +2223,7 @@
 				)
 			)
 		)
-		(symbol "MAX32660GTP_0_1"
+		(symbol "MAX32660GTP_1_1"
 			(rectangle
 				(start -16.51 21.59)
 				(end 16.51 -21.59)
@@ -1137,25 +2235,27 @@
 					(type background)
 				)
 			)
-		)
-		(symbol "MAX32660GTP_1_1"
 			(pin bidirectional line
 				(at 20.32 15.24 180)
 				(length 3.81)
 				(name "P0.1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "SWDCLK" input line)
+				(alternate "SPI1_MOSI" bidirectional line)
+				(alternate "I2S_SDO" output line)
+				(alternate "UART1_RX" input line)
 			)
 			(pin bidirectional line
 				(at 20.32 17.78 180)
@@ -1163,17 +2263,21 @@
 				(name "P0.0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "SWDIO" bidirectional line)
+				(alternate "SPI1_MISO" bidirectional line)
+				(alternate "I2S_SDI" input line)
+				(alternate "UART1_TX" output line)
 			)
 			(pin bidirectional line
 				(at 20.32 -15.24 180)
@@ -1181,17 +2285,20 @@
 				(name "P0.13"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "SPI1_SS0" bidirectional line)
+				(alternate "I2S_LRCLK" input line)
+				(alternate "UART1_RTS" output line)
 			)
 			(pin bidirectional line
 				(at 20.32 -12.7 180)
@@ -1199,32 +2306,35 @@
 				(name "P0.12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "SPI1_SCK" bidirectional line)
+				(alternate "I2S_BCLK" input line)
+				(alternate "UART1_CTS" input line)
 			)
 			(pin input line
 				(at -20.32 17.78 0)
 				(length 3.81)
-				(name "~{RSTN}"
+				(name "~{RST}"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
@@ -1235,14 +2345,14 @@
 				(name "V_{SS}"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
@@ -1253,14 +2363,14 @@
 				(name "32KOUT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
@@ -1271,14 +2381,14 @@
 				(name "32KIN"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
@@ -1289,14 +2399,14 @@
 				(name "VDD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
@@ -1307,17 +2417,18 @@
 				(name "VCORE"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "VCORE_EXT" power_in line)
 			)
 			(pin bidirectional line
 				(at 20.32 -5.08 180)
@@ -1325,17 +2436,19 @@
 				(name "P0.9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "11"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "I2C0_SDA" bidirectional line)
+				(alternate "SWDCLK" input line)
 			)
 			(pin bidirectional line
 				(at 20.32 -2.54 180)
@@ -1343,17 +2456,19 @@
 				(name "P0.8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "I2C0_SCL" bidirectional line)
+				(alternate "SWDIO" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 20.32 -10.16 180)
@@ -1361,17 +2476,20 @@
 				(name "P0.11"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "13"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "SPI1_MOSI" bidirectional line)
+				(alternate "I2S_SDO" output line)
+				(alternate "UART1_RX" input line)
 			)
 			(pin bidirectional line
 				(at 20.32 -7.62 180)
@@ -1379,17 +2497,20 @@
 				(name "P0.10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "SPI1_MISO" bidirectional line)
+				(alternate "I2S_SDI" input line)
+				(alternate "UART1_TX" output line)
 			)
 			(pin bidirectional line
 				(at 20.32 0 180)
@@ -1397,17 +2518,20 @@
 				(name "P0.7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "15"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "SPI0A_SS0" bidirectional line)
+				(alternate "UART0_RTS" output line)
+				(alternate "UART1_RX" input line)
 			)
 			(pin bidirectional line
 				(at 20.32 2.54 180)
@@ -1415,17 +2539,20 @@
 				(name "P0.6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "16"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "SPI0A_SCK" bidirectional line)
+				(alternate "UART0_CTS" input line)
+				(alternate "UART1_TX" output line)
 			)
 			(pin bidirectional line
 				(at 20.32 5.08 180)
@@ -1433,17 +2560,19 @@
 				(name "P0.5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "17"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "SPI0_MOSI" bidirectional line)
+				(alternate "UART0_RX" input line)
 			)
 			(pin bidirectional line
 				(at 20.32 7.62 180)
@@ -1451,17 +2580,19 @@
 				(name "P0.4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "18"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "SPI0_MISO" bidirectional line)
+				(alternate "UART0_TX" output line)
 			)
 			(pin bidirectional line
 				(at 20.32 10.16 180)
@@ -1469,17 +2600,21 @@
 				(name "P0.3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "19"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "I2C1_SDA" bidirectional line)
+				(alternate "SPI1_SS0" bidirectional line)
+				(alternate "I2S_LRCLK" input line)
+				(alternate "TMR0" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 20.32 12.7 180)
@@ -1487,17 +2622,21 @@
 				(name "P0.2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "20"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "I2C1_SCL" bidirectional line)
+				(alternate "SPI1_SCK" bidirectional line)
+				(alternate "I2S_BCLK" input line)
+				(alternate "32KCAL" output line)
 			)
 			(pin passive line
 				(at 0 -25.4 90)
@@ -1506,14 +2645,494 @@
 				(name "V_{SS}"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "21"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
+						)
+					)
+				)
+			)
+		)
+		(symbol "MAX32660GTP_1_2"
+			(rectangle
+				(start -16.51 21.59)
+				(end 16.51 -21.59)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "MCU"
+				(at 0 3.8 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(text "Cortex-M4F"
+				(at 0 0.9 0)
+				(effects
+					(font
+						(size 1.04 1.04)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -3 -0.56)
+					(xy 3 -0.56)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "32 bit"
+				(at 0 -2.16 0)
+				(effects
+					(font
+						(size 0.94 0.94)
+					)
+				)
+			)
+			(text "MAX32660"
+				(at 0 -4.7 0)
+				(effects
+					(font
+						(size 1.02 1.02)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 20.32 15.24 180)
+				(length 3.81)
+				(name "P0.1"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "SWDCLK" input line)
+				(alternate "SPI1_MOSI" bidirectional line)
+				(alternate "I2S_SDO" output line)
+				(alternate "UART1_RX" input line)
+			)
+			(pin bidirectional line
+				(at 20.32 17.78 180)
+				(length 3.81)
+				(name "P0.0"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "SWDIO" bidirectional line)
+				(alternate "SPI1_MISO" bidirectional line)
+				(alternate "I2S_SDI" input line)
+				(alternate "UART1_TX" output line)
+			)
+			(pin bidirectional line
+				(at 20.32 -15.24 180)
+				(length 3.81)
+				(name "P0.13"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "SPI1_SS0" bidirectional line)
+				(alternate "I2S_LRCLK" input line)
+				(alternate "UART1_RTS" output line)
+			)
+			(pin bidirectional line
+				(at 20.32 -12.7 180)
+				(length 3.81)
+				(name "P0.12"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "SPI1_SCK" bidirectional line)
+				(alternate "I2S_BCLK" input line)
+				(alternate "UART1_CTS" input line)
+			)
+			(pin input line
+				(at -20.32 17.78 0)
+				(length 3.81)
+				(name "~{RST}"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -25.4 90)
+				(length 3.81)
+				(name "V_{SS}"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at -20.32 -17.78 0)
+				(length 3.81)
+				(name "32KOUT"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -20.32 -12.7 0)
+				(length 3.81)
+				(name "32KIN"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 25.4 270)
+				(length 3.81)
+				(name "VDD"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 25.4 270)
+				(length 3.81)
+				(name "VCORE"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "VCORE_EXT" power_in line)
+			)
+			(pin bidirectional line
+				(at 20.32 -5.08 180)
+				(length 3.81)
+				(name "P0.9"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "I2C0_SDA" bidirectional line)
+				(alternate "SWDCLK" input line)
+			)
+			(pin bidirectional line
+				(at 20.32 -2.54 180)
+				(length 3.81)
+				(name "P0.8"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "I2C0_SCL" bidirectional line)
+				(alternate "SWDIO" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 20.32 -10.16 180)
+				(length 3.81)
+				(name "P0.11"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "SPI1_MOSI" bidirectional line)
+				(alternate "I2S_SDO" output line)
+				(alternate "UART1_RX" input line)
+			)
+			(pin bidirectional line
+				(at 20.32 -7.62 180)
+				(length 3.81)
+				(name "P0.10"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "SPI1_MISO" bidirectional line)
+				(alternate "I2S_SDI" input line)
+				(alternate "UART1_TX" output line)
+			)
+			(pin bidirectional line
+				(at 20.32 0 180)
+				(length 3.81)
+				(name "P0.7"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "SPI0A_SS0" bidirectional line)
+				(alternate "UART0_RTS" output line)
+				(alternate "UART1_RX" input line)
+			)
+			(pin bidirectional line
+				(at 20.32 2.54 180)
+				(length 3.81)
+				(name "P0.6"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "SPI0A_SCK" bidirectional line)
+				(alternate "UART0_CTS" input line)
+				(alternate "UART1_TX" output line)
+			)
+			(pin bidirectional line
+				(at 20.32 5.08 180)
+				(length 3.81)
+				(name "P0.5"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "17"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "SPI0_MOSI" bidirectional line)
+				(alternate "UART0_RX" input line)
+			)
+			(pin bidirectional line
+				(at 20.32 7.62 180)
+				(length 3.81)
+				(name "P0.4"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "18"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "SPI0_MISO" bidirectional line)
+				(alternate "UART0_TX" output line)
+			)
+			(pin bidirectional line
+				(at 20.32 10.16 180)
+				(length 3.81)
+				(name "P0.3"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "19"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "I2C1_SDA" bidirectional line)
+				(alternate "SPI1_SS0" bidirectional line)
+				(alternate "I2S_LRCLK" input line)
+				(alternate "TMR0" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 20.32 12.7 180)
+				(length 3.81)
+				(name "P0.2"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "20"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "I2C1_SCL" bidirectional line)
+				(alternate "SPI1_SCK" bidirectional line)
+				(alternate "I2S_BCLK" input line)
+				(alternate "32KCAL" output line)
+			)
+			(pin passive line
+				(at 0 -25.4 90)
+				(length 3.81)
+				(hide yes)
+				(name "V_{SS}"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "21"
+					(effects
+						(font
+							(size 0.69 0.69)
 						)
 					)
 				)
@@ -1522,13 +3141,15 @@
 		(embedded_fonts no)
 	)
 	(symbol "MAX32670GTL"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 0.65))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -19.05 45.72 0)
+			(at 20.32 45.72 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -1539,7 +3160,7 @@
 			)
 		)
 		(property "Value" "MAX32670GTL"
-			(at -19.05 43.18 0)
+			(at 20.32 43.18 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -1571,7 +3192,7 @@
 				)
 			)
 		)
-		(property "Description" "Cortex-M4 Microcontroller, TQFN-40"
+		(property "Description" "Arm Cortex-M4F MCU, 100 MHz, 384 kB flash, 160 kB SRAM (128 kB with ECC), 31 GPIO, TQFN-40 with exposed pad (T4055+1)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1582,7 +3203,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "ARM 32-bit Cortex-M4 Maxim ADI Darwin"
+		(property "ki_keywords" "Maxim Analog Devices ADI MCU Arm Cortex-M4F ECC RTC I2S SPI I2C UART"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1593,7 +3214,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TQFN*1EP*5x5mm*P0.4mm*EP3.5x3.5mm*"
+		(property "ki_fp_filters" "TQFN?40-1EP_5x5mm_P0.4mm_EP3.5x3.5mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1604,7 +3225,7 @@
 				)
 			)
 		)
-		(symbol "MAX32670GTL_0_1"
+		(symbol "MAX32670GTL_1_1"
 			(rectangle
 				(start -19.05 41.91)
 				(end 19.05 -41.91)
@@ -1616,25 +3237,26 @@
 					(type background)
 				)
 			)
-		)
-		(symbol "MAX32670GTL_1_1"
 			(pin bidirectional line
 				(at 22.86 -12.7 180)
 				(length 3.81)
 				(name "P0.20"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "CM4_RX" input line)
+				(alternate "SWDCLKB" input line)
+				(alternate "TMR2C_IA" input line)
 			)
 			(pin bidirectional line
 				(at 22.86 -15.24 180)
@@ -1642,17 +3264,19 @@
 				(name "P0.21"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "CM4_TX" output line)
+				(alternate "TMR2C_OA" output line)
 			)
 			(pin bidirectional line
 				(at 22.86 -17.78 180)
@@ -1660,17 +3284,20 @@
 				(name "P0.22"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "LPTMR1A_IA" input line)
+				(alternate "SWDIOB" bidirectional line)
+				(alternate "TMR3C_IA" input line)
 			)
 			(pin bidirectional line
 				(at 22.86 38.1 180)
@@ -1678,17 +3305,19 @@
 				(name "P0.0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "SWDIO" bidirectional line)
+				(alternate "TMR0C_IA" input line)
 			)
 			(pin bidirectional line
 				(at 22.86 35.56 180)
@@ -1696,17 +3325,20 @@
 				(name "P0.1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "SWDCLK" input line)
+				(alternate "TMR0C_O" output line)
+				(alternate "~{BOOT_SWDCLK}" input line)
 			)
 			(pin bidirectional line
 				(at 22.86 33.02 180)
@@ -1714,17 +3346,20 @@
 				(name "P0.2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "SPI0_MISO" bidirectional line)
+				(alternate "UART1B_RX" input line)
+				(alternate "TMR1C_IA" input line)
 			)
 			(pin bidirectional line
 				(at 22.86 30.48 180)
@@ -1732,17 +3367,20 @@
 				(name "P0.3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "SPI0_MOSI" bidirectional line)
+				(alternate "UART1B_TX" output line)
+				(alternate "TMR1C_OA" output line)
 			)
 			(pin bidirectional line
 				(at 22.86 27.94 180)
@@ -1750,17 +3388,20 @@
 				(name "P0.4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "SPI0_SCK" bidirectional line)
+				(alternate "UART1B_CTS" input line)
+				(alternate "TMR2C_IA" input line)
 			)
 			(pin bidirectional line
 				(at 22.86 25.4 180)
@@ -1768,17 +3409,21 @@
 				(name "P0.5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "SPI0_SS0" bidirectional line)
+				(alternate "UART1B_RTS" output line)
+				(alternate "DIV_CLK_OUTA" output line)
+				(alternate "TMR2C_OA" output line)
 			)
 			(pin bidirectional line
 				(at 22.86 22.86 180)
@@ -1786,17 +3431,20 @@
 				(name "P0.6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "I2C0_SCL" bidirectional line)
+				(alternate "LPTMR0B_IA" input line)
+				(alternate "TMR3C_IA" input line)
 			)
 			(pin bidirectional line
 				(at 22.86 20.32 180)
@@ -1804,17 +3452,20 @@
 				(name "P0.7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "11"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "I2C0_SDA" bidirectional line)
+				(alternate "LPTMR0B_OA" output line)
+				(alternate "TMR3C_OA" output line)
 			)
 			(pin bidirectional line
 				(at 22.86 -20.32 180)
@@ -1822,17 +3473,19 @@
 				(name "P0.23"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "LPTMR1A_OA" output line)
+				(alternate "TMR3C_OA" output line)
 			)
 			(pin bidirectional line
 				(at 22.86 -22.86 180)
@@ -1840,17 +3493,20 @@
 				(name "P0.24"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "13"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "LPUART0_CTS" input line)
+				(alternate "UART0B_RX" input line)
+				(alternate "TMR0C_IA" input line)
 			)
 			(pin bidirectional line
 				(at 22.86 -25.4 180)
@@ -1858,17 +3514,20 @@
 				(name "P0.25"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "LPUART0_RTS" output line)
+				(alternate "UART0B_TX" output line)
+				(alternate "TMR0C_OA" output line)
 			)
 			(pin bidirectional line
 				(at 22.86 -27.94 180)
@@ -1876,17 +3535,20 @@
 				(name "P0.26"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "15"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "LPUART0_RX" input line)
+				(alternate "UART0B_CTS" input line)
+				(alternate "TMR1C_IA" input line)
 			)
 			(pin bidirectional line
 				(at 22.86 -30.48 180)
@@ -1894,17 +3556,20 @@
 				(name "P0.27"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "16"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "LPUART0_TX" output line)
+				(alternate "UART0B_RTS" output line)
+				(alternate "TMR1C_OA" output line)
 			)
 			(pin bidirectional line
 				(at 22.86 -33.02 180)
@@ -1912,17 +3577,19 @@
 				(name "P0.28"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "17"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "UART1A_RX" input line)
+				(alternate "TMR2C_IA" input line)
 			)
 			(pin bidirectional line
 				(at 22.86 -35.56 180)
@@ -1930,17 +3597,19 @@
 				(name "P0.29"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "18"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "UART1A_TX" output line)
+				(alternate "TMR2C_OA" output line)
 			)
 			(pin bidirectional line
 				(at 22.86 -38.1 180)
@@ -1948,17 +3617,19 @@
 				(name "P0.30"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "19"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "UART1A_CTS" input line)
+				(alternate "TMR3C_IA" input line)
 			)
 			(pin bidirectional line
 				(at 22.86 17.78 180)
@@ -1966,17 +3637,21 @@
 				(name "P0.8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "20"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "UART0A_RX" input line)
+				(alternate "I2S0_SDO" output line)
+				(alternate "TMR0C_IA" input line)
+				(alternate "~{BOOT_UART0_RX}" input line)
 			)
 			(pin bidirectional line
 				(at 22.86 15.24 180)
@@ -1984,17 +3659,20 @@
 				(name "P0.9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "21"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "UART0A_TX" output line)
+				(alternate "I2S0_LRCLK" bidirectional line)
+				(alternate "TMR0C_OA" output line)
 			)
 			(pin bidirectional line
 				(at 22.86 12.7 180)
@@ -2002,17 +3680,21 @@
 				(name "P0.10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "22"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "UART0A_CTS" input line)
+				(alternate "I2S0_BCLK" bidirectional line)
+				(alternate "DIV_CLK_OUTB" output line)
+				(alternate "TMR1C_IA" input line)
 			)
 			(pin bidirectional line
 				(at 22.86 10.16 180)
@@ -2020,17 +3702,20 @@
 				(name "P0.11"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "23"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "UART0A_RTS" output line)
+				(alternate "I2S0_SDI" input line)
+				(alternate "TMR1C_OA" output line)
 			)
 			(pin bidirectional line
 				(at 22.86 7.62 180)
@@ -2038,17 +3723,21 @@
 				(name "P0.12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "24"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "I2C1_SCL" bidirectional line)
+				(alternate "EXT_CLK2" input line)
+				(alternate "EXT_CLK1" input line)
+				(alternate "TMR2C_IA" input line)
 			)
 			(pin bidirectional line
 				(at 22.86 5.08 180)
@@ -2056,17 +3745,21 @@
 				(name "P0.13"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "25"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "I2C1_SDA" bidirectional line)
+				(alternate "32KCAL" output line)
+				(alternate "SPI1_SS0" bidirectional line)
+				(alternate "TMR2C_OA" output line)
 			)
 			(pin bidirectional line
 				(at 22.86 2.54 180)
@@ -2074,17 +3767,20 @@
 				(name "P0.14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "26"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "SPI1_MISO" bidirectional line)
+				(alternate "UART2B_RX" input line)
+				(alternate "TMR3C_IA" input line)
 			)
 			(pin bidirectional line
 				(at 22.86 0 180)
@@ -2092,17 +3788,20 @@
 				(name "P0.15"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "27"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "SPI1_MOSI" bidirectional line)
+				(alternate "UART2B_TX" output line)
+				(alternate "TMR3C_OA" output line)
 			)
 			(pin bidirectional line
 				(at 22.86 -2.54 180)
@@ -2110,17 +3809,20 @@
 				(name "P0.16"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "28"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "SPI1_SCK" bidirectional line)
+				(alternate "UART2B_CTS" input line)
+				(alternate "TMR0C_IA" input line)
 			)
 			(pin bidirectional line
 				(at 22.86 -5.08 180)
@@ -2128,17 +3830,20 @@
 				(name "P0.17"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "29"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "SPI1_SS0" bidirectional line)
+				(alternate "UART2B_RTS" output line)
+				(alternate "TMR0C_OA" output line)
 			)
 			(pin bidirectional line
 				(at 22.86 -7.62 180)
@@ -2146,17 +3851,19 @@
 				(name "P0.18"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "30"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "I2C2_SCL" bidirectional line)
+				(alternate "TMR1C_IA" input line)
 			)
 			(pin bidirectional line
 				(at 22.86 -10.16 180)
@@ -2164,17 +3871,19 @@
 				(name "P0.19"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "31"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "I2C2_SDA" bidirectional line)
+				(alternate "TMR1C_OA" output line)
 			)
 			(pin passive line
 				(at 5.08 45.72 270)
@@ -2182,14 +3891,14 @@
 				(name "VREG1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "32"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
@@ -2200,14 +3909,14 @@
 				(name "HFXIN"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "33"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
@@ -2218,14 +3927,14 @@
 				(name "HFXOUT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "34"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
@@ -2233,17 +3942,17 @@
 			(pin input line
 				(at -22.86 38.1 0)
 				(length 3.81)
-				(name "~{RSTN}"
+				(name "~{RST}"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "35"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
@@ -2254,14 +3963,14 @@
 				(name "V_{SS}"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "36"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
@@ -2272,14 +3981,14 @@
 				(name "VDD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "37"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
@@ -2290,14 +3999,14 @@
 				(name "32KOUT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "38"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
@@ -2308,14 +4017,14 @@
 				(name "32KIN"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "39"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
@@ -2326,17 +4035,18 @@
 				(name "VCORE"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "40"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "VCORE_EXT" power_in line)
 			)
 			(pin passive line
 				(at 0 -45.72 90)
@@ -2345,14 +4055,902 @@
 				(name "V_{SS}"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "41"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
+						)
+					)
+				)
+			)
+		)
+		(symbol "MAX32670GTL_1_2"
+			(rectangle
+				(start -19.05 41.91)
+				(end 19.05 -41.91)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "MCU"
+				(at 0 3.8 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(text "Cortex-M4F"
+				(at 0 0.9 0)
+				(effects
+					(font
+						(size 1.04 1.04)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -3 -0.56)
+					(xy 3 -0.56)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "32 bit"
+				(at 0 -2.16 0)
+				(effects
+					(font
+						(size 0.94 0.94)
+					)
+				)
+			)
+			(text "MAX32670"
+				(at 0 -4.7 0)
+				(effects
+					(font
+						(size 1.02 1.02)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 22.86 -12.7 180)
+				(length 3.81)
+				(name "P0.20"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "CM4_RX" input line)
+				(alternate "SWDCLKB" input line)
+				(alternate "TMR2C_IA" input line)
+			)
+			(pin bidirectional line
+				(at 22.86 -15.24 180)
+				(length 3.81)
+				(name "P0.21"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "CM4_TX" output line)
+				(alternate "TMR2C_OA" output line)
+			)
+			(pin bidirectional line
+				(at 22.86 -17.78 180)
+				(length 3.81)
+				(name "P0.22"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "LPTMR1A_IA" input line)
+				(alternate "SWDIOB" bidirectional line)
+				(alternate "TMR3C_IA" input line)
+			)
+			(pin bidirectional line
+				(at 22.86 38.1 180)
+				(length 3.81)
+				(name "P0.0"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "SWDIO" bidirectional line)
+				(alternate "TMR0C_IA" input line)
+			)
+			(pin bidirectional line
+				(at 22.86 35.56 180)
+				(length 3.81)
+				(name "P0.1"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "SWDCLK" input line)
+				(alternate "TMR0C_O" output line)
+				(alternate "~{BOOT_SWDCLK}" input line)
+			)
+			(pin bidirectional line
+				(at 22.86 33.02 180)
+				(length 3.81)
+				(name "P0.2"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "SPI0_MISO" bidirectional line)
+				(alternate "UART1B_RX" input line)
+				(alternate "TMR1C_IA" input line)
+			)
+			(pin bidirectional line
+				(at 22.86 30.48 180)
+				(length 3.81)
+				(name "P0.3"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "SPI0_MOSI" bidirectional line)
+				(alternate "UART1B_TX" output line)
+				(alternate "TMR1C_OA" output line)
+			)
+			(pin bidirectional line
+				(at 22.86 27.94 180)
+				(length 3.81)
+				(name "P0.4"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "SPI0_SCK" bidirectional line)
+				(alternate "UART1B_CTS" input line)
+				(alternate "TMR2C_IA" input line)
+			)
+			(pin bidirectional line
+				(at 22.86 25.4 180)
+				(length 3.81)
+				(name "P0.5"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "SPI0_SS0" bidirectional line)
+				(alternate "UART1B_RTS" output line)
+				(alternate "DIV_CLK_OUTA" output line)
+				(alternate "TMR2C_OA" output line)
+			)
+			(pin bidirectional line
+				(at 22.86 22.86 180)
+				(length 3.81)
+				(name "P0.6"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "I2C0_SCL" bidirectional line)
+				(alternate "LPTMR0B_IA" input line)
+				(alternate "TMR3C_IA" input line)
+			)
+			(pin bidirectional line
+				(at 22.86 20.32 180)
+				(length 3.81)
+				(name "P0.7"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "I2C0_SDA" bidirectional line)
+				(alternate "LPTMR0B_OA" output line)
+				(alternate "TMR3C_OA" output line)
+			)
+			(pin bidirectional line
+				(at 22.86 -20.32 180)
+				(length 3.81)
+				(name "P0.23"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "LPTMR1A_OA" output line)
+				(alternate "TMR3C_OA" output line)
+			)
+			(pin bidirectional line
+				(at 22.86 -22.86 180)
+				(length 3.81)
+				(name "P0.24"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "LPUART0_CTS" input line)
+				(alternate "UART0B_RX" input line)
+				(alternate "TMR0C_IA" input line)
+			)
+			(pin bidirectional line
+				(at 22.86 -25.4 180)
+				(length 3.81)
+				(name "P0.25"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "LPUART0_RTS" output line)
+				(alternate "UART0B_TX" output line)
+				(alternate "TMR0C_OA" output line)
+			)
+			(pin bidirectional line
+				(at 22.86 -27.94 180)
+				(length 3.81)
+				(name "P0.26"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "LPUART0_RX" input line)
+				(alternate "UART0B_CTS" input line)
+				(alternate "TMR1C_IA" input line)
+			)
+			(pin bidirectional line
+				(at 22.86 -30.48 180)
+				(length 3.81)
+				(name "P0.27"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "LPUART0_TX" output line)
+				(alternate "UART0B_RTS" output line)
+				(alternate "TMR1C_OA" output line)
+			)
+			(pin bidirectional line
+				(at 22.86 -33.02 180)
+				(length 3.81)
+				(name "P0.28"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "17"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "UART1A_RX" input line)
+				(alternate "TMR2C_IA" input line)
+			)
+			(pin bidirectional line
+				(at 22.86 -35.56 180)
+				(length 3.81)
+				(name "P0.29"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "18"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "UART1A_TX" output line)
+				(alternate "TMR2C_OA" output line)
+			)
+			(pin bidirectional line
+				(at 22.86 -38.1 180)
+				(length 3.81)
+				(name "P0.30"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "19"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "UART1A_CTS" input line)
+				(alternate "TMR3C_IA" input line)
+			)
+			(pin bidirectional line
+				(at 22.86 17.78 180)
+				(length 3.81)
+				(name "P0.8"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "20"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "UART0A_RX" input line)
+				(alternate "I2S0_SDO" output line)
+				(alternate "TMR0C_IA" input line)
+				(alternate "~{BOOT_UART0_RX}" input line)
+			)
+			(pin bidirectional line
+				(at 22.86 15.24 180)
+				(length 3.81)
+				(name "P0.9"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "21"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "UART0A_TX" output line)
+				(alternate "I2S0_LRCLK" bidirectional line)
+				(alternate "TMR0C_OA" output line)
+			)
+			(pin bidirectional line
+				(at 22.86 12.7 180)
+				(length 3.81)
+				(name "P0.10"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "22"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "UART0A_CTS" input line)
+				(alternate "I2S0_BCLK" bidirectional line)
+				(alternate "DIV_CLK_OUTB" output line)
+				(alternate "TMR1C_IA" input line)
+			)
+			(pin bidirectional line
+				(at 22.86 10.16 180)
+				(length 3.81)
+				(name "P0.11"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "23"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "UART0A_RTS" output line)
+				(alternate "I2S0_SDI" input line)
+				(alternate "TMR1C_OA" output line)
+			)
+			(pin bidirectional line
+				(at 22.86 7.62 180)
+				(length 3.81)
+				(name "P0.12"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "24"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "I2C1_SCL" bidirectional line)
+				(alternate "EXT_CLK2" input line)
+				(alternate "EXT_CLK1" input line)
+				(alternate "TMR2C_IA" input line)
+			)
+			(pin bidirectional line
+				(at 22.86 5.08 180)
+				(length 3.81)
+				(name "P0.13"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "25"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "I2C1_SDA" bidirectional line)
+				(alternate "32KCAL" output line)
+				(alternate "SPI1_SS0" bidirectional line)
+				(alternate "TMR2C_OA" output line)
+			)
+			(pin bidirectional line
+				(at 22.86 2.54 180)
+				(length 3.81)
+				(name "P0.14"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "26"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "SPI1_MISO" bidirectional line)
+				(alternate "UART2B_RX" input line)
+				(alternate "TMR3C_IA" input line)
+			)
+			(pin bidirectional line
+				(at 22.86 0 180)
+				(length 3.81)
+				(name "P0.15"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "27"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "SPI1_MOSI" bidirectional line)
+				(alternate "UART2B_TX" output line)
+				(alternate "TMR3C_OA" output line)
+			)
+			(pin bidirectional line
+				(at 22.86 -2.54 180)
+				(length 3.81)
+				(name "P0.16"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "28"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "SPI1_SCK" bidirectional line)
+				(alternate "UART2B_CTS" input line)
+				(alternate "TMR0C_IA" input line)
+			)
+			(pin bidirectional line
+				(at 22.86 -5.08 180)
+				(length 3.81)
+				(name "P0.17"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "29"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "SPI1_SS0" bidirectional line)
+				(alternate "UART2B_RTS" output line)
+				(alternate "TMR0C_OA" output line)
+			)
+			(pin bidirectional line
+				(at 22.86 -7.62 180)
+				(length 3.81)
+				(name "P0.18"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "30"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "I2C2_SCL" bidirectional line)
+				(alternate "TMR1C_IA" input line)
+			)
+			(pin bidirectional line
+				(at 22.86 -10.16 180)
+				(length 3.81)
+				(name "P0.19"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "31"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "I2C2_SDA" bidirectional line)
+				(alternate "TMR1C_OA" output line)
+			)
+			(pin passive line
+				(at 5.08 45.72 270)
+				(length 3.81)
+				(name "VREG1"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "32"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -22.86 10.16 0)
+				(length 3.81)
+				(name "HFXIN"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "33"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at -22.86 5.08 0)
+				(length 3.81)
+				(name "HFXOUT"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "34"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -22.86 38.1 0)
+				(length 3.81)
+				(name "~{RST}"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "35"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -45.72 90)
+				(length 3.81)
+				(name "V_{SS}"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "36"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 45.72 270)
+				(length 3.81)
+				(name "VDD"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "37"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at -22.86 20.32 0)
+				(length 3.81)
+				(name "32KOUT"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "38"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -22.86 25.4 0)
+				(length 3.81)
+				(name "32KIN"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "39"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 45.72 270)
+				(length 3.81)
+				(name "VCORE"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "40"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "VCORE_EXT" power_in line)
+			)
+			(pin passive line
+				(at 0 -45.72 90)
+				(length 3.81)
+				(hide yes)
+				(name "V_{SS}"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "41"
+					(effects
+						(font
+							(size 0.69 0.69)
 						)
 					)
 				)

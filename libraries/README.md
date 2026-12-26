@@ -1457,3 +1457,9 @@ All 16 `MCU_Microchip_SAME` symbols offer Standard and IEC 60617 views. Pin func
 
 - On E51, E53 and E54, connect the buck inductor between VSW and VDDCORE as shown in the [supply diagrams](https://ww1.microchip.com/downloads/aemDocuments/documents/MCU32/ProductDocuments/DataSheets/SAM-D5x-E5x-Family-Data-Sheet-DS60001507.pdf#page=44). On E53 QFN-64, pad 65 is now a separate passive terminal. [Microchip recommends grounding the exposed pad](https://ww1.microchip.com/downloads/aemDocuments/documents/MCU32/ProductDocuments/DataSheets/SAM-D5x-E5x-Family-Data-Sheet-DS60001507.pdf#page=1949). Check its connection when updating an existing design.
 - The E70 parts here use revision A, which [lacks I²S](https://ww1.microchip.com/downloads/en/DeviceDoc/80000767C.pdf#page=19). The E70J LQFP-64 keeps its physical DM and DP labels, but [USB is unavailable](https://ww1.microchip.com/downloads/en/DeviceDoc/80000767C.pdf#page=34). Its two extra UART transmit choices follow the [64-lead pinout](https://ww1.microchip.com/downloads/aemDocuments/documents/MCU32/ProductDocuments/DataSheets/SAM-E70-S70-V70-V71-Family-Data-Sheet-DS60001527.pdf#page=38).
+
+### Microchip SAM L21
+
+All 20 `MCU_Microchip_SAML` symbols support Standard and IEC 60617 views. VDDCORE is the [internal regulator output](https://ww1.microchip.com/downloads/aemDocuments/documents/MCU32/ProductDocuments/DataSheets/SAM-L21-Family-Data-Sheet-DS60001477.pdf#page=36). Descriptions list system SRAM and low-power SRAM separately.
+
+[Ground the exposed pad on every QFN board](https://ww1.microchip.com/downloads/aemDocuments/documents/MCU32/ProductDocuments/DataSheets/SAM-L21-Family-Data-Sheet-DS60001477.pdf#page=1147). QFN-32 pad 33 is bonded internally to ground. QFN-48 pad 49 and QFN-64 pad 65 are isolated inside the package and now have separate passive EP terminals. Recheck their connections after updating existing schematics.

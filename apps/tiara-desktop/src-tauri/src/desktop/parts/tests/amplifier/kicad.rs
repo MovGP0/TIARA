@@ -27,6 +27,7 @@ mod proximity;
 mod radio;
 mod rf_ic;
 mod same;
+mod saml;
 mod samv;
 mod sensors;
 mod switched_capacitors;
@@ -274,6 +275,7 @@ fn library_bonds(name: &str) -> &'static [&'static [&'static str]] {
         .or_else(|| pic24::bonds(name))
         .or_else(|| pic32::bonds(name))
         .or_else(|| same::bonds(name))
+        .or_else(|| saml::bonds(name))
         .or_else(|| samv::bonds(name))
         .or_else(|| avr_dx::bonds(name))
         .or_else(|| power_modules::bonds(name))

@@ -13,6 +13,7 @@ mod minicircuits;
 mod modules;
 mod motion;
 mod optical;
+mod potentiometers;
 mod pressure;
 mod proximity;
 mod radio;
@@ -91,6 +92,7 @@ fn check_libraries<const N: usize>(
             assert_eq!(component.body_styles, ["Standard", "IEC 60617"], "{name}");
             let units = match name {
                 "SE150A4" => 7,
+                "MCP4431-xxxx-ST" | "MCP4441-xxxx-ST" | "MCP4451-xxxx-ST" | "MCP4461-xxxx-ST" => 5,
                 "AD8213" => 2,
                 "INA2180AxxDSG" | "INA2180AxxDGK" => 3,
                 _ if name.starts_with("INA4180") => 5,
@@ -221,7 +223,7 @@ fn connected_pads(name: &str, unit: u16) -> &'static [&'static [&'static str]] {
         ("LM334M", 1) => &[&["2", "3", "6", "7"]],
         ("LT3092xDD", 1) => &[&["1", "2", "9"], &["7", "8"]],
         ("LT3092xTS8", 1) => &[&["2", "3", "4"], &["7", "8"]],
-        ("AMC1351DWV" | "BSP75N", 1) => &[&["3", "4"]],
+        ("AMC1351DWV" | "BSP75N" | "MCP4251-xxxx-ML", 1) => &[&["3", "4"]],
         ("LM6321N", 1) => &[&["1", "4", "5", "8"]],
         ("LM6321M", 1) => &[&["1", "2", "3", "6", "7", "8", "9", "13", "14"]],
         ("AD8264", 1) => &[&["12", "39", "41"], &["16", "35"], &["17", "34"]],

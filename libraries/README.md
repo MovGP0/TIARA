@@ -1805,6 +1805,12 @@ In the G230 stack, pads 8, 26 and 55 correspond to IOVDD_0, IOVDD_3 and IOVDD_5.
 - **Confirm PVD_IN on G431 before routing.** TIARA retains PB7 from [DS12589, page 59](https://www.st.com/resource/en/datasheet/stm32g431cb.pdf#page=59). ST's [open pin data](https://github.com/STMicroelectronics/STM32_open_pin_data/tree/45c04599e2e0a788c5ed9b6218dc5a28a36041f7/mcu) specifies PA10. Beads issue TIARA-s10v.212.125 tracks the discrepancy. [G441](https://www.st.com/resource/en/datasheet/stm32g441cb.pdf#page=57) and the other G4 families use PA10.
 - UART4 TX and RX on PC10 and PC11 are available on [G491 UFQFPN48](https://www.st.com/resource/en/datasheet/stm32g491cc.pdf#page=59) and [G4A1 UFQFPN48](https://www.st.com/resource/en/datasheet/stm32g4a1ce.pdf#page=61). Check the package before selecting these pins.
 
+### STM32MP1 processor and pin choices
+
+- The [MP13 device table](https://www.st.com/resource/en/datasheet/stm32mp131a.pdf#page=16) counts 135 GPIOs. PWR_CPU_ON is a power-control output. PI4, PI5 and PI6 double as BOOT0, BOOT1 and BOOT2. Check the [boot connections](https://www.st.com/resource/en/datasheet/stm32mp131a.pdf#page=61) when assigning these pins.
+- Recheck saved MP13 designs using [TIM2](https://www.st.com/resource/en/datasheet/stm32mp131a.pdf#page=72). PA0, PA15, PD3 and PG8 support CH1 only. PE2, PE15 and PF13 support ETR only. PA5 supports both. Existing placements retain the drawing saved in the draft.
+- On MP15 parts, select EVENTOUT on available GPIOs. The [MDIO slave interface](https://www.st.com/resource/en/datasheet/stm32mp157c.pdf#page=105) has separate clock and data choices. Keep DDR, analog, USB and display connections distinct. Check the [USB and DSI regulator configuration](https://www.st.com/resource/en/datasheet/stm32mp157c.pdf#page=29) before connecting an external supply to a regulator pin. TIARA treats VDDA1V8_REG as passive to allow bypass operation.
+
 ### STM32H7 graphics package ground correction
 
 **Recheck K3 before updating an existing design.** Older drawings of [STM32H7R7I8Kx](https://www.st.com/resource/en/datasheet/stm32h7r7i8.pdf#page=80) and [STM32H7S7I8Kx](https://www.st.com/resource/en/datasheet/stm32h7s7i8.pdf#page=83) labelled K3 as DVDD. On these UFBGA176 graphics variants, K3 belongs to VSS. TIARA groups K3 with the other 41 digital ground balls. Check the original wire, the updated board net and any existing saved symbol before routing. Keep the package-specific pinout when selecting a different variant.

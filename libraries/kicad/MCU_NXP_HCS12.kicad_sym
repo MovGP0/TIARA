@@ -3,35 +3,36 @@
 	(generator "kicad_symbol_editor")
 	(generator_version "10.0")
 	(symbol "MC9S12DT256"
-		(pin_names
-			(offset 0.762)
-		)
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 0.65))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at 17.78 86.36 0)
+			(at 39.370000000000005 87.63 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "MC9S12DT256"
-			(at 20.32 -73.66 0)
+			(at 39.370000000000005 85.09 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Package_QFP:PQFP-112_20x20mm_P0.65mm"
 			(at 1.27 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -42,7 +43,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.nxp.com/docs/en/fact-sheet/MC9S12DT256FS.pdf"
+		(property "Datasheet" "https://www1.futureelectronics.com/doc/NXP/9S12DT256DGV3.pdf"
 			(at 1.27 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -53,7 +54,7 @@
 				)
 			)
 		)
-		(property "Description" "HCS12 Microcontroller"
+		(property "Description" "16-bit HCS12 MCU, 256 kB flash, 4 kB EEPROM, 12 kB RAM, CAN0/1/4, 3 SPI, LQFP-112 (PV)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -64,7 +65,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "HCS12 MCU"
+		(property "ki_keywords" "Motorola Freescale NXP MCU SCI SPI timer ADC HCS12 CAN PWM IIC"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -75,7 +76,18 @@
 				)
 			)
 		)
-		(symbol "MC9S12DT256_0_1"
+		(property "ki_fp_filters" "PQFP?112_20x20mm_P0.65mm"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "MC9S12DT256_1_1"
 			(rectangle
 				(start -35.56 83.82)
 				(end 38.1 -71.12)
@@ -87,241 +99,260 @@
 					(type background)
 				)
 			)
-		)
-		(symbol "MC9S12DT256_1_1"
 			(pin bidirectional line
 				(at 45.72 -50.8 180)
 				(length 7.62)
-				(name "SS1/PWM3/KWP3/PP3"
+				(name "PP3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "KWP3" input line)
+				(alternate "PWM3" output line)
+				(alternate "~{SS1}" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 45.72 -48.26 180)
 				(length 7.62)
-				(name "SCK1/PWM2/KWP2/PP2"
+				(name "PP2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "KWP2" input line)
+				(alternate "PWM2" output line)
+				(alternate "SCK1" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 45.72 -45.72 180)
 				(length 7.62)
-				(name "MOSI1/PWM1/KWP1/PP1"
+				(name "PP1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "KWP1" input line)
+				(alternate "PWM1" output line)
+				(alternate "MOSI1" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 45.72 -43.18 180)
 				(length 7.62)
-				(name "MISO1/PWM0/KWP0/PP0"
+				(name "PP0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "KWP0" input line)
+				(alternate "PWM0" output line)
+				(alternate "MISO1" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 45.72 27.94 180)
 				(length 7.62)
-				(name "XADDR17/PK3"
+				(name "PK3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "XADDR17" output line)
 			)
 			(pin bidirectional line
 				(at 45.72 30.48 180)
 				(length 7.62)
-				(name "XADDR16/PK2"
+				(name "PK2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "XADDR16" output line)
 			)
 			(pin bidirectional line
 				(at 45.72 33.02 180)
 				(length 7.62)
-				(name "XADDR15/PK1"
+				(name "PK1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "XADDR15" output line)
 			)
 			(pin bidirectional line
 				(at 45.72 35.56 180)
 				(length 7.62)
-				(name "XADDR14/PK0"
+				(name "PK0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "XADDR14" output line)
 			)
 			(pin bidirectional line
 				(at -43.18 25.4 0)
 				(length 7.62)
-				(name "PT0/IOC0"
+				(name "PT0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "IOC0" bidirectional line)
 			)
 			(pin bidirectional line
 				(at -43.18 22.86 0)
 				(length 7.62)
-				(name "PT1/IOC1"
+				(name "PT1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "IOC1" bidirectional line)
 			)
 			(pin bidirectional line
 				(at -43.18 20.32 0)
 				(length 7.62)
-				(name "PT2/IOC2"
+				(name "PT2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "11"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "IOC2" bidirectional line)
 			)
 			(pin bidirectional line
 				(at -43.18 17.78 0)
 				(length 7.62)
-				(name "PT3/IOC3"
+				(name "PT3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "IOC3" bidirectional line)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 2.54 91.44 270)
 				(length 7.62)
 				(name "VDD1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "13"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "VDD1_EXT" power_in line)
 			)
 			(pin power_in line
 				(at 5.08 -78.74 90)
@@ -329,14 +360,14 @@
 				(name "VSS1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
@@ -344,452 +375,485 @@
 			(pin bidirectional line
 				(at -43.18 15.24 0)
 				(length 7.62)
-				(name "PT4/IOC4"
+				(name "PT4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "15"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "IOC4" bidirectional line)
 			)
 			(pin bidirectional line
 				(at -43.18 12.7 0)
 				(length 7.62)
-				(name "PT5/IOC5"
+				(name "PT5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "16"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "IOC5" bidirectional line)
 			)
 			(pin bidirectional line
 				(at -43.18 10.16 0)
 				(length 7.62)
-				(name "PT6/IOC6"
+				(name "PT6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "17"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "IOC6" bidirectional line)
 			)
 			(pin bidirectional line
 				(at -43.18 7.62 0)
 				(length 7.62)
-				(name "PT7/IOC7"
+				(name "PT7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "18"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "IOC7" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 45.72 22.86 180)
 				(length 7.62)
-				(name "XADDR19/PK5"
+				(name "PK5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "19"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "XADDR19" output line)
 			)
 			(pin bidirectional line
 				(at 45.72 25.4 180)
 				(length 7.62)
-				(name "XADDR18/PK4"
+				(name "PK4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "20"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "XADDR18" output line)
 			)
 			(pin bidirectional line
 				(at 45.72 -33.02 180)
 				(length 7.62)
-				(name "KWJ1/PJ1"
+				(name "PJ1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "21"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "KWJ1" input line)
 			)
 			(pin bidirectional line
 				(at 45.72 -30.48 180)
 				(length 7.62)
-				(name "KWJ0/PJ0"
+				(name "PJ0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "22"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "KWJ0" input line)
 			)
 			(pin bidirectional line
 				(at -43.18 73.66 0)
 				(length 7.62)
-				(name "BKGD/TAGHI/MODC"
+				(name "BKGD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "23"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "~{TAGHI}" input line)
+				(alternate "MODC" input line)
 			)
 			(pin bidirectional line
 				(at 45.72 81.28 180)
 				(length 7.62)
-				(name "ADDR0/DATA0/PB0"
+				(name "PB0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "24"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "AD0" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 45.72 78.74 180)
 				(length 7.62)
-				(name "ADDR1/DATA1/PB1"
+				(name "PB1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "25"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "AD1" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 45.72 76.2 180)
 				(length 7.62)
-				(name "ADDR2/DATA2/PB2"
+				(name "PB2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "26"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "AD2" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 45.72 73.66 180)
 				(length 7.62)
-				(name "ADDR3/DATA3/PB3"
+				(name "PB3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "27"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "AD3" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 45.72 71.12 180)
 				(length 7.62)
-				(name "ADDR4/DATA4/PB4"
+				(name "PB4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "28"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "AD4" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 45.72 68.58 180)
 				(length 7.62)
-				(name "ADDR5/DATA5/PB5"
+				(name "PB5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "29"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "AD5" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 45.72 66.04 180)
 				(length 7.62)
-				(name "ADDR6/DATA6/PB6"
+				(name "PB6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "30"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "AD6" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 45.72 63.5 180)
 				(length 7.62)
-				(name "ADDR7/DATA7/PB7"
+				(name "PB7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "31"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "AD7" bidirectional line)
 			)
 			(pin bidirectional line
 				(at -43.18 -66.04 0)
 				(length 7.62)
-				(name "PH7/KWH7"
+				(name "PH7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "32"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "KWH7" input line)
+				(alternate "~{SS2}" bidirectional line)
 			)
 			(pin bidirectional line
 				(at -43.18 -63.5 0)
 				(length 7.62)
-				(name "PH6/KWH6"
+				(name "PH6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "33"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "KWH6" input line)
+				(alternate "SCK2" bidirectional line)
 			)
 			(pin bidirectional line
 				(at -43.18 -60.96 0)
 				(length 7.62)
-				(name "PH5/KWH5"
+				(name "PH5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "34"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "KWH5" input line)
+				(alternate "MOSI2" bidirectional line)
 			)
 			(pin bidirectional line
 				(at -43.18 -58.42 0)
 				(length 7.62)
-				(name "PH4/KWH4"
+				(name "PH4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "35"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "KWH4" input line)
+				(alternate "MISO2" bidirectional line)
 			)
 			(pin bidirectional line
 				(at -43.18 35.56 0)
 				(length 7.62)
-				(name "PE7/NOACC/XCLKS"
+				(name "PE7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "36"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "NOACC" output line)
+				(alternate "~{XCLKS}" input line)
 			)
 			(pin bidirectional line
 				(at -43.18 38.1 0)
 				(length 7.62)
-				(name "PE6/MODB"
+				(name "PE6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "37"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "MODB" input line)
+				(alternate "IPIPE1" output line)
 			)
 			(pin bidirectional line
 				(at -43.18 40.64 0)
 				(length 7.62)
-				(name "PE5/MODA"
+				(name "PE5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "38"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "MODA" input line)
+				(alternate "IPIPE0" output line)
 			)
 			(pin bidirectional line
 				(at -43.18 43.18 0)
 				(length 7.62)
-				(name "PE4/ECLK"
+				(name "PE4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "39"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "ECLK" output line)
 			)
 			(pin power_in line
 				(at -5.08 -78.74 90)
@@ -797,14 +861,14 @@
 				(name "VSSR"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "40"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
@@ -815,14 +879,14 @@
 				(name "VDDR"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "41"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
@@ -830,71 +894,72 @@
 			(pin bidirectional line
 				(at -43.18 68.58 0)
 				(length 7.62)
-				(name "RESET"
+				(name "~{RESET}"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "42"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at -43.18 60.96 0)
 				(length 7.62)
 				(name "VDDPLL"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "43"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "VDDPLL_EXT" power_in line)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at -43.18 63.5 0)
 				(length 7.62)
 				(name "XFC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "44"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at -43.18 58.42 0)
 				(length 7.62)
 				(name "VSSPLL"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "45"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
@@ -905,14 +970,14 @@
 				(name "EXTAL"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "46"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
@@ -923,14 +988,14 @@
 				(name "XTAL"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "47"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
@@ -941,14 +1006,14 @@
 				(name "TEST"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "48"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
@@ -956,308 +1021,330 @@
 			(pin bidirectional line
 				(at -43.18 -55.88 0)
 				(length 7.62)
-				(name "PH3/KWH3/SS1"
+				(name "PH3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "49"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "KWH3" input line)
+				(alternate "~{SS1}" bidirectional line)
 			)
 			(pin bidirectional line
 				(at -43.18 -53.34 0)
 				(length 7.62)
-				(name "PH2/KWH2/SCK1"
+				(name "PH2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "50"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "KWH2" input line)
+				(alternate "SCK1" bidirectional line)
 			)
 			(pin bidirectional line
 				(at -43.18 -50.8 0)
 				(length 7.62)
-				(name "PH1/KWH1/MOSI1"
+				(name "PH1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "51"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "KWH1" input line)
+				(alternate "MOSI1" bidirectional line)
 			)
 			(pin bidirectional line
 				(at -43.18 -48.26 0)
 				(length 7.62)
-				(name "PH0/KWH0/MISO1"
+				(name "PH0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "52"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "KWH0" input line)
+				(alternate "MISO1" bidirectional line)
 			)
 			(pin bidirectional line
 				(at -43.18 45.72 0)
 				(length 7.62)
-				(name "PE3/TAGLO/LSTRB"
+				(name "PE3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "53"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "~{LSTRB}" output line)
+				(alternate "~{TAGLO}" input line)
 			)
 			(pin bidirectional line
 				(at -43.18 48.26 0)
 				(length 7.62)
-				(name "PE2/RW"
+				(name "PE2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "54"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "R/~{W}" output line)
 			)
 			(pin input line
 				(at -43.18 50.8 0)
 				(length 7.62)
-				(name "PE1/IRQ"
+				(name "PE1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "55"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "~{IRQ}" input line)
 			)
 			(pin input line
 				(at -43.18 53.34 0)
 				(length 7.62)
-				(name "PE0/XIRQ"
+				(name "PE0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "56"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "~{XIRQ}" input line)
 			)
 			(pin bidirectional line
 				(at 45.72 58.42 180)
 				(length 7.62)
-				(name "ADDR8/DATA8/PA0"
+				(name "PA0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "57"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "AD8" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 45.72 55.88 180)
 				(length 7.62)
-				(name "ADDR9/DATA9/PA1"
+				(name "PA1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "58"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "AD9" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 45.72 53.34 180)
 				(length 7.62)
-				(name "ADDR10/DATA10/PA2"
+				(name "PA2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "59"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "AD10" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 45.72 50.8 180)
 				(length 7.62)
-				(name "ADDR11/DATA11/PA3"
+				(name "PA3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "60"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "AD11" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 45.72 48.26 180)
 				(length 7.62)
-				(name "ADDR12/DATA12/PA4"
+				(name "PA4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "61"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "AD12" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 45.72 45.72 180)
 				(length 7.62)
-				(name "ADDR13/DATA13/PA5"
+				(name "PA5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "62"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "AD13" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 45.72 43.18 180)
 				(length 7.62)
-				(name "ADDR14/DATA14/PA6"
+				(name "PA6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "63"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "AD14" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 45.72 40.64 180)
 				(length 7.62)
-				(name "ADDR15/DATA15/PA7"
+				(name "PA7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "64"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "AD15" bidirectional line)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 0 91.44 270)
 				(length 7.62)
 				(name "VDD2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "65"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "VDD2_EXT" power_in line)
 			)
 			(pin power_in line
 				(at 2.54 -78.74 90)
@@ -1265,14 +1352,14 @@
 				(name "VSS2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "66"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
@@ -1280,290 +1367,308 @@
 			(pin input line
 				(at -43.18 -5.08 0)
 				(length 7.62)
-				(name "PAD00/AN00"
+				(name "PAD00"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "67"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "AN00" input line)
 			)
 			(pin input line
 				(at -43.18 -7.62 0)
 				(length 7.62)
-				(name "PAD08/AN08"
+				(name "PAD08"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "68"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "AN08" input line)
 			)
 			(pin input line
 				(at -43.18 -10.16 0)
 				(length 7.62)
-				(name "PAD01/AN01"
+				(name "PAD01"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "69"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "AN01" input line)
 			)
 			(pin input line
 				(at -43.18 -12.7 0)
 				(length 7.62)
-				(name "PAD09/AN09"
+				(name "PAD09"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "70"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "AN09" input line)
 			)
 			(pin input line
 				(at -43.18 -15.24 0)
 				(length 7.62)
-				(name "PAD02/AN02"
+				(name "PAD02"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "71"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "AN02" input line)
 			)
 			(pin input line
 				(at -43.18 -17.78 0)
 				(length 7.62)
-				(name "PAD10/AN10"
+				(name "PAD10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "72"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "AN10" input line)
 			)
 			(pin input line
 				(at -43.18 -20.32 0)
 				(length 7.62)
-				(name "PAD03/AN03"
+				(name "PAD03"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "73"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "AN03" input line)
 			)
 			(pin input line
 				(at -43.18 -22.86 0)
 				(length 7.62)
-				(name "PAD11/AN11"
+				(name "PAD11"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "74"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "AN11" input line)
 			)
 			(pin input line
 				(at -43.18 -25.4 0)
 				(length 7.62)
-				(name "PAD04/AN04"
+				(name "PAD04"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "75"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "AN04" input line)
 			)
 			(pin input line
 				(at -43.18 -27.94 0)
 				(length 7.62)
-				(name "PAD12/AN12"
+				(name "PAD12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "76"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "AN12" input line)
 			)
 			(pin input line
 				(at -43.18 -30.48 0)
 				(length 7.62)
-				(name "PAD05/AN05"
+				(name "PAD05"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "77"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "AN05" input line)
 			)
 			(pin input line
 				(at -43.18 -33.02 0)
 				(length 7.62)
-				(name "PAD13/AN13"
+				(name "PAD13"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "78"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "AN13" input line)
 			)
 			(pin input line
 				(at -43.18 -35.56 0)
 				(length 7.62)
-				(name "PAD06/AN06"
+				(name "PAD06"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "79"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "AN06" input line)
 			)
 			(pin input line
 				(at -43.18 -38.1 0)
 				(length 7.62)
-				(name "PAD14/AN14"
+				(name "PAD14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "80"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "AN14" input line)
 			)
 			(pin input line
 				(at -43.18 -40.64 0)
 				(length 7.62)
-				(name "PAD07/AN07/ETRIG0"
+				(name "PAD07"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "81"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "AN07" input line)
+				(alternate "ETRIG0" input line)
 			)
 			(pin input line
 				(at -43.18 -43.18 0)
 				(length 7.62)
-				(name "PAD15/AN15/ETRIG1"
+				(name "PAD15"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "82"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "AN15" input line)
+				(alternate "ETRIG1" input line)
 			)
 			(pin power_in line
 				(at -2.54 91.44 270)
@@ -1571,50 +1676,50 @@
 				(name "VDDA"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "83"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin power_in line
 				(at -43.18 2.54 0)
 				(length 7.62)
 				(name "VRH"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "84"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin power_in line
 				(at -43.18 0 0)
 				(length 7.62)
 				(name "VRL"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "85"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
@@ -1625,14 +1730,14 @@
 				(name "VSSA"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "86"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
@@ -1640,182 +1745,192 @@
 			(pin bidirectional line
 				(at 45.72 -25.4 180)
 				(length 7.62)
-				(name "BF_PSLM/TXCAN4/PM7"
+				(name "PM7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "87"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "TXCAN4" output line)
 			)
 			(pin bidirectional line
 				(at 45.72 -22.86 180)
 				(length 7.62)
-				(name "BF_PERR/RXCAN4/PM6"
+				(name "PM6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "88"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "RXCAN4" input line)
 			)
 			(pin bidirectional line
 				(at 45.72 15.24 180)
 				(length 7.62)
-				(name "RXD0/PS0"
+				(name "PS0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "89"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "RXD0" input line)
 			)
 			(pin bidirectional line
 				(at 45.72 12.7 180)
 				(length 7.62)
-				(name "TXD0/PS1"
+				(name "PS1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "90"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "TXD0" output line)
 			)
 			(pin bidirectional line
 				(at 45.72 10.16 180)
 				(length 7.62)
-				(name "RXD1/PS2"
+				(name "PS2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "91"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "RXD1" input line)
 			)
 			(pin bidirectional line
 				(at 45.72 7.62 180)
 				(length 7.62)
-				(name "TXD1/PS3"
+				(name "PS3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "92"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "TXD1" output line)
 			)
 			(pin bidirectional line
 				(at 45.72 5.08 180)
 				(length 7.62)
-				(name "MISO0/PS4"
+				(name "PS4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "93"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "MISO0" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 45.72 2.54 180)
 				(length 7.62)
-				(name "MOSI0/PS5"
+				(name "PS5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "94"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "MOSI0" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 45.72 0 180)
 				(length 7.62)
-				(name "SCK0/PS6"
+				(name "PS6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "95"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "SCK0" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 45.72 -2.54 180)
 				(length 7.62)
-				(name "SS0/PS7"
+				(name "PS7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "96"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "~{SS0}" bidirectional line)
 			)
 			(pin input line
 				(at 7.62 91.44 270)
@@ -1823,14 +1938,14 @@
 				(name "VREGEN"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "97"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
@@ -1838,146 +1953,168 @@
 			(pin bidirectional line
 				(at 45.72 -38.1 180)
 				(length 7.62)
-				(name "KWJ7/TXCAN4/SCL/TXCAN0/PJ7"
+				(name "PJ7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "98"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "KWJ7" input line)
+				(alternate "TXCAN4" output line)
+				(alternate "TXCAN0" output line)
+				(alternate "SCL" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 45.72 -35.56 180)
 				(length 7.62)
-				(name "KWJ6/RXCAN4/SDA/RXCAN0/PJ6"
+				(name "PJ6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "99"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "KWJ6" input line)
+				(alternate "RXCAN4" input line)
+				(alternate "RXCAN0" input line)
+				(alternate "SDA" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 45.72 -20.32 180)
 				(length 7.62)
-				(name "BF_PROK/TXCAN0/TXCAN4/SCK0/PM5"
+				(name "PM5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "100"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "TXCAN0" output line)
+				(alternate "TXCAN4" output line)
+				(alternate "SCK0" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 45.72 -17.78 180)
 				(length 7.62)
-				(name "BF_PSYN/RXCAN0/RXCAN4/MOSI0/PM4"
+				(name "PM4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "101"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "RXCAN0" input line)
+				(alternate "RXCAN4" input line)
+				(alternate "MOSI0" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 45.72 -15.24 180)
 				(length 7.62)
-				(name "TX_BF/TXCAN1/TXCAN0/SS0/PM3"
+				(name "PM3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "102"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "TXCAN1" output line)
+				(alternate "TXCAN0" output line)
+				(alternate "~{SS0}" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 45.72 -12.7 180)
 				(length 7.62)
-				(name "RX_BF/RXCAN1/RXCAN0/MISO0/PM2"
+				(name "PM2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "103"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "RXCAN1" input line)
+				(alternate "RXCAN0" input line)
+				(alternate "MISO0" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 45.72 -10.16 180)
 				(length 7.62)
-				(name "TXCAN0/TXB/PM1"
+				(name "PM1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "104"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "TXCAN0" output line)
 			)
 			(pin bidirectional line
 				(at 45.72 -7.62 180)
 				(length 7.62)
-				(name "RXCAN0/RXB/PM0"
+				(name "PM0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "105"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "RXCAN0" input line)
 			)
 			(pin power_in line
 				(at -2.54 -78.74 90)
@@ -1985,14 +2122,14 @@
 				(name "VSSX"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "106"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
@@ -2003,14 +2140,14 @@
 				(name "VDDX"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "107"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
@@ -2018,92 +2155,2321 @@
 			(pin bidirectional line
 				(at 45.72 20.32 180)
 				(length 7.62)
-				(name "ECS/ROMCTL/PK7"
+				(name "PK7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "108"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "~{ECS}" output line)
+				(alternate "ROMCTL" input line)
 			)
 			(pin bidirectional line
 				(at 45.72 -60.96 180)
 				(length 7.62)
-				(name "PWM7/KWP7/PP7"
+				(name "PP7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "109"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "KWP7" input line)
+				(alternate "PWM7" output line)
+				(alternate "SCK2" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 45.72 -58.42 180)
 				(length 7.62)
-				(name "PWM6/KWP6/PP6"
+				(name "PP6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "110"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "KWP6" input line)
+				(alternate "PWM6" output line)
+				(alternate "~{SS2}" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 45.72 -55.88 180)
 				(length 7.62)
-				(name "PWM5/KWP5/PP5"
+				(name "PP5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "111"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "KWP5" input line)
+				(alternate "PWM5" output line)
+				(alternate "MOSI2" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 45.72 -53.34 180)
 				(length 7.62)
-				(name "PWM4/KWP4/PP4"
+				(name "PP4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "112"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "KWP4" input line)
+				(alternate "PWM4" output line)
+				(alternate "MISO2" bidirectional line)
+			)
+		)
+		(symbol "MC9S12DT256_1_2"
+			(rectangle
+				(start -35.56 83.82)
+				(end 38.1 -71.12)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "MCU"
+				(at 0 3.8 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(text "HCS12"
+				(at 0 0.9 0)
+				(effects
+					(font
+						(size 1.04 1.04)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -3 -0.56)
+					(xy 3 -0.56)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "16 bit"
+				(at 0 -2.16 0)
+				(effects
+					(font
+						(size 0.94 0.94)
+					)
+				)
+			)
+			(text "LQFP-112"
+				(at 0 -4.7 0)
+				(effects
+					(font
+						(size 1.02 1.02)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 45.72 -50.8 180)
+				(length 7.62)
+				(name "PP3"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "KWP3" input line)
+				(alternate "PWM3" output line)
+				(alternate "~{SS1}" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 45.72 -48.26 180)
+				(length 7.62)
+				(name "PP2"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "KWP2" input line)
+				(alternate "PWM2" output line)
+				(alternate "SCK1" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 45.72 -45.72 180)
+				(length 7.62)
+				(name "PP1"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "KWP1" input line)
+				(alternate "PWM1" output line)
+				(alternate "MOSI1" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 45.72 -43.18 180)
+				(length 7.62)
+				(name "PP0"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "KWP0" input line)
+				(alternate "PWM0" output line)
+				(alternate "MISO1" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 45.72 27.94 180)
+				(length 7.62)
+				(name "PK3"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "XADDR17" output line)
+			)
+			(pin bidirectional line
+				(at 45.72 30.48 180)
+				(length 7.62)
+				(name "PK2"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "XADDR16" output line)
+			)
+			(pin bidirectional line
+				(at 45.72 33.02 180)
+				(length 7.62)
+				(name "PK1"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "XADDR15" output line)
+			)
+			(pin bidirectional line
+				(at 45.72 35.56 180)
+				(length 7.62)
+				(name "PK0"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "XADDR14" output line)
+			)
+			(pin bidirectional line
+				(at -43.18 25.4 0)
+				(length 7.62)
+				(name "PT0"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "IOC0" bidirectional line)
+			)
+			(pin bidirectional line
+				(at -43.18 22.86 0)
+				(length 7.62)
+				(name "PT1"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "IOC1" bidirectional line)
+			)
+			(pin bidirectional line
+				(at -43.18 20.32 0)
+				(length 7.62)
+				(name "PT2"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "IOC2" bidirectional line)
+			)
+			(pin bidirectional line
+				(at -43.18 17.78 0)
+				(length 7.62)
+				(name "PT3"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "IOC3" bidirectional line)
+			)
+			(pin passive line
+				(at 2.54 91.44 270)
+				(length 7.62)
+				(name "VDD1"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "VDD1_EXT" power_in line)
+			)
+			(pin power_in line
+				(at 5.08 -78.74 90)
+				(length 7.62)
+				(name "VSS1"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -43.18 15.24 0)
+				(length 7.62)
+				(name "PT4"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "IOC4" bidirectional line)
+			)
+			(pin bidirectional line
+				(at -43.18 12.7 0)
+				(length 7.62)
+				(name "PT5"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "IOC5" bidirectional line)
+			)
+			(pin bidirectional line
+				(at -43.18 10.16 0)
+				(length 7.62)
+				(name "PT6"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "17"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "IOC6" bidirectional line)
+			)
+			(pin bidirectional line
+				(at -43.18 7.62 0)
+				(length 7.62)
+				(name "PT7"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "18"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "IOC7" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 45.72 22.86 180)
+				(length 7.62)
+				(name "PK5"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "19"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "XADDR19" output line)
+			)
+			(pin bidirectional line
+				(at 45.72 25.4 180)
+				(length 7.62)
+				(name "PK4"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "20"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "XADDR18" output line)
+			)
+			(pin bidirectional line
+				(at 45.72 -33.02 180)
+				(length 7.62)
+				(name "PJ1"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "21"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "KWJ1" input line)
+			)
+			(pin bidirectional line
+				(at 45.72 -30.48 180)
+				(length 7.62)
+				(name "PJ0"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "22"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "KWJ0" input line)
+			)
+			(pin bidirectional line
+				(at -43.18 73.66 0)
+				(length 7.62)
+				(name "BKGD"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "23"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "~{TAGHI}" input line)
+				(alternate "MODC" input line)
+			)
+			(pin bidirectional line
+				(at 45.72 81.28 180)
+				(length 7.62)
+				(name "PB0"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "24"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "AD0" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 45.72 78.74 180)
+				(length 7.62)
+				(name "PB1"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "25"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "AD1" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 45.72 76.2 180)
+				(length 7.62)
+				(name "PB2"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "26"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "AD2" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 45.72 73.66 180)
+				(length 7.62)
+				(name "PB3"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "27"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "AD3" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 45.72 71.12 180)
+				(length 7.62)
+				(name "PB4"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "28"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "AD4" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 45.72 68.58 180)
+				(length 7.62)
+				(name "PB5"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "29"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "AD5" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 45.72 66.04 180)
+				(length 7.62)
+				(name "PB6"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "30"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "AD6" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 45.72 63.5 180)
+				(length 7.62)
+				(name "PB7"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "31"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "AD7" bidirectional line)
+			)
+			(pin bidirectional line
+				(at -43.18 -66.04 0)
+				(length 7.62)
+				(name "PH7"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "32"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "KWH7" input line)
+				(alternate "~{SS2}" bidirectional line)
+			)
+			(pin bidirectional line
+				(at -43.18 -63.5 0)
+				(length 7.62)
+				(name "PH6"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "33"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "KWH6" input line)
+				(alternate "SCK2" bidirectional line)
+			)
+			(pin bidirectional line
+				(at -43.18 -60.96 0)
+				(length 7.62)
+				(name "PH5"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "34"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "KWH5" input line)
+				(alternate "MOSI2" bidirectional line)
+			)
+			(pin bidirectional line
+				(at -43.18 -58.42 0)
+				(length 7.62)
+				(name "PH4"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "35"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "KWH4" input line)
+				(alternate "MISO2" bidirectional line)
+			)
+			(pin bidirectional line
+				(at -43.18 35.56 0)
+				(length 7.62)
+				(name "PE7"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "36"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "NOACC" output line)
+				(alternate "~{XCLKS}" input line)
+			)
+			(pin bidirectional line
+				(at -43.18 38.1 0)
+				(length 7.62)
+				(name "PE6"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "37"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "MODB" input line)
+				(alternate "IPIPE1" output line)
+			)
+			(pin bidirectional line
+				(at -43.18 40.64 0)
+				(length 7.62)
+				(name "PE5"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "38"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "MODA" input line)
+				(alternate "IPIPE0" output line)
+			)
+			(pin bidirectional line
+				(at -43.18 43.18 0)
+				(length 7.62)
+				(name "PE4"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "39"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "ECLK" output line)
+			)
+			(pin power_in line
+				(at -5.08 -78.74 90)
+				(length 7.62)
+				(name "VSSR"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "40"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -7.62 91.44 270)
+				(length 7.62)
+				(name "VDDR"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "41"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -43.18 68.58 0)
+				(length 7.62)
+				(name "~{RESET}"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "42"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -43.18 60.96 0)
+				(length 7.62)
+				(name "VDDPLL"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "43"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "VDDPLL_EXT" power_in line)
+			)
+			(pin passive line
+				(at -43.18 63.5 0)
+				(length 7.62)
+				(name "XFC"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "44"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -43.18 58.42 0)
+				(length 7.62)
+				(name "VSSPLL"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "45"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -43.18 81.28 0)
+				(length 7.62)
+				(name "EXTAL"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "46"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at -43.18 78.74 0)
+				(length 7.62)
+				(name "XTAL"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "47"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -43.18 30.48 0)
+				(length 7.62)
+				(name "TEST"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "48"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -43.18 -55.88 0)
+				(length 7.62)
+				(name "PH3"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "49"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "KWH3" input line)
+				(alternate "~{SS1}" bidirectional line)
+			)
+			(pin bidirectional line
+				(at -43.18 -53.34 0)
+				(length 7.62)
+				(name "PH2"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "50"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "KWH2" input line)
+				(alternate "SCK1" bidirectional line)
+			)
+			(pin bidirectional line
+				(at -43.18 -50.8 0)
+				(length 7.62)
+				(name "PH1"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "51"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "KWH1" input line)
+				(alternate "MOSI1" bidirectional line)
+			)
+			(pin bidirectional line
+				(at -43.18 -48.26 0)
+				(length 7.62)
+				(name "PH0"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "52"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "KWH0" input line)
+				(alternate "MISO1" bidirectional line)
+			)
+			(pin bidirectional line
+				(at -43.18 45.72 0)
+				(length 7.62)
+				(name "PE3"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "53"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "~{LSTRB}" output line)
+				(alternate "~{TAGLO}" input line)
+			)
+			(pin bidirectional line
+				(at -43.18 48.26 0)
+				(length 7.62)
+				(name "PE2"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "54"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "R/~{W}" output line)
+			)
+			(pin input line
+				(at -43.18 50.8 0)
+				(length 7.62)
+				(name "PE1"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "55"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "~{IRQ}" input line)
+			)
+			(pin input line
+				(at -43.18 53.34 0)
+				(length 7.62)
+				(name "PE0"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "56"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "~{XIRQ}" input line)
+			)
+			(pin bidirectional line
+				(at 45.72 58.42 180)
+				(length 7.62)
+				(name "PA0"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "57"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "AD8" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 45.72 55.88 180)
+				(length 7.62)
+				(name "PA1"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "58"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "AD9" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 45.72 53.34 180)
+				(length 7.62)
+				(name "PA2"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "59"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "AD10" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 45.72 50.8 180)
+				(length 7.62)
+				(name "PA3"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "60"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "AD11" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 45.72 48.26 180)
+				(length 7.62)
+				(name "PA4"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "61"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "AD12" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 45.72 45.72 180)
+				(length 7.62)
+				(name "PA5"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "62"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "AD13" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 45.72 43.18 180)
+				(length 7.62)
+				(name "PA6"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "63"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "AD14" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 45.72 40.64 180)
+				(length 7.62)
+				(name "PA7"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "64"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "AD15" bidirectional line)
+			)
+			(pin passive line
+				(at 0 91.44 270)
+				(length 7.62)
+				(name "VDD2"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "65"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "VDD2_EXT" power_in line)
+			)
+			(pin power_in line
+				(at 2.54 -78.74 90)
+				(length 7.62)
+				(name "VSS2"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "66"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -43.18 -5.08 0)
+				(length 7.62)
+				(name "PAD00"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "67"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "AN00" input line)
+			)
+			(pin input line
+				(at -43.18 -7.62 0)
+				(length 7.62)
+				(name "PAD08"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "68"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "AN08" input line)
+			)
+			(pin input line
+				(at -43.18 -10.16 0)
+				(length 7.62)
+				(name "PAD01"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "69"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "AN01" input line)
+			)
+			(pin input line
+				(at -43.18 -12.7 0)
+				(length 7.62)
+				(name "PAD09"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "70"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "AN09" input line)
+			)
+			(pin input line
+				(at -43.18 -15.24 0)
+				(length 7.62)
+				(name "PAD02"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "71"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "AN02" input line)
+			)
+			(pin input line
+				(at -43.18 -17.78 0)
+				(length 7.62)
+				(name "PAD10"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "72"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "AN10" input line)
+			)
+			(pin input line
+				(at -43.18 -20.32 0)
+				(length 7.62)
+				(name "PAD03"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "73"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "AN03" input line)
+			)
+			(pin input line
+				(at -43.18 -22.86 0)
+				(length 7.62)
+				(name "PAD11"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "74"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "AN11" input line)
+			)
+			(pin input line
+				(at -43.18 -25.4 0)
+				(length 7.62)
+				(name "PAD04"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "75"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "AN04" input line)
+			)
+			(pin input line
+				(at -43.18 -27.94 0)
+				(length 7.62)
+				(name "PAD12"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "76"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "AN12" input line)
+			)
+			(pin input line
+				(at -43.18 -30.48 0)
+				(length 7.62)
+				(name "PAD05"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "77"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "AN05" input line)
+			)
+			(pin input line
+				(at -43.18 -33.02 0)
+				(length 7.62)
+				(name "PAD13"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "78"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "AN13" input line)
+			)
+			(pin input line
+				(at -43.18 -35.56 0)
+				(length 7.62)
+				(name "PAD06"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "79"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "AN06" input line)
+			)
+			(pin input line
+				(at -43.18 -38.1 0)
+				(length 7.62)
+				(name "PAD14"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "80"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "AN14" input line)
+			)
+			(pin input line
+				(at -43.18 -40.64 0)
+				(length 7.62)
+				(name "PAD07"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "81"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "AN07" input line)
+				(alternate "ETRIG0" input line)
+			)
+			(pin input line
+				(at -43.18 -43.18 0)
+				(length 7.62)
+				(name "PAD15"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "82"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "AN15" input line)
+				(alternate "ETRIG1" input line)
+			)
+			(pin power_in line
+				(at -2.54 91.44 270)
+				(length 7.62)
+				(name "VDDA"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "83"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -43.18 2.54 0)
+				(length 7.62)
+				(name "VRH"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "84"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -43.18 0 0)
+				(length 7.62)
+				(name "VRL"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "85"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -78.74 90)
+				(length 7.62)
+				(name "VSSA"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "86"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 45.72 -25.4 180)
+				(length 7.62)
+				(name "PM7"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "87"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "TXCAN4" output line)
+			)
+			(pin bidirectional line
+				(at 45.72 -22.86 180)
+				(length 7.62)
+				(name "PM6"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "88"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "RXCAN4" input line)
+			)
+			(pin bidirectional line
+				(at 45.72 15.24 180)
+				(length 7.62)
+				(name "PS0"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "89"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "RXD0" input line)
+			)
+			(pin bidirectional line
+				(at 45.72 12.7 180)
+				(length 7.62)
+				(name "PS1"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "90"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "TXD0" output line)
+			)
+			(pin bidirectional line
+				(at 45.72 10.16 180)
+				(length 7.62)
+				(name "PS2"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "91"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "RXD1" input line)
+			)
+			(pin bidirectional line
+				(at 45.72 7.62 180)
+				(length 7.62)
+				(name "PS3"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "92"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "TXD1" output line)
+			)
+			(pin bidirectional line
+				(at 45.72 5.08 180)
+				(length 7.62)
+				(name "PS4"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "93"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "MISO0" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 45.72 2.54 180)
+				(length 7.62)
+				(name "PS5"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "94"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "MOSI0" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 45.72 0 180)
+				(length 7.62)
+				(name "PS6"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "95"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "SCK0" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 45.72 -2.54 180)
+				(length 7.62)
+				(name "PS7"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "96"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "~{SS0}" bidirectional line)
+			)
+			(pin input line
+				(at 7.62 91.44 270)
+				(length 7.62)
+				(name "VREGEN"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "97"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 45.72 -38.1 180)
+				(length 7.62)
+				(name "PJ7"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "98"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "KWJ7" input line)
+				(alternate "TXCAN4" output line)
+				(alternate "TXCAN0" output line)
+				(alternate "SCL" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 45.72 -35.56 180)
+				(length 7.62)
+				(name "PJ6"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "99"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "KWJ6" input line)
+				(alternate "RXCAN4" input line)
+				(alternate "RXCAN0" input line)
+				(alternate "SDA" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 45.72 -20.32 180)
+				(length 7.62)
+				(name "PM5"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "100"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "TXCAN0" output line)
+				(alternate "TXCAN4" output line)
+				(alternate "SCK0" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 45.72 -17.78 180)
+				(length 7.62)
+				(name "PM4"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "101"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "RXCAN0" input line)
+				(alternate "RXCAN4" input line)
+				(alternate "MOSI0" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 45.72 -15.24 180)
+				(length 7.62)
+				(name "PM3"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "102"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "TXCAN1" output line)
+				(alternate "TXCAN0" output line)
+				(alternate "~{SS0}" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 45.72 -12.7 180)
+				(length 7.62)
+				(name "PM2"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "103"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "RXCAN1" input line)
+				(alternate "RXCAN0" input line)
+				(alternate "MISO0" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 45.72 -10.16 180)
+				(length 7.62)
+				(name "PM1"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "104"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "TXCAN0" output line)
+			)
+			(pin bidirectional line
+				(at 45.72 -7.62 180)
+				(length 7.62)
+				(name "PM0"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "105"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "RXCAN0" input line)
+			)
+			(pin power_in line
+				(at -2.54 -78.74 90)
+				(length 7.62)
+				(name "VSSX"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "106"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 91.44 270)
+				(length 7.62)
+				(name "VDDX"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "107"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 45.72 20.32 180)
+				(length 7.62)
+				(name "PK7"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "108"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "~{ECS}" output line)
+				(alternate "ROMCTL" input line)
+			)
+			(pin bidirectional line
+				(at 45.72 -60.96 180)
+				(length 7.62)
+				(name "PP7"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "109"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "KWP7" input line)
+				(alternate "PWM7" output line)
+				(alternate "SCK2" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 45.72 -58.42 180)
+				(length 7.62)
+				(name "PP6"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "110"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "KWP6" input line)
+				(alternate "PWM6" output line)
+				(alternate "~{SS2}" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 45.72 -55.88 180)
+				(length 7.62)
+				(name "PP5"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "111"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "KWP5" input line)
+				(alternate "PWM5" output line)
+				(alternate "MOSI2" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 45.72 -53.34 180)
+				(length 7.62)
+				(name "PP4"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "112"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "KWP4" input line)
+				(alternate "PWM4" output line)
+				(alternate "MISO2" bidirectional line)
 			)
 		)
 		(embedded_fonts no)

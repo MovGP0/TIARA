@@ -13,6 +13,7 @@ mod energy;
 mod esp;
 mod espressif_mcu;
 mod hc11;
+mod hc12;
 mod lora;
 mod magnetic;
 mod minicircuits;

@@ -1,6 +1,6 @@
 //! Analytic sources and simulated auxiliary connectors. AUX signals belong
 //! to one generator and use the same picosecond clock as its RF output.
-use super::{Deserialize, Serialize, TAU, phase, ticks};
+use super::{Deserialize, Serialize, TAU, phase, ticks, train};
 use tiara_simulation::instrument::picoseconds;
 
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -142,15 +142,16 @@ impl Default for Pulse {
     }
 }
 
-#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Default, Clone, PartialEq, Eq)]
 pub struct Timing {
     period: u64,
     width: u64,
     delay: u64,
+    train: Option<train::Compiled>,
 }
 
 impl Pulse {
-    pub(super) fn timing(self) -> Result<Timing, String> {
+    pub(super) fn timing(self, train: &train::Settings) -> Result<Timing, String> {
         if !(40e-9..=170.).contains(&self.period_seconds)
             || !(10e-9..=170.).contains(&self.width_seconds)
             || !(10e-9..=170.).contains(&self.delay_seconds)
@@ -164,6 +165,7 @@ impl Pulse {
             period: picoseconds(self.period_seconds)?,
             width: picoseconds(self.width_seconds)?,
             delay: picoseconds(self.delay_seconds)?,
+            train: train.compile()?,
         };
         if timing.width + 10_000 > timing.period {
             return Err("Pulse width must leave at least 10 ns off time.".into());
@@ -173,8 +175,24 @@ impl Pulse {
 }
 
 impl Timing {
-    pub(super) fn step(self) -> f64 {
-        ticks(self.width.min(self.period - self.width)) / 4.
+    pub(super) fn step(&self) -> f64 {
+        let minimum = self.train.as_ref().map_or_else(
+            || self.width.min(self.period - self.width),
+            |train| train.shortest,
+        );
+        ticks(minimum) / 4.
+    }
+
+    fn high(&self, elapsed: u64, continuous: bool) -> bool {
+        if let Some(train) = &self.train {
+            return train.high(elapsed, continuous);
+        }
+        let phase = if continuous {
+            elapsed % self.period
+        } else {
+            elapsed
+        };
+        phase < self.width
     }
 }
 
@@ -186,14 +204,14 @@ pub struct Inputs {
 }
 
 impl Inputs {
-    pub(super) fn high(self, pulse: Pulse, timing: Timing, at: u64, origin: u64) -> bool {
+    pub(super) fn high(self, pulse: Pulse, timing: &Timing, at: u64, origin: u64) -> bool {
         if pulse.external {
             return self.pulse;
         }
         match pulse.trigger {
             Trigger::Auto | Trigger::Gate => {
                 (pulse.trigger != Trigger::Gate || self.trigger != pulse.inverse)
-                    && (at - origin) % timing.period < timing.width
+                    && timing.high(at - origin, true)
             }
             Trigger::Key | Trigger::Bus | Trigger::External => {
                 let delay = if pulse.trigger == Trigger::External {
@@ -201,9 +219,9 @@ impl Inputs {
                 } else {
                     0
                 };
-                self.event.is_some_and(|event| {
-                    (event + delay..event + delay + timing.width).contains(&at)
-                })
+                self.event
+                    .and_then(|event| at.checked_sub(event + delay))
+                    .is_some_and(|elapsed| timing.high(elapsed, false))
             }
         }
     }
@@ -266,7 +284,7 @@ impl super::Generator {
         let pulse = self.settings.pulse;
         let gate = self.settings.modulation == super::Modulation::Pulse
             && self.settings.modulation_enabled
-            && self.inputs.high(pulse, self.timing, at, self.pulse_start);
+            && self.inputs.high(pulse, &self.timing, at, self.pulse_start);
         Ok(PulseStatus {
             pulse_in: self.inputs.pulse,
             trigger_in: self.inputs.trigger,

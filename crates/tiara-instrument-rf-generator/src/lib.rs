@@ -1,15 +1,19 @@
 //! Synthesized RF source based on the [DSG815](https://www.rigol.com/dam/global/downloads/brochures/en/user-manual/rf-signal-generators/DSG800_UserGuide_EN.pdf#page=95).
 //!
 //! The dBm setting specifies unmodulated power into 50 ohms. The model
-//! represents that source with a Norton pair. Each scan holds the last
-//! point. Modulation and RF output are independent switches.
+//! represents that source with a Norton pair. RF and LF run on one clock. Modulation and RF output are independent switches.
 
 use serde::{Deserialize, Serialize};
 use std::f64::consts::{SQRT_2, TAU};
 use std::sync::Arc;
 use tiara_simulation::instrument::{ChannelId, Connection, DcDrive, DcElement, LAST_TICK, Port};
+pub mod level;
+mod lf;
+pub use lf::LowFrequency;
 mod modulation;
+pub mod scan;
 mod sweep;
+pub mod train;
 pub use modulation::{Analog, Coupling, Event, External, Pulse, PulseStatus, Trigger, Wave};
 use modulation::{Inputs, Timing};
 use sweep::Segment;
@@ -47,6 +51,14 @@ pub struct Settings {
     pub analog: Analog,
     #[serde(default)]
     pub pulse: Pulse,
+    #[serde(default)]
+    pub lf: LowFrequency,
+    #[serde(default)]
+    pub level: level::Settings,
+    #[serde(default)]
+    pub train: train::Settings,
+    #[serde(default)]
+    pub scan: scan::Settings,
 }
 
 impl Default for Settings {
@@ -66,6 +78,10 @@ impl Default for Settings {
             program: None,
             analog: Analog::default(),
             pulse: Pulse::default(),
+            lf: LowFrequency::default(),
+            level: level::Settings::default(),
+            train: train::Settings::default(),
+            scan: scan::Settings::default(),
         }
     }
 }
@@ -107,13 +123,17 @@ impl Settings {
             return Err("Invalid RF carrier, level or sweep time".into());
         }
         self.analog.validate(self.modulation_hz)?;
-        let timing = self.pulse.timing()?;
+        self.lf.validate()?;
+        self.level.validate()?;
+        self.scan.validate(self.program.is_some())?;
+        let timing = self.pulse.timing(&self.train)?;
         let steps = self
             .program
             .as_ref()
             .map(|p| p.compile(self))
             .transpose()?
             .unwrap_or_default();
+        self.level.validate_output(self, &steps)?;
         let (minimum, maximum) = if self.sweep && !steps.is_empty() {
             steps.iter().fold((f64::INFINITY, 0_f64), |(min, max), s| {
                 (min.min(s.point.frequency_hz), max.max(s.point.frequency_hz))
@@ -198,6 +218,10 @@ impl Settings {
 #[derive(Debug, Clone)]
 pub struct Generator {
     connection: Connection,
+    lf_connection: Option<Connection>,
+    lf_enabled: bool,
+    lf_origin: u64,
+    scan: scan::State,
     settings: Settings,
     enabled: bool,
     origin: u64,
@@ -210,7 +234,7 @@ pub struct Generator {
 
 impl Generator {
     /// # Errors
-    /// Uses channel 1 for the output and reserves channel 2 for its shunt.
+    /// Uses channels 1 and 2 for RF and LF, and 3 and 4 for their shunts.
     pub fn new(connection: Connection) -> Result<Self, String> {
         if connection.channel().channel != 1 || !matches!(connection.port(), Port::Terminals(_)) {
             return Err("RF generator needs a terminal pair on channel 1".into());
@@ -219,6 +243,10 @@ impl Generator {
         let (timing, steps) = settings.compile()?;
         Ok(Self {
             connection,
+            lf_connection: None,
+            lf_enabled: false,
+            lf_origin: 0,
+            scan: scan::State::NEW,
             settings,
             timing,
             steps,
@@ -239,6 +267,7 @@ impl Generator {
         if connection != self.connection {
             self.connection = Self::new(connection)?.connection;
             self.enabled = false;
+            self.scan = scan::State::NEW;
             self.inputs = Inputs::default();
         }
         Ok(())
@@ -259,6 +288,9 @@ impl Generator {
 
     pub const fn reset(&mut self) {
         self.enabled = false;
+        self.lf_enabled = false;
+        self.lf_origin = 0;
+        self.scan = scan::State::NEW;
         self.origin = 0;
         self.changed = 0;
         self.pulse_start = 0;
@@ -291,6 +323,14 @@ impl Generator {
                 && self.settings.level_dbm.to_bits() != settings.level_dbm.to_bits())
         {
             self.origin = at_ps;
+            self.scan = scan::State::NEW;
+        } else if self.settings.scan != settings.scan && settings.sweep {
+            self.scan = scan::State::restart(at_ps, self.carrier(at_ps)?.turns);
+        }
+        if settings.lf.waveform != self.settings.lf.waveform
+            || settings.lf.frequency_hz.to_bits() != self.settings.lf.frequency_hz.to_bits()
+        {
+            self.lf_origin = at_ps;
         }
         // Monitoring the pulse output must not disturb an armed trigger.
         if timing != self.timing
@@ -319,6 +359,7 @@ impl Generator {
         }
         if self.enabled != enabled {
             self.enabled = enabled;
+            self.scan = scan::State::NEW;
             self.origin = at_ps;
         }
         self.changed = at_ps;
@@ -332,6 +373,7 @@ impl Generator {
     pub fn sync(&mut self, at_ps: u64) -> Result<(), String> {
         self.elapsed_ps(at_ps)?;
         self.origin = at_ps;
+        self.scan = scan::State::NEW;
         self.pulse_start = at_ps;
         self.inputs.event = None;
         self.changed = at_ps;
@@ -343,41 +385,37 @@ impl Generator {
     /// # Errors
     /// Rejects invalid or stale ticks.
     pub fn frequency_hz(&self, at_ps: u64) -> Result<f64, String> {
-        let elapsed = self.elapsed_ps(at_ps)?;
-        Ok(self.segment(elapsed).map_or_else(
-            || self.settings.frequency(ticks(elapsed) / 1e12),
-            |s| s.point.frequency_hz,
-        ))
-    }
-
-    fn segment(&self, elapsed: u64) -> Option<&Segment> {
-        let count = self.steps.partition_point(|s| s.at <= elapsed);
-        self.steps.get(count.checked_sub(1)?)
+        Ok(self.carrier(at_ps)?.frequency_hz)
     }
 
     /// Programmed dBm before applying modulation.
     /// # Errors
     /// Rejects stale simulation ticks.
     pub fn level_dbm(&self, at_ps: u64) -> Result<f64, String> {
-        Ok(self
-            .segment(self.elapsed_ps(at_ps)?)
-            .map_or(self.settings.level_dbm, |s| s.point.level_dbm))
+        Ok(self.carrier(at_ps)?.level_dbm)
     }
 
     /// Original point number, including on the return leg.
     /// # Errors
     /// Rejects stale simulation ticks.
     pub fn point(&self, at_ps: u64) -> Result<Option<usize>, String> {
-        Ok(self.segment(self.elapsed_ps(at_ps)?).map(|s| s.index))
+        Ok(self.carrier(at_ps)?.point)
     }
 
     /// # Errors
     /// Refuses frequencies above the simulator clock's sampling bandwidth.
     pub fn max_step_ps(&self) -> Result<Option<u64>, String> {
-        if !self.enabled {
-            return Ok(None);
-        }
         let s = &self.settings;
+        let lf = if self.lf_enabled && s.lf.frequency_hz > 0. {
+            Some(tiara_simulation::instrument::picoseconds(
+                (64. * s.lf.frequency_hz).recip().min(1.),
+            )?)
+        } else {
+            None
+        };
+        if !self.enabled {
+            return Ok(lf);
+        }
         let mut hz = if !self.steps.is_empty() {
             self.steps
                 .iter()
@@ -407,50 +445,58 @@ impl Generator {
         if ticks == 0 {
             return Err("RF carrier exceeds clock resolution".into());
         }
-        Ok(Some(ticks))
+        Ok(Some(lf.map_or(ticks, |step| step.min(ticks))))
     }
 
     /// # Errors
     /// Rejects stale ticks and invalid instrument bindings.
     pub fn drives(&self, at_ps: u64) -> Result<Vec<DcDrive>, String> {
         let elapsed = self.elapsed_ps(at_ps)?;
-        if !self.enabled {
-            return Ok(Vec::new());
+        let mut drives = Vec::with_capacity(4);
+        if self.enabled {
+            let carrier = self.carrier(at_ps)?;
+            let level = self
+                .settings
+                .level
+                .corrected(carrier.frequency_hz, carrier.level_dbm);
+            let gate = self
+                .inputs
+                .high(self.settings.pulse, &self.timing, at_ps, self.pulse_start);
+            let voltage = self
+                .settings
+                .voltage(ticks(elapsed), carrier.turns, level, gate);
+            drives.extend(source_pair(&self.connection, voltage)?);
         }
-        let (turns, level) = self.segment(elapsed).map_or_else(
-            || {
-                (
-                    self.settings.carrier_phase(ticks(elapsed)),
-                    self.settings.level_dbm,
-                )
-            },
-            |s| {
-                (
-                    s.turns + phase(s.point.frequency_hz, ticks(elapsed - s.at)),
-                    s.point.level_dbm,
-                )
-            },
-        );
-        let gate = self
-            .inputs
-            .high(self.settings.pulse, self.timing, at_ps, self.pulse_start);
-        let voltage = self.settings.voltage(ticks(elapsed), turns, level, gate);
-        let id = self.connection.channel();
-        let shunt = id.instrument.circuit.connect(
-            ChannelId { channel: 2, ..id },
-            self.connection.port().clone(),
-        )?;
-        Ok(vec![
-            DcDrive {
-                connection: self.connection.clone(),
-                element: DcElement::Amperes(-voltage / OUTPUT_OHMS),
-            },
-            DcDrive {
-                connection: shunt,
-                element: DcElement::Ohms(OUTPUT_OHMS),
-            },
-        ])
+        if self.lf_enabled {
+            let lf = self.lf_connection.as_ref().ok_or("Missing LF connection")?;
+            drives.extend(source_pair(
+                lf,
+                2. * self.settings.lf.voltage(at_ps - self.lf_origin),
+            )?);
+        }
+        Ok(drives)
     }
+}
+
+fn source_pair(port: &Connection, open_volts: f64) -> Result<[DcDrive; 2], String> {
+    let id = port.channel();
+    let shunt = id.instrument.circuit.connect(
+        ChannelId {
+            channel: id.channel + 2,
+            ..id
+        },
+        port.port().clone(),
+    )?;
+    Ok([
+        DcDrive {
+            connection: port.clone(),
+            element: DcElement::Amperes(-open_volts / OUTPUT_OHMS),
+        },
+        DcDrive {
+            connection: shunt,
+            element: DcElement::Ohms(OUTPUT_OHMS),
+        },
+    ])
 }
 
 #[cfg(test)]

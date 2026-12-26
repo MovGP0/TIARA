@@ -51,6 +51,7 @@ pub struct Sweep {
 #[derive(Debug, Clone)]
 pub struct Segment {
     pub at: u64,
+    pub end: u64,
     pub point: Point,
     pub turns: f64,
     pub index: usize,
@@ -146,13 +147,14 @@ impl Sweep {
                 Manner::Level => point.frequency_hz = settings.frequency_hz,
                 Manner::Both => {}
             }
+            let duration = picoseconds(point.dwell_seconds)?;
             segments.push(Segment {
                 at,
+                end: at + duration,
                 point,
                 turns,
                 index: index + 1,
             });
-            let duration = picoseconds(point.dwell_seconds)?;
             at += duration;
             if at > LAST_TICK {
                 return Err("Shorten the sweep to fit the simulator clock.".into());

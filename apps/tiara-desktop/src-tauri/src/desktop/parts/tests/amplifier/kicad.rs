@@ -18,6 +18,7 @@ mod lora;
 mod lpc11;
 mod lpc122x;
 mod lpc8xx;
+mod lpc_large;
 mod magnetic;
 mod minicircuits;
 mod modules;
@@ -181,6 +182,7 @@ fn check_libraries<const N: usize>(
 // plastic DIP and LM6321H metal can have different supply and signal pads.
 fn connected_pads(name: &str, unit: u16) -> &'static [&'static [&'static str]] {
     match (name, unit) {
+        ("LPC433xxET100", 1) => lpc_large::LPC433X_POWER_STACKS,
         ("DA14691" | "DA14695", 1) => &[
             &["A6", "A7", "A9", "A10", "B7", "D9", "D10"],
             &["F4", "G3", "G4"],

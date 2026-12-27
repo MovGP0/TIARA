@@ -82,6 +82,7 @@ mod video;
 mod wch;
 mod wireless;
 mod wireless_mcu;
+mod xilinx;
 
 use super::{Asset, Fixture, Path, Point, check_amplifier_wires, files, library_symbol, placement};
 
@@ -170,32 +171,7 @@ fn check_libraries<const N: usize>(
                 let mut endpoints = None;
                 for style in [1, 2] {
                     let entry = placement(&item, unit, style)?;
-                    if name == "MMC2114CFCPU" {
-                        assert!(!entry.pins.iter().any(|pad| pad == "59"));
-                    }
-                    if name == "NHS3100" {
-                        assert!(!entry.pins.iter().any(|pad| pad == "10"));
-                    }
-                    if name == "TMS320LF2406" {
-                        assert!(
-                            !entry
-                                .pins
-                                .iter()
-                                .any(|pad| matches!(pad.as_str(), "42" | "44"))
-                        );
-                    }
-                    if name == "CH32V30xVxTx" {
-                        assert!(!entry.pins.iter().any(|pad| pad == "73"));
-                    }
-                    if name.starts_with("STM8L151") {
-                        assert!(!entry.pins.iter().any(|pad| pad == "13"), "{name}");
-                    }
-                    if name == "REF200AU" {
-                        assert!(
-                            entry.pins.iter().any(|pad| pad == "6"),
-                            "unit {unit} lost SUB"
-                        );
-                    }
+                    check_placement_pads(lib, name, unit, &entry.pins);
                     let mut editor = crate::Editor::default();
                     let state = editor.place_model(&entry, Point::new(100, 100))?;
                     let part = &state.parts[0];
@@ -226,6 +202,30 @@ fn check_libraries<const N: usize>(
         assert!(reviewed >= minimum, "{lib}");
     }
     Ok(())
+}
+
+fn check_placement_pads(lib: &str, name: &str, unit: u16, pads: &[String]) {
+    if lib == "CPLD_Xilinx" {
+        xilinx::check_placement(name, pads);
+    }
+    if name == "MMC2114CFCPU" {
+        assert!(!pads.iter().any(|pad| pad == "59"));
+    }
+    if name == "NHS3100" {
+        assert!(!pads.iter().any(|pad| pad == "10"));
+    }
+    if name == "TMS320LF2406" {
+        assert!(!pads.iter().any(|pad| matches!(pad.as_str(), "42" | "44")));
+    }
+    if name == "CH32V30xVxTx" {
+        assert!(!pads.iter().any(|pad| pad == "73"));
+    }
+    if name.starts_with("STM8L151") {
+        assert!(!pads.iter().any(|pad| pad == "13"), "{name}");
+    }
+    if name == "REF200AU" {
+        assert!(pads.iter().any(|pad| pad == "6"), "unit {unit} lost SUB");
+    }
 }
 
 // The pad groups come from the individual package drawings. The LM6321N
@@ -401,6 +401,7 @@ fn library_bonds(name: &str) -> &'static [&'static [&'static str]] {
         .or_else(|| temperature::bonds(name))
         .or_else(|| motion::bonds(name))
         .or_else(|| cpld::bonds(name))
+        .or_else(|| xilinx::bonds(name))
         .or_else(|| motorola::bonds(name))
         .or_else(|| at90::bonds(name))
         .or_else(|| pic24::bonds(name))

@@ -1805,6 +1805,26 @@ In the G230 stack, pads 8, 26 and 55 correspond to IOVDD_0, IOVDD_3 and IOVDD_5.
 - **Confirm PVD_IN on G431 before routing.** TIARA retains PB7 from [DS12589, page 59](https://www.st.com/resource/en/datasheet/stm32g431cb.pdf#page=59). ST's [open pin data](https://github.com/STMicroelectronics/STM32_open_pin_data/tree/45c04599e2e0a788c5ed9b6218dc5a28a36041f7/mcu) specifies PA10. Beads issue TIARA-s10v.212.125 tracks the discrepancy. [G441](https://www.st.com/resource/en/datasheet/stm32g441cb.pdf#page=57) and the other G4 families use PA10.
 - UART4 TX and RX on PC10 and PC11 are available on [G491 UFQFPN48](https://www.st.com/resource/en/datasheet/stm32g491cc.pdf#page=59) and [G4A1 UFQFPN48](https://www.st.com/resource/en/datasheet/stm32g4a1ce.pdf#page=61). Check the package before selecting these pins.
 
+### Xilinx CPLD package changes
+
+**Check existing designs before updating these symbols.** The XC9536XL
+VQ64 has 18 unconnected pads. Use 21, 41 and 54 for ground and 55 for
+VCCIO. Pads 14 and 26 are unconnected on this device. The XC9572XL
+uses them for ground and VCCIO respectively. Compare
+[DS058 p. 6](https://docs.amd.com/api/khub/documents/zErlwbqjsWXW2We6pxE8rQ/content#page=6) and
+[DS057 p. 7](https://docs.amd.com/api/khub/documents/t9XwECB7JeEdzs_Mlet79w/content#page=7).
+
+The original XCR3064 VQ44 and XCR3128 VQ100 use ground on 4 and 11
+respectively. Their XL counterparts use PORT_EN there. Recheck clock,
+reset, JTAG and macrocell assignments against the selected device.
+In CoolRunner labels, A0 is function block 1, macrocell 1.
+
+Two historical names remain aliases for the XL pin maps only.
+`XCR3064-VQ100` and `XCR3256-TQ144` have no verified independent
+non-XL pin maps here. Select the explicit XL name for an XL device.
+The original XCR3064 PQ100 has different numbering and a different
+footprint from the XL VQ100.
+
 ### Microchip CPLDs and Renesas GreenPAK
 
 Select Standard or IEC 60617 without moving a wire. For ATF1502, ATF1504

@@ -97,6 +97,16 @@ On 2026-12-23 TIARA packed the KiCad libraries with the upstream `tools/kicad_li
 
 The [IEC 60617 database](https://webstore.iec.ch/en/publication/2723) is the reference for the symbol review under Beads epic `TIARA-thzb`. The review is in progress. Inclusion in this collection does not imply conformance.
 
+### CERN MOSFETs, inductive drivers and Murata windings
+
+The new **IEC 60617** views use the same terminals as **Standard**. The simplified transistor views show channel mode and polarity. Use Standard to inspect the device-specific protection circuit. The NUD driver views retain their internal resistor and clamp networks in both styles. These are schematic drawings. They do not provide simulation models.
+
+- For the normally-on [LND150N8](https://ww1.microchip.com/downloads/en/DeviceDoc/LND150-LND250-N-Channel-Depletion-Mode-DMOS-FETs-Data-Sheet-20005454A.pdf#page=6), choose the separate LND150N8 symbol in [Transistors](cern/SchLib/Transistors.kicad_sym). Its solid channel distinguishes it from the generic enhancement-mode symbol. Gate is 1, source is 2 and drain is 3. The SOT-89 tab shares source and uses the same pad 2 in the CERN footprint.
+- On [NTMFS002P03P8Z](https://www.onsemi.com/download/data-sheet/pdf/ntmfs002p03p8z-d.pdf) and [NTTFS5116PL](https://www.onsemi.com/download/data-sheet/pdf/nttfs5116pl-d.pdf), check all existing nets before updating. TIARA joins sources 1–3 and drains 5–9. Gate 4 stays separate. The three copper areas numbered 9 on the 511AB footprint belong to the same drain pad.
+- On [NTA4153N and NTE4153N](https://www.onsemi.com/download/data-sheet/pdf/nta4153n-d.pdf), gate pin 1 connects to the protection diodes before the series resistor. On [NTZD3155C](https://www.onsemi.com/download/data-sheet/pdf/ntzd3155c-d.pdf), unit 1 is N-channel with source 1, gate 2 and drain 6. Unit 2 is P-channel with source 4, gate 5 and drain 3.
+- [NUD3105](https://www.onsemi.com/download/data-sheet/pdf/nud3105-d.pdf#page=2) has a 1 kΩ gate resistor and a 300 kΩ pull-down. [NUD3124](https://www.onsemi.com/download/data-sheet/pdf/nud3124-d.pdf) and [NUD3160](https://www.onsemi.com/download/data-sheet/pdf/nud3160-d.pdf) use 10 kΩ and 100 kΩ respectively. NUD3124D has two independently controlled drivers.
+- In [Inductors & Transformers](cern/SchLib/Inductors%20%26%20Transformers.kicad_sym), leave pad 2 of the [56100C](https://docs.rs-online.com/016f/0900766b813ecf34.pdf#page=2) open. Only the 56T family fits the tap. On [78613/3MC](https://www.ic-1101.com/files/05/78604-9c.pdf#page=4), connect the primary to 1 and 3 with center tap 2, and the secondary to 6 and 4. Leave 5 open. The [78602/2JC](https://docs.rs-online.com/97eb/A700000006415384.pdf#page=2) has primary 1–6 and two independent secondaries, 2–5 and 3–4. The first number of each pair marks the dotted end.
+
 ### CERN Omron relays and MRF101 source tabs
 
 The 32 Omron entries in [Relays](cern/SchLib/Relays.kicad_sym) keep **Standard** as the default. Choose **IEC 60617** to change the drawing without moving a wire. The diagrams show contacts at rest or in the reset state. The styles describe wiring and do not simulate coil operation.

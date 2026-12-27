@@ -1,5 +1,6 @@
 import type { Bounds, Part, PartSymbol, Point, Snapshot } from "./types";
 import { worldBounds } from "./symbolGeometry";
+import { sheetShapeGeometry } from "./sheetShapeGeometry";
 import type { AnnotationMeasurement } from "./AnnotationDrawing";
 import type { PageInfo } from "./page-setup/types";
 
@@ -50,6 +51,15 @@ function fitPage(page: PageInfo, width: number, height: number, widthOnly: boole
   return { x: width / 2 - page.widthUnits / 2 * scale,
     y: widthOnly ? 12 : height / 2 - page.heightUnits / 2 * scale, scale, fit: widthOnly ? "pageWidth" : "wholePage" };
 }
+export function annotationBounds(item: AnnotationMeasurement["source"], cached?: AnnotationMeasurement): Bounds
+{
+  // Arrowheads and circular shafts can extend beyond both anchors.
+  if ("from" in item && item.kind.startsWith("Arrow")) { return sheetShapeGeometry(item, GRID).bounds; }
+  if (cached?.source === item) { return cached.bounds; }
+  const [a, b] = "from" in item ? [item.from, item.to] : [item.at, item.marker?.reference ?? item.at];
+  return { left: Math.min(a.x, b.x), right: Math.max(a.x, b.x), top: Math.min(a.y, b.y), bottom: Math.max(a.y, b.y) };
+}
+
 export function fitCamera(document: Snapshot, width: number, height: number, measured?: ReadonlyMap<number, PartMeasurement>, annotations?: ReadonlyMap<number, AnnotationMeasurement>): Camera
 {
   const symbols = new Map(document.symbols.map((symbol) => [symbol.id, symbol]));
@@ -70,9 +80,8 @@ export function fitCamera(document: Snapshot, width: number, height: number, mea
   ]),
   ...[...document.shapes, ...document.notes].flatMap((item) =>
   {
-    const cached = annotations?.get(item.id);
-    if (cached?.source === item) { return [{ x: cached.bounds.left, y: cached.bounds.top }, { x: cached.bounds.right, y: cached.bounds.bottom }]; }
-    return "from" in item ? [item.from, item.to] : [item.at, item.marker?.reference ?? item.at];
+    const bounds = annotationBounds(item, annotations?.get(item.id));
+    return [{ x: bounds.left, y: bounds.top }, { x: bounds.right, y: bounds.bottom }];
   })];
   if (!points.length)
   {

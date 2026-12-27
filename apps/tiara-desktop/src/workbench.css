@@ -451,7 +451,8 @@ kbd { font-family: inherit; color: var(--muted); font-size: 11px; white-space: n
 .sheet-annotation.selected text { fill: var(--accent-bright); }
 .marker-preview { pointer-events: none; }
 .sheet-shape [data-annotation-hit] { stroke: transparent; stroke-width: 12; fill: none; pointer-events: stroke; }
-.sheet-shape text[data-annotation-hit] { stroke: none; fill: var(--warning); pointer-events: all; }
+.shape-warning { pointer-events: none; position: absolute; bottom: 40px; left: 10px; max-width: calc(100% - 20px);
+  padding: 6px 10px; border-radius: 4px; background: var(--panel); color: var(--warning); }
 .annotation-properties { padding: 16px 15px; overflow-wrap: anywhere; font-size: 12px; }
 .annotation-properties dl { margin: 16px 0; }
 .canvas-hint { pointer-events: none; position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 30px; text-align: center; color: var(--muted); }

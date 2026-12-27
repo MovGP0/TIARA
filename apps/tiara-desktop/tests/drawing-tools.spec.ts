@@ -37,8 +37,10 @@ test.beforeEach(async ({ page }) =>
 test("stored annotations are visible, selectable, movable and fully included by Fit", async ({ page }) =>
 {
   await expect(page.locator(".sheet-shape")).toHaveCount(2);
-  await expect(page.locator('[data-shape-id="4"]')).toHaveText("Unsupported Arc geometry");
-  await expect(page.locator('[data-shape-id="4"] path')).toHaveCount(0);
+  const arc = page.locator('[data-shape-id="4"]');
+  await expect(arc.locator("path[data-shape-body]")).toHaveAttribute("d", /A/);
+  await expect(arc.locator("[data-annotation-hit]")).toHaveAttribute("d", (await arc.locator("[data-shape-body]").getAttribute("d"))!);
+  await expect(arc.locator("text")).toHaveCount(0);
   await expect(page.locator(".sheet-note")).toHaveText("A stored note with a long label");
   await page.getByRole("button", { name: "Fit", exact: true }).click();
   const sheet = (await page.locator(".schematic").boundingBox())!;
@@ -52,7 +54,7 @@ test("stored annotations are visible, selectable, movable and fully included by 
   await page.locator('[data-shape-id="1"] [data-annotation-hit]').click({ position: { x: 2, y: 2 } });
   await expect(page.locator('[data-shape-id="1"]')).toHaveClass(/selected/);
   await page.locator(".schematic").press("ArrowRight");
-  await expect(page.locator('.sheet-shape [data-shape-body]')).toHaveAttribute("x", String(71 * GRID));
+  await expect(page.locator('[data-shape-id="1"] [data-shape-body]')).toHaveAttribute("x", String(71 * GRID));
 });
 
 test("reference drawing commands use snapped world coordinates and cancel unfinished gestures", async ({ page }) =>

@@ -184,6 +184,9 @@ pub enum Edit {
         from: Point,
         to: Point,
     },
+    Polygon {
+        points: Vec<Point>,
+    },
     Note {
         kind: NoteKind,
         at: Point,
@@ -984,7 +987,12 @@ impl Editor {
                 Self::draw_routed_wire(sheet, from, to, WireKind::Bus, automatic);
             }
             Edit::Shape { kind, from, to } => {
-                sheet.draw_shape(kind, from, to);
+                sheet.draw_shape(kind, from, to).ok_or(
+                    "Choose distinct endpoints and give arcs and polygons both width and height.",
+                )?;
+            }
+            Edit::Polygon { points } => {
+                sheet.draw_polygon(points)?;
             }
             Edit::Note { kind, at } => insert_text::place_note(sheet, kind, at, native)?,
             Edit::AnalysisMarker {
@@ -1011,18 +1019,13 @@ impl Editor {
                 let part = selected_unlocked_component(sheet.document(), id)?;
                 sheet.set_pin_function(part.id, &number, previous, choice)?;
             }
-            Edit::Move { dx, dy } => {
-                validate_movement(sheet, dx, dy)?;
-                sheet.move_selection(dx, dy);
-            }
+            Edit::Move { dx, dy } => move_selection(sheet, dx, dy)?,
             Edit::Drag {
                 id,
                 from,
                 to,
                 selected,
-            } => {
-                drag_part(sheet, id, from, to, &selected)?;
-            }
+            } => drag_part_or_shape(sheet, id, from, to, &selected)?,
             Edit::DragTitleBlock {
                 id,
                 from,
@@ -1397,7 +1400,7 @@ fn selected_unlocked_component(document: &Document, id: u32) -> Result<&Part, St
         .ok_or_else(|| "Select one unlocked component to edit its properties.".into())
 }
 
-fn drag_part(
+fn drag_part_or_shape(
     sheet: &mut Sheet,
     id: u32,
     from: Point,
@@ -1405,16 +1408,22 @@ fn drag_part(
     selected: &[u32],
 ) -> Result<(), String> {
     let document = sheet.document();
-    let part = document
-        .parts()
-        .iter()
-        .find(|part| part.id.number() == id)
-        .ok_or("The dragged component no longer exists")?;
-    if part.locked {
-        return Err("The component is locked and cannot be dragged".into());
-    }
-    if part.at != from {
-        return Err("The component changed during the drag".into());
+    let (target, anchor) =
+        if let Some(shape) = document.shapes().iter().find(|s| s.id.number() == id) {
+            (shape.id, shape.from)
+        } else {
+            let part = document
+                .parts()
+                .iter()
+                .find(|part| part.id.number() == id)
+                .ok_or("The dragged item no longer exists")?;
+            if part.locked {
+                return Err("The component is locked and cannot be dragged".into());
+            }
+            (part.id, part.at)
+        };
+    if anchor != from {
+        return Err("The item changed during the drag".into());
     }
     let dx =
         to.x.checked_sub(from.x)
@@ -1422,7 +1431,7 @@ fn drag_part(
     let dy =
         to.y.checked_sub(from.y)
             .ok_or("Drag exceeds the document coordinate range")?;
-    drag_selection(sheet, part.id, selected, dx, dy)
+    drag_selection(sheet, target, selected, dx, dy)
 }
 
 fn drag_picture(
@@ -1458,6 +1467,10 @@ fn drag_selection(
     if !sheet.document().is_selected(id) {
         sheet.select(id, false);
     }
+    move_selection(sheet, dx, dy)
+}
+
+fn move_selection(sheet: &mut Sheet, dx: i32, dy: i32) -> Result<(), String> {
     validate_movement(sheet, dx, dy)?;
     sheet.move_selection(dx, dy);
     Ok(())

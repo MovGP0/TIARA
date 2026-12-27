@@ -21,7 +21,8 @@ import { panToComponent } from "./component-explorer/navigation";
 import { ObjectMenu } from "./shared/ObjectMenu";
 import type { ObjectMenuPosition } from "./shared/ObjectMenu";
 import type { AnnotationMeasurement, OnAnnotationBounds } from "./AnnotationDrawing";
-import type { AnalysisMarkerKind, Edit, Kind, Point, SelectionPlacementPreview, ShapeKind, SheetPicture, Snapshot, Tool } from "./types";
+import type { AnalysisMarkerKind, Edit, Kind, Point, SelectionPlacementPreview, SheetPicture, Snapshot, Tool } from "./types";
+import { useShapeDraft } from "./useShapeDraft";
 
 export interface SchematicHandle
 {
@@ -123,6 +124,7 @@ export function Schematic({ document, logicMarkers, meterValues, tool, pendingMa
   }, [page, size.width, size.height]);
   const [cursor, setCursor] = useState<Point>({ x: 0, y: 0 });
   const [wireStart, setWireStart] = useState<Point | null>(null);
+  const shapeDraft = useShapeDraft(document, tool, onEdit);
   const [objectMenu, setObjectMenu] = useState<(ObjectMenuPosition & { component?: boolean; id: number; owner: Snapshot["interactiveOwner"] }) | null>(null);
   const measurements = useRef(new Map<number, PartMeasurement>());
   const annotations = useRef(new Map<number, AnnotationMeasurement>());
@@ -223,7 +225,8 @@ export function Schematic({ document, logicMarkers, meterValues, tool, pendingMa
     return { ...document, selected: preview.ids,
       parts: document.parts.map((part) => moving.has(part.id) && !part.locked ? { ...part, at: move(part.at) } : part),
       wires: document.wires.map((wire) => moving.has(wire.id) ? { ...wire, from: move(wire.from), to: move(wire.to) } : wire),
-      shapes: document.shapes.map((shape) => moving.has(shape.id) ? { ...shape, from: move(shape.from), to: move(shape.to) } : shape),
+      shapes: document.shapes.map((shape) => moving.has(shape.id) ? { ...shape, from: move(shape.from), to: move(shape.to),
+        points: shape.points?.map(move) } : shape),
       pictures: document.pictures?.map((picture) => moving.has(picture.id) ? { ...picture, ...move(picture) } : picture),
       titleBlocks: document.titleBlocks?.map((block) => moving.has(block.id) ? { ...block, ...move(block) } : block),
       notes: document.notes.map((note) => moving.has(note.id) ? { ...note, at: move(note.at),
@@ -352,13 +355,20 @@ export function Schematic({ document, logicMarkers, meterValues, tool, pendingMa
       void onEdit({ type: tool, id: part?.id ?? null });
       return;
     }
-    if (tool === "wire" || tool === "bus" || tool.startsWith("shape:"))
+    if (tool.startsWith("shape:"))
     {
-      if ((tool === "wire" || tool === "bus") && autoWire == null) { return; }
+      setCursor(at);
+      onCursor(at);
+      // Polygon uses the click count to finish on a double-click.
+      if (!shapeDraft.polygon) { shapeDraft.click(at); }
+      return;
+    }
+    if (tool === "wire" || tool === "bus")
+    {
+      if (autoWire == null) { return; }
       if (wireStart && (wireStart.x !== at.x || wireStart.y !== at.y))
       {
-        onEdit(tool.startsWith("shape:") ? { type: "shape", kind: tool.slice(6) as ShapeKind, from: wireStart, to: at }
-          : { type: tool as "wire" | "bus", from: wireStart, to: at });
+        onEdit({ type: tool, from: wireStart, to: at });
         setWireStart(null);
       }
       else { setWireStart(at); }
@@ -383,12 +393,15 @@ export function Schematic({ document, logicMarkers, meterValues, tool, pendingMa
     const element = (event.target as Element).closest("[data-part-id], [data-wire-id], [data-shape-id], [data-note-id], [data-picture-id], [data-title-block-id]");
     const pictureId = element?.getAttribute("data-picture-id");
     const titleBlockId = element?.getAttribute("data-title-block-id");
-    const id = element?.getAttribute("data-part-id") ?? element?.getAttribute("data-wire-id") ?? element?.getAttribute("data-shape-id") ?? element?.getAttribute("data-note-id") ?? pictureId ?? titleBlockId;
+    const shapeId = element?.getAttribute("data-shape-id");
+    const id = element?.getAttribute("data-part-id") ?? element?.getAttribute("data-wire-id") ?? shapeId ?? element?.getAttribute("data-note-id") ?? pictureId ?? titleBlockId;
+    const shape = shapeId == null || document.format !== "tsm" ? undefined : document.shapes.find(item => item.id === Number(shapeId));
     const part = document.parts.find((part) => part.id === Number(element?.getAttribute("data-part-id")));
     const picture = pictureId == null ? undefined : document.pictures?.find((item) => item.id === Number(pictureId));
     const titleBlock = titleBlockId == null ? undefined : document.titleBlocks?.find((item) => item.id === Number(titleBlockId));
     const framed = picture ?? titleBlock;
-    const drag = framed ? { id: framed.id, at: { x: framed.x, y: framed.y } } : part && !part.locked ? part : undefined;
+    const drag = framed ? { id: framed.id, at: { x: framed.x, y: framed.y } }
+      : shape ? { id: shape.id, at: shape.from } : part && !part.locked ? part : undefined;
     if (drag && editable)
     {
       event.preventDefault();
@@ -551,6 +564,13 @@ export function Schematic({ document, logicMarkers, meterValues, tool, pendingMa
       data-selecting={!!selectionRectangle}
       data-zoom-window={!!zoomRectangle}
       onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={(event) => endDrag(event)}
+      onClick={(event) =>
+      {
+        if (editable && shapeDraft.polygon && event.button === 0 && !(event.target as Element).closest("[data-equation-link]"))
+        {
+          shapeDraft.click(snap(worldPoint(screenPoint(event), camera)), event.detail === 2);
+        }
+      }}
       onPointerCancel={(event) => endDrag(event, true)} onLostPointerCapture={(event) => endDrag(event, true)}
       onPointerLeave={() => { if ((componentDrag.current?.picture || componentDrag.current?.titleBlock) && !componentDrag.current.moving) { cancelComponentDrag(); } }}
       onDoubleClick={(event) =>
@@ -625,6 +645,14 @@ export function Schematic({ document, logicMarkers, meterValues, tool, pendingMa
             return;
           }
         }
+        if (editable && shapeDraft.polygon && (event.key === "Enter" || event.key === "Backspace"))
+        {
+          event.preventDefault();
+          event.stopPropagation();
+          if (event.key === "Backspace") { shapeDraft.undo(); }
+          else if (!event.repeat) { shapeDraft.finish(); }
+          return;
+        }
         if (event.key === "Escape") { setWireStart(null); onEscape(); }
         if (event.key === "Home") { event.preventDefault(); setCamera(fitCamera(document, size.width, size.height, measurements.current, annotations.current)); }
         if (["+", "="].includes(event.key)) { event.preventDefault(); setCamera((current) => zoomAt(current, 1.25, center)); }
@@ -678,7 +706,8 @@ export function Schematic({ document, logicMarkers, meterValues, tool, pendingMa
           <rect x={-7} y={-17} width={14} height={16} rx={2} fill={logicDisplay[level].color} stroke="white" />
           <text y={-5} textAnchor="middle" fill="white" fontSize={11} fontWeight="bold">{logicDisplay[level].symbol}</text>
         </g>)}
-        {wireStart && <path className="wire-preview" fill="none" d={`M${wireStart.x * GRID} ${wireStart.y * GRID} ${autoWire && (tool === "wire" || tool === "bus") ? `L${cursor.x * GRID} ${wireStart.y * GRID} ` : ""}L${cursor.x * GRID} ${cursor.y * GRID}`} />}
+        {wireStart && <path className="wire-preview" fill="none" d={`M${wireStart.x * GRID} ${wireStart.y * GRID} ${autoWire ? `L${cursor.x * GRID} ${wireStart.y * GRID} ` : ""}L${cursor.x * GRID} ${cursor.y * GRID}`} />}
+        {shapeDraft.preview(cursor)}
         {markerPreview && <g className="sheet-annotation selected marker-preview" data-marker-preview aria-hidden="true">
           <MarkerSpan {...markerPreview} />
         </g>}
@@ -705,7 +734,8 @@ export function Schematic({ document, logicMarkers, meterValues, tool, pendingMa
       onClose={() => setObjectMenu(null)} actions={objectMenu.component
         ? [{ label: "Symbol…", disabled: !onEditSymbol, run: () => onEditSymbol?.(objectMenu.id) }]
         : [{ label: "Properties…", run: () => onTextProperties?.(objectMenu.id) }]} />}
-    {!pendingMacro && !pendingPicture && !pendingSelection &&
+    {shapeDraft.error && <div role="alert" className="shape-warning">{shapeDraft.error}</div>}
+    {!pendingMacro && !pendingPicture && !pendingSelection && !tool.startsWith("shape:") &&
       document.parts.length + document.wires.length + document.shapes.length + document.notes.length + (document.pictures?.length ?? 0) + (document.titleBlocks?.length ?? 0) === 0 && <div className="canvas-hint">
       <img className="hint-mark" src={appIcon} alt="" /><h2>A clear space for your next circuit</h2>
       <p>Choose a component, then click the grid.<br />Or open the voltage divider from the File menu.</p>

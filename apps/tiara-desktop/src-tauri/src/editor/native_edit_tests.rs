@@ -381,6 +381,9 @@ fn native_refusals_and_failed_saves_preserve_selection_history_and_checkpoint() 
             from: Point::new(1, 2),
             to: Point::new(3, 4),
         },
+        Edit::Polygon {
+            points: vec![Point::new(1, 2), Point::new(3, 4), Point::new(1, 4)],
+        },
         Edit::Note {
             kind: NoteKind::Input,
             at: Point::new(4, 5),

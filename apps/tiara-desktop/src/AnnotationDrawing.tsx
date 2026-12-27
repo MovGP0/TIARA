@@ -2,6 +2,7 @@ import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { EquationDrawing } from "./formatted-text/EquationDrawing";
 import type { EquationText } from "./formatted-text/types";
 import { GRID } from "./geometry";
+import { ShapeBody } from "./ShapeBody";
 import { annotationTextLines } from "./annotationText";
 import type { Bounds, Point, SheetNote, SheetShape } from "./types";
 
@@ -96,29 +97,7 @@ export function AnnotationDrawing({ item, selected, onBounds, equation, onPendin
       {native ? <g ref={content}>{drawing}</g> : drawing}
     </g>;
   }
-  const x = Math.min(item.from.x, item.to.x) * GRID;
-  const y = Math.min(item.from.y, item.to.y) * GRID;
-  const width = Math.abs(item.to.x - item.from.x) * GRID;
-  const height = Math.abs(item.to.y - item.from.y) * GRID;
-  const from = { x: item.from.x * GRID, y: item.from.y * GRID };
-  const to = { x: item.to.x * GRID, y: item.to.y * GRID };
-  function path()
-  {
-    let result = `M${from.x} ${from.y} L${to.x} ${to.y}`;
-    const length = Math.hypot(to.x - from.x, to.y - from.y);
-    if (item.kind === "ArrowLinear" && length)
-    {
-      const dx = (to.x - from.x) / length;
-      const dy = (to.y - from.y) / length;
-      const head = Math.min(8, length);
-      result += ` M${to.x - dx * head - dy * head / 2} ${to.y - dy * head + dx * head / 2} L${to.x} ${to.y} L${to.x - dx * head + dy * head / 2} ${to.y - dy * head - dx * head / 2}`;
-    }
-    return result;
-  }
   return <g ref={ref} className={`sheet-annotation sheet-shape ${selected ? "selected" : ""}`} data-shape-id={item.id}>
-    {item.kind === "Rectangle" ? <><rect data-shape-body x={x} y={y} width={width} height={height} /><rect data-annotation-hit x={x} y={y} width={width} height={height} /></>
-      : item.kind === "Ellipse" ? <><ellipse data-shape-body cx={x + width / 2} cy={y + height / 2} rx={width / 2} ry={height / 2} /><ellipse data-annotation-hit cx={x + width / 2} cy={y + height / 2} rx={width / 2} ry={height / 2} /></>
-      : ["Line", "ArrowLinear"].includes(item.kind) ? <><path data-shape-body d={path()} /><path data-annotation-hit d={path()} /></>
-      : <text x={x} y={y} dominantBaseline="hanging" data-annotation-hit>Unsupported {item.kind} geometry</text>}
+    <ShapeBody shape={item} hit />
   </g>;
 }

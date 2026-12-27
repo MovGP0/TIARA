@@ -22,5 +22,8 @@ export function toolName(tool: Tool): string | undefined
   if (tool === "pastePicture") { return "Click to place the picture or press Esc to cancel"; }
   if (tool === "pasteSelection") { return "Click to place the selection or press Esc to cancel"; }
   const name = drawingTools.find((item) => item.tool === tool)?.name;
+  if (tool === "shape:Polygon") { return "Polygon · Click vertices. Close at the first point, double-click or press Enter. Backspace undoes a point. Esc cancels."; }
+  if (tool === "shape:Arc") { return "Arc · Click two points on different rows and columns. Esc cancels."; }
+  if (tool.startsWith("shape:")) { return `${name} · Click the start and end points. Esc cancels.`; }
   return tool.startsWith("marker:") ? `${name}. Drag from the signal terminal to the reference terminal.` : name;
 }

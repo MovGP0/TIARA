@@ -1,5 +1,5 @@
 import type { AnnotationMeasurement } from "./AnnotationDrawing";
-import type { PartMeasurement } from "./geometry";
+import { annotationBounds, type PartMeasurement } from "./geometry";
 import { worldBounds } from "./symbolGeometry";
 import type { Bounds, Point, Snapshot } from "./types";
 
@@ -19,14 +19,8 @@ export function rectangleSelection(document: Snapshot, from: Point, to: Point,
     }).map((part) => part.id),
     ...document.wires.filter((wire) => contains({ left: Math.min(wire.from.x, wire.to.x), right: Math.max(wire.from.x, wire.to.x),
       top: Math.min(wire.from.y, wire.to.y), bottom: Math.max(wire.from.y, wire.to.y) })).map((wire) => wire.id),
-    ...[...document.shapes, ...document.notes].filter((item) =>
-    {
-      const cached = annotations.get(item.id);
-      const [start, end] = "from" in item ? [item.from, item.to] : [item.at, item.marker?.reference ?? item.at];
-      const bounds = cached?.source === item ? cached.bounds
-        : { left: Math.min(start.x, end.x), right: Math.max(start.x, end.x), top: Math.min(start.y, end.y), bottom: Math.max(start.y, end.y) };
-      return contains(bounds);
-    }).map((item) => item.id),
+    ...[...document.shapes, ...document.notes].filter(item => contains(annotationBounds(item, annotations.get(item.id))))
+      .map(item => item.id),
     ...(document.pictures ?? []).filter((picture) => contains({ left: picture.x, right: picture.x + picture.width,
       top: picture.y, bottom: picture.y + picture.height })).map((picture) => picture.id),
     ...(document.titleBlocks ?? []).filter((block) => contains({ left: block.x, right: block.x + block.width,

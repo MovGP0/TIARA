@@ -16,6 +16,8 @@ mod rules_tests;
 mod scopes_tests;
 #[path = "selection_tests.rs"]
 mod selection_tests;
+#[path = "shape_tests.rs"]
+mod shape_tests;
 #[path = "targets_tests.rs"]
 mod targets_tests;
 #[path = "wire_routing_tests.rs"]

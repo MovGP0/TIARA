@@ -552,9 +552,7 @@ pub struct WireIdentifier {
 
 /// What a drawn shape is.
 ///
-/// The original offers these under `Insert > Shape`, and every one of them is
-/// drawn the same way - two clicks giving opposite corners, or the ends of a
-/// line - so they are one thing here with a mark saying which.
+/// The Insert > Shape tools use two grid anchors or a polygon vertex list.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 pub enum ShapeKind {
     #[default]
@@ -787,13 +785,22 @@ pub use parameter_text::{ParameterTextAction, ParameterTextChange, ParameterText
 mod spice_commands;
 pub use spice_commands::{SpiceTextAction, SpiceTextChange, SpiceTextError};
 
-/// One shape, between two places on the grid.
+#[path = "schematic_shapes.rs"]
+mod shapes;
+
+/// Polygon anchors are the minimum and maximum corners of its vertex bounds.
+/// Other tools store their two clicks in drawing order.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(try_from = "shapes::StoredShape")]
 pub struct Shape {
     pub id: Id,
     pub kind: ShapeKind,
     pub from: Point,
     pub to: Point,
+    /// An implicit closing edge joins the last vertex to the first.
+    /// Legacy two-anchor polygons omit this field.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub points: Vec<Point>,
 }
 
 /// A sheet-owned title block keeps its template and numbered overrides together.
@@ -2571,20 +2578,6 @@ impl Sheet {
         id
     }
 
-    /// Draws a shape between two places.
-    ///
-    /// As with a line, one whose two places are the same is not a shape, and
-    /// the original leaves none behind either.
-    pub fn draw_shape(&mut self, kind: ShapeKind, from: Point, to: Point) -> Option<Id> {
-        if from == to {
-            return None;
-        }
-        self.remember();
-        let id = self.document.take_id();
-        self.document.shapes.push(Shape { id, kind, from, to });
-        Some(id)
-    }
-
     pub(crate) fn load_title_block(&mut self, data: TitleData) -> Id {
         let id = self.document.take_id();
         self.document.title_blocks.push(TitleBlock { id, data });
@@ -2842,6 +2835,11 @@ impl Sheet {
         if !self.document.has_selection()
             || (dx == 0 && dy == 0)
             || !self.pictures_fit_movement(dx, dy)
+            || self
+                .document
+                .shapes
+                .iter()
+                .any(|shape| self.document.is_selected(shape.id) && !shape.can_move(dx, dy))
         {
             return;
         }
@@ -2860,8 +2858,7 @@ impl Sheet {
         }
         for shape in &mut self.document.shapes {
             if selected.contains(&shape.id) {
-                shape.from = shape.from.moved(dx, dy);
-                shape.to = shape.to.moved(dx, dy);
+                shape.translate(dx, dy);
             }
         }
         for note in &mut self.document.notes {

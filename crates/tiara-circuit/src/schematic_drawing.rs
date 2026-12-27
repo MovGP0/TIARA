@@ -7,7 +7,10 @@ use std::fmt::Write as _;
 use serde::Deserialize;
 
 use crate::page_setup::{PageSetup, UNITS_PER_MM};
-use crate::schematic_document::{Document, Id, Part, Point, ShapeKind};
+use crate::schematic_document::{Document, Id, Part, Point};
+
+#[path = "schematic_drawing_shapes.rs"]
+mod shapes;
 
 pub const UNITS_PER_SQUARE: f32 = 12.0;
 
@@ -186,16 +189,12 @@ fn items(document: &Document, content: &BTreeMap<Id, PrintItem>) -> Vec<PrintIte
         }));
     }
     for shape in document.shapes() {
-        result.push(content.get(&shape.id).cloned().unwrap_or_else(|| {
-            let bounds = between(shape.from, shape.to);
-            let svg = match shape.kind {
-                ShapeKind::Line => format!("<path d=\"M{} {}L{} {}\" fill=\"none\" stroke=\"black\"/>", at(shape.from).0, at(shape.from).1, at(shape.to).0, at(shape.to).1),
-                ShapeKind::Rectangle => format!("<rect x=\"{}\" y=\"{}\" width=\"{}\" height=\"{}\" fill=\"none\" stroke=\"black\"/>", bounds.left, bounds.top, bounds.right - bounds.left, bounds.bottom - bounds.top),
-                ShapeKind::Ellipse => format!("<ellipse cx=\"{}\" cy=\"{}\" rx=\"{}\" ry=\"{}\" fill=\"none\" stroke=\"black\"/>", f32::midpoint(bounds.left, bounds.right), f32::midpoint(bounds.top, bounds.bottom), (bounds.right - bounds.left) / 2.0, (bounds.bottom - bounds.top) / 2.0),
-                kind => return text_item(&format!("Unsupported shape: {kind:?}"), bounds.left, bounds.top, 7.0),
-            };
-            PrintItem { svg, bounds: bounds.grow(1.0) }
-        }));
+        result.push(
+            content
+                .get(&shape.id)
+                .cloned()
+                .unwrap_or_else(|| shapes::item(shape)),
+        );
     }
     for part in document.parts() {
         result.push(

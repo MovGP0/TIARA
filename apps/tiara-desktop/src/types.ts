@@ -6,7 +6,7 @@ export type ShapeKind = "Line" | "ArrowLinear" | "ArrowRoundedCorner" | "ArrowCi
 export type AnalysisMarkerKind = "Input" | "Output";
 export type NoteKind = "Text" | AnalysisMarkerKind;
 export type Tool = "select" | "pan" | "zoomWindow" | "wire" | "bus" | "hideReconnect" | "voltageProbe" | "optimizationTarget" | "controlObject" | "pastePicture" | "pasteSelection" | "placeMacro" | Kind | `shape:${ShapeKind}` | "note:Text" | `marker:${AnalysisMarkerKind}` | `library:${number}:${number}:${number}` | `model:${number}` | `component:${string}`;
-export interface SheetShape { id: number; kind: ShapeKind; from: Point; to: Point }
+export interface SheetShape { id: number; kind: ShapeKind; from: Point; to: Point; points?: Point[] }
 export interface SheetNote
 {
   id: number;
@@ -208,6 +208,7 @@ export type Edit =
   | { type: "bus"; from: Point; to: Point }
   | { type: "toggleWireCrossing"; at: Point }
   | { type: "shape"; kind: ShapeKind; from: Point; to: Point }
+  | { type: "polygon"; points: Point[] }
   | { type: "note"; kind: "Text"; at: Point }
   | { type: "analysisMarker"; kind: AnalysisMarkerKind; at: Point; reference: Point }
   | { type: "markerLabel"; owner: string; previous: SheetNote; label: string }

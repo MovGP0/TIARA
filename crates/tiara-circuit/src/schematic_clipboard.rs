@@ -423,8 +423,10 @@ impl Sheet {
             wire.to = shift(wire.to);
         }
         for shape in &mut source.shapes {
-            shape.from = shift(shape.from);
-            shape.to = shift(shape.to);
+            if !shape.can_move(offset.x, offset.y) {
+                return Err("Paste exceeds the shape coordinate range.".into());
+            }
+            shape.translate(offset.x, offset.y);
         }
         source.notes = notes;
         if native {

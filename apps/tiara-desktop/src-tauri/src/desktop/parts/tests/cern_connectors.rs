@@ -551,3 +551,102 @@ fn cern_mec_connectors_keep_signal_and_mechanical_units() -> Result<(), String> 
     assert_eq!((units, contacts, holes), (18, 118, 18));
     Ok(())
 }
+
+// CERN lists the number of signal contacts before the auxiliary count.
+fn parse_plus(name: &str) -> Option<(usize, Kind, usize)> {
+    let core = name.strip_suffix(" [alt]").unwrap_or(name);
+    let core = core.strip_suffix(" GND").unwrap_or(core);
+    let (base, tail) = core.split_once(" +")?;
+    let extras = match tail.strip_prefix(' ').unwrap_or(tail) {
+        "2" => 2,
+        "4" => 4,
+        _ => return None,
+    };
+    if base.ends_with(" [alt]") {
+        return None;
+    }
+    let (total, kind) = parse(base)?;
+    Some((total, kind, extras))
+}
+
+fn check_plus(item: &Item, saved: &Path) -> Result<Option<usize>, String> {
+    let name = item.name.as_str();
+    let Some((signals, kind, extras)) = parse_plus(name) else {
+        return Ok(None);
+    };
+    let body = verify_wired_styles(item, 1, saved)?;
+    let alternate = name.ends_with(" [alt]");
+    let facing = alternate && signals.is_multiple_of(2);
+    let columns = if facing { 2 } else { 1 };
+    let base = name.strip_suffix(" [alt]").unwrap_or(name);
+    let lettered = matches!(
+        base,
+        "Connector 40 Male + 4"
+            | "Connector 60 Male + 4"
+            | "Connector 70 Male + 4"
+            | "Connector 80 Male +4"
+    );
+    let inputs = matches!(
+        name,
+        "Connector 10 Female + 2 [alt]" | "Connector 100 Male + 4" | "Connector 100 Female + 4"
+    );
+    let total = signals + extras;
+    assert_eq!(body.pins.len(), total, "{name}");
+    let mut left = Vec::new();
+    let mut right = Vec::new();
+    for index in 1..=total {
+        let auxiliary = index > signals;
+        let (number, electrical) = if auxiliary && lettered {
+            (format!("G{}", index - signals), "power_in")
+        } else if auxiliary && inputs {
+            (index.to_string(), "input")
+        } else {
+            (index.to_string(), "bidirectional")
+        };
+        let pin = body
+            .pins
+            .iter()
+            .find(|pin| pin.number == number)
+            .ok_or_else(|| format!("{name} lacks pad {number}"))?;
+        let label = format!("{name} pad {number}");
+        assert_eq!(pin.name, number, "{label}");
+        assert_eq!(pin.electrical, electrical, "{label}");
+        assert_eq!(pin.length_nm, LENGTH, "{label}");
+        // Preserve the gap above 41 and 42 in the original 50-position layout.
+        let gap = name == "Connector 50 Female +2 [alt]" && index > 40;
+        let row = index.div_ceil(columns) + usize::from(auxiliary) + usize::from(gap);
+        let y = -PITCH * i32::try_from(row).map_err(|e| e.to_string())?;
+        let (x, angle) = if facing && index.is_multiple_of(2) {
+            right.push(y);
+            (BODY + LENGTH, 180)
+        } else {
+            left.push(y);
+            (-LENGTH, 0)
+        };
+        assert_eq!(pin.position_nm, [x, y], "{label}");
+        assert_eq!(i32::from(pin.angle), angle, "{label}");
+    }
+    let mut sides = vec![(Side::Left, left)];
+    if facing {
+        sides.push((Side::Right, right));
+    }
+    artwork(&body, &sides, kind, name);
+    Ok(Some(total))
+}
+
+#[test]
+fn cern_connectors_with_extra_contacts_keep_layout() -> Result<(), String> {
+    let items = library("Connectors")?;
+    let fixture = Fixture::new()?;
+    let saved = fixture.0.join("cern_plus_contacts.tsm");
+    let mut matched = std::collections::BTreeSet::new();
+    let mut contacts = 0;
+    for item in &items {
+        if let Some(count) = check_plus(item, &saved)? {
+            assert!(matched.insert(item.name.as_str()), "{} twice", item.name);
+            contacts += count;
+        }
+    }
+    assert_eq!((matched.len(), contacts), (64, 2888));
+    Ok(())
+}

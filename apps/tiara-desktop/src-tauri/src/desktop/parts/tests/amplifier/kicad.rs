@@ -25,6 +25,7 @@ mod magnetic;
 mod minicircuits;
 mod modules;
 mod motion;
+mod motorola;
 mod nordic;
 mod nxp_mcu;
 mod optical;
@@ -397,6 +398,7 @@ fn library_bonds(name: &str) -> &'static [&'static [&'static str]] {
         .or_else(|| current_amplifiers::bonds(name))
         .or_else(|| temperature::bonds(name))
         .or_else(|| motion::bonds(name))
+        .or_else(|| motorola::bonds(name))
         .or_else(|| at90::bonds(name))
         .or_else(|| pic24::bonds(name))
         .or_else(|| pic32::bonds(name))

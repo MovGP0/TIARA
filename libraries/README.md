@@ -1805,6 +1805,18 @@ In the G230 stack, pads 8, 26 and 55 correspond to IOVDD_0, IOVDD_3 and IOVDD_5.
 - **Confirm PVD_IN on G431 before routing.** TIARA retains PB7 from [DS12589, page 59](https://www.st.com/resource/en/datasheet/stm32g431cb.pdf#page=59). ST's [open pin data](https://github.com/STMicroelectronics/STM32_open_pin_data/tree/45c04599e2e0a788c5ed9b6218dc5a28a36041f7/mcu) specifies PA10. Beads issue TIARA-s10v.212.125 tracks the discrepancy. [G441](https://www.st.com/resource/en/datasheet/stm32g441cb.pdf#page=57) and the other G4 families use PA10.
 - UART4 TX and RX on PC10 and PC11 are available on [G491 UFQFPN48](https://www.st.com/resource/en/datasheet/stm32g491cc.pdf#page=59) and [G4A1 UFQFPN48](https://www.st.com/resource/en/datasheet/stm32g4a1ce.pdf#page=61). Check the package before selecting these pins.
 
+### Motorola 6800 and 68000 pin choices
+
+The 6800 and 68000 families offer Standard and IEC 60617 bodies. Select
+the exact variant before wiring the clock. The 6809 drives E and Q, while
+the 6809E receives them. The 68008 DIP combines IPL2 and IPL0 on one pin.
+Its PLCC counterpart exposes both separately and adds A20, A21 and BGACK.
+
+On the MC68332, choose alternate functions on the pin itself. For example,
+pad 85 can carry DS or PE4, and pad 125 can carry A23, CS10 or ECLK.
+Changing a signal keeps its connection point. Configure the controller
+separately for the selected function.
+
 ### NXP ColdFire pin choices
 
 The six symbols in `MCU_NXP_ColdFire` offer Standard and IEC 60617 bodies.

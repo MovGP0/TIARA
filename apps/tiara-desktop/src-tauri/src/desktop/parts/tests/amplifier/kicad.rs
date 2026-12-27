@@ -29,6 +29,7 @@ mod magnetic;
 mod minicircuits;
 mod modules;
 mod motion;
+mod motor;
 mod motorola;
 mod nordic;
 mod nxp_mcu;

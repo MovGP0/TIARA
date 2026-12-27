@@ -3,6 +3,7 @@
 	(generator "kicad_symbol_editor")
 	(generator_version "10.0")
 	(symbol "Fan"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0)
 		)
@@ -12,7 +13,7 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "M"
-			(at 2.54 5.08 0)
+			(at 5.08 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -23,14 +24,14 @@
 			)
 		)
 		(property "Value" "Fan"
-			(at 2.54 -2.54 0)
+			(at 5.08 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left top)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -55,7 +56,7 @@
 				)
 			)
 		)
-		(property "Description" "Fan"
+		(property "Description" "Fan, 2 wires, pin 1 positive"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -77,7 +78,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "PinHeader*P2.54mm* TerminalBlock*"
+		(property "ki_fp_filters" "PinHeader_1x02_P2.54mm* TerminalBlock*_1x02_P*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -88,7 +89,7 @@
 				)
 			)
 		)
-		(symbol "Fan_0_1"
+		(symbol "Fan_1_1"
 			(arc
 				(start 0 3.81)
 				(mid -0.0015 0.9048)
@@ -184,8 +185,105 @@
 					(type none)
 				)
 			)
+			(pin passive line
+				(at 0 7.62 270)
+				(length 2.54)
+				(name "+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -5.08 90)
+				(length 2.54)
+				(name "-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
 		)
-		(symbol "Fan_1_1"
+		(symbol "Fan_1_2"
+			(rectangle
+				(start -3.81 5.08)
+				(end 3.81 -2.54)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(arc
+				(start -0.78 2.05)
+				(mid -2.66 1.27)
+				(end -0.78 0.49)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.78 2.05)
+					(xy 0.78 0.49)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 0.78 2.05)
+				(mid 2.66 1.27)
+				(end 0.78 0.49)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.78 2.05)
+					(xy -0.78 0.49)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
 			(pin passive line
 				(at 0 7.62 270)
 				(length 2.54)
@@ -228,7 +326,7 @@
 	(symbol "Fan_3pin"
 		(extends "Fan_Tacho")
 		(property "Reference" "M"
-			(at 2.54 2.54 0)
+			(at 5.08 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -239,14 +337,14 @@
 			)
 		)
 		(property "Value" "Fan_3pin"
-			(at 2.54 -5.08 0)
+			(at 5.08 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left top)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -260,7 +358,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.hardwarecanucks.com/forum/attachments/new-builds/16287d1330775095-help-chassis-power-fan-connectors-motherboard-asus_p8z68.jpg"
+		(property "Datasheet" "https://www.noctua.at/en/support/faqs/what-pin-configuration-do-noctua-fans-use"
 			(at 0 -2.286 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -271,7 +369,7 @@
 				)
 			)
 		)
-		(property "Description" "Fan, tacho output, 3-pin connector"
+		(property "Description" "Fan, tachometer output, 3-pin connector, pin 1 ground"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -293,7 +391,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "FanPinHeader*P2.54mm*Vertical* PinHeader*P2.54mm*Vertical* TerminalBlock*"
+		(property "ki_fp_filters" "FanPinHeader_1x03_P2.54mm* PinHeader_1x03_P2.54mm* TerminalBlock*_1x03_P*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -309,7 +407,7 @@
 	(symbol "Fan_4pin"
 		(extends "Fan_Tacho_PWM")
 		(property "Reference" "M"
-			(at 2.54 5.08 0)
+			(at 5.08 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -320,14 +418,14 @@
 			)
 		)
 		(property "Value" "Fan_4pin"
-			(at 2.54 -2.54 0)
+			(at 5.08 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left top)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -341,7 +439,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.formfactors.org/developer%5Cspecs%5Crev1_2_public.pdf"
+		(property "Datasheet" "https://cdn.noctua.at/media/Noctua_PWM_specifications_white_paper.pdf"
 			(at 0 0.254 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -352,7 +450,7 @@
 				)
 			)
 		)
-		(property "Description" "Fan, tacho output, PWM input, 4-pin connector"
+		(property "Description" "Fan, tachometer output, PWM input, 4-pin connector, pin 1 ground"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -374,7 +472,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "FanPinHeader*P2.54mm*Vertical* PinHeader*P2.54mm*Vertical* TerminalBlock*"
+		(property "ki_fp_filters" "FanPinHeader_1x04_P2.54mm* PinHeader_1x04_P2.54mm* TerminalBlock*_1x04_P*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -388,6 +486,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "Fan_ALT"
+		(body_styles "Standard" "IEC 60617")
 		(pin_numbers
 			(hide yes)
 		)
@@ -400,25 +499,25 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "M"
-			(at 3.81 5.08 0)
+			(at 5.08 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left bottom)
+				(justify left)
 			)
 		)
 		(property "Value" "Fan_ALT"
-			(at 3.81 2.54 0)
+			(at 5.08 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left bottom)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -443,7 +542,7 @@
 				)
 			)
 		)
-		(property "Description" "Fan without PWM or tach, alternative symbol"
+		(property "Description" "Fan, alternative symbol, 2 wires, pin 1 positive"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -465,7 +564,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "PinHeader*P2.54mm* TerminalBlock*"
+		(property "ki_fp_filters" "PinHeader_1x02_P2.54mm* TerminalBlock*_1x02_P*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -476,7 +575,7 @@
 				)
 			)
 		)
-		(symbol "Fan_ALT_0_1"
+		(symbol "Fan_ALT_1_1"
 			(arc
 				(start 0 0)
 				(mid 0.5988 -2.286)
@@ -608,8 +707,6 @@
 					(type none)
 				)
 			)
-		)
-		(symbol "Fan_ALT_1_1"
 			(pin passive line
 				(at 0 7.62 270)
 				(length 2.54)
@@ -647,12 +744,111 @@
 				)
 			)
 		)
+		(symbol "Fan_ALT_1_2"
+			(rectangle
+				(start -3.81 3.81)
+				(end 3.81 -3.81)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(arc
+				(start -0.78 0.78)
+				(mid -2.66 0)
+				(end -0.78 -0.78)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.78 0.78)
+					(xy 0.78 -0.78)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 0.78 0.78)
+				(mid 2.66 0)
+				(end 0.78 -0.78)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.78 0.78)
+					(xy -0.78 -0.78)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 7.62 270)
+				(length 3.81)
+				(name "+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -7.62 90)
+				(length 3.81)
+				(name "-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "Fan_CPU_4pin"
 		(extends "Fan_Tacho_PWM")
 		(property "Reference" "M"
-			(at 2.54 5.08 0)
+			(at 5.08 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -663,14 +859,14 @@
 			)
 		)
 		(property "Value" "Fan_CPU_4pin"
-			(at 2.54 -2.54 0)
+			(at 5.08 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left top)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -684,7 +880,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.formfactors.org/developer%5Cspecs%5Crev1_2_public.pdf"
+		(property "Datasheet" "https://cdn.noctua.at/media/Noctua_PWM_specifications_white_paper.pdf"
 			(at 0 0.254 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -695,7 +891,7 @@
 				)
 			)
 		)
-		(property "Description" "CPU Fan, tacho output, PWM input, 4-pin connector"
+		(property "Description" "CPU fan, tachometer output, PWM input, 4-pin connector, pin 1 ground"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -717,7 +913,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "FanPinHeader*P2.54mm*Vertical* PinHeader*P2.54mm*Vertical* TerminalBlock*"
+		(property "ki_fp_filters" "FanPinHeader_1x04_P2.54mm* PinHeader_1x04_P2.54mm* TerminalBlock*_1x04_P*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -731,6 +927,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "Fan_IEC-60617"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0)
 		)
@@ -740,7 +937,7 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "M"
-			(at 3.81 3.81 0)
+			(at 5.08 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -751,14 +948,14 @@
 			)
 		)
 		(property "Value" "Fan_IEC-60617"
-			(at 3.81 2.54 0)
+			(at 5.08 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left top)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -784,7 +981,7 @@
 				)
 			)
 		)
-		(property "Description" "Fan according to IEC 60617"
+		(property "Description" "Fan, IEC 60617, 2 wires, pin 1 positive"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -806,7 +1003,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "PinHeader*P2.54mm* TerminalBlock*"
+		(property "ki_fp_filters" "PinHeader_1x02_P2.54mm* TerminalBlock*_1x02_P*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -817,7 +1014,7 @@
 				)
 			)
 		)
-		(symbol "Fan_IEC-60617_0_1"
+		(symbol "Fan_IEC-60617_1_1"
 			(rectangle
 				(start -3.302 4.318)
 				(end 3.302 -2.286)
@@ -925,8 +1122,105 @@
 					(type none)
 				)
 			)
+			(pin passive line
+				(at 0 7.62 270)
+				(length 2.54)
+				(name "+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -5.08 90)
+				(length 2.54)
+				(name "-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
 		)
-		(symbol "Fan_IEC-60617_1_1"
+		(symbol "Fan_IEC-60617_1_2"
+			(rectangle
+				(start -3.81 5.08)
+				(end 3.81 -2.54)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(arc
+				(start -0.78 2.05)
+				(mid -2.66 1.27)
+				(end -0.78 0.49)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.78 2.05)
+					(xy 0.78 0.49)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 0.78 2.05)
+				(mid 2.66 1.27)
+				(end 0.78 0.49)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.78 2.05)
+					(xy -0.78 0.49)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
 			(pin passive line
 				(at 0 7.62 270)
 				(length 2.54)
@@ -967,6 +1261,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "Fan_ISO-14617"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0)
 		)
@@ -976,7 +1271,7 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "M"
-			(at 3.81 3.81 0)
+			(at 5.08 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -987,14 +1282,14 @@
 			)
 		)
 		(property "Value" "Fan_ISO-14617"
-			(at 3.81 2.54 0)
+			(at 5.08 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left top)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -1020,7 +1315,7 @@
 				)
 			)
 		)
-		(property "Description" "Fan 2302 according to ISO 14617"
+		(property "Description" "Fan, ISO 14617 symbol 2302, 2 wires, pin 1 positive"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1042,7 +1337,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "PinHeader*P2.54mm* TerminalBlock*"
+		(property "ki_fp_filters" "PinHeader_1x02_P2.54mm* TerminalBlock*_1x02_P*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1053,7 +1348,7 @@
 				)
 			)
 		)
-		(symbol "Fan_ISO-14617_0_1"
+		(symbol "Fan_ISO-14617_1_1"
 			(rectangle
 				(start -3.302 4.318)
 				(end 3.302 -2.286)
@@ -1148,8 +1443,105 @@
 					(type none)
 				)
 			)
+			(pin passive line
+				(at 0 7.62 270)
+				(length 2.54)
+				(name "+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -5.08 90)
+				(length 2.54)
+				(name "-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
 		)
-		(symbol "Fan_ISO-14617_1_1"
+		(symbol "Fan_ISO-14617_1_2"
+			(rectangle
+				(start -3.81 5.08)
+				(end 3.81 -2.54)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(arc
+				(start -0.78 2.05)
+				(mid -2.66 1.27)
+				(end -0.78 0.49)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.78 2.05)
+					(xy 0.78 0.49)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 0.78 2.05)
+				(mid 2.66 1.27)
+				(end 0.78 0.49)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.78 2.05)
+					(xy -0.78 0.49)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
 			(pin passive line
 				(at 0 7.62 270)
 				(length 2.54)
@@ -1192,7 +1584,7 @@
 	(symbol "Fan_PC_Chassis"
 		(extends "Fan_Tacho")
 		(property "Reference" "M"
-			(at 2.54 2.54 0)
+			(at 5.08 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -1203,14 +1595,14 @@
 			)
 		)
 		(property "Value" "Fan_PC_Chassis"
-			(at 2.54 -5.08 0)
+			(at 5.08 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left top)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -1224,7 +1616,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.hardwarecanucks.com/forum/attachments/new-builds/16287d1330775095-help-chassis-power-fan-connectors-motherboard-asus_p8z68.jpg"
+		(property "Datasheet" "https://www.noctua.at/en/support/faqs/what-pin-configuration-do-noctua-fans-use"
 			(at 0 -2.286 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1235,7 +1627,7 @@
 				)
 			)
 		)
-		(property "Description" "PC chassis fan, tacho output, 3-pin connector"
+		(property "Description" "PC chassis fan, tachometer output, 3-pin connector, pin 1 ground"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1257,7 +1649,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "FanPinHeader*P2.54mm*Vertical* PinHeader*P2.54mm*Vertical* TerminalBlock*"
+		(property "ki_fp_filters" "FanPinHeader_1x03_P2.54mm* PinHeader_1x03_P2.54mm* TerminalBlock*_1x03_P*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1271,6 +1663,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "Fan_Tacho"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0)
 		)
@@ -1280,7 +1673,7 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "M"
-			(at 2.54 2.54 0)
+			(at 5.08 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -1291,14 +1684,14 @@
 			)
 		)
 		(property "Value" "Fan_Tacho"
-			(at 2.54 -5.08 0)
+			(at 5.08 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left top)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -1312,7 +1705,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.hardwarecanucks.com/forum/attachments/new-builds/16287d1330775095-help-chassis-power-fan-connectors-motherboard-asus_p8z68.jpg"
+		(property "Datasheet" "https://www.noctua.at/en/support/faqs/what-pin-configuration-do-noctua-fans-use"
 			(at 0 -2.286 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1323,7 +1716,7 @@
 				)
 			)
 		)
-		(property "Description" "Fan, tacho output, 3-pin connector"
+		(property "Description" "Fan, tachometer output, 3-pin connector, pin 1 ground"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1345,7 +1738,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "FanPinHeader*P2.54mm*Vertical* PinHeader*P2.54mm*Vertical* TerminalBlock*"
+		(property "ki_fp_filters" "FanPinHeader_1x03_P2.54mm* PinHeader_1x03_P2.54mm* TerminalBlock*_1x03_P*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1356,7 +1749,7 @@
 				)
 			)
 		)
-		(symbol "Fan_Tacho_0_0"
+		(symbol "Fan_Tacho_1_1"
 			(polyline
 				(pts
 					(xy -5.08 -0.508) (xy -5.334 -0.381)
@@ -1417,8 +1810,6 @@
 					(type none)
 				)
 			)
-		)
-		(symbol "Fan_Tacho_0_1"
 			(polyline
 				(pts
 					(xy -4.064 0) (xy -5.08 0)
@@ -1526,8 +1917,6 @@
 					(type none)
 				)
 			)
-		)
-		(symbol "Fan_Tacho_1_1"
 			(pin passive line
 				(at 0 -7.62 90)
 				(length 2.54)
@@ -1564,7 +1953,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin output line
 				(at -7.62 0 0)
 				(length 2.54)
 				(name "Tacho"
@@ -1581,11 +1970,131 @@
 						)
 					)
 				)
+				(alternate "FG_OC" open_collector line)
+			)
+		)
+		(symbol "Fan_Tacho_1_2"
+			(rectangle
+				(start -3.81 2.54)
+				(end 3.81 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(arc
+				(start -0.78 -0.49)
+				(mid -2.66 -1.27)
+				(end -0.78 -2.05)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.78 -0.49)
+					(xy 0.78 -2.05)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 0.78 -0.49)
+				(mid 2.66 -1.27)
+				(end 0.78 -2.05)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.78 -0.49)
+					(xy -0.78 -2.05)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 -7.62 90)
+				(length 2.54)
+				(name "-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 5.08 270)
+				(length 2.54)
+				(name "+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at -7.62 0 0)
+				(length 3.81)
+				(name "Tacho"
+					(effects
+						(font
+							(size 0.79 0.79)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "FG_OC" open_collector line)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "Fan_Tacho_PWM"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0)
 		)
@@ -1595,7 +2104,7 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "M"
-			(at 2.54 5.08 0)
+			(at 5.08 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -1606,14 +2115,14 @@
 			)
 		)
 		(property "Value" "Fan_Tacho_PWM"
-			(at 2.54 -2.54 0)
+			(at 5.08 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left top)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -1627,7 +2136,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.formfactors.org/developer%5Cspecs%5Crev1_2_public.pdf"
+		(property "Datasheet" "https://cdn.noctua.at/media/Noctua_PWM_specifications_white_paper.pdf"
 			(at 0 0.254 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1638,7 +2147,7 @@
 				)
 			)
 		)
-		(property "Description" "Fan, tacho output, PWM input, 4-pin connector"
+		(property "Description" "Fan, tachometer output, PWM input, 4-pin connector, pin 1 ground"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1660,7 +2169,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "FanPinHeader*P2.54mm*Vertical* PinHeader*P2.54mm*Vertical* TerminalBlock*"
+		(property "ki_fp_filters" "FanPinHeader_1x04_P2.54mm* PinHeader_1x04_P2.54mm* TerminalBlock*_1x04_P*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1671,7 +2180,7 @@
 				)
 			)
 		)
-		(symbol "Fan_Tacho_PWM_0_0"
+		(symbol "Fan_Tacho_PWM_1_1"
 			(polyline
 				(pts
 					(xy -5.08 2.032) (xy -5.334 2.159)
@@ -1732,8 +2241,6 @@
 					(type none)
 				)
 			)
-		)
-		(symbol "Fan_Tacho_PWM_0_1"
 			(polyline
 				(pts
 					(xy -5.334 -3.302) (xy -5.08 -3.302) (xy -5.08 -3.048) (xy -4.826 -3.048) (xy -4.826 -3.302) (xy -4.318 -3.302)
@@ -1866,8 +2373,6 @@
 					(type none)
 				)
 			)
-		)
-		(symbol "Fan_Tacho_PWM_1_1"
 			(pin passive line
 				(at 0 -5.08 90)
 				(length 2.54)
@@ -1904,7 +2409,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin output line
 				(at -7.62 2.54 0)
 				(length 2.54)
 				(name "Tacho"
@@ -1921,6 +2426,7 @@
 						)
 					)
 				)
+				(alternate "FG_OC" open_collector line)
 			)
 			(pin input line
 				(at -7.62 -2.54 0)
@@ -1941,9 +2447,146 @@
 				)
 			)
 		)
+		(symbol "Fan_Tacho_PWM_1_2"
+			(rectangle
+				(start -3.81 4.445)
+				(end 3.81 -3.175)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(arc
+				(start -0.78 1.415)
+				(mid -2.66 0.635)
+				(end -0.78 -0.145)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.78 1.415)
+					(xy 0.78 -0.145)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 0.78 1.415)
+				(mid 2.66 0.635)
+				(end 0.78 -0.145)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.78 1.415)
+					(xy -0.78 -0.145)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 -5.08 90)
+				(length 1.905)
+				(name "-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 7.62 270)
+				(length 3.175)
+				(name "+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at -7.62 2.54 0)
+				(length 3.81)
+				(name "Tacho"
+					(effects
+						(font
+							(size 0.79 0.79)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "FG_OC" open_collector line)
+			)
+			(pin input line
+				(at -7.62 -2.54 0)
+				(length 3.81)
+				(name "PWM"
+					(effects
+						(font
+							(size 0.79 0.79)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "Motor_AC"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0)
 		)
@@ -1953,7 +2596,7 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "M"
-			(at 2.54 2.54 0)
+			(at 5.08 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -1964,14 +2607,14 @@
 			)
 		)
 		(property "Value" "Motor_AC"
-			(at 2.54 -5.08 0)
+			(at 5.08 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left top)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -1996,7 +2639,7 @@
 				)
 			)
 		)
-		(property "Description" "AC Motor"
+		(property "Description" "Two-terminal AC motor"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2018,7 +2661,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "PinHeader*P2.54mm* TerminalBlock*"
+		(property "ki_fp_filters" "PinHeader_1x02_P2.54mm* TerminalBlock*_1x02_P*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2029,7 +2672,7 @@
 				)
 			)
 		)
-		(symbol "Motor_AC_0_0"
+		(symbol "Motor_AC_1_1"
 			(polyline
 				(pts
 					(xy -1.016 -2.032) (xy -1.016 1.016) (xy 0 -1.016) (xy 1.016 1.016) (xy 1.016 -2.032)
@@ -2066,8 +2709,6 @@
 					(type none)
 				)
 			)
-		)
-		(symbol "Motor_AC_0_1"
 			(polyline
 				(pts
 					(xy 0 2.032) (xy 0 2.54)
@@ -2127,8 +2768,87 @@
 					(type none)
 				)
 			)
+			(pin passive line
+				(at 0 5.08 270)
+				(length 2.54)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -7.62 90)
+				(length 2.54)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
 		)
-		(symbol "Motor_AC_1_1"
+		(symbol "Motor_AC_1_2"
+			(circle
+				(center 0 -1.27)
+				(radius 3.81)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "M"
+				(at 0 -0.66 0)
+				(effects
+					(font
+						(size 1.75 1.75)
+					)
+				)
+			)
+			(arc
+				(start -1.5 -2.92)
+				(mid -0.75 -2.45)
+				(end 0 -2.92)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 0 -2.92)
+				(mid 0.75 -3.39)
+				(end 1.5 -2.92)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
 			(pin passive line
 				(at 0 5.08 270)
 				(length 2.54)
@@ -2169,6 +2889,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "Motor_DC"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0)
 		)
@@ -2178,7 +2899,7 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "M"
-			(at 2.54 2.54 0)
+			(at 5.08 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2189,14 +2910,14 @@
 			)
 		)
 		(property "Value" "Motor_DC"
-			(at 2.54 -5.08 0)
+			(at 5.08 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left top)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -2221,7 +2942,7 @@
 				)
 			)
 		)
-		(property "Description" "DC Motor"
+		(property "Description" "DC motor, pin 1 positive"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2243,7 +2964,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "PinHeader*P2.54mm* TerminalBlock*"
+		(property "ki_fp_filters" "PinHeader_1x02_P2.54mm* TerminalBlock*_1x02_P*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2254,7 +2975,7 @@
 				)
 			)
 		)
-		(symbol "Motor_DC_0_0"
+		(symbol "Motor_DC_1_1"
 			(polyline
 				(pts
 					(xy -1.27 -3.302) (xy -1.27 0.508) (xy 0 -2.032) (xy 1.27 0.508) (xy 1.27 -3.302)
@@ -2267,8 +2988,6 @@
 					(type none)
 				)
 			)
-		)
-		(symbol "Motor_DC_0_1"
 			(polyline
 				(pts
 					(xy 0 2.032) (xy 0 2.54)
@@ -2328,8 +3047,102 @@
 					(type none)
 				)
 			)
+			(pin passive line
+				(at 0 5.08 270)
+				(length 2.54)
+				(name "+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -7.62 90)
+				(length 2.54)
+				(name "-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
 		)
-		(symbol "Motor_DC_1_1"
+		(symbol "Motor_DC_1_2"
+			(circle
+				(center 0 -1.27)
+				(radius 3.81)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "M"
+				(at 0 -0.66 0)
+				(effects
+					(font
+						(size 1.75 1.75)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.36 -2.51)
+					(xy 1.36 -2.51)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.36 -3.27)
+					(xy -0.35 -3.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.35 -3.27)
+					(xy 1.36 -3.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
 			(pin passive line
 				(at 0 5.08 270)
 				(length 2.54)
@@ -2370,6 +3183,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "Motor_DC_ALT"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0)
 		)
@@ -2379,7 +3193,7 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "M"
-			(at 2.54 2.54 0)
+			(at 5.08 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2390,14 +3204,14 @@
 			)
 		)
 		(property "Value" "Motor_DC_ALT"
-			(at 2.54 -5.08 0)
+			(at 5.08 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left top)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -2422,7 +3236,7 @@
 				)
 			)
 		)
-		(property "Description" "DC Motor, alternative symbol"
+		(property "Description" "DC motor, pin 1 positive, alternative symbol"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2444,7 +3258,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "PinHeader*P2.54mm* TerminalBlock*"
+		(property "ki_fp_filters" "PinHeader_1x02_P2.54mm* TerminalBlock*_1x02_P*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2455,7 +3269,7 @@
 				)
 			)
 		)
-		(symbol "Motor_DC_ALT_0_0"
+		(symbol "Motor_DC_ALT_1_1"
 			(polyline
 				(pts
 					(xy -1.27 1.27) (xy -1.27 2.032) (xy 1.27 2.032) (xy 1.27 1.27)
@@ -2503,8 +3317,6 @@
 					(type none)
 				)
 			)
-		)
-		(symbol "Motor_DC_ALT_0_1"
 			(polyline
 				(pts
 					(xy 0 2.032) (xy 0 2.54)
@@ -2517,8 +3329,102 @@
 					(type none)
 				)
 			)
+			(pin passive line
+				(at 0 5.08 270)
+				(length 2.54)
+				(name "+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -7.62 90)
+				(length 2.54)
+				(name "-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
 		)
-		(symbol "Motor_DC_ALT_1_1"
+		(symbol "Motor_DC_ALT_1_2"
+			(circle
+				(center 0 -1.27)
+				(radius 3.81)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "M"
+				(at 0 -0.66 0)
+				(effects
+					(font
+						(size 1.75 1.75)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.36 -2.51)
+					(xy 1.36 -2.51)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.36 -3.27)
+					(xy -0.35 -3.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.35 -3.27)
+					(xy 1.36 -3.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
 			(pin passive line
 				(at 0 5.08 270)
 				(length 2.54)
@@ -2559,6 +3465,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "Motor_Servo"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0.0254)
 		)
@@ -2568,7 +3475,7 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "M"
-			(at -5.08 4.445 0)
+			(at 8.89 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2579,14 +3486,14 @@
 			)
 		)
 		(property "Value" "Motor_Servo"
-			(at -5.08 -4.064 0)
+			(at 8.89 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left top)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -2600,7 +3507,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://forums.parallax.com/uploads/attachments/46831/74481.png"
+		(property "Datasheet" "https://www.pololu.com/blog/16/electrical-characteristics-of-servos-and-introduction-to-the-servo-control-interface"
 			(at 0 -4.826 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2611,7 +3518,7 @@
 				)
 			)
 		)
-		(property "Description" "Servo Motor (Futaba, HiTec, JR connector)"
+		(property "Description" "RC servo motor, Futaba, Hitec or JR, center positive"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2622,7 +3529,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Servo Motor"
+		(property "ki_keywords" "RC servo motor pulse width Futaba, Hitec or JR"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2633,7 +3540,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "PinHeader*P2.54mm*"
+		(property "ki_fp_filters" "PinHeader_1x03_P2.54mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2644,7 +3551,7 @@
 				)
 			)
 		)
-		(symbol "Motor_Servo_0_1"
+		(symbol "Motor_Servo_1_1"
 			(polyline
 				(pts
 					(xy 2.413 1.778) (xy 1.905 1.778)
@@ -2808,9 +3715,93 @@
 					(type none)
 				)
 			)
-		)
-		(symbol "Motor_Servo_1_1"
+			(pin input line
+				(at -7.62 2.54 0)
+				(length 2.54)
+				(name "PWM"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
 			(pin passive line
+				(at -7.62 0 0)
+				(length 2.54)
+				(name "+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -7.62 -2.54 0)
+				(length 2.54)
+				(name "-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "Motor_Servo_1_2"
+			(rectangle
+				(start -5.08 4.445)
+				(end 7.62 -4.445)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(circle
+				(center 3.175 0)
+				(radius 3.175)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "M"
+				(at 3.175 0 0)
+				(effects
+					(font
+						(size 1.55 1.55)
+					)
+				)
+			)
+			(pin input line
 				(at -7.62 2.54 0)
 				(length 2.54)
 				(name "PWM"
@@ -2868,6 +3859,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "Motor_Servo_AirTronics"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0.0254)
 		)
@@ -2877,7 +3869,7 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "M"
-			(at -5.08 4.445 0)
+			(at 8.89 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2888,14 +3880,14 @@
 			)
 		)
 		(property "Value" "Motor_Servo_AirTronics"
-			(at -5.08 -4.064 0)
+			(at 8.89 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left top)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -2909,7 +3901,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://forums.parallax.com/uploads/attachments/46831/74481.png"
+		(property "Datasheet" "https://www.sanwa-denshi.com/rc/qa.html"
 			(at 0 -4.826 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2920,7 +3912,7 @@
 				)
 			)
 		)
-		(property "Description" "Servo Motor (AirTronics connector)"
+		(property "Description" "RC servo motor, legacy Airtronics / Sanwa S, center ground (incompatible with Z)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2931,7 +3923,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Servo Motor"
+		(property "ki_keywords" "RC servo motor pulse width legacy Airtronics / Sanwa S"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2942,7 +3934,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "PinHeader*P2.54mm*"
+		(property "ki_fp_filters" "PinHeader_1x03_P2.54mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2953,7 +3945,7 @@
 				)
 			)
 		)
-		(symbol "Motor_Servo_AirTronics_0_1"
+		(symbol "Motor_Servo_AirTronics_1_1"
 			(polyline
 				(pts
 					(xy 2.413 1.778) (xy 1.905 1.778)
@@ -3117,8 +4109,6 @@
 					(type none)
 				)
 			)
-		)
-		(symbol "Motor_Servo_AirTronics_1_1"
 			(pin passive line
 				(at -7.62 0 0)
 				(length 2.54)
@@ -3155,7 +4145,93 @@
 					)
 				)
 			)
+			(pin input line
+				(at -7.62 2.54 0)
+				(length 2.54)
+				(name "PWM"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "Motor_Servo_AirTronics_1_2"
+			(rectangle
+				(start -5.08 4.445)
+				(end 7.62 -4.445)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(circle
+				(center 3.175 0)
+				(radius 3.175)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "M"
+				(at 3.175 0 0)
+				(effects
+					(font
+						(size 1.55 1.55)
+					)
+				)
+			)
 			(pin passive line
+				(at -7.62 0 0)
+				(length 2.54)
+				(name "+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -7.62 -2.54 0)
+				(length 2.54)
+				(name "-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
 				(at -7.62 2.54 0)
 				(length 2.54)
 				(name "PWM"
@@ -3179,7 +4255,7 @@
 	(symbol "Motor_Servo_Futaba_J"
 		(extends "Motor_Servo")
 		(property "Reference" "M"
-			(at -5.08 4.445 0)
+			(at 8.89 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3190,14 +4266,14 @@
 			)
 		)
 		(property "Value" "Motor_Servo_Futaba_J"
-			(at -5.08 -4.064 0)
+			(at 8.89 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left top)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -3211,7 +4287,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://forums.parallax.com/uploads/attachments/46831/74481.png"
+		(property "Datasheet" "https://futabausa.com/wp-content/uploads/2023/07/S148.pdf"
 			(at 0 -4.826 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3222,7 +4298,7 @@
 				)
 			)
 		)
-		(property "Description" "Servo Motor (Futuba J-connector)"
+		(property "Description" "RC servo motor, Futaba J, center positive"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3233,7 +4309,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Servo Motor"
+		(property "ki_keywords" "RC servo motor pulse width Futaba J"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3244,7 +4320,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "PinHeader*P2.54mm*"
+		(property "ki_fp_filters" "PinHeader_1x03_P2.54mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3260,7 +4336,7 @@
 	(symbol "Motor_Servo_Grapner_JR"
 		(extends "Motor_Servo")
 		(property "Reference" "M"
-			(at -5.08 4.445 0)
+			(at 8.89 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3271,14 +4347,14 @@
 			)
 		)
 		(property "Value" "Motor_Servo_Grapner_JR"
-			(at -5.08 -4.064 0)
+			(at 8.89 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left top)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -3292,7 +4368,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://forums.parallax.com/uploads/attachments/46831/74481.png"
+		(property "Datasheet" "https://www.pololu.com/blog/16/electrical-characteristics-of-servos-and-introduction-to-the-servo-control-interface"
 			(at 0 -4.826 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3303,7 +4379,7 @@
 				)
 			)
 		)
-		(property "Description" "Servo Motor (Graupner JR connector)"
+		(property "Description" "RC servo motor, Graupner JR, center positive"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3314,7 +4390,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Servo Motor"
+		(property "ki_keywords" "RC servo motor pulse width Graupner JR"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3325,7 +4401,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "PinHeader*P2.54mm*"
+		(property "ki_fp_filters" "PinHeader_1x03_P2.54mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3341,7 +4417,7 @@
 	(symbol "Motor_Servo_Hitec"
 		(extends "Motor_Servo")
 		(property "Reference" "M"
-			(at -5.08 4.445 0)
+			(at 8.89 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3352,14 +4428,14 @@
 			)
 		)
 		(property "Value" "Motor_Servo_Hitec"
-			(at -5.08 -4.064 0)
+			(at 8.89 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left top)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -3373,7 +4449,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://forums.parallax.com/uploads/attachments/46831/74481.png"
+		(property "Datasheet" "https://www.hiteccs.com/public/uploads/data_sheet/HCS_HS-311_Specsheetv2.2_102-1729889658.pdf"
 			(at 0 -4.826 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3384,7 +4460,7 @@
 				)
 			)
 		)
-		(property "Description" "Servo Motor (HiTec connector)"
+		(property "Description" "RC servo motor, Hitec, center positive"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3395,7 +4471,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Servo Motor"
+		(property "ki_keywords" "RC servo motor pulse width Hitec"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3406,7 +4482,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "PinHeader*P2.54mm*"
+		(property "ki_fp_filters" "PinHeader_1x03_P2.54mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3422,7 +4498,7 @@
 	(symbol "Motor_Servo_JR"
 		(extends "Motor_Servo")
 		(property "Reference" "M"
-			(at -5.08 4.445 0)
+			(at 8.89 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3433,14 +4509,14 @@
 			)
 		)
 		(property "Value" "Motor_Servo_JR"
-			(at -5.08 -4.064 0)
+			(at 8.89 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left top)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -3454,7 +4530,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://forums.parallax.com/uploads/attachments/46831/74481.png"
+		(property "Datasheet" "https://www.pololu.com/blog/16/electrical-characteristics-of-servos-and-introduction-to-the-servo-control-interface"
 			(at 0 -4.826 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3465,7 +4541,7 @@
 				)
 			)
 		)
-		(property "Description" "Servo Motor (JR connector)"
+		(property "Description" "RC servo motor, JR, center positive"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3476,7 +4552,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Servo Motor"
+		(property "ki_keywords" "RC servo motor pulse width JR"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3487,7 +4563,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "PinHeader*P2.54mm*"
+		(property "ki_fp_filters" "PinHeader_1x03_P2.54mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3503,7 +4579,7 @@
 	(symbol "Motor_Servo_Robbe"
 		(extends "Motor_Servo")
 		(property "Reference" "M"
-			(at -5.08 4.445 0)
+			(at 8.89 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3514,14 +4590,14 @@
 			)
 		)
 		(property "Value" "Motor_Servo_Robbe"
-			(at -5.08 -4.064 0)
+			(at 8.89 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left top)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -3535,7 +4611,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://forums.parallax.com/uploads/attachments/46831/74481.png"
+		(property "Datasheet" "https://www.robbe.com/en/RC-ELECTRONICS/CABLES-CONNECTORS/Connectors-for-Servos-Receivers/Robbe-Modellsport-SERVO-CONNECTORS-FUTABA-MALE-10PCS-GOLDPLUG/46030"
 			(at 0 -4.826 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3546,7 +4622,7 @@
 				)
 			)
 		)
-		(property "Description" "Servo Motor (Robbe connector)"
+		(property "Description" "RC servo motor, Robbe with Futaba connector, center positive"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3557,7 +4633,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Servo Motor"
+		(property "ki_keywords" "RC servo motor pulse width Robbe with Futaba connector"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3568,7 +4644,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "PinHeader*P2.54mm*"
+		(property "ki_fp_filters" "PinHeader_1x03_P2.54mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3582,6 +4658,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "Stepper_Motor_bipolar"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0)
 			(hide yes)
@@ -3592,7 +4669,7 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "M"
-			(at 3.81 2.54 0)
+			(at 5.08 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3603,14 +4680,14 @@
 			)
 		)
 		(property "Value" "Stepper_Motor_bipolar"
-			(at 3.81 1.27 0)
+			(at 5.08 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left top)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -3624,7 +4701,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.infineon.com/dgdl/Application-Note-TLE8110EE_driving_UniPolarStepperMotor_V1.1.pdf?fileId=db3a30431be39b97011be5d0aa0a00b0"
+		(property "Datasheet" "https://www.pololu.com/docs/0J88/all"
 			(at 0.254 -0.254 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3635,7 +4712,7 @@
 				)
 			)
 		)
-		(property "Description" "4-wire bipolar stepper motor"
+		(property "Description" "4-wire bipolar stepper motor, two independent windings"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3657,7 +4734,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "PinHeader*P2.54mm*Vertical* TerminalBlock* Motor*"
+		(property "ki_fp_filters" "PinHeader_1x04_P2.54mm* TerminalBlock*_1x04_P*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3668,7 +4745,7 @@
 				)
 			)
 		)
-		(symbol "Stepper_Motor_bipolar_0_0"
+		(symbol "Stepper_Motor_bipolar_1_1"
 			(polyline
 				(pts
 					(xy -1.27 -1.778) (xy -1.27 2.032) (xy 0 -0.508) (xy 1.27 2.032) (xy 1.27 -1.778)
@@ -3681,8 +4758,6 @@
 					(type none)
 				)
 			)
-		)
-		(symbol "Stepper_Motor_bipolar_0_1"
 			(polyline
 				(pts
 					(xy -5.08 2.54) (xy -4.445 2.54)
@@ -3838,12 +4913,10 @@
 					(type none)
 				)
 			)
-		)
-		(symbol "Stepper_Motor_bipolar_1_1"
 			(pin passive line
 				(at -2.54 7.62 270)
 				(length 2.54)
-				(name ""
+				(name "A1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -3861,7 +4934,7 @@
 			(pin passive line
 				(at 2.54 7.62 270)
 				(length 2.54)
-				(name "-"
+				(name "A2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -3879,7 +4952,7 @@
 			(pin passive line
 				(at -7.62 2.54 0)
 				(length 2.54)
-				(name ""
+				(name "B1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -3897,7 +4970,259 @@
 			(pin passive line
 				(at -7.62 -2.54 0)
 				(length 2.54)
-				(name ""
+				(name "B2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "Stepper_Motor_bipolar_1_2"
+			(polyline
+				(pts
+					(xy -5.08 2.54) (xy -4.445 2.54)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.08 -2.54) (xy -4.445 -2.54)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -4.445 2.54)
+				(mid -3.8127 1.905)
+				(end -4.445 1.27)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -4.445 1.27)
+				(mid -3.8127 0.635)
+				(end -4.445 0)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -4.445 0)
+				(mid -3.8127 -0.635)
+				(end -4.445 -1.27)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -4.445 -1.27)
+				(mid -3.8127 -1.905)
+				(end -4.445 -2.54)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 5.08) (xy -2.54 4.445)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -1.27 4.445)
+				(mid -1.905 3.8127)
+				(end -2.54 4.445)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 0 4.445)
+				(mid -0.635 3.8127)
+				(end -1.27 4.445)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 0 0)
+				(radius 3.2512)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 1.27 4.445)
+				(mid 0.635 3.8127)
+				(end 0 4.445)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 2.54 4.445)
+				(mid 1.905 3.8127)
+				(end 1.27 4.445)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 5.08) (xy 2.54 4.445)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "M"
+				(at 0 0.35 0)
+				(effects
+					(font
+						(size 1.45 1.45)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.95 -2.16)
+					(xy -0.95 -1.62)
+					(xy 0.95 -1.62)
+					(xy 0.95 -1.08)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at -2.54 7.62 270)
+				(length 2.54)
+				(name "A1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 7.62 270)
+				(length 2.54)
+				(name "A2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -7.62 2.54 0)
+				(length 2.54)
+				(name "B1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -7.62 -2.54 0)
+				(length 2.54)
+				(name "B2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -3916,6 +5241,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "Stepper_Motor_unipolar_5pin"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0)
 			(hide yes)
@@ -3926,7 +5252,7 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "M"
-			(at 3.81 2.54 0)
+			(at 5.08 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3937,14 +5263,14 @@
 			)
 		)
 		(property "Value" "Stepper_Motor_unipolar_5pin"
-			(at 3.81 1.27 0)
+			(at 5.08 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left top)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -3958,7 +5284,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.infineon.com/dgdl/Application-Note-TLE8110EE_driving_UniPolarStepperMotor_V1.1.pdf?fileId=db3a30431be39b97011be5d0aa0a00b0"
+		(property "Datasheet" "https://www.pololu.com/docs/0J88/all"
 			(at 0.254 -0.254 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3969,7 +5295,7 @@
 				)
 			)
 		)
-		(property "Description" "5-wire unipolar stepper motor"
+		(property "Description" "5-wire unipolar stepper motor, shared center tap on pin 1"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3991,7 +5317,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "PinHeader*P2.54mm* TerminalBlock*"
+		(property "ki_fp_filters" "PinHeader_1x05_P2.54mm* TerminalBlock*_1x05_P*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4002,7 +5328,7 @@
 				)
 			)
 		)
-		(symbol "Stepper_Motor_unipolar_5pin_0_0"
+		(symbol "Stepper_Motor_unipolar_5pin_1_1"
 			(polyline
 				(pts
 					(xy -1.27 -1.778) (xy -1.27 2.032) (xy 0 -0.508) (xy 1.27 2.032) (xy 1.27 -1.778)
@@ -4015,8 +5341,6 @@
 					(type none)
 				)
 			)
-		)
-		(symbol "Stepper_Motor_unipolar_5pin_0_1"
 			(circle
 				(center -5.08 5.08)
 				(radius 0.0001)
@@ -4218,12 +5542,10 @@
 					(type none)
 				)
 			)
-		)
-		(symbol "Stepper_Motor_unipolar_5pin_1_1"
 			(pin passive line
 				(at -5.08 7.62 270)
 				(length 2.54)
-				(name ""
+				(name "COM"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -4241,7 +5563,7 @@
 			(pin passive line
 				(at -2.54 7.62 270)
 				(length 2.54)
-				(name ""
+				(name "A1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -4259,7 +5581,7 @@
 			(pin passive line
 				(at 2.54 7.62 270)
 				(length 2.54)
-				(name "-"
+				(name "A2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -4277,7 +5599,7 @@
 			(pin passive line
 				(at -7.62 2.54 0)
 				(length 2.54)
-				(name ""
+				(name "B1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -4295,7 +5617,312 @@
 			(pin passive line
 				(at -7.62 -2.54 0)
 				(length 2.54)
-				(name ""
+				(name "B2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "Stepper_Motor_unipolar_5pin_1_2"
+			(circle
+				(center -5.08 5.08)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.08 5.08) (xy -5.08 0) (xy -4.445 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.08 -2.54) (xy -4.445 -2.54)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -4.445 2.54)
+				(mid -3.8127 1.905)
+				(end -4.445 1.27)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -4.445 1.27)
+				(mid -3.8127 0.635)
+				(end -4.445 0)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -4.445 0)
+				(mid -3.8127 -0.635)
+				(end -4.445 -1.27)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -4.445 -1.27)
+				(mid -3.8127 -1.905)
+				(end -4.445 -2.54)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 4.445) (xy -2.54 5.08)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -1.27 4.445)
+				(mid -1.905 3.8127)
+				(end -2.54 4.445)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 0 4.445)
+				(mid -0.635 3.8127)
+				(end -1.27 4.445)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 4.445) (xy 0 5.08) (xy -5.08 5.08)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 0 0)
+				(radius 3.2512)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 1.27 4.445)
+				(mid 0.635 3.8127)
+				(end 0 4.445)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 2.54 4.445)
+				(mid 1.905 3.8127)
+				(end 1.27 4.445)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 4.445) (xy 2.54 5.08)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -5.715 2.54)
+				(mid -5.08 3.175)
+				(end -4.445 2.54)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "M"
+				(at 0 0.35 0)
+				(effects
+					(font
+						(size 1.45 1.45)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.95 -2.16)
+					(xy -0.95 -1.62)
+					(xy 0.95 -1.62)
+					(xy 0.95 -1.08)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at -5.08 7.62 270)
+				(length 2.54)
+				(name "COM"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -2.54 7.62 270)
+				(length 2.54)
+				(name "A1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 7.62 270)
+				(length 2.54)
+				(name "A2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -7.62 2.54 0)
+				(length 1.905)
+				(name "B1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -7.62 -2.54 0)
+				(length 2.54)
+				(name "B2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -4314,6 +5941,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "Stepper_Motor_unipolar_6pin"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0)
 			(hide yes)
@@ -4324,7 +5952,7 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "M"
-			(at 3.81 2.54 0)
+			(at 5.08 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4335,14 +5963,14 @@
 			)
 		)
 		(property "Value" "Stepper_Motor_unipolar_6pin"
-			(at 3.81 1.27 0)
+			(at 5.08 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left top)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -4356,7 +5984,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.infineon.com/dgdl/Application-Note-TLE8110EE_driving_UniPolarStepperMotor_V1.1.pdf?fileId=db3a30431be39b97011be5d0aa0a00b0"
+		(property "Datasheet" "https://www.pololu.com/docs/0J88/all"
 			(at 0.254 -0.254 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4367,7 +5995,7 @@
 				)
 			)
 		)
-		(property "Description" "6-wire unipolar stepper motor"
+		(property "Description" "6-wire stepper motor, separate center taps on pins 2 and 5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4378,7 +6006,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "unipolar stepper motor"
+		(property "ki_keywords" "bipolar unipolar stepper motor"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4389,7 +6017,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "PinHeader*P2.54mm* TerminalBlock*"
+		(property "ki_fp_filters" "PinHeader_1x06_P2.54mm* TerminalBlock*_1x06_P*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4400,7 +6028,7 @@
 				)
 			)
 		)
-		(symbol "Stepper_Motor_unipolar_6pin_0_0"
+		(symbol "Stepper_Motor_unipolar_6pin_1_1"
 			(polyline
 				(pts
 					(xy -1.27 -1.778) (xy -1.27 2.032) (xy 0 -0.508) (xy 1.27 2.032) (xy 1.27 -1.778)
@@ -4413,8 +6041,6 @@
 					(type none)
 				)
 			)
-		)
-		(symbol "Stepper_Motor_unipolar_6pin_0_1"
 			(polyline
 				(pts
 					(xy -5.08 2.54) (xy -4.445 2.54)
@@ -4594,12 +6220,10 @@
 					(type none)
 				)
 			)
-		)
-		(symbol "Stepper_Motor_unipolar_6pin_1_1"
 			(pin passive line
 				(at -2.54 7.62 270)
 				(length 2.54)
-				(name ""
+				(name "A1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -4617,7 +6241,7 @@
 			(pin passive line
 				(at 0 7.62 270)
 				(length 2.54)
-				(name ""
+				(name "CT_A"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -4635,7 +6259,7 @@
 			(pin passive line
 				(at 2.54 7.62 270)
 				(length 2.54)
-				(name "-"
+				(name "A2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -4653,7 +6277,7 @@
 			(pin passive line
 				(at -7.62 2.54 0)
 				(length 2.54)
-				(name ""
+				(name "B1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -4671,7 +6295,7 @@
 			(pin passive line
 				(at -7.62 0 0)
 				(length 2.54)
-				(name ""
+				(name "CT_B"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -4689,7 +6313,319 @@
 			(pin passive line
 				(at -7.62 -2.54 0)
 				(length 2.54)
-				(name ""
+				(name "B2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "Stepper_Motor_unipolar_6pin_1_2"
+			(polyline
+				(pts
+					(xy -5.08 2.54) (xy -4.445 2.54)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.08 -2.54) (xy -4.445 -2.54)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -4.445 2.54)
+				(mid -3.8127 1.905)
+				(end -4.445 1.27)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -4.445 1.27)
+				(mid -3.8127 0.635)
+				(end -4.445 0)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -4.445 0)
+				(mid -3.8127 -0.635)
+				(end -4.445 -1.27)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -4.445 -1.27)
+				(mid -3.8127 -1.905)
+				(end -4.445 -2.54)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -4.445 0) (xy -5.08 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 4.445) (xy -2.54 5.08)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -1.27 4.445)
+				(mid -1.905 3.8127)
+				(end -2.54 4.445)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 0 4.445)
+				(mid -0.635 3.8127)
+				(end -1.27 4.445)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 4.445) (xy 0 5.08)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 0 0)
+				(radius 3.2512)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 1.27 4.445)
+				(mid 0.635 3.8127)
+				(end 0 4.445)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 2.54 4.445)
+				(mid 1.905 3.8127)
+				(end 1.27 4.445)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 4.445) (xy 2.54 5.08)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "M"
+				(at 0 0.35 0)
+				(effects
+					(font
+						(size 1.45 1.45)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.95 -2.16)
+					(xy -0.95 -1.62)
+					(xy 0.95 -1.62)
+					(xy 0.95 -1.08)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at -2.54 7.62 270)
+				(length 2.54)
+				(name "A1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 7.62 270)
+				(length 2.54)
+				(name "CT_A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 7.62 270)
+				(length 2.54)
+				(name "A2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -7.62 2.54 0)
+				(length 2.54)
+				(name "B1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -7.62 0 0)
+				(length 2.54)
+				(name "CT_B"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -7.62 -2.54 0)
+				(length 2.54)
+				(name "B2"
 					(effects
 						(font
 							(size 1.27 1.27)

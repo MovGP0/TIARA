@@ -1836,6 +1836,22 @@ DB7 busy flag and an external clock option on OSC1. Units 2–3 drive
 the commons, units 4–11 drive segments and unit 12 connects to an
 extension driver. The FP-80B footprint applies to the FS package.
 
+### Fans, motors and servos
+
+Check polarity before changing connectors. Two-wire fans use pin 1
+for positive supply. Three- and four-wire PC fans use pin 1 for ground
+and pin 2 for supply. Choose FG_OC on pin 3 for an open-collector
+tachometer. Pin 4 accepts PWM control.
+
+The legacy Airtronics / Sanwa S symbol has ground in the center.
+The newer Z connector has positive supply in the center. Check the
+plug orientation and numbering before connecting a servo. The historical
+Grapner library identifier still resolves to the Graupner JR symbol.
+
+Stepper A1/A2 and B1/B2 identify winding ends. The five-wire common
+is pin 1. Its IEC drawing bridges pin 4 over the common lead. The
+six-wire motor brings the two taps out separately on pins 2 and 5.
+
 ### Altera programmable logic
 
 EP310 now has a separate pin map. Its clock input and the EP320 clock

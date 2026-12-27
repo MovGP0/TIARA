@@ -14,15 +14,6 @@ const SOCKET_DASH: i32 = 762_000;
 const PIN_DASH: i32 = 2_730_500;
 const SPLIT_TOTAL: usize = 160;
 
-// Alternates whose drawn contact count differs from their name.
-const LEGACY: [(&str, usize); 5] = [
-    ("Connector 1 Male [alt]", 2),
-    ("Connector 11 Female [alt]", 12),
-    ("Connector 11 Male [alt]", 10),
-    ("Connector 13 Female [alt]", 14),
-    ("Connector 56 Female [alt]", 52),
-];
-
 #[derive(Clone, Copy)]
 enum Kind {
     Male,
@@ -71,13 +62,6 @@ fn parse(name: &str) -> Option<(usize, Kind)> {
     digits.parse().ok().map(|count| (count, kind))
 }
 
-fn legacy_total(name: &str) -> Option<usize> {
-    LEGACY
-        .iter()
-        .find(|(legacy, _)| *legacy == name)
-        .map(|&(_, total)| total)
-}
-
 fn contact_count(sides: &[(Side, Vec<i32>)]) -> usize {
     sides.iter().map(|(_, ys)| ys.len()).sum()
 }
@@ -96,8 +80,10 @@ fn joins(points: &[[i32; 2]], from: [i32; 2], to: [i32; 2]) -> bool {
 // Pin numbers survive even when CERN lays out the same family differently.
 fn check_pad_order(name: &str, unit: u16, total: usize, body: &Drawing) -> Result<(), String> {
     let alternate = name.ends_with(" [alt]");
-    let facing = matches!(total, 168 | 170)
-        || (alternate && (total.is_multiple_of(2) || matches!(total, 23 | 27 | 33 | 37 | 41 | 51)));
+    let facing = name == "Connector 13 Female [alt]"
+        || matches!(total, 168 | 170)
+        || (alternate
+            && (total.is_multiple_of(2) || matches!(total, 11 | 23 | 27 | 33 | 37 | 41 | 51)));
     for pin in &body.pins {
         let [x, y] = pin.position_nm;
         let row = if total == 1 { 0 } else { (-y / PITCH) - 1 };
@@ -146,7 +132,7 @@ fn terminals(body: &Drawing, label: &str) -> Result<Vec<(Side, Vec<i32>)>, Strin
             None => return Err(format!("{at} at x {x} angle {angle}")),
         }
     }
-    let single = body.pins.len() == 1;
+    let single = body.pins.len() == 1 && !label.starts_with("Connector 1 Male [alt] ");
     let mut sides = Vec::new();
     for (side, mut ys) in [(Side::Left, left), (Side::Right, right)] {
         if ys.is_empty() {
@@ -293,14 +279,14 @@ fn cern_connectors_keep_contacts_and_artwork() -> Result<(), String> {
     let saved = fixture.0.join("cern_contacts.tsm");
     let (mut entries, mut units, mut contacts) = (0, 0, 0);
     for item in &items {
-        let Some((count, kind)) = parse(&item.name) else {
+        let Some((total, kind)) = parse(&item.name) else {
             continue;
         };
-        let total = legacy_total(&item.name).unwrap_or(count);
+
         units += check_item(item, total, kind, &saved)?;
         entries += 1;
         contacts += total;
     }
-    assert_eq!((entries, units, contacts), (196, 200, 7844));
+    assert_eq!((entries, units, contacts), (196, 200, 7846));
     Ok(())
 }

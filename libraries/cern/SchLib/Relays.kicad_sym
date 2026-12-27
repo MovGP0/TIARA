@@ -1003,7 +1003,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://cdn.findernet.com/app/uploads/S34EN.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -1012,7 +1012,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Blue Socket for FINDER 34.81 Relays, 93.11 Serie - Used with Relay"
+		(property "Description" "Finder 93.11 socket overlay for 34.81, A1 and A2 plus spare terminal 12, use with relay"
 			(at 0 0 0)
 			(effects
 				(font
@@ -1045,7 +1045,7 @@
 					(color 255 255 255 0.5)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 0)
 				(length 3.81)
 				(name "A1"
@@ -1063,7 +1063,25 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin no_connect line
+				(at 0 5.08 0)
+				(length 3.81)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
 				(at 10.16 0 180)
 				(length 3.81)
 				(name "A2"
@@ -1118,7 +1136,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://cdn.findernet.com/app/uploads/S34EN.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -1127,7 +1145,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Blue Socket for FINDER 34.81 Relays, 93.11 Serie - Used without Relay"
+		(property "Description" "Finder 93.11 PCB socket, all five terminals, pad 13 corresponds to socket marking 11 for 34.81"
 			(at 0 0 0)
 			(effects
 				(font
@@ -1149,7 +1167,7 @@
 					(type background)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "A1"
@@ -1167,10 +1185,10 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at -5.08 -10.16 0)
 				(length 5.08)
-				(name "13"
+				(name "11"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -1185,7 +1203,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 20.32 -2.54 180)
 				(length 5.08)
 				(name "A2"
@@ -1203,7 +1221,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 20.32 -10.16 180)
 				(length 5.08)
 				(name "14"
@@ -1221,7 +1239,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 20.32 -12.7 180)
 				(length 5.08)
 				(name "12"
@@ -1278,7 +1296,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://cdn.findernet.com/app/uploads/S55EN.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -1287,7 +1305,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Blue Socket for FINDER 55.32 Relays, 94.12 Serie - Used with Relay"
+		(property "Description" "Finder 94.12 socket overlay for 55.32, coil terminals only, use with relay"
 			(at 0 0 0)
 			(effects
 				(font
@@ -1320,7 +1338,7 @@
 					(color 255 255 255 0.5)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 0)
 				(length 3.81)
 				(name "A1"
@@ -1338,7 +1356,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 10.16 0 180)
 				(length 3.81)
 				(name "A2"
@@ -1393,7 +1411,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://cdn.findernet.com/app/uploads/S55EN.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -1402,7 +1420,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Blue Socket for FINDER 55.32 Relays, 94.12 Serie - Used without Relay"
+		(property "Description" "Finder 94.12 PCB socket for 55.32, all eight terminals"
 			(at 0 0 0)
 			(effects
 				(font
@@ -1424,7 +1442,7 @@
 					(type background)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "A1"
@@ -1442,7 +1460,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at -5.08 -10.16 0)
 				(length 5.08)
 				(name "11"
@@ -1460,7 +1478,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at -5.08 -17.78 0)
 				(length 5.08)
 				(name "41"
@@ -1478,7 +1496,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 20.32 -2.54 180)
 				(length 5.08)
 				(name "A2"
@@ -1496,7 +1514,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 20.32 -7.62 180)
 				(length 5.08)
 				(name "12"
@@ -1514,7 +1532,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 20.32 -10.16 180)
 				(length 5.08)
 				(name "14"
@@ -1532,7 +1550,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 20.32 -15.24 180)
 				(length 5.08)
 				(name "42"
@@ -1550,7 +1568,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 20.32 -17.78 180)
 				(length 5.08)
 				(name "44"
@@ -1607,7 +1625,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://cdn.findernet.com/app/uploads/S55EN.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -1616,7 +1634,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Blue Socket for FINDER 55.33 Relays, 94.13 Series - Used with Relay"
+		(property "Description" "Finder 94.13SMA socket overlay for 55.33, coil terminals only, use with relay"
 			(at 0 0 0)
 			(effects
 				(font
@@ -1649,7 +1667,7 @@
 					(color 255 255 255 0.5)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 0)
 				(length 3.81)
 				(name "A1"
@@ -1667,7 +1685,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 10.16 0 180)
 				(length 3.81)
 				(name "A2"
@@ -1724,7 +1742,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://cdn.findernet.com/app/uploads/S55EN.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -1733,7 +1751,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Blue Socket for FINDER 55.34 Relays, 94.14 Serie - Used with Relay"
+		(property "Description" "Finder 94.14SMA socket overlay for 55.34, coil terminals only, use with relay"
 			(at 0 0 0)
 			(effects
 				(font
@@ -1766,7 +1784,7 @@
 					(color 255 255 255 0.5)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 0)
 				(length 3.81)
 				(name "A1"
@@ -1784,7 +1802,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 10.16 0 180)
 				(length 3.81)
 				(name "A2"
@@ -1839,7 +1857,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://cdn.findernet.com/app/uploads/S55EN.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -1848,7 +1866,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Blue Socket for FINDER 55.34 Relays, 94.14 Serie - Used without Relay"
+		(property "Description" "Finder 94.14SMA PCB socket for 55.34, all fourteen terminals"
 			(at 0 0 0)
 			(effects
 				(font
@@ -1870,7 +1888,7 @@
 					(type background)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "A1"
@@ -1888,7 +1906,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at -5.08 -10.16 0)
 				(length 5.08)
 				(name "11"
@@ -1906,7 +1924,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at -5.08 -17.78 0)
 				(length 5.08)
 				(name "21"
@@ -1924,7 +1942,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at -5.08 -25.4 0)
 				(length 5.08)
 				(name "31"
@@ -1942,7 +1960,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at -5.08 -33.02 0)
 				(length 5.08)
 				(name "41"
@@ -1960,7 +1978,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 20.32 -2.54 180)
 				(length 5.08)
 				(name "A2"
@@ -1978,7 +1996,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 20.32 -7.62 180)
 				(length 5.08)
 				(name "12"
@@ -1996,7 +2014,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 20.32 -10.16 180)
 				(length 5.08)
 				(name "14"
@@ -2014,7 +2032,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 20.32 -15.24 180)
 				(length 5.08)
 				(name "22"
@@ -2032,7 +2050,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 20.32 -17.78 180)
 				(length 5.08)
 				(name "24"
@@ -2050,7 +2068,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 20.32 -22.86 180)
 				(length 5.08)
 				(name "32"
@@ -2068,7 +2086,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 20.32 -25.4 180)
 				(length 5.08)
 				(name "34"
@@ -2086,7 +2104,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 20.32 -30.48 180)
 				(length 5.08)
 				(name "42"
@@ -2104,7 +2122,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 20.32 -33.02 180)
 				(length 5.08)
 				(name "44"
@@ -2161,7 +2179,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://cdn.findernet.com/app/uploads/S46EN.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -2170,7 +2188,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Relay Socket (No Pin), FINDER_97.12 Series (Do Not Use Alone, Use Only With Relay FINDER_46.52)"
+		(property "Description" "Finder 97.12 socket overlay for 46.52, coil terminals only, use with relay"
 			(at 0 0 0)
 			(effects
 				(font
@@ -2203,7 +2221,7 @@
 					(color 255 255 255 0.5)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 0)
 				(length 3.81)
 				(name "A1"
@@ -2221,7 +2239,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 10.16 0 180)
 				(length 3.81)
 				(name "A2"
@@ -13662,6 +13680,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "REL_FINDER_34.81"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -13696,7 +13715,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://cdn.findernet.com/app/uploads/S34EN.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -13705,7 +13724,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "6A/24V Output, SPST (1 Form A), Ultra-Slim Solid State PCB Relays, 34 Series"
+		(property "Description" "Finder 34.81.7.005.9024 solid-state relay, 5 V DC control A1+ and A2-, 24 V DC 6 A output 13+ and 14-"
 			(at 0 0 0)
 			(effects
 				(font
@@ -13714,44 +13733,47 @@
 				(hide yes)
 			)
 		)
-		(symbol "REL_FINDER_34.81_1_0"
+		(symbol "REL_FINDER_34.81_1_1"
 			(polyline
 				(pts
-					(xy 6.35 2.54) (xy 3.81 2.54) (xy 3.81 -2.54) (xy 6.35 -2.54) (xy 6.35 2.54)
+					(xy 3.8100 0.0000) (xy 3.8100 1.9000) (xy 6.3500 1.9000) (xy 6.3500 -1.9000) (xy 3.8100 -1.9000) (xy 3.8100 0.0000)
 				)
 				(stroke
-					(width 0)
+					(width 0.254)
 					(type solid)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(polyline
-				(pts
-					(xy 6.35 1.27) (xy 3.81 -1.27)
+			(text "IN"
+				(at 5.08 0 0)
+				(effects
+					(font
+						(size 0.93 0.93)
+					)
 				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
+			)
+			(text "-"
+				(at 7.25 -1.1 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
 				)
 			)
 			(text "+"
-				(at 2.286 0.254 0)
+				(at 2.91 -1.1 0)
 				(effects
 					(font
-						(size 1.524 1.524)
+						(size 0.96 0.96)
 					)
-					(justify left bottom)
 				)
 			)
 			(pin passive line
 				(at 0 0 0)
 				(length 3.81)
-				(name "A1"
+				(name "IN+"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -13769,7 +13791,7 @@
 			(pin passive line
 				(at 10.16 0 180)
 				(length 3.81)
-				(name "A2"
+				(name "IN-"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -13785,54 +13807,113 @@
 				)
 			)
 		)
-		(symbol "REL_FINDER_34.81_2_0"
-			(circle
-				(center 5.08 0)
-				(radius 0.635)
-				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
+		(symbol "REL_FINDER_34.81_1_2"
 			(polyline
 				(pts
-					(xy 9.906 2.286) (xy 5.588 0.254)
+					(xy 3.8100 0.0000) (xy 3.8100 1.9000) (xy 6.3500 1.9000) (xy 6.3500 -1.9000) (xy 3.8100 -1.9000) (xy 3.8100 0.0000)
 				)
 				(stroke
-					(width 0)
+					(width 0.254)
 					(type solid)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(circle
-				(center 10.16 0)
-				(radius 0.635)
-				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
+			(text "-"
+				(at 7.25 -1.1 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
 				)
 			)
 			(text "+"
-				(at 3.556 0.254 0)
+				(at 2.91 -1.1 0)
 				(effects
 					(font
-						(size 1.524 1.524)
+						(size 0.96 0.96)
 					)
-					(justify left bottom)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
+				(at 0 0 0)
+				(length 3.81)
+				(name "IN+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "A1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 0 180)
+				(length 3.81)
+				(name "IN-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "A2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_FINDER_34.81_2_1"
+			(polyline
+				(pts
+					(xy 4.4450 0.0000) (xy 4.4450 1.9000) (xy 10.7950 1.9000) (xy 10.7950 -1.9000) (xy 4.4450 -1.9000) (xy 4.4450 0.0000)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "SSR"
+				(at 7.62 0 0)
+				(effects
+					(font
+						(size 1.25 1.25)
+					)
+				)
+			)
+			(text "-"
+				(at 11.695 -1.1 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(text "+"
+				(at 3.5450000000000004 -1.1 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
-				(name "13"
+				(name "OUT+"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -13847,10 +13928,100 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 0 180)
 				(length 4.445)
-				(name "14"
+				(name "OUT-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_FINDER_34.81_2_2"
+			(polyline
+				(pts
+					(xy 4.4450 0.0000) (xy 5.0800 0.0000) (xy 5.0800 0.8900) (xy 6.6040 0.0000) (xy 5.0800 -0.8900) (xy 5.0800 0.0000) (xy 6.6040 0.0000) (xy 9.9060 1.9000)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.6040 -0.8900) (xy 6.6040 0.8900)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.9060 0.0000) (xy 10.7950 0.0000)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "-"
+				(at 11.695 -1.1 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(text "+"
+				(at 3.5450000000000004 -1.1 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
+				(name "OUT+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 0 180)
+				(length 4.445)
+				(name "OUT-"
 					(effects
 						(font
 							(size 1.27 1.27)

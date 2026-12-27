@@ -38985,13 +38985,14 @@
 		(embedded_fonts no)
 	)
 	(symbol "LT6230xS6"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at 0 6.35 0)
+			(at 16 5 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -39002,7 +39003,7 @@
 			)
 		)
 		(property "Value" "LT6230xS6"
-			(at 0 3.81 0)
+			(at 16 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -39034,7 +39035,7 @@
 				)
 			)
 		)
-		(property "Description" "215 MHz, Rail-to-Rail Output, Amplifier, TSOT-23-6"
+		(property "Description" "215 MHz rail-to-rail output amplifier with active-low enable, TSOT-23-6"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -39080,7 +39081,7 @@
 					(type background)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 7.62 0 180)
 				(length 2.54)
 				(name ""
@@ -39122,7 +39123,7 @@
 				(name "+"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.762 0.762)
 						)
 					)
 				)
@@ -39140,7 +39141,7 @@
 				(name "-"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.762 0.762)
 						)
 					)
 				)
@@ -39158,7 +39159,7 @@
 				(name "~{ENABLE}"
 					(effects
 						(font
-							(size 0.635 0.635)
+							(size 0.508 0.508)
 						)
 					)
 				)
@@ -39173,6 +39174,202 @@
 			(pin power_in line
 				(at -2.54 7.62 270)
 				(length 3.81)
+				(name "V+"
+					(effects
+						(font
+							(size 0.635 0.635)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "LT6230xS6_1_2"
+			(rectangle
+				(start -5.08 5.08)
+				(end 5.08 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.35 2.775)
+					(xy -0.135 2.1)
+					(xy -1.35 1.425)
+					(xy -1.35 2.775)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.3625 2.1)
+					(xy 2.3533 2.1874)
+					(xy 2.3257 2.2688)
+					(xy 2.2803 2.3386)
+					(xy 2.2178 2.3923)
+					(xy 2.1393 2.426)
+					(xy 2.0462 2.4375)
+					(xy 1.94 2.426)
+					(xy 1.8225 2.3923)
+					(xy 1.6958 2.3386)
+					(xy 1.562 2.2688)
+					(xy 1.4235 2.1874)
+					(xy 1.2825 2.1)
+					(xy 1.1415 2.0126)
+					(xy 1.003 1.9313)
+					(xy 0.8692 1.8614)
+					(xy 0.7425 1.8077)
+					(xy 0.625 1.774)
+					(xy 0.5188 1.7625)
+					(xy 0.4257 1.774)
+					(xy 0.3472 1.8077)
+					(xy 0.2847 1.8614)
+					(xy 0.2393 1.9312)
+					(xy 0.2117 2.0126)
+					(xy 0.2025 2.1)
+					(xy 0.2117 2.1874)
+					(xy 0.2393 2.2688)
+					(xy 0.2847 2.3386)
+					(xy 0.3472 2.3923)
+					(xy 0.4257 2.426)
+					(xy 0.5188 2.4375)
+					(xy 0.625 2.426)
+					(xy 0.7425 2.3923)
+					(xy 0.8692 2.3386)
+					(xy 1.003 2.2687)
+					(xy 1.1415 2.1874)
+					(xy 1.2825 2.1)
+					(xy 1.4235 2.0126)
+					(xy 1.562 1.9313)
+					(xy 1.6958 1.8614)
+					(xy 1.8225 1.8077)
+					(xy 1.94 1.774)
+					(xy 2.0462 1.7625)
+					(xy 2.1393 1.774)
+					(xy 2.2178 1.8077)
+					(xy 2.2803 1.8614)
+					(xy 2.3257 1.9312)
+					(xy 2.3533 2.0126)
+					(xy 2.3625 2.1)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin tri_state line
+				(at 7.62 0 180)
+				(length 2.54)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -2.54 -7.62 90)
+				(length 2.54)
+				(name "V-"
+					(effects
+						(font
+							(size 0.635 0.635)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 2.54 0)
+				(length 2.54)
+				(name "+"
+					(effects
+						(font
+							(size 0.762 0.762)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 -2.54 0)
+				(length 2.54)
+				(name "-"
+					(effects
+						(font
+							(size 0.762 0.762)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 0 -7.62 90)
+				(length 2.54)
+				(name "~{ENABLE}"
+					(effects
+						(font
+							(size 0.635 0.635)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -2.54 7.62 270)
+				(length 2.54)
 				(name "V+"
 					(effects
 						(font
@@ -40690,6 +40887,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "LTC1152"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0.127)
 		)
@@ -40699,7 +40897,7 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at 5.08 7.62 0)
+			(at 16 5 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -40709,7 +40907,7 @@
 			)
 		)
 		(property "Value" "LTC1152"
-			(at 5.08 5.08 0)
+			(at 16 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -40740,7 +40938,7 @@
 				)
 			)
 		)
-		(property "Description" "Rail-to-Rail Input, Rail-to-Rail Output, Zero-Drift Op Amp, DIP-8, SOIC-8"
+		(property "Description" "Zero-drift rail-to-rail amplifier with active-low shutdown and charge pump, DIP-8 or SOIC-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -40791,7 +40989,7 @@
 			(pin input line
 				(at 0 7.62 270)
 				(length 5.08)
-				(name "SHDN"
+				(name "~{SHDN}"
 					(effects
 						(font
 							(size 0.508 0.508)
@@ -40860,7 +41058,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin passive line
 				(at 0 -7.62 90)
 				(length 5.08)
 				(name "COMP"
@@ -40878,7 +41076,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 7.62 0 180)
 				(length 2.54)
 				(name ""
@@ -40933,9 +41131,242 @@
 				)
 			)
 		)
+		(symbol "LTC1152_1_2"
+			(rectangle
+				(start -5.08 5.08)
+				(end 5.08 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.35 0.675)
+					(xy -0.135 0)
+					(xy -1.35 -0.675)
+					(xy -1.35 0.675)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.3625 0)
+					(xy 2.3533 0.0874)
+					(xy 2.3257 0.1687)
+					(xy 2.2803 0.2386)
+					(xy 2.2178 0.2923)
+					(xy 2.1393 0.326)
+					(xy 2.0462 0.3375)
+					(xy 1.94 0.326)
+					(xy 1.8225 0.2923)
+					(xy 1.6958 0.2386)
+					(xy 1.562 0.1687)
+					(xy 1.4235 0.0874)
+					(xy 1.2825 0)
+					(xy 1.1415 -0.0874)
+					(xy 1.003 -0.1687)
+					(xy 0.8692 -0.2386)
+					(xy 0.7425 -0.2923)
+					(xy 0.625 -0.326)
+					(xy 0.5188 -0.3375)
+					(xy 0.4257 -0.326)
+					(xy 0.3472 -0.2923)
+					(xy 0.2847 -0.2386)
+					(xy 0.2393 -0.1688)
+					(xy 0.2117 -0.0874)
+					(xy 0.2025 -0)
+					(xy 0.2117 0.0874)
+					(xy 0.2393 0.1688)
+					(xy 0.2847 0.2386)
+					(xy 0.3472 0.2923)
+					(xy 0.4257 0.326)
+					(xy 0.5188 0.3375)
+					(xy 0.625 0.326)
+					(xy 0.7425 0.2923)
+					(xy 0.8692 0.2386)
+					(xy 1.003 0.1687)
+					(xy 1.1415 0.0874)
+					(xy 1.2825 0)
+					(xy 1.4235 -0.0874)
+					(xy 1.562 -0.1687)
+					(xy 1.6958 -0.2386)
+					(xy 1.8225 -0.2923)
+					(xy 1.94 -0.326)
+					(xy 2.0462 -0.3375)
+					(xy 2.1393 -0.326)
+					(xy 2.2178 -0.2923)
+					(xy 2.2803 -0.2386)
+					(xy 2.3257 -0.1688)
+					(xy 2.3533 -0.0874)
+					(xy 2.3625 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin input line
+				(at 0 7.62 270)
+				(length 2.54)
+				(name "~{SHDN}"
+					(effects
+						(font
+							(size 0.635 0.635)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 -2.54 0)
+				(length 2.54)
+				(name "-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 2.54 0)
+				(length 2.54)
+				(name "+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -2.54 -7.62 90)
+				(length 2.54)
+				(name "V-"
+					(effects
+						(font
+							(size 0.635 0.635)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -7.62 90)
+				(length 2.54)
+				(name "COMP"
+					(effects
+						(font
+							(size 0.635 0.635)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 7.62 0 180)
+				(length 2.54)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -2.54 7.62 270)
+				(length 2.54)
+				(name "V+"
+					(effects
+						(font
+							(size 0.635 0.635)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 2.54 -7.62 90)
+				(length 2.54)
+				(name "CP"
+					(effects
+						(font
+							(size 0.635 0.635)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "LTC6081xDD"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0.127)
 		)
@@ -40945,7 +41376,7 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at 2.54 5.08 0)
+			(at 16 5 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -40955,7 +41386,7 @@
 			)
 		)
 		(property "Value" "LTC6081xDD"
-			(at 6.35 -5.08 0)
+			(at 16 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -40964,7 +41395,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Package_DFN_QFN:DFN-10-1EP_3x3mm_P0.5mm_EP1.55x2.48mm"
+		(property "Footprint" "Package_DFN_QFN:DFN-10-1EP_3x3mm_P0.5mm_EP1.65x2.38mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -40986,7 +41417,7 @@
 				)
 			)
 		)
-		(property "Description" "Precision Dual CMOS Rail-to-Rail Input/Output Amplifiers, DFN-10"
+		(property "Description" "Dual rail-to-rail CMOS amplifier with independent active-low shutdown, exposed pad to V-, DFN-10"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -41018,7 +41449,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DFN*3x3mm*P0.5mm*"
+		(property "ki_fp_filters" "*DFN*1EP*3x3mm*P0.5mm*EP1.65x2.38mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -41042,7 +41473,7 @@
 					(type background)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 7.62 0 180)
 				(length 2.54)
 				(name ""
@@ -41099,7 +41530,7 @@
 			(pin input line
 				(at 0 -7.62 90)
 				(length 5.08)
-				(name "~{SHDN_A}"
+				(name "~{SD_A}"
 					(effects
 						(font
 							(size 0.508 0.508)
@@ -41131,7 +41562,7 @@
 			(pin input line
 				(at 0 -7.62 90)
 				(length 5.08)
-				(name "~{SHDN_B}"
+				(name "~{SD_B}"
 					(effects
 						(font
 							(size 0.508 0.508)
@@ -41182,7 +41613,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 7.62 0 180)
 				(length 2.54)
 				(name ""
@@ -41202,6 +41633,17 @@
 			)
 		)
 		(symbol "LTC6081xDD_3_1"
+			(rectangle
+				(start -5.08 3.81)
+				(end 0 -3.81)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
 			(pin power_in line
 				(at -2.54 -7.62 90)
 				(length 3.81)
@@ -41246,6 +41688,394 @@
 					(effects
 						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "LTC6081xDD_1_2"
+			(rectangle
+				(start -5.08 5.08)
+				(end 5.08 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.35 2.775)
+					(xy -0.135 2.1)
+					(xy -1.35 1.425)
+					(xy -1.35 2.775)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.3625 2.1)
+					(xy 2.3533 2.1874)
+					(xy 2.3257 2.2688)
+					(xy 2.2803 2.3386)
+					(xy 2.2178 2.3923)
+					(xy 2.1393 2.426)
+					(xy 2.0462 2.4375)
+					(xy 1.94 2.426)
+					(xy 1.8225 2.3923)
+					(xy 1.6958 2.3386)
+					(xy 1.562 2.2688)
+					(xy 1.4235 2.1874)
+					(xy 1.2825 2.1)
+					(xy 1.1415 2.0126)
+					(xy 1.003 1.9313)
+					(xy 0.8692 1.8614)
+					(xy 0.7425 1.8077)
+					(xy 0.625 1.774)
+					(xy 0.5188 1.7625)
+					(xy 0.4257 1.774)
+					(xy 0.3472 1.8077)
+					(xy 0.2847 1.8614)
+					(xy 0.2393 1.9312)
+					(xy 0.2117 2.0126)
+					(xy 0.2025 2.1)
+					(xy 0.2117 2.1874)
+					(xy 0.2393 2.2688)
+					(xy 0.2847 2.3386)
+					(xy 0.3472 2.3923)
+					(xy 0.4257 2.426)
+					(xy 0.5188 2.4375)
+					(xy 0.625 2.426)
+					(xy 0.7425 2.3923)
+					(xy 0.8692 2.3386)
+					(xy 1.003 2.2687)
+					(xy 1.1415 2.1874)
+					(xy 1.2825 2.1)
+					(xy 1.4235 2.0126)
+					(xy 1.562 1.9313)
+					(xy 1.6958 1.8614)
+					(xy 1.8225 1.8077)
+					(xy 1.94 1.774)
+					(xy 2.0462 1.7625)
+					(xy 2.1393 1.774)
+					(xy 2.2178 1.8077)
+					(xy 2.2803 1.8614)
+					(xy 2.3257 1.9312)
+					(xy 2.3533 2.0126)
+					(xy 2.3625 2.1)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin tri_state line
+				(at 7.62 0 180)
+				(length 2.54)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 -2.54 0)
+				(length 2.54)
+				(name "-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 2.54 0)
+				(length 2.54)
+				(name "+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 0 -7.62 90)
+				(length 2.54)
+				(name "~{SD_A}"
+					(effects
+						(font
+							(size 0.635 0.635)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "LTC6081xDD_2_2"
+			(rectangle
+				(start -5.08 5.08)
+				(end 5.08 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.35 2.775)
+					(xy -0.135 2.1)
+					(xy -1.35 1.425)
+					(xy -1.35 2.775)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.3625 2.1)
+					(xy 2.3533 2.1874)
+					(xy 2.3257 2.2688)
+					(xy 2.2803 2.3386)
+					(xy 2.2178 2.3923)
+					(xy 2.1393 2.426)
+					(xy 2.0462 2.4375)
+					(xy 1.94 2.426)
+					(xy 1.8225 2.3923)
+					(xy 1.6958 2.3386)
+					(xy 1.562 2.2688)
+					(xy 1.4235 2.1874)
+					(xy 1.2825 2.1)
+					(xy 1.1415 2.0126)
+					(xy 1.003 1.9313)
+					(xy 0.8692 1.8614)
+					(xy 0.7425 1.8077)
+					(xy 0.625 1.774)
+					(xy 0.5188 1.7625)
+					(xy 0.4257 1.774)
+					(xy 0.3472 1.8077)
+					(xy 0.2847 1.8614)
+					(xy 0.2393 1.9312)
+					(xy 0.2117 2.0126)
+					(xy 0.2025 2.1)
+					(xy 0.2117 2.1874)
+					(xy 0.2393 2.2688)
+					(xy 0.2847 2.3386)
+					(xy 0.3472 2.3923)
+					(xy 0.4257 2.426)
+					(xy 0.5188 2.4375)
+					(xy 0.625 2.426)
+					(xy 0.7425 2.3923)
+					(xy 0.8692 2.3386)
+					(xy 1.003 2.2687)
+					(xy 1.1415 2.1874)
+					(xy 1.2825 2.1)
+					(xy 1.4235 2.0126)
+					(xy 1.562 1.9313)
+					(xy 1.6958 1.8614)
+					(xy 1.8225 1.8077)
+					(xy 1.94 1.774)
+					(xy 2.0462 1.7625)
+					(xy 2.1393 1.774)
+					(xy 2.2178 1.8077)
+					(xy 2.2803 1.8614)
+					(xy 2.3257 1.9312)
+					(xy 2.3533 2.0126)
+					(xy 2.3625 2.1)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin input line
+				(at 0 -7.62 90)
+				(length 2.54)
+				(name "~{SD_B}"
+					(effects
+						(font
+							(size 0.635 0.635)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 2.54 0)
+				(length 2.54)
+				(name "+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 -2.54 0)
+				(length 2.54)
+				(name "-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 7.62 0 180)
+				(length 2.54)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "LTC6081xDD_3_2"
+			(rectangle
+				(start -5.08 3.81)
+				(end 0 -3.81)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(pin power_in line
+				(at -2.54 -7.62 90)
+				(length 3.81)
+				(name "V-"
+					(effects
+						(font
+							(size 0.889 0.889)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -2.54 7.62 270)
+				(length 3.81)
+				(name "V+"
+					(effects
+						(font
+							(size 0.889 0.889)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -2.54 -7.62 90)
+				(length 3.81)
+				(hide yes)
+				(name "V-"
+					(effects
+						(font
+							(size 0.889 0.889)
 						)
 					)
 				)
@@ -44089,13 +44919,14 @@
 		(embedded_fonts no)
 	)
 	(symbol "LTC6228xS8"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at 0 8.89 0)
+			(at 16 5 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -44106,7 +44937,7 @@
 			)
 		)
 		(property "Value" "LTC6228xS8"
-			(at 0 6.35 0)
+			(at 16 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -44138,7 +44969,18 @@
 				)
 			)
 		)
-		(property "Description" "Low Distortion Rail-to-Rail Output Op Amp with Shutdown, SO-8"
+		(property "TIARA_Bonds" "6,1"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Rail-to-rail output amplifier with feedback tap and active-low shutdown, SO-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -44198,13 +45040,13 @@
 			)
 		)
 		(symbol "LTC6228xS8_1_1"
-			(pin output line
+			(pin bidirectional line
 				(at 7.62 2.54 180)
 				(length 2.54)
 				(name "FB"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.508 0.508)
 						)
 					)
 				)
@@ -44222,7 +45064,7 @@
 				(name "-"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.762 0.762)
 						)
 					)
 				)
@@ -44240,7 +45082,7 @@
 				(name "+"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.762 0.762)
 						)
 					)
 				)
@@ -44289,7 +45131,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 7.62 0 180)
 				(length 2.54)
 				(name ""
@@ -44331,6 +45173,239 @@
 				(name "~{SHDN}"
 					(effects
 						(font
+							(size 0.508 0.508)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "LTC6228xS8_1_2"
+			(rectangle
+				(start -5.08 5.08)
+				(end 5.08 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.35 2.775)
+					(xy -0.135 2.1)
+					(xy -1.35 1.425)
+					(xy -1.35 2.775)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.3625 2.1)
+					(xy 2.3533 2.1874)
+					(xy 2.3257 2.2688)
+					(xy 2.2803 2.3386)
+					(xy 2.2178 2.3923)
+					(xy 2.1393 2.426)
+					(xy 2.0462 2.4375)
+					(xy 1.94 2.426)
+					(xy 1.8225 2.3923)
+					(xy 1.6958 2.3386)
+					(xy 1.562 2.2688)
+					(xy 1.4235 2.1874)
+					(xy 1.2825 2.1)
+					(xy 1.1415 2.0126)
+					(xy 1.003 1.9313)
+					(xy 0.8692 1.8614)
+					(xy 0.7425 1.8077)
+					(xy 0.625 1.774)
+					(xy 0.5188 1.7625)
+					(xy 0.4257 1.774)
+					(xy 0.3472 1.8077)
+					(xy 0.2847 1.8614)
+					(xy 0.2393 1.9312)
+					(xy 0.2117 2.0126)
+					(xy 0.2025 2.1)
+					(xy 0.2117 2.1874)
+					(xy 0.2393 2.2688)
+					(xy 0.2847 2.3386)
+					(xy 0.3472 2.3923)
+					(xy 0.4257 2.426)
+					(xy 0.5188 2.4375)
+					(xy 0.625 2.426)
+					(xy 0.7425 2.3923)
+					(xy 0.8692 2.3386)
+					(xy 1.003 2.2687)
+					(xy 1.1415 2.1874)
+					(xy 1.2825 2.1)
+					(xy 1.4235 2.0126)
+					(xy 1.562 1.9313)
+					(xy 1.6958 1.8614)
+					(xy 1.8225 1.8077)
+					(xy 1.94 1.774)
+					(xy 2.0462 1.7625)
+					(xy 2.1393 1.774)
+					(xy 2.2178 1.8077)
+					(xy 2.2803 1.8614)
+					(xy 2.3257 1.9312)
+					(xy 2.3533 2.0126)
+					(xy 2.3625 2.1)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin bidirectional line
+				(at 7.62 2.54 180)
+				(length 2.54)
+				(name "FB"
+					(effects
+						(font
+							(size 0.508 0.508)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 -2.54 0)
+				(length 2.54)
+				(name "-"
+					(effects
+						(font
+							(size 0.762 0.762)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 2.54 0)
+				(length 2.54)
+				(name "+"
+					(effects
+						(font
+							(size 0.762 0.762)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -2.54 -7.62 90)
+				(length 2.54)
+				(name "V-"
+					(effects
+						(font
+							(size 0.635 0.635)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -2.54 -7.62 90)
+				(length 2.54)
+				(hide yes)
+				(name "V-"
+					(effects
+						(font
+							(size 0.635 0.635)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 7.62 0 180)
+				(length 2.54)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -2.54 7.62 270)
+				(length 2.54)
+				(name "V+"
+					(effects
+						(font
+							(size 0.635 0.635)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 0 -7.62 90)
+				(length 2.54)
+				(name "~{SHDN}"
+					(effects
+						(font
 							(size 0.635 0.635)
 						)
 					)
@@ -44347,13 +45422,14 @@
 		(embedded_fonts no)
 	)
 	(symbol "LTC6229xDD"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at 0 6.35 0)
+			(at 16 5 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -44364,7 +45440,7 @@
 			)
 		)
 		(property "Value" "LTC6229xDD"
-			(at 0 3.81 0)
+			(at 16 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -44396,7 +45472,7 @@
 				)
 			)
 		)
-		(property "Description" "Low Distortion Rail-to-Rail Output Op Amps with Shutdown, DFN-10"
+		(property "Description" "Dual rail-to-rail output amplifier with active-low shutdown and bias cancellation control, DFN-10"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -44442,7 +45518,7 @@
 					(type background)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 7.62 0 180)
 				(length 2.54)
 				(name ""
@@ -44499,10 +45575,10 @@
 			(pin input line
 				(at 0 -5.08 90)
 				(length 2.54)
-				(name "~{SHDN}"
+				(name "~{SD_A}"
 					(effects
 						(font
-							(size 1.016 1.016)
+							(size 0.508 0.508)
 						)
 					)
 				)
@@ -44531,10 +45607,10 @@
 			(pin input line
 				(at 0 -5.08 90)
 				(length 2.54)
-				(name "~{SHDN}"
+				(name "~{SD_B}"
 					(effects
 						(font
-							(size 1.016 1.016)
+							(size 0.508 0.508)
 						)
 					)
 				)
@@ -44582,7 +45658,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 7.62 0 180)
 				(length 2.54)
 				(name ""
@@ -44602,6 +45678,17 @@
 			)
 		)
 		(symbol "LTC6229xDD_3_1"
+			(rectangle
+				(start -5.08 3.81)
+				(end 0 -3.81)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
 			(pin power_in line
 				(at -2.54 -7.62 90)
 				(length 3.81)
@@ -44646,6 +45733,394 @@
 					(effects
 						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "LTC6229xDD_1_2"
+			(rectangle
+				(start -5.08 5.08)
+				(end 5.08 -3.81)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.35 2.775)
+					(xy -0.135 2.1)
+					(xy -1.35 1.425)
+					(xy -1.35 2.775)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.3625 2.1)
+					(xy 2.3533 2.1874)
+					(xy 2.3257 2.2688)
+					(xy 2.2803 2.3386)
+					(xy 2.2178 2.3923)
+					(xy 2.1393 2.426)
+					(xy 2.0462 2.4375)
+					(xy 1.94 2.426)
+					(xy 1.8225 2.3923)
+					(xy 1.6958 2.3386)
+					(xy 1.562 2.2688)
+					(xy 1.4235 2.1874)
+					(xy 1.2825 2.1)
+					(xy 1.1415 2.0126)
+					(xy 1.003 1.9313)
+					(xy 0.8692 1.8614)
+					(xy 0.7425 1.8077)
+					(xy 0.625 1.774)
+					(xy 0.5188 1.7625)
+					(xy 0.4257 1.774)
+					(xy 0.3472 1.8077)
+					(xy 0.2847 1.8614)
+					(xy 0.2393 1.9312)
+					(xy 0.2117 2.0126)
+					(xy 0.2025 2.1)
+					(xy 0.2117 2.1874)
+					(xy 0.2393 2.2688)
+					(xy 0.2847 2.3386)
+					(xy 0.3472 2.3923)
+					(xy 0.4257 2.426)
+					(xy 0.5188 2.4375)
+					(xy 0.625 2.426)
+					(xy 0.7425 2.3923)
+					(xy 0.8692 2.3386)
+					(xy 1.003 2.2687)
+					(xy 1.1415 2.1874)
+					(xy 1.2825 2.1)
+					(xy 1.4235 2.0126)
+					(xy 1.562 1.9313)
+					(xy 1.6958 1.8614)
+					(xy 1.8225 1.8077)
+					(xy 1.94 1.774)
+					(xy 2.0462 1.7625)
+					(xy 2.1393 1.774)
+					(xy 2.2178 1.8077)
+					(xy 2.2803 1.8614)
+					(xy 2.3257 1.9312)
+					(xy 2.3533 2.0126)
+					(xy 2.3625 2.1)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin tri_state line
+				(at 7.62 0 180)
+				(length 2.54)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 -2.54 0)
+				(length 2.54)
+				(name "-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 2.54 0)
+				(length 2.54)
+				(name "+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 0 -5.08 90)
+				(length 1.27)
+				(name "~{SD_A}"
+					(effects
+						(font
+							(size 0.635 0.635)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "LTC6229xDD_2_2"
+			(rectangle
+				(start -5.08 5.08)
+				(end 5.08 -3.81)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.35 2.775)
+					(xy -0.135 2.1)
+					(xy -1.35 1.425)
+					(xy -1.35 2.775)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.3625 2.1)
+					(xy 2.3533 2.1874)
+					(xy 2.3257 2.2688)
+					(xy 2.2803 2.3386)
+					(xy 2.2178 2.3923)
+					(xy 2.1393 2.426)
+					(xy 2.0462 2.4375)
+					(xy 1.94 2.426)
+					(xy 1.8225 2.3923)
+					(xy 1.6958 2.3386)
+					(xy 1.562 2.2688)
+					(xy 1.4235 2.1874)
+					(xy 1.2825 2.1)
+					(xy 1.1415 2.0126)
+					(xy 1.003 1.9313)
+					(xy 0.8692 1.8614)
+					(xy 0.7425 1.8077)
+					(xy 0.625 1.774)
+					(xy 0.5188 1.7625)
+					(xy 0.4257 1.774)
+					(xy 0.3472 1.8077)
+					(xy 0.2847 1.8614)
+					(xy 0.2393 1.9312)
+					(xy 0.2117 2.0126)
+					(xy 0.2025 2.1)
+					(xy 0.2117 2.1874)
+					(xy 0.2393 2.2688)
+					(xy 0.2847 2.3386)
+					(xy 0.3472 2.3923)
+					(xy 0.4257 2.426)
+					(xy 0.5188 2.4375)
+					(xy 0.625 2.426)
+					(xy 0.7425 2.3923)
+					(xy 0.8692 2.3386)
+					(xy 1.003 2.2687)
+					(xy 1.1415 2.1874)
+					(xy 1.2825 2.1)
+					(xy 1.4235 2.0126)
+					(xy 1.562 1.9313)
+					(xy 1.6958 1.8614)
+					(xy 1.8225 1.8077)
+					(xy 1.94 1.774)
+					(xy 2.0462 1.7625)
+					(xy 2.1393 1.774)
+					(xy 2.2178 1.8077)
+					(xy 2.2803 1.8614)
+					(xy 2.3257 1.9312)
+					(xy 2.3533 2.0126)
+					(xy 2.3625 2.1)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin input line
+				(at 0 -5.08 90)
+				(length 1.27)
+				(name "~{SD_B}"
+					(effects
+						(font
+							(size 0.635 0.635)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 2.54 0)
+				(length 2.54)
+				(name "+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 -2.54 0)
+				(length 2.54)
+				(name "-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 7.62 0 180)
+				(length 2.54)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "LTC6229xDD_3_2"
+			(rectangle
+				(start -5.08 3.81)
+				(end 0 -3.81)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(pin power_in line
+				(at -2.54 -7.62 90)
+				(length 3.81)
+				(name "V-"
+					(effects
+						(font
+							(size 0.889 0.889)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -2.54 7.62 270)
+				(length 3.81)
+				(name "V+"
+					(effects
+						(font
+							(size 0.889 0.889)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -2.54 -7.62 90)
+				(length 3.81)
+				(hide yes)
+				(name "V-"
+					(effects
+						(font
+							(size 0.889 0.889)
 						)
 					)
 				)
@@ -46088,7 +47563,7 @@
 	(symbol "LTC6269xDD"
 		(extends "LTC6229xDD")
 		(property "Reference" "U"
-			(at 0 6.35 0)
+			(at 16 5 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -46099,7 +47574,7 @@
 			)
 		)
 		(property "Value" "LTC6269xDD"
-			(at 0 3.81 0)
+			(at 16 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -46131,7 +47606,7 @@
 				)
 			)
 		)
-		(property "Description" "Dual 500MHz Ultra-Low Bias  Current FET Input Op Amps with Shutdown, DFN-10"
+		(property "Description" "Dual 500 MHz FET-input amplifier with independent active-low shutdown, DFN-10"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -46248,6 +47723,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "LTC6362xDD"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0.127)
 		)
@@ -46257,7 +47733,7 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at 2.54 5.08 0)
+			(at 16 5 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -46268,7 +47744,7 @@
 			)
 		)
 		(property "Value" "LTC6362xDD"
-			(at 2.54 -5.08 0)
+			(at 16 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -46300,7 +47776,7 @@
 				)
 			)
 		)
-		(property "Description" "Precision, Low Power, Rail-to-Rail Input/Output, Differential Op Amp/SAR ADC Driver, DFN-8"
+		(property "Description" "Differential ADC driver with adjustable output common mode and active-low shutdown, DFN-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -46336,7 +47812,7 @@
 		(symbol "LTC6362xDD_0_1"
 			(polyline
 				(pts
-					(xy -5.08 6.35) (xy -5.08 -6.35) (xy 7.62 0) (xy -5.08 6.35)
+					(xy -5.08 5.08) (xy -5.08 -5.08) (xy 5.08 -3.81) (xy 5.08 3.81) (xy -5.08 5.08)
 				)
 				(stroke
 					(width 0.254)
@@ -46372,7 +47848,7 @@
 				(name "VOCM"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.762 0.762)
 						)
 					)
 				)
@@ -46386,7 +47862,7 @@
 			)
 			(pin power_in line
 				(at -2.54 7.62 270)
-				(length 2.54)
+				(length 2.8575)
 				(name "V+"
 					(effects
 						(font
@@ -46404,11 +47880,11 @@
 			)
 			(pin output line
 				(at 7.62 -2.54 180)
-				(length 5.08)
-				(name "+"
+				(length 2.54)
+				(name "OUT+"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.762 0.762)
 						)
 					)
 				)
@@ -46422,11 +47898,11 @@
 			)
 			(pin output line
 				(at 7.62 2.54 180)
-				(length 5.08)
-				(name "-"
+				(length 2.54)
+				(name "OUT-"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.762 0.762)
 						)
 					)
 				)
@@ -46440,7 +47916,7 @@
 			)
 			(pin power_in line
 				(at -2.54 -7.62 90)
-				(length 2.54)
+				(length 2.8575)
 				(name "V-"
 					(effects
 						(font
@@ -46458,11 +47934,262 @@
 			)
 			(pin input line
 				(at 0 -7.62 90)
-				(length 3.81)
+				(length 3.175)
 				(name "~{SHDN}"
 					(effects
 						(font
 							(size 0.508 0.508)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 2.54 0)
+				(length 2.54)
+				(name "+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -2.54 -7.62 90)
+				(length 2.8575)
+				(hide yes)
+				(name "V-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "LTC6362xDD_1_2"
+			(rectangle
+				(start -5.08 5.08)
+				(end 5.08 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.2 0.675)
+					(xy 1.415 0)
+					(xy 0.2 -0.675)
+					(xy 0.2 0.675)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.9125 0)
+					(xy 3.9033 0.0874)
+					(xy 3.8757 0.1687)
+					(xy 3.8303 0.2386)
+					(xy 3.7678 0.2923)
+					(xy 3.6893 0.326)
+					(xy 3.5962 0.3375)
+					(xy 3.49 0.326)
+					(xy 3.3725 0.2923)
+					(xy 3.2458 0.2386)
+					(xy 3.112 0.1687)
+					(xy 2.9735 0.0874)
+					(xy 2.8325 0)
+					(xy 2.6915 -0.0874)
+					(xy 2.553 -0.1687)
+					(xy 2.4192 -0.2386)
+					(xy 2.2925 -0.2923)
+					(xy 2.175 -0.326)
+					(xy 2.0688 -0.3375)
+					(xy 1.9757 -0.326)
+					(xy 1.8972 -0.2923)
+					(xy 1.8347 -0.2386)
+					(xy 1.7893 -0.1688)
+					(xy 1.7617 -0.0874)
+					(xy 1.7525 -0)
+					(xy 1.7617 0.0874)
+					(xy 1.7893 0.1688)
+					(xy 1.8347 0.2386)
+					(xy 1.8972 0.2923)
+					(xy 1.9757 0.326)
+					(xy 2.0688 0.3375)
+					(xy 2.175 0.326)
+					(xy 2.2925 0.2923)
+					(xy 2.4192 0.2386)
+					(xy 2.553 0.1687)
+					(xy 2.6915 0.0874)
+					(xy 2.8325 0)
+					(xy 2.9735 -0.0874)
+					(xy 3.112 -0.1687)
+					(xy 3.2458 -0.2386)
+					(xy 3.3725 -0.2923)
+					(xy 3.49 -0.326)
+					(xy 3.5962 -0.3375)
+					(xy 3.6893 -0.326)
+					(xy 3.7678 -0.2923)
+					(xy 3.8303 -0.2386)
+					(xy 3.8757 -0.1688)
+					(xy 3.9033 -0.0874)
+					(xy 3.9125 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin input line
+				(at -7.62 -2.54 0)
+				(length 2.54)
+				(name "-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 0 0)
+				(length 2.54)
+				(name "VOCM"
+					(effects
+						(font
+							(size 0.762 0.762)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -2.54 7.62 270)
+				(length 2.54)
+				(name "V+"
+					(effects
+						(font
+							(size 0.889 0.889)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 7.62 -2.54 180)
+				(length 2.54)
+				(name "OUT+"
+					(effects
+						(font
+							(size 0.762 0.762)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 7.62 2.54 180)
+				(length 2.54)
+				(name "OUT-"
+					(effects
+						(font
+							(size 0.762 0.762)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -2.54 -7.62 90)
+				(length 2.54)
+				(name "V-"
+					(effects
+						(font
+							(size 0.889 0.889)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 0 -7.62 90)
+				(length 2.54)
+				(name "~{SHDN}"
+					(effects
+						(font
+							(size 0.635 0.635)
 						)
 					)
 				)
@@ -46499,7 +48226,7 @@
 				(name "V-"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.889 0.889)
 						)
 					)
 				)
@@ -46515,6 +48242,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "LTC6362xMS8"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0.127)
 		)
@@ -46524,7 +48252,7 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at 2.54 5.08 0)
+			(at 16 5 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -46535,7 +48263,7 @@
 			)
 		)
 		(property "Value" "LTC6362xMS8"
-			(at 2.54 -5.08 0)
+			(at 16 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -46567,7 +48295,7 @@
 				)
 			)
 		)
-		(property "Description" "Precision, Low Power, Rail-to-Rail Input/Output, Differential Op Amp/SAR ADC Driver, DFN-8"
+		(property "Description" "Differential ADC driver with adjustable output common mode and active-low shutdown, MSOP-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -46603,7 +48331,7 @@
 		(symbol "LTC6362xMS8_0_1"
 			(polyline
 				(pts
-					(xy -5.08 6.35) (xy -5.08 -6.35) (xy 7.62 0) (xy -5.08 6.35)
+					(xy -5.08 5.08) (xy -5.08 -5.08) (xy 5.08 -3.81) (xy 5.08 3.81) (xy -5.08 5.08)
 				)
 				(stroke
 					(width 0.254)
@@ -46639,7 +48367,7 @@
 				(name "VOCM"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.762 0.762)
 						)
 					)
 				)
@@ -46653,7 +48381,7 @@
 			)
 			(pin power_in line
 				(at -2.54 7.62 270)
-				(length 2.54)
+				(length 2.8575)
 				(name "V+"
 					(effects
 						(font
@@ -46671,11 +48399,11 @@
 			)
 			(pin output line
 				(at 7.62 -2.54 180)
-				(length 5.08)
-				(name "+"
+				(length 2.54)
+				(name "OUT+"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.762 0.762)
 						)
 					)
 				)
@@ -46689,11 +48417,11 @@
 			)
 			(pin output line
 				(at 7.62 2.54 180)
-				(length 5.08)
-				(name "-"
+				(length 2.54)
+				(name "OUT-"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.762 0.762)
 						)
 					)
 				)
@@ -46707,7 +48435,7 @@
 			)
 			(pin power_in line
 				(at -2.54 -7.62 90)
-				(length 2.54)
+				(length 2.8575)
 				(name "V-"
 					(effects
 						(font
@@ -46725,11 +48453,243 @@
 			)
 			(pin input line
 				(at 0 -7.62 90)
-				(length 3.81)
+				(length 3.175)
 				(name "~{SHDN}"
 					(effects
 						(font
 							(size 0.508 0.508)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 2.54 0)
+				(length 2.54)
+				(name "+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "LTC6362xMS8_1_2"
+			(rectangle
+				(start -5.08 5.08)
+				(end 5.08 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.2 0.675)
+					(xy 1.415 0)
+					(xy 0.2 -0.675)
+					(xy 0.2 0.675)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.9125 0)
+					(xy 3.9033 0.0874)
+					(xy 3.8757 0.1687)
+					(xy 3.8303 0.2386)
+					(xy 3.7678 0.2923)
+					(xy 3.6893 0.326)
+					(xy 3.5962 0.3375)
+					(xy 3.49 0.326)
+					(xy 3.3725 0.2923)
+					(xy 3.2458 0.2386)
+					(xy 3.112 0.1687)
+					(xy 2.9735 0.0874)
+					(xy 2.8325 0)
+					(xy 2.6915 -0.0874)
+					(xy 2.553 -0.1687)
+					(xy 2.4192 -0.2386)
+					(xy 2.2925 -0.2923)
+					(xy 2.175 -0.326)
+					(xy 2.0688 -0.3375)
+					(xy 1.9757 -0.326)
+					(xy 1.8972 -0.2923)
+					(xy 1.8347 -0.2386)
+					(xy 1.7893 -0.1688)
+					(xy 1.7617 -0.0874)
+					(xy 1.7525 -0)
+					(xy 1.7617 0.0874)
+					(xy 1.7893 0.1688)
+					(xy 1.8347 0.2386)
+					(xy 1.8972 0.2923)
+					(xy 1.9757 0.326)
+					(xy 2.0688 0.3375)
+					(xy 2.175 0.326)
+					(xy 2.2925 0.2923)
+					(xy 2.4192 0.2386)
+					(xy 2.553 0.1687)
+					(xy 2.6915 0.0874)
+					(xy 2.8325 0)
+					(xy 2.9735 -0.0874)
+					(xy 3.112 -0.1687)
+					(xy 3.2458 -0.2386)
+					(xy 3.3725 -0.2923)
+					(xy 3.49 -0.326)
+					(xy 3.5962 -0.3375)
+					(xy 3.6893 -0.326)
+					(xy 3.7678 -0.2923)
+					(xy 3.8303 -0.2386)
+					(xy 3.8757 -0.1688)
+					(xy 3.9033 -0.0874)
+					(xy 3.9125 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin input line
+				(at -7.62 -2.54 0)
+				(length 2.54)
+				(name "-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 0 0)
+				(length 2.54)
+				(name "VOCM"
+					(effects
+						(font
+							(size 0.762 0.762)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -2.54 7.62 270)
+				(length 2.54)
+				(name "V+"
+					(effects
+						(font
+							(size 0.889 0.889)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 7.62 -2.54 180)
+				(length 2.54)
+				(name "OUT+"
+					(effects
+						(font
+							(size 0.762 0.762)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 7.62 2.54 180)
+				(length 2.54)
+				(name "OUT-"
+					(effects
+						(font
+							(size 0.762 0.762)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -2.54 -7.62 90)
+				(length 2.54)
+				(name "V-"
+					(effects
+						(font
+							(size 0.889 0.889)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 0 -7.62 90)
+				(length 2.54)
+				(name "~{SHDN}"
+					(effects
+						(font
+							(size 0.635 0.635)
 						)
 					)
 				)

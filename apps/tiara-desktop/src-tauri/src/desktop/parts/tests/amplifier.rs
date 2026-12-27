@@ -1,5 +1,6 @@
 mod analog_devices;
 mod kicad;
+mod linear_technology;
 mod packages;
 mod texas;
 

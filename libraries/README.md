@@ -105,6 +105,13 @@ TIARA added `4=<S>` to `Sim.Pins` for `NPN_Substrate` and `PNP_Substrate` in [Si
 
 ### Operational amplifiers
 
+#### LT and LTC amplifiers
+
+- **LT6230xS6** runs with [ENABLE low](https://www.analog.com/media/en/technical-documentation/data-sheets/623012fc.pdf#page=18). **LTC1152** shuts down with [pin 1 low](https://www.analog.com/media/en/technical-documentation/data-sheets/lt1152.pdf#page=7). Its compensation capacitor goes between 5 and 6. Pin 8 is the charge pump output.
+- **LTC6081xDD** uses the [DD-10 land pattern](https://www.analog.com/media/en/technical-documentation/data-sheets/60812fd.pdf#page=15) with a 1.65 × 2.38 mm exposed pad on V−. The previous default specified 1.55 × 2.48 mm. Review the land and paste geometry when updating existing boards.
+- **LTC6228xS8** connects FB on 1 to OUT on 6. Their shared output becomes high impedance in shutdown. The [LTC6228 and LTC6229 controls](https://www.analog.com/media/en/technical-documentation/data-sheets/LTC6228-6229.pdf#page=16) also select bias cancellation near V+. **LTC6269xDD** shares the dual pin map. Its [shutdown threshold](https://www.analog.com/media/en/technical-documentation/data-sheets/62689f.pdf#page=11) is referenced to V−.
+- **LTC6362** uses [OUT+ on 4 and OUT− on 5](https://www.analog.com/media/en/technical-documentation/data-sheets/6362fa.pdf#page=9). The MS8 variant is MSOP-8. Only the DFN variant has exposed pad 9 on V−.
+
 #### Optical amplifiers and logarithmic converters
 
 - **AD8015** uses pin 6 for OUT− and pin 7 for OUT+. Fit a [bypass capacitor](https://www.analog.com/media/en/technical-documentation/data-sheets/AD8015.pdf#page=3) on pin 4. The photodiode connects to pin 2.

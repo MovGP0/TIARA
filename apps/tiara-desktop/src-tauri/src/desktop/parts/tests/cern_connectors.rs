@@ -1,5 +1,10 @@
 // CERN connector symbols: contact count, numbering, placement and IEC artwork.
-use super::{Fixture, Item, cern::library, wiring::verify_wired_styles};
+use super::{
+    Asset, Fixture, Item,
+    cern::{find, library},
+    files,
+    wiring::verify_wired_styles,
+};
 use std::path::Path;
 use tiara_parts::drawing::{Drawing, Fill, Geometry};
 
@@ -396,5 +401,153 @@ fn cern_mech_connectors_keep_contacts_and_anchors() -> Result<(), String> {
         holes += MECH_PINS;
     }
     assert_eq!((entries, units, contacts, holes), (40, 82, 1267, 80));
+    Ok(())
+}
+
+const MEC_PINS: usize = 2;
+
+// Every MEC entry, its contact count and the symbol formerly assigned to its
+// footprint. A generic connector without anchors or a MECH-anchored one.
+const MEC_ENTRIES: [(&str, usize, &str); 9] = [
+    ("Connector 12 Female + 2 MEC", 12, "Connector 12 Female"),
+    (
+        "Connector 12 Female + 2 MEC [alt]",
+        12,
+        "Connector 12 Female [alt]",
+    ),
+    ("Connector 30 Female + 2 MEC", 30, "Connector 30 Female"),
+    (
+        "Connector 30 Female + 2 MEC [alt]",
+        30,
+        "Connector 30 Female [alt]",
+    ),
+    ("Connector 2 Male + 2 MEC", 2, "Connector 2 Male + 2 MECH"),
+    ("Connector 6 Male + 2 MEC", 6, "Connector 6 Male + 2 MECH"),
+    (
+        "Connector 6 Male + 2 MEC [alt]",
+        6,
+        "Connector 6 Male + 2 MECH [alt]",
+    ),
+    (
+        "Connector 10 Male + 2 MEC",
+        10,
+        "Connector 10 Male + 2 MECH",
+    ),
+    (
+        "Connector 10 Male + 2 MEC [alt]",
+        10,
+        "Connector 10 Male + 2 MECH [alt]",
+    ),
+];
+
+fn is_mec(name: &str) -> bool {
+    name.strip_suffix(" [alt]")
+        .unwrap_or(name)
+        .ends_with(" + 2 MEC")
+}
+
+fn parse_mec(name: &str) -> Option<(usize, Kind)> {
+    let core = name.strip_suffix(" [alt]").unwrap_or(name);
+    parse(core.strip_suffix(" + 2 MEC")?)
+}
+
+fn mec_footprint(fixture: &Fixture, total: usize) -> Result<tiara_parts::Footprint, String> {
+    use std::fmt::Write as _;
+    let mut body = String::from(r#"(footprint "Package" (layer "F.Cu")"#);
+    let numbers = (1..=total)
+        .map(|n| n.to_string())
+        .chain(["MEC1".into(), "MEC2".into()]);
+    for (x, number) in numbers.enumerate() {
+        write!(
+            body,
+            r#"(pad "{number}" smd rect (at {x} 0) (size 0.6 1.5) (layers "F.Cu"))"#
+        )
+        .map_err(|e| e.to_string())?;
+    }
+    body.push(')');
+    let path = format!("Sockets.pretty/MEC{total}.kicad_mod");
+    fixture.write(&path, &body)?;
+    let mut items = files::load(&fixture.0.join(&path), None)?;
+    let Some(Asset::Footprint(fp)) = items.pop().map(|item| item.asset) else {
+        return Err(path);
+    };
+    Ok(fp)
+}
+
+fn check_mec_package(
+    item: &Item,
+    previous: &Item,
+    fp: &tiara_parts::Footprint,
+) -> Result<(), String> {
+    let (Asset::Symbol(current), Asset::Symbol(former)) = (&item.asset, &previous.asset) else {
+        return Err(item.name.clone());
+    };
+    let check = current.check_pads(fp);
+    let mapping = check.mapping.ok_or_else(|| {
+        format!(
+            "{} missing {:?}, extra {:?}",
+            item.name, check.missing, check.extra
+        )
+    })?;
+    assert_eq!(mapping.len(), fp.pads.len());
+    for group in mapping {
+        let [index] = group.indices.as_slice() else {
+            return Err(format!("Expected one land for {}", group.number));
+        };
+        assert!(!group.reserved);
+        assert_eq!(fp.pads[*index].number, group.number);
+    }
+    for pin in &current.pins {
+        let unit = if matches!(pin.number.as_str(), "MEC1" | "MEC2") {
+            2
+        } else {
+            1
+        };
+        assert_eq!((pin.unit, pin.style), (unit, 0), "{}", pin.number);
+    }
+    let old = former.check_pads(fp);
+    assert!(old.mapping.is_none());
+    assert_eq!(old.extra, ["MEC1", "MEC2"]);
+    if parse_mech(&previous.name).is_some() {
+        assert_eq!(old.missing, ["MECH1", "MECH2"]);
+    } else {
+        assert!(old.missing.is_empty());
+    }
+    Ok(())
+}
+
+#[test]
+fn cern_mec_connectors_keep_signal_and_mechanical_units() -> Result<(), String> {
+    let items = library("Connectors")?;
+    let fixture = Fixture::new()?;
+    let saved = fixture.0.join("cern_mec.tsm");
+    let mut found: Vec<&str> = items
+        .iter()
+        .map(|item| item.name.as_str())
+        .filter(|name| is_mec(name))
+        .collect();
+    found.sort_unstable();
+    let mut expected: Vec<&str> = MEC_ENTRIES.iter().map(|&(name, _, _)| name).collect();
+    expected.sort_unstable();
+    assert_eq!(found, expected, "MEC entries");
+    let (mut units, mut contacts, mut holes) = (0, 0, 0);
+    for (name, total, former) in MEC_ENTRIES {
+        let item = find(&items, name)?;
+        let (parsed, kind) = parse_mec(name).ok_or_else(|| format!("Unparsed {name}"))?;
+        assert_eq!(parsed, total, "{name} contacts");
+        assert!(
+            parse(name).is_none() && parse_mech(name).is_none() && parse_mounted(name).is_none(),
+            "{name} counted by another family"
+        );
+        let signal = check_item(item, total, kind, &saved)?;
+        assert_eq!(signal, 1, "{name} signal units");
+        check_mounting(item, "MEC", 2, MEC_PINS, &saved)?;
+        let package = mec_footprint(&fixture, total)?;
+        check_mec_package(item, find(&items, former)?, &package)?;
+        units += signal + 1;
+        contacts += total;
+        holes += MEC_PINS;
+    }
+    assert_eq!((units, contacts, holes), (18, 118, 18));
     Ok(())
 }

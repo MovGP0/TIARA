@@ -183,7 +183,8 @@ export function visible(item: { unit: number; style: number }, unit: number, sty
 
 export function schematicPins(symbol: SymbolPart, unit: number, style: number)
 {
-  const pads = symbol.pins.filter(p => visible(p,unit,style) && !(p.hidden && p.electrical === "no_connect"));
+  const pads = symbol.pins.filter(p => visible(p,unit,style)
+    && !(p.hidden && (p.electrical === "no_connect" || (p.electrical === "free" && !p.functions?.length))));
   if (symbol.power && pads.length === 1) { return [{ ...pads[0], hidden:false }]; }
   return pads.filter(p => !p.hidden || p.electrical !== "power_in");
 }

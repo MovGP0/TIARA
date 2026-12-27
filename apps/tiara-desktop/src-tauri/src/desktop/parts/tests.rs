@@ -295,11 +295,13 @@ fn cern_buffer_keeps_supplies_and_no_connect_distinct_in_both_styles() -> Result
 }
 
 #[test]
-fn only_hidden_no_connect_pads_can_be_omitted() -> Result<(), String> {
+fn only_hidden_free_and_no_connect_pads_can_be_omitted() -> Result<(), String> {
     let f = Fixture::new()?;
     for (electrical, hidden) in [
         ("no_connect", true),
         ("no_connect", false),
+        ("free", true),
+        ("free", false),
         ("power_in", true),
         ("passive", true),
     ] {
@@ -319,7 +321,7 @@ fn only_hidden_no_connect_pads_can_be_omitted() -> Result<(), String> {
         let result = placement(&items[0], 1, 1);
         if !hidden {
             assert_eq!(result?.pins, ["1", "2"]);
-        } else if electrical == "no_connect" {
+        } else if matches!(electrical, "no_connect" | "free") {
             assert_eq!(result?.pins, ["1"]);
         } else {
             assert!(result.is_err());

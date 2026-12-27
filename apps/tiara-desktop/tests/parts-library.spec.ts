@@ -46,6 +46,7 @@ test("search, inspect model references and place one symbol unit from the librar
           {...pin,unit:4,name:"",electrical:"passive",number:"4",hidden:true},
           {...pin,unit:5}, {...pin,unit:5,number:"4",hidden:true,shape:"inverted"},
           {...pin,unit:6}, {...pin,unit:6,number:"4",hidden:true,electrical:"input"},
+          {...pin,unit:0,number:"9",name:"NIC",position_nm:[0,0],hidden:true,electrical:"free"},
           {...pin,unit:0,number:"3",name:"NC",hidden:true,electrical:"no_connect"},
           {...pin,unit:1,style:2,position_nm:[12000000,-40000000],number:"4",name:"V~{BAD",hidden:true,electrical:"input"},
         ] } },
@@ -77,6 +78,8 @@ test("search, inspect model references and place one symbol unit from the librar
   await expect(dialog.getByText("2=OUT")).toBeVisible();
   await expect(dialog.getByRole("button",{name:/Gate.*Logic/})).toHaveAttribute("aria-pressed","true");
   const preview = dialog.getByRole("img", {name:"Symbol preview"});
+  await expect(dialog.getByText(/NIC · free · line · hidden/)).toBeVisible();
+  await expect(preview.locator('[data-library-pin="9"]')).toHaveCount(0);
   await expect(dialog.getByText(/NC · no_connect · line · hidden/)).toBeVisible();
   await expect(preview.locator("title")).toHaveCount(1);
   await expect(dialog.getByText("Place on draft")).toBeEnabled();

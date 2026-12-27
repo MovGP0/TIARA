@@ -609,9 +609,13 @@ fn configured_placement(
         .pins
         .iter()
         .filter(|pin| selected(pin.unit, pin.style))
-        // Hidden package pads of type no_connect have no schematic endpoint.
-        // A pin merely named NC can still be an electrical terminal.
-        .filter(|pin| !(pin.hidden && pin.electrical == "no_connect"))
+        // Hidden free pads have no schematic endpoint but remain available
+        // for copper in the package map. A name like NC alone is insufficient.
+        .filter(|pin| {
+            !(pin.hidden
+                && (pin.electrical == "no_connect"
+                    || (pin.electrical == "free" && pin.functions.is_empty())))
+        })
         .cloned()
         .partition(|p| component.power.is_some() || !(p.hidden && p.electrical == "power_in"));
     if component.power.is_some()

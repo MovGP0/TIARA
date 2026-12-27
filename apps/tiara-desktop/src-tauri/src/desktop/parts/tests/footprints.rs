@@ -92,6 +92,11 @@ fn compare_whole_package_and_reserve_no_connects() -> Result<(), String> {
     assert_eq!(mapping[0].indices, [0, 2]);
     assert!(!mapping[0].reserved);
     assert!(mapping[1].reserved);
+    c.pins[1].electrical = "free".into();
+    let free = c.check_pads(&fp).mapping.ok_or("Lost free pad")?;
+    assert_eq!(free[1].indices, mapping[1].indices);
+    assert!(!free[1].reserved);
+    c.pins[1].electrical = "no_connect".into();
     c.pins[2].style = 0;
     assert_eq!(c.check_pads(&fp).ambiguous, ["1"]);
     c.pins[2].style = 2;

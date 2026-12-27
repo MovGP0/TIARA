@@ -15,6 +15,7 @@ mod cern_graphics;
 mod cern_isolation;
 mod cern_mechanical;
 mod cern_oscillators;
+mod cern_pairs;
 mod cern_passives;
 mod cern_rf;
 mod cern_selectors;

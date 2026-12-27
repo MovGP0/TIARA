@@ -40167,7 +40167,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.we-online.com/catalog/datasheet/750315371.pdf"
+		(property "Datasheet" "https://www.we-online.com/components/products/datasheet/750315371.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -40178,7 +40178,7 @@
 				)
 			)
 		)
-		(property "Description" "5V, 1A , 320 - 480kHz, 1:1.1, Center Tapped, SMD"
+		(property "Description" "Center-tapped push-pull transformer, 1:1.1, typical 5V 1A output at 400kHz, SMD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -40189,7 +40189,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Power Center Tapped Flyback Transformer AEC-Q200"
+		(property "ki_keywords" "Power Center Tapped Push-Pull WE-PPTI Transformer AEC-Q200"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

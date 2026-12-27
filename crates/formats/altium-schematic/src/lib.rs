@@ -12,6 +12,9 @@ pub const FORMAT: Format = Format {
 use std::io::{self, Cursor, Read, Write};
 use tiara_format_ports::{Export, Import};
 
+pub mod integrated;
+pub mod library;
+pub mod library_export;
 mod sheet;
 pub use sheet::{Component, Direction, Label, Pin, Point, Sheet, Wire};
 

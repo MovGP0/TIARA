@@ -70,6 +70,7 @@ export function fitCamera(document: Snapshot, width: number, height: number, mea
       ? cached.bounds : worldBounds(part, symbols.get(part.id));
     return [{ x: bounds.left, y: bounds.top }, { x: bounds.right, y: bounds.bottom }];
   }), ...document.wires.flatMap((wire) => [wire.from, wire.to]),
+    ...(document.virtualLabels ?? []).flatMap(({ at }) => at ? [at] : []),
   ...(document.pictures ?? []).flatMap((picture) => [
     { x: picture.x, y: picture.y },
     { x: picture.x + picture.width, y: picture.y + picture.height },

@@ -1,5 +1,7 @@
 import { useId, useState } from "react";
-import type { ConnectionEnd, Edit, Part, Snapshot, Wire } from "../types";
+import type { ConnectionEnd, Edit, Part, Snapshot, VirtualLabel, Wire } from "../types";
+import { Dialog } from "../shared/Dialog";
+import { editLabel, labelEdit, newLabel, type LabelTarget } from "./netLabels";
 import { endpointName, pinPaths, sameEnd } from "./terminals";
 import "./virtual-connections.css";
 
@@ -9,6 +11,7 @@ interface Props
   item: Part | Wire;
   disabled: boolean;
   onEdit: (edit: Edit) => void;
+  onLabel: (target: LabelTarget) => void;
   pin?: number;
   onPinSelect?: (id: number, pin: number) => void;
 }
@@ -42,20 +45,22 @@ function suggestions(sheet: Snapshot, end: ConnectionEnd, query: string)
   return [...paths];
 }
 
-function LabelField({ sheet, end, label, error, disabled, onEdit }: Pick<Props, "sheet" | "disabled" | "onEdit"> & {
-  end: ConnectionEnd; label: string; error?: string;
+function LabelField({ sheet, end, binding, disabled, onEdit }: Pick<Props, "sheet" | "disabled" | "onEdit"> & {
+  end: ConnectionEnd; binding?: VirtualLabel;
 })
 {
+  const { label = "", error } = binding ?? {};
   const list = useId();
   const [value, setValue] = useState(label);
   const [focused, setFocused] = useState(false);
-  const incoming = (sheet.virtualLinks ?? []).flatMap(({ from, to }) =>
-    sameEnd(end, from) ? [endpointName(sheet, to)] : sameEnd(end, to) ? [endpointName(sheet, from)] : []);
   const changed = value.trim() !== label;
   const owner = sheet.interactiveOwner;
   function apply(text: string)
   {
-    if (owner && !disabled && text !== label) { onEdit({ type: "virtualLabel", owner, end, label: text }); }
+    if (owner && !disabled && text !== label)
+    {
+      onEdit(labelEdit(owner, binding ? editLabel(binding) : newLabel(sheet, end), text));
+    }
   }
   return <form className="connection-field" onSubmit={event => { event.preventDefault(); apply(value.trim()); }}>
     <div>
@@ -68,12 +73,11 @@ function LabelField({ sheet, end, label, error, disabled, onEdit }: Pick<Props, 
       <button type="submit" disabled={!changed || disabled} aria-label="Apply connection label">Apply</button>
     </div>
     {error && !changed && <p id={list + "-error"} role="alert">{error}</p>}
-    {!!incoming.length && <p className="connection-peers">Connected to {incoming.join(", ")}</p>}
     {label && <button type="button" className="connection-remove" disabled={disabled} onClick={() => apply("")}>Remove label</button>}
   </form>;
 }
 
-export function ConnectionEditor({ sheet, item, disabled, pin = 1, onPinSelect, onEdit }: Props)
+export function ConnectionEditor({ sheet, item, disabled, pin = 1, onPinSelect, onEdit, onLabel }: Props)
 {
   if (sheet.format !== "tsm" || !sheet.interactiveOwner || item.kind === "Bus") { return null; }
   const part = "pins" in item ? item : undefined;
@@ -81,21 +85,26 @@ export function ConnectionEditor({ sheet, item, disabled, pin = 1, onPinSelect, 
   const ordinal = part?.pins[pin - 1] ? pin : 1;
   const end = part ? { id: item.id, pin: ordinal } : { id: item.id };
   const labels = sheet.virtualLabels?.filter(binding => binding.end.id === item.id);
-  const binding = labels?.find(binding => sameEnd(binding.end, end));
+  const bindings = labels?.filter(binding => sameEnd(binding.end, end)) ?? [];
+  const incoming = (sheet.virtualLinks ?? []).flatMap(({ from, to }) =>
+    sameEnd(end, from) ? [endpointName(sheet, to)] : sameEnd(end, to) ? [endpointName(sheet, from)] : []);
   return <section className="connection-editor" aria-label="Virtual connections" onKeyDown={event => event.stopPropagation()}>
     <strong>Virtual connections</strong>
     {part ? <select aria-label="Connection pin" value={ordinal} onChange={event => onPinSelect?.(part.id, Number(event.target.value))}>
       {part.pins.map((_, index) =>
       {
         const { numbered, named } = pinPaths(part, index);
-        const connection = labels?.find(item => item.end.pin === index + 1);
+        const connections = labels?.filter(item => item.end.pin === index + 1).map(item => item.label).join(", ");
         return <option key={index} value={index + 1}>
-          {numbered}{named && " · " + named}{connection && " → " + connection.label}
+          {numbered}{named && " · " + named}{connections && " → " + connections}
         </option>;
       })}
     </select> : <span>Wire <code>W{item.id}</code></span>}
-    <LabelField key={JSON.stringify([sheet.interactiveOwner, item.id, ordinal, binding?.label])}
-      sheet={sheet} end={end} label={binding?.label ?? ""} error={binding?.error} disabled={disabled} onEdit={onEdit} />
+    {(bindings.length ? bindings : [undefined]).map(binding =>
+      <LabelField key={JSON.stringify([sheet.interactiveOwner, item.id, ordinal, binding?.id, binding?.label])}
+        sheet={sheet} end={end} binding={binding} disabled={disabled} onEdit={onEdit} />)}
+    {!!incoming.length && <p className="connection-peers">Connected to {incoming.join(", ")}</p>}
+    <button type="button" disabled={disabled} onClick={() => onLabel(newLabel(sheet, end))}>Add label…</button>
     <details>
       <summary>How to connect</summary>
       <p>Use the same name on two or more pins or wires. Names are case-sensitive.</p>
@@ -103,4 +112,43 @@ export function ConnectionEditor({ sheet, item, disabled, pin = 1, onPinSelect, 
       <p>Use the full reference for nested parts, such as <code>=U+A-S-Q1:OUT</code>. Use <code>@W12</code> to treat W12 as a name.</p>
     </details>
   </section>;
+}
+
+export function LabelInspector({ sheet, binding, disabled, onLabel, onEdit }: Pick<Props, "sheet" | "disabled" | "onLabel" | "onEdit"> & {
+  binding: VirtualLabel;
+})
+{
+  return <section className="connection-editor" aria-label="Net label properties">
+    <strong>Net label</strong>
+    <span>{endpointName(sheet, binding.end)} → <code>{binding.label}</code></span>
+    {binding.error && <p role="alert">{binding.error}</p>}
+    <button type="button" disabled={disabled} onClick={() => onLabel(editLabel(binding))}>Edit label…</button>
+    <button type="button" disabled={disabled} onClick={() => onLabel(newLabel(sheet, binding.end))}>Add label…</button>
+    <button type="button" disabled={disabled} onClick={() =>
+      sheet.interactiveOwner && onEdit(labelEdit(sheet.interactiveOwner, editLabel(binding), ""))}>Remove label</button>
+    <p>Drag the label to move its text. The connection stays on {endpointName(sheet, binding.end)}.</p>
+  </section>;
+}
+
+export function NetLabelDialog({ sheet, target, busy, onClose, onApply }: {
+  sheet: Snapshot; target: LabelTarget; busy: boolean; onClose: () => void; onApply: (label: string) => Promise<void>;
+})
+{
+  const list = useId();
+  const { end, existing } = target;
+  const [value, setValue] = useState(existing?.label ?? "");
+  const [error, setError] = useState(existing?.error ?? "");
+  const apply = (text: string) => { void onApply(text).catch(reason => setError(String(reason))); };
+  return <Dialog title={existing ? "Edit net label" : "Add net label"} className="net-label-dialog"
+    busy={busy} error={error} onCancel={onClose} showHelp={false} helpAvailable={false}
+    submitLabel={existing ? "Save label" : "Add label"} submitDisabled={!value.trim() || value.trim() === existing?.label}
+    onSubmit={() => apply(value.trim())}
+    actions={existing && <button type="button" disabled={busy} onClick={() => apply("")}>Remove label</button>}>
+    <label>Net name or path on {endpointName(sheet, end)}
+      <input value={value} list={list} placeholder="OUT" onChange={event => { setValue(event.target.value); setError(""); }} />
+    </label>
+    <datalist id={list}>{suggestions(sheet, end, value).map(path => <option key={path} value={path} />)}</datalist>
+    <p>Matching names connect pins and wires. Names are case-sensitive. Add more labels to connect this point to multiple targets.</p>
+    <p>Use <code>Q1.4</code> for pin number 4, <code>Q1:4</code> for a pin named 4 or <code>W12</code> for wire 12.</p>
+  </Dialog>;
 }

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from
 import type { CSSProperties } from "react";
 import * as bridge from "../bridge";
 import { PartDrawing } from "../Symbol";
+import { VirtualConnections } from "../virtual-connections/VirtualConnections";
 import { AnnotationDrawing } from "../AnnotationDrawing";
 import { TitleBlockDrawing } from "../title-block/TitleBlock";
 import { SchematicPicture } from "../SchematicPicture";
@@ -103,6 +104,18 @@ export function PrintPreviewDialog({ initial, automatic = false, onClose, displa
         right: Math.max(drawn ? drawn.x + drawn.width : -Infinity, source?.right ?? box.x + box.width) + pad,
         bottom: Math.max(drawn ? drawn.y + drawn.height : -Infinity, source?.bottom ?? box.y + box.height) + pad,
       } });
+    }
+    // Print layout expects one extent per wire and component. Include its attached labels.
+    const boundsById = new Map(measured.map(item => [item.id, item.bounds]));
+    for (const element of svg.querySelectorAll<SVGGElement>("[data-label-owner]"))
+    {
+      const bounds = boundsById.get(Number(element.getAttribute("data-label-owner")));
+      if (!bounds) { continue; }
+      const box = element.getBBox();
+      bounds.left = Math.min(bounds.left, box.x - 2);
+      bounds.top = Math.min(bounds.top, box.y - 2);
+      bounds.right = Math.max(bounds.right, box.x + box.width + 2);
+      bounds.bottom = Math.max(bounds.bottom, box.y + box.height + 2);
     }
     setError("");
     queue.current = queue.current.then(async () =>
@@ -207,6 +220,7 @@ export function PrintPreviewDialog({ initial, automatic = false, onClose, displa
             <AnnotationDrawing item={item} selected={false} onBounds={onAnnotationBounds} onPending={requestMeasurement}
               equation={snapshot.formattedNotes?.find((entry) => entry.id === item.id)?.content} />
           </g>)}
+          <VirtualConnections sheet={{ ...snapshot, selected: [] }} />
         </g>
       </svg>
     </div>

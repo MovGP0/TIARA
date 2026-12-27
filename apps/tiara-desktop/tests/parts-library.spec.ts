@@ -73,8 +73,8 @@ test("search, inspect model references and place one symbol unit from the librar
   }, { empty:emptySnapshot, analysis:emptyAnalysis });
   await page.goto("/");
   await page.getByRole("button", {name:"Parts library",exact:true}).click();
-  const dialog = page.getByRole("dialog",{name:"Parts library"});
-  await dialog.getByText("Open library file…").click();
+  const dialog = page.getByRole("dialog",{name:"Library manager"});
+  await dialog.getByText("Import file…").click();
   await expect(dialog.getByText("2=OUT")).toBeVisible();
   await expect(dialog.getByRole("button",{name:/Gate.*Logic/})).toHaveAttribute("aria-pressed","true");
   const preview = dialog.getByRole("img", {name:"Symbol preview"});
@@ -119,7 +119,7 @@ test("search, inspect model references and place one symbol unit from the librar
   await expect(dialog.getByRole("heading", { name: "Optional terminal defaults" })).toBeVisible();
   await expect(dialog.getByText("$G_DPWR", { exact: true })).toBeVisible();
   await expect(dialog.getByText("Parameters gain=2")).toBeVisible();
-  await dialog.getByText("Open library folder…").click();
+  await dialog.getByText("Import folder…").click();
   await expect(dialog.getByText("0, 0, 90")).toBeVisible();
   await expect(dialog.getByText("Unavailable")).toBeVisible();
   await expect(dialog.getByText("Place on draft")).toBeDisabled();
@@ -208,7 +208,7 @@ test("artwork-only units preview first and changing units preserves only compati
   }, {empty:emptySnapshot,analysis:emptyAnalysis});
   await page.goto("/");
   await page.getByRole("button",{name:"Parts library",exact:true}).click();
-  const dialog = page.getByRole("dialog",{name:"Parts library"});
+  const dialog = page.getByRole("dialog",{name:"Library manager"});
   await dialog.getByRole("button",{name:/Display.*Optics/}).click();
   const unit = dialog.getByLabel("Unit");
   const style = dialog.getByLabel("Body style");
@@ -272,7 +272,7 @@ test("visible power pads stay wired and share a lead with a hidden thermal pad",
   },{empty:emptySnapshot,analysis:emptyAnalysis});
   await page.goto("/");
   await page.getByRole("button",{name:"Parts library",exact:true}).click();
-  const dialog = page.getByRole("dialog",{name:"Parts library"});
+  const dialog = page.getByRole("dialog",{name:"Library manager"});
   const place = dialog.getByText("Place on draft");
   for (const [part,reason] of [["Mismatch","pin names differ"],["Unconnected","no-connect pads"]])
   {
@@ -342,8 +342,8 @@ test("preview, place and reassign an alternate pin without changing the physical
   }, {empty:emptySnapshot,analysis:emptyAnalysis});
   await page.goto("/");
   await page.getByRole("button",{name:"Parts library",exact:true}).click();
-  const dialog=page.getByRole("dialog",{name:"Parts library"});
-  await dialog.getByText("Open library file…").click();
+  const dialog=page.getByRole("dialog",{name:"Library manager"});
+  await dialog.getByText("Import file…").click();
   const preview=dialog.getByRole("img",{name:"Symbol preview"});
   const role=dialog.getByLabel("Pin 4 function");
   await dialog.getByLabel("Filter pin functions").fill("clk3");
@@ -423,7 +423,7 @@ test("separate library units only join an explicitly selected package", async ({
   }, { empty: emptySnapshot, analysis: emptyAnalysis });
   await page.goto("/");
   await page.getByRole("button", { name: "Parts library", exact: true }).click();
-  const dialog = page.getByRole("dialog", { name: "Parts library" });
+  const dialog = page.getByRole("dialog",{name:"Library manager" });
   await dialog.getByRole("button", { name: /14538.*4xxx/ }).click();
   const picker = dialog.getByRole("combobox", { name: "Package", exact: true });
   await expect(picker).toHaveValue("");
@@ -474,8 +474,8 @@ test("internal connections follow the selected unit and survive placement in Pro
   },{empty:emptySnapshot,analysis:emptyAnalysis});
   await page.goto("/");
   await page.getByRole("button",{name:"Parts library",exact:true}).click();
-  const dialog=page.getByRole("dialog",{name:"Parts library"});
-  await dialog.getByText("Open library file…").click();
+  const dialog=page.getByRole("dialog",{name:"Library manager"});
+  await dialog.getByText("Import file…").click();
   await dialog.getByRole("button",{name:/LED.*Lights/}).click();
   const group=dialog.getByRole("group",{name:"Internal connections"});
   await expect(group.getByRole("listitem")).toHaveText("1 (A) ↔ 3 (A_HS)");
@@ -529,8 +529,8 @@ test("hidden power uses a named pad outside the physical terminal list", async (
   },{empty:emptySnapshot,analysis:emptyAnalysis});
   await page.goto("/");
   await page.getByRole("button",{name:"Parts library",exact:true}).click();
-  const dialog=page.getByRole("dialog",{name:"Parts library"});
-  await dialog.getByText("Open library file…").click();
+  const dialog=page.getByRole("dialog",{name:"Library manager"});
+  await dialog.getByText("Import file…").click();
   const place=dialog.getByText("Place on draft");
   await dialog.getByRole("button",{name:/Ambiguous.*Logic/}).click();
   await expect(place).toBeDisabled();
@@ -592,8 +592,8 @@ test("check a linked package and compare a candidate without changing the symbol
   }, { empty:emptySnapshot, analysis:emptyAnalysis });
   await page.goto("/");
   await page.getByRole("button",{name:"Parts library",exact:true}).click();
-  const dialog = page.getByRole("dialog",{name:"Parts library"});
-  await dialog.getByText("Open library file…").click();
+  const dialog = page.getByRole("dialog",{name:"Library manager"});
+  await dialog.getByText("Import file…").click();
   await expect(dialog.getByText("Missing pads · 2")).toBeVisible();
   await expect(dialog.getByText("Extra pads · 8")).toBeVisible();
   await expect(dialog.getByText("Place on draft")).toBeEnabled();
@@ -663,8 +663,8 @@ test("inspects each footprint model separately and discards a stale retry", asyn
 
   await page.goto("/");
   await page.getByRole("button", { name: "Parts library", exact: true }).click();
-  const dialog = page.getByRole("dialog", { name: "Parts library" });
-  await dialog.getByRole("button", { name: "Open library file…" }).click();
+  const dialog = page.getByRole("dialog",{name:"Library manager" });
+  await dialog.getByRole("button", { name: "Import file…" }).click();
   const dip = dialog.getByRole("navigation", { name: "Library results" }).getByRole("button", { name: /DIP.*Sockets/ });
   const soic = dialog.getByRole("navigation", { name: "Library results" }).getByRole("button", { name: /SOIC.*Packages/ });
   await expect(dip).toHaveAttribute("aria-pressed", "true");
@@ -749,9 +749,9 @@ test("previews only requested STEP and Web3D models and supports rotation, zoom 
   }, { empty: emptySnapshot, analysis: emptyAnalysis });
   await page.goto("/");
   await page.getByRole("button", { name: "Parts library", exact: true }).click();
-  const dialog = page.getByRole("dialog", { name: "Parts library" });
+  const dialog = page.getByRole("dialog",{name:"Library manager" });
   const button = (name: string) => dialog.getByRole("button", { name, exact: true });
-  await button("Open library file…").click();
+  await button("Import file…").click();
   await expect(button("Inspect 3D model 3")).toBeVisible();
   await expect(button("Preview 3D model 3")).toBeVisible();
   await expect(button("Preview 3D model 4")).toBeVisible();
@@ -891,10 +891,10 @@ test("assembly keeps one camera for pads and models, retries errors and ignores 
   }, { empty: emptySnapshot, analysis: emptyAnalysis });
   await page.goto("/");
   await page.getByRole("button", { name: "Parts library", exact: true }).click();
-  const dialog = page.getByRole("dialog", { name: "Parts library" });
+  const dialog = page.getByRole("dialog",{name:"Library manager" });
   const button = (name: string) => dialog.getByRole("button", { name, exact: true });
   const calls = () => page.evaluate(() => Reflect.get(window, "__calls"));
-  await button("Open library file…").click();
+  await button("Import file…").click();
   expect(await calls()).toEqual([]);
   await button("Preview assembly").click();
   const assembly = dialog.getByRole("group", { name: "Footprint assembly" });
@@ -995,9 +995,9 @@ test("FPL records show pad locations, unverified bounds and catalogue-only reaso
   }, { empty:emptySnapshot, analysis:emptyAnalysis });
   await page.goto("/");
   await page.getByRole("button",{ name:"Parts library",exact:true }).click();
-  const dialog = page.getByRole("dialog",{ name:"Parts library" });
+  const dialog = page.getByRole("dialog",{name:"Library manager" });
   await expect(dialog.getByText(/TINA footprint library .*fpl/)).toBeVisible();
-  await dialog.getByText("Open library file…").click();
+  await dialog.getByText("Import file…").click();
   const index = dialog.getByRole("navigation",{ name:"Library results" });
   await expect(index.getByRole("button",{ name:/Pair/ })).toHaveCount(2);
   await expect(dialog.getByText("TINA footprint library · Record #0")).toBeVisible();
@@ -1055,7 +1055,7 @@ test("KiCad polarity and clock marks survive preview and placement", async ({pag
   },{empty:emptySnapshot,analysis:emptyAnalysis});
   await page.goto("/");
   await page.getByRole("button",{name:"Parts library",exact:true}).click();
-  const dialog = page.getByRole("dialog",{name:"Parts library"});
+  const dialog = page.getByRole("dialog",{name:"Library manager"});
   await dialog.getByRole("button",{name:/Decoder.*Digital/}).click();
   for (const root of [dialog.getByRole("img",{name:"Symbol preview"}),page.locator(".schematic [data-part-geometry]")]) {
     const lead = (shape:string) => root.locator(`[data-lead-shape="${shape}"]`);
@@ -1110,7 +1110,7 @@ test(`a local ${device} model is optional and belongs only to the chosen placeme
   },{empty:emptySnapshot,analysis:emptyAnalysis,device,model});
   await page.goto("/");
   await page.getByRole("button",{name:"Parts library",exact:true}).click();
-  const dialog = page.getByRole("dialog",{name:"Parts library"});
+  const dialog = page.getByRole("dialog",{name:"Library manager"});
   const part = dialog.getByRole("button",{name:/Diode.*Local/});
   await part.click();
   const name = dialog.getByLabel("SPICE model name");
@@ -1177,8 +1177,8 @@ test("database profile inspection stays offline and confirmation can be cancelle
   }, { empty:emptySnapshot, analysis:emptyAnalysis });
   await page.goto("/");
   await page.getByRole("button", {name:"Parts library",exact:true}).click();
-  const dialog = page.getByRole("dialog",{name:"Parts library"});
-  await dialog.getByText("Open library file…").click();
+  const dialog = page.getByRole("dialog",{name:"Library manager"});
+  await dialog.getByText("Import file…").click();
   await expect(dialog.getByText("Product · chooser · inherit display")).toBeVisible();
   await expect(dialog.getByText("NoBom")).toBeVisible();
   await expect(dialog.getByText("Place on draft")).toBeDisabled();
@@ -1240,8 +1240,8 @@ test("HTTP library waits for consent, filters a category, imports one part and d
   }, { empty:emptySnapshot, analysis:emptyAnalysis });
   await page.goto("/");
   await page.getByRole("button",{name:"Parts library",exact:true}).click();
-  const dialog = page.getByRole("dialog",{name:"Parts library"});
-  await dialog.getByText("Open library file…").click();
+  const dialog = page.getByRole("dialog",{name:"Library manager"});
+  await dialog.getByText("Import file…").click();
   await expect(dialog.getByText("https://stock.example")).toBeVisible();
   const connect = dialog.getByRole("button",{name:"Connect to library…"});
   await connect.click();

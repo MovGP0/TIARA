@@ -1,0 +1,507 @@
+import { expect, test } from "@playwright/test";
+import { mockTauri } from "./fixtures/tauri";
+import { emptyAnalysis } from "../src/analysis";
+import { emptySnapshot } from "../src/types";
+
+test.beforeEach(async ({ page }) =>
+{
+  await mockTauri(page, ({ empty, analysis }) =>
+  {
+    let rows = Array.from({ length: 103 }, (_, index) => ({
+      id: 2_500_000 + index, name: index < 100 ? "Amp " + index : index === 100 ? "Dual gate" : "Buffer",
+      library: index === 102 ? "Outputs" : "Logic", kind: "symbol",
+    }));
+    const calls: number[] = [];
+    let revision = 3_000_000;
+    const edits: unknown[] = [];
+    const checks: unknown[] = [];
+    const exports: unknown[] = [];
+    const formats = new Map<string, string>();
+    const definitions = new Map<string, { text: string; fields: { name: string; value: string }[] }>();
+    let cancelFolder = true;
+    const pin = { electrical: "input", shape: "line", hidden: false, position_nm: [-4000000,0], angle: 0,
+      length_nm: 2000000, number_size_nm: 700000, name_size_nm: 700000, style: 0 };
+    const artwork = { show_names: true, show_numbers: true, name_offset_nm: 160000, graphics: [
+      { unit: 0, style: 0, stroke: { width_nm: 120000, pattern: "default", color: null }, fill: { kind: "none" },
+        geometry: { kind: "rectangle", start: [-2000000,1600000], end: [2000000,-1600000] } },
+    ] };
+    Object.assign(window, { isTauri: true, details: calls, edits, checks, libraryExports: exports, __TAURI_INTERNALS__: {
+      invoke: async (command: string, args: Record<string, unknown> = {}) =>
+      {
+        if (command === "analysis_status") { return analysis; }
+        if (command === "library_snapshot") { return { installed: false, totalModels: 0, categories: [], groups: [] }; }
+        if (command === "symbol_libraries")
+        {
+          return [...new Set(rows.map(row => row.library))].map(name =>
+            ({ name, format: formats.get(name), count: rows.filter(row => row.library === name).length,
+              revision: rows.find(row => row.library === name)!.id, edited: edits.length > 0 }));
+        }
+        if (command === "find_library_parts")
+        {
+          if (args.footprintsOnly) { return { rows: [], total: 0 }; }
+          if (args.query === "slow")
+          {
+            await new Promise(resolve => Object.assign(window, { finishSlowSearch: resolve }));
+          }
+          const found = rows.filter(row => (!args.library || (args.symbolsOnly && args.library === row.library)) &&
+            row.name.toLowerCase().includes(String(args.query).toLowerCase()));
+          const start = Number(args.offset);
+          return { rows: found.slice(start, start+100), total: found.length };
+        }
+        if (command === "library_part_offset") { return rows.findIndex(row => row.id === args.id); }
+        if (command === "library_part")
+        {
+          const row = rows.find(row => row.id === args.id);
+          if (!row) { throw new Error("Stale symbol ID"); }
+          calls.push(row.id);
+          return { library: row.library, footprint_id: null, links: [], asset: { kind: "symbol", data: {
+            name: row.name, fields: [], artwork, body_styles: ["Standard", "Alternate"], simulation: null,
+            pins: [1,2].flatMap(unit => [
+              { ...pin, unit, name: "A", number: String(2*unit-1) },
+              { ...pin, unit, name: "Y", number: String(2*unit), electrical: "output", position_nm: [4000000,0], angle: 180 },
+            ]),
+          } } };
+        }
+        if (command === "add_part_library")
+        {
+          const format = Reflect.get(window, "altiumImport");
+          if (format && !args.folder)
+          {
+            const library = "Logic." + format;
+            formats.set(library, format.toLowerCase());
+            rows.push({ library, name: "Dual gate", kind: "symbol", id: ++revision });
+            return revision;
+          }
+          if (args.folder && cancelFolder) { cancelFolder = false; return null; }
+          if (args.folder)
+          {
+            rows = [{ ...rows[0], id: 8_000_000, name: "Replacement" }];
+            throw new Error("Imported 1 library before stopping");
+          }
+          rows = [...rows.slice(0,100).map((row, i) => ({ ...row, id: 8_999_900+i })),
+            { ...rows[100], id: 9_000_000, name: "Dual gate v2" }, ...rows.slice(102)];
+          return 9_000_000;
+        }
+        if (command === "library_definition")
+        {
+          const row = rows.find(row => row.id === args.id)!;
+          return definitions.get(row.name) ?? { text: `(symbol "${row.name}" (property "Reference" "U"))`,
+            fields: [{ name: "Reference", value: "U" }, { name: "Description", value: "Test gate" }] };
+        }
+        if (["change_symbol_library", "export_symbol_library", "remove_symbol_library", "preview_library_conversion"].includes(command))
+        {
+          if (args.revision !== rows.find(row => row.library === args.library)?.id) { throw new Error("Stale revision"); }
+        }
+        if (command === "change_symbol_library")
+        {
+          const edit = args.edit as { action: string; id: number; text: string; fields: { name: string; value: string }[]; name: string };
+          const group = rows.filter(row => row.library === args.library);
+          const name = edit.action === "rename" ? edit.name : String(args.library);
+          let index = group.findIndex(row => row.id === edit.id);
+          if (edit.action === "delete") { group.splice(index, 1); }
+          if (edit.action === "add" || edit.action === "replace")
+          {
+            const label = edit.text.match(/^\(symbol "([^"]+)"/)?.[1];
+            if (!label) { throw new Error("Invalid KiCad definition"); }
+            if (edit.action === "add") { index = group.length; }
+            group[index] = { library: name, id: 0, name: label, kind: "symbol" };
+            definitions.set(label, { text: edit.text, fields: edit.fields ?? [] });
+          }
+          edits.push(args);
+          revision += 1000;
+          rows = [...rows.filter(row => row.library !== args.library),
+            ...group.map((row,i) => ({ ...row, library: name, id: revision+i }))];
+          return { name, id: revision + Math.max(0, index) };
+        }
+        if (command === "preview_library_conversion")
+        {
+          checks.push(args);
+          if (args.format === "schlib")
+          {
+            return { count: 102, warnings: ["The SchLib copy contains schematic symbols only."] };
+          }
+          if (args.format === "kicad_sym")
+          {
+            if (Reflect.get(window, "unsafePins")) { throw new Error("Cannot preserve all pin numbers."); }
+            return { count: 1, warnings: ["Embedded models and footprints are omitted."] };
+          }
+          if (checks.length === 1)
+          {
+            await new Promise(resolve => Object.assign(window, { finishCheck: resolve }));
+            return { count: 102, warnings: ["Outdated warning"] };
+          }
+          return { count: 102, warnings: ["Alternate body styles will be omitted.", "Custom properties will not be included."] };
+        }
+        if (command === "export_symbol_library")
+        {
+          if (Reflect.get(window, "revisionChanged")) { throw new Error("Library changed. Refresh and retry."); }
+          exports.push(args);
+          if (formats.has(String(args.library)) && !args.format) { return "/exports/" + args.library; }
+          return `/exports/${args.library}.${args.format ?? "kicad_sym"}`;
+        }
+        if (command === "remove_symbol_library")
+        {
+          rows = rows.filter(row => row.library !== args.library);
+          return;
+        }
+        if (command === "place_library_part") { Object.assign(window, { placement: args }); }
+        return structuredClone(empty);
+      },
+    } });
+  }, { empty: emptySnapshot, analysis: emptyAnalysis });
+  await page.goto("/");
+  await expect(page.getByLabel("Component group")).toHaveValue("*");
+});
+
+test("page saved symbols, filter in the database and place the selected unit and style", async ({ page }) =>
+{
+  const panel = page.getByLabel("Component library panel");
+  await expect(panel.getByRole("button", { name: /Resistor/ })).toBeVisible();
+  await expect(panel.getByRole("button", { name: /Amp 0.*Logic/ })).toBeVisible();
+  const search = panel.getByLabel("Find components");
+  await search.fill("buffer");
+  await expect(panel.getByRole("button", { name: /Buffer.*Outputs/ })).toBeVisible();
+  await expect(panel.getByRole("button", { name: /Buffer.*Logic/ })).toBeVisible();
+  await search.clear();
+  await panel.getByLabel("Component group").selectOption({ label: "Logic" });
+  await expect(panel.getByText("1–100 of 102")).toBeVisible();
+  await expect(panel.getByRole("group", { name: "Component results" }).getByRole("button")).toHaveCount(100);
+  await panel.getByRole("button", { name: "Next components" }).click();
+  await expect(panel.getByText("101–102 of 102")).toBeVisible();
+  await search.fill("slow");
+  await expect.poll(() => page.evaluate(() => typeof Reflect.get(window, "finishSlowSearch"))).toBe("function");
+  await search.fill("buffer");
+  await expect(panel.getByText("1–1 of 1")).toBeVisible();
+  await page.evaluate(() => Reflect.get(window, "finishSlowSearch")());
+  await expect(panel.getByRole("button", { name: /Buffer.*Logic/ })).toBeVisible();
+  await expect(panel.getByRole("button", { name: /Buffer.*Outputs/ })).toHaveCount(0);
+  await search.fill("gate");
+  await expect(panel.getByText("Dual gate")).toBeVisible();
+  expect(await page.evaluate(() => Reflect.get(window, "details"))).toEqual([]);
+  await panel.getByRole("button", { name: /Dual gate.*Logic/ }).click();
+  await expect(panel.getByRole("img", { name: "Symbol preview" })).toBeVisible();
+  await panel.getByRole("combobox", { name: "Unit", exact: true }).selectOption("2");
+  await panel.getByRole("combobox", { name: "Body style" }).selectOption("2");
+  await expect(panel.locator('[data-library-pin="3"]')).toBeVisible();
+  await expect(panel.getByRole("button", { name: "Library manager" })).toHaveAttribute("title", "Library manager");
+  await expect(panel.getByRole("button", { name: /Import…|Edit library…|Export…/ })).toHaveCount(0);
+  if (process.env.TIARA_TEXT_SCREENSHOTS)
+  {
+    await panel.screenshot({ path: process.env.TIARA_TEXT_SCREENSHOTS + "/component-libraries.png" });
+  }
+  await panel.getByRole("button", { name: "Place symbol" }).click();
+  await page.locator(".schematic").click({ position: { x: 140, y: 150 } });
+  await expect.poll(() => page.evaluate(() => Reflect.get(window, "placement")))
+    .toMatchObject({ id: 2_500_100, unit: 2, style: 2, functions: [] });
+});
+
+test("reveal a persistent ID in the inspector, refresh on close and confirm library removal", async ({ page }) =>
+{
+  const panel = page.getByLabel("Component library panel");
+  await panel.getByLabel("Component group").selectOption({ label: "Logic" });
+  await panel.getByLabel("Find components").fill("gate");
+  await panel.getByRole("button", { name: /Dual gate.*Logic/ }).click();
+  await panel.getByRole("combobox", { name: "Unit", exact: true }).selectOption("2");
+  await panel.getByRole("combobox", { name: "Body style" }).selectOption("2");
+  await panel.getByRole("button", { name: "Inspect…" }).click();
+  const dialog = page.getByRole("dialog", { name: "Library manager" });
+  await expect(dialog.getByRole("button", { name: /Dual gate.*Logic/ })).toHaveAttribute("aria-pressed", "true");
+  await expect(dialog.getByRole("combobox", { name: "Unit", exact: true })).toHaveValue("2");
+  await expect(dialog.getByRole("combobox", { name: "Body style" })).toHaveValue("2");
+  await expect(dialog.getByRole("combobox", { name: "Library", exact: true })).toHaveValue("Logic");
+  if (process.env.TIARA_TEXT_SCREENSHOTS)
+  {
+    await dialog.screenshot({ path: process.env.TIARA_TEXT_SCREENSHOTS + "/library-manager.png" });
+  }
+  await dialog.getByText("Import file…").click();
+  await expect(dialog.getByRole("button", { name: /Dual gate v2.*Logic/ })).toHaveAttribute("aria-pressed", "true");
+  await dialog.getByRole("button", { name: "Close", exact: true }).click();
+  await expect(panel.getByRole("button", { name: /Dual gate v2.*Logic/ })).toBeVisible();
+  await expect(panel.getByRole("button", { name: "Place symbol" })).toHaveCount(0);
+  await panel.getByRole("button", { name: "Library manager" }).click();
+  await dialog.getByText("Import folder…").click();
+  await dialog.getByRole("button", { name: "Close", exact: true }).click();
+  await panel.getByRole("button", { name: /Dual gate v2.*Logic/ }).click();
+  await expect(panel.getByRole("button", { name: "Place symbol" })).toBeEnabled();
+  await panel.getByRole("button", { name: "Library manager" }).click();
+  await dialog.getByText("Edit library…").click();
+  const editor = page.getByRole("dialog", { name: "Edit library" });
+  await editor.getByText("Remove library…").click();
+  const confirm = page.getByRole("dialog", { name: "Remove symbol library" });
+  await confirm.getByRole("button", { name: "Cancel" }).click();
+  await expect(editor).toBeVisible();
+  await editor.getByText("Remove library…").click();
+  await confirm.getByRole("button", { name: "Remove library" }).click();
+  await dialog.getByRole("button", { name: "Close", exact: true }).click();
+  await expect(panel.getByLabel("Component group")).toHaveValue("*");
+  await expect(panel.getByLabel("Component group").locator('option[value="library:Logic"]')).toHaveCount(0);
+  await expect(panel.getByRole("button", { name: /Buffer.*Outputs/ })).toBeVisible();
+  await expect(panel.getByRole("img", { name: "Symbol preview" })).toHaveCount(0);
+});
+
+test("a partial folder import invalidates the inspector selection and reloads saved symbols", async ({ page }) =>
+{
+  const panel = page.getByLabel("Component library panel");
+  await panel.getByRole("button", { name: /Amp 0.*Logic/ }).click();
+  await panel.getByRole("button", { name: "Inspect…" }).click();
+  const dialog = page.getByRole("dialog", { name: "Library manager" });
+  const place = dialog.getByRole("button", { name: "Place on draft" });
+  await expect(place).toBeEnabled();
+  await dialog.getByText("Import folder…").click();
+  await expect(place).toBeEnabled();
+  await dialog.getByText("Import folder…").click();
+  await expect(dialog.getByRole("alert")).toContainText("Imported 1 library");
+  await expect(place).toBeDisabled();
+  await expect(dialog.getByRole("button", { name: /Replacement.*Logic/ })).toBeVisible();
+  await dialog.getByRole("button", { name: "Close", exact: true }).click();
+  await expect(panel.getByRole("button", { name: /Replacement.*Logic/ })).toBeVisible();
+  await expect(panel.getByRole("img", { name: "Symbol preview" })).toHaveCount(0);
+});
+
+test("edit properties, guard unsaved changes and export the new revision", async ({ page }) =>
+{
+  const panel = page.getByLabel("Component library panel");
+  await panel.getByLabel("Find components").fill("gate");
+  await panel.getByRole("button", { name: /Dual gate.*Logic/ }).click();
+  await panel.getByRole("button", { name: "Library manager" }).click();
+  const manager = page.getByRole("dialog", { name: "Library manager" });
+  await manager.getByText("Edit library…").click();
+  const dialog = page.getByRole("dialog", { name: "Edit library" });
+  await dialog.getByLabel("Property value 1").fill("Q");
+  await dialog.getByLabel("Remove property 2").click();
+  await dialog.getByText("Add property").click();
+  await dialog.getByLabel("Property name 2").fill("Manufacturer");
+  await dialog.getByLabel("Property value 2").fill("Example Electronics");
+  await dialog.getByText("KiCad source", { exact: true }).click();
+  const discard = page.getByRole("dialog", { name: "Discard changes?" });
+  await discard.getByRole("button", { name: "Cancel" }).click();
+  await expect(dialog.getByLabel("Property value 2")).toHaveValue("Example Electronics");
+  if (process.env.TIARA_TEXT_SCREENSHOTS)
+  {
+    await dialog.screenshot({ path: process.env.TIARA_TEXT_SCREENSHOTS + "/library-editor.png" });
+  }
+  await dialog.getByText("Save changes").click();
+  await expect(manager.getByRole("button", { name: /Dual gate.*Logic/ })).toHaveAttribute("aria-pressed", "true");
+  expect(await page.evaluate(() => Reflect.get(window, "edits"))).toEqual([
+    { library: "Logic", revision: 2_500_000, edit: { action: "replace", id: 2_500_100,
+      text: '(symbol "Dual gate" (property "Reference" "U"))', fields: [
+        { name: "Reference", value: "Q" }, { name: "Manufacturer", value: "Example Electronics" },
+      ] } },
+  ]);
+  await manager.getByText("Export…").click();
+  const file = page.getByRole("dialog", { name: "Export library" });
+  await expect(file.getByRole("combobox", { name: "Export format" })).toHaveValue("kicad_sym");
+  await file.getByText("Export…").click();
+  await expect(manager.getByText("Exported to /exports/Logic.kicad_sym")).toBeVisible();
+  expect(await page.evaluate(() => Reflect.get(window, "checks"))).toEqual([]);
+  expect(await page.evaluate(() => Reflect.get(window, "libraryExports"))).toEqual([{ library: "Logic", revision: 3_001_000 }]);
+  await manager.getByText("Edit library…").click();
+  await expect(dialog.getByLabel("Property value 2")).toHaveValue("Example Electronics");
+  await dialog.getByText("KiCad source", { exact: true }).click();
+  const raw = dialog.getByLabel("KiCad definition");
+  await raw.fill("incomplete");
+  await dialog.getByText("Save changes").click();
+  await expect(dialog.getByRole("alert")).toContainText("Invalid KiCad definition");
+  await expect(raw).toHaveValue("incomplete");
+  const source = '(symbol "CustomGate" (property "Reference" "U"))';
+  await raw.fill(source);
+  await dialog.getByText("Save changes").click();
+  await manager.getByRole("button", { name: "Close", exact: true }).click();
+  await expect(panel.getByRole("button", { name: /CustomGate.*Logic/ })).toHaveAttribute("aria-pressed", "true");
+  expect(await page.evaluate(() => Reflect.get(window, "edits")[1].edit)).toEqual({
+    action: "replace", id: 3_001_100, text: source,
+  });
+});
+
+test("create, duplicate and delete components, then rename a saved library", async ({ page }) =>
+{
+  const panel = page.getByLabel("Component library panel");
+  const group = panel.getByLabel("Component group");
+  await group.selectOption({ label: "Instruments" });
+  await expect(panel.getByText("Edit library…")).toHaveCount(0);
+  await panel.getByRole("button", { name: "Library manager" }).click();
+  const manager = page.getByRole("dialog", { name: "Library manager" });
+  const libraries = manager.getByRole("combobox", { name: "Library", exact: true });
+  await expect(manager.getByText("Export…")).toBeDisabled();
+  await libraries.selectOption("Outputs");
+  await manager.getByText("Edit library…").click();
+  const editor = page.getByRole("dialog", { name: "Edit library" });
+  await editor.getByRole("button", { name: "Buffer" }).click();
+  await expect(editor.getByText("Delete…")).toBeDisabled();
+  await editor.getByText("New component").click();
+  const raw = editor.getByLabel("KiCad definition");
+  await expect(raw).toHaveValue(/NewComponent_1_1/);
+  const template = await raw.inputValue();
+  await raw.fill(template.replaceAll("NewComponent", "Driver"));
+  await editor.getByText("Add component").click();
+  await expect(manager.getByRole("button", { name: /Driver.*Outputs/ })).toHaveAttribute("aria-pressed", "true");
+  await manager.getByText("Edit library…").click();
+  await editor.getByText("Duplicate", { exact: true }).click();
+  await expect(editor.getByText("Add component")).toBeDisabled();
+  await raw.fill((await raw.inputValue()).replaceAll("Driver", "Amplifier"));
+  await editor.getByText("Add component").click();
+  await expect(manager.getByRole("button", { name: /Amplifier.*Outputs/ })).toHaveAttribute("aria-pressed", "true");
+  await manager.getByText("Edit library…").click();
+  await editor.getByText("Delete…").click();
+  const confirm = page.getByRole("dialog", { name: "Delete component" });
+  await confirm.getByRole("button", { name: "Cancel" }).click();
+  await editor.getByText("Delete…").click();
+  await confirm.getByRole("button", { name: "Delete component", exact: true }).click();
+  await expect(manager.getByRole("button", { name: /Driver.*Outputs/ })).toBeVisible();
+  await expect(manager.getByRole("button", { name: /Amplifier.*Outputs/ })).toHaveCount(0);
+  await manager.getByText("Edit library…").click();
+  await editor.getByText("Rename library").click();
+  await editor.getByLabel("Library name").fill("Output stages");
+  await editor.getByText("Save name").click();
+  await expect(libraries).toHaveValue("Output stages");
+  await manager.getByRole("button", { name: "Close", exact: true }).click();
+  await expect(group).toHaveValue("library:Output stages");
+  await expect(panel.getByRole("button", { name: /Driver.*Output stages/ })).toBeVisible();
+});
+
+test("KiCad to DDB requires a current conversion check and explicit acceptance of losses", async ({ page }) =>
+{
+  const panel = page.getByLabel("Component library panel");
+  await panel.getByLabel("Component group").selectOption({ label: "Logic" });
+  await panel.getByRole("button", { name: "Library manager" }).click();
+  const manager = page.getByRole("dialog", { name: "Library manager" });
+  await manager.getByText("Export…").click();
+  const dialog = page.getByRole("dialog", { name: "Export library" });
+  const format = dialog.getByRole("combobox", { name: "Export format" });
+  const submit = dialog.getByRole("button", { name: "Export…" });
+  const accept = dialog.getByRole("checkbox", { name: "I accept the listed losses" });
+  await format.selectOption("ddb");
+  await expect(dialog.getByText("Checking conversion…")).toBeVisible();
+  await expect(submit).toBeDisabled();
+  await format.selectOption("kicad_sym");
+  await page.evaluate(() => Reflect.get(window, "finishCheck")());
+  await expect(dialog.getByText("Outdated warning")).toHaveCount(0);
+  await expect(submit).toBeEnabled();
+  await format.selectOption("ddb");
+  await expect(dialog.getByText(/102 symbols to export/)).toBeVisible();
+  await expect(dialog.getByText("Alternate body styles will be omitted.")).toBeVisible();
+  await expect(submit).toBeDisabled();
+  if (process.env.TIARA_TEXT_SCREENSHOTS)
+  {
+    await dialog.screenshot({ path: process.env.TIARA_TEXT_SCREENSHOTS + "/library-export.png" });
+  }
+  await accept.check();
+  await expect(submit).toBeEnabled();
+  await format.selectOption("kicad_sym");
+  await format.selectOption("ddb");
+  await expect(accept).not.toBeChecked();
+  await expect(submit).toBeDisabled();
+  await accept.check();
+  await page.evaluate(() => Reflect.set(window, "revisionChanged", true));
+  await submit.click();
+  await expect(dialog.getByRole("alert")).toContainText("Library changed");
+  await expect(submit).toBeDisabled();
+  await expect(accept).toHaveCount(0);
+  expect(await page.evaluate(() => Reflect.get(window, "libraryExports"))).toEqual([]);
+  await page.evaluate(() => Reflect.set(window, "revisionChanged", false));
+  await dialog.getByRole("button", { name: "Check again" }).click();
+  await expect(accept).not.toBeChecked();
+  await expect(submit).toBeDisabled();
+  await accept.check();
+  await submit.click();
+  await expect(manager.getByText("Exported to /exports/Logic.ddb")).toBeVisible();
+  expect(await page.evaluate(() => Reflect.get(window, "checks"))).toEqual(
+    Array(4).fill({ library: "Logic", revision: 2_500_000, format: "ddb" }));
+  expect(await page.evaluate(() => Reflect.get(window, "libraryExports"))).toEqual([
+    { library: "Logic", revision: 2_500_000, format: "ddb", acceptLoss: true },
+  ]);
+});
+
+test("switch a pending KiCad to DDB export to SchLib and confirm the current warnings", async ({ page }) =>
+{
+  const panel = page.getByLabel("Component library panel");
+  await panel.getByLabel("Component group").selectOption({ label: "Logic" });
+  await panel.getByRole("button", { name: "Library manager" }).click();
+  await page.getByRole("dialog", { name: "Library manager" }).getByText("Export…").click();
+  const dialog = page.getByRole("dialog", { name: "Export library" });
+  const format = dialog.getByLabel("Export format");
+  await expect(format.locator("option")).toHaveText([
+    "KiCad symbol library (.kicad_sym) · Original format", "TINA symbol library (.ddb)", "Altium schematic library (.SchLib)",
+  ]);
+  if (process.env.TIARA_TEXT_SCREENSHOTS)
+  {
+    await dialog.screenshot({ path: process.env.TIARA_TEXT_SCREENSHOTS + "/library-export-formats.png" });
+  }
+  await format.selectOption("ddb");
+  await expect(dialog.getByText("Checking conversion…")).toBeVisible();
+  await format.selectOption("schlib");
+  await expect(dialog.getByText(/SchLib copy contains schematic symbols only/)).toBeVisible();
+  await page.evaluate(() => Reflect.get(window, "finishCheck")());
+  await expect(dialog.getByText("Outdated warning")).toHaveCount(0);
+  const submit = dialog.getByRole("button", { name: "Export…" });
+  await expect(submit).toBeDisabled();
+  if (process.env.TIARA_TEXT_SCREENSHOTS)
+  {
+    await dialog.screenshot({ path: process.env.TIARA_TEXT_SCREENSHOTS + "/altium-library-export.png" });
+  }
+  await dialog.getByRole("checkbox").check();
+  await submit.click();
+  await expect(page.getByText("Exported to /exports/Logic.schlib")).toBeVisible();
+  expect(await page.evaluate(() => Reflect.get(window, "libraryExports"))).toEqual([
+    { library: "Logic", revision: 2_500_000, format: "schlib", acceptLoss: true },
+  ]);
+});
+
+for (const suffix of ["SchLib", "IntLib"])
+{
+  test("Altium " + suffix + " imports symbols, backs up the native file and only converts with intact pins", async ({ page }) =>
+  {
+    const library = "Logic." + suffix;
+    await page.evaluate(suffix => Reflect.set(window, "altiumImport", suffix), suffix);
+    const panel = page.getByLabel("Component library panel");
+    await panel.getByRole("button", { name: "Library manager" }).click();
+    const manager = page.getByRole("dialog", { name: "Library manager" });
+    await expect(manager.getByText(/Altium .SchLib and .IntLib files/)).toBeVisible();
+    await manager.getByText("Import file…").click();
+    const label = library + " (Altium " + suffix + ")";
+    await expect(manager.getByLabel("Library", { exact: true }).locator("option:checked")).toHaveText(label);
+    await expect(manager.getByText("Edit library…")).toHaveCount(0);
+    await expect(manager.getByText(/Only the original file preserves native models and footprints/)).toBeVisible();
+    await expect(manager.getByRole("button", { name: "Place on draft" })).toBeEnabled();
+    const file = page.getByRole("dialog", { name: "Export library" });
+    const target = file.getByLabel("Export format");
+    const submit = file.getByRole("button", { name: "Export…" });
+    if (suffix === "IntLib" && process.env.TIARA_TEXT_SCREENSHOTS)
+    {
+      await manager.screenshot({ path: process.env.TIARA_TEXT_SCREENSHOTS + "/altium-library-manager.png" });
+    }
+    await manager.getByText("Export…").click();
+    await expect(target).toHaveValue(suffix.toLowerCase());
+    await expect(target.locator("option")).toHaveCount(2);
+    await submit.click();
+    await expect(manager.getByText("Exported to /exports/" + library, { exact: true })).toBeVisible();
+    await manager.getByText("Export…").click();
+    await page.evaluate(() => Reflect.set(window, "unsafePins", true));
+    await target.selectOption("kicad_sym");
+    await expect(file.getByRole("alert")).toContainText("Cannot preserve all pin numbers");
+    await expect(submit).toBeDisabled();
+    await expect(file.getByRole("checkbox")).toHaveCount(0);
+    await page.evaluate(() => Reflect.set(window, "unsafePins", false));
+    await file.getByText("Check again").click();
+    await expect(file.getByText(/Embedded models and footprints are omitted/)).toBeVisible();
+    await expect(submit).toBeDisabled();
+    await file.getByRole("checkbox").check();
+    await submit.click();
+    await expect(manager.getByText("Exported to /exports/" + library + ".kicad_sym")).toBeVisible();
+    expect(await page.evaluate(() => Reflect.get(window, "libraryExports"))).toEqual([
+      { library, revision: 3_000_001 },
+      { library, revision: 3_000_001, format: "kicad_sym", acceptLoss: true },
+    ]);
+    await manager.getByRole("button", { name: "Close", exact: true }).click();
+    await panel.getByLabel("Component group").selectOption({ label });
+    await panel.getByRole("button", { name: /Dual gate/ }).click();
+    await expect(panel.getByRole("button", { name: "Place symbol" })).toBeEnabled();
+    await panel.getByText("Inspect…").click();
+    await manager.getByText("Remove library…").click();
+    const confirm = page.getByRole("dialog", { name: "Remove symbol library" });
+    await expect(confirm).toContainText("Remove the saved Altium " + suffix);
+    await confirm.getByRole("button", { name: "Remove library", exact: true }).click();
+    await expect(manager.getByLabel("Library", { exact: true }).locator('option[value="' + library + '"]')).toHaveCount(0);
+    expect(await page.evaluate(() => Reflect.get(window, "edits"))).toEqual([]);
+  });
+}

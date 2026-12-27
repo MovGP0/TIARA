@@ -395,7 +395,9 @@ pub fn read_drawings(file: &Path) -> BTreeMap<String, SymbolDrawing> {
     table
 }
 
-pub(crate) fn drawing_from_device(device: &ddb_device::Device) -> SymbolDrawing {
+/// Extract the canonical drawing and terminals from one decoded DDB device.
+#[must_use]
+pub fn drawing_from_device(device: &ddb_device::Device) -> SymbolDrawing {
     // The first element can be a rotated picture style. Select a recorded
     // unrotated variant before the sheet applies its own orientation.
     let figures = device

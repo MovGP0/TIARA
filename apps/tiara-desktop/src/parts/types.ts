@@ -1,6 +1,16 @@
 export type Row = { id: number; record?: number | null; unavailable?: boolean; kind: "symbol" | "footprint" | "source" | "database" | "http"; library: string; name: string };
 export type Page = { rows: Row[]; total: number };
-type Field = { name: string; value: string };
+export type Field = { name: string; value: string };
+export type SavedLibrary = { name: string; count: number; revision: number; edited: boolean; format?: ConversionFormat | "tld" | "intlib" };
+export type LibraryChange = { name: string; id?: number };
+export type ConversionFormat = "kicad_sym" | "ddb" | "schlib";
+export type ConversionPreview = { count: number; warnings: string[] };
+export type SymbolDefinition = { text: string; fields: Field[] };
+export type LibraryEdit =
+  | { action: "replace"; id: number; text: string; fields?: Field[] }
+  | { action: "add"; text: string }
+  | { action: "delete"; id: number }
+  | { action: "rename"; name: string };
 export type Point = [number, number];
 export type PinFunction = { name: string; electrical: string; shape: string };
 export type Pin = PinFunction & { number: string; functions?: PinFunction[]; function?: number; show_stack_numbers?: boolean; hidden: boolean; position_nm: Point; angle: number; length_nm: number; name_size_nm: number; number_size_nm: number; unit: number; style: number };

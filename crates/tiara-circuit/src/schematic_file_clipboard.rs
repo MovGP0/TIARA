@@ -72,7 +72,7 @@ pub fn decode_clipboard(
 /// Rejects empty selections and objects that cannot round-trip in the native format.
 pub fn encode_clipboard(selection: &SchematicClipboard) -> Result<Vec<u8>, Error> {
     let document = selection.document();
-    if selection.is_empty() {
+    if selection.is_empty() || selection.has_virtual_labels() {
         return Err(Error::UnsupportedClipboardSelection);
     }
     if let Some(source) = document.native_source() {

@@ -299,7 +299,9 @@ test("a wire, note and picture can be copied to another circuit and placed as on
     const note = { id: 2, kind: "Text", at: { x: 4, y: 3 }, text: "Selection note" };
     const picture: SheetPicture = { id: 3, x: 6.375, y: 4, width: 5, height: 3, inset: 0, borderWidth: 0, border: null, background: null, media: "gif" };
     const gif = "R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
-    const selection = { anchor: { x: 2, y: 2 }, parts: [], symbols: [], shapes: [], wires: [wire], notes: [note], pictures: [picture] };
+    const netLabel = { id: 4, end: { id: 1 }, at: { x: 3, y: 6 }, offset: { x: 1, y: 4 }, label: "SENSE" };
+    const selection = { anchor: { x: 2, y: 2 }, parts: [], symbols: [], shapes: [], wires: [wire], notes: [note], pictures: [picture],
+      virtualLabels: [netLabel, { id: 6, end: { id: 5, pin: 1 }, at: { x: 2, y: 1 }, offset: { x: -1, y: -1 }, label: "REF" }] };
     let active = 0;
     let selected: number[] = [];
     let copied = false;
@@ -309,6 +311,7 @@ test("a wire, note and picture can be copied to another circuit and placed as on
     const snapshot = () => ({ ...empty, documentId: tabs[active].id, interactiveOwner: `${tabs[active].id}:[]`,
       name: tabs[active].name, documents: tabs, canPaste: copied, selected,
       wires: active === 0 ? [wire] : placed ? [{ ...wire, id: 7, from: { x: 10, y: 5 }, to: { x: 10, y: 10 } }] : [],
+      virtualLabels: active === 0 ? [netLabel] : placed ? [{ ...netLabel, id: 10, end: { id: 7 }, at: { x: 11, y: 9 } }] : [],
       notes: active === 0 ? [note] : placed ? [{ ...note, id: 8, at: { x: 12, y: 6 } }] : [],
       pictures: active === 0 ? [picture] : placed ? [{ ...picture, id: 9, x: 14.375, y: 7 }] : [] });
     Object.assign(window, { isTauri: true, __selectionCalls: calls, __TAURI_INTERNALS__: {
@@ -359,6 +362,8 @@ test("a wire, note and picture can be copied to another circuit and placed as on
   await expect(ghost).toBeVisible();
   await expect(ghost.locator("image")).toHaveAttribute("href", /^data:image\/gif;base64,/);
   await expect(ghost.getByText("Selection note", { exact: true })).toBeVisible();
+  await expect(ghost.getByText("SENSE", { exact: true })).toBeVisible();
+  await expect(ghost.getByText("REF", { exact: true })).toBeVisible();
   await expect.poll(calls).toContainEqual({ command: "schematic_picture_preview", args: { owner: "target:[]", id: 3, pending: true, selection: 1 } });
   await sheet.hover({ position: { x: 168, y: 108 } });
   await expect(ghost).toHaveAttribute("transform", "translate(96 36)");

@@ -1,15 +1,18 @@
-//! In-memory parts catalogue. The webview addresses loaded records only by ID.
+//! A session catalogue and persistent symbol libraries share an opaque ID space.
 mod database;
 mod files;
 pub(super) mod http;
 mod models;
+mod native;
+mod persistence;
 mod simulation;
+mod store;
 use serde::Serialize;
 use std::{
     collections::{BTreeMap, BTreeSet},
     path::{Path, PathBuf},
-    sync::Mutex,
 };
+pub use store::Store;
 use tiara_circuit::spice_netlist::{LocalModel, LocalSubcircuit};
 use tiara_parts::{Component, Footprint, LibrarySource};
 
@@ -56,6 +59,7 @@ enum Key {
     Fpl(PathBuf, usize),
 }
 
+#[derive(Clone)]
 struct Item {
     record: Option<usize>,
     root: PathBuf,
@@ -150,8 +154,7 @@ struct Catalogue {
     footprint_aliases: BTreeMap<(String, String), Option<usize>>,
     variables: BTreeMap<String, PathBuf>,
 }
-#[derive(Default)]
-pub struct Store(Mutex<Catalogue>);
+const PAGE_SIZE: usize = 100;
 #[derive(Serialize)]
 pub struct Row {
     record: Option<usize>,
@@ -277,7 +280,7 @@ impl Catalogue {
                 continue;
             }
             if terms.iter().all(|word| item.search.contains(word)) {
-                if total >= offset && rows.len() < 100 {
+                if total >= offset && rows.len() < PAGE_SIZE {
                     rows.push(Row {
                         record: item.record,
                         unavailable,
@@ -322,7 +325,11 @@ impl Catalogue {
     }
 
     fn compare(&self, symbol: usize, footprint: usize) -> Result<FootprintComparison, String> {
-        let Asset::Symbol(component) = &self.item(symbol)?.asset else {
+        self.compare_item(self.item(symbol)?, footprint)
+    }
+
+    fn compare_item(&self, symbol: &Item, footprint: usize) -> Result<FootprintComparison, String> {
+        let Asset::Symbol(component) = &symbol.asset else {
             return Err("Select a symbol.".into());
         };
         let item = self.item(footprint)?;
@@ -341,7 +348,10 @@ impl Catalogue {
     }
 
     fn detail(&self, id: usize) -> Result<Detail, String> {
-        let item = self.item(id)?;
+        Ok(self.detail_item(self.item(id)?))
+    }
+
+    fn detail_item(&self, item: &Item) -> Detail {
         let mut links = Vec::new();
         let mut check = |path: &str| {
             if !path.is_empty() {
@@ -383,14 +393,17 @@ impl Catalogue {
             Asset::UnavailableFootprint(_) | Asset::Database(_) | Asset::Http(_) => {}
             Asset::Source(s, _) => check(&s.uri),
         }
-        let footprint_check = match footprint_id.map(|fp| self.compare(id, fp)).transpose() {
+        let footprint_check = match footprint_id
+            .map(|fp| self.compare_item(item, fp))
+            .transpose()
+        {
             Ok(check) => check,
             Err(why) => {
                 footprint_issue = Some(why);
                 None
             }
         };
-        Ok(Detail {
+        Detail {
             library: item.library.clone(),
             record: item.record,
             asset: item.asset.clone(),
@@ -398,37 +411,173 @@ impl Catalogue {
             footprint_issue,
             footprint_check,
             links,
-        })
-    }
-}
-
-impl Store {
-    fn get(&self) -> Result<std::sync::MutexGuard<'_, Catalogue>, String> {
-        self.0
-            .lock()
-            .map_err(|_| "Parts library is unavailable.".to_owned())
+        }
     }
 }
 
 #[tauri::command]
-pub fn find_library_parts(
+pub async fn find_library_parts(
     store: tauri::State<'_, Store>,
     query: String,
     offset: usize,
     footprints_only: Option<bool>,
+    symbols_only: Option<bool>,
+    library: Option<String>,
 ) -> Result<Page, String> {
-    Ok(store
-        .get()?
-        .find(&query, offset, footprints_only.unwrap_or_default()))
+    store
+        .blocking(move |catalogue| {
+            catalogue.find(
+                &query,
+                offset,
+                footprints_only.unwrap_or_default(),
+                symbols_only.unwrap_or_default(),
+                library.as_deref(),
+            )
+        })
+        .await
 }
 
 #[tauri::command]
-pub fn compare_library_footprint(
+pub async fn symbol_libraries(
+    store: tauri::State<'_, Store>,
+) -> Result<Vec<persistence::Library>, String> {
+    store
+        .blocking(|catalogue| catalogue.symbols()?.libraries())
+        .await
+}
+
+#[derive(serde::Deserialize)]
+pub(super) struct Edit {
+    pub(super) action: String,
+    pub(super) id: Option<usize>,
+    pub(super) text: Option<String>,
+    pub(super) fields: Option<Vec<tiara_parts::Field>>,
+    pub(super) name: Option<String>,
+}
+
+#[derive(Serialize)]
+pub(super) struct Definition {
+    text: String,
+    fields: Vec<tiara_parts::Field>,
+}
+
+#[derive(Serialize)]
+pub(super) struct ChangedLibrary {
+    name: String,
+    id: usize,
+}
+
+#[tauri::command]
+pub(super) async fn library_definition(
+    store: tauri::State<'_, Store>,
+    id: usize,
+) -> Result<Definition, String> {
+    store
+        .blocking(move |catalogue| catalogue.definition(id))
+        .await
+}
+
+#[tauri::command]
+pub(super) async fn change_symbol_library(
+    store: tauri::State<'_, Store>,
+    library: String,
+    revision: usize,
+    edit: Edit,
+) -> Result<ChangedLibrary, String> {
+    store
+        .blocking(move |catalogue| catalogue.change(&library, revision, &edit))
+        .await
+}
+
+#[tauri::command]
+pub(super) async fn preview_library_conversion(
+    store: tauri::State<'_, Store>,
+    library: String,
+    revision: usize,
+    format: String,
+) -> Result<persistence::ConversionPreview, String> {
+    store
+        .blocking(move |catalogue| catalogue.symbols()?.preview(&library, revision, &format))
+        .await
+}
+
+#[tauri::command]
+pub(super) async fn export_symbol_library(
+    store: tauri::State<'_, Store>,
+    library: String,
+    revision: usize,
+    format: Option<String>,
+    accept_loss: Option<bool>,
+) -> Result<Option<String>, String> {
+    let selected = library.clone();
+    let native = store
+        .blocking(move |s| s.symbols()?.format(&selected, revision))
+        .await?;
+    let format = format.unwrap_or_else(|| native.clone());
+    let description = match format.as_str() {
+        "schlib" => "Altium schematic library",
+        "intlib" => "Altium integrated library",
+        "ddb" => "TINA device library",
+        "tld" => "TINA model catalogue",
+        "kicad_sym" => "KiCad symbol library",
+        _ => return Err("Unsupported library format.".into()),
+    };
+    let Some(file) = rfd::AsyncFileDialog::new()
+        .set_title(format!("Export a new {description}"))
+        .set_file_name(files::export_name(&library, &format))
+        .add_filter(description, &[format.as_str()])
+        .save_file()
+        .await
+    else {
+        return Ok(None);
+    };
+    let destination = files::export_destination(file.path(), &format)?;
+    store
+        .blocking(move |catalogue| {
+            let db = catalogue.symbols()?;
+            if native == format {
+                db.export(&library, revision, &destination)?;
+            } else {
+                db.export_as(
+                    &library,
+                    revision,
+                    &destination,
+                    Some((&format, accept_loss.unwrap_or(false))),
+                )?;
+            }
+            Ok(Some(destination.display().to_string()))
+        })
+        .await
+}
+
+#[tauri::command]
+pub async fn remove_symbol_library(
+    store: tauri::State<'_, Store>,
+    library: String,
+    revision: usize,
+) -> Result<(), String> {
+    store
+        .blocking(move |catalogue| catalogue.remove(&library, revision))
+        .await
+}
+
+#[tauri::command]
+pub async fn library_part_offset(
+    store: tauri::State<'_, Store>,
+    id: usize,
+) -> Result<usize, String> {
+    store.blocking(move |catalogue| catalogue.offset(id)).await
+}
+
+#[tauri::command]
+pub async fn compare_library_footprint(
     store: tauri::State<'_, Store>,
     symbol: usize,
     footprint: usize,
 ) -> Result<FootprintComparison, String> {
-    store.get()?.compare(symbol, footprint)
+    store
+        .blocking(move |catalogue| catalogue.compare(symbol, footprint))
+        .await
 }
 
 #[tauri::command]
@@ -462,8 +611,8 @@ pub async fn inspect_footprint_model(
 }
 
 #[tauri::command]
-pub fn library_part(store: tauri::State<'_, Store>, id: usize) -> Result<Detail, String> {
-    store.get()?.detail(id)
+pub async fn library_part(store: tauri::State<'_, Store>, id: usize) -> Result<Detail, String> {
+    store.blocking(move |catalogue| catalogue.detail(id)).await
 }
 
 #[tauri::command]
@@ -490,15 +639,21 @@ pub async fn add_part_library(
             dialog
                 .set_title("Open a parts library, footprint or library table")
                 .add_filter(
-                    "KiCad and TINA files",
+                    "KiCad, TINA and Altium files",
                     &[
                         "kicad_sym",
                         "kicad_mod",
                         "kicad_dbl",
                         "kicad_httplib",
                         "fpl",
+                        "ddb",
+                        "tld",
+                        "schlib",
+                        "intlib",
                     ],
                 )
+                .add_filter("Altium symbol libraries", &["schlib", "intlib"])
+                .add_filter("TINA device libraries", &["ddb", "tld"])
                 .add_filter("TINA footprint libraries", &["fpl"])
                 .add_filter(
                     "KiCad files",
@@ -524,15 +679,16 @@ pub async fn add_part_library(
         }
         (path, None)
     };
-    let items = tauri::async_runtime::spawn_blocking(move || {
-        files::load(
-            &path,
-            alias.as_ref().map(|(name, kind)| (name.as_str(), *kind)),
-        )
-    })
-    .await
-    .map_err(|e| e.to_string())??;
-    store.get()?.add(items).map(Some)
+    store
+        .blocking(move |catalogue| {
+            catalogue
+                .import(
+                    &path,
+                    alias.as_ref().map(|(name, kind)| (name.as_str(), *kind)),
+                )
+                .map(Some)
+        })
+        .await
 }
 
 #[cfg(test)]
@@ -577,6 +733,16 @@ fn apply_pin_functions(
     Ok(())
 }
 
+fn placeable_symbol(item: &Item) -> Result<&Component, String> {
+    let Asset::Symbol(component) = &item.asset else {
+        return Err("Select a schematic symbol.".into());
+    };
+    if component.body_styles.is_empty() && !component.field("TINA.Unavailable").is_empty() {
+        return Err(component.field("TINA.Unavailable").to_owned());
+    }
+    Ok(component)
+}
+
 fn configured_placement(
     item: &Item,
     unit: u16,
@@ -585,9 +751,7 @@ fn configured_placement(
 ) -> Result<tiara_circuit::device_catalogue::Entry, String> {
     use tiara_circuit::device_catalogue::{Entry, Kind as DeviceKind, Symbol};
     use tiara_parts::drawing::{Drawing, placement_grid_nm};
-    let Asset::Symbol(component) = &item.asset else {
-        return Err("Select a schematic symbol.".into());
-    };
+    let component = placeable_symbol(item)?;
     let selected = |u, s| (u == 0 || u == unit) && (s == 0 || s == style);
     let members = component
         .pins
@@ -715,7 +879,7 @@ fn select_package(
     clippy::too_many_arguments,
     reason = "Keep the existing placement IPC fields compatible when package is omitted"
 )]
-pub fn place_library_part(
+pub async fn place_library_part(
     state: super::EditorState<'_>,
     store: tauri::State<'_, Store>,
     id: usize,
@@ -726,12 +890,17 @@ pub fn place_library_part(
     model: Option<Selection>,
     at: tiara_circuit::schematic_document::Point,
 ) -> Result<super::Snapshot, String> {
-    let mut entry = configured_placement(
-        store.get()?.item(id)?,
-        unit,
-        style.unwrap_or(1),
-        functions.as_deref().unwrap_or_default(),
-    )?;
+    let owner = super::with_editor(&state, |editor| Ok(editor.interactive_owner()))?;
+    let mut entry = store
+        .blocking(move |catalogue| {
+            configured_placement(
+                &catalogue.item(id)?,
+                unit,
+                style.unwrap_or(1),
+                functions.as_deref().unwrap_or_default(),
+            )
+        })
+        .await?;
     if let Some(choice) = model {
         match choice {
             Selection::Device(model) => model.bind(&mut entry.symbol)?,
@@ -739,6 +908,9 @@ pub fn place_library_part(
         }
     }
     super::with_snapshot(&state, |editor| {
+        if owner != editor.interactive_owner() {
+            return Err("The active circuit changed while loading this symbol.".into());
+        }
         if let Some(target) = package {
             if target.owner != editor.interactive_owner() {
                 return Err("The selected package belongs to another sheet.".into());
@@ -776,7 +948,9 @@ pub async fn select_part_model(
     style: u16,
     name: String,
 ) -> Result<Option<Selection>, String> {
-    let entry = configured_placement(store.get()?.item(id)?, unit, style, &[])?;
+    let entry = store
+        .blocking(move |catalogue| configured_placement(&catalogue.item(id)?, unit, style, &[]))
+        .await?;
     let Some(bytes) = pick_spice_file("Bind a local SPICE model").await? else {
         return Ok(None);
     };
@@ -804,7 +978,11 @@ pub async fn check_part_subcircuit(
     store: tauri::State<'_, Store>,
     id: usize,
 ) -> Result<Option<simulation::Mapping>, String> {
-    let Asset::Symbol(component) = store.get()?.item(id)?.asset.clone() else {
+    let Asset::Symbol(component) = store
+        .blocking(move |catalogue| catalogue.item(id))
+        .await?
+        .asset
+    else {
         return Err("Select a schematic symbol.".into());
     };
     let Some(bytes) =

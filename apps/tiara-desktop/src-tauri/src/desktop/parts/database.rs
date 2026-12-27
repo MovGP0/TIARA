@@ -1,6 +1,6 @@
 //! ODBC is confined to the native boundary. Only an explicit confirmation
 //! for an already inspected profile can reach the driver manager.
-use super::{Asset, Catalogue, Item, Key, Kind, Store};
+use super::{Asset, Item, Key, Kind, Store};
 use odbc_api::{ConnectionOptions, Cursor, environment};
 // iODBC uses a different wide character ABI. Request UTF-8 there.
 #[cfg(target_os = "macos")]
@@ -44,49 +44,92 @@ pub(super) async fn load(
     if answer != rfd::MessageDialogResult::Ok {
         return Ok(None);
     }
-    let parts = tauri::async_runtime::spawn_blocking(move || read(&db.profile))
+    store
+        .blocking(move |catalogue| catalogue.add_parts(&library, read(&db.profile)?).map(Some))
         .await
-        .map_err(|_| "Database import stopped unexpectedly.")??;
-    store.get()?.add_parts(&library, parts).map(Some)
 }
 
-impl Catalogue {
-    /// Build the complete set before publishing any rows. Relative assets are
-    /// resolved against the source symbol folder, not the database profile.
+fn missing(part: &Part) -> String {
+    format!(
+        "Load the source symbol {}:{} first.",
+        part.library, part.symbol
+    )
+}
+
+fn source_key(part: &Part) -> Key {
+    Key::Named(Kind::Symbol, part.library.clone(), part.symbol.clone())
+}
+
+#[cfg(test)]
+impl super::Catalogue {
     pub(super) fn add_parts(&mut self, library: &str, parts: Vec<Part>) -> Result<usize, String> {
-        let mut items = Vec::new();
-        let mut sizes = BTreeMap::new();
-        let mut remaining = 128_usize * 1024 * 1024;
-        for part in parts {
-            let key = Key::Named(Kind::Symbol, part.library.clone(), part.symbol.clone());
-            let id = *self.keys.get(&key).ok_or_else(|| {
-                format!(
-                    "Load the source symbol {}:{} first.",
-                    part.library, part.symbol
-                )
-            })?;
-            let source = self.item(id)?;
-            let Asset::Symbol(base) = &source.asset else {
-                return Err("Expected a source symbol.".into());
-            };
-            let size = if let Some(size) = sizes.get(&id) {
-                *size
-            } else {
-                let size = serde_json::to_vec(base)
-                    .map_err(|_| "Invalid symbol.")?
-                    .len();
-                sizes.insert(id, size);
-                size
-            };
-            remaining = remaining
-                .checked_sub(size)
-                .ok_or("Expanded library exceeds 128 MiB.")?;
-            let mut symbol = part.apply(base);
-            symbol.simulation = tiara_format_kicad_symbol::simulation(&symbol);
-            items.push(Item::symbol(&source.root, library, symbol));
-        }
+        let items = expand(library, parts, |part| {
+            let id = *self
+                .keys
+                .get(&source_key(part))
+                .ok_or_else(|| missing(part))?;
+            Ok((id, self.item(id)?.clone()))
+        })?;
         self.add(items)
     }
+}
+
+impl Store {
+    // ODBC rows and HTTP results are always scoped to the session. A part can
+    // use either a previously configured variant or a saved local symbol.
+    pub(super) fn add_parts(&self, library: &str, parts: Vec<Part>) -> Result<usize, String> {
+        let _writer = self.writer()?;
+        let db = self.symbols()?;
+        let check_names = db.libraries()?.iter().any(|entry| entry.name == library);
+        let items = expand(library, parts, |part| {
+            if check_names && db.lookup(library, &part.key)?.is_some() {
+                return Err(format!("Already loaded symbol {library}:{}", part.key));
+            }
+            let session_id = self.get()?.keys.get(&source_key(part)).copied();
+            let id = match session_id {
+                Some(id) => id,
+                None => db
+                    .lookup(&part.library, &part.symbol)?
+                    .ok_or_else(|| missing(part))?,
+            };
+            Ok((id, self.item(id)?))
+        })?;
+        self.get()?.add(items)
+    }
+}
+
+/// Build the complete set before publishing any rows. Relative assets are
+/// resolved against the source symbol folder, not the database profile.
+fn expand(
+    library: &str,
+    parts: Vec<Part>,
+    resolve: impl Fn(&Part) -> Result<(usize, Item), String>,
+) -> Result<Vec<Item>, String> {
+    let mut items = Vec::new();
+    let mut sizes = BTreeMap::new();
+    let mut remaining = 128_usize * 1024 * 1024;
+    for part in parts {
+        let (id, source) = resolve(&part)?;
+        let Asset::Symbol(base) = &source.asset else {
+            return Err("Expected a source symbol.".into());
+        };
+        let size = if let Some(size) = sizes.get(&id) {
+            *size
+        } else {
+            let size = serde_json::to_vec(base)
+                .map_err(|_| "Invalid symbol.")?
+                .len();
+            sizes.insert(id, size);
+            size
+        };
+        remaining = remaining
+            .checked_sub(size)
+            .ok_or("Expanded library exceeds 128 MiB.")?;
+        let mut symbol = part.apply(base);
+        symbol.simulation = tiara_format_kicad_symbol::simulation(&symbol);
+        items.push(Item::symbol(&source.root, library, symbol));
+    }
+    Ok(items)
 }
 
 // No driver diagnostic strings reach the IPC channel. They can include

@@ -105,3 +105,70 @@ fn virtual_wireless_divider_solves_and_rejects_stale_labels() -> Result<(), Stri
     );
     Ok(())
 }
+
+#[test]
+fn independent_labels_on_one_pin_move_edit_save_and_delete_by_id() -> Result<(), String> {
+    let mut editor = Editor::default();
+    let mut place = |x| {
+        Ok::<_, String>(
+            editor
+                .edit(Edit::Place {
+                    kind: "R".into(),
+                    at: Point::new(x, 0),
+                })?
+                .selected[0],
+        )
+    };
+    let first = place(0)?;
+    let second = place(20)?;
+    let third = place(40)?;
+    let net = |editor: &mut Editor, part: u32, id: Option<u32>, text: &str, y: i32| {
+        let edit = json!({"type":"netLabel","id":id,"owner":editor.interactive_owner(),
+            "end":{"id":part,"pin":1},"label":text,"offset":{"x":2,"y":y}});
+        editor.edit(serde_json::from_value(edit).map_err(|why| why.to_string())?)
+    };
+    let a = net(&mut editor, first, None, "A", 2)?.selected[0];
+    let b = net(&mut editor, first, None, "R3.1", 5)?.selected[0];
+    assert_ne!(a, b);
+    let joined = net(&mut editor, second, None, "A", 2)?;
+    assert_eq!(joined.virtual_labels.len(), 3);
+    let common = |editor: &Editor, id: u32| {
+        let doc = editor.sheet.document();
+        let pin = doc
+            .parts()
+            .iter()
+            .find(|p| p.id.number() == id)?
+            .pin_places()[0]
+            .1;
+        spice_netlist::probe_node(doc, pin, None)
+    };
+    assert!(common(&editor, first).is_some());
+    assert_eq!(common(&editor, first), common(&editor, second));
+    assert_eq!(common(&editor, first), common(&editor, third));
+    assert!(net(&mut editor, second, Some(b), "X", 2).is_err());
+    let from = joined.virtual_labels[1].at;
+    let moved = editor.edit(Edit::Drag {
+        id: b,
+        from,
+        to: Point::new(from.x, from.y + 3),
+        selected: joined.selected,
+    })?;
+    assert_eq!(moved.selected, [b]);
+    assert_eq!(moved.virtual_labels[1].offset, Point::new(2, 8));
+    assert_eq!(moved.virtual_labels[0].offset, Point::new(2, 2));
+    net(&mut editor, first, Some(b), "R3.2", 8)?;
+    let dir = tempfile::tempdir().map_err(|why| why.to_string())?;
+    let file = dir.path().join("labels.tsm");
+    editor.save(&file)?;
+    let mut fresh = Editor::default();
+    let saved = fresh.open(&file)?;
+    assert_eq!(saved.virtual_labels[1].label, "R3.2");
+    assert_eq!(saved.virtual_labels[1].offset, Point::new(2, 8));
+    fresh.edit(Edit::Select { id: Some(b) })?;
+    let kept = fresh.edit(Edit::Delete {})?;
+    assert_eq!(kept.virtual_labels.len(), 2);
+    assert_eq!(kept.virtual_labels[0].id.number(), a);
+    assert_eq!(common(&fresh, first), common(&fresh, second));
+    assert_eq!(fresh.edit(Edit::Undo {})?.virtual_labels.len(), 3);
+    Ok(())
+}

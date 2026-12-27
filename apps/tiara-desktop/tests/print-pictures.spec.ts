@@ -82,9 +82,12 @@ async function file(page: Page, command: "mnPrintPreview" | "Print")
 
 test("Print Preview draws decoded sheet pictures first and measures their fractional framed extent", async ({ page }) =>
 {
-  await open(page, "success");
+  await open(page, "success", { virtualLabels: [
+    { id: 21, end: { id: 2 }, label: "SENSE", offset: { x: 21, y: -1 }, at: { x: 23, y: 1 } },
+  ] });
   const dialog = await file(page, "mnPrintPreview");
   const sheet = dialog.locator("[data-print-sheet]");
+  await expect(sheet.getByText("SENSE")).toBeVisible();
   const printed = sheet.locator("[data-print-picture='7']");
   await expect(printed).toHaveAttribute("data-print-picture-state", "ready");
   await expect(printed).toHaveAttribute("transform", "translate(127.5 54)");
@@ -100,6 +103,7 @@ test("Print Preview draws decoded sheet pictures first and measures their fracti
   const layouts = await commands(page, "layout_print_preview");
   const measured = layouts.at(-1)?.args.measured as { id: number; bounds: { left: number; top: number; right: number; bottom: number } }[];
   expect(measured.map(({ id }) => id).sort()).toEqual([1, 2, 7, 9]);
+  expect(measured.find(({ id }) => id === 2)?.bounds.right).toBeGreaterThan(23 * 12);
   const bounds = measured.find(({ id }) => id === 7)?.bounds;
   // The frame spans (x, y) to (x + width, y + height) at 12 units per grid square.
   expect(bounds?.left).toBeCloseTo(10.625 * 12, 4);

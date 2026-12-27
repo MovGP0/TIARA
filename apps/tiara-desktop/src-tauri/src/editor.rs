@@ -95,6 +95,8 @@ mod macro_placement;
 #[cfg(feature = "desktop")]
 pub mod macro_wizard;
 mod materials;
+#[cfg(feature = "desktop")]
+mod tina_export;
 pub use materials::{MaterialsReport, PreparedMaterialsExport};
 mod optimization;
 mod output_path;
@@ -163,6 +165,16 @@ pub struct ModelPreview {
     pub symbol: PartSymbol,
 }
 
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct NetLabel {
+    owner: String,
+    id: Option<u32>,
+    end: ConnectionEnd,
+    label: String,
+    offset: Point,
+}
+
 /// Small command boundary. The webview cannot supply file paths or native bytes.
 #[derive(Debug, Deserialize)]
 #[serde(tag = "type", rename_all = "camelCase", deny_unknown_fields)]
@@ -217,6 +229,7 @@ pub enum Edit {
         end: ConnectionEnd,
         label: String,
     },
+    NetLabel(NetLabel),
     Footprints {
         owner: String,
         changes: Vec<FootprintChange>,
@@ -705,13 +718,14 @@ impl Editor {
             Edit::MarkerLabel(change) => Some(change.owner.as_str()),
             Edit::Footprints { owner, .. }
             | Edit::PinFunction { owner, .. }
-            | Edit::VirtualLabel { owner, .. } => Some(owner.as_str()),
+            | Edit::VirtualLabel { owner, .. }
+            | Edit::NetLabel(NetLabel { owner, .. }) => Some(owner.as_str()),
             _ => None,
         };
         if owner.is_some_and(|owner| owner != self.interactive_owner()) {
             return Err("The circuit changed while editing properties.".into());
         }
-        if self.native_file && matches!(&edit, Edit::VirtualLabel { .. }) {
+        if self.native_file && matches!(&edit, Edit::VirtualLabel { .. } | Edit::NetLabel(_)) {
             return Err("Virtual connections require a TIARA draft (.tsm).".into());
         }
         let selection_only = matches!(
@@ -1007,6 +1021,7 @@ impl Editor {
             Edit::ComponentPlacement(placement) => placement.apply(sheet)?,
             Edit::ComponentReference(reference) => reference.apply(sheet)?,
             Edit::VirtualLabel { end, label, .. } => sheet.set_virtual_label(end, &label)?,
+            Edit::NetLabel(change) => Self::edit_net_label(sheet, &change)?,
             Edit::MarkerLabel(change) => change.apply(sheet)?,
             Edit::Footprints { changes, .. } => sheet.set_footprints(&changes)?,
             Edit::PinFunction {
@@ -1092,6 +1107,26 @@ impl Editor {
         Ok(())
     }
 
+    fn edit_net_label(sheet: &mut Sheet, change: &NetLabel) -> Result<(), String> {
+        let Some(number) = change.id else {
+            sheet.add_virtual_label(change.end, &change.label, change.offset)?;
+            return Ok(());
+        };
+        let id = sheet
+            .document()
+            .virtual_connections()
+            .0
+            .into_iter()
+            .find(|row| row.id.number() == number && row.end == change.end)
+            .ok_or("The label or its connection changed.")?
+            .id;
+        if change.label.trim().is_empty() {
+            sheet.remove_virtual_label(id)
+        } else {
+            sheet.edit_virtual_label(id, &change.label, change.offset)
+        }
+    }
+
     fn find_id(sheet: &Sheet, number: u32) -> Result<Id, String> {
         sheet
             .document()
@@ -1104,6 +1139,7 @@ impl Editor {
             .chain(sheet.document().title_blocks().iter().map(|b| b.id))
             .chain(sheet.document().pictures().iter().map(|picture| picture.id))
             .find(|id| id.number() == number)
+            .or_else(|| sheet.document().virtual_label_id(number))
             .ok_or_else(|| format!("Element {number} no longer exists"))
     }
 
@@ -1390,6 +1426,7 @@ fn selected_ids(document: &Document) -> Vec<u32> {
         .chain(document.notes().iter().map(|note| note.id))
         .chain(document.title_blocks().iter().map(|b| b.id))
         .chain(document.pictures().iter().map(|picture| picture.id))
+        .chain(document.virtual_label_ids())
         .filter(|id| document.is_selected(*id))
         .map(Id::number)
         .collect()
@@ -1417,6 +1454,14 @@ fn drag_part_or_shape(
     let (target, anchor) =
         if let Some(shape) = document.shapes().iter().find(|s| s.id.number() == id) {
             (shape.id, shape.from)
+        } else if document.virtual_label_id(id).is_some() {
+            let label = document
+                .virtual_connections()
+                .0
+                .into_iter()
+                .find(|v| v.id.number() == id)
+                .ok_or("The label no longer exists")?;
+            (label.id, label.at)
         } else {
             let part = document
                 .parts()
@@ -1502,6 +1547,17 @@ fn validate_movement(sheet: &Sheet, dx: i32, dy: i32) -> Result<(), String> {
         return Err("Movement exceeds the native picture coordinate range.".into());
     }
     let document = sheet.document();
+    if document.has_virtual_labels() {
+        for label in document.virtual_connections().0 {
+            if document.is_selected(label.id) || document.is_selected(label.end.id) {
+                for at in [label.at, label.offset] {
+                    if at.x.checked_add(dx).is_none() || at.y.checked_add(dy).is_none() {
+                        return Err("Label movement exceeds the document coordinate range.".into());
+                    }
+                }
+            }
+        }
+    }
     let places = document
         .parts()
         .iter()

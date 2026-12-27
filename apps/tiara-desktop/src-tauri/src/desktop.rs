@@ -1415,6 +1415,21 @@ fn set_control_object(state: EditorState<'_>, id: Option<u32>) -> Result<Snapsho
 }
 
 #[tauri::command]
+async fn export_tina_circuit(state: EditorState<'_>) -> Result<Option<String>, String> {
+    let prepared = with_editor(&state, Editor::prepare_tina_export)?;
+    let file = rfd::AsyncFileDialog::new()
+        .add_filter("TINA circuit", &["tsc"])
+        .set_file_name(&prepared.suggested_name)
+        .save_file()
+        .await;
+    with_editor(&state, |editor| {
+        editor
+            .export_tina_circuit(&prepared, file.as_ref().map(rfd::FileHandle::path))
+            .map(|path| path.map(|path| path.display().to_string()))
+    })
+}
+
+#[tauri::command]
 async fn export_macro(state: EditorState<'_>) -> Result<Option<String>, String> {
     let prepared = with_editor(&state, |editor| editor.prepare_macro_export())?;
     let file = rfd::AsyncFileDialog::new()
@@ -3066,6 +3081,9 @@ pub fn run() -> tauri::Result<()> {
         .plugin(tauri_plugin_clipboard_manager::init())
         .setup(|app| {
             initialize_preferences(app)?;
+            app.manage(parts::Store::new(
+                app.path().app_local_data_dir()?.join("symbols-v1"),
+            ));
             Ok(())
         })
         .manage(Mutex::new(Workspace::default()))
@@ -3080,7 +3098,6 @@ pub fn run() -> tauri::Result<()> {
         >::default()))
         .manage(Mutex::new(crate::SteadyStateState::default()))
         .manage(Mutex::new(crate::InteractiveOptionsState::default()))
-        .manage(parts::Store::default())
         .manage(gerber::Store::default())
         .manage(msjs::Store::default())
         .manage(proteus::Store::default())
@@ -3203,6 +3220,7 @@ const COMMAND_HANDLER: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = tauri::gener
     enter_macro_scope,
     leave_macro_scope,
     export_macro,
+    export_tina_circuit,
     graphics::insert_graphics,
     macro_wizard::begin_symbol_edit,
     macro_wizard::commit_symbol_edit,
@@ -3254,6 +3272,13 @@ const COMMAND_HANDLER: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = tauri::gener
     parts::add_part_library,
     parts::http::http_library,
     parts::find_library_parts,
+    parts::symbol_libraries,
+    parts::library_definition,
+    parts::change_symbol_library,
+    parts::export_symbol_library,
+    parts::preview_library_conversion,
+    parts::remove_symbol_library,
+    parts::library_part_offset,
     parts::library_part,
     parts::compare_library_footprint,
     parts::inspect_footprint_model,

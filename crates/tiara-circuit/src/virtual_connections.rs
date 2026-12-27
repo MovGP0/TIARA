@@ -1,4 +1,4 @@
-//! Draft labels are declarations on stable object IDs.
+//! Each draft label has its own identity and a stable electrical attachment.
 //!
 //! A name joins a set of terminals. A path addresses one pin or wire.
 //! Geometry is resolved after moves and rotations, never serialized as a wire.
@@ -6,6 +6,9 @@
 use super::{BTreeMap, BTreeSet, Document, Id, Part, Point, Sheet, WireKind};
 use crate::device_catalogue::Symbol;
 use serde::{Deserialize, Serialize};
+
+#[path = "virtual_label_clipboard.rs"]
+mod clipboard;
 
 /// A physical wire, or a component's 1-based position in its visible pin list.
 /// Library pad numbers and displayed pin names are separate address spaces.
@@ -20,13 +23,28 @@ pub struct ConnectionEnd {
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub(super) struct VirtualLabel {
+    #[serde(default = "Id::none")]
+    pub(super) id: Id,
     pub(super) end: ConnectionEnd,
+    #[serde(default)]
+    pub(super) offset: Point,
     label: String,
+}
+
+#[derive(Clone, Debug)]
+pub(super) struct DetachedLabel {
+    pub(super) anchor: Point,
+    entry: VirtualLabel,
 }
 
 #[derive(Debug, Serialize)]
 pub struct LabelStatus {
+    pub id: Id,
     pub end: ConnectionEnd,
+    /// Display offset from the electrical terminal or wire start.
+    pub offset: Point,
+    /// Absolute label position after applying the current terminal transform.
+    pub at: Point,
     pub label: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub error: Option<String>,
@@ -142,6 +160,10 @@ impl ConnectionEnd {
                 .map(|w| w.from);
         };
         let part = document.parts.iter().find(|p| p.id == self.id)?;
+        Self::pin_point(part, pin)
+    }
+
+    fn pin_point(part: &Part, pin: usize) -> Option<Point> {
         let terminal = part.pins.get(pin.checked_sub(1)?)?;
         if terminal.offset.x == i32::MIN || terminal.offset.y == i32::MIN {
             return None;
@@ -156,9 +178,9 @@ impl ConnectionEnd {
 
 #[derive(Default)]
 struct Connections<'a> {
-    groups: BTreeMap<&'a str, Vec<ConnectionEnd>>,
+    groups: BTreeMap<&'a str, BTreeSet<ConnectionEnd>>,
     direct: Vec<VirtualLink>,
-    errors: BTreeMap<ConnectionEnd, String>,
+    errors: BTreeMap<Id, String>,
 }
 
 impl<'a> Connections<'a> {
@@ -174,7 +196,7 @@ impl<'a> Connections<'a> {
                 continue;
             }
             if let Err(message) = graph.connect(document, entry) {
-                graph.errors.insert(entry.end, message);
+                graph.errors.insert(entry.id, message);
             }
         }
         graph
@@ -184,7 +206,7 @@ impl<'a> Connections<'a> {
         let from = entry.end;
         let to = match parse(&entry.label)? {
             Address::Name(name) => {
-                self.groups.entry(name).or_default().push(from);
+                self.groups.entry(name).or_default().insert(from);
                 return Ok(());
             }
             Address::Wire(id) => {
@@ -214,10 +236,13 @@ impl<'a> Connections<'a> {
     // wire or pin reveals all its peers without a quadratic tangle.
     fn links(mut self, selected: &BTreeSet<Id>) -> Vec<VirtualLink> {
         for group in self.groups.values() {
-            let from = group
+            let Some(from) = group
                 .iter()
                 .find(|e| selected.contains(&e.id))
-                .unwrap_or(&group[0]);
+                .or_else(|| group.first())
+            else {
+                continue;
+            };
             for to in group.iter().filter(|e| *e != from) {
                 self.direct.push(VirtualLink {
                     from: *from,
@@ -230,21 +255,49 @@ impl<'a> Connections<'a> {
 }
 
 impl Document {
+    /// Resolve a picked label without rebuilding electrical connectivity.
+    #[must_use]
+    pub fn virtual_label_id(&self, number: u32) -> Option<Id> {
+        self.virtual_label_ids().find(|id| id.number() == number)
+    }
+
+    /// Label identifiers in insertion order, independent of the current selection.
+    pub fn virtual_label_ids(&self) -> impl Iterator<Item = Id> {
+        self.virtual_labels.iter().map(|label| label.id)
+    }
+
     /// Returns per-label diagnostic information and endpoints for rendering.
     /// The caller draws a guide only when one endpoint is selected.
     #[must_use]
     pub fn virtual_connections(&self) -> (Vec<LabelStatus>, Vec<VirtualLink>) {
         let mut graph = Connections::resolve(self);
+        let mut selected = self.selection.clone();
         let labels = self
             .virtual_labels
             .iter()
-            .map(|entry| LabelStatus {
-                end: entry.end,
-                label: entry.label.clone(),
-                error: graph.errors.remove(&entry.end),
+            .map(|entry| {
+                if self.selection.contains(&entry.id) {
+                    selected.insert(entry.end.id);
+                }
+                let anchor = entry.end.point(self).unwrap_or_default();
+                LabelStatus {
+                    id: entry.id,
+                    end: entry.end,
+                    offset: entry.offset,
+                    at: anchor.moved(entry.offset.x, entry.offset.y),
+                    label: entry.label.clone(),
+                    error: graph.errors.remove(&entry.id),
+                }
             })
             .collect();
-        (labels, graph.links(&self.selection))
+        (labels, graph.links(&selected))
+    }
+
+    pub(crate) fn unpaired_virtual_name(&self) -> Option<String> {
+        Connections::resolve(self)
+            .groups
+            .into_iter()
+            .find_map(|(name, ends)| (ends.len() == 1).then(|| name.to_owned()))
     }
 
     #[must_use]
@@ -256,13 +309,42 @@ impl Document {
     /// Unresolved destinations remain editable, with a diagnostic.
     #[must_use]
     pub fn valid_virtual_labels(&self) -> bool {
+        if self.virtual_labels.is_empty() {
+            return self.macro_bodies.values().all(Self::valid_virtual_labels);
+        }
+        let mut ids = self.physical_element_ids();
         let mut seen = BTreeSet::new();
         self.virtual_labels.iter().all(|entry| {
-            seen.insert(entry.end)
+            entry.id != Id::none()
+                && entry.id.number() <= self.next_id
+                && ids.insert(entry.id)
+                && seen.insert((entry.end, &entry.label))
                 && entry.end.point(self).is_some()
                 && entry.label == entry.label.trim()
                 && parse(&entry.label).is_ok()
         }) && self.macro_bodies.values().all(Self::valid_virtual_labels)
+    }
+
+    /// Allocate IDs for pre-v43 drafts, whose labels were unique per endpoint.
+    /// # Errors
+    /// Rejects records mixing legacy and current fields or exhausting object IDs.
+    pub fn upgrade_legacy_virtual_labels(&mut self) -> Result<(), &'static str> {
+        let mut seen = BTreeSet::new();
+        for entry in &mut self.virtual_labels {
+            if entry.id != Id::none() || entry.offset != Point::default() || !seen.insert(entry.end)
+            {
+                return Err("Invalid legacy virtual label");
+            }
+            self.next_id = self
+                .next_id
+                .checked_add(1)
+                .ok_or("No IDs available for labels")?;
+            entry.id = Id(self.next_id);
+        }
+        for body in self.macro_bodies.values_mut() {
+            body.upgrade_legacy_virtual_labels()?;
+        }
+        Ok(())
     }
 
     /// Prevent a dangling path from silently producing a plausible simulation.
@@ -312,8 +394,8 @@ impl Document {
         }
     }
 
-    pub(super) fn paste_virtual_labels(&mut self, original: &Self) {
-        if original.virtual_labels.is_empty() {
+    pub(super) fn paste_virtual_labels(&mut self, original: &Self, independent: Vec<VirtualLabel>) {
+        if original.virtual_labels.is_empty() && independent.is_empty() {
             return;
         }
         // paste_part and paste_wires append in clipboard order.
@@ -330,13 +412,25 @@ impl Document {
         let ids = parts.chain(wires).collect::<BTreeMap<_, _>>();
         for entry in &original.virtual_labels {
             if let Some(&id) = ids.get(&entry.end.id) {
+                let label_id = self.take_id();
+                self.selection.insert(label_id);
                 self.virtual_labels.push(VirtualLabel {
+                    id: label_id,
                     end: ConnectionEnd { id, ..entry.end },
+                    offset: entry.offset,
                     label: original
                         .rewrite_reference(&entry.label, &ids, self)
                         .unwrap_or_else(|| entry.label.clone()),
                 });
             }
+        }
+        for mut entry in independent {
+            entry.id = self.take_id();
+            if let Some(path) = original.rewrite_reference(&entry.label, &ids, self) {
+                entry.label = path;
+            }
+            self.selection.insert(entry.id);
+            self.virtual_labels.push(entry);
         }
     }
 
@@ -358,16 +452,16 @@ impl Sheet {
         }
         let ids = before.parts.iter().map(|part| (part.id, part.id)).collect();
         for (index, entry) in before.virtual_labels.iter().enumerate() {
-            if let Some(path) = before.rewrite_reference(&entry.label, &ids, &self.document) {
-                self.document.virtual_labels[index].label = path;
+            if let Some(path) = before.rewrite_reference(&entry.label, &ids, &self.document)
+                && let Some(current) = self.document.virtual_labels.get_mut(index)
+                && current.id == entry.id
+            {
+                current.label = path;
             }
         }
     }
 
-    /// Assign, replace or clear one terminal label as a single undo step.
-    /// # Errors
-    /// Invalid terminal, malformed syntax, locked part or native sheet.
-    pub fn set_virtual_label(&mut self, end: ConnectionEnd, label: &str) -> Result<(), String> {
+    fn check_label_endpoint(&self, end: ConnectionEnd) -> Result<(), String> {
         if self.document.native_source().is_some() {
             return Err("Virtual connections require a TIARA draft (.tsm).".into());
         }
@@ -382,23 +476,110 @@ impl Sheet {
         {
             return Err("Unlock the component before changing its connections.".into());
         }
-        let text = label.trim();
-        if !text.is_empty() {
-            parse(text)?;
+        Ok(())
+    }
+
+    fn check_label(&self, end: ConnectionEnd, text: &str, except: Id) -> Result<(), String> {
+        self.check_label_endpoint(end)?;
+        parse(text)?;
+        if self
+            .document
+            .virtual_labels
+            .iter()
+            .any(|v| v.id != except && v.end == end && v.label == text)
+        {
+            return Err("This terminal already has that label.".into());
         }
-        let prior = self.document.virtual_labels.iter().find(|v| v.end == end);
-        if prior.map_or("", |v| v.label.as_str()) == text {
+        Ok(())
+    }
+
+    /// Add a separately selectable label at an offset from a terminal.
+    /// # Errors
+    /// Rejects invalid terminals, duplicate or malformed labels and locked parts.
+    pub fn add_virtual_label(
+        &mut self,
+        end: ConnectionEnd,
+        label: &str,
+        offset: Point,
+    ) -> Result<Id, String> {
+        let text = label.trim();
+        self.check_label(end, text, Id::none())?;
+        self.document
+            .next_id
+            .checked_add(1)
+            .ok_or("No IDs left for labels.")?;
+        self.remember();
+        let id = self.document.take_id();
+        self.document.virtual_labels.push(VirtualLabel {
+            id,
+            end,
+            offset,
+            label: text.into(),
+        });
+        self.select(id, false);
+        Ok(id)
+    }
+
+    /// Replace the text and offset of one label without changing its attachment.
+    /// # Errors
+    /// Rejects absent labels, invalid text, duplicates and locked terminals.
+    pub fn edit_virtual_label(&mut self, id: Id, label: &str, offset: Point) -> Result<(), String> {
+        let text = label.trim();
+        let index = self
+            .document
+            .virtual_labels
+            .iter()
+            .position(|v| v.id == id)
+            .ok_or("Label not found.")?;
+        let old = &self.document.virtual_labels[index];
+        self.check_label(old.end, text, id)?;
+        if old.offset == offset && old.label == text {
             return Ok(());
         }
         self.remember();
-        self.document.virtual_labels.retain(|v| v.end != end);
-        if !text.is_empty() {
-            self.document.virtual_labels.push(VirtualLabel {
-                end,
-                label: text.into(),
-            });
-        }
+        let current = &mut self.document.virtual_labels[index];
+        current.label = text.into();
+        current.offset = offset;
         Ok(())
+    }
+
+    /// Remove one label, leaving its terminal and siblings intact.
+    /// # Errors
+    /// Rejects absent labels and locked terminals.
+    pub fn remove_virtual_label(&mut self, id: Id) -> Result<(), String> {
+        let entry = self
+            .document
+            .virtual_labels
+            .iter()
+            .find(|v| v.id == id)
+            .ok_or("Label not found.")?;
+        self.check_label_endpoint(entry.end)?;
+        self.remember();
+        self.document.selection.remove(&id);
+        self.document.virtual_labels.retain(|v| v.id != id);
+        Ok(())
+    }
+
+    /// Assign, replace or clear the sole label on a terminal as a single undo step.
+    /// # Errors
+    /// Ambiguous attachment, invalid terminal, malformed syntax, locked part or native sheet.
+    pub fn set_virtual_label(&mut self, end: ConnectionEnd, label: &str) -> Result<(), String> {
+        let mut labels = self.document.virtual_labels.iter().filter(|v| v.end == end);
+        let prior = labels.next().map(|v| (v.id, v.offset));
+        if labels.next().is_some() {
+            return Err("Select the individual label to change on this terminal.".into());
+        }
+        match (prior, label.trim()) {
+            (None, "") => self.check_label_endpoint(end),
+            (None, text) => {
+                let selection = self.document.selection.clone();
+                self.add_virtual_label(end, text, Point::default())?;
+                self.document.selection = selection;
+                Ok(())
+            }
+            (Some((id, _)), "") => self.remove_virtual_label(id),
+            (Some((id, offset)), text) => self.edit_virtual_label(id, text, offset),
+        }
     }
 }
 

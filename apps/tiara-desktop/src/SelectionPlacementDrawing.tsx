@@ -3,6 +3,7 @@ import { GRID } from "./geometry";
 import { SchematicPicture } from "./SchematicPicture";
 import { PartDrawing } from "./Symbol";
 import { TitleBlockDrawing } from "./title-block/TitleBlock";
+import { VirtualConnections } from "./virtual-connections/VirtualConnections";
 import type { Point, SelectionPlacementPreview } from "./types";
 
 export function SelectionPlacementDrawing({ selection, at, owner }: { selection: SelectionPlacementPreview; at: Point; owner?: string })
@@ -20,5 +21,6 @@ export function SelectionPlacementDrawing({ selection, at, owner }: { selection:
     {selection.parts.map((part) => <PartDrawing key={part.id} part={part} selected={false}
       symbol={symbols.get(part.id)} native={symbols.get(part.id)?.class != null} />)}
     {[...selection.notes, ...selection.shapes].map((item) => <AnnotationDrawing key={item.id} item={item} selected={false} equation={equations.get(item.id)} />)}
+    <VirtualConnections sheet={{ ...selection, selected: [] }} />
   </g>;
 }

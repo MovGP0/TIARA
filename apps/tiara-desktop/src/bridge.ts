@@ -783,6 +783,10 @@ export async function saveDocument(saveAs = false): Promise<Snapshot>
 {
   return requireNative("save_document", { saveAs });
 }
+export async function exportTinaCircuit(): Promise<string | null>
+{
+  return requireNative("export_tina_circuit");
+}
 export async function readNetlist(): Promise<string>
 {
   return requireNative("netlist");
@@ -972,6 +976,18 @@ export const partsLibrary = {
   add: (folder: boolean, source?: number, variable?: string) =>
     requireNative<number | null>("add_part_library", { folder, source, variable }),
   search: (query: string, offset: number, footprintsOnly = false) => requireNative<import("./parts/types").Page>("find_library_parts", { query, offset, footprintsOnly }),
+  symbols: (query: string, offset: number, library: string) =>
+    requireNative<import("./parts/types").Page>("find_library_parts", { query, offset, footprintsOnly: false, symbolsOnly: true, library: library || undefined }),
+  libraries: () => requireNative<import("./parts/types").SavedLibrary[]>("symbol_libraries"),
+  definition: (id: number) => requireNative<import("./parts/types").SymbolDefinition>("library_definition", { id }),
+  change: (library: string, revision: number, edit: import("./parts/types").LibraryEdit) =>
+    requireNative<{ name: string; id: number }>("change_symbol_library", { library, revision, edit }),
+  previewConversion: (library: string, revision: number, format: import("./parts/types").ConversionFormat) =>
+    requireNative<import("./parts/types").ConversionPreview>("preview_library_conversion", { library, revision, format }),
+  exportLibrary: (library: string, revision: number, conversion?: { format: import("./parts/types").ConversionFormat; acceptLoss: boolean }) =>
+    requireNative<string | null>("export_symbol_library", { library, revision, ...conversion }),
+  remove: (library: string, revision: number) => requireNative<void>("remove_symbol_library", { library, revision }),
+  offset: (id: number) => requireNative<number>("library_part_offset", { id }),
   compare: (symbol: number, footprint: number) =>
     requireNative<import("./parts/types").FootprintComparison>("compare_library_footprint", { symbol, footprint }),
   previewModel: (footprint: number, model: number) =>

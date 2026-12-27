@@ -138,20 +138,31 @@ impl Library {
         out.extend(MAGIC);
         out.extend(self.revision.to_le_bytes());
         for rec in &self.records {
-            match rec {
-                Record::Device { version, device } => {
-                    record(&mut out, DEVICE_TAG, *version, &device.encode(*version)?)?;
-                }
-                Record::Other {
-                    tag: DEVICE_TAG | END_TAG,
-                    ..
-                } => return Err(invalid("Reserved DDB tag")),
-                Record::Other { tag, sub, data } => record(&mut out, *tag, *sub, data)?,
-            }
+            rec.append_to(&mut out)?;
         }
         record(&mut out, END_TAG, self.end_sub, &self.end_data)?;
         out.extend(&self.trailer);
         Ok(out)
+    }
+}
+
+impl Record {
+    /// Append one framed record to a DDB stream.
+    ///
+    /// # Errors
+    /// Invalid devices, reserved tags and oversized records are rejected.
+    pub fn append_to(&self, out: &mut Vec<u8>) -> Result<(), Error> {
+        match self {
+            Self::Device { version, device } => {
+                record(out, DEVICE_TAG, *version, &device.encode(*version)?)?;
+            }
+            Self::Other {
+                tag: DEVICE_TAG | END_TAG,
+                ..
+            } => return Err(invalid("Reserved DDB tag")),
+            Self::Other { tag, sub, data } => record(out, *tag, *sub, data)?,
+        }
+        Ok(())
     }
 }
 

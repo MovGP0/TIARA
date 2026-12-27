@@ -12,6 +12,7 @@ import { SchematicPicture } from "./SchematicPicture";
 import { SelectionPlacementDrawing } from "./SelectionPlacementDrawing";
 import { VirtualConnections } from "./virtual-connections/VirtualConnections";
 import { pinPoint } from "./virtual-connections/terminals";
+import { labelTarget, type LabelTarget } from "./virtual-connections/netLabels";
 import { TitleBlockDrawing } from "./title-block/TitleBlock";
 import { schematicClipboardImage } from "./schematicClipboardImage";
 import { AnnotationDrawing, MarkerSpan } from "./AnnotationDrawing";
@@ -41,7 +42,7 @@ export interface DisplayOptions { grid: boolean; pins: boolean; labels: boolean;
 interface ComponentGesture
 {
   pointer: number; id: number; from: Point; world: Point; screen: Point; camera: Camera;
-  selected: number[]; ids: number[]; moving: boolean; picture: boolean; titleBlock: boolean;
+  selected: number[]; ids: number[]; moving: boolean; picture: boolean; titleBlock: boolean; label: boolean;
 }
 interface DragPreview { ids: number[]; delta: Point }
 interface SelectionGesture
@@ -94,6 +95,7 @@ interface Props
   onEscape: () => void;
   onProbe?: (at: Point, wire?: number, part?: number) => void;
   onPinSelect?: (id: number, pin: number) => void;
+  onNetLabel?: (target: LabelTarget) => void;
   onPictureProperties?: (id: number) => void;
   onTitleBlockProperties?: (id: number) => void;
   onEditSymbol?: (id: number) => void;
@@ -107,7 +109,7 @@ interface Props
   autoWire?: boolean | null;
 }
 
-export function Schematic({ document, logicMarkers, meterValues, tool, pendingMacro, pendingPicture, pendingSelection, enabled, onEdit, onCursor, onEscape, onProbe, onPinSelect, onPictureProperties, onTitleBlockProperties, onEditSymbol, onTextProperties, onTextLink, controller, display, initialCamera, onCameraChange, page, autoWire = true }: Props)
+export function Schematic({ document, logicMarkers, meterValues, tool, pendingMacro, pendingPicture, pendingSelection, enabled, onEdit, onCursor, onEscape, onProbe, onPinSelect, onNetLabel, onPictureProperties, onTitleBlockProperties, onEditSymbol, onTextProperties, onTextLink, controller, display, initialCamera, onCameraChange, page, autoWire = true }: Props)
 {
   const ref = useRef<SVGSVGElement>(null);
   const gridId = useId().replaceAll(":", "");
@@ -125,7 +127,11 @@ export function Schematic({ document, logicMarkers, meterValues, tool, pendingMa
   const [cursor, setCursor] = useState<Point>({ x: 0, y: 0 });
   const [wireStart, setWireStart] = useState<Point | null>(null);
   const shapeDraft = useShapeDraft(document, tool, onEdit);
-  const [objectMenu, setObjectMenu] = useState<(ObjectMenuPosition & { component?: boolean; id: number; owner: Snapshot["interactiveOwner"] }) | null>(null);
+  const [objectMenu, setObjectMenu] = useState<(ObjectMenuPosition & {
+    component?: boolean; label?: LabelTarget; id: number; owner: Snapshot["interactiveOwner"];
+  }) | null>(null);
+  const [labelMiss, setLabelMiss] = useState(false);
+  useEffect(() => { setLabelMiss(false); }, [tool]);
   const measurements = useRef(new Map<number, PartMeasurement>());
   const annotations = useRef(new Map<number, AnnotationMeasurement>());
   const onAnnotationBounds = useCallback<OnAnnotationBounds>((id, measurement) => { annotations.current.set(id, measurement); }, []);
@@ -223,6 +229,8 @@ export function Schematic({ document, logicMarkers, meterValues, tool, pendingMa
     const moving = new Set(preview.ids);
     const move = (point: Point): Point => ({ x: point.x + preview.delta.x, y: point.y + preview.delta.y });
     return { ...document, selected: preview.ids,
+      virtualLabels: document.virtualLabels?.map(item => item.at && item.id != null &&
+        (moving.has(item.id) || moving.has(item.end.id)) ? { ...item, at: move(item.at) } : item),
       parts: document.parts.map((part) => moving.has(part.id) && !part.locked ? { ...part, at: move(part.at) } : part),
       wires: document.wires.map((wire) => moving.has(wire.id) ? { ...wire, from: move(wire.from), to: move(wire.to) } : wire),
       shapes: document.shapes.map((shape) => moving.has(shape.id) ? { ...shape, from: move(shape.from), to: move(shape.to),
@@ -325,6 +333,14 @@ export function Schematic({ document, logicMarkers, meterValues, tool, pendingMa
       return;
     }
     if (!editable && tool !== "select") { return; }
+    if (tool === "netLabel")
+    {
+      event.preventDefault();
+      const target = labelTarget(document, event.target as Element, snap(world));
+      setLabelMiss(!target);
+      if (target) { onNetLabel?.(target); }
+      return;
+    }
     if (tool === "marker:Input" || tool === "marker:Output")
     {
       event.preventDefault();
@@ -390,28 +406,31 @@ export function Schematic({ document, logicMarkers, meterValues, tool, pendingMa
       onEdit({ type: "place", kind: tool as Kind, at });
       return;
     }
-    const element = (event.target as Element).closest("[data-part-id], [data-wire-id], [data-shape-id], [data-note-id], [data-picture-id], [data-title-block-id]");
+    const element = (event.target as Element).closest("[data-part-id], [data-wire-id], [data-shape-id], [data-note-id], [data-picture-id], [data-title-block-id], [data-net-label-id]");
+    const labelId = element?.getAttribute("data-net-label-id");
+    const label = labelId ? document.virtualLabels?.find(item => item.id === Number(labelId)) : undefined;
     const pictureId = element?.getAttribute("data-picture-id");
     const titleBlockId = element?.getAttribute("data-title-block-id");
     const shapeId = element?.getAttribute("data-shape-id");
-    const id = element?.getAttribute("data-part-id") ?? element?.getAttribute("data-wire-id") ?? shapeId ?? element?.getAttribute("data-note-id") ?? pictureId ?? titleBlockId;
+    const id = element?.getAttribute("data-part-id") ?? element?.getAttribute("data-wire-id") ?? shapeId ?? element?.getAttribute("data-note-id") ?? pictureId ?? titleBlockId ?? labelId;
     const shape = shapeId == null || document.format !== "tsm" ? undefined : document.shapes.find(item => item.id === Number(shapeId));
     const part = document.parts.find((part) => part.id === Number(element?.getAttribute("data-part-id")));
     const picture = pictureId == null ? undefined : document.pictures?.find((item) => item.id === Number(pictureId));
     const titleBlock = titleBlockId == null ? undefined : document.titleBlocks?.find((item) => item.id === Number(titleBlockId));
     const framed = picture ?? titleBlock;
     const drag = framed ? { id: framed.id, at: { x: framed.x, y: framed.y } }
+      : label?.at && label.id != null ? { id: label.id, at: label.at }
       : shape ? { id: shape.id, at: shape.from } : part && !part.locked ? part : undefined;
     if (drag && editable)
     {
       event.preventDefault();
       const ids = document.selected.includes(drag.id) ? [...document.selected] : [drag.id];
       componentDrag.current = { pointer: event.pointerId, id: drag.id, from: drag.at, selected: [...document.selected], ids,
-        picture: !!picture, titleBlock: !!titleBlock,
+        picture: !!picture, titleBlock: !!titleBlock, label: !!label,
         world: worldPoint(screenPoint(event), camera), screen: screenPoint(event), camera: { ...camera }, moving: false };
       setPreview({ ids, delta: { x: 0, y: 0 } });
       // Keep picture and title block clicks on their hit rectangle until there is an actual drag.
-      if (!framed) { ref.current?.setPointerCapture(event.pointerId); }
+      if (!framed && !label) { ref.current?.setPointerCapture(event.pointerId); }
       return;
     }
     if (id)
@@ -451,7 +470,7 @@ export function Schematic({ document, logicMarkers, meterValues, tool, pendingMa
       gesture.moving ||= Math.hypot(point.x - gesture.screen.x, point.y - gesture.screen.y) >= 3;
       if (gesture.moving)
       {
-        if ((gesture.picture || gesture.titleBlock) && !ref.current?.hasPointerCapture(event.pointerId)) { ref.current?.setPointerCapture(event.pointerId); }
+        if ((gesture.picture || gesture.titleBlock || gesture.label) && !ref.current?.hasPointerCapture(event.pointerId)) { ref.current?.setPointerCapture(event.pointerId); }
         setPreview({ ids: gesture.ids, delta: dragDelta(gesture, point) });
       }
     }
@@ -538,7 +557,7 @@ export function Schematic({ document, logicMarkers, meterValues, tool, pendingMa
         : { type: "drag", id: gesture.id, from: gesture.from, to: { x: gesture.from.x + delta.x, y: gesture.from.y + delta.y }, selected: gesture.selected };
       void onEdit(action).finally(() => setPreview(null));
     }
-    else if ((gesture.picture || gesture.titleBlock) && gesture.selected.length === 1 && gesture.selected[0] === gesture.id) { setPreview(null); }
+    else if ((gesture.picture || gesture.titleBlock || gesture.label) && gesture.selected.length === 1 && gesture.selected[0] === gesture.id) { setPreview(null); }
     else
     {
       if (onPinSelect && document.format === "tsm" && display?.pins !== false && !gesture.picture && !gesture.titleBlock)
@@ -572,10 +591,16 @@ export function Schematic({ document, logicMarkers, meterValues, tool, pendingMa
         }
       }}
       onPointerCancel={(event) => endDrag(event, true)} onLostPointerCapture={(event) => endDrag(event, true)}
-      onPointerLeave={() => { if ((componentDrag.current?.picture || componentDrag.current?.titleBlock) && !componentDrag.current.moving) { cancelComponentDrag(); } }}
+      onPointerLeave={() => { if ((componentDrag.current?.picture || componentDrag.current?.titleBlock || componentDrag.current?.label) && !componentDrag.current.moving) { cancelComponentDrag(); } }}
       onDoubleClick={(event) =>
       {
         if (document.access !== "edit" || tool !== "select" || (event.target as Element).closest("[data-equation-link]")) { return; }
+        if ((event.target as Element).closest("[data-net-label-id]"))
+        {
+          const target = labelTarget(document, event.target as Element, snap(worldPoint(screenPoint(event), camera)));
+          if (target) { onNetLabel?.(target); }
+          return;
+        }
         const element = (event.target as Element).closest("[data-picture-id], [data-title-block-id], [data-note-id]");
         const picture = element?.getAttribute("data-picture-id");
         const titleBlock = element?.getAttribute("data-title-block-id");
@@ -586,12 +611,20 @@ export function Schematic({ document, logicMarkers, meterValues, tool, pendingMa
       }}
       onContextMenu={(event) =>
       {
-        if (tool === "placeMacro" || tool === "pastePicture" || tool === "pasteSelection") { event.preventDefault(); onEscape(); }
+        if (tool === "netLabel" || tool === "placeMacro" || tool === "pastePicture" || tool === "pasteSelection") { event.preventDefault(); onEscape(); }
         else if (markerDrag.current) { event.preventDefault(); cancelMarkerDrag(); onEscape(); }
         else if (componentDrag.current || selectionDrag.current || zoomWindow.current)
         { event.preventDefault(); cancelComponentDrag(); cancelSelectionDrag(); cancelZoomWindow(); }
         else if (editable && tool === "select")
         {
+          const label = onNetLabel && labelTarget(document, event.target as Element, snap(worldPoint(screenPoint(event), camera)));
+          if (label)
+          {
+            event.preventDefault();
+            setObjectMenu({ source: event.currentTarget, x: event.clientX, y: event.clientY,
+              id: label.end.id, label, owner: document.interactiveOwner });
+            return;
+          }
           const part = (event.target as Element).closest("[data-part-id]");
           const id = Number(part?.getAttribute("data-part-id"));
           if (part && document.selected.length === 1 && document.selected[0] === id)
@@ -691,7 +724,6 @@ export function Schematic({ document, logicMarkers, meterValues, tool, pendingMa
           cx={x * GRID} cy={y * GRID} r={2.75} aria-hidden="true" />)}
         {(document.netNames ?? []).filter((net) => display?.wireIds || net.visible).map((net) =>
           <text key={net.wire ?? net.name} className="net-name" data-wire-label-for={net.wire} x={net.at.x * GRID} y={net.at.y * GRID} dy={net.wire == null ? undefined : -3}>{net.name}</text>)}
-        <VirtualConnections sheet={drawing} />
         {drawing.parts.map((part) => <PartDrawing key={part.id} part={part} selected={drawing.selected.includes(part.id)}
           meter={tool === "select" && meterIds.has(part.id)}
           liveValue={meterValues?.get(part.id)} display={display}
@@ -709,6 +741,7 @@ export function Schematic({ document, logicMarkers, meterValues, tool, pendingMa
         </g>)}
         {wireStart && <path className="wire-preview" fill="none" d={`M${wireStart.x * GRID} ${wireStart.y * GRID} ${autoWire ? `L${cursor.x * GRID} ${wireStart.y * GRID} ` : ""}L${cursor.x * GRID} ${cursor.y * GRID}`} />}
         {shapeDraft.preview(cursor)}
+        <VirtualConnections sheet={drawing} />
         {markerPreview && <g className="sheet-annotation selected marker-preview" data-marker-preview aria-hidden="true">
           <MarkerSpan {...markerPreview} />
         </g>}
@@ -731,11 +764,15 @@ export function Schematic({ document, logicMarkers, meterValues, tool, pendingMa
       </g>
     </svg>
     {objectMenu && objectMenu.owner === document.interactiveOwner && <ObjectMenu position={objectMenu}
-      label={objectMenu.component ? "Schematic component actions" : "Schematic text actions"}
-      onClose={() => setObjectMenu(null)} actions={objectMenu.component
+      label={objectMenu.label ? "Net label actions" : objectMenu.component ? "Schematic component actions" : "Schematic text actions"}
+      onClose={() => setObjectMenu(null)} actions={objectMenu.label
+        ? [{ label: objectMenu.label.existing ? "Edit net label…" : "Add net label…",
+          run: () => { if (objectMenu.label) { onNetLabel?.(objectMenu.label); } } }]
+        : objectMenu.component
         ? [{ label: "Symbol…", disabled: !onEditSymbol, run: () => onEditSymbol?.(objectMenu.id) }]
         : [{ label: "Properties…", run: () => onTextProperties?.(objectMenu.id) }]} />}
     {shapeDraft.error && <div role="alert" className="shape-warning">{shapeDraft.error}</div>}
+    {tool === "netLabel" && labelMiss && <div role="alert" className="shape-warning">Click an unlocked component pin or a single wire. Buses cannot take net labels.</div>}
     {!pendingMacro && !pendingPicture && !pendingSelection && !tool.startsWith("shape:") &&
       document.parts.length + document.wires.length + document.shapes.length + document.notes.length + (document.pictures?.length ?? 0) + (document.titleBlocks?.length ?? 0) === 0 && <div className="canvas-hint">
       <img className="hint-mark" src={appIcon} alt="" /><h2>A clear space for your next circuit</h2>

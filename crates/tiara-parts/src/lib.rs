@@ -11,7 +11,7 @@ pub mod remote;
 pub use functions::{PinFunction, select_function};
 pub use pad_check::{PadCheck, PadGroup};
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Field {
     pub name: String,
     pub value: String,
@@ -42,7 +42,7 @@ pub struct Terminal {
     pub style: u16,
 }
 
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Simulation {
     pub device: String,
     pub library: String,
@@ -52,16 +52,16 @@ pub struct Simulation {
     pub kind: String,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Component {
     pub name: String,
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub power: Option<drawing::PowerScope>,
     /// Groups of pad numbers permanently connected inside the package.
-    #[serde(skip_serializing_if = "Vec::is_empty")]
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub bonds: Vec<Vec<String>>,
     /// Each pad is owned by a different, independently placed unit.
-    #[serde(skip_serializing_if = "Vec::is_empty")]
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub package_bonds: drawing::PackageBonds,
     pub fields: Vec<Field>,
     pub pins: Vec<Terminal>,
@@ -131,4 +131,25 @@ pub struct LibrarySource {
     pub options: String,
     pub enabled: bool,
     pub hidden: bool,
+}
+
+/// A resolved component, using the same pin, field, unit and drawing model
+/// as a `KiCad` library, plus its lossless format-specific representation.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct LibrarySymbol {
+    pub component: Component,
+    pub source: SymbolSource,
+}
+
+/// A native record keeps its identity in a byte-preserving library archive.
+///
+/// The slot is zero-based among the library's imported symbols, excluding
+/// opaque records. These records remain in the archive for native export.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub enum SymbolSource {
+    KiCad { version: u32, definition: String },
+    AltiumSchematic { archive: usize, slot: usize },
+    AltiumIntegrated { archive: usize, slot: usize },
+    TinaDevice { archive: usize, slot: usize },
+    TinaCatalogue { archive: usize, slot: usize },
 }

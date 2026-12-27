@@ -20,7 +20,8 @@ import { SpectrumPanel } from "./instruments/SpectrumPanel";
 import { QuickMeters, selectedMeter } from "./instruments/QuickMeters";
 import { ComponentBrowser } from "./ComponentBrowser";
 import { ComponentPropertiesDialog } from "./component-properties/ComponentPropertiesDialog";
-import { ConnectionEditor } from "./virtual-connections/ConnectionEditor";
+import { ConnectionEditor, LabelInspector, NetLabelDialog } from "./virtual-connections/ConnectionEditor";
+import { labelEdit, type LabelTarget } from "./virtual-connections/netLabels";
 import { ComponentPlacementFields } from "./component-properties/ComponentPlacementFields";
 import { ComponentReferenceField } from "./component-properties/ComponentReferenceField";
 import type { PulseDraft, SheetNote, StorageStartup } from "./types";
@@ -109,6 +110,8 @@ import { PowerPins } from "./parts/PowerPins";
 import { PackagePads } from "./parts/Package";
 import { PadBonds } from "./parts/PadBonds";
 import { PinFunctions, type Assignments } from "./parts/PinFunctions";
+import type { SymbolSelection } from "./parts/symbolSelection";
+import type { LibraryChange, SavedLibrary } from "./parts/types";
 import { Proteus, type Report as ProteusReport } from "./proteus/Proteus";
 import { MultisimLive, type Report as MultisimReport } from "./multisim-live/MultisimLive";
 import { GerberIcon, GerberViewer } from "./gerber/GerberViewer";
@@ -295,6 +298,7 @@ export function Workbench()
   const [digitalStates, setDigitalStates] = useState(true);
   const schematic = useRef<SchematicHandle>(null);
   const [pickedPin, setPickedPin] = useState<{ owner: string; id: number; pin: number }>();
+  const [netLabel, setNetLabel] = useState<{ owner: string; target: LabelTarget }>();
   const [probeReading, setProbeReading] = useState<NodalVoltageReading | string | null>(null);
   const probePick = useRef(0);
   const [rulesReport, setRulesReport] = useState<RulesReport | null>(null);
@@ -333,7 +337,9 @@ export function Workbench()
   const [proteus, setProteus] = useState<ProteusReport | null>(null);
   const [multisim, setMultisim] = useState<MultisimReport | null>(null);
   const [gerberPreview, setGerberPreview] = useState<GerberPreview | null>(null);
-  const [partsOpen, setPartsOpen] = useState(false);
+  const [partsDialog, setPartsDialog] = useState<{
+    initial?: SymbolSelection; library?: SavedLibrary; onChanged?: (change?: LibraryChange) => void;
+  }>();
   const [gerberOpening, setGerberOpening] = useState(false);
   async function openGerber()
   {
@@ -347,6 +353,7 @@ export function Workbench()
     finally { setGerberOpening(false); }
   }
   const [spiceExport, setSpiceExport] = useState<SpiceExportInfo | null>(null);
+  const [tinaExport, setTinaExport] = useState<{ error: string }>();
   const [automaticPrint, setAutomaticPrint] = useState(false);
   const [equationActivation, setEquationActivation] = useState(0);
   const [equationResult, setEquationResult] = useState<{ expression: string }>();
@@ -676,6 +683,22 @@ export function Workbench()
       if (imported) { setDocument(await fileAction(async () => imported)); }
     });
   }
+  async function exportTinaCircuit()
+  {
+    setTinaExport({ error: "" });
+    try
+    {
+      const path = await rulesOperation(bridge.exportTinaCircuit);
+      setTinaExport(undefined);
+      if (path)
+      {
+        setOutput(`Exported TINA circuit to ${path}`);
+        setOutputTab("Output");
+        setResults(true);
+      }
+    }
+    catch (why) { setTinaExport({ error: String(why) }); }
+  }
   async function exportSchematicXml(source: string)
   {
     await rulesOperation(async () =>
@@ -744,7 +767,7 @@ export function Workbench()
     setModelName(choice.name); setTool(choice.tool);
   }
   const [outputTab, setOutputTab] = useState("Output");
-  const [output, setOutput] = useState("Ready. Open the voltage divider from File, then run DC operating point.\n\nMiddle-drag to pan · Wheel to zoom · Home to fit · R/C/L/V/G to place · W to wire");
+  const [output, setOutput] = useState("Ready. Open the voltage divider from File, then run DC operating point.\n\nMiddle-drag to pan · Wheel to zoom · Home to fit · R/C/L/V/G to place · W to wire · N for net labels");
   const [netlist, setNetlist] = useState("");
   const [analysis, setAnalysis] = useState(emptyAnalysis);
   const [resultsWindow, setResultsWindow] = useState(false);
@@ -1569,12 +1592,45 @@ export function Workbench()
   const nativeGround = document.format === "tsc" && selectedSymbol?.class === 0x203;
   const transformable = editable && !!selected && !nativeGround;
   const choose = (next: Tool) => { setTool(next); };
+  function manageParts(initial?: SymbolSelection, library?: SavedLibrary, onChanged?: (change?: LibraryChange) => void)
+  {
+    if (tool.startsWith("library:")) { choose("select"); }
+    setPartsDialog({ initial, library, onChanged });
+  }
+  function chooseLibraryPart(id: number, unit: number, style: number, name: string, functions: Assignments = [],
+    instance?: number, model?: import("./parts/types").LocalModel)
+  {
+    setLibraryPackage(instance ? { instance, owner: document.interactiveOwner ?? "" } : undefined);
+    setLibraryFunctions(functions);
+    setLibraryModel(model);
+    setModelName(name);
+    choose(`library:${id}:${unit}:${style}`);
+    setPartsDialog(undefined);
+  }
   const selectedParts = document.parts.filter((part) => document.selected.includes(part.id));
   const propertiesEditable = editable && document.selected.length === 1 && selectedParts.length === 1 && !selectedParts[0].locked;
   const symbolEditor = tsmEditable && propertiesEditable && document.interactiveOwner && !wizardOwner &&
     selectedParts[0].kind === "Macro" && !selectedParts[0].hidden
     ? document.symbols.find((s) => s.id === selectedParts[0].id && s.available)?.symbolEditor : undefined;
   const componentOwner = document.interactiveOwner;
+  const selectedLabel = document.selected.length === 1 && document.format === "tsm" && componentOwner
+    ? document.virtualLabels?.find(item => item.id === document.selected[0]) : undefined;
+  function openNetLabel(target: LabelTarget)
+  {
+    if (!componentOwner || document.format !== "tsm" || document.access !== "edit") { return; }
+    setTool("select");
+    setNetLabel({ owner: componentOwner, target });
+  }
+  async function applyNetLabel(label: string)
+  {
+    if (!netLabel || netLabel.owner !== componentOwner || !tsmEditable) { return; }
+    const action = labelEdit(netLabel.owner, netLabel.target, label);
+    const next = await rulesOperation(() => bridge.editDocument(action));
+    setNetlist("");
+    setDocument(next);
+    setNetLabel(undefined);
+    if (label && !properties) { changeLayout({ properties: true }); }
+  }
   const selectedWire = document.selected.length === 1 && document.format === "tsm" && componentOwner
     ? document.wires.find(wire => wire.id === document.selected[0] && wire.kind !== "Bus") : undefined;
   function pickConnectionPin(id: number, pin: number)
@@ -2262,6 +2318,8 @@ export function Workbench()
         run: () => { if (document.interactiveOwner) { setTool("select"); setRfRequest({ owner: document.interactiveOwner }); } } },
     ],
     mnFile: [
+      { id: "draft-export-tina-circuit", label: "Export TINA circuit…", disabled: !available || !!tinaExport,
+        run: () => { setError(""); setTinaExport({ error: "" }); } },
       { id: "draft-import-proteus", label: "Import Proteus project (.pdsprj)…", disabled: !available || !!proteus || !document.interactiveOwner, run: () =>
       {
         const owner = document.interactiveOwner;
@@ -2378,6 +2436,12 @@ export function Workbench()
     if (event.target instanceof Element && event.target.closest("[role=menubar]")) { return; }
     if (event.key === "Escape") { setTool("select"); }
     if (!editable) { return; }
+    if (event.key.toLowerCase() === "n" && tsmEditable && componentOwner)
+    {
+      event.preventDefault();
+      choose("netLabel");
+      return;
+    }
     const toolKey: Record<string, Tool> = { r: "R", c: "C", l: "L", d: "D", v: "V", i: "I", g: "GND", w: "wire", h: "pan", s: "select" };
     const next = toolKey[event.key.toLowerCase()];
     if (next)
@@ -2420,6 +2484,8 @@ export function Workbench()
       </nav>
       <div className="panel-grid" data-library={library} data-properties={properties} data-results={results}>
         <ComponentBrowser editable={editable} tool={tool} onChoose={choose} visible={library} nativeDocument={document.format === "tsc"}
+          imported={{ available, canPlace: tsmEditable, managerOpen: !!partsDialog, onManage: manageParts,
+            onPlace: ({ id, unit, style }, name) => chooseLibraryPart(id, unit, style, name) }}
           key={reloadedLibrary?.revision ?? "initial-library"} initial={reloadedLibrary ?? undefined} symbolRevision={symbolRevision}
           onChooseModel={(id, name) => { setModelName(name); choose(`model:${id}`); }}
           onChooseComponent={(id, name) => { setModelName(name); choose(`component:${id}`); }} />
@@ -2438,6 +2504,9 @@ export function Workbench()
             <span className="tab-trail">{document.macroDepth ? `MACRO LEVEL ${document.macroDepth}` : "SCHEMATIC EDITOR"}</span></div>
           {showToolbar && <div className="editor-toolbar" aria-label="Editor toolbar">
             {(["select", "pan", "wire"] as const).map((item) => <button key={item} title={item === "select" ? "Select (S)" : item === "pan" ? "Pan (H)" : "Wire: click two points (W)"} aria-label={item === "select" ? "Select" : item === "pan" ? "Pan" : "Wire"} aria-pressed={tool === item} disabled={item === "wire" && !editable} onClick={() => choose(item)}><Icon name={item === "select" ? "pointer" : item} /></button>)}
+            <button title="Net label (N) — click a pin or wire" aria-label="Net label" aria-keyshortcuts="N"
+              aria-pressed={tool === "netLabel"} disabled={!tsmEditable || !componentOwner}
+              onClick={() => choose("netLabel")}><Icon name="netLabel" /></button>
             {document.format === "tsc" && <button title="Hide/Reconnect" aria-label="Hide/Reconnect" aria-pressed={tool === "hideReconnect"}
               disabled={!editable} onClick={() => choose("hideReconnect")}><Icon name="junction" /></button>}
             <button title="Insert Text" aria-label="Insert Text" aria-pressed={tool === "note:Text"} disabled={!editable || textInsertion !== null}
@@ -2448,7 +2517,7 @@ export function Workbench()
             <button title="Rotate (Space)" aria-label="Rotate clockwise" disabled={!transformable} onClick={() => edit({ type: "rotate" })}><Icon name="rotate" /></button>
             <span className="toolbar-spacer" />
             <button title="Open circuit" aria-label="Open circuit" disabled={!available} onClick={() => { setTool("select"); void perform(() => fileAction(bridge.openDocument)); }}><Icon name="open" /></button>
-            <button title="KiCad parts library" aria-label="Parts library" disabled={!available} onClick={() => setPartsOpen(true)}>
+            <button title="Open library manager" aria-label="Parts library" disabled={!available} onClick={() => manageParts()}>
               <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
                 <rect x="5" y="4" width="10" height="12" rx="1" /><path d="M2 6h3m-3 4h3m-3 4h3M15 6h3m-3 4h3m-3 4h3M8 7h4" />
               </svg>
@@ -2490,6 +2559,7 @@ export function Workbench()
             onCameraChange={(camera) => { cameras.current.set(document.documentId ?? "preview", camera); }}
             onProbe={pickNodalVoltage}
             onPinSelect={pickConnectionPin}
+            onNetLabel={componentOwner && document.format === "tsm" ? openNetLabel : undefined}
             onTitleBlockProperties={openTitleBlock}
             onPictureProperties={openPictureProperties}
             onTextProperties={openTextProperties}
@@ -2520,7 +2590,7 @@ export function Workbench()
             <dl><dt>Pins</dt><dd>{selected.pins.length + (libraryDrawing?.supplies?.length ?? 0)}</dd></dl>
             {document.selected.length === 1 && <ConnectionEditor sheet={document} item={selected}
               pin={pickedPin && pickedPin.owner === componentOwner && pickedPin.id === selected.id ? pickedPin.pin : undefined}
-              onPinSelect={pickConnectionPin} disabled={!propertiesEditable} onEdit={edit} />}
+              onPinSelect={pickConnectionPin} disabled={!propertiesEditable} onEdit={edit} onLabel={openNetLabel} />}
             {spiceLink && <section className="spice-link" aria-label="Linked SPICE model">
               <strong>{spiceLink.model}</strong>
               <span>{spiceLink.file}</span>
@@ -2555,7 +2625,8 @@ export function Workbench()
             <button disabled={!propertiesEditable} onClick={() => { void openProperties(selected.id); }}>Edit component properties</button>
             {document.access === "inspect" && <p className="property-help">Read-only native inspection.</p>}
             {nativeGround && <p className="property-help">Native Ground supports position edits only.</p>}
-          </> : selectedWire ? <ConnectionEditor sheet={document} item={selectedWire} disabled={!tsmEditable} onEdit={edit} />
+          </> : selectedWire ? <ConnectionEditor sheet={document} item={selectedWire} disabled={!tsmEditable} onEdit={edit} onLabel={openNetLabel} />
+          : selectedLabel ? <LabelInspector sheet={document} binding={selectedLabel} disabled={!tsmEditable} onEdit={edit} onLabel={openNetLabel} />
           : selectedTitle ? <div className="annotation-properties"><strong>Title Block</strong>
             <dl><dt>Position</dt><dd>{selectedTitle.x}, {selectedTitle.y}</dd></dl>
             <button disabled={!titleEditable} onClick={() => { void openTitleBlock(selectedTitle.id); }}>Edit title block</button>
@@ -2751,16 +2822,8 @@ export function Workbench()
     {finderInfo && <FindComponentDialog key={finderInfo.session} initial={finderInfo} onInsert={acceptFinder} onClose={() => { setFinderInfo(null); schematic.current?.focus(); }} />}
     {pageSetupVisible && pageInfo && <PageSetupDialog initial={pageInfo} onChange={setPageInfo} onClose={() => { setPageSetupVisible(false); schematic.current?.focus(); }} />}
     {printPreview && <PrintPreviewDialog key={printPreview.session} initial={printPreview} display={display} automatic={automaticPrint} onClose={() => { setPrintPreview(null); schematic.current?.focus(); }} />}
-    {partsOpen && <PartsLibrary parts={document.parts} draft={document.format === "tsm"} onClose={() => setPartsOpen(false)}
-      onPlace={(id, unit, style, name, functions, instance, model) =>
-      {
-        setLibraryPackage(instance ? { instance, owner: document.interactiveOwner ?? "" } : undefined);
-        setLibraryFunctions(functions);
-        setLibraryModel(model);
-        setModelName(name);
-        choose(`library:${id}:${unit}:${style}`);
-        setPartsOpen(false);
-      }} />}
+    {partsDialog && <PartsLibrary parts={document.parts} {...partsDialog} draft={tsmEditable}
+      onClose={() => setPartsDialog(undefined)} onPlace={chooseLibraryPart} />}
     {proteus && <Proteus key={proteus.session} report={proteus} onClose={() =>
     {
       void bridge.closeProteus(proteus.session).catch(reason => setError(String(reason)));
@@ -2781,6 +2844,18 @@ export function Workbench()
       void bridge.closeGerberLayers(gerberPreview.session).catch((reason) => setError(String(reason)));
       setGerberPreview(null); schematic.current?.focus();
     }} />}
+    {netLabel && netLabel.owner === componentOwner && document.format === "tsm" && document.access === "edit" &&
+      <NetLabelDialog sheet={document} target={netLabel.target} busy={busy}
+        onClose={() => setNetLabel(undefined)} onApply={applyNetLabel} />}
+    {tinaExport && <Dialog title="Export TINA circuit" busy={busy} error={tinaExport.error} showHelp={false} helpAvailable={false}
+      onSubmit={() => void exportTinaCircuit()} onCancel={() => setTinaExport(undefined)}>
+      <p>Save a new TINA circuit (.tsc) file. The original circuit stays unchanged.</p>
+      {document.format === "tsm" && <>
+        <p>Draft export supports resistors, capacitors, inductors, voltage and current sources, ground and voltmeters. TIARA refuses unsupported components.</p>
+        <p>TIARA routes virtual labels as wires and may reroute wire endpoints. Pin spans can change. TINA grounds have no labels, so TIARA omits generated ground labels.</p>
+      </>}
+      <p>TIARA refuses the export if the electrical connections would change.</p>
+    </Dialog>}
     {spiceExport && <SpiceExportDialog key={spiceExport.session} initial={spiceExport} onClose={() => { setSpiceExport(null); schematic.current?.focus(); }} />}
     {drawingPreferences && <DrawingPreferencesDialog key={drawingPreferences.session} initial={drawingPreferences} onClose={() => { setDrawingPreferences(null); schematic.current?.focus(); }} />}
     {editorOptions && <EditorOptionsDialog initial={editorOptions} helpAvailable={analysis.helpAvailable} onClose={() => { setEditorOptions(null); schematic.current?.focus(); }} />}

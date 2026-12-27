@@ -13,4 +13,10 @@ workspace = true
 
 [dependencies]
 cfb.workspace = true
+encoding_rs.workspace = true
+flate2.workspace = true
+tiara-parts.workspace = true
 tiara-format-ports.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

@@ -5,7 +5,7 @@ export type Kind = "R" | "C" | "L" | "D" | "V" | "I" | "VG" | "IG" | "GND" | Ins
 export type ShapeKind = "Line" | "ArrowLinear" | "ArrowRoundedCorner" | "ArrowCircular" | "Polygon" | "Rectangle" | "Ellipse" | "Arc";
 export type AnalysisMarkerKind = "Input" | "Output";
 export type NoteKind = "Text" | AnalysisMarkerKind;
-export type Tool = "select" | "pan" | "zoomWindow" | "wire" | "bus" | "hideReconnect" | "voltageProbe" | "optimizationTarget" | "controlObject" | "pastePicture" | "pasteSelection" | "placeMacro" | Kind | `shape:${ShapeKind}` | "note:Text" | `marker:${AnalysisMarkerKind}` | `library:${number}:${number}:${number}` | `model:${number}` | `component:${string}`;
+export type Tool = "select" | "pan" | "zoomWindow" | "wire" | "netLabel" | "bus" | "hideReconnect" | "voltageProbe" | "optimizationTarget" | "controlObject" | "pastePicture" | "pasteSelection" | "placeMacro" | Kind | `shape:${ShapeKind}` | "note:Text" | `marker:${AnalysisMarkerKind}` | `library:${number}:${number}:${number}` | `model:${number}` | `component:${string}`;
 export interface SheetShape { id: number; kind: ShapeKind; from: Point; to: Point; points?: Point[] }
 export interface TextProperties
 {
@@ -99,7 +99,7 @@ export interface ComponentProperties
 export interface Wire { id: number; from: Point; to: Point; kind: string }
 /** Pin is the 1-based position in part.pins. A wire is addressed by ID alone. */
 export interface ConnectionEnd { id: number; pin?: number }
-export interface VirtualLabel { end: ConnectionEnd; label: string; error?: string }
+export interface VirtualLabel { id?: number; at?: Point; offset?: Point; end: ConnectionEnd; label: string; error?: string }
 export interface VirtualLink { from: ConnectionEnd; to: ConnectionEnd }
 // Render-only projection. All coordinates and bounds are local grid squares;
 // Picture runs keep their source pixel coordinates.
@@ -194,7 +194,7 @@ export interface SheetPicture
   background: string | null;
   media: "gif" | "metafile" | null;
 }
-export interface SelectionPlacementPreview extends Pick<Snapshot, "parts" | "wires" | "shapes" | "notes" | "pictures" | "titleBlocks" | "symbols" | "formattedNotes">
+export interface SelectionPlacementPreview extends Pick<Snapshot, "parts" | "wires" | "shapes" | "notes" | "pictures" | "titleBlocks" | "symbols" | "formattedNotes" | "virtualLabels">
 {
   id: number;
   anchor: Point;
@@ -224,6 +224,7 @@ export type Edit =
   | { type: "placeSelection"; owner: string; id: number; at: Point; renameDuplicateWireIds?: boolean }
   | { type: "wire"; from: Point; to: Point }
   | { type: "virtualLabel"; owner: string; end: ConnectionEnd; label: string }
+  | { type: "netLabel"; owner: string; id?: number; end: ConnectionEnd; label: string; offset: Point }
   | { type: "bus"; from: Point; to: Point }
   | { type: "toggleWireCrossing"; at: Point }
   | { type: "shape"; kind: ShapeKind; from: Point; to: Point }

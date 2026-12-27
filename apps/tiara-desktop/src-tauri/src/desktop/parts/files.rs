@@ -3,6 +3,7 @@ use crate::desktop::library_files::{read, relative_path};
 use std::path::{Path, PathBuf};
 use tiara_format_kicad_footprint::Footprints;
 use tiara_format_kicad_library_table::{FootprintTable, SymbolTable};
+#[cfg(test)]
 use tiara_format_kicad_symbol::Symbols;
 use tiara_format_ports::{Import, ImportMapper};
 
@@ -37,6 +38,36 @@ pub(super) fn name(path: &Path) -> Result<String, String> {
         .map(str::to_owned)
         .ok_or_else(|| "Missing library name.".to_owned())
 }
+// Imported nicknames can contain separators or device names. Offer a plain
+// filename in the native save dialog and never derive a directory from them.
+pub(super) fn export_name(library: &str, format: &str) -> String {
+    let stem: String = library
+        .strip_suffix(&format!(".{format}"))
+        .unwrap_or(library)
+        .chars()
+        .take(56)
+        .map(|c| {
+            if c.is_alphanumeric() || matches!(c, '-' | '_') {
+                c
+            } else {
+                '_'
+            }
+        })
+        .collect();
+    format!("TIARA-{stem}.{format}")
+}
+
+pub(super) fn export_destination(path: &Path, format: &str) -> Result<PathBuf, String> {
+    if path.file_name().is_none() {
+        return Err("Choose a filename for the symbol library.".into());
+    }
+    match path.extension() {
+        None => Ok(path.with_extension(format)),
+        Some(ext) if ext.eq_ignore_ascii_case(format) => Ok(path.to_owned()),
+        _ => Err(format!("Export to a new .{format} file.")),
+    }
+}
+
 fn extension(path: &Path) -> String {
     path.extension()
         .unwrap_or_default()
@@ -51,7 +82,58 @@ fn package(path: &Path, alias: &str, budget: &mut usize) -> Result<Item, String>
         .map_err(|why| format!("{}: {why}", path.display()))?;
     Item::new(path, alias, Asset::Footprint(package))
 }
-fn directory(path: &Path, alias: &str, expected: Option<Kind>) -> Result<Vec<Item>, String> {
+
+pub(super) enum Input {
+    Session(Vec<Item>),
+    Local(SymbolInput),
+    Native(String),
+}
+
+pub(super) enum SymbolInput {
+    Single(String),
+    Unpacked(String, Vec<PathBuf>),
+    Collection(Vec<PathBuf>),
+}
+
+/// A normal `KiCad` or CERN collection contains independent symbol libraries.
+/// Only an unpacked library or a named table source shares a namespace and
+/// resolves forward inheritance across files.
+pub(super) fn input(path: &Path, source: Option<(&str, Kind)>) -> Result<Input, String> {
+    let stem = name(path)?;
+    let alias = source.map_or(stem.as_str(), |(nickname, _)| nickname);
+    let ext = extension(path);
+    let expected = source.map(|(_, kind)| kind);
+    if !path.is_dir() {
+        if matches!(ext.as_str(), "ddb" | "tld" | "schlib" | "intlib") && source.is_none() {
+            return Ok(Input::Native(ext));
+        }
+        if ext == "kicad_sym" && expected != Some(Kind::Footprint) {
+            return Ok(Input::Local(SymbolInput::Single(alias.into())));
+        }
+        return session_file(path, alias, expected).map(Input::Session);
+    }
+    let (kind, files) = members(path, expected)?;
+    if kind == Some(Kind::Symbol) {
+        return Ok(Input::Local(if source.is_some() || ext == "kicad_symdir" {
+            SymbolInput::Unpacked(alias.into(), files)
+        } else {
+            SymbolInput::Collection(files)
+        }));
+    }
+    let nickname = if source.is_none() && !matches!(ext.as_str(), "pretty" | "kicad_symdir") {
+        path.file_name().and_then(|s| s.to_str()).unwrap_or(alias)
+    } else {
+        alias
+    };
+    let mut budget = 128 * 1024 * 1024;
+    files
+        .iter()
+        .map(|file| package(file, nickname, &mut budget))
+        .collect::<Result<_, _>>()
+        .map(Input::Session)
+}
+
+fn members(path: &Path, expected: Option<Kind>) -> Result<(Option<Kind>, Vec<PathBuf>), String> {
     let mut files = Vec::new();
     let mut kind = expected;
     for entry in path.read_dir().map_err(|why| why.to_string())? {
@@ -80,28 +162,39 @@ fn directory(path: &Path, alias: &str, expected: Option<Kind>) -> Result<Vec<Ite
         files.push(relative_path(path, &file.file_name().to_string_lossy())?);
     }
     files.sort();
-    if kind == Some(Kind::Symbol) {
-        let mut budget = 64 * 1024 * 1024;
-        let bytes = files
-            .iter()
-            .map(|p| {
-                let bytes = read(p, budget)?;
-                budget -= bytes.len();
-                Ok(bytes)
-            })
-            .collect::<Result<Vec<_>, String>>()?;
-        let member = files.first().ok_or("Missing symbol library files.")?;
-        return Symbols::import_folder(&bytes)
-            .map_err(|why| why.to_string())?
-            .into_iter()
-            .map(|symbol| Item::new(member, alias, Asset::Symbol(symbol)))
-            .collect();
+    Ok((kind, files))
+}
+
+// Keep individual codec and placement tests independent of database setup.
+#[cfg(test)]
+pub(super) fn load(path: &Path, source: Option<(&str, Kind)>) -> Result<Vec<Item>, String> {
+    match input(path, source)? {
+        Input::Session(items) => Ok(items),
+        Input::Native(_) => Err("Use the native library importer.".into()),
+        Input::Local(SymbolInput::Single(alias)) => {
+            let mut items = Vec::new();
+            Symbols::visit_file(path, &mut |component| {
+                items.push(Item::new(path, &alias, Asset::Symbol(component))?);
+                Ok(())
+            })?;
+            Ok(items)
+        }
+        Input::Local(SymbolInput::Unpacked(alias, files)) => {
+            let mut items = Vec::new();
+            Symbols::visit_paths(&files, &mut |part, _, _| {
+                items.push(Item::symbol(path, &alias, part));
+                Ok(())
+            })?;
+            Ok(items)
+        }
+        Input::Local(SymbolInput::Collection(files)) => {
+            let mut items = Vec::new();
+            for member in files {
+                items.extend(load(&member, None)?);
+            }
+            Ok(items)
+        }
     }
-    let mut budget = 128 * 1024 * 1024;
-    files
-        .iter()
-        .map(|file| package(file, alias, &mut budget))
-        .collect()
 }
 
 fn footprints(path: &Path) -> Result<Vec<Item>, String> {
@@ -143,19 +236,8 @@ fn footprints(path: &Path) -> Result<Vec<Item>, String> {
         .collect()
 }
 
-pub(super) fn load(path: &Path, source: Option<(&str, Kind)>) -> Result<Vec<Item>, String> {
-    let stem = name(path)?;
-    let alias = source.map_or(stem.as_str(), |(nickname, _)| nickname);
+fn session_file(path: &Path, alias: &str, expected: Option<Kind>) -> Result<Vec<Item>, String> {
     let ext = extension(path);
-    let expected = source.map(|(_, kind)| kind);
-    if path.is_dir() {
-        let nickname = if source.is_none() && !matches!(ext.as_str(), "pretty" | "kicad_symdir") {
-            path.file_name().and_then(|s| s.to_str()).unwrap_or(alias)
-        } else {
-            alias
-        };
-        return directory(path, nickname, expected);
-    }
     if ext == "kicad_httplib" && expected != Some(Kind::Footprint) {
         use tiara_format_kicad_httplib::{HttpLibrary, MAX_BYTES};
         let profile = HttpLibrary
@@ -188,33 +270,24 @@ pub(super) fn load(path: &Path, source: Option<(&str, Kind)>) -> Result<Vec<Item
         )?]);
     }
     if ext == "fpl" {
-        if source.is_some() {
+        if expected.is_some() {
             return Err("Open FPL files directly from the Parts library.".into());
         }
         return footprints(path);
     }
-    if ext == "kicad_sym" && expected != Some(Kind::Footprint) {
-        let data = read(path, 64 * 1024 * 1024)?;
-        return Symbols
-            .import(&data)
-            .map_err(|why| why.to_string())?
-            .into_iter()
-            .map(|symbol| Item::new(path, alias, Asset::Symbol(symbol)))
-            .collect();
-    }
-    if ext == "kicad_mod" && source.is_none() {
+    if ext == "kicad_mod" && expected.is_none() {
         let folder = name(path.parent().ok_or("Missing parent folder.")?)?;
         let mut budget = 16 * 1024 * 1024;
         return Ok(vec![package(path, &folder, &mut budget)?]);
     }
-    if source.is_some() || !ext.is_empty() {
+    if expected.is_some() || !ext.is_empty() {
         return Err(
             "Expected an FPL file, KiCad library, footprint, .pretty folder or library table."
                 .into(),
         );
     }
     let data = read(path, tiara_format_kicad_library_table::MAX_BYTES)?;
-    let (entries, kind) = match stem.as_str() {
+    let (entries, kind) = match alias {
         "sym-lib-table" => (SymbolTable.import(&data), Kind::Symbol),
         "fp-lib-table" => (FootprintTable.import(&data), Kind::Footprint),
         _ => return Err("Choose sym-lib-table or fp-lib-table.".into()),

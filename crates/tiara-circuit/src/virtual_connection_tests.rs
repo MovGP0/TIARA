@@ -1,6 +1,169 @@
 use super::*;
 use crate::{netlist, schematic_document::Pin, spice_netlist};
 
+#[test]
+fn virtual_many_labels_per_pin_resolve_and_report_errors_independently() -> Result<(), String> {
+    let mut sheet = Sheet::default();
+    let target = device(&mut sheet, 20);
+    let source = pin(device(&mut sheet, 30), 1);
+    let lead = wire(&mut sheet, 10)?;
+    let named = sheet.add_virtual_label(source, "LINK", Point::new(-1, 1))?;
+    let number = sheet.add_virtual_label(source, "Q1.4", Point::new(-1, 2))?;
+    let name = sheet.add_virtual_label(source, "Q1:4", Point::new(-1, 3))?;
+    let peer = sheet.add_virtual_label(lead, "LINK", Point::new(1, -1))?;
+    let bad = sheet.add_virtual_label(source, "Q7:UNKNOWN", Point::new(-1, 4))?;
+    assert_eq!(
+        sheet.document().virtual_label_ids().collect::<Vec<_>>(),
+        [named, number, name, peer, bad]
+    );
+    assert!(sheet.document().is_selected(bad));
+    let (labels, links) = sheet.document().virtual_connections();
+    assert_eq!(links.len(), 3);
+    assert_eq!(
+        labels
+            .iter()
+            .filter(|l| l.error.is_some())
+            .map(|l| l.id)
+            .collect::<Vec<_>>(),
+        [bad]
+    );
+    assert!(sheet.set_virtual_label(source, "").is_err());
+    assert!(
+        sheet
+            .add_virtual_label(source, "Q1.4", Point::default())
+            .is_err()
+    );
+    assert!(
+        sheet
+            .edit_virtual_label(name, "LINK", Point::default())
+            .is_err()
+    );
+    sheet.remove_virtual_label(bad)?;
+    assert!(sheet.document().virtual_connection_errors().is_empty());
+    let net = netlist::net_at(sheet.document(), Point::new(0, 10)).ok_or("missing shared net")?;
+    assert!(net.pins.contains(&(target, "CH1+".to_string())));
+    assert!(net.pins.contains(&(target, "4".to_string())));
+    assert!(net.pins.contains(&(source.id, "4".to_string())));
+    sheet.edit_virtual_label(name, "Q1:B", Point::new(2, 2))?;
+    let net = netlist::net_at(sheet.document(), Point::new(0, 10)).ok_or("missing edited net")?;
+    assert!(net.pins.contains(&(target, "B".to_string())));
+    assert!(!net.pins.contains(&(target, "4".to_string())));
+    sheet.undo();
+    assert_eq!(sheet.document().virtual_connections().0[2].id, name);
+    assert_eq!(sheet.document().virtual_connections().0[2].label, "Q1:4");
+    Ok(())
+}
+
+#[test]
+fn virtual_labels_move_and_delete_independently_or_with_their_owner() -> Result<(), String> {
+    let mut sheet = Sheet::default();
+    let source = pin(device(&mut sheet, 20), 1);
+    let first = sheet.add_virtual_label(source, "ONE", Point::new(1, 2))?;
+    let second = sheet.add_virtual_label(source, "TWO", Point::new(1, 3))?;
+    sheet.move_selection(3, -1);
+    let labels = sheet.document().virtual_connections().0;
+    assert_eq!(labels[0].at, Point::new(21, 2));
+    assert_eq!(labels[1].at, Point::new(24, 2));
+    assert_eq!(labels[1].offset, Point::new(4, 2));
+    assert_eq!(source.point(sheet.document()), Some(Point::new(20, 0)));
+    sheet.select(source.id, true);
+    sheet.move_selection(0, 5);
+    let labels = sheet.document().virtual_connections().0;
+    assert_eq!(labels[0].at, Point::new(21, 7));
+    assert_eq!(labels[1].at, Point::new(24, 7));
+    sheet.select(first, false);
+    sheet.delete_selection();
+    assert_eq!(
+        sheet.document().virtual_label_ids().collect::<Vec<_>>(),
+        [second]
+    );
+    sheet.undo();
+    assert!(sheet.document().is_selected(first));
+    sheet.select(source.id, false);
+    sheet.delete_selection();
+    assert!(!sheet.document().has_virtual_labels());
+    sheet.undo();
+    assert!(sheet.document().valid_virtual_labels());
+    assert_eq!(
+        sheet.document().virtual_label_id(first.number()),
+        Some(first)
+    );
+    sheet.set_selection_locked(true);
+    sheet.select(first, false);
+    sheet.delete_selection();
+    assert_eq!(sheet.document().virtual_label_ids().count(), 2);
+    assert!(
+        sheet
+            .edit_virtual_label(second, "THREE", Point::default())
+            .is_err()
+    );
+    Ok(())
+}
+
+#[test]
+fn virtual_standalone_label_pastes_only_on_one_unambiguous_destination() -> Result<(), String> {
+    let mut sheet = Sheet::default();
+    let a = wire(&mut sheet, 1)?;
+    let b = wire(&mut sheet, 4)?;
+    let target = device(&mut sheet, 20);
+    let label = sheet.add_virtual_label(a, "BUSY", Point::new(1, -1))?;
+    sheet.capture_selection().map_err(|why| why.to_string())?;
+    assert_eq!(sheet.clipboard().anchor(), Point::new(0, 1));
+    assert_eq!(sheet.clipboard().virtual_labels()[0].id, label);
+    assert!(crate::schematic_file::encode_clipboard(sheet.clipboard()).is_err());
+    let original = sheet.document().clone();
+    assert!(sheet.paste_selection_checked(Point::new(0, 7)).is_err());
+    assert!(sheet.document().same_contents(&original));
+    sheet.paste_selection_checked(Point::new(3, 3))?;
+    let entries = sheet.document().virtual_connections().0;
+    assert_eq!(entries.len(), 2);
+    assert_ne!(entries[1].id, label);
+    assert_eq!(entries[1].end, b);
+    assert_eq!(entries[1].at, Point::new(4, 3));
+    assert_eq!(sheet.document().wires().len(), 2);
+    assert_eq!(netlist::nets(sheet.document()).len(), 1);
+    sheet.undo();
+    assert!(sheet.document().same_contents(&original));
+    sheet.paste_selection_checked(Point::new(20, 0))?;
+    assert_eq!(
+        sheet.document().virtual_connections().0[1].end,
+        pin(target, 2)
+    );
+    sheet.undo();
+    sheet
+        .draw_wire(Point::new(3, 3), Point::new(3, 7), WireKind::Wire)
+        .ok_or("missing wire")?;
+    assert!(sheet.paste_selection_checked(Point::new(3, 3)).is_err());
+    assert_eq!(sheet.document().virtual_label_ids().count(), 1);
+    Ok(())
+}
+
+#[test]
+fn virtual_selecting_a_name_label_centers_its_star_and_copies_siblings() -> Result<(), String> {
+    let mut sheet = Sheet::default();
+    let a = wire(&mut sheet, 1)?;
+    let b = wire(&mut sheet, 2)?;
+    let c = wire(&mut sheet, 3)?;
+    for end in [a, b, c] {
+        sheet.add_virtual_label(end, "SYNC", Point::new(1, -1))?;
+    }
+    let (_, links) = sheet.document().virtual_connections();
+    assert_eq!(links.len(), 2);
+    assert!(links.iter().all(|l| l.from == c));
+    let first = sheet.add_virtual_label(c, "OTHER", Point::new(2, 1))?;
+    sheet.select(c.id, false);
+    sheet.copy_selection();
+    sheet.paste_selection_checked(Point::new(0, 7))?;
+    let labels = sheet.document().virtual_connections().0;
+    assert_eq!(labels.len(), 6);
+    assert_eq!(labels[5].offset, Point::new(2, 1));
+    assert_eq!(labels[5].at, Point::new(2, 11));
+    assert_ne!(labels[5].id, first);
+    assert_eq!(labels[4].end, labels[5].end);
+    assert!(sheet.document().valid_virtual_labels());
+    Ok(())
+}
+
 fn pin(id: Id, ordinal: usize) -> ConnectionEnd {
     ConnectionEnd {
         id,

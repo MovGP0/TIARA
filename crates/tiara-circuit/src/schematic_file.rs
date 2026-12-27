@@ -32,6 +32,9 @@ mod clipboard;
 pub mod digital;
 #[path = "schematic_file_digital_create.rs"]
 pub(crate) mod digital_create;
+#[path = "schematic_file_draft_export.rs"]
+mod draft_export;
+pub use draft_export::export_circuit;
 #[path = "schematic_file_header.rs"]
 mod header;
 #[path = "schematic_file_impedance.rs"]

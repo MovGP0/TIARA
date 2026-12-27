@@ -1150,6 +1150,12 @@ impl Document {
     }
 
     fn element_ids(&self) -> BTreeSet<Id> {
+        let mut ids = self.physical_element_ids();
+        ids.extend(self.virtual_labels.iter().map(|label| label.id));
+        ids
+    }
+
+    fn physical_element_ids(&self) -> BTreeSet<Id> {
         self.parts
             .iter()
             .map(|part| part.id)
@@ -1429,6 +1435,36 @@ impl Document {
             .iter()
             .filter(|part| self.selection.contains(&part.id))
             .collect()
+    }
+
+    /// Build a separate native projection, preserving the original object IDs
+    /// and sheet metadata. The caller has resolved labels against the draft.
+    pub(crate) fn for_tsc_export(
+        &self,
+        parts: Vec<Part>,
+        classes: BTreeMap<Id, u16>,
+        wires: &[(Point, Point)],
+    ) -> Result<Self, String> {
+        let n = u32::try_from(wires.len()).map_err(|why| why.to_string())?;
+        self.next_id
+            .checked_add(n)
+            .ok_or("Too many wires for TSC export.")?;
+        let mut copy = self.clone();
+        copy.parts = parts;
+        copy.native_classes = classes;
+        copy.virtual_labels.clear();
+        copy.modified = true;
+        for &(from, to) in wires {
+            let id = copy.take_id();
+            copy.wires.push(Wire {
+                id,
+                from,
+                to,
+                kind: WireKind::Wire,
+                identifier: None,
+            });
+        }
+        Ok(copy)
     }
 
     const fn take_id(&mut self) -> Id {
@@ -2706,17 +2742,7 @@ impl Sheet {
     /// Selects everything, which the original offers whether or not anything
     /// is selected already.
     pub fn select_all(&mut self) {
-        self.document.selection = self
-            .document
-            .parts
-            .iter()
-            .map(|part| part.id)
-            .chain(self.document.wires.iter().map(|wire| wire.id))
-            .chain(self.document.shapes.iter().map(|shape| shape.id))
-            .chain(self.document.notes.iter().map(|note| note.id))
-            .chain(self.document.pictures.iter().map(|picture| picture.id))
-            .chain(self.document.title_blocks.iter().map(|block| block.id))
-            .collect();
+        self.document.selection = self.document.element_ids();
     }
 
     pub fn clear_selection(&mut self) {
@@ -2753,9 +2779,15 @@ impl Sheet {
             .native_classes
             .retain(|id, _| self.document.parts.iter().any(|part| part.id == *id));
         let remaining = self.document.element_ids();
-        self.document
-            .virtual_labels
-            .retain(|label| remaining.contains(&label.end.id));
+        self.document.virtual_labels.retain(|label| {
+            remaining.contains(&label.end.id)
+                && (!going.contains(&label.id)
+                    || self
+                        .document
+                        .parts
+                        .iter()
+                        .any(|p| p.id == label.end.id && p.locked))
+        });
         self.document
             .native_paste_records
             .retain(|id, _| remaining.contains(id));
@@ -2840,6 +2872,18 @@ impl Sheet {
             if selected.contains(&wire.id) {
                 wire.from = wire.from.moved(dx, dy);
                 wire.to = wire.to.moved(dx, dy);
+            }
+        }
+        for label in &mut self.document.virtual_labels {
+            if selected.contains(&label.id)
+                && !selected.contains(&label.end.id)
+                && !self
+                    .document
+                    .parts
+                    .iter()
+                    .any(|p| p.id == label.end.id && p.locked)
+            {
+                label.offset = label.offset.moved(dx, dy);
             }
         }
         for shape in &mut self.document.shapes {

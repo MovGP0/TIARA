@@ -2,6 +2,7 @@ import { useEffect, useId, useState } from "react";
 import * as bridge from "../bridge";
 import { trapFocus, useModal } from "../shared/modal";
 import type { ApplicationInfo } from "./types";
+import databaseLicense from "./SurrealDB-LICENSE.txt?raw";
 import "./about-box.css";
 
 function buildDate(timestamp: string | null): string
@@ -46,6 +47,7 @@ export function AboutDialog({ onClose }: { onClose: () => void })
             void bridge.openSourceRepository().catch((reason) => setError(String(reason))).finally(() => setOpeningLink(false));
           }}>Open source repository</button>
           <details><summary tabIndex={0}>License text</summary><pre>{info.licenseText}</pre></details>
+          <details><summary tabIndex={0}>SurrealDB license</summary><pre>{databaseLicense}</pre></details>
         </> : !error && <p role="status">Loading application information…</p>}
         {error && <p className="dialog-error" role="alert">{error}</p>}
       </section>

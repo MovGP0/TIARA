@@ -49,3 +49,14 @@
   paint-order: stroke;
 }
 .virtual-label[data-unresolved="true"] { fill: var(--warning); }
+.net-label line { stroke: var(--accent-bright); opacity: .7; stroke-width: .8; pointer-events: none; }
+.net-label circle { fill: var(--accent-bright); pointer-events: none; }
+.net-label[data-selected="true"] .virtual-label { text-decoration: underline; }
+.net-label[data-selected="true"] circle { stroke: var(--accent-bright); stroke-width: 2; }
+.tool-select .net-label .virtual-label, .tool-netLabel .net-label .virtual-label { pointer-events: bounding-box; cursor: grab; }
+.tool-netLabel .net-label .virtual-label { cursor: pointer; }
+.net-label-dialog .dialog-fields { display: grid; gap: 12px; }
+.net-label-dialog label { display: grid; gap: 6px; overflow-wrap: anywhere; }
+.net-label-dialog input { font: inherit; background: var(--sheet); color: var(--text); padding: 8px; border: 1px solid var(--line); border-radius: 5px; }
+.net-label-dialog p { margin: 0; color: var(--muted); line-height: 1.5; }
+.net-label-dialog code { color: var(--text); }

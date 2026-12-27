@@ -2,6 +2,9 @@
 #![forbid(unsafe_code)]
 use std::io::{Error, ErrorKind, Result};
 
+mod stream;
+pub use stream::{MAX_CHILD_BYTES, parse_record, visit_children};
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Node {
     Atom(String),
@@ -138,7 +141,22 @@ impl Reader<'_> {
                 c => out.push(c),
             }
         }
+        // A streaming reader can retry this token after receiving more input.
+        self.rest = "";
         Err(invalid("Unclosed string"))
+    }
+    fn list(&mut self, depth: u8, mut span: impl FnMut(usize, usize)) -> Result<Node> {
+        let mut list = Vec::new();
+        loop {
+            self.skip();
+            if let Some(tail) = self.rest.strip_prefix(')') {
+                self.rest = tail;
+                return Ok(Node::List(list));
+            }
+            let start = self.rest.len();
+            list.push(self.read(depth + 1)?);
+            span(start, self.rest.len());
+        }
     }
     fn read(&mut self, depth: u8) -> Result<Node> {
         if depth > 64 || self.remaining == 0 {
@@ -147,15 +165,7 @@ impl Reader<'_> {
         self.remaining -= 1;
         if let Some(after) = self.rest.strip_prefix('(') {
             self.rest = after;
-            let mut list = Vec::new();
-            loop {
-                self.skip();
-                if let Some(tail) = self.rest.strip_prefix(')') {
-                    self.rest = tail;
-                    return Ok(Node::List(list));
-                }
-                list.push(self.read(depth + 1)?);
-            }
+            return self.list(depth, |_, _| {});
         }
         if self.rest.starts_with('"') {
             return self.quoted();
@@ -174,6 +184,7 @@ impl Reader<'_> {
 }
 
 pub const MAX_BYTES: usize = 64 * 1024 * 1024;
+const MAX_NODES: usize = 12_000_000;
 
 /// # Errors
 /// Requires one UTF-8 expression with the expected root and bounded nesting.
@@ -184,7 +195,7 @@ pub fn parse(bytes: &[u8], root: &str) -> Result<Node> {
     let input = std::str::from_utf8(bytes).map_err(|_| invalid("Expected UTF-8"))?;
     let mut reader = Reader {
         rest: input.strip_prefix('\u{feff}').unwrap_or(input),
-        remaining: 12_000_000,
+        remaining: MAX_NODES,
     };
     reader.skip();
     let result = reader.read(0)?;

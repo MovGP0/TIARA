@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { partsLibrary } from "../bridge";
 import { Dialog } from "../shared/Dialog";
-import { pinStacks } from "./pinStacks";
+import { libraryLabel, readOnlyFormat, symbolPlacement, symbolUnits, unitStyles, type SymbolSelection } from "./symbolSelection";
 import { schematicPins, visible, SymbolPreview } from "./LibraryDrawing";
-import type { Detail, Page, SymbolPart, Pad, LocalModel } from "./types";
+import type { Detail, Page, Pad, LocalModel, LibraryChange, SavedLibrary, Row } from "./types";
+import { LibraryEditor } from "./LibraryEditor";
+import { LibraryExport } from "./LibraryExport";
 import { implicitPins, PowerPins, validSupply } from "./PowerPins";
 import type { Part } from "../types";
 import { packages, PackagePads } from "./Package";
@@ -67,24 +69,6 @@ function Layout({ detail }: { detail: Detail })
     <figcaption>Pad layout · approximate shapes · mm
       {uncertain > 0 && <div className="pad-outline-note">{uncertain === 1 ? "The dashed box marks a pad with an unverified outline." : "Dashed boxes mark " + uncertain + " pads with unverified outlines."}</div>}
     </figcaption></figure>;
-}
-
-// Match the native placement check. Unit zero is shared artwork or pins,
-// and only represents unit one on its own when there are no numbered units.
-function symbolUnits(symbol: SymbolPart)
-{
-  const units = new Set<number>();
-  for (const pin of symbol.pins) { if (pin.unit) { units.add(pin.unit); } }
-  for (const graphic of symbol.artwork.graphics) { if (graphic.unit) { units.add(graphic.unit); } }
-  return units.size ? [...units].sort((a,b) => a-b) : [1];
-}
-
-function unitStyles(symbol: SymbolPart, unit: number)
-{
-  const styles = new Set<number>();
-  for (const pin of symbol.pins) { if (pin.unit === unit) { styles.add(pin.style); } }
-  for (const graphic of symbol.artwork.graphics) { if (graphic.unit === unit) { styles.add(graphic.style); } }
-  return symbol.body_styles.map((_,i) => i+1).filter(id => !styles.size || styles.has(0) || styles.has(id));
 }
 
 function Inspector({ id, detail, unit, setUnit, style, setStyle, open, load, assign, choices, select }: {
@@ -171,8 +155,11 @@ function Inspector({ id, detail, unit, setUnit, style, setStyle, open, load, ass
   </>;
 }
 
-export function PartsLibrary({ draft, parts, onClose, onPlace }: {
+export function PartsLibrary({ draft, parts, initial, library: initialLibrary, onChanged, onClose, onPlace }: {
   parts: Part[];
+  initial?: SymbolSelection;
+  library?: SavedLibrary;
+  onChanged?: (change?: LibraryChange) => void;
   draft: boolean; onClose: () => void; onPlace: (id: number, unit: number, style: number, name: string, functions: Assignments, instance?: number, model?: LocalModel) => void;
 })
 {
@@ -195,6 +182,13 @@ export function PartsLibrary({ draft, parts, onClose, onPlace }: {
   }
   const [query, setQuery] = useState("");
   const [offset, setOffset] = useState(0);
+  const [revision, setRevision] = useState(0);
+  const [libraries, setLibraries] = useState<SavedLibrary[]>(initialLibrary ? [initialLibrary] : []);
+  const [filter, setFilter] = useState(initialLibrary?.name ?? "");
+  const [editor, setEditor] = useState<{ library: SavedLibrary; selected?: Row }>();
+  const [exporting, setExporting] = useState<SavedLibrary>();
+  const [exported, setExported] = useState<string | null>(null);
+  const latestLibraries = useRef(0);
   const [page, setPage] = useState<Page>({ rows: [], total: 0 });
   const [selected, setSelected] = useState<{ id: number; detail: Detail }>();
   const [unit, setUnit] = useState(1);
@@ -204,6 +198,21 @@ export function PartsLibrary({ draft, parts, onClose, onPlace }: {
   const latestSearch = useRef(0);
   const latest = useRef(0);
   const [mapping, setMapping] = useState<Awaited<ReturnType<typeof partsLibrary.check>>>(null);
+
+  async function refreshLibraries()
+  {
+    const request = ++latestLibraries.current;
+    const result = await partsLibrary.libraries();
+    const items = Array.isArray(result) ? result : [];
+    if (request === latestLibraries.current) { setLibraries(items); }
+    return items;
+  }
+
+  useEffect(() =>
+  {
+    void refreshLibraries().catch(why => setError(String(why)));
+    return () => { latestLibraries.current++; };
+  }, []);
 
   async function selectModel(id: number)
   {
@@ -230,29 +239,32 @@ export function PartsLibrary({ draft, parts, onClose, onPlace }: {
     const request = ++latestSearch.current;
     const timer = setTimeout(() => {
       if (request !== latestSearch.current) { return; }
-      partsLibrary.search(query, offset).then(result => { if (request === latestSearch.current) { setPage(result); } })
+      const results = filter ? partsLibrary.symbols(query, offset, filter) : partsLibrary.search(query, offset);
+      results.then(result => { if (request === latestSearch.current) { setPage(result); } })
         .catch(why => { if (request === latestSearch.current) { setError(String(why)); } });
     }, query ? 100 : 0);
     return () => { latestSearch.current++; clearTimeout(timer); };
-  }, [query, offset]);
+  }, [query, offset, revision, filter]);
 
   function changePage(next: number)
   {
-    latest.current++; setSelected(undefined); setOffset(next);
+    latest.current++; setSelected(undefined); setOffset(next); setExported(null);
   }
 
-  async function open(id: number)
+  async function open(id: number, preferred?: SymbolSelection)
   {
     setMapping(null);
     const request = ++latest.current;
-    setError(""); setSelected(undefined);
+    setError(""); setSelected(undefined); setExported(null);
     try
     {
       const detail = await partsLibrary.detail(id);
       if (request !== latest.current) { return; }
       const symbol = detail.asset.kind === "symbol" ? detail.asset.data : undefined;
-      const first = symbol ? symbolUnits(symbol)[0] : 1;
-      changeStyle(symbol ? unitStyles(symbol, first)[0] ?? 1 : 1);
+      const units = symbol ? symbolUnits(symbol) : [1];
+      const first = preferred && units.includes(preferred.unit) ? preferred.unit : units[0];
+      const styles = symbol ? unitStyles(symbol, first) : [];
+      changeStyle(preferred && styles.includes(preferred.style) ? preferred.style : styles[0] ?? 1);
       setModelName(symbol?.simulation?.model ?? "");
       setUnit(first);
       setInstance(undefined);
@@ -261,30 +273,79 @@ export function PartsLibrary({ draft, parts, onClose, onPlace }: {
     catch (why) { if (request === latest.current) { setError(String(why)); } }
   }
 
-  async function reveal(first: number)
+  async function reveal(first: number, preferred?: SymbolSelection, scope?: SavedLibrary)
   {
-    const start = Math.floor(first / 100) * 100;
     const request = ++latestSearch.current;
-    const results = await partsLibrary.search("", start);
+    // Imported database IDs are stable keys, independent of their position
+    // after session entries and other saved libraries.
+    const position = scope ? first - scope.revision : first >= 1_000_000 ? await partsLibrary.offset(first) : first;
     if (request !== latestSearch.current) { return; }
-    setQuery(""); setOffset(start); setPage(results);
-    await open(first);
+    const start = Math.floor(position / 100) * 100;
+    const results = scope ? await partsLibrary.symbols("", start, scope.name) : await partsLibrary.search("", start);
+    if (request !== latestSearch.current) { return; }
+    setFilter(scope?.name ?? ""); setQuery(""); setOffset(start); setPage(results);
+    await open(first, preferred);
   }
 
-  async function add(folder: boolean, source?: number, variable?: string)
+  useEffect(() =>
   {
-    setBusy(true); setError("");
+    if (!initial) { return; }
+    setBusy(true);
+    void reveal(initial.id, initial, initialLibrary).catch(why => setError(String(why))).finally(() => setBusy(false));
+  }, [initial, initialLibrary]);
+
+  async function changed(result?: LibraryChange)
+  {
+    setEditor(undefined); setBusy(true); setError("");
+    latestSearch.current++; latest.current++; setSelected(undefined); setPage({ rows: [], total: 0 });
+    onChanged?.(result);
     try
     {
-      const first = await partsLibrary.add(folder, source, variable);
-      if (first !== null) { await reveal(first); }
-      else if (variable && selected) { await open(selected.id); }
+      const items = await refreshLibraries();
+      const scope = items.find(item => item.name === result?.name);
+      if (result?.id !== undefined && scope) { await reveal(result.id, undefined, scope); }
+      else { setQuery(""); setOffset(0); setFilter(scope?.name ?? ""); setRevision(n => n+1); }
     }
     catch (why) { setError(String(why)); }
     finally { setBusy(false); }
   }
 
+  async function add(folder: boolean, source?: number, variable?: string)
+  {
+    setBusy(true); setError(""); setExported(null);
+    try
+    {
+      const first = await partsLibrary.add(folder, source, variable);
+      if (first !== null)
+      {
+        latest.current++; setSelected(undefined); setPage({ rows: [], total: 0 });
+        const items = await refreshLibraries();
+        await reveal(first, undefined, items.find(item => first >= item.revision && first < item.revision + item.count));
+      }
+      else if (variable && selected) { await open(selected.id); }
+    }
+    catch (why)
+    {
+      // Some libraries may already have been replaced before a later file
+      // in the folder failed. Never place or preview an old selection.
+      if (folder && !variable)
+      {
+        changePage(0);
+        setFilter("");
+        void refreshLibraries().catch(reason => setError(String(why) + " " + String(reason)));
+        setPage({ rows: [], total: 0 });
+        setRevision(n => n+1);
+      }
+      setError(String(why));
+    }
+    finally { setBusy(false); }
+  }
+
   const symbol = selected?.detail.asset.kind === "symbol" ? selected.detail.asset.data : undefined;
+  const row = page.rows.find(item => item.id === selected?.id);
+  const library = libraries.find(item => item.name === filter || (!filter && selected
+    && selected.id >= item.revision && selected.id < item.revision + item.count));
+  const format = readOnlyFormat(library);
   const sim = symbol?.simulation;
   const canBind = draft && !symbol?.exclude_from_sim && sim?.pins &&
     ["D","NPN","PNP","NJFET","PJFET","NMOS","PMOS","SUBCKT"].includes(sim.device) && sim.kind !== "VDMOS";
@@ -293,22 +354,34 @@ export function PartsLibrary({ draft, parts, onClose, onPlace }: {
   const options = linked && symbol && groups ? packages(parts, selected?.detail.library, symbol.name, groups) : undefined;
   const members = instance ? options?.get(instance) : undefined;
   const target = members && !members.has(unit) ? instance : undefined;
-  const pins = symbol ? schematicPins(symbol,unit,style) : [];
-  const { stacks, error:stackError } = pinStacks(pins);
-  const supplies = symbol ? implicitPins(symbol,unit,style) : [];
-  const pads = [...pins,...supplies];
-  const validPower = !symbol?.power || (pins.length === 1 && !pins[0].functions?.length && ["power_in","power_out"].includes(pins[0].electrical));
-  const supported = validPower && supplies.every(validSupply) && stacks !== null && pins.length > 0 && pads.length <= 512 &&
-    pads.every(p => p.number.trim()) && new Set(pads.map(p => p.number)).size === pads.length;
-  return <Dialog title="Parts library" className="parts-library" busy={busy} error={error} helpAvailable={false} showHelp={false}
+  const { pins, stacks, stackError, supplies, validPower, supported } = symbolPlacement(symbol, unit, style);
+  return <><Dialog title="Library manager" className="parts-library" busy={busy} error={error} helpAvailable={false} showHelp={false}
     onCancel={onClose} onSubmit={() => { if (selected && symbol && draft && supported) { onPlace(selected.id, unit, style, symbol.name, [...choices], target, model); } }}
     cancelLabel="Close" submitDisabled={!draft || !supported} submitLabel="Place on draft">
-    <div className="parts-actions">
-      <input type="search" aria-label="Search parts" placeholder="Search by name, library or property" maxLength={200} value={query} onChange={e => { setQuery(e.target.value); changePage(0); }} />
-      <button type="button" onClick={() => void add(false)}>Open library file…</button>
-      <button type="button" onClick={() => void add(true)}>Open library folder…</button>
+    <div className="parts-actions library-management">
+      <label>Library<select aria-label="Library" value={filter} onChange={event => {
+        setError(""); setFilter(event.target.value); changePage(0); setPage({ rows: [], total: 0 });
+      }}>
+        <option value="">All libraries</option>
+        {libraries.map(item => <option key={item.name} value={item.name}>{libraryLabel(item)}</option>)}
+      </select></label>
+      <button type="button" onClick={() => void add(false)}>Import file…</button>
+      <button type="button" onClick={() => void add(true)}>Import folder…</button>
+      <button type="button" disabled={!library} onClick={() => {
+        if (library) { setExported(null); setEditor({ library, selected: row?.library === library.name ? row : undefined }); }
+      }}>{format ? "Remove library…" : "Edit library…"}</button>
+      <button type="button" disabled={!library} onClick={() => { setError(""); setExported(null); setExporting(library); }}>Export…</button>
     </div>
-    {symbol && <p className="parts-hint">{!symbol.pins.some(p => visible(p,unit,style)) ? "Preview only. This drawing has no electrical pins."
+    <div className="parts-actions library-search">
+      <input type="search" aria-label="Search parts" placeholder="Search by name, library or property" maxLength={200} value={query} onChange={e => { setQuery(e.target.value); changePage(0); }} />
+      <span>{library ? `${library.name} · ${library.count} ${library.count === 1 ? "symbol" : "symbols"}${library.edited ? " · Edited locally" : ""}`
+        : "Select a saved library or symbol to edit or export."}</span>
+    </div>
+    {exported && <p className="parts-hint" role="status">Exported to {exported}</p>}
+    {format && <p className="parts-hint">Read-only {format} library. Export in the original .{library?.format} format or convert to KiCad and import the copy for editing.
+      {(library?.format === "schlib" || library?.format === "intlib") && " Only the original file preserves native models and footprints."}</p>}
+    {symbol && <p className="parts-hint">{library?.format === "tld" && !symbol.pins.length ? "No matching DDB symbol. This record is searchable but cannot be placed. Import the referenced DDB file first, then import this TLD again."
+      : !symbol.pins.some(p => visible(p,unit,style)) ? "Preview only. This drawing has no electrical pins."
       : !draft ? "Open a TIARA draft to place parts."
       : !validPower || !supplies.every(validSupply) ? "Cannot safely identify the hidden supply or power symbol."
       : supported && symbol.power && pins[0].electrical === "power_out" ? "This power flag marks a driver. It does not join separate wires."
@@ -382,9 +455,17 @@ export function PartsLibrary({ draft, parts, onClose, onPlace }: {
           <HttpLibrary id={selected.id} profile={selected.detail.asset.data} reveal={reveal} setBusy={setBusy} />
         </> : selected
         ? <Inspector id={selected.id} style={style} setStyle={changeStyle} choices={choices} select={select} detail={selected.detail} unit={unit} setUnit={n => { setUnit(n); setInstance(undefined); setModel(undefined); }} open={id => void open(id)} load={() => void add(false,selected.id)} assign={key => void add(true,undefined,key)} />
-        : <><h3>KiCad and TINA libraries</h3>
+        : <><h3>KiCad, Altium and TINA libraries</h3>
+          <p>Use Import file for Altium .SchLib and .IntLib files. TIARA reads schematic symbols only. Export the original file to keep native models and footprints.</p>
+          <p>Use Import file for TINA symbol libraries (.ddb) and catalogues (.tld). Import the referenced DDB files before the TLD to resolve its symbols. Unresolved catalogue records remain searchable.</p>
+          <p>Convert Altium or TINA symbols to KiCad for editing. KiCad symbols can be exported to Altium SchLib or TINA DDB. Review any conversion warnings before saving.</p>
           <p>Open a TINA footprint library (.fpl) to inspect pads or compare them with a symbol.</p>
-          <p>For KiCad, open a .kicad_sym or .kicad_mod file, a .kicad_symdir or .pretty folder, or a library table using the All files filter.</p><p>Open .kicad_dbl and .kicad_httplib profiles offline. You can connect after reviewing their settings.</p><p>Loaded parts stay available for this session.</p></>}</section>
+          <p>For KiCad, open a .kicad_sym or .kicad_mod file, a .kicad_symdir or .pretty folder, or a library table using the All files filter.</p>
+          <p>KiCad symbols stay on this computer after you close TIARA. Select a library above to edit or export it. Import the same source again to refresh it. Export local edits and remove the saved library before importing its original file again.</p>
+          <p>Footprints and connections are available for this session. Open .kicad_dbl and .kicad_httplib profiles offline. You can connect after reviewing their settings.</p></>}</section>
     </div>
-  </Dialog>;
+  </Dialog>
+  {exporting && <LibraryExport library={exporting} stale={!libraries.some(item => item.name === exporting.name && item.revision === exporting.revision)}
+    onClose={path => { setExporting(undefined); setExported(path ?? null); }} />}
+  {editor && <LibraryEditor {...editor} onCancel={() => setEditor(undefined)} onChange={result => void changed(result)} />}</>;
 }

@@ -4,7 +4,7 @@ use tiara_circuit::schematic_document::Document;
 use tiara_format_ports::{ExportMapper, ImportMapper};
 
 const MAGIC: &str = "TIARA macro";
-const VERSION: u32 = 42;
+const VERSION: u32 = 43;
 
 mod digital;
 
@@ -32,11 +32,17 @@ impl ImportMapper<Record, Macro> for Mapper {
         {
             return Err(Error::NotAMacro);
         }
-        let circuit = digital::restore(circuit, &record.digital_models, record.version)?;
+        let mut circuit = digital::restore(circuit, &record.digital_models, record.version)?;
+        let legacy_labels = record.version < 43;
+        if legacy_labels {
+            circuit
+                .upgrade_legacy_virtual_labels()
+                .map_err(|_| Error::NotAMacro)?;
+        }
         circuit
             .validate_macro_interfaces()
             .map_err(|_| Error::NotAMacro)?;
-        let required = document_version(&circuit).max(digital_version);
+        let required = minimum_version(&circuit, legacy_labels).max(digital_version);
         if !tiara_circuit::library_symbol::valid(&circuit)
             || !circuit.valid_virtual_labels()
             || !circuit.valid_text_appearances()
@@ -105,7 +111,13 @@ fn library_version(drawing: Option<&tiara_circuit::library_symbol::Drawing>) -> 
 }
 
 pub(super) fn document_version(document: &Document) -> u32 {
-    let minimum = if document
+    minimum_version(document, false)
+}
+
+fn minimum_version(document: &Document, legacy_labels: bool) -> u32 {
+    let minimum = if !legacy_labels && document.has_virtual_labels() {
+        43
+    } else if document
         .notes()
         .iter()
         .any(|note| note.appearance.is_some())
@@ -191,7 +203,11 @@ pub(super) fn document_version(document: &Document) -> u32 {
                 } else {
                     1
                 };
-            own.max(document.macro_body(part.id).map_or(1, document_version))
+            own.max(
+                document
+                    .macro_body(part.id)
+                    .map_or(1, |body| minimum_version(body, legacy_labels)),
+            )
         })
         .max()
         .unwrap_or(minimum)

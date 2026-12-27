@@ -93,7 +93,11 @@ pub async fn http_library(
         .await
         .map_err(|_| "HTTP library request stopped unexpectedly.")??;
     if let (Some(view), Some(part)) = (&mut view, part) {
-        view.imported = Some(store.get()?.add_parts(&alias, vec![part])?);
+        view.imported = Some(
+            store
+                .blocking(move |catalogue| catalogue.add_parts(&alias, vec![part]))
+                .await?,
+        );
     }
     Ok(view)
 }

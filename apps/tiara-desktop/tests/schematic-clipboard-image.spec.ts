@@ -14,6 +14,10 @@ async function openSelection(page: Page, picture: boolean)
         { id: 2, kind: "Wire", from: { x: 30, y: 20 }, to: { x: 50, y: 20 } },
       ],
       netNames: [{ wire: 1, name: "OUT", at: { x: 2, y: 1 }, visible: true }],
+      virtualLabels: [
+        { id: 4, end: { id: 1 }, label: "SENSE", at: { x: 0, y: 0 }, offset: { x: 3, y: -1 } },
+        { id: 5, end: { id: 2 }, label: "OTHER", at: { x: 30, y: 19 }, offset: { x: 0, y: -1 } },
+      ],
       pictures: picture ? [{ id: 3, x: -1, y: 2, width: 3, height: 2, inset: 0, borderWidth: 0, media: "png" }] : [],
     };
     const copied: unknown[] = [];
@@ -80,6 +84,8 @@ test("schematic Copy sends the cropped selection and its visible wire ID as vect
   expect(copy.width).toBeLessThan(260);
   expect(copy.svg).toContain('data-wire-id="1"');
   expect(copy.svg).toContain(">OUT</text>");
+  expect(copy.svg).toContain(">SENSE</text>");
+  expect(copy.svg).not.toContain("OTHER");
   expect(copy.svg).not.toContain('data-wire-id="2"');
   expect(copy.svg).not.toContain("wire-hit");
   await expect(page.locator('[data-wire-id="1"]')).toHaveClass(/selected/);

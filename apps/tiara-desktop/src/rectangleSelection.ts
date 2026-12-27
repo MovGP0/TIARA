@@ -12,6 +12,8 @@ export function rectangleSelection(document: Snapshot, from: Point, to: Point,
   const contains = (bounds: Bounds) => bounds.left >= left && bounds.right <= right && bounds.top >= top && bounds.bottom <= bottom;
   const symbols = new Map(document.symbols.map((symbol) => [symbol.id, symbol]));
   return [
+    ...(document.virtualLabels ?? []).flatMap(({ id, at }) => id != null && at &&
+      contains({ left: at.x, right: at.x, top: at.y, bottom: at.y }) ? [id] : []),
     ...document.parts.filter((part) =>
     {
       const cached = parts.get(part.id), symbol = symbols.get(part.id);

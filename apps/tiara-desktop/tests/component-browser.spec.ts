@@ -84,9 +84,9 @@ test("component groups, categories and model selection cannot retain an old plac
   await page.locator('[data-component-id="diodes"]').click();
   await page.locator(".schematic").click({ position: { x: 240, y: 160 } });
   expect(await placedKinds(page)).toEqual([]);
-  await page.getByRole("tab", { name: "Components", exact: true }).click();
+  await page.getByLabel("Component group").selectOption("basic");
   await page.locator('[data-component-id="basic-C"]').click();
-  await page.getByRole("tab", { name: "Installed models", exact: true }).click();
+  await page.getByLabel("Component group").selectOption({ label: "All models" });
   await page.getByRole("button", { name: "DIODE_MODEL", exact: true }).click();
   await page.locator(".schematic").click({ position: { x: 240, y: 160 } });
   expect(await placedKinds(page)).toEqual([]);
@@ -96,8 +96,10 @@ test("the browser groups virtual instruments separately without an installation"
 {
   await page.goto("/");
   const groups = page.getByRole("combobox", { name: "Component group" });
+  await expect(page.getByLabel("Component library panel").getByRole("tablist")).toHaveCount(0);
   const [basic, ...remaining] = mainReference.componentGroups;
-  await expect(groups.locator("option")).toHaveText([basic, "Instruments", ...remaining.filter(group => group !== "Meters")]);
+  await expect(groups.locator("option")).toHaveText(["All components", basic, "Instruments", ...remaining.filter(group => group !== "Meters")]);
+  await expect(groups.locator("optgroup")).toHaveAttribute("label", "Built-in");
   await expect(page.locator(".palette button")).toHaveCount(7);
   await expect(page.getByRole("button", { name: /Resistor/ })).toBeDisabled();
   await groups.selectOption({ label: "Instruments" });
@@ -138,21 +140,72 @@ test("installed groups and category buttons use catalogue search and retain devi
   await page.goto("/");
   await page.getByRole("combobox", { name: "Component group" }).selectOption("macros");
   await page.getByRole("button", { name: "Operational amplifiers", exact: true }).click();
-  await expect(page.getByRole("combobox", { name: "Model category" })).toHaveValue("OpAmp");
-  await expect(page.getByText("205 models", { exact: true })).toBeVisible();
+  await expect(page.getByLabel("Component group")).toHaveValue("model:OpAmp");
+  await expect(page.getByText("1–100 of 205", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "AMP1", exact: true }).click();
   await expect(page.getByLabel("Model details")).toContainText("IN+, IN-, OUT");
   await expect(page.getByRole("button", { name: "Place model" })).toBeDisabled();
-  await page.getByRole("button", { name: "Next models" }).click();
+  await page.getByRole("button", { name: "Next components" }).click();
   await expect(page.getByRole("button", { name: "AMP101", exact: true })).toBeVisible();
   await page.getByRole("textbox", { name: "Find components" }).fill("AMP1");
-  await expect(page.getByText("1 model", { exact: true })).toBeVisible();
+  await expect(page.getByText("1–1 of 1", { exact: true })).toBeVisible();
   const calls = await page.evaluate(() => (window as unknown as { __calls: { command: string; args: unknown }[] }).__calls);
   expect(calls.some((call) => call.command === "edit")).toBe(false);
   expect(calls).toContainEqual({ command: "catalogue_search", args: { query: { text: "AMP1", category: "OpAmp", offset: 0 } } });
   await page.getByRole("button", { name: "Component library", exact: true }).click();
   await expect(page.getByLabel("Component library panel")).toBeHidden();
   await page.getByRole("button", { name: "Component library", exact: true }).click();
-  await expect(page.getByRole("combobox", { name: "Model category" })).toHaveValue("OpAmp");
+  await expect(page.getByLabel("Component group")).toHaveValue("model:OpAmp");
   await expect(page.getByRole("textbox", { name: "Find components" })).toHaveValue("AMP1");
+});
+
+test("one component search pages saved symbols and installed models without repeating short pages", async ({ page }) =>
+{
+  await mockTauri(page, empty =>
+  {
+    const rows = Array.from({ length: 102 }, (_, i) => ({ id: 1_000_000+i, library: "Custom", name: "Mixed " + i, kind: "symbol" }));
+    Object.assign(window, { isTauri: true, __TAURI_INTERNALS__: {
+      invoke: async (command: string, args: Record<string, unknown> = {}) =>
+      {
+        if (command === "library_snapshot")
+        {
+          return { installed: true, totalModels: 1, categories: ["Analog"], groups: [
+            { id: "basic", name: "Basic", entries: [{ id: "r", name: "Mixed resistor", kind: "R", category: null }] },
+          ] };
+        }
+        if (command === "symbol_libraries") { return [{ name: "Custom", count: rows.length, revision: rows[0].id }]; }
+        if (command === "find_library_parts")
+        {
+          const start = Number(args.offset);
+          return { total: rows.length, rows: rows.slice(start, start+100) };
+        }
+        if (command === "catalogue_search")
+        {
+          // The native catalogue returns its last page for an offset beyond the end.
+          return { total: 1, limit: 100, offset: 0, entries: [
+            { id: 9, name: "Mixed model", category: "Analog", maker: "Lab", kind: "D", pins: ["1","2"], reason: "Preview unavailable." },
+          ] };
+        }
+        return structuredClone(empty);
+      },
+    } });
+  }, emptySnapshot);
+  await page.goto("/");
+  const panel = page.getByLabel("Component library panel");
+  await expect(panel.getByRole("tab")).toHaveCount(0);
+  await panel.getByLabel("Find components").fill("mixed");
+  await expect(panel.getByText("1–102 of 104")).toBeVisible();
+  await expect(panel.getByText("Mixed resistor")).toBeVisible();
+  await expect(panel.getByText("Mixed 0", { exact: true })).toBeVisible();
+  await panel.getByRole("button", { name: "Mixed model" }).click();
+  await expect(panel.getByLabel("Model details")).toBeVisible();
+  await panel.getByRole("button", { name: "Next components" }).click();
+  await expect(panel.getByText("103–104 of 104")).toBeVisible();
+  await expect(panel.getByLabel("Model details")).toHaveCount(0);
+  await expect(panel.getByRole("button", { name: "Mixed model" })).toHaveCount(0);
+  await expect(panel.getByText("Mixed 101")).toBeVisible();
+  await panel.getByLabel("Component group").selectOption({ label: "Analog" });
+  await expect(panel.getByText("1–1 of 1")).toBeVisible();
+  await expect(panel.getByRole("button", { name: "Mixed model" })).toBeVisible();
+  await expect(panel.getByText("Mixed 0", { exact: true })).toHaveCount(0);
 });

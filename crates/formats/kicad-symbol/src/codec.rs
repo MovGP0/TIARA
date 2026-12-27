@@ -99,7 +99,7 @@ impl<'a> SymbolLibrary<'a> {
         })
     }
 }
-fn definition(raw: &Node) -> Result<Definition<'_>> {
+pub(crate) fn definition(raw: &Node) -> Result<Definition<'_>> {
     let body_styles = raw
         .child("body_styles")
         .map(|list| {

@@ -6,6 +6,7 @@ const paths = {
   pointer: "M5 3l14 10-7 1-3 7z",
   pan: "M8 12V5a1.5 1.5 0 013 0v6-8a1.5 1.5 0 013 0v8-6a1.5 1.5 0 013 0v7-3a1.5 1.5 0 013 0v7l-4 5h-6l-6-7a1.5 1.5 0 012-2z",
   wire: "M4 5h7v14h9 M2 3h4v4H2z M18 17h4v4h-4z",
+  netLabel: "M2 12l6-7h14v14H8z M11 9v6m0-6 6 6V9",
   junction: "M3 12h18 M12 3v18 M14 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0",
   undo: "M9 5L3 10l6 5 M4 10h10a6 6 0 016 6",
   redo: "M15 5l6 5-6 5 M20 10H10a6 6 0 00-6 6",

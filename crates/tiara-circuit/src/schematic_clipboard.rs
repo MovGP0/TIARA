@@ -1,5 +1,6 @@
 //! Editable schematic selections and their placement on another sheet.
 
+use super::virtual_connections::{DetachedLabel, LabelStatus};
 use super::{
     Arc, BTreeMap, BTreeSet, Document, Id, NativeOrigin, Note, NoteKind, Part, Point, Sheet, Wire,
 };
@@ -15,7 +16,7 @@ pub enum PasteLabels {
 
 /// A captured selection in sheet drawing order, independent of the source sheet.
 #[derive(Debug, Clone, Default)]
-pub struct SchematicClipboard(Arc<Document>);
+pub struct SchematicClipboard(Arc<Document>, Arc<[DetachedLabel]>);
 
 impl SchematicClipboard {
     pub(crate) fn from_native(
@@ -28,7 +29,7 @@ impl SchematicClipboard {
             .into_iter()
             .map(|(id, record)| (Id(id), Arc::new(record)))
             .collect();
-        Self(Arc::new(document))
+        Self(Arc::new(document), Arc::default())
     }
 
     #[must_use]
@@ -38,7 +39,20 @@ impl SchematicClipboard {
 
     #[must_use]
     pub fn is_empty(&self) -> bool {
-        self.0.is_empty()
+        self.0.is_empty() && self.1.is_empty()
+    }
+
+    /// Include standalone labels in the placement preview without copying
+    /// their wires or devices into the destination.
+    #[must_use]
+    pub fn virtual_labels(&self) -> Vec<LabelStatus> {
+        let mut labels = self.0.virtual_connections().0;
+        labels.extend(self.1.iter().map(DetachedLabel::preview));
+        labels
+    }
+
+    pub(crate) fn has_virtual_labels(&self) -> bool {
+        self.0.has_virtual_labels() || !self.1.is_empty()
     }
 
     /// IDs shared by incoming and destination wires, in clipboard drawing order.
@@ -62,6 +76,7 @@ impl SchematicClipboard {
     pub fn anchor(&self) -> Point {
         let units = schematic_file::NATIVE_UNITS_PER_GRID_SQUARE;
         points(&self.0)
+            .chain(self.1.iter().map(|label| label.anchor))
             .chain(
                 self.0
                     .pictures
@@ -78,13 +93,16 @@ impl SchematicClipboard {
     }
 
     fn fits(&self, offset: Point) -> bool {
-        points(&self.0).all(|point| {
-            point.x.checked_add(offset.x).is_some() && point.y.checked_add(offset.y).is_some()
-        }) && self
-            .0
-            .pictures
-            .iter()
-            .all(|picture| picture.moved_anchor(offset.x, offset.y).is_some())
+        points(&self.0)
+            .chain(self.1.iter().map(|label| label.anchor))
+            .all(|point| {
+                point.x.checked_add(offset.x).is_some() && point.y.checked_add(offset.y).is_some()
+            })
+            && self
+                .0
+                .pictures
+                .iter()
+                .all(|picture| picture.moved_anchor(offset.x, offset.y).is_some())
             && self
                 .0
                 .title_blocks
@@ -200,7 +218,8 @@ impl Sheet {
             next_id: source.next_id,
             ..Document::default()
         };
-        if copied.is_empty() {
+        let detached = source.detached_labels();
+        if copied.is_empty() && detached.is_empty() {
             return Ok(());
         }
         copied.copy_virtual_labels(source, selected);
@@ -222,7 +241,7 @@ impl Sheet {
                     .or_insert_with(|| Arc::new(record));
             }
         }
-        self.clipboard = SchematicClipboard(Arc::new(copied));
+        self.clipboard = SchematicClipboard(Arc::new(copied), detached.into());
         Ok(())
     }
 
@@ -283,7 +302,8 @@ impl Sheet {
             return Err("Paste exceeds the document coordinate range".into());
         }
         let mut source = self.clipboard.0.as_ref().clone();
-        let count = u32::try_from(source.element_ids().len()).map_err(|error| error.to_string())?;
+        let count = u32::try_from(source.element_ids().len() + self.clipboard.1.len())
+            .map_err(|error| error.to_string())?;
         if self.document.next_id.checked_add(count).is_none() {
             return Err("The sheet has no IDs left for pasted objects.".into());
         }
@@ -297,9 +317,10 @@ impl Sheet {
         let native = std::iter::once(&self.document)
             .chain(self.outer.iter().map(|frame| &frame.document))
             .any(|document| document.native_source().is_some());
-        if native && source.has_virtual_labels() {
+        if native && self.clipboard.has_virtual_labels() {
             return Err("Paste virtual connections into a TIARA draft (.tsm).".into());
         }
+        let independent = self.reattach_labels(&self.clipboard.1, offset)?;
         Self::offset_selection(&mut source, notes, offset, native)?;
         self.remember();
         self.document.selection.clear();
@@ -314,7 +335,8 @@ impl Sheet {
             );
         }
         self.paste_wires(&source);
-        self.document.paste_virtual_labels(&self.clipboard.0);
+        self.document
+            .paste_virtual_labels(&self.clipboard.0, independent);
         for mut shape in source.shapes.iter().cloned() {
             shape.id = self.pasted_id(&source, shape.id);
             self.document.shapes.push(shape);

@@ -75,7 +75,7 @@ async function start(page: import("@playwright/test").Page, format: Snapshot["fo
     } } });
   }, { empty: emptySnapshot, part, symbol: drawing, format, missing, delayed });
   await page.goto("/");
-  await page.getByRole("tab", { name: "Installed models", exact: true }).click();
+  await page.getByLabel("Component group").selectOption({ label: "All models" });
   await page.getByRole("button", { name: "OWNED_MODEL", exact: true }).click();
 }
 
@@ -95,7 +95,7 @@ test("Re-read symbol database refreshes the sheet and selected model preview", a
   await expect(placed.locator("[data-native-line]")).toHaveCount(lines + 1);
   await expect(preview.locator("[data-native-line]")).toHaveCount(lines + 1);
   await expect(preview).toHaveAttribute("data-model-id", "7");
-  await expect(page.getByRole("tab", { name: "Installed models", exact: true })).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByLabel("Component group")).toHaveValue("model:");
 
   const calls = await page.evaluate(() => (window as unknown as { __calls: { command: string; args: unknown }[] }).__calls);
   expect(calls.filter(({ command }) => command === "reread_symbol_database")).toHaveLength(1);

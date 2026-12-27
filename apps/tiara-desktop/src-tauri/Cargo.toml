@@ -11,10 +11,14 @@ description = "Tauri workbench draft for TIARA"
 default = []
 desktop = [
     "dep:tauri",
+    "dep:surrealdb",
+    "dep:tokio",
     "dep:tauri-build",
     "dep:rfd",
     "dep:tauri-plugin-clipboard-manager",
     "dep:tiara-parts",
+    "dep:tiara-format-ddb",
+    "dep:tiara-format-tld",
     "dep:tiara-format-fpl",
     "dep:tiara-format-msjs",
     "dep:tiara-format-pdsprj",
@@ -61,7 +65,11 @@ ipc-tests = ["desktop", "tauri/test"]
 custom-protocol = ["tauri?/custom-protocol"]
 
 [dependencies]
+surrealdb = { workspace = true, optional = true }
+tokio = { workspace = true, optional = true }
 tiara-parts = { workspace = true, optional = true }
+tiara-format-ddb = { workspace = true, optional = true }
+tiara-format-tld = { workspace = true, optional = true }
 tiara-format-fpl = { workspace = true, optional = true }
 tiara-format-kicad-footprint = { workspace = true, optional = true }
 tiara-format-kicad-symbol = { workspace = true, optional = true }
@@ -125,6 +133,7 @@ rfd = { workspace = true, optional = true }
 url = { workspace = true, optional = true }
 
 [dev-dependencies]
+cfb.workspace = true
 tempfile.workspace = true
 # Preferences, links and image tests also run without the Tauri runtime.
 flate2.workspace = true

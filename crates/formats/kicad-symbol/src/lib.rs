@@ -11,11 +11,15 @@ use tiara_parts::{Component, Field, PinFunction, Simulation, Terminal};
 mod bonds;
 pub mod codec;
 mod drawing;
+mod edit;
 mod fields;
 pub mod simulation;
+mod stream;
 use codec::{Definition, SymbolLibrary};
 pub struct Symbols;
 pub struct SymbolMapper;
+
+const EXPANSION_LIMIT: usize = 128 * 1024 * 1024;
 
 impl Import<Vec<Component>> for Symbols {
     type Error = Error;
@@ -31,21 +35,13 @@ impl Symbols {
     /// # Errors
     /// All definitions must be unique and resolve within the selected folder.
     pub fn import_folder(files: &[Vec<u8>]) -> Result<Vec<Component>> {
-        let mut budget = tiara_kicad_sexpr::MAX_BYTES;
-        let roots = files
-            .iter()
-            .map(|bytes| {
-                budget = budget
-                    .checked_sub(bytes.len())
-                    .ok_or_else(|| invalid("Unpacked symbol library exceeds 64 MiB"))?;
-                parse(bytes, "kicad_symbol_lib")
-            })
-            .collect::<Result<Vec<_>>>()?;
-        let libraries = roots
-            .iter()
-            .map(SymbolLibrary::read)
-            .collect::<Result<Vec<_>>>()?;
-        SymbolMapper.to_model(libraries.as_slice())
+        let mut components = Vec::new();
+        Self::visit_folder_definitions(files, &mut |component, _, _| {
+            components.push(component);
+            Ok(())
+        })
+        .map_err(invalid)?;
+        Ok(components)
     }
 }
 impl ImportMapper<SymbolLibrary<'_>, Vec<Component>> for SymbolMapper {
@@ -65,38 +61,54 @@ impl ImportMapper<[SymbolLibrary<'_>], Vec<Component>> for SymbolMapper {
                 return Err(invalid(format!("Missing or duplicate symbol name {name}")));
             }
         }
-        let mut budget = 128 * 1024 * 1024;
+        let mut budget = EXPANSION_LIMIT;
         entries()
             .map(|entry| resolve(entry, &definitions, &mut budget))
             .collect()
     }
 }
 
-// Derived definitions may precede their base. Charge each inherited record
-// against the same budget so repeated aliases cannot expand without bound.
+// Both the file index and the in-memory mapper resolve forward references
+// base-first. Each index has exactly one record per name.
+fn base_first<'a, T>(
+    mut current: &'a T,
+    links: impl Fn(&'a T) -> (&'a str, Option<&'a str>),
+    find: impl Fn(&str) -> Option<&'a T>,
+) -> Result<impl Iterator<Item = &'a T>> {
+    let mut chain: Vec<&T> = Vec::new();
+    loop {
+        let (name, base) = links(current);
+        if chain.len() >= 64 || chain.iter().any(|&r| std::ptr::eq(r, current)) {
+            return Err(invalid(format!("Circular or deep inheritance for {name}")));
+        }
+        chain.push(current);
+        let Some(base) = base else {
+            return Ok(chain.into_iter().rev());
+        };
+        current = find(base).ok_or_else(|| invalid(format!("Unknown base symbol {base}")))?;
+    }
+}
+
 fn resolve<'a, 'r>(
     entry: &'a Definition<'r>,
     definitions: &BTreeMap<&str, &'a Definition<'r>>,
     budget: &mut usize,
 ) -> Result<Component> {
-    let mut chain = Vec::new();
-    let mut names = BTreeSet::new();
-    let mut current = entry;
-    loop {
-        let name = current.name;
-        if !names.insert(name) || chain.len() >= 64 {
-            return Err(invalid(format!("Circular or deep inheritance for {name}")));
-        }
-        chain.push(current);
-        let Some(base) = current.extends else {
-            break;
-        };
-        current = definitions
-            .get(base)
-            .ok_or_else(|| invalid(format!("Unknown base symbol {base}")))?;
+    let chain = base_first(
+        entry,
+        |d| (d.name, d.extends),
+        |base| definitions.get(base).copied(),
+    )?;
+    let mut component = empty_symbol(entry.name);
+    for node in chain {
+        apply_definition(&mut component, node, budget)?;
     }
-    let mut component = Component {
-        name: entry.name.into(),
+    finish(component, budget)
+}
+
+fn empty_symbol(name: &str) -> Component {
+    Component {
+        name: name.into(),
         power: None,
         bonds: Vec::new(),
         package_bonds: Vec::new(),
@@ -108,51 +120,60 @@ fn resolve<'a, 'r>(
         include_in_bom: true,
         on_board: true,
         exclude_from_sim: false,
-    };
-    for node in chain.into_iter().rev() {
-        if let Some(power) = node.raw.child("power") {
-            component.power = Some(codec::power_scope(power)?);
-        }
-        component.include_in_bom = node.raw.flag("in_bom", component.include_in_bom)?;
-        component.on_board = node.raw.flag("on_board", component.on_board)?;
-        component.exclude_from_sim = node
-            .raw
-            .flag("exclude_from_sim", component.exclude_from_sim)?;
-        for p in &node.properties {
-            let (key, value) = (p.key, p.value);
-            charge(budget, 64 + key.len() + value.len())?;
-            if let Some(field) = component.fields.iter_mut().find(|f| f.name == key) {
-                field.value = value.into();
-            } else {
-                if component.fields.len() >= 4096 {
-                    return Err(invalid("Too many symbol properties"));
-                }
-                component.fields.push(Field {
-                    name: key.into(),
-                    value: value.into(),
-                });
+    }
+}
+
+fn apply_definition(
+    component: &mut Component,
+    node: &Definition<'_>,
+    budget: &mut usize,
+) -> Result<()> {
+    if let Some(power) = node.raw.child("power") {
+        component.power = Some(codec::power_scope(power)?);
+    }
+    component.include_in_bom = node.raw.flag("in_bom", component.include_in_bom)?;
+    component.on_board = node.raw.flag("on_board", component.on_board)?;
+    component.exclude_from_sim = node
+        .raw
+        .flag("exclude_from_sim", component.exclude_from_sim)?;
+    for p in &node.properties {
+        let (key, value) = (p.key, p.value);
+        charge(budget, 64 + key.len() + value.len())?;
+        if let Some(field) = component.fields.iter_mut().find(|f| f.name == key) {
+            field.value = value.into();
+        } else {
+            if component.fields.len() >= 4096 {
+                return Err(invalid("Too many symbol properties"));
             }
-        }
-        if let Some(styles) = &node.body_styles {
-            component.body_styles = match styles {
-                codec::BodyStyles::DeMorgan => vec!["Standard".into(), "Alternate".into()],
-                codec::BodyStyles::Named(names) => {
-                    charge(budget, names.iter().map(|name| name.len() + 32).sum())?;
-                    names.iter().map(|s| (*s).to_owned()).collect()
-                }
-            };
-        }
-        drawing::settings(node.raw, &mut component.artwork)?;
-        for unit in &node.units {
-            drawing::graphics(unit, &mut component.artwork, budget)?;
-            for pin in unit.raw.children("pin") {
-                add_terminals(&mut component.pins, pin, unit.number, unit.style, budget)?;
-            }
-        }
-        for pin in node.raw.children("pin") {
-            add_terminals(&mut component.pins, pin, 0, 0, budget)?;
+            component.fields.push(Field {
+                name: key.into(),
+                value: value.into(),
+            });
         }
     }
+    if let Some(styles) = &node.body_styles {
+        component.body_styles = match styles {
+            codec::BodyStyles::DeMorgan => vec!["Standard".into(), "Alternate".into()],
+            codec::BodyStyles::Named(names) => {
+                charge(budget, names.iter().map(|name| name.len() + 32).sum())?;
+                names.iter().map(|s| (*s).to_owned()).collect()
+            }
+        };
+    }
+    drawing::settings(node.raw, &mut component.artwork)?;
+    for unit in &node.units {
+        drawing::graphics(unit, &mut component.artwork, budget)?;
+        for pin in unit.raw.children("pin") {
+            add_terminals(&mut component.pins, pin, unit.number, unit.style, budget)?;
+        }
+    }
+    for pin in node.raw.children("pin") {
+        add_terminals(&mut component.pins, pin, 0, 0, budget)?;
+    }
+    Ok(())
+}
+
+fn finish(mut component: Component, budget: &mut usize) -> Result<Component> {
     let highest = component
         .pins
         .iter()

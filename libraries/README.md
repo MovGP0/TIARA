@@ -1825,6 +1825,17 @@ Intel 82720 pin 33 is AD11 and pin 2 is a read-strobe output.
 XPT2046 VBAT measures battery voltage. The QFN exposed pad remains
 unverified. Do not rely on its existing NC designation for layout.
 
+**Recheck HV5622PG boards before replacing the symbol.** The PG package
+uses MO-112 AA-2. The new Microchip PQFP-44 footprint has a wider pad
+span than the generic part. Pin 31 enables the latches when high.
+Both the HV5622 and AY0438 shift on the falling edge. LCDΦ is the
+AY0438 backplane clock input.
+
+On HD44780UxxxFS, V1 through V5 are LCD supplies. Unit 1 offers the
+DB7 busy flag and an external clock option on OSC1. Units 2–3 drive
+the commons, units 4–11 drive segments and unit 12 connects to an
+extension driver. The FP-80B footprint applies to the FS package.
+
 ### Altera programmable logic
 
 EP310 now has a separate pin map. Its clock input and the EP320 clock

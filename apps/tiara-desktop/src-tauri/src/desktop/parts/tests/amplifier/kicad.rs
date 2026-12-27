@@ -150,6 +150,7 @@ fn check_libraries<const N: usize>(
             let name = item.name.as_str();
             assert_eq!(component.body_styles, ["Standard", "IEC 60617"], "{name}");
             let units = match name {
+                "HD44780UxxxFS" => 12,
                 "ATSAMA5D21" => 10,
                 "FU540-C000" | "SAMA7D65-4HB" => 6,
                 "SE150A4" | "MPC8641D" => 7,
@@ -158,7 +159,7 @@ fn check_libraries<const N: usize>(
                 _ if name.starts_with("EPM1270") || name.starts_with("EPM2210") => 2,
                 "INA2180AxxDSG" | "INA2180AxxDGK" => 3,
                 _ if name.starts_with("INA4180") => 5,
-                "ADA4940-2" | "AD813" => 4,
+                "ADA4940-2" | "AD813" | "HV5622PG" => 4,
                 "AD8231" | "REF200AU" => 3,
                 "ADA4938-1" | "ADA4940-1xCP" | "THS4551xRGT" | "PCA8886" => 2,
                 _ => 1,

@@ -12,7 +12,7 @@ const YZG: &str = "Texas_YZG-12_2.11x1.61mm_P0.5mm";
 
 #[test]
 fn kicad_display_bus_and_touch_inputs() -> Result<(), String> {
-    super::check_libraries([(LIBRARY, 9)], |part, name, style| {
+    super::check_libraries([(LIBRARY, 13)], |part, name, style| {
         let pins: Vec<_> = part.pins.iter().filter(|p| p.style == style).collect();
         let pad = |number: &str, label: &str, role: &str| {
             assert!(
@@ -81,19 +81,116 @@ fn kicad_display_bus_and_touch_inputs() -> Result<(), String> {
                 pad("13", "BUSY", "tri_state");
                 assert!(part.field("Description").contains("2.7 to 5.25 V"));
             }
+            "AY0438X-L" | "AY0438X-P" | "HV5622PG" | "HD44780UxxxFS" => {
+                check_lcd_driver(part, style);
+            }
             _ => {}
         }
     })
+}
+
+fn check_lcd_driver(part: &tiara_parts::Component, style: u16) {
+    use tiara_parts::drawing::Geometry;
+    let pins: Vec<_> = part.pins.iter().filter(|pin| pin.style == style).collect();
+    let pin = |n: u16| {
+        pins.iter()
+            .find(|p| p.number == n.to_string())
+            .copied()
+            .unwrap_or_else(|| panic!("missing pad {n}"))
+    };
+    let clock = |n| {
+        assert_eq!(pin(n).shape, "inverted_clock");
+        assert_eq!(pin(n).electrical, "input");
+    };
+    let nc = |pads: &[u16]| {
+        assert_eq!(pins.iter().filter(|p| p.hidden).count(), pads.len());
+        for &n in pads {
+            assert!(pin(n).hidden && pin(n).electrical == "no_connect");
+        }
+    };
+    match part.name.as_str() {
+        "AY0438X-L" | "AY0438X-P" => {
+            let plcc = part.name.ends_with("-L");
+            assert_eq!(pins.len(), if plcc { 44 } else { 40 });
+            clock(if plcc { 44 } else { 40 });
+            nc(if plcc { &[6, 28, 29, 39] } else { &[] });
+            assert_eq!(pin(if plcc { 34 } else { 31 }).name, "LCDΦ");
+            for i in 1..=32 {
+                let pdip = match i {
+                    1..=3 => 40 - i,
+                    4..=5 => 37 - i,
+                    _ => 35 - i,
+                };
+                let n = if plcc {
+                    match pdip {
+                        3..=5 => pdip,
+                        6..=26 => pdip + 1,
+                        27..=35 => pdip + 3,
+                        _ => pdip + 4,
+                    }
+                } else {
+                    pdip
+                };
+                assert_eq!(pin(n).name, format!("SEG_{i}"));
+                assert_eq!(pin(n).electrical, "output");
+            }
+        }
+        "HV5622PG" => {
+            assert_eq!(pins.len(), 44);
+            clock(28);
+            nc(&[24, 25, 26, 34]);
+            assert_eq!(pin(31).name, "LE");
+            assert_eq!(
+                part.field("Footprint"),
+                "Package_QFP:Microchip_PQFP-44_10x10mm_P0.8mm"
+            );
+            for i in 1..=32 {
+                let p = pin(if i <= 22 { 23 - i } else { 67 - i });
+                assert_eq!(p.name, format!("HVOUT{i}"));
+                assert_eq!(p.electrical, "open_collector");
+                assert_eq!(p.unit, (i - 1) / 8 + 1);
+            }
+            let diamonds=part.artwork.graphics.iter().filter(|g|g.style==style && matches!(&g.geometry,Geometry::Polyline{points}if points.len()==5 && points.first()==points.last())).count();
+            assert_eq!(diamonds, if style == 2 { 32 } else { 0 });
+        }
+        "HD44780UxxxFS" => {
+            assert_eq!(pins.len(), 80);
+            for i in 1..=5 {
+                assert_eq!(pin(25 + i).name, format!("V{i}"));
+                assert_eq!(pin(25 + i).electrical, "power_in");
+            }
+            for i in 1..=16 {
+                assert_eq!(pin(46 + i).name, format!("COM{i}"));
+                assert_eq!(pin(46 + i).unit, 2 + (i - 1) / 8);
+            }
+            for i in 1..=40 {
+                let p = pin(if i <= 22 { 23 - i } else { 103 - i });
+                assert_eq!(p.name, format!("SEG{i}"));
+                assert_eq!(p.unit, 4 + (i - 1) / 5);
+            }
+            for n in [31, 32, 34, 35] {
+                assert_eq!(pin(n).unit, 12);
+            }
+            assert_eq!(pin(46).electrical, "bidirectional");
+        }
+        _ => unreachable!("unexpected LCD driver"),
+    }
 }
 
 #[test]
 fn kicad_display_selects_sync_and_memory_modes() -> Result<(), String> {
     super::check_functions(
         LIBRARY,
-        &[(
-            "82720",
-            &[("4", "EXT_SYNC", "input"), ("6", "ALE", "output")],
-        )],
+        &[
+            (
+                "HD44780UxxxFS",
+                &[("46", "BF", "tri_state"), ("24", "EXT_CLK", "input")],
+            ),
+            (
+                "82720",
+                &[("4", "EXT_SYNC", "input"), ("6", "ALE", "output")],
+            ),
+        ],
     )
 }
 

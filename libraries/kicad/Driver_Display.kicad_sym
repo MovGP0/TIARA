@@ -4972,9 +4972,8 @@
 		(embedded_fonts no)
 	)
 	(symbol "AY0438X-L"
-		(pin_names
-			(offset 1.016)
-		)
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.65))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -5012,7 +5011,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.farnell.com/datasheets/43336.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/80438a.pdf"
 			(at -40.64 31.75 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5023,7 +5022,7 @@
 				)
 			)
 		)
-		(property "Description" "32-Segment CMOS LCD Driver, CMOS and TTL-compatible inputs, VDD +3.0V to +8.5V, PLCC-44"
+		(property "Description" "Microchip 32-segment CMOS LCD driver, 3.0 to 8.5 V, PLCC-44"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5034,7 +5033,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "driver display"
+		(property "ki_keywords" "Microchip AY0438 display static LCD serial shift register"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5045,7 +5044,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "PLCC*"
+		(property "ki_fp_filters" "PLCC-44 PLCC-44_16.6x16.6mm_P1.27mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5056,7 +5055,7 @@
 				)
 			)
 		)
-		(symbol "AY0438X-L_0_1"
+		(symbol "AY0438X-L_1_1"
 			(rectangle
 				(start -12.7 45.72)
 				(end 12.7 -48.26)
@@ -5068,22 +5067,20 @@
 					(type background)
 				)
 			)
-		)
-		(symbol "AY0438X-L_1_1"
 			(pin power_in line
 				(at 0 48.26 270)
 				(length 2.54)
 				(name "VDD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -5094,14 +5091,14 @@
 				(name "LOAD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -5112,14 +5109,14 @@
 				(name "SEG_32"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -5130,14 +5127,14 @@
 				(name "SEG_31"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -5148,14 +5145,14 @@
 				(name "SEG_30"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -5167,14 +5164,14 @@
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -5185,14 +5182,14 @@
 				(name "SEG_29"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -5203,14 +5200,14 @@
 				(name "SEG_28"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -5221,14 +5218,14 @@
 				(name "SEG_27"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -5239,14 +5236,14 @@
 				(name "SEG_26"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -5257,14 +5254,14 @@
 				(name "SEG_25"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "11"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -5275,14 +5272,14 @@
 				(name "SEG_24"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -5293,14 +5290,14 @@
 				(name "SEG_23"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "13"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -5311,14 +5308,14 @@
 				(name "SEG_22"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -5329,14 +5326,14 @@
 				(name "SEG_21"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "15"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -5347,14 +5344,14 @@
 				(name "SEG_20"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "16"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -5365,14 +5362,14 @@
 				(name "SEG_19"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "17"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -5383,14 +5380,14 @@
 				(name "SEG_18"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "18"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -5401,14 +5398,14 @@
 				(name "SEG_17"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "19"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -5419,14 +5416,14 @@
 				(name "SEG_16"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "20"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -5437,14 +5434,14 @@
 				(name "SEG_15"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "21"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -5455,14 +5452,14 @@
 				(name "SEG_14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "22"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -5473,14 +5470,14 @@
 				(name "SEG_13"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "23"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -5491,14 +5488,14 @@
 				(name "SEG_12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "24"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -5509,14 +5506,14 @@
 				(name "SEG_11"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "25"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -5527,14 +5524,14 @@
 				(name "SEG_10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "26"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -5545,14 +5542,14 @@
 				(name "SEG_9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "27"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -5564,14 +5561,14 @@
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "28"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -5583,14 +5580,14 @@
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "29"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -5601,14 +5598,14 @@
 				(name "SEG_8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "30"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -5619,14 +5616,14 @@
 				(name "SEG_7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "31"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -5637,14 +5634,14 @@
 				(name "SEG_6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "32"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -5655,14 +5652,14 @@
 				(name "BP"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "33"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -5670,17 +5667,17 @@
 			(pin input line
 				(at -15.24 27.94 0)
 				(length 2.54)
-				(name "LCD0"
+				(name "LCDΦ"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "34"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -5691,14 +5688,14 @@
 				(name "SEG_5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "35"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -5709,14 +5706,14 @@
 				(name "SEG_4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "36"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -5727,14 +5724,14 @@
 				(name "DATA_IN"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "37"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -5745,14 +5742,14 @@
 				(name "DATA_OUT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "38"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -5764,14 +5761,14 @@
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "39"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -5782,14 +5779,14 @@
 				(name "VSS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "40"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -5800,14 +5797,14 @@
 				(name "SEG_3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "41"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -5818,14 +5815,14 @@
 				(name "SEG_2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "42"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -5836,32 +5833,870 @@
 				(name "SEG_1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "43"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted_clock
 				(at -15.24 40.64 0)
 				(length 2.54)
 				(name "CLOCK"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "44"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+		)
+		(symbol "AY0438X-L_1_2"
+			(rectangle
+				(start -12.7 45.72)
+				(end 12.7 -48.26)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "SRG32"
+				(at -2.54 1.23 0)
+				(effects
+					(font
+						(size 0.94 0.94)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.47 0)
+					(xy 0.39 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "LCD"
+				(at -2.54 -1.23 0)
+				(effects
+					(font
+						(size 0.82 0.82)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 48.26 270)
+				(length 2.54)
+				(name "VDD"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -15.24 35.56 0)
+				(length 2.54)
+				(name "LOAD"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 15.24 -40.64 180)
+				(length 2.54)
+				(name "SEG_32"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 15.24 -38.1 180)
+				(length 2.54)
+				(name "SEG_31"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 15.24 -35.56 180)
+				(length 2.54)
+				(name "SEG_30"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -12.7 -40.64 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 15.24 -33.02 180)
+				(length 2.54)
+				(name "SEG_29"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 15.24 -30.48 180)
+				(length 2.54)
+				(name "SEG_28"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 15.24 -27.94 180)
+				(length 2.54)
+				(name "SEG_27"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 15.24 -25.4 180)
+				(length 2.54)
+				(name "SEG_26"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 15.24 -22.86 180)
+				(length 2.54)
+				(name "SEG_25"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 15.24 -20.32 180)
+				(length 2.54)
+				(name "SEG_24"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 15.24 -17.78 180)
+				(length 2.54)
+				(name "SEG_23"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 15.24 -15.24 180)
+				(length 2.54)
+				(name "SEG_22"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 15.24 -12.7 180)
+				(length 2.54)
+				(name "SEG_21"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 15.24 -10.16 180)
+				(length 2.54)
+				(name "SEG_20"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 15.24 -7.62 180)
+				(length 2.54)
+				(name "SEG_19"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "17"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 15.24 -5.08 180)
+				(length 2.54)
+				(name "SEG_18"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "18"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 15.24 -2.54 180)
+				(length 2.54)
+				(name "SEG_17"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "19"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 15.24 0 180)
+				(length 2.54)
+				(name "SEG_16"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "20"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 15.24 2.54 180)
+				(length 2.54)
+				(name "SEG_15"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "21"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 15.24 5.08 180)
+				(length 2.54)
+				(name "SEG_14"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "22"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 15.24 7.62 180)
+				(length 2.54)
+				(name "SEG_13"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "23"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 15.24 10.16 180)
+				(length 2.54)
+				(name "SEG_12"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "24"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 15.24 12.7 180)
+				(length 2.54)
+				(name "SEG_11"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "25"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 15.24 15.24 180)
+				(length 2.54)
+				(name "SEG_10"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "26"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 15.24 17.78 180)
+				(length 2.54)
+				(name "SEG_9"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "27"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -12.7 -38.1 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "28"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -12.7 -35.56 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "29"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 15.24 20.32 180)
+				(length 2.54)
+				(name "SEG_8"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "30"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 15.24 22.86 180)
+				(length 2.54)
+				(name "SEG_7"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "31"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 15.24 25.4 180)
+				(length 2.54)
+				(name "SEG_6"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "32"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 15.24 -45.72 180)
+				(length 2.54)
+				(name "BP"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "33"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -15.24 27.94 0)
+				(length 2.54)
+				(name "LCDΦ"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "34"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 15.24 27.94 180)
+				(length 2.54)
+				(name "SEG_5"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "35"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 15.24 30.48 180)
+				(length 2.54)
+				(name "SEG_4"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "36"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -15.24 43.18 0)
+				(length 2.54)
+				(name "DATA_IN"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "37"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 15.24 43.18 180)
+				(length 2.54)
+				(name "DATA_OUT"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "38"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -12.7 -33.02 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "39"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -50.8 90)
+				(length 2.54)
+				(name "VSS"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "40"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 15.24 33.02 180)
+				(length 2.54)
+				(name "SEG_3"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "41"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 15.24 35.56 180)
+				(length 2.54)
+				(name "SEG_2"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "42"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 15.24 38.1 180)
+				(length 2.54)
+				(name "SEG_1"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "43"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin input inverted_clock
+				(at -15.24 40.64 0)
+				(length 2.54)
+				(name "CLOCK"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "44"
+					(effects
+						(font
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -5870,9 +6705,8 @@
 		(embedded_fonts no)
 	)
 	(symbol "AY0438X-P"
-		(pin_names
-			(offset 1.016)
-		)
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.65))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -5910,7 +6744,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.farnell.com/datasheets/43336.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/80438a.pdf"
 			(at -40.64 31.75 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5921,7 +6755,7 @@
 				)
 			)
 		)
-		(property "Description" "32-Segment CMOS LCD Driver, CMOS and TTL-compatible inputs, VDD +3.0V to +8.5V, DIP-40"
+		(property "Description" "Microchip 32-segment CMOS LCD driver, 3.0 to 8.5 V, DIP-40"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5932,7 +6766,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "driver display"
+		(property "ki_keywords" "Microchip AY0438 display static LCD serial shift register"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5943,7 +6777,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP*W15.24mm*"
+		(property "ki_fp_filters" "DIP-40_W15.24mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5954,7 +6788,7 @@
 				)
 			)
 		)
-		(symbol "AY0438X-P_0_1"
+		(symbol "AY0438X-P_1_1"
 			(rectangle
 				(start -12.7 45.72)
 				(end 12.7 -48.26)
@@ -5966,22 +6800,20 @@
 					(type background)
 				)
 			)
-		)
-		(symbol "AY0438X-P_1_1"
 			(pin power_in line
 				(at 0 48.26 270)
 				(length 2.54)
 				(name "VDD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -5992,14 +6824,14 @@
 				(name "LOAD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -6010,14 +6842,14 @@
 				(name "SEG_32"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -6028,14 +6860,14 @@
 				(name "SEG_31"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -6046,14 +6878,14 @@
 				(name "SEG_30"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -6064,14 +6896,14 @@
 				(name "SEG_29"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -6082,14 +6914,14 @@
 				(name "SEG_28"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -6100,14 +6932,14 @@
 				(name "SEG_27"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -6118,14 +6950,14 @@
 				(name "SEG_26"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -6136,14 +6968,14 @@
 				(name "SEG_25"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -6154,14 +6986,14 @@
 				(name "SEG_24"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "11"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -6172,14 +7004,14 @@
 				(name "SEG_23"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -6190,14 +7022,14 @@
 				(name "SEG_22"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "13"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -6208,14 +7040,14 @@
 				(name "SEG_21"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -6226,14 +7058,14 @@
 				(name "SEG_20"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "15"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -6244,14 +7076,14 @@
 				(name "SEG_19"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "16"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -6262,14 +7094,14 @@
 				(name "SEG_18"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "17"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -6280,14 +7112,14 @@
 				(name "SEG_17"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "18"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -6298,14 +7130,14 @@
 				(name "SEG_16"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "19"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -6316,14 +7148,14 @@
 				(name "SEG_15"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "20"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -6334,14 +7166,14 @@
 				(name "SEG_14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "21"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -6352,14 +7184,14 @@
 				(name "SEG_13"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "22"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -6370,14 +7202,14 @@
 				(name "SEG_12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "23"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -6388,14 +7220,14 @@
 				(name "SEG_11"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "24"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -6406,14 +7238,14 @@
 				(name "SEG_10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "25"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -6424,14 +7256,14 @@
 				(name "SEG_9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "26"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -6442,14 +7274,14 @@
 				(name "SEG_8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "27"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -6460,14 +7292,14 @@
 				(name "SEG_7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "28"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -6478,14 +7310,14 @@
 				(name "SEG_6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "29"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -6496,14 +7328,14 @@
 				(name "BP"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "30"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -6511,17 +7343,17 @@
 			(pin input line
 				(at -15.24 27.94 0)
 				(length 2.54)
-				(name "LCD0"
+				(name "LCDΦ"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "31"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -6532,14 +7364,14 @@
 				(name "SEG_5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "32"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -6550,14 +7382,14 @@
 				(name "SEG_4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "33"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -6568,14 +7400,14 @@
 				(name "DATA_IN"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "34"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -6586,14 +7418,14 @@
 				(name "DATA_OUT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "35"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -6604,14 +7436,14 @@
 				(name "VSS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "36"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -6622,14 +7454,14 @@
 				(name "SEG_3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "37"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -6640,14 +7472,14 @@
 				(name "SEG_2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "38"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -6658,32 +7490,794 @@
 				(name "SEG_1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "39"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted_clock
 				(at -15.24 40.64 0)
 				(length 2.54)
 				(name "CLOCK"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "40"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+		)
+		(symbol "AY0438X-P_1_2"
+			(rectangle
+				(start -12.7 45.72)
+				(end 12.7 -48.26)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "SRG32"
+				(at -2.54 1.23 0)
+				(effects
+					(font
+						(size 0.94 0.94)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.47 0)
+					(xy 0.39 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "LCD"
+				(at -2.54 -1.23 0)
+				(effects
+					(font
+						(size 0.82 0.82)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 48.26 270)
+				(length 2.54)
+				(name "VDD"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -15.24 35.56 0)
+				(length 2.54)
+				(name "LOAD"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 15.24 -40.64 180)
+				(length 2.54)
+				(name "SEG_32"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 15.24 -38.1 180)
+				(length 2.54)
+				(name "SEG_31"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 15.24 -35.56 180)
+				(length 2.54)
+				(name "SEG_30"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 15.24 -33.02 180)
+				(length 2.54)
+				(name "SEG_29"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 15.24 -30.48 180)
+				(length 2.54)
+				(name "SEG_28"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 15.24 -27.94 180)
+				(length 2.54)
+				(name "SEG_27"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 15.24 -25.4 180)
+				(length 2.54)
+				(name "SEG_26"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 15.24 -22.86 180)
+				(length 2.54)
+				(name "SEG_25"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 15.24 -20.32 180)
+				(length 2.54)
+				(name "SEG_24"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 15.24 -17.78 180)
+				(length 2.54)
+				(name "SEG_23"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 15.24 -15.24 180)
+				(length 2.54)
+				(name "SEG_22"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 15.24 -12.7 180)
+				(length 2.54)
+				(name "SEG_21"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 15.24 -10.16 180)
+				(length 2.54)
+				(name "SEG_20"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 15.24 -7.62 180)
+				(length 2.54)
+				(name "SEG_19"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 15.24 -5.08 180)
+				(length 2.54)
+				(name "SEG_18"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "17"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 15.24 -2.54 180)
+				(length 2.54)
+				(name "SEG_17"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "18"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 15.24 0 180)
+				(length 2.54)
+				(name "SEG_16"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "19"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 15.24 2.54 180)
+				(length 2.54)
+				(name "SEG_15"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "20"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 15.24 5.08 180)
+				(length 2.54)
+				(name "SEG_14"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "21"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 15.24 7.62 180)
+				(length 2.54)
+				(name "SEG_13"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "22"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 15.24 10.16 180)
+				(length 2.54)
+				(name "SEG_12"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "23"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 15.24 12.7 180)
+				(length 2.54)
+				(name "SEG_11"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "24"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 15.24 15.24 180)
+				(length 2.54)
+				(name "SEG_10"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "25"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 15.24 17.78 180)
+				(length 2.54)
+				(name "SEG_9"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "26"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 15.24 20.32 180)
+				(length 2.54)
+				(name "SEG_8"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "27"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 15.24 22.86 180)
+				(length 2.54)
+				(name "SEG_7"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "28"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 15.24 25.4 180)
+				(length 2.54)
+				(name "SEG_6"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "29"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 15.24 -45.72 180)
+				(length 2.54)
+				(name "BP"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "30"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -15.24 27.94 0)
+				(length 2.54)
+				(name "LCDΦ"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "31"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 15.24 27.94 180)
+				(length 2.54)
+				(name "SEG_5"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "32"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 15.24 30.48 180)
+				(length 2.54)
+				(name "SEG_4"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "33"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -15.24 43.18 0)
+				(length 2.54)
+				(name "DATA_IN"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "34"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 15.24 43.18 180)
+				(length 2.54)
+				(name "DATA_OUT"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "35"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -50.8 90)
+				(length 2.54)
+				(name "VSS"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "36"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 15.24 33.02 180)
+				(length 2.54)
+				(name "SEG_3"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "37"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 15.24 35.56 180)
+				(length 2.54)
+				(name "SEG_2"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "38"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 15.24 38.1 180)
+				(length 2.54)
+				(name "SEG_1"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "39"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin input inverted_clock
+				(at -15.24 40.64 0)
+				(length 2.54)
+				(name "CLOCK"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "40"
+					(effects
+						(font
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -7099,13 +8693,15 @@
 		(embedded_fonts no)
 	)
 	(symbol "HD44780UxxxFS"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 0.83))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -6.604 19.558 0)
+			(at -6.35 20.32 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7115,7 +8711,7 @@
 			)
 		)
 		(property "Value" "HD44780UxxxFS"
-			(at 9.652 19.558 0)
+			(at 11.43 20.32 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7146,7 +8742,7 @@
 				)
 			)
 		)
-		(property "Description" "Dot Matrix LCD controller / driver LSI display, 8x2 characters, 9920-bit CGROM (240 character fonts), 80 x 8-bit display data RAM, PQFP-80 (Hitachi FP-80B)"
+		(property "Description" "Hitachi dot matrix LCD controller and driver, 4-bit or 8-bit bus, 16 commons, 40 segments, PQFP-80 (FP-80B)"
 			(at 0 -34.544 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7158,7 +8754,7 @@
 				(justify top)
 			)
 		)
-		(property "ki_keywords" "Hitachi LCD-II HD44780UA00FS HD44780UA02FS"
+		(property "ki_keywords" "Hitachi LCD-II HD44780UA00FS HD44780UA02FS HD44780UBxxFS character LCD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7169,7 +8765,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Hitachi?FP80B?PQFP*14x20mm?P0.8mm*"
+		(property "ki_fp_filters" "Hitachi_FP80B_PQFP-80_14x20mm_P0.8mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7180,7 +8776,7 @@
 				)
 			)
 		)
-		(symbol "HD44780UxxxFS_1_0"
+		(symbol "HD44780UxxxFS_1_1"
 			(rectangle
 				(start -7.62 17.78)
 				(end 7.62 -20.32)
@@ -7198,14 +8794,14 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "23"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -7216,17 +8812,18 @@
 				(name "OSC1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "24"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
+				(alternate "EXT_CLK" input clock)
 			)
 			(pin output line
 				(at 10.16 -17.78 180)
@@ -7234,104 +8831,104 @@
 				(name "OSC2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "25"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
 			)
-			(pin input line
+			(pin power_in line
 				(at 10.16 15.24 180)
 				(length 2.54)
 				(name "V1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "26"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
 			)
-			(pin input line
+			(pin power_in line
 				(at 10.16 10.16 180)
 				(length 2.54)
 				(name "V2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "27"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
 			)
-			(pin input line
+			(pin power_in line
 				(at 10.16 5.08 180)
 				(length 2.54)
 				(name "V3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "28"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
 			)
-			(pin input line
+			(pin power_in line
 				(at 10.16 0 180)
 				(length 2.54)
 				(name "V4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "29"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
 			)
-			(pin input line
+			(pin power_in line
 				(at 10.16 -5.08 180)
 				(length 2.54)
 				(name "V5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "30"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -7342,14 +8939,14 @@
 				(name "V_{CC}"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "33"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -7360,14 +8957,14 @@
 				(name "RS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "36"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -7378,14 +8975,14 @@
 				(name "R/~{W}"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "37"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -7396,14 +8993,14 @@
 				(name "E"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "38"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -7414,14 +9011,14 @@
 				(name "DB0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "39"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -7432,14 +9029,14 @@
 				(name "DB1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "40"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -7450,14 +9047,14 @@
 				(name "DB2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "41"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -7468,14 +9065,14 @@
 				(name "DB3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "42"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -7486,14 +9083,14 @@
 				(name "DB4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "43"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -7504,14 +9101,14 @@
 				(name "DB5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "44"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -7522,14 +9119,14 @@
 				(name "DB6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "45"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -7537,23 +9134,430 @@
 			(pin bidirectional line
 				(at -10.16 -15.24 0)
 				(length 2.54)
-				(name "DB7"
+				(name "DB7/BF"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.93 0.93)
 						)
 					)
 				)
 				(number "46"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
+						)
+					)
+				)
+				(alternate "DB7" bidirectional line)
+				(alternate "BF" tri_state line)
+			)
+		)
+		(symbol "HD44780UxxxFS_1_2"
+			(rectangle
+				(start -7.62 17.78)
+				(end 7.62 -20.32)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "LCD"
+				(at 0 1.23 0)
+				(effects
+					(font
+						(size 0.94 0.94)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.72 0)
+					(xy 1.72 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "4/8"
+				(at 0 -1.23 0)
+				(effects
+					(font
+						(size 0.82 0.82)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -22.86 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "23"
+					(effects
+						(font
+							(size 0.76 0.76)
 						)
 					)
 				)
 			)
+			(pin input line
+				(at 10.16 -10.16 180)
+				(length 2.54)
+				(name "OSC1"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "24"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+				(alternate "EXT_CLK" input clock)
+			)
+			(pin output line
+				(at 10.16 -17.78 180)
+				(length 2.54)
+				(name "OSC2"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "25"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 10.16 15.24 180)
+				(length 2.54)
+				(name "V1"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "26"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 10.16 10.16 180)
+				(length 2.54)
+				(name "V2"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "27"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 10.16 5.08 180)
+				(length 2.54)
+				(name "V3"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "28"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 10.16 0 180)
+				(length 2.54)
+				(name "V4"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "29"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 10.16 -5.08 180)
+				(length 2.54)
+				(name "V5"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "30"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 20.32 270)
+				(length 2.54)
+				(name "V_{CC}"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "33"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 12.7 0)
+				(length 2.54)
+				(name "RS"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "36"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 10.16 0)
+				(length 2.54)
+				(name "R/~{W}"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "37"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 7.62 0)
+				(length 2.54)
+				(name "E"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "38"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -10.16 2.54 0)
+				(length 2.54)
+				(name "DB0"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "39"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -10.16 0 0)
+				(length 2.54)
+				(name "DB1"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "40"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -10.16 -2.54 0)
+				(length 2.54)
+				(name "DB2"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "41"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -10.16 -5.08 0)
+				(length 2.54)
+				(name "DB3"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "42"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -10.16 -7.62 0)
+				(length 2.54)
+				(name "DB4"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "43"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -10.16 -10.16 0)
+				(length 2.54)
+				(name "DB5"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "44"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -10.16 -12.7 0)
+				(length 2.54)
+				(name "DB6"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "45"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -10.16 -15.24 0)
+				(length 2.54)
+				(name "DB7/BF"
+					(effects
+						(font
+							(size 0.93 0.93)
+						)
+					)
+				)
+				(number "46"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+				(alternate "DB7" bidirectional line)
+				(alternate "BF" tri_state line)
+			)
 		)
-		(symbol "HD44780UxxxFS_2_0"
+		(symbol "HD44780UxxxFS_2_1"
 			(rectangle
 				(start -6.35 10.16)
 				(end 2.54 -12.7)
@@ -7571,14 +9575,14 @@
 				(name "COM1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "47"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -7589,14 +9593,14 @@
 				(name "COM2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "48"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -7607,14 +9611,14 @@
 				(name "COM3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "49"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -7625,14 +9629,14 @@
 				(name "COM4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "50"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -7643,14 +9647,14 @@
 				(name "COM5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "51"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -7661,14 +9665,14 @@
 				(name "COM6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "52"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -7679,14 +9683,14 @@
 				(name "COM7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "53"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -7697,20 +9701,185 @@
 				(name "COM8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "54"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
 			)
 		)
-		(symbol "HD44780UxxxFS_3_0"
+		(symbol "HD44780UxxxFS_2_2"
+			(rectangle
+				(start -6.35 10.16)
+				(end 2.54 -12.7)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "LCD"
+				(at -1.905 8.94 0)
+				(effects
+					(font
+						(size 0.74 0.74)
+					)
+				)
+			)
+			(pin output line
+				(at 5.08 7.62 180)
+				(length 2.54)
+				(name "COM1"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "47"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 5.08 5.08 180)
+				(length 2.54)
+				(name "COM2"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "48"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 5.08 2.54 180)
+				(length 2.54)
+				(name "COM3"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "49"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 5.08 0 180)
+				(length 2.54)
+				(name "COM4"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "50"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 5.08 -2.54 180)
+				(length 2.54)
+				(name "COM5"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "51"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 5.08 -5.08 180)
+				(length 2.54)
+				(name "COM6"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "52"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 5.08 -7.62 180)
+				(length 2.54)
+				(name "COM7"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "53"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 5.08 -10.16 180)
+				(length 2.54)
+				(name "COM8"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "54"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+		)
+		(symbol "HD44780UxxxFS_3_1"
 			(rectangle
 				(start -6.35 10.16)
 				(end 2.54 -12.7)
@@ -7728,14 +9897,14 @@
 				(name "COM9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "55"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -7746,14 +9915,14 @@
 				(name "COM10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "56"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -7764,14 +9933,14 @@
 				(name "COM11"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "57"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -7782,14 +9951,14 @@
 				(name "COM12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "58"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -7800,14 +9969,14 @@
 				(name "COM13"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "59"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -7818,14 +9987,14 @@
 				(name "COM14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "60"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -7836,14 +10005,14 @@
 				(name "COM15"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "61"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -7854,20 +10023,185 @@
 				(name "COM16"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "62"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
 			)
 		)
-		(symbol "HD44780UxxxFS_4_0"
+		(symbol "HD44780UxxxFS_3_2"
+			(rectangle
+				(start -6.35 10.16)
+				(end 2.54 -12.7)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "LCD"
+				(at -1.905 8.94 0)
+				(effects
+					(font
+						(size 0.74 0.74)
+					)
+				)
+			)
+			(pin output line
+				(at 5.08 7.62 180)
+				(length 2.54)
+				(name "COM9"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "55"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 5.08 5.08 180)
+				(length 2.54)
+				(name "COM10"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "56"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 5.08 2.54 180)
+				(length 2.54)
+				(name "COM11"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "57"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 5.08 0 180)
+				(length 2.54)
+				(name "COM12"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "58"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 5.08 -2.54 180)
+				(length 2.54)
+				(name "COM13"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "59"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 5.08 -5.08 180)
+				(length 2.54)
+				(name "COM14"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "60"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 5.08 -7.62 180)
+				(length 2.54)
+				(name "COM15"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "61"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 5.08 -10.16 180)
+				(length 2.54)
+				(name "COM16"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "62"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+		)
+		(symbol "HD44780UxxxFS_4_1"
 			(rectangle
 				(start -5.08 7.62)
 				(end 2.54 -7.62)
@@ -7885,14 +10219,14 @@
 				(name "SEG5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "18"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -7903,14 +10237,14 @@
 				(name "SEG4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "19"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -7921,14 +10255,14 @@
 				(name "SEG3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "20"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -7939,14 +10273,14 @@
 				(name "SEG2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "21"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -7957,20 +10291,131 @@
 				(name "SEG1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "22"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
 			)
 		)
-		(symbol "HD44780UxxxFS_5_0"
+		(symbol "HD44780UxxxFS_4_2"
+			(rectangle
+				(start -5.08 7.62)
+				(end 2.54 -7.62)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "LCD"
+				(at -1.27 6.38 0)
+				(effects
+					(font
+						(size 0.74 0.74)
+					)
+				)
+			)
+			(pin output line
+				(at 5.08 -5.08 180)
+				(length 2.54)
+				(name "SEG5"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "18"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 5.08 -2.54 180)
+				(length 2.54)
+				(name "SEG4"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "19"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 5.08 0 180)
+				(length 2.54)
+				(name "SEG3"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "20"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 5.08 2.54 180)
+				(length 2.54)
+				(name "SEG2"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "21"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 5.08 5.08 180)
+				(length 2.54)
+				(name "SEG1"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "22"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+		)
+		(symbol "HD44780UxxxFS_5_1"
 			(rectangle
 				(start -5.08 7.62)
 				(end 2.54 -7.62)
@@ -7988,14 +10433,14 @@
 				(name "SEG10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "13"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -8006,14 +10451,14 @@
 				(name "SEG9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -8024,14 +10469,14 @@
 				(name "SEG8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "15"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -8042,14 +10487,14 @@
 				(name "SEG7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "16"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -8060,20 +10505,131 @@
 				(name "SEG6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "17"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
 			)
 		)
-		(symbol "HD44780UxxxFS_6_0"
+		(symbol "HD44780UxxxFS_5_2"
+			(rectangle
+				(start -5.08 7.62)
+				(end 2.54 -7.62)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "LCD"
+				(at -1.27 6.38 0)
+				(effects
+					(font
+						(size 0.74 0.74)
+					)
+				)
+			)
+			(pin output line
+				(at 5.08 -5.08 180)
+				(length 2.54)
+				(name "SEG10"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 5.08 -2.54 180)
+				(length 2.54)
+				(name "SEG9"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 5.08 0 180)
+				(length 2.54)
+				(name "SEG8"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 5.08 2.54 180)
+				(length 2.54)
+				(name "SEG7"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 5.08 5.08 180)
+				(length 2.54)
+				(name "SEG6"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "17"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+		)
+		(symbol "HD44780UxxxFS_6_1"
 			(rectangle
 				(start -5.08 7.62)
 				(end 2.54 -7.62)
@@ -8091,14 +10647,14 @@
 				(name "SEG15"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -8109,14 +10665,14 @@
 				(name "SEG14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -8127,14 +10683,14 @@
 				(name "SEG13"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -8145,14 +10701,14 @@
 				(name "SEG12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "11"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -8163,20 +10719,131 @@
 				(name "SEG11"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
 			)
 		)
-		(symbol "HD44780UxxxFS_7_0"
+		(symbol "HD44780UxxxFS_6_2"
+			(rectangle
+				(start -5.08 7.62)
+				(end 2.54 -7.62)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "LCD"
+				(at -1.27 6.38 0)
+				(effects
+					(font
+						(size 0.74 0.74)
+					)
+				)
+			)
+			(pin output line
+				(at 5.08 -5.08 180)
+				(length 2.54)
+				(name "SEG15"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 5.08 -2.54 180)
+				(length 2.54)
+				(name "SEG14"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 5.08 0 180)
+				(length 2.54)
+				(name "SEG13"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 5.08 2.54 180)
+				(length 2.54)
+				(name "SEG12"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 5.08 5.08 180)
+				(length 2.54)
+				(name "SEG11"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+		)
+		(symbol "HD44780UxxxFS_7_1"
 			(rectangle
 				(start -5.08 7.62)
 				(end 2.54 -7.62)
@@ -8194,14 +10861,14 @@
 				(name "SEG20"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -8212,14 +10879,14 @@
 				(name "SEG19"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -8230,14 +10897,14 @@
 				(name "SEG18"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -8248,14 +10915,14 @@
 				(name "SEG17"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -8266,20 +10933,131 @@
 				(name "SEG16"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
 			)
 		)
-		(symbol "HD44780UxxxFS_8_0"
+		(symbol "HD44780UxxxFS_7_2"
+			(rectangle
+				(start -5.08 7.62)
+				(end 2.54 -7.62)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "LCD"
+				(at -1.27 6.38 0)
+				(effects
+					(font
+						(size 0.74 0.74)
+					)
+				)
+			)
+			(pin output line
+				(at 5.08 -5.08 180)
+				(length 2.54)
+				(name "SEG20"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 5.08 -2.54 180)
+				(length 2.54)
+				(name "SEG19"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 5.08 0 180)
+				(length 2.54)
+				(name "SEG18"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 5.08 2.54 180)
+				(length 2.54)
+				(name "SEG17"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 5.08 5.08 180)
+				(length 2.54)
+				(name "SEG16"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+		)
+		(symbol "HD44780UxxxFS_8_1"
 			(rectangle
 				(start -5.08 7.62)
 				(end 2.54 -7.62)
@@ -8297,14 +11075,14 @@
 				(name "SEG22"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -8315,14 +11093,14 @@
 				(name "SEG21"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -8333,14 +11111,14 @@
 				(name "SEG25"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "78"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -8351,14 +11129,14 @@
 				(name "SEG24"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "79"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -8369,20 +11147,131 @@
 				(name "SEG23"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "80"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
 			)
 		)
-		(symbol "HD44780UxxxFS_9_0"
+		(symbol "HD44780UxxxFS_8_2"
+			(rectangle
+				(start -5.08 7.62)
+				(end 2.54 -7.62)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "LCD"
+				(at -1.27 6.38 0)
+				(effects
+					(font
+						(size 0.74 0.74)
+					)
+				)
+			)
+			(pin output line
+				(at 5.08 2.54 180)
+				(length 2.54)
+				(name "SEG22"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 5.08 5.08 180)
+				(length 2.54)
+				(name "SEG21"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 5.08 -5.08 180)
+				(length 2.54)
+				(name "SEG25"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "78"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 5.08 -2.54 180)
+				(length 2.54)
+				(name "SEG24"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "79"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 5.08 0 180)
+				(length 2.54)
+				(name "SEG23"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "80"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+		)
+		(symbol "HD44780UxxxFS_9_1"
 			(rectangle
 				(start -5.08 7.62)
 				(end 2.54 -7.62)
@@ -8400,14 +11289,14 @@
 				(name "SEG30"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "73"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -8418,14 +11307,14 @@
 				(name "SEG29"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "74"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -8436,14 +11325,14 @@
 				(name "SEG28"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "75"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -8454,14 +11343,14 @@
 				(name "SEG27"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "76"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -8472,20 +11361,131 @@
 				(name "SEG26"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "77"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
 			)
 		)
-		(symbol "HD44780UxxxFS_10_0"
+		(symbol "HD44780UxxxFS_9_2"
+			(rectangle
+				(start -5.08 7.62)
+				(end 2.54 -7.62)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "LCD"
+				(at -1.27 6.38 0)
+				(effects
+					(font
+						(size 0.74 0.74)
+					)
+				)
+			)
+			(pin output line
+				(at 5.08 -5.08 180)
+				(length 2.54)
+				(name "SEG30"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "73"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 5.08 -2.54 180)
+				(length 2.54)
+				(name "SEG29"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "74"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 5.08 0 180)
+				(length 2.54)
+				(name "SEG28"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "75"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 5.08 2.54 180)
+				(length 2.54)
+				(name "SEG27"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "76"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 5.08 5.08 180)
+				(length 2.54)
+				(name "SEG26"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "77"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+		)
+		(symbol "HD44780UxxxFS_10_1"
 			(rectangle
 				(start -5.08 7.62)
 				(end 2.54 -7.62)
@@ -8503,14 +11503,14 @@
 				(name "SEG35"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "68"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -8521,14 +11521,14 @@
 				(name "SEG34"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "69"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -8539,14 +11539,14 @@
 				(name "SEG33"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "70"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -8557,14 +11557,14 @@
 				(name "SEG32"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "71"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -8575,20 +11575,131 @@
 				(name "SEG31"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "72"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
 			)
 		)
-		(symbol "HD44780UxxxFS_11_0"
+		(symbol "HD44780UxxxFS_10_2"
+			(rectangle
+				(start -5.08 7.62)
+				(end 2.54 -7.62)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "LCD"
+				(at -1.27 6.38 0)
+				(effects
+					(font
+						(size 0.74 0.74)
+					)
+				)
+			)
+			(pin output line
+				(at 5.08 -5.08 180)
+				(length 2.54)
+				(name "SEG35"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "68"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 5.08 -2.54 180)
+				(length 2.54)
+				(name "SEG34"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "69"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 5.08 0 180)
+				(length 2.54)
+				(name "SEG33"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "70"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 5.08 2.54 180)
+				(length 2.54)
+				(name "SEG32"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "71"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 5.08 5.08 180)
+				(length 2.54)
+				(name "SEG31"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "72"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+		)
+		(symbol "HD44780UxxxFS_11_1"
 			(rectangle
 				(start -5.08 7.62)
 				(end 2.54 -7.62)
@@ -8606,14 +11717,14 @@
 				(name "SEG40"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "63"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -8624,14 +11735,14 @@
 				(name "SEG39"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "64"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -8642,14 +11753,14 @@
 				(name "SEG38"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "65"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -8660,14 +11771,14 @@
 				(name "SEG37"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "66"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -8678,20 +11789,131 @@
 				(name "SEG36"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "67"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
 			)
 		)
-		(symbol "HD44780UxxxFS_12_0"
+		(symbol "HD44780UxxxFS_11_2"
+			(rectangle
+				(start -5.08 7.62)
+				(end 2.54 -7.62)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "LCD"
+				(at -1.27 6.38 0)
+				(effects
+					(font
+						(size 0.74 0.74)
+					)
+				)
+			)
+			(pin output line
+				(at 5.08 -5.08 180)
+				(length 2.54)
+				(name "SEG40"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "63"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 5.08 -2.54 180)
+				(length 2.54)
+				(name "SEG39"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "64"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 5.08 0 180)
+				(length 2.54)
+				(name "SEG38"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "65"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 5.08 2.54 180)
+				(length 2.54)
+				(name "SEG37"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "66"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 5.08 5.08 180)
+				(length 2.54)
+				(name "SEG36"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "67"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+		)
+		(symbol "HD44780UxxxFS_12_1"
 			(rectangle
 				(start -5.08 7.62)
 				(end 2.54 -7.62)
@@ -8709,14 +11931,14 @@
 				(name "CL1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "31"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -8727,14 +11949,14 @@
 				(name "CL2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "32"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -8745,14 +11967,14 @@
 				(name "M"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "34"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -8763,14 +11985,107 @@
 				(name "D"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "35"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+		)
+		(symbol "HD44780UxxxFS_12_2"
+			(rectangle
+				(start -5.08 7.62)
+				(end 2.54 -7.62)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "EXT"
+				(at -2.95 0 0)
+				(effects
+					(font
+						(size 0.92 0.92)
+					)
+				)
+			)
+			(pin output line
+				(at 5.08 5.08 180)
+				(length 2.54)
+				(name "CL1"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "31"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 5.08 2.54 180)
+				(length 2.54)
+				(name "CL2"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "32"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 5.08 0 180)
+				(length 2.54)
+				(name "M"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "34"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 5.08 -5.08 180)
+				(length 2.54)
+				(name "D"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "35"
+					(effects
+						(font
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -8779,13 +12094,15 @@
 		(embedded_fonts no)
 	)
 	(symbol "HV5622PG"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 2.15))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at 1.524 14.732 0)
+			(at 2.54 15.24 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -8796,7 +12113,7 @@
 			)
 		)
 		(property "Value" "HV5622PG"
-			(at 1.524 12.446 0)
+			(at 2.54 12.7 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -8806,7 +12123,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_QFP:PQFP-44_10x10mm_P0.8mm"
+		(property "Footprint" "Package_QFP:Microchip_PQFP-44_10x10mm_P0.8mm"
 			(at 0 -22.352 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8828,7 +12145,7 @@
 				)
 			)
 		)
-		(property "Description" "32-Channel, Serial to Parallel Converter w/ Open Drain Outputs, PQFP-44"
+		(property "Description" "Microchip 32-channel serial-to-parallel high-voltage driver, open-drain outputs, PQFP-44 (PG)"
 			(at 0 -24.892 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8849,7 +12166,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "level-shifter 32-bit-shift-register"
+		(property "ki_keywords" "Supertex Microchip HV5622 shift register latch display driver"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8860,7 +12177,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*PQFP*10x10mm*P0.8mm*"
+		(property "ki_fp_filters" "Microchip_PQFP-44_10x10mm_P0.8mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8889,14 +12206,14 @@
 				(name "HVOUT8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "15"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -8907,14 +12224,14 @@
 				(name "HVOUT7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "16"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -8925,14 +12242,14 @@
 				(name "HVOUT6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "17"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -8943,14 +12260,14 @@
 				(name "HVOUT5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "18"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -8961,14 +12278,14 @@
 				(name "HVOUT4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "19"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -8979,14 +12296,14 @@
 				(name "HVOUT3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "20"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -8997,14 +12314,14 @@
 				(name "HVOUT2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "21"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -9015,14 +12332,14 @@
 				(name "HVOUT1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "22"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -9033,14 +12350,14 @@
 				(name "DATA_OUT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "23"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -9052,14 +12369,14 @@
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "24"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -9071,14 +12388,14 @@
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "25"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -9090,14 +12407,14 @@
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "26"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -9108,32 +12425,32 @@
 				(name "~{POL}"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "27"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted_clock
 				(at -12.7 5.08 0)
 				(length 2.54)
 				(name "CLK"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "28"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -9144,14 +12461,14 @@
 				(name "VSS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "29"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -9162,14 +12479,14 @@
 				(name "VDD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "30"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -9177,17 +12494,17 @@
 			(pin input line
 				(at -12.7 -5.08 0)
 				(length 2.54)
-				(name "~{LE}"
+				(name "LE"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "31"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -9198,14 +12515,14 @@
 				(name "DATA_IN"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "32"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -9216,14 +12533,14 @@
 				(name "~{BL}"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "33"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -9235,14 +12552,652 @@
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "34"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+		)
+		(symbol "HV5622PG_1_2"
+			(rectangle
+				(start -10.16 10.16)
+				(end 10.16 -12.7)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "SRG32"
+				(at -0.65 -1.61 0)
+				(effects
+					(font
+						(size 0.94 0.94)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -3.15 -2.84)
+					(xy 1.85 -2.84)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "HV"
+				(at -0.65 -4.07 0)
+				(effects
+					(font
+						(size 0.82 0.82)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.04 -9.56)
+					(xy 9.64 -10.16)
+					(xy 9.04 -10.76)
+					(xy 8.44 -10.16)
+					(xy 9.04 -9.56)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.39 -10.76)
+					(xy 9.69 -10.76)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.04 -7.02)
+					(xy 9.64 -7.62)
+					(xy 9.04 -8.22)
+					(xy 8.44 -7.62)
+					(xy 9.04 -7.02)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.39 -8.22)
+					(xy 9.69 -8.22)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.04 -4.48)
+					(xy 9.64 -5.08)
+					(xy 9.04 -5.68)
+					(xy 8.44 -5.08)
+					(xy 9.04 -4.48)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.39 -5.68)
+					(xy 9.69 -5.68)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.04 -1.94)
+					(xy 9.64 -2.54)
+					(xy 9.04 -3.14)
+					(xy 8.44 -2.54)
+					(xy 9.04 -1.94)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.39 -3.14)
+					(xy 9.69 -3.14)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.04 0.6)
+					(xy 9.64 0)
+					(xy 9.04 -0.6)
+					(xy 8.44 0)
+					(xy 9.04 0.6)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.39 -0.6)
+					(xy 9.69 -0.6)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.04 3.14)
+					(xy 9.64 2.54)
+					(xy 9.04 1.94)
+					(xy 8.44 2.54)
+					(xy 9.04 3.14)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.39 1.94)
+					(xy 9.69 1.94)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.04 5.68)
+					(xy 9.64 5.08)
+					(xy 9.04 4.48)
+					(xy 8.44 5.08)
+					(xy 9.04 5.68)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.39 4.48)
+					(xy 9.69 4.48)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.04 8.22)
+					(xy 9.64 7.62)
+					(xy 9.04 7.02)
+					(xy 8.44 7.62)
+					(xy 9.04 8.22)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.39 7.02)
+					(xy 9.69 7.02)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin open_collector line
+				(at 12.7 -10.16 180)
+				(length 2.54)
+				(name "HVOUT8"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin open_collector line
+				(at 12.7 -7.62 180)
+				(length 2.54)
+				(name "HVOUT7"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin open_collector line
+				(at 12.7 -5.08 180)
+				(length 2.54)
+				(name "HVOUT6"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "17"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin open_collector line
+				(at 12.7 -2.54 180)
+				(length 2.54)
+				(name "HVOUT5"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "18"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin open_collector line
+				(at 12.7 0 180)
+				(length 2.54)
+				(name "HVOUT4"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "19"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin open_collector line
+				(at 12.7 2.54 180)
+				(length 2.54)
+				(name "HVOUT3"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "20"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin open_collector line
+				(at 12.7 5.08 180)
+				(length 2.54)
+				(name "HVOUT2"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "21"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin open_collector line
+				(at 12.7 7.62 180)
+				(length 2.54)
+				(name "HVOUT1"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "22"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at -12.7 0 0)
+				(length 2.54)
+				(name "DATA_OUT"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "23"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -2.54 -12.7 90)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "24"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -12.7 90)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "25"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -10.16 -2.54 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "26"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 -7.62 0)
+				(length 2.54)
+				(name "~{POL}"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "27"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin input inverted_clock
+				(at -12.7 5.08 0)
+				(length 2.54)
+				(name "CLK"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "28"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -15.24 90)
+				(length 2.54)
+				(name "VSS"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "29"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 12.7 270)
+				(length 2.54)
+				(name "VDD"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "30"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 -5.08 0)
+				(length 2.54)
+				(name "LE"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "31"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 2.54 0)
+				(length 2.54)
+				(name "DATA_IN"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "32"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 -10.16 0)
+				(length 2.54)
+				(name "~{BL}"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "33"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -10.16 7.62 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "34"
+					(effects
+						(font
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -9266,14 +13221,14 @@
 				(name "HVOUT16"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -9284,14 +13239,14 @@
 				(name "HVOUT15"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -9302,14 +13257,14 @@
 				(name "HVOUT14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -9320,14 +13275,14 @@
 				(name "HVOUT13"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -9338,14 +13293,14 @@
 				(name "HVOUT12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "11"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -9356,14 +13311,14 @@
 				(name "HVOUT11"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -9374,14 +13329,14 @@
 				(name "HVOUT10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "13"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -9392,14 +13347,403 @@
 				(name "HVOUT9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+		)
+		(symbol "HV5622PG_2_2"
+			(rectangle
+				(start -5.08 10.16)
+				(end 5.08 -12.7)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.96 -9.56)
+					(xy 4.56 -10.16)
+					(xy 3.96 -10.76)
+					(xy 3.36 -10.16)
+					(xy 3.96 -9.56)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.31 -10.76)
+					(xy 4.61 -10.76)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.96 -7.02)
+					(xy 4.56 -7.62)
+					(xy 3.96 -8.22)
+					(xy 3.36 -7.62)
+					(xy 3.96 -7.02)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.31 -8.22)
+					(xy 4.61 -8.22)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.96 -4.48)
+					(xy 4.56 -5.08)
+					(xy 3.96 -5.68)
+					(xy 3.36 -5.08)
+					(xy 3.96 -4.48)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.31 -5.68)
+					(xy 4.61 -5.68)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.96 -1.94)
+					(xy 4.56 -2.54)
+					(xy 3.96 -3.14)
+					(xy 3.36 -2.54)
+					(xy 3.96 -1.94)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.31 -3.14)
+					(xy 4.61 -3.14)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.96 0.6)
+					(xy 4.56 0)
+					(xy 3.96 -0.6)
+					(xy 3.36 0)
+					(xy 3.96 0.6)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.31 -0.6)
+					(xy 4.61 -0.6)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.96 3.14)
+					(xy 4.56 2.54)
+					(xy 3.96 1.94)
+					(xy 3.36 2.54)
+					(xy 3.96 3.14)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.31 1.94)
+					(xy 4.61 1.94)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.96 5.68)
+					(xy 4.56 5.08)
+					(xy 3.96 4.48)
+					(xy 3.36 5.08)
+					(xy 3.96 5.68)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.31 4.48)
+					(xy 4.61 4.48)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.96 8.22)
+					(xy 4.56 7.62)
+					(xy 3.96 7.02)
+					(xy 3.36 7.62)
+					(xy 3.96 8.22)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.31 7.02)
+					(xy 4.61 7.02)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin open_collector line
+				(at 7.62 -10.16 180)
+				(length 2.54)
+				(name "HVOUT16"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin open_collector line
+				(at 7.62 -7.62 180)
+				(length 2.54)
+				(name "HVOUT15"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin open_collector line
+				(at 7.62 -5.08 180)
+				(length 2.54)
+				(name "HVOUT14"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin open_collector line
+				(at 7.62 -2.54 180)
+				(length 2.54)
+				(name "HVOUT13"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin open_collector line
+				(at 7.62 0 180)
+				(length 2.54)
+				(name "HVOUT12"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin open_collector line
+				(at 7.62 2.54 180)
+				(length 2.54)
+				(name "HVOUT11"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin open_collector line
+				(at 7.62 5.08 180)
+				(length 2.54)
+				(name "HVOUT10"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin open_collector line
+				(at 7.62 7.62 180)
+				(length 2.54)
+				(name "HVOUT9"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -9423,14 +13767,14 @@
 				(name "HVOUT22"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -9441,14 +13785,14 @@
 				(name "HVOUT21"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -9459,14 +13803,14 @@
 				(name "HVOUT20"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -9477,14 +13821,14 @@
 				(name "HVOUT19"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -9495,14 +13839,14 @@
 				(name "HVOUT18"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -9513,14 +13857,14 @@
 				(name "HVOUT17"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -9531,14 +13875,14 @@
 				(name "HVOUT24"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "43"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -9549,14 +13893,403 @@
 				(name "HVOUT23"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "44"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+		)
+		(symbol "HV5622PG_3_2"
+			(rectangle
+				(start -5.08 10.16)
+				(end 5.08 -12.7)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.96 -4.48)
+					(xy 4.56 -5.08)
+					(xy 3.96 -5.68)
+					(xy 3.36 -5.08)
+					(xy 3.96 -4.48)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.31 -5.68)
+					(xy 4.61 -5.68)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.96 -1.94)
+					(xy 4.56 -2.54)
+					(xy 3.96 -3.14)
+					(xy 3.36 -2.54)
+					(xy 3.96 -1.94)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.31 -3.14)
+					(xy 4.61 -3.14)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.96 0.6)
+					(xy 4.56 0)
+					(xy 3.96 -0.6)
+					(xy 3.36 0)
+					(xy 3.96 0.6)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.31 -0.6)
+					(xy 4.61 -0.6)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.96 3.14)
+					(xy 4.56 2.54)
+					(xy 3.96 1.94)
+					(xy 3.36 2.54)
+					(xy 3.96 3.14)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.31 1.94)
+					(xy 4.61 1.94)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.96 5.68)
+					(xy 4.56 5.08)
+					(xy 3.96 4.48)
+					(xy 3.36 5.08)
+					(xy 3.96 5.68)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.31 4.48)
+					(xy 4.61 4.48)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.96 8.22)
+					(xy 4.56 7.62)
+					(xy 3.96 7.02)
+					(xy 3.36 7.62)
+					(xy 3.96 8.22)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.31 7.02)
+					(xy 4.61 7.02)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.96 -9.56)
+					(xy 4.56 -10.16)
+					(xy 3.96 -10.76)
+					(xy 3.36 -10.16)
+					(xy 3.96 -9.56)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.31 -10.76)
+					(xy 4.61 -10.76)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.96 -7.02)
+					(xy 4.56 -7.62)
+					(xy 3.96 -8.22)
+					(xy 3.36 -7.62)
+					(xy 3.96 -7.02)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.31 -8.22)
+					(xy 4.61 -8.22)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin open_collector line
+				(at 7.62 -5.08 180)
+				(length 2.54)
+				(name "HVOUT22"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin open_collector line
+				(at 7.62 -2.54 180)
+				(length 2.54)
+				(name "HVOUT21"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin open_collector line
+				(at 7.62 0 180)
+				(length 2.54)
+				(name "HVOUT20"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin open_collector line
+				(at 7.62 2.54 180)
+				(length 2.54)
+				(name "HVOUT19"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin open_collector line
+				(at 7.62 5.08 180)
+				(length 2.54)
+				(name "HVOUT18"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin open_collector line
+				(at 7.62 7.62 180)
+				(length 2.54)
+				(name "HVOUT17"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin open_collector line
+				(at 7.62 -10.16 180)
+				(length 2.54)
+				(name "HVOUT24"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "43"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin open_collector line
+				(at 7.62 -7.62 180)
+				(length 2.54)
+				(name "HVOUT23"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "44"
+					(effects
+						(font
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -9580,14 +14313,14 @@
 				(name "HVOUT32"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "35"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -9598,14 +14331,14 @@
 				(name "HVOUT31"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "36"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -9616,14 +14349,14 @@
 				(name "HVOUT30"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "37"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -9634,14 +14367,14 @@
 				(name "HVOUT29"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "38"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -9652,14 +14385,14 @@
 				(name "HVOUT28"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "39"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -9670,14 +14403,14 @@
 				(name "HVOUT27"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "40"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -9688,14 +14421,14 @@
 				(name "HVOUT26"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "41"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
 						)
 					)
 				)
@@ -9706,14 +14439,403 @@
 				(name "HVOUT25"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "42"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+		)
+		(symbol "HV5622PG_4_2"
+			(rectangle
+				(start -5.08 10.16)
+				(end 5.08 -12.7)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.96 -9.56)
+					(xy 4.56 -10.16)
+					(xy 3.96 -10.76)
+					(xy 3.36 -10.16)
+					(xy 3.96 -9.56)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.31 -10.76)
+					(xy 4.61 -10.76)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.96 -7.02)
+					(xy 4.56 -7.62)
+					(xy 3.96 -8.22)
+					(xy 3.36 -7.62)
+					(xy 3.96 -7.02)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.31 -8.22)
+					(xy 4.61 -8.22)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.96 -4.48)
+					(xy 4.56 -5.08)
+					(xy 3.96 -5.68)
+					(xy 3.36 -5.08)
+					(xy 3.96 -4.48)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.31 -5.68)
+					(xy 4.61 -5.68)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.96 -1.94)
+					(xy 4.56 -2.54)
+					(xy 3.96 -3.14)
+					(xy 3.36 -2.54)
+					(xy 3.96 -1.94)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.31 -3.14)
+					(xy 4.61 -3.14)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.96 0.6)
+					(xy 4.56 0)
+					(xy 3.96 -0.6)
+					(xy 3.36 0)
+					(xy 3.96 0.6)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.31 -0.6)
+					(xy 4.61 -0.6)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.96 3.14)
+					(xy 4.56 2.54)
+					(xy 3.96 1.94)
+					(xy 3.36 2.54)
+					(xy 3.96 3.14)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.31 1.94)
+					(xy 4.61 1.94)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.96 5.68)
+					(xy 4.56 5.08)
+					(xy 3.96 4.48)
+					(xy 3.36 5.08)
+					(xy 3.96 5.68)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.31 4.48)
+					(xy 4.61 4.48)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.96 8.22)
+					(xy 4.56 7.62)
+					(xy 3.96 7.02)
+					(xy 3.36 7.62)
+					(xy 3.96 8.22)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.31 7.02)
+					(xy 4.61 7.02)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin open_collector line
+				(at 7.62 -10.16 180)
+				(length 2.54)
+				(name "HVOUT32"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "35"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin open_collector line
+				(at 7.62 -7.62 180)
+				(length 2.54)
+				(name "HVOUT31"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "36"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin open_collector line
+				(at 7.62 -5.08 180)
+				(length 2.54)
+				(name "HVOUT30"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "37"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin open_collector line
+				(at 7.62 -2.54 180)
+				(length 2.54)
+				(name "HVOUT29"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "38"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin open_collector line
+				(at 7.62 0 180)
+				(length 2.54)
+				(name "HVOUT28"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "39"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin open_collector line
+				(at 7.62 2.54 180)
+				(length 2.54)
+				(name "HVOUT27"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "40"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin open_collector line
+				(at 7.62 5.08 180)
+				(length 2.54)
+				(name "HVOUT26"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "41"
+					(effects
+						(font
+							(size 0.76 0.76)
+						)
+					)
+				)
+			)
+			(pin open_collector line
+				(at 7.62 7.62 180)
+				(length 2.54)
+				(name "HVOUT25"
+					(effects
+						(font
+							(size 0.84 0.84)
+						)
+					)
+				)
+				(number "42"
+					(effects
+						(font
+							(size 0.76 0.76)
 						)
 					)
 				)

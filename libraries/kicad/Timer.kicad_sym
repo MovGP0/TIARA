@@ -15536,7 +15536,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 10.16 7.62 180)
 				(length 3.175)
 				(name "OUT1"
@@ -15554,7 +15554,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 10.16 5.08 180)
 				(length 3.175)
 				(name "OUT2"
@@ -15572,7 +15572,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 10.16 2.54 180)
 				(length 3.175)
 				(name "OUT3"
@@ -15590,7 +15590,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 10.16 0 180)
 				(length 3.175)
 				(name "OUT4"
@@ -15608,7 +15608,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 10.16 -2.54 180)
 				(length 3.175)
 				(name "OUT5"
@@ -15626,7 +15626,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 10.16 -5.08 180)
 				(length 3.175)
 				(name "OUT6"
@@ -15644,7 +15644,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 10.16 -7.62 180)
 				(length 3.175)
 				(name "OUT7"
@@ -15662,7 +15662,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 10.16 -10.16 180)
 				(length 3.175)
 				(name "OUT8"
@@ -15973,7 +15973,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 10.16 7.62 180)
 				(length 3.175)
 				(name "OUT1"
@@ -15991,7 +15991,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 10.16 5.08 180)
 				(length 3.175)
 				(name "OUT2"
@@ -16009,7 +16009,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 10.16 2.54 180)
 				(length 3.175)
 				(name "OUT3"
@@ -16027,7 +16027,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 10.16 0 180)
 				(length 3.175)
 				(name "OUT4"
@@ -16045,7 +16045,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 10.16 -2.54 180)
 				(length 3.175)
 				(name "OUT5"
@@ -16063,7 +16063,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 10.16 -5.08 180)
 				(length 3.175)
 				(name "OUT6"
@@ -16081,7 +16081,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 10.16 -7.62 180)
 				(length 3.175)
 				(name "OUT7"
@@ -16099,7 +16099,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 10.16 -10.16 180)
 				(length 3.175)
 				(name "OUT8"

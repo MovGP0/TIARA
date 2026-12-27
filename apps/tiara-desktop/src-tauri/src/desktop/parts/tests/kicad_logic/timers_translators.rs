@@ -42,6 +42,12 @@ fn timer(body: &Drawing, name: &str, unit: u16) {
         assert_eq!(pin(n).shape, shape, "{name} pad {n}");
     };
     match name {
+        "LTC6909" => {
+            // PH2..PH0 = 000 puts all eight clock outputs in high impedance.
+            for pad in 5..=12 {
+                check(&pad.to_string(), "tri_state", "line");
+            }
+        }
         "TPL5010" => {
             check("5", "output", "line");
             check("6", "open_collector", "inverted");

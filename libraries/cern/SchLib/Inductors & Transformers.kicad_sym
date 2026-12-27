@@ -5497,7 +5497,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.minicircuits.com/pdfs/BFCN-1801%2B.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -5506,7 +5506,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "50 Ohms Band Pass Filter"
+		(property "Description" "Mini-Circuits BFCN-1801 band-pass filter, 50 Ω, 1400 to 2320 MHz"
 			(at 0 0 0)
 			(effects
 				(font
@@ -6225,7 +6225,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin passive line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "RFIN"
@@ -6243,7 +6243,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at -5.08 -7.62 0)
 				(length 5.08)
 				(name "GND"
@@ -6261,7 +6261,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin passive line
 				(at 30.48 -2.54 180)
 				(length 5.08)
 				(name "RFOUT"
@@ -6315,7 +6315,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.minicircuits.com/pdfs/BFCN-2500%2B.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -6324,7 +6324,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "50 Ohm 2100 to 2900 MHz Band Pass Filter"
+		(property "Description" "Mini-Circuits BFCN-2500 band-pass filter, 50 Ω, 2100 to 2900 MHz"
 			(at 0 0 0)
 			(effects
 				(font
@@ -6913,7 +6913,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin passive line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "RFIN"
@@ -6931,7 +6931,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at -5.08 -7.62 0)
 				(length 5.08)
 				(name "GND"
@@ -6949,7 +6949,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin passive line
 				(at 25.4 -2.54 180)
 				(length 5.08)
 				(name "RFOUT"
@@ -6967,7 +6967,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 25.4 -7.62 180)
 				(length 5.08)
 				(name "GND"
@@ -7021,7 +7021,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.minicircuits.com/pdfs/BFCN-3085%2B.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -7030,7 +7030,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "50 Ohm 2800 to 3400MHz Band Pass Filter"
+		(property "Description" "Mini-Circuits BFCN-3085 band-pass filter, 50 Ω, 2800 to 3400 MHz"
 			(at 0 0 0)
 			(effects
 				(font
@@ -7698,7 +7698,7 @@
 			)
 			(polyline
 				(pts
-					(xy 22.733 -7.62) (xy 0 -7.62)
+					(xy 22.86 -7.62) (xy 0 -7.62)
 				)
 				(stroke
 					(width 0)
@@ -7748,7 +7748,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin passive line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "RFIN"
@@ -7766,7 +7766,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at -5.08 -7.62 0)
 				(length 5.08)
 				(name "GND"
@@ -7784,7 +7784,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin passive line
 				(at 27.94 -2.54 180)
 				(length 5.08)
 				(name "RFOUT"
@@ -7802,7 +7802,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 27.94 -7.62 180)
 				(length 5.08)
 				(name "GND"
@@ -7856,7 +7856,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.minicircuits.com/pdfs/BFCN-3600%2B.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -7865,7 +7865,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "50 Ohm 3300 to 3900MHz Band Pass Filter"
+		(property "Description" "Mini-Circuits BFCN-3600 band-pass filter, 50 Ω, 3300 to 3900 MHz"
 			(at 0 0 0)
 			(effects
 				(font
@@ -8607,7 +8607,7 @@
 			)
 			(polyline
 				(pts
-					(xy 22.733 -10.16) (xy 0 -10.16)
+					(xy 22.86 -10.16) (xy 0 -10.16)
 				)
 				(stroke
 					(width 0)
@@ -8657,7 +8657,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin passive line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "RFIN"
@@ -8675,7 +8675,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at -5.08 -10.16 0)
 				(length 5.08)
 				(name "GND"
@@ -8693,7 +8693,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin passive line
 				(at 27.94 -2.54 180)
 				(length 5.08)
 				(name "RFOUT"
@@ -8711,7 +8711,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 27.94 -10.16 180)
 				(length 5.08)
 				(name "GND"
@@ -8765,7 +8765,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.minicircuits.com/pdfs/BFCN-4100%2B.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -8774,7 +8774,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "50 Ohm 3700 to 4500MHz Band Pass Filter"
+		(property "Description" "Mini-Circuits BFCN-4100 band-pass filter, 50 Ω, 3700 to 4500 MHz"
 			(at 0 0 0)
 			(effects
 				(font
@@ -9516,7 +9516,7 @@
 			)
 			(polyline
 				(pts
-					(xy 22.733 -10.16) (xy 0 -10.16)
+					(xy 22.86 -10.16) (xy 0 -10.16)
 				)
 				(stroke
 					(width 0)
@@ -9566,7 +9566,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin passive line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "RFIN"
@@ -9584,7 +9584,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at -5.08 -10.16 0)
 				(length 5.08)
 				(name "GND"
@@ -9602,7 +9602,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin passive line
 				(at 27.94 -2.54 180)
 				(length 5.08)
 				(name "RFOUT"
@@ -9620,7 +9620,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 27.94 -10.16 180)
 				(length 5.08)
 				(name "GND"
@@ -9674,7 +9674,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.minicircuits.com/pdfs/BFCN-4800%2B.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -9683,7 +9683,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "50 Ohm 4400 to 5200MHz Band Pass Filter"
+		(property "Description" "Mini-Circuits BFCN-4800 band-pass filter, 50 Ω, 4400 to 5200 MHz"
 			(at 0 0 0)
 			(effects
 				(font
@@ -10183,7 +10183,7 @@
 			)
 			(polyline
 				(pts
-					(xy 22.733 -7.62) (xy 0 -7.62)
+					(xy 22.86 -7.62) (xy 0 -7.62)
 				)
 				(stroke
 					(width 0)
@@ -10233,7 +10233,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin passive line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "RFIN"
@@ -10251,7 +10251,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at -5.08 -7.62 0)
 				(length 5.08)
 				(name "GND"
@@ -10269,7 +10269,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin passive line
 				(at 27.94 -2.54 180)
 				(length 5.08)
 				(name "RFOUT"
@@ -10287,7 +10287,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 27.94 -7.62 180)
 				(length 5.08)
 				(name "GND"
@@ -10341,7 +10341,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.minicircuits.com/pdfs/BFCN-8000%2B.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -10350,7 +10350,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "50 Ohm 7900 to8100 MHz Band Pass Filter"
+		(property "Description" "Mini-Circuits BFCN-8000+ band-pass filter, 50 Ω, 7900 to 8100 MHz"
 			(at 0 0 0)
 			(effects
 				(font
@@ -11082,7 +11082,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin passive line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "RFIN"
@@ -11100,7 +11100,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at -5.08 -10.16 0)
 				(length 5.08)
 				(name "GND"
@@ -11118,7 +11118,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin passive line
 				(at 20.32 -2.54 180)
 				(length 5.08)
 				(name "RFOUT"
@@ -11136,7 +11136,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 20.32 -10.16 180)
 				(length 5.08)
 				(name "GND"
@@ -11190,7 +11190,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.minicircuits.com/pdfs/BFCN-8350%2B.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -11199,7 +11199,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "50 Ohm 8250 to 8450MHz Band Pass Filter"
+		(property "Description" "Mini-Circuits BFCN-8350+ band-pass filter, 50 Ω, 8250 to 8450 MHz"
 			(at 0 0 0)
 			(effects
 				(font
@@ -11931,7 +11931,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin passive line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "RFIN"
@@ -11949,7 +11949,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at -5.08 -10.16 0)
 				(length 5.08)
 				(name "GND"
@@ -11967,7 +11967,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin passive line
 				(at 20.32 -2.54 180)
 				(length 5.08)
 				(name "RFOUT"
@@ -11985,7 +11985,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 20.32 -10.16 180)
 				(length 5.08)
 				(name "GND"
@@ -12038,7 +12038,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.minicircuits.com/pdfs/BPF-F200%2B.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -12047,7 +12047,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "50 Ohm 195 to 205MHz Band Pass Filter"
+		(property "Description" "Mini-Circuits BPF-F200+ band-pass filter, 50 Ω, 195 to 205 MHz"
 			(at 0 0 0)
 			(effects
 				(font
@@ -13177,7 +13177,7 @@
 			)
 			(polyline
 				(pts
-					(xy 22.733 -7.62) (xy 0 -7.62)
+					(xy 22.86 -7.62) (xy 0 -7.62)
 				)
 				(stroke
 					(width 0)
@@ -13275,7 +13275,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin passive line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "RFIN"
@@ -13293,7 +13293,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at -5.08 -7.62 0)
 				(length 5.08)
 				(name "GND"
@@ -13311,7 +13311,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at -5.08 -10.16 0)
 				(length 5.08)
 				(name "GND"
@@ -13329,7 +13329,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at -5.08 -12.7 0)
 				(length 5.08)
 				(name "GND"
@@ -13347,7 +13347,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at -5.08 -15.24 0)
 				(length 5.08)
 				(name "GND"
@@ -13365,7 +13365,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at -5.08 -17.78 0)
 				(length 5.08)
 				(name "GND"
@@ -13383,7 +13383,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at -5.08 -20.32 0)
 				(length 5.08)
 				(name "GND"
@@ -13401,7 +13401,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at -5.08 -22.86 0)
 				(length 5.08)
 				(name "GND"
@@ -13419,7 +13419,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at -5.08 -25.4 0)
 				(length 5.08)
 				(name "GND"
@@ -13437,7 +13437,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at -5.08 -27.94 0)
 				(length 5.08)
 				(name "GND"
@@ -13455,7 +13455,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin passive line
 				(at 27.94 -2.54 180)
 				(length 5.08)
 				(name "RFOUT"
@@ -13473,7 +13473,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 27.94 -7.62 180)
 				(length 5.08)
 				(name "GND"
@@ -13491,7 +13491,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 27.94 -10.16 180)
 				(length 5.08)
 				(name "GND"
@@ -13509,7 +13509,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 27.94 -12.7 180)
 				(length 5.08)
 				(name "GND"
@@ -13527,7 +13527,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 27.94 -15.24 180)
 				(length 5.08)
 				(name "GND"
@@ -13545,7 +13545,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 27.94 -17.78 180)
 				(length 5.08)
 				(name "GND"
@@ -13563,7 +13563,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 27.94 -25.4 180)
 				(length 5.08)
 				(name "NC"
@@ -13581,7 +13581,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 27.94 -27.94 180)
 				(length 5.08)
 				(name "NC"
@@ -13635,7 +13635,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.minicircuits.com/pdfs/BPGE-542R%2B.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -13644,7 +13644,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "50 Ohm 4900 to 5920MHz Band Pass Filter"
+		(property "Description" "Mini-Circuits BPGE-542R band-pass filter, 50 Ω, 4900 to 5920 MHz"
 			(at 0 0 0)
 			(effects
 				(font
@@ -14144,7 +14144,7 @@
 			)
 			(polyline
 				(pts
-					(xy 22.733 -7.62) (xy 0 -7.62)
+					(xy 22.86 -7.62) (xy 0 -7.62)
 				)
 				(stroke
 					(width 0)
@@ -14194,7 +14194,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin passive line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "RFIN"
@@ -14212,7 +14212,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at -5.08 -7.62 0)
 				(length 5.08)
 				(name "GND"
@@ -14230,7 +14230,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin passive line
 				(at 27.94 -2.54 180)
 				(length 5.08)
 				(name "RFOUT"
@@ -14248,7 +14248,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 27.94 -7.62 180)
 				(length 5.08)
 				(name "GND"
@@ -14301,7 +14301,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.minicircuits.com/pdfs/DLFCG-540%2B.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -14310,7 +14310,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "50 Ohm DC to 290MHz Dual Low Pass Filter"
+		(property "Description" "Mini-Circuits DLFCG-540 differential low-pass filter, 100 Ω, DC to 540 MHz, leave 2 and 5 open"
 			(at 0 0 0)
 			(effects
 				(font
@@ -15032,10 +15032,10 @@
 					)
 				)
 			)
-			(pin input line
+			(pin passive line
 				(at -5.08 -2.54 0)
 				(length 5.08)
-				(name "RFIN"
+				(name "RFIN1"
 					(effects
 						(font
 							(size 0 0)
@@ -15050,10 +15050,10 @@
 					)
 				)
 			)
-			(pin input line
+			(pin passive line
 				(at -5.08 -7.62 0)
 				(length 5.08)
-				(name "RFIN"
+				(name "RFIN2"
 					(effects
 						(font
 							(size 0 0)
@@ -15068,7 +15068,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -10.16 0)
 				(length 5.08)
 				(name "NC"
@@ -15086,10 +15086,10 @@
 					)
 				)
 			)
-			(pin output line
+			(pin passive line
 				(at 20.32 -2.54 180)
 				(length 5.08)
-				(name "RFOUT"
+				(name "RFOUT1"
 					(effects
 						(font
 							(size 0 0)
@@ -15104,10 +15104,10 @@
 					)
 				)
 			)
-			(pin output line
+			(pin passive line
 				(at 20.32 -7.62 180)
 				(length 5.08)
-				(name "GND"
+				(name "RFOUT2"
 					(effects
 						(font
 							(size 0 0)
@@ -15122,7 +15122,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 20.32 -10.16 180)
 				(length 5.08)
 				(name "NC"
@@ -16232,7 +16232,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.minicircuits.com/pdfs/HFCN-103%2B.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -16241,7 +16241,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "50 Ohm 9700 to 15000MHz High Pass Filter"
+		(property "Description" "Mini-Circuits HFCN-103+ high-pass filter, 50 Ω, 9700 to 15000 MHz"
 			(at 0 0 0)
 			(effects
 				(font
@@ -16655,7 +16655,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin passive line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "RFIN"
@@ -16673,7 +16673,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at -5.08 -7.62 0)
 				(length 5.08)
 				(name "GND"
@@ -16691,7 +16691,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin passive line
 				(at 20.32 -2.54 180)
 				(length 5.08)
 				(name "RFOUT"
@@ -16709,7 +16709,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 20.32 -7.62 180)
 				(length 5.08)
 				(name "GND"
@@ -16763,7 +16763,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.minicircuits.com/pdfs/HFCN-2100%2B.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -16772,7 +16772,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "50 Ohm 2200 to 6000MHz High Pass Filter"
+		(property "Description" "Mini-Circuits HFCN-2100+ high-pass filter, 50 Ω, 2200 to 6000 MHz"
 			(at 0 0 0)
 			(effects
 				(font
@@ -17186,7 +17186,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin passive line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "RFIN"
@@ -17204,7 +17204,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at -5.08 -7.62 0)
 				(length 5.08)
 				(name "GND"
@@ -17222,7 +17222,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin passive line
 				(at 20.32 -2.54 180)
 				(length 5.08)
 				(name "RFOUT"
@@ -17240,7 +17240,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 20.32 -7.62 180)
 				(length 5.08)
 				(name "GND"
@@ -17294,7 +17294,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.minicircuits.com/pdfs/JCBP-900%2B.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -17303,7 +17303,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "50 Ohms BandPass Filter"
+		(property "Description" "Mini-Circuits JCBP-900 band-pass filter, 50 Ω, 480 to 1320 MHz"
 			(at 0 0 0)
 			(effects
 				(font
@@ -18263,7 +18263,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin passive line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "RFIN"
@@ -18281,7 +18281,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at -5.08 -7.62 0)
 				(length 5.08)
 				(name "GND"
@@ -18299,7 +18299,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at -5.08 -10.16 0)
 				(length 5.08)
 				(name "GND"
@@ -18317,7 +18317,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at -5.08 -12.7 0)
 				(length 5.08)
 				(name "GND"
@@ -18335,7 +18335,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at -5.08 -15.24 0)
 				(length 5.08)
 				(name "GND"
@@ -18353,7 +18353,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at -5.08 -17.78 0)
 				(length 5.08)
 				(name "GND"
@@ -18371,7 +18371,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at -5.08 -20.32 0)
 				(length 5.08)
 				(name "GND"
@@ -18389,7 +18389,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin passive line
 				(at 30.48 -2.54 180)
 				(length 5.08)
 				(name "RFOUT"
@@ -18407,7 +18407,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 30.48 -7.62 180)
 				(length 5.08)
 				(name "GND"
@@ -18425,7 +18425,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 30.48 -10.16 180)
 				(length 5.08)
 				(name "GND"
@@ -18443,7 +18443,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 30.48 -12.7 180)
 				(length 5.08)
 				(name "GND"
@@ -18461,7 +18461,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 30.48 -15.24 180)
 				(length 5.08)
 				(name "GND"
@@ -18479,7 +18479,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 30.48 -17.78 180)
 				(length 5.08)
 				(name "GND"
@@ -18497,7 +18497,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 30.48 -20.32 180)
 				(length 5.08)
 				(name "GND"
@@ -18551,7 +18551,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.minicircuits.com/pdfs/LFCG-800%2B.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -18560,7 +18560,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "50 Ohms Low Pass Filter"
+		(property "Description" "Mini-Circuits LFCG-800+ low-pass filter, 50 Ω, DC to 800 MHz"
 			(at 0 0 0)
 			(effects
 				(font
@@ -19066,7 +19066,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin passive line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "RFIN"
@@ -19084,7 +19084,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at -5.08 -7.62 0)
 				(length 5.08)
 				(name "GND"
@@ -19102,7 +19102,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at -5.08 -10.16 0)
 				(length 5.08)
 				(name "GND"
@@ -19120,7 +19120,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at -5.08 -12.7 0)
 				(length 5.08)
 				(name "GND"
@@ -19138,7 +19138,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin passive line
 				(at 20.32 -2.54 180)
 				(length 5.08)
 				(name "RFOUT"
@@ -19156,7 +19156,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 20.32 -7.62 180)
 				(length 5.08)
 				(name "GND"
@@ -19174,7 +19174,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 20.32 -10.16 180)
 				(length 5.08)
 				(name "GND"
@@ -19192,7 +19192,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 20.32 -12.7 180)
 				(length 5.08)
 				(name "GND"
@@ -19255,7 +19255,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "50 Ohm Low Pass Filter"
+		(property "Description" "Mini-Circuits LFCN low-pass filter, 50 Ω, passband by order code"
 			(at 0 0 0)
 			(effects
 				(font
@@ -19669,7 +19669,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin passive line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "RFIN"
@@ -19687,7 +19687,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at -5.08 -7.62 0)
 				(length 5.08)
 				(name "GND"
@@ -19705,7 +19705,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin passive line
 				(at 20.32 -2.54 180)
 				(length 5.08)
 				(name "RFOUT"
@@ -19723,7 +19723,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 20.32 -7.62 180)
 				(length 5.08)
 				(name "GND"
@@ -19777,7 +19777,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.minicircuits.com/pdfs/LFCN-291-1PM%2B.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -19786,7 +19786,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "50 Ohm DC to 290MHz Dual Low Pass Filter"
+		(property "Description" "Mini-Circuits LFCN-291-1PM+ differential low-pass filter, 50 Ω, DC to 290 MHz, ground 2 and 5"
 			(at 0 0 0)
 			(effects
 				(font
@@ -20402,6 +20402,17 @@
 					(type outline)
 				)
 			)
+			(circle
+				(center 10.668 -6.858)
+				(radius 0.127)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
 			(polyline
 				(pts
 					(xy 10.922 -2.54) (xy 9.398 -2.54)
@@ -20678,10 +20689,10 @@
 					)
 				)
 			)
-			(pin input line
+			(pin passive line
 				(at -5.08 -2.54 0)
 				(length 5.08)
-				(name "RFIN"
+				(name "RFIN1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -20696,10 +20707,10 @@
 					)
 				)
 			)
-			(pin input line
+			(pin passive line
 				(at -5.08 -7.62 0)
 				(length 5.08)
-				(name "RFIN"
+				(name "RFIN2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -20714,7 +20725,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at -5.08 -10.16 0)
 				(length 5.08)
 				(name "GND"
@@ -20732,10 +20743,10 @@
 					)
 				)
 			)
-			(pin output line
+			(pin passive line
 				(at 20.32 -2.54 180)
 				(length 5.08)
-				(name "RFOUT"
+				(name "RFOUT1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -20750,10 +20761,10 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 20.32 -7.62 180)
 				(length 5.08)
-				(name "GND"
+				(name "RFOUT2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -20768,7 +20779,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 20.32 -10.16 180)
 				(length 5.08)
 				(name "GND"
@@ -20831,7 +20842,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "50 Ohm Band Pass Filter"
+		(property "Description" "Mini-Circuits SXBP band-pass filter, 50 Ω, passband by order code"
 			(at 0 0 0)
 			(effects
 				(font
@@ -21636,7 +21647,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin passive line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "RFIN"
@@ -21654,7 +21665,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin passive line
 				(at -5.08 -7.62 0)
 				(length 5.08)
 				(name "GND"
@@ -21672,7 +21683,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at -5.08 -10.16 0)
 				(length 5.08)
 				(name "GND"
@@ -21690,7 +21701,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at -5.08 -12.7 0)
 				(length 5.08)
 				(name "GND"
@@ -21708,7 +21719,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin passive line
 				(at 30.48 -2.54 180)
 				(length 5.08)
 				(name "RFOUT"
@@ -21726,7 +21737,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 30.48 -7.62 180)
 				(length 5.08)
 				(name "GND"
@@ -21744,7 +21755,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 30.48 -10.16 180)
 				(length 5.08)
 				(name "GND"
@@ -21762,7 +21773,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 30.48 -12.7 180)
 				(length 5.08)
 				(name "GND"
@@ -21816,7 +21827,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.minicircuits.com/pdfs/SYBP-1275%2B.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -21825,7 +21836,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "50 Ohm 800 to 1000 MHz Band Pass Filter"
+		(property "Description" "Mini-Circuits SYBP-1275 band-pass filter, 50 Ω, 1100 to 1450 MHz"
 			(at 0 0 0)
 			(effects
 				(font
@@ -22343,7 +22354,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin passive line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "RFIN"
@@ -22361,8 +22372,8 @@
 					)
 				)
 			)
-			(pin power_in line
-				(at -4.826 -10.16 0)
+			(pin passive line
+				(at -5.08 -10.16 0)
 				(length 5.08)
 				(name "GND"
 					(effects
@@ -22379,8 +22390,8 @@
 					)
 				)
 			)
-			(pin power_in line
-				(at -4.826 -12.7 0)
+			(pin passive line
+				(at -5.08 -12.7 0)
 				(length 5.08)
 				(name "GND"
 					(effects
@@ -22397,7 +22408,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin passive line
 				(at 25.4 -2.54 180)
 				(length 5.08)
 				(name "RFOUT"
@@ -22415,7 +22426,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 25.4 -10.16 180)
 				(length 5.08)
 				(name "GND"
@@ -22433,7 +22444,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 25.4 -12.7 180)
 				(length 5.08)
 				(name "GND"
@@ -22487,7 +22498,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.minicircuits.com/pdfs/SYBP-92%2B.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -22496,7 +22507,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "50 Ohm 800 to 1000 MHz Band Pass Filter"
+		(property "Description" "Mini-Circuits SYBP-92+ band-pass filter, 50 Ω, 800 to 1000 MHz"
 			(at 0 0 0)
 			(effects
 				(font
@@ -23322,7 +23333,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin passive line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "RFIN"
@@ -23340,7 +23351,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin passive line
 				(at -5.08 -7.62 0)
 				(length 5.08)
 				(name "GND"
@@ -23358,7 +23369,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at -5.08 -10.16 0)
 				(length 5.08)
 				(name "GND"
@@ -23376,7 +23387,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin passive line
 				(at 30.48 -2.54 180)
 				(length 5.08)
 				(name "RFOUT"
@@ -23394,7 +23405,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin passive line
 				(at 30.48 -7.62 180)
 				(length 5.08)
 				(name "GND"
@@ -23412,7 +23423,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 30.48 -10.16 180)
 				(length 5.08)
 				(name "GND"
@@ -23466,7 +23477,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.minicircuits.com/pdfs/TCBT-2R5G%2B.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -23475,7 +23486,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "50 Ohms, Wideband 20 to 2500MHz"
+		(property "Description" "Mini-Circuits TCBT-2R5G+ bias tee, 50 Ω, 20 to 2500 MHz, DC 1, isolate 2, RF+DC 3, RF 4, requires external 10 nF bypass capacitor"
 			(at 0 0 0)
 			(effects
 				(font
@@ -23782,26 +23793,42 @@
 					(type none)
 				)
 			)
-			(text "IN"
-				(at 1.524 -5.08 0)
+			(text "DC"
+				(at 1.9 -1.37 0)
 				(effects
 					(font
-						(size 0.9144 0.9144)
+						(size 0.85 0.85)
 					)
 				)
 			)
-			(text "OUT"
-				(at 13.208 -5.08 0)
+			(text "NC"
+				(at 1.9 -7.62 0)
 				(effects
 					(font
-						(size 0.9144 0.9144)
+						(size 0.85 0.85)
 					)
 				)
 			)
-			(pin input line
+			(text "RF"
+				(at 13.35 -1.37 0)
+				(effects
+					(font
+						(size 0.85 0.85)
+					)
+				)
+			)
+			(text "RF+DC"
+				(at 12.7 -8.92 0)
+				(effects
+					(font
+						(size 0.82 0.82)
+					)
+				)
+			)
+			(pin passive line
 				(at -5.08 -2.54 0)
 				(length 5.08)
-				(name "RFIN"
+				(name "DC"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -23816,10 +23843,10 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin no_connect line
 				(at -5.08 -7.62 0)
 				(length 5.08)
-				(name "GND"
+				(name "ISOLATE"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -23834,10 +23861,10 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 20.32 -2.54 180)
 				(length 5.08)
-				(name "GND"
+				(name "RF"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -23852,10 +23879,10 @@
 					)
 				)
 			)
-			(pin output line
+			(pin passive line
 				(at 20.32 -7.62 180)
 				(length 5.08)
-				(name "RFOUT"
+				(name "RF+DC"
 					(effects
 						(font
 							(size 1.27 1.27)

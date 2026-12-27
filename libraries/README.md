@@ -97,6 +97,22 @@ On 2026-12-23 TIARA packed the KiCad libraries with the upstream `tools/kicad_li
 
 The [IEC 60617 database](https://webstore.iec.ch/en/publication/2723) is the reference for the symbol review under Beads epic `TIARA-thzb`. The review is in progress. Inclusion in this collection does not imply conformance.
 
+### CERN fasteners, schematic graphics and bonding chips
+
+**Before replacing an embedded symbol**, back up the sheet and check nearby wires. Both 48-way connector alternatives extend ten rows below their previous outline. Pads 1–28 retain their original positions. Pads 29–48 continue with odd numbers on the left and even numbers on the right. Open circles identify sockets and solid circles identify male contacts. The 19-way variants keep their single column. All ten connectable alternatives use passive leads. The original pinless connector illustrations stay available.
+
+The 38 graphics with blank references and `*` values are annotations. Their placeholder fields are hidden and they stay out of simulation, the board and the bill of materials. Five- and six-conductor cable drawings now match their names. The triangular signal has its own description.
+
+The CPCI-S Guide has two separate plated pads on EDA-04126-V1-0. Its second lead now reaches the other leg. Both Cable Clamp Type3 drawings keep their existing schematic contacts. The HELLERMANNTYTON_151-02246 footprint has two unnumbered mechanical holes, so neither hole provides a copper connection.
+
+`Bush1`, `ETTINGER_05.60.422_h` and `Threaded Shank` each expose one pad at two locations. A wire at either location reaches the same pad. Wires attached at both locations share one net. TIARA accepts this only on a single passive pad with matching contact names and shapes, separate visible locations and no selectable functions, hidden supplies or internal bond groups. Drafts that use this feature require TSM version 40.
+
+The full FBCM2023 drawing puts AMUX on 23 and keeps VDDA on 22. This matches the separate footprint pads and the reduced drawing’s AMUX location. **Verify pad 51 with the designer before using either variant.** The full drawing labels it VSSD and the reduced one labels it VDDD. TIARA preserves those labels pending confirmation.
+
+The two MALTA symbols use [CERN’s published pad map](https://indico.cern.ch/event/1191719/contributions/5368092/attachments/2634938/4558298/AIDA_Valencia_v3.pdf#page=20) for D490–D575. Even pads are LVDD and odd pads are LVSS. Each is a separate power input. No hidden rail joins are implied. Eight explicit NC contacts across the aCCURATE and TC956 drawings retain their numbers and use the no-connect type. Unnamed pads stay distinct from NC.
+
+Use the matched ACCURATE3_1 symbol and footprint from CERN `41959205`. They agree on all 114 identifiers. The newer `8c717fcf` pair disagrees on four identifiers, so do not mix the two revisions.
+
 ### CERN batteries, fuse holders and capacitors
 
 Back up existing sheets before replacing embedded symbols. Check polarity and run the electrical rules check again. Newly connected pads on one electrode can expose a short between wires that were previously separate.

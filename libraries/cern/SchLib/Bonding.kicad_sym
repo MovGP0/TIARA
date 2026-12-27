@@ -3059,7 +3059,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 35.56 -35.56 180)
 				(length 5.08)
 				(name "NC"
@@ -3077,7 +3077,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 35.56 -40.64 180)
 				(length 5.08)
 				(name "NC"
@@ -4119,7 +4119,7 @@
 						)
 					)
 				)
-				(number "22"
+				(number "23"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -20759,7 +20759,7 @@
 					(type background)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "LVDD_BOT_43"
@@ -20777,7 +20777,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at -5.08 -5.08 0)
 				(length 5.08)
 				(name "LVDD_BOT_42"
@@ -20795,7 +20795,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at -5.08 -7.62 0)
 				(length 5.08)
 				(name "LVDD_BOT_41"
@@ -20813,7 +20813,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at -5.08 -10.16 0)
 				(length 5.08)
 				(name "LVDD_BOT_40"
@@ -20831,7 +20831,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at -5.08 -12.7 0)
 				(length 5.08)
 				(name "LVDD_BOT_39"
@@ -20849,7 +20849,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at -5.08 -15.24 0)
 				(length 5.08)
 				(name "LVDD_BOT_38"
@@ -20867,7 +20867,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at -5.08 -17.78 0)
 				(length 5.08)
 				(name "LVDD_BOT_37"
@@ -20885,7 +20885,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at -5.08 -20.32 0)
 				(length 5.08)
 				(name "LVDD_BOT_36"
@@ -20903,7 +20903,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at -5.08 -22.86 0)
 				(length 5.08)
 				(name "LVDD_BOT_35"
@@ -20921,7 +20921,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at -5.08 -25.4 0)
 				(length 5.08)
 				(name "LVDD_BOT_34"
@@ -20939,7 +20939,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at -5.08 -27.94 0)
 				(length 5.08)
 				(name "LVDD_BOT_33"
@@ -20957,7 +20957,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at -5.08 -30.48 0)
 				(length 5.08)
 				(name "LVDD_BOT_32"
@@ -20975,7 +20975,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at -5.08 -33.02 0)
 				(length 5.08)
 				(name "LVDD_BOT_31"
@@ -20993,7 +20993,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at -5.08 -35.56 0)
 				(length 5.08)
 				(name "LVDD_BOT_30"
@@ -21011,7 +21011,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at -5.08 -38.1 0)
 				(length 5.08)
 				(name "LVDD_BOT_29"
@@ -21029,7 +21029,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at -5.08 -40.64 0)
 				(length 5.08)
 				(name "LVDD_BOT_28"
@@ -21047,7 +21047,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at -5.08 -43.18 0)
 				(length 5.08)
 				(name "LVDD_BOT_27"
@@ -21065,7 +21065,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at -5.08 -45.72 0)
 				(length 5.08)
 				(name "LVDD_BOT_26"
@@ -21083,7 +21083,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at -5.08 -48.26 0)
 				(length 5.08)
 				(name "LVDD_BOT_25"
@@ -21101,7 +21101,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at -5.08 -50.8 0)
 				(length 5.08)
 				(name "LVDD_BOT_24"
@@ -21119,7 +21119,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at -5.08 -53.34 0)
 				(length 5.08)
 				(name "LVDD_BOT_23"
@@ -21137,7 +21137,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at -5.08 -55.88 0)
 				(length 5.08)
 				(name "LVDD_BOT_22"
@@ -21155,7 +21155,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at -5.08 -58.42 0)
 				(length 5.08)
 				(name "LVDD_BOT_21"
@@ -21173,7 +21173,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at -5.08 -60.96 0)
 				(length 5.08)
 				(name "LVDD_BOT_20"
@@ -21191,7 +21191,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at -5.08 -63.5 0)
 				(length 5.08)
 				(name "LVDD_BOT_19"
@@ -21209,7 +21209,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at -5.08 -66.04 0)
 				(length 5.08)
 				(name "LVDD_BOT_18"
@@ -21227,7 +21227,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at -5.08 -68.58 0)
 				(length 5.08)
 				(name "LVDD_BOT_17"
@@ -21245,7 +21245,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at -5.08 -71.12 0)
 				(length 5.08)
 				(name "LVDD_BOT_16"
@@ -21263,7 +21263,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at -5.08 -73.66 0)
 				(length 5.08)
 				(name "LVDD_BOT_15"
@@ -21281,7 +21281,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at -5.08 -76.2 0)
 				(length 5.08)
 				(name "LVDD_BOT_14"
@@ -21299,7 +21299,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at -5.08 -78.74 0)
 				(length 5.08)
 				(name "LVDD_BOT_13"
@@ -21317,7 +21317,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at -5.08 -81.28 0)
 				(length 5.08)
 				(name "LVDD_BOT_12"
@@ -21335,7 +21335,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at -5.08 -83.82 0)
 				(length 5.08)
 				(name "LVDD_BOT_11"
@@ -21353,7 +21353,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at -5.08 -86.36 0)
 				(length 5.08)
 				(name "LVDD_BOT_10"
@@ -21371,7 +21371,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at -5.08 -88.9 0)
 				(length 5.08)
 				(name "LVDD_BOT_9"
@@ -21389,7 +21389,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at -5.08 -91.44 0)
 				(length 5.08)
 				(name "LVDD_BOT_8"
@@ -21407,7 +21407,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at -5.08 -93.98 0)
 				(length 5.08)
 				(name "LVDD_BOT_7"
@@ -21425,7 +21425,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at -5.08 -96.52 0)
 				(length 5.08)
 				(name "LVDD_BOT_6"
@@ -21443,7 +21443,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at -5.08 -99.06 0)
 				(length 5.08)
 				(name "LVDD_BOT_5"
@@ -21461,7 +21461,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at -5.08 -101.6 0)
 				(length 5.08)
 				(name "LVDD_BOT_4"
@@ -21479,7 +21479,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at -5.08 -104.14 0)
 				(length 5.08)
 				(name "LVDD_BOT_3"
@@ -21497,7 +21497,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at -5.08 -106.68 0)
 				(length 5.08)
 				(name "LVDD_BOT_2"
@@ -21515,7 +21515,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at -5.08 -109.22 0)
 				(length 5.08)
 				(name "LVDD_BOT_1"
@@ -21533,7 +21533,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at 45.72 -2.54 180)
 				(length 5.08)
 				(name "LVSS_BOT_43"
@@ -21551,7 +21551,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at 45.72 -5.08 180)
 				(length 5.08)
 				(name "LVSS_BOT_42"
@@ -21569,7 +21569,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at 45.72 -7.62 180)
 				(length 5.08)
 				(name "LVSS_BOT_41"
@@ -21587,7 +21587,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at 45.72 -10.16 180)
 				(length 5.08)
 				(name "LVSS_BOT_40"
@@ -21605,7 +21605,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at 45.72 -12.7 180)
 				(length 5.08)
 				(name "LVSS_BOT_39"
@@ -21623,7 +21623,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at 45.72 -15.24 180)
 				(length 5.08)
 				(name "LVSS_BOT_38"
@@ -21641,7 +21641,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at 45.72 -17.78 180)
 				(length 5.08)
 				(name "LVSS_BOT_37"
@@ -21659,7 +21659,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at 45.72 -20.32 180)
 				(length 5.08)
 				(name "LVSS_BOT_36"
@@ -21677,7 +21677,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at 45.72 -22.86 180)
 				(length 5.08)
 				(name "LVSS_BOT_35"
@@ -21695,7 +21695,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at 45.72 -25.4 180)
 				(length 5.08)
 				(name "LVSS_BOT_34"
@@ -21713,7 +21713,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at 45.72 -27.94 180)
 				(length 5.08)
 				(name "LVSS_BOT_33"
@@ -21731,7 +21731,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at 45.72 -30.48 180)
 				(length 5.08)
 				(name "LVSS_BOT_32"
@@ -21749,7 +21749,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at 45.72 -33.02 180)
 				(length 5.08)
 				(name "LVSS_BOT_31"
@@ -21767,7 +21767,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at 45.72 -35.56 180)
 				(length 5.08)
 				(name "LVSS_BOT_30"
@@ -21785,7 +21785,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at 45.72 -38.1 180)
 				(length 5.08)
 				(name "LVSS_BOT_29"
@@ -21803,7 +21803,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at 45.72 -40.64 180)
 				(length 5.08)
 				(name "LVSS_BOT_28"
@@ -21821,7 +21821,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at 45.72 -43.18 180)
 				(length 5.08)
 				(name "LVSS_BOT_27"
@@ -21839,7 +21839,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at 45.72 -45.72 180)
 				(length 5.08)
 				(name "LVSS_BOT_26"
@@ -21857,7 +21857,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at 45.72 -48.26 180)
 				(length 5.08)
 				(name "LVSS_BOT_25"
@@ -21875,7 +21875,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at 45.72 -50.8 180)
 				(length 5.08)
 				(name "LVSS_BOT_24"
@@ -21893,7 +21893,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at 45.72 -53.34 180)
 				(length 5.08)
 				(name "LVSS_BOT_23"
@@ -21911,7 +21911,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at 45.72 -55.88 180)
 				(length 5.08)
 				(name "LVSS_BOT_22"
@@ -21929,7 +21929,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at 45.72 -58.42 180)
 				(length 5.08)
 				(name "LVSS_BOT_21"
@@ -21947,7 +21947,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at 45.72 -60.96 180)
 				(length 5.08)
 				(name "LVSS_BOT_20"
@@ -21965,7 +21965,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at 45.72 -63.5 180)
 				(length 5.08)
 				(name "LVSS_BOT_19"
@@ -21983,7 +21983,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at 45.72 -66.04 180)
 				(length 5.08)
 				(name "LVSS_BOT_18"
@@ -22001,7 +22001,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at 45.72 -68.58 180)
 				(length 5.08)
 				(name "LVSS_BOT_17"
@@ -22019,7 +22019,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at 45.72 -71.12 180)
 				(length 5.08)
 				(name "LVSS_BOT_16"
@@ -22037,7 +22037,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at 45.72 -73.66 180)
 				(length 5.08)
 				(name "LVSS_BOT_15"
@@ -22055,7 +22055,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at 45.72 -76.2 180)
 				(length 5.08)
 				(name "LVSS_BOT_14"
@@ -22073,7 +22073,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at 45.72 -78.74 180)
 				(length 5.08)
 				(name "LVSS_BOT_13"
@@ -22091,7 +22091,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at 45.72 -81.28 180)
 				(length 5.08)
 				(name "LVSS_BOT_12"
@@ -22109,7 +22109,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at 45.72 -83.82 180)
 				(length 5.08)
 				(name "LVSS_BOT_11"
@@ -22127,7 +22127,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at 45.72 -86.36 180)
 				(length 5.08)
 				(name "LVSS_BOT_10"
@@ -22145,7 +22145,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at 45.72 -88.9 180)
 				(length 5.08)
 				(name "LVSS_BOT_9"
@@ -22163,7 +22163,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at 45.72 -91.44 180)
 				(length 5.08)
 				(name "LVSS_BOT_8"
@@ -22181,7 +22181,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at 45.72 -93.98 180)
 				(length 5.08)
 				(name "LVSS_BOT_7"
@@ -22199,7 +22199,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at 45.72 -96.52 180)
 				(length 5.08)
 				(name "LVSS_BOT_6"
@@ -22217,7 +22217,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at 45.72 -99.06 180)
 				(length 5.08)
 				(name "LVSS_BOT_5"
@@ -22235,7 +22235,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at 45.72 -101.6 180)
 				(length 5.08)
 				(name "LVSS_BOT_4"
@@ -22253,7 +22253,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at 45.72 -104.14 180)
 				(length 5.08)
 				(name "LVSS_BOT_3"
@@ -22271,7 +22271,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at 45.72 -106.68 180)
 				(length 5.08)
 				(name "LVSS_BOT_2"
@@ -22289,7 +22289,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at 45.72 -109.22 180)
 				(length 5.08)
 				(name "LVSS_BOT_1"
@@ -29711,7 +29711,7 @@
 					(type background)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "LVDD"
@@ -29729,7 +29729,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at -5.08 -5.08 0)
 				(length 5.08)
 				(name "LVDD"
@@ -29747,7 +29747,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at -5.08 -7.62 0)
 				(length 5.08)
 				(name "LVDD"
@@ -29765,7 +29765,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at -5.08 -10.16 0)
 				(length 5.08)
 				(name "LVDD"
@@ -29783,7 +29783,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at -5.08 -12.7 0)
 				(length 5.08)
 				(name "LVDD"
@@ -29801,7 +29801,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at -5.08 -15.24 0)
 				(length 5.08)
 				(name "LVDD"
@@ -29819,7 +29819,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at -5.08 -17.78 0)
 				(length 5.08)
 				(name "LVDD"
@@ -29837,7 +29837,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at -5.08 -20.32 0)
 				(length 5.08)
 				(name "LVDD"
@@ -29855,7 +29855,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at -5.08 -22.86 0)
 				(length 5.08)
 				(name "LVDD"
@@ -29873,7 +29873,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at -5.08 -25.4 0)
 				(length 5.08)
 				(name "LVDD"
@@ -29891,7 +29891,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at -5.08 -27.94 0)
 				(length 5.08)
 				(name "LVDD"
@@ -29909,7 +29909,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at -5.08 -30.48 0)
 				(length 5.08)
 				(name "LVDD"
@@ -29927,7 +29927,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at -5.08 -33.02 0)
 				(length 5.08)
 				(name "LVDD"
@@ -29945,7 +29945,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at -5.08 -35.56 0)
 				(length 5.08)
 				(name "LVDD"
@@ -29963,7 +29963,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at -5.08 -38.1 0)
 				(length 5.08)
 				(name "LVDD"
@@ -29981,7 +29981,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at -5.08 -40.64 0)
 				(length 5.08)
 				(name "LVDD"
@@ -29999,7 +29999,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at -5.08 -43.18 0)
 				(length 5.08)
 				(name "LVDD"
@@ -30017,7 +30017,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at -5.08 -45.72 0)
 				(length 5.08)
 				(name "LVDD"
@@ -30035,7 +30035,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at -5.08 -48.26 0)
 				(length 5.08)
 				(name "LVDD"
@@ -30053,7 +30053,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at -5.08 -50.8 0)
 				(length 5.08)
 				(name "LVDD"
@@ -30071,7 +30071,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at -5.08 -53.34 0)
 				(length 5.08)
 				(name "LVDD"
@@ -30089,7 +30089,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at -5.08 -55.88 0)
 				(length 5.08)
 				(name "LVDD"
@@ -30107,7 +30107,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at -5.08 -58.42 0)
 				(length 5.08)
 				(name "LVDD"
@@ -30125,7 +30125,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at -5.08 -60.96 0)
 				(length 5.08)
 				(name "LVDD"
@@ -30143,7 +30143,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at -5.08 -63.5 0)
 				(length 5.08)
 				(name "LVDD"
@@ -30161,7 +30161,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at -5.08 -66.04 0)
 				(length 5.08)
 				(name "LVDD"
@@ -30179,7 +30179,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at -5.08 -68.58 0)
 				(length 5.08)
 				(name "LVDD"
@@ -30197,7 +30197,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at -5.08 -71.12 0)
 				(length 5.08)
 				(name "LVDD"
@@ -30215,7 +30215,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at -5.08 -73.66 0)
 				(length 5.08)
 				(name "LVDD"
@@ -30233,7 +30233,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at -5.08 -76.2 0)
 				(length 5.08)
 				(name "LVDD"
@@ -30251,7 +30251,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at -5.08 -78.74 0)
 				(length 5.08)
 				(name "LVDD"
@@ -30269,7 +30269,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at -5.08 -81.28 0)
 				(length 5.08)
 				(name "LVDD"
@@ -30287,7 +30287,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at -5.08 -83.82 0)
 				(length 5.08)
 				(name "LVDD"
@@ -30305,7 +30305,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at -5.08 -86.36 0)
 				(length 5.08)
 				(name "LVDD"
@@ -30323,7 +30323,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at -5.08 -88.9 0)
 				(length 5.08)
 				(name "LVDD"
@@ -30341,7 +30341,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at -5.08 -91.44 0)
 				(length 5.08)
 				(name "LVDD"
@@ -30359,7 +30359,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at -5.08 -93.98 0)
 				(length 5.08)
 				(name "LVDD"
@@ -30377,7 +30377,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at -5.08 -96.52 0)
 				(length 5.08)
 				(name "LVDD"
@@ -30395,7 +30395,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at -5.08 -99.06 0)
 				(length 5.08)
 				(name "LVDD"
@@ -30413,7 +30413,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at -5.08 -101.6 0)
 				(length 5.08)
 				(name "LVDD"
@@ -30431,7 +30431,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at -5.08 -104.14 0)
 				(length 5.08)
 				(name "LVDD"
@@ -30449,7 +30449,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at -5.08 -106.68 0)
 				(length 5.08)
 				(name "LVDD"
@@ -30467,7 +30467,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at -5.08 -109.22 0)
 				(length 5.08)
 				(name "LVDD"
@@ -30485,7 +30485,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at 45.72 -2.54 180)
 				(length 5.08)
 				(name "LVSS"
@@ -30503,7 +30503,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at 45.72 -5.08 180)
 				(length 5.08)
 				(name "LVSS"
@@ -30521,7 +30521,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at 45.72 -7.62 180)
 				(length 5.08)
 				(name "LVSS"
@@ -30539,7 +30539,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at 45.72 -10.16 180)
 				(length 5.08)
 				(name "LVSS"
@@ -30557,7 +30557,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at 45.72 -12.7 180)
 				(length 5.08)
 				(name "LVSS"
@@ -30575,7 +30575,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at 45.72 -15.24 180)
 				(length 5.08)
 				(name "LVSS"
@@ -30593,7 +30593,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at 45.72 -17.78 180)
 				(length 5.08)
 				(name "LVSS"
@@ -30611,7 +30611,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at 45.72 -20.32 180)
 				(length 5.08)
 				(name "LVSS"
@@ -30629,7 +30629,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at 45.72 -22.86 180)
 				(length 5.08)
 				(name "LVSS"
@@ -30647,7 +30647,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at 45.72 -25.4 180)
 				(length 5.08)
 				(name "LVSS"
@@ -30665,7 +30665,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at 45.72 -27.94 180)
 				(length 5.08)
 				(name "LVSS"
@@ -30683,7 +30683,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at 45.72 -30.48 180)
 				(length 5.08)
 				(name "LVSS"
@@ -30701,7 +30701,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at 45.72 -33.02 180)
 				(length 5.08)
 				(name "LVSS"
@@ -30719,7 +30719,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at 45.72 -35.56 180)
 				(length 5.08)
 				(name "LVSS"
@@ -30737,7 +30737,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at 45.72 -38.1 180)
 				(length 5.08)
 				(name "LVSS"
@@ -30755,7 +30755,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at 45.72 -40.64 180)
 				(length 5.08)
 				(name "LVSS"
@@ -30773,7 +30773,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at 45.72 -43.18 180)
 				(length 5.08)
 				(name "LVSS"
@@ -30791,7 +30791,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at 45.72 -45.72 180)
 				(length 5.08)
 				(name "LVSS"
@@ -30809,7 +30809,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at 45.72 -48.26 180)
 				(length 5.08)
 				(name "LVSS"
@@ -30827,7 +30827,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at 45.72 -50.8 180)
 				(length 5.08)
 				(name "LVSS"
@@ -30845,7 +30845,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at 45.72 -53.34 180)
 				(length 5.08)
 				(name "LVSS"
@@ -30863,7 +30863,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at 45.72 -55.88 180)
 				(length 5.08)
 				(name "LVSS"
@@ -30881,7 +30881,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at 45.72 -58.42 180)
 				(length 5.08)
 				(name "LVSS"
@@ -30899,7 +30899,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at 45.72 -60.96 180)
 				(length 5.08)
 				(name "LVSS"
@@ -30917,7 +30917,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at 45.72 -63.5 180)
 				(length 5.08)
 				(name "LVSS"
@@ -30935,7 +30935,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at 45.72 -66.04 180)
 				(length 5.08)
 				(name "LVSS"
@@ -30953,7 +30953,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at 45.72 -68.58 180)
 				(length 5.08)
 				(name "LVSS"
@@ -30971,7 +30971,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at 45.72 -71.12 180)
 				(length 5.08)
 				(name "LVSS"
@@ -30989,7 +30989,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at 45.72 -73.66 180)
 				(length 5.08)
 				(name "LVSS"
@@ -31007,7 +31007,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at 45.72 -76.2 180)
 				(length 5.08)
 				(name "LVSS"
@@ -31025,7 +31025,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at 45.72 -78.74 180)
 				(length 5.08)
 				(name "LVSS"
@@ -31043,7 +31043,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at 45.72 -81.28 180)
 				(length 5.08)
 				(name "LVSS"
@@ -31061,7 +31061,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at 45.72 -83.82 180)
 				(length 5.08)
 				(name "LVSS"
@@ -31079,7 +31079,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at 45.72 -86.36 180)
 				(length 5.08)
 				(name "LVSS"
@@ -31097,7 +31097,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at 45.72 -88.9 180)
 				(length 5.08)
 				(name "LVSS"
@@ -31115,7 +31115,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at 45.72 -91.44 180)
 				(length 5.08)
 				(name "LVSS"
@@ -31133,7 +31133,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at 45.72 -93.98 180)
 				(length 5.08)
 				(name "LVSS"
@@ -31151,7 +31151,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at 45.72 -96.52 180)
 				(length 5.08)
 				(name "LVSS"
@@ -31169,7 +31169,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at 45.72 -99.06 180)
 				(length 5.08)
 				(name "LVSS"
@@ -31187,7 +31187,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at 45.72 -101.6 180)
 				(length 5.08)
 				(name "LVSS"
@@ -31205,7 +31205,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at 45.72 -104.14 180)
 				(length 5.08)
 				(name "LVSS"
@@ -31223,7 +31223,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at 45.72 -106.68 180)
 				(length 5.08)
 				(name "LVSS"
@@ -31241,7 +31241,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at 45.72 -109.22 180)
 				(length 5.08)
 				(name "LVSS"
@@ -36321,7 +36321,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "5 Gbit/s Radiation-Hard Optical Receiver"
+		(property "Description" "FG vs. NMOS Ratio Structures"
 			(at 0 0 0)
 			(effects
 				(font
@@ -36517,7 +36517,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -45.72 0)
 				(length 5.08)
 				(name "NC"
@@ -36535,7 +36535,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -48.26 0)
 				(length 5.08)
 				(name "NC"
@@ -36705,7 +36705,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "5 Gbit/s Radiation-Hard Optical Receiver"
+		(property "Description" "High TID Readout IC"
 			(at 0 0 0)
 			(effects
 				(font
@@ -47275,7 +47275,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin no_connect line
 				(at -5.08 -7.62 0)
 				(length 5.08)
 				(name "NC"
@@ -47545,7 +47545,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin no_connect line
 				(at 30.48 -7.62 180)
 				(length 5.08)
 				(name "NC"
@@ -49045,7 +49045,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin no_connect line
 				(at -5.08 -7.62 0)
 				(length 5.08)
 				(name "NC"
@@ -49297,7 +49297,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin no_connect line
 				(at 30.48 -7.62 180)
 				(length 5.08)
 				(name "NC"

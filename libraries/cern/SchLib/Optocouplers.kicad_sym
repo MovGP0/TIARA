@@ -3711,7 +3711,7 @@
 				)
 			)
 			(text "+"
-				(at -1.524 -1.27 0)
+				(at -1.524 1.27 0)
 				(effects
 					(font
 						(size 1.2192 1.2192)
@@ -3719,7 +3719,7 @@
 				)
 			)
 			(text "+"
-				(at 11.43 -1.27 0)
+				(at 11.43 1.27 0)
 				(effects
 					(font
 						(size 1.2192 1.2192)
@@ -6776,7 +6776,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -10.16 0)
 				(length 5.08)
 				(hide yes)
@@ -6831,7 +6831,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 20.32 -5.08 180)
 				(length 5.08)
 				(hide yes)
@@ -6850,7 +6850,7 @@
 					)
 				)
 			)
-			(pin open_collector line
+			(pin output line
 				(at 20.32 -7.62 180)
 				(length 5.08)
 				(name "VO"
@@ -9277,31 +9277,7 @@
 			)
 			(polyline
 				(pts
-					(xy 0 -5.08) (xy 1.778 -5.08)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0 -10.16) (xy 1.778 -10.16)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0 -12.7) (xy 4.064 -12.7)
+					(xy 0 -10.16) (xy 4.064 -10.16)
 				)
 				(stroke
 					(width 0)
@@ -9325,7 +9301,7 @@
 			)
 			(polyline
 				(pts
-					(xy 1.778 -5.08) (xy 1.778 -10.16)
+					(xy 1.778 -2.54) (xy 1.778 -10.16)
 				)
 				(stroke
 					(width 0)
@@ -9361,7 +9337,7 @@
 			)
 			(polyline
 				(pts
-					(xy 4.064 -12.7) (xy 4.064 -2.54)
+					(xy 4.064 -10.16) (xy 4.064 -2.54)
 				)
 				(stroke
 					(width 0)
@@ -9501,6 +9477,28 @@
 				)
 				(fill
 					(type none)
+				)
+			)
+			(circle
+				(center 1.778 -2.54)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 1.778 -10.16)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
 				)
 			)
 			(circle
@@ -9719,7 +9717,7 @@
 			(pin input line
 				(at -5.08 -2.54 0)
 				(length 5.08)
-				(name "A"
+				(name "VIN1"
 					(effects
 						(font
 							(size 0 0)
@@ -9734,7 +9732,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin no_connect line
 				(at -5.08 -5.08 0)
 				(length 5.08)
 				(name "N/C"
@@ -9755,7 +9753,7 @@
 			(pin input line
 				(at -5.08 -10.16 0)
 				(length 5.08)
-				(name "A"
+				(name "VIN2"
 					(effects
 						(font
 							(size 0 0)
@@ -9770,26 +9768,7 @@
 					)
 				)
 			)
-			(pin passive line
-				(at -5.08 -10.16 0)
-				(length 5.08)
-				(hide yes)
-				(name "NC"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin input line
+			(pin no_connect line
 				(at -5.08 -12.7 0)
 				(length 5.08)
 				(name "N/C"
@@ -9818,25 +9797,6 @@
 					)
 				)
 				(number "8"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at 20.32 -5.08 180)
-				(length 5.08)
-				(hide yes)
-				(name "NC"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "7"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -58361,7 +58321,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin input line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "A"
@@ -58415,7 +58375,7 @@
 					)
 				)
 			)
-			(pin open_collector line
+			(pin output line
 				(at 20.32 -7.62 180)
 				(length 5.08)
 				(name "Vo"
@@ -59277,7 +59237,16 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Optoisolator Photovoltaic Output 5000Vrms 2 Channel"
+		(property "Description" "Toshiba TLP3910 photovoltaic coupler, two series input LEDs, single isolated output"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "TIARA_Bonds" "4,5"
 			(at 0 0 0)
 			(effects
 				(font
@@ -59773,7 +59742,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -7.62 0)
 				(length 5.08)
 				(name "NC"

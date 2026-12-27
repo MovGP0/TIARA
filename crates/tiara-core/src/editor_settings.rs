@@ -86,6 +86,9 @@ pub struct EditorSettings {
     pub ac_base_function: AcBaseFunction,
     /// A missing choice uses the probe-specific default on first use.
     pub loop_gain_only: Option<bool>,
+    /// Application-wide Test and Measurement hardware preference.
+    #[serde(default)]
+    pub disable_hardware: bool,
 
     // How the editor behaves.
     pub schematic_locked: bool,
@@ -146,6 +149,7 @@ impl Default for EditorSettings {
             fast_analytic: false,
             ac_base_function: AcBaseFunction::Cosine,
             loop_gain_only: None,
+            disable_hardware: false,
 
             schematic_locked: true,
             netlist_editor_docked: true,

@@ -67,6 +67,101 @@ fn a_new_sheet_is_empty_and_unmodified() {
 }
 
 #[test]
+fn generator_matching_is_one_edit_and_an_unchanged_choice_preserves_redo() -> Result<(), String> {
+    let mut sheet = Sheet::default();
+    assert!(!sheet.generator_matching());
+    assert_eq!(sheet.generator_matching_unavailable(), None);
+    sheet.set_generator_matching(false)?;
+    assert!(!sheet.can_undo());
+    assert!(!sheet.is_modified());
+    let selected = sheet.place("R", Point::new(1, 2));
+    sheet.mark_saved();
+    let before = sheet.document().clone();
+    sheet.set_generator_matching(true)?;
+    sheet.set_generator_matching(true)?;
+    assert!(sheet.is_modified());
+    assert!(sheet.document().generator_matching());
+    assert!(sheet.document().is_selected(selected));
+    assert!(!before.same_contents(sheet.document()));
+    sheet.undo();
+    assert_eq!(sheet.document(), &before);
+    assert!(!sheet.is_modified());
+    sheet.set_generator_matching(false)?;
+    assert!(sheet.can_redo());
+    sheet.redo();
+    sheet.mark_saved();
+    assert!(!sheet.is_modified());
+    sheet.undo();
+    assert!(sheet.is_modified());
+    sheet.redo();
+    assert!(sheet.generator_matching());
+    assert!(!sheet.is_modified());
+    Ok(())
+}
+
+#[test]
+fn generator_matching_uses_the_project_root_through_both_kinds_of_scope() -> Result<(), String> {
+    let mut body = Sheet::default();
+    let part = body.place("R", Point::new(2, 0));
+    let mut sheet = Sheet::default();
+    let instance = sheet.place("U", Point::new(0, 0));
+    assert!(sheet.set_macro_body(instance, body.document().clone()));
+    sheet.set_generator_matching(true)?;
+    sheet.mark_saved();
+    assert!(sheet.enter_macro());
+    assert!(!sheet.document().generator_matching());
+    assert!(sheet.generator_matching());
+    sheet.select(part, false);
+    assert!(sheet.enter_macro());
+    for depth in [2, 1] {
+        assert_eq!(sheet.macro_depth(), depth);
+        assert!(sheet.generator_matching());
+        assert!(sheet.project_document().generator_matching());
+        let reason = sheet
+            .generator_matching_unavailable()
+            .ok_or("nested scope")?;
+        assert!(reason.contains("top-level"));
+        assert_eq!(sheet.set_generator_matching(false), Err(reason.into()));
+        assert!(!sheet.can_undo());
+        assert!(!sheet.is_modified());
+        assert!(sheet.leave_macro());
+    }
+    assert_eq!(sheet.generator_matching_unavailable(), None);
+    assert!(sheet.generator_matching());
+    assert!(!sheet.is_modified());
+    sheet.undo();
+    assert!(!sheet.generator_matching());
+    Ok(())
+}
+
+#[test]
+fn generator_matching_rejects_native_edits_and_lossy_native_export()
+-> Result<(), Box<dyn std::error::Error>> {
+    use crate::schematic_file::{Error, new_document, validate_write};
+    let original = new_document()?;
+    let mut native = Sheet::holding(original.clone());
+    let reason = native
+        .generator_matching_unavailable()
+        .ok_or("native source")?;
+    assert!(reason.contains("native TSC"));
+    assert_eq!(native.set_generator_matching(true), Err(reason.into()));
+    assert_eq!(native.document(), &original);
+    assert!(!native.can_undo());
+    assert!(!native.is_modified());
+    validate_write(&native)?;
+    let mut draft = Sheet::default();
+    draft.set_generator_matching(true)?;
+    assert_eq!(
+        validate_write(&draft),
+        Err(Error::NativeGeneratorMatchingUnsupported)
+    );
+    assert!(draft.is_modified());
+    draft.undo();
+    validate_write(&draft)?;
+    Ok(())
+}
+
+#[test]
 fn placing_a_part_fills_the_sheet_and_selects_what_was_placed() {
     let mut sheet = Sheet::default();
     let id = sheet.place("R", Point::new(4, 4));

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { PanelKey } from "./controls/PanelControls";
 import { readingText } from "./controls/units";
 import { Field, type Change } from "./GeneratorFields";
+import { sweepSyncHint } from "./GeneratorSync";
 import {
   defaultBurst, defaultSweep, internalBurstAvailable, minimumBurstPeriod,
   type Burst, type GeneratorEvent, type Sweep, type Timing, type TriggerSource, type Waveform,
@@ -109,8 +110,7 @@ function SweepFields({ wave, change, hasPendingEdit }: Pick<Props, "wave" | "cha
       </label>
     </div>
     <small>Sweep from {readingText(wave.frequencyHz, "Hz")} to {readingText(wave.stopHz, "Hz")}.
-      {sweep.kind === "step" ? " Sync falls at the closest step." :
-        marked ? " Sync falls at the marker." : " Sync falls at the center frequency."}</small>
+      {" "}{sweepSyncHint(sweep)}</small>
   </>;
 }
 

@@ -34,6 +34,8 @@ test("a placed logarithmic sweep includes both holds, linear return and geometri
   await expect(select("Sweep type")).toHaveValue("linear");
   await expect(field("Step points")).toBeDisabled();
   await expect(field("Marker frequency")).toBeDisabled();
+  await expect(timing).toContainText("halfway through the full sweep, including holds and return");
+  await capture("sweep");
   await select("Sweep type").selectOption("log");
   await edit("Frequency", "250 Hz");
   await edit("Stop frequency", "1 kHz");
@@ -75,6 +77,7 @@ test("descending step sweeps limit the point count and display equal dwell times
   await channel(2);
   await button("Sweep").click();
   await select("Sweep type").selectOption("step");
+  await expect(timing).toContainText("halfway through the full sweep, including holds and return");
   await expect(field("Step points")).toHaveValue("2");
   for (const invalid of ["1", "2.5", "1025"]) { await reject("Step points", invalid); }
   await edit("Step points", "1024");
@@ -83,6 +86,7 @@ test("descending step sweeps limit the point count and display equal dwell times
   await edit("Stop frequency", "250 Hz");
   await edit("Sweep time", "4 ms");
   await marker.check();
+  await expect(timing).toContainText("step closest to the marker");
   await expect(readout("Step time")).toHaveText("1 ms");
   // The arithmetic center is halfway between 750 and 500 Hz. Take the later step.
   await expect(readout("Marker time")).toHaveText("2 ms");

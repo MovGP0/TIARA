@@ -35,6 +35,7 @@ import type { EquationText, TextFormat } from "./formatted-text/types";
 import { ensureEquationFonts } from "./formatted-text/font-runtime";
 import { prepareTextPreview } from "./insert-text/preview";
 import type { AnalysisOptionsAction, AnalysisOptionsReply } from "./analysis-options/types";
+import type { MeasurementAction, MeasurementReply } from "./measurement-options/types";
 import type { BatchDialogInfo, BatchIssue, BatchReport, BatchSettings } from "./batch-simulation/types";
 import type { NoiseDialogInfo, NoiseSettings } from "./noise-analysis/types";
 import type { NetlistEditorAction, NetlistEditorInfo, NetlistPrinterSetupRequest } from "./netlist-editor/types";
@@ -75,6 +76,10 @@ export async function onNetlistExitRequested(callback: (info: NetlistEditorInfo)
 export async function analysisOptionsDialog(action: AnalysisOptionsAction): Promise<AnalysisOptionsReply>
 {
   return requireNative("analysis_options_dialog", { action });
+}
+export async function measurementOptions(action: MeasurementAction): Promise<MeasurementReply>
+{
+  return requireNative("measurement_options", { action });
 }
 export async function helpAnalysisOptions(session: string): Promise<void>
 {

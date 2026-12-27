@@ -150,6 +150,8 @@ pub enum Error {
     NativeWriteUnsupported,
     /// The original parameter-definition record encoding is not verified.
     NativeGlobalParametersUnsupported,
+    /// No native encoding is verified for the Generator matching option.
+    NativeGeneratorMatchingUnsupported,
     /// The native command-list and subtype-4 text encodings are not verified.
     NativeSpiceCommandsUnsupported,
     /// A verified native stock symbol has no installed geometry or pins.
@@ -179,6 +181,9 @@ pub enum Error {
 impl fmt::Display for Error {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
+            Self::NativeGeneratorMatchingUnsupported => {
+                write!(f, "Generator matching requires a TIARA draft (.tsm).")
+            }
             Self::NativeSpiceCommandsUnsupported => {
                 write!(f, "Native SPICE command encoding is not supported yet")
             }
@@ -1160,6 +1165,9 @@ fn encode_with_ids(document: &Document) -> Result<(Vec<u8>, Vec<u32>), Error> {
 }
 
 fn validate_export(document: &Document) -> Result<(), Error> {
+    if document.generator_matching() {
+        return Err(Error::NativeGeneratorMatchingUnsupported);
+    }
     if document.has_virtual_labels() {
         return Err(Error::NativeWriteUnsupported);
     }

@@ -4,7 +4,7 @@ use tiara_circuit::schematic_document::Document;
 use tiara_format_ports::{ExportMapper, ImportMapper};
 
 const MAGIC: &str = "TIARA macro";
-const VERSION: u32 = 38;
+const VERSION: u32 = 39;
 
 mod digital;
 
@@ -87,7 +87,9 @@ impl ExportMapper<Macro, Record> for Mapper {
 }
 
 pub(super) fn document_version(document: &Document) -> u32 {
-    let minimum = if document.has_virtual_labels() {
+    let minimum = if document.generator_matching() {
+        39
+    } else if document.has_virtual_labels() {
         33
     } else if document.macro_interface().is_some_and(|interface| {
         matches!(

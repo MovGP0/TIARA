@@ -865,6 +865,8 @@ impl Picture {
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Document {
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    generator_matching: bool,
     #[serde(skip_serializing_if = "crate::global_parameters::GlobalParameters::is_empty")]
     global_parameters: crate::global_parameters::GlobalParameters,
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -1106,6 +1108,7 @@ impl Document {
     pub fn same_contents(&self, other: &Self) -> bool {
         self.parts == other.parts
             && self.macro_interface == other.macro_interface
+            && self.generator_matching == other.generator_matching
             && self.global_parameters == other.global_parameters
             && self.spice_commands == other.spice_commands
             && self.virtual_labels == other.virtual_labels
@@ -1197,6 +1200,12 @@ impl Document {
     #[must_use]
     pub fn parts(&self) -> &[Part] {
         &self.parts
+    }
+
+    /// Saved Test and Measurement option for this circuit.
+    #[must_use]
+    pub const fn generator_matching(&self) -> bool {
+        self.generator_matching
     }
 
     #[must_use]
@@ -1412,6 +1421,42 @@ impl Sheet {
     #[must_use]
     pub const fn document(&self) -> &Document {
         &self.document
+    }
+
+    /// The project owns Generator matching, even while editing a macro body.
+    #[must_use]
+    pub fn generator_matching(&self) -> bool {
+        self.outer
+            .first()
+            .map_or(&self.document, |frame| &frame.document)
+            .generator_matching()
+    }
+
+    /// Reports why the current scope cannot store Generator matching.
+    #[must_use]
+    pub const fn generator_matching_unavailable(&self) -> Option<&'static str> {
+        if self.inside_macro() {
+            Some("Generator matching can only be changed on the top-level sheet.")
+        } else if self.document.native_source.is_some() {
+            Some("Generator matching is unavailable for native TSC files.")
+        } else {
+            None
+        }
+    }
+
+    /// Commit one project option without disturbing selection or part data.
+    ///
+    /// # Errors
+    /// Only top-level TIARA drafts have a verified storage location.
+    pub fn set_generator_matching(&mut self, enabled: bool) -> Result<(), String> {
+        if let Some(reason) = self.generator_matching_unavailable() {
+            return Err(reason.into());
+        }
+        if self.document.generator_matching != enabled {
+            self.remember();
+            self.document.generator_matching = enabled;
+        }
+        Ok(())
     }
 
     pub(crate) fn set_native_analysis_records(

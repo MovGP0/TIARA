@@ -153,13 +153,22 @@ test("sync follows carrier duty, modulation, sweep markers and bursts but refuse
   await button("Sweep").click();
   await edit("Frequency", "1 kHz");
   await expect(region).toContainText("halfway through the full sweep");
+  const sweep = panel.getByRole("region", { name: "Generator timing" });
+  await expect(sweep).toContainText("halfway through the full sweep");
+  await expect(region).toContainText("Falling edge.");
+  await select("CH1 sync polarity").selectOption("invert");
+  await expect(region).toContainText("Rising edge.");
+  await select("CH1 sync polarity").selectOption("normal");
   await panel.getByRole("checkbox", { name: "Marker", exact: true }).check();
   await edit("Marker frequency", "1250 Hz");
   await expect(panel.getByLabel("Marker time", { exact: true })).toHaveText("250 ms");
   await expect(region).toContainText("switches at the sweep marker");
+  await expect(sweep).toContainText("switches at the sweep marker");
   await expect(delay).toBeDisabled();
   await capture("sync-marker");
   await select("Trigger source").selectOption("external");
+  await expect(sweep).toContainText("External triggering uses the sync connector as an input.");
+  await expect(sweep).not.toContainText("Sync switches");
   await unavailable("External triggering");
   await button("Burst").click();
   await expect(region).toContainText("marks the active burst");
@@ -171,7 +180,7 @@ test("sync follows carrier duty, modulation, sweep markers and bursts but refuse
   await button("Continuous").click();
   await expect(state(1)).toHaveText("Driving");
   await expect(enable(1)).toBeChecked();
-  expect(changes()).toHaveLength(1);
+  expect(changes().map(change => change.output.inverted)).toEqual([false, true, false]);
 });
 
 test("the counter reserves CH2 sync through Stop and releases it on Off, including during tracking", async ({ page }) =>

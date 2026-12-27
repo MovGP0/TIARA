@@ -3,7 +3,7 @@ import { quantity } from "./controls/units";
 import { useUnit } from "./DeviceContext";
 import { Field } from "./GeneratorFields";
 import {
-  defaultSyncOutput, type Generator, type GeneratorSettings, type SyncOutput, type SyncPatch, type Waveform,
+  defaultSweep, defaultSyncOutput, type Generator, type GeneratorSettings, type SyncOutput, type SyncPatch, type Waveform,
 } from "./generatorTypes";
 import "./generator-sync.css";
 
@@ -19,16 +19,22 @@ function unavailableReason(wave: Waveform, counter: boolean)
   return "External triggering uses the sync connector as an input.";
 }
 
-function timing(wave: Waveform, delaySeconds: number)
+export function sweepSyncHint(sweep = defaultSweep)
+{
+  if (sweep.trigger === "external") { return "External triggering uses the sync connector as an input."; }
+  if (sweep.markerHz == null) { return "Sync switches halfway through the full sweep, including holds and return."; }
+  return sweep.kind === "step" ? "Sync switches at the step closest to the marker." : "Sync switches at the sweep marker.";
+}
+
+function timing(wave: Waveform, output: SyncOutput)
 {
   if (wave.mode === "modulation") { return "Sync follows the internal modulation rate."; }
   if (wave.mode === "sweep")
   {
-    return wave.sweep?.markerHz == null ? "Sync switches halfway through the full sweep, including holds and return." :
-      "Sync switches at the sweep marker.";
+    return sweepSyncHint(wave.sweep) + (output.inverted ? " Rising edge." : " Falling edge.");
   }
   if (wave.mode === "burst" && wave.burst?.kind !== "infinite") { return "Sync marks the active burst."; }
-  if ((wave.shape === "square" || wave.shape === "pulse") && wave.frequencyHz > 100e3 && !delaySeconds)
+  if ((wave.shape === "square" || wave.shape === "pulse") && wave.frequencyHz > 100e3 && !output.delaySeconds)
   { return "Sync follows the carrier duty cycle."; }
   return "Sync has a 50% duty cycle.";
 }
@@ -83,7 +89,7 @@ export function GeneratorSync({ panel, settings, send, leads, hasPendingEdit }: 
         {status === "Disconnected" && "Connect both SY" + channel + " terminals to distinct nodes. "}
         {status === "Output off" && "Turn on Output " + channel + " to drive this pair. "}
         {available ? <>
-          {output.enabled ? timing(wave, output.delaySeconds) : "Disabled sync holds the line low when the output is on."}
+          {output.enabled ? timing(wave, output) : "Disabled sync holds the line low when the output is on."}
           {delay ? " Maximum delay " + quantity(period, "s", 8) + "." : " Delay requires Continuous mode."}
         </> : unavailableReason(wave, counter)}
       </small>}

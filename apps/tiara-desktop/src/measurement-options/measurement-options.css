@@ -1,0 +1,17 @@
+.workbench-dialog.measurement-options { width: min(440px, calc(100vw - 24px)); }
+.measurement-options .dialog-fields { display: grid; gap: 12px; }
+.measurement-options .dialog-options { min-width: 0; gap: 6px; margin: 0; padding: 10px 12px 12px; }
+.measurement-options legend, .measurement-options label { font-size: 13px; font-weight: 600; }
+.measurement-options legend { padding-inline: 5px; }
+.measurement-options input { margin: 0; width: 15px; height: 15px; }
+.measurement-options p { margin: 0; overflow-wrap: anywhere; }
+.measurement-options .dialog-fields p { color: var(--muted); line-height: 1.45; }
+.measurement-options .dialog-fields button { align-self: start; justify-self: start; padding: 6px 12px; border: 1px solid var(--line); }
+.measurement-options .dialog-options button { margin-top: 6px; }
+.measurement-options .measurement-help { background: var(--raised); padding: 12px; border-radius: 6px; font-size: 12px; }
+.measurement-options .measurement-help p { margin-top: 5px; }
+.measurement-options footer { flex-wrap: wrap; }
+@media (max-width: 420px) {
+  .measurement-options .dialog-fields, .workbench-dialog.measurement-options footer { padding: 10px; }
+  .workbench-dialog.measurement-options footer button { padding-inline: 12px; }
+}

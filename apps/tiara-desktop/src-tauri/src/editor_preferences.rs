@@ -84,6 +84,24 @@ pub enum PageChange {
 }
 
 impl EditorPreferences {
+    #[cfg(feature = "desktop")]
+    pub(crate) const fn disable_hardware(&self) -> bool {
+        self.settings.disable_hardware
+    }
+
+    #[cfg(feature = "desktop")]
+    pub(crate) fn set_disable_hardware(&mut self, disabled: bool) -> Result<(), String> {
+        let settings = EditorSettings {
+            disable_hardware: disabled,
+            ..self.settings.clone()
+        };
+        settings
+            .write(&self.path)
+            .map_err(|why| format!("Could not save the hardware preference: {why}"))?;
+        self.settings = settings;
+        Ok(())
+    }
+
     #[must_use]
     pub const fn ac_base_function(&self) -> AcBaseFunction {
         self.settings.ac_base_function

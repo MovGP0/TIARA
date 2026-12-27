@@ -66,6 +66,8 @@ pub use finder::{FinderChoice, FinderInfo, FinderSelection, PreparedFinderExport
 pub use last_component::LastComponentChoice;
 mod instruments;
 #[cfg(feature = "desktop")]
+pub mod measurement_options;
+#[cfg(feature = "desktop")]
 pub use instruments::ipc as instrument_ipc;
 mod workspace;
 pub use instruments::{

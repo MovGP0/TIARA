@@ -53,6 +53,7 @@ import { TransientDialog } from "./transient-analysis/TransientDialog";
 import { TemperatureDialog } from "./temperature-analysis/TemperatureDialog";
 import { SteadyStateDialog } from "./steady-state-analysis/SteadyStateDialog";
 import { InteractiveOptionsDialog } from "./interactive-options/InteractiveOptionsDialog";
+import { MeasurementOptionsDialog } from "./measurement-options/MeasurementOptionsDialog";
 import { AnalysisModeDialog } from "./analysis-mode/AnalysisModeDialog";
 import type { AnalysisModeInfo } from "./analysis-mode/types";
 import { ModalEntry } from "./shared/modalEntry";
@@ -172,6 +173,11 @@ export function Workbench()
     }
   }, [placedRequest, document]);
   const [generatorRequest, setGeneratorRequest] = useState<{ owner: string }>();
+  const [measurementOwner, setMeasurementOwner] = useState<string>();
+  useEffect(() =>
+  {
+    if (measurementOwner && measurementOwner !== document.interactiveOwner) { setMeasurementOwner(undefined); }
+  }, [measurementOwner, document.interactiveOwner]);
   const [multimeterRequest, setMultimeterRequest] = useState<{ owner: string }>();
   const [supplyRequest, setSupplyRequest] = useState<{ owner: string }>();
   const [loadRequest, setLoadRequest] = useState<{ owner: string }>();
@@ -1811,6 +1817,8 @@ export function Workbench()
     {
       if (document.interactiveOwner) { setTool("select"); setMultimeterRequest({ owner: document.interactiveOwner }); }
     } },
+    MeasOptions: { disabled: !available || !document.interactiveOwner || !!measurementOwner,
+      run: () => setMeasurementOwner(document.interactiveOwner) },
     mnFGVirtual: { disabled: !available || !document.interactiveOwner || !document.parts.length, run: () =>
     {
       if (document.interactiveOwner) { setTool("select"); setGeneratorRequest({ owner: document.interactiveOwner }); }
@@ -2509,7 +2517,7 @@ export function Workbench()
       </div>
       {componentExplorer && <ComponentExplorerWindow initial={componentExplorer} activation={explorerActivation}
         revision={JSON.stringify([document.documents, document.documentId, document.macroDepth, document.parts, document.wires, document.virtualLabels, document.notes, document.shapes])}
-        blocked={busy || !!propertiesDialog || !!markerDialog || !!pictureProperties || !!titleDraft || !!wizardOwner || dialog !== null || pageSetupVisible || !!printPreview || !!finderInfo || !!materialsReport || !!spiceExport || !!drawingPreferences || !!analysisParameters || !!analysisOptions || !!globalParameters || !!spiceCommands || !!textInsertion || !!acOptimization || !!steadyState || !!batchSimulation || !!noiseAnalysis || !!ltspiceImport || !!tinaImport || !!converters || aboutVisible}
+        blocked={busy || !!measurementOwner || !!propertiesDialog || !!markerDialog || !!pictureProperties || !!titleDraft || !!wizardOwner || dialog !== null || pageSetupVisible || !!printPreview || !!finderInfo || !!materialsReport || !!spiceExport || !!drawingPreferences || !!analysisParameters || !!analysisOptions || !!globalParameters || !!spiceCommands || !!textInsertion || !!acOptimization || !!steadyState || !!batchSimulation || !!noiseAnalysis || !!ltspiceImport || !!tinaImport || !!converters || aboutVisible}
         onAction={explorerAction} onFocusSheet={() => schematic.current?.focus()}
         onClose={() => { setComponentExplorer(null); schematic.current?.focus(); }} />}
       <nav className="right-rail" aria-label="Inspector windows"><button title="Properties" aria-label="Properties" aria-pressed={properties} onClick={() => changeLayout({ properties: !properties })}><Icon name="properties" /></button></nav>
@@ -2518,6 +2526,19 @@ export function Workbench()
       close={() => { setPlacedRequest(undefined); schematic.current?.focus(); }} />}
     {scopeRequest && scopeRequest.owner === document.interactiveOwner && <Oscilloscope sheet={document}
       focusRequest={scopeRequest} onClose={() => { setScopeRequest(undefined); schematic.current?.focus(); }} />}
+    {measurementOwner && measurementOwner === document.interactiveOwner &&
+      <MeasurementOptionsDialog key={measurementOwner} owner={measurementOwner}
+        onAction={action => action.type === "read" ? bridge.measurementOptions(action) :
+          rulesOperation(() => bridge.measurementOptions(action))}
+        onClose={snapshot =>
+        {
+          if (snapshot)
+          {
+            setDocument(current => current.interactiveOwner === measurementOwner ? snapshot : current);
+          }
+          setMeasurementOwner(undefined);
+          schematic.current?.focus();
+        }} />}
     {generatorRequest && generatorRequest.owner === document.interactiveOwner && <FunctionGenerator sheet={document}
       focusRequest={generatorRequest} onClose={() => { setGeneratorRequest(undefined); schematic.current?.focus(); }} />}
     {multimeterRequest && multimeterRequest.owner === document.interactiveOwner && <Multimeters sheet={document}

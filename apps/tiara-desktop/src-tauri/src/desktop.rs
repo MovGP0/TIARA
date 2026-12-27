@@ -3040,6 +3040,7 @@ fn initialize_preferences(app: &tauri::App) -> Result<(), Box<dyn std::error::Er
     )));
     let preferences = crate::EditorPreferences::read(&tiara_core::editor_settings::settings_path());
     let pcb_library = preferences.pcb_library().to_owned();
+    app.manage(crate::editor::measurement_options::HardwareState::default());
     app.manage(Mutex::new(preferences));
     let path = app.path().app_config_dir()?.join("result-preferences.json");
     app.manage(Mutex::new(crate::ResultPreferences::new(
@@ -3357,6 +3358,7 @@ const COMMAND_HANDLER: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = tauri::gener
     instruments::instrument_action,
     instruments::multimeter_characteristics,
     crate::instrument_preferences::instrument_preferences,
+    crate::editor::measurement_options::measurement_options,
     interactive::interactive_start,
     interactive::interactive_tick,
     interactive::interactive_stop,

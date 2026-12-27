@@ -1,16 +1,48 @@
 .workbench-dialog.measurement-options { width: min(440px, calc(100vw - 24px)); }
-.measurement-options .dialog-fields { display: grid; gap: 12px; }
+.measurement-options .dialog-fields, .measurement-values { display: grid; min-width: 0; gap: 12px; align-content: start; }
 .measurement-options .dialog-options { min-width: 0; gap: 6px; margin: 0; padding: 10px 12px 12px; }
 .measurement-options legend, .measurement-options label { font-size: 13px; font-weight: 600; }
 .measurement-options legend { padding-inline: 5px; }
 .measurement-options input { margin: 0; width: 15px; height: 15px; }
-.measurement-options p { margin: 0; overflow-wrap: anywhere; }
-.measurement-options .dialog-fields p { color: var(--muted); line-height: 1.45; }
+.measurement-options p { overflow-wrap: anywhere; }
+.measurement-options .dialog-fields p { margin: 0; color: var(--muted); line-height: 1.45; }
 .measurement-options .dialog-fields button { align-self: start; justify-self: start; padding: 6px 12px; border: 1px solid var(--line); }
 .measurement-options .dialog-options button { margin-top: 6px; }
 .measurement-options .measurement-help { background: var(--raised); padding: 12px; border-radius: 6px; font-size: 12px; }
 .measurement-options .measurement-help p { margin-top: 5px; }
 .measurement-options footer { flex-wrap: wrap; }
+.workbench-dialog.measurement-options.with-hardware { width: min(840px, calc(100vw - 24px)); }
+.measurement-options.with-hardware .dialog-fields {
+  grid-template-columns: minmax(0, 4fr) minmax(0, 5fr); max-height: max(175px, calc(100vh - 250px)); overflow: auto;
+}
+.measurement-options .measurement-help { grid-column: 1 / -1; }
+.measurement-options.with-hardware .dialog-error { max-height: 64px; overflow: auto; }
+.measurement-hardware {
+  min-width: 0; padding: 12px; display: grid; gap: 9px; align-content: start;
+  grid-template-columns: minmax(0, 1fr); font-size: 12px; border: 1px solid var(--line); border-radius: 5px;
+}
+.hardware-heading, .hardware-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+.hardware-heading { justify-content: space-between; }
+.hardware-heading h3 { margin: 0; font-size: 13px; }
+.hardware-heading output { color: var(--accent-bright); font-weight: 600; }
+.hardware-picker { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 5px 8px; }
+.hardware-picker label { grid-column: 1 / -1; }
+.hardware-picker select {
+  min-width: 0; max-width: 100%; text-overflow: ellipsis; font: inherit; color: var(--text);
+  background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: 4px;
+}
+.measurement-hardware code { display: block; overflow-wrap: anywhere; font-size: 12px; }
+.measurement-hardware :is(code, span) + p { margin-top: 3px; }
+.measurement-options .dialog-fields .hardware-actions button { padding-inline: 8px; }
+.measurement-options .dialog-fields .hardware-notice {
+  color: var(--text); white-space: pre-wrap; background: var(--raised); border-radius: 5px; padding: 8px;
+}
+.measurement-services { padding-top: 8px; border-top: 1px solid var(--line); }
+.measurement-services ul { list-style: none; padding: 0; margin: 0; }
+.measurement-services li { margin-top: 6px; line-height: 1.4; overflow-wrap: anywhere; }
+@media (max-width: 720px) {
+  .measurement-options.with-hardware .dialog-fields { grid-template-columns: minmax(0, 1fr); }
+}
 @media (max-width: 420px) {
   .measurement-options .dialog-fields, .workbench-dialog.measurement-options footer { padding: 10px; }
   .workbench-dialog.measurement-options footer button { padding-inline: 12px; }

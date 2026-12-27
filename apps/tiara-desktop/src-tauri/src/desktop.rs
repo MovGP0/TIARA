@@ -3359,6 +3359,7 @@ const COMMAND_HANDLER: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = tauri::gener
     instruments::multimeter_characteristics,
     crate::instrument_preferences::instrument_preferences,
     crate::editor::measurement_options::measurement_options,
+    crate::editor::measurement_options::hardware::measurement_hardware,
     interactive::interactive_start,
     interactive::interactive_tick,
     interactive::interactive_stop,

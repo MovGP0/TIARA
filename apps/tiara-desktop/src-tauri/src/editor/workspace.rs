@@ -108,6 +108,8 @@ pub struct Workspace {
     ltspice: ltspice::State,
     converters: converters::State,
     interactive: interactive::State,
+    #[cfg(feature = "desktop")]
+    pub(super) measurement: Option<super::measurement_options::hardware::Session>,
     #[cfg(any(feature = "desktop", test))]
     clipboard: clipboard::ClipboardState,
 }
@@ -147,6 +149,8 @@ impl Default for Workspace {
             ltspice: ltspice::State::default(),
             converters: converters::State::default(),
             interactive: interactive::State::default(),
+            #[cfg(feature = "desktop")]
+            measurement: None,
             #[cfg(any(feature = "desktop", test))]
             clipboard: clipboard::ClipboardState::default(),
         }

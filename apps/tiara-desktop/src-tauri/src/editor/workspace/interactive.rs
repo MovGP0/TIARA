@@ -153,6 +153,8 @@ impl Workspace {
 
     /// Stops sessions whose document or macro scope is no longer active.
     pub fn reconcile_interactive(&mut self) {
+        #[cfg(feature = "desktop")]
+        self.reconcile_measurement();
         let current = Owner::capture(self);
         let owner = self
             .interactive

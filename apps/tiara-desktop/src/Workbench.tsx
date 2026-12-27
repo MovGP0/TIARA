@@ -54,6 +54,7 @@ import { TemperatureDialog } from "./temperature-analysis/TemperatureDialog";
 import { SteadyStateDialog } from "./steady-state-analysis/SteadyStateDialog";
 import { InteractiveOptionsDialog } from "./interactive-options/InteractiveOptionsDialog";
 import { MeasurementOptionsDialog } from "./measurement-options/MeasurementOptionsDialog";
+import { realTimeMenuActions } from "./measurement-options/services";
 import { AnalysisModeDialog } from "./analysis-mode/AnalysisModeDialog";
 import type { AnalysisModeInfo } from "./analysis-mode/types";
 import { ModalEntry } from "./shared/modalEntry";
@@ -1817,6 +1818,7 @@ export function Workbench()
     {
       if (document.interactiveOwner) { setTool("select"); setMultimeterRequest({ owner: document.interactiveOwner }); }
     } },
+    ...realTimeMenuActions,
     MeasOptions: { disabled: !available || !document.interactiveOwner || !!measurementOwner,
       run: () => setMeasurementOwner(document.interactiveOwner) },
     mnFGVirtual: { disabled: !available || !document.interactiveOwner || !document.parts.length, run: () =>
@@ -2528,6 +2530,7 @@ export function Workbench()
       focusRequest={scopeRequest} onClose={() => { setScopeRequest(undefined); schematic.current?.focus(); }} />}
     {measurementOwner && measurementOwner === document.interactiveOwner &&
       <MeasurementOptionsDialog key={measurementOwner} owner={measurementOwner}
+        onHardware={action => rulesOperation(() => bridge.measurementHardware(action))}
         onAction={action => action.type === "read" ? bridge.measurementOptions(action) :
           rulesOperation(() => bridge.measurementOptions(action))}
         onClose={snapshot =>

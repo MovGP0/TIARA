@@ -1,13 +1,15 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { Dialog } from "../shared/Dialog";
 import type { Snapshot } from "../types";
-import type { MeasurementAction, MeasurementReply, MeasurementValues } from "./types";
+import { HardwareSetup } from "./HardwareSetup";
+import type { HardwareAction, HardwareInfo, MeasurementAction, MeasurementReply, MeasurementValues } from "./types";
 import "./measurement-options.css";
 
 interface Props
 {
   owner: string;
   onAction: (action: MeasurementAction) => Promise<MeasurementReply>;
+  onHardware: (action: HardwareAction) => Promise<HardwareInfo>;
   onClose: (snapshot?: Snapshot) => void;
 }
 
@@ -18,19 +20,31 @@ function values({ generatorMatching, disableHardware }: MeasurementReply): Measu
   return { generatorMatching, disableHardware };
 }
 
-export function MeasurementOptionsDialog({ owner, onAction, onClose }: Props)
+export function MeasurementOptionsDialog({ owner, onAction, onHardware, onClose }: Props)
 {
   const id = useId();
   const [initial, setInitial] = useState<MeasurementReply>();
   const [draft, setDraft] = useState<MeasurementValues>();
+  const [hardware, setHardware] = useState<HardwareInfo>();
+  const [selected, select] = useState("");
   const [help, setHelp] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const first = useRef<HTMLInputElement>(null);
+  const helpPanel = useRef<HTMLDivElement>(null);
   const live = useRef(false);
   const running = useRef(false);
 
-  async function act(action: MeasurementAction)
+  function showHardware(info: HardwareInfo)
+  {
+    if (info.owner !== owner) { throw new Error(changedOwner); }
+    // Keep an explicit selection by instance ID, even when devices reorder.
+    // A replacement with the same friendly name needs a new selection.
+    select(previous => info.session?.id ?? (info.devices.some(device => device.id === previous) ? previous : ""));
+    setHardware(info);
+  }
+
+  async function act(action: MeasurementAction | HardwareAction)
   {
     if (running.current) { return; }
     running.current = true;
@@ -39,6 +53,12 @@ export function MeasurementOptionsDialog({ owner, onAction, onClose }: Props)
     setBusy(action.type !== "read");
     try
     {
+      if (action.type !== "read" && action.type !== "setup" && action.type !== "apply")
+      {
+        const info = await onHardware(action);
+        if (live.current) { showHardware(info); }
+        return;
+      }
       const result = await onAction(action);
       if (!live.current) { return; }
       if (result.owner !== owner) { throw new Error(changedOwner); }
@@ -63,12 +83,19 @@ export function MeasurementOptionsDialog({ owner, onAction, onClose }: Props)
       else
       {
         // Setup is independent of the two edits. Keep the staged choices.
+        if (result.hardware) { showHardware(result.hardware); }
         setInitial(previous => previous && { ...previous, setupUnavailable: result.setupUnavailable });
       }
     }
     catch (reason)
     {
-      if (live.current) { setError(reason instanceof Error ? reason.message : String(reason)); }
+      if (!live.current) { return; }
+      const message = reason instanceof Error ? reason.message : String(reason);
+      setError(message);
+      if (hardware && action.type !== "apply" && message !== changedOwner)
+      {
+        setHardware({ ...hardware, notice: "Select Refresh to check the current device and reservation." });
+      }
     }
     finally
     {
@@ -85,6 +112,7 @@ export function MeasurementOptionsDialog({ owner, onAction, onClose }: Props)
   }, [owner]);
 
   useEffect(() => { first.current?.focus(); }, [!!initial]);
+  useEffect(() => { if (help) { helpPanel.current?.scrollIntoView({ block: "nearest" }); } }, [help]);
 
   function submit()
   {
@@ -92,7 +120,8 @@ export function MeasurementOptionsDialog({ owner, onAction, onClose }: Props)
     void act({ type: "apply", owner, expected: values(initial), ...draft });
   }
 
-  return <Dialog title="T&M Options" className="measurement-options" busy={busy} error={error}
+  return <Dialog title="T&M Options" className={hardware ? "measurement-options with-hardware" : "measurement-options"}
+    busy={busy} error={error}
     onCancel={() => onClose()} onSubmit={submit} submitDisabled={!initial} showHelp={false} helpAvailable={false}
     onKeyDown={event =>
     {
@@ -103,7 +132,7 @@ export function MeasurementOptionsDialog({ owner, onAction, onClose }: Props)
     {!initial || !draft ? error ?
       <button type="button" onClick={() => void act({ type: "read", owner })}>Retry</button> :
       <p role="status">Reading measurement options…</p> :
-      <>
+      <div className="measurement-values">
         <fieldset className="dialog-options">
           <legend>This schematic</legend>
           <label><input type="checkbox" ref={initial.matchingUnavailable ? undefined : first}
@@ -123,14 +152,18 @@ export function MeasurementOptionsDialog({ owner, onAction, onClose }: Props)
           <button type="button" aria-describedby={id + "-setup"} disabled={draft.disableHardware || !!initial.setupUnavailable}
             onClick={() => void act({ type: "setup", owner })}>HW Setup...</button>
           <p id={id + "-setup"}>{initial.setupUnavailable ?? (draft.disableHardware ?
-            "Clear Disable Hardware to use hardware setup." : "Configure the available hardware provider.")}</p>
+            "Clear Disable Hardware to use hardware setup." : "Find USB measurement devices in Windows.")}</p>
         </fieldset>
-      </>}
-    <div id={id + "-help"} hidden={!help} className="measurement-help">
+      </div>}
+    {hardware && <HardwareSetup info={hardware} selected={selected} onSelect={select} onAction={act}
+      busy={busy} disabling={!!draft?.disableHardware} />}
+    <div ref={helpPanel} id={id + "-help"} hidden={!help} className="measurement-help">
       <strong>How these settings work</strong>
       <p>Generator matching records your choice for this schematic. Automatic synchronization is not yet available.</p>
       <p>Clearing Disable Hardware allows TIARA to use an installed hardware provider. It does not install a provider or connect a device.</p>
-      <p>Choose OK to save both choices. Cancel discards your edits.</p>
+      <p>Choose OK to save both preferences. Cancel discards preference edits only.</p>
+      {hardware && <p>Reservations end when you release the device, change schematic or scope, disable hardware,
+        exit TIARA, or TIARA detects device removal. Refresh checks for changes without choosing a different device.</p>}
     </div>
   </Dialog>;
 }

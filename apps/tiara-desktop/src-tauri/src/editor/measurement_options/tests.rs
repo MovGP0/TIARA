@@ -1,3 +1,4 @@
+use super::hardware::{Connection, Device};
 use super::{Hardware, HardwareState, NO_SETUP, measurement_options};
 use crate::{EditorPreferences, Workspace};
 use serde_json::{Value, json};
@@ -14,8 +15,13 @@ type TestResult = Result<(), Box<dyn std::error::Error>>;
 struct Recorder(mpsc::Sender<&'static str>);
 
 impl Hardware for Recorder {
-    fn setup(&mut self) -> Result<(), String> {
-        self.0.send("setup").map_err(|why| why.to_string())
+    fn discover(&mut self) -> Result<Vec<Device>, String> {
+        self.0.send("setup").map_err(|why| why.to_string())?;
+        Ok(Vec::new())
+    }
+
+    fn connect(&mut self, _: &Device) -> Result<Box<dyn Connection>, String> {
+        Err("No device available.".to_owned())
     }
 
     fn set_enabled(&mut self, enabled: bool) {
@@ -36,21 +42,34 @@ fn exercise(
     provider: Option<Box<dyn Hardware>>,
     check: impl FnOnce(&Mutex<Workspace>, &dyn Fn(Value) -> Result<Value, String>) -> TestResult,
 ) -> TestResult {
+    with_commands(preferences, provider, |state, invoke| {
+        check(state, &|action| invoke("measurement_options", action))
+    })
+}
+
+pub(super) fn with_commands(
+    preferences: EditorPreferences,
+    provider: Option<Box<dyn Hardware>>,
+    check: impl FnOnce(&Mutex<Workspace>, &dyn Fn(&str, Value) -> Result<Value, String>) -> TestResult,
+) -> TestResult {
     let mut workspace = Workspace::default();
     workspace.new_document(false);
     let app = test::mock_builder()
         .manage(Mutex::new(preferences))
         .manage(Mutex::new(workspace))
         .manage(HardwareState(Mutex::new(provider)))
-        .invoke_handler(tauri::generate_handler![measurement_options])
+        .invoke_handler(tauri::generate_handler![
+            measurement_options,
+            super::hardware::measurement_hardware
+        ])
         .build(test::mock_context(test::noop_assets()))?;
     let window = WebviewWindowBuilder::new(&app, "main", tauri::WebviewUrl::default()).build()?;
     let url = url::Url::parse("http://tauri.localhost")?;
-    let invoke = |action: Value| {
+    let invoke = |command: &str, action: Value| {
         test::get_ipc_response(
             &window,
             InvokeRequest {
-                cmd: "measurement_options".into(),
+                cmd: command.into(),
                 callback: CallbackFn(0),
                 error: CallbackFn(1),
                 url: url.clone(),
@@ -87,7 +106,13 @@ fn ipc_separates_circuit_history_from_hardware_lifecycle() -> TestResult {
                     "matchingUnavailable":null, "setupUnavailable":null, "document":null
                 })
             );
-            assert_eq!(invoke(setup.clone())?, initial);
+            let mut opened = invoke(setup.clone())?;
+            assert_eq!(opened["hardware"]["devices"], json!([]));
+            opened
+                .as_object_mut()
+                .ok_or("missing reply")?
+                .remove("hardware");
+            assert_eq!(opened, initial);
             assert_eq!(rx.try_recv()?, "setup");
             assert!(!path.exists());
             let change = apply(&owner, (false, false), (true, true));

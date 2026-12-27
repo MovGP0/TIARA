@@ -136237,6 +136237,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "SiRA90DP"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -136269,7 +136270,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.vishay.com/docs/67854/sira90dp.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -136278,7 +136279,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "30V 100A N-Channel MOSFET"
+		(property "Description" "Vishay SiRA90DP 30 V N-channel power MOSFET, gate 4, sources 1 to 3, common drain D"
 			(at 0 0 0)
 			(effects
 				(font
@@ -136287,7 +136288,16 @@
 				(hide yes)
 			)
 		)
-		(symbol "SiRA90DP_1_0"
+		(property "TIARA_Bonds" "1,2,3"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(symbol "SiRA90DP_1_1"
 			(polyline
 				(pts
 					(xy 2.54 0) (xy 2.54 -2.54)
@@ -136701,7 +136711,574 @@
 			(pin passive line
 				(at -5.08 -7.62 0)
 				(length 5.08)
+				(name "G"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 5.08 270)
+				(length 5.08)
+				(name "D"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "D"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 -17.78 90)
+				(length 5.08)
 				(name "S"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 5.08 5.08 270)
+				(length 5.08)
+				(name "D"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "D"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 5.08 -17.78 90)
+				(length 5.08)
+				(name "S"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 7.62 5.08 270)
+				(length 5.08)
+				(name "D"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "D"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 7.62 -17.78 90)
+				(length 5.08)
+				(name "S"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 5.08 270)
+				(length 5.08)
+				(name "D"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "D"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+			)
+		)
+		(symbol "SiRA90DP_1_2"
+			(polyline
+				(pts
+					(xy 4.4450 -7.6200) (xy 4.4450 -5.0800)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.0800 -7.6200) (xy 7.6200 -7.6200)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.0800 -5.0800) (xy 7.6200 -5.0800)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.0800 -8.0400) (xy 5.0800 -7.2000)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.0800 -6.7700) (xy 5.0800 -5.9300)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.0800 -5.5000) (xy 5.0800 -4.6600)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.0800 -6.3500) (xy 6.9850 -6.3500) (xy 6.9850 -7.6200)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 6.985 -7.62)
+				(radius 0.254)
+				(stroke
+					(width 0.1016)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.3000 -5.8200) (xy 5.4600 -6.3500) (xy 6.3000 -6.8800)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.0000 -7.6200) (xy 4.4450 -7.6200)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.6200 -5.0800) (xy 9.6500 -5.0800) (xy 9.6500 -5.7500)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.6500 -5.7500) (xy 9.0000 -6.9500) (xy 10.3000 -6.9500) (xy 9.6500 -5.7500)
+				)
+				(stroke
+					(width 0.19)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.0000 -5.7500) (xy 10.3000 -5.7500)
+				)
+				(stroke
+					(width 0.22)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.6500 -6.9500) (xy 9.6500 -7.6200) (xy 7.6200 -7.6200)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 7.62 -7.62)
+				(radius 0.254)
+				(stroke
+					(width 0.1016)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 7.62 -5.08)
+				(radius 0.254)
+				(stroke
+					(width 0.1016)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.6200 -5.0800) (xy 7.6200 -2.5400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.6200 -7.6200) (xy 7.6200 -10.1600)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.5400 -10.1600) (xy 7.6200 -10.1600)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.5400 -10.1600) (xy 2.5400 -12.7000)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.0800 -10.1600) (xy 5.0800 -12.7000)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.6200 -10.1600) (xy 7.6200 -12.7000)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 5.08 -10.16)
+				(radius 0.254)
+				(stroke
+					(width 0.1016)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 7.62 -10.16)
+				(radius 0.254)
+				(stroke
+					(width 0.1016)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.5400 -2.5400) (xy 10.1600 -2.5400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.5400 -2.5400) (xy 2.5400 0.0000)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.0800 -2.5400) (xy 5.0800 0.0000)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.6200 -2.5400) (xy 7.6200 0.0000)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.1600 -2.5400) (xy 10.1600 0.0000)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 5.08 -2.54)
+				(radius 0.254)
+				(stroke
+					(width 0.1016)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 7.62 -2.54)
+				(radius 0.254)
+				(stroke
+					(width 0.1016)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(text "G"
+				(at 1.27 -6.7 0)
+				(effects
+					(font
+						(size 0.92 0.92)
+					)
+				)
+			)
+			(text "D"
+				(at 10.200000000000001 -4.02 0)
+				(effects
+					(font
+						(size 0.9 0.9)
+					)
+				)
+			)
+			(text "S"
+				(at 10.200000000000001 -8.7 0)
+				(effects
+					(font
+						(size 0.9 0.9)
+					)
+				)
+			)
+			(text "5"
+				(at 1.27 2.54 0)
+				(effects
+					(font
+						(size 0.98 0.98)
+					)
+				)
+			)
+			(text "6"
+				(at 3.81 2.54 0)
+				(effects
+					(font
+						(size 0.98 0.98)
+					)
+				)
+			)
+			(text "7"
+				(at 6.35 2.54 0)
+				(effects
+					(font
+						(size 0.98 0.98)
+					)
+				)
+			)
+			(text "8"
+				(at 8.89 2.54 0)
+				(effects
+					(font
+						(size 0.98 0.98)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "G"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -137561,6 +138138,7 @@
 		(pin_numbers
 			(hide yes)
 		)
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -137595,7 +138173,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://media.digikey.com/pdf/Data%20Sheets/Vishay%20Siliconix%20PDFs/U430%2CU431.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -137604,7 +138182,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Matched Pairs N-Channel JFET"
+		(property "Description" "Vishay U430 matched N-channel JFET pair, case 4, independent drains 3 and 5"
 			(at 0 0 0)
 			(effects
 				(font
@@ -137613,7 +138191,7 @@
 				(hide yes)
 			)
 		)
-		(symbol "U430_1_0"
+		(symbol "U430_1_1"
 			(polyline
 				(pts
 					(xy 2.54 -2.54) (xy 3.048 -2.032)
@@ -137933,7 +138511,7 @@
 			(pin passive line
 				(at 0 0 0)
 				(length 2.032)
-				(name "G"
+				(name "G1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -137969,7 +138547,7 @@
 			(pin passive line
 				(at 5.08 5.08 270)
 				(length 2.54)
-				(name "S"
+				(name "S1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -137987,7 +138565,7 @@
 			(pin passive line
 				(at 5.08 -5.08 90)
 				(length 2.54)
-				(name "D"
+				(name "D1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -138005,7 +138583,7 @@
 			(pin passive line
 				(at 7.62 5.08 270)
 				(length 2.54)
-				(name "S"
+				(name "S2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -138023,7 +138601,7 @@
 			(pin passive line
 				(at 7.62 -5.08 90)
 				(length 2.54)
-				(name "S"
+				(name "D2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -138041,7 +138619,402 @@
 			(pin passive line
 				(at 12.7 0 180)
 				(length 2.032)
-				(name "G"
+				(name "G2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "U430_1_2"
+			(arc
+				(start 4.572 -2.54)
+				(mid 2.032 0)
+				(end 4.572 2.54)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 8.128 2.54)
+				(mid 10.668 0)
+				(end 8.128 -2.54)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.5720 2.5400) (xy 8.1280 2.5400)
+				)
+				(stroke
+					(width 0.14)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.5720 -2.5400) (xy 8.1280 -2.5400)
+				)
+				(stroke
+					(width 0.14)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.5400 -2.5400) (xy 3.0480 -2.0320)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.5560 -1.5240) (xy 3.5560 1.5240)
+				)
+				(stroke
+					(width 0.38)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.0320 0.0000) (xy 3.5560 0.0000)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.6800 0.4600) (xy 3.4800 0.0000) (xy 2.6800 -0.4600)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.5560 1.0160) (xy 5.0800 1.0160) (xy 5.0800 2.5400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.5560 -1.0160) (xy 5.0800 -1.0160) (xy 5.0800 -2.5400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.1440 -1.5240) (xy 9.1440 1.5240)
+				)
+				(stroke
+					(width 0.38)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.6680 0.0000) (xy 9.1440 0.0000)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.0200 0.4600) (xy 9.2200 0.0000) (xy 10.0200 -0.4600)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.1440 1.0160) (xy 7.6200 1.0160) (xy 7.6200 2.5400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.1440 -1.0160) (xy 7.6200 -1.0160) (xy 7.6200 -2.5400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "S"
+				(at 6.35 1.15 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "G"
+				(at 6.35 0 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "D"
+				(at 6.35 -1.15 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "2"
+				(at 0.762 0.254 0)
+				(effects
+					(font
+						(size 0.762 0.762)
+					)
+					(justify left bottom)
+				)
+			)
+			(text "4"
+				(at 1.524 -4.318 0)
+				(effects
+					(font
+						(size 0.762 0.762)
+					)
+					(justify left bottom)
+				)
+			)
+			(text "1"
+				(at 3.81 3.048 0)
+				(effects
+					(font
+						(size 0.762 0.762)
+					)
+					(justify left bottom)
+				)
+			)
+			(text "3"
+				(at 4.064 -4.318 0)
+				(effects
+					(font
+						(size 0.762 0.762)
+					)
+					(justify left bottom)
+				)
+			)
+			(text "7"
+				(at 6.604 3.048 0)
+				(effects
+					(font
+						(size 0.762 0.762)
+					)
+					(justify left bottom)
+				)
+			)
+			(text "5"
+				(at 6.604 -4.318 0)
+				(effects
+					(font
+						(size 0.762 0.762)
+					)
+					(justify left bottom)
+				)
+			)
+			(text "6"
+				(at 11.43 0.254 0)
+				(effects
+					(font
+						(size 0.762 0.762)
+					)
+					(justify left bottom)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 2.032)
+				(name "G1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 -5.08 90)
+				(length 2.54)
+				(name "CASE"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 5.08 5.08 270)
+				(length 2.54)
+				(name "S1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 5.08 -5.08 90)
+				(length 2.54)
+				(name "D1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 7.62 5.08 270)
+				(length 2.54)
+				(name "S2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 7.62 -5.08 90)
+				(length 2.54)
+				(name "D2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 12.7 0 180)
+				(length 2.032)
+				(name "G2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -140296,6 +141269,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "XPQ1R00AQB"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -140328,7 +141302,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://toshiba.semicon-storage.com/info/XPQ1R00AQB_datasheet_en_20230608.pdf?did=152793&prodName=XPQ1R00AQB"
 			(at 0 0 0)
 			(effects
 				(font
@@ -140337,7 +141311,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "100V, 300 A, N Channel, Power MOSFET"
+		(property "Description" "Toshiba XPQ1R00AQB 100 V N-channel MOSFET, gate 1, sources 2 to 8, drain and heatsink 9"
 			(at 0 0 0)
 			(effects
 				(font
@@ -140346,7 +141320,16 @@
 				(hide yes)
 			)
 		)
-		(symbol "XPQ1R00AQB_1_0"
+		(property "TIARA_Bonds" "2,3,4,5,6,7,8"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(symbol "XPQ1R00AQB_1_1"
 			(polyline
 				(pts
 					(xy 2.54 -7.62) (xy 17.78 -7.62)
@@ -140715,7 +141698,559 @@
 			(pin passive line
 				(at -5.08 -5.08 0)
 				(length 5.08)
+				(name "G"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 -15.24 90)
+				(length 5.08)
 				(name "S"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 5.08 -15.24 90)
+				(length 5.08)
+				(name "S"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 7.62 -15.24 90)
+				(length 5.08)
+				(name "S"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 5.08 270)
+				(length 5.08)
+				(name "D"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 -15.24 90)
+				(length 5.08)
+				(name "S"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 12.7 -15.24 90)
+				(length 5.08)
+				(name "S"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 -15.24 90)
+				(length 5.08)
+				(name "S"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 17.78 -15.24 90)
+				(length 5.08)
+				(name "S"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "XPQ1R00AQB_1_2"
+			(polyline
+				(pts
+					(xy 6.9850 -5.0800) (xy 6.9850 -2.5400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.6200 -5.0800) (xy 10.1600 -5.0800)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.6200 -2.5400) (xy 10.1600 -2.5400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.6200 -5.5000) (xy 7.6200 -4.6600)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.6200 -4.2300) (xy 7.6200 -3.3900)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.6200 -2.9600) (xy 7.6200 -2.1200)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.6200 -3.8100) (xy 9.5250 -3.8100) (xy 9.5250 -5.0800)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 9.525 -5.08)
+				(radius 0.254)
+				(stroke
+					(width 0.1016)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.8400 -3.2800) (xy 8.0000 -3.8100) (xy 8.8400 -4.3400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.0000 -5.0800) (xy 6.9850 -5.0800)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.1600 -2.5400) (xy 12.1900 -2.5400) (xy 12.1900 -3.2100)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 12.1900 -3.2100) (xy 11.5400 -4.4100) (xy 12.8400 -4.4100) (xy 12.1900 -3.2100)
+				)
+				(stroke
+					(width 0.19)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 11.5400 -3.2100) (xy 12.8400 -3.2100)
+				)
+				(stroke
+					(width 0.22)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 12.1900 -4.4100) (xy 12.1900 -5.0800) (xy 10.1600 -5.0800)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 10.16 -5.08)
+				(radius 0.254)
+				(stroke
+					(width 0.1016)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 10.16 -2.54)
+				(radius 0.254)
+				(stroke
+					(width 0.1016)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.1600 -2.5400) (xy 10.1600 0.0000)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.1600 -5.0800) (xy 10.1600 -7.6200)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.5400 -7.6200) (xy 17.7800 -7.6200)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.5400 -7.6200) (xy 2.5400 -10.1600)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.0800 -7.6200) (xy 5.0800 -10.1600)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.6200 -7.6200) (xy 7.6200 -10.1600)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.1600 -7.6200) (xy 10.1600 -10.1600)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 12.7000 -7.6200) (xy 12.7000 -10.1600)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 15.2400 -7.6200) (xy 15.2400 -10.1600)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 17.7800 -7.6200) (xy 17.7800 -10.1600)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 5.08 -7.62)
+				(radius 0.254)
+				(stroke
+					(width 0.1016)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 7.62 -7.62)
+				(radius 0.254)
+				(stroke
+					(width 0.1016)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 10.16 -7.62)
+				(radius 0.254)
+				(stroke
+					(width 0.1016)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 12.7 -7.62)
+				(radius 0.254)
+				(stroke
+					(width 0.1016)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 15.24 -7.62)
+				(radius 0.254)
+				(stroke
+					(width 0.1016)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(text "G"
+				(at 1.27 -4.16 0)
+				(effects
+					(font
+						(size 0.92 0.92)
+					)
+				)
+			)
+			(text "D"
+				(at 12.74 -1.48 0)
+				(effects
+					(font
+						(size 0.9 0.9)
+					)
+				)
+			)
+			(text "S"
+				(at 12.74 -6.16 0)
+				(effects
+					(font
+						(size 0.9 0.9)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "G"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -142191,6 +143726,1618 @@
 					(effects
 						(font
 							(size 0.762 0.762)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+	(symbol "BDW93C"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names
+			(offset 1.27)
+			(hide yes)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(property "Reference" "T"
+			(at 4.0 3.81 0)
+			(effects
+				(font
+					(size 1.524 1.524)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "${DEVICE}"
+			(at 4.0 -3.81 0)
+			(effects
+				(font
+					(size 1.524 1.524)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/bdw93c-d.pdf#page=2"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "onsemi BDW93C NPN Darlington power transistor, 100 V, 12 A, two base-emitter resistors and parallel diode"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(symbol "BDW93C_1_1"
+			(polyline
+				(pts
+					(xy 1.2700 0.0000) (xy 2.9400 0.0000)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 1.72 0)
+				(radius 0.15)
+				(stroke
+					(width 0.1016)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.2400 1.2800) (xy 4.2400 2.5400) (xy 8.4500 2.5400) (xy 8.4500 0.0000)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.3500 0.0100) (xy 6.3500 3.3000)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 6.35 2.54)
+				(radius 0.15)
+				(stroke
+					(width 0.1016)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.2400 -3.0500) (xy 8.4500 -3.0500) (xy 8.4500 -1.2000)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.3500 -2.5400) (xy 6.3500 -3.3000)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 6.35 -3.05)
+				(radius 0.15)
+				(stroke
+					(width 0.1016)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.4500 0.0000) (xy 7.8000 -1.2000) (xy 9.1000 -1.2000) (xy 8.4500 0.0000)
+				)
+				(stroke
+					(width 0.19)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.8000 0.0000) (xy 9.1000 0.0000)
+				)
+				(stroke
+					(width 0.22)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.9400 -0.8500) (xy 2.9400 0.8500)
+				)
+				(stroke
+					(width 0.3)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.9400 0.4000) (xy 4.2400 1.2800)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.9400 -0.4000) (xy 4.2400 -1.2700)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.2800 -0.9746) (xy 4.0800 -1.1629) (xy 3.6000 -0.4946) (xy 3.2800 -0.9746)
+				)
+				(stroke
+					(width 0.14)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.0500 -2.1200) (xy 5.0500 -0.4200)
+				)
+				(stroke
+					(width 0.3)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.0500 -0.8700) (xy 6.3500 0.0100)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.0500 -1.6700) (xy 6.3500 -2.5400)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.3900 -2.2446) (xy 6.1900 -2.4329) (xy 5.7100 -1.7646) (xy 5.3900 -2.2446)
+				)
+				(stroke
+					(width 0.14)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.2400 -1.2700) (xy 5.0500 -1.2700)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 4.24 -1.27)
+				(radius 0.15)
+				(stroke
+					(width 0.1016)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.7200 0.0000) (xy 1.7200 -1.7000) (xy 2.0300 -1.7000)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.3300 -1.7000) (xy 4.2400 -1.7000)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 4.24 -1.7)
+				(radius 0.15)
+				(stroke
+					(width 0.1016)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.2400 -1.2700) (xy 4.2400 -2.0000)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.2400 -2.8200) (xy 4.2400 -3.0500)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.0300 -1.7000) (xy 2.1900 -1.4800) (xy 2.5100 -1.9200) (xy 2.8400 -1.4800) (xy 3.1700 -1.9200) (xy 3.3300 -1.7000)
+				)
+				(stroke
+					(width 0.13)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.2400 -2.0000) (xy 4.0200 -2.1100) (xy 4.4600 -2.3100) (xy 4.0200 -2.5100) (xy 4.4600 -2.7100) (xy 4.2400 -2.8200)
+				)
+				(stroke
+					(width 0.13)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 1.27)
+				(name "B"
+					(effects
+						(font
+							(size 0.85 0.85)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.85 0.85)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 5.08 270)
+				(length 1.78)
+				(name "C"
+					(effects
+						(font
+							(size 0.85 0.85)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.85 0.85)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 -5.08 90)
+				(length 1.78)
+				(name "E"
+					(effects
+						(font
+							(size 0.85 0.85)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.85 0.85)
+						)
+					)
+				)
+			)
+		)
+		(symbol "BDW93C_1_2"
+			(polyline
+				(pts
+					(xy 1.2700 0.0000) (xy 2.9400 0.0000)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 1.72 0)
+				(radius 0.15)
+				(stroke
+					(width 0.1016)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.2400 1.2800) (xy 4.2400 2.5400) (xy 8.4500 2.5400) (xy 8.4500 0.0000)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.3500 0.0100) (xy 6.3500 3.3000)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 6.35 2.54)
+				(radius 0.15)
+				(stroke
+					(width 0.1016)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.2400 -3.0500) (xy 8.4500 -3.0500) (xy 8.4500 -1.2000)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.3500 -2.5400) (xy 6.3500 -3.3000)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 6.35 -3.05)
+				(radius 0.15)
+				(stroke
+					(width 0.1016)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.4500 0.0000) (xy 7.8000 -1.2000) (xy 9.1000 -1.2000) (xy 8.4500 0.0000)
+				)
+				(stroke
+					(width 0.19)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.8000 0.0000) (xy 9.1000 0.0000)
+				)
+				(stroke
+					(width 0.22)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.9400 -0.8500) (xy 2.9400 0.8500)
+				)
+				(stroke
+					(width 0.3)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.9400 0.4000) (xy 4.2400 1.2800)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.9400 -0.4000) (xy 4.2400 -1.2700)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.2800 -0.9746) (xy 4.0800 -1.1629) (xy 3.6000 -0.4946)
+				)
+				(stroke
+					(width 0.14)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.0500 -2.1200) (xy 5.0500 -0.4200)
+				)
+				(stroke
+					(width 0.3)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.0500 -0.8700) (xy 6.3500 0.0100)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.0500 -1.6700) (xy 6.3500 -2.5400)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.3900 -2.2446) (xy 6.1900 -2.4329) (xy 5.7100 -1.7646)
+				)
+				(stroke
+					(width 0.14)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.2400 -1.2700) (xy 5.0500 -1.2700)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 4.24 -1.27)
+				(radius 0.15)
+				(stroke
+					(width 0.1016)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.7200 0.0000) (xy 1.7200 -1.7000) (xy 2.0300 -1.7000)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.3300 -1.7000) (xy 4.2400 -1.7000)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 4.24 -1.7)
+				(radius 0.15)
+				(stroke
+					(width 0.1016)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.2400 -1.2700) (xy 4.2400 -2.0000)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.2400 -2.8200) (xy 4.2400 -3.0500)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.0300 -1.4500) (xy 3.3300 -1.4500) (xy 3.3300 -1.9500) (xy 2.0300 -1.9500) (xy 2.0300 -1.4500)
+				)
+				(stroke
+					(width 0.13)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.9900 -2.0000) (xy 4.4900 -2.0000) (xy 4.4900 -2.8200) (xy 3.9900 -2.8200) (xy 3.9900 -2.0000)
+				)
+				(stroke
+					(width 0.13)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 1.27)
+				(name "B"
+					(effects
+						(font
+							(size 0.85 0.85)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.85 0.85)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 5.08 270)
+				(length 1.78)
+				(name "C"
+					(effects
+						(font
+							(size 0.85 0.85)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.85 0.85)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 -5.08 90)
+				(length 1.78)
+				(name "E"
+					(effects
+						(font
+							(size 0.85 0.85)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.85 0.85)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+	(symbol "BDW94C"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names
+			(offset 1.27)
+			(hide yes)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(property "Reference" "T"
+			(at 4.0 3.81 0)
+			(effects
+				(font
+					(size 1.524 1.524)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "${DEVICE}"
+			(at 4.0 -3.81 0)
+			(effects
+				(font
+					(size 1.524 1.524)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/bdw94c-d.pdf#page=2"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "onsemi BDW94C PNP Darlington power transistor, 100 V, 12 A, two base-emitter resistors and parallel diode"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(symbol "BDW94C_1_1"
+			(polyline
+				(pts
+					(xy 1.2700 0.0000) (xy 2.9400 0.0000)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 1.72 0)
+				(radius 0.15)
+				(stroke
+					(width 0.1016)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.2400 -1.2800) (xy 4.2400 -2.5400) (xy 8.4500 -2.5400) (xy 8.4500 0.0000)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.3500 -0.0100) (xy 6.3500 -3.3000)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 6.35 -2.54)
+				(radius 0.15)
+				(stroke
+					(width 0.1016)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.2400 3.0500) (xy 8.4500 3.0500) (xy 8.4500 1.2000)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.3500 2.5400) (xy 6.3500 3.3000)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 6.35 3.05)
+				(radius 0.15)
+				(stroke
+					(width 0.1016)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.4500 1.2000) (xy 7.8000 0.0000) (xy 9.1000 0.0000) (xy 8.4500 1.2000)
+				)
+				(stroke
+					(width 0.19)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.8000 1.2000) (xy 9.1000 1.2000)
+				)
+				(stroke
+					(width 0.22)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.9400 0.8500) (xy 2.9400 -0.8500)
+				)
+				(stroke
+					(width 0.3)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.9400 -0.4000) (xy 4.2400 -1.2800)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.9400 0.4000) (xy 4.2400 1.2700)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.7000 1.2557) (xy 3.2200 0.5874) (xy 4.0200 0.7757) (xy 3.7000 1.2557)
+				)
+				(stroke
+					(width 0.14)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.0500 2.1200) (xy 5.0500 0.4200)
+				)
+				(stroke
+					(width 0.3)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.0500 0.8700) (xy 6.3500 -0.0100)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.0500 1.6700) (xy 6.3500 2.5400)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.8100 2.5257) (xy 5.3300 1.8574) (xy 6.1300 2.0457) (xy 5.8100 2.5257)
+				)
+				(stroke
+					(width 0.14)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.2400 1.2700) (xy 5.0500 1.2700)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 4.24 1.27)
+				(radius 0.15)
+				(stroke
+					(width 0.1016)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.7200 0.0000) (xy 1.7200 1.7000) (xy 2.0300 1.7000)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.3300 1.7000) (xy 4.2400 1.7000)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 4.24 1.7)
+				(radius 0.15)
+				(stroke
+					(width 0.1016)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.2400 1.2700) (xy 4.2400 2.0000)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.2400 2.8200) (xy 4.2400 3.0500)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.0300 1.7000) (xy 2.1900 1.4800) (xy 2.5100 1.9200) (xy 2.8400 1.4800) (xy 3.1700 1.9200) (xy 3.3300 1.7000)
+				)
+				(stroke
+					(width 0.13)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.2400 2.0000) (xy 4.0200 2.1100) (xy 4.4600 2.3100) (xy 4.0200 2.5100) (xy 4.4600 2.7100) (xy 4.2400 2.8200)
+				)
+				(stroke
+					(width 0.13)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 1.27)
+				(name "B"
+					(effects
+						(font
+							(size 0.85 0.85)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.85 0.85)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 5.08 270)
+				(length 1.78)
+				(name "E"
+					(effects
+						(font
+							(size 0.85 0.85)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.85 0.85)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 -5.08 90)
+				(length 1.78)
+				(name "C"
+					(effects
+						(font
+							(size 0.85 0.85)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.85 0.85)
+						)
+					)
+				)
+			)
+		)
+		(symbol "BDW94C_1_2"
+			(polyline
+				(pts
+					(xy 1.2700 0.0000) (xy 2.9400 0.0000)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 1.72 0)
+				(radius 0.15)
+				(stroke
+					(width 0.1016)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.2400 -1.2800) (xy 4.2400 -2.5400) (xy 8.4500 -2.5400) (xy 8.4500 0.0000)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.3500 -0.0100) (xy 6.3500 -3.3000)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 6.35 -2.54)
+				(radius 0.15)
+				(stroke
+					(width 0.1016)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.2400 3.0500) (xy 8.4500 3.0500) (xy 8.4500 1.2000)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.3500 2.5400) (xy 6.3500 3.3000)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 6.35 3.05)
+				(radius 0.15)
+				(stroke
+					(width 0.1016)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.4500 1.2000) (xy 7.8000 0.0000) (xy 9.1000 0.0000) (xy 8.4500 1.2000)
+				)
+				(stroke
+					(width 0.19)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.8000 1.2000) (xy 9.1000 1.2000)
+				)
+				(stroke
+					(width 0.22)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.9400 0.8500) (xy 2.9400 -0.8500)
+				)
+				(stroke
+					(width 0.3)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.9400 -0.4000) (xy 4.2400 -1.2800)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.9400 0.4000) (xy 4.2400 1.2700)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.7000 1.2557) (xy 3.2200 0.5874) (xy 4.0200 0.7757)
+				)
+				(stroke
+					(width 0.14)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.0500 2.1200) (xy 5.0500 0.4200)
+				)
+				(stroke
+					(width 0.3)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.0500 0.8700) (xy 6.3500 -0.0100)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.0500 1.6700) (xy 6.3500 2.5400)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.8100 2.5257) (xy 5.3300 1.8574) (xy 6.1300 2.0457)
+				)
+				(stroke
+					(width 0.14)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.2400 1.2700) (xy 5.0500 1.2700)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 4.24 1.27)
+				(radius 0.15)
+				(stroke
+					(width 0.1016)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.7200 0.0000) (xy 1.7200 1.7000) (xy 2.0300 1.7000)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.3300 1.7000) (xy 4.2400 1.7000)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 4.24 1.7)
+				(radius 0.15)
+				(stroke
+					(width 0.1016)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.2400 1.2700) (xy 4.2400 2.0000)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.2400 2.8200) (xy 4.2400 3.0500)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.0300 1.4500) (xy 3.3300 1.4500) (xy 3.3300 1.9500) (xy 2.0300 1.9500) (xy 2.0300 1.4500)
+				)
+				(stroke
+					(width 0.13)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.9900 2.0000) (xy 4.4900 2.0000) (xy 4.4900 2.8200) (xy 3.9900 2.8200) (xy 3.9900 2.0000)
+				)
+				(stroke
+					(width 0.13)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 1.27)
+				(name "B"
+					(effects
+						(font
+							(size 0.85 0.85)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.85 0.85)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 5.08 270)
+				(length 1.78)
+				(name "E"
+					(effects
+						(font
+							(size 0.85 0.85)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.85 0.85)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 -5.08 90)
+				(length 1.78)
+				(name "C"
+					(effects
+						(font
+							(size 0.85 0.85)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.85 0.85)
 						)
 					)
 				)

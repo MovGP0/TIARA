@@ -1,5 +1,61 @@
 use super::packages::{PinCheck, check_packages};
 
+// AD8015 p3, AD8021 Rev F Table 5, ADL5303 Rev D Table 3 and
+// HMC799LP3E p6. The ADL5303 board connects EP_VSUM to the guard.
+#[test]
+fn adi_amplifier_packages_keep_optical_inputs_guards_and_logic_references() -> Result<(), String> {
+    check_packages(
+        &[
+            ("AD8015", "2 4 5 6 7 8", "1 3"),
+            ("AD8021AR AD8021ARM", "3 2 6 1 4 5 7 8", ""),
+            (
+                "ADL5303ACP",
+                "3 2,4 17 1 5 6 7 8 9 10 11 12 13 14,15 16",
+                "",
+            ),
+            ("HMC799LP3E", "3 10 2 4 1,12,14 17", "5 6 7 8 9 11 13 15 16"),
+        ],
+        optical_pins,
+    )
+}
+
+fn optical_pins(name: &str) -> &'static [PinCheck] {
+    match name {
+        "AD8015" => &[
+            ("2", "IIN", "input"),
+            ("4", "VBYP", "passive"),
+            ("6", "OUT-", "output"),
+            ("7", "OUT+", "output"),
+        ],
+        "AD8021AR" | "AD8021ARM" => &[
+            ("1", "LOGIC_REF", "input"),
+            ("5", "C_{COMP}", "passive"),
+            ("6", "OUT", "tri_state"),
+            ("8", "~{DISABLE}", "input"),
+        ],
+        "ADL5303ACP" => &[
+            ("1", "NC", "passive"),
+            ("2", "VSUM", "output"),
+            ("3", "INPT", "input"),
+            ("4", "VSUM", "passive"),
+            ("5", "VPDB", "output"),
+            ("9", "BFIN", "input"),
+            ("13", "BFNG", "input"),
+            ("16", "PWDN", "input"),
+            ("17", "EP_VSUM", "passive"),
+        ],
+        "HMC799LP3E" => &[
+            ("1", "VCC", "power_in"),
+            ("2", "CFILT", "passive"),
+            ("3", "RFIN", "input"),
+            ("4", "CEXT", "passive"),
+            ("10", "RFOUT", "output"),
+            ("17", "GND", "power_in"),
+        ],
+        _ => panic!("Missing optical amplifier checks for {name}"),
+    }
+}
+
 // ADI ADA4530-1 Rev D Fig. 98, ADA4622-4 Rev G Table 10 and
 // ADA4691-2/4 Rev E p7. Shared shutdown signals occur on one unit.
 #[test]

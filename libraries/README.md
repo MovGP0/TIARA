@@ -105,6 +105,13 @@ TIARA added `4=<S>` to `Sim.Pins` for `NPN_Substrate` and `PNP_Substrate` in [Si
 
 ### Operational amplifiers
 
+#### Optical amplifiers and logarithmic converters
+
+- **AD8015** uses pin 6 for OUT− and pin 7 for OUT+. Fit a [bypass capacitor](https://www.analog.com/media/en/technical-documentation/data-sheets/AD8015.pdf#page=3) on pin 4. The photodiode connects to pin 2.
+- **AD8021AR and AD8021ARM** share a [pin map](https://www.analog.com/media/en/technical-documentation/data-sheets/AD8021.pdf#page=8). Pin 8 disables the output when low relative to pin 1. Leaving both open enables the amplifier. Connect the compensation capacitor from pin 5 to V−.
+- **ADL5303ACP** powers down when [pin 16 is high](https://www.analog.com/media/en/technical-documentation/data-sheets/adl5303.pdf#page=11). Wire exposed pad 17 to the [VSUM guard on 2 and 4](https://www.analog.com/media/en/technical-documentation/data-sheets/adl5303.pdf#page=18) on the board. TIARA keeps that connection explicit. Pin 1 may float, though the manufacturer recommends grounding it.
+- **HMC799LP3E** uses [RFIN on 3 and RFOUT on 10](https://www.analog.com/media/en/technical-documentation/data-sheets/hmc799.pdf#page=6). Keep the overload filter on 2 and the reference filter on 4 separate. Ground the paddle. The [package drawing](https://www.analog.com/media/en/technical-documentation/data-sheets/hmc799.pdf#page=5) gives a nominal 1.65 mm square paddle. Check the footprint’s 1.75 mm copper land against assembly requirements.
+
 #### Guard buffers and shutdown controls
 
 - **ADA4530-1** drives both guard pins through [one buffer](https://www.analog.com/media/en/technical-documentation/data-sheets/ADA4530-1.pdf#page=28). Pins 2 and 7 share a net and remain individually accessible. Pin 3 can float or connect to V−.

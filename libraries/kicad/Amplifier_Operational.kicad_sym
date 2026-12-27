@@ -248,6 +248,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "AD8015"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0.127)
 		)
@@ -257,7 +258,7 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at 3.81 6.35 0)
+			(at 17 5 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -268,7 +269,7 @@
 			)
 		)
 		(property "Value" "AD8015"
-			(at 3.81 -5.08 0)
+			(at 17 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -300,7 +301,7 @@
 				)
 			)
 		)
-		(property "Description" "Wideband/Differential Output Transimpedance Amplifier, SOIC-8"
+		(property "Description" "Differential transimpedance amplifier with bypass node on pin 4, SOIC-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -336,7 +337,7 @@
 		(symbol "AD8015_0_1"
 			(polyline
 				(pts
-					(xy -5.08 6.35) (xy -5.08 -6.35) (xy 7.62 0) (xy -5.08 6.35)
+					(xy -5.08 5.08) (xy -5.08 -5.08) (xy 5.08 -3.81) (xy 5.08 3.81) (xy -5.08 5.08)
 				)
 				(stroke
 					(width 0.254)
@@ -344,17 +345,6 @@
 				)
 				(fill
 					(type background)
-				)
-			)
-			(circle
-				(center 2.54 2.54)
-				(radius 0.0001)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
 				)
 			)
 		)
@@ -381,10 +371,10 @@
 			(pin input line
 				(at -7.62 0 0)
 				(length 2.54)
-				(name "Iin"
+				(name "IIN"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.889 0.889)
 						)
 					)
 				)
@@ -415,13 +405,173 @@
 					)
 				)
 			)
-			(pin input line
+			(pin passive line
 				(at 0 -7.62 90)
-				(length 3.81)
-				(name "Vbyp"
+				(length 3.175)
+				(name "VBYP"
+					(effects
+						(font
+							(size 0.635 0.635)
+						)
+					)
+				)
+				(number "4"
 					(effects
 						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -2.54 -7.62 90)
+				(length 2.8575)
+				(name "-V"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 7.62 -2.54 180)
+				(length 2.54)
+				(name "OUT-"
+					(effects
+						(font
+							(size 0.635 0.635)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 7.62 2.54 180)
+				(length 2.54)
+				(name "OUT+"
+					(effects
+						(font
+							(size 0.635 0.635)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -2.54 7.62 270)
+				(length 2.8575)
+				(name "+V"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "AD8015_1_2"
+			(rectangle
+				(start -5.08 5.08)
+				(end 5.08 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "I/U" (at 2.1 0 0) (effects (font (size 0.762 0.762))))
+			(pin no_connect line
+				(at -5.08 2.54 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 0 0)
+				(length 2.54)
+				(name "IIN"
+					(effects
+						(font
+							(size 0.889 0.889)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -2.54 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -7.62 90)
+				(length 2.54)
+				(name "VBYP"
+					(effects
+						(font
+							(size 0.635 0.635)
 						)
 					)
 				)
@@ -453,11 +603,11 @@
 			)
 			(pin output line
 				(at 7.62 -2.54 180)
-				(length 5.08)
-				(name "-"
+				(length 2.54)
+				(name "OUT-"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.635 0.635)
 						)
 					)
 				)
@@ -471,11 +621,11 @@
 			)
 			(pin output line
 				(at 7.62 2.54 180)
-				(length 5.08)
-				(name "+"
+				(length 2.54)
+				(name "OUT+"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.635 0.635)
 						)
 					)
 				)
@@ -509,13 +659,14 @@
 		(embedded_fonts no)
 	)
 	(symbol "AD8021AR"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at 1.27 7.62 0)
+			(at 17 5 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -526,7 +677,7 @@
 			)
 		)
 		(property "Value" "AD8021AR"
-			(at 1.27 5.08 0)
+			(at 17 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -558,7 +709,7 @@
 				)
 			)
 		)
-		(property "Description" "Operational Amplifier, 4.5-24V single/dual supply, low noise, high speed, SOIC-8"
+		(property "Description" "Low noise high speed amplifier, 4.5 to 24 V, external compensation and active-low disable, SOIC-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -594,7 +745,7 @@
 		(symbol "AD8021AR_0_1"
 			(polyline
 				(pts
-					(xy -7.62 7.62) (xy 7.62 0) (xy -7.62 -7.62) (xy -7.62 7.62)
+					(xy -7.62 7.62) (xy 6.35 0.635) (xy 6.35 -0.635) (xy -7.62 -7.62) (xy -7.62 7.62)
 				)
 				(stroke
 					(width 0.254)
@@ -609,10 +760,10 @@
 			(pin input line
 				(at -2.54 10.16 270)
 				(length 5.08)
-				(name "LOGIC_REFERENCE"
+				(name "LOGIC_REF"
 					(effects
 						(font
-							(size 0.508 0.508)
+							(size 0.635 0.635)
 						)
 					)
 				)
@@ -696,13 +847,13 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 10.16 0 180)
-				(length 2.54)
-				(name ""
+				(length 3.81)
+				(name "OUT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.889 0.889)
 						)
 					)
 				)
@@ -751,12 +902,244 @@
 				)
 			)
 		)
+		(symbol "AD8021AR_1_2"
+			(rectangle
+				(start -7.62 7.62)
+				(end 7.62 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.6 3.175)
+					(xy 2.995 2.4)
+					(xy 1.6 1.625)
+					(xy 1.6 3.175)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.8625 2.4)
+					(xy 5.8519 2.5003)
+					(xy 5.8202 2.5938)
+					(xy 5.7681 2.674)
+					(xy 5.6964 2.7356)
+					(xy 5.6063 2.7743)
+					(xy 5.4993 2.7875)
+					(xy 5.3774 2.7743)
+					(xy 5.2425 2.7356)
+					(xy 5.097 2.674)
+					(xy 4.9434 2.5938)
+					(xy 4.7844 2.5003)
+					(xy 4.6225 2.4)
+					(xy 4.4606 2.2997)
+					(xy 4.3016 2.2062)
+					(xy 4.148 2.126)
+					(xy 4.0025 2.0644)
+					(xy 3.8676 2.0257)
+					(xy 3.7457 2.0125)
+					(xy 3.6387 2.0257)
+					(xy 3.5486 2.0644)
+					(xy 3.4769 2.126)
+					(xy 3.4248 2.2062)
+					(xy 3.3931 2.2997)
+					(xy 3.3825 2.4)
+					(xy 3.3931 2.5003)
+					(xy 3.4248 2.5938)
+					(xy 3.4769 2.674)
+					(xy 3.5486 2.7356)
+					(xy 3.6387 2.7743)
+					(xy 3.7457 2.7875)
+					(xy 3.8676 2.7743)
+					(xy 4.0025 2.7356)
+					(xy 4.148 2.674)
+					(xy 4.3016 2.5938)
+					(xy 4.4606 2.5003)
+					(xy 4.6225 2.4)
+					(xy 4.7844 2.2997)
+					(xy 4.9434 2.2063)
+					(xy 5.097 2.126)
+					(xy 5.2425 2.0644)
+					(xy 5.3774 2.0257)
+					(xy 5.4993 2.0125)
+					(xy 5.6063 2.0257)
+					(xy 5.6964 2.0644)
+					(xy 5.7681 2.126)
+					(xy 5.8202 2.2062)
+					(xy 5.8519 2.2997)
+					(xy 5.8625 2.4)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin input line
+				(at -2.54 10.16 270)
+				(length 2.54)
+				(name "LOGIC_REF"
+					(effects
+						(font
+							(size 0.635 0.635)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 -2.54 0)
+				(length 2.54)
+				(name "-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 2.54 0)
+				(length 2.54)
+				(name "+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -10.16 90)
+				(length 2.54)
+				(name "V-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -10.16 90)
+				(length 2.54)
+				(name "C_{COMP}"
+					(effects
+						(font
+							(size 0.508 0.508)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 10.16 0 180)
+				(length 2.54)
+				(name "OUT"
+					(effects
+						(font
+							(size 0.889 0.889)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 10.16 270)
+				(length 2.54)
+				(name "V+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 0 10.16 270)
+				(length 2.54)
+				(name "~{DISABLE}"
+					(effects
+						(font
+							(size 0.508 0.508)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "AD8021ARM"
 		(extends "AD8021AR")
 		(property "Reference" "U"
-			(at 1.27 7.62 0)
+			(at 17 5 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -767,7 +1150,7 @@
 			)
 		)
 		(property "Value" "AD8021ARM"
-			(at 1.27 5.08 0)
+			(at 17 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -799,7 +1182,7 @@
 				)
 			)
 		)
-		(property "Description" "Operational Amplifier, 4.5-24V single/dual supply, low noise, high speed, MSOP-8"
+		(property "Description" "Low noise high speed amplifier, 4.5 to 24 V, external compensation and active-low disable, MSOP-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17358,13 +17741,14 @@
 		(embedded_fonts no)
 	)
 	(symbol "ADL5303ACP"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -16.256 16.764 0)
+			(at 28 5 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -17374,7 +17758,7 @@
 			)
 		)
 		(property "Value" "ADL5303ACP"
-			(at 11.43 16.764 0)
+			(at 28 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -17405,7 +17789,7 @@
 				)
 			)
 		)
-		(property "Description" "160 dB range, 100pA to 10mA, Logarithmic Converter, integrated 2.0V reference, 3.0 .. 5.5V supply, WQFN-16 (Analog Devices LFCSP-16 / CP-16-22)"
+		(property "Description" "Logarithmic current converter, 100 pA to 10 mA, active-high power down, EPAD to VSUM, LFCSP-16"
 			(at 0 -21.59 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17812,7 +18196,7 @@
 			(pin input line
 				(at -20.32 -5.08 0)
 				(length 2.54)
-				(name "~{PWDN}"
+				(name "PWDN"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -17830,10 +18214,10 @@
 			(pin passive line
 				(at -20.32 5.08 0)
 				(length 2.54)
-				(name "EPAD"
+				(name "EP_VSUM"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.889 0.889)
 						)
 					)
 				)
@@ -18136,6 +18520,96 @@
 					(font
 						(size 0.762 0.762)
 					)
+				)
+			)
+		)
+		(symbol "ADL5303ACP_1_2"
+			(rectangle
+				(start -17.78 15.24)
+				(end 17.78 -15.24)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "log" (at -6 0 0) (effects (font (size 1.43 1.43))))
+			(text "2 V" (at 7.62 12.7 0) (effects (font (size 1.016 1.016))))
+			(polyline
+				(pts
+					(xy 4.5 5)
+					(xy 6.3 4)
+					(xy 4.5 3)
+					(xy 4.5 5)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10 4)
+					(xy 9.9863 4.1294)
+					(xy 9.9455 4.25)
+					(xy 9.8782 4.3536)
+					(xy 9.7856 4.433)
+					(xy 9.6694 4.483)
+					(xy 9.5314 4.5)
+					(xy 9.374 4.483)
+					(xy 9.2 4.433)
+					(xy 9.0123 4.3536)
+					(xy 8.8141 4.25)
+					(xy 8.6088 4.1294)
+					(xy 8.4 4)
+					(xy 8.1912 3.8706)
+					(xy 7.9859 3.75)
+					(xy 7.7877 3.6464)
+					(xy 7.6 3.567)
+					(xy 7.426 3.517)
+					(xy 7.2686 3.5)
+					(xy 7.1306 3.517)
+					(xy 7.0144 3.567)
+					(xy 6.9218 3.6464)
+					(xy 6.8545 3.75)
+					(xy 6.8137 3.8706)
+					(xy 6.8 4)
+					(xy 6.8137 4.1294)
+					(xy 6.8545 4.25)
+					(xy 6.9218 4.3536)
+					(xy 7.0144 4.433)
+					(xy 7.1306 4.483)
+					(xy 7.2686 4.5)
+					(xy 7.426 4.483)
+					(xy 7.6 4.433)
+					(xy 7.7877 4.3536)
+					(xy 7.9859 4.25)
+					(xy 8.1912 4.1294)
+					(xy 8.4 4)
+					(xy 8.6088 3.8706)
+					(xy 8.8141 3.75)
+					(xy 9.0123 3.6464)
+					(xy 9.2 3.567)
+					(xy 9.374 3.517)
+					(xy 9.5314 3.5)
+					(xy 9.6694 3.517)
+					(xy 9.7856 3.567)
+					(xy 9.8782 3.6464)
+					(xy 9.9455 3.75)
+					(xy 9.9863 3.8706)
+					(xy 10 4)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
@@ -19671,6 +20145,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "HMC799LP3E"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0.127)
 		)
@@ -19680,7 +20155,7 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at 3.81 2.54 0)
+			(at 17 5 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -19690,7 +20165,7 @@
 			)
 		)
 		(property "Value" "HMC799LP3E"
-			(at 7.62 -2.54 0)
+			(at 17 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -19721,7 +20196,7 @@
 				)
 			)
 		)
-		(property "Description" "DC - 700 MHz, 10 kOhm Transimpedance amplifier, QFN-16"
+		(property "Description" "DC to 700 MHz transimpedance amplifier, 10 kOhm, external filter capacitors and grounded paddle, QFN-16"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19968,7 +20443,7 @@
 		(symbol "HMC799LP3E_0_1"
 			(polyline
 				(pts
-					(xy 5.08 0) (xy -5.08 5.08) (xy -5.08 -5.08) (xy 5.08 0)
+					(xy 3.81 0.635) (xy -5.08 5.08) (xy -5.08 -5.08) (xy 3.81 -0.635) (xy 3.81 0.635)
 				)
 				(stroke
 					(width 0.254)
@@ -20019,10 +20494,10 @@
 			(pin input line
 				(at -7.62 0 0)
 				(length 2.54)
-				(name "IN"
+				(name "RFIN"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.635 0.635)
 						)
 					)
 				)
@@ -20054,11 +20529,11 @@
 			)
 			(pin output line
 				(at 7.62 0 180)
-				(length 2.54)
-				(name ""
+				(length 3.81)
+				(name "RFOUT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.635 0.635)
 						)
 					)
 				)
@@ -20073,6 +20548,128 @@
 			(pin power_in line
 				(at -2.54 -7.62 90)
 				(length 3.81)
+				(name "GND"
+					(effects
+						(font
+							(size 0.762 0.762)
+						)
+					)
+				)
+				(number "17"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "HMC799LP3E_1_2"
+			(rectangle
+				(start -5.08 5.08)
+				(end 5.08 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "I/U" (at -0.28 0 0) (effects (font (size 0.762 0.762))))
+			(pin power_in line
+				(at -2.54 7.62 270)
+				(length 2.54)
+				(name "VCC"
+					(effects
+						(font
+							(size 0.762 0.762)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 7.62 270)
+				(length 2.54)
+				(name "CFILT"
+					(effects
+						(font
+							(size 0.508 0.508)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 0 0)
+				(length 2.54)
+				(name "RFIN"
+					(effects
+						(font
+							(size 0.635 0.635)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -7.62 90)
+				(length 2.54)
+				(name "CEXT"
+					(effects
+						(font
+							(size 0.508 0.508)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 7.62 0 180)
+				(length 2.54)
+				(name "RFOUT"
+					(effects
+						(font
+							(size 0.635 0.635)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -2.54 -7.62 90)
+				(length 2.54)
 				(name "GND"
 					(effects
 						(font

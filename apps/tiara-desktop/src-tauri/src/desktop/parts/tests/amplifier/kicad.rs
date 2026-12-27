@@ -1,5 +1,6 @@
 use super::super::super::configured_placement;
 mod adi_mcu;
+mod altera;
 mod analog;
 mod at89;
 mod at90;
@@ -152,6 +153,7 @@ fn check_libraries<const N: usize>(
                 "SE150A4" | "MPC8641D" => 7,
                 "MCP4431-xxxx-ST" | "MCP4441-xxxx-ST" | "MCP4451-xxxx-ST" | "MCP4461-xxxx-ST" => 5,
                 "AD8213" => 2,
+                _ if name.starts_with("EPM1270") || name.starts_with("EPM2210") => 2,
                 "INA2180AxxDSG" | "INA2180AxxDGK" => 3,
                 _ if name.starts_with("INA4180") => 5,
                 "ADA4940-2" | "AD813" => 4,
@@ -205,6 +207,9 @@ fn check_libraries<const N: usize>(
 }
 
 fn check_placement_pads(lib: &str, name: &str, unit: u16, pads: &[String]) {
+    if lib == "CPLD_Altera" {
+        altera::check_placement(name, pads);
+    }
     if lib == "CPLD_Xilinx" {
         xilinx::check_placement(name, pads);
     }

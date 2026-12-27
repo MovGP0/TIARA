@@ -1805,6 +1805,18 @@ In the G230 stack, pads 8, 26 and 55 correspond to IOVDD_0, IOVDD_3 and IOVDD_5.
 - **Confirm PVD_IN on G431 before routing.** TIARA retains PB7 from [DS12589, page 59](https://www.st.com/resource/en/datasheet/stm32g431cb.pdf#page=59). ST's [open pin data](https://github.com/STMicroelectronics/STM32_open_pin_data/tree/45c04599e2e0a788c5ed9b6218dc5a28a36041f7/mcu) specifies PA10. Beads issue TIARA-s10v.212.125 tracks the discrepancy. [G441](https://www.st.com/resource/en/datasheet/stm32g441cb.pdf#page=57) and the other G4 families use PA10.
 - UART4 TX and RX on PC10 and PC11 are available on [G491 UFQFPN48](https://www.st.com/resource/en/datasheet/stm32g491cc.pdf#page=59) and [G4A1 UFQFPN48](https://www.st.com/resource/en/datasheet/stm32g4a1ce.pdf#page=61). Check the package before selecting these pins.
 
+### Altera programmable logic
+
+EP310 now has a separate pin map. Its clock input and the EP320 clock
+input can also serve as ordinary inputs. Pin 11 is input-only on both
+devices. The original EP300 remains unverified. For EP1210 the reference
+is Intel's compatible 5C121 drawing. Check the original part before routing.
+
+On MAX II and MAX IIZ devices, choose the bank I/O or the shared clock,
+output enable or clear function on each multiplexed pad. Leave the 52
+unconnected balls on each EPM570F256, EPM570M256 and EPM570ZM256 open.
+The FBGA and MBGA packages have different ball maps.
+
 ### Xilinx CPLD package changes
 
 **Check existing designs before updating these symbols.** The XC9536XL

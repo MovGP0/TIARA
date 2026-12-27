@@ -6115,9 +6115,6 @@
 		(embedded_fonts no)
 	)
 	(symbol "BC847BS"
-		(pin_numbers
-			(hide yes)
-		)
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -6152,7 +6149,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/BC847BS.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -6161,7 +6158,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "45V, 100mA Dual NPN General-Purpose Transistor"
+		(property "Description" "BC847BS dual NPN transistors, 45 V VCEO magnitude, 100 mA per transistor, SOT363"
 			(at 0 0 0)
 			(effects
 				(font
@@ -6242,33 +6239,6 @@
 					(type outline)
 				)
 			)
-			(text "2"
-				(at 0.762 2.032 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-					(justify left top)
-				)
-			)
-			(text "6"
-				(at 6.858 3.81 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-					(justify left top)
-				)
-			)
-			(text "1"
-				(at 6.858 -1.778 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-					(justify left top)
-				)
-			)
 			(pin passive line
 				(at 0 0 0)
 				(length 2.286)
@@ -6282,7 +6252,7 @@
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.762 0.762)
 						)
 					)
 				)
@@ -6300,7 +6270,7 @@
 				(number "6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.762 0.762)
 						)
 					)
 				)
@@ -6318,7 +6288,7 @@
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.762 0.762)
 						)
 					)
 				)
@@ -6396,33 +6366,6 @@
 					(type outline)
 				)
 			)
-			(text "5"
-				(at 0.762 2.032 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-					(justify left top)
-				)
-			)
-			(text "3"
-				(at 6.858 3.81 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-					(justify left top)
-				)
-			)
-			(text "4"
-				(at 6.858 -1.778 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-					(justify left top)
-				)
-			)
 			(pin passive line
 				(at 0 0 0)
 				(length 2.286)
@@ -6436,7 +6379,7 @@
 				(number "5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.762 0.762)
 						)
 					)
 				)
@@ -6454,7 +6397,7 @@
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.762 0.762)
 						)
 					)
 				)
@@ -6472,7 +6415,7 @@
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.762 0.762)
 						)
 					)
 				)
@@ -6481,9 +6424,6 @@
 		(embedded_fonts no)
 	)
 	(symbol "BC847BV"
-		(pin_numbers
-			(hide yes)
-		)
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -6518,7 +6458,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/BC847BV.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -6527,7 +6467,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "45V, 100mA Dual NPN General-Purpose Transistor"
+		(property "Description" "BC847BV and BC847BVC dual NPN transistors, 45 V VCEO magnitude, 100 mA per transistor, SOT666 or SOT563"
 			(at 0 0 0)
 			(effects
 				(font
@@ -6608,33 +6548,6 @@
 					(type outline)
 				)
 			)
-			(text "2"
-				(at 0.762 2.032 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-					(justify left top)
-				)
-			)
-			(text "6"
-				(at 6.858 3.81 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-					(justify left top)
-				)
-			)
-			(text "1"
-				(at 6.858 -1.778 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-					(justify left top)
-				)
-			)
 			(pin passive line
 				(at 0 0 0)
 				(length 2.286)
@@ -6648,7 +6561,7 @@
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.762 0.762)
 						)
 					)
 				)
@@ -6666,7 +6579,7 @@
 				(number "6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.762 0.762)
 						)
 					)
 				)
@@ -6684,7 +6597,7 @@
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.762 0.762)
 						)
 					)
 				)
@@ -6762,33 +6675,6 @@
 					(type outline)
 				)
 			)
-			(text "5"
-				(at 0.762 2.032 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-					(justify left top)
-				)
-			)
-			(text "3"
-				(at 6.858 3.81 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-					(justify left top)
-				)
-			)
-			(text "4"
-				(at 6.858 -1.778 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-					(justify left top)
-				)
-			)
 			(pin passive line
 				(at 0 0 0)
 				(length 2.286)
@@ -6802,7 +6688,7 @@
 				(number "5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.762 0.762)
 						)
 					)
 				)
@@ -6820,7 +6706,7 @@
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.762 0.762)
 						)
 					)
 				)
@@ -6838,7 +6724,7 @@
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.762 0.762)
 						)
 					)
 				)
@@ -6847,9 +6733,6 @@
 		(embedded_fonts no)
 	)
 	(symbol "BC847PN"
-		(pin_numbers
-			(hide yes)
-		)
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -6884,7 +6767,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.diodes.com/datasheet/download/BC847PN.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -6893,7 +6776,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "50V, 100mA Complementary NPN / PNP Small Signal Transistor"
+		(property "Description" "BC847PN complementary NPN and PNP transistors, 45 V VCEO magnitude, 100 mA per transistor, SOT363"
 			(at 0 0 0)
 			(effects
 				(font
@@ -6974,33 +6857,6 @@
 					(type outline)
 				)
 			)
-			(text "2"
-				(at 0.762 2.032 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-					(justify left top)
-				)
-			)
-			(text "6"
-				(at 6.858 3.81 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-					(justify left top)
-				)
-			)
-			(text "1"
-				(at 6.858 -1.778 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-					(justify left top)
-				)
-			)
 			(pin passive line
 				(at 0 0 0)
 				(length 2.286)
@@ -7014,7 +6870,7 @@
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.762 0.762)
 						)
 					)
 				)
@@ -7032,7 +6888,7 @@
 				(number "6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.762 0.762)
 						)
 					)
 				)
@@ -7050,7 +6906,7 @@
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.762 0.762)
 						)
 					)
 				)
@@ -7128,33 +6984,6 @@
 					(type none)
 				)
 			)
-			(text "5"
-				(at 0.762 2.032 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-					(justify left top)
-				)
-			)
-			(text "4"
-				(at 6.858 3.81 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-					(justify left top)
-				)
-			)
-			(text "3"
-				(at 6.858 -1.778 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-					(justify left top)
-				)
-			)
 			(pin passive line
 				(at 0 0 0)
 				(length 2.286)
@@ -7168,7 +6997,7 @@
 				(number "5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.762 0.762)
 						)
 					)
 				)
@@ -7186,7 +7015,7 @@
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.762 0.762)
 						)
 					)
 				)
@@ -7204,7 +7033,7 @@
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.762 0.762)
 						)
 					)
 				)
@@ -7213,9 +7042,6 @@
 		(embedded_fonts no)
 	)
 	(symbol "BC848CP"
-		(pin_numbers
-			(hide yes)
-		)
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -7250,7 +7076,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/bc846bpdw1t1-d.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -7259,7 +7085,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "30V, 100mA Dual General Purpose Transistors NPN/PNP Duals (Complementary)"
+		(property "Description" "BC848CPDW1 complementary NPN and PNP transistors, 30 V VCEO magnitude, 100 mA per transistor, SC-88"
 			(at 0 0 0)
 			(effects
 				(font
@@ -7340,33 +7166,6 @@
 					(type outline)
 				)
 			)
-			(text "2"
-				(at 0.762 2.032 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-					(justify left top)
-				)
-			)
-			(text "6"
-				(at 6.858 3.81 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-					(justify left top)
-				)
-			)
-			(text "1"
-				(at 6.858 -1.778 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-					(justify left top)
-				)
-			)
 			(pin passive line
 				(at 0 0 0)
 				(length 2.286)
@@ -7380,7 +7179,7 @@
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.762 0.762)
 						)
 					)
 				)
@@ -7398,7 +7197,7 @@
 				(number "6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.762 0.762)
 						)
 					)
 				)
@@ -7416,7 +7215,7 @@
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.762 0.762)
 						)
 					)
 				)
@@ -7494,33 +7293,6 @@
 					(type none)
 				)
 			)
-			(text "5"
-				(at 0.762 2.032 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-					(justify left top)
-				)
-			)
-			(text "4"
-				(at 6.858 3.81 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-					(justify left top)
-				)
-			)
-			(text "3"
-				(at 6.858 -1.778 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-					(justify left top)
-				)
-			)
 			(pin passive line
 				(at 0 0 0)
 				(length 2.286)
@@ -7534,7 +7306,7 @@
 				(number "5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.762 0.762)
 						)
 					)
 				)
@@ -7552,7 +7324,7 @@
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.762 0.762)
 						)
 					)
 				)
@@ -7570,7 +7342,7 @@
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.762 0.762)
 						)
 					)
 				)
@@ -7579,9 +7351,6 @@
 		(embedded_fonts no)
 	)
 	(symbol "BC857BS"
-		(pin_numbers
-			(hide yes)
-		)
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -7616,7 +7385,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/BC857BS.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -7625,7 +7394,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "45V, 100mA Dual PNP General-Purpose Transistor"
+		(property "Description" "BC857BS dual PNP transistors, 45 V VCEO magnitude, 100 mA per transistor, SOT363"
 			(at 0 0 0)
 			(effects
 				(font
@@ -7706,33 +7475,6 @@
 					(type none)
 				)
 			)
-			(text "2"
-				(at 0.762 2.032 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-					(justify left top)
-				)
-			)
-			(text "1"
-				(at 6.858 3.81 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-					(justify left top)
-				)
-			)
-			(text "6"
-				(at 6.858 -1.778 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-					(justify left top)
-				)
-			)
 			(pin passive line
 				(at 0 0 0)
 				(length 2.286)
@@ -7746,7 +7488,7 @@
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.762 0.762)
 						)
 					)
 				)
@@ -7764,7 +7506,7 @@
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.762 0.762)
 						)
 					)
 				)
@@ -7782,7 +7524,7 @@
 				(number "6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.762 0.762)
 						)
 					)
 				)
@@ -7860,33 +7602,6 @@
 					(type none)
 				)
 			)
-			(text "5"
-				(at 0.762 2.032 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-					(justify left top)
-				)
-			)
-			(text "4"
-				(at 6.858 3.81 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-					(justify left top)
-				)
-			)
-			(text "3"
-				(at 6.858 -1.778 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-					(justify left top)
-				)
-			)
 			(pin passive line
 				(at 0 0 0)
 				(length 2.286)
@@ -7900,7 +7615,7 @@
 				(number "5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.762 0.762)
 						)
 					)
 				)
@@ -7918,7 +7633,7 @@
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.762 0.762)
 						)
 					)
 				)
@@ -7936,7 +7651,7 @@
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.762 0.762)
 						)
 					)
 				)
@@ -7945,9 +7660,6 @@
 		(embedded_fonts no)
 	)
 	(symbol "BC857BV"
-		(pin_numbers
-			(hide yes)
-		)
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -7982,7 +7694,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.diodes.com/datasheet/download/BC857BV.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -7991,7 +7703,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "45V, 100mA Dual PNP General-Purpose Transistor"
+		(property "Description" "BC857BV dual PNP transistors, 45 V VCEO magnitude, 100 mA per transistor, SOT666 or SOT563"
 			(at 0 0 0)
 			(effects
 				(font
@@ -8072,33 +7784,6 @@
 					(type none)
 				)
 			)
-			(text "2"
-				(at 0.762 2.032 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-					(justify left top)
-				)
-			)
-			(text "1"
-				(at 6.858 3.81 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-					(justify left top)
-				)
-			)
-			(text "6"
-				(at 6.858 -1.778 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-					(justify left top)
-				)
-			)
 			(pin passive line
 				(at 0 0 0)
 				(length 2.286)
@@ -8112,7 +7797,7 @@
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.762 0.762)
 						)
 					)
 				)
@@ -8130,7 +7815,7 @@
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.762 0.762)
 						)
 					)
 				)
@@ -8148,7 +7833,7 @@
 				(number "6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.762 0.762)
 						)
 					)
 				)
@@ -8226,33 +7911,6 @@
 					(type none)
 				)
 			)
-			(text "5"
-				(at 0.762 2.032 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-					(justify left top)
-				)
-			)
-			(text "4"
-				(at 6.858 3.81 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-					(justify left top)
-				)
-			)
-			(text "3"
-				(at 6.858 -1.778 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-					(justify left top)
-				)
-			)
 			(pin passive line
 				(at 0 0 0)
 				(length 2.286)
@@ -8266,7 +7924,7 @@
 				(number "5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.762 0.762)
 						)
 					)
 				)
@@ -8284,7 +7942,7 @@
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.762 0.762)
 						)
 					)
 				)
@@ -8302,7 +7960,7 @@
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.762 0.762)
 						)
 					)
 				)
@@ -8311,9 +7969,6 @@
 		(embedded_fonts no)
 	)
 	(symbol "BC857RA"
-		(pin_numbers
-			(hide yes)
-		)
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -8348,7 +8003,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/BC857RA.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -8357,7 +8012,16 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "-45V -100mA Dual PNP General-Purpose Transistor"
+		(property "Description" "BC857RA dual PNP transistors, 45 V VCEO magnitude, 100 mA per transistor, DFN1412-6 (SOT1268), collector pairs 6/7 and 3/8"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "TIARA_Bonds" "6,7;3,8"
 			(at 0 0 0)
 			(effects
 				(font
@@ -8450,42 +8114,6 @@
 					(type none)
 				)
 			)
-			(text "2"
-				(at 0.762 2.032 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-					(justify left top)
-				)
-			)
-			(text "6"
-				(at 6.604 -4.064 0)
-				(effects
-					(font
-						(size 0.9144 0.9144)
-					)
-					(justify left top)
-				)
-			)
-			(text "1"
-				(at 6.858 3.81 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-					(justify left top)
-				)
-			)
-			(text "7"
-				(at 7.874 -4.064 0)
-				(effects
-					(font
-						(size 0.9144 0.9144)
-					)
-					(justify left top)
-				)
-			)
 			(pin passive line
 				(at 0 0 0)
 				(length 2.286)
@@ -8499,7 +8127,7 @@
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.762 0.762)
 						)
 					)
 				)
@@ -8517,7 +8145,7 @@
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.762 0.762)
 						)
 					)
 				)
@@ -8535,7 +8163,7 @@
 				(number "6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.762 0.762)
 						)
 					)
 				)
@@ -8553,7 +8181,7 @@
 				(number "7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.762 0.762)
 						)
 					)
 				)
@@ -8643,42 +8271,6 @@
 					(type none)
 				)
 			)
-			(text "5"
-				(at 0.762 2.032 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-					(justify left top)
-				)
-			)
-			(text "3"
-				(at 6.604 -4.064 0)
-				(effects
-					(font
-						(size 0.9144 0.9144)
-					)
-					(justify left top)
-				)
-			)
-			(text "4"
-				(at 6.858 3.81 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-					(justify left top)
-				)
-			)
-			(text "8"
-				(at 7.874 -4.064 0)
-				(effects
-					(font
-						(size 0.9144 0.9144)
-					)
-					(justify left top)
-				)
-			)
 			(pin passive line
 				(at 0 0 0)
 				(length 2.286)
@@ -8692,7 +8284,7 @@
 				(number "5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.762 0.762)
 						)
 					)
 				)
@@ -8710,7 +8302,7 @@
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.762 0.762)
 						)
 					)
 				)
@@ -8728,7 +8320,7 @@
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.762 0.762)
 						)
 					)
 				)
@@ -8746,7 +8338,7 @@
 				(number "8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.762 0.762)
 						)
 					)
 				)
@@ -9957,7 +9549,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/BCV61.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -9966,7 +9558,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Double NPN Transistor"
+		(property "Description" "BCV61 matched NPN current mirror, pad 1 joins both bases to TR2 collector, pad 2 is TR1 collector"
 			(at 0 0 0)
 			(effects
 				(font
@@ -10229,7 +9821,7 @@
 			(pin passive line
 				(at 0 0 0)
 				(length 2.286)
-				(name "E"
+				(name "E2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -10247,7 +9839,7 @@
 			(pin passive line
 				(at 0 -7.62 0)
 				(length 2.286)
-				(name "E"
+				(name "E1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -10265,7 +9857,7 @@
 			(pin passive line
 				(at 10.16 0 180)
 				(length 1.27)
-				(name "C"
+				(name "C2/B1/B2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -10283,7 +9875,7 @@
 			(pin passive line
 				(at 10.16 -7.62 180)
 				(length 1.27)
-				(name "C"
+				(name "C1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -10334,7 +9926,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/BCV62.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -10343,7 +9935,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Double PNP Transistor"
+		(property "Description" "BCV62 matched PNP current mirror, pad 1 joins both bases to TR2 collector, pad 2 is TR1 collector"
 			(at 0 0 0)
 			(effects
 				(font
@@ -10606,7 +10198,7 @@
 			(pin passive line
 				(at 0 0 0)
 				(length 2.286)
-				(name "E"
+				(name "E2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -10624,7 +10216,7 @@
 			(pin passive line
 				(at 0 -7.62 0)
 				(length 2.286)
-				(name "E"
+				(name "E1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -10642,7 +10234,7 @@
 			(pin passive line
 				(at 10.16 0 180)
 				(length 1.27)
-				(name "C"
+				(name "C2/B1/B2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -10660,7 +10252,7 @@
 			(pin passive line
 				(at 10.16 -7.62 180)
 				(length 1.27)
-				(name "C"
+				(name "C1"
 					(effects
 						(font
 							(size 1.27 1.27)

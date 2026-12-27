@@ -65,7 +65,7 @@ const CASES: &[(&str, &[Case])] = &[
     ),
     (
         "cern/SchLib/Fuses",
-        &[case("Fuse Holder 2x3", 1, "!Pads 1 and 2 overlap")],
+        &[case("Fuse Holder 2x3", 1, "1,2,3 4,5,6")],
     ),
     (
         "cern/SchLib/Inductors & Transformers",

@@ -48992,7 +48992,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://datasheet.octopart.com/SEMIX302KT16S-Semikron-datasheet-11750210.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -49001,7 +49001,16 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "1600V 300A Rectifier Thyristor Module"
+		(property "Description" "SEMiX302KT16s dual series thyristor module with auxiliary contacts"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "TIARA_Bonds" "1,9;2,5;3,4,7"
 			(at 0 0 0)
 			(effects
 				(font
@@ -49187,17 +49196,6 @@
 				)
 				(fill
 					(type none)
-				)
-			)
-			(circle
-				(center 5.08 -12.7)
-				(radius 0.191)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type outline)
 				)
 			)
 			(circle
@@ -49480,7 +49478,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://media.digikey.com/pdf/Data%20Sheets/Avago%20PDFs/SFH250%2CSFH250V.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -49489,7 +49487,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Fiber Optic Photodiode"
+		(property "Description" "SFH250 plastic optical fiber photodiode receiver"
 			(at 0 0 0)
 			(effects
 				(font
@@ -49587,7 +49585,7 @@
 			)
 			(polyline
 				(pts
-					(xy 7.62 -4.064) (xy 6.858 -4.318) (xy 7.366 -4.826) (xy 7.62 -4.064)
+					(xy 6.35 -5.334) (xy 7.112 -5.08) (xy 6.604 -4.572) (xy 6.35 -5.334)
 				)
 				(stroke
 					(width -0.0001)
@@ -49611,7 +49609,7 @@
 			)
 			(polyline
 				(pts
-					(xy 8.89 -4.318) (xy 8.128 -4.572) (xy 8.636 -5.08) (xy 8.89 -4.318)
+					(xy 7.62 -5.588) (xy 8.382 -5.334) (xy 7.874 -4.826) (xy 7.62 -5.588)
 				)
 				(stroke
 					(width -0.0001)
@@ -49693,7 +49691,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.infinite-electronic.kr/datasheet/b5-SP000063814.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -49702,7 +49700,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Fiber Optic Photodiode"
+		(property "Description" "SFH756 650 nm LED transmitter for plastic optical fiber"
 			(at 0 0 0)
 			(effects
 				(font
@@ -49906,7 +49904,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.pilianidis.gr/images/sync_products/01-SK120KQ12/SK120KQ12.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -49915,7 +49913,16 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Antiparallel Thyristor Module"
+		(property "Description" "SK 120 KQ antiparallel thyristor module with paired main terminals"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "TIARA_Bonds" "10,11;14,15"
 			(at 0 0 0)
 			(effects
 				(font
@@ -50185,7 +50192,7 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at -5.08 -5.08 0)
 				(length 5.08)
 				(name "C1A2"
@@ -50203,7 +50210,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at -5.08 -7.62 0)
 				(length 5.08)
 				(name "A2C1"
@@ -50257,7 +50264,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 -5.08 180)
 				(length 5.08)
 				(name "A1C2"
@@ -50275,7 +50282,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 -7.62 180)
 				(length 5.08)
 				(name "C2A1"
@@ -50338,7 +50345,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Antiparallel Thyristor Module"
+		(property "Description" "SK 70 KQ antiparallel thyristor module with separate gate terminals"
 			(at 0 0 0)
 			(effects
 				(font
@@ -50562,7 +50569,7 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at -5.08 -5.08 0)
 				(length 5.08)
 				(name "C1A2"
@@ -50616,7 +50623,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 -5.08 180)
 				(length 5.08)
 				(name "A1C2"
@@ -50682,7 +50689,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Diode"
+		(property "Description" "SKNa 20 stud-mounted rectifier with one PCB lead"
 			(at 0 0 0)
 			(effects
 				(font
@@ -52105,7 +52112,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://media.zouser.com/zouser/datasheetfiles/sp3012-03utg.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -52114,7 +52121,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "TVS Diode Array (SPA® Diodes), Low Capacitance ESD (±12kV) Protection"
+		(property "Description" "SP3012-03UTG three-channel ESD array with return on pin 2"
 			(at 0 0 0)
 			(effects
 				(font
@@ -52626,7 +52633,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin bidirectional line
 				(at 15.24 -7.62 180)
 				(length 5.08)
 				(name "I/O"
@@ -52664,7 +52671,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 5.08 -16.51 0)
+			(at 5.08 -36.83 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -52680,7 +52687,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.littelfuse.com/assetdocs/tvs-diode-array-spa-sp3012-datasheet?assetguid=9fbe09c9-efee-4022-a889-ca0005cd9b07"
 			(at 0 0 0)
 			(effects
 				(font
@@ -52689,7 +52696,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "TVS Diode Array (SPA® Diodes), Low Capacitance ESD (±12kV) Protection"
+		(property "Description" "SP3012-06UTG six-channel ESD array with ground on 10 and external through routing on 1 to 7"
 			(at 0 0 0)
 			(effects
 				(font
@@ -53430,7 +53437,7 @@
 			)
 			(rectangle
 				(start 10.16 0)
-				(end 0 -15.24)
+				(end 0 -35.56)
 				(stroke
 					(width 0.0254)
 					(type solid)
@@ -53462,6 +53469,200 @@
 				)
 				(fill
 					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.0000 -15.2400) (xy 10.1600 -15.2400)
+				)
+				(stroke
+					(width 0.15)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "PCB to 14"
+				(at 5.08 -17.78 0)
+				(effects
+					(font
+						(size 0.93 0.93)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -17.78 0)
+				(length 5.08)
+				(name "PCB1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "PCB to 13"
+				(at 5.08 -20.32 0)
+				(effects
+					(font
+						(size 0.93 0.93)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -20.32 0)
+				(length 5.08)
+				(name "PCB2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "PCB to 12"
+				(at 5.08 -22.86 0)
+				(effects
+					(font
+						(size 0.93 0.93)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -22.86 0)
+				(length 5.08)
+				(name "PCB3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "PCB to 11"
+				(at 5.08 -25.4 0)
+				(effects
+					(font
+						(size 0.93 0.93)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -25.4 0)
+				(length 5.08)
+				(name "PCB4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "PCB to 10"
+				(at 5.08 -27.94 0)
+				(effects
+					(font
+						(size 0.93 0.93)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -27.94 0)
+				(length 5.08)
+				(name "PCB5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "PCB to 9"
+				(at 5.08 -30.48 0)
+				(effects
+					(font
+						(size 0.93 0.93)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -30.48 0)
+				(length 5.08)
+				(name "PCB6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "PCB to 8"
+				(at 5.08 -33.02 0)
+				(effects
+					(font
+						(size 0.93 0.93)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -33.02 0)
+				(length 5.08)
+				(name "PCB7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
 				)
 			)
 			(pin bidirectional line
@@ -53626,7 +53827,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.littelfuse.com/assetdocs/littelfuse_tvs_diode_array_sp3051_datasheet.pdf?assetguid=e33eeb36-fdd8-46c5-8426-06d0bd7643d8"
 			(at 0 0 0)
 			(effects
 				(font
@@ -53635,7 +53836,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Ultralow capacitance ESD protection"
+		(property "Description" "SP3051-04H four-channel ESD protection array with rail on pin 5"
 			(at 0 0 0)
 			(effects
 				(font
@@ -54653,9 +54854,6 @@
 		(embedded_fonts no)
 	)
 	(symbol "SPT02-236DDB"
-		(pin_numbers
-			(hide yes)
-		)
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -54688,7 +54886,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/spt02-236ddb.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -54697,7 +54895,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Automation Sensor Transient and Overvoltage Protection"
+		(property "Description" "ST SPT02-236DDB sensor surge protector with common cathode on center pad 2"
 			(at 0 0 0)
 			(effects
 				(font
@@ -54707,161 +54905,6 @@
 			)
 		)
 		(symbol "SPT02-236DDB_1_0"
-			(polyline
-				(pts
-					(xy 0 -2.54) (xy 4.318 -2.54)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0 -7.62) (xy 4.318 -7.62)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.778 -3.556) (xy 2.794 -2.54) (xy 1.778 -1.524) (xy 1.778 -3.556)
-				)
-				(stroke
-					(width -0.0001)
-					(type solid)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.778 -8.636) (xy 2.794 -7.62) (xy 1.778 -6.604) (xy 1.778 -8.636)
-				)
-				(stroke
-					(width -0.0001)
-					(type solid)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(polyline
-				(pts
-					(xy 2.54 -1.27) (xy 2.794 -1.524)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 2.54 -6.35) (xy 2.794 -6.604)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 2.794 -1.524) (xy 2.794 -3.556)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 2.794 -3.556) (xy 3.048 -3.81)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 2.794 -6.604) (xy 2.794 -8.636)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 2.794 -8.636) (xy 3.048 -8.89)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 4.318 -2.54) (xy 4.318 -7.62)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 4.318 -5.08) (xy 5.08 -5.08)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 4.318 -5.08)
-				(radius 0.254)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type outline)
-				)
-			)
 			(rectangle
 				(start 5.08 0)
 				(end 0 -10.16)
@@ -54874,37 +54917,117 @@
 					(type background)
 				)
 			)
-			(text "1"
-				(at -1.778 -2.54 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify left bottom)
+			(polyline
+				(pts
+					(xy 0.0000 -2.5400) (xy 4.3200 -2.5400) (xy 4.3200 -3.9300) (xy 0.8500 -3.9300) (xy 0.8500 -7.6200) (xy 0.0000 -7.6200)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(text "2"
-				(at -0.762 -7.62 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify right bottom)
+			(polyline
+				(pts
+					(xy 1.4500 -1.7000) (xy 2.9300 -2.5400) (xy 1.4500 -3.3800) (xy 1.4500 -1.7000)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(text "3"
-				(at 5.842 -5.08 0)
+			(polyline
+				(pts
+					(xy 2.6100 -1.4700) (xy 2.9300 -1.7000) (xy 2.9300 -3.3800) (xy 3.2500 -3.6100)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.0800 -5.0800) (xy 0.8500 -5.0800)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 0.85 -5.08)
+				(radius 0.254)
+				(stroke
+					(width 0.1016)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.7500 -4.2400) (xy 2.2700 -5.0800) (xy 3.7500 -5.9200) (xy 3.7500 -4.2400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.2700 -4.2400) (xy 2.2700 -5.9200)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "A1"
+				(at 1.0 -0.87 0)
 				(effects
 					(font
-						(size 1.524 1.524)
+						(size 0.84 0.84)
 					)
-					(justify left bottom)
+				)
+			)
+			(text "K"
+				(at 1.2 -8.58 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "A2"
+				(at 4.0 -6.8 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
 				)
 			)
 			(pin passive line
 				(at -2.54 -2.54 0)
 				(length 2.54)
-				(name "A"
+				(name "A1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -54922,7 +55045,7 @@
 			(pin passive line
 				(at -2.54 -7.62 0)
 				(length 2.54)
-				(name "C3"
+				(name "K"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -54940,7 +55063,7 @@
 			(pin passive line
 				(at 7.62 -5.08 180)
 				(length 2.54)
-				(name "C2"
+				(name "A2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -55704,7 +55827,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "CWDM MQW-DFB Laser Diode (Transmitter Optical Sub-Assembly) for 10Gb/s Applications"
+		(property "Description" "STH1W44-LP laser transmitter with monitor photodiode"
 			(at 0 0 0)
 			(effects
 				(font
@@ -56204,7 +56327,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 20.32 -20.32 180)
 				(length 5.08)
 				(name "NC"
@@ -56258,7 +56381,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tpd1e05u06.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -56267,7 +56390,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "1 Channel ESD Protection Device for Super-Speed (up to 6 Gbps) Interface"
+		(property "Description" "TI TPD1E05U06DPY single-channel ESD protector with ground on 2"
 			(at 0 0 0)
 			(effects
 				(font
@@ -56457,7 +56580,7 @@
 					(type none)
 				)
 			)
-			(pin power_in line
+			(pin bidirectional line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "IO"
@@ -56475,7 +56598,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at 15.24 -2.54 180)
 				(length 5.08)
 				(name "GND"
@@ -56516,7 +56639,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 6.096 -2.794 0)
+			(at 6.096 -4.064 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -56533,7 +56656,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://docs.rs-online.com/8e02/0900766b813a45f9.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -56542,7 +56665,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Thyristors"
+		(property "Description" "SCR with cathode 1, anode 2 and gate 3"
 			(at 0 0 0)
 			(effects
 				(font
@@ -56677,7 +56800,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 6.096 -2.794 0)
+			(at 6.096 -4.064 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -56694,7 +56817,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://docs.rs-online.com/8e02/0900766b813a45f9.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -56703,7 +56826,16 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Thyristors"
+		(property "Description" "SCR with cathode 1, anode 2, gate 3 and anode tab 4"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "TIARA_Bonds" "2,4"
 			(at 0 0 0)
 			(effects
 				(font
@@ -56868,7 +57000,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 6.096 -2.794 0)
+			(at 6.096 -4.064 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -56894,7 +57026,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Thyristors"
+		(property "Description" "SCR with cathode 1, gate 2 and anode 3"
 			(at 0 0 0)
 			(effects
 				(font
@@ -57054,7 +57186,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Thyristor Surge Suppressors"
+		(property "Description" "Two-terminal thyristor surge suppressor"
 			(at 0 0 0)
 			(effects
 				(font
@@ -57195,7 +57327,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 2.032 -2.794 0)
+			(at 2.032 -4.064 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -57212,7 +57344,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.littelfuse.com/assetdocs/littelfuse-power-semiconductors-cla60mt1200ntz-datasheet?assetguid=b008848c-a477-467e-acab-25965dd889d4"
 			(at 0 0 0)
 			(effects
 				(font
@@ -57221,7 +57353,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Triac 2 Anode/Cathode 2 Gate 3 Anode/Cathode"
+		(property "Description" "Triac with CERN lands 1 for T1, 2 for gate and 3 for the T2 tab"
 			(at 0 0 0)
 			(effects
 				(font
@@ -57318,7 +57450,7 @@
 			(pin passive line
 				(at 0 0 0)
 				(length 2.54)
-				(name "AC"
+				(name "T1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -57354,7 +57486,7 @@
 			(pin passive line
 				(at 7.62 0 180)
 				(length 2.54)
-				(name "AC"
+				(name "T2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -57417,7 +57549,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Thyristor Surge Protection Device (Trisil)"
+		(property "Description" "Bidirectional Trisil surge protector"
 			(at 0 0 0)
 			(effects
 				(font
@@ -57538,7 +57670,7 @@
 			(pin passive line
 				(at 0 0 0)
 				(length 2.54)
-				(name "A"
+				(name "IO2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -57556,7 +57688,7 @@
 			(pin passive line
 				(at 7.62 0 180)
 				(length 2.54)
-				(name "C"
+				(name "IO1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -57607,7 +57739,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://datasheet4u.com/pdf/574145/UCLAMP3301H.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -57616,7 +57748,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Low Voltage μClampTM for ESD and CDE Protection"
+		(property "Description" "Semtech uClamp3301H single-line ESD protector with cathode on pin 1"
 			(at 0 0 0)
 			(effects
 				(font
@@ -57806,7 +57938,7 @@
 					(type none)
 				)
 			)
-			(pin power_in line
+			(pin bidirectional line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "IO"
@@ -57824,7 +57956,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at 15.24 -2.54 180)
 				(length 5.08)
 				(name "GND"

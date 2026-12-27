@@ -1510,6 +1510,14 @@ All 50 `MCU_Microchip_AVR_Dx` entries offer Standard and IEC 60617 views. PF6 is
 - The [DA family](https://ww1.microchip.com/downloads/en/DeviceDoc/AVR32DA28-32-48-Data-Sheet-40002228B.pdf#page=2) offers touch sensing. The [DB family](https://ww1.microchip.com/downloads/en/DeviceDoc/AVR32DB28-32-48-DataSheet-DS40002301A.pdf#page=2) has two or three op amps and a separate VDDIO2 supply for PORTC.
 - Pin choices were checked using the [Microchip AVR-Dx device pack](https://packs.download.microchip.com/) version 2.8.343 and the family datasheets. The pack lists TCB4 on PC6 for the AVR32DA48. Its TCBROUTEA register only supports TCB0 through TCB3. The TCB4 output is available on 64-pin devices.
 
+### Intel MCS-51
+
+The five HMOS DIP-40 parts in `MCU_Intel` have Standard and IEC 60617 views. For an [external oscillator](https://datasheets.chipdb.org/Intel/MCS51/DATASHTS/27231802.PDF#page=5), select CLKIN on XTAL2 and connect XTAL1 to ground. For a crystal, keep the default XTAL1 input and XTAL2 output. The ROMless P8031AH requires external code memory and EA tied low.
+
+On Port 0, select AD0 through AD7 for the multiplexed bus. Choose the OD functions for open-drain outputs with external pull-ups. In [serial mode 0](https://bitsavers.org/components/intel/_dataBooks/1988_Intel_Embedded_Controller_Handbook_Volume_I_8-Bit.pdf#page=166), RXD carries data in both directions and TXD drives the clock. Only P8052AH and P8752BH offer T2 and T2EX.
+
+On P8751BH and P8752BH, choose ALE during normal operation or the [programming pulse input](https://datasheets.chipdb.org/Intel/MCS51/DATASHTS/27231802.PDF#page=17) on pin 30 during programming. The VPP supply option on pin 31 belongs to these two EPROM devices.
+
 ### Microchip 8051
 
 All 15 entries in `MCU_Microchip_8051` offer Standard and IEC 60617 views. On the [AT89C2051](https://ww1.microchip.com/downloads/en/DeviceDoc/doc0368.pdf#page=3) and [AT89C4051](https://ww1.microchip.com/downloads/en/DeviceDoc/doc1001.pdf#page=3), P1.0 and P1.1 double as comparator inputs. These pins require external pull-ups when used as digital I/O. The [AT89S2051 and S4051](https://ww1.microchip.com/downloads/en/DeviceDoc/doc3390.pdf#page=3) also support serial programming and a PWM output on P3.5.

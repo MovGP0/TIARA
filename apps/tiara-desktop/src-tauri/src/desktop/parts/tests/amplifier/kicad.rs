@@ -20,6 +20,7 @@ mod espressif_mcu;
 mod ethernet;
 mod hc11;
 mod hc12;
+mod intel;
 mod jumper;
 mod lora;
 mod lpc11;

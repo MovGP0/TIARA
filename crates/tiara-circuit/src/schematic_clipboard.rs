@@ -414,7 +414,7 @@ impl Sheet {
             self.document.macro_bodies.insert(id, body.clone());
         }
         if assign_new_label && (class.is_none() || !part.label.is_empty()) {
-            part.label = self.next_label(paste_designator(&part));
+            part.label = self.next_label(part.reference_prefix());
         }
         if source.native_paste_record(part.id).is_none() {
             // TSM timing data survives a draft-to-draft move. Only an actual
@@ -458,13 +458,6 @@ impl Sheet {
     }
 }
 
-fn paste_designator(part: &Part) -> &str {
-    if part.kind == "Macro" && part.registry.is_none() {
-        return "U";
-    }
-    part.reference_prefix()
-}
-
 fn resolve_label_collisions(existing: &[Part], incoming: &mut [Part]) -> Result<(), String> {
     let mut used: BTreeSet<_> = existing.iter().map(|part| part.label.clone()).collect();
     let mut first_available = BTreeMap::new();
@@ -472,7 +465,7 @@ fn resolve_label_collisions(existing: &[Part], incoming: &mut [Part]) -> Result<
         if part.label.is_empty() || used.insert(part.label.clone()) {
             continue;
         }
-        let designator = paste_designator(part);
+        let designator = part.reference_prefix();
         let start = first_available.entry(designator.to_owned()).or_insert(1);
         let (number, label) = (*start..i32::MAX)
             .map(|number| (number, format!("{designator}{number}")))

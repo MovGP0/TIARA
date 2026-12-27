@@ -349,10 +349,70 @@ fn virtual_meter_references_use_the_instrument_prefix_after_paste_and_renumber()
     let copied = sheet.document().virtual_connections().0;
     assert!(copied[1].label.starts_with("DMM"));
     assert_ne!(copied[1].label, copied[0].label);
-    sheet.renumber();
+    sheet.renumber()?;
     let labels = sheet.document().virtual_connections().0;
     assert_eq!(labels[0].label, "DMM1:+");
     assert_eq!(labels[1].label, "DMM2:+");
     assert!(sheet.document().virtual_connection_errors().is_empty());
+    Ok(())
+}
+
+#[test]
+fn renumber_rebinds_number_and_name_in_each_instance_even_when_labels_swap() -> Result<(), String> {
+    let mut body = Sheet::default();
+    let first = device(&mut body, 20);
+    let second = device(&mut body, 30);
+    assert!(body.rename(first, "Q2"));
+    assert!(body.rename(second, "Q1"));
+    let number = wire(&mut body, 6)?;
+    let named = wire(&mut body, 8)?;
+    body.add_virtual_label(number, "Q2.4", Point::default())?;
+    body.add_virtual_label(named, "Q1:4", Point::default())?;
+    body.add_virtual_label(pin(first, 2), "@Q1.4", Point::default())?;
+    body.add_virtual_label(pin(second, 2), "@Q1.4", Point::default())?;
+    let original = body.project_document();
+    let mut sheet = Sheet::default();
+    for x in [0, 20] {
+        let id = sheet.place("U", Point::new(x, 0));
+        assert!(sheet.set_macro_body(id, original.clone()));
+    }
+    sheet.mark_saved();
+    sheet.renumber()?;
+    for (instance, expected) in sheet
+        .document()
+        .parts()
+        .iter()
+        .zip([["Q1.4", "Q2:4"], ["Q3.4", "Q4:4"]])
+    {
+        let scope = sheet
+            .document()
+            .macro_body(instance.id)
+            .ok_or("missing child")?;
+        assert_eq!(netlist::nets(scope), netlist::nets(&original));
+        let labels = scope.virtual_connections().0;
+        assert_eq!(labels[0].label, expected[0]);
+        assert_eq!(labels[1].label, expected[1]);
+        assert_eq!(labels[2].label, "@Q1.4");
+        assert_eq!(labels[3].label, "@Q1.4");
+        assert!(scope.virtual_connection_errors().is_empty());
+    }
+    sheet.renumber()?;
+    sheet.undo();
+    assert!(!sheet.is_modified(), "a second renumber must be a no-op");
+    Ok(())
+}
+
+#[test]
+fn renumber_never_attaches_a_dangling_address_to_a_new_owner() -> Result<(), String> {
+    let mut sheet = Sheet::default();
+    let device = device(&mut sheet, 20);
+    assert!(sheet.rename(device, "Q9"));
+    let lead = wire(&mut sheet, 6)?;
+    sheet.add_virtual_label(lead, "Q1.4", Point::default())?;
+    sheet.mark_saved();
+    let why = sheet.renumber().err().ok_or("dangling link accepted")?;
+    assert!(why.contains("Q1.4"));
+    assert!(!sheet.is_modified());
+    assert_eq!(sheet.part_called("Q9"), Some(device));
     Ok(())
 }

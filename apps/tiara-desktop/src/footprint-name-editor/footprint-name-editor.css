@@ -1,6 +1,7 @@
 .workbench-dialog.footprint-names { width: min(475px, calc(100vw - 32px)); margin-right: 16px; font-size: 13px; }
 .footprint-names .dialog-fields { min-width: 0; }
 .footprint-names p { margin: 0 0 12px; line-height: 1.5; color: var(--muted); }
+.footprint-names .renumber-scope { margin: 12px 0 0; font-size: 12px; }
 .footprint-list { overflow: auto; max-height: min(52vh, calc(100vh - 260px)); border: 1px solid var(--line); border-radius: 6px; }
 .footprint-list table { width: 100%; border-spacing: 0; table-layout: fixed; text-align: left; }
 .footprint-list th, .footprint-list td { padding: 7px; overflow-wrap: anywhere; }

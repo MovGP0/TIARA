@@ -92,3 +92,30 @@ fn catalogue_kind_names_cannot_impersonate_built_in_components_or_drop_identity_
         assert!(crate::schematic_file::validate_write(&sheet).is_err());
     }
 }
+
+#[test]
+fn renumber_uses_the_library_designator_instead_of_the_model_name() -> Result<(), String> {
+    let mut device = identity("Example", "74HC125", "Gate");
+    device.symbol = Symbol::Library {
+        unit: 1,
+        drawing: None,
+        subcircuit: None,
+        fields: vec![("Reference".into(), "U".into())],
+        numbers: vec!["1".into(), "2".into()],
+        pin_names: vec!["A".into(), "Y".into()],
+        exclude_from_sim: false,
+        include_in_bom: true,
+        on_board: true,
+    };
+    let mut sheet = Sheet::default();
+    sheet.place("U", Point::default());
+    let id = sheet.place_catalogue(device.clone(), Point::new(1, 1), vec![]);
+    assert!(sheet.rename(id, "Gate99"));
+    sheet.renumber()?;
+    assert_eq!(sheet.part_called("U2"), Some(id));
+    assert_eq!(
+        sheet.document().parts()[1].catalogue.as_ref(),
+        Some(&device)
+    );
+    Ok(())
+}

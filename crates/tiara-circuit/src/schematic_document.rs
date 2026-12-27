@@ -30,6 +30,8 @@ mod catalogue_tests;
 mod digital_bindings;
 #[path = "schematic_packages.rs"]
 mod packages;
+#[path = "schematic_renumber.rs"]
+mod renumber;
 pub use digital_bindings::{DigitalBinding, DigitalModel};
 pub use packages::{FootprintChange, FootprintRow};
 
@@ -277,6 +279,14 @@ enum NativeOrigin {
 
 impl Part {
     fn reference_prefix(&self) -> &str {
+        if let Some(crate::device_catalogue::Symbol::Library { fields, .. }) =
+            self.catalogue.as_ref().map(|identity| &identity.symbol)
+        {
+            return renumber::library_prefix(fields);
+        }
+        if self.kind == "Macro" && self.registry.is_none() {
+            return "U";
+        }
         if self.native_speaker_channel().is_some() {
             return "SP";
         }
@@ -2224,11 +2234,7 @@ impl Sheet {
                     .find(|(k, _)| k == key)
                     .map(|(_, v)| v.as_str())
             };
-            let prefix = field("Reference")
-                .filter(|s| {
-                    !s.is_empty() && s.len() <= 16 && s.chars().all(|c| c.is_ascii_alphabetic())
-                })
-                .unwrap_or("U");
+            let prefix = renumber::library_prefix(fields);
             let value = field("Value")
                 .filter(|s| !s.is_empty() && !s.contains("${"))
                 .unwrap_or(&identity.name);
@@ -2511,29 +2517,6 @@ impl Sheet {
         for part in &mut self.document.parts {
             part.locked = false;
         }
-    }
-
-    /// Numbers the parts again, each kind from one, in the order they are
-    /// drawn.
-    ///
-    /// Placing numbers each kind as it goes and keeps counting, so deleting
-    /// `R1` leaves the next resistor as `R3`. This is the command that tidies
-    /// that up, and it is the only thing that renumbers: placing never reuses
-    /// a number by itself.
-    pub fn renumber(&mut self) {
-        if self.document.parts.is_empty() {
-            return;
-        }
-        self.remember();
-
-        let mut counted: BTreeMap<String, usize> = BTreeMap::new();
-        for part in &mut self.document.parts {
-            let prefix = part.reference_prefix();
-            let seen = counted.entry(prefix.to_owned()).or_insert(0);
-            *seen += 1;
-            part.label = format!("{prefix}{seen}");
-        }
-        self.refresh_virtual_paths();
     }
 
     /// Puts a piece of writing down, and selects it as the original does.

@@ -739,6 +739,7 @@ impl Editor {
                 | Edit::SelectAll {}
                 | Edit::Copy {}
         );
+        let renumber = matches!(&edit, Edit::Renumber {});
         let mut candidate = self.sheet.clone();
         Self::apply_edit(
             &mut candidate,
@@ -747,7 +748,18 @@ impl Editor {
             edit,
             automatic,
         )?;
-        self.accept_sheet(candidate, selection_only)
+        let renamed = renumber && !candidate.document().same_contents(self.sheet.document());
+        let snapshot = self.accept_sheet(candidate, selection_only)?;
+        if renamed {
+            // Repeat settings can address sources by their old designators.
+            self.last_request = None;
+            self.analysis_repeat_scope = None;
+            self.digital_repeat = false;
+            self.series.repeat = None;
+            self.spectrum.repeat = false;
+            self.symbolic.repeat = None;
+        }
+        Ok(snapshot)
     }
 
     fn accept_sheet(&mut self, candidate: Sheet, selection_only: bool) -> Result<Snapshot, String> {
@@ -1080,7 +1092,7 @@ impl Editor {
             }
             Edit::Lock { locked } => sheet.set_selection_locked(locked),
             Edit::ClearLocks {} => sheet.clear_locks(),
-            Edit::Renumber {} => sheet.renumber(),
+            Edit::Renumber {} => sheet.renumber()?,
             Edit::Arrange { command } => {
                 let how = match command.as_str() {
                     "mnBringToFront" => Arrange::ToFront,
@@ -1647,6 +1659,8 @@ mod net_names_tests;
 mod output_path_tests;
 #[cfg(test)]
 mod project_curves;
+#[cfg(test)]
+mod renumber_tests;
 #[cfg(test)]
 mod speaker_tests;
 #[cfg(test)]

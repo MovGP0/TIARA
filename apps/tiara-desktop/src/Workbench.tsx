@@ -1569,6 +1569,14 @@ export function Workbench()
   const testcard = useTestcard(document.interactiveOwner, available && !measurementOwner,
     action => rulesOperation(() => bridge.measurementHardware(action)), setError);
   const editable = available && document.access === "edit";
+  const renumberBlock = document.macroDepth ? "Return to the main sheet to renumber the circuit."
+    : document.access !== "edit" ? "Open an editable circuit to renumber components."
+      : !document.parts.length ? "There are no components to renumber."
+        : document.parts.some(part => part.locked) ? "Unlock all components before renumbering the circuit." : undefined;
+  const renumber = {
+    disabled: !editable || !!renumberBlock,
+    reason: renumberBlock ?? "Renumber updates the main sheet and every macro instance. One Undo restores all references.",
+  };
   const tsmEditable = editable && document.format === "tsm";
   const nativePartIds = new Set(document.symbols.filter((symbol) => symbol.class != null).map((symbol) => symbol.id));
   const analyzable = tsmEditable && !document.parts.some((part) => !part.hidden &&
@@ -2215,7 +2223,7 @@ export function Workbench()
     mnClearLock: { disabled: !editable || !document.parts.some((part) => part.locked), run: () => edit({ type: "clearLocks" }) },
     mnCompReport: { disabled: !editable || !componentOwner || !document.footprints?.length,
       run: () => setFootprintOwner(componentOwner) },
-    mnRenumberComps: { disabled: !editable || !document.parts.length, run: () => edit({ type: "renumber" }) },
+    mnRenumberComps: { ...renumber, run: () => edit({ type: "renumber" }) },
     ...Object.fromEntries((["mnBringToFront", "mnSendToBack", "mnBringForward", "mnSendBackward"] as const).map((command) => [command,
       { disabled: !editable || !selectedParts.length, run: () => edit({ type: "arrange", command }) }])),
     ...Object.fromEntries(drawingTools.map((item) =>
@@ -2726,7 +2734,7 @@ export function Workbench()
     {propertiesDialog && <ComponentPropertiesDialog key={propertiesDialog.session} properties={propertiesDialog} busy={busy} helpAvailable={analysis.helpAvailable} onSubmit={acceptProperties} onCancel={cancelProperties} onHelp={help} />}
     {footprintOwner && footprintOwner === componentOwner && document.footprints && <FootprintNameEditor
       key={footprintOwner} rows={document.footprints} busy={busy} helpAvailable={analysis.helpAvailable} onHelp={help}
-      canRenumber={!document.parts.some(part => part.locked) && !document.footprints.some(row => row.unit > 1)}
+      renumber={renumber}
       onLocate={ids => schematic.current?.reveal(ids)}
       onClose={() => { setFootprintOwner(undefined); schematic.current?.focus(); }}
       onEdit={async changes =>

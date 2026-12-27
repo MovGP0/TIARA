@@ -394,6 +394,36 @@ impl Document {
         }
     }
 
+    /// Resolve against the whole old sheet, then verify the same terminal in
+    /// the finished sheet. Applying individual renames would misdirect swaps.
+    pub(super) fn renumber_pin_paths(&mut self, before: &Self) -> Result<(), String> {
+        for (index, entry) in before.virtual_labels.iter().enumerate() {
+            let Address::Pin {
+                reference,
+                selector,
+            } = parse(&entry.label)?
+            else {
+                continue;
+            };
+            let target = pin_target(before, reference, selector)
+                .map_err(|why| format!("Fix {} before renumbering. {why}", entry.label))?;
+            let new_part = self
+                .parts
+                .iter()
+                .find(|p| p.id == target.id)
+                .ok_or("Renumbering lost a connection target.")?;
+            let updated = format!("{}{selector}", new_part.label);
+            let valid = matches!(parse(&updated),
+                Ok(Address::Pin { reference, selector })
+                    if pin_target(self, reference, selector) == Ok(target));
+            if !valid {
+                return Err(format!("Renumbering would disconnect {}.", entry.label));
+            }
+            self.virtual_labels[index].label = updated;
+        }
+        Ok(())
+    }
+
     pub(super) fn paste_virtual_labels(&mut self, original: &Self, independent: Vec<VirtualLabel>) {
         if original.virtual_labels.is_empty() && independent.is_empty() {
             return;

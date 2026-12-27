@@ -689,7 +689,7 @@ fn renumbering_starts_each_kind_from_one_again() {
         .collect();
     assert_eq!(before, ["R2", "C1"]);
 
-    sheet.renumber();
+    assert_eq!(sheet.renumber(), Ok(()));
     let after: Vec<&str> = sheet
         .document()
         .parts()
@@ -702,7 +702,7 @@ fn renumbering_starts_each_kind_from_one_again() {
 #[test]
 fn renumbering_an_empty_sheet_is_not_a_change() {
     let mut sheet = Sheet::default();
-    sheet.renumber();
+    assert_eq!(sheet.renumber(), Ok(()));
     assert!(!sheet.can_undo());
     assert!(!sheet.document().is_modified());
 }
@@ -716,7 +716,7 @@ fn renumbering_follows_the_drawing_order() {
 
     sheet.select(first, false);
     sheet.arrange(Arrange::ToFront);
-    sheet.renumber();
+    assert_eq!(sheet.renumber(), Ok(()));
 
     let labels: Vec<&str> = sheet
         .document()

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { Dialog } from "../shared/Dialog";
 import type { FootprintChange, FootprintRow } from "../types";
 import "./footprint-name-editor.css";
@@ -7,7 +7,7 @@ interface Props
 {
   rows: FootprintRow[];
   busy: boolean;
-  canRenumber: boolean;
+  renumber: { disabled: boolean; reason: string };
   helpAvailable: boolean;
   onHelp: () => void;
   onLocate: (ids: number[]) => void;
@@ -21,10 +21,12 @@ function related(row: FootprintRow, other: FootprintRow)
     row.component === other.component && row.class === other.class && row.unit !== other.unit);
 }
 
-export function FootprintNameEditor({ rows, busy, canRenumber, helpAvailable, onHelp, onLocate, onEdit, onClose }: Props)
+export function FootprintNameEditor({ rows, busy, renumber, helpAvailable, onHelp, onLocate, onEdit, onClose }: Props)
 {
   const [draft, setDraft] = useState(new Map<number, FootprintChange>());
   const [error, setError] = useState("");
+  const hint = useId();
+  const scope = draft.size ? "Apply or discard footprint changes before renumbering." : renumber.reason;
 
   function change(row: FootprintRow, footprint: string)
   {
@@ -40,12 +42,12 @@ export function FootprintNameEditor({ rows, busy, canRenumber, helpAvailable, on
     setDraft(next);
   }
 
-  async function submit(renumber: boolean)
+  async function submit(renumberNow: boolean)
   {
     setError("");
     try
     {
-      if (renumber) { await onEdit(); return; }
+      if (renumberNow) { await onEdit(); return; }
       if (draft.size) { await onEdit([...draft.values()]); }
       onClose();
     }
@@ -61,11 +63,10 @@ export function FootprintNameEditor({ rows, busy, canRenumber, helpAvailable, on
   return <Dialog title="Footprint Name Editor" className="footprint-names" busy={busy}
     helpAvailable={helpAvailable} onHelp={onHelp} initialFocus="input:enabled"
     error={error} onSubmit={() => void submit(false)} onCancel={onClose}
-    actions={<button type="button" disabled={busy || !!draft.size || !canRenumber}
-      title={!canRenumber ? "Renumbering requires unlocked, single-unit components." : draft.size
-        ? "Finish editing footprints before renumbering." : "Renumber the sheet immediately as a separate undo step"}
+    actions={<button type="button" disabled={busy || !!draft.size || renumber.disabled}
+      title={scope} aria-describedby={hint}
       onClick={() => void submit(true)}>Renumber</button>}>
-    <p>Enter the footprint name only. Pad connections depend on the selected PCB library.</p>
+    <p>Enter footprint names for this sheet. Pad connections depend on the selected PCB library.</p>
     <div className="footprint-list">
       <table>
         <thead><tr><th>Label</th><th>Footprint name</th><th aria-label="Actions" /></tr></thead>
@@ -86,5 +87,6 @@ export function FootprintNameEditor({ rows, busy, canRenumber, helpAvailable, on
         })}</tbody>
       </table>
     </div>
+    <p id={hint} className="renumber-scope">{scope}</p>
   </Dialog>;
 }

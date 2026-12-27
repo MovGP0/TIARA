@@ -90,3 +90,66 @@ fn project_curves_save_reopen_repeat_and_undo_both_circuit_formats() -> Test {
     }
     Ok(())
 }
+
+#[test]
+fn project_filters_recompute_after_reopening_and_keep_the_original_solver_samples() -> Test {
+    for extension in ["tsm", "tsc"] {
+        let path = super::output_path_tests::TestFile::new(extension);
+        let mut editor = Editor::default();
+        if extension == "tsm" {
+            editor.example();
+        } else {
+            editor
+                .open(&std::path::Path::new(env!("TIARA_TEST_FIXTURES")).join("analog/rc.tsc"))?;
+        }
+        let prepared = editor.prepare_analysis(transient())?;
+        let source = editor.finish_analysis(&prepared, prepared.execute()?)?;
+        let signal = format!("{}(t)", source.table.columns[1]);
+        let expressions = [
+            ("Mean", format!("smooth({signal},5)")),
+            ("Middle", format!("median({signal},3)")),
+            ("Low", format!("lowpass({signal},2500)")),
+            ("High", format!("highpass({signal},2500)")),
+        ];
+        for (name, expression) in &expressions {
+            add(&mut editor, &json!({"name":name, "expression":expression}))?;
+        }
+        editor.save(&path.0)?;
+        let mut reopened = Editor::default();
+        reopened.open(&path.0)?;
+        let curves = reopened.sheet.document().saved_curves("time");
+        assert_eq!(curves.len(), expressions.len());
+        for (saved, (name, expression)) in curves.iter().zip(&expressions) {
+            assert_eq!(saved.name, *name);
+            assert_eq!(&saved.expression, expression);
+        }
+        let prepared = reopened.prepare_analysis(transient())?;
+        let original = prepared.execute()?;
+        let replay = prepared.execute_pages()?;
+        let [page] = replay.as_slice() else {
+            return Err("Expected one diagram with four calculated traces".into());
+        };
+        assert!(
+            page.processing.errors.is_empty(),
+            "{:?}",
+            page.processing.errors
+        );
+        let raw = &original.table.rows;
+        let width = original.table.columns.len();
+        assert_eq!(page.table.rows.len(), raw.len());
+        assert!(raw.len() > 5);
+        for (i, row) in page.table.rows.iter().enumerate() {
+            assert_eq!(row[..width], raw[i]);
+            let window = &raw[i.saturating_sub(2)..raw.len().min(i + 3)];
+            let count = f64::from(u32::try_from(window.len())?);
+            let expected = window.iter().map(|sample| sample[1]).sum::<f64>() / count;
+            let [mean, _, low, high] = row[width..] else {
+                return Err("Missing filtered samples".into());
+            };
+            let tolerance = 1e-9 * row[1].abs().max(1.0);
+            assert!((expected - mean).abs() < tolerance);
+            assert!((low + high - row[1]).abs() < tolerance);
+        }
+    }
+    Ok(())
+}

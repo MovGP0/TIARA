@@ -5,6 +5,8 @@
 
 use serde::Deserialize;
 
+mod filter;
+
 #[derive(Clone, Debug, Deserialize, serde::Serialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Definition {
@@ -333,7 +335,11 @@ impl Definition {
             .as_deref()
             .map(|text| Formula::compile(text, columns, time))
             .transpose()?;
-        let y = Formula::compile(&self.expression, columns, time)?;
+        let (expression, filter) = filter::parse(&self.expression, time)?;
+        if x.is_some() && filter.is_some() {
+            return Err("Filter a trace first, then use its name in an XY plot.".into());
+        }
+        let y = Formula::compile(expression, columns, time)?;
         let mut stack = Vec::new();
         let mut result = Vec::with_capacity(rows.len());
         for (i, row) in rows.iter().enumerate() {
@@ -356,6 +362,9 @@ impl Definition {
             };
             let vertical = y.sample(row, &mut stack).ok_or_else(invalid)?;
             result.push([horizontal, vertical]);
+        }
+        if let Some(filter) = filter {
+            filter.apply(&mut result)?;
         }
         let inputs = x
             .iter()

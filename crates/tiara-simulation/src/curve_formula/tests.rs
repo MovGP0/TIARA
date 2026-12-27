@@ -132,3 +132,37 @@ fn invalid_input_fails_without_exposing_a_partial_result() {
         assert!(bad.evaluate(&columns, &rows, true).is_err());
     }
 }
+
+#[test]
+fn filters_keep_signal_bindings_and_operate_on_the_result_of_arithmetic() -> Result<(), String> {
+    let columns = ["Time", "V_L[3,1]", "Smooth"].map(String::from);
+    let rows = vec![
+        vec![0.0, 0.0, 2.0],
+        vec![1.0, 1.0, 5.0],
+        vec![2.0, 3.0, 2.0],
+    ];
+    let eval = definition("smooth(abs(V_L[3,1](t)-Smooth(t)),3)")
+        .evaluate_with_inputs(&columns, &rows, true)?;
+    assert_eq!(eval.inputs, [1, 2]);
+    for (point, expected) in eval.points.iter().zip([3.0, 7.0 / 3.0, 2.5]) {
+        assert!((point[1] - expected).abs() < 1e-12);
+    }
+    assert_eq!(
+        definition("Smooth(t)").evaluate(&columns, &rows, true)?[1],
+        [1., 5.]
+    );
+    let mut invalid = definition("lowpass(Smooth(t),1000)");
+    invalid.x_expression = Some("2*t".into());
+    assert!(invalid.evaluate(&columns, &rows, true).is_err());
+    assert!(
+        definition("median(Smooth(t),2)")
+            .evaluate(&columns, &rows, true)
+            .is_err()
+    );
+    assert!(
+        definition("lowpass(Smooth(x),1000)")
+            .evaluate(&columns, &rows, false)
+            .is_err()
+    );
+    Ok(())
+}

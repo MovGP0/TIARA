@@ -4,6 +4,7 @@ import { processResultCurves } from "../bridge";
 import type { CurveDefinition } from "../bridge";
 import { Dialog } from "../shared/Dialog";
 import { RunResults } from "./RunResults";
+import { filterError, readFilter, windowFilter, type FilterMethod } from "./signalFilter";
 import "./post-processor.css";
 
 type Pending = number | CurveDefinition;
@@ -98,6 +99,27 @@ export function PostProcessorDialog({ mode, run, pageName, plot, labels, helpAva
   const stale = source.id !== run.id || source.name !== pageName || source.plot !== plot || source.sampleRevision !== run.sampleRevision
     || (source.project !== run.postProcessor && JSON.stringify(source.project) !== JSON.stringify(run.postProcessor));
   const definition: CurveDefinition = { name: name.trim(), expression: y, ...(xy ? { xExpression: x } : {}) };
+  const transient = run.domain === "time";
+  const signalFilter = readFilter(y);
+  const issue = filterError(signalFilter, transient, y, definition.xExpression);
+  const selectedInput = tracesOnly && chosen.length === 1 ? source.labels[chosen[0]].name + (transient ? "(t)" : "") : "";
+  function chooseMethod(method: FilterMethod | "")
+  {
+    const body = signalFilter?.input ?? y;
+    const input = method && !body.trim() ? selectedInput : body;
+    let value = input;
+    if (method)
+    {
+      const samples = windowFilter(method);
+      const parameter = signalFilter && windowFilter(signalFilter.method) === samples
+        ? signalFilter.parameter : samples ? "5" : "1000";
+      value = method + "(" + input + "," + parameter + ")";
+    }
+    setY(value); setError(""); setPreview(undefined);
+    // Keep Add curve and Add function inside the wrapper after choosing a method.
+    const caret = (method ? method.length + 1 : 0) + input.length;
+    requestAnimationFrame(() => yInput.current?.setSelectionRange(caret, caret));
+  }
   function add()
   {
     if (!tracesOnly || changing) { return; }
@@ -134,7 +156,7 @@ export function PostProcessorDialog({ mode, run, pageName, plot, labels, helpAva
   }
   async function process(action: "create" | "preview" | "apply")
   {
-    if (busy || stale) { return; }
+    if (busy || stale || ((action !== "apply" || editing) && issue)) { return; }
     const validate = action !== "apply";
     const selected = validate ? [] : pending.filter(item => typeof item === "number");
     const calculated = pending.filter(item => typeof item !== "number");
@@ -172,7 +194,7 @@ export function PostProcessorDialog({ mode, run, pageName, plot, labels, helpAva
   }
   return <Dialog title="Post-processor" className="post-processor" busy={busy} initialFocus={more ? "[data-expression]" : "[data-available]"}
     error={stale ? "The result changed. Close this dialog and select the current page." : error} onCancel={onCancel}
-    submitDisabled={(!pending.length && !changing) || stale} onSubmit={() => void process("apply")} helpAvailable={helpAvailable}
+    submitDisabled={(!pending.length && !changing) || stale || !!(editing && issue)} onSubmit={() => void process("apply")} helpAvailable={helpAvailable}
     submitLabel={deleting ? "Delete" : "OK"}
     onHelp={() => void onHelp().catch(reason => setError(String(reason)))}
     actions={!changing && <button type="button" disabled={busy || !!unavailable} title={unavailable} onClick={() => setMore(!more)}>{more ? "Less <<" : "More >>"}</button>}>
@@ -212,23 +234,43 @@ export function PostProcessorDialog({ mode, run, pageName, plot, labels, helpAva
     </section>}
     {more && !deleting && <section className="processor-edit">
       <div className="processor-actions">
-        <button type="button" disabled={chosen.length !== 1 || !tracesOnly} onClick={() => insert(source.labels[chosen[0]].name + (run.domain === "time" ? "(t)" : ""))}>Add curve</button>
+        <button type="button" disabled={!selectedInput} onClick={() => insert(selectedInput)}>Add curve</button>
         <label>Built-in functions <select value={token} onChange={event => insertToken(Number(event.target.value))}>
           {functions.map((fn, i) => <option key={fn} value={i} disabled={fn === "arc"}>{fn}</option>)}
         </select></label>
         <button type="button" onClick={() => insertToken(token)}>Add function</button>
-        <label><input type="checkbox" checked={xy} onChange={event => { setXY(event.target.checked); active.current = event.target.checked ? "x" : "y"; setPreview(undefined); }} /> XY Plot</label>
+        <label><input type="checkbox" checked={xy} onChange={event => { setXY(event.target.checked); active.current = event.target.checked ? "x" : "y"; setPreview(undefined); setError(""); }} /> XY Plot</label>
       </div>
       <div className="processor-expressions">
         {xy && <label>Line Edit - X Part<input ref={xInput} value={x} onFocus={() => { active.current = "x"; }}
-          onChange={event => { setX(event.target.value); setPreview(undefined); }} /></label>}
+          onChange={event => { setX(event.target.value); setPreview(undefined); setError(""); }} /></label>}
         <label>{xy ? "Line Edit - Y Part" : "Line Edit"}<input ref={yInput} data-expression value={y} onFocus={() => { active.current = "y"; }}
-          onChange={event => { setY(event.target.value); setPreview(undefined); }} /></label>
+          onChange={event => { setY(event.target.value); setPreview(undefined); setError(""); }} /></label>
       </div>
+      {!xy && <div className="processor-actions processor-filter">
+        <label>Signal filter<select aria-label="Signal filter" value={signalFilter?.method ?? ""} onChange={event => chooseMethod(event.target.value as FilterMethod | "")}>
+          <option value="">No filter</option>
+          <option value="smooth">Moving average</option><option value="median">Median</option>
+          <option value="lowpass" disabled={!transient}>Low-pass RC</option>
+          <option value="highpass" disabled={!transient}>High-pass RC</option>
+        </select></label>
+        {signalFilter && <label>{windowFilter(signalFilter.method) ? "Window (samples)" : "Cutoff (Hz)"}
+          <input value={signalFilter.parameter} aria-invalid={!!issue}
+            onChange={event =>
+            {
+              setY(signalFilter.method + "(" + signalFilter.input + "," + event.target.value + ")");
+              setError(""); setPreview(undefined);
+            }} /></label>}
+        {!issue && (signalFilter || !transient) && <p className="presentation-hint">{signalFilter
+          ? windowFilter(signalFilter.method) ? "Centered odd window of 3–1001 samples, clipped at both ends."
+            : "First-order RC filter. Enter a positive cutoff frequency in Hz."
+          : "Low-pass and high-pass filters require a transient analysis."}</p>}
+      </div>}
+      {issue && <p role="alert" className="dialog-error">{issue}</p>}
       <div className="processor-actions">
         <label>{editing ? "Function name" : "New function name"} <input value={name} onChange={event => { setName(event.target.value); setPreview(undefined); }} /></label>
-        {!editing && <button type="button" disabled={stale} onClick={() => void process("create")}>Create</button>}
-        <button type="button" disabled={stale} onClick={() => void process("preview")}>Preview</button>
+        {!editing && <button type="button" disabled={stale || !!issue} onClick={() => void process("create")}>Create</button>}
+        <button type="button" disabled={stale || !!issue} onClick={() => void process("preview")}>Preview</button>
       </div>
       <p>{editing ? "Preview checks the new expression. OK updates the project function."
         : xy ? "An XY plot opens on its own page. Insert it separately." : "Create adds the function to Curves to insert. OK applies the list to this page."}</p>

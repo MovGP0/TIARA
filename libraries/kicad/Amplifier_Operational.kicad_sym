@@ -9551,6 +9551,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "ADA4807-2ACP"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0.127)
 		)
@@ -9560,7 +9561,7 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at 3.81 5.08 0)
+			(at 16.5 5 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -9571,7 +9572,7 @@
 			)
 		)
 		(property "Value" "ADA4807-2ACP"
-			(at 3.81 -5.08 0)
+			(at 16.5 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -9603,7 +9604,7 @@
 				)
 			)
 		)
-		(property "Description" "Dual Rail-to-Rail Input/Output Amplifiers, with disable, SC-70-6/SOT-23-6"
+		(property "Description" "Dual rail-to-rail input and output amplifier with independent active-low disable, LFCSP-10 with exposed pad"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9819,13 +9820,24 @@
 			)
 		)
 		(symbol "ADA4807-2ACP_3_1"
+			(rectangle
+				(start -5.08 5.08)
+				(end 5.08 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
 			(pin power_in line
 				(at -2.54 -7.62 90)
-				(length 3.81)
+				(length 2.54)
 				(name "V-"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.889 0.889)
 						)
 					)
 				)
@@ -9839,11 +9851,11 @@
 			)
 			(pin power_in line
 				(at -2.54 7.62 270)
-				(length 3.81)
+				(length 2.54)
 				(name "V+"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.889 0.889)
 						)
 					)
 				)
@@ -9855,13 +9867,400 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 2.54 -7.62 90)
-				(length 6.35)
+				(length 2.54)
 				(name "EPAD"
 					(effects
 						(font
-							(size 0.508 0.508)
+							(size 0.889 0.889)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "ADA4807-2ACP_1_2"
+			(rectangle
+				(start -5.08 5.08)
+				(end 5.08 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.85 2.925)
+					(xy -0.365 2.1)
+					(xy -1.85 1.275)
+					(xy -1.85 2.925)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.6875 2.1)
+					(xy 2.6762 2.2068)
+					(xy 2.6425 2.3062)
+					(xy 2.587 2.3917)
+					(xy 2.5107 2.4572)
+					(xy 2.4147 2.4984)
+					(xy 2.3009 2.5125)
+					(xy 2.1711 2.4984)
+					(xy 2.0275 2.4572)
+					(xy 1.8726 2.3917)
+					(xy 1.7091 2.3062)
+					(xy 1.5398 2.2068)
+					(xy 1.3675 2.1)
+					(xy 1.1952 1.9932)
+					(xy 1.0259 1.8938)
+					(xy 0.8624 1.8083)
+					(xy 0.7075 1.7428)
+					(xy 0.5639 1.7016)
+					(xy 0.4341 1.6875)
+					(xy 0.3203 1.7016)
+					(xy 0.2243 1.7428)
+					(xy 0.148 1.8083)
+					(xy 0.0925 1.8937)
+					(xy 0.0588 1.9932)
+					(xy 0.0475 2.1)
+					(xy 0.0588 2.2068)
+					(xy 0.0925 2.3062)
+					(xy 0.148 2.3917)
+					(xy 0.2243 2.4572)
+					(xy 0.3203 2.4984)
+					(xy 0.4341 2.5125)
+					(xy 0.5639 2.4984)
+					(xy 0.7075 2.4572)
+					(xy 0.8624 2.3917)
+					(xy 1.0259 2.3062)
+					(xy 1.1952 2.2068)
+					(xy 1.3675 2.1)
+					(xy 1.5398 1.9932)
+					(xy 1.7091 1.8938)
+					(xy 1.8726 1.8083)
+					(xy 2.0275 1.7428)
+					(xy 2.1711 1.7016)
+					(xy 2.3009 1.6875)
+					(xy 2.4147 1.7016)
+					(xy 2.5107 1.7428)
+					(xy 2.587 1.8083)
+					(xy 2.6425 1.8937)
+					(xy 2.6762 1.9932)
+					(xy 2.6875 2.1)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin output line
+				(at 7.62 0 180)
+				(length 2.54)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 -2.54 0)
+				(length 2.54)
+				(name "-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 2.54 0)
+				(length 2.54)
+				(name "+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 0 -7.62 90)
+				(length 2.54)
+				(name "~{DISABLE1}"
+					(effects
+						(font
+							(size 0.635 0.635)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "ADA4807-2ACP_2_2"
+			(rectangle
+				(start -5.08 5.08)
+				(end 5.08 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.85 2.925)
+					(xy -0.365 2.1)
+					(xy -1.85 1.275)
+					(xy -1.85 2.925)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.6875 2.1)
+					(xy 2.6762 2.2068)
+					(xy 2.6425 2.3062)
+					(xy 2.587 2.3917)
+					(xy 2.5107 2.4572)
+					(xy 2.4147 2.4984)
+					(xy 2.3009 2.5125)
+					(xy 2.1711 2.4984)
+					(xy 2.0275 2.4572)
+					(xy 1.8726 2.3917)
+					(xy 1.7091 2.3062)
+					(xy 1.5398 2.2068)
+					(xy 1.3675 2.1)
+					(xy 1.1952 1.9932)
+					(xy 1.0259 1.8938)
+					(xy 0.8624 1.8083)
+					(xy 0.7075 1.7428)
+					(xy 0.5639 1.7016)
+					(xy 0.4341 1.6875)
+					(xy 0.3203 1.7016)
+					(xy 0.2243 1.7428)
+					(xy 0.148 1.8083)
+					(xy 0.0925 1.8937)
+					(xy 0.0588 1.9932)
+					(xy 0.0475 2.1)
+					(xy 0.0588 2.2068)
+					(xy 0.0925 2.3062)
+					(xy 0.148 2.3917)
+					(xy 0.2243 2.4572)
+					(xy 0.3203 2.4984)
+					(xy 0.4341 2.5125)
+					(xy 0.5639 2.4984)
+					(xy 0.7075 2.4572)
+					(xy 0.8624 2.3917)
+					(xy 1.0259 2.3062)
+					(xy 1.1952 2.2068)
+					(xy 1.3675 2.1)
+					(xy 1.5398 1.9932)
+					(xy 1.7091 1.8938)
+					(xy 1.8726 1.8083)
+					(xy 2.0275 1.7428)
+					(xy 2.1711 1.7016)
+					(xy 2.3009 1.6875)
+					(xy 2.4147 1.7016)
+					(xy 2.5107 1.7428)
+					(xy 2.587 1.8083)
+					(xy 2.6425 1.8937)
+					(xy 2.6762 1.9932)
+					(xy 2.6875 2.1)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin input line
+				(at 0 -7.62 90)
+				(length 2.54)
+				(name "~{DISABLE2}"
+					(effects
+						(font
+							(size 0.635 0.635)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 2.54 0)
+				(length 2.54)
+				(name "+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 -2.54 0)
+				(length 2.54)
+				(name "-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 7.62 0 180)
+				(length 2.54)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "ADA4807-2ACP_3_2"
+			(rectangle
+				(start -5.08 5.08)
+				(end 5.08 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(pin power_in line
+				(at -2.54 -7.62 90)
+				(length 2.54)
+				(name "V-"
+					(effects
+						(font
+							(size 0.889 0.889)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -2.54 7.62 270)
+				(length 2.54)
+				(name "V+"
+					(effects
+						(font
+							(size 0.889 0.889)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 -7.62 90)
+				(length 2.54)
+				(name "EPAD"
+					(effects
+						(font
+							(size 0.889 0.889)
 						)
 					)
 				)
@@ -10039,6 +10438,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "ADA4817-1ACP"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0.254)
 		)
@@ -10048,7 +10448,7 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at 1.27 3.81 0)
+			(at 16.5 5 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -10059,7 +10459,7 @@
 			)
 		)
 		(property "Value" "ADA4817-1ACP"
-			(at 1.27 -3.81 0)
+			(at 16.5 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -10091,7 +10491,18 @@
 				)
 			)
 		)
-		(property "Description" "Single Low Noise, 1 GHz, Unity-gain stable, FastFET Op Amp, with power down, LFCSP-8-1EP"
+		(property "TIARA_Bonds" "7,2"
+			(at 0 -1.27 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Low-noise FastFET amplifier with feedback on 2 and power down on 1, LFCSP-8 with exposed pad"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10147,63 +10558,6 @@
 				)
 				(fill
 					(type none)
-				)
-			)
-		)
-		(symbol "ADA4817-1ACP_1_0"
-			(pin output line
-				(at 7.62 2.54 180)
-				(length 2.54)
-				(name "FB"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin no_connect line
-				(at -5.08 0 0)
-				(length 2.54)
-				(hide yes)
-				(name ""
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "6"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin power_in line
-				(at 0 -7.62 90)
-				(length 5.08)
-				(name "EP"
-					(effects
-						(font
-							(size 0.889 0.889)
-						)
-					)
-				)
-				(number "9"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
 				)
 			)
 		)
@@ -10316,10 +10670,317 @@
 					)
 				)
 			)
+			(pin bidirectional line
+				(at 7.62 2.54 180)
+				(length 2.54)
+				(name "FB"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 0 0)
+				(length 2.54)
+				(hide yes)
+				(name "NIC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -7.62 90)
+				(length 5.08)
+				(name "EP"
+					(effects
+						(font
+							(size 0.889 0.889)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "ADA4817-1ACP_1_2"
+			(rectangle
+				(start -5.08 5.08)
+				(end 5.08 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.35 0.675)
+					(xy -0.135 0)
+					(xy -1.35 -0.675)
+					(xy -1.35 0.675)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.3625 0)
+					(xy 2.3533 0.0874)
+					(xy 2.3257 0.1687)
+					(xy 2.2803 0.2386)
+					(xy 2.2178 0.2923)
+					(xy 2.1393 0.326)
+					(xy 2.0462 0.3375)
+					(xy 1.94 0.326)
+					(xy 1.8225 0.2923)
+					(xy 1.6958 0.2386)
+					(xy 1.562 0.1687)
+					(xy 1.4235 0.0874)
+					(xy 1.2825 0)
+					(xy 1.1415 -0.0874)
+					(xy 1.003 -0.1687)
+					(xy 0.8692 -0.2386)
+					(xy 0.7425 -0.2923)
+					(xy 0.625 -0.326)
+					(xy 0.5188 -0.3375)
+					(xy 0.4257 -0.326)
+					(xy 0.3472 -0.2923)
+					(xy 0.2847 -0.2386)
+					(xy 0.2393 -0.1688)
+					(xy 0.2117 -0.0874)
+					(xy 0.2025 -0)
+					(xy 0.2117 0.0874)
+					(xy 0.2393 0.1688)
+					(xy 0.2847 0.2386)
+					(xy 0.3472 0.2923)
+					(xy 0.4257 0.326)
+					(xy 0.5188 0.3375)
+					(xy 0.625 0.326)
+					(xy 0.7425 0.2923)
+					(xy 0.8692 0.2386)
+					(xy 1.003 0.1687)
+					(xy 1.1415 0.0874)
+					(xy 1.2825 0)
+					(xy 1.4235 -0.0874)
+					(xy 1.562 -0.1687)
+					(xy 1.6958 -0.2386)
+					(xy 1.8225 -0.2923)
+					(xy 1.94 -0.326)
+					(xy 2.0462 -0.3375)
+					(xy 2.1393 -0.326)
+					(xy 2.2178 -0.2923)
+					(xy 2.2803 -0.2386)
+					(xy 2.3257 -0.1688)
+					(xy 2.3533 -0.0874)
+					(xy 2.3625 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin input line
+				(at 0 7.62 270)
+				(length 2.54)
+				(name "~{PD}"
+					(effects
+						(font
+							(size 0.889 0.889)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 2.54 0)
+				(length 2.54)
+				(name "-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 -2.54 0)
+				(length 2.54)
+				(name "+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -2.54 -7.62 90)
+				(length 2.54)
+				(name "-V_{S}"
+					(effects
+						(font
+							(size 0.889 0.889)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 7.62 0 180)
+				(length 2.54)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -2.54 7.62 270)
+				(length 2.54)
+				(name "+V_{S}"
+					(effects
+						(font
+							(size 0.889 0.889)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 7.62 2.54 180)
+				(length 2.54)
+				(name "FB"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 0 0)
+				(length 2.54)
+				(hide yes)
+				(name "NIC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -7.62 90)
+				(length 2.54)
+				(name "EP"
+					(effects
+						(font
+							(size 0.889 0.889)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "ADA4817-1ARD"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0.254)
 		)
@@ -10329,7 +10990,7 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at 1.27 3.81 0)
+			(at 16.5 5 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -10340,7 +11001,7 @@
 			)
 		)
 		(property "Value" "ADA4817-1ARD"
-			(at 1.27 -3.81 0)
+			(at 16.5 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -10350,7 +11011,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_SO:SOIC-8-1EP_3.9x4.9mm_P1.27mm_EP2.29x3mm"
+		(property "Footprint" ""
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10372,7 +11033,18 @@
 				)
 			)
 		)
-		(property "Description" "Single Low Noise, 1 GHz, Unity-gain stable, FastFET Op Amp, with power down, SOIC-8-1EP"
+		(property "TIARA_Bonds" "6,1"
+			(at 0 -1.27 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Low-noise FastFET amplifier with feedback on 1 and power down on 8, SOIC-8 RD-8-4, verify exposed pad land"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10428,63 +11100,6 @@
 				)
 				(fill
 					(type none)
-				)
-			)
-		)
-		(symbol "ADA4817-1ARD_1_0"
-			(pin output line
-				(at 7.62 2.54 180)
-				(length 2.54)
-				(name "FB"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin no_connect line
-				(at -5.08 0 0)
-				(length 2.54)
-				(hide yes)
-				(name ""
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "5"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin power_in line
-				(at 0 -7.62 90)
-				(length 5.08)
-				(name "EP"
-					(effects
-						(font
-							(size 0.889 0.889)
-						)
-					)
-				)
-				(number "9"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
 				)
 			)
 		)
@@ -10597,10 +11212,317 @@
 					)
 				)
 			)
+			(pin bidirectional line
+				(at 7.62 2.54 180)
+				(length 2.54)
+				(name "FB"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 0 0)
+				(length 2.54)
+				(hide yes)
+				(name "NIC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -7.62 90)
+				(length 5.08)
+				(name "EP"
+					(effects
+						(font
+							(size 0.889 0.889)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "ADA4817-1ARD_1_2"
+			(rectangle
+				(start -5.08 5.08)
+				(end 5.08 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.35 0.675)
+					(xy -0.135 0)
+					(xy -1.35 -0.675)
+					(xy -1.35 0.675)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.3625 0)
+					(xy 2.3533 0.0874)
+					(xy 2.3257 0.1687)
+					(xy 2.2803 0.2386)
+					(xy 2.2178 0.2923)
+					(xy 2.1393 0.326)
+					(xy 2.0462 0.3375)
+					(xy 1.94 0.326)
+					(xy 1.8225 0.2923)
+					(xy 1.6958 0.2386)
+					(xy 1.562 0.1687)
+					(xy 1.4235 0.0874)
+					(xy 1.2825 0)
+					(xy 1.1415 -0.0874)
+					(xy 1.003 -0.1687)
+					(xy 0.8692 -0.2386)
+					(xy 0.7425 -0.2923)
+					(xy 0.625 -0.326)
+					(xy 0.5188 -0.3375)
+					(xy 0.4257 -0.326)
+					(xy 0.3472 -0.2923)
+					(xy 0.2847 -0.2386)
+					(xy 0.2393 -0.1688)
+					(xy 0.2117 -0.0874)
+					(xy 0.2025 -0)
+					(xy 0.2117 0.0874)
+					(xy 0.2393 0.1688)
+					(xy 0.2847 0.2386)
+					(xy 0.3472 0.2923)
+					(xy 0.4257 0.326)
+					(xy 0.5188 0.3375)
+					(xy 0.625 0.326)
+					(xy 0.7425 0.2923)
+					(xy 0.8692 0.2386)
+					(xy 1.003 0.1687)
+					(xy 1.1415 0.0874)
+					(xy 1.2825 0)
+					(xy 1.4235 -0.0874)
+					(xy 1.562 -0.1687)
+					(xy 1.6958 -0.2386)
+					(xy 1.8225 -0.2923)
+					(xy 1.94 -0.326)
+					(xy 2.0462 -0.3375)
+					(xy 2.1393 -0.326)
+					(xy 2.2178 -0.2923)
+					(xy 2.2803 -0.2386)
+					(xy 2.3257 -0.1688)
+					(xy 2.3533 -0.0874)
+					(xy 2.3625 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin input line
+				(at -7.62 2.54 0)
+				(length 2.54)
+				(name "-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 -2.54 0)
+				(length 2.54)
+				(name "+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -2.54 -7.62 90)
+				(length 2.54)
+				(name "-V_{S}"
+					(effects
+						(font
+							(size 0.889 0.889)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 7.62 0 180)
+				(length 2.54)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -2.54 7.62 270)
+				(length 2.54)
+				(name "+V_{S}"
+					(effects
+						(font
+							(size 0.889 0.889)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 0 7.62 270)
+				(length 2.54)
+				(name "~{PD}"
+					(effects
+						(font
+							(size 0.889 0.889)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 7.62 2.54 180)
+				(length 2.54)
+				(name "FB"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 0 0)
+				(length 2.54)
+				(hide yes)
+				(name "NIC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -7.62 90)
+				(length 2.54)
+				(name "EP"
+					(effects
+						(font
+							(size 0.889 0.889)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "ADA4817-2ACP"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0.254)
 		)
@@ -10610,7 +11532,7 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at 1.27 3.81 0)
+			(at 16.5 5 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -10621,7 +11543,7 @@
 			)
 		)
 		(property "Value" "ADA4817-2ACP"
-			(at 1.27 -3.81 0)
+			(at 16.5 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -10653,7 +11575,18 @@
 				)
 			)
 		)
-		(property "Description" "Dual Low Noise, 1 GHz, Unity-gain stable, FastFET Op Amp, with power down, LFCSP-16-1EP"
+		(property "TIARA_Bonds" "13,16;5,8"
+			(at 0 -1.27 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Dual low-noise FastFET amplifier with individual power down and feedback connections, LFCSP-16 with exposed pad"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10693,63 +11626,6 @@
 			(effects
 				(font
 					(size 1.27 1.27)
-				)
-			)
-		)
-		(symbol "ADA4817-2ACP_1_0"
-			(pin no_connect line
-				(at -5.08 0 0)
-				(length 2.54)
-				(hide yes)
-				(name ""
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "11"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin output line
-				(at 7.62 2.54 180)
-				(length 2.54)
-				(name "FB"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "16"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin power_in line
-				(at 0 -7.62 90)
-				(length 5.08)
-				(name "EP"
-					(effects
-						(font
-							(size 0.889 0.889)
-						)
-					)
-				)
-				(number "17"
-					(effects
-						(font
-							(size 1.143 1.143)
-						)
-					)
 				)
 			)
 		)
@@ -10886,20 +11762,18 @@
 					)
 				)
 			)
-		)
-		(symbol "ADA4817-2ACP_2_0"
 			(pin no_connect line
 				(at -5.08 0 0)
 				(length 2.54)
 				(hide yes)
-				(name ""
+				(name "NIC"
 					(effects
 						(font
 							(size 1.27 1.27)
 						)
 					)
 				)
-				(number "3"
+				(number "11"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -10907,7 +11781,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin bidirectional line
 				(at 7.62 2.54 180)
 				(length 2.54)
 				(name "FB"
@@ -10917,10 +11791,28 @@
 						)
 					)
 				)
-				(number "8"
+				(number "16"
 					(effects
 						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -7.62 90)
+				(length 5.08)
+				(name "EP"
+					(effects
+						(font
+							(size 0.889 0.889)
+						)
+					)
+				)
+				(number "17"
+					(effects
+						(font
+							(size 1.143 1.143)
 						)
 					)
 				)
@@ -11059,10 +11951,532 @@
 					)
 				)
 			)
+			(pin no_connect line
+				(at -5.08 0 0)
+				(length 2.54)
+				(hide yes)
+				(name "NIC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 7.62 2.54 180)
+				(length 2.54)
+				(name "FB"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "ADA4817-2ACP_1_2"
+			(rectangle
+				(start -5.08 5.08)
+				(end 5.08 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.35 0.675)
+					(xy -0.135 0)
+					(xy -1.35 -0.675)
+					(xy -1.35 0.675)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.3625 0)
+					(xy 2.3533 0.0874)
+					(xy 2.3257 0.1687)
+					(xy 2.2803 0.2386)
+					(xy 2.2178 0.2923)
+					(xy 2.1393 0.326)
+					(xy 2.0462 0.3375)
+					(xy 1.94 0.326)
+					(xy 1.8225 0.2923)
+					(xy 1.6958 0.2386)
+					(xy 1.562 0.1687)
+					(xy 1.4235 0.0874)
+					(xy 1.2825 0)
+					(xy 1.1415 -0.0874)
+					(xy 1.003 -0.1687)
+					(xy 0.8692 -0.2386)
+					(xy 0.7425 -0.2923)
+					(xy 0.625 -0.326)
+					(xy 0.5188 -0.3375)
+					(xy 0.4257 -0.326)
+					(xy 0.3472 -0.2923)
+					(xy 0.2847 -0.2386)
+					(xy 0.2393 -0.1688)
+					(xy 0.2117 -0.0874)
+					(xy 0.2025 -0)
+					(xy 0.2117 0.0874)
+					(xy 0.2393 0.1688)
+					(xy 0.2847 0.2386)
+					(xy 0.3472 0.2923)
+					(xy 0.4257 0.326)
+					(xy 0.5188 0.3375)
+					(xy 0.625 0.326)
+					(xy 0.7425 0.2923)
+					(xy 0.8692 0.2386)
+					(xy 1.003 0.1687)
+					(xy 1.1415 0.0874)
+					(xy 1.2825 0)
+					(xy 1.4235 -0.0874)
+					(xy 1.562 -0.1687)
+					(xy 1.6958 -0.2386)
+					(xy 1.8225 -0.2923)
+					(xy 1.94 -0.326)
+					(xy 2.0462 -0.3375)
+					(xy 2.1393 -0.326)
+					(xy 2.2178 -0.2923)
+					(xy 2.2803 -0.2386)
+					(xy 2.3257 -0.1688)
+					(xy 2.3533 -0.0874)
+					(xy 2.3625 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin input line
+				(at -7.62 2.54 0)
+				(length 2.54)
+				(name "-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 -2.54 0)
+				(length 2.54)
+				(name "+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -2.54 -7.62 90)
+				(length 2.54)
+				(name "-V_{S}"
+					(effects
+						(font
+							(size 0.889 0.889)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.143 1.143)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 7.62 0 180)
+				(length 2.54)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -2.54 7.62 270)
+				(length 2.54)
+				(name "+V_{S}"
+					(effects
+						(font
+							(size 0.889 0.889)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.143 1.143)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 0 7.62 270)
+				(length 2.54)
+				(name "~{PD}"
+					(effects
+						(font
+							(size 0.889 0.889)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 1.143 1.143)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 0 0)
+				(length 2.54)
+				(hide yes)
+				(name "NIC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 7.62 2.54 180)
+				(length 2.54)
+				(name "FB"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -7.62 90)
+				(length 2.54)
+				(name "EP"
+					(effects
+						(font
+							(size 0.889 0.889)
+						)
+					)
+				)
+				(number "17"
+					(effects
+						(font
+							(size 1.143 1.143)
+						)
+					)
+				)
+			)
+		)
+		(symbol "ADA4817-2ACP_2_2"
+			(rectangle
+				(start -5.08 5.08)
+				(end 5.08 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.35 0.675)
+					(xy -0.135 0)
+					(xy -1.35 -0.675)
+					(xy -1.35 0.675)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.3625 0)
+					(xy 2.3533 0.0874)
+					(xy 2.3257 0.1687)
+					(xy 2.2803 0.2386)
+					(xy 2.2178 0.2923)
+					(xy 2.1393 0.326)
+					(xy 2.0462 0.3375)
+					(xy 1.94 0.326)
+					(xy 1.8225 0.2923)
+					(xy 1.6958 0.2386)
+					(xy 1.562 0.1687)
+					(xy 1.4235 0.0874)
+					(xy 1.2825 0)
+					(xy 1.1415 -0.0874)
+					(xy 1.003 -0.1687)
+					(xy 0.8692 -0.2386)
+					(xy 0.7425 -0.2923)
+					(xy 0.625 -0.326)
+					(xy 0.5188 -0.3375)
+					(xy 0.4257 -0.326)
+					(xy 0.3472 -0.2923)
+					(xy 0.2847 -0.2386)
+					(xy 0.2393 -0.1688)
+					(xy 0.2117 -0.0874)
+					(xy 0.2025 -0)
+					(xy 0.2117 0.0874)
+					(xy 0.2393 0.1688)
+					(xy 0.2847 0.2386)
+					(xy 0.3472 0.2923)
+					(xy 0.4257 0.326)
+					(xy 0.5188 0.3375)
+					(xy 0.625 0.326)
+					(xy 0.7425 0.2923)
+					(xy 0.8692 0.2386)
+					(xy 1.003 0.1687)
+					(xy 1.1415 0.0874)
+					(xy 1.2825 0)
+					(xy 1.4235 -0.0874)
+					(xy 1.562 -0.1687)
+					(xy 1.6958 -0.2386)
+					(xy 1.8225 -0.2923)
+					(xy 1.94 -0.326)
+					(xy 2.0462 -0.3375)
+					(xy 2.1393 -0.326)
+					(xy 2.2178 -0.2923)
+					(xy 2.2803 -0.2386)
+					(xy 2.3257 -0.1688)
+					(xy 2.3533 -0.0874)
+					(xy 2.3625 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin power_in line
+				(at -2.54 -7.62 90)
+				(length 2.54)
+				(name "-V_{S}"
+					(effects
+						(font
+							(size 0.889 0.889)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 7.62 0 180)
+				(length 2.54)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -2.54 7.62 270)
+				(length 2.54)
+				(name "+V_{S}"
+					(effects
+						(font
+							(size 0.889 0.889)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 0 7.62 270)
+				(length 2.54)
+				(name "~{PD}"
+					(effects
+						(font
+							(size 0.889 0.889)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 2.54 0)
+				(length 2.54)
+				(name "-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 -2.54 0)
+				(length 2.54)
+				(name "+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 0 0)
+				(length 2.54)
+				(hide yes)
+				(name "NIC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 7.62 2.54 180)
+				(length 2.54)
+				(name "FB"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "ADA4841-1YRJ"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0.127)
 		)
@@ -11072,7 +12486,7 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at 3.81 3.81 0)
+			(at 16.5 5 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -11082,7 +12496,7 @@
 			)
 		)
 		(property "Value" "ADA4841-1YRJ"
-			(at 8.89 -3.81 0)
+			(at 16.5 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -11113,7 +12527,7 @@
 				)
 			)
 		)
-		(property "Description" "Low Power, Low Noise and Distorsion, Rail-to-Rail Output Amplifier, SOT-23-6"
+		(property "Description" "Low-power low-noise rail-to-rail output amplifier with power down on 5, SOT-23-6"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11268,9 +12682,206 @@
 				)
 			)
 		)
+		(symbol "ADA4841-1YRJ_1_2"
+			(rectangle
+				(start -5.08 5.08)
+				(end 5.08 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.35 0.675)
+					(xy -0.135 0)
+					(xy -1.35 -0.675)
+					(xy -1.35 0.675)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.3625 0)
+					(xy 2.3533 0.0874)
+					(xy 2.3257 0.1687)
+					(xy 2.2803 0.2386)
+					(xy 2.2178 0.2923)
+					(xy 2.1393 0.326)
+					(xy 2.0462 0.3375)
+					(xy 1.94 0.326)
+					(xy 1.8225 0.2923)
+					(xy 1.6958 0.2386)
+					(xy 1.562 0.1687)
+					(xy 1.4235 0.0874)
+					(xy 1.2825 0)
+					(xy 1.1415 -0.0874)
+					(xy 1.003 -0.1687)
+					(xy 0.8692 -0.2386)
+					(xy 0.7425 -0.2923)
+					(xy 0.625 -0.326)
+					(xy 0.5188 -0.3375)
+					(xy 0.4257 -0.326)
+					(xy 0.3472 -0.2923)
+					(xy 0.2847 -0.2386)
+					(xy 0.2393 -0.1688)
+					(xy 0.2117 -0.0874)
+					(xy 0.2025 -0)
+					(xy 0.2117 0.0874)
+					(xy 0.2393 0.1688)
+					(xy 0.2847 0.2386)
+					(xy 0.3472 0.2923)
+					(xy 0.4257 0.326)
+					(xy 0.5188 0.3375)
+					(xy 0.625 0.326)
+					(xy 0.7425 0.2923)
+					(xy 0.8692 0.2386)
+					(xy 1.003 0.1687)
+					(xy 1.1415 0.0874)
+					(xy 1.2825 0)
+					(xy 1.4235 -0.0874)
+					(xy 1.562 -0.1687)
+					(xy 1.6958 -0.2386)
+					(xy 1.8225 -0.2923)
+					(xy 1.94 -0.326)
+					(xy 2.0462 -0.3375)
+					(xy 2.1393 -0.326)
+					(xy 2.2178 -0.2923)
+					(xy 2.2803 -0.2386)
+					(xy 2.3257 -0.1688)
+					(xy 2.3533 -0.0874)
+					(xy 2.3625 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin output line
+				(at 7.62 0 180)
+				(length 2.54)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -2.54 -7.62 90)
+				(length 2.54)
+				(name "V-"
+					(effects
+						(font
+							(size 0.889 0.889)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 2.54 0)
+				(length 2.54)
+				(name "+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 -2.54 0)
+				(length 2.54)
+				(name "-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 0 -7.62 90)
+				(length 2.54)
+				(name "~{PD}"
+					(effects
+						(font
+							(size 0.889 0.889)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -2.54 7.62 270)
+				(length 2.54)
+				(name "V+"
+					(effects
+						(font
+							(size 0.889 0.889)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "ADA4870ARRZ"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0.127)
 		)
@@ -11280,7 +12891,7 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at 3.81 5.08 0)
+			(at 16.5 5 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -11291,7 +12902,7 @@
 			)
 		)
 		(property "Value" "ADA4870ARRZ"
-			(at 3.81 2.54 0)
+			(at 16.5 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -11312,7 +12923,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "www.analog.com/media/en/technical-documentation/data-sheets/ADA4870.pdf"
+		(property "Datasheet" "https://www.analog.com/media/jp/technical-documentation/data-sheets/ada4870_jp.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11323,7 +12934,18 @@
 				)
 			)
 		)
-		(property "Description" "High Speed, High Voltage, 1A Output Drive Amplifier, PSOP-20"
+		(property "TIARA_Bonds" "14,8"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "1 A current-feedback amplifier with thermal monitor and active-low controls, 20-lead Power SOIC RR-20-1"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11359,7 +12981,7 @@
 		(symbol "ADA4870ARRZ_0_1"
 			(polyline
 				(pts
-					(xy -5.08 5.08) (xy 5.08 0) (xy -5.08 -5.08) (xy -5.08 5.08)
+					(xy -5.08 6.35) (xy 2.54 1.5875) (xy 5.08 0.762) (xy 5.08 -0.762) (xy 2.54 -1.5875) (xy -5.08 -6.35) (xy -5.08 6.35)
 				)
 				(stroke
 					(width 0.254)
@@ -11369,29 +12991,41 @@
 					(type background)
 				)
 			)
+			(polyline
+				(pts
+					(xy 5.08 0) (xy 5.08 2.54)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
 		)
 		(symbol "ADA4870ARRZ_1_1"
 			(pin power_in line
 				(at -2.54 7.62 270)
-				(length 3.81)
+				(length 2.8575)
 				(name "V+"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.889 0.889)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.889 0.889)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin output line
 				(at 0 7.62 270)
-				(length 5.08)
+				(length 4.445)
 				(name "TFL"
 					(effects
 						(font
@@ -11409,7 +13043,7 @@
 			)
 			(pin input line
 				(at 2.54 -7.62 90)
-				(length 6.35)
+				(length 6.0325)
 				(name "~{SD}"
 					(effects
 						(font
@@ -11427,7 +13061,7 @@
 			)
 			(pin input line
 				(at 2.54 7.62 270)
-				(length 6.35)
+				(length 6.0325)
 				(name "~{ON}"
 					(effects
 						(font
@@ -11498,13 +13132,13 @@
 					)
 				)
 			)
-			(pin output line
-				(at 7.62 0 180)
+			(pin bidirectional line
+				(at 7.62 2.54 180)
 				(length 2.54)
-				(name ""
+				(name "FB"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.762 0.762)
 						)
 					)
 				)
@@ -11537,25 +13171,25 @@
 			)
 			(pin power_in line
 				(at -2.54 -7.62 90)
-				(length 3.81)
+				(length 2.8575)
 				(name "V-"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.889 0.889)
 						)
 					)
 				)
 				(number "10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.889 0.889)
 						)
 					)
 				)
 			)
 			(pin passive line
 				(at -2.54 -7.62 90)
-				(length 3.81)
+				(length 2.8575)
 				(hide yes)
 				(name "V-"
 					(effects
@@ -11574,7 +13208,7 @@
 			)
 			(pin passive line
 				(at -2.54 -7.62 90)
-				(length 3.81)
+				(length 2.8575)
 				(hide yes)
 				(name "V-"
 					(effects
@@ -11593,7 +13227,7 @@
 			)
 			(pin passive line
 				(at -2.54 -7.62 90)
-				(length 3.81)
+				(length 2.8575)
 				(hide yes)
 				(name "V-"
 					(effects
@@ -11610,14 +13244,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin output line
 				(at 7.62 0 180)
 				(length 2.54)
-				(hide yes)
-				(name ""
+				(name "OUT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.635 0.635)
 						)
 					)
 				)
@@ -11633,10 +13266,10 @@
 				(at 7.62 0 180)
 				(length 2.54)
 				(hide yes)
-				(name ""
+				(name "OUT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.635 0.635)
 						)
 					)
 				)
@@ -11652,10 +13285,10 @@
 				(at 7.62 0 180)
 				(length 2.54)
 				(hide yes)
-				(name ""
+				(name "OUT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.635 0.635)
 						)
 					)
 				)
@@ -11671,10 +13304,10 @@
 				(at 7.62 0 180)
 				(length 2.54)
 				(hide yes)
-				(name ""
+				(name "OUT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.635 0.635)
 						)
 					)
 				)
@@ -11688,7 +13321,7 @@
 			)
 			(pin passive line
 				(at -2.54 7.62 270)
-				(length 3.81)
+				(length 2.8575)
 				(hide yes)
 				(name "V+"
 					(effects
@@ -11707,7 +13340,7 @@
 			)
 			(pin passive line
 				(at -2.54 7.62 270)
-				(length 3.81)
+				(length 2.8575)
 				(hide yes)
 				(name "V+"
 					(effects
@@ -11726,7 +13359,7 @@
 			)
 			(pin passive line
 				(at -2.54 7.62 270)
-				(length 3.81)
+				(length 2.8575)
 				(hide yes)
 				(name "V+"
 					(effects
@@ -11745,7 +13378,7 @@
 			)
 			(pin passive line
 				(at 0 -7.62 90)
-				(length 5.08)
+				(length 4.445)
 				(name "PAD"
 					(effects
 						(font
@@ -11756,7 +13389,484 @@
 				(number "21"
 					(effects
 						(font
+							(size 1.016 1.016)
+						)
+					)
+				)
+			)
+		)
+		(symbol "ADA4870ARRZ_1_2"
+			(rectangle
+				(start -5.08 5.08)
+				(end 5.08 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.35 0.675)
+					(xy -0.135 0)
+					(xy -1.35 -0.675)
+					(xy -1.35 0.675)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.3625 0)
+					(xy 2.3533 0.0874)
+					(xy 2.3257 0.1687)
+					(xy 2.2803 0.2386)
+					(xy 2.2178 0.2923)
+					(xy 2.1393 0.326)
+					(xy 2.0462 0.3375)
+					(xy 1.94 0.326)
+					(xy 1.8225 0.2923)
+					(xy 1.6958 0.2386)
+					(xy 1.562 0.1687)
+					(xy 1.4235 0.0874)
+					(xy 1.2825 0)
+					(xy 1.1415 -0.0874)
+					(xy 1.003 -0.1687)
+					(xy 0.8692 -0.2386)
+					(xy 0.7425 -0.2923)
+					(xy 0.625 -0.326)
+					(xy 0.5188 -0.3375)
+					(xy 0.4257 -0.326)
+					(xy 0.3472 -0.2923)
+					(xy 0.2847 -0.2386)
+					(xy 0.2393 -0.1688)
+					(xy 0.2117 -0.0874)
+					(xy 0.2025 -0)
+					(xy 0.2117 0.0874)
+					(xy 0.2393 0.1688)
+					(xy 0.2847 0.2386)
+					(xy 0.3472 0.2923)
+					(xy 0.4257 0.326)
+					(xy 0.5188 0.3375)
+					(xy 0.625 0.326)
+					(xy 0.7425 0.2923)
+					(xy 0.8692 0.2386)
+					(xy 1.003 0.1687)
+					(xy 1.1415 0.0874)
+					(xy 1.2825 0)
+					(xy 1.4235 -0.0874)
+					(xy 1.562 -0.1687)
+					(xy 1.6958 -0.2386)
+					(xy 1.8225 -0.2923)
+					(xy 1.94 -0.326)
+					(xy 2.0462 -0.3375)
+					(xy 2.1393 -0.326)
+					(xy 2.2178 -0.2923)
+					(xy 2.2803 -0.2386)
+					(xy 2.3257 -0.1688)
+					(xy 2.3533 -0.0874)
+					(xy 2.3625 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin power_in line
+				(at -2.54 7.62 270)
+				(length 2.54)
+				(name "V+"
+					(effects
+						(font
+							(size 0.889 0.889)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.889 0.889)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 0 7.62 270)
+				(length 2.54)
+				(name "TFL"
+					(effects
+						(font
+							(size 0.889 0.889)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 2.54 -7.62 90)
+				(length 2.54)
+				(name "~{SD}"
+					(effects
+						(font
+							(size 0.889 0.889)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 2.54 7.62 270)
+				(length 2.54)
+				(name "~{ON}"
+					(effects
+						(font
+							(size 0.889 0.889)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -5.08 90)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 2.54 0)
+				(length 2.54)
+				(name "+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 -2.54 0)
+				(length 2.54)
+				(name "-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 7.62 2.54 180)
+				(length 2.54)
+				(name "FB"
+					(effects
+						(font
+							(size 0.762 0.762)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 5.08 270)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -2.54 -7.62 90)
+				(length 2.54)
+				(name "V-"
+					(effects
+						(font
+							(size 0.889 0.889)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 0.889 0.889)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -2.54 -7.62 90)
+				(length 2.54)
+				(hide yes)
+				(name "V-"
+					(effects
+						(font
+							(size 0.889 0.889)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -2.54 -7.62 90)
+				(length 2.54)
+				(hide yes)
+				(name "V-"
+					(effects
+						(font
+							(size 0.889 0.889)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -2.54 -7.62 90)
+				(length 2.54)
+				(hide yes)
+				(name "V-"
+					(effects
+						(font
+							(size 0.889 0.889)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 7.62 0 180)
+				(length 2.54)
+				(name "OUT"
+					(effects
+						(font
+							(size 0.635 0.635)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 7.62 0 180)
+				(length 2.54)
+				(hide yes)
+				(name "OUT"
+					(effects
+						(font
+							(size 0.635 0.635)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 7.62 0 180)
+				(length 2.54)
+				(hide yes)
+				(name "OUT"
+					(effects
+						(font
+							(size 0.635 0.635)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 7.62 0 180)
+				(length 2.54)
+				(hide yes)
+				(name "OUT"
+					(effects
+						(font
+							(size 0.635 0.635)
+						)
+					)
+				)
+				(number "17"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -2.54 7.62 270)
+				(length 2.54)
+				(hide yes)
+				(name "V+"
+					(effects
+						(font
+							(size 0.889 0.889)
+						)
+					)
+				)
+				(number "18"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -2.54 7.62 270)
+				(length 2.54)
+				(hide yes)
+				(name "V+"
+					(effects
+						(font
+							(size 0.889 0.889)
+						)
+					)
+				)
+				(number "19"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -2.54 7.62 270)
+				(length 2.54)
+				(hide yes)
+				(name "V+"
+					(effects
+						(font
+							(size 0.889 0.889)
+						)
+					)
+				)
+				(number "20"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -7.62 90)
+				(length 2.54)
+				(name "PAD"
+					(effects
+						(font
+							(size 0.889 0.889)
+						)
+					)
+				)
+				(number "21"
+					(effects
+						(font
+							(size 1.016 1.016)
 						)
 					)
 				)
@@ -11765,6 +13875,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "ADA4898-1YRDZ"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0.127)
 		)
@@ -11774,7 +13885,7 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at 3.81 3.81 0)
+			(at 16.5 5 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -11784,7 +13895,7 @@
 			)
 		)
 		(property "Value" "ADA4898-1YRDZ"
-			(at 11.43 -2.54 0)
+			(at 16.5 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -11793,7 +13904,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Package_SO:SOIC-8-1EP_3.9x4.9mm_P1.27mm_EP2.29x3mm"
+		(property "Footprint" ""
 			(at 0 -15.24 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11815,7 +13926,7 @@
 				)
 			)
 		)
-		(property "Description" "High Voltage, Low Noise, Low Distortion, Unity-Gain Stable, High Speed Op Amp, SOIC-8"
+		(property "Description" "Low-noise high-voltage amplifier with power down on 8, SOIC-8 RD-8-4, verify exposed pad land"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11859,6 +13970,25 @@
 				)
 				(fill
 					(type background)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -5.08 90)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
 				)
 			)
 			(pin input line
@@ -11908,6 +14038,25 @@
 					)
 				)
 				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 5.08 270)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -11976,6 +14125,258 @@
 					(effects
 						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "ADA4898-1YRDZ_1_2"
+			(rectangle
+				(start -5.08 5.08)
+				(end 5.08 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.35 0.675)
+					(xy -0.135 0)
+					(xy -1.35 -0.675)
+					(xy -1.35 0.675)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.3625 0)
+					(xy 2.3533 0.0874)
+					(xy 2.3257 0.1687)
+					(xy 2.2803 0.2386)
+					(xy 2.2178 0.2923)
+					(xy 2.1393 0.326)
+					(xy 2.0462 0.3375)
+					(xy 1.94 0.326)
+					(xy 1.8225 0.2923)
+					(xy 1.6958 0.2386)
+					(xy 1.562 0.1687)
+					(xy 1.4235 0.0874)
+					(xy 1.2825 0)
+					(xy 1.1415 -0.0874)
+					(xy 1.003 -0.1687)
+					(xy 0.8692 -0.2386)
+					(xy 0.7425 -0.2923)
+					(xy 0.625 -0.326)
+					(xy 0.5188 -0.3375)
+					(xy 0.4257 -0.326)
+					(xy 0.3472 -0.2923)
+					(xy 0.2847 -0.2386)
+					(xy 0.2393 -0.1688)
+					(xy 0.2117 -0.0874)
+					(xy 0.2025 -0)
+					(xy 0.2117 0.0874)
+					(xy 0.2393 0.1688)
+					(xy 0.2847 0.2386)
+					(xy 0.3472 0.2923)
+					(xy 0.4257 0.326)
+					(xy 0.5188 0.3375)
+					(xy 0.625 0.326)
+					(xy 0.7425 0.2923)
+					(xy 0.8692 0.2386)
+					(xy 1.003 0.1687)
+					(xy 1.1415 0.0874)
+					(xy 1.2825 0)
+					(xy 1.4235 -0.0874)
+					(xy 1.562 -0.1687)
+					(xy 1.6958 -0.2386)
+					(xy 1.8225 -0.2923)
+					(xy 1.94 -0.326)
+					(xy 2.0462 -0.3375)
+					(xy 2.1393 -0.326)
+					(xy 2.2178 -0.2923)
+					(xy 2.2803 -0.2386)
+					(xy 2.3257 -0.1688)
+					(xy 2.3533 -0.0874)
+					(xy 2.3625 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -5.08 90)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 -2.54 0)
+				(length 2.54)
+				(name "-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 2.54 0)
+				(length 2.54)
+				(name "+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -2.54 -7.62 90)
+				(length 2.54)
+				(name "V-"
+					(effects
+						(font
+							(size 0.889 0.889)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 5.08 270)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 7.62 0 180)
+				(length 2.54)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -2.54 7.62 270)
+				(length 2.54)
+				(name "V+"
+					(effects
+						(font
+							(size 0.889 0.889)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 0 -7.62 90)
+				(length 2.54)
+				(name "~{PD}"
+					(effects
+						(font
+							(size 0.889 0.889)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 -7.62 90)
+				(length 2.54)
+				(name "EP"
+					(effects
+						(font
+							(size 0.889 0.889)
 						)
 					)
 				)

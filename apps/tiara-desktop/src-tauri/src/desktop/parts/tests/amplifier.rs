@@ -1,4 +1,6 @@
+mod analog_devices;
 mod kicad;
+mod packages;
 mod texas;
 
 use super::{Asset, Fixture, files, placement};

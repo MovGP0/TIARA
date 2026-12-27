@@ -105,6 +105,13 @@ TIARA added `4=<S>` to `Sim.Pins` for `NPN_Substrate` and `PNP_Substrate` in [Si
 
 ### Operational amplifiers
 
+#### Analog Devices feedback and thermal pads
+
+- **ADA4817** has a separate feedback connection for each amplifier. The [single](https://www.analog.com/media/en/technical-documentation/data-sheets/ADA4817-1_4817-2.pdf#page=8) uses pins 7 and 2 in LFCSP or 6 and 1 in SOIC. The [dual](https://www.analog.com/media/en/technical-documentation/data-sheets/ADA4817-1_4817-2.pdf#page=9) uses 13 and 16 for A and 5 and 8 for B. TIARA joins each pair internally. Drive unused PD inputs high.
+- **Select the RD-8-4 footprint manually** for ADA4817-1ARD and ADA4898-1YRDZ. The [package drawing](https://www.analog.com/media/en/package-pcb-resources/package/pkg_pdf/soic_edrd/rd-8-4.pdf) gives a nominal 2.29 mm square exposed pad. The previous default uses a 2.29 × 3.00 mm copper land. Confirm land and paste geometry with your assembly process. On the [ADA4898-1](https://www.analog.com/media/en/technical-documentation/data-sheets/ada4898-1_4898-2.pdf#page=7), leave pins 1 and 5 open.
+- **ADA4870ARRZ** uses the [20-lead RR-20-1 pinout](https://www.analog.com/media/jp/technical-documentation/data-sheets/ada4870_jp.pdf#page=7). Use 8 for the feedback resistor and 14–17 for the load. Earlier symbols combined those contacts. Review existing circuits before replacing the part. TIARA keeps both leads on [one internal output](https://www.analog.com/media/jp/technical-documentation/data-sheets/ada4870_jp.pdf#page=1) and includes all five pads even when only FB is wired. The [48-lead package](https://www.analog.com/media/en/technical-documentation/data-sheets/ADA4870.pdf#page=7) has a different pin map.
+- **ADA4807-2ACP** uses the [10-lead LFCSP](https://www.analog.com/media/en/technical-documentation/data-sheets/ADA4807-1_4807-2_4807-4.pdf#page=11) with separate disable inputs on 5 and 6. The exposed pad may float. The [ADA4841-1YRJ](https://www.analog.com/media/en/technical-documentation/data-sheets/ADA4841-1_4841-2.pdf#page=1) has one power-down input on 5 of its six-pin SOT-23.
+
 #### Texas Instruments amplifiers with control and thermal pads
 
 The 16 imported symbols and the new TLV9064SxRTE offer Standard and IEC 60617 views. The [desktop tests](../apps/tiara-desktop/src-tauri/src/desktop/parts/tests/amplifier/texas.rs) exercise 36 units in each style. Both views keep the same wire endpoints and package connections.

@@ -19852,6 +19852,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "D_Dual_CommonCathode_AAK"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0.762)
 			(hide yes)
@@ -19922,6 +19923,62 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "D_Dual_CommonCathode_AAK_0_0"
+			(pin passive line
+				(at -7.62 0 0)
+				(length 3.81)
+				(name "A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 7.62 0 180)
+				(length 3.81)
+				(name "A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -5.08 90)
+				(length 2.54)
+				(name "K"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
 				)
 			)
 		)
@@ -20009,64 +20066,106 @@
 					(type none)
 				)
 			)
-			(pin passive line
-				(at -7.62 0 0)
-				(length 3.81)
-				(name "A"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "D_Dual_CommonCathode_AAK_0_2"
+			(polyline
+				(pts
+					(xy -3.81 0)
+					(xy 3.81 0)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 7.62 0 180)
-				(length 3.81)
-				(name "A"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 0 0)
+					(xy 0 -2.54)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 0 -5.08 90)
-				(length 2.54)
-				(name "K"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(circle
+				(center 0 0)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type default)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy -3.81 1.46647)
+					(xy -3.81 -1.46647)
+					(xy -1.27 0)
+					(xy -3.81 1.46647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 -1.46647)
+					(xy -1.27 1.46647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 1.46647)
+					(xy 3.81 -1.46647)
+					(xy 1.27 0)
+					(xy 3.81 1.46647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 -1.46647)
+					(xy 1.27 1.46647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "D_Dual_CommonCathode_AAK_Parallel"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0.762)
 			(hide yes)
@@ -20141,6 +20240,62 @@
 			)
 		)
 		(symbol "D_Dual_CommonCathode_AAK_Parallel_0_0"
+			(pin passive line
+				(at -5.08 2.54 0)
+				(length 2.54)
+				(name "A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -2.54 0)
+				(length 2.54)
+				(name "A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 5.08 0 180)
+				(length 2.54)
+				(name "K"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "D_Dual_CommonCathode_AAK_Parallel_0_1"
 			(polyline
 				(pts
 					(xy 0 1.27) (xy 0 3.81)
@@ -20165,8 +20320,6 @@
 					(type none)
 				)
 			)
-		)
-		(symbol "D_Dual_CommonCathode_AAK_Parallel_0_1"
 			(polyline
 				(pts
 					(xy -2.54 3.81) (xy 0 2.54) (xy -2.54 1.27) (xy -2.54 3.81) (xy -2.54 3.81) (xy -2.54 3.81)
@@ -20226,64 +20379,108 @@
 					(type outline)
 				)
 			)
-			(pin passive line
-				(at -5.08 2.54 0)
-				(length 2.54)
-				(name "A"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "D_Dual_CommonCathode_AAK_Parallel_0_2"
+			(polyline
+				(pts
+					(xy -2.54 2.54)
+					(xy 1.27 2.54)
+					(xy 1.27 -2.54)
+					(xy -2.54 -2.54)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0)
+					(type default)
 				)
-			)
-			(pin passive line
-				(at -5.08 -2.54 0)
-				(length 2.54)
-				(name "A"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 5.08 0 180)
-				(length 2.54)
-				(name "K"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 1.27 0)
+					(xy 2.54 0)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 1.27 0)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 4.00647)
+					(xy -2.54 1.07353)
+					(xy 0 2.54)
+					(xy -2.54 4.00647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 1.07353)
+					(xy 0 4.00647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 -1.07353)
+					(xy -2.54 -4.00647)
+					(xy 0 -2.54)
+					(xy -2.54 -1.07353)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -4.00647)
+					(xy 0 -1.07353)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "D_Dual_CommonCathode_AAK_Split"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0.762)
 			(hide yes)
@@ -20368,6 +20565,26 @@
 			)
 		)
 		(symbol "D_Dual_CommonCathode_AAK_Split_0_0"
+			(pin passive line
+				(at 3.81 0 180)
+				(length 2.54)
+				(name "K"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "D_Dual_CommonCathode_AAK_Split_0_1"
 			(polyline
 				(pts
 					(xy 1.27 1.27) (xy 1.27 -1.27)
@@ -20392,8 +20609,6 @@
 					(type none)
 				)
 			)
-		)
-		(symbol "D_Dual_CommonCathode_AAK_Split_0_1"
 			(polyline
 				(pts
 					(xy -1.27 1.27) (xy 1.27 0) (xy -1.27 -1.27) (xy -1.27 1.27) (xy -1.27 1.27) (xy -1.27 1.27)
@@ -20406,26 +20621,51 @@
 					(type none)
 				)
 			)
-			(pin passive line
-				(at 3.81 0 180)
-				(length 2.54)
-				(name "K"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "D_Dual_CommonCathode_AAK_Split_0_2"
+			(polyline
+				(pts
+					(xy -1.27 1.46647)
+					(xy -1.27 -1.46647)
+					(xy 1.27 0)
+					(xy -1.27 1.46647)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 -1.46647)
+					(xy 1.27 1.46647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 0)
+					(xy 1.27 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
-		(symbol "D_Dual_CommonCathode_AAK_Split_1_1"
+		(symbol "D_Dual_CommonCathode_AAK_Split_1_0"
 			(pin passive line
 				(at -3.81 0 0)
 				(length 2.54)
@@ -20445,7 +20685,7 @@
 				)
 			)
 		)
-		(symbol "D_Dual_CommonCathode_AAK_Split_2_1"
+		(symbol "D_Dual_CommonCathode_AAK_Split_2_0"
 			(pin passive line
 				(at -3.81 0 0)
 				(length 2.54)
@@ -20468,6 +20708,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "D_Dual_CommonCathode_AKA"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0.762)
 			(hide yes)
@@ -20538,6 +20779,62 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "D_Dual_CommonCathode_AKA_0_0"
+			(pin passive line
+				(at -7.62 0 0)
+				(length 3.81)
+				(name "A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -5.08 90)
+				(length 2.54)
+				(name "K"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 7.62 0 180)
+				(length 3.81)
+				(name "A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
 				)
 			)
 		)
@@ -20625,64 +20922,106 @@
 					(type none)
 				)
 			)
-			(pin passive line
-				(at -7.62 0 0)
-				(length 3.81)
-				(name "A"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "D_Dual_CommonCathode_AKA_0_2"
+			(polyline
+				(pts
+					(xy -3.81 0)
+					(xy 3.81 0)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 0 -5.08 90)
-				(length 2.54)
-				(name "K"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 0 0)
+					(xy 0 -2.54)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 7.62 0 180)
-				(length 3.81)
-				(name "A"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(circle
+				(center 0 0)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type default)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy -3.81 1.46647)
+					(xy -3.81 -1.46647)
+					(xy -1.27 0)
+					(xy -3.81 1.46647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 -1.46647)
+					(xy -1.27 1.46647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 1.46647)
+					(xy 3.81 -1.46647)
+					(xy 1.27 0)
+					(xy 3.81 1.46647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 -1.46647)
+					(xy 1.27 1.46647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "D_Dual_CommonCathode_AKA_Parallel"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0.762)
 			(hide yes)
@@ -20757,6 +21096,62 @@
 			)
 		)
 		(symbol "D_Dual_CommonCathode_AKA_Parallel_0_0"
+			(pin passive line
+				(at -5.08 2.54 0)
+				(length 2.54)
+				(name "A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 5.08 0 180)
+				(length 2.54)
+				(name "K"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -2.54 0)
+				(length 2.54)
+				(name "A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "D_Dual_CommonCathode_AKA_Parallel_0_1"
 			(polyline
 				(pts
 					(xy 0 3.81) (xy 0 1.27)
@@ -20781,8 +21176,6 @@
 					(type none)
 				)
 			)
-		)
-		(symbol "D_Dual_CommonCathode_AKA_Parallel_0_1"
 			(polyline
 				(pts
 					(xy -2.54 3.81) (xy 0 2.54) (xy -2.54 1.27) (xy -2.54 3.81) (xy -2.54 3.81) (xy -2.54 3.81)
@@ -20842,64 +21235,108 @@
 					(type outline)
 				)
 			)
-			(pin passive line
-				(at -5.08 2.54 0)
-				(length 2.54)
-				(name "A"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "D_Dual_CommonCathode_AKA_Parallel_0_2"
+			(polyline
+				(pts
+					(xy -2.54 2.54)
+					(xy 1.27 2.54)
+					(xy 1.27 -2.54)
+					(xy -2.54 -2.54)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0)
+					(type default)
 				)
-			)
-			(pin passive line
-				(at 5.08 0 180)
-				(length 2.54)
-				(name "K"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at -5.08 -2.54 0)
-				(length 2.54)
-				(name "A"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 1.27 0)
+					(xy 2.54 0)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 1.27 0)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 4.00647)
+					(xy -2.54 1.07353)
+					(xy 0 2.54)
+					(xy -2.54 4.00647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 1.07353)
+					(xy 0 4.00647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 -1.07353)
+					(xy -2.54 -4.00647)
+					(xy 0 -2.54)
+					(xy -2.54 -1.07353)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -4.00647)
+					(xy 0 -1.07353)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "D_Dual_CommonCathode_AKA_Split"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0.762)
 			(hide yes)
@@ -20984,6 +21421,26 @@
 			)
 		)
 		(symbol "D_Dual_CommonCathode_AKA_Split_0_0"
+			(pin passive line
+				(at 3.81 0 180)
+				(length 2.54)
+				(name "K"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "D_Dual_CommonCathode_AKA_Split_0_1"
 			(polyline
 				(pts
 					(xy 1.27 1.27) (xy 1.27 -1.27)
@@ -21008,8 +21465,6 @@
 					(type none)
 				)
 			)
-		)
-		(symbol "D_Dual_CommonCathode_AKA_Split_0_1"
 			(polyline
 				(pts
 					(xy -1.27 1.27) (xy 1.27 0) (xy -1.27 -1.27) (xy -1.27 1.27) (xy -1.27 1.27) (xy -1.27 1.27)
@@ -21022,26 +21477,51 @@
 					(type none)
 				)
 			)
-			(pin passive line
-				(at 3.81 0 180)
-				(length 2.54)
-				(name "K"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "D_Dual_CommonCathode_AKA_Split_0_2"
+			(polyline
+				(pts
+					(xy -1.27 1.46647)
+					(xy -1.27 -1.46647)
+					(xy 1.27 0)
+					(xy -1.27 1.46647)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 -1.46647)
+					(xy 1.27 1.46647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 0)
+					(xy 1.27 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
-		(symbol "D_Dual_CommonCathode_AKA_Split_1_1"
+		(symbol "D_Dual_CommonCathode_AKA_Split_1_0"
 			(pin passive line
 				(at -3.81 0 0)
 				(length 2.54)
@@ -21061,7 +21541,7 @@
 				)
 			)
 		)
-		(symbol "D_Dual_CommonCathode_AKA_Split_2_1"
+		(symbol "D_Dual_CommonCathode_AKA_Split_2_0"
 			(pin passive line
 				(at -3.81 0 0)
 				(length 2.54)
@@ -21084,6 +21564,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "D_Dual_CommonCathode_KAA"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0.762)
 			(hide yes)
@@ -21154,6 +21635,62 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "D_Dual_CommonCathode_KAA_0_0"
+			(pin passive line
+				(at 0 -5.08 90)
+				(length 2.54)
+				(name "K"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -7.62 0 0)
+				(length 3.81)
+				(name "A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 7.62 0 180)
+				(length 3.81)
+				(name "A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
 				)
 			)
 		)
@@ -21241,64 +21778,106 @@
 					(type none)
 				)
 			)
-			(pin passive line
-				(at 0 -5.08 90)
-				(length 2.54)
-				(name "K"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "D_Dual_CommonCathode_KAA_0_2"
+			(polyline
+				(pts
+					(xy -3.81 0)
+					(xy 3.81 0)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at -7.62 0 0)
-				(length 3.81)
-				(name "A"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 0 0)
+					(xy 0 -2.54)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 7.62 0 180)
-				(length 3.81)
-				(name "A"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(circle
+				(center 0 0)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type default)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy -3.81 1.46647)
+					(xy -3.81 -1.46647)
+					(xy -1.27 0)
+					(xy -3.81 1.46647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 -1.46647)
+					(xy -1.27 1.46647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 1.46647)
+					(xy 3.81 -1.46647)
+					(xy 1.27 0)
+					(xy 3.81 1.46647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 -1.46647)
+					(xy 1.27 1.46647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "D_Dual_CommonCathode_KAA_Parallel"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0.762)
 			(hide yes)
@@ -21373,6 +21952,62 @@
 			)
 		)
 		(symbol "D_Dual_CommonCathode_KAA_Parallel_0_0"
+			(pin passive line
+				(at 5.08 0 180)
+				(length 2.54)
+				(name "K"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 2.54 0)
+				(length 2.54)
+				(name "A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -2.54 0)
+				(length 2.54)
+				(name "A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "D_Dual_CommonCathode_KAA_Parallel_0_1"
 			(polyline
 				(pts
 					(xy 0 3.81) (xy 0 1.27)
@@ -21397,8 +22032,6 @@
 					(type none)
 				)
 			)
-		)
-		(symbol "D_Dual_CommonCathode_KAA_Parallel_0_1"
 			(polyline
 				(pts
 					(xy -2.54 3.81) (xy 0 2.54) (xy -2.54 1.27) (xy -2.54 3.81) (xy -2.54 3.81) (xy -2.54 3.81)
@@ -21458,64 +22091,108 @@
 					(type outline)
 				)
 			)
-			(pin passive line
-				(at 5.08 0 180)
-				(length 2.54)
-				(name "K"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "D_Dual_CommonCathode_KAA_Parallel_0_2"
+			(polyline
+				(pts
+					(xy -2.54 2.54)
+					(xy 1.27 2.54)
+					(xy 1.27 -2.54)
+					(xy -2.54 -2.54)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0)
+					(type default)
 				)
-			)
-			(pin passive line
-				(at -5.08 2.54 0)
-				(length 2.54)
-				(name "A"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at -5.08 -2.54 0)
-				(length 2.54)
-				(name "A"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 1.27 0)
+					(xy 2.54 0)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 1.27 0)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 4.00647)
+					(xy -2.54 1.07353)
+					(xy 0 2.54)
+					(xy -2.54 4.00647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 1.07353)
+					(xy 0 4.00647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 -1.07353)
+					(xy -2.54 -4.00647)
+					(xy 0 -2.54)
+					(xy -2.54 -1.07353)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -4.00647)
+					(xy 0 -1.07353)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "D_Dual_CommonCathode_KAA_Split"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0.762)
 			(hide yes)
@@ -21600,32 +22277,6 @@
 			)
 		)
 		(symbol "D_Dual_CommonCathode_KAA_Split_0_0"
-			(polyline
-				(pts
-					(xy 1.27 0) (xy -1.27 0)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-		)
-		(symbol "D_Dual_CommonCathode_KAA_Split_0_1"
-			(polyline
-				(pts
-					(xy -1.27 1.27) (xy 1.27 0) (xy -1.27 -1.27) (xy -1.27 1.27) (xy -1.27 1.27) (xy -1.27 1.27)
-				)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
 			(pin passive line
 				(at 3.81 0 180)
 				(length 2.54)
@@ -21645,10 +22296,22 @@
 				)
 			)
 		)
-		(symbol "D_Dual_CommonCathode_KAA_Split_1_0"
+		(symbol "D_Dual_CommonCathode_KAA_Split_0_1"
 			(polyline
 				(pts
-					(xy 1.27 1.27) (xy 1.27 -1.27)
+					(xy 1.27 0) (xy -1.27 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 1.27) (xy 1.27 0) (xy -1.27 -1.27) (xy -1.27 1.27) (xy -1.27 1.27) (xy -1.27 1.27)
 				)
 				(stroke
 					(width 0.254)
@@ -21659,7 +22322,50 @@
 				)
 			)
 		)
-		(symbol "D_Dual_CommonCathode_KAA_Split_1_1"
+		(symbol "D_Dual_CommonCathode_KAA_Split_0_2"
+			(polyline
+				(pts
+					(xy -1.27 1.46647)
+					(xy -1.27 -1.46647)
+					(xy 1.27 0)
+					(xy -1.27 1.46647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 -1.46647)
+					(xy 1.27 1.46647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 0)
+					(xy 1.27 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "D_Dual_CommonCathode_KAA_Split_1_0"
 			(pin passive line
 				(at -3.81 0 0)
 				(length 2.54)
@@ -21679,7 +22385,7 @@
 				)
 			)
 		)
-		(symbol "D_Dual_CommonCathode_KAA_Split_2_0"
+		(symbol "D_Dual_CommonCathode_KAA_Split_1_1"
 			(polyline
 				(pts
 					(xy 1.27 1.27) (xy 1.27 -1.27)
@@ -21693,7 +22399,7 @@
 				)
 			)
 		)
-		(symbol "D_Dual_CommonCathode_KAA_Split_2_1"
+		(symbol "D_Dual_CommonCathode_KAA_Split_2_0"
 			(pin passive line
 				(at -3.81 0 0)
 				(length 2.54)
@@ -21710,6 +22416,20 @@
 							(size 1.27 1.27)
 						)
 					)
+				)
+			)
+		)
+		(symbol "D_Dual_CommonCathode_KAA_Split_2_1"
+			(polyline
+				(pts
+					(xy 1.27 1.27) (xy 1.27 -1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
@@ -33054,6 +33774,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "D_Schottky_Dual_CommonCathode_AAK"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0.762)
 			(hide yes)
@@ -33124,6 +33845,62 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "D_Schottky_Dual_CommonCathode_AAK_0_0"
+			(pin passive line
+				(at -7.62 0 0)
+				(length 3.81)
+				(name "A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 7.62 0 180)
+				(length 3.81)
+				(name "A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -5.08 90)
+				(length 2.54)
+				(name "K"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
 				)
 			)
 		)
@@ -33259,64 +34036,114 @@
 					(type none)
 				)
 			)
-			(pin passive line
-				(at -7.62 0 0)
-				(length 3.81)
-				(name "A"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "D_Schottky_Dual_CommonCathode_AAK_0_2"
+			(polyline
+				(pts
+					(xy -3.81 0)
+					(xy 3.81 0)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 7.62 0 180)
-				(length 3.81)
-				(name "A"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 0 0)
+					(xy 0 -2.54)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 0 -5.08 90)
-				(length 2.54)
-				(name "K"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(circle
+				(center 0 0)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type default)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy -3.81 1.46647)
+					(xy -3.81 -1.46647)
+					(xy -1.27 0)
+					(xy -3.81 1.46647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.778 -0.83147)
+					(xy -1.778 -1.46647)
+					(xy -1.27 -1.46647)
+					(xy -1.27 1.46647)
+					(xy -0.762 1.46647)
+					(xy -0.762 0.83147)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 1.46647)
+					(xy 3.81 -1.46647)
+					(xy 1.27 0)
+					(xy 3.81 1.46647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.762 -0.83147)
+					(xy 0.762 -1.46647)
+					(xy 1.27 -1.46647)
+					(xy 1.27 1.46647)
+					(xy 1.778 1.46647)
+					(xy 1.778 0.83147)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "D_Schottky_Dual_CommonCathode_AAK_Parallel"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0.762)
 			(hide yes)
@@ -33387,6 +34214,62 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "D_Schottky_Dual_CommonCathode_AAK_Parallel_0_0"
+			(pin passive line
+				(at -5.08 2.54 0)
+				(length 2.54)
+				(name "A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -2.54 0)
+				(length 2.54)
+				(name "A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 5.08 0 180)
+				(length 2.54)
+				(name "K"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
 				)
 			)
 		)
@@ -33474,64 +34357,116 @@
 					(type outline)
 				)
 			)
-			(pin passive line
-				(at -5.08 2.54 0)
-				(length 2.54)
-				(name "A"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "D_Schottky_Dual_CommonCathode_AAK_Parallel_0_2"
+			(polyline
+				(pts
+					(xy -2.54 2.54)
+					(xy 1.27 2.54)
+					(xy 1.27 -2.54)
+					(xy -2.54 -2.54)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0)
+					(type default)
 				)
-			)
-			(pin passive line
-				(at -5.08 -2.54 0)
-				(length 2.54)
-				(name "A"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 5.08 0 180)
-				(length 2.54)
-				(name "K"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 1.27 0)
+					(xy 2.54 0)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 1.27 0)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 4.00647)
+					(xy -2.54 1.07353)
+					(xy 0 2.54)
+					(xy -2.54 4.00647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.508 1.70853)
+					(xy -0.508 1.07353)
+					(xy 0 1.07353)
+					(xy 0 4.00647)
+					(xy 0.508 4.00647)
+					(xy 0.508 3.37147)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 -1.07353)
+					(xy -2.54 -4.00647)
+					(xy 0 -2.54)
+					(xy -2.54 -1.07353)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.508 -3.37147)
+					(xy -0.508 -4.00647)
+					(xy 0 -4.00647)
+					(xy 0 -1.07353)
+					(xy 0.508 -1.07353)
+					(xy 0.508 -1.70853)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "D_Schottky_Dual_CommonCathode_AAK_Split"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0.762)
 			(hide yes)
@@ -33615,6 +34550,26 @@
 				)
 			)
 		)
+		(symbol "D_Schottky_Dual_CommonCathode_AAK_Split_0_0"
+			(pin passive line
+				(at 3.81 0 180)
+				(length 2.54)
+				(name "K"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
 		(symbol "D_Schottky_Dual_CommonCathode_AAK_Split_0_1"
 			(polyline
 				(pts
@@ -33652,26 +34607,55 @@
 					(type none)
 				)
 			)
-			(pin passive line
-				(at 3.81 0 180)
-				(length 2.54)
-				(name "K"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "D_Schottky_Dual_CommonCathode_AAK_Split_0_2"
+			(polyline
+				(pts
+					(xy -1.27 1.46647)
+					(xy -1.27 -1.46647)
+					(xy 1.27 0)
+					(xy -1.27 1.46647)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.762 -0.83147)
+					(xy 0.762 -1.46647)
+					(xy 1.27 -1.46647)
+					(xy 1.27 1.46647)
+					(xy 1.778 1.46647)
+					(xy 1.778 0.83147)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 0)
+					(xy 1.27 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
-		(symbol "D_Schottky_Dual_CommonCathode_AAK_Split_1_1"
+		(symbol "D_Schottky_Dual_CommonCathode_AAK_Split_1_0"
 			(pin passive line
 				(at -3.81 0 0)
 				(length 2.54)
@@ -33691,7 +34675,7 @@
 				)
 			)
 		)
-		(symbol "D_Schottky_Dual_CommonCathode_AAK_Split_2_1"
+		(symbol "D_Schottky_Dual_CommonCathode_AAK_Split_2_0"
 			(pin passive line
 				(at -3.81 0 0)
 				(length 2.54)
@@ -33714,6 +34698,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "D_Schottky_Dual_CommonCathode_AKA"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0.762)
 			(hide yes)
@@ -33784,6 +34769,62 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "D_Schottky_Dual_CommonCathode_AKA_0_0"
+			(pin passive line
+				(at -7.62 0 0)
+				(length 3.81)
+				(name "A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -5.08 90)
+				(length 2.54)
+				(name "K"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 7.62 0 180)
+				(length 3.81)
+				(name "A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
 				)
 			)
 		)
@@ -33919,64 +34960,114 @@
 					(type none)
 				)
 			)
-			(pin passive line
-				(at -7.62 0 0)
-				(length 3.81)
-				(name "A"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "D_Schottky_Dual_CommonCathode_AKA_0_2"
+			(polyline
+				(pts
+					(xy -3.81 0)
+					(xy 3.81 0)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 0 -5.08 90)
-				(length 2.54)
-				(name "K"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 0 0)
+					(xy 0 -2.54)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 7.62 0 180)
-				(length 3.81)
-				(name "A"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(circle
+				(center 0 0)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type default)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy -3.81 1.46647)
+					(xy -3.81 -1.46647)
+					(xy -1.27 0)
+					(xy -3.81 1.46647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.778 -0.83147)
+					(xy -1.778 -1.46647)
+					(xy -1.27 -1.46647)
+					(xy -1.27 1.46647)
+					(xy -0.762 1.46647)
+					(xy -0.762 0.83147)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 1.46647)
+					(xy 3.81 -1.46647)
+					(xy 1.27 0)
+					(xy 3.81 1.46647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.762 -0.83147)
+					(xy 0.762 -1.46647)
+					(xy 1.27 -1.46647)
+					(xy 1.27 1.46647)
+					(xy 1.778 1.46647)
+					(xy 1.778 0.83147)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "D_Schottky_Dual_CommonCathode_AKA_Parallel"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0.762)
 			(hide yes)
@@ -34047,6 +35138,62 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "D_Schottky_Dual_CommonCathode_AKA_Parallel_0_0"
+			(pin passive line
+				(at -5.08 2.54 0)
+				(length 2.54)
+				(name "A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 5.08 0 180)
+				(length 2.54)
+				(name "K"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -2.54 0)
+				(length 2.54)
+				(name "A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
 				)
 			)
 		)
@@ -34134,64 +35281,116 @@
 					(type outline)
 				)
 			)
-			(pin passive line
-				(at -5.08 2.54 0)
-				(length 2.54)
-				(name "A"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "D_Schottky_Dual_CommonCathode_AKA_Parallel_0_2"
+			(polyline
+				(pts
+					(xy -2.54 2.54)
+					(xy 1.27 2.54)
+					(xy 1.27 -2.54)
+					(xy -2.54 -2.54)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0)
+					(type default)
 				)
-			)
-			(pin passive line
-				(at 5.08 0 180)
-				(length 2.54)
-				(name "K"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at -5.08 -2.54 0)
-				(length 2.54)
-				(name "A"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 1.27 0)
+					(xy 2.54 0)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 1.27 0)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 4.00647)
+					(xy -2.54 1.07353)
+					(xy 0 2.54)
+					(xy -2.54 4.00647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.508 1.70853)
+					(xy -0.508 1.07353)
+					(xy 0 1.07353)
+					(xy 0 4.00647)
+					(xy 0.508 4.00647)
+					(xy 0.508 3.37147)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 -1.07353)
+					(xy -2.54 -4.00647)
+					(xy 0 -2.54)
+					(xy -2.54 -1.07353)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.508 -3.37147)
+					(xy -0.508 -4.00647)
+					(xy 0 -4.00647)
+					(xy 0 -1.07353)
+					(xy 0.508 -1.07353)
+					(xy 0.508 -1.70853)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "D_Schottky_Dual_CommonCathode_AKA_Split"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0.762)
 			(hide yes)
@@ -34275,6 +35474,26 @@
 				)
 			)
 		)
+		(symbol "D_Schottky_Dual_CommonCathode_AKA_Split_0_0"
+			(pin passive line
+				(at 3.81 0 180)
+				(length 2.54)
+				(name "K"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
 		(symbol "D_Schottky_Dual_CommonCathode_AKA_Split_0_1"
 			(polyline
 				(pts
@@ -34312,26 +35531,55 @@
 					(type none)
 				)
 			)
-			(pin passive line
-				(at 3.81 0 180)
-				(length 2.54)
-				(name "K"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "D_Schottky_Dual_CommonCathode_AKA_Split_0_2"
+			(polyline
+				(pts
+					(xy -1.27 1.46647)
+					(xy -1.27 -1.46647)
+					(xy 1.27 0)
+					(xy -1.27 1.46647)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.762 -0.83147)
+					(xy 0.762 -1.46647)
+					(xy 1.27 -1.46647)
+					(xy 1.27 1.46647)
+					(xy 1.778 1.46647)
+					(xy 1.778 0.83147)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 0)
+					(xy 1.27 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
-		(symbol "D_Schottky_Dual_CommonCathode_AKA_Split_1_1"
+		(symbol "D_Schottky_Dual_CommonCathode_AKA_Split_1_0"
 			(pin passive line
 				(at -3.81 0 0)
 				(length 2.54)
@@ -34351,7 +35599,7 @@
 				)
 			)
 		)
-		(symbol "D_Schottky_Dual_CommonCathode_AKA_Split_2_1"
+		(symbol "D_Schottky_Dual_CommonCathode_AKA_Split_2_0"
 			(pin passive line
 				(at -3.81 0 0)
 				(length 2.54)
@@ -34374,6 +35622,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "D_Schottky_Dual_CommonCathode_KAA"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0.762)
 			(hide yes)
@@ -34444,6 +35693,62 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "D_Schottky_Dual_CommonCathode_KAA_0_0"
+			(pin passive line
+				(at 0 -5.08 90)
+				(length 2.54)
+				(name "K"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -7.62 0 0)
+				(length 3.81)
+				(name "A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 7.62 0 180)
+				(length 3.81)
+				(name "A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
 				)
 			)
 		)
@@ -34579,64 +35884,114 @@
 					(type none)
 				)
 			)
-			(pin passive line
-				(at 0 -5.08 90)
-				(length 2.54)
-				(name "K"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "D_Schottky_Dual_CommonCathode_KAA_0_2"
+			(polyline
+				(pts
+					(xy -3.81 0)
+					(xy 3.81 0)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at -7.62 0 0)
-				(length 3.81)
-				(name "A"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 0 0)
+					(xy 0 -2.54)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 7.62 0 180)
-				(length 3.81)
-				(name "A"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(circle
+				(center 0 0)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type default)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy -3.81 1.46647)
+					(xy -3.81 -1.46647)
+					(xy -1.27 0)
+					(xy -3.81 1.46647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.778 -0.83147)
+					(xy -1.778 -1.46647)
+					(xy -1.27 -1.46647)
+					(xy -1.27 1.46647)
+					(xy -0.762 1.46647)
+					(xy -0.762 0.83147)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 1.46647)
+					(xy 3.81 -1.46647)
+					(xy 1.27 0)
+					(xy 3.81 1.46647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.762 -0.83147)
+					(xy 0.762 -1.46647)
+					(xy 1.27 -1.46647)
+					(xy 1.27 1.46647)
+					(xy 1.778 1.46647)
+					(xy 1.778 0.83147)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "D_Schottky_Dual_CommonCathode_KAA_Parallel"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0.762)
 			(hide yes)
@@ -34707,6 +36062,62 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "D_Schottky_Dual_CommonCathode_KAA_Parallel_0_0"
+			(pin passive line
+				(at 5.08 0 180)
+				(length 2.54)
+				(name "K"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 2.54 0)
+				(length 2.54)
+				(name "A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -2.54 0)
+				(length 2.54)
+				(name "A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
 				)
 			)
 		)
@@ -34794,64 +36205,116 @@
 					(type outline)
 				)
 			)
-			(pin passive line
-				(at 5.08 0 180)
-				(length 2.54)
-				(name "K"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "D_Schottky_Dual_CommonCathode_KAA_Parallel_0_2"
+			(polyline
+				(pts
+					(xy -2.54 2.54)
+					(xy 1.27 2.54)
+					(xy 1.27 -2.54)
+					(xy -2.54 -2.54)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0)
+					(type default)
 				)
-			)
-			(pin passive line
-				(at -5.08 2.54 0)
-				(length 2.54)
-				(name "A"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at -5.08 -2.54 0)
-				(length 2.54)
-				(name "A"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 1.27 0)
+					(xy 2.54 0)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 1.27 0)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 4.00647)
+					(xy -2.54 1.07353)
+					(xy 0 2.54)
+					(xy -2.54 4.00647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.508 1.70853)
+					(xy -0.508 1.07353)
+					(xy 0 1.07353)
+					(xy 0 4.00647)
+					(xy 0.508 4.00647)
+					(xy 0.508 3.37147)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 -1.07353)
+					(xy -2.54 -4.00647)
+					(xy 0 -2.54)
+					(xy -2.54 -1.07353)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.508 -3.37147)
+					(xy -0.508 -4.00647)
+					(xy 0 -4.00647)
+					(xy 0 -1.07353)
+					(xy 0.508 -1.07353)
+					(xy 0.508 -1.70853)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "D_Schottky_Dual_CommonCathode_KAA_Split"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0.762)
 			(hide yes)
@@ -34935,6 +36398,26 @@
 				)
 			)
 		)
+		(symbol "D_Schottky_Dual_CommonCathode_KAA_Split_0_0"
+			(pin passive line
+				(at 3.81 0 180)
+				(length 2.54)
+				(name "K"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
 		(symbol "D_Schottky_Dual_CommonCathode_KAA_Split_0_1"
 			(polyline
 				(pts
@@ -34972,26 +36455,55 @@
 					(type none)
 				)
 			)
-			(pin passive line
-				(at 3.81 0 180)
-				(length 2.54)
-				(name "K"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "D_Schottky_Dual_CommonCathode_KAA_Split_0_2"
+			(polyline
+				(pts
+					(xy -1.27 1.46647)
+					(xy -1.27 -1.46647)
+					(xy 1.27 0)
+					(xy -1.27 1.46647)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.762 -0.83147)
+					(xy 0.762 -1.46647)
+					(xy 1.27 -1.46647)
+					(xy 1.27 1.46647)
+					(xy 1.778 1.46647)
+					(xy 1.778 0.83147)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 0)
+					(xy 1.27 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
-		(symbol "D_Schottky_Dual_CommonCathode_KAA_Split_1_1"
+		(symbol "D_Schottky_Dual_CommonCathode_KAA_Split_1_0"
 			(pin passive line
 				(at -3.81 0 0)
 				(length 2.54)
@@ -35011,7 +36523,7 @@
 				)
 			)
 		)
-		(symbol "D_Schottky_Dual_CommonCathode_KAA_Split_2_1"
+		(symbol "D_Schottky_Dual_CommonCathode_KAA_Split_2_0"
 			(pin passive line
 				(at -3.81 0 0)
 				(length 2.54)
@@ -46397,6 +47909,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "D_Zener_Dual_CommonCathode_AAK"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0.762)
 			(hide yes)
@@ -46478,6 +47991,62 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "D_Zener_Dual_CommonCathode_AAK_0_0"
+			(pin passive line
+				(at -7.62 0 0)
+				(length 3.81)
+				(name "A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 7.62 0 180)
+				(length 3.81)
+				(name "A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -5.08 90)
+				(length 2.54)
+				(name "K"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
 				)
 			)
 		)
@@ -46565,64 +48134,108 @@
 					(type none)
 				)
 			)
-			(pin passive line
-				(at -7.62 0 0)
-				(length 3.81)
-				(name "A"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "D_Zener_Dual_CommonCathode_AAK_0_2"
+			(polyline
+				(pts
+					(xy -3.81 0)
+					(xy 3.81 0)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 7.62 0 180)
-				(length 3.81)
-				(name "A"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 0 0)
+					(xy 0 -2.54)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 0 -5.08 90)
-				(length 2.54)
-				(name "K"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(circle
+				(center 0 0)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type default)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy -3.81 1.46647)
+					(xy -3.81 -1.46647)
+					(xy -1.27 0)
+					(xy -3.81 1.46647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 1.46647)
+					(xy -1.27 -1.46647)
+					(xy -1.905 -1.46647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 1.46647)
+					(xy 3.81 -1.46647)
+					(xy 1.27 0)
+					(xy 3.81 1.46647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 -1.46647)
+					(xy 1.27 1.46647)
+					(xy 1.905 1.46647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "D_Zener_Dual_CommonCathode_AAK_Parallel"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0.762)
 			(hide yes)
@@ -46697,6 +48310,62 @@
 			)
 		)
 		(symbol "D_Zener_Dual_CommonCathode_AAK_Parallel_0_0"
+			(pin passive line
+				(at -5.08 2.54 0)
+				(length 2.54)
+				(name "A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -2.54 0)
+				(length 2.54)
+				(name "A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 5.08 0 180)
+				(length 2.54)
+				(name "K"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "D_Zener_Dual_CommonCathode_AAK_Parallel_0_1"
 			(polyline
 				(pts
 					(xy 0 3.81) (xy 0 1.27) (xy -0.508 1.27)
@@ -46721,8 +48390,6 @@
 					(type none)
 				)
 			)
-		)
-		(symbol "D_Zener_Dual_CommonCathode_AAK_Parallel_0_1"
 			(polyline
 				(pts
 					(xy -2.54 3.81) (xy 0 2.54) (xy -2.54 1.27) (xy -2.54 3.81) (xy -2.54 3.81) (xy -2.54 3.81)
@@ -46782,64 +48449,110 @@
 					(type outline)
 				)
 			)
-			(pin passive line
-				(at -5.08 2.54 0)
-				(length 2.54)
-				(name "A"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "D_Zener_Dual_CommonCathode_AAK_Parallel_0_2"
+			(polyline
+				(pts
+					(xy -2.54 2.54)
+					(xy 1.27 2.54)
+					(xy 1.27 -2.54)
+					(xy -2.54 -2.54)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0)
+					(type default)
 				)
-			)
-			(pin passive line
-				(at -5.08 -2.54 0)
-				(length 2.54)
-				(name "A"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 5.08 0 180)
-				(length 2.54)
-				(name "K"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 1.27 0)
+					(xy 2.54 0)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 1.27 0)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 4.00647)
+					(xy -2.54 1.07353)
+					(xy 0 2.54)
+					(xy -2.54 4.00647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 4.00647)
+					(xy 0 1.07353)
+					(xy -0.635 1.07353)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 -1.07353)
+					(xy -2.54 -4.00647)
+					(xy 0 -2.54)
+					(xy -2.54 -1.07353)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -1.07353)
+					(xy 0 -4.00647)
+					(xy -0.635 -4.00647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "D_Zener_Dual_CommonCathode_AAK_Split"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0.762)
 			(hide yes)
@@ -46924,6 +48637,26 @@
 			)
 		)
 		(symbol "D_Zener_Dual_CommonCathode_AAK_Split_0_0"
+			(pin passive line
+				(at 3.81 0 180)
+				(length 2.54)
+				(name "K"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "D_Zener_Dual_CommonCathode_AAK_Split_0_1"
 			(polyline
 				(pts
 					(xy 1.27 1.27) (xy 1.27 -1.27) (xy 0.762 -1.27)
@@ -46936,8 +48669,6 @@
 					(type none)
 				)
 			)
-		)
-		(symbol "D_Zener_Dual_CommonCathode_AAK_Split_0_1"
 			(polyline
 				(pts
 					(xy -1.27 1.27) (xy 1.27 0) (xy -1.27 -1.27) (xy -1.27 1.27) (xy -1.27 1.27) (xy -1.27 1.27)
@@ -46962,26 +48693,52 @@
 					(type none)
 				)
 			)
-			(pin passive line
-				(at 3.81 0 180)
-				(length 2.54)
-				(name "K"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "D_Zener_Dual_CommonCathode_AAK_Split_0_2"
+			(polyline
+				(pts
+					(xy -1.27 1.46647)
+					(xy -1.27 -1.46647)
+					(xy 1.27 0)
+					(xy -1.27 1.46647)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 1.46647)
+					(xy 1.27 -1.46647)
+					(xy 0.635 -1.46647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 0)
+					(xy 1.27 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
-		(symbol "D_Zener_Dual_CommonCathode_AAK_Split_1_1"
+		(symbol "D_Zener_Dual_CommonCathode_AAK_Split_1_0"
 			(pin passive line
 				(at -3.81 0 0)
 				(length 2.54)
@@ -47001,7 +48758,7 @@
 				)
 			)
 		)
-		(symbol "D_Zener_Dual_CommonCathode_AAK_Split_2_1"
+		(symbol "D_Zener_Dual_CommonCathode_AAK_Split_2_0"
 			(pin passive line
 				(at -3.81 0 0)
 				(length 2.54)
@@ -47024,6 +48781,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "D_Zener_Dual_CommonCathode_AKA"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0.762)
 			(hide yes)
@@ -47105,6 +48863,62 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "D_Zener_Dual_CommonCathode_AKA_0_0"
+			(pin passive line
+				(at -7.62 0 0)
+				(length 3.81)
+				(name "A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -5.08 90)
+				(length 2.54)
+				(name "K"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 7.62 0 180)
+				(length 3.81)
+				(name "A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
 				)
 			)
 		)
@@ -47204,64 +49018,108 @@
 					(type none)
 				)
 			)
-			(pin passive line
-				(at -7.62 0 0)
-				(length 3.81)
-				(name "A"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "D_Zener_Dual_CommonCathode_AKA_0_2"
+			(polyline
+				(pts
+					(xy -3.81 0)
+					(xy 3.81 0)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 0 -5.08 90)
-				(length 2.54)
-				(name "K"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 0 0)
+					(xy 0 -2.54)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 7.62 0 180)
-				(length 3.81)
-				(name "A"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(circle
+				(center 0 0)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type default)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy -3.81 1.46647)
+					(xy -3.81 -1.46647)
+					(xy -1.27 0)
+					(xy -3.81 1.46647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 1.46647)
+					(xy -1.27 -1.46647)
+					(xy -1.905 -1.46647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 1.46647)
+					(xy 3.81 -1.46647)
+					(xy 1.27 0)
+					(xy 3.81 1.46647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 -1.46647)
+					(xy 1.27 1.46647)
+					(xy 1.905 1.46647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "D_Zener_Dual_CommonCathode_AKA_Parallel"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0.762)
 			(hide yes)
@@ -47336,6 +49194,62 @@
 			)
 		)
 		(symbol "D_Zener_Dual_CommonCathode_AKA_Parallel_0_0"
+			(pin passive line
+				(at -5.08 2.54 0)
+				(length 2.54)
+				(name "A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 5.08 0 180)
+				(length 2.54)
+				(name "K"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -2.54 0)
+				(length 2.54)
+				(name "A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "D_Zener_Dual_CommonCathode_AKA_Parallel_0_1"
 			(polyline
 				(pts
 					(xy 0 3.81) (xy 0 1.27) (xy -0.508 1.27)
@@ -47360,8 +49274,6 @@
 					(type none)
 				)
 			)
-		)
-		(symbol "D_Zener_Dual_CommonCathode_AKA_Parallel_0_1"
 			(polyline
 				(pts
 					(xy -2.54 3.81) (xy 0 2.54) (xy -2.54 1.27) (xy -2.54 3.81) (xy -2.54 3.81) (xy -2.54 3.81)
@@ -47421,64 +49333,110 @@
 					(type outline)
 				)
 			)
-			(pin passive line
-				(at -5.08 2.54 0)
-				(length 2.54)
-				(name "A"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "D_Zener_Dual_CommonCathode_AKA_Parallel_0_2"
+			(polyline
+				(pts
+					(xy -2.54 2.54)
+					(xy 1.27 2.54)
+					(xy 1.27 -2.54)
+					(xy -2.54 -2.54)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0)
+					(type default)
 				)
-			)
-			(pin passive line
-				(at 5.08 0 180)
-				(length 2.54)
-				(name "K"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at -5.08 -2.54 0)
-				(length 2.54)
-				(name "A"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 1.27 0)
+					(xy 2.54 0)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 1.27 0)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 4.00647)
+					(xy -2.54 1.07353)
+					(xy 0 2.54)
+					(xy -2.54 4.00647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 4.00647)
+					(xy 0 1.07353)
+					(xy -0.635 1.07353)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 -1.07353)
+					(xy -2.54 -4.00647)
+					(xy 0 -2.54)
+					(xy -2.54 -1.07353)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -1.07353)
+					(xy 0 -4.00647)
+					(xy -0.635 -4.00647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "D_Zener_Dual_CommonCathode_AKA_Split"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0.762)
 			(hide yes)
@@ -47563,6 +49521,26 @@
 			)
 		)
 		(symbol "D_Zener_Dual_CommonCathode_AKA_Split_0_0"
+			(pin passive line
+				(at 3.81 0 180)
+				(length 2.54)
+				(name "K"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "D_Zener_Dual_CommonCathode_AKA_Split_0_1"
 			(polyline
 				(pts
 					(xy 1.27 1.27) (xy 1.27 -1.27) (xy 0.762 -1.27)
@@ -47575,8 +49553,6 @@
 					(type none)
 				)
 			)
-		)
-		(symbol "D_Zener_Dual_CommonCathode_AKA_Split_0_1"
 			(polyline
 				(pts
 					(xy -1.27 1.27) (xy 1.27 0) (xy -1.27 -1.27) (xy -1.27 1.27) (xy -1.27 1.27) (xy -1.27 1.27)
@@ -47601,26 +49577,52 @@
 					(type none)
 				)
 			)
-			(pin passive line
-				(at 3.81 0 180)
-				(length 2.54)
-				(name "K"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "D_Zener_Dual_CommonCathode_AKA_Split_0_2"
+			(polyline
+				(pts
+					(xy -1.27 1.46647)
+					(xy -1.27 -1.46647)
+					(xy 1.27 0)
+					(xy -1.27 1.46647)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 1.46647)
+					(xy 1.27 -1.46647)
+					(xy 0.635 -1.46647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 0)
+					(xy 1.27 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
-		(symbol "D_Zener_Dual_CommonCathode_AKA_Split_1_1"
+		(symbol "D_Zener_Dual_CommonCathode_AKA_Split_1_0"
 			(pin passive line
 				(at -3.81 0 0)
 				(length 2.54)
@@ -47640,7 +49642,7 @@
 				)
 			)
 		)
-		(symbol "D_Zener_Dual_CommonCathode_AKA_Split_2_1"
+		(symbol "D_Zener_Dual_CommonCathode_AKA_Split_2_0"
 			(pin passive line
 				(at -3.81 0 0)
 				(length 2.54)
@@ -47663,6 +49665,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "D_Zener_Dual_CommonCathode_KAA"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0.762)
 			(hide yes)
@@ -47744,6 +49747,62 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "D_Zener_Dual_CommonCathode_KAA_0_0"
+			(pin passive line
+				(at 0 -5.08 90)
+				(length 2.54)
+				(name "K"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -7.62 0 0)
+				(length 3.81)
+				(name "A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 7.62 0 180)
+				(length 3.81)
+				(name "A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
 				)
 			)
 		)
@@ -47831,64 +49890,108 @@
 					(type none)
 				)
 			)
-			(pin passive line
-				(at 0 -5.08 90)
-				(length 2.54)
-				(name "K"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "D_Zener_Dual_CommonCathode_KAA_0_2"
+			(polyline
+				(pts
+					(xy -3.81 0)
+					(xy 3.81 0)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at -7.62 0 0)
-				(length 3.81)
-				(name "A"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 0 0)
+					(xy 0 -2.54)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 7.62 0 180)
-				(length 3.81)
-				(name "A"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(circle
+				(center 0 0)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type default)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy -3.81 1.46647)
+					(xy -3.81 -1.46647)
+					(xy -1.27 0)
+					(xy -3.81 1.46647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 1.46647)
+					(xy -1.27 -1.46647)
+					(xy -1.905 -1.46647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 1.46647)
+					(xy 3.81 -1.46647)
+					(xy 1.27 0)
+					(xy 3.81 1.46647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 -1.46647)
+					(xy 1.27 1.46647)
+					(xy 1.905 1.46647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "D_Zener_Dual_CommonCathode_KAA_Parallel"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0.762)
 			(hide yes)
@@ -47963,6 +50066,62 @@
 			)
 		)
 		(symbol "D_Zener_Dual_CommonCathode_KAA_Parallel_0_0"
+			(pin passive line
+				(at 5.08 0 180)
+				(length 2.54)
+				(name "K"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 2.54 0)
+				(length 2.54)
+				(name "A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -2.54 0)
+				(length 2.54)
+				(name "A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "D_Zener_Dual_CommonCathode_KAA_Parallel_0_1"
 			(polyline
 				(pts
 					(xy 0 3.81) (xy 0 1.27) (xy -0.508 1.27)
@@ -47987,8 +50146,6 @@
 					(type none)
 				)
 			)
-		)
-		(symbol "D_Zener_Dual_CommonCathode_KAA_Parallel_0_1"
 			(polyline
 				(pts
 					(xy -2.54 3.81) (xy 0 2.54) (xy -2.54 1.27) (xy -2.54 3.81) (xy -2.54 3.81) (xy -2.54 3.81)
@@ -48048,64 +50205,110 @@
 					(type outline)
 				)
 			)
-			(pin passive line
-				(at 5.08 0 180)
-				(length 2.54)
-				(name "K"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "D_Zener_Dual_CommonCathode_KAA_Parallel_0_2"
+			(polyline
+				(pts
+					(xy -2.54 2.54)
+					(xy 1.27 2.54)
+					(xy 1.27 -2.54)
+					(xy -2.54 -2.54)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0)
+					(type default)
 				)
-			)
-			(pin passive line
-				(at -5.08 2.54 0)
-				(length 2.54)
-				(name "A"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at -5.08 -2.54 0)
-				(length 2.54)
-				(name "A"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 1.27 0)
+					(xy 2.54 0)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 1.27 0)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 4.00647)
+					(xy -2.54 1.07353)
+					(xy 0 2.54)
+					(xy -2.54 4.00647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 4.00647)
+					(xy 0 1.07353)
+					(xy -0.635 1.07353)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 -1.07353)
+					(xy -2.54 -4.00647)
+					(xy 0 -2.54)
+					(xy -2.54 -1.07353)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -1.07353)
+					(xy 0 -4.00647)
+					(xy -0.635 -4.00647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "D_Zener_Dual_CommonCathode_KAA_Split"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0.762)
 			(hide yes)
@@ -48190,6 +50393,26 @@
 			)
 		)
 		(symbol "D_Zener_Dual_CommonCathode_KAA_Split_0_0"
+			(pin passive line
+				(at 3.81 0 180)
+				(length 2.54)
+				(name "K"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "D_Zener_Dual_CommonCathode_KAA_Split_0_1"
 			(polyline
 				(pts
 					(xy 1.27 1.27) (xy 1.27 -1.27) (xy 0.762 -1.27)
@@ -48202,8 +50425,6 @@
 					(type none)
 				)
 			)
-		)
-		(symbol "D_Zener_Dual_CommonCathode_KAA_Split_0_1"
 			(polyline
 				(pts
 					(xy -1.27 1.27) (xy 1.27 0) (xy -1.27 -1.27) (xy -1.27 1.27) (xy -1.27 1.27) (xy -1.27 1.27)
@@ -48228,26 +50449,52 @@
 					(type none)
 				)
 			)
-			(pin passive line
-				(at 3.81 0 180)
-				(length 2.54)
-				(name "K"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "D_Zener_Dual_CommonCathode_KAA_Split_0_2"
+			(polyline
+				(pts
+					(xy -1.27 1.46647)
+					(xy -1.27 -1.46647)
+					(xy 1.27 0)
+					(xy -1.27 1.46647)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 1.46647)
+					(xy 1.27 -1.46647)
+					(xy 0.635 -1.46647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 0)
+					(xy 1.27 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
-		(symbol "D_Zener_Dual_CommonCathode_KAA_Split_1_1"
+		(symbol "D_Zener_Dual_CommonCathode_KAA_Split_1_0"
 			(pin passive line
 				(at -3.81 0 0)
 				(length 2.54)
@@ -48267,7 +50514,7 @@
 				)
 			)
 		)
-		(symbol "D_Zener_Dual_CommonCathode_KAA_Split_2_1"
+		(symbol "D_Zener_Dual_CommonCathode_KAA_Split_2_0"
 			(pin passive line
 				(at -3.81 0 0)
 				(length 2.54)

@@ -75,6 +75,70 @@ fn visible_no_connect_pads_must_remain_unwired() -> Result<(), String> {
 }
 
 #[test]
+fn bonded_unused_lands_report_only_the_wired_sites_after_reload() -> Result<(), String> {
+    let f = Fixture::new()?;
+    f.write(
+        "unused.kicad_sym",
+        r#"(kicad_symbol_lib(version 20260101)
+        (symbol "Package"(property "Reference" "U")(property "TIARA_Bonds" "2,4")
+          (symbol "Package_1_1"
+            (pin no_connect line(at 2.54 0 180)(length 1.27)(name "NC")(number "2"))
+            (pin no_connect line(at 2.54 5.08 180)(length 1.27)(name "NC")(number "4")))))"#,
+    )?;
+    let items = files::load(&f.0.join("unused.kicad_sym"), None)?;
+    let mut editor = crate::Editor::default();
+    let state = editor.place_model(&placement(&items[0], 1, 1)?, Point::new(30, 30))?;
+    let at = |number: &str| {
+        state.parts[0]
+            .pin_places()
+            .into_iter()
+            .find(|(n, _)| *n == number)
+            .map(|p| p.1)
+            .ok_or("missing unused pad")
+    };
+    let path = f.0.join("unused.tsm");
+    let settings = ElectricalRulesSettings::built_in_defaults();
+    for (wire, expected) in [
+        (None, &[][..]),
+        (Some("4"), &["4"]),
+        (Some("2"), &["2", "4"]),
+    ] {
+        if let Some(pad) = wire {
+            let from = at(pad)?;
+            editor.edit(crate::Edit::Wire {
+                from,
+                to: Point::new(from.x + 2, from.y),
+            })?;
+        }
+        editor.save(&path)?;
+        let doc = tiara_core::macro_file::read(&path)
+            .map_err(|why| why.to_string())?
+            .circuit;
+        let report = rules_check::check(&doc, &settings);
+        let errors: Vec<_> = report
+            .rows
+            .iter()
+            .filter(|row| row.message.contains("must remain unconnected"))
+            .collect();
+        assert_eq!(errors.len(), expected.len());
+        for pad in expected {
+            assert!(errors.iter().any(|row| {
+                row.message
+                    .contains(&format!(".{pad} must remain unconnected"))
+            }));
+        }
+        if wire.is_some() {
+            let net = netlist::net_at(&doc, at("4")?).ok_or("missing bond")?;
+            assert!(net.holds(at("2")?));
+            assert_eq!(net.pins.len(), 2);
+        } else {
+            assert!(netlist::nets(&doc).is_empty());
+        }
+    }
+    Ok(())
+}
+
+#[test]
 fn no_connect_error_preserves_other_pin_conflicts_on_the_net() -> Result<(), String> {
     let f = Fixture::new()?;
     f.write(

@@ -229,6 +229,27 @@ mod tests {
     }
 
     #[test]
+    fn unused_lands_may_only_bond_to_other_visible_unused_lands() -> Result<()> {
+        let source = r#"(kicad_symbol_lib (version 20260101) (symbol "Crystal"
+            (property "TIARA_Bonds" "2,4")
+            (symbol "Crystal_1_0"
+                (pin no_connect line (at 0 0 0) (length 1) (name "NC") (number "2"))
+                (pin no_connect line (at 0 2 0) (length 1) (name "NC") (number "4")))))"#;
+        assert_eq!(Symbols.import(source.as_bytes())?[0].bonds, [["2", "4"]]);
+        for bad in [
+            source.replacen("pin no_connect", "pin passive", 1),
+            source
+                .replacen("pin no_connect", "pin power_in", 1)
+                .replace("2,4", "4,2"),
+            source.replace("(name \"NC\")", "(hide yes) (name \"NC\")"),
+            source.replace("2,4", "4,4"),
+        ] {
+            assert!(Symbols.import(bad.as_bytes()).is_err());
+        }
+        Ok(())
+    }
+
+    #[test]
     fn shared_passive_pads_require_explicit_complete_distinct_units() -> Result<()> {
         let source = r#"(kicad_symbol_lib (version 20260101) (symbol "Chain"
             (body_styles "Standard" "Alternate")

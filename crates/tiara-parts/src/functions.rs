@@ -66,7 +66,11 @@ impl Terminal {
             {
                 matches!(self.electrical.as_str(), "power_in" | "passive")
             }
-            role @ ("output" | "tri_state" | "passive" | "power_in") => self.electrical == role,
+            // A package can expose both ends of a conductor that must stay
+            // unused. Neither end may alias a usable signal or supply.
+            role @ ("output" | "tri_state" | "passive" | "power_in" | "no_connect") => {
+                self.electrical == role
+            }
             _ => false,
         }
     }

@@ -52,6 +52,27 @@ pub fn schematic_with_classes(
     schematic_on_nets(document, class_of, &netlist::nets(document))
 }
 
+// Ordinary bonds and stacks count as one logical endpoint in the ERC matrix.
+// An unused bond instead reports every wired land by its own pad number.
+fn erc_endpoint(part: &Part, pin: &str, net: &netlist::Net, leader: Option<(Id, &str)>) -> bool {
+    if let Some(body) = library_symbol::embedded(part) {
+        if body.is_stack_companion(pin) {
+            return false;
+        }
+        if body.bonds.iter().flatten().any(|pad| pad == pin)
+            && body
+                .terminal(pin)
+                .is_some_and(|p| p.electrical == "no_connect")
+        {
+            return part
+                .pin_places()
+                .into_iter()
+                .any(|(name, at)| name == pin && net.has_wire_at(at));
+        }
+    }
+    !leader.is_some_and(|(id, pad)| net.pins.iter().any(|(i, n)| *i == id && n == pad))
+}
+
 fn schematic_on_nets(
     document: &Document,
     class_of: &impl Fn(&str) -> Option<String>,
@@ -81,18 +102,8 @@ fn schematic_on_nets(
                 .iter()
                 .filter_map(|(part, pin)| {
                     let item = document.parts().iter().find(|item| item.id == *part);
-                    // The netlist tracks every physical pad. The ERC matrix
-                    // compares logical endpoints. A stack or internal bond
-                    // must not turn a single floating endpoint into a pair.
-                    if item
-                        .and_then(library_symbol::embedded)
-                        .is_some_and(|body| body.is_stack_companion(pin))
-                        || leaders
-                            .get(&(*part, pin.as_str()))
-                            .is_some_and(|(id, lead)| {
-                                net.pins.iter().any(|(i, n)| i == id && n == lead)
-                            })
-                    {
+                    let leader = leaders.get(&(*part, pin.as_str())).copied();
+                    if item.is_some_and(|p| !erc_endpoint(p, pin, net, leader)) {
                         return None;
                     }
                     Some(ErcPin {

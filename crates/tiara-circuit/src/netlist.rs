@@ -63,6 +63,12 @@ impl Net {
         self.contacts.len() == self.places.len()
     }
 
+    /// A physical wire endpoint, excluding contacts reached only through a bond.
+    #[must_use]
+    pub fn has_wire_at(&self, at: Point) -> bool {
+        self.holds(at) && !self.is_contact(at)
+    }
+
     pub(crate) fn is_contact(&self, at: Point) -> bool {
         self.contacts.contains(&at)
     }
@@ -320,10 +326,7 @@ fn join_common_pad(part: &Part, nets: &mut [Net], joined: &mut [usize]) {
     let mut first: Option<usize> = None;
     let mut free = Vec::new();
     for (name, at) in part.pin_places() {
-        let Some(index) = nets
-            .iter()
-            .position(|net| net.holds(at) && !net.is_contact(at))
-        else {
+        let Some(index) = nets.iter().position(|net| net.has_wire_at(at)) else {
             free.push(at);
             continue;
         };

@@ -1,7 +1,7 @@
 use super::{Asset, Fixture, files, placement};
 use std::path::Path;
 use tiara_circuit::{library_symbol, netlist, schematic_document::Point};
-use tiara_parts::drawing::{Drawing, Geometry};
+use tiara_parts::drawing::{Drawing, Fill, Geometry};
 
 #[test]
 fn diode_library_styles_keep_every_unit_and_physical_connection() -> Result<(), String> {
@@ -244,7 +244,7 @@ fn check_dual_diode(name: &str, unit: u16, body: &Drawing) {
 // IEC 05-02-01 is a single open hook with five axis-aligned segments.
 // The middle segment must pass through the cathode tip.
 fn check_diode_strokes(name: &str, body: &Drawing, tips: &[[i32; 2]]) {
-    let schottky = name.starts_with("D_Schottky_");
+    let schottky = name.starts_with("D_Schottky");
     let mut bars = Vec::new();
     for graphic in &body.artwork.graphics {
         match &graphic.geometry {
@@ -267,5 +267,138 @@ fn check_diode_strokes(name: &str, body: &Drawing, tips: &[[i32; 2]]) {
     if schottky {
         bars.sort_unstable();
         assert_eq!(bars, tips, "{name}");
+    }
+}
+
+const DEVICE_DIODES: &str = "D D_Filled D_Schottky D_Schottky_Filled D_Schottky_Small \
+    D_Schottky_Small_Filled D_Small D_Small_Filled D_Zener D_Zener_Filled D_Zener_Small \
+    D_Zener_Small_Filled D_Bridge_+-AA D_Bridge_+A-A D_Bridge_+AA- D_Bridge_-A+A D_Bridge_-AA+";
+
+#[test]
+fn device_single_diodes_and_bridges_keep_pads_and_polarity() -> Result<(), String> {
+    verify_diode_styles(
+        "Device",
+        |name| DEVICE_DIODES.split_whitespace().any(|n| n == name),
+        (17, 17),
+        check_device_diode,
+    )
+}
+
+// Single diodes point at cathode pad 1. Each bridge draws one diode toward plus.
+fn check_device_diode(name: &str, unit: u16, body: &Drawing) {
+    assert_eq!(unit, 1, "{name}");
+    let x = 1_270_000;
+    let lines: Vec<&[[i32; 2]]> = body
+        .artwork
+        .graphics
+        .iter()
+        .filter_map(|g| match &g.geometry {
+            Geometry::Polyline { points } => Some(points.as_slice()),
+            _ => None,
+        })
+        .collect();
+    let bridge = name.starts_with("D_Bridge_");
+    let span = if name.contains("_Small") { 762_000 } else { x };
+    let apex = if bridge { span } else { -span };
+    // Equilateral height projected across twice the half span, rounded to 10 nm.
+    let half_height = if name.contains("_Small") {
+        879_880
+    } else {
+        1_466_470
+    };
+    let wire = if bridge { 2 * x } else { span };
+    assert!(
+        lines
+            .iter()
+            .any(|p| *p == [[-wire, 0], [wire, 0]] || *p == [[wire, 0], [-wire, 0]]),
+        "{name}"
+    );
+    let tips = [[apex, 0]];
+    let base = [-apex, half_height];
+    assert_eq!(
+        body.artwork.graphics.len(),
+        if bridge { 4 } else { 3 },
+        "{name}"
+    );
+    assert!(body.artwork.graphics.iter().all(|g| g.fill == Fill::None));
+    assert!(
+        lines
+            .iter()
+            .any(|p| *p == [base, [-apex, -half_height], tips[0], base]),
+        "{name}"
+    );
+    let bar = [[apex, -half_height], [apex, half_height]];
+    assert!(
+        lines
+            .iter()
+            .any(|p| p.windows(2).any(|s| s == bar || s == [bar[1], bar[0]])),
+        "{name}"
+    );
+    if name.contains("Zener") {
+        assert!(
+            lines.iter().any(|p| matches!(*p, [lo, hi, tail]
+            if *lo==bar[0] && *hi==bar[1] && tail[0]>apex && tail[1]==half_height)),
+            "{name}"
+        );
+    }
+    let Some(order) = name.strip_prefix("D_Bridge_") else {
+        check_diode_strokes(name, body, &tips);
+        assert_eq!(body.pins.len(), 2, "{name}");
+        for (number, role) in [("1", "K"), ("2", "A")] {
+            assert_eq!(
+                body.terminal(number).map(|p| p.name.as_str()),
+                Some(role),
+                "{name}"
+            );
+        }
+        // A plain bar is straight, a Zener bar bends once and a Schottky bar hooks twice.
+        let bars: Vec<_> = lines
+            .iter()
+            .filter(|p| p.first() != p.last() && p.iter().filter(|q| q[0] == apex).count() >= 2)
+            .map(|p| p.len())
+            .collect();
+        let length =
+            2 + usize::from(name.contains("Zener")) + 4 * usize::from(name.contains("Schottky"));
+        assert_eq!(bars, [length], "{name}");
+        return;
+    };
+    check_bridge(name, order, body, &lines);
+}
+
+fn check_bridge(name: &str, order: &str, body: &Drawing, lines: &[&[[i32; 2]]]) {
+    let x = 1_270_000;
+    assert_eq!((body.pins.len(), order.len()), (4, 4), "{name}");
+    // AC pads carry no label.
+    for (number, mark) in ["1", "2", "3", "4"].into_iter().zip(order.chars()) {
+        let pad = body
+            .terminal(number)
+            .unwrap_or_else(|| panic!("{name} pad {number}"));
+        let [px, py] = pad.position_nm;
+        let (label, position) = match mark {
+            '+' => ("+", [6 * x, 0]),
+            '-' => ("-", [-6 * x, 0]),
+            'A' => ("", [0, 6 * x]),
+            _ => panic!("{name}"),
+        };
+        assert_eq!([px, py.abs()], position, "{name}");
+        assert_eq!(pad.name, label, "{name}");
+        assert_eq!(pad.length_nm, 2 * x);
+    }
+    // The diamond joins the inner pin ends and uses only simple polylines.
+    let e = 4 * x;
+    let corners = [[-e, 0], [0, e], [e, 0], [0, -e], [-e, 0]];
+    let segments: Vec<_> = lines.iter().flat_map(|p| p.windows(2)).collect();
+    for edge in corners.windows(2) {
+        let reverse = [edge[1], edge[0]];
+        assert!(
+            segments.iter().any(|s| *s == edge || *s == reverse),
+            "{name} diamond"
+        );
+    }
+    for g in &body.artwork.graphics {
+        assert!(
+            matches!(&g.geometry, Geometry::Polyline { points } if points.len() <= 5),
+            "{name}"
+        );
     }
 }

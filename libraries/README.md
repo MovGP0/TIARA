@@ -1805,6 +1805,14 @@ In the G230 stack, pads 8, 26 and 55 correspond to IOVDD_0, IOVDD_3 and IOVDD_5.
 - **Confirm PVD_IN on G431 before routing.** TIARA retains PB7 from [DS12589, page 59](https://www.st.com/resource/en/datasheet/stm32g431cb.pdf#page=59). ST's [open pin data](https://github.com/STMicroelectronics/STM32_open_pin_data/tree/45c04599e2e0a788c5ed9b6218dc5a28a36041f7/mcu) specifies PA10. Beads issue TIARA-s10v.212.125 tracks the discrepancy. [G441](https://www.st.com/resource/en/datasheet/stm32g441cb.pdf#page=57) and the other G4 families use PA10.
 - UART4 TX and RX on PC10 and PC11 are available on [G491 UFQFPN48](https://www.st.com/resource/en/datasheet/stm32g491cc.pdf#page=59) and [G4A1 UFQFPN48](https://www.st.com/resource/en/datasheet/stm32g4a1ce.pdf#page=61). Check the package before selecting these pins.
 
+### NXP MAC7100, M*CORE and NTAG pin choices
+
+**Check existing MAC7101 and MAC7111 nets before replacing the part.** The previous drawings reversed the ADC references. Wire VRH to 110 and VRL to 111. Connect the newly exposed factory TEST input on 62 to ground. See [MAC7100EC, table 38](https://www.nxp.com/docs/en/data-sheet/MAC7100EC.pdf#page=40).
+
+- MAC7101 uses pad 79 for VSSX and has two ADC modules. MAC7111 uses pad 79 for TA/AS and has an external bus. Check the silicon revision before selecting a function. [Table 37](https://www.nxp.com/docs/en/data-sheet/MAC7100EC.pdf#page=39) excludes AS, PD2 and the optional PF debug status port on mask set L49P.
+- [MMC2114CFCPU](https://www.nxp.jp/docs/en/data-sheet/MMC2114.pdf#page=97) uses the single-chip 100-pin package. Leave pad 59 unconnected. The external memory bus requires a larger package.
+- [NHS3100](https://www.nxp.com/docs/en/data-sheet/NHS3100.pdf#page=5) uses the HVQFN24 package. The symbol groups reserved pads 17, 18 and 21–24 with ground pad 8 and exposed pad 25. Pad 10 stays reserved separately. Pins 11 and 12 are open drain. Selecting the timer outputs on 15 and 16 replaces the SWD functions.
+
 ### TI, Trident and Renesas pin choices
 
 The 30 entries in MCU_Texas, MCU_Trident and MCU_Renesas_Synergy_S1 have Standard and IEC 60617 views. Both use the same terminals. Choose a pin function to set its label and electrical role. Configure the matching function separately in firmware.

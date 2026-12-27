@@ -25,6 +25,7 @@ mod minicircuits;
 mod modules;
 mod motion;
 mod nordic;
+mod nxp_mcu;
 mod optical;
 mod parallax_puya;
 mod pic10;
@@ -165,6 +166,12 @@ fn check_libraries<const N: usize>(
                 let mut endpoints = None;
                 for style in [1, 2] {
                     let entry = placement(&item, unit, style)?;
+                    if name == "MMC2114CFCPU" {
+                        assert!(!entry.pins.iter().any(|pad| pad == "59"));
+                    }
+                    if name == "NHS3100" {
+                        assert!(!entry.pins.iter().any(|pad| pad == "10"));
+                    }
                     if name == "TMS320LF2406" {
                         assert!(
                             !entry
@@ -227,6 +234,7 @@ fn connected_pads(name: &str, unit: u16) -> &'static [&'static [&'static str]] {
         return cypress::fx2lp_stacks(name);
     }
     match name {
+        "NHS3100" => return &[&["8", "17", "18", "21", "22", "23", "24", "25"]],
         "MSP432E401Y" => return &[&["17", "48", "55", "58", "80", "114"]],
         "MSPM0C110xSDSG" => return &[&["3", "9"]],
         "MSPM0C110xSRUK" => return &[&["5", "21"]],

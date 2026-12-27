@@ -366,15 +366,21 @@ fn labels_values_connectivity_ground_buses_and_unknown_terminals_are_checked() {
 }
 
 #[test]
-fn duplicate_labels_and_hidden_unsupported_parts_do_not_create_incomplete_output() {
+fn duplicate_labels_are_unique_but_invalid_and_unsupported_parts_still_block_export() {
     let mut sheet = circuit();
     let duplicate = sheet.place_pinned_with_value("R", Point::new(10, 0), pins("R"), "1k");
     sheet.rename(duplicate, "r1");
-    assert!(
-        convert(&sheet, &StockExportAnalyses::default())
-            .unwrap_err()
-            .contains("unique SPICE label")
-    );
+    let net = convert(&sheet, &StockExportAnalyses::default()).unwrap();
+    assert_eq!(net.statements[1], "R1 1 0 2000");
+    assert_eq!(net.statements[4], "r1_2 1 0 1000");
+    for label in ["C1", "R1\n.END", "R1;"] {
+        sheet.rename(duplicate, label);
+        assert!(
+            convert(&sheet, &StockExportAnalyses::default())
+                .unwrap_err()
+                .contains("unique SPICE label")
+        );
+    }
     sheet.select(duplicate, false);
     sheet.hide_or_reconnect_selection();
     let unknown = sheet.place_pinned("Comparator", Point::new(20, 20), Vec::new());
@@ -392,6 +398,67 @@ fn duplicate_labels_and_hidden_unsupported_parts_do_not_create_incomplete_output
             .len(),
         4
     );
+}
+
+#[test]
+fn duplicate_source_sweeps_and_printed_currents_use_the_exported_identifiers() {
+    // Two sources driving opposite ends of a divider. Neither duplicate is
+    // interchangeable with the first device bearing the same caption.
+    let mut sheet = Sheet::default();
+    sheet.place_pinned_with_value("V", Point::new(0, 3), pins("V"), "10");
+    let source = sheet.place_pinned_with_value("V", Point::new(24, 3), pins("V"), "2");
+    sheet.place_pinned_with_value("R", Point::new(6, 0), pins("R"), "1k");
+    let load = sheet.place_pinned_with_value("R", Point::new(18, 0), pins("R"), "3k");
+    sheet.place_pinned("GND", Point::new(0, 6), pins("GND"));
+    for (a, b, y) in [(0, 3, 0), (9, 15, 0), (21, 24, 0), (0, 24, 6)] {
+        sheet.draw_wire(Point::new(a, y), Point::new(b, y), WireKind::Wire);
+    }
+    sheet.rename(source, "v1");
+    sheet.rename(load, "R1");
+    let before = sheet.document().clone();
+    let range = |name: &str| DcSweepRange {
+        source: name.into(),
+        from: "0".into(),
+        to: "4".into(),
+        step: "2".into(),
+    };
+    for target in SpiceTarget::ALL {
+        let requests = StockExportAnalyses {
+            dc_transfer: (target != SpiceTarget::Simplis).then(|| dc_sweep::Request {
+                main: range("V1_2"),
+                nested: Some(dc_sweep::NestedSweep::Linear(range("v1"))),
+            }),
+            ..Default::default()
+        };
+        let deck = StockCircuitExporter
+            .generate(
+                target,
+                MacroMode::Reference,
+                sheet.document(),
+                &requests,
+                &"Divider".into(),
+            )
+            .unwrap();
+        let names: Vec<_> = deck
+            .statements
+            .iter()
+            .map(|s| s.split_whitespace().next().unwrap())
+            .collect();
+        assert_eq!(names, ["V1", "v1_2", "R1", "R1_2"]);
+        if target == SpiceTarget::Simplis {
+            continue;
+        }
+        let directive = deck.analysis.dc_transfer.unwrap();
+        let sources: Vec<_> = directive
+            .split_whitespace()
+            .filter(|s| s.starts_with(['V', 'v']) && !s.contains('('))
+            .collect();
+        assert_eq!(sources, ["v1_2", "V1"], "{directive}");
+        if target == SpiceTarget::Xyce {
+            assert!(directive.ends_with("I(V1) I(v1_2) I(R1) I(R1_2)"));
+        }
+    }
+    assert_eq!(sheet.document(), &before);
 }
 
 #[test]

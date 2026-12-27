@@ -502,6 +502,18 @@ pub(crate) struct Bindings {
 }
 
 impl Bindings {
+    /// Resolve a declared sheet name without interpreting library text in
+    /// the schematic expression language.
+    pub(crate) fn resolve(&self, name: &str) -> Result<Option<f64>, expression::Error> {
+        ParameterResolver {
+            context: &self.records,
+            scope_ends: &self.scope_ends,
+            known: expression::Names::new(),
+            evaluating: BTreeSet::new(),
+        }
+        .resolve(&name.to_ascii_lowercase())
+    }
+
     pub(crate) fn new(rows: &[GlobalParameterRow]) -> Result<Self, GlobalParameterValidationError> {
         validate_global_parameter_rows(rows, &[])?;
         Ok(Self {

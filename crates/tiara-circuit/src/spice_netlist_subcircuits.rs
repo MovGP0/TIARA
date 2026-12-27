@@ -92,6 +92,7 @@ pub fn expand_transient_subcircuits(deck: &Netlist) -> Result<Option<Netlist>, S
                 definition,
                 call.nodes.into_iter().map(str::to_owned).collect(),
                 overrides,
+                &super::Bindings::default(),
             )
             .map_err(|why| format!("{name}: {why}"))?;
     }

@@ -20,6 +20,7 @@ pub(super) enum Excitation<'a> {
 }
 
 pub(super) struct Environment<'a> {
+    pub(super) references: BTreeMap<Id, String>,
     pub(super) ambient: f64,
     pub(super) excitation: Excitation<'a>,
     pub(super) bindings: &'a Bindings,
@@ -28,6 +29,18 @@ pub(super) struct Environment<'a> {
 }
 
 impl Environment<'_> {
+    fn element(&self, class: u16, part: &Part) -> Result<(char, &str), String> {
+        let kind = element_kind(class).ok_or_else(|| format!(
+            "{} is a native component (class 0x{class:04X}); its simulation and terminal mapping are not supported yet",
+            part.label
+        ))?;
+        let name = self
+            .references
+            .get(&part.id)
+            .ok_or_else(|| format!("{}: missing SPICE reference", part.label))?;
+        Ok((kind, name))
+    }
+
     fn passive_value(
         &self,
         part: &Part,
@@ -76,7 +89,7 @@ impl Environment<'_> {
     }
 }
 
-const fn element_kind(class: u16) -> Option<char> {
+pub(super) const fn element_kind(class: u16) -> Option<char> {
     match class {
         0x020a | crate::schematic_file::speaker::TAG => Some('R'),
         0x020b | CHARGED_CAPACITOR_TAG => Some('C'),
@@ -127,11 +140,7 @@ pub(super) fn append(
         return append_multiplier(part, nets, numbers, names, lines)
             .map_err(|why| format!("{}: {why}", part.label));
     }
-    let kind = element_kind(class).ok_or_else(|| format!(
-        "{} is a native component (class 0x{class:04X}); its simulation and terminal mapping are not supported yet",
-        part.label
-    ))?;
-    let name = reference(part, kind);
+    let (kind, name) = environment.element(class, part)?;
     let fail = |reason: &str| format!("{name}: {reason}");
     let model = part
         .native_linear_model
@@ -141,7 +150,7 @@ pub(super) fn append(
         })?
         .as_ref()
         .map_err(|reason| fail(reason))?;
-    validate_terminals(part, kind, &name, nets)?;
+    validate_terminals(part, kind, name, nets)?;
     let (nodes, loose) = nodes_of(part, nets, numbers);
     let [first, second] = nodes.as_slice() else {
         return Err(format!(
@@ -205,7 +214,7 @@ pub(super) fn append(
                 .source_excitation(part.id, matches!(class, 0x0210 | 0x0211), model, dc)
                 .map_err(|why| fail(&why))?;
             append_source(
-                &name,
+                name,
                 terminals,
                 &excitation,
                 model.resistance(),

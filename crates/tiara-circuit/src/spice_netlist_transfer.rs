@@ -191,17 +191,14 @@ pub fn noise_deck(document: &Document) -> Result<(Netlist, Option<String>), Stri
             part.label, other.label
         ));
     }
-    let kind = match document.native_component_class(part.id) {
-        Some(0x020e | 0x0210) => 'I',
-        Some(0x020f | 0x0211) => 'V',
-        _ => {
-            return Err(format!(
+    let name = super::element_reference(document, part)
+        .filter(|name| name.starts_with(['I', 'i', 'V', 'v']))
+        .ok_or_else(|| {
+            format!(
                 "{} has no supported Noise Analysis source type.",
                 part.label
-            ));
-        }
-    };
-    let name = native::reference(part, kind);
+            )
+        })?;
     let deck = native_deck(document, TITLE, Analysis::OperatingPoint, Some(part.id))?;
     Ok((deck, Some(name)))
 }

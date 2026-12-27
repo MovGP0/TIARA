@@ -1,5 +1,5 @@
 use serde::Serialize;
-use tiara_circuit::schematic_document::{Document, ScopeStep};
+use tiara_circuit::schematic_document::{Document, Part, ScopeStep};
 use tiara_circuit::spice_netlist::{self, Netlist};
 use tiara_simulation::optimizer::{self, Goal};
 
@@ -81,6 +81,18 @@ pub struct CompletedOptimization {
     report: OptimizationReport,
 }
 
+// Pasted parts can share a caption. Resolve the selected identity before
+// matching a solver card, keeping the previous names for custom components.
+fn control_name(document: &Document, part: &Part) -> String {
+    spice_netlist::element_reference(document, part).unwrap_or_else(|| {
+        if part.label.is_empty() {
+            part.kind.clone()
+        } else {
+            part.label.clone()
+        }
+    })
+}
+
 impl Editor {
     /// Captures the main-reference DC search without changing the circuit.
     /// # Errors
@@ -124,18 +136,14 @@ impl Editor {
             .iter()
             .find(|part| part.id.number() == control.id)
             .ok_or("The control component is missing.")?;
-        let name = if control_part.label.is_empty() {
-            &control_part.kind
-        } else {
-            &control_part.label
-        };
+        let name = control_name(self.sheet.document(), control_part);
         if netlist
             .lines
             .iter()
             .filter(|line| {
                 line.split_whitespace()
                     .next()
-                    .is_some_and(|word| word.eq_ignore_ascii_case(name))
+                    .is_some_and(|word| word.eq_ignore_ascii_case(&name))
             })
             .count()
             != 1
@@ -177,7 +185,7 @@ impl Editor {
                 control: control.id,
             },
             netlist,
-            control: name.clone(),
+            control: name,
             target: target.label,
             goal: Goal { node, value },
             from,

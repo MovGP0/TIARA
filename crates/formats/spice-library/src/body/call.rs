@@ -10,19 +10,26 @@ pub struct Call<'a> {
     pub overrides: BTreeMap<String, &'a str>,
 }
 
+fn take_word<'a>(tail: &mut &'a str) -> Option<&'a str> {
+    let text = tail.trim_start();
+    let (word, rest) = text.split_at(text.find(char::is_whitespace).unwrap_or(text.len()));
+    *tail = rest;
+    (!word.is_empty()).then_some(word)
+}
+
 impl<'a> Call<'a> {
     /// # Errors
     /// Require Xname, ordered terminals, a model and optional named assignments.
     pub fn parse(text: &'a str) -> Result<Self, &'static str> {
-        let mut words = text.split_whitespace();
-        let instance = words.next().ok_or("Missing instance.")?;
+        let mut words = text;
+        let instance = take_word(&mut words).ok_or("Missing instance.")?;
         if !instance.starts_with(['X', 'x']) || instance.len() < 2 || instance.contains('=') {
             return Err("Expected X followed by an instance name.");
         }
         let mut nodes = Vec::new();
         let mut overrides = BTreeMap::new();
         let mut assigning = false;
-        for mut word in words {
+        while let Some(mut word) = take_word(&mut words) {
             if !assigning {
                 if let Some(tail) = parameter_keyword(word) {
                     assigning = true;
@@ -40,7 +47,19 @@ impl<'a> Call<'a> {
                     continue;
                 }
             }
-            let (key, value) = word.split_once('=').ok_or("Expected key=value.")?;
+            let (key, mut value) = word.split_once('=').ok_or("Expected key=value.")?;
+            // A braced scalar can span several whitespace-separated words.
+            // Keep the original slice for the caller's expression evaluator.
+            if value.starts_with('{') && !value.ends_with('}') {
+                let tail = &text[text.len() - words.len() - value.len()..];
+                let end = tail.find('}').ok_or("Unclosed parameter expression.")? + 1;
+                let rest = &tail[end..];
+                if !rest.is_empty() && !rest.starts_with(char::is_whitespace) {
+                    return Err("Unexpected text after parameter expression.");
+                }
+                value = &tail[..end];
+                words = rest;
+            }
             if key.is_empty()
                 || value.is_empty()
                 || value.contains('=')
@@ -82,7 +101,12 @@ mod tests {
             assert_eq!(call.overrides["RT"], "{R}");
             assert_eq!(call.overrides["RB"], "2k");
         }
+        let call = Call::parse("X1 a b Div params:rt={ R * 2 } rb={RT / 2}")?;
+        assert_eq!(call.overrides["RT"], "{ R * 2 }");
+        assert_eq!(call.overrides["RB"], "{RT / 2}");
         for bad in [
+            "X1 a b Div rt={ R * 2",
+            "X1 a b Div rt={ R * 2 }oops",
             "X a b z",
             "X1 a",
             "X1 a b PARAMS:",

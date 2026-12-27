@@ -143,7 +143,10 @@ enum Mode {
 
 /// Only scalar arithmetic over the current instance's parameters is allowed
 /// in a library. Bound the text and all recursive syntax before descending.
-pub(crate) fn subcircuit(expression: &str, parameters: &Names) -> Result<f64, Error> {
+pub(crate) fn subcircuit_resolving(
+    expression: &str,
+    resolve: &mut dyn FnMut(&str) -> Result<Option<f64>, Error>,
+) -> Result<f64, Error> {
     if expression.len() > 1024
         || !expression.is_ascii()
         || expression
@@ -156,9 +159,7 @@ pub(crate) fn subcircuit(expression: &str, parameters: &Names) -> Result<f64, Er
             "oversized or non-ASCII subcircuit expression".into(),
         ));
     }
-    evaluate_mode(expression, Mode::Subcircuit, &mut |name| {
-        Ok(parameters.get(&name.to_ascii_uppercase()).copied())
-    })
+    evaluate_mode(expression, Mode::Subcircuit, resolve)
 }
 
 fn evaluate_mode(

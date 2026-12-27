@@ -19,6 +19,19 @@ pub struct SchematicEditorOptions {
     pub save_picture_as_gif: bool,
 }
 
+#[cfg(any(feature = "desktop", test))]
+impl SchematicEditorOptions {
+    pub(crate) const fn paste_labels(self) -> tiara_circuit::schematic_document::PasteLabels {
+        use tiara_circuit::schematic_document::PasteLabels;
+
+        if self.renumber_on_paste {
+            PasteLabels::ResolveCollisions
+        } else {
+            PasteLabels::Preserve
+        }
+    }
+}
+
 /// Analysis menu preferences retained by the reference editor.
 #[derive(Debug, Clone, Copy, Deserialize)]
 #[serde(rename_all = "camelCase")]

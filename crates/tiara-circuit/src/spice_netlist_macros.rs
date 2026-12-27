@@ -7,6 +7,8 @@ use crate::macro_interface::Source;
 use crate::spice_commands::library_number as number;
 #[path = "spice_netlist_blocks.rs"]
 mod blocks;
+#[path = "spice_netlist_macro_parameters.rs"]
+mod parameters;
 #[path = "spice_netlist_subcircuits.rs"]
 mod subcircuits;
 pub use subcircuits::expand_transient_subcircuits;
@@ -20,7 +22,7 @@ use tiara_format_spice_library::body::{Body, Call, CurrentTable, Definition, Sta
 pub fn placed_macro_cards(document: &Document) -> Result<Vec<String>, String> {
     let nets = super::netlist::nets(document);
     let numbers = super::number_the_nodes(document, &nets);
-    let mut names = super::draft_references(document);
+    let mut names = super::draft_references(document, &super::element_references(document));
     let bindings = super::bindings_for_case(document, None)?;
     let mut cards = Vec::new();
     for part in document
@@ -78,10 +80,7 @@ fn mode_overrides(
     if let Some(enabled) = switching
         && declares_mode(&root.signature.defaults)
     {
-        let defaults = parameters(&root.signature.defaults)?;
-        if !matches!(defaults.get("TR_MODE"), Some(0.0 | 1.0)) {
-            return Err("TR_Mode must be a binary model parameter (0 or 1).".into());
-        }
+        parameters::check_mode(&root.signature.defaults)?;
         if !root.cards.iter().any(|card| {
             card.text
                 .split_whitespace()
@@ -154,6 +153,7 @@ impl Expansion {
             selected.root(),
             ordered.into_iter().cloned().collect(),
             mode_overrides(selected.root(), switching)?,
+            bindings,
         )
     }
 }
@@ -166,6 +166,18 @@ impl Expansion {
 pub fn validate_linked_model(body: &Body) -> Result<(), String> {
     let nodes = (1..=body.root().signature.terminals.len()).map(|n| n.to_string());
     compile(body, 0, nodes, &mut BTreeSet::new()).map(drop)
+}
+
+/// Validate a replacement library against the owning sheet's globals.
+///
+/// # Errors
+/// Rejects invalid assignments, unsupported cards and unresolved references.
+pub fn validate_linked_model_in(body: &Body, document: &Document) -> Result<(), String> {
+    let nodes = (1..=body.root().signature.terminals.len())
+        .map(|n| n.to_string())
+        .collect();
+    let globals = super::bindings_for_case(document, None)?;
+    Expansion::new(0).instantiate(body, body.root(), nodes, BTreeMap::new(), &globals)
 }
 
 fn compile(
@@ -191,7 +203,13 @@ pub(super) fn compile_with_overrides(
     names: &mut BTreeSet<String>,
 ) -> Result<Vec<String>, String> {
     let mut expansion = Expansion::new(instance);
-    expansion.instantiate(selected, selected.root(), ordered, overrides)?;
+    expansion.instantiate(
+        selected,
+        selected.root(),
+        ordered,
+        overrides,
+        &Bindings::default(),
+    )?;
     expansion.finish(names)
 }
 
@@ -270,6 +288,7 @@ impl Expansion {
         definition: &Definition,
         nodes: Vec<String>,
         overrides: BTreeMap<String, f64>,
+        globals: &Bindings,
     ) -> Result<(), String> {
         let model = brief(&definition.signature.name);
         if self.path.contains(&Some(definition.line)) {
@@ -278,12 +297,16 @@ impl Expansion {
                 definition.line
             ));
         }
-        if definition.cards.is_empty() {
+        if definition
+            .cards
+            .iter()
+            .all(|card| parameters::declaration(card).is_some())
+        {
             return Err(format!("Empty .SUBCKT {model}."));
         }
         self.charge(definition.header_bytes)?;
         let prefix = self.enter(Some(definition.line))?;
-        let mut scope = Scope::new(definition, prefix, nodes, overrides)
+        let mut scope = Scope::new(definition, prefix, nodes, overrides, globals)
             .map_err(|why| format!("{model} line {}: {}", definition.line, brief(&why)))?;
         // Resolve forward references before expanding any device. Only the
         // typed model importer can produce declarations in the flat deck.
@@ -305,6 +328,9 @@ impl Expansion {
         let mut calls = BTreeSet::new();
         for card in definition.cards.iter().filter(|card| !is_model(card)) {
             self.charge(card.text.len())?;
+            if parameters::declaration(card).is_some() {
+                continue;
+            }
             if card.text.starts_with(['X', 'x']) {
                 self.child(library, definition, &mut scope, &mut calls, &card.text)
                     .map_err(|why| {
@@ -329,7 +355,7 @@ impl Expansion {
         &mut self,
         library: &Body,
         parent: &Definition,
-        scope: &mut Scope,
+        scope: &mut Scope<'_>,
         calls: &mut BTreeSet<String>,
         text: &str,
     ) -> Result<(), String> {
@@ -350,10 +376,11 @@ impl Expansion {
         for (key, value) in call.overrides {
             overrides.insert(
                 key,
-                scope.value(value).map_err(|why| brief(&why).to_owned())?,
+                parameters::scalar(value, &scope.parameters, Some(scope.globals))
+                    .map_err(|why| brief(&why).to_owned())?,
             );
         }
-        self.instantiate(library, target, nodes, overrides)
+        self.instantiate(library, target, nodes, overrides, scope.globals)
     }
 }
 
@@ -365,24 +392,6 @@ fn token(text: &str) -> bool {
             .all(|c| c.is_ascii_alphanumeric() || matches!(c, b'_' | b'.' | b'+' | b'-'))
 }
 
-fn parameters(text: &str) -> Result<BTreeMap<String, f64>, String> {
-    let mut values = BTreeMap::new();
-    for pair in text.split_whitespace() {
-        let (key, literal) = pair
-            .split_once('=')
-            .ok_or_else(|| format!("Expected a scalar parameter assignment, found {pair}."))?;
-        if !token(key)
-            || !key.starts_with(|c: char| c.is_ascii_alphabetic() || c == '_')
-            || values
-                .insert(key.to_ascii_uppercase(), number(literal)?)
-                .is_some()
-        {
-            return Err(format!("Invalid or repeated parameter {key}."));
-        }
-    }
-    Ok(values)
-}
-
 fn is_model(card: &Statement) -> bool {
     card.text
         .split_whitespace()
@@ -390,19 +399,21 @@ fn is_model(card: &Statement) -> bool {
         .is_some_and(|s| s.eq_ignore_ascii_case(".MODEL"))
 }
 
-struct Scope {
+struct Scope<'a> {
+    globals: &'a Bindings,
     diodes: BTreeMap<String, String>,
     prefix: String,
     nodes: BTreeMap<String, String>,
     parameters: BTreeMap<String, f64>,
 }
 
-impl Scope {
+impl<'g> Scope<'g> {
     fn new(
         definition: &Definition,
         prefix: String,
         nodes: Vec<String>,
         overrides: BTreeMap<String, f64>,
+        globals: &'g Bindings,
     ) -> Result<Self, String> {
         let signature = &definition.signature;
         let required = signature.terminals.len();
@@ -414,17 +425,12 @@ impl Scope {
             ));
         }
         let mut scope = Self {
+            globals,
             prefix,
             nodes: BTreeMap::from([("0".into(), "0".into())]),
-            parameters: parameters(&signature.defaults)?,
+            parameters: parameters::bind(definition, overrides, globals)?,
             diodes: BTreeMap::new(),
         };
-        for (key, value) in overrides {
-            *scope
-                .parameters
-                .get_mut(&key)
-                .ok_or_else(|| format!("Unknown parameter {key}."))? = value;
-        }
         let mut supplied = nodes.into_iter();
         for terminal in &signature.terminals {
             scope.bind(terminal, supplied.next().ok_or("Missing terminal value.")?)?;
@@ -459,20 +465,7 @@ impl Scope {
     }
 
     fn value(&self, word: &str) -> Result<f64, String> {
-        if let Some(key) = word.strip_prefix('{').and_then(|s| s.strip_suffix('}')) {
-            // Exact names keep precedence for legacy parameters containing
-            // punctuation such as minus signs.
-            if let Some(value) = self.parameters.get(&key.to_ascii_uppercase()) {
-                return Ok(*value);
-            }
-            return crate::expression::subcircuit(key, &self.parameters).map_err(|why| match why {
-                crate::expression::Error::Unknown(name) => {
-                    format!("Unknown scalar parameter {name}.")
-                }
-                _ => format!("Invalid subcircuit expression {}. {why}", brief(word)),
-            });
-        }
-        number(word)
+        parameters::scalar(word, &self.parameters, None)
     }
 
     // A regulator may embed its injection source beside the two probes.

@@ -58,13 +58,14 @@ pub(super) fn has_track(document: &Document, part: &Part) -> bool {
 /// is selected by wiper position and is only eligible for the main sweep.
 #[must_use]
 pub fn resistive_sweep_targets(document: &Document) -> Vec<String> {
+    let references = super::element_references(document);
     let mut names = Vec::new();
     for part in document.parts() {
         if part.hidden || document.is_jumper(part) || document.macro_body(part.id).is_some() {
             continue;
         }
         let name = match document.native_component_class(part.id) {
-            Some(0x020a) if part.pins.len() == 2 => super::native::reference(part, 'R'),
+            Some(0x020a) if part.pins.len() == 2 => references.get(&part.id).cloned(),
             Some(TAG)
                 if is_potentiometer(part)
                     && safe_reference(&part.label)
@@ -73,7 +74,7 @@ pub fn resistive_sweep_targets(document: &Document) -> Vec<String> {
                         Some(Ok(NativeLinearModel::Potentiometer(_)))
                     ) =>
             {
-                format!("POT {}", part.label)
+                Some(format!("POT {}", part.label))
             }
             None if part.pins.len() == 2
                 && part.registry.as_ref().is_some_and(|identity| {
@@ -82,15 +83,12 @@ pub fn resistive_sweep_targets(document: &Document) -> Vec<String> {
                         && super::registry::numbered_pair(part)
                 }) =>
             {
-                super::native::reference(part, 'R')
+                Some(super::native::reference(part, 'R'))
             }
             None if is_potentiometer(part) && safe_reference(&part.label) => {
-                format!("POT {}", part.label)
+                Some(format!("POT {}", part.label))
             }
-            None if part.catalogue.is_some() => {
-                names.extend(super::library::target(part, &['R']));
-                continue;
-            }
+            None if part.catalogue.is_some() => super::library::target(part, &['R']),
             None if part.kind == "R"
                 && part.pins.len() == 2
                 && part.registry.is_none()
@@ -98,11 +96,11 @@ pub fn resistive_sweep_targets(document: &Document) -> Vec<String> {
                 && part.label.starts_with(['R', 'r'])
                 && safe_reference(&part.label) =>
             {
-                part.label.clone()
+                references.get(&part.id).cloned()
             }
             _ => continue,
         };
-        names.push(name);
+        names.extend(name);
     }
     names.sort();
     names

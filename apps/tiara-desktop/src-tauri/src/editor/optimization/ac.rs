@@ -98,11 +98,7 @@ impl Editor {
             .iter()
             .find(|part| part.id.number() == control.id)
             .ok_or("The control component is missing.")?;
-        let name = if part.label.is_empty() {
-            &part.kind
-        } else {
-            &part.label
-        };
+        let name = super::control_name(self.sheet.document(), part);
         let unit = match name.as_bytes().first().map(u8::to_ascii_uppercase) {
             Some(b'R') => "ohm",
             Some(b'L') => "H",
@@ -153,7 +149,7 @@ impl Editor {
                 control: control.id,
             },
             netlist,
-            control: name.clone(),
+            control: name,
             target: target.label,
             nodes,
         });

@@ -3,19 +3,18 @@
 use tiara_format_spice::ListSweep as Range;
 
 use crate::dc_sweep::{self, NestedSweep, Request};
-use crate::schematic_document::Document;
 use crate::spice_netlist::DcSweepRange;
 
 use super::{scalar, voltage_source_name};
 
-pub(super) fn ranges(graph: &Document, request: &Request) -> Result<Vec<Range>, String> {
+pub(super) fn ranges(sources: &[String], request: &Request) -> Result<Vec<Range>, String> {
     request.validate()?;
-    let mut ranges = vec![linear(graph, &request.main)?];
+    let mut ranges = vec![linear(sources, &request.main)?];
     if let Some(nested) = &request.nested {
         ranges.push(match nested {
-            NestedSweep::Linear(range) => linear(graph, range)?,
+            NestedSweep::Linear(range) => linear(sources, range)?,
             NestedSweep::Logarithmic(range) => Range {
-                source: voltage_source_name(graph, &range.source)?,
+                source: voltage_source_name(sources, &range.source)?,
                 values: dc_sweep::logarithmic_values(
                     scalar("Nested DC start", &range.from)?,
                     scalar("Nested DC end", &range.to)?,
@@ -27,9 +26,9 @@ pub(super) fn ranges(graph: &Document, request: &Request) -> Result<Vec<Range>, 
     Ok(ranges)
 }
 
-fn linear(graph: &Document, range: &DcSweepRange) -> Result<Range, String> {
+fn linear(sources: &[String], range: &DcSweepRange) -> Result<Range, String> {
     Ok(Range {
-        source: voltage_source_name(graph, &range.source)?,
+        source: voltage_source_name(sources, &range.source)?,
         values: dc_sweep::linear_values(
             scalar("DC start", &range.from)?,
             scalar("DC end", &range.to)?,

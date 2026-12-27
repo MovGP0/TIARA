@@ -318,6 +318,9 @@ impl Workspace {
 }
 
 #[cfg(test)]
+mod duplicate_references;
+
+#[cfg(test)]
 mod tests {
     use super::*;
     use tiara_circuit::schematic_document::{ShapeKind, Sheet, WireKind};

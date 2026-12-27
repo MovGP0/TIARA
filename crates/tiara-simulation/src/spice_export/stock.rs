@@ -100,11 +100,14 @@ impl NetlistBackend for StockCircuitExporter {
         if title.is_empty() || title.len() > 256 || title.chars().any(char::is_control) {
             return Err("The export title must be one non-empty line of at most 256 bytes.".into());
         }
-        let mut lines = statements(graph, target, macro_mode)?;
+        let StockCards {
+            mut lines,
+            voltage_sources,
+        } = statements(graph, target, macro_mode)?;
         if target == SpiceTarget::Simplis {
             return simplis::generate(&lines, requests, title);
         }
-        let mut directives = analysis_directives(graph, requests, target)?;
+        let mut directives = analysis_directives(&voltage_sources, requests, target)?;
         if let (Some(transient), Some(options)) = (&mut directives.transient, options) {
             transient.push('\n');
             transient.push_str(&options);
@@ -268,11 +271,39 @@ fn definition(graph: &Document, part: &Part) -> Result<&'static draft_symbols::D
         .ok_or_else(|| format!("{} has no verified stock terminal mapping.", part.label))
 }
 
+struct StockCards {
+    lines: Vec<String>,
+    // Only top-level stock sources, never private cards from flattened blocks.
+    voltage_sources: Vec<String>,
+}
+
+fn stock_reference(
+    part: &Part,
+    reference: Option<String>,
+    names: &mut BTreeSet<String>,
+) -> Result<String, String> {
+    let valid = |name: &str| {
+        name.len() <= 128
+            && name.bytes().next().map(|byte| byte.to_ascii_uppercase()) == part.kind.bytes().next()
+            && name
+                .bytes()
+                .all(|byte| byte.is_ascii_alphanumeric() || byte == b'_')
+    };
+    reference
+        .filter(|name| valid(&part.label) && valid(name) && names.insert(name.to_ascii_uppercase()))
+        .ok_or_else(|| {
+            format!(
+                "{} needs a unique SPICE label starting with {}.",
+                part.label, part.kind
+            )
+        })
+}
+
 fn statements(
     graph: &Document,
     target: SpiceTarget,
     macro_mode: MacroMode,
-) -> Result<Vec<String>, String> {
+) -> Result<StockCards, String> {
     if graph.has_spice_command_data() {
         return Err(crate::spice_commands::PROCESSING_UNSUPPORTED.to_owned());
     }
@@ -282,6 +313,8 @@ fn statements(
     let mut macros = false;
     let mut ground = false;
     let mut names = BTreeSet::new();
+    let mut references = spice_netlist::element_references(graph);
+    let mut voltage_sources = Vec::new();
     let mut lines = Vec::new();
     for part in graph.parts().iter().filter(|part| !part.hidden) {
         if draft_symbols::is_bench_instrument(part) {
@@ -317,34 +350,19 @@ fn statements(
             ground = true;
             continue;
         }
-        if part.label.len() > 128
-            || part
-                .label
-                .bytes()
-                .next()
-                .map(|byte| byte.to_ascii_uppercase())
-                != part.kind.bytes().next()
-            || !part
-                .label
-                .bytes()
-                .all(|byte| byte.is_ascii_alphanumeric() || byte == b'_')
-            || !names.insert(part.label.to_ascii_uppercase())
-        {
-            return Err(format!(
-                "{} needs a unique SPICE label starting with {}.",
-                part.label, part.kind
-            ));
-        }
+        let reference = stock_reference(part, references.remove(&part.id), &mut names)?;
         let value = scalar(&part.label, &part.value)?;
         if part.kind != "V" && value <= 0.0 {
             return Err(format!("{} needs a positive value.", part.label));
         }
         lines.push(format!(
-            "{} {} {}",
-            part.label,
+            "{reference} {} {}",
             nodes.join(" "),
             number(target, value)
         ));
+        if part.kind == "V" {
+            voltage_sources.push(reference);
+        }
     }
     if macros {
         for card in spice_netlist::placed_macro_cards(graph)? {
@@ -367,15 +385,18 @@ fn statements(
     if !ground {
         return Err("The export circuit needs a connected GND symbol.".into());
     }
-    Ok(lines)
+    Ok(StockCards {
+        lines,
+        voltage_sources,
+    })
 }
 
 fn dc_range(
-    graph: &Document,
+    sources: &[String],
     range: &DcSweepRange,
     target: SpiceTarget,
 ) -> Result<DcSweepRange, String> {
-    let source = voltage_source_name(graph, &range.source)?;
+    let source = voltage_source_name(sources, &range.source)?;
     let from = scalar("DC start", &range.from)?;
     let to = scalar("DC end", &range.to)?;
     let increment = scalar("DC step", &range.step)?;
@@ -397,17 +418,16 @@ fn dc_range(
     })
 }
 
-fn voltage_source_name(graph: &Document, source: &str) -> Result<String, String> {
-    graph
-        .parts()
+fn voltage_source_name(sources: &[String], source: &str) -> Result<String, String> {
+    sources
         .iter()
-        .find(|part| !part.hidden && part.kind == "V" && part.label.eq_ignore_ascii_case(source))
-        .map(|part| part.label.clone())
+        .find(|name| name.eq_ignore_ascii_case(source))
+        .cloned()
         .ok_or_else(|| format!("{source} must name one exported voltage source."))
 }
 
 fn analysis_directives(
-    graph: &Document,
+    sources: &[String],
     requests: &StockExportAnalyses,
     target: SpiceTarget,
 ) -> Result<AnalysisDirectives, String> {
@@ -427,18 +447,20 @@ fn analysis_directives(
         .map(|request| {
             if target == SpiceTarget::Simetrix {
                 return Ok(tiara_format_simetrix::dc(&dc_samples::ranges(
-                    graph, request,
+                    sources, request,
                 )?));
             }
             if target == SpiceTarget::Xyce {
-                return Ok(tiara_format_xyce::dc(&dc_samples::ranges(graph, request)?));
+                return Ok(tiara_format_xyce::dc(&dc_samples::ranges(
+                    sources, request,
+                )?));
             }
             request.validate()?;
-            let main = dc_range(graph, &request.main, target)?;
+            let main = dc_range(sources, &request.main, target)?;
             let nested = match &request.nested {
                 None => None,
                 Some(dc_sweep::NestedSweep::Linear(nested)) => Some(
-                    tiara_format_spice::DcRange::from(&dc_range(graph, nested, target)?),
+                    tiara_format_spice::DcRange::from(&dc_range(sources, nested, target)?),
                 ),
                 Some(dc_sweep::NestedSweep::Logarithmic(_)) => {
                     return Err(format!(

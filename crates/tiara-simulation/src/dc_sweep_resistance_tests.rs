@@ -118,6 +118,28 @@ fn resistor_sweeps_either_axis_without_changing_the_sheet_or_deck() {
 }
 
 #[test]
+fn duplicate_resistor_labels_bind_the_correct_divider_leg_in_nested_sweeps() {
+    let (mut sheet, _, output) = divider(false);
+    let load = sheet.part_called("R2").unwrap();
+    sheet.rename(load, "R1");
+    let before = sheet.document().clone();
+    let deck = for_spice_command_execution(sheet.document(), "Duplicate controls");
+    let table = run(
+        &sheet,
+        &deck,
+        axis("R1_2", 500., 1500., 500.),
+        Some(axis("R1", 1000., 2000., 1000.)),
+    );
+    assert_eq!(table.column("R1_2").unwrap(), [500., 1000., 1500.]);
+    for upper in [1000, 2000] {
+        check(&table, &format!("{output} [R1={upper}]"), |lower| {
+            10. * lower / (f64::from(upper) + lower)
+        });
+    }
+    assert_eq!(sheet.document(), &before);
+}
+
+#[test]
 fn resistor_and_global_parameter_rebind_each_case_in_both_orders() {
     let (sheet, deck, output) = divider(false);
     for (main, nested) in [("R1", "PARAM Load"), ("PARAM Load", "R1"), ("R1", "R2")] {

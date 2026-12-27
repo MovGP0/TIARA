@@ -1234,7 +1234,8 @@ fn eliminate(
 /// # Errors
 ///
 /// The same as [`operating_point`], and [`Error::Beyond`] where the source
-/// swept is not one the netlist has, or is the temperature.
+/// swept is not one the netlist has, or is the temperature. A repeated
+/// element name makes a raw deck's sweep target ambiguous.
 pub fn dc_sweep(
     netlist: &crate::spice_netlist::Netlist,
     source: &str,
@@ -1256,16 +1257,22 @@ pub fn dc_sweep(
         crate::dc_sweep::linear_values(from, to, step).map_err(|_| Error::DoesNotSettle)?
     };
 
-    // Which line names the source, so its value can be changed.
-    let which = netlist
-        .lines
-        .iter()
-        .position(|line| {
-            line.split_whitespace()
-                .next()
-                .is_some_and(|name| name.eq_ignore_ascii_case(source))
-        })
+    // A compiled schematic has unique identifiers. A supplied deck can
+    // still contain duplicates, so never select just the first match.
+    let mut matches = netlist.lines.iter().enumerate().filter(|(_, line)| {
+        line.split_whitespace()
+            .next()
+            .is_some_and(|name| name.eq_ignore_ascii_case(source))
+    });
+    let (which, _) = matches
+        .next()
         .ok_or_else(|| Error::Beyond(source.to_owned()))?;
+    if matches.next().is_some() {
+        return Err(Error::DeviceConstraint {
+            device: source.into(),
+            detail: "ambiguous DC sweep target in the supplied netlist".into(),
+        });
+    }
 
     let mut columns: Vec<String> = Vec::new();
     let mut rows: Vec<Vec<f64>> = Vec::new();

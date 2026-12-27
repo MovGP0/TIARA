@@ -264,8 +264,7 @@ fn missing_choices_ground_targets_and_unsupported_controls_are_refused_by_name()
 }
 
 #[test]
-fn ambiguous_names_invalid_values_and_unreachable_goals_do_not_replace_success()
--> Result<(), String> {
+fn invalid_values_and_unreachable_goals_do_not_replace_success() -> Result<(), String> {
     let mut editor = divider("R1")?;
     let previous = run(&mut editor)?.text;
     let target = part(&editor, "C1");
@@ -288,15 +287,6 @@ fn ambiguous_names_invalid_values_and_unreachable_goals_do_not_replace_success()
             .contains("DC Optimization")
     );
     assert_eq!(editor.optimization_result().unwrap().text, previous);
-    editor.sheet.set_value(target, "2.5");
-    let other = part(&editor, "R2");
-    editor.sheet.set_properties(other, "r1".into(), "1k".into());
-    assert!(
-        editor
-            .prepare_dc_optimization()
-            .unwrap_err()
-            .contains("unique emitted SPICE name")
-    );
     for text in ["1e999", "1/0", "NaN"] {
         assert!(number(text, "Test value").is_err());
     }
@@ -309,6 +299,26 @@ fn ambiguous_names_invalid_values_and_unreachable_goals_do_not_replace_success()
             .prepare_dc_optimization()
             .unwrap_err()
             .contains("native component")
+    );
+    Ok(())
+}
+
+#[test]
+fn duplicate_controls_follow_the_selected_resistor_in_both_optimizers() -> Result<(), String> {
+    let mut editor = divider("R1")?;
+    let lower = part(&editor, "R2");
+    editor.sheet.set_properties(lower, "r1".into(), "1k".into());
+    let upper_report = run(&mut editor)?;
+    assert_eq!(upper_report.control, "R1");
+    assert!((upper_report.value - 1000.0 * (10.0 - 2.5) / 2.5).abs() < 1e-4);
+    editor.set_control_object(Some(lower.number()))?;
+    let lower_report = run(&mut editor)?;
+    assert_eq!(lower_report.control, "r1_2");
+    assert!((lower_report.value - 1000.0 * 2.5 / (10.0 - 2.5)).abs() < 1e-4);
+    assert_eq!(editor.open_ac_optimization()?.control, "r1_2");
+    assert_eq!(
+        editor.control_object().ok_or("Control cleared")?.label,
+        "r1"
     );
     Ok(())
 }

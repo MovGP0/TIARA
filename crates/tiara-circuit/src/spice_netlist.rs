@@ -21,8 +21,8 @@
 //!
 //! **The first letter of a part's label chooses the element**, which is how
 //! SPICE has always worked - `R1` is a resistor because it begins with `R`.
-//! Draft parts use their labels verbatim. Native passive classes supply
-//! the designator and the label supplies the reference when it fits SPICE.
+//! Native passive classes supply the designator. [`element_references`]
+//! disambiguates repeated captions without renaming parts on the sheet.
 //!
 //! Catalogue parts resolve their saved identity and pins against the installed
 //! library, then reference that library from the netlist. Unsupported or
@@ -42,6 +42,7 @@ use crate::stock_components::{
 mod macros;
 pub use macros::{
     expand_transient_subcircuits, has_transient_model, placed_macro_cards, validate_linked_model,
+    validate_linked_model_in,
 };
 #[path = "spice_netlist_markers.rs"]
 mod markers;
@@ -66,6 +67,9 @@ pub use resistive::{
 #[path = "spice_netlist_native.rs"]
 mod native;
 pub(crate) use native::waveform_clause;
+#[path = "spice_netlist_references.rs"]
+mod references;
+pub use references::{element_reference, element_references, unique_references};
 #[path = "spice_netlist_transfer.rs"]
 mod transfer;
 pub use transfer::{
@@ -492,6 +496,7 @@ fn compile(
     let mut lines = Vec::new();
     let mut wanting = connection_errors(document, &nets, options.editor_supplies_directives);
     let environment = native::Environment {
+        references: element_references(document),
         ambient,
         excitation: transfer_input.map_or(
             native::Excitation::Saved(analysis.as_ref()),
@@ -501,7 +506,7 @@ fn compile(
         stepped: case.map(|case| &case.components),
         source_directory: options.source_directory,
     };
-    let mut names = draft_references(document);
+    let mut names = draft_references(document, &environment.references);
     let mut instances = Vec::new();
 
     let mut models = catalogue::Models::at(options.installation, options.user_catalogue);
@@ -569,7 +574,7 @@ fn compile(
             &numbers,
             &mut lines,
             &mut wanting,
-            &bindings,
+            &environment,
             &mut names,
         );
     }
@@ -624,7 +629,7 @@ fn missing_supply_messages(document: &Document, nets: &[Net]) -> Vec<String> {
         .collect()
 }
 
-fn draft_references(document: &Document) -> BTreeSet<String> {
+fn draft_references(document: &Document, references: &BTreeMap<Id, String>) -> BTreeSet<String> {
     document
         .parts()
         .iter()
@@ -639,7 +644,12 @@ fn draft_references(document: &Document) -> BTreeSet<String> {
                     .is_none()
                 && document.native_component_class(part.id).is_none()
         })
-        .map(|part| part.label.to_ascii_uppercase())
+        .map(|part| {
+            references
+                .get(&part.id)
+                .unwrap_or(&part.label)
+                .to_ascii_uppercase()
+        })
         .collect()
 }
 
@@ -647,6 +657,7 @@ fn draft_references(document: &Document) -> BTreeSet<String> {
 /// their source cards. A meter or an unrelated part can also have a V/I label.
 #[must_use]
 pub fn independent_sources(document: &Document) -> Vec<String> {
+    let references = element_references(document);
     let mut names = BTreeSet::new();
     for part in document.parts() {
         if part.hidden
@@ -660,25 +671,11 @@ pub fn independent_sources(document: &Document) -> Vec<String> {
             names.extend(library::target(part, &['V', 'I']));
             continue;
         }
-        let name = match document.native_component_class(part.id) {
-            Some(0x020e | 0x0210) => native::reference(part, 'I'),
-            Some(0x020f | 0x0211) => native::reference(part, 'V'),
-            None if part.registry.is_none() => {
-                let kind = match part.kind.as_str() {
-                    "I" | "IS" | "IG" => 'I',
-                    "V" | "VS" | "VG" => 'V',
-                    _ => continue,
-                };
-                if !part.label.starts_with([kind, kind.to_ascii_lowercase()])
-                    || part.label.contains(char::is_whitespace)
-                {
-                    continue;
-                }
-                part.label.clone()
-            }
-            _ => continue,
-        };
-        names.insert(name);
+        if let Some(name) = references.get(&part.id)
+            && name.starts_with(['V', 'v', 'I', 'i'])
+        {
+            names.insert(name.clone());
+        }
     }
     names.into_iter().collect()
 }
@@ -689,10 +686,11 @@ fn append_draft_part(
     numbers: &BTreeMap<u32, String>,
     lines: &mut Vec<String>,
     wanting: &mut Vec<String>,
-    bindings: &crate::global_parameters::Bindings,
+    environment: &native::Environment<'_>,
     names: &mut BTreeSet<String>,
 ) {
-    let name = &part.label;
+    let bindings = environment.bindings;
+    let name = environment.references.get(&part.id).unwrap_or(&part.label);
     if let Some(identity) = &part.registry {
         match registry::card(part, identity, nets, numbers, bindings, names) {
             Ok(Some(line)) => lines.push(line),

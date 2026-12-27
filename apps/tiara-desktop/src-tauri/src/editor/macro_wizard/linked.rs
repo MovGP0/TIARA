@@ -118,7 +118,7 @@ impl Target {
                 ".SUBCKT {model} differs from its saved declaration. Check terminal order, optional nodes and parameter defaults."
             ));
         }
-        tiara_circuit::spice_netlist::validate_linked_model(&selected)?;
+        tiara_circuit::spice_netlist::validate_linked_model_in(&selected, context.document())?;
         let Source::Spice {
             library,
             link: Some(link),

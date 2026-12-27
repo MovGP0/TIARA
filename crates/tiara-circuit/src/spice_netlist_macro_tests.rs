@@ -263,3 +263,74 @@ fn injection_sources_keep_ac_bias_and_phase() -> Checked {
     }
     Ok(())
 }
+
+#[test]
+fn parameter_cards_resolve_forward_names_and_use_caller_overrides() -> Checked {
+    let source = ".subckt top a b params: TR_Mode=1 scale=3
+.param load={factor * 1k} factor = {Scale + 1}
+X1 a b leaf r={ load / 2 }
+I1 a b {tr_mode}
+.ends
+.subckt leaf p n params: r=1
+R1 p n {value}
+.PARAM value={r + 10}
+.ends";
+    let library = select(source, "top")?;
+    assert_eq!(
+        mode_overrides(library.root(), Some(false))?["TR_MODE"].to_bits(),
+        0_f64.to_bits()
+    );
+    let lines = flatten(source, &mut BTreeSet::new())?;
+    assert_eq!(lines.len(), 2);
+    assert!(lines[0].ends_with(" 1 2 2.01e3"), "{lines:?}");
+    Ok(())
+}
+
+#[test]
+fn invalid_local_parameters_leave_no_partial_deck() {
+    for bad in [
+        ".param",
+        ".param =2",
+        ".param bad=1 BAD=2",
+        ".param scale=2",
+        ".param a={b} b={a}",
+        ".param a={1 / 0}",
+        ".param a={1e308 * 1e308}",
+        ".param a={missing}",
+        ".param a={}",
+        ".param a={3}x",
+        ".param a={3",
+        ".param a=1k garbage",
+        "X1 a b leaf hidden=1",
+    ] {
+        let source = format!(
+            ".subckt top a b params: scale=1\nR1 a b 1\n{bad}\n.ends\n.subckt leaf p n\n.param hidden=2\nR2 p n {{hidden}}\n.ends"
+        );
+        let mut names = BTreeSet::from(["V1".into()]);
+        assert!(flatten(&source, &mut names).is_err(), "{bad}");
+        assert_eq!(names, BTreeSet::from(["V1".into()]));
+    }
+    assert!(flatten(".subckt top a b\n.param r=1\n.ends", &mut BTreeSet::new()).is_err());
+}
+
+#[test]
+fn deeply_nested_parameter_dependencies_are_bounded() -> Checked {
+    let mut source = String::from(".subckt top a b\nR1 a b {p0}\n");
+    for i in 0..31 {
+        writeln!(
+            source,
+            ".param p{i}={{{}p{}{}}}",
+            "(".repeat(40),
+            i + 1,
+            ")".repeat(40)
+        )?;
+    }
+    let complete = format!("{source}.param p31=2k\n.ends");
+    assert_eq!(
+        flatten(&complete, &mut BTreeSet::new())?,
+        ["RXM7_R1 1 2 2e3"]
+    );
+    let too_deep = format!("{source}.param p31={{p32}} p32=2k\n.ends");
+    assert!(flatten(&too_deep, &mut BTreeSet::new()).is_err());
+    Ok(())
+}

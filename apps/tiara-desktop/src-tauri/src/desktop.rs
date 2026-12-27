@@ -9,7 +9,6 @@ use std::sync::atomic::{AtomicBool, Ordering};
 
 use tauri::{Emitter, Manager, State};
 use tauri_plugin_clipboard_manager::ClipboardExt;
-use tiara_circuit::schematic_document::PasteLabels;
 mod altium_export;
 mod analysis_mode;
 #[cfg(all(test, feature = "ipc-tests"))]
@@ -2481,11 +2480,7 @@ fn place_schematic_selection(
     at: tiara_circuit::schematic_document::Point,
     rename_duplicate_wire_ids: Option<bool>,
 ) -> Result<Snapshot, String> {
-    let labels = if schematic_editor_options(preferences)?.renumber_on_paste {
-        PasteLabels::ResolveCollisions
-    } else {
-        PasteLabels::Preserve
-    };
+    let labels = schematic_editor_options(preferences)?.paste_labels();
     with_workspace(&state, |workspace| {
         workspace.place_clipboard_selection(&owner, id, at, labels, rename_duplicate_wire_ids)
     })

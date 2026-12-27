@@ -171,6 +171,57 @@ fn check_pair(editor: &Editor, taps: [Point; 2], resistances: [f64; 2]) -> Check
 }
 
 #[test]
+fn linked_parameters_follow_the_sheet_and_reject_a_broken_refresh() -> Checked<()> {
+    use tiara_circuit::global_parameters::{GlobalParameterRow, GlobalParameters};
+    let file = path("global-divider.lib");
+    let (mut editor, taps) = wired_pair(&file)?;
+    let globals = |value: &str| GlobalParameters {
+        rows: vec![GlobalParameterRow::new("Scale", value, true)],
+        ..Default::default()
+    };
+    editor.sheet.set_global_parameters(globals("2"));
+    let first = editor.sheet.document().parts()[0].id;
+    let second = editor.sheet.document().parts()[1].id;
+    let owner = editor.interactive_owner();
+    editor.sheet.select(second, false);
+    let pending = editor.spice_target(&owner, second.number())?.read(&file)?;
+    editor.apply_spice_refresh(pending)?;
+    let source = DIVIDER.replace(
+        "R1 TOP TAP {high}",
+        ".PARAM adjusted={high / Scale}\nR1 TOP TAP {adjusted}",
+    );
+    fs::write(&file, &source)?;
+    editor.sheet.select(first, false);
+    let pending = editor.spice_target(&owner, first.number())?.read(&file)?;
+    editor.apply_spice_refresh(pending)?;
+    check_pair(&editor, taps, [1500., 3000.])?;
+    editor.sheet.set_global_parameters(globals("3"));
+    check_pair(&editor, taps, [1000., 3000.])?;
+    fs::write(&file, source.replace("Scale", "Missing"))?;
+    let before = editor.sheet.document().clone();
+    assert!(
+        editor
+            .spice_target(&owner, first.number())?
+            .read(&file)
+            .is_err()
+    );
+    fs::remove_file(file)?;
+    assert_eq!(editor.sheet.document(), &before);
+    let options = SpiceExportOptions {
+        transient: false,
+        macro_mode: MacroMode::Content,
+        ..Default::default()
+    };
+    let info = editor.open_spice_export()?;
+    let prepared = editor.prepare_spice_export(&info.session, options, Path::new(""))?;
+    let cir = path("global-export.cir");
+    editor.export_spice(&prepared, Some(&cir), &mut Silent)?;
+    let text = fs::read_to_string(&cir)?;
+    fs::remove_file(cir)?;
+    check_exported_pair(&text, [first, second], [1000., 3000.])
+}
+
+#[test]
 fn refresh_one_instance_then_solve_and_export_after_removing_the_library() -> Checked<()> {
     let file = path("divider.lib");
     let (mut editor, taps) = wired_pair(&file)?;
@@ -223,8 +274,16 @@ fn refresh_one_instance_then_solve_and_export_after_removing_the_library() -> Ch
     fresh.export_spice(&prepared, Some(&cir), &mut Silent)?;
     let text = fs::read_to_string(&cir)?;
     fs::remove_file(cir)?;
+    check_exported_pair(&text, ids, [2000., 3000.])
+}
+
+fn check_exported_pair(
+    text: &str,
+    ids: [tiara_circuit::schematic_document::Id; 2],
+    expected: [f64; 2],
+) -> Checked<()> {
     assert!(!text.contains(".lib") && !text.contains(".include"));
-    for (id, r) in ids.into_iter().zip([2000., 3000.]) {
+    for (id, r) in ids.into_iter().zip(expected) {
         let prefix = format!("RXM{}_R1 ", id.number());
         let line = text
             .lines()

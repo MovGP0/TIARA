@@ -2156,6 +2156,20 @@ fn a_sweep_ends_on_its_last_value() {
 }
 
 #[test]
+fn duplicate_raw_dc_sweep_targets_are_refused_instead_of_changing_the_first_card() {
+    for (name, first, second) in [
+        ("V1", "V1 a 0 1", "v1 b 0 2"),
+        ("I1", "I1 0 a 1m", "i1 0 b 2m"),
+        ("R1", "R1 a 0 1k", "r1 b 0 2k"),
+    ] {
+        let deck = a_netlist(&[first, second, "RA a 0 1k", "RB b 0 1k"]);
+        let error = dc_sweep(&deck, name, 1., 2., 1.).unwrap_err();
+        assert!(matches!(error, Error::DeviceConstraint { device, detail }
+            if device == name && detail.contains("ambiguous DC sweep target")));
+    }
+}
+
+#[test]
 fn a_sweep_of_a_source_the_circuit_has_not_got_is_refused_by_name() {
     let found = dc_sweep(&a_netlist(&["V1 1 0 1", "R1 1 0 1k"]), "V9", 0.0, 1.0, 0.1);
     assert_eq!(found, Err(Error::Beyond("V9".to_owned())));

@@ -3882,7 +3882,7 @@
           "separator": false,
           "visible": true,
           "enabled": true,
-          "shortcut": null,
+          "shortcut": "F1",
           "accelerator": 0,
           "children": [],
           "visibilityRule": "resource",
@@ -3940,7 +3940,7 @@
           "id": "Help:separator:5",
           "label": "-",
           "separator": true,
-          "visible": true,
+          "visible": false,
           "enabled": true,
           "children": [],
           "shortcut": null,
@@ -3961,17 +3961,17 @@
           "referenceUnavailable": false
         },
         {
-          "id": "mnDesignSoftontheWeb",
-          "label": "DesignSoft on the Web",
+          "id": "mnTiaraOnTheWeb",
+          "label": "TIARA on GitHub",
           "separator": false,
           "visible": true,
           "enabled": true,
           "shortcut": null,
-          "accelerator": 18,
+          "accelerator": 9,
           "children": [
             {
-              "id": "wwwdesignsoftwarecom",
-              "label": "www.designsoftware.com",
+              "id": "miTiaraWiki",
+              "label": "TIARA wiki",
               "separator": false,
               "visible": true,
               "enabled": true,
@@ -3982,8 +3982,8 @@
               "referenceUnavailable": false
             },
             {
-              "id": "wwwtinacom",
-              "label": "www.tina.com",
+              "id": "miTiaraRepository",
+              "label": "Source code",
               "separator": false,
               "visible": true,
               "enabled": true,
@@ -3994,8 +3994,8 @@
               "referenceUnavailable": false
             },
             {
-              "id": "wwwtinacloudcom",
-              "label": "www.tinacloud.com",
+              "id": "miTiaraLicense",
+              "label": "MIT license",
               "separator": false,
               "visible": true,
               "enabled": true,
@@ -4006,45 +4006,8 @@
               "referenceUnavailable": false
             },
             {
-              "id": "wwwedisonlabcom",
-              "label": "www.edisonlab.com",
-              "separator": false,
-              "visible": true,
-              "enabled": true,
-              "shortcut": null,
-              "accelerator": null,
-              "children": [],
-              "visibilityRule": "resource",
-              "referenceUnavailable": false
-            }
-          ],
-          "visibilityRule": "resource",
-          "referenceUnavailable": false
-        },
-        {
-          "id": "mnInterlinkontheWeb",
-          "label": "Interlink on the Web",
-          "separator": false,
-          "visible": false,
-          "enabled": true,
-          "shortcut": null,
-          "accelerator": null,
-          "children": [
-            {
-              "id": "wwwilinkcojp",
-              "label": "www.ilink.co.jp",
-              "separator": false,
-              "visible": true,
-              "enabled": true,
-              "shortcut": null,
-              "accelerator": null,
-              "children": [],
-              "visibilityRule": "resource",
-              "referenceUnavailable": false
-            },
-            {
-              "id": "wwwilinkcojptina",
-              "label": "www.ilink.co.jp/tina",
+              "id": "miTiaraDownloads",
+              "label": "Downloads",
               "separator": false,
               "visible": true,
               "enabled": true,

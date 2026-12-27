@@ -3,8 +3,8 @@
 The active migration epic is `TIARA-8a4`. See the
 [repository recovery snapshot](../../.beads/issues.jsonl) for its individual
 issues and dependencies. `TIARA-8a4.2` tracks workflows from the current DesignSoft
-documentation, including the TINA v17 User Manual. Product licensing and
-activation are outside the port scope. [DesignSoft documentation](https://www.tina.com/document/)
+documentation, including the TINA v17 User Manual. TIARA is distributed under
+the [MIT license](../../LICENSE) and requires no activation.
 
 `TIARA-diz.7.11` and `TIARA-diz.7.14` identify the original draft and migration
 work in historical notes.
@@ -899,8 +899,12 @@ requested interval. Unsupported integration orders and unresolved jump
 responses produce diagnostics. SPICE export checks each target separately
 before writing an explicit integration setting.
 
-Help opens the installed CHM file and
-it is disabled when no help file is found.
+**Help → Contents**, **F1** in the schematic editor and dialog Help buttons
+open the [TIARA wiki](https://github.com/MovGP0/TIARA/wiki) in your browser.
+**Help → TIARA on GitHub** also links to the
+[source code](https://github.com/MovGP0/TIARA),
+[MIT license](https://github.com/MovGP0/TIARA/blob/main/LICENSE) and
+[downloads for Windows, Linux and macOS](https://movgp0.github.io/TIARA/).
 
 AC diagrams retain the magnitude and phase table. Node voltages use V or
 dBV, and voltage ratios use dimensionless gain or dB. Phase is in degrees
@@ -1029,8 +1033,9 @@ complete component workflows, and `.7.14.4` tracks remaining editor controls.
 
 ## Reference inventory
 
-`src/reference/main-ui.json` records the former interface at the Git tree hash in the inventory. It contains 329 menu entries,
-58 window kinds, 15 component groups and 295 production UI source paths with
+`src/reference/main-ui.json` adapts the interface at the recorded Git tree hash
+with TIARA's Help menu. It contains 326 menu entries,
+58 window kinds, 15 component groups and 294 production UI source paths with
 Git object hashes. It contains no installed component data.
 
 The inventory is a historical snapshot. A menu entry may represent a

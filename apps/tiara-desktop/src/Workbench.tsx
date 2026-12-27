@@ -1794,7 +1794,11 @@ export function Workbench()
       setAutomaticPrint(automatic); setPrintPreview(info);
     });
   }
-  const installedHelpAction = { disabled: !available || !analysis.helpAvailable, run: help };
+  const helpAction = { disabled: !available, run: help };
+  function websiteAction(website: bridge.Website)
+  {
+    return { disabled: !available, run: () => { void bridge.openWebsite(website).catch((reason) => setError(String(reason))); } };
+  }
   function languageAction(command: bridge.LanguageCommand, value: string)
   {
     return { checked: language === value, disabled: !available || language == null, run: () =>
@@ -2240,12 +2244,12 @@ export function Workbench()
     } },
     mnTableofDCresults: { disabled: !analysis.result, run: () => { setOutputTab("Table"); setResults(true); } },
     mnTableofACresults: { disabled: !analysis.result, run: () => { setOutputTab("Table"); setResults(true); } },
-    Contents: installedHelpAction,
-    HelpOnComponents: installedHelpAction,
-    wwwdesignsoftwarecom: { disabled: !available, run: () => { void bridge.openWebsite("designSoft").catch((reason) => setError(String(reason))); } },
-    wwwtinacom: { disabled: !available, run: () => { void bridge.openWebsite("tina").catch((reason) => setError(String(reason))); } },
-    wwwtinacloudcom: { disabled: !available, run: () => { void bridge.openWebsite("tinaCloud").catch((reason) => setError(String(reason))); } },
-    wwwedisonlabcom: { disabled: !available, run: () => { void bridge.openWebsite("edisonLab").catch((reason) => setError(String(reason))); } },
+    Contents: helpAction,
+    HelpOnComponents: helpAction,
+    miTiaraWiki: websiteAction("wiki"),
+    miTiaraRepository: websiteAction("repository"),
+    miTiaraLicense: websiteAction("license"),
+    miTiaraDownloads: websiteAction("downloads"),
   };
   const menuState = { insideMacro: (document.macroDepth ?? 0) > 0, interactiveRunning: interactiveActive };
   const menus: Menu[] = referenceMenus(actions, {
@@ -2346,11 +2350,13 @@ export function Workbench()
       return;
     }
     if (event.key === "F5") { event.preventDefault(); if (!busy) { actions.mnRedraw.run?.(); } return; }
-    if (event.defaultPrevented || (event.target instanceof Element && event.target.matches("input, textarea, select"))) { return; }
+    if (event.defaultPrevented || event.isComposing) { return; }
+    if (event.key !== "F1" && event.target instanceof Element && event.target.matches("input, textarea, select")) { return; }
     const referenceCommand = referenceShortcut(event, menuState, actions);
     if (referenceCommand)
     {
       event.preventDefault();
+      if (referenceCommand === "Contents" && event.repeat) { return; }
       if (!busy && !actions[referenceCommand]?.disabled) { actions[referenceCommand]?.run?.(); }
       return;
     }

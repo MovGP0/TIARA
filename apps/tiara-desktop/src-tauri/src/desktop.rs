@@ -65,7 +65,7 @@ pub fn analysis_options_dialog(
         .lock()
         .map_err(|_| "The Analysis Options lock failed.")?;
     with_workspace(&workspace, |workspace| {
-        let mut reply = options.handle(action, crate::help::file().is_some())?;
+        let mut reply = options.handle(action, true)?;
         if reply.committed {
             workspace.configure_transient_integration(options.transient_integration()?);
             workspace.configure_analysis_erc(options.erc_options().clone());
@@ -101,20 +101,19 @@ async fn select_atmel_studio_folder(
     state
         .lock()
         .map_err(|_| "The Analysis Options lock failed.")?
-        .finish_atmel_folder(request, selected, crate::help::file().is_some())
+        .finish_atmel_folder(request, selected, true)
 }
 
 #[tauri::command]
 fn help_analysis_options(
     state: State<'_, Mutex<crate::AnalysisOptionsState>>,
-    preferences: EditorPreferenceState<'_>,
     session: String,
 ) -> Result<(), String> {
     let context = state
         .lock()
         .map_err(|_| "The Analysis Options lock failed.")?
         .help_context(&session)?;
-    crate::help::show_context(&editor_language(preferences)?, Some(context))
+    crate::help::show_context(Some(context))
 }
 
 #[tauri::command]
@@ -151,8 +150,8 @@ fn open_schematic_link(
     }
 }
 
-fn text_entry_capabilities(mut info: crate::TextInsertionInfo) -> crate::TextInsertionInfo {
-    info.help_available = cfg!(target_os = "windows") && crate::help::file().is_some();
+const fn text_entry_capabilities(mut info: crate::TextInsertionInfo) -> crate::TextInsertionInfo {
+    info.help_available = true;
     info.clipboard_available = true;
     info.file_dialogs_available = true;
     info
@@ -311,20 +310,16 @@ async fn save_equation_document(
 #[tauri::command]
 fn help_insert_text(
     state: EditorState<'_>,
-    preferences: EditorPreferenceState<'_>,
     exiting: State<'_, ExitPending>,
     session: String,
 ) -> Result<(), String> {
-    let language = editor_language(preferences)?;
     with_editor(&state, |editor| {
         if exiting.0.load(Ordering::Acquire) {
             return Err("Complete the application close question first.".into());
         }
-        editor.show_text_help(
-            &session,
-            cfg!(target_os = "windows") && crate::help::file().is_some(),
-            |context| crate::help::show_context(&language, Some(context)),
-        )
+        editor.show_text_help(&session, true, |context| {
+            crate::help::show_context(Some(context))
+        })
     })
 }
 
@@ -612,27 +607,22 @@ fn interactive_options_dialog(
     state: State<'_, Mutex<crate::InteractiveOptionsState>>,
     action: crate::InteractiveOptionsAction,
 ) -> Result<crate::InteractiveOptionsReply, String> {
-    let help_available = crate::help::file().is_some();
     state
         .lock()
         .map_err(|_| "The Interactive Options lock failed.".to_owned())?
-        .handle(action, help_available)
+        .handle(action, true)
 }
 
 #[tauri::command]
 fn help_interactive_options(
     state: State<'_, Mutex<crate::InteractiveOptionsState>>,
-    preferences: EditorPreferenceState<'_>,
     session: String,
 ) -> Result<(), String> {
     state
         .lock()
         .map_err(|_| "The Interactive Options lock failed.".to_owned())?
         .validate_session(&session)?;
-    crate::help::show_context(
-        &editor_language(preferences)?,
-        Some(tiara_core::interactive_options::HELP_CONTEXT),
-    )
+    crate::help::show_context(Some(tiara_core::interactive_options::HELP_CONTEXT))
 }
 
 #[tauri::command]
@@ -924,8 +914,8 @@ fn set_schematic_editor_options(
 }
 
 #[tauri::command]
-fn help_editor_options(preferences: EditorPreferenceState<'_>) -> Result<(), String> {
-    crate::help::show_context(&editor_language(preferences)?, Some(0x0425))
+fn help_editor_options() -> Result<(), String> {
+    crate::help::show_context(Some(0x0425))
 }
 
 #[tauri::command]
@@ -1115,8 +1105,8 @@ fn close_finder(state: EditorState<'_>, session: String) -> Result<(), String> {
 }
 
 #[tauri::command]
-fn help_finder(state: EditorPreferenceState<'_>) -> Result<(), String> {
-    crate::help::show_context(&editor_language(state)?, Some(0x0468))
+fn help_finder() -> Result<(), String> {
+    crate::help::show_context(Some(0x0468))
 }
 
 #[tauri::command]
@@ -1168,8 +1158,8 @@ fn validate_materials_print(
 }
 
 #[tauri::command]
-fn help_materials(state: EditorPreferenceState<'_>) -> Result<(), String> {
-    crate::help::show_context(&editor_language(state)?, Some(1013))
+fn help_materials() -> Result<(), String> {
+    crate::help::show_context(Some(1013))
 }
 
 #[tauri::command]
@@ -1214,8 +1204,8 @@ fn check_electrical_rules(state: EditorState<'_>) -> Result<crate::RulesReport, 
 }
 
 #[tauri::command]
-fn help_rules(state: EditorPreferenceState<'_>) -> Result<(), String> {
-    crate::help::show_context(&editor_language(state)?, Some(1086))
+fn help_rules() -> Result<(), String> {
+    crate::help::show_context(Some(1086))
 }
 
 #[tauri::command]
@@ -2174,8 +2164,8 @@ fn cancel_noise_analysis(state: EditorState<'_>, session: String) -> Result<(), 
 }
 
 #[tauri::command]
-fn help_noise_analysis(preferences: EditorPreferenceState<'_>) -> Result<(), String> {
-    crate::help::show_context(&editor_language(preferences)?, Some(0x45f))
+fn help_noise_analysis() -> Result<(), String> {
+    crate::help::show_context(Some(0x45f))
 }
 
 #[tauri::command]
@@ -2237,8 +2227,8 @@ fn cancel_batch_simulation(state: EditorState<'_>, session: String) -> Result<()
 }
 
 #[tauri::command]
-fn help_batch_simulation(preferences: EditorPreferenceState<'_>) -> Result<(), String> {
-    crate::help::show_context(&editor_language(preferences)?, Some(0x4b1))
+fn help_batch_simulation() -> Result<(), String> {
+    crate::help::show_context(Some(0x4b1))
 }
 
 #[tauri::command]
@@ -2374,33 +2364,30 @@ fn cancel_fourier_spectrum(state: EditorState<'_>, session: String) -> Result<()
 }
 
 #[tauri::command]
-fn help_contents(state: EditorPreferenceState<'_>) -> Result<(), String> {
-    crate::help::show_context(&editor_language(state)?, None)
+fn help_contents() -> Result<(), String> {
+    crate::help::show_context(None)
 }
 
 #[tauri::command]
-fn help_digital_timing(state: EditorPreferenceState<'_>) -> Result<(), String> {
-    crate::help::show_context(
-        &editor_language(state)?,
-        Some(tiara_core::digital_timing_dialog::HELP_CONTEXT),
-    )
+fn help_digital_timing() -> Result<(), String> {
+    crate::help::show_context(Some(tiara_core::digital_timing_dialog::HELP_CONTEXT))
 }
 
 #[tauri::command]
-fn help_phasor_vector(state: EditorPreferenceState<'_>) -> Result<(), String> {
+fn help_phasor_vector() -> Result<(), String> {
     // CSArrowDlg.FormCreate (01ac9400) selects the Vector Properties topic.
-    crate::help::show_context(&editor_language(state)?, Some(0x0217))
+    crate::help::show_context(Some(0x0217))
 }
 
 #[tauri::command]
-fn help_result_drawing_pen(state: EditorPreferenceState<'_>) -> Result<(), String> {
-    crate::help::show_context(&editor_language(state)?, Some(0x020c))
+fn help_result_drawing_pen() -> Result<(), String> {
+    crate::help::show_context(Some(0x020c))
 }
 
 #[tauri::command]
-fn help_picture_properties(state: EditorPreferenceState<'_>) -> Result<(), String> {
+fn help_picture_properties() -> Result<(), String> {
     // WMFPropsDlg.FormCreate (010b65f0) sets the Picture Properties help context.
-    crate::help::show_context(&editor_language(state)?, Some(1000))
+    crate::help::show_context(Some(1000))
 }
 
 #[tauri::command]
@@ -2544,13 +2531,13 @@ fn prepare_result_text(
 }
 
 #[tauri::command]
-fn help_equation_editor(state: EditorPreferenceState<'_>) -> Result<(), String> {
-    crate::help::show_context(&editor_language(state)?, Some(0x0210))
+fn help_equation_editor() -> Result<(), String> {
+    crate::help::show_context(Some(0x0210))
 }
 
 #[tauri::command]
-fn help_result_text(state: EditorPreferenceState<'_>) -> Result<(), String> {
-    crate::help::show_context(&editor_language(state)?, Some(0x020b))
+fn help_result_text() -> Result<(), String> {
+    crate::help::show_context(Some(0x020b))
 }
 
 #[tauri::command]

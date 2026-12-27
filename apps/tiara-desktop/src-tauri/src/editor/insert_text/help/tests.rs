@@ -20,7 +20,7 @@ fn help_success_and_failure_preserve_the_document_and_allow_later_acceptance() {
         let result = editor.show_text_help(&info.session, true, |value| {
             context = Some(value);
             if fail {
-                Err("viewer unavailable".into())
+                Err("browser unavailable".into())
             } else {
                 Ok(())
             }

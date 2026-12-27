@@ -15,6 +15,7 @@ import type { TextEntryRange } from "../insert-text/types";
 import { MenuBar } from "../MenuBar";
 import { exportDrawing, nativeCopy, pictureFormats } from "./artwork";
 import { Dialog } from "../shared/Dialog";
+import { handleHelpKey } from "../shared/modal";
 import { svgClipboardImage } from "../svgClipboard";
 import type { TextProperties } from "../types";
 import "./equation-editor.css";
@@ -173,6 +174,10 @@ export function EquationEditorWindow({ visible, activation, resultAvailable, res
     catch (reason) { setError(String(reason)); }
     finally { operationInProgress.current = false; setOperation(null); }
   }
+  function help()
+  {
+    if (!loading && onHelp) { void runOperation("Opening help…", onHelp); }
+  }
   function replaceDocument(action: "new" | "open")
   {
     if (operationInProgress.current) { return; }
@@ -327,6 +332,7 @@ export function EquationEditorWindow({ visible, activation, resultAvailable, res
     aria-busy={loading} style={{ left: position.x, top: position.y }} onKeyDown={(event) =>
     {
       event.stopPropagation();
+      handleHelpKey(event, help);
       if (event.defaultPrevented) { return; }
       if (event.key === "Escape") { event.preventDefault(); if (!loading) { onClose(); } }
       if (event.key === "F5") { event.preventDefault(); }
@@ -444,9 +450,8 @@ export function EquationEditorWindow({ visible, activation, resultAvailable, res
     {error && <p className="dialog-error" role="alert">{error}</p>}
     <footer><span role="status">{operation ?? (mode === "edit" ? "Edit mode" : "View mode")}</span>
       <span className="toolbar-spacer" />
-      <button type="button" data-command-id="EEEquationEditorMnu" disabled={loading || !onHelp || !capabilities?.windowsHelp}
-        title={onHelp && capabilities?.windowsHelp ? "Equation Editor help" : "Equation Editor help needs installed Windows help files."}
-        onClick={() => { if (onHelp) { void runOperation("Opening help…", onHelp); } }}>Help</button>
+      <button type="button" data-command-id="EEEquationEditorMnu" disabled={loading || !onHelp}
+        title={onHelp ? "Open the TIARA wiki (F1)" : "Help is unavailable."} onClick={help}>Help</button>
       <button type="button" onClick={onFocusSheet}>Focus schematic</button>
       <button type="button" disabled={loading} onClick={onClose}>Close</button></footer>
   </section>

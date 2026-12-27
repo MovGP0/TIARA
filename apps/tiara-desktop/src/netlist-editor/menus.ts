@@ -94,7 +94,7 @@ export function netlistMenus(bindings: NetlistMenuBindings): Menu[]
     MIOption: { enabled: available, run: () => controller.openOptions(bindings.options) },
     MIShowWarnings: { enabled: available, run: () => controller.toggleWarnings(), checked: () => !!controller.getSnapshot().info.warningsVisible },
     MINetlistEditor: { enabled: () => controller.canHelp, run: () => controller.help(),
-      reason: () => controller.getSnapshot().info.helpAvailable ? "Finish the current editor operation first." : "No installed Windows help file was found." },
+      reason: () => controller.getSnapshot().info.helpAvailable ? "Finish the current editor operation first." : "Help is unavailable." },
   };
   const known = new Set<string>();
   function build(entry: NetlistMenuReference): MenuItem

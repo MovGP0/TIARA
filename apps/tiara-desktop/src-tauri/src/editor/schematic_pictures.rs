@@ -172,7 +172,7 @@ impl Editor {
             background_color: properties.appearance.background.and_then(display_color),
             properties,
             can_scale: image.can_scale(),
-            help_available: cfg!(windows) && crate::help::file().is_some(),
+            help_available: true,
         })
     }
 

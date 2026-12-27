@@ -12,7 +12,6 @@ use tiara_circuit::{spice_commands::parse_number, spice_netlist::Netlist};
 pub struct Capabilities {
     native_clipboard: bool,
     mathcad: bool,
-    windows_help: bool,
 }
 
 fn template(library: &LibraryState<'_>) -> Result<Option<PathBuf>, String> {
@@ -26,7 +25,6 @@ fn template(library: &LibraryState<'_>) -> Result<Option<PathBuf>, String> {
 pub fn equation_capabilities(library: LibraryState<'_>) -> Result<Capabilities, String> {
     Ok(Capabilities {
         native_clipboard: cfg!(windows),
-        windows_help: cfg!(windows) && crate::help::file().is_some(),
         mathcad: template(&library)?.is_some(),
     })
 }

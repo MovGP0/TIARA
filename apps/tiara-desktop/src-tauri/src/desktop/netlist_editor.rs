@@ -7,9 +7,7 @@ use tauri::{Manager, State};
 use tauri_plugin_clipboard_manager::ClipboardExt;
 
 use super::netlist_clipboard::text_available;
-use super::{
-    EditorPreferenceState, EditorState, ExitPending, editor_language, with_editor, with_workspace,
-};
+use super::{EditorPreferenceState, EditorState, ExitPending, with_editor, with_workspace};
 use crate::netlist_editor::{
     NetlistEditorAction, NetlistEditorCommand, NetlistEditorInfo, NetlistEditorState,
     NetlistSavePlan,
@@ -191,17 +189,6 @@ fn handle_action(
     } else {
         None
     };
-    let language = if matches!(
-        action,
-        NetlistEditorAction::Change {
-            command: NetlistEditorCommand::Help,
-            ..
-        }
-    ) {
-        Some(editor_language(preferences)?)
-    } else {
-        None
-    };
     let mut editor = state
         .lock()
         .map_err(|_| "The Netlist Editor lock failed.")?;
@@ -214,9 +201,8 @@ fn handle_action(
         command: command @ NetlistEditorCommand::Help,
     } = action
     {
-        let language = language.ok_or("The Netlist Editor help language was not supplied.")?;
         return editor.show_help(&session, revision, &command, |context| {
-            crate::help::show_context(&language, Some(context))
+            crate::help::show_context(Some(context))
         });
     }
     let reply = editor.handle(action, source.as_deref())?;
@@ -226,7 +212,7 @@ fn handle_action(
         editor.restore_warnings(
             warnings_visible.ok_or("The display preferences were not supplied.")?,
         );
-        Ok(editor.set_help_available(cfg!(target_os = "windows") && crate::help::file().is_some()))
+        Ok(editor.set_help_available(true))
     } else {
         Ok(reply)
     }

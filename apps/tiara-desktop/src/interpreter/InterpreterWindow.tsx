@@ -3,6 +3,7 @@ import type { KeyboardEvent } from "react";
 import * as bridge from "../bridge";
 import { MenuBar } from "../MenuBar";
 import { Dialog } from "../shared/Dialog";
+import { handleHelpKey } from "../shared/modal";
 import type { AnalysisStatus } from "../analysis";
 import type { Snapshot } from "../types";
 import { DrawingPreferencesDialog } from "../drawing-preferences/DrawingPreferencesDialog";
@@ -383,6 +384,7 @@ export function InterpreterWindow({ visible, activation, document, analysis, gen
   function shortcut(event: KeyboardEvent<HTMLElement>)
   {
     event.stopPropagation();
+    handleHelpKey(event, busy ? undefined : help);
     if (event.defaultPrevented || event.nativeEvent.isComposing || event.altKey) { return; }
     const key = event.key.toLowerCase();
     const ctrl = event.ctrlKey || event.metaKey;
@@ -396,7 +398,7 @@ export function InterpreterWindow({ visible, activation, document, analysis, gen
       a: () => select(rangeAt(0, source.length)), z: () => history(event.shiftKey), y: () => history(true),
       x: () => clipboard("cut"), c: () => clipboard("copy"), v: () => clipboard("paste"),
       delete: remove, f: () => setSearching("find"), r: () => setSearching("replace"),
-    } : { f9: () => execute(false, true), f1: help, f3: again, escape: onClose };
+    } : { f9: () => execute(false, true), f3: again, escape: onClose };
     if (!Object.hasOwn(actions, key)) { return; }
     event.preventDefault();
     if (busy) { if (key === "escape") { stop(); } return; }
@@ -490,7 +492,7 @@ export function InterpreterWindow({ visible, activation, document, analysis, gen
       <button type="button" title="Evaluate the selection or the whole expression" disabled={busy} onClick={() => execute(true)}>Evaluate</button>
       <button type="button" disabled={!running || stopPending} onClick={stop}>Stop</button>
       <button type="button" data-command-id="miHelp" disabled={busy || !helpAvailable} onClick={help}
-        title={helpAvailable ? "Interpreter help (F1)" : "No installed help file was found"}>Help</button>
+        title={helpAvailable ? "Open the TIARA wiki (F1)" : "Help is unavailable."}>Help</button>
     </div>
     <div className="interpreter-source">
       <div aria-hidden="true" className="interpreter-gutter">{source.split("\n").map((_, index) => index + 1).join("\n")}</div>

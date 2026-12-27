@@ -38,7 +38,7 @@ export function DrawingPreferencesDialog({ initial, changePreferences = bridge.c
   }
   return <Dialog title="Drawing Preferences" busy={busy} error={error}
     onSubmit={() => { void change({ type: "accept", controls }); }} onCancel={() => { void change({ type: "cancel" }); }}
-    helpAvailable={false} helpUnavailableReason="Help is not available for Drawing Preferences."
+    helpAvailable={bridge.native} onHelp={() => void bridge.openHelp().catch(reason => setError(String(reason)))}
     actions={<button type="button" disabled={busy} onClick={() => { void change({ type: "defaults" }); }}>Set Default</button>}>
     {fields.map(([key, label]) => <label key={key} className="dialog-field">{label}<input value={controls[key]} maxLength={4096}
       disabled={!info.limitsEnabled && (key === "leftLimit" || key === "rightLimit")}

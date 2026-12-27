@@ -1,6 +1,15 @@
 import { useLayoutEffect, useRef } from "react";
 import type { KeyboardEvent } from "react";
 
+/** Consume a plain F1 only once, leaving modified shortcuts to the host. */
+export function handleHelpKey(event: KeyboardEvent, help?: () => void)
+{
+  if (event.defaultPrevented || event.key !== "F1" || event.ctrlKey || event.metaKey ||
+    event.altKey || event.shiftKey || event.nativeEvent.isComposing) { return; }
+  event.preventDefault();
+  if (!event.repeat) { help?.(); }
+}
+
 export function useModal(initialFocus = 'input:not([type="radio"]):not([type="checkbox"]), select')
 {
   const ref = useRef<HTMLDialogElement>(null);

@@ -1,5 +1,5 @@
 import { useId, useRef, useState } from "react";
-import { steadyStateDialog } from "../bridge";
+import { native, openHelp, steadyStateDialog } from "../bridge";
 import { Dialog } from "../shared/Dialog";
 import { chooseIntegration, integrationOrders } from "./domain";
 import type { OptionsDraft, SteadyStateAction, SteadyStateDraft, SteadyStateInfo } from "./types";
@@ -64,7 +64,7 @@ export function SteadyStateDialog({ initial, onRun, onClose }: Props)
   const child = options !== null;
   const orders = integrationOrders(main.integrationMethod);
   return <Dialog key={child ? "options" : "main"} title={child ? "Steady State Solver Options" : "Steady State Analysis"}
-    busy={busy} error={error} helpAvailable={false} helpUnavailableReason="Help is not available for this dialog."
+    busy={busy} error={error} helpAvailable={native} onHelp={() => void openHelp().catch(reason => setError(String(reason)))}
     onCancel={() => { void act(child ? { type: "cancelOptions", session: info.session } : { type: "cancel", session: info.session, main }); }}
     onSubmit={() => { void act(options ? { type: "acceptOptions", session: info.session, options } : { type: "accept", session: info.session, main }); }}
     actions={!child && <button type="button" disabled={busy} onClick={() => { void act({ type: "openOptions", session: info.session, main }); }}>Options…</button>}>

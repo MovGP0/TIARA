@@ -673,20 +673,6 @@ pub struct ParameterDialogCommit {
     pub first_changed_directive: Option<ParameterDirectiveWrite>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct HelpRequest {
-    pub base_file: PathBuf,
-    pub context_id: u32,
-}
-
-#[must_use]
-pub fn help_request(help_root: &Path) -> HelpRequest {
-    HelpRequest {
-        base_file: help_root.join("TINA.CHM"),
-        context_id: HELP_CONTEXT_ID,
-    }
-}
-
 #[must_use]
 pub const fn diagnostic_navigation(diagnostic: &Diagnostic) -> Option<DiagnosticNavigation> {
     navigate_diagnostic(diagnostic)

@@ -25,8 +25,10 @@ test("Analysis Parameters stages typed rows, restores defaults and remembers the
     let description = "Default analysis parameters.";
     let session = 0;
     let modified = false;
-    Object.assign(window, { isTauri: true, __TAURI_INTERNALS__: { invoke: async (command: string, args: Record<string, unknown> = {}) =>
+    const requests: string[] = [];
+    Object.assign(window, { isTauri: true, requests, __TAURI_INTERNALS__: { invoke: async (command: string, args: Record<string, unknown> = {}) =>
     {
+      if (command === "help_contents") { requests.push(command); return; }
       if (command === "open_analysis_parameters")
       {
         return { session: String(++session), rows, description, defaultDescription: "Default analysis parameters." };
@@ -96,6 +98,11 @@ test("Analysis Parameters stages typed rows, restores defaults and remembers the
   await dialog.getByRole("button", { name: "OK", exact: true }).click();
   await expect(dialog.getByRole("alert")).toContainText("requires a number");
   await timestep.fill("10n");
+  await timestep.press("F1");
+  await dialog.getByRole("button", { name: "Help", exact: true }).click();
+  await expect.poll(() => page.evaluate(() => (window as unknown as { requests: string[] }).requests))
+    .toEqual(["help_contents", "help_contents"]);
+  await expect(timestep).toHaveValue("10n");
   await startup.selectOption({ label: "Yes" });
   await guess.selectOption({ label: "0" });
   await description.fill("Accepted settings");

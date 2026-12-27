@@ -16,7 +16,7 @@ async function open(page: Page, installed = false)
         {
           case "snapshot": return snapshot;
           case "library_snapshot": return { installed: false, totalModels: 0, categories: [], groups: [] };
-          case "equation_capabilities": return { windowsHelp: installed, mathcad: installed, nativeClipboard: true };
+          case "equation_capabilities": return { mathcad: installed, nativeClipboard: true };
           case "help_equation_editor": captures.push("help"); return;
           case "open_equation_document": return "Replacement";
           case "prepare_result_text":
@@ -80,7 +80,7 @@ test("File Export renders every line, preserves Edit selection, and never saves 
   const { editor, source, button, menu, choose, captures } = await open(page);
   await source.fill(memo);
   await source.evaluate((pane: HTMLTextAreaElement) => pane.setSelectionRange(0, 7, "backward"));
-  await expect(button("Help")).toBeDisabled();
+  await expect(button("Help")).toBeEnabled();
   await menu();
   await expect(editor.getByText("MathCad…")).toHaveCount(0);
   await choose("Scalable Vector Graphics…");
@@ -151,7 +151,16 @@ test("failed preparation never opens a picker, while an empty memo can export it
   expect(await captures()).toHaveLength(1);
 });
 
-test("installed tools receive the whole source and local help command", async ({ page }) =>
+test("the Equation Editor opens TIARA help without optional software", async ({ page }) =>
+{
+  const { button, source, captures } = await open(page);
+  await source.press("F1");
+  await expect.poll(captures).toEqual(["help"]);
+  await button("Help").click();
+  await expect.poll(captures).toEqual(["help", "help"]);
+});
+
+test("the installed Mathcad tool receives the whole source independently of Help", async ({ page }) =>
 {
   const { source, button, menu, choose, captures } = await open(page, true);
   await source.fill(memo);

@@ -315,7 +315,7 @@ impl Editor {
             repeat_noise: self.can_repeat_noise(),
             result: self.result_pages.current().cloned(),
             pages: self.result_pages.metadata(),
-            help_available: crate::help::file().is_some(),
+            help_available: true,
         }
     }
 

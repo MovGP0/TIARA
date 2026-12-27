@@ -57,10 +57,7 @@ export function PicturePropertiesDialog({ info, busy, onHelp, onSubmit, onCancel
   }
 
   return <Dialog title="Picture Properties" className="picture-properties-dialog" busy={busy} error={error} helpAvailable={info.helpAvailable}
-    onSubmit={submit} onCancel={onCancel} onHelp={help} onKeyDown={(event) =>
-    {
-      if (event.key === "F1") { event.preventDefault(); help(); }
-    }}>
+    onSubmit={submit} onCancel={onCancel} onHelp={help}>
     <label className="dialog-field">Width (% of original)<input type="number" step="any" disabled={!info.canScale}
       value={width} onChange={(event) => { setWidth(event.target.value); setError(""); }} /></label>
     <label className="dialog-field">Height (% of original)<input type="number" step="any" disabled={!info.canScale}

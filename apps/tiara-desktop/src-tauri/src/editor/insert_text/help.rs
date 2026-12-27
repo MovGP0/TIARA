@@ -8,8 +8,8 @@ impl Editor {
     /// Dispatch form help while retaining the current insertion owner.
     ///
     /// # Errors
-    /// Rejects missing, closed, replaced or changed source ownership and missing
-    /// installed Windows help. Provider failure never consumes the draft.
+    /// Rejects stale sessions and unavailable help providers.
+    /// A failed wiki launch never consumes the draft.
     pub fn show_text_help(
         &self,
         token: &str,
@@ -18,7 +18,7 @@ impl Editor {
     ) -> Result<(), String> {
         self.current_text_session(token)?;
         if !available {
-            return Err("No installed Windows help file was found.".into());
+            return Err("TIARA wiki help is unavailable.".into());
         }
         show(HELP_CONTEXT)
     }

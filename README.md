@@ -1,5 +1,7 @@
 # TIARA
 
+[Wiki](https://github.com/MovGP0/TIARA/wiki) · [Source code](https://github.com/MovGP0/TIARA) · [MIT license](https://github.com/MovGP0/TIARA/blob/main/LICENSE) · [Downloads](https://movgp0.github.io/TIARA/)
+
 TIARA is a circuit editor and simulator. Use the
 [desktop guide](apps/tiara-desktop/README.md) to start the Tauri workbench.
 With Node.js 22.12 or later and the Tauri prerequisites installed, start

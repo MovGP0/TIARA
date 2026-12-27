@@ -7,7 +7,7 @@ import type { AnalysisRun, AnalysisStatus, DiagramView, ResultPageAction, Result
 import { FourierSeriesDialog } from "../fourier-series/FourierSeriesDialog";
 import type { SeriesSource } from "../fourier-series/types";
 import { FrequencySpectrumDialog } from "../fourier-spectrum/FrequencySpectrumDialog";
-import { trapFocus, useModal } from "../shared/modal";
+import { handleHelpKey, trapFocus, useModal } from "../shared/modal";
 import { ResultCanvas } from "./ResultCanvas";
 import { ArchiveTable } from "./ArchiveTable";
 import { DigitalResults } from "./DigitalResults";
@@ -473,6 +473,10 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, session, hel
   const unavailable = !run?.id || !traces.length || pageBusy || hasComparisons || !!drawing;
   const limit = run && evaluationLimit(run);
   const plotBackground = useBlackCanvas("results");
+  function help()
+  {
+    if (helpAvailable) { void onHelp().catch((reason) => setError(String(reason))); }
+  }
   const menus: Menu[] = [
     { id: "results-file", label: "File", accelerator: 0, items: [
       { label: "Open...", shortcut: "Ctrl+O", disabled: pageBusy, run: openArchive },
@@ -519,7 +523,7 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, session, hel
       { label: "Fourier Series...", disabled: !fourierSource, reason: "Select a time-domain curve for Fourier Series.", run: () => setSeries(true) },
       { label: "Fourier Spectrum...", disabled: !fourierSource, reason: "Select a time-domain curve for Fourier Spectrum.", run: () => setSpectrum(fourierSource ?? null) },
     ] }] },
-    { id: "results-help", label: "Help", accelerator: 0, items: [{ label: "Contents", disabled: !helpAvailable, run: () => { void onHelp().catch((reason) => setError(String(reason))); } }, { label: "About", run: () => setAbout(true) }] },
+    { id: "results-help", label: "Help", accelerator: 0, items: [{ label: "Contents", shortcut: "F1", disabled: !helpAvailable, run: help }, { label: "About", run: () => setAbout(true) }] },
   ];
   const toolbar = [
     { name: "Open", disabled: pageBusy, run: openArchive },
@@ -567,6 +571,7 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, session, hel
     onCancel={(event) => { event.preventDefault(); setTool("select"); setAutoLabel(false); stopDrawing(); setPendingText(undefined); }} onKeyDown={(event) =>
     {
       event.stopPropagation(); trapFocus(event, ref.current!);
+      handleHelpKey(event, help);
       if (event.defaultPrevented) { return; }
       const control = event.ctrlKey || event.metaKey;
       if (control && !event.altKey && !event.shiftKey && event.key.toLowerCase() === "p")

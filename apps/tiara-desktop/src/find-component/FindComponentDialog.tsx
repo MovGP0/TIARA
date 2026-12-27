@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import * as bridge from "../bridge";
 import { SymbolBody, SymbolPreview } from "../Symbol";
 import { paletteViewBox } from "../draftSymbols";
-import { trapFocus, useModal } from "../shared/modal";
+import { handleHelpKey, trapFocus, useModal } from "../shared/modal";
 import type { FinderChoice, FinderInfo, FinderSelection, MatchPosition } from "./types";
 import "./find-component.css";
 
@@ -90,7 +90,7 @@ export function FindComponentDialog({ initial, onInsert, onClose }: Props)
     onKeyDown={(event) =>
     {
       event.stopPropagation(); trapFocus(event, ref.current!);
-      if (event.key === "F1") { event.preventDefault(); if (info.helpAvailable) { void run(bridge.finderHelp); } }
+      handleHelpKey(event, () => { if (!busy && info.helpAvailable) { void run(bridge.finderHelp); } });
       if (event.key === "F5" || ((event.ctrlKey || event.metaKey) && ["n", "o", "s"].includes(event.key.toLowerCase()))) { event.preventDefault(); }
     }}>
     <form onSubmit={(event) => { event.preventDefault(); void search(); }}>

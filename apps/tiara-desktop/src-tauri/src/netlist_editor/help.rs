@@ -1,4 +1,4 @@
-//! Main's `MINetlistEditorClick` routes to the installed context topic.
+//! Route Netlist Editor help to the TIARA wiki after validating the session.
 
 use tiara_core::netlist_editor::HELP_CONTEXT_ID;
 
@@ -26,7 +26,7 @@ impl NetlistEditorState {
             return Err("Resolve the unsaved netlist question first.".into());
         }
         if !self.help_available {
-            return Err("No installed Netlist Editor help file was found.".into());
+            return Err("TIARA wiki help is unavailable.".into());
         }
         show(HELP_CONTEXT_ID)?;
         self.file_outcome = None;

@@ -59,7 +59,7 @@ fn netlist_help_capability_updates_do_not_change_source_history_or_revision_and_
                 &info.session,
                 info.revision,
                 &NetlistEditorCommand::Help,
-                |_| panic!("No viewer without help")
+                |_| panic!("No browser without help")
             )
             .is_err()
     );
@@ -70,9 +70,9 @@ fn netlist_help_capability_updates_do_not_change_source_history_or_revision_and_
 #[test]
 fn netlist_help_errors_keep_source_and_revision_and_can_retry_the_same_request() {
     for error in [
-        "Help file disappeared",
-        "Viewer not available",
-        "Viewer failed to start",
+        "URL handler unavailable",
+        "Browser not available",
+        "Browser failed to start",
     ] {
         let mut state = NetlistEditorState::default();
         open(&mut state, "source Ω");
@@ -107,7 +107,7 @@ fn netlist_help_errors_keep_source_and_revision_and_can_retry_the_same_request()
 }
 
 #[test]
-fn netlist_help_stale_questions_open_and_other_operations_cannot_call_the_viewer_provider() {
+fn netlist_help_stale_questions_open_and_other_operations_cannot_call_the_browser_provider() {
     for blocked in 0..9 {
         let mut state = NetlistEditorState::default();
         open(&mut state, "source");

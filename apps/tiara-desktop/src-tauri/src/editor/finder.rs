@@ -358,7 +358,7 @@ impl Editor {
             selected_index: session.selected,
             searched: session.searched,
             can_insert: selected.is_some() && session.reason.is_none(),
-            help_available: crate::help::file().is_some(),
+            help_available: true,
             basic_kind,
             preview: session.preview.clone(),
             reason: session.reason.clone(),

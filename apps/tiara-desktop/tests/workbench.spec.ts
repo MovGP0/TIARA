@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import { mockTauri } from "./fixtures/tauri";
 import type { Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { fitCamera, GRID, snap, worldPoint, zoomAt } from "../src/geometry";
 import { emptySnapshot } from "../src/types";
 import type { Edit } from "../src/types";
@@ -15,7 +16,7 @@ test("all reference menu roots are present in main order", async ({ page }) =>
   await mockNative(page);
   const roots = page.getByRole("menubar", { name: "Main menu" }).locator(":scope > .menu-root > button");
   await expect(roots).toHaveText(referenceEntries().filter((item) => item.visible).map((item) => item.label));
-  expect(mainReference.counts).toMatchObject({ menuEntries: 329, visibleRoots: 9, windows: 58 });
+  expect(mainReference.counts).toMatchObject({ menuEntries: 326, visibleRoots: 9, windows: 58 });
   expect(mainReference.componentGroups).toHaveLength(15);
 });
 
@@ -35,6 +36,47 @@ test("reference submenus preserve IDs, shortcuts and nested keyboard navigation"
   await expect(page.getByRole("menu", { name: "Export", exact: true })).toHaveCount(0);
   await page.keyboard.press("Escape"); await expect(page.getByRole("menu")).toHaveCount(0);
   await expect(file).toBeFocused();
+});
+
+test("Help and F1 open TIARA without a local help file, and GitHub commands send only fixed destinations", async ({ page }) =>
+{
+  await mockNative(page);
+  const menu = page.getByRole("menuitem", { name: "Help", exact: true });
+  await menu.click();
+  const contents = page.locator('[data-command-id="Contents"]');
+  await expect(contents.locator("kbd")).toHaveText("F1");
+  await contents.click();
+  await page.keyboard.press("Shift+F1");
+  await page.keyboard.down("F1");
+  await page.keyboard.down("F1");
+  await page.keyboard.up("F1");
+  await menu.click();
+  await page.getByRole("menuitem", { name: "Component Help" }).click();
+  const labels = ["TIARA wiki", "Source code", "MIT license", "Downloads"];
+  for (const label of labels)
+  {
+    await menu.click();
+    await page.getByRole("menuitem", { name: "TIARA on GitHub" }).hover();
+    const links = page.getByRole("menu", { name: "TIARA on GitHub" }).getByRole("menuitem");
+    await expect(links).toHaveText(labels);
+    const screenshots = process.env.TIARA_TEXT_SCREENSHOTS;
+    if (screenshots && label === "TIARA wiki")
+    {
+      await page.screenshot({ path: join(screenshots, "tiara-help.png"), clip: { x: 0, y: 0, width: 1200, height: 380 } });
+    }
+    await links.filter({ hasText: label }).click();
+  }
+  await expect.poll(() => page.evaluate(() => (window as unknown as {
+    __testCalls: { command: string; args: unknown }[];
+  }).__testCalls.filter(({ command }) => command === "open_website" || command === "help_contents"))).toEqual([
+    { command: "help_contents", args: {} },
+    { command: "help_contents", args: {} },
+    { command: "help_contents", args: {} },
+    { command: "open_website", args: { website: "wiki" } },
+    { command: "open_website", args: { website: "repository" } },
+    { command: "open_website", args: { website: "license" } },
+    { command: "open_website", args: { website: "downloads" } },
+  ]);
 });
 
 test("File New creates a native circuit and the macro and example routes remain distinct", async ({ page }) =>

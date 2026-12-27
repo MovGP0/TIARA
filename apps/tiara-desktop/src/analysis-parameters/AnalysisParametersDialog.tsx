@@ -103,8 +103,8 @@ export function AnalysisParametersDialog({ initial, onClose, onNetlistChange }: 
 
   return <Dialog title={onNetlistChange ? "Set Parameters" : "Analysis Parameters"} busy={busy} error={error}
     onSubmit={() => { void finish({ type: "accept", values, description, restoreDefaults: reset }); }}
-    onCancel={() => { void finish({ type: "cancel" }); }} helpAvailable={false}
-    helpUnavailableReason="Help is not available for Analysis Parameters."
+    onCancel={() => { void finish({ type: "cancel" }); }}
+    helpAvailable={bridge.native} onHelp={() => void bridge.openHelp().catch(reason => setError(String(reason)))}
     actions={<fieldset className="analysis-parameters-menu" disabled={busy}>
       <MenuBar label="Analysis parameter sets" menus={[{ id: "analysisParameterSets", label: "…", items: [
         ...(onNetlistChange ? [] : [{ id: "parameterCommand:viewAll", label: viewAll ? "Main Parameters" : "View All", run: toggleView }]),

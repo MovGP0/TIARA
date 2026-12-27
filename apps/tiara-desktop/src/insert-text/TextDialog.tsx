@@ -333,7 +333,6 @@ export function TextDialog({ initial, onAction, onHelp, onCopy, onPaste, onOpen,
       }
     }}
     helpAvailable={initial.helpAvailable === true} onHelp={help}
-    helpUnavailableReason="No installed Windows help file was found."
     onSubmit={submit}
     onCancel={() => void actions.send({ type: "cancel" })}
     actions={<><fieldset className="text-entry-popup" disabled={busy} aria-label="Text popup commands">

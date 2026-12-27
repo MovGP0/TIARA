@@ -1,5 +1,5 @@
 //! One application-wide Interpreter, kept separate from schematic undo and TEQ files.
-use super::{EditorPreferenceState, EditorState, ExitPending, editor_language, with_workspace};
+use super::{EditorState, ExitPending, with_workspace};
 use crate::{
     DrawingPreferencesAction, DrawingPreferencesInfo, DrawingPreferencesReply,
     DrawingPreferencesState,
@@ -387,6 +387,6 @@ pub fn translate_equation(source: String) -> Result<String, String> {
 }
 
 #[tauri::command]
-pub fn help_interpreter(state: EditorPreferenceState<'_>) -> Result<(), String> {
-    crate::help::show_context(&editor_language(state)?, Some(5001))
+pub fn help_interpreter() -> Result<(), String> {
+    crate::help::show_context(Some(5001))
 }

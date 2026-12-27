@@ -442,7 +442,7 @@ export async function runInterpreter(source: string, evaluate: boolean): Promise
 export async function stopInterpreter(): Promise<void> { return requireNative("stop_interpreter"); }
 export async function helpInterpreter(): Promise<void> { return requireNative("help_interpreter"); }
 export async function translateEquation(source: string): Promise<string> { return requireNative("translate_equation", { source }); }
-export interface EquationCapabilities { nativeClipboard: boolean; windowsHelp: boolean; mathcad: boolean }
+export interface EquationCapabilities { nativeClipboard: boolean; mathcad: boolean }
 export async function equationCapabilities(): Promise<EquationCapabilities> { return requireNative("equation_capabilities"); }
 export async function exportEquationMathcad(source: string): Promise<string | null> { return requireNative("export_equation_mathcad", { source }); }
 export async function rulesHelp(): Promise<void> { return requireNative("help_rules"); }
@@ -619,7 +619,8 @@ export async function digitalSteps(owner: string, changes: DigitalChanges, start
 {
   return requireNative("digital_steps", { owner, changes, startPs, ideal });
 }
-export async function openWebsite(website: "designSoft" | "tina" | "tinaCloud" | "edisonLab"): Promise<void> { return requireNative("open_website", { website }); }
+export type Website = "wiki" | "repository" | "license" | "downloads";
+export async function openWebsite(website: Website): Promise<void> { return requireNative("open_website", { website }); }
 
 export const native = isTauri();
 export async function watchWorkspaceChanges(changed: () => void): Promise<() => void>

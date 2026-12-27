@@ -38,7 +38,7 @@ export function NetlistFindWindow({ controller, focusRequest, onOpen }: { contro
     {
       event.stopPropagation();
       if (closeShortcut(event.nativeEvent)) { event.preventDefault(); controller.close(); }
-      if (helpShortcut(event.nativeEvent)) { event.preventDefault(); controller.help(); }
+      if (helpShortcut(event.nativeEvent)) { event.preventDefault(); if (!event.repeat) { controller.help(); } }
       if (event.key === "Escape") { event.preventDefault(); if (!blocked) { close(); } }
       if (findShortcut(event.nativeEvent)) { event.preventDefault(); onOpen("find"); }
       if (replaceShortcut(event.nativeEvent)) { event.preventDefault(); onOpen("replace"); }

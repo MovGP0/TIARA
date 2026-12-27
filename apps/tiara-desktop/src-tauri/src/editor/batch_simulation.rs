@@ -206,7 +206,7 @@ impl Editor {
                 included: self.batch_simulation.included,
             },
             sources,
-            help_available: crate::help::file().is_some(),
+            help_available: true,
         })
     }
 

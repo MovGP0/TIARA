@@ -144,7 +144,7 @@ export function NetlistEditorWindow({ controller, onClose, onOptions, onMode, on
         }
         if (helpShortcut(event.nativeEvent))
         {
-          event.preventDefault(); controller.help(); return;
+          event.preventDefault(); if (!event.repeat) { controller.help(); } return;
         }
         if (printShortcut(event.nativeEvent))
         {

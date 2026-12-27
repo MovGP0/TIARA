@@ -8,7 +8,7 @@ use super::{
     AnalysisRequest, AnalysisResultManager, AnalysisResultRoute, EditorCompileKind,
     NetlistEditorDocument, ParameterDialogCommit, ParameterDirective, ParameterDirectiveWrite,
     SavePlan, SimulationParameterSnapshot, SymbolicFamily, SymbolicMode, WarningVisibility,
-    compile_request, complete_analysis, diagnostic_navigation, help_request, print_job,
+    compile_request, complete_analysis, diagnostic_navigation, print_job,
 };
 
 fn series() -> AnalysisSeries {
@@ -307,7 +307,7 @@ fn warnings_help_and_diagnostic_navigation_are_typed() {
         WarningVisibility::Visible.toggled(),
         WarningVisibility::Hidden
     );
-    assert_eq!(help_request(Path::new("help")).context_id, 0x1195);
+    assert_eq!(super::HELP_CONTEXT_ID, 0x1195);
     let diagnostic = Diagnostic {
         message: "line".to_owned(),
         source_line: Some(8),

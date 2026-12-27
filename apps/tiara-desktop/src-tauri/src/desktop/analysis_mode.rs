@@ -1,4 +1,4 @@
-use super::{EditorPreferenceState, ExitPending, editor_language};
+use super::ExitPending;
 use crate::{AnalysisModeAction, AnalysisModeInfo, AnalysisModeState};
 use std::sync::Mutex;
 use std::sync::atomic::Ordering;
@@ -16,21 +16,16 @@ pub fn analysis_mode_dialog(
     if exiting.0.load(Ordering::Acquire) {
         return Err("Complete the application close question first.".into());
     }
-    state.handle(
-        action,
-        cfg!(target_os = "windows") && crate::help::file().is_some(),
-    )
+    state.handle(action, true)
 }
 
 #[tauri::command]
 pub fn help_analysis_mode(
     state: State<'_, Mutex<AnalysisModeState>>,
-    preferences: EditorPreferenceState<'_>,
     exiting: State<'_, ExitPending>,
     session: String,
     revision: u64,
 ) -> Result<(), String> {
-    let language = editor_language(preferences)?;
     let state = state
         .lock()
         .map_err(|_| "The Analysis Mode Selection lock failed.")?;
@@ -38,8 +33,8 @@ pub fn help_analysis_mode(
         return Err("Complete the application close question first.".into());
     }
     let context = state.help_context(&session, revision)?;
-    // Keep the modal owner reserved until the viewer request is dispatched.
-    let result = crate::help::show_context(&language, Some(context));
+    // Keep the modal owner reserved until the wiki request is dispatched.
+    let result = crate::help::show_context(Some(context));
     drop(state);
     result
 }

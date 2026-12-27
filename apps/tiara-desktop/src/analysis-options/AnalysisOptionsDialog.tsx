@@ -145,7 +145,7 @@ function AdvancedOptionsDialog({ info, busy, helpAvailable, error, onSend, onFol
     <p className="dialog-hint">Choose OK here and in Analysis Options to save changes. Tool detection checks AVR files without running them. Rollback settings are stored only.</p>
   </Dialog>
   {manager && <Dialog title="HDL Library Manager" className="advanced-options-dialog" busy={busy} error={error || manager.error || ""}
-    onSubmit={() => manage({ type: "accept" })} onCancel={() => manage({ type: "cancel" })} helpAvailable={false}>
+    onSubmit={() => manage({ type: "accept" })} onCancel={() => manage({ type: "cancel" })} helpAvailable={helpAvailable} onHelp={onHelp}>
     <label>VHDL search paths<select size={5} value={manager.selected ?? ""}
       onChange={(event) => manage({ type: "select", index: Number(event.target.value) })}>
       {manager.paths.map((path, index) => <option key={index} value={index}>{path}</option>)}

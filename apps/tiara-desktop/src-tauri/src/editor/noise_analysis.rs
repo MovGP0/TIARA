@@ -54,7 +54,7 @@ impl Editor {
         Ok(NoiseDialog {
             session,
             settings: self.analysis_settings.noise.clone(),
-            help_available: crate::help::file().is_some(),
+            help_available: true,
         })
     }
 

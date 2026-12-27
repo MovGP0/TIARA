@@ -100,6 +100,7 @@ pub use editor::{
 pub use editor::{NodalProbeTarget, NodalVoltageReading};
 pub use editor::{SpiceCommandAction, SpiceCommandInfo};
 pub use editor::{TextInsertionAction, TextInsertionInfo};
+#[cfg(feature = "desktop")]
 mod help;
 mod result_axis;
 #[cfg(any(feature = "desktop", test))]

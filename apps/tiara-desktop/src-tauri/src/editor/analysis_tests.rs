@@ -20,6 +20,17 @@ fn native_example(relative: &str) -> std::path::PathBuf {
 }
 
 #[test]
+fn wiki_help_is_available_on_new_circuits_without_an_installed_viewer() -> Result<(), String> {
+    let mut editor = Editor::default();
+    assert!(editor.analysis_status().help_available);
+    assert!(editor.open_materials().help_available);
+    let noise =
+        serde_json::to_value(editor.open_noise_analysis()?).map_err(|why| why.to_string())?;
+    assert_eq!(noise["helpAvailable"], true);
+    Ok(())
+}
+
+#[test]
 fn installed_catalogue_diode_can_run_from_the_tauri_schematic() -> Result<(), String> {
     use tiara_circuit::{device_catalogue::Catalogue, symbol_library::SymbolLibrary};
 

@@ -1,4 +1,4 @@
-//! Fixed external URLs from main's Help menu and converter catalogue.
+//! Fixed HTTPS destinations for TIARA Help and the separate converter catalogue.
 
 use std::process::Command;
 
@@ -7,20 +7,22 @@ use serde::Deserialize;
 #[derive(Debug, Clone, Copy, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub enum Website {
-    DesignSoft,
-    Tina,
-    TinaCloud,
-    EdisonLab,
+    Wiki,
+    Repository,
+    License,
+    Downloads,
+    // Only the native converter catalogue can request this installer.
+    #[serde(skip_deserializing)]
     ConverterAddOn,
 }
 
 impl Website {
     const fn url(self) -> &'static str {
         match self {
-            Self::DesignSoft => "http://www.designsoftware.com",
-            Self::Tina => "http://www.tina.com",
-            Self::TinaCloud => "http://www.tinacloud.com",
-            Self::EdisonLab => "http://www.edisonlab.com",
+            Self::Wiki => "https://github.com/MovGP0/TIARA/wiki",
+            Self::Repository => "https://github.com/MovGP0/TIARA",
+            Self::License => "https://github.com/MovGP0/TIARA/blob/main/LICENSE",
+            Self::Downloads => "https://movgp0.github.io/TIARA/",
             Self::ConverterAddOn => tiara_core::converter_catalogue::CONVERTER_ADD_ON_URL,
         }
     }
@@ -55,14 +57,13 @@ mod tests {
     #[test]
     fn fixed_website_commands_keep_the_main_urls_in_one_argument() {
         for (identifier, expected) in [
-            ("designSoft", "http://www.designsoftware.com"),
-            ("tina", "http://www.tina.com"),
-            ("tinaCloud", "http://www.tinacloud.com"),
-            ("edisonLab", "http://www.edisonlab.com"),
+            ("wiki", "https://github.com/MovGP0/TIARA/wiki"),
+            ("repository", "https://github.com/MovGP0/TIARA"),
             (
-                "converterAddOn",
-                "https://order.tina.com/download/Converters%20Add-on.exe",
+                "license",
+                "https://github.com/MovGP0/TIARA/blob/main/LICENSE",
             ),
+            ("downloads", "https://movgp0.github.io/TIARA/"),
         ] {
             let website: Website = serde_json::from_value(serde_json::json!(identifier)).unwrap();
             assert_eq!(website.url(), expected);
@@ -87,11 +88,22 @@ mod tests {
     }
 
     #[test]
+    fn native_catalogue_download_is_separate_from_help() {
+        let target = Website::ConverterAddOn;
+        assert_eq!(
+            target.url(),
+            tiara_core::converter_catalogue::CONVERTER_ADD_ON_URL
+        );
+    }
+
+    #[test]
     fn frontend_cannot_supply_a_url_or_shell_command() {
         for value in [
-            "http://www.designsoftware.com",
+            "https://github.com/MovGP0/TIARA",
+            "converterAddOn",
+            "tina",
             "file:///C:/test",
-            "designSoft & other",
+            "wiki & other",
             "unknown",
         ] {
             assert!(serde_json::from_value::<Website>(serde_json::json!(value)).is_err());

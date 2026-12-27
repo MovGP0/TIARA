@@ -133,7 +133,6 @@ pub mod test_bench_report;
 pub mod test_bench_run;
 pub mod theme_library;
 pub mod tina_migration;
-pub mod trial_notice;
 pub mod trivial_routines;
 pub mod two_way_routines;
 pub mod unaided_routines;

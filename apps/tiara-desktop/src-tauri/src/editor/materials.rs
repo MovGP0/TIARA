@@ -80,7 +80,7 @@ impl Editor {
             source_name,
             grid: bom::build_report_grid(&rows, &settings),
             can_export: !rows.is_empty(),
-            help_available: crate::help::file().is_some(),
+            help_available: true,
             error,
             settings,
             rows,

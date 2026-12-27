@@ -159,7 +159,7 @@ async function setup(page: Page, shortcut = false)
               analysis: analysis.result ? structuredClone(analysis) : undefined };
           case "stop_interpreter": session.stops++; session.finishRun?.(); return;
           case "translate_equation": return "Vout := 8;\nVout =";
-          case "equation_capabilities": return { windowsHelp: false, nativeClipboard: false, mathcad: false };
+          case "equation_capabilities": return { nativeClipboard: false, mathcad: false };
           case "prepare_result_text": return {
             lines: [[{ type: "text", value: args.draft!.body }]], lineHeight: 1, exponentSize: 0.7,
             exponentOverlap: 0.1, indexSize: 0.7, indexOverlap: 0.1, fractionDistance: 0.2, specialOverlap: 0.1,

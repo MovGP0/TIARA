@@ -1731,8 +1731,10 @@ test("results menus change live axes and grid, consume outside clicks and trap f
   await dialog.getByLabel("Select I(out)", { exact: true }).focus(); await page.keyboard.press("Tab");
   expect(await dialog.evaluate((node) => node.contains(document.activeElement))).toBe(true);
   await page.keyboard.press("Alt+h");
-  await dialog.getByRole("menuitem", { name: "Contents", exact: true }).click();
-  expect(await page.evaluate(() => (window as unknown as { __calls: { command: string }[] }).__calls.some((call) => call.command === "help_contents"))).toBe(true);
+  await dialog.getByRole("menuitem", { name: /^Contents/ }).click();
+  await dialog.press("F1");
+  await expect.poll(() => page.evaluate(() => (window as unknown as { __calls: { command: string }[] }).__calls
+    .filter((call) => call.command === "help_contents").length)).toBe(2);
 });
 
 test("default width and vector style persist without changing old curves, and a later result uses the new width", async ({ page }) =>

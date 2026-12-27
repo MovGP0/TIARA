@@ -288841,7 +288841,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Connector  Male"
+		(property "Description" "Connector 1 Male"
 			(at 0 0 0)
 			(effects
 				(font
@@ -288951,7 +288951,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Connector  Male"
+		(property "Description" "Connector 2 Male (2 contacts in this alternate, legacy name says 1)"
 			(at 0 0 0)
 			(effects
 				(font
@@ -416664,7 +416664,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Connector 12 Female"
+		(property "Description" "Connector 11 Female"
 			(at 0 0 0)
 			(effects
 				(font
@@ -417326,7 +417326,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Connector 12 Female"
+		(property "Description" "Connector 12 Female (12 contacts in this alternate, legacy name says 11)"
 			(at 0 0 0)
 			(effects
 				(font
@@ -418482,7 +418482,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Connector 11 Male"
+		(property "Description" "Connector 10 Male (10 contacts in this alternate, legacy name says 11)"
 			(at 0 0 0)
 			(effects
 				(font
@@ -520298,7 +520298,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Connector 13 Female"
+		(property "Description" "Connector 14 Female (14 contacts in this alternate, legacy name says 13)"
 			(at 0 0 0)
 			(effects
 				(font
@@ -692155,7 +692155,7 @@
 			(pin bidirectional line
 				(at -5.08 -154.94 0)
 				(length 5.08)
-				(name "71"
+				(name "121"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -692173,7 +692173,7 @@
 			(pin bidirectional line
 				(at -5.08 -157.48 0)
 				(length 5.08)
-				(name "73"
+				(name "123"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -692191,7 +692191,7 @@
 			(pin bidirectional line
 				(at -5.08 -160.02 0)
 				(length 5.08)
-				(name "75"
+				(name "125"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -692209,7 +692209,7 @@
 			(pin bidirectional line
 				(at -5.08 -162.56 0)
 				(length 5.08)
-				(name "77"
+				(name "127"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -692227,7 +692227,7 @@
 			(pin bidirectional line
 				(at -5.08 -165.1 0)
 				(length 5.08)
-				(name "79"
+				(name "129"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -692245,7 +692245,7 @@
 			(pin bidirectional line
 				(at -5.08 -167.64 0)
 				(length 5.08)
-				(name "81"
+				(name "131"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -692263,7 +692263,7 @@
 			(pin bidirectional line
 				(at -5.08 -170.18 0)
 				(length 5.08)
-				(name "83"
+				(name "133"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -692281,7 +692281,7 @@
 			(pin bidirectional line
 				(at -5.08 -172.72 0)
 				(length 5.08)
-				(name "85"
+				(name "135"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -692299,7 +692299,7 @@
 			(pin bidirectional line
 				(at -5.08 -175.26 0)
 				(length 5.08)
-				(name "87"
+				(name "137"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -692317,7 +692317,7 @@
 			(pin bidirectional line
 				(at -5.08 -177.8 0)
 				(length 5.08)
-				(name "89"
+				(name "139"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -692335,7 +692335,7 @@
 			(pin bidirectional line
 				(at -5.08 -180.34 0)
 				(length 5.08)
-				(name "91"
+				(name "141"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -692353,7 +692353,7 @@
 			(pin bidirectional line
 				(at -5.08 -182.88 0)
 				(length 5.08)
-				(name "93"
+				(name "143"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -692371,7 +692371,7 @@
 			(pin bidirectional line
 				(at -5.08 -185.42 0)
 				(length 5.08)
-				(name "95"
+				(name "145"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -692389,7 +692389,7 @@
 			(pin bidirectional line
 				(at -5.08 -187.96 0)
 				(length 5.08)
-				(name "97"
+				(name "147"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -692407,7 +692407,7 @@
 			(pin bidirectional line
 				(at -5.08 -190.5 0)
 				(length 5.08)
-				(name "99"
+				(name "149"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -692425,7 +692425,7 @@
 			(pin bidirectional line
 				(at -5.08 -193.04 0)
 				(length 5.08)
-				(name "101"
+				(name "151"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -692443,7 +692443,7 @@
 			(pin bidirectional line
 				(at -5.08 -195.58 0)
 				(length 5.08)
-				(name "103"
+				(name "153"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -692461,7 +692461,7 @@
 			(pin bidirectional line
 				(at -5.08 -198.12 0)
 				(length 5.08)
-				(name "105"
+				(name "155"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -692479,7 +692479,7 @@
 			(pin bidirectional line
 				(at -5.08 -200.66 0)
 				(length 5.08)
-				(name "107"
+				(name "157"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -692497,7 +692497,7 @@
 			(pin bidirectional line
 				(at -5.08 -203.2 0)
 				(length 5.08)
-				(name "109"
+				(name "159"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -692515,7 +692515,7 @@
 			(pin bidirectional line
 				(at -5.08 -205.74 0)
 				(length 5.08)
-				(name "111"
+				(name "161"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -692533,7 +692533,7 @@
 			(pin bidirectional line
 				(at -5.08 -208.28 0)
 				(length 5.08)
-				(name "113"
+				(name "163"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -692551,7 +692551,7 @@
 			(pin bidirectional line
 				(at -5.08 -210.82 0)
 				(length 5.08)
-				(name "115"
+				(name "165"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -692569,7 +692569,7 @@
 			(pin bidirectional line
 				(at -5.08 -213.36 0)
 				(length 5.08)
-				(name "117"
+				(name "167"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -693667,7 +693667,7 @@
 			(pin bidirectional line
 				(at 12.7 -154.94 180)
 				(length 5.08)
-				(name "72"
+				(name "122"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -693685,7 +693685,7 @@
 			(pin bidirectional line
 				(at 12.7 -157.48 180)
 				(length 5.08)
-				(name "74"
+				(name "124"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -693703,7 +693703,7 @@
 			(pin bidirectional line
 				(at 12.7 -160.02 180)
 				(length 5.08)
-				(name "76"
+				(name "126"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -693721,7 +693721,7 @@
 			(pin bidirectional line
 				(at 12.7 -162.56 180)
 				(length 5.08)
-				(name "78"
+				(name "128"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -693739,7 +693739,7 @@
 			(pin bidirectional line
 				(at 12.7 -165.1 180)
 				(length 5.08)
-				(name "80"
+				(name "130"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -693757,7 +693757,7 @@
 			(pin bidirectional line
 				(at 12.7 -167.64 180)
 				(length 5.08)
-				(name "82"
+				(name "132"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -693775,7 +693775,7 @@
 			(pin bidirectional line
 				(at 12.7 -170.18 180)
 				(length 5.08)
-				(name "84"
+				(name "134"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -693793,7 +693793,7 @@
 			(pin bidirectional line
 				(at 12.7 -172.72 180)
 				(length 5.08)
-				(name "86"
+				(name "136"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -693811,7 +693811,7 @@
 			(pin bidirectional line
 				(at 12.7 -175.26 180)
 				(length 5.08)
-				(name "88"
+				(name "138"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -693829,7 +693829,7 @@
 			(pin bidirectional line
 				(at 12.7 -177.8 180)
 				(length 5.08)
-				(name "90"
+				(name "140"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -693847,7 +693847,7 @@
 			(pin bidirectional line
 				(at 12.7 -180.34 180)
 				(length 5.08)
-				(name "92"
+				(name "142"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -693865,7 +693865,7 @@
 			(pin bidirectional line
 				(at 12.7 -182.88 180)
 				(length 5.08)
-				(name "94"
+				(name "144"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -693883,7 +693883,7 @@
 			(pin bidirectional line
 				(at 12.7 -185.42 180)
 				(length 5.08)
-				(name "96"
+				(name "146"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -693901,7 +693901,7 @@
 			(pin bidirectional line
 				(at 12.7 -187.96 180)
 				(length 5.08)
-				(name "98"
+				(name "148"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -693919,7 +693919,7 @@
 			(pin bidirectional line
 				(at 12.7 -190.5 180)
 				(length 5.08)
-				(name "100"
+				(name "150"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -693937,7 +693937,7 @@
 			(pin bidirectional line
 				(at 12.7 -193.04 180)
 				(length 5.08)
-				(name "102"
+				(name "152"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -693955,7 +693955,7 @@
 			(pin bidirectional line
 				(at 12.7 -195.58 180)
 				(length 5.08)
-				(name "104"
+				(name "154"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -693973,7 +693973,7 @@
 			(pin bidirectional line
 				(at 12.7 -198.12 180)
 				(length 5.08)
-				(name "106"
+				(name "156"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -693991,7 +693991,7 @@
 			(pin bidirectional line
 				(at 12.7 -200.66 180)
 				(length 5.08)
-				(name "108"
+				(name "158"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -694009,7 +694009,7 @@
 			(pin bidirectional line
 				(at 12.7 -203.2 180)
 				(length 5.08)
-				(name "110"
+				(name "160"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -694027,7 +694027,7 @@
 			(pin bidirectional line
 				(at 12.7 -205.74 180)
 				(length 5.08)
-				(name "112"
+				(name "162"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -694045,7 +694045,7 @@
 			(pin bidirectional line
 				(at 12.7 -208.28 180)
 				(length 5.08)
-				(name "114"
+				(name "164"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -694063,7 +694063,7 @@
 			(pin bidirectional line
 				(at 12.7 -210.82 180)
 				(length 5.08)
-				(name "116"
+				(name "166"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -694081,7 +694081,7 @@
 			(pin bidirectional line
 				(at 12.7 -213.36 180)
 				(length 5.08)
-				(name "118"
+				(name "168"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -698217,7 +698217,7 @@
 			(pin bidirectional line
 				(at -5.08 -5.08 0)
 				(length 5.08)
-				(name "3"
+				(name "2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -698235,7 +698235,7 @@
 			(pin bidirectional line
 				(at -5.08 -7.62 0)
 				(length 5.08)
-				(name "5"
+				(name "3"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -698253,7 +698253,7 @@
 			(pin bidirectional line
 				(at -5.08 -10.16 0)
 				(length 5.08)
-				(name "7"
+				(name "4"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -698271,7 +698271,7 @@
 			(pin bidirectional line
 				(at -5.08 -12.7 0)
 				(length 5.08)
-				(name "9"
+				(name "5"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -698289,7 +698289,7 @@
 			(pin bidirectional line
 				(at -5.08 -15.24 0)
 				(length 5.08)
-				(name "11"
+				(name "6"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -698307,7 +698307,7 @@
 			(pin bidirectional line
 				(at -5.08 -17.78 0)
 				(length 5.08)
-				(name "13"
+				(name "7"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -698325,7 +698325,7 @@
 			(pin bidirectional line
 				(at -5.08 -20.32 0)
 				(length 5.08)
-				(name "15"
+				(name "8"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -698343,7 +698343,7 @@
 			(pin bidirectional line
 				(at -5.08 -22.86 0)
 				(length 5.08)
-				(name "17"
+				(name "9"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -698361,7 +698361,7 @@
 			(pin bidirectional line
 				(at -5.08 -25.4 0)
 				(length 5.08)
-				(name "19"
+				(name "10"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -698379,7 +698379,7 @@
 			(pin bidirectional line
 				(at -5.08 -27.94 0)
 				(length 5.08)
-				(name "21"
+				(name "11"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -698397,7 +698397,7 @@
 			(pin bidirectional line
 				(at -5.08 -30.48 0)
 				(length 5.08)
-				(name "23"
+				(name "12"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -698415,7 +698415,7 @@
 			(pin bidirectional line
 				(at -5.08 -33.02 0)
 				(length 5.08)
-				(name "25"
+				(name "13"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -698433,7 +698433,7 @@
 			(pin bidirectional line
 				(at -5.08 -35.56 0)
 				(length 5.08)
-				(name "27"
+				(name "14"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -698451,7 +698451,7 @@
 			(pin bidirectional line
 				(at -5.08 -38.1 0)
 				(length 5.08)
-				(name "29"
+				(name "15"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -698469,7 +698469,7 @@
 			(pin bidirectional line
 				(at -5.08 -40.64 0)
 				(length 5.08)
-				(name "31"
+				(name "16"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -698487,7 +698487,7 @@
 			(pin bidirectional line
 				(at -5.08 -43.18 0)
 				(length 5.08)
-				(name "33"
+				(name "17"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -698505,7 +698505,7 @@
 			(pin bidirectional line
 				(at -5.08 -45.72 0)
 				(length 5.08)
-				(name "35"
+				(name "18"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -698523,7 +698523,7 @@
 			(pin bidirectional line
 				(at -5.08 -48.26 0)
 				(length 5.08)
-				(name "37"
+				(name "19"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -698541,7 +698541,7 @@
 			(pin bidirectional line
 				(at -5.08 -50.8 0)
 				(length 5.08)
-				(name "39"
+				(name "20"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -698559,7 +698559,7 @@
 			(pin bidirectional line
 				(at -5.08 -53.34 0)
 				(length 5.08)
-				(name "41"
+				(name "21"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -698577,7 +698577,7 @@
 			(pin bidirectional line
 				(at -5.08 -55.88 0)
 				(length 5.08)
-				(name "43"
+				(name "22"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -698595,7 +698595,7 @@
 			(pin bidirectional line
 				(at -5.08 -58.42 0)
 				(length 5.08)
-				(name "45"
+				(name "23"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -698613,7 +698613,7 @@
 			(pin bidirectional line
 				(at -5.08 -60.96 0)
 				(length 5.08)
-				(name "47"
+				(name "24"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -698631,7 +698631,7 @@
 			(pin bidirectional line
 				(at -5.08 -63.5 0)
 				(length 5.08)
-				(name "49"
+				(name "25"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -698649,7 +698649,7 @@
 			(pin bidirectional line
 				(at -5.08 -66.04 0)
 				(length 5.08)
-				(name "51"
+				(name "26"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -698667,7 +698667,7 @@
 			(pin bidirectional line
 				(at -5.08 -68.58 0)
 				(length 5.08)
-				(name "53"
+				(name "27"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -698685,7 +698685,7 @@
 			(pin bidirectional line
 				(at -5.08 -71.12 0)
 				(length 5.08)
-				(name "55"
+				(name "28"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -698703,7 +698703,7 @@
 			(pin bidirectional line
 				(at -5.08 -73.66 0)
 				(length 5.08)
-				(name "57"
+				(name "29"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -698721,7 +698721,7 @@
 			(pin bidirectional line
 				(at -5.08 -76.2 0)
 				(length 5.08)
-				(name "59"
+				(name "30"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -698739,7 +698739,7 @@
 			(pin bidirectional line
 				(at -5.08 -78.74 0)
 				(length 5.08)
-				(name "61"
+				(name "31"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -698757,7 +698757,7 @@
 			(pin bidirectional line
 				(at -5.08 -81.28 0)
 				(length 5.08)
-				(name "63"
+				(name "32"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -698775,7 +698775,7 @@
 			(pin bidirectional line
 				(at -5.08 -83.82 0)
 				(length 5.08)
-				(name "65"
+				(name "33"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -698793,7 +698793,7 @@
 			(pin bidirectional line
 				(at -5.08 -86.36 0)
 				(length 5.08)
-				(name "67"
+				(name "34"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -698811,7 +698811,7 @@
 			(pin bidirectional line
 				(at -5.08 -88.9 0)
 				(length 5.08)
-				(name "69"
+				(name "35"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -698829,7 +698829,7 @@
 			(pin bidirectional line
 				(at -5.08 -91.44 0)
 				(length 5.08)
-				(name "71"
+				(name "36"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -698847,7 +698847,7 @@
 			(pin bidirectional line
 				(at -5.08 -93.98 0)
 				(length 5.08)
-				(name "73"
+				(name "37"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -698865,7 +698865,7 @@
 			(pin bidirectional line
 				(at -5.08 -96.52 0)
 				(length 5.08)
-				(name "75"
+				(name "38"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -698883,7 +698883,7 @@
 			(pin bidirectional line
 				(at -5.08 -99.06 0)
 				(length 5.08)
-				(name "77"
+				(name "39"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -698901,7 +698901,7 @@
 			(pin bidirectional line
 				(at -5.08 -101.6 0)
 				(length 5.08)
-				(name "79"
+				(name "40"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -698919,7 +698919,7 @@
 			(pin bidirectional line
 				(at -5.08 -104.14 0)
 				(length 5.08)
-				(name "81"
+				(name "41"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -698937,7 +698937,7 @@
 			(pin bidirectional line
 				(at -5.08 -106.68 0)
 				(length 5.08)
-				(name "83"
+				(name "42"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -698955,7 +698955,7 @@
 			(pin bidirectional line
 				(at -5.08 -109.22 0)
 				(length 5.08)
-				(name "85"
+				(name "43"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -698973,7 +698973,7 @@
 			(pin bidirectional line
 				(at -5.08 -111.76 0)
 				(length 5.08)
-				(name "87"
+				(name "44"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -698991,7 +698991,7 @@
 			(pin bidirectional line
 				(at -5.08 -114.3 0)
 				(length 5.08)
-				(name "89"
+				(name "45"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -699009,7 +699009,7 @@
 			(pin bidirectional line
 				(at -5.08 -116.84 0)
 				(length 5.08)
-				(name "91"
+				(name "46"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -699027,7 +699027,7 @@
 			(pin bidirectional line
 				(at -5.08 -119.38 0)
 				(length 5.08)
-				(name "93"
+				(name "47"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -699045,7 +699045,7 @@
 			(pin bidirectional line
 				(at -5.08 -121.92 0)
 				(length 5.08)
-				(name "95"
+				(name "48"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -699063,7 +699063,7 @@
 			(pin bidirectional line
 				(at -5.08 -124.46 0)
 				(length 5.08)
-				(name "97"
+				(name "49"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -699081,7 +699081,7 @@
 			(pin bidirectional line
 				(at -5.08 -127 0)
 				(length 5.08)
-				(name "99"
+				(name "50"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -699099,7 +699099,7 @@
 			(pin bidirectional line
 				(at -5.08 -129.54 0)
 				(length 5.08)
-				(name "101"
+				(name "51"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -699117,7 +699117,7 @@
 			(pin bidirectional line
 				(at -5.08 -132.08 0)
 				(length 5.08)
-				(name "103"
+				(name "52"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -699135,7 +699135,7 @@
 			(pin bidirectional line
 				(at -5.08 -134.62 0)
 				(length 5.08)
-				(name "105"
+				(name "53"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -699153,7 +699153,7 @@
 			(pin bidirectional line
 				(at -5.08 -137.16 0)
 				(length 5.08)
-				(name "107"
+				(name "54"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -699171,7 +699171,7 @@
 			(pin bidirectional line
 				(at -5.08 -139.7 0)
 				(length 5.08)
-				(name "109"
+				(name "55"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -699189,7 +699189,7 @@
 			(pin bidirectional line
 				(at -5.08 -142.24 0)
 				(length 5.08)
-				(name "111"
+				(name "56"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -699207,7 +699207,7 @@
 			(pin bidirectional line
 				(at -5.08 -144.78 0)
 				(length 5.08)
-				(name "113"
+				(name "57"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -699225,7 +699225,7 @@
 			(pin bidirectional line
 				(at -5.08 -147.32 0)
 				(length 5.08)
-				(name "115"
+				(name "58"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -699243,7 +699243,7 @@
 			(pin bidirectional line
 				(at -5.08 -149.86 0)
 				(length 5.08)
-				(name "117"
+				(name "59"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -699261,7 +699261,7 @@
 			(pin bidirectional line
 				(at -5.08 -152.4 0)
 				(length 5.08)
-				(name "119"
+				(name "60"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -699279,7 +699279,7 @@
 			(pin bidirectional line
 				(at -5.08 -154.94 0)
 				(length 5.08)
-				(name "71"
+				(name "61"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -699297,7 +699297,7 @@
 			(pin bidirectional line
 				(at -5.08 -157.48 0)
 				(length 5.08)
-				(name "73"
+				(name "62"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -699315,7 +699315,7 @@
 			(pin bidirectional line
 				(at -5.08 -160.02 0)
 				(length 5.08)
-				(name "75"
+				(name "63"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -699333,7 +699333,7 @@
 			(pin bidirectional line
 				(at -5.08 -162.56 0)
 				(length 5.08)
-				(name "77"
+				(name "64"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -699351,7 +699351,7 @@
 			(pin bidirectional line
 				(at -5.08 -165.1 0)
 				(length 5.08)
-				(name "79"
+				(name "65"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -699369,7 +699369,7 @@
 			(pin bidirectional line
 				(at -5.08 -167.64 0)
 				(length 5.08)
-				(name "81"
+				(name "66"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -699387,7 +699387,7 @@
 			(pin bidirectional line
 				(at -5.08 -170.18 0)
 				(length 5.08)
-				(name "83"
+				(name "67"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -699405,7 +699405,7 @@
 			(pin bidirectional line
 				(at -5.08 -172.72 0)
 				(length 5.08)
-				(name "85"
+				(name "68"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -699423,7 +699423,7 @@
 			(pin bidirectional line
 				(at -5.08 -175.26 0)
 				(length 5.08)
-				(name "87"
+				(name "69"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -699441,7 +699441,7 @@
 			(pin bidirectional line
 				(at -5.08 -177.8 0)
 				(length 5.08)
-				(name "89"
+				(name "70"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -699459,7 +699459,7 @@
 			(pin bidirectional line
 				(at -5.08 -180.34 0)
 				(length 5.08)
-				(name "91"
+				(name "71"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -699477,7 +699477,7 @@
 			(pin bidirectional line
 				(at -5.08 -182.88 0)
 				(length 5.08)
-				(name "93"
+				(name "72"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -699495,7 +699495,7 @@
 			(pin bidirectional line
 				(at -5.08 -185.42 0)
 				(length 5.08)
-				(name "95"
+				(name "73"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -699513,7 +699513,7 @@
 			(pin bidirectional line
 				(at -5.08 -187.96 0)
 				(length 5.08)
-				(name "97"
+				(name "74"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -699531,7 +699531,7 @@
 			(pin bidirectional line
 				(at -5.08 -190.5 0)
 				(length 5.08)
-				(name "99"
+				(name "75"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -699549,7 +699549,7 @@
 			(pin bidirectional line
 				(at -5.08 -193.04 0)
 				(length 5.08)
-				(name "101"
+				(name "76"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -699567,7 +699567,7 @@
 			(pin bidirectional line
 				(at -5.08 -195.58 0)
 				(length 5.08)
-				(name "103"
+				(name "77"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -699585,7 +699585,7 @@
 			(pin bidirectional line
 				(at -5.08 -198.12 0)
 				(length 5.08)
-				(name "105"
+				(name "78"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -699603,7 +699603,7 @@
 			(pin bidirectional line
 				(at -5.08 -200.66 0)
 				(length 5.08)
-				(name "107"
+				(name "79"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -699621,7 +699621,7 @@
 			(pin bidirectional line
 				(at -5.08 -203.2 0)
 				(length 5.08)
-				(name "109"
+				(name "80"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -699639,7 +699639,7 @@
 			(pin bidirectional line
 				(at -5.08 -205.74 0)
 				(length 5.08)
-				(name "111"
+				(name "81"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -699657,7 +699657,7 @@
 			(pin bidirectional line
 				(at -5.08 -208.28 0)
 				(length 5.08)
-				(name "113"
+				(name "82"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -699675,7 +699675,7 @@
 			(pin bidirectional line
 				(at -5.08 -210.82 0)
 				(length 5.08)
-				(name "115"
+				(name "83"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -699693,7 +699693,7 @@
 			(pin bidirectional line
 				(at -5.08 -213.36 0)
 				(length 5.08)
-				(name "117"
+				(name "84"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -701205,7 +701205,7 @@
 			(pin bidirectional line
 				(at 12.7 -213.36 180)
 				(length 5.08)
-				(name "119"
+				(name "85"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -713342,7 +713342,7 @@
 			(pin bidirectional line
 				(at -5.08 -154.94 0)
 				(length 5.08)
-				(name "71"
+				(name "121"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -713360,7 +713360,7 @@
 			(pin bidirectional line
 				(at -5.08 -157.48 0)
 				(length 5.08)
-				(name "73"
+				(name "123"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -713378,7 +713378,7 @@
 			(pin bidirectional line
 				(at -5.08 -160.02 0)
 				(length 5.08)
-				(name "75"
+				(name "125"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -713396,7 +713396,7 @@
 			(pin bidirectional line
 				(at -5.08 -162.56 0)
 				(length 5.08)
-				(name "77"
+				(name "127"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -713414,7 +713414,7 @@
 			(pin bidirectional line
 				(at -5.08 -165.1 0)
 				(length 5.08)
-				(name "79"
+				(name "129"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -713432,7 +713432,7 @@
 			(pin bidirectional line
 				(at -5.08 -167.64 0)
 				(length 5.08)
-				(name "81"
+				(name "131"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -713450,7 +713450,7 @@
 			(pin bidirectional line
 				(at -5.08 -170.18 0)
 				(length 5.08)
-				(name "83"
+				(name "133"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -713468,7 +713468,7 @@
 			(pin bidirectional line
 				(at -5.08 -172.72 0)
 				(length 5.08)
-				(name "85"
+				(name "135"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -713486,7 +713486,7 @@
 			(pin bidirectional line
 				(at -5.08 -175.26 0)
 				(length 5.08)
-				(name "87"
+				(name "137"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -713504,7 +713504,7 @@
 			(pin bidirectional line
 				(at -5.08 -177.8 0)
 				(length 5.08)
-				(name "89"
+				(name "139"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -713522,7 +713522,7 @@
 			(pin bidirectional line
 				(at -5.08 -180.34 0)
 				(length 5.08)
-				(name "91"
+				(name "141"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -713540,7 +713540,7 @@
 			(pin bidirectional line
 				(at -5.08 -182.88 0)
 				(length 5.08)
-				(name "93"
+				(name "143"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -713558,7 +713558,7 @@
 			(pin bidirectional line
 				(at -5.08 -185.42 0)
 				(length 5.08)
-				(name "95"
+				(name "145"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -713576,7 +713576,7 @@
 			(pin bidirectional line
 				(at -5.08 -187.96 0)
 				(length 5.08)
-				(name "97"
+				(name "147"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -713594,7 +713594,7 @@
 			(pin bidirectional line
 				(at -5.08 -190.5 0)
 				(length 5.08)
-				(name "99"
+				(name "149"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -713612,7 +713612,7 @@
 			(pin bidirectional line
 				(at -5.08 -193.04 0)
 				(length 5.08)
-				(name "101"
+				(name "151"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -713630,7 +713630,7 @@
 			(pin bidirectional line
 				(at -5.08 -195.58 0)
 				(length 5.08)
-				(name "103"
+				(name "153"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -713648,7 +713648,7 @@
 			(pin bidirectional line
 				(at -5.08 -198.12 0)
 				(length 5.08)
-				(name "105"
+				(name "155"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -713666,7 +713666,7 @@
 			(pin bidirectional line
 				(at -5.08 -200.66 0)
 				(length 5.08)
-				(name "107"
+				(name "157"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -713684,7 +713684,7 @@
 			(pin bidirectional line
 				(at -5.08 -203.2 0)
 				(length 5.08)
-				(name "109"
+				(name "159"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -713702,7 +713702,7 @@
 			(pin bidirectional line
 				(at -5.08 -205.74 0)
 				(length 5.08)
-				(name "111"
+				(name "161"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -713720,7 +713720,7 @@
 			(pin bidirectional line
 				(at -5.08 -208.28 0)
 				(length 5.08)
-				(name "113"
+				(name "163"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -713738,7 +713738,7 @@
 			(pin bidirectional line
 				(at -5.08 -210.82 0)
 				(length 5.08)
-				(name "115"
+				(name "165"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -713756,7 +713756,7 @@
 			(pin bidirectional line
 				(at -5.08 -213.36 0)
 				(length 5.08)
-				(name "117"
+				(name "167"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -713774,7 +713774,7 @@
 			(pin bidirectional line
 				(at -5.08 -215.9 0)
 				(length 5.08)
-				(name "119"
+				(name "169"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -714872,7 +714872,7 @@
 			(pin bidirectional line
 				(at 12.7 -154.94 180)
 				(length 5.08)
-				(name "72"
+				(name "122"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -714890,7 +714890,7 @@
 			(pin bidirectional line
 				(at 12.7 -157.48 180)
 				(length 5.08)
-				(name "74"
+				(name "124"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -714908,7 +714908,7 @@
 			(pin bidirectional line
 				(at 12.7 -160.02 180)
 				(length 5.08)
-				(name "76"
+				(name "126"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -714926,7 +714926,7 @@
 			(pin bidirectional line
 				(at 12.7 -162.56 180)
 				(length 5.08)
-				(name "78"
+				(name "128"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -714944,7 +714944,7 @@
 			(pin bidirectional line
 				(at 12.7 -165.1 180)
 				(length 5.08)
-				(name "80"
+				(name "130"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -714962,7 +714962,7 @@
 			(pin bidirectional line
 				(at 12.7 -167.64 180)
 				(length 5.08)
-				(name "82"
+				(name "132"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -714980,7 +714980,7 @@
 			(pin bidirectional line
 				(at 12.7 -170.18 180)
 				(length 5.08)
-				(name "84"
+				(name "134"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -714998,7 +714998,7 @@
 			(pin bidirectional line
 				(at 12.7 -172.72 180)
 				(length 5.08)
-				(name "86"
+				(name "136"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -715016,7 +715016,7 @@
 			(pin bidirectional line
 				(at 12.7 -175.26 180)
 				(length 5.08)
-				(name "88"
+				(name "138"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -715034,7 +715034,7 @@
 			(pin bidirectional line
 				(at 12.7 -177.8 180)
 				(length 5.08)
-				(name "90"
+				(name "140"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -715052,7 +715052,7 @@
 			(pin bidirectional line
 				(at 12.7 -180.34 180)
 				(length 5.08)
-				(name "92"
+				(name "142"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -715070,7 +715070,7 @@
 			(pin bidirectional line
 				(at 12.7 -182.88 180)
 				(length 5.08)
-				(name "94"
+				(name "144"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -715088,7 +715088,7 @@
 			(pin bidirectional line
 				(at 12.7 -185.42 180)
 				(length 5.08)
-				(name "96"
+				(name "146"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -715106,7 +715106,7 @@
 			(pin bidirectional line
 				(at 12.7 -187.96 180)
 				(length 5.08)
-				(name "98"
+				(name "148"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -715124,7 +715124,7 @@
 			(pin bidirectional line
 				(at 12.7 -190.5 180)
 				(length 5.08)
-				(name "100"
+				(name "150"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -715142,7 +715142,7 @@
 			(pin bidirectional line
 				(at 12.7 -193.04 180)
 				(length 5.08)
-				(name "102"
+				(name "152"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -715160,7 +715160,7 @@
 			(pin bidirectional line
 				(at 12.7 -195.58 180)
 				(length 5.08)
-				(name "104"
+				(name "154"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -715178,7 +715178,7 @@
 			(pin bidirectional line
 				(at 12.7 -198.12 180)
 				(length 5.08)
-				(name "106"
+				(name "156"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -715196,7 +715196,7 @@
 			(pin bidirectional line
 				(at 12.7 -200.66 180)
 				(length 5.08)
-				(name "108"
+				(name "158"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -715214,7 +715214,7 @@
 			(pin bidirectional line
 				(at 12.7 -203.2 180)
 				(length 5.08)
-				(name "110"
+				(name "160"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -715232,7 +715232,7 @@
 			(pin bidirectional line
 				(at 12.7 -205.74 180)
 				(length 5.08)
-				(name "112"
+				(name "162"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -715250,7 +715250,7 @@
 			(pin bidirectional line
 				(at 12.7 -208.28 180)
 				(length 5.08)
-				(name "114"
+				(name "164"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -715268,7 +715268,7 @@
 			(pin bidirectional line
 				(at 12.7 -210.82 180)
 				(length 5.08)
-				(name "116"
+				(name "166"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -715286,7 +715286,7 @@
 			(pin bidirectional line
 				(at 12.7 -213.36 180)
 				(length 5.08)
-				(name "118"
+				(name "168"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -715304,7 +715304,7 @@
 			(pin bidirectional line
 				(at 12.7 -215.9 180)
 				(length 5.08)
-				(name "120"
+				(name "170"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -719488,7 +719488,7 @@
 			(pin bidirectional line
 				(at -5.08 -5.08 0)
 				(length 5.08)
-				(name "3"
+				(name "2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -719506,7 +719506,7 @@
 			(pin bidirectional line
 				(at -5.08 -7.62 0)
 				(length 5.08)
-				(name "5"
+				(name "3"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -719524,7 +719524,7 @@
 			(pin bidirectional line
 				(at -5.08 -10.16 0)
 				(length 5.08)
-				(name "7"
+				(name "4"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -719542,7 +719542,7 @@
 			(pin bidirectional line
 				(at -5.08 -12.7 0)
 				(length 5.08)
-				(name "9"
+				(name "5"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -719560,7 +719560,7 @@
 			(pin bidirectional line
 				(at -5.08 -15.24 0)
 				(length 5.08)
-				(name "11"
+				(name "6"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -719578,7 +719578,7 @@
 			(pin bidirectional line
 				(at -5.08 -17.78 0)
 				(length 5.08)
-				(name "13"
+				(name "7"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -719596,7 +719596,7 @@
 			(pin bidirectional line
 				(at -5.08 -20.32 0)
 				(length 5.08)
-				(name "15"
+				(name "8"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -719614,7 +719614,7 @@
 			(pin bidirectional line
 				(at -5.08 -22.86 0)
 				(length 5.08)
-				(name "17"
+				(name "9"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -719632,7 +719632,7 @@
 			(pin bidirectional line
 				(at -5.08 -25.4 0)
 				(length 5.08)
-				(name "19"
+				(name "10"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -719650,7 +719650,7 @@
 			(pin bidirectional line
 				(at -5.08 -27.94 0)
 				(length 5.08)
-				(name "21"
+				(name "11"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -719668,7 +719668,7 @@
 			(pin bidirectional line
 				(at -5.08 -30.48 0)
 				(length 5.08)
-				(name "23"
+				(name "12"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -719686,7 +719686,7 @@
 			(pin bidirectional line
 				(at -5.08 -33.02 0)
 				(length 5.08)
-				(name "25"
+				(name "13"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -719704,7 +719704,7 @@
 			(pin bidirectional line
 				(at -5.08 -35.56 0)
 				(length 5.08)
-				(name "27"
+				(name "14"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -719722,7 +719722,7 @@
 			(pin bidirectional line
 				(at -5.08 -38.1 0)
 				(length 5.08)
-				(name "29"
+				(name "15"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -719740,7 +719740,7 @@
 			(pin bidirectional line
 				(at -5.08 -40.64 0)
 				(length 5.08)
-				(name "31"
+				(name "16"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -719758,7 +719758,7 @@
 			(pin bidirectional line
 				(at -5.08 -43.18 0)
 				(length 5.08)
-				(name "33"
+				(name "17"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -719776,7 +719776,7 @@
 			(pin bidirectional line
 				(at -5.08 -45.72 0)
 				(length 5.08)
-				(name "35"
+				(name "18"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -719794,7 +719794,7 @@
 			(pin bidirectional line
 				(at -5.08 -48.26 0)
 				(length 5.08)
-				(name "37"
+				(name "19"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -719812,7 +719812,7 @@
 			(pin bidirectional line
 				(at -5.08 -50.8 0)
 				(length 5.08)
-				(name "39"
+				(name "20"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -719830,7 +719830,7 @@
 			(pin bidirectional line
 				(at -5.08 -53.34 0)
 				(length 5.08)
-				(name "41"
+				(name "21"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -719848,7 +719848,7 @@
 			(pin bidirectional line
 				(at -5.08 -55.88 0)
 				(length 5.08)
-				(name "43"
+				(name "22"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -719866,7 +719866,7 @@
 			(pin bidirectional line
 				(at -5.08 -58.42 0)
 				(length 5.08)
-				(name "45"
+				(name "23"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -719884,7 +719884,7 @@
 			(pin bidirectional line
 				(at -5.08 -60.96 0)
 				(length 5.08)
-				(name "47"
+				(name "24"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -719902,7 +719902,7 @@
 			(pin bidirectional line
 				(at -5.08 -63.5 0)
 				(length 5.08)
-				(name "49"
+				(name "25"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -719920,7 +719920,7 @@
 			(pin bidirectional line
 				(at -5.08 -66.04 0)
 				(length 5.08)
-				(name "51"
+				(name "26"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -719938,7 +719938,7 @@
 			(pin bidirectional line
 				(at -5.08 -68.58 0)
 				(length 5.08)
-				(name "53"
+				(name "27"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -719956,7 +719956,7 @@
 			(pin bidirectional line
 				(at -5.08 -71.12 0)
 				(length 5.08)
-				(name "55"
+				(name "28"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -719974,7 +719974,7 @@
 			(pin bidirectional line
 				(at -5.08 -73.66 0)
 				(length 5.08)
-				(name "57"
+				(name "29"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -719992,7 +719992,7 @@
 			(pin bidirectional line
 				(at -5.08 -76.2 0)
 				(length 5.08)
-				(name "59"
+				(name "30"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -720010,7 +720010,7 @@
 			(pin bidirectional line
 				(at -5.08 -78.74 0)
 				(length 5.08)
-				(name "61"
+				(name "31"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -720028,7 +720028,7 @@
 			(pin bidirectional line
 				(at -5.08 -81.28 0)
 				(length 5.08)
-				(name "63"
+				(name "32"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -720046,7 +720046,7 @@
 			(pin bidirectional line
 				(at -5.08 -83.82 0)
 				(length 5.08)
-				(name "65"
+				(name "33"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -720064,7 +720064,7 @@
 			(pin bidirectional line
 				(at -5.08 -86.36 0)
 				(length 5.08)
-				(name "67"
+				(name "34"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -720082,7 +720082,7 @@
 			(pin bidirectional line
 				(at -5.08 -88.9 0)
 				(length 5.08)
-				(name "69"
+				(name "35"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -720100,7 +720100,7 @@
 			(pin bidirectional line
 				(at -5.08 -91.44 0)
 				(length 5.08)
-				(name "71"
+				(name "36"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -720118,7 +720118,7 @@
 			(pin bidirectional line
 				(at -5.08 -93.98 0)
 				(length 5.08)
-				(name "73"
+				(name "37"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -720136,7 +720136,7 @@
 			(pin bidirectional line
 				(at -5.08 -96.52 0)
 				(length 5.08)
-				(name "75"
+				(name "38"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -720154,7 +720154,7 @@
 			(pin bidirectional line
 				(at -5.08 -99.06 0)
 				(length 5.08)
-				(name "77"
+				(name "39"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -720172,7 +720172,7 @@
 			(pin bidirectional line
 				(at -5.08 -101.6 0)
 				(length 5.08)
-				(name "79"
+				(name "40"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -720190,7 +720190,7 @@
 			(pin bidirectional line
 				(at -5.08 -104.14 0)
 				(length 5.08)
-				(name "81"
+				(name "41"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -720208,7 +720208,7 @@
 			(pin bidirectional line
 				(at -5.08 -106.68 0)
 				(length 5.08)
-				(name "83"
+				(name "42"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -720226,7 +720226,7 @@
 			(pin bidirectional line
 				(at -5.08 -109.22 0)
 				(length 5.08)
-				(name "85"
+				(name "43"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -720244,7 +720244,7 @@
 			(pin bidirectional line
 				(at -5.08 -111.76 0)
 				(length 5.08)
-				(name "87"
+				(name "44"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -720262,7 +720262,7 @@
 			(pin bidirectional line
 				(at -5.08 -114.3 0)
 				(length 5.08)
-				(name "89"
+				(name "45"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -720280,7 +720280,7 @@
 			(pin bidirectional line
 				(at -5.08 -116.84 0)
 				(length 5.08)
-				(name "91"
+				(name "46"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -720298,7 +720298,7 @@
 			(pin bidirectional line
 				(at -5.08 -119.38 0)
 				(length 5.08)
-				(name "93"
+				(name "47"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -720316,7 +720316,7 @@
 			(pin bidirectional line
 				(at -5.08 -121.92 0)
 				(length 5.08)
-				(name "95"
+				(name "48"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -720334,7 +720334,7 @@
 			(pin bidirectional line
 				(at -5.08 -124.46 0)
 				(length 5.08)
-				(name "97"
+				(name "49"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -720352,7 +720352,7 @@
 			(pin bidirectional line
 				(at -5.08 -127 0)
 				(length 5.08)
-				(name "99"
+				(name "50"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -720370,7 +720370,7 @@
 			(pin bidirectional line
 				(at -5.08 -129.54 0)
 				(length 5.08)
-				(name "101"
+				(name "51"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -720388,7 +720388,7 @@
 			(pin bidirectional line
 				(at -5.08 -132.08 0)
 				(length 5.08)
-				(name "103"
+				(name "52"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -720406,7 +720406,7 @@
 			(pin bidirectional line
 				(at -5.08 -134.62 0)
 				(length 5.08)
-				(name "105"
+				(name "53"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -720424,7 +720424,7 @@
 			(pin bidirectional line
 				(at -5.08 -137.16 0)
 				(length 5.08)
-				(name "107"
+				(name "54"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -720442,7 +720442,7 @@
 			(pin bidirectional line
 				(at -5.08 -139.7 0)
 				(length 5.08)
-				(name "109"
+				(name "55"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -720460,7 +720460,7 @@
 			(pin bidirectional line
 				(at -5.08 -142.24 0)
 				(length 5.08)
-				(name "111"
+				(name "56"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -720478,7 +720478,7 @@
 			(pin bidirectional line
 				(at -5.08 -144.78 0)
 				(length 5.08)
-				(name "113"
+				(name "57"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -720496,7 +720496,7 @@
 			(pin bidirectional line
 				(at -5.08 -147.32 0)
 				(length 5.08)
-				(name "115"
+				(name "58"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -720514,7 +720514,7 @@
 			(pin bidirectional line
 				(at -5.08 -149.86 0)
 				(length 5.08)
-				(name "117"
+				(name "59"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -720532,7 +720532,7 @@
 			(pin bidirectional line
 				(at -5.08 -152.4 0)
 				(length 5.08)
-				(name "119"
+				(name "60"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -720550,7 +720550,7 @@
 			(pin bidirectional line
 				(at -5.08 -154.94 0)
 				(length 5.08)
-				(name "71"
+				(name "61"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -720568,7 +720568,7 @@
 			(pin bidirectional line
 				(at -5.08 -157.48 0)
 				(length 5.08)
-				(name "73"
+				(name "62"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -720586,7 +720586,7 @@
 			(pin bidirectional line
 				(at -5.08 -160.02 0)
 				(length 5.08)
-				(name "75"
+				(name "63"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -720604,7 +720604,7 @@
 			(pin bidirectional line
 				(at -5.08 -162.56 0)
 				(length 5.08)
-				(name "77"
+				(name "64"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -720622,7 +720622,7 @@
 			(pin bidirectional line
 				(at -5.08 -165.1 0)
 				(length 5.08)
-				(name "79"
+				(name "65"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -720640,7 +720640,7 @@
 			(pin bidirectional line
 				(at -5.08 -167.64 0)
 				(length 5.08)
-				(name "81"
+				(name "66"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -720658,7 +720658,7 @@
 			(pin bidirectional line
 				(at -5.08 -170.18 0)
 				(length 5.08)
-				(name "83"
+				(name "67"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -720676,7 +720676,7 @@
 			(pin bidirectional line
 				(at -5.08 -172.72 0)
 				(length 5.08)
-				(name "85"
+				(name "68"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -720694,7 +720694,7 @@
 			(pin bidirectional line
 				(at -5.08 -175.26 0)
 				(length 5.08)
-				(name "87"
+				(name "69"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -720712,7 +720712,7 @@
 			(pin bidirectional line
 				(at -5.08 -177.8 0)
 				(length 5.08)
-				(name "89"
+				(name "70"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -720730,7 +720730,7 @@
 			(pin bidirectional line
 				(at -5.08 -180.34 0)
 				(length 5.08)
-				(name "91"
+				(name "71"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -720748,7 +720748,7 @@
 			(pin bidirectional line
 				(at -5.08 -182.88 0)
 				(length 5.08)
-				(name "93"
+				(name "72"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -720766,7 +720766,7 @@
 			(pin bidirectional line
 				(at -5.08 -185.42 0)
 				(length 5.08)
-				(name "95"
+				(name "73"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -720784,7 +720784,7 @@
 			(pin bidirectional line
 				(at -5.08 -187.96 0)
 				(length 5.08)
-				(name "97"
+				(name "74"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -720802,7 +720802,7 @@
 			(pin bidirectional line
 				(at -5.08 -190.5 0)
 				(length 5.08)
-				(name "99"
+				(name "75"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -720820,7 +720820,7 @@
 			(pin bidirectional line
 				(at -5.08 -193.04 0)
 				(length 5.08)
-				(name "101"
+				(name "76"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -720838,7 +720838,7 @@
 			(pin bidirectional line
 				(at -5.08 -195.58 0)
 				(length 5.08)
-				(name "103"
+				(name "77"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -720856,7 +720856,7 @@
 			(pin bidirectional line
 				(at -5.08 -198.12 0)
 				(length 5.08)
-				(name "105"
+				(name "78"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -720874,7 +720874,7 @@
 			(pin bidirectional line
 				(at -5.08 -200.66 0)
 				(length 5.08)
-				(name "107"
+				(name "79"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -720892,7 +720892,7 @@
 			(pin bidirectional line
 				(at -5.08 -203.2 0)
 				(length 5.08)
-				(name "109"
+				(name "80"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -720910,7 +720910,7 @@
 			(pin bidirectional line
 				(at -5.08 -205.74 0)
 				(length 5.08)
-				(name "111"
+				(name "81"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -720928,7 +720928,7 @@
 			(pin bidirectional line
 				(at -5.08 -208.28 0)
 				(length 5.08)
-				(name "113"
+				(name "82"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -720946,7 +720946,7 @@
 			(pin bidirectional line
 				(at -5.08 -210.82 0)
 				(length 5.08)
-				(name "115"
+				(name "83"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -720964,7 +720964,7 @@
 			(pin bidirectional line
 				(at -5.08 -213.36 0)
 				(length 5.08)
-				(name "117"
+				(name "84"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -720982,7 +720982,7 @@
 			(pin bidirectional line
 				(at -5.08 -215.9 0)
 				(length 5.08)
-				(name "119"
+				(name "85"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -889366,7 +889366,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Connector 20 Male"
+		(property "Description" "Connector 22 Male"
 			(at 0 0 0)
 			(effects
 				(font
@@ -890358,7 +890358,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Connector 20 Male"
+		(property "Description" "Connector 22 Male"
 			(at 0 0 0)
 			(effects
 				(font
@@ -1019409,7 +1019409,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin bidirectional line
 				(at -5.08 -60.96 0)
 				(length 5.08)
 				(name "24"
@@ -1019427,7 +1019427,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin bidirectional line
 				(at -5.08 -63.5 0)
 				(length 5.08)
 				(name "25"
@@ -1019445,7 +1019445,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin bidirectional line
 				(at -5.08 -66.04 0)
 				(length 5.08)
 				(name "26"
@@ -1019463,7 +1019463,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin bidirectional line
 				(at -5.08 -68.58 0)
 				(length 5.08)
 				(name "27"
@@ -1020540,7 +1020540,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin bidirectional line
 				(at -5.08 -33.02 0)
 				(length 5.08)
 				(name "25"
@@ -1020558,7 +1020558,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin bidirectional line
 				(at -5.08 -35.56 0)
 				(length 5.08)
 				(name "27"
@@ -1020774,7 +1020774,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin bidirectional line
 				(at 12.7 -30.48 180)
 				(length 5.08)
 				(name "24"
@@ -1020792,7 +1020792,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin bidirectional line
 				(at 12.7 -33.02 180)
 				(length 5.08)
 				(name "26"
@@ -1756516,7 +1756516,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Connector 56 Female"
+		(property "Description" "Connector 52 Female (52 contacts in this alternate, legacy name says 56)"
 			(at 0 0 0)
 			(effects
 				(font

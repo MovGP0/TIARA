@@ -474,12 +474,12 @@ fn mec_footprint(fixture: &Fixture, total: usize) -> Result<tiara_parts::Footpri
     Ok(fp)
 }
 
-fn check_mec_package(
+fn check_single_lands(
     item: &Item,
-    previous: &Item,
     fp: &tiara_parts::Footprint,
+    count: usize,
 ) -> Result<(), String> {
-    let (Asset::Symbol(current), Asset::Symbol(former)) = (&item.asset, &previous.asset) else {
+    let Asset::Symbol(current) = &item.asset else {
         return Err(item.name.clone());
     };
     let check = current.check_pads(fp);
@@ -489,7 +489,7 @@ fn check_mec_package(
             item.name, check.missing, check.extra
         )
     })?;
-    assert_eq!(mapping.len(), fp.pads.len());
+    assert_eq!(mapping.len(), count);
     for group in mapping {
         let [index] = group.indices.as_slice() else {
             return Err(format!("Expected one land for {}", group.number));
@@ -497,6 +497,18 @@ fn check_mec_package(
         assert!(!group.reserved);
         assert_eq!(fp.pads[*index].number, group.number);
     }
+    Ok(())
+}
+
+fn check_mec_package(
+    item: &Item,
+    previous: &Item,
+    fp: &tiara_parts::Footprint,
+) -> Result<(), String> {
+    let (Asset::Symbol(current), Asset::Symbol(former)) = (&item.asset, &previous.asset) else {
+        return Err(item.name.clone());
+    };
+    check_single_lands(item, fp, fp.pads.len())?;
     for pin in &current.pins {
         let unit = if matches!(pin.number.as_str(), "MEC1" | "MEC2") {
             2
@@ -571,14 +583,18 @@ fn parse_plus(name: &str) -> Option<(usize, Kind, usize)> {
 
 fn check_plus(item: &Item, saved: &Path) -> Result<Option<usize>, String> {
     let name = item.name.as_str();
-    let Some((signals, kind, extras)) = parse_plus(name) else {
+    let base = name.strip_suffix(" [alt]").unwrap_or(name);
+    // Plated anchors follow the + 4 grid but stay numbered and passive.
+    let through = base
+        .strip_suffix(" PTH")
+        .filter(|core| core.ends_with(" + 4"));
+    let Some((signals, kind, extras)) = parse_plus(through.unwrap_or(name)) else {
         return Ok(None);
     };
     let body = verify_wired_styles(item, 1, saved)?;
     let alternate = name.ends_with(" [alt]");
     let facing = alternate && signals.is_multiple_of(2);
     let columns = if facing { 2 } else { 1 };
-    let base = name.strip_suffix(" [alt]").unwrap_or(name);
     let lettered = matches!(
         base,
         "Connector 40 Male + 4"
@@ -586,10 +602,11 @@ fn check_plus(item: &Item, saved: &Path) -> Result<Option<usize>, String> {
             | "Connector 70 Male + 4"
             | "Connector 80 Male +4"
     );
-    let inputs = matches!(
-        name,
-        "Connector 10 Female + 2 [alt]" | "Connector 100 Male + 4" | "Connector 100 Female + 4"
-    );
+    let passive = through.is_some()
+        || matches!(
+            base,
+            "Connector 10 Female + 2" | "Connector 100 Male + 4" | "Connector 100 Female + 4"
+        );
     let total = signals + extras;
     assert_eq!(body.pins.len(), total, "{name}");
     let mut left = Vec::new();
@@ -598,8 +615,8 @@ fn check_plus(item: &Item, saved: &Path) -> Result<Option<usize>, String> {
         let auxiliary = index > signals;
         let (number, electrical) = if auxiliary && lettered {
             (format!("G{}", index - signals), "power_in")
-        } else if auxiliary && inputs {
-            (index.to_string(), "input")
+        } else if auxiliary && passive {
+            (index.to_string(), "passive")
         } else {
             (index.to_string(), "bidirectional")
         };
@@ -634,6 +651,68 @@ fn check_plus(item: &Item, saved: &Path) -> Result<Option<usize>, String> {
     Ok(Some(total))
 }
 
+const PTH_SIGNALS: usize = 80;
+const PTH_TOTAL: usize = 84;
+
+// 80 SMD contacts, four plated anchors 81..84 and two unnumbered NPTH pegs.
+fn pth_footprint(fixture: &Fixture) -> Result<tiara_parts::Footprint, String> {
+    use std::fmt::Write as _;
+    let mut body = String::from(r#"(footprint "Package" (layer "F.Cu")"#);
+    for n in 1..=PTH_SIGNALS {
+        write!(
+            body,
+            r#"(pad "{n}" smd rect (at {n} 0) (size 0.6 1.5) (layers "F.Cu"))"#
+        )
+        .map_err(|e| e.to_string())?;
+    }
+    for n in PTH_SIGNALS + 1..=PTH_TOTAL {
+        write!(
+            body,
+            r#"(pad "{n}" thru_hole circle (at {n} 4) (size 1.7 1.7) (drill 1) (layers "*.Cu" "*.Mask"))"#
+        )
+        .map_err(|e| e.to_string())?;
+    }
+    for x in [0, PTH_TOTAL + 1] {
+        write!(
+            body,
+            r#"(pad "" np_thru_hole circle (at {x} 6) (size 1.1 1.1) (drill 1.1) (layers "*.Cu" "*.Mask"))"#
+        )
+        .map_err(|e| e.to_string())?;
+    }
+    body.push(')');
+    let path = "Sockets.pretty/PTH80.kicad_mod";
+    fixture.write(path, &body)?;
+    let mut items = files::load(&fixture.0.join(path), None)?;
+    let Some(Asset::Footprint(fp)) = items.pop().map(|item| item.asset) else {
+        return Err(path.into());
+    };
+    Ok(fp)
+}
+
+fn check_pth_package(
+    item: &Item,
+    previous: &Item,
+    fp: &tiara_parts::Footprint,
+    kind: Kind,
+) -> Result<(), String> {
+    let Asset::Symbol(former) = &previous.asset else {
+        return Err(previous.name.clone());
+    };
+    assert_eq!(fp.pads.len(), PTH_TOTAL + 2);
+    check_single_lands(item, fp, PTH_TOTAL)?;
+    let kept = match kind {
+        Kind::Male => PTH_SIGNALS + 2,
+        Kind::Female => PTH_SIGNALS,
+    };
+    assert_eq!(former.pins.len(), kept, "{}", previous.name);
+    let old = former.check_pads(fp);
+    let unmatched: Vec<String> = (kept + 1..=PTH_TOTAL).map(|n| n.to_string()).collect();
+    assert!(old.mapping.is_none(), "{}", previous.name);
+    assert!(old.missing.is_empty(), "{}", previous.name);
+    assert_eq!(old.extra, unmatched, "{}", previous.name);
+    Ok(())
+}
+
 #[test]
 fn cern_connectors_with_extra_contacts_keep_layout() -> Result<(), String> {
     let items = library("Connectors")?;
@@ -647,6 +726,18 @@ fn cern_connectors_with_extra_contacts_keep_layout() -> Result<(), String> {
             contacts += count;
         }
     }
-    assert_eq!((matched.len(), contacts), (64, 2888));
+    assert_eq!((matched.len(), contacts), (68, 3224));
+    let package = pth_footprint(&fixture)?;
+    for (kind, gender, prior) in [
+        (Kind::Male, "Male", "Connector 80 Male +2"),
+        (Kind::Female, "Female", "Connector 80 Female"),
+    ] {
+        for suffix in ["", " [alt]"] {
+            let name = format!("Connector 80 {gender} + 4 PTH{suffix}");
+            assert!(matched.contains(name.as_str()), "{name} unchecked");
+            let previous = find(&items, &format!("{prior}{suffix}"))?;
+            check_pth_package(find(&items, &name)?, previous, &package, kind)?;
+        }
+    }
     Ok(())
 }

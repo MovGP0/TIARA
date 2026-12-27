@@ -11058,9 +11058,6 @@
 		(embedded_fonts no)
 	)
 	(symbol "BFP720"
-		(pin_numbers
-			(hide yes)
-		)
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -11095,7 +11092,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.infineon.com/assets/row/public/documents/24/49/infineon-bfp720-ds-en.pdf?fileId=5546d46265f064ff01663896583f4e98"
 			(at 0 0 0)
 			(effects
 				(font
@@ -11104,7 +11101,16 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "SiGe:C NPN RF bipolar transistor"
+		(property "Description" "Infineon BFP720 SiGe:C NPN RF transistor, SOT343, emitters on pins 2 and 4"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "TIARA_Bonds" "2,4"
 			(at 0 0 0)
 			(effects
 				(font
@@ -11210,7 +11216,7 @@
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.762 0.762)
 						)
 					)
 				)
@@ -11228,7 +11234,7 @@
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.762 0.762)
 						)
 					)
 				)
@@ -11246,7 +11252,7 @@
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.762 0.762)
 						)
 					)
 				)
@@ -11264,7 +11270,7 @@
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.762 0.762)
 						)
 					)
 				)

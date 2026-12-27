@@ -184,6 +184,7 @@
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "RF_Converter:Balun_Johanson_0896BM15A0001"
@@ -3032,6 +3033,7 @@
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "RF_Converter:Balun_Johanson_5400BL15B050E"

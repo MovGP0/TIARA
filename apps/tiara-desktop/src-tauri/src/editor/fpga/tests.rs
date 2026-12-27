@@ -11,6 +11,8 @@ use tauri::{
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 
+mod vendor;
+
 fn adder() -> Result<Workspace, String> {
     let mut workspace = Workspace::default();
     let editor = workspace.active_mut();

@@ -1,7 +1,13 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Dialog } from "../shared/Dialog";
-import type { FpgaProjectAction, FpgaProjectFiles, FpgaProjectInfo, FpgaTarget } from "./types";
+import type { FpgaCommand, FpgaProjectAction, FpgaProjectFiles, FpgaProjectInfo, FpgaTarget } from "./types";
 import "./fpga-project.css";
+
+const exportsByCommand = {
+  mnExportToISE: { name: "Xilinx ISE", target: "ucf" },
+  mnExportToVivado: { name: "Xilinx Vivado", target: "xdc" },
+  mnExportToQuartus: { name: "Intel Quartus", target: "qsf" },
+} satisfies Record<FpgaCommand, { name: string; target: FpgaTarget }>;
 
 interface Props
 {
@@ -13,7 +19,9 @@ interface Props
 export function FpgaProjectDialog({ info, onAction, onClose }: Props)
 {
   const [entity, setEntity] = useState("tiara_top");
-  const [target, setTarget] = useState<FpgaTarget>("ucf");
+  const [format, setFormat] = useState<FpgaTarget>("ucf");
+  const vendor = info.command ? exportsByCommand[info.command] : null;
+  const target = vendor?.target ?? format;
   // Preserve native port order throughout the dialog, including retries.
   const [locations, setLocations] = useState(() => info.ports.map(() => ""));
   const [busy, setBusy] = useState(false);
@@ -45,7 +53,7 @@ export function FpgaProjectDialog({ info, onAction, onClose }: Props)
         return;
       }
       const result = await onAction({ type, session, entity, locations, target });
-      // A cancelled folder picker leaves the session and user inputs intact.
+      // The session stays open if the user skipped every file.
       if (result) { onClose(result); }
     }
     catch (reason)
@@ -61,9 +69,10 @@ export function FpgaProjectDialog({ info, onAction, onClose }: Props)
     }
   }
 
-  return <Dialog title="Create VHD & UCF File" className="fpga-project" busy={busy} error={error}
+  return <Dialog title={vendor ? "Export to " + vendor.name : "Create VHD & UCF File"}
+    className="fpga-project" busy={busy} error={error}
     showHelp={false} helpAvailable={false} initialFocus="[data-fpga-entity]"
-    submitLabel="Save to folder…" onSubmit={() => void finish("save")} onCancel={() => void finish("cancel")}>
+    submitLabel={vendor ? "Save files…" : "Save to folder…"} onSubmit={() => void finish("save")} onCancel={() => void finish("cancel")}>
     <div className="fpga-body">
       <div className="fpga-target">
         <label>Entity name
@@ -71,7 +80,7 @@ export function FpgaProjectDialog({ info, onAction, onClose }: Props)
             onChange={event => setEntity(event.target.value)} />
         </label>
         <label>Constraint format
-          <select value={target} onChange={event => setTarget(event.target.value as FpgaTarget)}>
+          <select value={target} disabled={!!vendor} onChange={event => setFormat(event.target.value as FpgaTarget)}>
             <option value="ucf">UCF</option>
             <option value="xdc">XDC</option>
             <option value="qsf">QSF</option>
@@ -80,7 +89,7 @@ export function FpgaProjectDialog({ info, onAction, onClose }: Props)
       </div>
       <p className="fpga-hint" aria-live="polite">
         {tool ? tool.name + (tool.available ? " found." : " not found.") : "No tool reported for " + target.toUpperCase() + "."}
-        {" "}Tools are optional for file creation.
+        {" "}Tools are optional for file creation.{vendor && " TIARA will not launch the application."}
       </p>
       <p id={id + "-pins"}>Enter one board pin location for every port.</p>
       <div className="fpga-ports">
@@ -101,11 +110,15 @@ export function FpgaProjectDialog({ info, onAction, onClose }: Props)
         </table>
       </div>
       <div className="fpga-pair">
-        <strong>New files</strong>
+        <strong>{vendor ? "Suggested names" : "New files"}</strong>
         <code>{entity}.vhd</code>
         <code>{entity}.{target}</code>
       </div>
-      <p className="fpga-hint">Choose a folder for both files. Existing files will never be overwritten.</p>
+      <p className="fpga-hint">
+        {vendor ? <>Save the VHDL source first, then the {target.toUpperCase()} pin assignments.
+          Choose each filename separately. Cancel either dialog to skip only that file.</> :
+          "Choose a folder for both files."} Existing files will never be overwritten.
+      </p>
     </div>
   </Dialog>;
 }
@@ -113,7 +126,13 @@ export function FpgaProjectDialog({ info, onAction, onClose }: Props)
 export function FpgaSaved({ files, onDismiss }: { files: FpgaProjectFiles; onDismiss: () => void })
 {
   return <div className="notice fpga-saved" role="status" aria-label="Saved FPGA files">
-    <div><strong>Saved FPGA files</strong><code>{files.vhdl}</code><code>{files.constraints}</code></div>
+    <div>
+      <strong>Saved FPGA files</strong>
+      {files.vhdl ? <code>{files.vhdl}</code> : <span>VHDL file skipped.</span>}
+      {files.constraints ? <code>{files.constraints}</code> :
+        <span>{files.warning ? "Constraint file not saved." : "Constraint file skipped."}</span>}
+      {files.warning && <span className="fpga-warning">{files.warning}</span>}
+    </div>
     <button type="button" aria-label="Dismiss FPGA files" onClick={onDismiss}>×</button>
   </div>;
 }

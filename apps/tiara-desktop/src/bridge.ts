@@ -86,7 +86,7 @@ export async function measurementHardware(action: HardwareAction): Promise<Hardw
 {
   return requireNative("measurement_hardware", { action });
 }
-export function fpgaProject(action: { type: "open" }): Promise<FpgaProjectInfo>;
+export function fpgaProject(action: Extract<FpgaProjectAction, { type: "open" }>): Promise<FpgaProjectInfo>;
 export function fpgaProject(action: Exclude<FpgaProjectAction, { type: "open" }>): Promise<FpgaProjectFiles | null>;
 export function fpgaProject(action: FpgaProjectAction): Promise<FpgaProjectInfo | FpgaProjectFiles | null>
 {

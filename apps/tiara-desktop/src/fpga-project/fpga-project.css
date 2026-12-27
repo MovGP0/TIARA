@@ -26,7 +26,8 @@
 .fpga-pair code { color: var(--accent-bright); overflow-wrap: anywhere; }
 .workbench-dialog.fpga-project footer { flex-wrap: wrap; }
 .notice.fpga-saved { color: var(--text); max-height: 24vh; overflow: auto; }
-.fpga-saved code { display: block; overflow-wrap: anywhere; user-select: text; margin-top: 2px; }
+.fpga-saved :is(code, span) { display: block; overflow-wrap: anywhere; user-select: text; margin-top: 2px; }
+.fpga-saved .fpga-warning { color: var(--warning); }
 @media (max-width: 440px) {
   .fpga-target { grid-template-columns: minmax(0, 1fr); }
   .fpga-body, .workbench-dialog.fpga-project footer { padding: 10px; }

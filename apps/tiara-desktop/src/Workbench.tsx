@@ -119,7 +119,7 @@ import { EditorOptionsDialog, type SchematicEditorOptions } from "./editor-optio
 import { AnalysisParametersDialog } from "./analysis-parameters/AnalysisParametersDialog";
 import { AnalysisOptionsDialog } from "./analysis-options/AnalysisOptionsDialog";
 import { FpgaProjectDialog, FpgaSaved } from "./fpga-project/FpgaProjectDialog";
-import type { FpgaProjectInfo, FpgaProjectFiles } from "./fpga-project/types";
+import type { FpgaCommand, FpgaProjectInfo, FpgaProjectFiles } from "./fpga-project/types";
 import { TinaImportDialog } from "./tina-import/TinaImportDialog";
 import type { TinaImportInfo } from "./tina-import/types";
 import { AnalysisOptionsEntry } from "./analysis-options/entry";
@@ -1049,18 +1049,20 @@ export function Workbench()
       if (snapshot) { setDocument(snapshot); }
     });
   }
-  async function openFpgaProject()
+  async function openFpgaProject(command?: FpgaCommand)
   {
     const owner = document.interactiveOwner;
     await rulesOperation(async () =>
     {
       setError("");
       setFpgaFiles(undefined);
-      const info = await bridge.fpgaProject({ type: "open" });
-      if (placementOwner.current !== owner)
+      const info = await bridge.fpgaProject(command ? { type: "open", command } : { type: "open" });
+      const changedOwner = placementOwner.current !== owner;
+      if (changedOwner || (info.command ?? undefined) !== command)
       {
         await bridge.fpgaProject({ type: "cancel", session: info.session });
-        throw new Error("The active schematic changed. Reopen the FPGA project dialog.");
+        throw new Error(changedOwner ? "The active schematic changed. Reopen the FPGA project dialog." :
+          "The FPGA export command changed. Reopen the export dialog.");
       }
       setFpgaProject(info);
     });
@@ -1812,6 +1814,10 @@ export function Workbench()
     } });
   const progress = indexMode === "recompile" ? "Recompiling SPICE libraries…"
     : indexMode === "rebuild" ? "Rebuilding SPICE libraries…" : "Working…";
+  const fpgaExport = (command?: FpgaCommand) => ({
+    disabled: !available || !!fpgaProject,
+    run: () => { void openFpgaProject(command).catch(reason => setError(String(reason))); },
+  });
   const actions: MenuActions = {
     mnXYRecVirtual: { disabled: !available || !document.interactiveOwner || !document.parts.length, run: () =>
     {
@@ -1842,6 +1848,9 @@ export function Workbench()
       if (document.interactiveOwner) { setTool("select"); setMultimeterRequest({ owner: document.interactiveOwner }); }
     } },
     ...realTimeMenuActions,
+    mnExportToISE: fpgaExport("mnExportToISE"),
+    mnExportToVivado: fpgaExport("mnExportToVivado"),
+    mnExportToQuartus: fpgaExport("mnExportToQuartus"),
     mnOpenTestcard: testcard.open,
     mnCloseTestcard: testcard.close,
     MeasOptions: { disabled: !available || !document.interactiveOwner || !!measurementOwner,
@@ -2270,8 +2279,7 @@ export function Workbench()
   if (measurementItems && fpgaIndex >= 0)
   {
     measurementItems.splice(fpgaIndex + 1, 0, {
-      id: "draft-fpga-project", label: "Create VHD & UCF File…", disabled: !available || !!fpgaProject,
-      run: () => { void openFpgaProject().catch(reason => setError(String(reason))); },
+      id: "draft-fpga-project", label: "Create VHD & UCF File…", ...fpgaExport(),
     });
   }
   function changeLayout(change: Partial<WorkbenchLayout>)

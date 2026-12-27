@@ -37,11 +37,17 @@ pub struct Project {
 /// # Errors
 /// Rejects unsupported parts, invalid connections, feedback and ambiguous names.
 pub fn ports(document: &Document) -> Result<Vec<Port>, String> {
-    Ok(Circuit::read(document)?
-        .ports
-        .into_iter()
-        .map(|(_, port)| port)
-        .collect())
+    Ok(Circuit::read(document)?.into_ports())
+}
+
+/// Check the selected FPGA tool before requesting any physical locations.
+///
+/// # Errors
+/// Rejects invalid circuits and incompatible board assignments.
+pub fn ports_for(document: &Document, target: ConstraintTarget) -> Result<Vec<Port>, String> {
+    let circuit = Circuit::read(document)?;
+    circuit.vendor(target)?;
+    Ok(circuit.into_ports())
 }
 
 /// Generate the paired files from one checked circuit. Locations must be in
@@ -278,6 +284,31 @@ fn probe_label(label: &str) -> &str {
 }
 
 impl Circuit {
+    fn into_ports(self) -> Vec<Port> {
+        self.ports.into_iter().map(|(_, port)| port).collect()
+    }
+
+    fn vendor(&self, target: ConstraintTarget) -> Result<FpgaVendor, String> {
+        let requested = match target {
+            ConstraintTarget::IntelQsf => FpgaVendor::Intel,
+            ConstraintTarget::XilinxUcf | ConstraintTarget::XilinxXdc => FpgaVendor::Xilinx,
+        };
+        // Native package selections identify families, not a universal pin map.
+        // Spartan-3AN, Spartan-3 and Basys 3 are Xilinx. DE10-Lite is Intel.
+        let actual = match self.package {
+            None => requested,
+            Some(0 | 2 | 3) => FpgaVendor::Xilinx,
+            Some(4) => FpgaVendor::Intel,
+            Some(id) => return Err(format!("Unknown FPGA board package {id}.")),
+        };
+        if actual != requested {
+            return Err(format!(
+                "The schematic's {actual:?} board is incompatible with {requested:?} constraints."
+            ));
+        }
+        Ok(actual)
+    }
+
     fn read(document: &Document) -> Result<Self, String> {
         if let Some(message) = document.virtual_connection_errors().into_iter().next() {
             return Err(message);
@@ -723,10 +754,7 @@ impl Circuit {
         let device = FpgaDevice {
             id,
             name: "FPGA".into(),
-            vendor: match target {
-                ConstraintTarget::IntelQsf => FpgaVendor::Intel,
-                ConstraintTarget::XilinxUcf | ConstraintTarget::XilinxXdc => FpgaVendor::Xilinx,
-            },
+            vendor: self.vendor(target)?,
             pin_groups: vec![FpgaPinGroup {
                 name: "Package pins".into(),
                 kind: PinGroupKind::General,

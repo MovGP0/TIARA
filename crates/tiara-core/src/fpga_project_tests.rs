@@ -60,6 +60,31 @@ fn connected_native_adder_has_stable_ports_and_paired_exports() {
 }
 
 #[test]
+fn selected_vendor_must_match_native_board_on_open_and_generation() {
+    let pins = ["A1", "B2", "C3", "D4"].map(str::to_owned);
+    let doc = read("board-adder.tsc");
+    for target in [XilinxUcf, XilinxXdc] {
+        assert_eq!(ports_for(&doc, target).unwrap(), ports(&doc).unwrap());
+        assert!(generate(&doc, target, "Lights", &pins).is_ok());
+    }
+    assert!(ports_for(&doc, IntelQsf).unwrap_err().contains("Xilinx"));
+    assert!(
+        generate(&doc, IntelQsf, "Lights", &pins)
+            .unwrap_err()
+            .contains("Xilinx")
+    );
+    let mut circuit = Circuit::default();
+    for id in [0, 2, 3, 4] {
+        circuit.package = Some(id);
+        assert_eq!(circuit.vendor(IntelQsf).is_ok(), id == 4);
+        assert_eq!(circuit.vendor(XilinxXdc).is_ok(), id != 4);
+        assert_eq!(circuit.vendor(XilinxUcf).is_ok(), id != 4);
+    }
+    circuit.package = Some(1);
+    assert!(circuit.vendor(IntelQsf).unwrap_err().contains("Unknown"));
+}
+
+#[test]
 fn board_assignments_name_the_connected_switches_and_results() {
     let doc = read("board-adder.tsc");
     assert_eq!(

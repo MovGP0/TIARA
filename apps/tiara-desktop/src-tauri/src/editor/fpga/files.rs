@@ -35,7 +35,7 @@ pub(super) struct Pair {
     pins: NamedTempFile,
 }
 
-fn stage(folder: &Path, text: &str) -> Result<NamedTempFile, String> {
+pub(super) fn stage(folder: &Path, text: &str) -> Result<NamedTempFile, String> {
     let write = || -> std::io::Result<NamedTempFile> {
         let mut file = NamedTempFile::new_in(folder)?;
         file.write_all(text.as_bytes())?;
@@ -45,10 +45,10 @@ fn stage(folder: &Path, text: &str) -> Result<NamedTempFile, String> {
     write().map_err(|why| format!("Cannot stage FPGA files in {}. {why}", folder.display()))
 }
 
-fn install(temp: NamedTempFile, path: &Path) -> Result<fs::File, String> {
+pub(super) fn install(temp: NamedTempFile, path: &Path) -> Result<fs::File, String> {
     temp.persist_noclobber(path).map_err(|why| {
         format!(
-            "Cannot create {}. Choose two new file names. {}",
+            "Cannot create {}. Choose a new file name. {}",
             path.display(),
             why.error
         )

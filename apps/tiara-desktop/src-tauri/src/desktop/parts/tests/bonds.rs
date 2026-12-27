@@ -92,6 +92,61 @@ fn amplifier_feedback_is_a_single_output_even_when_wired_only_at_fb() -> Result<
 }
 
 #[test]
+fn feedback_reaches_every_stacked_output_pad_from_either_side() -> Result<(), String> {
+    use tiara_core::electrical_rules::PinElectricalType;
+
+    let f = Fixture::new()?;
+    f.write(
+        "stack.kicad_sym",
+        r#"(kicad_symbol_lib(version 20260101)
+        (symbol "Amp" (property "TIARA_Bonds" "2,1") (symbol "Amp_1_1"
+            (pin bidirectional line(at -5.08 0 0)(length 2.54)(name "FB")(number "1"))
+            (pin passive line(at 5.08 0 180)(length 2.54)(hide yes)(name "OUT")(number "3"))
+            (pin output line(at 5.08 0 180)(length 2.54)(name "OUT")(number "2"))
+            (pin passive line(at 5.08 0 180)(length 2.54)(hide yes)(name "OUT")(number "4"))
+            (pin passive line(at 5.08 0 180)(length 2.54)(hide yes)(name "OUT")(number "5")))))"#,
+    )?;
+    let item = placement(&files::load(&f.0.join("stack.kicad_sym"), None)?[0], 1, 1)?;
+    for (number, dx) in [("1", -2), ("2", 2)] {
+        let mut editor = Editor::default();
+        let state = editor.place_model(&item, Point::new(40, 40))?;
+        let part = &state.parts[0];
+        let from = pad(part, number)?;
+        editor.edit(Edit::Wire {
+            from,
+            to: Point::new(from.x + dx, from.y),
+        })?;
+        let doc = save(&mut editor, &f.0.join("stack.tsm"))?;
+        let groups = netlist::internal_bonds(&doc);
+        assert_eq!(groups.len(), 1);
+        assert_eq!(groups[0][0], (part.id, "2"));
+        let net = netlist::net_at(&doc, from).ok_or("lost output")?;
+        assert_eq!(net.pins.len(), 5);
+        for n in ["1", "2", "3", "4", "5"] {
+            assert!(groups[0].contains(&(part.id, n)));
+            assert!(net.pins.contains(&(part.id, n.into())));
+        }
+        let nodes = rules_check::schematic_of(&doc).connectivity_source;
+        assert_eq!(nodes.len(), 1);
+        assert_eq!(nodes[0].pins.len(), 1);
+        assert_eq!(nodes[0].pins[0].electrical_type, PinElectricalType::Output);
+        let body = tiara_circuit::library_symbol::embedded(&doc.parts()[0]).ok_or("symbol")?;
+        let mut invalid = body.clone();
+        invalid.bonds[0][0] = "3".into();
+        assert!(!invalid.valid_connections());
+        let mut invalid = body.clone();
+        let alias = invalid
+            .pins
+            .iter_mut()
+            .find(|p| p.number == "3")
+            .ok_or("alias")?;
+        alias.electrical = "output".into();
+        assert!(!invalid.valid_connections());
+    }
+    Ok(())
+}
+
+#[test]
 fn amplifier_tabs_only_join_the_supply_when_internally_bonded() -> Result<(), String> {
     use tiara_core::electrical_rules::PinElectricalType;
 

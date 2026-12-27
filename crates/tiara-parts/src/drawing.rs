@@ -244,13 +244,19 @@ impl Drawing {
                             .iter()
                             .find(|p| p.number == *number)
                             .is_some_and(|p| {
-                                p.can_bond_to(first.get_or_insert(p))
-                                    && self
-                                        .pins
-                                        .iter()
-                                        .filter(|q| q.position_nm == p.position_nm)
-                                        .count()
-                                        == 1
+                                let anchor = first.get_or_insert(p);
+                                // The grid check already verified stack names and directions.
+                                // Only an output can carry passive aliases onto a feedback net.
+                                p.can_bond_to(anchor)
+                                    && self.pins.iter().all(|q| {
+                                        q.position_nm != p.position_nm
+                                            || q.number == p.number
+                                            || (p.number == anchor.number
+                                                && p.electrical == "output"
+                                                && q.hidden
+                                                && q.electrical == "passive"
+                                                && q.functions.is_empty())
+                                    })
                             })
                 })
         })

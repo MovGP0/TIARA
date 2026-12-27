@@ -254,7 +254,18 @@ fn bond_groups<'a>(parts: impl Iterator<Item = &'a Part>) -> Vec<Vec<Pad<'a>>> {
     for part in parts.filter(|p| !p.hidden) {
         let Some(body) = embedded(part) else { continue };
         for group in &body.bonds {
-            groups.push(group.iter().map(|n| (part.id, n.as_str())).collect());
+            let mut pads: Vec<_> = group.iter().map(|n| (part.id, n.as_str())).collect();
+            // A wire at the feedback tap alone also reaches every pad of
+            // the validated output stack. Keep the logical driver first.
+            if let Some(first) = group.first().and_then(|n| body.terminal(n)) {
+                pads.extend(
+                    body.pins
+                        .iter()
+                        .filter(|p| p.hidden && p.position_nm == first.position_nm)
+                        .map(|p| (part.id, p.number.as_str())),
+                );
+            }
+            groups.push(pads);
         }
         let Some(package) = &body.package else {
             continue;

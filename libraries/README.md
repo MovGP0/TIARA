@@ -97,6 +97,15 @@ On 2026-12-23 TIARA packed the KiCad libraries with the upstream `tools/kicad_li
 
 The [IEC 60617 database](https://webstore.iec.ch/en/publication/2723) is the reference for the symbol review under Beads epic `TIARA-thzb`. The review is in progress. Inclusion in this collection does not imply conformance.
 
+### CERN RF filters and bias tee
+
+When replacing a library symbol in an existing design, check the following nets before reusing its wiring. Saved TIARA drawings embed their old symbols.
+
+- [LFCN-291-1PM+](https://www.minicircuits.com/pdfs/LFCN-291-1PM%2B.pdf#page=3) and [DLFCG-540+](https://www.minicircuits.com/pdfs/DLFCG-540%2B.pdf#page=2) both take RF inputs on pads 1 and 6. Route outputs from 3 and 4. Remove any old ground connection from pad 4. Ground pads 2 and 5 on the LFCN. Leave them isolated on the DLFCG. The latter is a 100 Ω differential filter with a passband from DC to 540 MHz.
+- [TCBT-2R5G+](https://www.minicircuits.com/pdfs/TCBT-2R5G%2B.pdf) is a bias tee. Feed DC into pad 1 and leave 2 isolated. Use pad 4 for RF and 3 for combined RF and DC. Disconnect old ground wires from pads 2 and 4. The manufacturer requires an external 10 nF capacitor from the DC feed to ground. It is a separate component on the board.
+- On [SYBP-1275](https://www.minicircuits.com/pdfs/SYBP-1275%2B.pdf), reconnect ground pads 1 and 2 after updating the symbol. Their local x coordinate moved 0.254 mm left, from −4.826 mm to −5.08 mm, to align with the 1.27 mm schematic grid. Pad numbers and footprint positions are unchanged.
+- Generic LFCN and SXBP symbols cover multiple order codes. Check the specific part's passband in its data sheet. The body drawing identifies the signal path and returns. It supplies no measured frequency response or internal component values.
+
 ### CERN static relays, transistor pairs and RF transformers
 
 - The [Finder 34.81.7.005.9024](https://cdn.findernet.com/app/uploads/S34EN.pdf#page=4) is a solid-state relay. Connect 5 V DC control to A1+ and A2−. The 24 V DC output is polarized, with 13 positive and 14 negative. The IEC style uses a unidirectional static switch based on IEC 60617 symbols 07-25-03 and 07-26-01. Both views keep the same two units and wire locations. The drawing describes terminals only.

@@ -1,4 +1,5 @@
 mod kicad;
+mod texas;
 
 use super::{Asset, Fixture, files, placement};
 use std::path::Path;

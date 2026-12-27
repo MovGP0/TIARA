@@ -105,6 +105,17 @@ TIARA added `4=<S>` to `Sim.Pins` for `NPN_Substrate` and `PNP_Substrate` in [Si
 
 ### Operational amplifiers
 
+#### Texas Instruments amplifiers with control and thermal pads
+
+The 16 imported symbols and the new TLV9064SxRTE offer Standard and IEC 60617 views. The [desktop tests](../apps/tiara-desktop/src-tauri/src/desktop/parts/tests/amplifier/texas.rs) exercise 36 units in each style. Both views keep the same wire endpoints and package connections.
+
+- **Check the S suffix before replacing a TLV9064xRTE.** The [plain RTE](https://www.ti.com/lit/ds/symlink/tlv9064.pdf#page=8) leaves pins 6 and 7 unconnected. Earlier drawings exposed shutdown controls there. Use [TLV9064SxRTE](https://www.ti.com/lit/ds/symlink/tlv9064.pdf#page=9) for shutdown of channels 1–2 and 3–4. Drive both inputs to valid logic levels relative to V−. The [shutdown section](https://www.ti.com/lit/ds/symlink/tlv9064.pdf#page=23) confirms paired control and high-impedance outputs when disabled. Saved circuits retain their embedded symbols.
+- **OPA2695xRGT** now includes thermal pad 17 and aligns the hidden positive rail pin 11 with pin 10. [TI's layout](https://www.ti.com/lit/ds/symlink/opa2695.pdf#page=44) requires soldering the pad. The symbol leaves its net explicit because the drawing gives no electrical assignment.
+- **OPA569DWP** exposes one PAD terminal for 1, 10, 11, 20 and 21. Connect it to the most negative supply per [TI's assembly instructions](https://www.ti.com/lit/ds/symlink/opa569.pdf#page=18). Pads 2 and 9 are separate current-sharing connections. Use pad 3 to set the current limit.
+- **OPA818xDRG** retains active-low power down. [TI's thresholds](https://www.ti.com/lit/ds/symlink/opa818.pdf#page=6) and [enable circuit](https://www.ti.com/lit/ds/symlink/opa818.pdf#page=24) contradict the polarity text in the pin table. Keep its thermal pad separate. On the related [DSG packages](https://www.ti.com/lit/ds/symlink/opa858.pdf#page=3), pad 9 shares V−.
+
+#### Earlier amplifier reviews
+
 On 2026-12-23 TIARA modified `cern/SchLib/Operational Amplifiers.kicad_sym` and `kicad/Amplifier_Operational.kicad_sym`. The first two reviews covered 53 CERN designs, 30 KiCad base designs and 183 KiCad derivatives. The upstream drawing is the default. TIARA added a rectangular alternative with a vector gain qualifier based on [IEC 60617 S01782](https://library.iec.ch/grasymb/grasymb.nsf/5FDC3327D03AD13DC125846A00501C93/%24FILE/IEC60617_Snapshot_2019-03-05.pdf#page=1504). No IEC artwork is included.
 
 In TIARA, select the unit in **Parts library**, then choose **Body style** before placing it. The KiCad 10 library names the second style **IEC 60617**. The CERN library keeps its older two-style format, so TIARA calls the second style **Alternate**. CERN designs marked `[alt]` remain separate parts with their own pin assignments.

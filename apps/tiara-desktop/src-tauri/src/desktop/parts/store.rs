@@ -186,7 +186,7 @@ impl Store {
         let _writer = self.writer()?;
         let db = self.symbols()?;
         match input {
-            files::SymbolInput::Single(alias) => self.import_file(&db, path, &alias),
+            files::SymbolInput::Single(alias, file) => self.import_file(&db, &file, &alias),
             files::SymbolInput::Unpacked(alias, members) => db.import(&alias, path, path, |emit| {
                 Symbols::visit_paths(&members, &mut |part, source, version| {
                     self.validate_symbol(&alias, &part)?;
@@ -210,7 +210,7 @@ impl Store {
     fn import_file(&self, db: &SymbolStore, path: &Path, library: &str) -> Result<usize, String> {
         let root = path.parent().ok_or("Missing library folder.")?;
         db.import(library, path, root, |emit| {
-            Symbols::visit_definitions(path, &mut |part, source, version| {
+            files::visit_file(path, &mut |part, source, version| {
                 self.validate_symbol(library, &part)?;
                 emit(part, source, version)
             })

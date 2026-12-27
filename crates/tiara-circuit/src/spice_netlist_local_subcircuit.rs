@@ -85,11 +85,15 @@ impl LocalSubcircuit {
         }
         let body = body::select(&self.definition, &self.name).map_err(|why| why.to_string())?;
         let signature = &body.root().signature;
-        let pads = tiara_format_kicad_symbol::simulation::subcircuit_pads(
-            &binding.pads,
-            &signature.terminals,
-            &signature.optional_terminals,
-        )?;
+        let pads = if let Some(legacy) = &binding.legacy {
+            legacy.pads(&signature.terminals)?
+        } else {
+            tiara_format_kicad_symbol::simulation::subcircuit_pads(
+                &binding.pads,
+                &signature.terminals,
+                &signature.optional_terminals,
+            )?
+        };
         let nodes = pads
             .into_iter()
             .map(&mut resolve)

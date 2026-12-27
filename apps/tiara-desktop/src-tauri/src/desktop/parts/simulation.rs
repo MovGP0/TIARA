@@ -34,12 +34,22 @@ pub(super) fn check(component: &Component, bytes: &[u8]) -> Result<Mapping, Stri
         .filter(|pin| pin.style <= 1)
         .map(|p| p.number.as_str())
         .collect::<BTreeSet<_>>();
-    let assignments = tiara_format_kicad_symbol::simulation::assignments(&sim.pins, &numbers)?;
-    let pads = tiara_format_kicad_symbol::simulation::subcircuit_pads(
-        &assignments,
-        &interface.terminals,
-        &interface.optional_terminals,
-    )?;
+    let pads = if let Some(legacy) = tiara_format_kicad_symbol::simulation::LegacySubcircuit::read(
+        component
+            .fields
+            .iter()
+            .map(|f| (f.name.as_str(), f.value.as_str())),
+        &numbers,
+    )? {
+        legacy.pads(&interface.terminals)?
+    } else {
+        let assignments = tiara_format_kicad_symbol::simulation::assignments(&sim.pins, &numbers)?;
+        tiara_format_kicad_symbol::simulation::subcircuit_pads(
+            &assignments,
+            &interface.terminals,
+            &interface.optional_terminals,
+        )?
+    };
     let terminals = interface
         .terminals
         .into_iter()

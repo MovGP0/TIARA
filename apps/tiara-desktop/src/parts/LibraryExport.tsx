@@ -65,14 +65,15 @@ export function LibraryExport({ library, stale, onClose }: {
       <select value={destination ?? original} onChange={event => {
         reset(); setDestination(alternatives.find(format => format === event.target.value));
       }}>
-        <option value={original}>{formatNames[original]} · Original format</option>
+        <option value={original}>{formatNames[original]} · {original === "kicad_sym" ? "Saved" : "Original"} format</option>
         {alternatives.map(format => <option key={format} value={format}>{formatNames[format]}</option>)}
       </select>
     </label>
     {!stale && !error && (!destination
-      ? <p>Save a copy of the entire library in its original format.
-          {original === "kicad_sym" ? " Choose Altium SchLib or TINA DDB to convert schematic symbols."
-            : original === "schlib" || original === "intlib" ? " Choose KiCad for an editable copy of the schematic symbols only." : ""}</p>
+      ? <p>{original === "kicad_sym"
+          ? "Export the entire library as .kicad_sym, including converted legacy symbols. Choose Altium SchLib or TINA DDB to convert schematic symbols."
+          : "Save a copy of the entire library in its original format."}
+          {(original === "schlib" || original === "intlib") && " Choose KiCad for an editable copy of the schematic symbols only."}</p>
       : !preview ? <p role="status">Checking conversion…</p>
       : <>
         <p role="status">{preview.count} {preview.count === 1 ? "symbol" : "symbols"} to export. The saved library stays unchanged.</p>

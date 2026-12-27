@@ -2,6 +2,26 @@ use super::{MAX_BYTES, Subcircuits, codec};
 use tiara_format_ports::Import;
 
 #[test]
+fn legacy_kicad_headers_take_precedence_over_embedded_spice_text() -> std::io::Result<()> {
+    let deck = ".SUBCKT X a b\nR1 a b 10\n.ENDS X\n.MODEL Example D\n";
+    for header in ["EESchema-LIBRARY Version 2.4", "PCBNEW-LibModule-V1  2012"] {
+        let file = format!("\u{feff}{header}\r\n{deck}");
+        assert!(
+            Subcircuits
+                .import(file.as_bytes())
+                .is_err_and(|e| e.to_string().contains("KiCad"))
+        );
+        assert!(super::index::index(file.as_bytes()).is_err());
+        assert!(
+            super::models::select(file.as_bytes(), "Example").is_err_and(|e| e.contains("KiCad"))
+        );
+    }
+    let spice = format!("* EESchema-LIBRARY conversion\n{deck}");
+    assert_eq!(Subcircuits.import(spice.as_bytes())?[0].name, "X");
+    Ok(())
+}
+
+#[test]
 fn public_interfaces_keep_terminal_and_source_order() -> std::io::Result<()> {
     let source = "\u{feff}* simple library\r\n\
         .include does-not-exist.lib\r\n\

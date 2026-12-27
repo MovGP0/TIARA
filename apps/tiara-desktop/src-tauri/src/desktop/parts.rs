@@ -208,10 +208,25 @@ impl Catalogue {
         };
         let is_database = s.plugin.eq_ignore_ascii_case("Database") && *kind == Kind::Symbol;
         let is_http = s.plugin.eq_ignore_ascii_case("HTTP") && *kind == Kind::Symbol;
-        if !s.enabled || !(is_database || is_http || s.plugin.eq_ignore_ascii_case("KiCad")) {
+        let legacy = s.plugin.eq_ignore_ascii_case("Legacy");
+        if !s.enabled
+            || !(is_database || is_http || legacy || s.plugin.eq_ignore_ascii_case("KiCad"))
+        {
             return Err("Select an enabled KiCad source.".into());
         }
         let path = files::resolve(&item.root, &s.uri, &self.variables)?;
+        if legacy {
+            let ext = if *kind == Kind::Symbol { "lib" } else { "mod" };
+            if !path.is_file()
+                || !path
+                    .extension()
+                    .is_some_and(|s| s.eq_ignore_ascii_case(ext))
+            {
+                return Err(format!(
+                    "This Legacy library table entry requires a .{ext} file."
+                ));
+            }
+        }
         if is_http
             != path
                 .extension()
@@ -645,6 +660,9 @@ pub async fn add_part_library(
                         "kicad_mod",
                         "kicad_dbl",
                         "kicad_httplib",
+                        "lib",
+                        "dcm",
+                        "mod",
                         "fpl",
                         "ddb",
                         "tld",
@@ -655,9 +673,18 @@ pub async fn add_part_library(
                 .add_filter("Altium symbol libraries", &["schlib", "intlib"])
                 .add_filter("TINA device libraries", &["ddb", "tld"])
                 .add_filter("TINA footprint libraries", &["fpl"])
+                .add_filter("Legacy KiCad libraries", &["lib", "dcm", "mod"])
                 .add_filter(
                     "KiCad files",
-                    &["kicad_sym", "kicad_mod", "kicad_dbl", "kicad_httplib"],
+                    &[
+                        "kicad_sym",
+                        "kicad_mod",
+                        "kicad_dbl",
+                        "kicad_httplib",
+                        "lib",
+                        "dcm",
+                        "mod",
+                    ],
                 )
                 .add_filter("All files (including library tables)", &["*"])
                 .pick_file()
@@ -953,9 +980,10 @@ pub async fn select_part_model(
     };
     tauri::async_runtime::spawn_blocking(move || {
         if let tiara_circuit::device_catalogue::Symbol::Library { fields, .. } = &entry.symbol
-            && fields
-                .iter()
-                .any(|(key, value)| key == "Sim.Device" && value.trim() == "SUBCKT")
+            && fields.iter().any(|(key, value)| {
+                (key == "Sim.Device" && value.trim() == "SUBCKT")
+                    || (key == "Spice_Primitive" && value.trim().eq_ignore_ascii_case("X"))
+            })
         {
             LocalSubcircuit::select(&entry.symbol, &bytes, &name)
                 .map(Selection::Subcircuit)

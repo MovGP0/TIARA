@@ -116,7 +116,7 @@ function Inspector({ id, detail, unit, setUnit, style, setStyle, open, load, ass
     </>}
     {source && <>
       <Values entries={[["Format", source.plugin], ["Description", source.description], ["Options", source.options], ["Visibility", source.hidden ? "Hidden" : "Listed"]]} />
-      <button type="button" className="primary" onClick={load} disabled={!source.enabled || !/^(kicad|database|http)$/i.test(source.plugin)}>{source.enabled ? "Load library" : "Disabled library"}</button>
+      <button type="button" className="primary" onClick={load} disabled={!source.enabled || !/^(kicad|legacy|database|http)$/i.test(source.plugin)}>{source.enabled ? "Load library" : "Disabled library"}</button>
     </>}
     {symbol && units.length > 1 && <label>Unit <select value={unit} onChange={(e) => {
       const next = Number(e.target.value);
@@ -455,14 +455,19 @@ export function PartsLibrary({ draft, parts, initial, library: initialLibrary, o
           <HttpLibrary id={selected.id} profile={selected.detail.asset.data} reveal={reveal} setBusy={setBusy} />
         </> : selected
         ? <Inspector id={selected.id} style={style} setStyle={changeStyle} choices={choices} select={select} detail={selected.detail} unit={unit} setUnit={n => { setUnit(n); setInstance(undefined); setModel(undefined); }} open={id => void open(id)} load={() => void add(false,selected.id)} assign={key => void add(true,undefined,key)} />
-        : <><h3>KiCad, Altium and TINA libraries</h3>
-          <p>Use Import file for Altium .SchLib and .IntLib files. TIARA reads schematic symbols only. Export the original file to keep native models and footprints.</p>
-          <p>Use Import file for TINA symbol libraries (.ddb) and catalogues (.tld). Import the referenced DDB files before the TLD to resolve its symbols. Unresolved catalogue records remain searchable.</p>
-          <p>Convert Altium or TINA symbols to KiCad for editing. KiCad symbols can be exported to Altium SchLib or TINA DDB. Review any conversion warnings before saving.</p>
-          <p>Open a TINA footprint library (.fpl) to inspect pads or compare them with a symbol.</p>
-          <p>For KiCad, open a .kicad_sym or .kicad_mod file, a .kicad_symdir or .pretty folder, or a library table using the All files filter.</p>
-          <p>KiCad symbols stay on this computer after you close TIARA. Select a library above to edit or export it. Import the same source again to refresh it. Export local edits and remove the saved library before importing its original file again.</p>
-          <p>Footprints and connections are available for this session. Open .kicad_dbl and .kicad_httplib profiles offline. You can connect after reviewing their settings.</p></>}</section>
+        : <><h3>KiCad libraries</h3>
+          <p>Import a .kicad_sym file or .kicad_symdir folder. For library tables, choose All files.</p>
+          <p>For legacy symbols, select the .lib file or its matching .dcm documentation file. Keep both in the same folder. TIARA converts the symbols for editing and .kicad_sym export.</p>
+          <p>Use New Macro Wizard for SPICE .lib models.</p>
+          <p>Open a .kicad_mod file, .pretty folder or legacy .mod library to inspect and compare footprints for this session.</p>
+          <p>Open .kicad_dbl and .kicad_httplib profiles offline. Review the settings before connecting.</p>
+          <h4>Altium and TINA</h4>
+          <p>Altium .SchLib and .IntLib files supply schematic symbols only. Export the original file to keep native models and footprints.</p>
+          <p>Import the referenced DDB files before the TLD catalogue to resolve TINA symbols. Unresolved records remain searchable. Open a TINA footprint library (.fpl) to inspect footprints.</p>
+          <details><summary>Editing, refreshing and exporting</summary>
+            <p>KiCad symbols stay on this computer. Reimport the same source to refresh it. Export local edits and remove the saved library before reimporting its original file.</p>
+            <p>Convert Altium or TINA symbols to KiCad for editing. Export KiCad symbols to Altium SchLib or TINA DDB. Review conversion warnings before saving.</p>
+          </details></>}</section>
     </div>
   </Dialog>
   {exporting && <LibraryExport library={exporting} stale={!libraries.some(item => item.name === exporting.name && item.revision === exporting.revision)}

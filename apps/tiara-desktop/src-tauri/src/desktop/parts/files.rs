@@ -3,9 +3,19 @@ use crate::desktop::library_files::{read, relative_path};
 use std::path::{Path, PathBuf};
 use tiara_format_kicad_footprint::Footprints;
 use tiara_format_kicad_library_table::{FootprintTable, SymbolTable};
-#[cfg(test)]
 use tiara_format_kicad_symbol::Symbols;
 use tiara_format_ports::{Import, ImportMapper};
+
+mod legacy;
+type Emit<'a> = dyn FnMut(tiara_parts::Component, &str, u32) -> Result<(), String> + 'a;
+
+pub(super) fn visit_file(path: &Path, emit: &mut Emit<'_>) -> Result<(), String> {
+    if extension(path) == "lib" {
+        legacy::symbols(path, emit)
+    } else {
+        Symbols::visit_definitions(path, emit)
+    }
+}
 
 pub(super) fn resolve(
     root: &Path,
@@ -90,7 +100,7 @@ pub(super) enum Input {
 }
 
 pub(super) enum SymbolInput {
-    Single(String),
+    Single(String, PathBuf),
     Unpacked(String, Vec<PathBuf>),
     Collection(Vec<PathBuf>),
 }
@@ -107,8 +117,20 @@ pub(super) fn input(path: &Path, source: Option<(&str, Kind)>) -> Result<Input, 
         if matches!(ext.as_str(), "ddb" | "tld" | "schlib" | "intlib") && source.is_none() {
             return Ok(Input::Native(ext));
         }
-        if ext == "kicad_sym" && expected != Some(Kind::Footprint) {
-            return Ok(Input::Local(SymbolInput::Single(alias.into())));
+        if matches!(ext.as_str(), "kicad_sym" | "lib" | "dcm") && expected != Some(Kind::Footprint)
+        {
+            let library = if ext == "dcm" {
+                legacy::paired_library(path)?
+            } else {
+                path.to_owned()
+            };
+            // Opening either half of a legacy pair must refresh the same library.
+            let nickname = if source.is_none() && ext == "dcm" {
+                name(&library)?
+            } else {
+                alias.into()
+            };
+            return Ok(Input::Local(SymbolInput::Single(nickname, library)));
         }
         return session_file(path, alias, expected).map(Input::Session);
     }
@@ -126,21 +148,33 @@ pub(super) fn input(path: &Path, source: Option<(&str, Kind)>) -> Result<Input, 
         alias
     };
     let mut budget = 128 * 1024 * 1024;
-    files
-        .iter()
-        .map(|file| package(file, nickname, &mut budget))
-        .collect::<Result<_, _>>()
-        .map(Input::Session)
+    let mut items = Vec::new();
+    for file in files {
+        if extension(&file) == "mod" {
+            items.extend(legacy::packages(&file, &name(&file)?, &mut budget)?);
+        } else {
+            items.push(package(&file, nickname, &mut budget)?);
+        }
+        if items.len() > 50_000 {
+            return Err("Library limit of 50,000 entries exceeded.".into());
+        }
+    }
+    Ok(Input::Session(items))
 }
 
 fn members(path: &Path, expected: Option<Kind>) -> Result<(Option<Kind>, Vec<PathBuf>), String> {
     let mut files = Vec::new();
     let mut kind = expected;
+    let standalone =
+        expected.is_none() && !matches!(extension(path).as_str(), "pretty" | "kicad_symdir");
     for entry in path.read_dir().map_err(|why| why.to_string())? {
         let file = entry.map_err(|why| why.to_string())?;
-        let format = match extension(&file.path()).as_str() {
+        let ext = extension(&file.path());
+        let format = match ext.as_str() {
             "kicad_sym" => Kind::Symbol,
             "kicad_mod" => Kind::Footprint,
+            "lib" if standalone => Kind::Symbol,
+            "mod" if standalone => Kind::Footprint,
             _ => continue,
         };
         if file.file_type().map_err(|why| why.to_string())?.is_dir() {
@@ -148,6 +182,10 @@ fn members(path: &Path, expected: Option<Kind>) -> Result<(Option<Kind>, Vec<Pat
         }
         if expected.is_some_and(|k| k != format) {
             continue;
+        }
+        let member = relative_path(path, &file.file_name().to_string_lossy())?;
+        if matches!(ext.as_str(), "lib" | "mod") && !legacy::has_header(&member, format)? {
+            continue; // SPICE libraries share these extensions.
         }
         if kind.is_some_and(|k| k != format) {
             return Err(
@@ -159,7 +197,7 @@ fn members(path: &Path, expected: Option<Kind>) -> Result<(Option<Kind>, Vec<Pat
         if files.len() >= 10_000 {
             return Err("Select a folder with at most 10,000 library files.".into());
         }
-        files.push(relative_path(path, &file.file_name().to_string_lossy())?);
+        files.push(member);
     }
     files.sort();
     Ok((kind, files))
@@ -171,10 +209,10 @@ pub(super) fn load(path: &Path, source: Option<(&str, Kind)>) -> Result<Vec<Item
     match input(path, source)? {
         Input::Session(items) => Ok(items),
         Input::Native(_) => Err("Use the native library importer.".into()),
-        Input::Local(SymbolInput::Single(alias)) => {
+        Input::Local(SymbolInput::Single(alias, library)) => {
             let mut items = Vec::new();
-            Symbols::visit_file(path, &mut |component| {
-                items.push(Item::new(path, &alias, Asset::Symbol(component))?);
+            visit_file(&library, &mut |component, _, _| {
+                items.push(Item::new(&library, &alias, Asset::Symbol(component))?);
                 Ok(())
             })?;
             Ok(items)
@@ -279,6 +317,10 @@ fn session_file(path: &Path, alias: &str, expected: Option<Kind>) -> Result<Vec<
         let folder = name(path.parent().ok_or("Missing parent folder.")?)?;
         let mut budget = 16 * 1024 * 1024;
         return Ok(vec![package(path, &folder, &mut budget)?]);
+    }
+    if ext == "mod" && expected != Some(Kind::Symbol) {
+        let mut budget = 128 * 1024 * 1024;
+        return legacy::packages(path, alias, &mut budget);
     }
     if expected.is_some() || !ext.is_empty() {
         return Err(

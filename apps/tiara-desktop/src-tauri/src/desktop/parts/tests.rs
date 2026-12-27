@@ -36,6 +36,7 @@ mod fpl;
 mod http_library;
 mod kicad_logic;
 mod kicad_valves;
+mod legacy_kicad;
 mod logic;
 mod mechanical;
 mod models;

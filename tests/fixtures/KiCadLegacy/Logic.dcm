@@ -1,0 +1,15 @@
+EESchema-DOCLIB  Version 2.0
+#
+$CMP DualAlt
+D Alternate low current buffer
+K alternate alias-923
+F https://example.invalid/alt.pdf
+$ENDCMP
+#
+$CMP DualBuffer
+D Two independent logic buffers
+K buffer push-pull
+F https://example.invalid/base.pdf
+$ENDCMP
+#
+#End Doc Library

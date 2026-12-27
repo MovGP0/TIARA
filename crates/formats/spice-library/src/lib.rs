@@ -53,9 +53,19 @@ fn text(bytes: &[u8]) -> io::Result<std::borrow::Cow<'_, str>> {
     }
     // Some vendor catalogues use local code pages in comments. Never
     // allow a replacement character into the mapped interface.
-    Ok(String::from_utf8_lossy(
-        bytes.strip_prefix(b"\xef\xbb\xbf").unwrap_or(bytes),
-    ))
+    let text = String::from_utf8_lossy(bytes.strip_prefix(b"\xef\xbb\xbf").unwrap_or(bytes));
+    // Both .lib and .mod are also used by legacy KiCad. Reject the file
+    // before indexing any SPICE statements that happen to occur in it.
+    let header = text.split_ascii_whitespace().next().unwrap_or_default();
+    if matches!(header, "EESchema-LIBRARY" | "EESchema-LIB")
+        || header.starts_with("PCBNEW-LibModule-")
+    {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidData,
+            "Legacy KiCad library. Open it in the Library manager.",
+        ));
+    }
+    Ok(text)
 }
 
 /// Unmodified local library with a source-ordered index.

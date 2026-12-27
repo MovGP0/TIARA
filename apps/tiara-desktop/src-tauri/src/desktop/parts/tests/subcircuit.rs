@@ -39,8 +39,66 @@ fn divider(f: &Fixture) -> Result<Entry, String> {
 #[test]
 fn bound_subcircuits_preserve_hidden_rails_and_scope_after_reload() -> Result<(), String> {
     let f = Fixture::new()?;
-    let mut entry = divider(&f)?;
-    let choice = LocalSubcircuit::select(&entry.symbol, LIBRARY, "Divider")?;
+    check_dividers(&f, divider(&f)?, LIBRARY)
+}
+
+#[test]
+fn legacy_kicad_subcircuit_uses_pin_sequence_even_with_numeric_terminal_names() -> Result<(), String>
+{
+    let f = Fixture::new()?;
+    f.write(
+        "local.lib",
+        r#"EESchema-LIBRARY Version 2.4
+DEF Divider U 0 40 Y Y 1 F N
+F0 "U" 0 100 50 H V C CNN
+F1 "Divider" 0 -100 50 H V C CNN
+F2 "" 0 0 50 H I C CNN
+F3 "" 0 0 50 H I C CNN
+F4 "X" 0 0 50 H I C CNN "Spice_Primitive"
+F5 "Divider" 0 0 50 H I C CNN "Spice_Model"
+F6 "Y" 0 0 50 H I C CNN "Spice_Netlist_Enabled"
+F7 "2 1 3" 0 0 50 H I C CNN "Spice_Node_Sequence"
+F8 "never-open.lib" 0 0 50 H I C CNN "Spice_Lib_File"
+DRAW
+X Out 1 200 0 100 L 50 50 1 1 O
+X VCC 2 0 200 100 D 50 50 1 1 W N
+X GND 3 0 -200 100 U 50 50 1 1 W N
+ENDDRAW
+ENDDEF
+#End Library
+"#,
+    )?;
+    let item = &files::load(&f.0.join("local.lib"), None)?[0];
+    let Asset::Symbol(symbol) = &item.asset else {
+        return Err("Missing legacy symbol".into());
+    };
+    assert_eq!(
+        symbol.simulation.as_ref().ok_or("simulation")?.device,
+        "SUBCKT"
+    );
+    let library = b"* Numeric terminal names are unrelated to the physical pins.
+.subckt Leg A B
+R1 A N 1k
+R2 N B 1k
+.ends
+.subckt Divider 3 1 2
+Xupper 3 1 Leg
+Rbottom 1 2 1k
+.ends
+";
+    let map =
+        serde_json::to_value(simulation::check(symbol, library)?).map_err(|why| why.to_string())?;
+    assert_eq!(
+        map["terminals"],
+        serde_json::json!([["3", "2"], ["1", "1"], ["2", "3"]])
+    );
+    let entry = placement(item, 1, 1)?;
+    assert!(LocalSubcircuit::select(&entry.symbol, library, "Leg").is_err());
+    check_dividers(&f, entry, library)
+}
+
+fn check_dividers(f: &Fixture, mut entry: Entry, library: &[u8]) -> Result<(), String> {
+    let choice = LocalSubcircuit::select(&entry.symbol, library, "Divider")?;
     let snapshot =
         serde_json::to_string(&Selection::Subcircuit(choice)).map_err(|why| why.to_string())?;
     assert!(!snapshot.contains("Rsecret"));

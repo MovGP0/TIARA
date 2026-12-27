@@ -1,7 +1,7 @@
 //! Bind physical pads on placed library symbols to explicit SPICE terminals.
 use super::{BTreeMap, BTreeSet, Net, Part};
 use crate::device_catalogue::Symbol;
-use tiara_format_kicad_symbol::simulation::assignments;
+use tiara_format_kicad_symbol::simulation::{LegacySubcircuit, assignments};
 
 pub(super) fn excluded(part: &Part) -> bool {
     matches!(
@@ -14,6 +14,7 @@ pub(super) fn excluded(part: &Part) -> bool {
 }
 
 struct Binding<'a> {
+    legacy: Option<LegacySubcircuit<'a>>,
     device: &'a str,
     name: &'a str,
     kind: &'a str,
@@ -48,11 +49,27 @@ impl<'a> Binding<'a> {
     }
 
     fn from_fields(fields: &'a [(String, String)], numbers: &'a [String]) -> Result<Self, String> {
+        let physical: BTreeSet<_> = numbers.iter().map(String::as_str).collect();
+        if let Some(legacy) = LegacySubcircuit::read(
+            fields
+                .iter()
+                .map(|(key, value)| (key.as_str(), value.as_str())),
+            &physical,
+        )? {
+            if physical.len() != numbers.len() {
+                return Err("Duplicate physical pads in legacy symbol.".into());
+            }
+            return Ok(Self {
+                device: "SUBCKT",
+                name: legacy.name,
+                kind: "",
+                params: "",
+                pads: BTreeMap::new(),
+                legacy: Some(legacy),
+            });
+        }
         let mut sim = BTreeMap::new();
         for (key, value) in fields {
-            if key.starts_with("Spice_") && !value.is_empty() {
-                return Err(format!("Unsupported legacy simulation field {key}"));
-            }
             if key.starts_with("Sim.") && sim.insert(key.as_str(), value.trim()).is_some() {
                 return Err(format!("Duplicate simulation field {key}"));
             }
@@ -69,12 +86,12 @@ impl<'a> Binding<'a> {
                 return Err(format!("Unsupported {device} assignment with {key}"));
             }
         }
-        let physical: BTreeSet<_> = numbers.iter().map(String::as_str).collect();
         let pads = assignments(field("Sim.Pins"), &physical)?;
         if pads.is_empty() || pads.len() != numbers.len() {
             return Err("Sim.Pins must explicitly map every physical pad".into());
         }
         Ok(Self {
+            legacy: None,
             device,
             name: field("Sim.Name"),
             kind: field("Sim.Type"),

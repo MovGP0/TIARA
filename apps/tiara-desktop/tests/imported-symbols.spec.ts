@@ -421,7 +421,7 @@ test("switch a pending KiCad to DDB export to SchLib and confirm the current war
   const dialog = page.getByRole("dialog", { name: "Export library" });
   const format = dialog.getByLabel("Export format");
   await expect(format.locator("option")).toHaveText([
-    "KiCad symbol library (.kicad_sym) · Original format", "TINA symbol library (.ddb)", "Altium schematic library (.SchLib)",
+    "KiCad symbol library (.kicad_sym) · Saved format", "TINA symbol library (.ddb)", "Altium schematic library (.SchLib)",
   ]);
   if (process.env.TIARA_TEXT_SCREENSHOTS)
   {

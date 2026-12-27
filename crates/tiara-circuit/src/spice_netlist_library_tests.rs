@@ -253,6 +253,7 @@ fn terminal_order_and_model_scope() -> Result<(), String> {
     ] {
         let physical = BTreeSet::from(["1", "2", "3", "4"]);
         let binding = Binding {
+            legacy: None,
             name: "",
             device,
             kind,

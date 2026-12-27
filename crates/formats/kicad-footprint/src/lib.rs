@@ -7,6 +7,7 @@ use tiara_parts::{Field, Footprint, Model3d, Pad};
 
 pub struct Footprints;
 pub mod codec;
+pub mod legacy;
 use codec::{FootprintRecord, ModelRecord, PadRecord};
 pub struct FootprintMapper;
 

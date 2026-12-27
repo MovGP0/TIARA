@@ -2,6 +2,86 @@
 use std::collections::{BTreeMap, BTreeSet};
 use tiara_formats::numeric_format::parse_scaled_decimal;
 
+/// Legacy X instances list physical pins in call order. They do not refer
+/// to terminal names, even if a subcircuit declares numeric terminals.
+pub struct LegacySubcircuit<'a> {
+    pub name: &'a str,
+    sequence: Vec<&'a str>,
+}
+
+impl<'a> LegacySubcircuit<'a> {
+    /// Validate a legacy assignment without opening the referenced file.
+    /// # Errors
+    /// Refuse mixed, disabled, ambiguous or incomplete bindings.
+    pub fn read(
+        fields: impl Iterator<Item = (&'a str, &'a str)>,
+        physical: &BTreeSet<&str>,
+    ) -> Result<Option<Self>, String> {
+        let mut legacy = BTreeMap::new();
+        let mut modern = false;
+        for (key, value) in fields {
+            modern |= key.starts_with("Sim.") && !value.is_empty();
+            if key.starts_with("Spice_") && !value.is_empty() {
+                if !matches!(
+                    key,
+                    "Spice_Primitive"
+                        | "Spice_Model"
+                        | "Spice_Node_Sequence"
+                        | "Spice_Netlist_Enabled"
+                        | "Spice_Lib_File"
+                ) {
+                    return Err(format!("Unsupported legacy simulation field {key}"));
+                }
+                if legacy.insert(key, value.trim()).is_some() {
+                    return Err(format!("Duplicate simulation field {key}"));
+                }
+            }
+        }
+        if legacy.is_empty() {
+            return Ok(None);
+        }
+        if modern {
+            return Err("Cannot mix Sim.* and Spice_* assignments.".into());
+        }
+        let field = |key| legacy.get(key).copied().unwrap_or_default();
+        if !field("Spice_Primitive").eq_ignore_ascii_case("X") {
+            return Err("Only explicit X subcircuits support legacy Spice_* assignments.".into());
+        }
+        if let Some(enabled) = legacy.get("Spice_Netlist_Enabled")
+            && !matches!(
+                enabled.to_ascii_lowercase().as_str(),
+                "y" | "yes" | "true" | "1"
+            )
+        {
+            return Err("Legacy SPICE assignment is not enabled.".into());
+        }
+        let name = field("Spice_Model");
+        if name.is_empty() || name.contains(char::is_whitespace) {
+            return Err("Spice_Model must specify one subcircuit name.".into());
+        }
+        let sequence: Vec<_> = field("Spice_Node_Sequence")
+            .split(['{', '}', ':', ',', ';', ' ', '\t'])
+            .filter(|pin| !pin.is_empty())
+            .collect();
+        if sequence.is_empty()
+            || sequence.len() != physical.len()
+            || &sequence.iter().copied().collect::<BTreeSet<_>>() != physical
+        {
+            return Err("Spice_Node_Sequence must list every physical pad exactly once.".into());
+        }
+        Ok(Some(Self { name, sequence }))
+    }
+
+    /// # Errors
+    /// Reject mismatched interfaces, including explicit optional overrides.
+    pub fn pads(&self, terminals: &[String]) -> Result<Vec<&'a str>, String> {
+        if self.sequence.len() != terminals.len() {
+            return Err("Spice_Node_Sequence must match the required subcircuit terminals.".into());
+        }
+        Ok(self.sequence.clone())
+    }
+}
+
 /// Index physical pad numbers by case-insensitive model terminal.
 /// # Errors
 /// Reject malformed assignments, absent pads and ambiguous connections.
@@ -190,6 +270,35 @@ pub fn number(input: &str, unit: &str) -> Option<f64> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn legacy_sequence_is_positional_and_never_guessed() -> Result<(), String> {
+        let physical = BTreeSet::from(["1", "2", "3"]);
+        let fields = [
+            ("Spice_Primitive", "X"),
+            ("Spice_Model", "Divider"),
+            ("Spice_Node_Sequence", "{2:1, 3}"),
+        ];
+        let binding = LegacySubcircuit::read(fields.into_iter(), &physical)?.ok_or("missing")?;
+        assert_eq!(
+            binding.pads(&["3".into(), "1".into(), "2".into()])?,
+            ["2", "1", "3"]
+        );
+        assert!(binding.pads(&["1".into(), "2".into()]).is_err());
+        for extra in [
+            ("Spice_Primitive", "X"),
+            ("Sim.Device", "SUBCKT"),
+            ("Spice_Netlist_Enabled", "N"),
+            ("Spice_Unknown", "1"),
+        ] {
+            assert!(LegacySubcircuit::read(fields.into_iter().chain([extra]), &physical).is_err());
+        }
+        for bad in ["", "2 1", "1 1 3", "2 1 4", "1 2 3 3"] {
+            let mut input = fields;
+            input[2].1 = bad;
+            assert!(LegacySubcircuit::read(input.into_iter(), &physical).is_err());
+        }
+        Ok(())
+    }
     #[test]
     fn subcircuit_names_win_over_positions_and_collisions_are_refused() -> Result<(), String> {
         let physical = BTreeSet::from(["1", "2", "3"]);

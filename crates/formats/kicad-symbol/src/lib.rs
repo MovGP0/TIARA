@@ -10,9 +10,11 @@ use tiara_parts::{Component, Field, PinFunction, Simulation, Terminal};
 
 mod bonds;
 pub mod codec;
+pub mod dcm;
 mod drawing;
 mod edit;
 mod fields;
+pub mod legacy;
 pub mod simulation;
 mod stream;
 use codec::{Definition, SymbolLibrary};
@@ -326,7 +328,13 @@ pub fn simulation(c: &Component) -> Option<Simulation> {
         }
     };
     let sim = Simulation {
-        device: field("Sim.Device", "Spice_Primitive"),
+        device: if c.field("Sim.Device").is_empty()
+            && c.field("Spice_Primitive").trim().eq_ignore_ascii_case("X")
+        {
+            "SUBCKT".into()
+        } else {
+            field("Sim.Device", "Spice_Primitive")
+        },
         kind: c.field("Sim.Type").into(),
         library: field("Sim.Library", "Spice_Lib_File"),
         model: field("Sim.Name", "Spice_Model"),

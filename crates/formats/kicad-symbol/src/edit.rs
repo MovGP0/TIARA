@@ -119,7 +119,7 @@ fn updates(fields: &[Field]) -> Result<BTreeMap<&str, &str>, String> {
     Ok(values)
 }
 
-fn quote(out: &mut String, text: &str) {
+pub fn quote(out: &mut String, text: &str) {
     out.push('"');
     for c in text.chars() {
         match c {

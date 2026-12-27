@@ -69,7 +69,7 @@ function Picker({ choose }: { choose: (id: number) => void })
         <span>{offset + 1}–{offset + page.rows.length} of {page.total}</span>
         <button type="button" disabled={offset + 100 >= page.total} onClick={() => setOffset(offset + 100)}>Next footprints</button>
       </div>}
-    </> : <p>{query ? "No matching footprints." : "Open an .fpl file, a .pretty folder or a .kicad_mod file, then select this symbol again."}</p>)}
+    </> : <p>{query ? "No matching footprints." : "Open a .pretty folder or a .kicad_mod, .mod or .fpl file, then select this symbol again."}</p>)}
   </div>;
 }
 

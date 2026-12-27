@@ -91,7 +91,7 @@ fn oscillator_controls_and_outputs_follow_package_options() -> Result<(), String
 }
 
 #[test]
-fn dual_diodes_join_only_the_common_lead_in_one_package() -> Result<(), String> {
+fn diode_arrays_join_only_the_common_lead_in_one_package() -> Result<(), String> {
     let f = Fixture::new()?;
     let path = f.0.join("pair.tsm");
     let items = library("Diodes")?;
@@ -102,6 +102,7 @@ fn dual_diodes_join_only_the_common_lead_in_one_package() -> Result<(), String> 
     let (_, body) = probe_groups(zener, 1, 1, &[], &path, &[&["1", "3"]])?;
     check(&body, "2", "C", "passive")?;
     for (name, common) in [
+        ("PESD Array 5diodes 6pins Common anode2", "2"),
         ("Diode ESD x2 A1C3_A2C3", "3"),
         ("Diode ESD x2 C1A3_C2A3", "3"),
         ("Diode Schottky x2 A1C2C4_A3C2C4", "2,4"),
@@ -121,10 +122,11 @@ fn dual_diodes_join_only_the_common_lead_in_one_package() -> Result<(), String> 
     ] {
         let item = items.iter().find(|i| i.name == name).ok_or(name)?;
         let mut editor = Editor::default();
+        let units = if name.starts_with("PESD ") { 5_u16 } else { 2 };
         let mut probes = Vec::new();
         for copy in 0..2 {
             let mut instance = None;
-            for unit in 1..=2 {
+            for unit in 1..=units {
                 let mut entry = placement(item, unit, 1)?;
                 if let Some(id) = instance {
                     select_package(&mut entry, id)?;
@@ -146,7 +148,11 @@ fn dual_diodes_join_only_the_common_lead_in_one_package() -> Result<(), String> 
             }
         }
         let doc = saved(&mut editor, &path)?;
-        assert_eq!(netlist::nets(&doc).len(), 6, "{name}");
+        assert_eq!(
+            netlist::nets(&doc).len(),
+            2 * (usize::from(units) + 1),
+            "{name}"
+        );
         for (id, n, point) in &probes {
             let net = netlist::net_at(&doc, *point).ok_or("lost diode wire")?;
             for (other, pad, site) in &probes {

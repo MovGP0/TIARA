@@ -4,6 +4,7 @@ mod bonds;
 mod bridges;
 mod cern;
 mod cern_bonding;
+mod cern_contacts;
 mod cern_fasteners;
 mod cern_graphics;
 mod cern_isolation;

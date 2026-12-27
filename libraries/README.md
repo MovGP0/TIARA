@@ -97,6 +97,26 @@ On 2026-12-23 TIARA packed the KiCad libraries with the upstream `tools/kicad_li
 
 The [IEC 60617 database](https://webstore.iec.ch/en/publication/2723) is the reference for the symbol review under Beads epic `TIARA-thzb`. The review is in progress. Inclusion in this collection does not imply conformance.
 
+### CERN illuminated switches, protection arrays and oscillator controls
+
+**Check existing boards before replacing symbols.** This group keeps the original library keys, pad numbers and wire endpoints. Correcting a label leaves the existing wire attached to the same pad. TIARA's internal connections can join nets that older drawings treated as separate.
+
+| Device | What to check |
+| --- | --- |
+| [Infineon ESD5V3L1U-02LRH](https://media.digikey.com/pdf/Data%20Sheets/Infineon%20PDFs/ESD5V3L1U-02LRH.pdf#page=4) | **The protected signal belongs on pin 1 and ground on pin 2.** The previous names were reversed. Check the physical orientation and both nets. |
+| [CTS 228ADS2](https://www.ctscorp.com/Files/DataSheets/Switches/Tactile-Switches/CTS-Switches-Tactile-228A-Series-Datasheet.pdf#page=6) | Unit A is one normally open switch. Pads 1 and 2 form one side, pads 3 and 4 the other. Unit B contains the antiparallel LEDs. The [ordering table](https://www.ctscorp.com/Files/DataSheets/Switches/Tactile-Switches/CTS-Switches-Tactile-228A-Series-Datasheet.pdf#page=1) distinguishes AW (amber and white) from RG (red and green). CERN lists the RG part number for both. |
+| [MEC 3A](https://www.apem.com/storage/datasheets/files/MEC_switches_serie_MULTIMEC3A/media/MEC-switches-serie-MULTIMEC3A.pdf#page=2) and [3F](https://www.apem.com/storage/datasheets/files/MEC_switches_serie_MULTIMEC3F/media/MEC-switches-serie-MULTIMEC3F.pdf#page=3) | Each of the five Navimec buttons has its own pair 1–2 and pair 3–4. The letters identify independent buttons. No row or column is shared. |
+| [NKK A11JV1](https://www.nkkswitches.com/products/toggle-switches/a-series/a11jv1) | This is an OFF–ON switch. The historic key contains SPDT. The two electrical terminals remain 3 and 1. No connection is inferred for footprint pad 4. |
+| [NUP4201DR2](https://www.onsemi.com/download/data-sheet/pdf/nup4201dr2-d.pdf#page=1) | REF1 connects pads 2 and 3. REF2 connects 5 and 8. Signal pads 1, 4, 6 and 7 remain independent. |
+| [PESD3V3L5UY](https://assets.nexperia.com/documents/data-sheet/PESDXL5UF_V_Y.pdf#page=1) and [PESD1LVDS](https://assets.nexperia.com/documents/data-sheet/PESD1LVDS.pdf#page=2) | Select the same package for all five single-diode units to share anode 2. The LVDS array joins grounds 3 and 8 and leaves 6, 7, 9 and 10 unconnected. |
+| [ASVTX-11](https://abracon.com/Oscillators/ASTX11_ASVTX11.pdf#page=2) and [SG-3030](https://download.epsondevice.com/td/pdf/brief/SG-3030CM_en.pdf#page=1) | The ASVTX lookup key still says 1VCC. **Pin 1 is voltage control.** The supply enters on 6. Epson VIO on pin 1 supplies the output stage. |
+| [AOCJY](https://abracon.com/Support/AppsManuals/Oscillators/AOCJY%20Vref%20App%20Note.pdf#page=1) | Pin 2 supplies a regulated reference. Drive VC on pin 1. |
+| [AK2A](https://abracon.com/datasheets/AK2A.pdf), [AK7](https://abracon.com/datasheets/AK7.pdf) and [ASG-D](https://abracon.com/Precisiontiming/ASG-D.pdf#page=1) | Disable places both outputs in high impedance. The AK option 1 and ASG-D XO use OE on pad 1 with pad 2 unused. The [ASG-D VCXO](https://abracon.com/Precisiontiming/ASG-D.pdf#page=4) uses VC on pad 1 and OE on pad 2. |
+
+The ALPS EC11B encoder keeps A, B, C and push contacts D and E together in unit A. Its two empty drawing units were removed. The Schneider head and fixing collars have no electrical terminals. Place the [ZB6E2A contact block](https://www.se.com/uk/en/product/ZB6E2A/single-contact-block-for-head-%C3%B816-1nc-pins-for-pcb/) separately. The E88CC remains an illustration. Its CERN footprint lacks numbered pads, so the drawing is excluded from simulation, board transfer and the BOM.
+
+[Contact and clock tests](../apps/tiara-desktop/src-tauri/src/desktop/parts/tests/cern_contacts.rs) exercise 16 alternative switch drawings and 19 alternative oscillator drawings. The [package tests](../apps/tiara-desktop/src-tauri/src/desktop/parts/tests/packages/switches_and_semiconductors.rs) place two five-diode packages, reload the design and check that each common anode stays local to its package.
+
 ### CERN selectors, rectifiers and differential clocks
 
 **Check existing boards and wires before updating these symbols.**

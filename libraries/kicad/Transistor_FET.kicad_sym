@@ -552,7 +552,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "0.2A Id, 200V Vds, N-Channel MOSFET, 2.6V Logic Level, TO-92"
+		(property "Description" "60 V, 200 mA N-channel MOSFET, TO-92"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -563,7 +563,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel MOSFET Logic-Level"
+		(property "ki_keywords" "N-Channel MOSFET"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

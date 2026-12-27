@@ -782,6 +782,83 @@ fn instrumentation_and_rf_packages_keep_wiring_in_both_styles() -> Result<(), St
     Ok(())
 }
 
+// Renesas FN817 p4 and FN957 p6 give opposite strobe states. FN6156
+// pp2–3 and 11 distinguish both dual packages and their high-Z outputs.
+#[test]
+fn renesas_amplifiers_keep_strobe_and_enable_connections() -> Result<(), String> {
+    let fixture = Fixture::new()?;
+    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../libraries/kicad/Amplifier_Operational.kicad_sym");
+    let items = files::load(&path, None)?;
+    for (name, description, groups) in [
+        ("CA3130", "strobes high", "1 2 3 4 5 6 7 8"),
+        ("CA3140", "strobes low", "1 2 3 4 5 6 7 8"),
+        ("ISL28291FRUZ", "UTQFN-10", "1 2 4 10|7 6 5 8|3 9"),
+        ("ISL28291FUZ", "MSOP-10", "2 3 5 1|8 7 6 9|4 10"),
+    ] {
+        let item = items.iter().find(|it| it.name == name).ok_or(name)?;
+        let Asset::Symbol(symbol) = &item.asset else {
+            return Err(name.into());
+        };
+        assert_eq!(symbol.body_styles, ["Standard", "IEC 60617"], "{name}");
+        assert!(
+            symbol
+                .fields
+                .iter()
+                .any(|f| f.name == "Description" && f.value.contains(description)),
+            "{name}"
+        );
+        for (unit, group) in (1..).zip(groups.split('|')) {
+            let pads: Vec<_> = group.split_whitespace().collect();
+            let mut original = None;
+            for style in [1, 2] {
+                let mut editor = crate::Editor::default();
+                let entry = placement(item, unit, style)?;
+                let state = editor.place_model(&entry, Point::new(100, 100))?;
+                let part = &state.parts[0];
+                let body = library_symbol::embedded(part).ok_or(name)?;
+                let pins = part.pin_places();
+                assert_eq!(pins.len(), pads.len());
+                let places: std::collections::BTreeMap<_, _> =
+                    pins.iter().map(|(n, p)| ((*n).to_owned(), *p)).collect();
+                assert_eq!(original.get_or_insert_with(|| places.clone()), &places);
+                let expected: &[(&str, &str)] = if name.starts_with("CA") {
+                    &[
+                        ("NULL", "passive"),
+                        ("-", "input"),
+                        ("+", "input"),
+                        ("V-", "power_in"),
+                        ("NULL", "passive"),
+                        ("", "output"),
+                        ("V+", "power_in"),
+                        ("STRB", "passive"),
+                    ]
+                } else if unit == 3 {
+                    &[("V-", "power_in"), ("V+", "power_in")]
+                } else {
+                    &[
+                        ("-", "input"),
+                        ("+", "input"),
+                        ("~{EN}", "input"),
+                        ("", "tri_state"),
+                    ]
+                };
+                assert_eq!(pads.len(), expected.len());
+                for (n, &role) in pads.iter().zip(expected) {
+                    let pin = body.terminal(n).ok_or(name)?;
+                    assert_eq!(
+                        (pin.name.as_str(), pin.electrical.as_str()),
+                        role,
+                        "{name} pad {n}"
+                    );
+                }
+                check_amplifier_wires(&fixture, &mut editor, part, &[], 0)?;
+            }
+        }
+    }
+    Ok(())
+}
+
 fn instrument_role(model: &str, label: &str) -> &'static str {
     match label {
         "NC" | "DNC" if model.starts_with("ISL") => "no_connect",

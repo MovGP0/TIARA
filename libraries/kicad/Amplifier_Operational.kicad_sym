@@ -14295,6 +14295,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "CA3130"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0.127)
 		)
@@ -14304,7 +14305,7 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at 6.35 5.08 0)
+			(at 11 5 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -14315,7 +14316,7 @@
 			)
 		)
 		(property "Value" "CA3130"
-			(at 6.35 2.54 0)
+			(at 11 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -14336,7 +14337,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.intersil.com/content/dam/intersil/documents/ca31/ca3130-a.pdf"
+		(property "Datasheet" "https://www.renesas.com/en/document/dst/ca3130-ca3130a-datasheet"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14347,7 +14348,7 @@
 				)
 			)
 		)
-		(property "Description" "15MHz, BiMOS Operational Amplifier with MOSFET Input/CMOS Output, DIP-8/SOIC-8"
+		(property "Description" "15 MHz BiMOS amplifier, CMOS output, compensation and strobe on pin 8, strobes high with light loading, PDIP-8 or SOIC-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14540,12 +14541,244 @@
 				)
 			)
 		)
+		(symbol "CA3130_1_2"
+			(rectangle
+				(start -5.08 5.08)
+				(end 5.08 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.64 -0.545)
+					(xy 1.855 -1.22)
+					(xy 0.64 -1.895)
+					(xy 0.64 -0.545)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.3525 -1.22)
+					(xy 4.3433 -1.1326)
+					(xy 4.3157 -1.0513)
+					(xy 4.2703 -0.9814)
+					(xy 4.2078 -0.9277)
+					(xy 4.1293 -0.894)
+					(xy 4.0362 -0.8825)
+					(xy 3.93 -0.894)
+					(xy 3.8125 -0.9277)
+					(xy 3.6858 -0.9814)
+					(xy 3.552 -1.0513)
+					(xy 3.4135 -1.1326)
+					(xy 3.2725 -1.22)
+					(xy 3.1315 -1.3074)
+					(xy 2.993 -1.3887)
+					(xy 2.8592 -1.4586)
+					(xy 2.7325 -1.5123)
+					(xy 2.615 -1.546)
+					(xy 2.5088 -1.5575)
+					(xy 2.4157 -1.546)
+					(xy 2.3372 -1.5123)
+					(xy 2.2747 -1.4586)
+					(xy 2.2293 -1.3888)
+					(xy 2.2017 -1.3074)
+					(xy 2.1925 -1.22)
+					(xy 2.2017 -1.1326)
+					(xy 2.2293 -1.0513)
+					(xy 2.2747 -0.9814)
+					(xy 2.3372 -0.9277)
+					(xy 2.4157 -0.894)
+					(xy 2.5088 -0.8825)
+					(xy 2.615 -0.894)
+					(xy 2.7325 -0.9277)
+					(xy 2.8592 -0.9814)
+					(xy 2.993 -1.0513)
+					(xy 3.1315 -1.1326)
+					(xy 3.2725 -1.22)
+					(xy 3.4135 -1.3074)
+					(xy 3.552 -1.3887)
+					(xy 3.6858 -1.4586)
+					(xy 3.8125 -1.5123)
+					(xy 3.93 -1.546)
+					(xy 4.0362 -1.5575)
+					(xy 4.1293 -1.546)
+					(xy 4.2078 -1.5123)
+					(xy 4.2703 -1.4586)
+					(xy 4.3157 -1.3888)
+					(xy 4.3433 -1.3074)
+					(xy 4.3525 -1.22)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 7.62 270)
+				(length 2.54)
+				(name "NULL"
+					(effects
+						(font
+							(size 0.889 0.889)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 -2.54 0)
+				(length 2.54)
+				(name "-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 2.54 0)
+				(length 2.54)
+				(name "+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -2.54 -7.62 90)
+				(length 2.54)
+				(name "V-"
+					(effects
+						(font
+							(size 0.889 0.889)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 7.62 270)
+				(length 2.54)
+				(name "NULL"
+					(effects
+						(font
+							(size 0.889 0.889)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 7.62 0 180)
+				(length 2.54)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -2.54 7.62 270)
+				(length 2.54)
+				(name "V+"
+					(effects
+						(font
+							(size 0.889 0.889)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -7.62 90)
+				(length 2.54)
+				(name "STRB"
+					(effects
+						(font
+							(size 0.889 0.889)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "CA3140"
 		(extends "CA3130")
 		(property "Reference" "U"
-			(at 6.35 5.08 0)
+			(at 11 5 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -14556,7 +14789,7 @@
 			)
 		)
 		(property "Value" "CA3140"
-			(at 6.35 2.54 0)
+			(at 11 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -14577,7 +14810,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.intersil.com/content/dam/intersil/documents/ca31/ca3140-a.pdf"
+		(property "Datasheet" "https://www.renesas.com/en/document/dst/ca3140-ca3140a-datasheet"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14588,7 +14821,7 @@
 				)
 			)
 		)
-		(property "Description" "4.5MHz, BiMOS Operational Amplifier with MOSFET Input/Bipolar Output, DIP-8/SOIC-8"
+		(property "Description" "4.5 MHz BiMOS amplifier, bipolar output, compensation and strobe on pin 8, strobes low, PDIP-8 or SOIC-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15045,13 +15278,14 @@
 		(embedded_fonts no)
 	)
 	(symbol "ISL28291FRUZ"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at 2.54 6.35 0)
+			(at 11 5 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -15062,7 +15296,7 @@
 			)
 		)
 		(property "Value" "ISL28291FRUZ"
-			(at 2.54 3.81 0)
+			(at 11 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -15094,7 +15328,7 @@
 				)
 			)
 		)
-		(property "Description" "Dual Single Supply Ultra-Low Noise, Low Distortion Rail-to-Rail Output, Op Amp, UQFN-10"
+		(property "Description" "Dual low-noise rail-to-rail output amplifier, independent active-low enables on 4 and 5, UTQFN-10"
 			(at 2.54 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15117,7 +15351,7 @@
 				(justify left)
 			)
 		)
-		(property "ki_keywords" "operational amplifier rrio enable UTQFN-10"
+		(property "ki_keywords" "operational amplifier rro ground-sensing enable UTQFN-10"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15206,7 +15440,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 7.62 0 180)
 				(length 2.54)
 				(name ""
@@ -15292,7 +15526,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 7.62 0 180)
 				(length 2.54)
 				(name ""
@@ -15312,6 +15546,17 @@
 			)
 		)
 		(symbol "ISL28291FRUZ_3_1"
+			(rectangle
+				(start -2.54 3.81)
+				(end 2.54 -3.81)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
 			(pin power_in line
 				(at 0 -7.62 90)
 				(length 3.81)
@@ -15349,16 +15594,386 @@
 				)
 			)
 		)
+		(symbol "ISL28291FRUZ_1_2"
+			(rectangle
+				(start -5.08 5.08)
+				(end 5.08 -3.81)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.35 1.94)
+					(xy 0.09 1.14)
+					(xy -1.35 0.34)
+					(xy -1.35 1.94)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.05 1.14)
+					(xy 3.039 1.2435)
+					(xy 3.0064 1.34)
+					(xy 2.9526 1.4228)
+					(xy 2.8785 1.4864)
+					(xy 2.7855 1.5264)
+					(xy 2.6751 1.54)
+					(xy 2.5492 1.5264)
+					(xy 2.41 1.4864)
+					(xy 2.2598 1.4228)
+					(xy 2.1013 1.34)
+					(xy 1.9371 1.2435)
+					(xy 1.77 1.14)
+					(xy 1.6029 1.0365)
+					(xy 1.4387 0.94)
+					(xy 1.2802 0.8572)
+					(xy 1.13 0.7936)
+					(xy 0.9908 0.7536)
+					(xy 0.8649 0.74)
+					(xy 0.7545 0.7536)
+					(xy 0.6615 0.7936)
+					(xy 0.5874 0.8572)
+					(xy 0.5336 0.94)
+					(xy 0.501 1.0365)
+					(xy 0.49 1.14)
+					(xy 0.501 1.2435)
+					(xy 0.5336 1.34)
+					(xy 0.5874 1.4228)
+					(xy 0.6615 1.4864)
+					(xy 0.7545 1.5264)
+					(xy 0.8649 1.54)
+					(xy 0.9908 1.5264)
+					(xy 1.13 1.4864)
+					(xy 1.2802 1.4228)
+					(xy 1.4387 1.34)
+					(xy 1.6029 1.2435)
+					(xy 1.77 1.14)
+					(xy 1.9371 1.0365)
+					(xy 2.1013 0.94)
+					(xy 2.2598 0.8572)
+					(xy 2.41 0.7936)
+					(xy 2.5492 0.7536)
+					(xy 2.6751 0.74)
+					(xy 2.7855 0.7536)
+					(xy 2.8785 0.7936)
+					(xy 2.9526 0.8572)
+					(xy 3.0064 0.94)
+					(xy 3.039 1.0365)
+					(xy 3.05 1.14)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin input line
+				(at -7.62 -2.54 0)
+				(length 2.54)
+				(name "-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 2.54 0)
+				(length 2.54)
+				(name "+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 0 -5.08 90)
+				(length 1.27)
+				(name "~{EN}"
+					(effects
+						(font
+							(size 0.889 0.889)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 7.62 0 180)
+				(length 2.54)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "ISL28291FRUZ_2_2"
+			(rectangle
+				(start -5.08 5.08)
+				(end 5.08 -3.81)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.35 1.94)
+					(xy 0.09 1.14)
+					(xy -1.35 0.34)
+					(xy -1.35 1.94)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.05 1.14)
+					(xy 3.039 1.2435)
+					(xy 3.0064 1.34)
+					(xy 2.9526 1.4228)
+					(xy 2.8785 1.4864)
+					(xy 2.7855 1.5264)
+					(xy 2.6751 1.54)
+					(xy 2.5492 1.5264)
+					(xy 2.41 1.4864)
+					(xy 2.2598 1.4228)
+					(xy 2.1013 1.34)
+					(xy 1.9371 1.2435)
+					(xy 1.77 1.14)
+					(xy 1.6029 1.0365)
+					(xy 1.4387 0.94)
+					(xy 1.2802 0.8572)
+					(xy 1.13 0.7936)
+					(xy 0.9908 0.7536)
+					(xy 0.8649 0.74)
+					(xy 0.7545 0.7536)
+					(xy 0.6615 0.7936)
+					(xy 0.5874 0.8572)
+					(xy 0.5336 0.94)
+					(xy 0.501 1.0365)
+					(xy 0.49 1.14)
+					(xy 0.501 1.2435)
+					(xy 0.5336 1.34)
+					(xy 0.5874 1.4228)
+					(xy 0.6615 1.4864)
+					(xy 0.7545 1.5264)
+					(xy 0.8649 1.54)
+					(xy 0.9908 1.5264)
+					(xy 1.13 1.4864)
+					(xy 1.2802 1.4228)
+					(xy 1.4387 1.34)
+					(xy 1.6029 1.2435)
+					(xy 1.77 1.14)
+					(xy 1.9371 1.0365)
+					(xy 2.1013 0.94)
+					(xy 2.2598 0.8572)
+					(xy 2.41 0.7936)
+					(xy 2.5492 0.7536)
+					(xy 2.6751 0.74)
+					(xy 2.7855 0.7536)
+					(xy 2.8785 0.7936)
+					(xy 2.9526 0.8572)
+					(xy 3.0064 0.94)
+					(xy 3.039 1.0365)
+					(xy 3.05 1.14)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin input line
+				(at 0 -5.08 90)
+				(length 1.27)
+				(name "~{EN}"
+					(effects
+						(font
+							(size 0.889 0.889)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 2.54 0)
+				(length 2.54)
+				(name "+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 -2.54 0)
+				(length 2.54)
+				(name "-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 7.62 0 180)
+				(length 2.54)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "ISL28291FRUZ_3_2"
+			(rectangle
+				(start -2.54 3.81)
+				(end 2.54 -3.81)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(pin power_in line
+				(at 0 -7.62 90)
+				(length 3.81)
+				(name "V-"
+					(effects
+						(font
+							(size 0.889 0.889)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 7.62 270)
+				(length 3.81)
+				(name "V+"
+					(effects
+						(font
+							(size 0.889 0.889)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "ISL28291FUZ"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at 2.54 6.35 0)
+			(at 11 5 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -15369,7 +15984,7 @@
 			)
 		)
 		(property "Value" "ISL28291FUZ"
-			(at 2.54 3.81 0)
+			(at 11 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -15401,7 +16016,7 @@
 				)
 			)
 		)
-		(property "Description" "Dual Single Supply Ultra-Low Noise, Low Distortion Rail-to-Rail Output, Op Amp, MSOP-10"
+		(property "Description" "Dual low-noise rail-to-rail output amplifier, independent active-low enables on 5 and 6, MSOP-10"
 			(at 2.54 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15424,7 +16039,7 @@
 				(justify left)
 			)
 		)
-		(property "ki_keywords" "operational amplifier rrio enable"
+		(property "ki_keywords" "operational amplifier rro ground-sensing enable"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15459,7 +16074,7 @@
 					(type background)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 7.62 0 180)
 				(length 2.54)
 				(name ""
@@ -15599,7 +16214,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 7.62 0 180)
 				(length 2.54)
 				(name ""
@@ -15619,6 +16234,17 @@
 			)
 		)
 		(symbol "ISL28291FUZ_3_1"
+			(rectangle
+				(start -2.54 3.81)
+				(end 2.54 -3.81)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
 			(pin power_in line
 				(at 0 -7.62 90)
 				(length 3.81)
@@ -15644,6 +16270,375 @@
 					(effects
 						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "ISL28291FUZ_1_2"
+			(rectangle
+				(start -5.08 5.08)
+				(end 5.08 -3.81)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.35 1.94)
+					(xy 0.09 1.14)
+					(xy -1.35 0.34)
+					(xy -1.35 1.94)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.05 1.14)
+					(xy 3.039 1.2435)
+					(xy 3.0064 1.34)
+					(xy 2.9526 1.4228)
+					(xy 2.8785 1.4864)
+					(xy 2.7855 1.5264)
+					(xy 2.6751 1.54)
+					(xy 2.5492 1.5264)
+					(xy 2.41 1.4864)
+					(xy 2.2598 1.4228)
+					(xy 2.1013 1.34)
+					(xy 1.9371 1.2435)
+					(xy 1.77 1.14)
+					(xy 1.6029 1.0365)
+					(xy 1.4387 0.94)
+					(xy 1.2802 0.8572)
+					(xy 1.13 0.7936)
+					(xy 0.9908 0.7536)
+					(xy 0.8649 0.74)
+					(xy 0.7545 0.7536)
+					(xy 0.6615 0.7936)
+					(xy 0.5874 0.8572)
+					(xy 0.5336 0.94)
+					(xy 0.501 1.0365)
+					(xy 0.49 1.14)
+					(xy 0.501 1.2435)
+					(xy 0.5336 1.34)
+					(xy 0.5874 1.4228)
+					(xy 0.6615 1.4864)
+					(xy 0.7545 1.5264)
+					(xy 0.8649 1.54)
+					(xy 0.9908 1.5264)
+					(xy 1.13 1.4864)
+					(xy 1.2802 1.4228)
+					(xy 1.4387 1.34)
+					(xy 1.6029 1.2435)
+					(xy 1.77 1.14)
+					(xy 1.9371 1.0365)
+					(xy 2.1013 0.94)
+					(xy 2.2598 0.8572)
+					(xy 2.41 0.7936)
+					(xy 2.5492 0.7536)
+					(xy 2.6751 0.74)
+					(xy 2.7855 0.7536)
+					(xy 2.8785 0.7936)
+					(xy 2.9526 0.8572)
+					(xy 3.0064 0.94)
+					(xy 3.039 1.0365)
+					(xy 3.05 1.14)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin tri_state line
+				(at 7.62 0 180)
+				(length 2.54)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 -2.54 0)
+				(length 2.54)
+				(name "-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 2.54 0)
+				(length 2.54)
+				(name "+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 0 -5.08 90)
+				(length 1.27)
+				(name "~{EN}"
+					(effects
+						(font
+							(size 0.889 0.889)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "ISL28291FUZ_2_2"
+			(rectangle
+				(start -5.08 5.08)
+				(end 5.08 -3.81)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.35 1.94)
+					(xy 0.09 1.14)
+					(xy -1.35 0.34)
+					(xy -1.35 1.94)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.05 1.14)
+					(xy 3.039 1.2435)
+					(xy 3.0064 1.34)
+					(xy 2.9526 1.4228)
+					(xy 2.8785 1.4864)
+					(xy 2.7855 1.5264)
+					(xy 2.6751 1.54)
+					(xy 2.5492 1.5264)
+					(xy 2.41 1.4864)
+					(xy 2.2598 1.4228)
+					(xy 2.1013 1.34)
+					(xy 1.9371 1.2435)
+					(xy 1.77 1.14)
+					(xy 1.6029 1.0365)
+					(xy 1.4387 0.94)
+					(xy 1.2802 0.8572)
+					(xy 1.13 0.7936)
+					(xy 0.9908 0.7536)
+					(xy 0.8649 0.74)
+					(xy 0.7545 0.7536)
+					(xy 0.6615 0.7936)
+					(xy 0.5874 0.8572)
+					(xy 0.5336 0.94)
+					(xy 0.501 1.0365)
+					(xy 0.49 1.14)
+					(xy 0.501 1.2435)
+					(xy 0.5336 1.34)
+					(xy 0.5874 1.4228)
+					(xy 0.6615 1.4864)
+					(xy 0.7545 1.5264)
+					(xy 0.8649 1.54)
+					(xy 0.9908 1.5264)
+					(xy 1.13 1.4864)
+					(xy 1.2802 1.4228)
+					(xy 1.4387 1.34)
+					(xy 1.6029 1.2435)
+					(xy 1.77 1.14)
+					(xy 1.9371 1.0365)
+					(xy 2.1013 0.94)
+					(xy 2.2598 0.8572)
+					(xy 2.41 0.7936)
+					(xy 2.5492 0.7536)
+					(xy 2.6751 0.74)
+					(xy 2.7855 0.7536)
+					(xy 2.8785 0.7936)
+					(xy 2.9526 0.8572)
+					(xy 3.0064 0.94)
+					(xy 3.039 1.0365)
+					(xy 3.05 1.14)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin input line
+				(at 0 -5.08 90)
+				(length 1.27)
+				(name "~{EN}"
+					(effects
+						(font
+							(size 0.889 0.889)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 2.54 0)
+				(length 2.54)
+				(name "+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 -2.54 0)
+				(length 2.54)
+				(name "-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 7.62 0 180)
+				(length 2.54)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "ISL28291FUZ_3_2"
+			(rectangle
+				(start -2.54 3.81)
+				(end 2.54 -3.81)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(pin power_in line
+				(at 0 -7.62 90)
+				(length 3.81)
+				(name "V-"
+					(effects
+						(font
+							(size 0.889 0.889)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 7.62 270)
+				(length 3.81)
+				(name "V+"
+					(effects
+						(font
+							(size 0.889 0.889)
 						)
 					)
 				)

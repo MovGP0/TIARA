@@ -1805,6 +1805,17 @@ In the G230 stack, pads 8, 26 and 55 correspond to IOVDD_0, IOVDD_3 and IOVDD_5.
 - **Confirm PVD_IN on G431 before routing.** TIARA retains PB7 from [DS12589, page 59](https://www.st.com/resource/en/datasheet/stm32g431cb.pdf#page=59). ST's [open pin data](https://github.com/STMicroelectronics/STM32_open_pin_data/tree/45c04599e2e0a788c5ed9b6218dc5a28a36041f7/mcu) specifies PA10. Beads issue TIARA-s10v.212.125 tracks the discrepancy. [G441](https://www.st.com/resource/en/datasheet/stm32g441cb.pdf#page=57) and the other G4 families use PA10.
 - UART4 TX and RX on PC10 and PC11 are available on [G491 UFQFPN48](https://www.st.com/resource/en/datasheet/stm32g491cc.pdf#page=59) and [G4A1 UFQFPN48](https://www.st.com/resource/en/datasheet/stm32g4a1ce.pdf#page=61). Check the package before selecting these pins.
 
+### TI, Trident and Renesas pin choices
+
+The 30 entries in MCU_Texas, MCU_Trident and MCU_Renesas_Synergy_S1 have Standard and IEC 60617 views. Both use the same terminals. Choose a pin function to set its label and electrical role. Configure the matching function separately in firmware.
+
+**Check existing designs before replacing symbols.** The old [TMS320LF2406](https://www.mouser.com/catalog/specsheets/tms320lf2407.pdf#page=10) had two pins numbered 72 and a pin numbered 0. Identify the old nets by signal and reconnect ADCIN4 to 70, ADCIN3 to 72 and BOOT_EN/XF to 86. Connect the missing VDDO supply at 47. Leave flash test pads 42 and 44 open. The new drawing uses all 100 PZ package numbers.
+
+- Leave [TMS470R1B768](https://www.ti.com/lit/ds/symlink/tms470r1b768.pdf) pads 133 and 134 open. On the [MSP432E401Y](https://www.ti.com/lit/ds/symlink/msp432e401y.pdf), check the updated TQFP-128 footprint. LM4F entries link to their Tiva replacements. Check the original ordering code before substituting a device.
+- On [MSPM0C110x](https://www.ti.com/lit/ds/symlink/mspm0c1104.pdf), check the VSS connection when replacing a grouped pin. WSON pad 9 shares ground with 3 and WQFN pad 21 with 5. The MSPS003 TSSOP has a dedicated reset on 4.
+- The [Trident T32CZ20](https://tridentiot.com/wp-content/uploads/2024/11/DS-ZW-0001-01-T32CZ20-Datasheet.pdf) has no connection at pad 3. Remove any previous LDO1OUT wiring there. Connect exposed pad 41 to ground.
+- On the [Renesas S128](https://www.renesas.com/en/document/dst/s128-microcontroller-group-datasheet), P200, P214 and P215 are input-only as GPIO. Selecting XCOUT on P214 changes its role to oscillator output.
+
 ### WCH RISC-V pin choices
 
 The 15 WCH parts have Standard and IEC 60617 views. Check function selections when replacing older drawings. TIARA preserves the physical terminals when switching styles. Firmware still controls the actual pin multiplexer.

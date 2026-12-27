@@ -69,6 +69,7 @@ mod stm8;
 mod switched_capacitors;
 mod temperature;
 mod thyristors;
+mod ti_mcu;
 mod touch;
 mod transceivers;
 mod transistors;
@@ -164,6 +165,14 @@ fn check_libraries<const N: usize>(
                 let mut endpoints = None;
                 for style in [1, 2] {
                     let entry = placement(&item, unit, style)?;
+                    if name == "TMS320LF2406" {
+                        assert!(
+                            !entry
+                                .pins
+                                .iter()
+                                .any(|pad| matches!(pad.as_str(), "42" | "44"))
+                        );
+                    }
                     if name == "CH32V30xVxTx" {
                         assert!(!entry.pins.iter().any(|pad| pad == "73"));
                     }
@@ -216,6 +225,13 @@ fn connected_pads(name: &str, unit: u16) -> &'static [&'static [&'static str]] {
         "CY7C68013A-56LTX" | "CY7C68013A-56PVX" | "CY7C68014A-56LTX" | "CY7C68014A-56PVX"
     ) {
         return cypress::fx2lp_stacks(name);
+    }
+    match name {
+        "MSP432E401Y" => return &[&["17", "48", "55", "58", "80", "114"]],
+        "MSPM0C110xSDSG" => return &[&["3", "9"]],
+        "MSPM0C110xSRUK" => return &[&["5", "21"]],
+        "R7FS12878xA01CFL" => return &[&["6", "31"]],
+        _ => {}
     }
     if name.starts_with("CH32") || name == "CH592F" {
         return wch::supplies(name);
@@ -625,10 +641,11 @@ fn check_unit_functions(library: &str, cases: &[UnitCase]) -> Result<(), String>
 
 fn reserved_pads(name: &str) -> usize {
     match name {
+        "TMS470R1B768" => 2,
         "BC66" => 4,
         "RAK4200" => 3,
-        "CMWX1ZZABZ-078" | "CMWX1ZZABZ-091" | "MM002" | "TD1208" | "ESP32-S2-WROVER"
-        | "ESP32-S2-WROVER-I" | "ESP8266EX" => 1,
+        "T32CZ20B20GQ40" | "CMWX1ZZABZ-078" | "CMWX1ZZABZ-091" | "MM002" | "TD1208"
+        | "ESP32-S2-WROVER" | "ESP32-S2-WROVER-I" | "ESP8266EX" => 1,
         _ => 0,
     }
 }

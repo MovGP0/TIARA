@@ -994,5 +994,8 @@ export const partsLibrary = {
     requireNative<import("./parts/types").Mesh>("preview_footprint_model", { footprint, model }),
   inspectModel: (footprint: number, model: number) =>
     requireNative<import("./parts/types").ModelInspection>("inspect_footprint_model", { footprint, model }),
+  verifyResource: (id: number, index: number) =>
+    requireNative<import("./parts/types").ResourceVerification>("verify_part_resource", { id, index }),
+  saveResource: (id: number, index: number) => requireNative<boolean>("save_part_resource", { id, index }),
   detail: (id: number) => requireNative<import("./parts/types").Detail>("library_part", { id }),
 };

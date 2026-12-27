@@ -24,6 +24,8 @@ desktop = [
     "dep:tiara-format-pdsprj",
     "dep:tempfile",
     "dep:tiara-format-kicad-footprint",
+    "dep:tiara-format-kicad-embedded",
+    "dep:tiara-kicad-sexpr",
     "dep:tiara-format-kicad-symbol",
     "dep:tiara-format-kicad-library-table",
     "dep:odbc-api",
@@ -72,6 +74,8 @@ tiara-format-ddb = { workspace = true, optional = true }
 tiara-format-tld = { workspace = true, optional = true }
 tiara-format-fpl = { workspace = true, optional = true }
 tiara-format-kicad-footprint = { workspace = true, optional = true }
+tiara-format-kicad-embedded = { workspace = true, optional = true }
+tiara-kicad-sexpr = { workspace = true, optional = true }
 tiara-format-kicad-symbol = { workspace = true, optional = true }
 reqwest = { workspace = true, optional = true }
 tiara-format-kicad-httplib = { workspace = true, optional = true }

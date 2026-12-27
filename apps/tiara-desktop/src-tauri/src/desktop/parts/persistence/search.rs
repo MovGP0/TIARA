@@ -27,12 +27,36 @@ pub(super) fn owner(groups: &Directory, id: usize) -> Result<&Collection> {
 
 impl SymbolStore {
     pub(in super::super) fn item(&self, id: usize) -> Result<Item> {
+        self.read_item(id, false)
+    }
+
+    pub(in super::super) fn with_resources(&self, id: usize) -> Result<Item> {
+        self.read_item(id, true)
+    }
+
+    fn read_item(&self, id: usize, include_resources: bool) -> Result<Item> {
         let directory = self.read()?;
         let group = owner(&directory, id)?;
-        let component = self.stored(id)?.component;
+        let row = self.stored(id)?;
         let (root, library) = (PathBuf::from(&group.root_path), group.library.clone());
+        let mut item = Item::symbol(&root, &library, row.component);
+        if include_resources && let tiara_parts::SymbolSource::KiCad { definition, .. } = row.source
+        {
+            // Hold the generation stable while walking the selected symbol's parents.
+            item.resources = super::super::resources::symbol_files(definition, |name| {
+                let slot = self
+                    .find_slot(group, name)?
+                    .ok_or("Missing parent symbol.")?;
+                let tiara_parts::SymbolSource::KiCad { definition, .. } = self.stored(slot)?.source
+                else {
+                    return Err("Missing parent definition.".into());
+                };
+                Ok(definition)
+            })?
+            .into();
+        }
         drop(directory);
-        Ok(Item::symbol(&root, &library, component))
+        Ok(item)
     }
 
     pub(super) fn stored(&self, id: usize) -> Result<tiara_parts::LibrarySymbol> {
@@ -71,11 +95,16 @@ impl SymbolStore {
         let Some(group) = directory.values().find(|g| g.library == library) else {
             return Ok(None);
         };
+        let slot = self.find_slot(group, name);
+        drop(directory);
+        slot
+    }
+
+    fn find_slot(&self, group: &Collection, name: &str) -> Result<Option<usize>> {
         let mut reply=self.runtime.block_on(self.db.query(
             "SELECT VALUE slot FROM part_head WHERE batch_id = $batch AND label = $name LIMIT 1")
             .bind(("batch",group.first_slot)).bind(("name",name.to_owned())).into_future())
             .map_err(error)?.check().map_err(error)?;
-        drop(directory);
         let slots: Vec<usize> = reply.take(0).map_err(error)?;
         Ok(slots.first().copied())
     }

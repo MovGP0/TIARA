@@ -5,6 +5,7 @@ pub(super) mod http;
 mod models;
 mod native;
 mod persistence;
+pub(super) mod resources;
 mod simulation;
 mod store;
 use serde::Serialize;
@@ -61,6 +62,7 @@ enum Key {
 
 #[derive(Clone)]
 struct Item {
+    resources: std::sync::Arc<[tiara_format_kicad_embedded::Resource]>,
     record: Option<usize>,
     root: PathBuf,
     library: String,
@@ -87,6 +89,7 @@ impl Item {
         let name = c.name.clone();
         let search = format!("{alias}\n{name}\n{extra}").to_lowercase();
         Self {
+            resources: std::sync::Arc::default(),
             record: None,
             root: root.to_owned(),
             library: alias.into(),
@@ -136,6 +139,7 @@ impl Item {
         };
         let search = format!("{alias}\n{name}\n{extra}").to_lowercase();
         Ok(Self {
+            resources: std::sync::Arc::default(),
             record: None,
             root: root.to_owned(),
             library: alias.into(),
@@ -171,6 +175,8 @@ pub struct Page {
 }
 #[derive(Serialize)]
 pub struct Detail {
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    resources: Vec<resources::Description>,
     library: String,
     record: Option<usize>,
     asset: Asset,
@@ -368,12 +374,17 @@ impl Catalogue {
 
     fn detail_item(&self, item: &Item) -> Detail {
         let mut links = Vec::new();
-        let mut check = |path: &str| {
+        let mut check = |path: &str, kind: &str| {
             if !path.is_empty() {
-                let status = match files::resolve(&item.root, path, &self.variables) {
-                    Ok(p) if p.is_file() || p.is_dir() => "Available".to_owned(),
-                    Ok(_) => "Unavailable".to_owned(),
-                    Err(why) => why,
+                let status = if tiara_format_kicad_embedded::is_embedded(path) {
+                    resources::find(&item.resources, path, kind)
+                        .map_or_else(|why| why, |_| "Embedded".to_owned())
+                } else {
+                    match files::resolve(&item.root, path, &self.variables) {
+                        Ok(p) if p.is_file() || p.is_dir() => "Available".to_owned(),
+                        Ok(_) => "Unavailable".to_owned(),
+                        Err(why) => why,
+                    }
                 };
                 links.push(Link {
                     path: path.to_owned(),
@@ -393,20 +404,22 @@ impl Catalogue {
                     }
                 }
                 if let Some(sim) = &c.simulation {
-                    check(&sim.library);
+                    check(&sim.library, "other");
                 }
                 let data = c.field("Datasheet");
-                if data != "~" && !data.contains("://") {
-                    check(data);
+                if data != "~"
+                    && (!data.contains("://") || tiara_format_kicad_embedded::is_embedded(data))
+                {
+                    check(data, "datasheet");
                 }
             }
             Asset::Footprint(f) => {
                 for model in &f.models {
-                    check(&model.path);
+                    check(&model.path, "model");
                 }
             }
             Asset::UnavailableFootprint(_) | Asset::Database(_) | Asset::Http(_) => {}
-            Asset::Source(s, _) => check(&s.uri),
+            Asset::Source(s, _) => check(&s.uri, "other"),
         }
         let footprint_check = match footprint_id
             .map(|fp| self.compare_item(item, fp))
@@ -419,6 +432,11 @@ impl Catalogue {
             }
         };
         Detail {
+            resources: item
+                .resources
+                .iter()
+                .map(resources::Description::from)
+                .collect(),
             library: item.library.clone(),
             record: item.record,
             asset: item.asset.clone(),
@@ -601,14 +619,14 @@ pub async fn preview_footprint_model(
     footprint: usize,
     model: usize,
 ) -> Result<tiara_parts::mesh::Mesh, String> {
-    let (path, placement) = {
+    let (source, placement) = {
         let db = store.get()?;
         (
             db.model_path(footprint, model)?,
             db.model(footprint, model)?.clone(),
         )
     };
-    tauri::async_runtime::spawn_blocking(move || models::preview(&path, &placement))
+    tauri::async_runtime::spawn_blocking(move || models::preview(&source, &placement))
         .await
         .map_err(|_| "Model preview stopped unexpectedly.".to_owned())?
 }
@@ -619,8 +637,8 @@ pub async fn inspect_footprint_model(
     footprint: usize,
     model: usize,
 ) -> Result<models::Inspection, String> {
-    let path = store.get()?.model_path(footprint, model)?;
-    tauri::async_runtime::spawn_blocking(move || models::inspect(&path))
+    let source = store.get()?.model_path(footprint, model)?;
+    tauri::async_runtime::spawn_blocking(move || models::inspect(&source))
         .await
         .map_err(|_| "Model inspection stopped unexpectedly.".to_owned())?
 }

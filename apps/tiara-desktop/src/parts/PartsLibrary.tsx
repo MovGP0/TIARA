@@ -11,6 +11,7 @@ import type { Part } from "../types";
 import { packages, PackagePads } from "./Package";
 import { PadBonds } from "./PadBonds";
 import { FootprintCheck } from "./FootprintCheck";
+import { EmbeddedFiles } from "./EmbeddedFiles";
 import { AssemblyPreview } from "./AssemblyPreview";
 import { InspectModel } from "./InspectModel";
 import { PinFunctions, previewFunctions, type Assignments } from "./PinFunctions";
@@ -137,12 +138,13 @@ function Inspector({ id, detail, unit, setUnit, style, setStyle, open, load, ass
     {symbol && <p>{symbol.include_in_bom ? "In BOM" : "Excluded from BOM"} · {symbol.on_board ? "On board" : "Off board"}{symbol.exclude_from_sim && " · Simulation excluded"}</p>}
     {footprint && <p>{[footprint.description, footprint.layer, footprint.tags].filter(Boolean).join(" · ")}</p>}
     {symbol && <FootprintCheck id={id} detail={detail} open={open} />}
+    {(symbol || footprint) && !!detail.resources?.length && <EmbeddedFiles id={id} files={detail.resources} />}
     {symbol?.simulation && <><h4>SPICE assignment</h4><Values entries={Object.entries(symbol.simulation).filter(([,v]) => v !== "")} /></>}
     {footprint?.models.map((m,i) => <div key={i}><h4>3D model {i+1}</h4>
       <Values entries={[["File", m.path], ["Offset (mm)", m.offset_mm.join(", ")], ["Scale", m.scale.join(", ")], ["Rotation (°)", m.rotation_deg.join(", ")], ["Opacity", m.visible ? String(m.opacity) : "Hidden"]]} />
       <InspectModel footprint={id} index={i} path={m.path} />
     </div>)}
-    {links.length > 0 && <h4>Local files</h4>}
+    {links.length > 0 && <h4>File references</h4>}
     {links.map(({path,status},i) =>
     {
       const variable = path.match(/^\$\{(\w+)\}/)?.[1];

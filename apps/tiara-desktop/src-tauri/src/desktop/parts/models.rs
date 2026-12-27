@@ -1,10 +1,12 @@
-//! Map a single local model to a small, format-independent inspection result.
+//! Inspect a selected local or footprint-embedded model without extracting it.
 //! The browser supplies indices only. Inline, texture and document references
 //! inside the selected model are never followed.
 use super::{Asset, Catalogue, files};
 use crate::desktop::library_files::read;
 use serde::Serialize;
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
+use tiara_format_kicad_embedded::{Resource, is_embedded};
 use tiara_format_ports::{Import, ImportMapper};
 use tiara_format_step::{Exchange, Step};
 use tiara_format_vrml::Vrml;
@@ -35,33 +37,68 @@ impl Catalogue {
             .ok_or_else(|| "Select a model on this footprint.".into())
     }
 
-    pub(super) fn model_path(&self, footprint: usize, model: usize) -> Result<PathBuf, String> {
-        let reference = self.model(footprint, model)?;
-        files::resolve(
-            &self.item(footprint)?.root,
-            &reference.path,
-            &self.variables,
-        )
+    pub(super) fn model_path(&self, footprint: usize, model: usize) -> Result<ModelPath, String> {
+        let reference = &self.model(footprint, model)?.path;
+        let item = self.item(footprint)?;
+        if is_embedded(reference) {
+            let index = super::resources::find(&item.resources, reference, "model")?;
+            Ok(ModelPath::Embedded(Arc::clone(&item.resources), index))
+        } else {
+            files::resolve(&item.root, reference, &self.variables).map(ModelPath::Local)
+        }
     }
 }
 
-fn extension(path: &Path) -> String {
-    path.extension()
-        .and_then(|s| s.to_str())
-        .unwrap_or_default()
-        .to_ascii_lowercase()
+/// Keep the selected footprint's resource table alive across the worker handoff.
+/// An embedded name is only used to select a decoder, never to open a file.
+pub(super) enum ModelPath {
+    Local(PathBuf),
+    Embedded(Arc<[Resource]>, usize),
 }
 
-pub(super) fn preview(path: &Path, placement: &Model3d) -> Result<Mesh, String> {
-    let ext = extension(path);
+impl ModelPath {
+    fn extension(&self) -> String {
+        let path = match self {
+            Self::Local(path) => path.as_path(),
+            Self::Embedded(resources, index) => Path::new(&resources[*index].name),
+        };
+        path.extension()
+            .and_then(|s| s.to_str())
+            .unwrap_or_default()
+            .to_ascii_lowercase()
+    }
+
+    fn read(&self) -> Result<Vec<u8>, String> {
+        match self {
+            Self::Local(path) => read(path, MAX_BYTES),
+            Self::Embedded(resources, index) => {
+                let resource = &resources[*index];
+                let data = resource.decode().map_err(|why| {
+                    format!("Cannot decode embedded model “{}”. {why}", resource.name)
+                })?;
+                if data.len() > MAX_BYTES {
+                    return Err(format!(
+                        "Embedded model “{}” exceeds the {} MiB limit.",
+                        resource.name,
+                        MAX_BYTES / (1024 * 1024)
+                    ));
+                }
+                Ok(data)
+            }
+        }
+    }
+}
+
+pub(super) fn preview(path: &ModelPath, placement: &Model3d) -> Result<Mesh, String> {
+    let ext = path.extension();
     let mesh = if tiara_format_step::FORMAT.extensions.contains(&ext.as_str()) {
-        Step.import(&read(path, MAX_BYTES)?)
+        Step.import(&path.read()?)
             .and_then(|file| tiara_format_step::MeshMapper.to_model(&file))
     } else if tiara_format_vrml::FORMAT.extensions.contains(&ext.as_str()) {
-        Vrml.import(&read(path, MAX_BYTES)?)
+        Vrml.import(&path.read()?)
             .and_then(|scene| MeshMapper::KiCadVrml.to_model(&scene))
     } else if tiara_format_x3d::FORMAT.extensions.contains(&ext.as_str()) {
-        X3d.import(&read(path, MAX_BYTES)?)
+        X3d.import(&path.read()?)
             .and_then(|scene| MeshMapper::Metres.to_model(&scene))
     } else {
         return Err("Geometry preview supports STEP, VRML and X3D files.".into());
@@ -75,8 +112,8 @@ pub(super) fn preview(path: &Path, placement: &Model3d) -> Result<Mesh, String> 
         })
 }
 
-pub(super) fn inspect(path: &Path) -> Result<Inspection, String> {
-    let ext = extension(path);
+pub(super) fn inspect(path: &ModelPath) -> Result<Inspection, String> {
+    let ext = path.extension();
     let (format, decode): (&str, Reader) =
         if tiara_format_step::FORMAT.extensions.contains(&ext.as_str()) {
             ("STEP", |data| {
@@ -89,7 +126,7 @@ pub(super) fn inspect(path: &Path) -> Result<Inspection, String> {
         } else {
             return Err("Select a STEP, VRML or X3D model.".into());
         };
-    let data = read(path, MAX_BYTES)?;
+    let data = path.read()?;
     let counts = decode(&data).map_err(|why| {
         format!(
             "{format} inspection failed. {}",

@@ -45,7 +45,7 @@ impl SymbolStore {
         let mut writer = library_export::Writer::new(out)?;
         let mut pending = BTreeMap::new();
         for slot in group.first_slot..group.end() {
-            let part = self.stored(slot)?.component;
+            let part = converting(self.stored(slot)?, &mut warnings)?;
             writer.add(&part, &mut warnings)?;
             pending.insert(part.name, slot);
         }
@@ -100,7 +100,7 @@ impl SymbolStore {
         }
         let mut remaining = 64_usize * 1024 * 1024;
         for slot in group.first_slot..group.end() {
-            let part = self.stored(slot)?.component;
+            let part = converting(self.stored(slot)?, &mut warnings)?;
             if format == "ddb" {
                 write_ddb::encode(&part, &mut warnings)?
                     .append_to(&mut buf)
@@ -134,6 +134,22 @@ impl SymbolStore {
             warnings,
         })
     }
+}
+
+fn converting(
+    row: tiara_parts::LibrarySymbol,
+    warnings: &mut BTreeSet<String>,
+) -> Result<Component> {
+    if let tiara_parts::SymbolSource::KiCad { definition, .. } = row.source
+        && definition.contains("embedded_files")
+        && tiara_kicad_sexpr::parse(definition.as_bytes(), "symbol")
+            .map_err(error)?
+            .children("embedded_files")
+            .any(|node| node.child("file").is_some())
+    {
+        warnings.insert("Embedded KiCad files will be omitted. Save attachments separately or keep a .kicad_sym copy.".into());
+    }
+    Ok(row.component)
 }
 
 fn report_altium(part: &Component, warnings: &mut BTreeSet<String>) {

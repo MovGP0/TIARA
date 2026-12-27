@@ -1,7 +1,7 @@
 use super::{Asset, Item, Kind, UnavailableFootprint};
 use crate::desktop::library_files::{read, relative_path};
 use std::path::{Path, PathBuf};
-use tiara_format_kicad_footprint::Footprints;
+use tiara_format_kicad_footprint::{FootprintMapper, codec::FootprintRecord};
 use tiara_format_kicad_library_table::{FootprintTable, SymbolTable};
 use tiara_format_kicad_symbol::Symbols;
 use tiara_format_ports::{Import, ImportMapper};
@@ -87,10 +87,15 @@ fn extension(path: &Path) -> String {
 fn package(path: &Path, alias: &str, budget: &mut usize) -> Result<Item, String> {
     let bytes = read(path, (*budget).min(16 * 1024 * 1024))?;
     *budget -= bytes.len();
-    let package = Footprints
-        .import(&bytes)
-        .map_err(|why| format!("{}: {why}", path.display()))?;
-    Item::new(path, alias, Asset::Footprint(package))
+    let report = |why: std::io::Error| format!("{}: {why}", path.display());
+    let tree = tiara_kicad_sexpr::parse(&bytes, "footprint").map_err(report)?;
+    let record = FootprintRecord::read(&tree).map_err(report)?;
+    let package = FootprintMapper.to_model(&record).map_err(report)?;
+    let mut item = Item::new(path, alias, Asset::Footprint(package))?;
+    item.resources = tiara_format_kicad_embedded::resources(&tree)
+        .map_err(report)?
+        .into();
+    Ok(item)
 }
 
 pub(super) enum Input {

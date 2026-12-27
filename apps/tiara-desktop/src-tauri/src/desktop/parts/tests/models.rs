@@ -1,5 +1,5 @@
 use super::{Catalogue, Fixture, files};
-use crate::desktop::parts::models::{Inspection, MAX_BYTES, inspect, preview};
+use crate::desktop::parts::models::{Inspection, MAX_BYTES, ModelPath::Local, inspect, preview};
 
 fn count(summary: &Inspection, key: &str) -> Option<usize> {
     summary
@@ -154,14 +154,88 @@ fn malformed_unsupported_and_oversized_models_are_diagnosed() -> Result<(), Stri
         ("bad.x3d", "<X3D>".into(), "X3D"),
     ] {
         f.write(file, &contents)?;
-        assert!(inspect(&f.0.join(file)).is_err_and(|e| e.starts_with(format)));
+        assert!(inspect(&Local(f.0.join(file))).is_err_and(|e| e.starts_with(format)));
     }
-    assert!(inspect(&f.0.join("chips.kicad_sym")).is_err());
+    assert!(inspect(&Local(f.0.join("chips.kicad_sym"))).is_err());
     let path = f.0.join("big.stp");
     std::fs::File::create(&path)
         .and_then(|file| file.set_len(MAX_BYTES as u64 + 1))
         .map_err(|why| why.to_string())?;
-    assert!(inspect(&path).is_err_and(|why| why.contains("exceeds")));
+    assert!(inspect(&Local(path)).is_err_and(|why| why.contains("exceeds")));
+    Ok(())
+}
+
+// A zstd-compressed, checksummed unit cube. Its local namesake is deliberately invalid.
+const BOX_MODEL: &str = r#"(footprint "DIP" (layer "F.Cu")
+    (model "kicad-embed://Box.wrl" (offset (xyz 5 1 4)) (opacity 0.5))
+    (embedded_files (file (name "Box.wrl") (type model)
+      (data |KLUv/SA2sQEAI1ZSTUwgVjIuMCB1dGY4ClNoYXBlIHsgZ2VvbWV0cnkgQm94IHsgc2l6ZSAxIDEgMSB9IH0K|)
+      (checksum "56849F06B47A1773E520378305064F6B"))))"#;
+
+#[test]
+fn embedded_model_is_scoped_and_decodes_after_catalogue_release() -> Result<(), String> {
+    let f = Fixture::new()?;
+    f.write("Sockets.pretty/DIP.kicad_mod", BOX_MODEL)?;
+    f.write("Sockets.pretty/Box.wrl", "Leave this file alone")?;
+    f.write(
+        "Sockets.pretty/Other.kicad_mod",
+        r#"(footprint "Other" (layer "F.Cu")
+        (model "kicad-embed://Box.wrl")
+        (model "kicad-embed://../Box.wrl")
+        (model "kicad-embed:///Box.wrl"))"#,
+    )?;
+    let mut db = Catalogue::default();
+    db.add(files::load(&f.0.join("Sockets.pretty"), None)?)?;
+    let owner = db.footprint("Sockets:DIP")?;
+    let other = db.footprint("Sockets:Other")?;
+    // Neither the file on disk nor the other footprint is a fallback.
+    assert!(
+        db.model_path(other, 0)
+            .is_err_and(|e| e.contains("Box.wrl"))
+    );
+    assert!(db.model_path(other, 1).is_err());
+    assert!(db.model_path(other, 2).is_err());
+    let source = db.model_path(owner, 0)?;
+    let placement = db.model(owner, 0)?.clone();
+    drop(db);
+    let summary = inspect(&source)?;
+    assert_eq!(summary.format, "VRML");
+    assert_eq!(
+        summary.bytes,
+        "#VRML V2.0 utf8\nShape { geometry Box { size 1 1 1 } }\n".len()
+    );
+    assert_eq!(count(&summary, "Shapes"), Some(1));
+    let mesh = preview(&source, &placement)?;
+    assert_eq!(mesh.surfaces.len(), 1);
+    let surface = &mesh.surfaces[0];
+    assert_eq!(surface.triangles.len(), 12);
+    assert!((surface.material.opacity - 0.5).abs() < 1e-8);
+    let [x, y, z] = surface.positions[0];
+    let half = 2.54 * 0.5;
+    assert!((x - (5.0 - half)).abs() < 1e-8);
+    assert!((y - (1.0 - half)).abs() < 1e-8);
+    assert!((z - (4.0 - half)).abs() < 1e-8);
+    let original = std::fs::read_to_string(f.0.join("Sockets.pretty/Box.wrl"))
+        .map_err(|why| why.to_string())?;
+    assert_eq!(original, "Leave this file alone");
+    Ok(())
+}
+
+#[test]
+fn embedded_model_requires_matching_kind_and_valid_payload() -> Result<(), String> {
+    let f = Fixture::new()?;
+    let file = "Sockets.pretty/DIP.kicad_mod";
+    f.write(file, &BOX_MODEL.replace("(type model)", "(type datasheet)"))?;
+    let mut db = Catalogue::default();
+    let fp = db.add(files::load(&f.0.join(file), None)?)?;
+    assert!(db.model_path(fp, 0).is_err());
+
+    f.write(file, &BOX_MODEL.replace("56849F06", "06849F06"))?;
+    let mut db = Catalogue::default();
+    let fp = db.add(files::load(&f.0.join(file), None)?)?;
+    let source = db.model_path(fp, 0)?;
+    assert!(inspect(&source).is_err_and(|e| e.contains("Box.wrl")));
+    assert!(preview(&source, db.model(fp, 0)?).is_err_and(|e| e.contains("Box.wrl")));
     Ok(())
 }
 
@@ -170,8 +244,8 @@ fn paired_models_have_one_vrml_shape_per_step_face() -> Result<(), String> {
     let path = std::path::Path::new(env!("TIARA_TEST_FIXTURES")).join("PCB");
     for part in ["key", "washer"] {
         let model = path.join(part);
-        let step = inspect(&model.with_extension("step"))?;
-        let wrl = inspect(&model.with_extension("wrl"))?;
+        let step = inspect(&Local(model.with_extension("step")))?;
+        let wrl = inspect(&Local(model.with_extension("wrl")))?;
         // These two exports have one Shape for every ADVANCED_FACE. Check
         // against the authored declarations as well as against each other.
         let text =

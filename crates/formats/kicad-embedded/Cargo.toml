@@ -1,0 +1,19 @@
+[package]
+name = "tiara-format-kicad-embedded"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Bounded KiCad embedded resource decoding"
+publish = false
+
+[lints]
+workspace = true
+
+[dependencies]
+base64.workspace = true
+murmur3.workspace = true
+sha2.workspace = true
+tiara-kicad-sexpr.workspace = true
+zstd.workspace = true

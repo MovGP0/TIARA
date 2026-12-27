@@ -68,6 +68,10 @@ unwrap_used = "warn"
 expect_used = "warn"
 
 [workspace.dependencies]
+base64 = "0.22.1"
+murmur3 = "0.5.2"
+sha2 = "0.10.9"
+zstd = { version = "0.13.6", default-features = false }
 surrealdb = { version = "=4.1.5", default-features = false, features = ["kv-surrealkv"] }
 tokio = { version = "1.53.1", features = ["rt-multi-thread"] }
 tiara-format-schematic-xml = { path = "crates/formats/schematic-xml" }
@@ -151,6 +155,7 @@ tiara-format-kicad-dbl = { path = "crates/formats/kicad-dbl" }
 tiara-format-kicad-library-table = { path = "crates/formats/kicad-library-table" }
 tiara-format-fpl = { path = "crates/formats/fpl" }
 tiara-format-kicad-footprint = { path = "crates/formats/kicad-footprint" }
+tiara-format-kicad-embedded = { path = "crates/formats/kicad-embedded" }
 tiara-format-kicad-symbol = { path = "crates/formats/kicad-symbol" }
 tiara-kicad-sexpr = { path = "crates/tiara-kicad-sexpr" }
 tiara-parts = { path = "crates/tiara-parts" }

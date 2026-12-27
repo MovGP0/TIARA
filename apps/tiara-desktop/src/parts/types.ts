@@ -53,9 +53,12 @@ export type FootprintComparison = {
     mapping: { number: string; indices: number[]; reserved: boolean }[] | null;
   };
 };
+export type EmbeddedFile = { name: string; kind: string; checksum: string };
+export type ResourceVerification = { bytes: number; legacy: boolean };
 export type Detail = {
   library?: string;
   record?: number | null;
+  resources?: EmbeddedFile[];
   asset: Asset; links: { path: string; status: string }[]; footprint_id: number | null;
   footprint_issue: string | null; footprint_check: FootprintComparison | null;
 };

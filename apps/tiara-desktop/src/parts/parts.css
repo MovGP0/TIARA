@@ -67,6 +67,18 @@
 .parts-link { padding: 6px 0; }
 .parts-definition { max-height: 14rem; overflow: auto; margin: 6px 0; padding: 8px; background: var(--raised); }
 .parts-link p { margin: 2px 0; }
+.embedded-file {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center;
+  gap: 2px 8px; padding: 8px 0; border-top: 1px solid var(--line);
+}
+.parts-grid .embedded-file small { grid-column: 1 / -1; margin: 0; font-size: 12px; line-height: 1.4; overflow-wrap: anywhere; }
+.embedded-file [role=status] { color: var(--accent-bright); }
+.embedded-file [role=alert], .embedded-file .legacy-check { color: var(--warning); }
+.parts-library .dialog-fields .embedded-file button { font-size: 12px; padding: 5px 8px; }
+@media (max-width: 760px) {
+  .embedded-file { grid-template-columns: minmax(0, 1fr); }
+  .embedded-file .parts-actions { justify-content: start; }
+}
 @media (max-width: 640px) {
   .parts-grid { grid-template-columns: 1fr; grid-template-rows: 150px 1fr; height: 54vh; }
 }

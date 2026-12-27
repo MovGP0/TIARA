@@ -118,7 +118,7 @@ impl Store {
         if id < FIRST_ID {
             return self.get()?.detail(id);
         }
-        let item = self.symbols()?.item(id)?;
+        let item = self.symbols()?.with_resources(id)?;
         Ok(self.get()?.detail_item(&item))
     }
 

@@ -1,0 +1,263 @@
+//! One application-wide Interpreter, kept separate from schematic undo and TEQ files.
+use super::{EditorPreferenceState, EditorState, ExitPending, editor_language, with_workspace};
+use serde::Serialize;
+use std::io::Read;
+use std::path::{Path, PathBuf};
+use std::sync::{
+    Arc, Mutex,
+    atomic::{AtomicBool, Ordering},
+};
+use tauri::State;
+use tiara_format_ipr::Program;
+
+#[cfg(test)]
+mod tests;
+
+const LIMIT: usize = 4 * 1024 * 1024;
+
+#[derive(Default)]
+struct Document {
+    program: Program,
+    path: Option<PathBuf>,
+    original: Vec<u8>,
+}
+
+fn read(path: &Path) -> Result<Vec<u8>, String> {
+    let mut bytes = vec![];
+    std::fs::File::open(path)
+        .and_then(|file| file.take(LIMIT as u64 + 1).read_to_end(&mut bytes))
+        .map_err(|why| format!("{}: {why}", path.display()))?;
+    if bytes.len() > LIMIT {
+        return Err("The Interpreter file exceeds 4 MiB.".into());
+    }
+    Ok(bytes)
+}
+
+impl Document {
+    fn open(path: PathBuf) -> Result<Self, String> {
+        let original = read(&path)?;
+        let program = Program::parse(&original).map_err(|why| why.to_string())?;
+        Ok(Self {
+            path: Some(path),
+            program,
+            original,
+        })
+    }
+
+    fn save(&mut self, path: &Path, source: &str) -> Result<(), String> {
+        if !path
+            .extension()
+            .is_some_and(|s| s.eq_ignore_ascii_case("ipr"))
+        {
+            return Err("Choose an Interpreter program with the .ipr extension.".into());
+        }
+        if self.path.as_deref() == Some(path) && read(path)? != self.original {
+            return Err("The program changed on disk. Use Save As to keep your edits.".into());
+        }
+        if source.len() > LIMIT {
+            return Err("The Interpreter program exceeds 4 MiB.".into());
+        }
+        let mut next = self.program.clone();
+        let normalized = source.replace("\r\n", "\n").replace('\r', "\n");
+        if normalized
+            != self
+                .program
+                .source
+                .replace("\r\n", "\n")
+                .replace('\r', "\n")
+        {
+            next.source = if self.program.source.contains("\r\n") {
+                normalized.replace('\n', "\r\n")
+            } else {
+                normalized
+            };
+        }
+        let bytes = next.encode().map_err(|why| why.to_string())?;
+        if bytes.len() > LIMIT {
+            return Err("The Interpreter file exceeds 4 MiB.".into());
+        }
+        tiara_formats::atomic_file::write(path, &bytes).map_err(|why| why.to_string())?;
+        self.program = next;
+        self.path = Some(path.to_owned());
+        self.original = bytes;
+        Ok(())
+    }
+}
+
+#[derive(Default)]
+pub(super) struct Session {
+    document: Mutex<Document>,
+    busy: AtomicBool,
+    dirty: AtomicBool,
+    cancelled: Arc<AtomicBool>,
+}
+
+struct Operation<'a>(&'a Session);
+
+impl Drop for Operation<'_> {
+    fn drop(&mut self) {
+        self.0.busy.store(false, Ordering::Release);
+    }
+}
+
+impl Session {
+    pub(super) fn dirty(&self) -> bool {
+        self.dirty.load(Ordering::Acquire)
+    }
+    pub(super) fn busy(&self) -> bool {
+        self.busy.load(Ordering::Acquire)
+    }
+    fn begin(&self, exiting: &ExitPending) -> Result<Operation<'_>, String> {
+        if self.busy.swap(true, Ordering::AcqRel) {
+            return Err("Wait for the current Interpreter operation.".into());
+        }
+        let operation = Operation(self);
+        if exiting.0.load(Ordering::Acquire) {
+            return Err("Complete the application close question first.".into());
+        }
+        self.cancelled.store(false, Ordering::Release);
+        Ok(operation)
+    }
+
+    fn lock(&self) -> Result<std::sync::MutexGuard<'_, Document>, String> {
+        self.document
+            .lock()
+            .map_err(|_| "The Interpreter document lock failed.".into())
+    }
+}
+
+#[derive(Serialize)]
+pub struct Opened {
+    source: String,
+    path: String,
+}
+
+fn picker() -> rfd::AsyncFileDialog {
+    rfd::AsyncFileDialog::new().add_filter("Interpreter program", &["ipr"])
+}
+
+#[tauri::command]
+pub async fn open_interpreter(
+    session: State<'_, Session>,
+    exiting: State<'_, ExitPending>,
+) -> Result<Option<Opened>, String> {
+    let _operation = session.begin(&exiting)?;
+    let Some(file) = picker().pick_file().await else {
+        return Ok(None);
+    };
+    let path = file.path().to_path_buf();
+    let next = tauri::async_runtime::spawn_blocking(move || Document::open(path))
+        .await
+        .map_err(|why| why.to_string())??;
+    let opened = Opened {
+        source: next.program.source.clone(),
+        path: file.path().display().to_string(),
+    };
+    *session.lock()? = next;
+    Ok(Some(opened))
+}
+
+#[tauri::command]
+pub async fn save_interpreter(
+    session: State<'_, Session>,
+    state: EditorState<'_>,
+    exiting: State<'_, ExitPending>,
+    source: String,
+    save_as: bool,
+) -> Result<Option<String>, String> {
+    let _operation = session.begin(&exiting)?;
+    let current = session.lock()?.path.clone();
+    let path = if let Some(path) = current.as_ref().filter(|_| !save_as) {
+        path.clone()
+    } else {
+        let name = current
+            .as_deref()
+            .and_then(Path::file_name)
+            .and_then(|n| n.to_str())
+            .unwrap_or("noname.ipr");
+        let Some(file) = picker().set_file_name(name).save_file().await else {
+            return Ok(None);
+        };
+        file.path().to_owned()
+    };
+    with_workspace(&state, |workspace| {
+        workspace.protect_output_path(&path)?;
+        session.lock()?.save(&path, &source)
+    })?;
+    Ok(Some(path.display().to_string()))
+}
+
+#[tauri::command]
+pub fn new_interpreter(
+    session: State<'_, Session>,
+    exiting: State<'_, ExitPending>,
+) -> Result<(), String> {
+    let _operation = session.begin(&exiting)?;
+    *session.lock()? = Document::default();
+    Ok(())
+}
+
+#[tauri::command]
+pub fn interpreter_dirty(session: State<'_, Session>, dirty: bool) {
+    session.dirty.store(dirty, Ordering::Release);
+}
+
+#[derive(Serialize)]
+pub struct Execution {
+    output: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    diagnostic: Option<Diagnostic>,
+}
+
+#[derive(Serialize)]
+struct Diagnostic {
+    line: usize,
+    column: usize,
+    message: String,
+}
+
+fn execute(source: &str, evaluate: bool, cancelled: &AtomicBool) -> Execution {
+    match tiara_core::interpreter::run(source, evaluate, cancelled) {
+        Ok(output) => Execution {
+            output,
+            diagnostic: None,
+        },
+        Err(why) => Execution {
+            output: String::new(),
+            diagnostic: Some(Diagnostic {
+                line: why.line,
+                column: why.column,
+                message: why.message,
+            }),
+        },
+    }
+}
+
+#[tauri::command]
+pub async fn run_interpreter(
+    session: State<'_, Session>,
+    exiting: State<'_, ExitPending>,
+    source: String,
+    evaluate: bool,
+) -> Result<Execution, String> {
+    let _operation = session.begin(&exiting)?;
+    let cancel = Arc::clone(&session.cancelled);
+    tauri::async_runtime::spawn_blocking(move || execute(&source, evaluate, &cancel))
+        .await
+        .map_err(|why| format!("Interpreter worker failed: {why}"))
+}
+
+#[tauri::command]
+pub fn stop_interpreter(session: State<'_, Session>) {
+    session.cancelled.store(true, Ordering::Release);
+}
+
+#[tauri::command]
+pub fn translate_equation(source: String) -> Result<String, String> {
+    tiara_text::equation_program::translate(&source)
+}
+
+#[tauri::command]
+pub fn help_interpreter(state: EditorPreferenceState<'_>) -> Result<(), String> {
+    crate::help::show_context(&editor_language(state)?, Some(5001))
+}

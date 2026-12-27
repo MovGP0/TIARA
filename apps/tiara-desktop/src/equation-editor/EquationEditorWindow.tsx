@@ -1,6 +1,6 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { PointerEvent } from "react";
-import { native, prepareResultText } from "../bridge";
+import { equationCapabilities, exportEquationMathcad, native, prepareResultText, translateEquation, type EquationCapabilities } from "../bridge";
 import { initialResultText } from "../analysis-results/resultText";
 import type { EquationText } from "../formatted-text/types";
 import { EquationSettings } from "../insert-text/EquationSettings";
@@ -12,6 +12,8 @@ import { prepareMemoPaste } from "../insert-text/paste";
 import { textHistoryShortcut } from "../insert-text/menu";
 import { TextMemo } from "../insert-text/memo";
 import type { TextEntryRange } from "../insert-text/types";
+import { MenuBar } from "../MenuBar";
+import { exportDrawing, nativeCopy, pictureFormats } from "./artwork";
 import { Dialog } from "../shared/Dialog";
 import { svgClipboardImage } from "../svgClipboard";
 import type { TextProperties } from "../types";
@@ -29,13 +31,17 @@ function selection(pane: HTMLTextAreaElement): TextEntryRange
 }
 
 /** Reuse the diagram renderer to copy the complete drawing, including offscreen runs. */
-async function equationImage(svg: SVGSVGElement): Promise<Blob>
+async function drawingFrame(svg: SVGSVGElement)
 {
   if (svg.querySelector('[data-equation-text][visibility="hidden"], [data-equation-error]'))
   {
     throw new Error("Wait for the formatted equation to finish drawing before copying.");
   }
-  const frame = await svgClipboardImage(svg.cloneNode(true) as SVGSVGElement, () => svg.viewBox.baseVal);
+  return svgClipboardImage(svg.cloneNode(true) as SVGSVGElement, () => svg.viewBox.baseVal);
+}
+
+async function equationImage(frame: Uint8Array): Promise<Blob>
+{
   const dimensions = new DataView(frame.buffer);
   const canvas = document.createElement("canvas");
   canvas.width = dimensions.getUint32(0, true);
@@ -55,6 +61,8 @@ interface Props
   activation: number;
   resultAvailable: boolean;
   result?: { expression: string };
+  onProgram: (program: string) => void;
+  onHelp?: () => Promise<void>;
   onOpenFile?: () => Promise<string | null>;
   onSaveFile?: (source: string) => Promise<boolean>;
   onReadResult: () => Promise<string | null>;
@@ -62,7 +70,7 @@ interface Props
   onClose: () => void;
 }
 
-export function EquationEditorWindow({ visible, activation, resultAvailable, result, onOpenFile, onSaveFile, onReadResult, onFocusSheet, onClose }: Props)
+export function EquationEditorWindow({ visible, activation, resultAvailable, result, onProgram, onHelp, onOpenFile, onSaveFile, onReadResult, onFocusSheet, onClose }: Props)
 {
   const title = useId();
   const ref = useRef<HTMLElement>(null);
@@ -70,6 +78,15 @@ export function EquationEditorWindow({ visible, activation, resultAvailable, res
   const view = useRef<HTMLDivElement>(null);
   const [preview, setPreview] = useState<EquationText>();
   const [properties, setProperties] = useState<TextProperties>();
+  const [capabilities, setCapabilities] = useState<EquationCapabilities>();
+  useEffect(() =>
+  {
+    if (!native || !visible) { return; }
+    let mounted = true;
+    void equationCapabilities().then(value => { if (mounted) { setCapabilities(value); } })
+      .catch(() => { if (mounted) { setCapabilities(undefined); } });
+    return () => { mounted = false; };
+  }, [visible, activation]);
   const [settings, setSettings] = useState(false);
   const [keepResults, setKeepResults] = useState(false);
   const [memo, setMemo] = useState(() => new TextMemo("", "Tina"));
@@ -164,7 +181,16 @@ export function EquationEditorWindow({ visible, activation, resultAvailable, res
     void runOperation("Opening equation…", async () =>
     {
       const text = await onOpenFile();
-      if (text !== null) { setDocument(text); }
+      if (text === null) { return; }
+      if (mode === "view")
+      {
+        const content = text ? await prepareResultText({ ...initialResultText, format: "Tina", body: text }) : undefined;
+        setDocument(text);
+        setPreview(content);
+        setMode("view");
+        setCaret(undefined);
+      }
+      else { setDocument(text); }
     });
   }
   function requestReplacement(action: "new" | "open")
@@ -251,15 +277,23 @@ export function EquationEditorWindow({ visible, activation, resultAvailable, res
     {
       const text = selectedMemoText(source, captured.range);
       const svg = drawing ? view.current?.querySelector("svg") : undefined;
-      if (svg && navigator.clipboard?.write && typeof ClipboardItem !== "undefined")
+      if (drawing && !svg) { throw new Error("Wait for the equation preview before copying."); }
+      const frame = svg ? drawingFrame(svg) : undefined;
+      if (frame && capabilities?.nativeClipboard && await nativeCopy(await frame, text, source, properties))
+      {
+        view.current?.focus();
+        return;
+      }
+      if (frame && navigator.clipboard?.write && typeof ClipboardItem !== "undefined")
       {
         await navigator.clipboard.write([new ClipboardItem({
           "text/plain": new Blob([text], { type: "text/plain" }),
-          "image/png": equationImage(svg),
+          "image/png": frame.then(equationImage),
         })]);
       }
       else
       {
+        if (frame) { await frame; }
         if (!navigator.clipboard?.writeText) { throw new Error("Clipboard unavailable. Select text in Edit and use Ctrl+C."); }
         await navigator.clipboard.writeText(text);
       }
@@ -293,6 +327,7 @@ export function EquationEditorWindow({ visible, activation, resultAvailable, res
     aria-busy={loading} style={{ left: position.x, top: position.y }} onKeyDown={(event) =>
     {
       event.stopPropagation();
+      if (event.defaultPrevented) { return; }
       if (event.key === "Escape") { event.preventDefault(); if (!loading) { onClose(); } }
       if (event.key === "F5") { event.preventDefault(); }
       const history = textHistoryShortcut(event);
@@ -347,6 +382,20 @@ export function EquationEditorWindow({ visible, activation, resultAvailable, res
       <h2 id={title}>Equation Editor</h2><button type="button" aria-label="Close Equation Editor" disabled={loading} onClick={onClose}>×</button>
     </header>
     <div className="equation-window-toolbar" role="toolbar" aria-label="Equation tools">
+      <MenuBar label="Equation file menu" menus={[{ id: "EEFileMnu", label: "File", accelerator: 0, items: [
+        { id: "EENewMnu", label: "New", disabled: loading, run: () => requestReplacement("new") },
+        { id: "EEOpenMnu", label: "Open…", disabled: loading || !onOpenFile, run: () => requestReplacement("open") },
+        { id: "EESaveMnu", label: "Save", disabled: loading || !onSaveFile, run: saveDocument },
+        { id: "EESaveAsMnu", label: "Save As…", disabled: loading || !onSaveFile, run: saveDocument },
+        { id: "EEExportMnu", label: "Export", disabled: loading || !native,
+          children: [...pictureFormats.map(([format, id, label]) => ({ id, label, run: () =>
+          {
+            void runOperation("Exporting equation…", async () => { await exportDrawing(format, source, properties); });
+          } })), ...(capabilities?.mathcad ? [{ id: "MathCadMnu", label: "MathCad…", run: () =>
+          {
+            void runOperation("Exporting worksheet…", async () => { await exportEquationMathcad(source); });
+          } }] : [])] },
+      ] }]} />
       <button type="button" disabled={loading} onClick={() => requestReplacement("new")}>New</button>
       <button type="button" disabled={loading || !onOpenFile} onClick={() => requestReplacement("open")}>Open…</button>
       <button type="button" disabled={loading || !onSaveFile} onClick={saveDocument}>Save</button>
@@ -363,8 +412,16 @@ export function EquationEditorWindow({ visible, activation, resultAvailable, res
         <button type="button" data-command-id="EECopyMnu" disabled={loading} onClick={() => copy(false)} title="Copy selection or all (Ctrl+C)">Copy</button>
         <button type="button" data-command-id="EEPasteMnu" disabled={loading} onClick={() => paste()} title="Paste (Ctrl+V)">Paste</button>
         <button type="button" disabled={loading} onClick={selectAll} title="Select all (Ctrl+A)">Select all</button>
-      </> : <button type="button" data-command-id="EECpyBtn" disabled={loading || !source} onClick={() => copy(false, true)}
-        title="Copy the drawing and equation source where supported">Copy</button>}
+      </> : <>
+        <button type="button" data-command-id="EEInterpreterBtn" disabled={loading || !preview || !native}
+          title="Generate editable Interpreter source from all equations"
+          onClick={() => void runOperation("Generating program…", async () =>
+          {
+            onProgram(await translateEquation(source));
+          })}>Interpreter</button>
+        <button type="button" data-command-id="EECpyBtn" disabled={loading || !source} onClick={() => copy(false, true)}
+        title="Copy the drawing and equation source where supported">Copy</button>
+      </>}
       <span className="toolbar-spacer" />
       <label title="Append successful results instead of replacing earlier generated lines">
         <input type="checkbox" data-command-id="KeepresultsMnu" checked={keepResults} disabled={loading}
@@ -386,7 +443,11 @@ export function EquationEditorWindow({ visible, activation, resultAvailable, res
     </div>}
     {error && <p className="dialog-error" role="alert">{error}</p>}
     <footer><span role="status">{operation ?? (mode === "edit" ? "Edit mode" : "View mode")}</span>
-      <span className="toolbar-spacer" /><button type="button" onClick={onFocusSheet}>Focus schematic</button>
+      <span className="toolbar-spacer" />
+      <button type="button" data-command-id="EEEquationEditorMnu" disabled={loading || !onHelp || !capabilities?.windowsHelp}
+        title={onHelp && capabilities?.windowsHelp ? "Equation Editor help" : "Equation Editor help needs installed Windows help files."}
+        onClick={() => { if (onHelp) { void runOperation("Opening help…", onHelp); } }}>Help</button>
+      <button type="button" onClick={onFocusSheet}>Focus schematic</button>
       <button type="button" disabled={loading} onClick={onClose}>Close</button></footer>
   </section>
   {visible && settings && <EquationSettings initial={properties} onCancel={() => setSettings(false)}

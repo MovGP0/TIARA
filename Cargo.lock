@@ -5113,6 +5113,7 @@ dependencies = [
  "tiara-format-gerber",
  "tiara-format-gerber-job",
  "tiara-format-gif",
+ "tiara-format-ipr",
  "tiara-format-jpeg",
  "tiara-format-kicad-dbl",
  "tiara-format-kicad-footprint",

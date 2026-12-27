@@ -85,6 +85,7 @@ pub(crate) use sources::GeneratorWaveform;
 pub use sources::{
     GeneratorSignal, GeneratorSignalKind, Pwl, PwlOptions, decode_pwl_text, encode_pwl_text,
 };
+pub use texts::{EQUATION_CLIPBOARD_FORMAT, encode_equation_clipboard};
 pub use transient::{
     SavedTransientInitialState, TransientIntegration, TransientIntegrationMethod, TransientSetup,
     TransientSetupEdit, prepare_transient_setup, transient_setup,

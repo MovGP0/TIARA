@@ -1271,6 +1271,12 @@ impl Editor {
     }
 
     #[must_use]
+    #[cfg(feature = "desktop")]
+    pub(crate) fn equation_netlist(&self) -> spice_netlist::Netlist {
+        spice_netlist::of(self.sheet.document(), "Equation Editor")
+    }
+
+    #[must_use]
     pub fn netlist(&self) -> String {
         let document = self.sheet.document();
         let netlist = if !self.native_file && spice_netlist::has_transient_model(document) {

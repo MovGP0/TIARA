@@ -5,7 +5,9 @@ use std::ptr;
 use std::time::Duration;
 
 #[cfg(feature = "desktop")]
-use tiara_circuit::schematic_file::{CLIPBOARD_FORMAT_NAME, EmbeddedPicture};
+use tiara_circuit::schematic_file::{
+    CLIPBOARD_FORMAT_NAME, EQUATION_CLIPBOARD_FORMAT, EmbeddedPicture,
+};
 #[cfg(feature = "desktop")]
 use windows_sys::Win32::Foundation::{GlobalFree, HGLOBAL, HWND};
 #[cfg(feature = "desktop")]
@@ -170,6 +172,7 @@ impl ClipboardBitmap {
 pub struct PreparedSelection {
     text: GlobalBlock,
     artwork: Option<(Option<emf::Metafile>, ClipboardBitmap)>,
+    equation: Option<(u32, GlobalBlock)>,
 }
 
 #[cfg(feature = "desktop")]
@@ -192,7 +195,22 @@ impl PreparedSelection {
         Ok(Self {
             text: GlobalBlock::new(&bytes, "result values")?,
             artwork,
+            equation: None,
         })
+    }
+
+    pub(crate) fn equation(
+        image: &ResultImage<'_>,
+        text: &str,
+        object: &[u8],
+    ) -> Result<Self, String> {
+        let mut selection = Self::new(Some(image), text)?;
+        let format = register_format(EQUATION_CLIPBOARD_FORMAT);
+        if format == 0 {
+            return Err(last_error("Windows could not register the equation format"));
+        }
+        selection.equation = Some((format, GlobalBlock::new(object, "equation")?));
+        Ok(selection)
     }
 
     pub fn publish(self, owner: usize) -> Result<u32, String> {
@@ -200,6 +218,9 @@ impl PreparedSelection {
             return Err("The diagram window is unavailable.".into());
         }
         let clipboard = Clipboard::open_for_replacement(owner as HWND)?;
+        if let Some((format, object)) = self.equation {
+            object.publish(format, "editable equation")?;
+        }
         if let Some((metafile, bitmap)) = self.artwork {
             if let Some(vector) = metafile {
                 publish_metafile(&clipboard, vector)?;
@@ -262,16 +283,16 @@ fn preferred_schematic_format(
 }
 
 #[cfg(feature = "desktop")]
+fn register_format(name: &str) -> u32 {
+    let name: Vec<_> = name.encode_utf16().chain([0]).collect();
+    // SAFETY: The format name is null-terminated and live for registration.
+    unsafe { RegisterClipboardFormatW(name.as_ptr()) }
+}
+
+#[cfg(feature = "desktop")]
 fn registered_selection_format() -> u32 {
     static SELECTION_FORMAT: std::sync::OnceLock<u32> = std::sync::OnceLock::new();
-    *SELECTION_FORMAT.get_or_init(|| {
-        let name: Vec<_> = CLIPBOARD_FORMAT_NAME
-            .encode_utf16()
-            .chain(std::iter::once(0))
-            .collect();
-        // SAFETY: The format name is null-terminated and live for registration.
-        unsafe { RegisterClipboardFormatW(name.as_ptr()) }
-    })
+    *SELECTION_FORMAT.get_or_init(|| register_format(CLIPBOARD_FORMAT_NAME))
 }
 
 #[cfg(feature = "desktop")]

@@ -15,11 +15,14 @@ mod analysis_mode;
 mod batch_simulation_ipc;
 #[cfg(all(test, feature = "ipc-tests"))]
 mod digital_archive_ipc;
+mod equation_clipboard;
+mod equation_export;
 mod gerber;
 mod graphics;
 mod ibis;
 pub mod instruments;
 mod interactive;
+mod interpreter;
 mod library_files;
 mod macro_wizard;
 mod msjs;
@@ -2541,6 +2544,11 @@ fn prepare_result_text(
 }
 
 #[tauri::command]
+fn help_equation_editor(state: EditorPreferenceState<'_>) -> Result<(), String> {
+    crate::help::show_context(&editor_language(state)?, Some(0x0210))
+}
+
+#[tauri::command]
 fn help_result_text(state: EditorPreferenceState<'_>) -> Result<(), String> {
     crate::help::show_context(&editor_language(state)?, Some(0x020b))
 }
@@ -3078,6 +3086,7 @@ pub fn run() -> tauri::Result<()> {
         .manage(Mutex::new(crate::DrawingPreferencesState::default()))
         .manage(Mutex::new(crate::AnalysisModeState::default()))
         .manage(Mutex::new(crate::NetlistEditorState::default()))
+        .manage(interpreter::Session::default())
         .manage(Mutex::new(crate::tina_import::State::default()))
         .manage(Mutex::new(crate::printer_setup::PrinterSetupState::<
             crate::native_printer_setup::PrinterSettings,
@@ -3101,6 +3110,19 @@ const COMMAND_HANDLER: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = tauri::gener
     open_text_equation,
     open_equation_document,
     save_equation_document,
+    equation_export::export_equation_drawing,
+    equation_export::mathcad::equation_capabilities,
+    equation_export::mathcad::export_equation_mathcad,
+    equation_clipboard::copy_equation_drawing,
+    help_equation_editor,
+    interpreter::open_interpreter,
+    interpreter::save_interpreter,
+    interpreter::new_interpreter,
+    interpreter::interpreter_dirty,
+    interpreter::run_interpreter,
+    interpreter::stop_interpreter,
+    interpreter::translate_equation,
+    interpreter::help_interpreter,
     symbol_font_resource,
     netlist_editor::netlist_editor_dialog,
     printer_setup::netlist_printer_setup,
@@ -3392,14 +3414,24 @@ fn guard_window_close(window: &tauri::Window, event: &tauri::WindowEvent) {
         return;
     }
     drop(netlist);
+    let interpreter = window.state::<interpreter::Session>();
+    if interpreter.busy() {
+        window
+            .state::<ExitPending>()
+            .0
+            .store(false, Ordering::Release);
+        api.prevent_close();
+        return;
+    }
     let state = window.state::<Mutex<Workspace>>();
     let prepared = with_workspace(&state, |workspace| {
         workspace.stop_interactive();
         Ok(workspace.prepare_close_all())
     });
-    if prepared
-        .as_ref()
-        .is_ok_and(|prepared| prepared.saves.is_empty())
+    if !interpreter.dirty()
+        && prepared
+            .as_ref()
+            .is_ok_and(|prepared| prepared.saves.is_empty())
     {
         return;
     }
@@ -3430,6 +3462,17 @@ async fn settle_exit(
     let prepared = prepared?;
     let state = window.state::<Mutex<Workspace>>();
     if settle_close(&state, &prepared).await? {
+        if window.state::<interpreter::Session>().dirty() {
+            let answer = rfd::AsyncMessageDialog::new()
+                .set_title("Unsaved Interpreter program")
+                .set_description("Discard your changes to the Interpreter program and exit TIARA?")
+                .set_buttons(rfd::MessageButtons::YesNo)
+                .show()
+                .await;
+            if answer != rfd::MessageDialogResult::Yes {
+                return Ok(());
+            }
+        }
         with_workspace(&state, |workspace| {
             workspace.validate_close(&prepared)?;
             window.destroy().map_err(|error| error.to_string())

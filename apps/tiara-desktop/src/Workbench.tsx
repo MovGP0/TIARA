@@ -92,6 +92,7 @@ import type { ComponentProperties, Edit, GeneratorSignal, LibrarySnapshot, Pictu
 import { ElectricalRulesWindow } from "./electrical-rules-check/ElectricalRulesWindow";
 import type { RulesOptions, RulesReport } from "./electrical-rules-check/types";
 import { EquationEditorWindow } from "./equation-editor/EquationEditorWindow";
+import { InterpreterWindow } from "./interpreter/InterpreterWindow";
 import { NetlistEditorWindow } from "./netlist-editor/NetlistEditorWindow";
 import { NetlistEditorController } from "./netlist-editor/controller";
 import { AboutDialog } from "./about-box/AboutDialog";
@@ -299,6 +300,15 @@ export function Workbench()
   const [rulesReport, setRulesReport] = useState<RulesReport | null>(null);
   const [rulesVisible, setRulesVisible] = useState(false);
   const [equationVisible, setEquationVisible] = useState(false);
+  const [interpreterVisible, setInterpreterVisible] = useState(false);
+  const [interpreterActivation, setInterpreterActivation] = useState(0);
+  const [generatedProgram, setGeneratedProgram] = useState<{ source: string }>();
+  function showInterpreter(source?: string)
+  {
+    if (source !== undefined) { setGeneratedProgram({ source }); }
+    setInterpreterVisible(true);
+    setInterpreterActivation(current => current + 1);
+  }
   const [netlistEditor, setNetlistEditor] = useState<NetlistEditorController | null>(null);
   const netlistOpening = useRef(false);
   const netlistCurrent = useRef(netlistEditor);
@@ -2017,6 +2027,7 @@ export function Workbench()
     TemperatureOptimization: { disabled: !analyzable || !document.parts.length || !!temperatureOptimization,
       run: () => { void openTemperatureOptimization().catch((reason) => setError(String(reason))); } },
     mnSymbolicResults: { checked: equationVisible, run: () => { setEquationVisible(true); setEquationActivation((current) => current + 1); } },
+    mnInterpreter: { checked: interpreterVisible, disabled: !bridge.native, run: () => showInterpreter() },
     mnSPiceEditor: { checked: !!netlistEditor, disabled: !available, run: () => { void openNetlistEditor(); } },
     SymbolicACtrf1: symbolicAcAction,
     SymbolicDCResult1: symbolicResponse("symbolicDc"),
@@ -2713,7 +2724,11 @@ export function Workbench()
         setNetlistEditor((current) => current === netlistEditor ? null : current); schematic.current?.focus();
         if (netlistEditor.getSnapshot().exitRequested) { void bridge.closeApplication().catch((reason) => setError(String(reason))); }
       }} />}
+    <InterpreterWindow visible={interpreterVisible} activation={interpreterActivation} generated={generatedProgram}
+      helpAvailable={analysis.helpAvailable} onClose={() => { setInterpreterVisible(false); schematic.current?.focus(); }} />
     <EquationEditorWindow visible={equationVisible} activation={equationActivation} resultAvailable={available} result={equationResult}
+      onProgram={showInterpreter}
+      onHelp={bridge.native ? bridge.helpEquationEditor : undefined}
       onOpenFile={bridge.native ? bridge.openEquationDocument : undefined}
       onSaveFile={bridge.native ? bridge.saveEquationDocument : undefined}
       onReadResult={bridge.currentSymbolicExpression} onFocusSheet={() => schematic.current?.focus()}

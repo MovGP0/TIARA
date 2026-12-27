@@ -58,7 +58,7 @@ impl TextAppearance {
         }
     }
 
-    fn validate(&self, native: Option<&NativeText>) -> Result<(), SchematicError> {
+    pub(crate) fn validate(&self, native: Option<&NativeText>) -> Result<(), SchematicError> {
         let invalid = |why: &str| SchematicError::Corrupt(why.into());
         if self.popup && native.is_some_and(|text| !text.supports_popup) {
             return Err(invalid(
@@ -111,7 +111,7 @@ impl TextAppearance {
         Ok(())
     }
 
-    fn apply(self, native: &mut NativeText) {
+    pub(crate) fn apply(self, native: &mut NativeText) {
         native.mode = if self.popup { 3 } else { 0 };
         native.border = self.border != TextBorder::None;
         native.border_style = self.border;

@@ -401,6 +401,31 @@ export async function symbolicTransient(): Promise<SymbolicReport> { return requ
 export async function currentSymbolicExpression(): Promise<string | null> { return requireNative("current_symbolic_expression"); }
 export async function openEquationDocument(): Promise<string | null> { return requireNative("open_equation_document"); }
 export async function saveEquationDocument(source: string): Promise<boolean> { return requireNative("save_equation_document", { source }); }
+export async function exportEquationDrawing(frame: Uint8Array): Promise<string | null> { return requireNative("export_equation_drawing", frame); }
+export async function copyEquationDrawing(frame: Uint8Array): Promise<boolean> { return requireNative("copy_equation_drawing", frame); }
+export async function helpEquationEditor(): Promise<void> { return requireNative("help_equation_editor"); }
+export interface InterpreterResult
+{
+  output: string;
+  diagnostic?: { message: string; line: number; column: number };
+}
+export async function openInterpreter(): Promise<{ source: string; path: string } | null> { return requireNative("open_interpreter"); }
+export async function saveInterpreter(source: string, saveAs: boolean): Promise<string | null>
+{
+  return requireNative("save_interpreter", { source, saveAs });
+}
+export async function newInterpreter(): Promise<void> { return requireNative("new_interpreter"); }
+export async function interpreterDirty(dirty: boolean): Promise<void> { return requireNative("interpreter_dirty", { dirty }); }
+export async function runInterpreter(source: string, evaluate: boolean): Promise<InterpreterResult>
+{
+  return requireNative("run_interpreter", { source, evaluate });
+}
+export async function stopInterpreter(): Promise<void> { return requireNative("stop_interpreter"); }
+export async function helpInterpreter(): Promise<void> { return requireNative("help_interpreter"); }
+export async function translateEquation(source: string): Promise<string> { return requireNative("translate_equation", { source }); }
+export interface EquationCapabilities { nativeClipboard: boolean; windowsHelp: boolean; mathcad: boolean }
+export async function equationCapabilities(): Promise<EquationCapabilities> { return requireNative("equation_capabilities"); }
+export async function exportEquationMathcad(source: string): Promise<string | null> { return requireNative("export_equation_mathcad", { source }); }
 export async function rulesHelp(): Promise<void> { return requireNative("help_rules"); }
 
 export async function readComponentProperties(id: number): Promise<ComponentProperties> { return requireNative("component_properties", { id }); }

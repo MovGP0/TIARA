@@ -21,7 +21,7 @@ interface Props
   font?: TextFont;
   selected?: boolean;
   onPending?: () => void;
-  onLayout?: (layout?: EquationLayout) => void;
+  onLayout?: (layout?: EquationLayout, lineHeight?: number) => void;
   onLink?: (destination: string) => void;
 }
 interface Measured
@@ -29,6 +29,7 @@ interface Measured
   source: EquationText;
   font?: TextFont;
   layout?: EquationLayout;
+  lineHeight?: number;
   error?: string;
   baseline?: (scale: number, font?: EquationFontFamily) => number;
 }
@@ -129,7 +130,7 @@ export function EquationDrawing({ content, font: textFont, selected = false, onP
         }
         const font = equationFonts(samples, probes);
         const layout = layoutEquation(content, font.measure);
-        setMeasured({ source: content, font: textFont, layout, baseline: font.baseline });
+        setMeasured({ source: content, font: textFont, layout, lineHeight: font.measure("", 1).height, baseline: font.baseline });
       }
       catch (reason)
       {
@@ -147,7 +148,7 @@ export function EquationDrawing({ content, font: textFont, selected = false, onP
   {
     if (ready)
     {
-      onLayout?.(measured?.layout);
+      onLayout?.(measured?.layout, measured?.lineHeight);
     }
   }, [ready, measured, onLayout]);
 

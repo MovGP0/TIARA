@@ -10,9 +10,15 @@ use super::{
     read_u16,
 };
 use crate::equation_text::TextFormat;
-use crate::schematic_document::{NativeText, Note, NoteKind, TextAppearance, TextBorder};
+use crate::schematic_document::{
+    NativeText, Note, NoteKind, TextAppearance, TextBorder, TextProperties,
+};
 
 pub(super) const TAG: u16 = 0x0106;
+const TEXT_REVISION: u16 = 0x70;
+
+/// Windows registered format for editable equations.
+pub const EQUATION_CLIPBOARD_FORMAT: &str = "Tina &text";
 
 pub(super) struct Decoded {
     pub at: Point,
@@ -278,12 +284,7 @@ fn rewrite_appearance(
         }
     }
     if old.border_style != native.border_style {
-        let value: u32 = match native.border_style {
-            TextBorder::None => 0,
-            TextBorder::Solid => 1,
-            TextBorder::Dotted => 2,
-        };
-        data[flag - 4..flag].copy_from_slice(&value.to_le_bytes());
+        data[flag - 4..flag].copy_from_slice(&border_code(native.border_style).to_le_bytes());
     }
     for (index, slot) in DIALOG_SLOTS.into_iter().enumerate() {
         if old.ratios[slot] != native.ratios[slot] {
@@ -377,17 +378,19 @@ fn unicode_lines(text: &str, attributes: &[i32]) -> Result<Vec<u8>, Error> {
     Ok(bytes)
 }
 
-/// The schematic text constructor and nested `TText` writer initialize the
-/// current record with an independent position and default appearance.
-pub fn create(
-    at: Point,
-    text: &str,
-    format: TextFormat,
-) -> Result<(NativeRecord, NativeText), Error> {
+const fn border_code(border: TextBorder) -> u32 {
+    match border {
+        TextBorder::None => 0,
+        TextBorder::Solid => 1,
+        TextBorder::Dotted => 2,
+    }
+}
+
+fn default_text(text: &str) -> Result<NativeText, Error> {
     let properties = TextAppearance::native_default()
         .properties
         .ok_or_else(corrupt)?;
-    let native = NativeText {
+    Ok(NativeText {
         sub_grid: [0; 2],
         font_family: properties.font_family,
         font_color: properties.font_color,
@@ -401,16 +404,24 @@ pub fn create(
         ratios: properties.ratios,
         supports_popup: true,
         line_attributes: vec![0; text.split('\n').count()],
-    };
-    let anchor = anchor_bytes(at, native.sub_grid)?;
-    let mut data = anchor.to_vec();
-    data.extend(0x70_u16.to_le_bytes());
+    })
+}
+
+// FUN_01a61fe0 writes the same TText body in a schematic and in the
+// standalone editor. Only the schematic provides an outer anchor and name.
+fn write_body(
+    data: &mut Vec<u8>,
+    anchor: [u8; 4],
+    text: &str,
+    format: TextFormat,
+    native: &NativeText,
+) -> Result<(), Error> {
     data.extend([0, 0, 1]); // object index and independent position flag
     data.extend(anchor);
     data.extend([0; 32]); // four axis-relative positions
     data.extend(12_u16.to_le_bytes());
     data.extend(u16::MAX.to_le_bytes()); // axis reference
-    data.extend(encode_obss_string(&native.font_family));
+    data.extend(short_string(&native.font_family).ok_or(Error::NativeWriteUnsupported)?);
     for value in [native.font_color, native.font_size, native.font_style] {
         data.extend(value.to_le_bytes());
     }
@@ -418,10 +429,15 @@ pub fn create(
     data.push(native.mode);
     data.extend(encode_obss_string(&native.symbol_font));
     let formatting = format == TextFormat::Tina || native_format(text, true) == TextFormat::Plain;
-    for value in [1_u32, 0x00ff_ffff, 1, u32::from(formatting)] {
+    for value in [
+        u32::from(native.background.is_some()),
+        native.background.unwrap_or(0x00ff_ffff),
+        border_code(native.border_style),
+        u32::from(formatting),
+    ] {
         data.extend(value.to_le_bytes());
     }
-    // Default fraction, paragraph, exponent, and index settings from FUN_01d11b00.
+    // The writer stores overlaps first, followed by sizes, fraction and special spacing.
     for slot in DIALOG_SLOTS {
         data.extend((f64::from(native.ratios[slot]) / 100.0).to_le_bytes());
     }
@@ -429,6 +445,57 @@ pub fn create(
     data.extend([0xff; 10]); // default text colors and secondary axis reference
     data.extend([0; 16]); // secondary position
     data.extend(0_u32.to_le_bytes()); // empty auxiliary UTF-16 string
+    Ok(())
+}
+
+/// Encode the complete Equation Editor document, independent of the plain
+/// text selection. The clipboard stream has one OBSS system-text record.
+///
+/// # Errors
+/// Rejects empty or malformed equations and unrepresentable type settings.
+pub fn encode_equation_clipboard(text: &str, properties: TextProperties) -> Result<Vec<u8>, Error> {
+    if text.is_empty() {
+        return Err(Error::Corrupt("No equation to copy.".into()));
+    }
+    crate::equation_text::parse(text).map_err(|why| Error::Corrupt(why.to_string()))?;
+    let text = text.replace("\r\n", "\n").replace('\r', "\n");
+    let mut native = default_text(&text)?;
+    let appearance = TextAppearance {
+        properties: Some(properties),
+        ..TextAppearance::default()
+    };
+    appearance.validate(Some(&native))?;
+    appearance.apply(&mut native);
+
+    // View Copy (FUN_01463ea0) serializes a free-standing object through
+    // FUN_01d33380. FUN_01a60e10/20 select the tag and stream revision.
+    let mut data = tiara_obss::MAGIC.to_vec();
+    data.extend(0_u32.to_le_bytes());
+    data.extend(0x0408_u16.to_le_bytes());
+    data.extend(TEXT_REVISION.to_le_bytes());
+    let size_at = data.len();
+    data.extend([0; 4]);
+    write_body(&mut data, [0; 4], &text, TextFormat::Tina, &native)?;
+    let size =
+        u32::try_from(data.len() - size_at - 4).map_err(|_| Error::NativeWriteUnsupported)?;
+    data[size_at..size_at + 4].copy_from_slice(&size.to_le_bytes());
+    data.extend(tiara_obss::END_TAG.to_le_bytes());
+    data.extend([0; 6]);
+    Ok(data)
+}
+
+/// The schematic text constructor and nested `TText` writer initialize the
+/// current record with an independent position and default appearance.
+pub fn create(
+    at: Point,
+    text: &str,
+    format: TextFormat,
+) -> Result<(NativeRecord, NativeText), Error> {
+    let native = default_text(text)?;
+    let anchor = anchor_bytes(at, native.sub_grid)?;
+    let mut data = anchor.to_vec();
+    data.extend(TEXT_REVISION.to_le_bytes());
+    write_body(&mut data, anchor, text, format, &native)?;
     data.extend(encode_obss_string(&new_identity()));
     Ok((
         NativeRecord {
@@ -460,4 +527,80 @@ fn new_identity() -> String {
     // TINA reads this as a name. Time, process and sequence distinguish objects
     // without serializing an address from the running editor.
     format!("Text_{time:X}{:08X}{sequence:016X}", std::process::id())
+}
+
+#[cfg(test)]
+mod equation_clipboard_tests {
+    use super::*;
+    use std::io::Cursor;
+
+    fn properties() -> TextProperties {
+        TextProperties {
+            font_family: "André".into(),
+            font_size: 17,
+            font_color: 0x0012_3456,
+            font_style: 3,
+            ratios: [81, 11, 72, 22, 32, 45],
+        }
+    }
+
+    #[test]
+    fn standalone_equation_has_one_free_object_and_no_schematic_envelope()
+    -> Result<(), Box<dyn std::error::Error>> {
+        let source = "R = 5 Ω\r\nI = \\f(V,R)";
+        let bytes = encode_equation_clipboard(source, properties())?;
+        let mut stream = tiara_obss::Container::open(Cursor::new(&bytes))?;
+        let records = stream.records()?;
+        assert_eq!(records.len(), 2);
+        assert_eq!((records[0].tag, records[0].sub), (0x0408, 0x70));
+        assert!(records[1].ends_the_file());
+        assert_eq!(records[1].next(), u64::try_from(bytes.len())?);
+        let body = stream.read(records[0])?;
+        assert_eq!(body[..3], [0, 0, 1]);
+        assert_eq!(&body[39..43], &[12, 0, 255, 255]);
+        assert_eq!(&body[43..50], b"\x06Andr\xe9\x00");
+        let ratios_at = body.len() - (6 * 8 + 2 + 8 + 2 + 16 + 4);
+        for (index, percent) in [11, 22, 81, 72, 32, 45].into_iter().enumerate() {
+            let start = ratios_at + index * 8;
+            assert_eq!(
+                body[start..start + 8],
+                (f64::from(percent) / 100.).to_le_bytes()
+            );
+        }
+        // The native schematic reader consumes the same body after an anchor
+        // and a revision. The outer identity belongs only to a sheet.
+        let mut data = vec![0; 4];
+        data.extend(records[0].sub.to_le_bytes());
+        data.extend(body);
+        data.extend(encode_obss_string("Example"));
+        let note = decode(&NativeRecord {
+            tag: TAG,
+            version: 0x102,
+            data,
+        })?
+        .ok_or("missing text")?;
+        assert_eq!(note.text, source.replace("\r\n", "\n"));
+        assert_eq!(note.text_format, TextFormat::Tina);
+        assert_eq!(note.native.font_family, properties().font_family);
+        assert_eq!(note.native.font_size, properties().font_size);
+        assert_eq!(note.native.font_style, properties().font_style);
+        assert_eq!(note.native.font_color, properties().font_color);
+        assert_eq!(note.native.line_attributes, [0, 0]);
+        assert_eq!(note.native.background, None);
+        assert_eq!(note.native.border_style, TextBorder::None);
+        Ok(())
+    }
+
+    #[test]
+    fn standalone_equation_rejects_unrepresentable_source_or_style() {
+        for source in ["", "R\0", "\\f(X,"] {
+            assert!(encode_equation_clipboard(source, properties()).is_err());
+        }
+        let mut style = properties();
+        style.font_family = "漢字".into();
+        assert!(encode_equation_clipboard("R", style).is_err());
+        let mut style = properties();
+        style.ratios[0] = 0;
+        assert!(encode_equation_clipboard("R", style).is_err());
+    }
 }

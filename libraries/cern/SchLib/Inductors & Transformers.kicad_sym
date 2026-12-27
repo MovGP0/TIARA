@@ -96134,7 +96134,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.minicircuits.com/pdfs/ADT1-1%2B.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -96143,7 +96143,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "50 Ohm 0.15 to 400MHz RF Transformer"
+		(property "Description" "Mini-Circuits ADT1-1+ RF transformer, 1:1 impedance ratio, 50 Ω, 0.15 to 400 MHz, isolated windings, configuration C"
 			(at 0 0 0)
 			(effects
 				(font
@@ -96470,7 +96470,7 @@
 			(pin passive line
 				(at -5.08 -2.54 0)
 				(length 5.08)
-				(name "PDOT"
+				(name "PRI_DOT"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -96485,7 +96485,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -5.08 0)
 				(length 5.08)
 				(name "NC"
@@ -96506,7 +96506,7 @@
 			(pin passive line
 				(at -5.08 -7.62 0)
 				(length 5.08)
-				(name "P"
+				(name "PRI"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -96524,7 +96524,7 @@
 			(pin passive line
 				(at 15.24 -2.54 180)
 				(length 5.08)
-				(name "SDOT"
+				(name "SEC_DOT"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -96539,7 +96539,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 15.24 -5.08 180)
 				(length 5.08)
 				(name "NC"
@@ -96560,7 +96560,7 @@
 			(pin passive line
 				(at 15.24 -7.62 180)
 				(length 5.08)
-				(name "S"
+				(name "SEC"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -96611,7 +96611,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.minicircuits.com/pdfs/ADT1-1WT%2B.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -96620,7 +96620,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "75 Ohm 0.4 to 800MHz RF Transformer"
+		(property "Description" "Mini-Circuits ADT1-1WT+ RF transformer, 1:1 impedance ratio, 75 Ω, 0.4 to 800 MHz, secondary center tap, configuration A"
 			(at 0 0 0)
 			(effects
 				(font
@@ -96959,7 +96959,7 @@
 			(pin passive line
 				(at -5.08 -2.54 0)
 				(length 5.08)
-				(name "PDOT"
+				(name "PRI_DOT"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -96974,7 +96974,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -5.08 0)
 				(length 5.08)
 				(name "NC"
@@ -96995,7 +96995,7 @@
 			(pin passive line
 				(at -5.08 -7.62 0)
 				(length 5.08)
-				(name "P"
+				(name "PRI"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -97013,7 +97013,7 @@
 			(pin passive line
 				(at 15.24 -2.54 180)
 				(length 5.08)
-				(name "SDOT"
+				(name "SEC_DOT"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -97031,7 +97031,7 @@
 			(pin passive line
 				(at 15.24 -5.08 180)
 				(length 5.08)
-				(name "SCT"
+				(name "SEC_CT"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -97049,7 +97049,7 @@
 			(pin passive line
 				(at 15.24 -7.62 180)
 				(length 5.08)
-				(name "S"
+				(name "SEC"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -97100,7 +97100,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.minicircuits.com/pdfs/ADT1.5-1%2B.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -97109,7 +97109,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "50 Ohms 0.5 to 650MHz RF Transformer"
+		(property "Description" "Mini-Circuits ADT1.5-1+ RF transformer, 1:1.5 impedance ratio, 50 Ω, 0.5 to 650 MHz, secondary center tap, configuration A"
 			(at 0 0 0)
 			(effects
 				(font
@@ -97448,7 +97448,7 @@
 			(pin passive line
 				(at -5.08 -2.54 0)
 				(length 5.08)
-				(name "PDOT"
+				(name "PRI_DOT"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -97463,10 +97463,10 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -5.08 0)
 				(length 5.08)
-				(name "NU"
+				(name "NC"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -97484,7 +97484,7 @@
 			(pin passive line
 				(at -5.08 -7.62 0)
 				(length 5.08)
-				(name "P"
+				(name "PRI"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -97502,7 +97502,7 @@
 			(pin passive line
 				(at 15.24 -2.54 180)
 				(length 5.08)
-				(name "SDOT"
+				(name "SEC_DOT"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -97520,7 +97520,7 @@
 			(pin passive line
 				(at 15.24 -5.08 180)
 				(length 5.08)
-				(name "SC"
+				(name "SEC_CT"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -97538,7 +97538,7 @@
 			(pin passive line
 				(at 15.24 -7.62 180)
 				(length 5.08)
-				(name "S"
+				(name "SEC"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -97589,7 +97589,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.minicircuits.com/pdfs/ADT16-1T%2B.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -97598,7 +97598,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "50 Ohms 1.5 to 160MHz RF Transformer"
+		(property "Description" "Mini-Circuits ADT16-1T+ RF transformer, 1:16 impedance ratio, 50 Ω, 1.5 to 160 MHz, secondary center tap, configuration A"
 			(at 0 0 0)
 			(effects
 				(font
@@ -97937,7 +97937,7 @@
 			(pin passive line
 				(at -5.08 -2.54 0)
 				(length 5.08)
-				(name "PRIMARY_DOT"
+				(name "PRI_DOT"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -97952,10 +97952,10 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -5.08 0)
 				(length 5.08)
-				(name "NOT_USED"
+				(name "NC"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -97973,7 +97973,7 @@
 			(pin passive line
 				(at -5.08 -7.62 0)
 				(length 5.08)
-				(name "PRIMARY"
+				(name "PRI"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -97991,7 +97991,7 @@
 			(pin passive line
 				(at 15.24 -2.54 180)
 				(length 5.08)
-				(name "SECONDARY_DOT"
+				(name "SEC_DOT"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -98009,7 +98009,7 @@
 			(pin passive line
 				(at 15.24 -5.08 180)
 				(length 5.08)
-				(name "SECONDARY_CT"
+				(name "SEC_CT"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -98027,7 +98027,7 @@
 			(pin passive line
 				(at 15.24 -7.62 180)
 				(length 5.08)
-				(name "SECONDARY"
+				(name "SEC"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -98078,7 +98078,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.minicircuits.com/pdfs/ADT2-1T%2B.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -98087,7 +98087,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "50 Ohms 0.4 to 450MHz RF Transformer"
+		(property "Description" "Mini-Circuits ADT2-1T+ RF transformer, 1:2 impedance ratio, 50 Ω, 0.4 to 450 MHz, secondary center tap, configuration A"
 			(at 0 0 0)
 			(effects
 				(font
@@ -98426,7 +98426,7 @@
 			(pin passive line
 				(at -5.08 -2.54 0)
 				(length 5.08)
-				(name "PDOT"
+				(name "PRI_DOT"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -98441,7 +98441,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -5.08 0)
 				(length 5.08)
 				(name "NC"
@@ -98462,7 +98462,7 @@
 			(pin passive line
 				(at -5.08 -7.62 0)
 				(length 5.08)
-				(name "P"
+				(name "PRI"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -98480,7 +98480,7 @@
 			(pin passive line
 				(at 15.24 -2.54 180)
 				(length 5.08)
-				(name "SDOT"
+				(name "SEC_DOT"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -98498,7 +98498,7 @@
 			(pin passive line
 				(at 15.24 -5.08 180)
 				(length 5.08)
-				(name "SCT"
+				(name "SEC_CT"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -98516,7 +98516,7 @@
 			(pin passive line
 				(at 15.24 -7.62 180)
 				(length 5.08)
-				(name "S"
+				(name "SEC"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -98567,7 +98567,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.minicircuits.com/pdfs/ADT2-1T-1P%2B.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -98576,7 +98576,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "50 Ohms 8 to 600MHz RF Transformer"
+		(property "Description" "Mini-Circuits ADT2-1T-1P+ RF transformer, 1:2 impedance ratio, 50 Ω, 8 to 600 MHz, secondary center tap, configuration A"
 			(at 0 0 0)
 			(effects
 				(font
@@ -98915,7 +98915,7 @@
 			(pin passive line
 				(at -5.08 -2.54 0)
 				(length 5.08)
-				(name "PDOT"
+				(name "PRI_DOT"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -98930,7 +98930,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -5.08 0)
 				(length 5.08)
 				(name "NC"
@@ -98951,7 +98951,7 @@
 			(pin passive line
 				(at -5.08 -7.62 0)
 				(length 5.08)
-				(name "P"
+				(name "PRI"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -98969,7 +98969,7 @@
 			(pin passive line
 				(at 15.24 -2.54 180)
 				(length 5.08)
-				(name "SDOT"
+				(name "SEC_DOT"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -98987,7 +98987,7 @@
 			(pin passive line
 				(at 15.24 -5.08 180)
 				(length 5.08)
-				(name "SCT"
+				(name "SEC_CT"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -99005,7 +99005,7 @@
 			(pin passive line
 				(at 15.24 -7.62 180)
 				(length 5.08)
-				(name "S"
+				(name "SEC"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -99056,7 +99056,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.minicircuits.com/pdfs/ADT4-1WT%2B.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -99065,7 +99065,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "50 Ohm 2 to 775MHz RF Transformer"
+		(property "Description" "Mini-Circuits ADT4-1WT+ RF transformer, 1:4 impedance ratio, 50 Ω, 2 to 775 MHz, secondary center tap, configuration A"
 			(at 0 0 0)
 			(effects
 				(font
@@ -99404,7 +99404,7 @@
 			(pin passive line
 				(at -5.08 -2.54 0)
 				(length 5.08)
-				(name "PDOT"
+				(name "PRI_DOT"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -99419,7 +99419,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -5.08 0)
 				(length 5.08)
 				(name "NC"
@@ -99440,7 +99440,7 @@
 			(pin passive line
 				(at -5.08 -7.62 0)
 				(length 5.08)
-				(name "P"
+				(name "PRI"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -99458,7 +99458,7 @@
 			(pin passive line
 				(at 15.24 -2.54 180)
 				(length 5.08)
-				(name "S"
+				(name "SEC_DOT"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -99476,7 +99476,7 @@
 			(pin passive line
 				(at 15.24 -5.08 180)
 				(length 5.08)
-				(name "SCT"
+				(name "SEC_CT"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -99494,7 +99494,7 @@
 			(pin passive line
 				(at 15.24 -7.62 180)
 				(length 5.08)
-				(name "SDOT"
+				(name "SEC"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -99545,7 +99545,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.minicircuits.com/pdfs/ADT9-1T%2B.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -99554,7 +99554,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "50 Ohm 1 to 250MHz RF Transformer"
+		(property "Description" "Mini-Circuits ADT9-1T+ RF transformer, 1:9 impedance ratio, 50 Ω, 1 to 250 MHz, secondary center tap, configuration A"
 			(at 0 0 0)
 			(effects
 				(font
@@ -99893,7 +99893,7 @@
 			(pin passive line
 				(at -5.08 -2.54 0)
 				(length 5.08)
-				(name "PDOT"
+				(name "PRI_DOT"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -99908,7 +99908,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -5.08 0)
 				(length 5.08)
 				(name "NC"
@@ -99929,7 +99929,7 @@
 			(pin passive line
 				(at -5.08 -7.62 0)
 				(length 5.08)
-				(name "P"
+				(name "PRI"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -99947,7 +99947,7 @@
 			(pin passive line
 				(at 15.24 -2.54 180)
 				(length 5.08)
-				(name "S"
+				(name "SEC_DOT"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -99965,7 +99965,7 @@
 			(pin passive line
 				(at 15.24 -5.08 180)
 				(length 5.08)
-				(name "SCT"
+				(name "SEC_CT"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -99983,7 +99983,7 @@
 			(pin passive line
 				(at 15.24 -7.62 180)
 				(length 5.08)
-				(name "SDOT"
+				(name "SEC"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -100034,7 +100034,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.minicircuits.com/pdfs/ADTL1-12.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -100043,7 +100043,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "50 Ohms 0.5 to 650MHz RF Transformer"
+		(property "Description" "Mini-Circuits ADTL1-12 RF transformer, 1:1 impedance ratio, 50 Ω, 20 to 1200 MHz, transmission line, configuration G"
 			(at 0 0 0)
 			(effects
 				(font
@@ -100466,7 +100466,7 @@
 			(pin passive line
 				(at -5.08 -2.54 0)
 				(length 5.08)
-				(name "PDOT"
+				(name "PRI_DOT"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -100481,7 +100481,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -5.08 0)
 				(length 5.08)
 				(name "NC"
@@ -100502,7 +100502,7 @@
 			(pin passive line
 				(at -5.08 -7.62 0)
 				(length 5.08)
-				(name "P"
+				(name "PRI"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -100520,7 +100520,7 @@
 			(pin passive line
 				(at 20.32 -2.54 180)
 				(length 5.08)
-				(name "SDOT"
+				(name "SEC_DOT"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -100535,7 +100535,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 20.32 -5.08 180)
 				(length 5.08)
 				(name "NC"
@@ -100556,7 +100556,7 @@
 			(pin passive line
 				(at 20.32 -7.62 180)
 				(length 5.08)
-				(name "S"
+				(name "SEC"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -100607,7 +100607,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.minicircuits.com/pdfs/ADTT1-1%2B.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -100616,7 +100616,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "50 Ohms 0.3 to 300MHz RF Transformer"
+		(property "Description" "Mini-Circuits ADTT1-1+ RF transformer, 1:1 impedance ratio, 50 Ω, 0.3 to 300 MHz, two center taps, configuration B"
 			(at 0 0 0)
 			(effects
 				(font
@@ -100967,7 +100967,7 @@
 			(pin passive line
 				(at -5.08 -2.54 0)
 				(length 5.08)
-				(name "PDOT"
+				(name "PRI_DOT"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -100985,7 +100985,7 @@
 			(pin passive line
 				(at -5.08 -5.08 0)
 				(length 5.08)
-				(name "NC"
+				(name "PRI_CT"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -101003,7 +101003,7 @@
 			(pin passive line
 				(at -5.08 -7.62 0)
 				(length 5.08)
-				(name "P"
+				(name "PRI"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -101021,7 +101021,7 @@
 			(pin passive line
 				(at 15.24 -2.54 180)
 				(length 5.08)
-				(name "S"
+				(name "SEC_DOT"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -101039,7 +101039,7 @@
 			(pin passive line
 				(at 15.24 -5.08 180)
 				(length 5.08)
-				(name "SCT"
+				(name "SEC_CT"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -101057,7 +101057,7 @@
 			(pin passive line
 				(at 15.24 -7.62 180)
 				(length 5.08)
-				(name "SDOT"
+				(name "SEC"
 					(effects
 						(font
 							(size 1.27 1.27)

@@ -418,6 +418,103 @@ fn tcr2ee_regulators_share_the_ic_prefix_and_sot553_pinout() -> Result<(), Strin
 }
 
 #[test]
+fn tps763_tps769_regulators_follow_ti_sot23_5_terminals() -> Result<(), String> {
+    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../libraries/kicad/Regulator_Linear.kicad_sym");
+    let items = files::load(&path, None)?;
+    let families = [
+        (
+            "TPS763",
+            "150mA",
+            "EN",
+            ["01", "16", "18", "25", "27", "28", "30", "33", "38", "50"],
+        ),
+        (
+            "TPS769",
+            "100mA",
+            "~{EN}",
+            ["01", "12", "15", "18", "25", "27", "28", "30", "33", "50"],
+        ),
+    ];
+    let expected: std::collections::BTreeSet<String> = families
+        .iter()
+        .flat_map(|(prefix, _, _, suffixes)| {
+            suffixes
+                .iter()
+                .map(move |suffix| format!("{prefix}{suffix}"))
+        })
+        .collect();
+    assert_eq!(expected.len(), 20);
+    let mut matched = std::collections::BTreeSet::new();
+    for item in &items {
+        let name = &item.name;
+        let Some(&(prefix, current, enable, _)) =
+            families.iter().find(|family| name.starts_with(family.0))
+        else {
+            continue;
+        };
+        let Asset::Symbol(symbol) = &item.asset else {
+            return Err(name.clone());
+        };
+        assert!(matched.insert(name.clone()), "{name}");
+        let suffix = name
+            .strip_prefix(prefix)
+            .ok_or_else(|| format!("{name} lacks {prefix}"))?;
+        let fixed = suffix != "01";
+        assert_eq!(symbol.field("Reference"), "U", "{name}");
+        assert_eq!(symbol.field("Value"), name, "{name}");
+        assert_eq!(
+            symbol.field("Footprint"),
+            "Package_TO_SOT_SMD:SOT-23-5",
+            "{name}"
+        );
+        let description = symbol.field("Description");
+        assert!(description.contains(current), "{name}: {description}");
+        assert!(description.contains("SOT-23-5"), "{name}: {description}");
+        if fixed {
+            let tenths: u32 = suffix.parse().map_err(|error| format!("{name}: {error}"))?;
+            let volts = format!("{}.{}V", tenths / 10, tenths % 10);
+            assert!(description.contains(&volts), "{name}: {description}");
+        } else {
+            assert!(
+                description.contains("variable") || description.contains("Adjustable"),
+                "{name}: {description}"
+            );
+        }
+        let (sense, sense_role) = if fixed {
+            ("NC", "no_connect")
+        } else {
+            ("FB", "input")
+        };
+        let (input, output) = if prefix == "TPS763" {
+            ("VIN", "VOUT")
+        } else {
+            ("IN", "OUT")
+        };
+        let terminals = [
+            ("1", input, "power_in"),
+            ("2", "GND", "power_in"),
+            ("3", enable, "input"),
+            ("4", sense, sense_role),
+            ("5", output, "power_out"),
+        ];
+        assert_eq!(symbol.pins.len(), terminals.len(), "{name}");
+        for (number, label, role) in terminals {
+            let pin = symbol
+                .pins
+                .iter()
+                .find(|pin| pin.number == number)
+                .ok_or_else(|| format!("{name} lacks pin {number}"))?;
+            assert_eq!(pin.name, label, "{name} pin {number}");
+            assert_eq!(pin.electrical, role, "{name} pin {number}");
+        }
+        placement(item, 1, 1)?;
+    }
+    assert_eq!(matched, expected);
+    Ok(())
+}
+
+#[test]
 fn regulator_inputs_need_drive_and_outputs_conflict_even_with_a_flag() -> Result<(), String> {
     let f = Fixture::new()?;
     let path = f.0.join("regulator.tsm");

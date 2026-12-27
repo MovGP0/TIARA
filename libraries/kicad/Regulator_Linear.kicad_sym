@@ -159226,7 +159226,7 @@
 		)
 		(embedded_fonts no)
 	)
-	(symbol "TPS76329"
+	(symbol "TPS76328"
 		(extends "TPS76316")
 		(property "Reference" "U"
 			(at -3.81 5.715 0)
@@ -159238,7 +159238,7 @@
 				)
 			)
 		)
-		(property "Value" "TPS76329"
+		(property "Value" "TPS76328"
 			(at 0 5.715 0)
 			(show_name no)
 			(do_not_autoplace no)

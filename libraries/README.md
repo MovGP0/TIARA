@@ -9,6 +9,19 @@ These data files retain their upstream licences independently of the TIARA appli
 | [KiCad Libraries contributors](https://gitlab.com/kicad/libraries/kicad-symbols/-/tree/63659d9742145fe38f5a04081971d3ca3944c313) | 10.0.9 | 22,937 symbols in 223 libraries and `Simulation_SPICE.sp`, [CC BY-SA 4.0 with KiCad design exception](kicad/LICENSE.md) |
 | [CERN KiCad libraries](https://gitlab.com/ohwr/cern-kicad-libs/-/tree/4195920508ceb0670d11939a9a8e62dadd9b35bd) | 41959205 | 8,377 symbols in 29 libraries, [© 2024–2025 CERN](cern/.reuse/dep5), [CERN-OHL-P-2.0](cern/LICENSES/CERN-OHL-P-2.0.txt) |
 
+## Before reimporting Regulator_Linear
+
+**Check designs that use `TPS76329`.** The previous entry described a 2.8 V
+regulator under the wrong name. The corrected library uses `TPS76328` for
+the [2.8 V part listed by TI](https://www.ti.com/lit/ds/symlink/tps763.pdf#page=6).
+An exact lookup of `Regulator_Linear:TPS76329` will fail after the update.
+
+Confirm the intended output voltage against your design and bill of materials.
+Only if the design calls for 2.8 V, change the symbol reference to
+`Regulator_Linear:TPS76328` and check its value and connections. Otherwise
+select the correct regulator for your circuit. This update leaves existing
+schematics untouched.
+
 ## Using a KiCad database library
 
 1. Open **Parts library** and load the symbol libraries that your database references. Their nicknames must match the database. For example, a row that uses `Device:R` needs the `Device` library. You can load footprint libraries separately for pad checks.

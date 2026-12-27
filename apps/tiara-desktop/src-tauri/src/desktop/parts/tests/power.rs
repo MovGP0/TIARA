@@ -373,6 +373,51 @@ fn missing_and_undriven_supplies_have_distinct_counted_errors() -> Result<(), St
 }
 
 #[test]
+fn tcr2ee_regulators_share_the_ic_prefix_and_sot553_pinout() -> Result<(), String> {
+    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../libraries/kicad/Regulator_Linear.kicad_sym");
+    let items = files::load(&path, None)?;
+    let mut matched = std::collections::BTreeSet::new();
+    for item in &items {
+        if !item.name.starts_with("TCR2EE") {
+            continue;
+        }
+        let Asset::Symbol(symbol) = &item.asset else {
+            return Err(item.name.clone());
+        };
+        let name = &item.name;
+        assert!(matched.insert(name.as_str()), "{name}");
+        assert_eq!(symbol.field("Reference"), "U", "{name}");
+        assert_eq!(symbol.field("Value"), name, "{name}");
+        assert_eq!(
+            symbol.field("Footprint"),
+            "Package_TO_SOT_SMD:SOT-553",
+            "{name}"
+        );
+        let terminals = [
+            ("1", "CTRL", "input"),
+            ("2", "GND", "power_in"),
+            ("3", "VIN", "power_in"),
+            ("4", "VOUT", "power_out"),
+            ("5", "NC", "no_connect"),
+        ];
+        assert_eq!(symbol.pins.len(), terminals.len(), "{name}");
+        for (number, label, role) in terminals {
+            let pin = symbol
+                .pins
+                .iter()
+                .find(|pin| pin.number == number)
+                .ok_or_else(|| format!("{name} lacks pin {number}"))?;
+            assert_eq!(pin.name, label, "{name} pin {number}");
+            assert_eq!(pin.electrical, role, "{name} pin {number}");
+        }
+        placement(item, 1, 1)?;
+    }
+    assert_eq!(matched.len(), 20);
+    Ok(())
+}
+
+#[test]
 fn regulator_inputs_need_drive_and_outputs_conflict_even_with_a_flag() -> Result<(), String> {
     let f = Fixture::new()?;
     let path = f.0.join("regulator.tsm");

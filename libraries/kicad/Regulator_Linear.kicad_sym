@@ -134640,7 +134640,7 @@
 	)
 	(symbol "TCR2EE10"
 		(extends "TCR2EE11")
-		(property "Reference" "U6"
+		(property "Reference" "U"
 			(at 0 9.3218 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -134719,7 +134719,7 @@
 	)
 	(symbol "TCR2EE105"
 		(extends "TCR2EE11")
-		(property "Reference" "U6"
+		(property "Reference" "U"
 			(at 0 9.3218 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -134802,7 +134802,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
-		(property "Reference" "U6"
+		(property "Reference" "U"
 			(at 0 9.3218 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -134987,7 +134987,7 @@
 	)
 	(symbol "TCR2EE115"
 		(extends "TCR2EE11")
-		(property "Reference" "U6"
+		(property "Reference" "U"
 			(at 0 9.3218 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -135066,7 +135066,7 @@
 	)
 	(symbol "TCR2EE12"
 		(extends "TCR2EE11")
-		(property "Reference" "U6"
+		(property "Reference" "U"
 			(at 0 9.3218 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -135145,7 +135145,7 @@
 	)
 	(symbol "TCR2EE125"
 		(extends "TCR2EE11")
-		(property "Reference" "U6"
+		(property "Reference" "U"
 			(at 0 9.3218 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -135224,7 +135224,7 @@
 	)
 	(symbol "TCR2EE13"
 		(extends "TCR2EE11")
-		(property "Reference" "U6"
+		(property "Reference" "U"
 			(at 0 9.3218 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -135303,7 +135303,7 @@
 	)
 	(symbol "TCR2EE135"
 		(extends "TCR2EE11")
-		(property "Reference" "U6"
+		(property "Reference" "U"
 			(at 0 9.3218 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -135382,7 +135382,7 @@
 	)
 	(symbol "TCR2EE14"
 		(extends "TCR2EE11")
-		(property "Reference" "U6"
+		(property "Reference" "U"
 			(at 0 9.3218 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -135461,7 +135461,7 @@
 	)
 	(symbol "TCR2EE145"
 		(extends "TCR2EE11")
-		(property "Reference" "U6"
+		(property "Reference" "U"
 			(at 0 9.3218 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -135540,7 +135540,7 @@
 	)
 	(symbol "TCR2EE15"
 		(extends "TCR2EE11")
-		(property "Reference" "U6"
+		(property "Reference" "U"
 			(at 0 9.3218 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -135619,7 +135619,7 @@
 	)
 	(symbol "TCR2EE17"
 		(extends "TCR2EE11")
-		(property "Reference" "U6"
+		(property "Reference" "U"
 			(at 0 9.3218 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -135698,7 +135698,7 @@
 	)
 	(symbol "TCR2EE18"
 		(extends "TCR2EE11")
-		(property "Reference" "U6"
+		(property "Reference" "U"
 			(at 0 9.3218 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -135777,7 +135777,7 @@
 	)
 	(symbol "TCR2EE185"
 		(extends "TCR2EE11")
-		(property "Reference" "U6"
+		(property "Reference" "U"
 			(at 0 9.3218 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -135856,7 +135856,7 @@
 	)
 	(symbol "TCR2EE19"
 		(extends "TCR2EE11")
-		(property "Reference" "U6"
+		(property "Reference" "U"
 			(at 0 9.3218 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -135935,7 +135935,7 @@
 	)
 	(symbol "TCR2EE20"
 		(extends "TCR2EE11")
-		(property "Reference" "U6"
+		(property "Reference" "U"
 			(at 0 9.3218 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -136014,7 +136014,7 @@
 	)
 	(symbol "TCR2EE24"
 		(extends "TCR2EE11")
-		(property "Reference" "U6"
+		(property "Reference" "U"
 			(at 0 9.3218 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -136093,7 +136093,7 @@
 	)
 	(symbol "TCR2EE25"
 		(extends "TCR2EE11")
-		(property "Reference" "U6"
+		(property "Reference" "U"
 			(at 0 9.3218 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -136172,7 +136172,7 @@
 	)
 	(symbol "TCR2EE27"
 		(extends "TCR2EE11")
-		(property "Reference" "U6"
+		(property "Reference" "U"
 			(at 0 9.3218 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -136251,7 +136251,7 @@
 	)
 	(symbol "TCR2EE275"
 		(extends "TCR2EE11")
-		(property "Reference" "U6"
+		(property "Reference" "U"
 			(at 0 9.3218 0)
 			(show_name no)
 			(do_not_autoplace no)

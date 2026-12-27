@@ -55,7 +55,7 @@
 				)
 			)
 		)
-		(property "Description" "Quad bidirectional transil, Suppressor for ESD protection, 5V Standoff, 4 Channels, SOIC-8"
+		(property "Description" "Low-capacitance TVS array, 2.8V working voltage, 4 channels, SOIC-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

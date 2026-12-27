@@ -1,8 +1,176 @@
 const LIB: &str = "MCU_Intel";
 
 #[test]
-fn kicad_intel_hmos_dip_pinout_and_memory_options() -> Result<(), String> {
-    super::check_libraries([(LIB, 5)], check_mcs51)
+fn kicad_intel_mcs_dip_pinout_and_memory_options() -> Result<(), String> {
+    super::check_libraries([(LIB, 13)], |part, name, style| {
+        if name.starts_with('P') {
+            check_mcs51(part, name, style);
+        } else {
+            check_mcs48(part, name, style);
+        }
+    })
+}
+
+// Intel Embedded Controller Handbook (1988), pp. 101–103, 113 and 125.
+fn check_mcs48(part: &tiara_parts::Component, name: &str, style: u16) {
+    let (bits, programmable) = match name {
+        "8035" | "8039" | "8040" => (0, false),
+        "8048" => (10, false),
+        "8049" => (11, false),
+        "8050" => (12, false),
+        "8748" => (10, true),
+        "8749" => (11, true),
+        _ => panic!("missing Intel device check for {name}"),
+    };
+    let pins: Vec<_> = part.pins.iter().filter(|p| p.style == style).collect();
+    assert_eq!(pins.len(), 40);
+    assert_eq!(part.field("Footprint"), "Package_DIP:DIP-40_W15.24mm");
+    assert!(
+        part.field("Description")
+            .starts_with(&format!("Intel {name} "))
+    );
+    let pin = |n: u8| {
+        let number = n.to_string();
+        pins.iter()
+            .copied()
+            .find(|p| p.number == number)
+            .unwrap_or_else(|| panic!("{name} lost pad {n}"))
+    };
+    let check = |n, label: &str, role: &str| {
+        let p = pin(n);
+        assert_eq!(p.name, label, "{name} pad {n}");
+        assert_eq!(p.electrical, role, "{name} pad {n}");
+        assert!(!p.hidden, "{name} pad {n}");
+    };
+    let has = |n, label: &str, role: &str| {
+        pin(n)
+            .functions
+            .iter()
+            .any(|f| f.name == label && f.electrical == role)
+    };
+    check(1, "T0", "bidirectional");
+    check(2, "X1", "input");
+    check(3, "X2", "output");
+    check(4, "~{RESET}", "input");
+    check(5, "~{SS}", "input");
+    check(6, "~{INT}", "input");
+    check(7, "EA", "input");
+    check(8, "~{RD}", "output");
+    check(9, "~{PSEN}", "output");
+    check(10, "~{WR}", "output");
+    check(11, "ALE", "output");
+    check(20, "VSS", "power_in");
+    check(
+        25,
+        "PROG",
+        if programmable {
+            "bidirectional"
+        } else {
+            "output"
+        },
+    );
+    check(26, if programmable { "VDD/VPP" } else { "VDD" }, "power_in");
+    check(39, "T1", "input");
+    check(40, "VCC", "power_in");
+    assert!(has(1, "CLKOUT", "output"));
+    assert!(has(3, "~{CLKIN}", "input"));
+    assert!(has(25, "PROG_8243", "output"));
+    assert_eq!(has(25, "PGM_PULSE", "input"), programmable);
+    assert_eq!(has(26, "VPP", "power_in"), programmable);
+    assert_eq!(has(7, "EA_VER", "input"), bits > 0 && !programmable);
+    for i in 0..8 {
+        check(12 + i, &format!("DB.{i}"), "bidirectional");
+        check(27 + i, &format!("P1.{i}"), "bidirectional");
+        check(
+            if i < 4 { 21 + i } else { 31 + i },
+            &format!("P2.{i}"),
+            "bidirectional",
+        );
+        assert!(has(12 + i, &format!("AD{i}"), "bidirectional"));
+        assert_eq!(has(12 + i, &format!("MEM_A{i}"), "input"), bits > 0);
+        assert_eq!(has(12 + i, &format!("VER_D{i}"), "output"), bits > 0);
+        assert_eq!(has(12 + i, &format!("PGM_D{i}"), "input"), programmable);
+    }
+    for i in 8..12 {
+        assert!(has(13 + i, &format!("A{i}"), "output"));
+        assert_eq!(has(13 + i, &format!("MEM_A{i}"), "input"), i < bits);
+    }
+}
+
+#[test]
+fn kicad_intel_mcs48_bus_clock_expander_and_program_modes_survive_reload() -> Result<(), String> {
+    super::check_functions(
+        LIB,
+        &[
+            (
+                "8035",
+                &[
+                    ("1", "CLKOUT", "output"),
+                    ("7", "EA_EXT", "input"),
+                    ("12", "AD0", "bidirectional"),
+                    ("24", "A11", "output"),
+                ],
+            ),
+            (
+                "8039",
+                &[
+                    ("2", "CLKIN", "input"),
+                    ("3", "~{CLKIN}", "input"),
+                    ("39", "CNT", "input"),
+                ],
+            ),
+            (
+                "8040",
+                &[
+                    ("21", "P2.0/8243", "bidirectional"),
+                    ("25", "PROG_8243", "output"),
+                ],
+            ),
+            (
+                "8048",
+                &[
+                    ("7", "EA_VER", "input"),
+                    ("23", "A10_LO", "input"),
+                    ("24", "A11_LO", "input"),
+                ],
+            ),
+            (
+                "8049",
+                &[
+                    ("19", "VER_D7", "output"),
+                    ("23", "MEM_A10", "input"),
+                    ("24", "A11_LO", "input"),
+                ],
+            ),
+            (
+                "8050",
+                &[
+                    ("4", "ADDR_LATCH", "input"),
+                    ("12", "MEM_A0", "input"),
+                    ("24", "MEM_A11", "input"),
+                ],
+            ),
+            (
+                "8748",
+                &[
+                    ("1", "PGM_MODE", "input"),
+                    ("7", "EA_PGM", "input"),
+                    ("12", "PGM_D0", "input"),
+                    ("25", "PGM_PULSE", "input"),
+                    ("26", "VPP", "power_in"),
+                ],
+            ),
+            (
+                "8749",
+                &[
+                    ("23", "MEM_A10", "input"),
+                    ("24", "A11_LO_H", "input"),
+                    ("27", "P1.0_LO_H", "input"),
+                    ("28", "P1.1_LO_H", "input"),
+                ],
+            ),
+        ],
+    )
 }
 
 // Intel 272318-002, figure 2 and the port descriptions on pages 4 and 5.

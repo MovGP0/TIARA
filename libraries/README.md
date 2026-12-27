@@ -1510,6 +1510,12 @@ All 50 `MCU_Microchip_AVR_Dx` entries offer Standard and IEC 60617 views. PF6 is
 - The [DA family](https://ww1.microchip.com/downloads/en/DeviceDoc/AVR32DA28-32-48-Data-Sheet-40002228B.pdf#page=2) offers touch sensing. The [DB family](https://ww1.microchip.com/downloads/en/DeviceDoc/AVR32DB28-32-48-DataSheet-DS40002301A.pdf#page=2) has two or three op amps and a separate VDDIO2 supply for PORTC.
 - Pin choices were checked using the [Microchip AVR-Dx device pack](https://packs.download.microchip.com/) version 2.8.343 and the family datasheets. The pack lists TCB4 on PC6 for the AVR32DA48. Its TCBROUTEA register only supports TCB0 through TCB3. The TCB4 output is available on 64-pin devices.
 
+### Intel MCS-48
+
+The eight DIP-40 symbols in `MCU_Intel` use the [Intel MCS-48 pin table](https://bitsavers.org/components/intel/_dataBooks/1988_Intel_Embedded_Controller_Handbook_Volume_I_8-Bit.pdf#page=102). T0 can drive a clock. T1 accepts an event counter input. For [external clock drive](https://bitsavers.org/components/intel/_dataBooks/1988_Intel_Embedded_Controller_Handbook_Volume_I_8-Bit.pdf#page=110), select CLKIN on X1 and its opposite phase on X2. The 8035, 8039 and 8040 require external program memory.
+
+Use P2.0 through P2.3 and the PROG output strobe for the 8243 expander. On the 8748 and 8749, PROG also accepts a programming pulse. The `_LO_H` selections reflect the [HMOS programming](https://bitsavers.org/components/intel/_dataBooks/1988_Intel_Embedded_Controller_Handbook_Volume_I_8-Bit.pdf#page=122) and [verification](https://bitsavers.org/components/intel/_dataBooks/1988_Intel_Embedded_Controller_Handbook_Volume_I_8-Bit.pdf#page=125) diagrams. Check the exact device suffix and package before programming. The [early 8748](https://bitsavers.org/components/intel/8048/1980_MCS-48_Users_Manual.pdf#page=158) has different requirements.
+
 ### Intel MCS-51
 
 The five HMOS DIP-40 parts in `MCU_Intel` have Standard and IEC 60617 views. For an [external oscillator](https://datasheets.chipdb.org/Intel/MCS51/DATASHTS/27231802.PDF#page=5), select CLKIN on XTAL2 and connect XTAL1 to ground. For a crystal, keep the default XTAL1 input and XTAL2 output. The ROMless P8031AH requires external code memory and EA tied low.

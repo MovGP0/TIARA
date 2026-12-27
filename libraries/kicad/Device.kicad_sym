@@ -13828,6 +13828,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "D"
+		(body_styles "Standard" "IEC 60617")
 		(pin_numbers
 			(hide yes)
 		)
@@ -13975,7 +13976,50 @@
 				)
 			)
 		)
-		(symbol "D_1_1"
+		(symbol "D_0_2"
+			(polyline
+				(pts
+					(xy 1.27 1.46647)
+					(xy 1.27 -1.46647)
+					(xy -1.27 0)
+					(xy 1.27 1.46647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 -1.46647)
+					(xy -1.27 1.46647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 0)
+					(xy 1.27 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "D_1_0"
 			(pin passive line
 				(at -3.81 0 0)
 				(length 2.54)
@@ -28094,6 +28138,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "D_Filled"
+		(body_styles "Standard" "IEC 60617")
 		(pin_numbers
 			(hide yes)
 		)
@@ -28241,7 +28286,50 @@
 				)
 			)
 		)
-		(symbol "D_Filled_1_1"
+		(symbol "D_Filled_0_2"
+			(polyline
+				(pts
+					(xy 1.27 1.46647)
+					(xy 1.27 -1.46647)
+					(xy -1.27 0)
+					(xy 1.27 1.46647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 -1.46647)
+					(xy -1.27 1.46647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 0)
+					(xy 1.27 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "D_Filled_1_0"
 			(pin passive line
 				(at -3.81 0 0)
 				(length 2.54)
@@ -31958,6 +32046,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "D_Schottky"
+		(body_styles "Standard" "IEC 60617")
 		(pin_numbers
 			(hide yes)
 		)
@@ -32083,7 +32172,54 @@
 				)
 			)
 		)
-		(symbol "D_Schottky_1_1"
+		(symbol "D_Schottky_0_2"
+			(polyline
+				(pts
+					(xy 1.27 1.46647)
+					(xy 1.27 -1.46647)
+					(xy -1.27 0)
+					(xy 1.27 1.46647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.778 -0.83147)
+					(xy -1.778 -1.46647)
+					(xy -1.27 -1.46647)
+					(xy -1.27 1.46647)
+					(xy -0.762 1.46647)
+					(xy -0.762 0.83147)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 0)
+					(xy 1.27 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "D_Schottky_1_0"
 			(pin passive line
 				(at -3.81 0 0)
 				(length 2.54)
@@ -44334,6 +44470,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "D_Schottky_Filled"
+		(body_styles "Standard" "IEC 60617")
 		(pin_numbers
 			(hide yes)
 		)
@@ -44459,7 +44596,54 @@
 				)
 			)
 		)
-		(symbol "D_Schottky_Filled_1_1"
+		(symbol "D_Schottky_Filled_0_2"
+			(polyline
+				(pts
+					(xy 1.27 1.46647)
+					(xy 1.27 -1.46647)
+					(xy -1.27 0)
+					(xy 1.27 1.46647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.778 -0.83147)
+					(xy -1.778 -1.46647)
+					(xy -1.27 -1.46647)
+					(xy -1.27 1.46647)
+					(xy -0.762 1.46647)
+					(xy -0.762 0.83147)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 0)
+					(xy 1.27 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "D_Schottky_Filled_1_0"
 			(pin passive line
 				(at -3.81 0 0)
 				(length 2.54)
@@ -45076,6 +45260,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "D_Schottky_Small"
+		(body_styles "Standard" "IEC 60617")
 		(pin_numbers
 			(hide yes)
 		)
@@ -45203,7 +45388,54 @@
 				)
 			)
 		)
-		(symbol "D_Schottky_Small_1_1"
+		(symbol "D_Schottky_Small_0_2"
+			(polyline
+				(pts
+					(xy 0.762 0.87988)
+					(xy 0.762 -0.87988)
+					(xy -0.762 0)
+					(xy 0.762 0.87988)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.0668 -0.49888)
+					(xy -1.0668 -0.87988)
+					(xy -0.762 -0.87988)
+					(xy -0.762 0.87988)
+					(xy -0.4572 0.87988)
+					(xy -0.4572 0.49888)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.762 0)
+					(xy 0.762 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "D_Schottky_Small_1_0"
 			(pin passive line
 				(at -2.54 0 0)
 				(length 1.778)
@@ -45244,6 +45476,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "D_Schottky_Small_Filled"
+		(body_styles "Standard" "IEC 60617")
 		(pin_numbers
 			(hide yes)
 		)
@@ -45371,7 +45604,54 @@
 				)
 			)
 		)
-		(symbol "D_Schottky_Small_Filled_1_1"
+		(symbol "D_Schottky_Small_Filled_0_2"
+			(polyline
+				(pts
+					(xy 0.762 0.87988)
+					(xy 0.762 -0.87988)
+					(xy -0.762 0)
+					(xy 0.762 0.87988)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.0668 -0.49888)
+					(xy -1.0668 -0.87988)
+					(xy -0.762 -0.87988)
+					(xy -0.762 0.87988)
+					(xy -0.4572 0.87988)
+					(xy -0.4572 0.49888)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.762 0)
+					(xy 0.762 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "D_Schottky_Small_Filled_1_0"
 			(pin passive line
 				(at -2.54 0 0)
 				(length 1.778)
@@ -45792,6 +46072,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "D_Small"
+		(body_styles "Standard" "IEC 60617")
 		(pin_numbers
 			(hide yes)
 		)
@@ -45941,7 +46222,50 @@
 				)
 			)
 		)
-		(symbol "D_Small_1_1"
+		(symbol "D_Small_0_2"
+			(polyline
+				(pts
+					(xy 0.762 0.87988)
+					(xy 0.762 -0.87988)
+					(xy -0.762 0)
+					(xy 0.762 0.87988)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.762 -0.87988)
+					(xy -0.762 0.87988)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.762 0)
+					(xy 0.762 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "D_Small_1_0"
 			(pin passive line
 				(at -2.54 0 0)
 				(length 1.778)
@@ -45982,6 +46306,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "D_Small_Filled"
+		(body_styles "Standard" "IEC 60617")
 		(pin_numbers
 			(hide yes)
 		)
@@ -46131,7 +46456,50 @@
 				)
 			)
 		)
-		(symbol "D_Small_Filled_1_1"
+		(symbol "D_Small_Filled_0_2"
+			(polyline
+				(pts
+					(xy 0.762 0.87988)
+					(xy 0.762 -0.87988)
+					(xy -0.762 0)
+					(xy 0.762 0.87988)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.762 -0.87988)
+					(xy -0.762 0.87988)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.762 0)
+					(xy 0.762 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "D_Small_Filled_1_0"
 			(pin passive line
 				(at -2.54 0 0)
 				(length 1.778)
@@ -48703,6 +49071,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "D_Zener"
+		(body_styles "Standard" "IEC 60617")
 		(pin_numbers
 			(hide yes)
 		)
@@ -48828,7 +49197,51 @@
 				)
 			)
 		)
-		(symbol "D_Zener_1_1"
+		(symbol "D_Zener_0_2"
+			(polyline
+				(pts
+					(xy 1.27 1.46647)
+					(xy 1.27 -1.46647)
+					(xy -1.27 0)
+					(xy 1.27 1.46647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 -1.46647)
+					(xy -1.27 1.46647)
+					(xy -0.762 1.46647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 0)
+					(xy 1.27 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "D_Zener_1_0"
 			(pin passive line
 				(at -3.81 0 0)
 				(length 2.54)
@@ -54113,6 +54526,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "D_Zener_Filled"
+		(body_styles "Standard" "IEC 60617")
 		(pin_numbers
 			(hide yes)
 		)
@@ -54238,7 +54652,51 @@
 				)
 			)
 		)
-		(symbol "D_Zener_Filled_1_1"
+		(symbol "D_Zener_Filled_0_2"
+			(polyline
+				(pts
+					(xy 1.27 1.46647)
+					(xy 1.27 -1.46647)
+					(xy -1.27 0)
+					(xy 1.27 1.46647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 -1.46647)
+					(xy -1.27 1.46647)
+					(xy -0.762 1.46647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 0)
+					(xy 1.27 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "D_Zener_Filled_1_0"
 			(pin passive line
 				(at -3.81 0 0)
 				(length 2.54)
@@ -54279,6 +54737,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "D_Zener_Small"
+		(body_styles "Standard" "IEC 60617")
 		(pin_numbers
 			(hide yes)
 		)
@@ -54404,7 +54863,51 @@
 				)
 			)
 		)
-		(symbol "D_Zener_Small_1_1"
+		(symbol "D_Zener_Small_0_2"
+			(polyline
+				(pts
+					(xy 0.762 0.87988)
+					(xy 0.762 -0.87988)
+					(xy -0.762 0)
+					(xy 0.762 0.87988)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.762 -0.87988)
+					(xy -0.762 0.87988)
+					(xy -0.4572 0.87988)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.762 0)
+					(xy 0.762 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "D_Zener_Small_1_0"
 			(pin passive line
 				(at -2.54 0 0)
 				(length 1.778)
@@ -54445,6 +54948,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "D_Zener_Small_Filled"
+		(body_styles "Standard" "IEC 60617")
 		(pin_numbers
 			(hide yes)
 		)
@@ -54570,7 +55074,51 @@
 				)
 			)
 		)
-		(symbol "D_Zener_Small_Filled_1_1"
+		(symbol "D_Zener_Small_Filled_0_2"
+			(polyline
+				(pts
+					(xy 0.762 0.87988)
+					(xy 0.762 -0.87988)
+					(xy -0.762 0)
+					(xy 0.762 0.87988)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.762 -0.87988)
+					(xy -0.762 0.87988)
+					(xy -0.4572 0.87988)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.762 0)
+					(xy 0.762 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "D_Zener_Small_Filled_1_0"
 			(pin passive line
 				(at -2.54 0 0)
 				(length 1.778)

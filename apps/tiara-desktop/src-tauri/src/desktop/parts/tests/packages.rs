@@ -1,3 +1,4 @@
+mod dividers;
 use super::{Fixture, files, placement, select_package};
 use crate::{Edit, Editor};
 use serde_json::{Value, json};

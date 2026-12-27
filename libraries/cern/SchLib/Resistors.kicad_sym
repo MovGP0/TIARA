@@ -959,7 +959,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Power and Current Sensing Resistor"
+		(property "Description" "Current-sense resistor with Kelvin connections and a case terminal"
 			(at 0 0 0)
 			(effects
 				(font
@@ -1263,7 +1263,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "RN"
-			(at 3.81 1.778 0)
+			(at 3.81 3.81 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -1271,7 +1271,7 @@
 			)
 		)
 		(property "Value" "${VALUE}"
-			(at 3.81 -1.778 0)
+			(at 3.81 -2.54 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -1297,6 +1297,15 @@
 			)
 		)
 		(property "Description" "DIL16 Resistor Network 15 Bussed Resistor 2%"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "TIARA_SharedPads" "16"
 			(at 0 0 0)
 			(effects
 				(font
@@ -2476,7 +2485,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "RN"
-			(at 3.81 1.778 0)
+			(at 3.81 3.81 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -2484,7 +2493,7 @@
 			)
 		)
 		(property "Value" "${VALUE}"
-			(at 3.81 -1.778 0)
+			(at 3.81 -2.54 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -3217,7 +3226,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "RN"
-			(at 3.81 1.778 0)
+			(at 3.81 3.81 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -3225,7 +3234,7 @@
 			)
 		)
 		(property "Value" "${VALUE}"
-			(at 3.81 -1.778 0)
+			(at 3.81 -2.54 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -4022,7 +4031,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "RN"
-			(at 3.81 1.778 0)
+			(at 3.81 3.81 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -4030,7 +4039,7 @@
 			)
 		)
 		(property "Value" "${VALUE}"
-			(at 3.81 -1.778 0)
+			(at 3.81 -2.54 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -4827,7 +4836,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "RN"
-			(at 3.81 1.778 0)
+			(at 3.81 3.81 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -4835,7 +4844,7 @@
 			)
 		)
 		(property "Value" "${VALUE}"
-			(at 3.81 -1.778 0)
+			(at 3.81 -2.54 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -5632,7 +5641,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "RN"
-			(at 3.81 1.778 0)
+			(at 3.81 3.81 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -5640,7 +5649,7 @@
 			)
 		)
 		(property "Value" "${VALUE}"
-			(at 3.81 -1.778 0)
+			(at 3.81 -2.54 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -6625,7 +6634,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "RN"
-			(at 3.81 1.778 0)
+			(at 3.81 3.81 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -7091,7 +7100,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "RN"
-			(at 3.81 1.778 0)
+			(at 3.81 3.81 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -7557,7 +7566,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "RN"
-			(at 3.81 1.778 0)
+			(at 3.81 3.81 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -8023,7 +8032,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "RN"
-			(at 3.81 1.778 0)
+			(at 3.81 3.81 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -8489,7 +8498,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "RN"
-			(at 3.81 1.778 0)
+			(at 3.81 3.81 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -8955,7 +8964,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "RN"
-			(at 3.81 1.778 0)
+			(at 3.81 3.81 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -9421,7 +9430,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "RN"
-			(at 3.81 1.778 0)
+			(at 3.81 3.81 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -9887,7 +9896,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "RN"
-			(at 3.81 1.778 0)
+			(at 3.81 3.81 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -10353,7 +10362,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "RN"
-			(at 3.81 1.778 0)
+			(at 3.81 3.81 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -10819,7 +10828,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "RN"
-			(at 3.81 1.778 0)
+			(at 3.81 3.81 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -10920,7 +10929,7 @@
 				)
 			)
 			(text "20k"
-				(at 3.81 -1.778 0)
+				(at 3.81 -2.54 0)
 				(effects
 					(font
 						(size 1.2192 1.2192)
@@ -11022,7 +11031,7 @@
 				)
 			)
 			(text "3k5"
-				(at 3.81 -1.778 0)
+				(at 3.81 -2.54 0)
 				(effects
 					(font
 						(size 1.2192 1.2192)
@@ -11124,7 +11133,7 @@
 				)
 			)
 			(text "20k"
-				(at 3.81 -1.778 0)
+				(at 3.81 -2.54 0)
 				(effects
 					(font
 						(size 1.2192 1.2192)
@@ -11226,7 +11235,7 @@
 				)
 			)
 			(text "3k5"
-				(at 3.81 -1.778 0)
+				(at 3.81 -2.54 0)
 				(effects
 					(font
 						(size 1.2192 1.2192)
@@ -11281,7 +11290,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "RN"
-			(at 3.81 1.778 0)
+			(at 3.81 3.81 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -11746,7 +11755,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "RN"
-			(at 3.81 1.778 0)
+			(at 3.81 3.81 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -11780,7 +11789,16 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "DIL8 Resistor Network 4 Resistors 5k-1k-1k-5k 0.025%"
+		(property "Description" "DIL8 Resistor Network 4 Resistors 5k-1k-1k-5k 0.025% + Exposed Pad"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "TIARA_SharedPads" "9"
 			(at 0 0 0)
 			(effects
 				(font
@@ -11790,10 +11808,9 @@
 			)
 		)
 		(symbol "RN DIL8_4xR_5k-1k-1k-5k_0.025%+EP_0_0"
-			(pin power_in line
-				(at 0 -2.54 0)
+			(pin passive line
+				(at 0 -6.35 0)
 				(length 2.54)
-				(hide yes)
 				(name "EP"
 					(effects
 						(font
@@ -12232,7 +12249,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "RN"
-			(at 3.81 1.778 0)
+			(at 3.81 3.81 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -12266,7 +12283,16 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "DIL8 Resistor Network 4 Resistors 5k-1k25-1k25-5k 0.025%"
+		(property "Description" "DIL8 Resistor Network 4 Resistors 5k-1k25-1k25-5k 0.025% + Exposed Pad"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "TIARA_SharedPads" "9"
 			(at 0 0 0)
 			(effects
 				(font
@@ -12276,10 +12302,9 @@
 			)
 		)
 		(symbol "RN DIL8_4xR_5k-1k25-1k25-5k_0.025%+EP_0_0"
-			(pin power_in line
-				(at 0 -2.54 0)
+			(pin passive line
+				(at 0 -6.35 0)
 				(length 2.54)
-				(hide yes)
 				(name "EP"
 					(effects
 						(font
@@ -12718,7 +12743,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "RN"
-			(at 3.81 1.778 0)
+			(at 3.81 3.81 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -12752,7 +12777,16 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "DIL8 Resistor Network 4 Resistors 9k-1k-1k-9k 0.025%"
+		(property "Description" "DIL8 Resistor Network 4 Resistors 9k-1k-1k-9k 0.025% + Exposed Pad"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "TIARA_SharedPads" "9"
 			(at 0 0 0)
 			(effects
 				(font
@@ -12762,10 +12796,9 @@
 			)
 		)
 		(symbol "RN DIL8_4xR_9k-1k-1k-9k_0.025%+EP_0_0"
-			(pin power_in line
-				(at 0 -2.54 0)
+			(pin passive line
+				(at 0 -6.35 0)
 				(length 2.54)
-				(hide yes)
 				(name "EP"
 					(effects
 						(font
@@ -13205,7 +13238,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "RN"
-			(at 3.81 1.778 0)
+			(at 3.81 3.81 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -13213,7 +13246,7 @@
 			)
 		)
 		(property "Value" "${VALUE}"
-			(at 3.81 -1.778 0)
+			(at 3.81 -2.54 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -13633,7 +13666,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "RN"
-			(at 3.81 1.778 0)
+			(at 3.81 3.81 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -13641,7 +13674,7 @@
 			)
 		)
 		(property "Value" "${VALUE}"
-			(at 3.81 -1.778 0)
+			(at 3.81 -2.54 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -13675,11 +13708,19 @@
 				(hide yes)
 			)
 		)
-		(symbol "RN DIL8_4xR_Isolated_0.01%+EP_0_0"
-			(pin power_in line
-				(at 0 -2.54 0)
-				(length 2.54)
+		(property "TIARA_SharedPads" "9"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
 				(hide yes)
+			)
+		)
+		(symbol "RN DIL8_4xR_Isolated_0.01%+EP_0_0"
+			(pin passive line
+				(at 0 -6.35 0)
+				(length 2.54)
 				(name "EP"
 					(effects
 						(font
@@ -14083,7 +14124,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "RN"
-			(at 3.81 1.778 0)
+			(at 3.81 3.81 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -14091,7 +14132,7 @@
 			)
 		)
 		(property "Value" "${VALUE}"
-			(at 3.81 -1.778 0)
+			(at 3.81 -2.54 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -14116,7 +14157,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "DIL8 Resistor Network 4 Isolated Resistor 0.01%"
+		(property "Description" "DIL8 resistor network, 4 isolated resistors, 0.02%"
 			(at 0 0 0)
 			(effects
 				(font
@@ -14512,7 +14553,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "RN"
-			(at 3.81 1.778 0)
+			(at 3.81 3.81 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -14520,7 +14561,7 @@
 			)
 		)
 		(property "Value" "${VALUE}"
-			(at 3.81 -1.778 0)
+			(at 3.81 -2.54 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -14941,7 +14982,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "RN"
-			(at 3.81 1.778 0)
+			(at 3.81 3.81 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -14949,7 +14990,7 @@
 			)
 		)
 		(property "Value" "${VALUE}"
-			(at 3.81 -1.778 0)
+			(at 3.81 -2.54 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -15370,7 +15411,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "RN"
-			(at 3.81 1.778 0)
+			(at 3.81 3.81 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -15378,7 +15419,7 @@
 			)
 		)
 		(property "Value" "${VALUE}"
-			(at 3.81 -1.778 0)
+			(at 3.81 -2.54 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -15799,7 +15840,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "RN"
-			(at 3.81 1.778 0)
+			(at 3.81 3.81 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -15807,7 +15848,7 @@
 			)
 		)
 		(property "Value" "${VALUE}"
-			(at 3.81 -1.778 0)
+			(at 3.81 -2.54 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -16231,7 +16272,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "RN"
-			(at 3.81 1.778 0)
+			(at 3.81 3.81 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -16239,7 +16280,7 @@
 			)
 		)
 		(property "Value" "${VALUE}"
-			(at 3.81 -1.778 0)
+			(at 3.81 -2.54 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -16266,6 +16307,15 @@
 			)
 		)
 		(property "Description" "Resistor Network Divider - 0.02%"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "TIARA_SharedPads" "3"
 			(at 0 0 0)
 			(effects
 				(font
@@ -16530,7 +16580,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "RN"
-			(at 3.81 1.778 0)
+			(at 3.81 3.81 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -16538,7 +16588,7 @@
 			)
 		)
 		(property "Value" "${VALUE}"
-			(at 3.81 -1.778 0)
+			(at 3.81 -2.54 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -16565,6 +16615,15 @@
 			)
 		)
 		(property "Description" "Resistor Network Divider - 0.035%"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "TIARA_SharedPads" "3"
 			(at 0 0 0)
 			(effects
 				(font
@@ -16640,7 +16699,7 @@
 				)
 			)
 			(text "50k"
-				(at 3.81 -1.778 0)
+				(at 3.81 -2.54 0)
 				(effects
 					(font
 						(size 1.2192 1.2192)
@@ -16760,7 +16819,7 @@
 				)
 			)
 			(text "50k"
-				(at 3.81 -1.778 0)
+				(at 3.81 -2.54 0)
 				(effects
 					(font
 						(size 1.2192 1.2192)
@@ -16827,7 +16886,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "RN"
-			(at 3.81 1.778 0)
+			(at 3.81 3.81 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -16835,7 +16894,7 @@
 			)
 		)
 		(property "Value" "${VALUE}"
-			(at 3.81 -1.778 0)
+			(at 3.81 -2.54 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -16862,6 +16921,15 @@
 			)
 		)
 		(property "Description" "Resistor Network Divider - 0.1%"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "TIARA_SharedPads" "2"
 			(at 0 0 0)
 			(effects
 				(font
@@ -16937,7 +17005,7 @@
 				)
 			)
 			(text "100M"
-				(at 3.81 -1.778 0)
+				(at 3.81 -2.54 0)
 				(effects
 					(font
 						(size 1.2192 1.2192)
@@ -17057,7 +17125,7 @@
 				)
 			)
 			(text "100M"
-				(at 3.81 -1.778 0)
+				(at 3.81 -2.54 0)
 				(effects
 					(font
 						(size 1.2192 1.2192)
@@ -17124,7 +17192,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "RN"
-			(at 3.81 1.778 0)
+			(at 3.81 3.81 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -17132,7 +17200,7 @@
 			)
 		)
 		(property "Value" "${VALUE}"
-			(at 3.81 -1.778 0)
+			(at 3.81 -2.54 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -17159,6 +17227,15 @@
 			)
 		)
 		(property "Description" "Resistor Network Divider - 0.1%"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "TIARA_SharedPads" "3"
 			(at 0 0 0)
 			(effects
 				(font
@@ -17423,7 +17500,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "RN"
-			(at 3.81 1.778 0)
+			(at 3.81 3.81 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -17431,7 +17508,7 @@
 			)
 		)
 		(property "Value" "${VALUE}"
-			(at 3.81 -1.778 0)
+			(at 3.81 -2.54 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -17458,6 +17535,15 @@
 			)
 		)
 		(property "Description" "Resistor Network Divider - 0.1%"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "TIARA_SharedPads" "3"
 			(at 0 0 0)
 			(effects
 				(font
@@ -17722,7 +17808,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "RN"
-			(at 3.81 1.778 0)
+			(at 3.81 3.81 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -17730,7 +17816,7 @@
 			)
 		)
 		(property "Value" "${VALUE}"
-			(at 3.81 -1.778 0)
+			(at 3.81 -2.54 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -17757,6 +17843,15 @@
 			)
 		)
 		(property "Description" "Resistor Network Divider - 0.1%"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "TIARA_SharedPads" "3"
 			(at 0 0 0)
 			(effects
 				(font
@@ -17832,7 +17927,7 @@
 				)
 			)
 			(text "1k"
-				(at 3.81 -1.778 0)
+				(at 3.81 -2.54 0)
 				(effects
 					(font
 						(size 1.2192 1.2192)
@@ -17952,7 +18047,7 @@
 				)
 			)
 			(text "100k"
-				(at 3.81 -1.778 0)
+				(at 3.81 -2.54 0)
 				(effects
 					(font
 						(size 1.2192 1.2192)
@@ -18019,7 +18114,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "RN"
-			(at 3.81 1.778 0)
+			(at 3.81 3.81 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -18027,7 +18122,7 @@
 			)
 		)
 		(property "Value" "${VALUE}"
-			(at 3.81 -1.778 0)
+			(at 3.81 -2.54 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -18054,6 +18149,15 @@
 			)
 		)
 		(property "Description" "Resistor Network Divider - 0.1%"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "TIARA_SharedPads" "3"
 			(at 0 0 0)
 			(effects
 				(font
@@ -18318,7 +18422,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "RN"
-			(at 3.81 1.778 0)
+			(at 3.81 3.81 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -18326,7 +18430,7 @@
 			)
 		)
 		(property "Value" "${VALUE}"
-			(at 3.81 -1.778 0)
+			(at 3.81 -2.54 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -18353,6 +18457,15 @@
 			)
 		)
 		(property "Description" "Resistor Network Divider - 0.1%"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "TIARA_SharedPads" "3"
 			(at 0 0 0)
 			(effects
 				(font
@@ -18617,7 +18730,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "RN"
-			(at 3.81 1.778 0)
+			(at 3.81 3.81 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -18625,7 +18738,7 @@
 			)
 		)
 		(property "Value" "${VALUE}"
-			(at 3.81 -1.778 0)
+			(at 3.81 -2.54 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -18652,6 +18765,15 @@
 			)
 		)
 		(property "Description" "Resistor Network Divider - 0.1%"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "TIARA_SharedPads" "3"
 			(at 0 0 0)
 			(effects
 				(font
@@ -18916,7 +19038,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "RN"
-			(at 3.81 1.778 0)
+			(at 3.81 3.81 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -18924,7 +19046,7 @@
 			)
 		)
 		(property "Value" "${VALUE}"
-			(at 3.81 -1.778 0)
+			(at 3.81 -2.54 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -18951,6 +19073,15 @@
 			)
 		)
 		(property "Description" "Resistor Network Divider - 0.1%"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "TIARA_SharedPads" "3"
 			(at 0 0 0)
 			(effects
 				(font
@@ -19215,7 +19346,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "RN"
-			(at 3.81 1.778 0)
+			(at 3.81 3.81 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -19223,7 +19354,7 @@
 			)
 		)
 		(property "Value" "${VALUE}"
-			(at 3.81 -1.778 0)
+			(at 3.81 -2.54 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -19250,6 +19381,15 @@
 			)
 		)
 		(property "Description" "Resistor Network Divider - 0.1%"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "TIARA_SharedPads" "3"
 			(at 0 0 0)
 			(effects
 				(font
@@ -19514,7 +19654,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "RN"
-			(at 3.81 1.778 0)
+			(at 3.81 3.81 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -19522,7 +19662,7 @@
 			)
 		)
 		(property "Value" "${VALUE}"
-			(at 3.81 -1.778 0)
+			(at 3.81 -2.54 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -19549,6 +19689,15 @@
 			)
 		)
 		(property "Description" "Resistor Network Divider - 0.1%"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "TIARA_SharedPads" "3"
 			(at 0 0 0)
 			(effects
 				(font
@@ -19813,7 +19962,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "RN"
-			(at 3.81 1.778 0)
+			(at 3.81 3.81 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -19821,7 +19970,7 @@
 			)
 		)
 		(property "Value" "${VALUE}"
-			(at 3.81 -1.778 0)
+			(at 3.81 -2.54 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -19848,6 +19997,15 @@
 			)
 		)
 		(property "Description" "Resistor Network Divider - 0.1%"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "TIARA_SharedPads" "3"
 			(at 0 0 0)
 			(effects
 				(font
@@ -20112,7 +20270,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "RN"
-			(at 3.81 1.778 0)
+			(at 3.81 3.81 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -20120,7 +20278,7 @@
 			)
 		)
 		(property "Value" "${VALUE}"
-			(at 3.81 -1.778 0)
+			(at 3.81 -2.54 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -20147,6 +20305,15 @@
 			)
 		)
 		(property "Description" "Resistor Network Divider - 0.1%"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "TIARA_SharedPads" "3"
 			(at 0 0 0)
 			(effects
 				(font
@@ -20411,7 +20578,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "RN"
-			(at 3.81 1.778 0)
+			(at 3.81 3.81 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -20419,7 +20586,7 @@
 			)
 		)
 		(property "Value" "${VALUE}"
-			(at 3.81 -1.778 0)
+			(at 3.81 -2.54 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -20446,6 +20613,15 @@
 			)
 		)
 		(property "Description" "Resistor Network Divider - 0.1%"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "TIARA_SharedPads" "3"
 			(at 0 0 0)
 			(effects
 				(font
@@ -20710,7 +20886,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "RN"
-			(at 3.81 1.778 0)
+			(at 3.81 3.81 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -20718,7 +20894,7 @@
 			)
 		)
 		(property "Value" "${VALUE}"
-			(at 3.81 -1.778 0)
+			(at 3.81 -2.54 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -20745,6 +20921,15 @@
 			)
 		)
 		(property "Description" "Resistor Network Divider - 0.1%"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "TIARA_SharedPads" "3"
 			(at 0 0 0)
 			(effects
 				(font
@@ -21009,7 +21194,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "RN"
-			(at 3.81 1.778 0)
+			(at 3.81 3.81 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -21017,7 +21202,7 @@
 			)
 		)
 		(property "Value" "${VALUE}"
-			(at 3.81 -1.778 0)
+			(at 3.81 -2.54 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -21044,6 +21229,15 @@
 			)
 		)
 		(property "Description" "Resistor Network Divider - 0.1%"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "TIARA_SharedPads" "2"
 			(at 0 0 0)
 			(effects
 				(font
@@ -21119,7 +21313,7 @@
 				)
 			)
 			(text "900k"
-				(at 3.81 -1.778 0)
+				(at 3.81 -2.54 0)
 				(effects
 					(font
 						(size 1.2192 1.2192)
@@ -21239,7 +21433,7 @@
 				)
 			)
 			(text "100k"
-				(at 3.81 -1.778 0)
+				(at 3.81 -2.54 0)
 				(effects
 					(font
 						(size 1.2192 1.2192)
@@ -21306,7 +21500,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "RN"
-			(at 3.81 1.778 0)
+			(at 3.81 3.81 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -21314,7 +21508,7 @@
 			)
 		)
 		(property "Value" "${VALUE}"
-			(at 3.81 -1.778 0)
+			(at 3.81 -2.54 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -21341,6 +21535,15 @@
 			)
 		)
 		(property "Description" "Resistor Network Divider - 0.25%"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "TIARA_SharedPads" "2"
 			(at 0 0 0)
 			(effects
 				(font
@@ -21416,7 +21619,7 @@
 				)
 			)
 			(text "10M"
-				(at 3.81 -1.778 0)
+				(at 3.81 -2.54 0)
 				(effects
 					(font
 						(size 1.2192 1.2192)
@@ -21536,7 +21739,7 @@
 				)
 			)
 			(text "10M"
-				(at 3.81 -1.778 0)
+				(at 3.81 -2.54 0)
 				(effects
 					(font
 						(size 1.2192 1.2192)
@@ -21603,7 +21806,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "RN"
-			(at 3.81 1.778 0)
+			(at 3.81 3.81 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -21611,7 +21814,7 @@
 			)
 		)
 		(property "Value" "${VALUE}"
-			(at 3.81 -1.778 0)
+			(at 3.81 -2.54 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -21638,6 +21841,15 @@
 			)
 		)
 		(property "Description" "Resistor Network Divider - 1%"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "TIARA_SharedPads" "2"
 			(at 0 0 0)
 			(effects
 				(font
@@ -21713,7 +21925,7 @@
 				)
 			)
 			(text "100M"
-				(at 3.81 -1.778 0)
+				(at 3.81 -2.54 0)
 				(effects
 					(font
 						(size 1.2192 1.2192)
@@ -21833,7 +22045,7 @@
 				)
 			)
 			(text "100M"
-				(at 3.81 -1.778 0)
+				(at 3.81 -2.54 0)
 				(effects
 					(font
 						(size 1.2192 1.2192)
@@ -21900,7 +22112,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "RN"
-			(at 3.81 1.778 0)
+			(at 3.81 3.81 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -21908,7 +22120,7 @@
 			)
 		)
 		(property "Value" "${VALUE}"
-			(at 3.81 -1.778 0)
+			(at 3.81 -2.54 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -21935,6 +22147,15 @@
 			)
 		)
 		(property "Description" "Resistor Network Divider - 1%"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "TIARA_SharedPads" "2"
 			(at 0 0 0)
 			(effects
 				(font
@@ -22010,7 +22231,7 @@
 				)
 			)
 			(text "10M"
-				(at 3.81 -1.778 0)
+				(at 3.81 -2.54 0)
 				(effects
 					(font
 						(size 1.2192 1.2192)
@@ -22130,7 +22351,7 @@
 				)
 			)
 			(text "10M"
-				(at 3.81 -1.778 0)
+				(at 3.81 -2.54 0)
 				(effects
 					(font
 						(size 1.2192 1.2192)
@@ -22197,7 +22418,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "RN"
-			(at 3.81 1.778 0)
+			(at 3.81 3.81 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -22205,7 +22426,7 @@
 			)
 		)
 		(property "Value" "${VALUE}"
-			(at 3.81 -1.778 0)
+			(at 3.81 -2.54 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -22231,7 +22452,16 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Resistor Network Divider - 0.1%"
+		(property "Description" "Resistor Network Divider - 1%"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "TIARA_SharedPads" "2"
 			(at 0 0 0)
 			(effects
 				(font
@@ -22298,7 +22528,7 @@
 					(justify left bottom)
 				)
 			)
-			(text "=Tolerance"
+			(text "1%"
 				(at 3.81 0 0)
 				(effects
 					(font
@@ -22418,7 +22648,7 @@
 					(justify left bottom)
 				)
 			)
-			(text "=Tolerance"
+			(text "1%"
 				(at 3.81 0 0)
 				(effects
 					(font
@@ -22494,7 +22724,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "RN"
-			(at 3.81 1.778 0)
+			(at 3.81 3.81 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -22502,7 +22732,7 @@
 			)
 		)
 		(property "Value" "${VALUE}"
-			(at 3.81 -1.778 0)
+			(at 3.81 -2.54 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -22529,6 +22759,15 @@
 			)
 		)
 		(property "Description" "Resistor Network Divider - 0.01%"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "TIARA_SharedPads" "2"
 			(at 0 0 0)
 			(effects
 				(font
@@ -22604,7 +22843,7 @@
 				)
 			)
 			(text "1k"
-				(at 3.81 -1.778 0)
+				(at 3.81 -2.54 0)
 				(effects
 					(font
 						(size 1.2192 1.2192)
@@ -22724,7 +22963,7 @@
 				)
 			)
 			(text "10k"
-				(at 3.81 -1.778 0)
+				(at 3.81 -2.54 0)
 				(effects
 					(font
 						(size 1.2192 1.2192)
@@ -22791,7 +23030,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "RN"
-			(at 3.81 1.778 0)
+			(at 3.81 3.81 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -22799,7 +23038,7 @@
 			)
 		)
 		(property "Value" "${VALUE}"
-			(at 3.81 -1.778 0)
+			(at 3.81 -2.54 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -22826,6 +23065,15 @@
 			)
 		)
 		(property "Description" "Resistor Network Divider - 0.05%"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "TIARA_SharedPads" "2"
 			(at 0 0 0)
 			(effects
 				(font
@@ -22901,7 +23149,7 @@
 				)
 			)
 			(text "20k"
-				(at 3.81 -1.778 0)
+				(at 3.81 -2.54 0)
 				(effects
 					(font
 						(size 1.2192 1.2192)
@@ -23021,7 +23269,7 @@
 				)
 			)
 			(text "20k"
-				(at 3.81 -1.778 0)
+				(at 3.81 -2.54 0)
 				(effects
 					(font
 						(size 1.2192 1.2192)
@@ -23088,7 +23336,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "RN"
-			(at 3.81 1.778 0)
+			(at 3.81 3.81 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -23096,7 +23344,7 @@
 			)
 		)
 		(property "Value" "${VALUE}"
-			(at 3.81 -1.778 0)
+			(at 3.81 -2.54 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -23123,6 +23371,15 @@
 			)
 		)
 		(property "Description" "Resistor Network Divider - 0.05%"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "TIARA_SharedPads" "2"
 			(at 0 0 0)
 			(effects
 				(font
@@ -23198,7 +23455,7 @@
 				)
 			)
 			(text "70k"
-				(at 3.81 -1.778 0)
+				(at 3.81 -2.54 0)
 				(effects
 					(font
 						(size 1.2192 1.2192)
@@ -23318,7 +23575,7 @@
 				)
 			)
 			(text "20k"
-				(at 3.81 -1.778 0)
+				(at 3.81 -2.54 0)
 				(effects
 					(font
 						(size 1.2192 1.2192)
@@ -23415,7 +23672,16 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Bussed 8 Resistors for Pull Up/Down Circuits"
+		(property "Description" "Caddock HVD5 precision high-voltage divider"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "TIARA_Bonds" "1,2,3;4,5"
 			(at 0 0 0)
 			(effects
 				(font
@@ -23715,7 +23981,7 @@
 					(justify left bottom)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "1"
@@ -23805,7 +24071,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at -5.08 -20.32 0)
 				(length 5.08)
 				(name "6"
@@ -24115,7 +24381,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "1"
@@ -24199,7 +24465,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "RN"
-			(at 3.81 1.778 0)
+			(at 3.81 3.81 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -24207,7 +24473,7 @@
 			)
 		)
 		(property "Value" "${VALUE}"
-			(at 3.81 -1.778 0)
+			(at 3.81 -2.54 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -24241,8 +24507,17 @@
 				(hide yes)
 			)
 		)
+		(property "TIARA_SharedPads" "1"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(symbol "RN SIP10_9xR_Bussed_2%_0_0"
-			(pin power_in line
+			(pin passive line
 				(at 0 0 0)
 				(length 1.524)
 				(name "1"
@@ -24956,7 +25231,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "RN"
-			(at 3.81 1.778 0)
+			(at 3.81 3.81 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -24964,7 +25239,7 @@
 			)
 		)
 		(property "Value" "${VALUE}"
-			(at 3.81 -1.778 0)
+			(at 3.81 -2.54 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -24998,8 +25273,17 @@
 				(hide yes)
 			)
 		)
+		(property "TIARA_SharedPads" "1"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(symbol "RN SIP5_4xR_Bussed_2%_0_0"
-			(pin power_in line
+			(pin passive line
 				(at 0 0 0)
 				(length 1.524)
 				(name "1"
@@ -25333,7 +25617,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "RN"
-			(at 3.81 1.778 0)
+			(at 3.81 3.81 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -25341,7 +25625,7 @@
 			)
 		)
 		(property "Value" "${VALUE}"
-			(at 3.81 -1.778 0)
+			(at 3.81 -2.54 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -25375,8 +25659,17 @@
 				(hide yes)
 			)
 		)
+		(property "TIARA_SharedPads" "1"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(symbol "RN SIP6_5xR_Bussed_2%_0_0"
-			(pin power_in line
+			(pin passive line
 				(at 0 0 0)
 				(length 1.524)
 				(name "1"
@@ -25786,7 +26079,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "RN"
-			(at 3.81 1.778 0)
+			(at 3.81 3.81 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -25794,7 +26087,7 @@
 			)
 		)
 		(property "Value" "${VALUE}"
-			(at 3.81 -1.778 0)
+			(at 3.81 -2.54 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -25819,7 +26112,16 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "SIP8 Resistor Network 6 Bussed Resistors 2%"
+		(property "Description" "SIP7 resistor network, 6 bussed resistors, 2%"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "TIARA_SharedPads" "1"
 			(at 0 0 0)
 			(effects
 				(font
@@ -25829,7 +26131,7 @@
 			)
 		)
 		(symbol "RN SIP7_6xR_Bussed_2%_0_0"
-			(pin power_in line
+			(pin passive line
 				(at 0 0 0)
 				(length 1.524)
 				(name "1"
@@ -26315,7 +26617,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "RN"
-			(at 3.81 1.778 0)
+			(at 3.81 3.81 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -26323,7 +26625,7 @@
 			)
 		)
 		(property "Value" "${VALUE}"
-			(at 3.81 -1.778 0)
+			(at 3.81 -2.54 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -26357,8 +26659,17 @@
 				(hide yes)
 			)
 		)
+		(property "TIARA_SharedPads" "1"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(symbol "RN SIP8_7xR_Bussed_2%_0_0"
-			(pin power_in line
+			(pin passive line
 				(at 0 0 0)
 				(length 1.524)
 				(name "1"
@@ -26920,7 +27231,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "RN"
-			(at 3.81 1.778 0)
+			(at 3.81 3.81 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -26928,7 +27239,7 @@
 			)
 		)
 		(property "Value" "${VALUE}"
-			(at 3.81 -1.778 0)
+			(at 3.81 -2.54 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -26962,8 +27273,17 @@
 				(hide yes)
 			)
 		)
+		(property "TIARA_SharedPads" "1"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(symbol "RN SIP9_8xR_Bussed_2%_0_0"
-			(pin power_in line
+			(pin passive line
 				(at 0 0 0)
 				(length 1.524)
 				(name "1"
@@ -27601,7 +27921,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "RN"
-			(at 3.81 1.778 0)
+			(at 3.81 3.81 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -27609,7 +27929,7 @@
 			)
 		)
 		(property "Value" "${VALUE}"
-			(at 3.81 -1.778 0)
+			(at 3.81 -2.54 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -27635,7 +27955,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Surface Mount (SO16), 2X(9M+1M) Precision Voltage Divider (Two Divider per Device), SCN Serie"
+		(property "Description" "SCN series precision resistor network, two 9M and 1M pairs, SO16"
 			(at 0 0 0)
 			(effects
 				(font
@@ -28760,7 +29080,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "RN"
-			(at 3.81 0 0)
+			(at 3.81 1.27 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -28768,7 +29088,7 @@
 			)
 		)
 		(property "Value" "${MANUFACTURER PART NUMBER}"
-			(at 3.81 -7.62 0)
+			(at 3.81 -10.16 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -28794,6 +29114,15 @@
 			)
 		)
 		(property "Description" "Type 1776 Precision Decade Resistor Voltage Dividers"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "TIARA_SharedPads" "2,3,4,5"
 			(at 0 0 0)
 			(effects
 				(font
@@ -29267,7 +29596,7 @@
 					(type none)
 				)
 			)
-			(text_box "R1\n1k"
+			(text_box "R5\n1k"
 				(at 5.715 -3.175 0)
 				(size -3.81 -3.175)
 				(margins 1.016 1.016 1.016 1.016)
@@ -29336,7 +29665,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "RN"
-			(at 3.81 1.778 0)
+			(at 3.81 3.81 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -29344,7 +29673,7 @@
 			)
 		)
 		(property "Value" "${VALUE}"
-			(at 3.81 -1.778 0)
+			(at 3.81 -2.54 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -29370,7 +29699,16 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Resistor Network Divider - 0.01%"
+		(property "Description" "EBG MTX 1000.5 resistor divider, 1M, 30:1, 0.25%"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "TIARA_SharedPads" "2"
 			(at 0 0 0)
 			(effects
 				(font
@@ -29446,7 +29784,7 @@
 				)
 			)
 			(text "966k67"
-				(at 3.81 -1.778 0)
+				(at 3.81 -2.54 0)
 				(effects
 					(font
 						(size 1.2192 1.2192)
@@ -29566,7 +29904,7 @@
 				)
 			)
 			(text "33k33"
-				(at 3.81 -1.778 0)
+				(at 3.81 -2.54 0)
 				(effects
 					(font
 						(size 1.2192 1.2192)
@@ -29664,6 +30002,15 @@
 			)
 		)
 		(property "Description" "Bussed 8 Resistors for Pull Up/Down Circuits"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "TIARA_Bonds" "1,6"
 			(at 0 0 0)
 			(effects
 				(font
@@ -30529,7 +30876,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 12.7 -2.54 180)
 				(length 5.08)
 				(name "1"
@@ -30547,7 +30894,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 12.7 -5.08 180)
 				(length 5.08)
 				(name "6"
@@ -30577,7 +30924,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "RN"
-			(at 3.81 1.778 0)
+			(at 3.81 3.81 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -30585,7 +30932,7 @@
 			)
 		)
 		(property "Value" "${VALUE}"
-			(at 3.81 -1.778 0)
+			(at 3.81 -2.54 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -30619,18 +30966,45 @@
 				(hide yes)
 			)
 		)
+		(property "TIARA_SharedPads" "1,6"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(symbol "RN_PANASONIC_EXBE_a_0_0"
-			(pin power_in line
+			(pin passive line
 				(at 0 0 0)
 				(length 1.524)
-				(name "16"
+				(name "COM"
 					(effects
 						(font
 							(size 1.27 1.27)
 						)
 					)
 				)
-				(number "16"
+				(number "1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 1.524)
+				(name "COM"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
 					(effects
 						(font
 							(size 0 0)
@@ -31322,7 +31696,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "RN"
-			(at 3.81 1.778 0)
+			(at 3.81 3.81 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -32200,7 +32574,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "RN"
-			(at 3.81 1.778 0)
+			(at 3.81 3.81 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -32208,7 +32582,7 @@
 			)
 		)
 		(property "Value" "${VALUE}"
-			(at 3.81 -1.778 0)
+			(at 3.81 -2.54 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -33081,7 +33455,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "RN"
-			(at 3.81 1.778 0)
+			(at 3.81 3.81 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -33089,7 +33463,7 @@
 			)
 		)
 		(property "Value" "${VALUE}"
-			(at 3.81 -1.778 0)
+			(at 3.81 -2.54 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -33116,6 +33490,15 @@
 			)
 		)
 		(property "Description" "Resistor Network Divider - 20k 0.002%"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "TIARA_SharedPads" "2"
 			(at 0 0 0)
 			(effects
 				(font
@@ -33191,7 +33574,7 @@
 				)
 			)
 			(text "20k"
-				(at 3.81 -1.778 0)
+				(at 3.81 -2.54 0)
 				(effects
 					(font
 						(size 1.2192 1.2192)
@@ -33311,7 +33694,7 @@
 				)
 			)
 			(text "20k"
-				(at 3.81 -1.778 0)
+				(at 3.81 -2.54 0)
 				(effects
 					(font
 						(size 1.2192 1.2192)
@@ -33378,7 +33761,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "RN"
-			(at 3.81 1.778 0)
+			(at 3.81 3.81 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -33386,7 +33769,7 @@
 			)
 		)
 		(property "Value" "${VALUE}"
-			(at 3.81 -1.778 0)
+			(at 3.81 -2.54 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -33412,7 +33795,16 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Resistor Network Divider - 20k 0.002%"
+		(property "Description" "Dual resistor divider, 20k, 0.002%"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "TIARA_SharedPads" "2,5"
 			(at 0 0 0)
 			(effects
 				(font
@@ -33488,7 +33880,7 @@
 				)
 			)
 			(text "20k"
-				(at 3.81 -1.778 0)
+				(at 3.81 -2.54 0)
 				(effects
 					(font
 						(size 1.2192 1.2192)
@@ -33608,7 +34000,7 @@
 				)
 			)
 			(text "20k"
-				(at 3.81 -1.778 0)
+				(at 3.81 -2.54 0)
 				(effects
 					(font
 						(size 1.2192 1.2192)
@@ -33728,7 +34120,7 @@
 				)
 			)
 			(text "20k"
-				(at 3.81 -1.778 0)
+				(at 3.81 -2.54 0)
 				(effects
 					(font
 						(size 1.2192 1.2192)
@@ -33848,7 +34240,7 @@
 				)
 			)
 			(text "20k"
-				(at 3.81 -1.778 0)
+				(at 3.81 -2.54 0)
 				(effects
 					(font
 						(size 1.2192 1.2192)
@@ -34515,7 +34907,7 @@
 			)
 		)
 		(property "Value" "${VALUE}"
-			(at 3.81 -1.778 0)
+			(at 3.81 -5.08 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -34550,7 +34942,7 @@
 			)
 		)
 		(property "Tolerance" "${TOLERANCE}"
-			(at 3.81 0 0)
+			(at 3.81 -2.54 0)
 			(effects
 				(font
 					(size 0.762 0.762)
@@ -34815,7 +35207,7 @@
 			)
 		)
 		(property "Value" "${VALUE}"
-			(at 3.81 -1.778 0)
+			(at 3.81 -5.08 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -34850,7 +35242,7 @@
 			)
 		)
 		(property "Tolerance" "${TOLERANCE}"
-			(at 3.81 0 0)
+			(at 3.81 -2.54 0)
 			(effects
 				(font
 					(size 0.762 0.762)
@@ -35103,7 +35495,7 @@
 			)
 		)
 		(property "Value" "${VALUE}"
-			(at 3.81 -1.778 0)
+			(at 3.81 -3.81 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -35721,7 +36113,7 @@
 			)
 		)
 		(property "Value" "${VALUE}"
-			(at 3.81 -1.778 0)
+			(at 3.81 -3.81 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -36189,7 +36581,7 @@
 			)
 		)
 		(property "Value" "${VALUE}"
-			(at 3.81 -1.778 0)
+			(at 3.81 -3.81 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -36507,7 +36899,7 @@
 			)
 		)
 		(property "Value" "${VALUE}"
-			(at 3.81 -1.778 0)
+			(at 3.81 -3.81 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -36873,7 +37265,7 @@
 			)
 		)
 		(property "Value" "${VALUE}"
-			(at 10.16 -17.78 90)
+			(at 19.05 -19.05 90)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -36898,7 +37290,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Panel Control Trimming Potentiometer with Rotary (Clock Wise) SPDT Switch, Serie 56"
+		(property "Description" "Bourns 56 series panel potentiometer with clockwise rotary SPDT switch"
 			(at 0 0 0)
 			(effects
 				(font
@@ -37189,7 +37581,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at -5.08 -7.62 0)
 				(length 5.08)
 				(name "C"
@@ -37318,7 +37710,7 @@
 			)
 		)
 		(property "Value" "${VALUE}"
-			(at 10.16 -17.78 90)
+			(at 19.05 -19.05 90)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -37343,7 +37735,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Panel Control Trimming Potentiometer with Rotary (Counter Clock Wise) SPDT Switch, Serie 56"
+		(property "Description" "Bourns 56 series panel potentiometer with counterclockwise rotary SPDT switch"
 			(at 0 0 0)
 			(effects
 				(font
@@ -37634,7 +38026,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at -5.08 -7.62 0)
 				(length 5.08)
 				(name "C"
@@ -38150,23 +38542,22 @@
 			(pin passive line
 				(at 20.32 -17.78 180)
 				(length 5.08)
-				(hide yes)
-				(name "GROUND"
+				(name "PAD"
 					(effects
 						(font
-							(size 0 0)
+							(size 1.27 1.27)
 						)
 					)
 				)
 				(number "4"
 					(effects
 						(font
-							(size 0 0)
+							(size 1.27 1.27)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 20.32 -20.32 180)
 				(length 5.08)
 				(hide yes)
@@ -38189,6 +38580,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "Thermistor NTC"
+		(body_styles "Standard" "IEC 60617")
 		(pin_numbers
 			(hide yes)
 		)
@@ -38200,7 +38592,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "RT"
-			(at 3.81 2.54 0)
+			(at 3.81 3.175 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -38208,7 +38600,7 @@
 			)
 		)
 		(property "Value" "${VALUE}"
-			(at 3.81 -2.794 0)
+			(at 3.81 -4.445 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -38242,7 +38634,7 @@
 				(hide yes)
 			)
 		)
-		(symbol "Thermistor NTC_1_0"
+		(symbol "Thermistor NTC_1_1"
 			(polyline
 				(pts
 					(xy 1.524 0.762) (xy 1.524 -0.762)
@@ -38340,9 +38732,116 @@
 				)
 			)
 		)
+		(symbol "Thermistor NTC_1_2"
+			(polyline
+				(pts
+					(xy 1.524 0.762) (xy 1.524 -0.762)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.524 -0.762) (xy 6.096 -0.762)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.286 1.524) (xy 5.334 -1.524) (xy 6.096 -1.524)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.096 0.762) (xy 1.524 0.762)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.096 -0.762) (xy 6.096 0.762)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "-t°"
+				(at 8 -1.7 0)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 1.524)
+				(name "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 7.62 0 180)
+				(length 1.524)
+				(name "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "Thermistor PTC"
+		(body_styles "Standard" "IEC 60617")
 		(pin_numbers
 			(hide yes)
 		)
@@ -38354,7 +38853,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "RT"
-			(at 3.81 2.54 0)
+			(at 3.81 3.175 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -38362,7 +38861,7 @@
 			)
 		)
 		(property "Value" "${VALUE}"
-			(at 3.81 -2.794 0)
+			(at 3.81 -4.445 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -38387,7 +38886,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Thermistor NTC (Positive Temperature Coefficient)"
+		(property "Description" "PTC thermistor (positive temperature coefficient)"
 			(at 0 0 0)
 			(effects
 				(font
@@ -38396,7 +38895,7 @@
 				(hide yes)
 			)
 		)
-		(symbol "Thermistor PTC_1_0"
+		(symbol "Thermistor PTC_1_1"
 			(polyline
 				(pts
 					(xy 1.524 0.762) (xy 1.524 -0.762)
@@ -38494,9 +38993,116 @@
 				)
 			)
 		)
+		(symbol "Thermistor PTC_1_2"
+			(polyline
+				(pts
+					(xy 1.524 0.762) (xy 1.524 -0.762)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.524 -0.762) (xy 6.096 -0.762)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.334 1.524) (xy 2.286 -1.524) (xy 1.524 -1.524)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.096 0.762) (xy 1.524 0.762)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.096 -0.762) (xy 6.096 0.762)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "+t°"
+				(at -0.5 -1.7 0)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 1.524)
+				(name "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 7.62 0 180)
+				(length 1.524)
+				(name "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "Thermistor PTC - polarized"
+		(body_styles "Standard" "IEC 60617")
 		(pin_numbers
 			(hide yes)
 		)
@@ -38508,7 +39114,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "RT"
-			(at 3.81 2.54 0)
+			(at 3.81 3.175 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -38516,7 +39122,7 @@
 			)
 		)
 		(property "Value" "${VALUE}"
-			(at 3.81 -2.794 0)
+			(at 3.81 -4.445 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -38541,7 +39147,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Thermistor NTC (Positive Temperature Coefficient)"
+		(property "Description" "Polarized PTC thermistor, positive terminal on pin 2"
 			(at 0 0 0)
 			(effects
 				(font
@@ -38550,7 +39156,7 @@
 				(hide yes)
 			)
 		)
-		(symbol "Thermistor PTC - polarized_1_0"
+		(symbol "Thermistor PTC - polarized_1_1"
 			(polyline
 				(pts
 					(xy 1.524 0.762) (xy 1.524 -0.762)
@@ -38618,6 +39224,121 @@
 						(size 1.524 1.524)
 					)
 					(justify left bottom)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 1.524)
+				(name "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 7.62 0 180)
+				(length 1.524)
+				(name "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "Thermistor PTC - polarized_1_2"
+			(polyline
+				(pts
+					(xy 1.524 0.762) (xy 1.524 -0.762)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.524 -0.762) (xy 6.096 -0.762)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.334 1.524) (xy 2.286 -1.524) (xy 1.524 -1.524)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.096 0.762) (xy 1.524 0.762)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.096 -0.762) (xy 6.096 0.762)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "+"
+				(at 8.89 0.762 900)
+				(effects
+					(font
+						(size 1.524 1.524)
+					)
+					(justify left bottom)
+				)
+			)
+			(text "+t°"
+				(at -0.5 -1.7 0)
+				(effects
+					(font
+						(size 1 1)
+					)
 				)
 			)
 			(pin passive line
@@ -38845,6 +39566,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "Varistor"
+		(body_styles "Standard" "IEC 60617")
 		(pin_numbers
 			(hide yes)
 		)
@@ -38856,7 +39578,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "RV"
-			(at 3.81 2.54 0)
+			(at 3.81 3.175 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -38864,7 +39586,7 @@
 			)
 		)
 		(property "Value" "${VOLTAGE}"
-			(at 3.81 -2.794 0)
+			(at 3.81 -4.445 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -38898,7 +39620,7 @@
 				(hide yes)
 			)
 		)
-		(symbol "Varistor_1_0"
+		(symbol "Varistor_1_1"
 			(polyline
 				(pts
 					(xy 1.524 0.762) (xy 1.524 -0.762)
@@ -38957,6 +39679,112 @@
 				)
 				(fill
 					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 1.524)
+				(name "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 7.62 0 180)
+				(length 1.524)
+				(name "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "Varistor_1_2"
+			(polyline
+				(pts
+					(xy 1.524 0.762) (xy 1.524 -0.762)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.524 -0.762) (xy 6.096 -0.762)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.524 -1.524) (xy 2.286 -1.524) (xy 5.334 1.524) (xy 6.096 1.524)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.096 0.762) (xy 1.524 0.762)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.096 -0.762) (xy 6.096 0.762)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "U"
+				(at -0.5 -1.7 0)
+				(effects
+					(font
+						(size 1 1)
+					)
 				)
 			)
 			(pin passive line

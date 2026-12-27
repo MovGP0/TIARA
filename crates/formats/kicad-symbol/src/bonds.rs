@@ -152,6 +152,8 @@ mod tests {
                     (pin power_in line (at 0 8 0) (length 1) (hide yes) (name "V-") (number "10"))
                     (pin output line (at 0 9 0) (length 1) (name "OUT") (number "11"))
                     (pin input line (at 0 10 0) (length 1) (name "FB") (number "12"))
+                    (pin tri_state line (at 0 16 0) (length 1) (name "BUS") (number "19"))
+                    (pin tri_state line (at 0 17 0) (length 1) (name "BUS2") (number "20"))
                     (pin output line (at 0 11 0) (length 1) (name "OUT2") (number "13"))
                     (pin input line (at 0 12 0) (length 1) (name "IN") (number "14"))
                     (pin bidirectional line (at 0 13 0) (length 1) (name "FB") (number "15"))
@@ -236,6 +238,20 @@ mod tests {
             ("Amp_1_1", "Amp_2_1"),
         ] {
             assert!(Symbols.import(source.replace(old, new).as_bytes()).is_err());
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn tri_state_feedback_rejects_another_driver_or_a_reversed_tap() -> Result<()> {
+        for tap in ["12", "15"] {
+            assert_eq!(sample(&format!("19,{tap}"))?[0].bonds, [["19", tap]]);
+            assert!(sample(&format!("{tap},19")).is_err());
+        }
+        for bad in [
+            "19,20", "19,11", "11,19", "19,12,20", "19,6", "19,4", "19,1",
+        ] {
+            assert!(sample(bad).is_err(), "{bad}");
         }
         Ok(())
     }

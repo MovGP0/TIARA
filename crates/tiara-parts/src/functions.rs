@@ -57,7 +57,7 @@ impl Terminal {
             return false;
         }
         match first.electrical.as_str() {
-            "output" if self.number != first.number => {
+            "output" | "tri_state" if self.number != first.number => {
                 matches!(self.electrical.as_str(), "input" | "bidirectional")
             }
             // A shared supply pad can also feed a unit's passive reference tap.
@@ -66,7 +66,7 @@ impl Terminal {
             {
                 matches!(self.electrical.as_str(), "power_in" | "passive")
             }
-            role @ ("output" | "passive" | "power_in") => self.electrical == role,
+            role @ ("output" | "tri_state" | "passive" | "power_in") => self.electrical == role,
             _ => false,
         }
     }

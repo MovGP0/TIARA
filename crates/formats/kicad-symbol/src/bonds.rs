@@ -11,6 +11,10 @@ pub fn map(component: &Component, budget: &mut usize) -> Result<Vec<Vec<String>>
         pads.entry(pin.number.as_str()).or_default().push(pin);
     }
     let mut seen = BTreeSet::new();
+    // In a single-unit symbol a common pad and a unit 1 pad appear
+    // together. Keep the original selectors on the imported terminals.
+    let single_unit = component.pins.iter().all(|p| p.unit <= 1)
+        && component.artwork.graphics.iter().all(|g| g.unit <= 1);
     let mut groups = Vec::new();
     for list in value.split(';') {
         let mut group = Vec::new();
@@ -35,7 +39,10 @@ pub fn map(component: &Component, budget: &mut usize) -> Result<Vec<Vec<String>>
             }
             // A common supply may anchor local rails and reference taps. Each
             // pad still has to be present in every style of its own unit.
-            let selectors: BTreeSet<_> = pins.iter().map(|p| (p.unit, p.style)).collect();
+            let selectors: BTreeSet<_> = pins
+                .iter()
+                .map(|p| (if single_unit { 1 } else { p.unit }, p.style))
+                .collect();
             let original = scope.get_or_insert_with(|| selectors.clone());
             let shared_supply = original.len() == 1
                 && original.contains(&(0, 0))
@@ -206,6 +213,29 @@ mod tests {
             "16,6,5;5,1",
         ] {
             assert!(sample(bad).is_err(), "{bad}");
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn common_and_local_feedback_pads_match_only_with_one_unit_and_matching_styles() -> Result<()> {
+        let source = r#"(kicad_symbol_lib(version 20260101)
+            (symbol "Amp" (property "TIARA_Bonds" "6,1")
+                (symbol "Amp_0_1" (pin output line(at 0 0 0)(length 1)(name "OUT")(number "6")))
+                (symbol "Amp_1_1" (pin input line(at 0 1 0)(length 1)(name "FB")(number "1")))
+                (symbol "Amp_1_2"
+                    (pin output line(at 0 0 0)(length 1)(name "OUT")(number "6"))
+                    (pin input line(at 0 1 0)(length 1)(name "FB")(number "1")))))"#;
+        let symbols = Symbols.import(source.as_bytes())?;
+        assert_eq!(symbols[0].bonds, [["6", "1"]]);
+        assert_eq!(symbols[0].pins[0].unit, 0);
+        for (old, new) in [
+            ("Amp_0_1", "Amp_0_0"),
+            ("Amp_1_2", "Amp_2_2"),
+            ("Amp_1_1", "Amp_1_2"),
+            ("Amp_1_1", "Amp_2_1"),
+        ] {
+            assert!(Symbols.import(source.replace(old, new).as_bytes()).is_err());
         }
         Ok(())
     }

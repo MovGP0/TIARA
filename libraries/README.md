@@ -1805,6 +1805,17 @@ In the G230 stack, pads 8, 26 and 55 correspond to IOVDD_0, IOVDD_3 and IOVDD_5.
 - **Confirm PVD_IN on G431 before routing.** TIARA retains PB7 from [DS12589, page 59](https://www.st.com/resource/en/datasheet/stm32g431cb.pdf#page=59). ST's [open pin data](https://github.com/STMicroelectronics/STM32_open_pin_data/tree/45c04599e2e0a788c5ed9b6218dc5a28a36041f7/mcu) specifies PA10. Beads issue TIARA-s10v.212.125 tracks the discrepancy. [G441](https://www.st.com/resource/en/datasheet/stm32g441cb.pdf#page=57) and the other G4 families use PA10.
 - UART4 TX and RX on PC10 and PC11 are available on [G491 UFQFPN48](https://www.st.com/resource/en/datasheet/stm32g491cc.pdf#page=59) and [G4A1 UFQFPN48](https://www.st.com/resource/en/datasheet/stm32g4a1ce.pdf#page=61). Check the package before selecting these pins.
 
+### NXP ColdFire pin choices
+
+The six symbols in `MCU_NXP_ColdFire` offer Standard and IEC 60617 bodies.
+Choose a peripheral on its physical pin. The two 64-pin LQFP parts share a
+pinout. Only the 100-pin MCF5213 in this group of three exposes FlexCAN.
+
+The MCF5282 and MCF5328 use the same 256-ball footprint with different
+signal assignments. The MCF5282 exposes VPP on A6 and C11. Leave the
+MCF5328 PLL_TEST ball N13 floating. Both drawings hide unused NC balls.
+On the MCF5407, PP8 through PP15 can carry address bits A24 through A31.
+
 ### NXP MAC7100, M*CORE and NTAG pin choices
 
 **Check existing MAC7101 and MAC7111 nets before replacing the part.** The previous drawings reversed the ADC references. Wire VRH to 110 and VRL to 111. Connect the newly exposed factory TEST input on 62 to ground. See [MAC7100EC, table 38](https://www.nxp.com/docs/en/data-sheet/MAC7100EC.pdf#page=40).

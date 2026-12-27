@@ -5,6 +5,7 @@ mod at89;
 mod at90;
 mod avr_dx;
 mod cellular;
+mod coldfire;
 mod connectors;
 mod current_amplifiers;
 mod current_sensors;
@@ -652,8 +653,8 @@ fn reserved_pads(name: &str) -> usize {
         "TMS470R1B768" => 2,
         "BC66" => 4,
         "RAK4200" => 3,
-        "T32CZ20B20GQ40" | "CMWX1ZZABZ-078" | "CMWX1ZZABZ-091" | "MM002" | "TD1208"
-        | "ESP32-S2-WROVER" | "ESP32-S2-WROVER-I" | "ESP8266EX" => 1,
+        "MCF5328-BGA256" | "T32CZ20B20GQ40" | "CMWX1ZZABZ-078" | "CMWX1ZZABZ-091" | "MM002"
+        | "TD1208" | "ESP32-S2-WROVER" | "ESP32-S2-WROVER-I" | "ESP8266EX" => 1,
         _ => 0,
     }
 }

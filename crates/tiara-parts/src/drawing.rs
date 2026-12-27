@@ -100,7 +100,7 @@ pub enum PowerScope {
     Local,
 }
 
-/// Ordered by ERC priority, starting with the supply pad.
+/// Ordered by ERC priority. A group can also expose one passive pad across units.
 pub type PackageBonds = Vec<Vec<(u16, String)>>;
 
 /// Instance IDs are local to a sheet. The original unit may have been deleted.
@@ -131,6 +131,17 @@ pub struct Drawing {
 }
 
 impl Drawing {
+    /// A shared contact repeats one physical number on different units.
+    #[must_use]
+    pub fn has_shared_pads(&self) -> bool {
+        self.package.as_ref().is_some_and(|package| {
+            package
+                .bonds
+                .iter()
+                .any(|g| matches!(g.as_slice(), [a, b, ..] if a.1 == b.1))
+        })
+    }
+
     /// Resolve a physical pad, including supplies without a drawn endpoint.
     #[must_use]
     pub fn terminal(&self, number: &str) -> Option<&Terminal> {
@@ -208,21 +219,36 @@ impl Drawing {
             })
     }
 
-    /// Only explicit, visible, non-stacked terminals can join different units.
+    /// Stacks may join units only if every member is itself a shared passive pad.
     #[must_use]
     pub fn valid_package(&self, unit: u16) -> bool {
         let Some(package) = &self.package else {
             return true;
         };
         let mut used = BTreeSet::new();
+        let shared_pads: BTreeSet<_> = package
+            .bonds
+            .iter()
+            .filter_map(|group| {
+                let (_, pad) = group.first()?;
+                (group.iter().all(|(_, id)| id == pad)
+                    && group.iter().any(|(owner, _)| *owner == unit))
+                .then_some(pad)
+            })
+            .collect();
         let mut participates = false;
         let valid = package.bonds.iter().all(|group| {
+            let Some((_, first)) = group.first() else {
+                return false;
+            };
+            let shared = group.iter().all(|(_, id)| id == first);
+            let owns_shared = shared && shared_pads.contains(first);
             let mut owners = BTreeSet::new();
             group.len() >= 2
                 && group.iter().enumerate().all(|(index, (owner, pad))| {
                     if *owner == 0
                         || !owners.insert(owner)
-                        || !used.insert(pad)
+                        || ((!shared || index == 0) && !used.insert(pad))
                         || pad.trim().is_empty()
                         || pad.chars().count() > 128
                         || pad.chars().any(char::is_control)
@@ -231,24 +257,26 @@ impl Drawing {
                         return false;
                     }
                     if *owner != unit {
-                        return self.terminal(pad).is_none();
+                        return owns_shared || self.terminal(pad).is_none();
                     }
                     participates = true;
                     self.pins
                         .iter()
                         .find(|p| p.number == *pad)
                         .is_some_and(|p| {
-                            p.unit == unit
+                            (p.unit == unit || (shared && p.unit == 0))
                                 && !p.hidden
                                 && p.functions.is_empty()
-                                && (p.electrical == "power_in"
-                                    || (index != 0 && p.electrical == "passive"))
+                                && ((!shared && p.electrical == "power_in")
+                                    || ((shared || index != 0) && p.electrical == "passive"))
                                 && self
                                     .pins
                                     .iter()
                                     .filter(|q| q.position_nm == p.position_nm)
-                                    .count()
-                                    == 1
+                                    .all(|q| {
+                                        q.number == p.number
+                                            || (shared && shared_pads.contains(&q.number))
+                                    })
                         })
                 })
         });

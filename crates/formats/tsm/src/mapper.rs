@@ -4,7 +4,7 @@ use tiara_circuit::schematic_document::Document;
 use tiara_format_ports::{ExportMapper, ImportMapper};
 
 const MAGIC: &str = "TIARA macro";
-const VERSION: u32 = 41;
+const VERSION: u32 = 42;
 
 mod digital;
 
@@ -90,6 +90,20 @@ impl ExportMapper<Macro, Record> for Mapper {
     }
 }
 
+fn library_version(drawing: Option<&tiara_circuit::library_symbol::Drawing>) -> u32 {
+    match drawing {
+        Some(body) if body.has_shared_pads() => 42,
+        Some(body) if body.has_common_pad() => 40,
+        Some(body) if body.package.is_some() => 38,
+        Some(body) if !body.bonds.is_empty() => 31,
+        Some(body) if body.power.is_some() || !body.supplies.is_empty() => 30,
+        Some(body) if body.pins.iter().any(|pin| !pin.functions.is_empty()) => 29,
+        Some(body) if body.has_stacks() => 28,
+        Some(_) => 27,
+        None => 26,
+    }
+}
+
 pub(super) fn document_version(document: &Document) -> u32 {
     let minimum = if document
         .notes()
@@ -154,16 +168,7 @@ pub(super) fn document_version(document: &Document) -> u32 {
                 if let Some(tiara_circuit::device_catalogue::Symbol::Library { drawing, .. }) =
                     part.catalogue.as_ref().map(|id| &id.symbol)
                 {
-                    match drawing {
-                        Some(body) if body.has_common_pad() => 40,
-                        Some(body) if body.package.is_some() => 38,
-                        Some(body) if !body.bonds.is_empty() => 31,
-                        Some(body) if body.power.is_some() || !body.supplies.is_empty() => 30,
-                        Some(body) if body.pins.iter().any(|pin| !pin.functions.is_empty()) => 29,
-                        Some(body) if body.has_stacks() => 28,
-                        Some(_) => 27,
-                        None => 26,
-                    }
+                    library_version(drawing.as_deref())
                 } else if part.native_package_selection().is_some() {
                     14
                 } else if part.native_tolerance_percent().is_some() {

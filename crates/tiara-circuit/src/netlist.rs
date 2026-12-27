@@ -276,9 +276,19 @@ fn bond_groups<'a>(parts: impl Iterator<Item = &'a Part>) -> Vec<Vec<Pad<'a>>> {
         let Some(package) = &body.package else {
             continue;
         };
+        // A unit-zero terminal belongs to the actual section placed on this sheet.
+        let Some(crate::device_catalogue::Symbol::Library { unit: owner, .. }) =
+            part.catalogue.as_ref().map(|identity| &identity.symbol)
+        else {
+            continue;
+        };
         for (index, group) in package.bonds.iter().enumerate() {
             for (priority, (unit, n)) in group.iter().enumerate() {
-                if body.terminal(n).is_some_and(|p| p.unit == *unit) {
+                if unit == owner
+                    && body
+                        .terminal(n)
+                        .is_some_and(|p| p.unit == 0 || p.unit == *unit)
+                {
                     packages
                         .entry((package.instance, index))
                         .or_insert_with(BTreeMap::new)
@@ -358,8 +368,10 @@ fn join_bonds(contacts: &Contacts<'_>, nets: &mut [Net], joined: &mut [usize]) {
                     net.parts.push(pad.0);
                 }
                 net.pins.push((pad.0, pad.1.to_owned()));
-                net.places.push(at);
-                net.contacts.push(at);
+                if !net.contacts.contains(&at) {
+                    net.places.push(at);
+                    net.contacts.push(at);
+                }
             }
         }
     }

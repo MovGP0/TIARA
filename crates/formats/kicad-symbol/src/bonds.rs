@@ -62,13 +62,38 @@ pub fn map(component: &Component, budget: &mut usize) -> Result<Vec<Vec<String>>
     Ok(groups)
 }
 
+fn complete_styles(styles: &BTreeSet<u16>, count: usize) -> bool {
+    (styles.len() == 1 && styles.contains(&0))
+        || styles.iter().copied().map(usize::from).eq(1..=count)
+}
+
+// One contact in each owning unit, either common to all styles or
+// represented exactly once per style. Repeated sites within a unit are
+// handled by the drawing independently of package membership.
+fn shared_units(pins: &[&tiara_parts::Terminal], count: usize) -> Option<Vec<u16>> {
+    let mut units = BTreeMap::<u16, BTreeSet<u16>>::new();
+    for pin in pins {
+        if pin.unit == 0
+            || pin.hidden
+            || !pin.functions.is_empty()
+            || pin.electrical != "passive"
+            || !units.entry(pin.unit).or_default().insert(pin.style)
+        {
+            return None;
+        }
+    }
+    (units.len() >= 2 && units.values().all(|styles| complete_styles(styles, count)))
+        .then(|| units.into_keys().collect())
+}
+
 /// Inter-unit groups opt in separately. Never infer them from names or a shared footprint.
 pub fn package(
     component: &Component,
     budget: &mut usize,
 ) -> Result<tiara_parts::drawing::PackageBonds> {
     let value = component.field("TIARA_PackageBonds");
-    if value.is_empty() {
+    let shared = component.field("TIARA_SharedPads");
+    if value.is_empty() && shared.is_empty() {
         return Ok(Vec::new());
     }
     let mut pads = BTreeMap::<_, Vec<_>>::new();
@@ -82,6 +107,49 @@ pub fn package(
         .map(String::as_str)
         .collect();
     let mut groups = Vec::new();
+    if !shared.is_empty() {
+        let owners: BTreeSet<_> = component
+            .pins
+            .iter()
+            .map(|p| p.unit)
+            .filter(|&u| u != 0)
+            .collect();
+        for id in shared.split(',').map(str::trim) {
+            let bad = || {
+                invalid(format!(
+                    "Invalid TIARA_SharedPads pad {id} on {}",
+                    component.name
+                ))
+            };
+            if id.is_empty() || !seen.insert(id) || component.power.is_some() {
+                return Err(bad());
+            }
+            let pins = pads.get(id).ok_or_else(bad)?;
+            // KiCad also represents a bus once, in the common unit.
+            let units = match pins.as_slice() {
+                [pin]
+                    if pin.unit == 0
+                        && pin.style == 0
+                        && !pin.hidden
+                        && pin.electrical == "passive"
+                        && pin.functions.is_empty()
+                        && owners.len() >= 2 =>
+                {
+                    owners.iter().copied().collect()
+                }
+                _ => shared_units(pins, component.body_styles.len()).ok_or_else(bad)?,
+            };
+            let mut group = Vec::new();
+            for unit in units {
+                charge(budget, 64 + id.len())?;
+                group.push((unit, id.to_owned()));
+            }
+            groups.push(group);
+        }
+    }
+    if value.is_empty() {
+        return Ok(groups);
+    }
     for list in value.split(';') {
         let mut owners = BTreeSet::new();
         let mut group = Vec::new();
@@ -96,13 +164,8 @@ pub fn package(
             let owner = pins[0].unit;
             let role = &pins[0].electrical;
             let styles: BTreeSet<_> = pins.iter().map(|p| p.style).collect();
-            let complete = styles.len() == pins.len()
-                && (styles.len() == 1 && styles.contains(&0)
-                    || styles
-                        .iter()
-                        .copied()
-                        .map(usize::from)
-                        .eq(1..=component.body_styles.len()));
+            let complete =
+                styles.len() == pins.len() && complete_styles(&styles, component.body_styles.len());
             if component.power.is_some()
                 || !complete
                 || owner == 0
@@ -163,6 +226,52 @@ mod tests {
             )
             .as_bytes(),
         )
+    }
+
+    #[test]
+    fn shared_passive_pads_require_explicit_complete_distinct_units() -> Result<()> {
+        let source = r#"(kicad_symbol_lib (version 20260101) (symbol "Chain"
+            (body_styles "Standard" "Alternate")
+            (property "TIARA_SharedPads" "2,3")
+            (symbol "Chain_1_0" (pin passive line (at 0 0 0) (length 1) (name "T") (number "2")))
+            (symbol "Chain_2_1" (pin passive line (at 0 0 0) (length 1) (name "T") (number "2"))
+                                (pin passive line (at 3 0 180) (length 1) (name "S") (number "3")))
+            (symbol "Chain_2_2" (pin passive line (at 0 0 0) (length 1) (name "T") (number "2"))
+                                (pin passive line (at 3 0 180) (length 1) (name "S") (number "3")))
+            (symbol "Chain_3_0" (pin passive line (at 0 0 0) (length 1) (name "S") (number "3")))))"#;
+        let groups = &Symbols.import(source.as_bytes())?[0].package_bonds;
+        assert_eq!(
+            groups,
+            &[
+                vec![(1, "2".to_owned()), (2, "2".to_owned())],
+                vec![(2, "3".to_owned()), (3, "3".to_owned())],
+            ]
+        );
+        assert!(
+            Symbols.import(source.replace("TIARA_SharedPads", "Notes").as_bytes())?[0]
+                .package_bonds
+                .is_empty()
+        );
+        for (old, new) in [
+            ("2,3", "2,2"),
+            ("2,3", "2,4"),
+            ("2,3", "2,"),
+            ("2,3", "2;3"),
+            ("Chain_1_0", "Chain_0_0"),
+            ("Chain_1_0", "Chain_1_1"),
+            ("Chain_2_2", "Chain_2_1"),
+            ("Chain_3_0", "Chain_2_0"),
+            ("pin passive", "pin power_in"),
+            ("pin passive", "pin input"),
+            ("(name \"T\")", "(hide yes) (name \"T\")"),
+            ("TIARA_SharedPads", "TIARA_PackageBonds"),
+        ] {
+            assert!(
+                Symbols.import(source.replace(old, new).as_bytes()).is_err(),
+                "{new}"
+            );
+        }
+        Ok(())
     }
 
     #[test]

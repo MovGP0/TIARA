@@ -1805,6 +1805,15 @@ In the G230 stack, pads 8, 26 and 55 correspond to IOVDD_0, IOVDD_3 and IOVDD_5.
 - **Confirm PVD_IN on G431 before routing.** TIARA retains PB7 from [DS12589, page 59](https://www.st.com/resource/en/datasheet/stm32g431cb.pdf#page=59). ST's [open pin data](https://github.com/STMicroelectronics/STM32_open_pin_data/tree/45c04599e2e0a788c5ed9b6218dc5a28a36041f7/mcu) specifies PA10. Beads issue TIARA-s10v.212.125 tracks the discrepancy. [G441](https://www.st.com/resource/en/datasheet/stm32g441cb.pdf#page=57) and the other G4 families use PA10.
 - UART4 TX and RX on PC10 and PC11 are available on [G491 UFQFPN48](https://www.st.com/resource/en/datasheet/stm32g491cc.pdf#page=59) and [G4A1 UFQFPN48](https://www.st.com/resource/en/datasheet/stm32g4a1ce.pdf#page=61). Check the package before selecting these pins.
 
+### WCH RISC-V pin choices
+
+The 15 WCH parts have Standard and IEC 60617 views. Check function selections when replacing older drawings. TIARA preserves the physical terminals when switching styles. Firmware still controls the actual pin multiplexer.
+
+- One terminal can serve several GPIOs. Avoid simultaneous output drive on the same pad. Examples include [CH32V005D6U6 pad 12](https://www.wch-ic.com/downloads/CH32V006DS0_PDF.html) and [CH32X035G8U6 pads 16, 26 and 27](https://www.wch-ic.com/downloads/CH32X035DS0_PDF.html). Keep PC10 and PC11 as floating inputs during USB use. PC17 also selects the boot mode.
+- On [CH32V203](https://www.wch-ic.com/downloads/CH32V203DS0_PDF.html) F6P6 and G6U6, pad 1 is BOOT0. Its PB8 option can only drive an output. The G6U6 uses QFN28. G8R6 has a different pinout.
+- For [CH32V303, V305 and V307](https://www.wch-ic.com/downloads/CH32V307DS0_PDF.html), the LQFP64 and LQFP100 entries combine functions from multiple variants. Check the exact model and silicon revision before selecting Ethernet, camera, memory or serial routes. On the V303 LQFP48, pads 24 and 48 also supply VIO and share the VDD connection with pad 36.
+- The [CH592F](https://www.wch-ic.com/downloads/CH592DS1_PDF.html) exposes four common and sixteen segment outputs. Two-wire debug reserves PB14 and PB15, which also serve COM2 and COM3.
+
 ### STC and SiFive pin choices
 
 The ten STC and three SiFive entries offer Standard and IEC 60617 views. Pin selection changes the drawing and electrical type. Firmware and programming options still determine the hardware function. Check saved drafts before replacing older symbols.

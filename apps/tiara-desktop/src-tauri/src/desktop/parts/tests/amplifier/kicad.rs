@@ -73,6 +73,7 @@ mod touch;
 mod transceivers;
 mod transistors;
 mod video;
+mod wch;
 mod wireless;
 mod wireless_mcu;
 
@@ -163,6 +164,9 @@ fn check_libraries<const N: usize>(
                 let mut endpoints = None;
                 for style in [1, 2] {
                     let entry = placement(&item, unit, style)?;
+                    if name == "CH32V30xVxTx" {
+                        assert!(!entry.pins.iter().any(|pad| pad == "73"));
+                    }
                     if name.starts_with("STM8L151") {
                         assert!(!entry.pins.iter().any(|pad| pad == "13"), "{name}");
                     }
@@ -212,6 +216,9 @@ fn connected_pads(name: &str, unit: u16) -> &'static [&'static [&'static str]] {
         "CY7C68013A-56LTX" | "CY7C68013A-56PVX" | "CY7C68014A-56LTX" | "CY7C68014A-56PVX"
     ) {
         return cypress::fx2lp_stacks(name);
+    }
+    if name.starts_with("CH32") || name == "CH592F" {
+        return wch::supplies(name);
     }
     if matches!(name, "FE310-G000" | "FE310-G002") {
         return &[&["6", "30", "46"], &["11", "32", "47"]];

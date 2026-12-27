@@ -19,6 +19,8 @@ test("nodal menus probe wires and meters, retain frequency and basis, and invali
       { id: 4, kind: "PowerMeter", label: "PM1", value: "", at: { x: 12, y: 8 }, rotation: "None", mirrored: false, hidden: false, locked: false, pins: [] },
       { id: 5, kind: "ImpedanceMeter", label: "ZM1", value: "", at: { x: 20, y: 8 }, rotation: "None", mirrored: false, hidden: false, locked: false, pins: [],
         registry: { code: 98, handler: "TImpedanceMeter", library: "AnaComps.dll" } },
+      { id: 6, kind: "VS", label: "Supply", value: "10", at: { x: 32, y: 12 }, rotation: "None", mirrored: false, hidden: false, locked: false,
+        pins: [{ name: "1", offset: { x: 0, y: -3 } }, { name: "2", offset: { x: 0, y: 3 } }] },
     ], wires: [{ id: 2, kind: "Wire", from: { x: 2, y: 2 }, to: { x: 10, y: 2 } }] };
     Object.assign(window, { isTauri: true, __requests: calls, __TAURI_INTERNALS__: { invoke: async (command: string, args: Record<string, unknown> = {}) =>
     {
@@ -55,7 +57,7 @@ test("nodal menus probe wires and meters, retain frequency and basis, and invali
         resultBasis = localStorage.getItem("test-ac-base-function") ?? "cosine";
         result = last === "acNodal"
           ? { id: nodalProbePage, title: "AC Nodal Voltages", engine: "Built-in solver", summary: `${frequency} Hz · Voltage [V RMS] · Phase [deg, ${resultBasis} basis]`, domain: "frequency", plots: [], table: { columns: ["frequency", "V(2)", "P(2)"], rows: [[Number(frequency), 0.5, resultBasis === "sine" ? 45 : -45]] } }
-          : { id: nodalProbePage, title: "DC operating point", engine: "Built-in solver", summary: "One point", domain: "point", table: { columns: ["V(2)"], rows: [[0]] } };
+          : { id: nodalProbePage, title: "DC operating point", engine: "Built-in solver", summary: "One point", domain: "point", table: { columns: ["V(2)", "I(Supply)"], rows: [[0, -0.02]] } };
         return result;
       }
       if (command === "probe_nodal_voltage")
@@ -64,6 +66,7 @@ test("nodal menus probe wires and meters, retain frequency and basis, and invali
         if (target.resultId !== nodalProbePage) { throw new Error("Stale probe"); }
         const phase = resultBasis === "sine" ? 45 : -45;
         const reference = { basis: resultBasis, phase, reference: "VG1", relativePhase: -45 };
+        if (target.part === 6 && last === "operatingPoint") { return { kind: "dcMeter", meter: "Supply", unit: "A", value: -0.02 }; }
         if (target.part === 3)
         {
           return last === "acNodal"
@@ -155,6 +158,15 @@ test("nodal menus probe wires and meters, retain frequency and basis, and invali
   await page.locator('[data-command-id="DCAnalysis"]').hover();
   await page.locator('[data-command-id="CalculateOperatingPoint"]').click();
   await expect(page.getByText("DC operating point", { exact: false }).first()).toBeVisible();
+  await expect(reading).toContainText("voltage source body for current");
+  await expect(page.getByRole("tabpanel", { name: "Output" })).toContainText(/I\(Supply\)\s*-0\.020000/);
+  await pick(384, 144);
+  await expect(reading).toContainText("Supply");
+  await expect(reading).toContainText("-0.02 A DC");
+  await page.getByRole("tab", { name: "Table", exact: true }).click();
+  await expect(table.getByRole("columnheader", { name: "I(Supply)", exact: true })).toBeVisible();
+  await expect(table).toContainText("-0.02000000");
+  await page.getByRole("tab", { name: "Output", exact: true }).click();
   await pick(72, 24);
   await expect(reading).toContainText("0 V DC");
   await pick(72, 96);

@@ -33,6 +33,7 @@ use super::{
 };
 
 mod curve_groups;
+mod dc_sources;
 mod frequency;
 mod steady;
 pub use frequency::FrequencyRequest;
@@ -113,6 +114,7 @@ pub struct AnalysisRun {
 #[derive(Debug, Clone, Default)]
 pub(super) struct NodalSamples {
     pub(super) currents: NodalCurrents,
+    pub(super) dc_sources: BTreeMap<Id, MeterBinding>,
     pub(super) impedances: BTreeMap<Id, Result<PortImpedance, String>>,
 }
 
@@ -1206,7 +1208,7 @@ impl PreparedAnalysis {
             )
         } else {
             if matches!(self.plan, Plan::Single(Analysis::OperatingPoint)) {
-                nodal.currents = dc_nodal_currents(deck, &table, external)?;
+                nodal.record_dc_sources(self.source.document(), deck, &mut table, external)?;
             }
             (None, run_results::described(&table))
         };
@@ -1466,8 +1468,8 @@ impl PreparedAnalysis {
             })
             .collect();
         NodalSamples {
-            currents: NodalCurrents::new(),
             impedances,
+            ..NodalSamples::default()
         }
     }
 

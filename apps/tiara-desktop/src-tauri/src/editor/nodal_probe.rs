@@ -345,6 +345,16 @@ impl Editor {
         {
             return source.read_meter(id, binding?, page).map(Some);
         }
+        // A source body reads branch current in card polarity. Picking one
+        // of its terminals or a wire still measures the voltage there.
+        if let Some(id) = target.part
+            && target.wire.is_none()
+            && let Some(binding) = page.nodal.dc_sources.get(&id)
+            && let Some(part) = document.parts().iter().find(|part| part.id == id)
+            && !part.joins().contains(&target.at)
+        {
+            return source.read_meter(id, binding.clone(), page).map(Some);
+        }
         let Some(node) = spice_netlist::probe_node(document, target.at, target.wire) else {
             return Ok(None);
         };

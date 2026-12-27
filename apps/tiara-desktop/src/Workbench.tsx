@@ -2453,7 +2453,8 @@ export function Workbench()
               <MenuBar label="Interactive mode selector" menus={[interactiveModeMenu(menus)]} />
             </fieldset>
           </div>}
-          {probePage && <NodalProbe reading={probeReading} onClose={() => { setTool("select"); schematic.current?.focus(); }} />}
+          {probePage && <NodalProbe reading={probeReading} sourceCurrent={document.format === "tsc" && analysis.result?.domain === "point"}
+            onClose={() => { setTool("select"); schematic.current?.focus(); }} />}
           {steps.panel}
           {liveMeters?.length ? <LiveImpedances readings={liveMeters} /> : null}
           <Schematic onEditSymbol={symbolEditor ? openBlockWizard : undefined} key={document.documentId ?? "preview"} document={document} logicMarkers={digitalStates ? steps.markers : undefined} tool={tool} enabled={available} controller={schematic} display={{ ...display, wireIds: wireIds === true }}

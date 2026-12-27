@@ -1,7 +1,7 @@
 //! `Altium packaged project` import boundary (TIARA-8a4.36.37).
 #![forbid(unsafe_code)]
 
-use tiara_format_ports::Format;
+use tiara_format_ports::{Export, Format, Import, ImportMapper};
 
 pub const FORMAT: Format = Format {
     id: "altium-archive",
@@ -18,6 +18,7 @@ pub enum Role {
     Schematic,
     Board,
     SchematicLibrary,
+    IntegratedLibrary,
     BoardLibrary,
     OutputJob,
     Structure,
@@ -32,6 +33,7 @@ pub fn role(name: &str) -> Role {
         "schdoc" => Role::Schematic,
         "pcbdoc" => Role::Board,
         "schlib" => Role::SchematicLibrary,
+        "intlib" => Role::IntegratedLibrary,
         "pcblib" => Role::BoardLibrary,
         "outjob" => Role::OutputJob,
         "prjpcbstructure" => Role::Structure,
@@ -40,7 +42,7 @@ pub fn role(name: &str) -> Role {
 }
 
 /// A project keeps its original ZIP, including opaque support files, metadata
-/// and central-directory order. Only explicitly requested members are decoded.
+/// and central-directory order. Only the selected descriptor is parsed as INI.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Project(Package);
 
@@ -83,9 +85,45 @@ impl Project {
     /// # Errors
     /// Requires a unique project descriptor or an explicit project path.
     pub fn manifest(&self, path: Option<&str>) -> Result<Manifest> {
-        let file = self
+        ProjectMapper { path }.to_model(self)
+    }
+
+    /// # Errors
+    /// Builds a package from editable project fields and ordered supporting files.
+    pub fn from_manifest(
+        path: &str,
+        source: &tiara_format_ini::IniFile,
+        mut support: Vec<File>,
+    ) -> Result<Self> {
+        if role(path) != Role::Project {
+            return Err(Error::other("Expected .PrjPcb descriptor"));
+        }
+        support.insert(
+            0,
+            File {
+                path: path.into(),
+                contents: tiara_format_ini::encode(source)?,
+            },
+        );
+        let p = Self::pack(&support, b"")?;
+        p.manifest(Some(path))?;
+        Ok(p)
+    }
+}
+
+/// Select a project explicitly if an archive contains multiple descriptors.
+#[derive(Debug, Clone, Copy, Default)]
+pub struct ProjectMapper<'a> {
+    pub path: Option<&'a str>,
+}
+
+impl ImportMapper<Project, Manifest> for ProjectMapper<'_> {
+    type Error = Error;
+
+    fn to_model(&self, project: &Project) -> Result<Manifest> {
+        let file = project
             .0
-            .select(path, |name| role(name) == Role::Project)
+            .select(self.path, |name| role(name) == Role::Project)
             .map_err(Error::other)?;
         let source = tiara_format_ini::decode(&file.contents)?;
         let mut section = "";
@@ -106,7 +144,7 @@ impl Project {
                     let target = tiara_zip::relative_path(&file.name, value).map_or(
                         Target::External,
                         |resolved| {
-                            self.0.member(&resolved).map_or_else(
+                            project.0.member(&resolved).map_or_else(
                                 || Target::Missing(resolved.clone()),
                                 |member| Target::Member(member.name.clone()),
                             )
@@ -131,27 +169,54 @@ impl Project {
             documents,
         })
     }
+}
 
-    /// # Errors
-    /// Builds a package from editable project fields and ordered supporting files.
-    pub fn from_manifest(
-        path: &str,
-        source: &tiara_format_ini::IniFile,
-        mut support: Vec<File>,
-    ) -> Result<Self> {
-        if role(path) != Role::Project {
-            return Err(Error::other("Expected .PrjPcb descriptor"));
-        }
-        support.insert(
-            0,
-            File {
-                path: path.into(),
-                contents: tiara_format_ini::encode(source)?,
-            },
-        );
-        let p = Self::pack(&support, b"")?;
-        p.manifest(Some(path))?;
-        Ok(p)
+/// Keep the manifest bound to the package that supplied it. Native export
+/// reuses the original archive, including opaque members and their metadata.
+#[derive(Debug, PartialEq, Eq)]
+pub struct ImportedProject {
+    package: Project,
+    manifest: Manifest,
+}
+
+impl Import<ImportedProject> for ProjectMapper<'_> {
+    type Error = Error;
+
+    fn import(&self, bytes: &[u8]) -> Result<ImportedProject> {
+        let package = Project::parse(bytes)?;
+        let manifest = self.to_model(&package)?;
+        Ok(ImportedProject { package, manifest })
+    }
+}
+
+impl Export<ImportedProject> for ProjectMapper<'_> {
+    type Error = Error;
+
+    fn export(&self, project: &ImportedProject, output: &mut dyn std::io::Write) -> Result<()> {
+        output.write_all(project.package.encode())
+    }
+}
+
+impl ImportedProject {
+    #[must_use]
+    pub const fn manifest(&self) -> &Manifest {
+        &self.manifest
+    }
+
+    /// Schematic libraries in descriptor order. Retain unresolved references
+    /// for diagnostics. Never substitute unreferenced files with matching stems.
+    pub fn symbol_libraries(&self) -> impl Iterator<Item = (&Document, Option<&MemberRecord>)> {
+        self.manifest
+            .documents
+            .iter()
+            .filter(|doc| matches!(doc.role, Role::SchematicLibrary | Role::IntegratedLibrary))
+            .map(|doc| {
+                let member = match &doc.target {
+                    Target::Member(name) => self.package.archive().member(name),
+                    Target::External | Target::Missing(_) => None,
+                };
+                (doc, member)
+            })
     }
 }
 
@@ -206,6 +271,81 @@ mod tests {
         assert_eq!(doc.source, ini);
         assert_eq!(Project::parse(p.encode())?, p);
         assert!(Project::pack(&[], b"").is_err());
+        Ok(())
+    }
+
+    fn file(path: &str, data: &[u8]) -> File {
+        File {
+            path: path.into(),
+            contents: data.to_vec(),
+        }
+    }
+
+    #[test]
+    fn selected_libraries_bind_in_manifest_order_without_losing_opaque_members() -> Result<()> {
+        let descriptor = b"[Design]\r\nFuture=42\r\n[Document5]\r\nDocumentPath=..\\parts.IntLib\r\n\
+            [Document3]\r\nDocumentPath=local.SCHLIB\r\n[Document1]\r\nDocumentPath=missing.SchLib\r\n\
+            [Document6]\r\nDocumentPath=D:\\parts.IntLib\r\n[Document8]\r\nDocumentPath=layout.PcbLib\r\n";
+        let project = Project::pack(
+            &[
+                file("other.PrjPcb", b"[Design]\n"),
+                file("board/Local.SchLib", &[8, 0, 7]),
+                file("missing.SchLib", &[3]),
+                file("board/rev.PrjPcb", descriptor),
+                file("Parts.INTLIB", &[0, 1, 2]),
+                file("unknown.data", &[128, 255]),
+            ],
+            b"original comment",
+        )?;
+        assert!(ProjectMapper::default().import(project.encode()).is_err());
+        let mapper = ProjectMapper {
+            path: Some("board/rev.prjpcb"),
+        };
+        let imported = mapper.import(project.encode())?;
+        let libraries: Vec<_> = imported.symbol_libraries().collect();
+        assert_eq!(libraries.len(), 4);
+        assert_eq!(libraries[0].0.role, Role::IntegratedLibrary);
+        assert_eq!(
+            libraries[0].1.map(|m| m.contents.as_slice()),
+            Some(&[0, 1, 2][..])
+        );
+        assert_eq!(
+            libraries[1].1.map(|m| m.name.as_str()),
+            Some("board/Local.SchLib")
+        );
+        assert_eq!(
+            libraries[2].0.target,
+            Target::Missing("board/missing.SchLib".into())
+        );
+        assert!(libraries[2].1.is_none());
+        assert_eq!(libraries[3].0.target, Target::External);
+        assert!(libraries[3].1.is_none());
+        assert_eq!(imported.manifest().documents[4].role, Role::BoardLibrary);
+        assert_eq!(
+            tiara_format_ini::encode(&imported.manifest().source)?,
+            descriptor
+        );
+        let mut original = Vec::new();
+        mapper.export(&imported, &mut original)?;
+        assert_eq!(original, project.encode());
+        Ok(())
+    }
+
+    #[test]
+    fn invalid_descriptors_and_duplicate_or_unsafe_paths_are_rejected() -> Result<()> {
+        let mapper = ProjectMapper::default();
+        for data in [
+            "[Unknown]\nVersion=1",
+            "[Document1]\nDocumentPath= \n",
+            "[Design",
+        ] {
+            let archive = Project::pack(&[file("A.PrjPcb", data.as_bytes())], b"")?;
+            assert!(mapper.import(archive.encode()).is_err());
+        }
+        let project = file("A.PrjPcb", b"[Design]");
+        assert!(Project::pack(&[project.clone(), file("a.prjpcb", b"")], b"").is_err());
+        assert!(Project::pack(&[project, file("../outside.IntLib", b"")], b"").is_err());
+        assert!(mapper.import(b"not an archive").is_err());
         Ok(())
     }
 }

@@ -80,7 +80,9 @@ fn joins(points: &[[i32; 2]], from: [i32; 2], to: [i32; 2]) -> bool {
 // Pin numbers survive even when CERN lays out the same family differently.
 fn check_pad_order(name: &str, unit: u16, total: usize, body: &Drawing) -> Result<(), String> {
     let alternate = name.ends_with(" [alt]");
-    let facing = name == "Connector 13 Female [alt]"
+    let banked = name.ends_with(ALTIUM);
+    let facing = banked
+        || name == "Connector 13 Female [alt]"
         || matches!(total, 168 | 170)
         || (alternate
             && (total.is_multiple_of(2) || matches!(total, 11 | 23 | 27 | 33 | 37 | 41 | 51)));
@@ -100,6 +102,8 @@ fn check_pad_order(name: &str, unit: u16, total: usize, body: &Drawing) -> Resul
                     row + 1
                 }
             }
+            _ if banked => row + 1 + usize::from(right) * (total / 2),
+            _ if split_mech(name) => row + 1 + usize::from(unit - 1) * (total / 2),
             _ if facing => 2 * row + 1 + usize::from(right),
             _ => row + 1,
         };
@@ -246,7 +250,7 @@ fn artwork(body: &Drawing, sides: &[(Side, Vec<i32>)], kind: Kind, label: &str) 
 }
 
 fn check_item(item: &Item, total: usize, kind: Kind, saved: &Path) -> Result<usize, String> {
-    let split = total == SPLIT_TOTAL;
+    let split = total == SPLIT_TOTAL || split_mech(&item.name);
     let per_unit = if split { total / 2 } else { total };
     let last = if split { 2 } else { 1 };
     let mut numbers = Vec::with_capacity(total);
@@ -304,15 +308,21 @@ fn parse_mounted(name: &str) -> Option<(usize, Kind, usize)> {
     Some((total, kind, mounts))
 }
 
-fn check_mounting(item: &Item, mounts: usize, saved: &Path) -> Result<(), String> {
+fn check_mounting(
+    item: &Item,
+    prefix: &str,
+    unit: u16,
+    mounts: usize,
+    saved: &Path,
+) -> Result<(), String> {
     let name = &item.name;
-    let shared = verify_wired_styles(item, 2, saved)?;
-    let (_, standard) = super::wiring::probe_unit(item, 2, 1, &[], saved)?;
+    let shared = verify_wired_styles(item, unit, saved)?;
+    let (_, standard) = super::wiring::probe_unit(item, unit, 1, &[], saved)?;
     assert_eq!(standard.artwork, shared.artwork, "{name} mounting graphics");
     assert!(!shared.artwork.graphics.is_empty(), "{name}");
     assert_eq!(shared.pins.len(), mounts, "{name} mounting pins");
     for n in 1..=mounts {
-        let number = format!("MTG{n}");
+        let number = format!("{prefix}{n}");
         let row = i32::try_from(n).map_err(|e| e.to_string())?;
         let pin = shared
             .pins
@@ -340,11 +350,51 @@ fn cern_mounted_connectors_keep_contacts_and_anchors() -> Result<(), String> {
         };
         assert!(total < SPLIT_TOTAL, "{}", item.name);
         units += check_item(item, total, kind, &saved)? + 1;
-        check_mounting(item, mounts, &saved)?;
+        check_mounting(item, "MTG", 2, mounts, &saved)?;
         entries += 1;
         contacts += total;
         holes += mounts;
     }
     assert_eq!((entries, units, contacts, holes), (54, 108, 1576, 120));
+    Ok(())
+}
+
+const MECH_PINS: usize = 2;
+const ALTIUM: &str = " (Altium Display 3)";
+
+fn split_mech(name: &str) -> bool {
+    matches!(
+        name,
+        "Connector 80 Female + 2 MECH" | "Connector 120 Female + 2 MECH"
+    )
+}
+
+fn parse_mech(name: &str) -> Option<(usize, Kind)> {
+    let core = name.strip_suffix(ALTIUM).unwrap_or(name);
+    let core = core.strip_suffix(" [alt]").unwrap_or(core);
+    parse(core.strip_suffix(" + 2 MECH")?)
+}
+
+#[test]
+fn cern_mech_connectors_keep_contacts_and_anchors() -> Result<(), String> {
+    let items = library("Connectors")?;
+    let fixture = Fixture::new()?;
+    let saved = fixture.0.join("cern_mech.tsm");
+    let mut entries = 0;
+    let (mut units, mut contacts, mut holes) = (0, 0, 0);
+    for item in &items {
+        let Some((total, kind)) = parse_mech(&item.name) else {
+            continue;
+        };
+        assert!(total < SPLIT_TOTAL, "{}", item.name);
+        let signal = check_item(item, total, kind, &saved)?;
+        let unit = u16::try_from(signal + 1).map_err(|e| e.to_string())?;
+        check_mounting(item, "MECH", unit, MECH_PINS, &saved)?;
+        entries += 1;
+        units += signal + 1;
+        contacts += total;
+        holes += MECH_PINS;
+    }
+    assert_eq!((entries, units, contacts, holes), (40, 82, 1267, 80));
     Ok(())
 }

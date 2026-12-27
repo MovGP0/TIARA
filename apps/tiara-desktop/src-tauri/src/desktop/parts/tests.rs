@@ -3,6 +3,7 @@ mod amplifier;
 mod bonds;
 mod bridges;
 mod cern;
+mod cern_arrays;
 mod cern_bonding;
 mod cern_contacts;
 mod cern_fasteners;

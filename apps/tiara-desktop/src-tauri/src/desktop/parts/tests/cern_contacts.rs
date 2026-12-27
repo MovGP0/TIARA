@@ -1,13 +1,6 @@
-use super::cern::{check, library};
+use super::cern::{check, find, library};
 use super::wiring::{probe_groups, probe_unit, verify_wired_styles};
-use super::{Asset, Fixture, Item};
-
-fn find<'a>(items: &'a [Item], name: &str) -> Result<&'a Item, String> {
-    items
-        .iter()
-        .find(|i| i.name == name)
-        .ok_or_else(|| name.to_owned())
-}
+use super::{Asset, Fixture};
 
 #[test]
 fn illuminated_and_navigation_keys_bond_only_the_two_sides_of_each_contact() -> Result<(), String> {

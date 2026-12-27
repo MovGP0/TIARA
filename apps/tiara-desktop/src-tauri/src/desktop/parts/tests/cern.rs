@@ -13,6 +13,13 @@ pub(super) fn library(name: &str) -> Result<Vec<Item>, String> {
     files::load(&path, None)
 }
 
+pub(super) fn find<'a>(items: &'a [Item], name: &str) -> Result<&'a Item, String> {
+    items
+        .iter()
+        .find(|i| i.name == name)
+        .ok_or_else(|| name.to_owned())
+}
+
 pub(super) fn check(body: &Drawing, number: &str, name: &str, role: &str) -> Result<(), String> {
     let p = body
         .terminal(number)

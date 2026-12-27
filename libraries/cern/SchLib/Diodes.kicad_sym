@@ -31007,7 +31007,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/esd7016-d.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -31016,7 +31016,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Low Capacitance, USB 3.0 ESD Protection Diode"
+		(property "Description" "ESD7016 six-line USB protection array, eight electrical pads and two isolated tabs"
 			(at 0 0 0)
 			(effects
 				(font
@@ -31585,22 +31585,6 @@
 					(type background)
 				)
 			)
-			(text "NC"
-				(at 1.778 -15.24 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-				)
-			)
-			(text "NC"
-				(at 1.778 -17.78 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-				)
-			)
 			(pin power_in line
 				(at -5.08 -7.62 0)
 				(length 5.08)
@@ -31619,46 +31603,10 @@
 					)
 				)
 			)
-			(pin input line
-				(at -5.08 -15.24 0)
-				(length 5.08)
-				(name "NC"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "9"
-					(effects
-						(font
-							(size 0 0)
-						)
-					)
-				)
-			)
-			(pin input line
-				(at -5.08 -17.78 0)
-				(length 5.08)
-				(name "NC"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "10"
-					(effects
-						(font
-							(size 0 0)
-						)
-					)
-				)
-			)
 			(pin bidirectional line
 				(at 12.7 -2.54 180)
 				(length 5.08)
-				(name "I/O"
+				(name "I/O1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -31676,7 +31624,7 @@
 			(pin bidirectional line
 				(at 12.7 -5.08 180)
 				(length 5.08)
-				(name "I/O"
+				(name "I/O2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -31691,7 +31639,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at 12.7 -7.62 180)
 				(length 5.08)
 				(name "VBUS/GND"
@@ -31712,7 +31660,7 @@
 			(pin bidirectional line
 				(at 12.7 -10.16 180)
 				(length 5.08)
-				(name "I/O"
+				(name "I/O3"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -31730,7 +31678,7 @@
 			(pin bidirectional line
 				(at 12.7 -12.7 180)
 				(length 5.08)
-				(name "I/O"
+				(name "I/O4"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -31748,7 +31696,7 @@
 			(pin bidirectional line
 				(at 12.7 -15.24 180)
 				(length 5.08)
-				(name "I/O"
+				(name "I/O5"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -31766,7 +31714,7 @@
 			(pin bidirectional line
 				(at 12.7 -17.78 180)
 				(length 5.08)
-				(name "I/O"
+				(name "I/O6"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -31817,7 +31765,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/esd7016-d.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -31826,7 +31774,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Low Capacitance, USB 3.0 ESD Protection Diode"
+		(property "Description" "ESD7016 six-line USB protection array with rail and ground on the left"
 			(at 0 0 0)
 			(effects
 				(font
@@ -32384,23 +32332,7 @@
 					(type background)
 				)
 			)
-			(text "NC"
-				(at 1.778 -15.24 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-				)
-			)
-			(text "NC"
-				(at 1.778 -17.78 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-				)
-			)
-			(pin bidirectional line
+			(pin power_in line
 				(at -5.08 -5.08 0)
 				(length 5.08)
 				(name "VBUS/GND"
@@ -32436,46 +32368,10 @@
 					)
 				)
 			)
-			(pin input line
-				(at -5.08 -15.24 0)
-				(length 5.08)
-				(name "NC"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "9"
-					(effects
-						(font
-							(size 0 0)
-						)
-					)
-				)
-			)
-			(pin input line
-				(at -5.08 -17.78 0)
-				(length 5.08)
-				(name "NC"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "10"
-					(effects
-						(font
-							(size 0 0)
-						)
-					)
-				)
-			)
 			(pin bidirectional line
 				(at 12.7 -2.54 180)
 				(length 5.08)
-				(name "I/O"
+				(name "I/O1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -32493,7 +32389,7 @@
 			(pin bidirectional line
 				(at 12.7 -5.08 180)
 				(length 5.08)
-				(name "I/O"
+				(name "I/O2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -32511,7 +32407,7 @@
 			(pin bidirectional line
 				(at 12.7 -10.16 180)
 				(length 5.08)
-				(name "I/O"
+				(name "I/O3"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -32529,7 +32425,7 @@
 			(pin bidirectional line
 				(at 12.7 -12.7 180)
 				(length 5.08)
-				(name "I/O"
+				(name "I/O4"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -32547,7 +32443,7 @@
 			(pin bidirectional line
 				(at 12.7 -15.24 180)
 				(length 5.08)
-				(name "I/O"
+				(name "I/O5"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -32565,7 +32461,7 @@
 			(pin bidirectional line
 				(at 12.7 -17.78 180)
 				(length 5.08)
-				(name "I/O"
+				(name "I/O6"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -40737,7 +40633,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "D"
-			(at 3.81 2.54 0)
+			(at 3.81 3.81 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -40761,7 +40657,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/PESD3V3S4UD.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -40770,13 +40666,60 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Quad Common Anode ESD Protection Diodes (30kV)"
+		(property "Description" "PESD3V3S4UD four-channel ESD array with common anode pads 2 and 5"
 			(at 0 0 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
 				(hide yes)
+			)
+		)
+		(property "TIARA_SharedPads" "2,5"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(symbol "PESD3V3S4UD_0_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 2.54)
+				(name "A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 2.54)
+				(name "A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
 			)
 		)
 		(symbol "PESD3V3S4UD_1_0"
@@ -40829,7 +40772,7 @@
 				)
 			)
 			(text "2,5"
-				(at -1.27 0 0)
+				(at -0.8 0.35 0)
 				(effects
 					(font
 						(size 1.2192 1.2192)
@@ -40838,48 +40781,12 @@
 				)
 			)
 			(text "1"
-				(at 7.112 0 0)
+				(at 6.1 0.35 0)
 				(effects
 					(font
 						(size 1.2192 1.2192)
 					)
 					(justify left bottom)
-				)
-			)
-			(pin passive line
-				(at 0 0 0)
-				(length 2.54)
-				(name "A"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at 0 0 0)
-				(length 2.54)
-				(name "A"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "5"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
 				)
 			)
 			(pin passive line
@@ -40951,7 +40858,7 @@
 				)
 			)
 			(text "2,5"
-				(at -1.27 0 0)
+				(at -0.8 0.35 0)
 				(effects
 					(font
 						(size 1.2192 1.2192)
@@ -40960,48 +40867,12 @@
 				)
 			)
 			(text "3"
-				(at 7.112 0 0)
+				(at 6.1 0.35 0)
 				(effects
 					(font
 						(size 1.2192 1.2192)
 					)
 					(justify left bottom)
-				)
-			)
-			(pin passive line
-				(at 0 0 0)
-				(length 2.54)
-				(name "A"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at 0 0 0)
-				(length 2.54)
-				(name "A"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "5"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
 				)
 			)
 			(pin passive line
@@ -41073,7 +40944,7 @@
 				)
 			)
 			(text "2,5"
-				(at -1.27 0 0)
+				(at -0.8 0.35 0)
 				(effects
 					(font
 						(size 1.2192 1.2192)
@@ -41082,48 +40953,12 @@
 				)
 			)
 			(text "4"
-				(at 7.112 0 0)
+				(at 6.1 0.35 0)
 				(effects
 					(font
 						(size 1.2192 1.2192)
 					)
 					(justify left bottom)
-				)
-			)
-			(pin passive line
-				(at 0 0 0)
-				(length 2.54)
-				(name "A"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at 0 0 0)
-				(length 2.54)
-				(name "A"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "5"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
 				)
 			)
 			(pin passive line
@@ -41195,7 +41030,7 @@
 				)
 			)
 			(text "2,5"
-				(at -1.27 0 0)
+				(at -0.8 0.35 0)
 				(effects
 					(font
 						(size 1.2192 1.2192)
@@ -41204,48 +41039,12 @@
 				)
 			)
 			(text "6"
-				(at 7.112 0 0)
+				(at 6.1 0.35 0)
 				(effects
 					(font
 						(size 1.2192 1.2192)
 					)
 					(justify left bottom)
-				)
-			)
-			(pin passive line
-				(at 0 0 0)
-				(length 2.54)
-				(name "A"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at 0 0 0)
-				(length 2.54)
-				(name "A"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "5"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
 				)
 			)
 			(pin passive line
@@ -41278,7 +41077,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "D"
-			(at 3.81 2.54 0)
+			(at 3.81 3.81 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -41311,7 +41110,16 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Fivefold ESD Protection Diode Arrays (30kV)"
+		(property "Description" "Five-channel ESD array with common anode on pad 2"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "TIARA_SharedPads" "2"
 			(at 0 0 0)
 			(effects
 				(font
@@ -41718,7 +41526,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.littelfuse.com/assetdocs/polyzen-standard-polyzen-catalog-datasheet?assetguid=004568e6-9313-4f4c-865e-b34e0cd7add0"
 			(at 0 0 0)
 			(effects
 				(font
@@ -41727,7 +41535,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Polymer Protected Zener Diode"
+		(property "Description" "PolyZen series resettable fuse and shunt Zener"
 			(at 0 0 0)
 			(effects
 				(font
@@ -41955,7 +41763,7 @@
 					(justify left bottom)
 				)
 			)
-			(pin input line
+			(pin passive line
 				(at -2.54 -2.54 0)
 				(length 2.54)
 				(name "VIN"
@@ -41991,7 +41799,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin passive line
 				(at 10.16 -2.54 180)
 				(length 2.54)
 				(name "VOUT"
@@ -42045,7 +41853,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/PRTR5V0U2X.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -42054,7 +41862,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Ultra Low Capacitance Double Rail-to-Rail ESD Protection Diode"
+		(property "Description" "PRTR5V0U2X two-line rail-to-rail ESD protector"
 			(at 0 0 0)
 			(effects
 				(font
@@ -42490,7 +42298,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/PRTR5V0U4D.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -42499,7 +42307,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Ultra Low Capacitance Quadruple Rail-to-Rail ESD Protection"
+		(property "Description" "PRTR5V0U4D four-line ESD protector with rail on pad 5"
 			(at 0 0 0)
 			(effects
 				(font
@@ -43183,7 +42991,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/PRTR5V0U4Y.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -43192,7 +43000,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Integrated Quad Ultra-Low Capacitance ESD Protection"
+		(property "Description" "PRTR5V0U4Y four-line ESD protector with rail on pad 5"
 			(at 0 0 0)
 			(effects
 				(font
@@ -43876,7 +43684,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/PUSB2X4Y.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -43885,7 +43693,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "ESD Protection For High-Speed Interfaces"
+		(property "Description" "PUSB2X4Y four-line ESD array with pad 5 unused"
 			(at 0 0 0)
 			(effects
 				(font
@@ -44497,7 +44305,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 15.24 -5.08 180)
 				(length 5.08)
 				(name "NC"
@@ -46067,7 +45875,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.mouser.com/datasheet/2/761/SEMT_S_A0005071119_1-2575775.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -46076,7 +45884,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Ultra Large Bandwidth HDMI ESD Protection"
+		(property "Description" "RClamp0524PA four-channel TVS array with a single center ground land"
 			(at 0 0 0)
 			(effects
 				(font
@@ -46628,14 +46436,6 @@
 					(type none)
 				)
 			)
-			(text "3,8"
-				(at -2.54 -3.81 0)
-				(effects
-					(font
-						(size 1.3716 1.3716)
-					)
-				)
-			)
 			(text "NC"
 				(at 5.08 -13.97 0)
 				(effects
@@ -46675,7 +46475,7 @@
 				(number "3"
 					(effects
 						(font
-							(size 0 0)
+							(size 1.27 1.27)
 						)
 					)
 				)
@@ -46698,7 +46498,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -12.7 0)
 				(length 5.08)
 				(name "NC"
@@ -46716,7 +46516,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -15.24 0)
 				(length 5.08)
 				(name "NC"
@@ -46770,7 +46570,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 15.24 -12.7 180)
 				(length 5.08)
 				(name "NC"
@@ -46788,7 +46588,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 15.24 -15.24 180)
 				(length 5.08)
 				(name "NC"
@@ -46842,7 +46642,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.mouser.com/datasheet/2/761/SEMT_S_A0005071119_1-2575775.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -46851,7 +46651,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Ultra Large Bandwidth HDMI ESD Protection"
+		(property "Description" "RClamp0524PA four-channel TVS array with opposing signal and unused pads"
 			(at 0 0 0)
 			(effects
 				(font
@@ -47403,14 +47203,6 @@
 					(type none)
 				)
 			)
-			(text "3,8"
-				(at -2.54 -6.35 0)
-				(effects
-					(font
-						(size 1.3716 1.3716)
-					)
-				)
-			)
 			(text "NC"
 				(at 2.54 -1.27 0)
 				(effects
@@ -47443,7 +47235,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "NC"
@@ -47492,7 +47284,7 @@
 				(number "3"
 					(effects
 						(font
-							(size 0 0)
+							(size 1.27 1.27)
 						)
 					)
 				)
@@ -47515,7 +47307,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -12.7 0)
 				(length 5.08)
 				(name "NC"
@@ -47533,7 +47325,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 15.24 -2.54 180)
 				(length 5.08)
 				(name "NC"
@@ -47587,7 +47379,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 15.24 -12.7 180)
 				(length 5.08)
 				(name "NC"
@@ -47641,7 +47433,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.mouser.com/datasheet/2/761/SEMT_S_A0000112816_1-2575500.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -47650,7 +47442,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Ultra Large Bandwidth HDMI ESD Protection"
+		(property "Description" "RClamp0544T four-channel TVS array with exposed ground pad 9"
 			(at 0 0 0)
 			(effects
 				(font
@@ -48264,7 +48056,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -12.7 0)
 				(length 5.08)
 				(name "NC"
@@ -48282,7 +48074,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -15.24 0)
 				(length 5.08)
 				(name "NC"
@@ -48336,7 +48128,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 15.24 -12.7 180)
 				(length 5.08)
 				(name "NC"
@@ -48354,7 +48146,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 15.24 -15.24 180)
 				(length 5.08)
 				(name "NC"
@@ -48408,7 +48200,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.mouser.com/datasheet/2/761/SEMT_S_A0000112816_1-2575500.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -48417,7 +48209,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Ultra Large Bandwidth HDMI ESD Protection"
+		(property "Description" "RClamp0544T four-channel TVS array with opposing signal and unused pads"
 			(at 0 0 0)
 			(effects
 				(font
@@ -49001,7 +48793,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "NC"
@@ -49073,7 +48865,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -12.7 0)
 				(length 5.08)
 				(name "NC"
@@ -49091,7 +48883,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 15.24 -2.54 180)
 				(length 5.08)
 				(name "NC"
@@ -49145,7 +48937,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 15.24 -12.7 180)
 				(length 5.08)
 				(name "NC"
@@ -51001,7 +50793,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.micro-semiconductor.de/datasheet/60-SL12.TCT.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -51010,7 +50802,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Low capacitance TVS Diode for High Speed Data Interfaces"
+		(property "Description" "Semtech SL12 low-capacitance TVS between pads 1 and 2, leave pad 3 open"
 			(at 0 0 0)
 			(effects
 				(font
@@ -51046,7 +50838,7 @@
 			)
 			(polyline
 				(pts
-					(xy 3.493 -6.541) (xy 3.493 -8.573)
+					(xy 3.62 -6.604) (xy 3.62 -8.636)
 				)
 				(stroke
 					(width 0)
@@ -51188,10 +50980,10 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 12.7 -5.08 180)
 				(length 5.08)
-				(name "GND"
+				(name "NC"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -51242,7 +51034,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.littelfuse.com/assetdocs/tvs-diode-array-spa-slvu2?assetguid=db7f7519-f00a-4448-9e4f-404cf8bc4400"
 			(at 0 0 0)
 			(effects
 				(font
@@ -51251,7 +51043,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "TVS Diode Arrays 2.8V, Lightning Surge Protection, SLUV2.8 Series"
+		(property "Description" "Littelfuse SLVU2.8 low-capacitance TVS with common junction on pad 3"
 			(at 0 0 0)
 			(effects
 				(font
@@ -51323,7 +51115,7 @@
 			)
 			(polyline
 				(pts
-					(xy 4.128 -6.541) (xy 4.128 -8.573)
+					(xy 4.001 -6.604) (xy 4.001 -8.636)
 				)
 				(stroke
 					(width 0)
@@ -51479,7 +51271,7 @@
 			(pin passive line
 				(at 12.7 -5.08 180)
 				(length 5.08)
-				(name "GND"
+				(name "COM"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -51539,7 +51331,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Asymmetrical TVS Diode for Extended Common-Mode RS-485"
+		(property "Description" "SM712 asymmetric two-line RS-485 transient suppressor"
 			(at 0 0 0)
 			(effects
 				(font
@@ -51935,7 +51727,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.littelfuse.com/assetdocs/tvs-diode-array-spasp050xba-lead-freegreen-datasheet?assetguid=15a03de1-f0c6-457a-95f1-55d449fdd756"
 			(at 0 0 0)
 			(effects
 				(font
@@ -51944,7 +51736,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "30pF 30kV Unidirectional TVS Array, SP05 Series"
+		(property "Description" "SP0503BAHTG three-channel ESD protection diode array"
 			(at 0 0 0)
 			(effects
 				(font
@@ -55199,7 +54991,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.semtech.com/products/circuit-protection/low-capacitance/srv05-4"
 			(at 0 0 0)
 			(effects
 				(font
@@ -55208,7 +55000,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "RailClamps Low Capacitance TVS Diode Array"
+		(property "Description" "Semtech SRV05-4 four-line ESD array with supply protection on pad 5"
 			(at 0 0 0)
 			(effects
 				(font

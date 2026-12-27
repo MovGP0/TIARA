@@ -103,6 +103,8 @@ fn diode_arrays_join_only_the_common_lead_in_one_package() -> Result<(), String>
     check(&body, "2", "C", "passive")?;
     for (name, common) in [
         ("PESD Array 5diodes 6pins Common anode2", "2"),
+        ("PESD3V3S4UD", "2,5"),
+        ("PESDxS5UD", "2"),
         ("Diode ESD x2 A1C3_A2C3", "3"),
         ("Diode ESD x2 C1A3_C2A3", "3"),
         ("Diode Schottky x2 A1C2C4_A3C2C4", "2,4"),
@@ -122,7 +124,11 @@ fn diode_arrays_join_only_the_common_lead_in_one_package() -> Result<(), String>
     ] {
         let item = items.iter().find(|i| i.name == name).ok_or(name)?;
         let mut editor = Editor::default();
-        let units = if name.starts_with("PESD ") { 5_u16 } else { 2 };
+        let units = match name {
+            "PESD3V3S4UD" => 4_u16,
+            "PESDxS5UD" | "PESD Array 5diodes 6pins Common anode2" => 5,
+            _ => 2,
+        };
         let mut probes = Vec::new();
         for copy in 0..2 {
             let mut instance = None;
@@ -137,7 +143,7 @@ fn diode_arrays_join_only_the_common_lead_in_one_package() -> Result<(), String>
                 let id = package(part).map_err(|why| format!("{name} unit {unit} {why}"))?;
                 assert_eq!(*instance.get_or_insert(id), id);
                 let pins = part.pin_places();
-                assert_eq!(pins.len(), if common == "2,4" { 3 } else { 2 }, "{name}");
+                assert_eq!(pins.len(), common.split(',').count() + 1, "{name}");
                 for (n, from) in pins {
                     let to = Point::new(from.x, from.y + 3);
                     if !probes.iter().any(|(_, _, p)| *p == to) {

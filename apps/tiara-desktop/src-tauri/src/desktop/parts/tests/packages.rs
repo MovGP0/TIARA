@@ -1,5 +1,6 @@
 mod dividers;
 mod switches_and_semiconductors;
+mod valves;
 use super::{Fixture, files, placement, select_package};
 use crate::{Edit, Editor};
 use serde_json::{Value, json};

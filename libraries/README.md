@@ -703,6 +703,28 @@ On 2026-12-25 TIARA added IEC alternatives to thirteen entries covering sixteen 
 
 IEC 60617-12 references include 12-09-02 for hysteresis, 12-09-05 for sinking open outputs, 12-09-08 for three-state outputs, 12-29-10 for a transmission gate, 12-36-01 for a multiplexer and 12-42-07 for an edge-triggered D element. The [desktop tests](../apps/tiara-desktop/src-tauri/src/desktop/parts/tests/logic.rs) compare wiring after saving and reopening both styles. They also check that the rules engine accepts a driver at the switch and flags two push-pull outputs on one net.
 
+### KiCad valves with a common cathode
+
+When placing a second section, select the existing **Package** to connect
+its cathode to the matching valve. Choose **New package** for a separate
+valve. The heater has independent terminals 4 and 5. The Standard and
+IEC 60617 drawings have identical wire locations.
+
+| Device | Connection check |
+| --- | --- |
+| [Philips EM84](https://www.r-type.org/pdfs/em84.pdf#page=2) | The display and triode share cathode 3. The indicator grid is tied to it. Target 6, deflector 7, grid 1 and anode 9 are separate. Contacts 2 and 8 are internal and have no wire sites. |
+| [Philips ECH81](https://www.r-type.org/pdfs/ech81.pdf#page=1) | The triode and heptode share cathode 3 with grid 5 and the shield. Pin 1 joins grids 2 and 4. Grids 1 and 3 use pins 2 and 7. |
+| [RFT EABC80, 6AK8, PABC80, 9AK8 and UABC80](https://frank.pocnet.net/sheets/082/e/EABC80.pdf#page=1) | The first diode section uses anode 2 and cathode 3. The two anodes on pins 6 and 1 share cathode 7 with the triode. Grid 8 and triode anode 9 remain independent. |
+
+The IEC alternatives use the electrode forms in 05-07-04, 05-07-06 and
+05-07-11 through 05-07-13. The EM84 display follows the tuning indicator
+example in 05-11-05. Each valve keeps its existing separate sections, so the
+heater and control section can sit elsewhere on the sheet.
+
+When updating an existing design, check the old EM84 cathode connection
+before replacing the symbol. Older drawings labelled it as pin 2. Saved
+drawings retain their embedded terminal definitions.
+
 ### KiCad valve contacts and 2N7000 ratings
 
 The [2N7000](https://www.vishay.com/docs/70226/70226.pdf#page=1) has a 60 V

@@ -776,7 +776,7 @@
 			)
 		)
 		(property "Value" "EABC80"
-			(at 7.62 -8.89 0)
+			(at 8.89 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -1344,7 +1344,7 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at 3.048 7.874 0)
+			(at 6.35 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -1354,7 +1354,7 @@
 			)
 		)
 		(property "Value" "EC92"
-			(at 4.318 -8.128 0)
+			(at 8.89 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -1694,7 +1694,7 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at 3.302 7.874 0)
+			(at 6.35 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2167,14 +2167,14 @@
 				(name "F1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.7112 0.7112)
 						)
 					)
 				)
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.7112 0.7112)
 						)
 					)
 				)
@@ -2185,14 +2185,14 @@
 				(name "F1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.7112 0.7112)
 						)
 					)
 				)
 				(number "5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.7112 0.7112)
 						)
 					)
 				)
@@ -2203,14 +2203,14 @@
 				(name "F2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.7112 0.7112)
 						)
 					)
 				)
 				(number "9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.7112 0.7112)
 						)
 					)
 				)
@@ -2221,7 +2221,7 @@
 	(symbol "ECC83"
 		(extends "ECC81")
 		(property "Reference" "U"
-			(at 3.302 7.874 0)
+			(at 6.35 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5259,7 +5259,7 @@
 			)
 		)
 		(property "Value" "EF80"
-			(at 5.08 -8.89 0)
+			(at 8.89 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5788,14 +5788,14 @@
 				(name "G2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.7112 0.7112)
 						)
 					)
 				)
 				(number "8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.7112 0.7112)
 						)
 					)
 				)
@@ -5806,14 +5806,14 @@
 				(name "G3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.7112 0.7112)
 						)
 					)
 				)
 				(number "9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.7112 0.7112)
 						)
 					)
 				)
@@ -5915,7 +5915,7 @@
 			)
 		)
 		(property "Value" "EF83"
-			(at 6.35 -8.89 0)
+			(at 8.89 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6372,14 +6372,14 @@
 				(name "G2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.7112 0.7112)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.7112 0.7112)
 						)
 					)
 				)
@@ -6444,14 +6444,14 @@
 				(name "G3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.7112 0.7112)
 						)
 					)
 				)
 				(number "8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.7112 0.7112)
 						)
 					)
 				)
@@ -6564,7 +6564,7 @@
 			)
 		)
 		(property "Value" "EF85"
-			(at 5.08 -8.89 0)
+			(at 8.89 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6643,7 +6643,7 @@
 			)
 		)
 		(property "Value" "EF86"
-			(at 6.35 -8.89 0)
+			(at 8.89 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6729,7 +6729,7 @@
 			)
 		)
 		(property "Value" "EL34"
-			(at 6.35 -7.62 0)
+			(at 8.89 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7150,14 +7150,14 @@
 				(name "G3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.7112 0.7112)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.7112 0.7112)
 						)
 					)
 				)
@@ -7186,14 +7186,14 @@
 				(name "G2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.7112 0.7112)
 						)
 					)
 				)
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.7112 0.7112)
 						)
 					)
 				)
@@ -7321,7 +7321,7 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at 2.54 10.16 0)
+			(at 6.35 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7927,7 +7927,7 @@
 			)
 		)
 		(property "Value" "EM84"
-			(at 6.35 -7.62 0)
+			(at 8.89 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -8736,7 +8736,7 @@
 			)
 		)
 		(property "Value" "PABC80"
-			(at 7.62 -8.89 0)
+			(at 8.89 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -9024,7 +9024,7 @@
 			)
 		)
 		(property "Value" "UABC80"
-			(at 7.62 -8.89 0)
+			(at 8.89 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects

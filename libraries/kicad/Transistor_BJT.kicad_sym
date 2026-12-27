@@ -1493,7 +1493,7 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "Q"
-			(at 5.08 2.54 0)
+			(at 5.08 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects

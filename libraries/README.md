@@ -105,6 +105,13 @@ TIARA added `4=<S>` to `Sim.Pins` for `NPN_Substrate` and `PNP_Substrate` in [Si
 
 ### Operational amplifiers
 
+#### Transconductance amplifiers and programmable bias
+
+- **CA3080 and CA3080A** use input 5 for amplifier bias current. The [Intersil sheet archived by OEMstron](https://media.oemstron.com/oemstron/datasheetfiles/ca3080e.pdf#page=1) distinguishes the two grades’ transconductance spread.
+- **AS13704** has four independent pairs of bias inputs. IABC controls transconductance and I_D biases the linearizing diodes. The [ALFA pin table archived by Cabintech](https://cabintechglobal.com/pdf/ALFA_RPAR_AS13704.pdf#page=1) assigns pins 6 and 19 to V− and V+ and leaves 7 and 18 unused.
+- **LM13600 and LM13700** keep the amplifier outputs on 5 and 12 separate from the buffer inputs on 7 and 10. Compare the [National Semiconductor diagram archived by VAKits](https://vakits.com/sites/default/files/LM13600_0.pdf#page=1) and the [TI pin table](https://www.ti.com/lit/ds/symlink/lm13700.pdf#page=3). The packages share pad numbers but differ in how the buffers are biased.
+- **LM4250** sets operating current with a resistor between 8 and V−. Pins 1 and 5 are offset adjustments. See the [National Semiconductor diagrams archived by Stanford](https://web.stanford.edu/class/archive/engr/engr40m.1178/labs/lm4250.pdf#page=2).
+
 #### LT and LTC amplifiers
 
 - **LT6230xS6** runs with [ENABLE low](https://www.analog.com/media/en/technical-documentation/data-sheets/623012fc.pdf#page=18). **LTC1152** shuts down with [pin 1 low](https://www.analog.com/media/en/technical-documentation/data-sheets/lt1152.pdf#page=7). Its compensation capacitor goes between 5 and 6. Pin 8 is the charge pump output.

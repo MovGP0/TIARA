@@ -18616,6 +18616,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "AS13704"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0.127)
 		)
@@ -18625,7 +18626,7 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at 3.81 5.08 0)
+			(at 16 5 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -18635,7 +18636,7 @@
 			)
 		)
 		(property "Value" "AS13704"
-			(at 5.08 -5.08 0)
+			(at 16 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -18655,7 +18656,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.alfarzpp.lv/eng/sc/AS13704.pdf"
+		(property "Datasheet" "https://cabintechglobal.com/pdf/ALFA_RPAR_AS13704.pdf"
 			(at 0 -11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18666,7 +18667,7 @@
 				)
 			)
 		)
-		(property "Description" "Quad Operational Transconductance Amplifiers (OTA), with linearizing diodes, SSOP24"
+		(property "Description" "Quad transconductance amplifier with linearizing diodes and separate bias inputs, SSOP-24"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18712,19 +18713,7 @@
 		(symbol "AS13704_1_1"
 			(polyline
 				(pts
-					(xy 3.81 -0.635) (xy 3.81 -2.54) (xy 5.08 -2.54)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 5.08 0) (xy -5.08 -5.08) (xy -5.08 5.08) (xy 5.08 0)
+					(xy 5.08 -3.81) (xy -5.08 -5.08) (xy -5.08 5.08) (xy 5.08 3.81) (xy 5.08 -3.81)
 				)
 				(stroke
 					(width 0.254)
@@ -18737,10 +18726,10 @@
 			(pin input line
 				(at 7.62 -2.54 180)
 				(length 2.54)
-				(name ""
+				(name "IABC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.635 0.635)
 						)
 					)
 				)
@@ -18755,10 +18744,10 @@
 			(pin input line
 				(at -7.62 0 0)
 				(length 2.54)
-				(name "DIODE_BIAS"
+				(name "I_D"
 					(effects
 						(font
-							(size 0.508 0.508)
+							(size 0.635 0.635)
 						)
 					)
 				)
@@ -18866,19 +18855,7 @@
 		(symbol "AS13704_2_1"
 			(polyline
 				(pts
-					(xy 3.81 -0.635) (xy 3.81 -2.54) (xy 5.08 -2.54)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 5.08 0) (xy -5.08 -5.08) (xy -5.08 5.08) (xy 5.08 0)
+					(xy 5.08 -3.81) (xy -5.08 -5.08) (xy -5.08 5.08) (xy 5.08 3.81) (xy 5.08 -3.81)
 				)
 				(stroke
 					(width 0.254)
@@ -18945,10 +18922,10 @@
 			(pin input line
 				(at -7.62 0 0)
 				(length 2.54)
-				(name "DIODE_BIAS"
+				(name "I_D"
 					(effects
 						(font
-							(size 0.508 0.508)
+							(size 0.635 0.635)
 						)
 					)
 				)
@@ -18963,10 +18940,10 @@
 			(pin input line
 				(at 7.62 -2.54 180)
 				(length 2.54)
-				(name ""
+				(name "IABC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.635 0.635)
 						)
 					)
 				)
@@ -18982,19 +18959,7 @@
 		(symbol "AS13704_3_1"
 			(polyline
 				(pts
-					(xy 3.81 -0.635) (xy 3.81 -2.54) (xy 5.08 -2.54)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 5.08 0) (xy -5.08 -5.08) (xy -5.08 5.08) (xy 5.08 0)
+					(xy 5.08 -3.81) (xy -5.08 -5.08) (xy -5.08 5.08) (xy 5.08 3.81) (xy 5.08 -3.81)
 				)
 				(stroke
 					(width 0.254)
@@ -19007,10 +18972,10 @@
 			(pin input line
 				(at 7.62 -2.54 180)
 				(length 2.54)
-				(name ""
+				(name "IABC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.635 0.635)
 						)
 					)
 				)
@@ -19025,10 +18990,10 @@
 			(pin input line
 				(at -7.62 0 0)
 				(length 2.54)
-				(name "DIODE_BIAS"
+				(name "I_D"
 					(effects
 						(font
-							(size 0.508 0.508)
+							(size 0.635 0.635)
 						)
 					)
 				)
@@ -19098,19 +19063,7 @@
 		(symbol "AS13704_4_1"
 			(polyline
 				(pts
-					(xy 3.81 -0.635) (xy 3.81 -2.54) (xy 5.08 -2.54)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 5.08 0) (xy -5.08 -5.08) (xy -5.08 5.08) (xy 5.08 0)
+					(xy 5.08 -3.81) (xy -5.08 -5.08) (xy -5.08 5.08) (xy 5.08 3.81) (xy 5.08 -3.81)
 				)
 				(stroke
 					(width 0.254)
@@ -19177,10 +19130,10 @@
 			(pin input line
 				(at -7.62 0 0)
 				(length 2.54)
-				(name "DIODE_BIAS"
+				(name "I_D"
 					(effects
 						(font
-							(size 0.508 0.508)
+							(size 0.635 0.635)
 						)
 					)
 				)
@@ -19195,10 +19148,10 @@
 			(pin input line
 				(at 7.62 -2.54 180)
 				(length 2.54)
-				(name ""
+				(name "IABC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.635 0.635)
 						)
 					)
 				)
@@ -19212,6 +19165,17 @@
 			)
 		)
 		(symbol "AS13704_5_1"
+			(rectangle
+				(start -2.54 3.81)
+				(end 2.54 -3.81)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
 			(pin power_in line
 				(at 0 -7.62 90)
 				(length 3.81)
@@ -19249,9 +19213,513 @@
 				)
 			)
 		)
+		(symbol "AS13704_1_2"
+			(rectangle
+				(start -5.08 5.08)
+				(end 5.08 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "U/I" (at 0 0 0) (effects (font (size 1.016 1.016))))
+			(pin input line
+				(at 7.62 -2.54 180)
+				(length 2.54)
+				(name "IABC"
+					(effects
+						(font
+							(size 0.635 0.635)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 0 0)
+				(length 2.54)
+				(name "I_D"
+					(effects
+						(font
+							(size 0.635 0.635)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 -2.54 0)
+				(length 2.54)
+				(name "+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 2.54 0)
+				(length 2.54)
+				(name "-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 7.62 0 180)
+				(length 2.54)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 0 2.54 180)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 0 -2.54 180)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "18"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "AS13704_2_2"
+			(rectangle
+				(start -5.08 5.08)
+				(end 5.08 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "U/I" (at 0 0 0) (effects (font (size 1.016 1.016))))
+			(pin output line
+				(at 7.62 0 180)
+				(length 2.54)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 2.54 0)
+				(length 2.54)
+				(name "-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 -2.54 0)
+				(length 2.54)
+				(name "+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 0 0)
+				(length 2.54)
+				(name "I_D"
+					(effects
+						(font
+							(size 0.635 0.635)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 7.62 -2.54 180)
+				(length 2.54)
+				(name "IABC"
+					(effects
+						(font
+							(size 0.635 0.635)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "AS13704_3_2"
+			(rectangle
+				(start -5.08 5.08)
+				(end 5.08 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "U/I" (at 0 0 0) (effects (font (size 1.016 1.016))))
+			(pin input line
+				(at 7.62 -2.54 180)
+				(length 2.54)
+				(name "IABC"
+					(effects
+						(font
+							(size 0.635 0.635)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 0 0)
+				(length 2.54)
+				(name "I_D"
+					(effects
+						(font
+							(size 0.635 0.635)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 -2.54 0)
+				(length 2.54)
+				(name "+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 2.54 0)
+				(length 2.54)
+				(name "-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 7.62 0 180)
+				(length 2.54)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "17"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "AS13704_4_2"
+			(rectangle
+				(start -5.08 5.08)
+				(end 5.08 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "U/I" (at 0 0 0) (effects (font (size 1.016 1.016))))
+			(pin output line
+				(at 7.62 0 180)
+				(length 2.54)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "20"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 2.54 0)
+				(length 2.54)
+				(name "-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "21"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 -2.54 0)
+				(length 2.54)
+				(name "+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "22"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 0 0)
+				(length 2.54)
+				(name "I_D"
+					(effects
+						(font
+							(size 0.635 0.635)
+						)
+					)
+				)
+				(number "23"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 7.62 -2.54 180)
+				(length 2.54)
+				(name "IABC"
+					(effects
+						(font
+							(size 0.635 0.635)
+						)
+					)
+				)
+				(number "24"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "AS13704_5_2"
+			(rectangle
+				(start -2.54 3.81)
+				(end 2.54 -3.81)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(pin power_in line
+				(at 0 -7.62 90)
+				(length 3.81)
+				(name "V-"
+					(effects
+						(font
+							(size 0.889 0.889)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 7.62 270)
+				(length 3.81)
+				(name "V+"
+					(effects
+						(font
+							(size 0.889 0.889)
+						)
+					)
+				)
+				(number "19"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "CA3080"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0.127)
 		)
@@ -19261,7 +19729,7 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at 1.27 3.81 0)
+			(at 16 5 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -19272,7 +19740,7 @@
 			)
 		)
 		(property "Value" "CA3080"
-			(at 1.27 -3.81 0)
+			(at 16 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -19293,7 +19761,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.intersil.com/content/dam/Intersil/documents/ca30/ca3080-a.pdf"
+		(property "Datasheet" "https://media.oemstron.com/oemstron/datasheetfiles/ca3080e.pdf"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19304,7 +19772,7 @@
 				)
 			)
 		)
-		(property "Description" "2MHz, Operational Transconductance Amplifier (OTA), gM spread 2:1, DIP-8/SOIC-8"
+		(property "Description" "2 MHz operational transconductance amplifier, 2:1 transconductance spread, DIP-8 or SOIC-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19377,7 +19845,7 @@
 				(name "-"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.762 0.762)
 						)
 					)
 				)
@@ -19395,7 +19863,7 @@
 				(name "+"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.762 0.762)
 						)
 					)
 				)
@@ -19413,7 +19881,7 @@
 				(name "V-"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.762 0.762)
 						)
 					)
 				)
@@ -19425,13 +19893,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin input line
 				(at 0 7.62 270)
 				(length 5.08)
-				(name "BIAS"
+				(name "IABC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.635 0.635)
 						)
 					)
 				)
@@ -19467,7 +19935,167 @@
 				(name "V+"
 					(effects
 						(font
+							(size 0.762 0.762)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 0 2.54 270)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "CA3080_1_2"
+			(rectangle
+				(start -5.08 5.08)
+				(end 5.08 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "U/I" (at 0 0 0) (effects (font (size 1.016 1.016))))
+			(pin no_connect line
+				(at -2.54 2.54 270)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 2.54 0)
+				(length 2.54)
+				(name "-"
+					(effects
+						(font
+							(size 0.762 0.762)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 -2.54 0)
+				(length 2.54)
+				(name "+"
+					(effects
+						(font
+							(size 0.762 0.762)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -2.54 -7.62 90)
+				(length 2.54)
+				(name "V-"
+					(effects
+						(font
+							(size 0.889 0.889)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 0 7.62 270)
+				(length 2.54)
+				(name "IABC"
+					(effects
+						(font
+							(size 0.635 0.635)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 7.62 0 180)
+				(length 2.54)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -2.54 7.62 270)
+				(length 2.54)
+				(name "V+"
+					(effects
+						(font
+							(size 0.889 0.889)
 						)
 					)
 				)
@@ -19504,7 +20132,7 @@
 	(symbol "CA3080A"
 		(extends "CA3080")
 		(property "Reference" "U"
-			(at 1.27 3.81 0)
+			(at 16 5 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -19515,7 +20143,7 @@
 			)
 		)
 		(property "Value" "CA3080A"
-			(at 1.27 -3.81 0)
+			(at 16 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -19536,7 +20164,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.intersil.com/content/dam/Intersil/documents/ca30/ca3080-a.pdf"
+		(property "Datasheet" "https://media.oemstron.com/oemstron/datasheetfiles/ca3080e.pdf"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19547,7 +20175,7 @@
 				)
 			)
 		)
-		(property "Description" "2MHz, Operational Transconductance Amplifier (OTA), gM spread 1.6:1, DIP-8/SOIC-8"
+		(property "Description" "2 MHz operational transconductance amplifier, 1.6:1 transconductance spread, DIP-8 or SOIC-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -25754,7 +26382,7 @@
 	(symbol "LM13600"
 		(extends "LM13700")
 		(property "Reference" "U"
-			(at 3.81 5.08 0)
+			(at 16 5 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -25764,7 +26392,7 @@
 			)
 		)
 		(property "Value" "LM13600"
-			(at 5.08 -5.08 0)
+			(at 16 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -25784,7 +26412,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://pdf.datasheetcatalog.com/datasheet/nationalsemiconductor/DS007980.PDF"
+		(property "Datasheet" "https://vakits.com/sites/default/files/LM13600_0.pdf"
 			(at -7.62 0.635 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -25795,7 +26423,7 @@
 				)
 			)
 		)
-		(property "Description" "Dual Operational Transconductance Amplifiers with Linearizing Diodes and Buffers, DIP-16/SOIC-16"
+		(property "Description" "Dual transconductance amplifier with bias-dependent buffers and linearizing diodes, DIP-16 or SOIC-16"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -25831,6 +26459,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "LM13700"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0.127)
 		)
@@ -25840,7 +26469,7 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at 3.81 5.08 0)
+			(at 16 5 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -25850,7 +26479,7 @@
 			)
 		)
 		(property "Value" "LM13700"
-			(at 5.08 -5.08 0)
+			(at 16 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -25870,7 +26499,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/lm13700.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/lm13700.pdf"
 			(at -7.62 0.635 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -25881,7 +26510,7 @@
 				)
 			)
 		)
-		(property "Description" "Dual Operational Transconductance Amplifiers with Linearizing Diodes and Buffers, DIP-16/SOIC-16"
+		(property "Description" "Dual transconductance amplifier with independent buffer bias and linearizing diodes, DIP-16 or SOIC-16"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -25927,19 +26556,7 @@
 		(symbol "LM13700_1_1"
 			(polyline
 				(pts
-					(xy 3.81 -0.635) (xy 3.81 -2.54) (xy 5.08 -2.54)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 5.08 0) (xy -5.08 -5.08) (xy -5.08 5.08) (xy 5.08 0)
+					(xy 5.08 -3.81) (xy -5.08 -5.08) (xy -5.08 5.08) (xy 5.08 3.81) (xy 5.08 -3.81)
 				)
 				(stroke
 					(width 0.254)
@@ -26006,10 +26623,10 @@
 			(pin input line
 				(at -7.62 0 0)
 				(length 2.54)
-				(name "DIODE_BIAS"
+				(name "I_D"
 					(effects
 						(font
-							(size 0.508 0.508)
+							(size 0.635 0.635)
 						)
 					)
 				)
@@ -26024,10 +26641,10 @@
 			(pin input line
 				(at 7.62 -2.54 180)
 				(length 2.54)
-				(name ""
+				(name "IABC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.635 0.635)
 						)
 					)
 				)
@@ -26040,7 +26657,7 @@
 				)
 			)
 		)
-		(symbol "LM13700_2_0"
+		(symbol "LM13700_2_1"
 			(polyline
 				(pts
 					(xy -1.905 2.54) (xy -3.175 2.54)
@@ -26053,8 +26670,6 @@
 					(type none)
 				)
 			)
-		)
-		(symbol "LM13700_2_1"
 			(polyline
 				(pts
 					(xy -3.81 1.27) (xy -3.81 -1.27)
@@ -26210,19 +26825,7 @@
 		(symbol "LM13700_3_1"
 			(polyline
 				(pts
-					(xy 3.81 -0.635) (xy 3.81 -2.54) (xy 5.08 -2.54)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 5.08 0) (xy -5.08 -5.08) (xy -5.08 5.08) (xy 5.08 0)
+					(xy 5.08 -3.81) (xy -5.08 -5.08) (xy -5.08 5.08) (xy 5.08 3.81) (xy 5.08 -3.81)
 				)
 				(stroke
 					(width 0.254)
@@ -26235,10 +26838,10 @@
 			(pin input line
 				(at 7.62 -2.54 180)
 				(length 2.54)
-				(name ""
+				(name "IABC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.635 0.635)
 						)
 					)
 				)
@@ -26253,10 +26856,10 @@
 			(pin input line
 				(at -7.62 0 0)
 				(length 2.54)
-				(name "DIODE_BIAS"
+				(name "I_D"
 					(effects
 						(font
-							(size 0.508 0.508)
+							(size 0.635 0.635)
 						)
 					)
 				)
@@ -26323,7 +26926,7 @@
 				)
 			)
 		)
-		(symbol "LM13700_4_0"
+		(symbol "LM13700_4_1"
 			(polyline
 				(pts
 					(xy -3.175 2.54) (xy -1.905 2.54)
@@ -26344,8 +26947,6 @@
 					)
 				)
 			)
-		)
-		(symbol "LM13700_4_1"
 			(polyline
 				(pts
 					(xy -3.81 1.27) (xy -3.81 -1.27)
@@ -26491,6 +27092,17 @@
 			)
 		)
 		(symbol "LM13700_5_1"
+			(rectangle
+				(start -5.08 3.81)
+				(end 0 -3.81)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
 			(pin power_in line
 				(at -2.54 -7.62 90)
 				(length 3.81)
@@ -26516,6 +27128,393 @@
 					(effects
 						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "LM13700_1_2"
+			(rectangle
+				(start -5.08 5.08)
+				(end 5.08 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "U/I" (at 0 0 0) (effects (font (size 1.016 1.016))))
+			(pin output line
+				(at 7.62 0 180)
+				(length 2.54)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 2.54 0)
+				(length 2.54)
+				(name "-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 -2.54 0)
+				(length 2.54)
+				(name "+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 0 0)
+				(length 2.54)
+				(name "I_D"
+					(effects
+						(font
+							(size 0.635 0.635)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 7.62 -2.54 180)
+				(length 2.54)
+				(name "IABC"
+					(effects
+						(font
+							(size 0.635 0.635)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "LM13700_2_2"
+			(rectangle
+				(start -5.08 2.54)
+				(end 0 -3.81)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -3.81 0.635)
+					(xy -2.54 0)
+					(xy -3.81 -0.635)
+					(xy -3.81 0.635)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "1" (at -1.6 0 0) (effects (font (size 0.889 0.889))))
+			(pin output line
+				(at 2.54 -2.54 180)
+				(length 2.54)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 0 0)
+				(length 2.54)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "LM13700_3_2"
+			(rectangle
+				(start -5.08 5.08)
+				(end 5.08 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "U/I" (at 0 0 0) (effects (font (size 1.016 1.016))))
+			(pin input line
+				(at 7.62 -2.54 180)
+				(length 2.54)
+				(name "IABC"
+					(effects
+						(font
+							(size 0.635 0.635)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 0 0)
+				(length 2.54)
+				(name "I_D"
+					(effects
+						(font
+							(size 0.635 0.635)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 -2.54 0)
+				(length 2.54)
+				(name "+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 2.54 0)
+				(length 2.54)
+				(name "-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 7.62 0 180)
+				(length 2.54)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "LM13700_4_2"
+			(rectangle
+				(start -5.08 2.54)
+				(end 0 -3.81)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -3.81 0.635)
+					(xy -2.54 0)
+					(xy -3.81 -0.635)
+					(xy -3.81 0.635)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "1" (at -1.6 0 0) (effects (font (size 0.889 0.889))))
+			(pin input line
+				(at -7.62 0 0)
+				(length 2.54)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 2.54 -2.54 180)
+				(length 2.54)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "LM13700_5_2"
+			(rectangle
+				(start -5.08 3.81)
+				(end 0 -3.81)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(pin power_in line
+				(at -2.54 -7.62 90)
+				(length 3.81)
+				(name "V-"
+					(effects
+						(font
+							(size 0.889 0.889)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -2.54 7.62 270)
+				(length 3.81)
+				(name "V+"
+					(effects
+						(font
+							(size 0.889 0.889)
 						)
 					)
 				)
@@ -30079,6 +31078,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "LM4250"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0.127)
 		)
@@ -30088,7 +31088,7 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at 6.35 6.35 0)
+			(at 16 5 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -30099,7 +31099,7 @@
 			)
 		)
 		(property "Value" "LM4250"
-			(at 5.08 3.81 0)
+			(at 16 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -30120,7 +31120,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/lm4250.pdf"
+		(property "Datasheet" "https://web.stanford.edu/class/archive/engr/engr40m.1178/labs/lm4250.pdf"
 			(at 1.27 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -30131,7 +31131,7 @@
 				)
 			)
 		)
-		(property "Description" "Programmable Operational Amplifier, DIP-8/SOIC-8"
+		(property "Description" "Programmable amplifier with offset null and pin 8 set resistor to V-, DIP-8, SOIC-8 or metal can"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -30167,7 +31167,7 @@
 		(symbol "LM4250_0_1"
 			(polyline
 				(pts
-					(xy -5.08 5.08) (xy 5.08 0) (xy -5.08 -5.08) (xy -5.08 5.08)
+					(xy -5.08 5.08) (xy 5.08 2.54) (xy 5.08 -2.54) (xy -5.08 -5.08) (xy -5.08 5.08)
 				)
 				(stroke
 					(width 0.254)
@@ -30179,13 +31179,13 @@
 			)
 		)
 		(symbol "LM4250_1_1"
-			(pin input line
+			(pin passive line
 				(at 0 7.62 270)
-				(length 5.08)
+				(length 3.81)
 				(name "NULL"
 					(effects
 						(font
-							(size 0.508 0.508)
+							(size 0.635 0.635)
 						)
 					)
 				)
@@ -30203,7 +31203,7 @@
 				(name "-"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.762 0.762)
 						)
 					)
 				)
@@ -30221,7 +31221,7 @@
 				(name "+"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.762 0.762)
 						)
 					)
 				)
@@ -30235,11 +31235,11 @@
 			)
 			(pin power_in line
 				(at -2.54 -7.62 90)
-				(length 3.81)
+				(length 3.175)
 				(name "V-"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.762 0.762)
 						)
 					)
 				)
@@ -30251,13 +31251,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin passive line
 				(at 2.54 7.62 270)
-				(length 6.35)
+				(length 4.445)
 				(name "NULL"
 					(effects
 						(font
-							(size 0.508 0.508)
+							(size 0.635 0.635)
 						)
 					)
 				)
@@ -30289,11 +31289,11 @@
 			)
 			(pin power_in line
 				(at -2.54 7.62 270)
-				(length 3.81)
+				(length 3.175)
 				(name "V+"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.762 0.762)
 						)
 					)
 				)
@@ -30307,11 +31307,243 @@
 			)
 			(pin input line
 				(at 0 -7.62 90)
-				(length 5.08)
-				(name "IQ"
+				(length 3.81)
+				(name "ISET"
+					(effects
+						(font
+							(size 0.635 0.635)
+						)
+					)
+				)
+				(number "8"
 					(effects
 						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "LM4250_1_2"
+			(rectangle
+				(start -5.08 5.08)
+				(end 5.08 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 0.675)
+					(xy 1.215 0)
+					(xy 0 -0.675)
+					(xy 0 0.675)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.7125 0)
+					(xy 3.7033 0.0874)
+					(xy 3.6757 0.1687)
+					(xy 3.6303 0.2386)
+					(xy 3.5678 0.2923)
+					(xy 3.4893 0.326)
+					(xy 3.3962 0.3375)
+					(xy 3.29 0.326)
+					(xy 3.1725 0.2923)
+					(xy 3.0458 0.2386)
+					(xy 2.912 0.1687)
+					(xy 2.7735 0.0874)
+					(xy 2.6325 0)
+					(xy 2.4915 -0.0874)
+					(xy 2.353 -0.1687)
+					(xy 2.2192 -0.2386)
+					(xy 2.0925 -0.2923)
+					(xy 1.975 -0.326)
+					(xy 1.8688 -0.3375)
+					(xy 1.7757 -0.326)
+					(xy 1.6972 -0.2923)
+					(xy 1.6347 -0.2386)
+					(xy 1.5893 -0.1688)
+					(xy 1.5617 -0.0874)
+					(xy 1.5525 -0)
+					(xy 1.5617 0.0874)
+					(xy 1.5893 0.1688)
+					(xy 1.6347 0.2386)
+					(xy 1.6972 0.2923)
+					(xy 1.7757 0.326)
+					(xy 1.8688 0.3375)
+					(xy 1.975 0.326)
+					(xy 2.0925 0.2923)
+					(xy 2.2192 0.2386)
+					(xy 2.353 0.1687)
+					(xy 2.4915 0.0874)
+					(xy 2.6325 0)
+					(xy 2.7735 -0.0874)
+					(xy 2.912 -0.1687)
+					(xy 3.0458 -0.2386)
+					(xy 3.1725 -0.2923)
+					(xy 3.29 -0.326)
+					(xy 3.3962 -0.3375)
+					(xy 3.4893 -0.326)
+					(xy 3.5678 -0.2923)
+					(xy 3.6303 -0.2386)
+					(xy 3.6757 -0.1688)
+					(xy 3.7033 -0.0874)
+					(xy 3.7125 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 7.62 270)
+				(length 2.54)
+				(name "NULL"
+					(effects
+						(font
+							(size 0.635 0.635)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 -2.54 0)
+				(length 2.54)
+				(name "-"
+					(effects
+						(font
+							(size 0.762 0.762)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 2.54 0)
+				(length 2.54)
+				(name "+"
+					(effects
+						(font
+							(size 0.762 0.762)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -2.54 -7.62 90)
+				(length 2.54)
+				(name "V-"
+					(effects
+						(font
+							(size 0.889 0.889)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 7.62 270)
+				(length 2.54)
+				(name "NULL"
+					(effects
+						(font
+							(size 0.635 0.635)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 7.62 0 180)
+				(length 2.54)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -2.54 7.62 270)
+				(length 2.54)
+				(name "V+"
+					(effects
+						(font
+							(size 0.889 0.889)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 0 -7.62 90)
+				(length 2.54)
+				(name "ISET"
+					(effects
+						(font
+							(size 0.635 0.635)
 						)
 					)
 				)

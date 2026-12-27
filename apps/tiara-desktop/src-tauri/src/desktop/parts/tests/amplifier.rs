@@ -3,6 +3,7 @@ mod kicad;
 mod linear_technology;
 mod packages;
 mod texas;
+mod transconductance;
 
 use super::{Asset, Fixture, files, placement};
 use std::path::Path;

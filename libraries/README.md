@@ -1841,6 +1841,16 @@ In the G230 stack, pads 8, 26 and 55 correspond to IOVDD_0, IOVDD_3 and IOVDD_5.
 - **Confirm PVD_IN on G431 before routing.** TIARA retains PB7 from [DS12589, page 59](https://www.st.com/resource/en/datasheet/stm32g431cb.pdf#page=59). ST's [open pin data](https://github.com/STMicroelectronics/STM32_open_pin_data/tree/45c04599e2e0a788c5ed9b6218dc5a28a36041f7/mcu) specifies PA10. Beads issue TIARA-s10v.212.125 tracks the discrepancy. [G441](https://www.st.com/resource/en/datasheet/stm32g441cb.pdf#page=57) and the other G4 families use PA10.
 - UART4 TX and RX on PC10 and PC11 are available on [G491 UFQFPN48](https://www.st.com/resource/en/datasheet/stm32g491cc.pdf#page=59) and [G4A1 UFQFPN48](https://www.st.com/resource/en/datasheet/stm32g4a1ce.pdf#page=61). Check the package before selecting these pins.
 
+### Display Visions DOG modules
+
+The KiCad `Display_Graphic` library offers Standard and IEC views. The IEC panel shows the LCD resolution in pixels or, for DOGS104, characters. The backlight terminals are passive by default. Choose NC for bare display contacts. The reflective L variants cannot accept backlighting.
+
+| Module | Connections to check |
+| --- | --- |
+| [DOGL128](https://www.lcd-module.com/eng/pdf/grafik/dogl128-6e.pdf#page=8) and [DOGM128](https://www.lcd-module.de/eng/pdf/grafik/dogm128e.pdf#page=8) | VSS on 26 and 33 shares a schematic connection. Select `VOUT_BOOST` on 32 for the internal charge pump or `VOUT_EXT` for external contrast power. The RGB board for DOGL uses anode pads 1–3. The DOGM drawing labels only pad 1 as ARGB. |
+| [DOGS104B-A](https://www.lcd-module.com/fileadmin/eng/pdf/doma/dogs104e.pdf#page=4) | With IM1 high, use MISO and MOSI on 15 and 16. With IM1 low, join SDAout and SDAin to SDA, use SCL on 17 and ground CS. Pads 1, 2, 9 and 10 serve the separate backlight. |
+| [DOGXL160-7](https://www.lcd-module.com/eng/pdf/grafik/dogxl160-7e.pdf#page=5) | Select CS0 and SI for SPI, or A2 and SDA for I²C. BM0 and D6 select the hardware mode. Tie 22 to 23 and 24 to 25 as shown in the application diagram. |
+
 ### Jumpers and display controllers
 
 The IEC drawing uses paired lines for the fitted link and a raised arm for

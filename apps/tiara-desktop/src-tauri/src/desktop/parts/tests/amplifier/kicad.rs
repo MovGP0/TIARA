@@ -18,6 +18,7 @@ mod energy;
 mod esp;
 mod espressif_mcu;
 mod ethernet;
+mod graphic_displays;
 mod hc11;
 mod hc12;
 mod intel;
@@ -272,6 +273,7 @@ fn connected_pads(name: &str, unit: u16) -> &'static [&'static [&'static str]] {
         "W5100" | "W5500" | "W5100S-L" | "W5100S-Q" | "W6100-L" | "W6100-Q" => {
             return ethernet::wiznet::connected_pads(name);
         }
+        "EA_DOGL128X-6" | "EA_DOGM128X-6" => return &[&["26", "33"]],
         _ if intel::is_embedded(name) => return &[&["26", "60"]],
         "8088" | "8088_Min_Mode" | "8088_Max_Mode" => return &[&["1", "20"]],
         "RTL8211EG-VB-CG" => return &[&["2", "4", "63", "65"]],

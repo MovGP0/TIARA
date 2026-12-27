@@ -3,7 +3,7 @@ use super::{Asset, Fixture, Path, Point, check_amplifier_wires, files, placement
 pub(super) type PinCheck = (&'static str, &'static str, &'static str);
 
 // One group per unit, with package pads in signal order. Commas identify
-// physical pads sharing a net. NC pads are checked separately.
+// physical pads sharing a net. Hidden NC and free pads have no endpoint.
 pub(super) fn check_packages(
     channels: &[(&str, &str, &str)],
     special_pins: fn(&str) -> &'static [PinCheck],
@@ -33,8 +33,9 @@ pub(super) fn check_packages(
                 );
                 for n in &ncs {
                     assert!(
-                        pads.iter()
-                            .any(|p| p.number == *n && p.hidden && p.electrical == "no_connect"),
+                        pads.iter().any(|p| p.number == *n
+                            && p.hidden
+                            && matches!(p.electrical.as_str(), "no_connect" | "free")),
                         "{name} {n}"
                     );
                 }

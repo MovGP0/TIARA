@@ -1,5 +1,64 @@
 use super::packages::{PinCheck, check_packages};
 
+// ADI ADA4530-1 Rev D Fig. 98, ADA4622-4 Rev G Table 10 and
+// ADA4691-2/4 Rev E p7. Shared shutdown signals occur on one unit.
+#[test]
+fn adi_amplifier_packages_keep_guard_and_shutdown_connections() -> Result<(), String> {
+    check_packages(
+        &[
+            ("ADA4530-1", "1 8 6 2,7 3 4 5", ""),
+            (
+                "ADA4622-4xCP",
+                "2 1 15|4 5 6|9 8 7|11 12 14|3,17 10",
+                "13 16",
+            ),
+            ("ADA4691-2ACBZ", "C3 B3 A3 B2|C1 B1 A1|A2 C2", ""),
+            ("ADA4691-2ACPZ", "2 1 10 4|6 7 8 5|9 3", ""),
+            (
+                "ADA4691-4ACPZ",
+                "1 16 15 6|3 4 5|10 9 8 7|12 13 14|2 11,17",
+                "",
+            ),
+        ],
+        |name| match name {
+            "ADA4530-1" => &[
+                ("2", "GRD", "output"),
+                ("7", "GRD", "bidirectional"),
+                ("3", "IC", "passive"),
+                ("6", "", "output"),
+            ],
+            "ADA4622-4xCP" => &[
+                ("3", "V+", "power_in"),
+                ("17", "V+", "passive"),
+                ("13", "NIC", "free"),
+                ("16", "NIC", "free"),
+            ],
+            "ADA4691-2ACBZ" => &[
+                ("B2", "~{SD_A/B}", "input"),
+                ("A1", "", "tri_state"),
+                ("A3", "", "tri_state"),
+            ],
+            "ADA4691-2ACPZ" => &[
+                ("4", "~{SD_A}", "input"),
+                ("5", "~{SD_B}", "input"),
+                ("10", "", "tri_state"),
+                ("8", "", "tri_state"),
+            ],
+            "ADA4691-4ACPZ" => &[
+                ("6", "~{SD_A/B}", "input"),
+                ("7", "~{SD_C/D}", "input"),
+                ("15", "", "tri_state"),
+                ("5", "", "tri_state"),
+                ("8", "", "tri_state"),
+                ("14", "", "tri_state"),
+                ("11", "V-", "power_in"),
+                ("17", "V-", "passive"),
+            ],
+            _ => &[],
+        },
+    )
+}
+
 // Pin tables in ADI ADA4817 Rev I pp8–9, ADA4807 Rev B p11,
 // ADA4898 Rev F p7, ADA4841 Rev G p1 and ADA4870 RR-20-1 Rev 0 p7.
 // For the 20-lead ADA4870, pad 8 is the feedback takeoff. Route the

@@ -105,6 +105,12 @@ TIARA added `4=<S>` to `Sim.Pins` for `NPN_Substrate` and `PNP_Substrate` in [Si
 
 ### Operational amplifiers
 
+#### Guard buffers and shutdown controls
+
+- **ADA4530-1** drives both guard pins through [one buffer](https://www.analog.com/media/en/technical-documentation/data-sheets/ADA4530-1.pdf#page=28). Pins 2 and 7 share a net and remain individually accessible. Pin 3 can float or connect to V−.
+- **ADA4622-4xCP** requires the exposed pad on V+. The [16-lead LFCSP pin table](https://www.analog.com/media/en/technical-documentation/data-sheets/ada4622-1-ada4622-2-ada4622-4.pdf#page=13) identifies 13 and 16 as internally unconnected. Both retain KiCad’s free pin type. They accept copper without adding schematic wires.
+- **ADA4691** uses [active-low shutdown inputs](https://www.analog.com/media/en/technical-documentation/data-sheets/ADA4691-2_4691-4_4692-2_4692-4.pdf#page=7). B2 controls both WLCSP channels. LFCSP-10 pads 4 and 5 control A and B independently. LFCSP-16 pads 6 and 7 control pairs A/B and C/D respectively. Connect the quad's exposed pad to V−.
+
 #### Analog Devices feedback and thermal pads
 
 - **ADA4817** has a separate feedback connection for each amplifier. The [single](https://www.analog.com/media/en/technical-documentation/data-sheets/ADA4817-1_4817-2.pdf#page=8) uses pins 7 and 2 in LFCSP or 6 and 1 in SOIC. The [dual](https://www.analog.com/media/en/technical-documentation/data-sheets/ADA4817-1_4817-2.pdf#page=9) uses 13 and 16 for A and 5 and 8 for B. TIARA joins each pair internally. Drive unused PD inputs high.

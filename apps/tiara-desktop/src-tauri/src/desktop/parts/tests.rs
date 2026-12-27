@@ -35,6 +35,7 @@ mod footprint_filters;
 mod footprints;
 mod fpl;
 mod http_library;
+mod kicad_isolators;
 mod kicad_logic;
 mod kicad_valves;
 mod legacy_kicad;

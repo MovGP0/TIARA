@@ -97,6 +97,25 @@ On 2026-12-23 TIARA packed the KiCad libraries with the upstream `tools/kicad_li
 
 The [IEC 60617 database](https://webstore.iec.ch/en/publication/2723) is the reference for the symbol review under Beads epic `TIARA-thzb`. The review is in progress. Inclusion in this collection does not imply conformance.
 
+### CERN protection diodes and oscillator options
+
+**Review existing wiring before replacing a symbol.** The updated drawings keep the original wire endpoints. Several functions at those positions were wrong. Recheck the board against the package drawing before routing.
+
+| Device | What to check |
+| --- | --- |
+| [DRTR5V0U2SR](https://www.diodes.com/datasheet/download/DRTR5V0U2SR.pdf) and [DRTR5V0U4SL](https://www.diodes.com/datasheet/download/DRTR5V0U4SL.pdf) | The two-channel array uses ground on 1 and VCC on 4. The four-channel part used a copy of that circuit. Its protected lines are 1, 2, 4 and 5, ground is 3 and 6 stays open. Remove any old connection from 4 to VCC. |
+| [CDSOT23-T03LC](https://www.bourns.com/docs/product-datasheets/cdsot23-t03lc_t36lc.pdf) and [ESD122](https://www.ti.com/lit/ds/symlink/esd122.pdf#page=3) | CDSOT23 has a common anode on 3. ESD122 uses ground on 1 and two separate protected lines. Confirm the DFN orientation before assigning the two channels. |
+| [LC03-3.3B](https://www.littelfuse.com/assetdocs/littelfuse-tvs-diode-array-lc03-3-3-datasheet?assetguid=D83420F8-A78B-4E54-BDF9-C8F98DE21314) and [IDL08G65C5](https://www.infineon.com/assets/row/public/documents/24/49/infineon-idl08g65c5-ds-en.pdf#page=2) | The surge protector joins 1 and 8, 4 and 5, and the four middle contacts 2, 3, 6 and 7. ThinPAK pads 1 and 2 stay open, 3 and 4 share the anode and 5 is the cathode. |
+| [HSMP-3866](https://www.rxelectronics.si/datasheet/54/HSMP-3866-TR2G.pdf) | RF ports are 1 and 3. Pin 2 biases the series pair. Pins 4 and 5 bias the shunts. Check any nets originally labelled GND or VBUS. |
+| [FP-1310-5I](https://www.vniva.com/pdf-c8/FP-1310-5I-50SMF-FCAPC.pdf#page=6) | The laser cathode goes to 2, the monitor anode to 3, and the two share 4. Keep ground on 1. The CERN case lands on 5 remain separate pending verification. |
+| [VS-40HF100](https://www.vishay.com/docs/93513/vs-40hfrseries.pdf) and [VS-70HFR](https://www.vishay.com/docs/93521/vs-70hfrseries.pdf) | Pad 1 is the stud, cathode on the first part and anode on the second. The circle represents a flying lead without a second PCB pad. Model it separately if the netlist needs both ends. |
+
+The oscillators offer Standard and IEC 60617 views. In both, the [SiT3372](https://www.sitime.com/datasheet/SiT3372#page=15) E package joins its center pad to ground. The [SiT9365](https://www.sitime.com/api/gated/SiT9365-datasheet.pdf#page=14) E package has an electrically isolated thermal pad. Both B packages omit it. The [Si511](https://www.skyworksinc.com/en/products/-/media/SkyWorks/SL/documents/public/data-sheets/si510-11.pdf#page=14) and [Si545](https://www.skyworksinc.com/-/media/SkyWorks/SL/documents/public/data-sheets/si545-datasheet.pdf#page=2) order codes in this snapshot select active-high enable on pin 1. Check the third option letter when choosing another part.
+
+For [Si570](https://www.skyworksinc.com/-/media/SkyWorks/SL/documents/public/data-sheets/Si570-71.pdf#page=29) order code `570CAC000121DG`, select `Oscillator SILICON-LAB_Si570-CMOS`. Pin 5 must stay open. The existing differential symbol drives both 4 and 5. The CMOS variant is an additional TIARA entry outside the original review count. Database users must update the matching catalogue row separately.
+
+The unverified optical case and substrate connections, Municom polarity, MEMS actuator return, LP1A4 mounting unit, crossed FCI lens and flat packages, and three-pad TO-220-HFLIP variants remain under review. The bridge footprint FAIRCHILD_GBU_H places its separate MECH1 mounting hole outside the four electrical terminals.
+
 ### CERN navigation switches, optical devices and clock controls
 
 **Check existing boards before replacing these symbols.** The library keeps the previous wire endpoints. Corrected pin names and device functions can expose wires that were connected to the wrong land. Compare the resulting netlist with the actual board.

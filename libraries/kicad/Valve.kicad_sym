@@ -5,7 +5,7 @@
 	(symbol "6AK8"
 		(extends "EABC80")
 		(property "Reference" "U"
-			(at 5.08 6.35 0)
+			(at 7.62 6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -84,7 +84,7 @@
 	(symbol "9AK8"
 		(extends "EABC80")
 		(property "Reference" "U"
-			(at 5.08 6.35 0)
+			(at 7.62 6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -757,6 +757,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "EABC80"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0)
 		)
@@ -766,7 +767,7 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at 5.08 6.35 0)
+			(at 7.62 6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -850,7 +851,16 @@
 				)
 			)
 		)
-		(symbol "EABC80_0_1"
+		(property "TIARA_SharedPads" "7"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(symbol "EABC80_0_0"
 			(polyline
 				(pts
 					(xy -5.08 2.54) (xy -5.08 -2.54) (xy -5.08 -2.54)
@@ -900,7 +910,7 @@
 				)
 			)
 		)
-		(symbol "EABC80_1_0"
+		(symbol "EABC80_1_1"
 			(polyline
 				(pts
 					(xy -2.54 -5.08) (xy -2.54 -7.62)
@@ -925,8 +935,6 @@
 					(type none)
 				)
 			)
-		)
-		(symbol "EABC80_1_1"
 			(polyline
 				(pts
 					(xy -2.54 5.08) (xy 2.54 5.08) (xy 2.54 5.08) (xy 2.54 5.08)
@@ -951,7 +959,7 @@
 					(type none)
 				)
 			)
-			(pin output line
+			(pin passive line
 				(at 0 10.16 270)
 				(length 2.54)
 				(name "A2"
@@ -969,10 +977,96 @@
 					)
 				)
 			)
-			(pin input line
+			(pin passive line
 				(at -2.54 -10.16 90)
 				(length 2.54)
-				(name "K"
+				(name "K2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "EABC80_1_2"
+			(polyline
+				(pts
+					(xy 0.0000 7.6200) (xy 0.0000 4.0000)
+				)
+				(stroke
+					(width 0.19)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.5400 4.0000) (xy 2.5400 4.0000)
+				)
+				(stroke
+					(width 0.35)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -2.54 -4.9)
+				(mid 0 -3.25)
+				(end 2.54 -4.9)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.5400 -4.9000) (xy -2.5400 -7.6200)
+				)
+				(stroke
+					(width 0.19)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 10.16 270)
+				(length 2.54)
+				(name "A2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -2.54 -10.16 90)
+				(length 2.54)
+				(name "K2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -1061,10 +1155,10 @@
 					(type none)
 				)
 			)
-			(pin input line
+			(pin passive line
 				(at -2.54 10.16 270)
 				(length 3.81)
-				(name "A1"
+				(name "A3"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -1079,10 +1173,10 @@
 					)
 				)
 			)
-			(pin output line
+			(pin passive line
 				(at 2.54 10.16 270)
 				(length 3.81)
-				(name "A3"
+				(name "A1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -1097,7 +1191,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin passive line
 				(at -2.54 -10.16 90)
 				(length 3.81)
 				(name "K"
@@ -1116,7 +1210,135 @@
 				)
 			)
 		)
-		(symbol "EABC80_3_0"
+		(symbol "EABC80_2_2"
+			(arc
+				(start -2.54 -4.3)
+				(mid 0 -2.65)
+				(end 2.54 -4.3)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.5400 -4.3000) (xy -2.5400 -6.3500)
+				)
+				(stroke
+					(width 0.19)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.5400 6.3500) (xy -2.5400 2.5400)
+				)
+				(stroke
+					(width 0.19)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.5400 6.3500) (xy 2.5400 2.5400)
+				)
+				(stroke
+					(width 0.19)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -3.9500 2.5400) (xy -1.1300 2.5400)
+				)
+				(stroke
+					(width 0.35)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.1300 2.5400) (xy 3.9500 2.5400)
+				)
+				(stroke
+					(width 0.35)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at -2.54 10.16 270)
+				(length 3.81)
+				(name "A3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 10.16 270)
+				(length 3.81)
+				(name "A1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -2.54 -10.16 90)
+				(length 3.81)
+				(name "K"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "EABC80_3_1"
 			(polyline
 				(pts
 					(xy -5.08 2.54) (xy -5.08 0)
@@ -1165,8 +1387,6 @@
 					(type none)
 				)
 			)
-		)
-		(symbol "EABC80_3_1"
 			(polyline
 				(pts
 					(xy -2.54 5.08) (xy 2.54 5.08) (xy 2.54 5.08)
@@ -1227,7 +1447,7 @@
 					(type none)
 				)
 			)
-			(pin input line
+			(pin passive line
 				(at -2.54 -10.16 90)
 				(length 2.54)
 				(name "K"
@@ -1266,7 +1486,159 @@
 			(pin output line
 				(at 0 10.16 270)
 				(length 2.54)
-				(name "A2"
+				(name "AT"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "EABC80_3_2"
+			(polyline
+				(pts
+					(xy 0.0000 7.6200) (xy 0.0000 4.0000)
+				)
+				(stroke
+					(width 0.19)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.5400 4.0000) (xy 2.5400 4.0000)
+				)
+				(stroke
+					(width 0.35)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.0800 0.0000) (xy -1.7500 0.0000)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.9500 0.0000) (xy -0.0500 0.0000)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.7500 0.0000) (xy 1.3500 0.0000)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.0800 0.0000) (xy 2.6000 0.0000)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -2.54 -4.9)
+				(mid 0 -3.25)
+				(end 2.54 -4.9)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.5400 -4.9000) (xy -2.5400 -7.6200)
+				)
+				(stroke
+					(width 0.19)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at -2.54 -10.16 90)
+				(length 2.54)
+				(name "K"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 0 0)
+				(length 2.54)
+				(name "G"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 0 10.16 270)
+				(length 2.54)
+				(name "AT"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -1295,7 +1667,7 @@
 					(type none)
 				)
 			)
-			(pin input line
+			(pin power_in line
 				(at -2.54 -8.89 90)
 				(length 2.54)
 				(name "F1"
@@ -1313,7 +1685,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin power_in line
 				(at 2.54 -8.89 90)
 				(length 2.54)
 				(name "F2"
@@ -1332,7 +1704,80 @@
 				)
 			)
 		)
-		(embedded_fonts no)
+		(symbol "EABC80_4_2"
+			(arc
+				(start -2.54 -4.5)
+				(mid 0 -2.7)
+				(end 2.54 -4.5)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.5400 -6.3500) (xy -2.5400 -4.5000)
+				)
+				(stroke
+					(width 0.19)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.5400 -6.3500) (xy 2.5400 -4.5000)
+				)
+				(stroke
+					(width 0.19)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin power_in line
+				(at -2.54 -8.89 90)
+				(length 2.54)
+				(name "F1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 2.54 -8.89 90)
+				(length 2.54)
+				(name "F2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
 	)
 	(symbol "EC92"
 		(pin_names
@@ -2816,6 +3261,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "ECH81"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0)
 		)
@@ -2868,7 +3314,7 @@
 				)
 			)
 		)
-		(property "Description" "triode heptode"
+		(property "Description" "Triode-heptode, cathode 3 common to both sections, grid 5 and shield, grids 2 and 4 on pin 1"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2911,7 +3357,16 @@
 				)
 			)
 		)
-		(symbol "ECH81_0_1"
+		(property "TIARA_SharedPads" "3"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(symbol "ECH81_0_0"
 			(polyline
 				(pts
 					(xy -5.08 6.35) (xy -5.08 -5.08) (xy -5.08 -5.08)
@@ -2961,7 +3416,7 @@
 				)
 			)
 		)
-		(symbol "ECH81_1_0"
+		(symbol "ECH81_1_1"
 			(polyline
 				(pts
 					(xy -2.54 -6.35) (xy -2.54 -8.89)
@@ -2974,8 +3429,6 @@
 					(type none)
 				)
 			)
-		)
-		(symbol "ECH81_1_1"
 			(polyline
 				(pts
 					(xy -5.08 0) (xy -3.175 0)
@@ -3060,7 +3513,7 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at -2.54 -12.7 90)
 				(length 3.81)
 				(name "K"
@@ -3115,7 +3568,159 @@
 				)
 			)
 		)
-		(symbol "ECH81_2_0"
+		(symbol "ECH81_1_2"
+			(polyline
+				(pts
+					(xy 0.0000 11.4300) (xy 0.0000 5.0800)
+				)
+				(stroke
+					(width 0.19)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.5400 5.0800) (xy 2.5400 5.0800)
+				)
+				(stroke
+					(width 0.35)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.0800 0.0000) (xy -1.7500 0.0000)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.9500 0.0000) (xy -0.0500 0.0000)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.7500 0.0000) (xy 1.3500 0.0000)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.0800 0.0000) (xy 2.6000 0.0000)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -2.54 -6.35)
+				(mid 0 -4.7)
+				(end 2.54 -6.35)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.5400 -6.3500) (xy -2.5400 -8.8900)
+				)
+				(stroke
+					(width 0.19)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at -2.54 -12.7 90)
+				(length 3.81)
+				(name "K"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 0 13.97 270)
+				(length 2.54)
+				(name "A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 0 0)
+				(length 2.54)
+				(name "G"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "ECH81_2_1"
 			(polyline
 				(pts
 					(xy -5.08 1.27) (xy -3.175 1.27)
@@ -3142,7 +3747,7 @@
 			)
 			(polyline
 				(pts
-					(xy -2.54 -7.62) (xy -2.54 -10.16)
+					(xy -2.54 -7.62) (xy -2.54 -8.89)
 				)
 				(stroke
 					(width 0)
@@ -3176,8 +3781,6 @@
 					(type none)
 				)
 			)
-		)
-		(symbol "ECH81_2_1"
 			(polyline
 				(pts
 					(xy -4.572 6.35) (xy -4.572 -5.588)
@@ -3598,17 +4201,17 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at -2.54 -11.43 90)
 				(length 2.54)
-				(name "K_G5"
+				(name "K"
 					(effects
 						(font
 							(size 1.27 1.27)
 						)
 					)
 				)
-				(number ""
+				(number "3"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -3619,10 +4222,414 @@
 			(pin input line
 				(at 7.62 3.81 180)
 				(length 2.54)
-				(name "G2_G4"
+				(name "G2,4"
+					(effects
+						(font
+							(size 1.016 1.016)
+						)
+					)
+				)
+				(number "1"
 					(effects
 						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 -3.81 0)
+				(length 2.54)
+				(name "G1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 0 13.97 270)
+				(length 2.54)
+				(name "A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 1.27 0)
+				(length 2.54)
+				(name "G3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "ECH81_2_2"
+			(polyline
+				(pts
+					(xy 0.0000 11.4300) (xy 0.0000 8.8900)
+				)
+				(stroke
+					(width 0.19)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.5400 8.8900) (xy 2.5400 8.8900)
+				)
+				(stroke
+					(width 0.35)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -2.54 -7.62)
+				(mid 0 -5.97)
+				(end 2.54 -7.62)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.5400 -7.6200) (xy -2.5400 -8.8900)
+				)
+				(stroke
+					(width 0.19)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.0800 -3.8100) (xy -1.7500 -3.8100)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.9500 -3.8100) (xy -0.0500 -3.8100)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.7500 -3.8100) (xy 1.3500 -3.8100)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.0800 -3.8100) (xy 2.6000 -3.8100)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.0800 1.2700) (xy -1.7500 1.2700)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.9500 1.2700) (xy -0.0500 1.2700)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.7500 1.2700) (xy 1.3500 1.2700)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.0800 1.2700) (xy 2.6000 1.2700)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.6000 -1.2700) (xy -1.7500 -1.2700)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.9500 -1.2700) (xy -0.0500 -1.2700)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.7500 -1.2700) (xy 1.3500 -1.2700)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.0800 -1.2700) (xy 3.6500 -1.2700)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.6000 3.8100) (xy -1.7500 3.8100)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.9500 3.8100) (xy -0.0500 3.8100)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.7500 3.8100) (xy 1.3500 3.8100)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.0800 3.8100) (xy 3.6500 3.8100)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.6500 -1.2700) (xy 3.6500 3.8100) (xy 5.0800 3.8100)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -3.7900 6.3500) (xy -1.7500 6.3500)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.9500 6.3500) (xy -0.0500 6.3500)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.7500 6.3500) (xy 1.3500 6.3500)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.0800 6.3500) (xy 2.6000 6.3500)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -3.7900 6.3500) (xy -3.7900 -6.3500) (xy -2.5400 -7.6200)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at -2.54 -11.43 90)
+				(length 2.54)
+				(name "K"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 7.62 3.81 180)
+				(length 2.54)
+				(name "G2,4"
+					(effects
+						(font
+							(size 1.016 1.016)
 						)
 					)
 				)
@@ -3739,7 +4746,80 @@
 				)
 			)
 		)
-		(embedded_fonts no)
+		(symbol "ECH81_3_2"
+			(arc
+				(start -2.54 -4.5)
+				(mid 0 -2.7)
+				(end 2.54 -4.5)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.5400 -6.3500) (xy -2.5400 -4.5000)
+				)
+				(stroke
+					(width 0.19)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.5400 -6.3500) (xy 2.5400 -4.5000)
+				)
+				(stroke
+					(width 0.19)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin power_in line
+				(at -2.54 -13.97 90)
+				(length 7.62)
+				(name "F1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 2.54 -13.97 90)
+				(length 7.62)
+				(name "F2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
 	)
 	(symbol "ECL82"
 		(pin_names
@@ -7927,6 +9007,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "EM84"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0)
 		)
@@ -7936,7 +9017,7 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at 3.81 7.62 0)
+			(at 6.35 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -8020,7 +9101,16 @@
 				)
 			)
 		)
-		(symbol "EM84_0_1"
+		(property "TIARA_SharedPads" "3"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(symbol "EM84_0_0"
 			(polyline
 				(pts
 					(xy -5.08 2.54) (xy -5.08 -2.54) (xy -5.08 -2.54)
@@ -8070,10 +9160,10 @@
 				)
 			)
 		)
-		(symbol "EM84_1_0"
+		(symbol "EM84_1_1"
 			(polyline
 				(pts
-					(xy -2.54 -5.08) (xy -2.54 -7.62)
+					(xy -2.54 -5.08) (xy -2.54 -6.35)
 				)
 				(stroke
 					(width 0)
@@ -8083,8 +9173,6 @@
 					(type none)
 				)
 			)
-		)
-		(symbol "EM84_1_1"
 			(polyline
 				(pts
 					(xy -4.572 -1.27) (xy -4.572 -2.794)
@@ -8111,7 +9199,7 @@
 			)
 			(polyline
 				(pts
-					(xy -3.302 -1.27) (xy -4.572 -1.27)
+					(xy -3.175 -1.27) (xy -4.572 -1.27)
 				)
 				(stroke
 					(width 0)
@@ -8265,7 +9353,7 @@
 			)
 			(polyline
 				(pts
-					(xy 4.064 2.032) (xy 4.064 1.27)
+					(xy 4.064 2.032) (xy 4.064 2.54)
 				)
 				(stroke
 					(width 0)
@@ -8277,7 +9365,7 @@
 			)
 			(polyline
 				(pts
-					(xy 4.064 1.27) (xy 5.08 1.27)
+					(xy 4.064 2.54) (xy 5.08 2.54)
 				)
 				(stroke
 					(width 0)
@@ -8287,7 +9375,7 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at -2.54 -8.89 90)
 				(length 2.54)
 				(name "K"
@@ -8297,7 +9385,7 @@
 						)
 					)
 				)
-				(number "2"
+				(number "3"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -8305,7 +9393,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin passive line
 				(at 0 11.43 270)
 				(length 3.81)
 				(name "L"
@@ -8326,7 +9414,7 @@
 			(pin input line
 				(at 7.62 2.54 180)
 				(length 2.54)
-				(name "ST"
+				(name "D"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -8341,11 +9429,299 @@
 					)
 				)
 			)
+			(pin no_connect line
+				(at -1.27 0 180)
+				(length 0)
+				(hide yes)
+				(name "IC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 1.27 0 180)
+				(length 0)
+				(hide yes)
+				(name "IC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
 		)
-		(symbol "EM84_2_0"
+		(symbol "EM84_1_2"
 			(polyline
 				(pts
-					(xy -2.54 -5.08) (xy -2.54 -7.62)
+					(xy 0.0000 7.6200) (xy 0.0000 5.0800)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.5400 4.1500) (xy 2.5400 6.0100)
+				)
+				(stroke
+					(width 0.3)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.5400 3.5500) (xy -2.5400 4.7500)
+				)
+				(stroke
+					(width 0.19)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.5400 5.4100) (xy 2.5400 6.6100)
+				)
+				(stroke
+					(width 0.19)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.2700 1.3500) (xy 1.2700 3.7300)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.2700 2.5400) (xy 5.0800 2.5400)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.6000 -0.4500) (xy -1.7500 -0.4500)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.9500 -0.4500) (xy -0.0500 -0.4500)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.7500 -0.4500) (xy 1.3500 -0.4500)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.0800 -0.4500) (xy 2.6000 -0.4500)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.6000 -0.4500) (xy 3.8100 -0.4500) (xy 3.8100 -3.8100) (xy 2.5400 -5.0800)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -2.54 -5.08)
+				(mid 0 -3.43)
+				(end 2.54 -5.08)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.5400 -5.0800) (xy -2.5400 -6.3500)
+				)
+				(stroke
+					(width 0.19)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at -2.54 -8.89 90)
+				(length 2.54)
+				(name "K"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 11.43 270)
+				(length 3.81)
+				(name "L"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 7.62 2.54 180)
+				(length 2.54)
+				(name "D"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -1.27 0 180)
+				(length 0)
+				(hide yes)
+				(name "IC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 1.27 0 180)
+				(length 0)
+				(hide yes)
+				(name "IC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "EM84_2_1"
+			(polyline
+				(pts
+					(xy -2.54 -5.08) (xy -2.54 -6.35)
 				)
 				(stroke
 					(width 0)
@@ -8379,8 +9755,6 @@
 					(type none)
 				)
 			)
-		)
-		(symbol "EM84_2_1"
 			(polyline
 				(pts
 					(xy -5.08 0) (xy -3.175 0)
@@ -8441,29 +9815,169 @@
 					(type none)
 				)
 			)
-			(polyline
-				(pts
-					(xy 1.778 5.08) (xy 1.778 5.08)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(pin power_in line
+			(pin passive line
 				(at -2.54 -10.16 90)
 				(length 3.81)
-				(name "F1"
+				(name "K"
 					(effects
 						(font
 							(size 1.27 1.27)
 						)
 					)
 				)
-				(number ""
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 0 0)
+				(length 2.54)
+				(name "G"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 0 10.16 270)
+				(length 2.54)
+				(name "A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "EM84_2_2"
+			(polyline
+				(pts
+					(xy 0.0000 7.6200) (xy 0.0000 4.0000)
+				)
+				(stroke
+					(width 0.19)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.5400 4.0000) (xy 2.5400 4.0000)
+				)
+				(stroke
+					(width 0.35)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.0800 0.0000) (xy -1.7500 0.0000)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.9500 0.0000) (xy -0.0500 0.0000)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.7500 0.0000) (xy 1.3500 0.0000)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.0800 0.0000) (xy 2.6000 0.0000)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -2.54 -4.9)
+				(mid 0 -3.25)
+				(end 2.54 -4.9)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.5400 -4.9000) (xy -2.5400 -6.3500)
+				)
+				(stroke
+					(width 0.19)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at -2.54 -10.16 90)
+				(length 3.81)
+				(name "K"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -8582,7 +10096,80 @@
 				)
 			)
 		)
-		(embedded_fonts no)
+		(symbol "EM84_3_2"
+			(arc
+				(start -2.54 -4.5)
+				(mid 0 -2.7)
+				(end 2.54 -4.5)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.5400 -6.3500) (xy -2.5400 -4.5000)
+				)
+				(stroke
+					(width 0.19)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.5400 -6.3500) (xy 2.5400 -4.5000)
+				)
+				(stroke
+					(width 0.19)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin power_in line
+				(at -2.54 -10.16 90)
+				(length 3.81)
+				(name "F1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 2.54 -10.16 90)
+				(length 3.81)
+				(name "F2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
 	)
 	(symbol "JAN6418"
 		(extends "CK6418")
@@ -8745,7 +10332,7 @@
 	(symbol "PABC80"
 		(extends "EABC80")
 		(property "Reference" "U"
-			(at 5.08 6.35 0)
+			(at 7.62 6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -9033,7 +10620,7 @@
 	(symbol "UABC80"
 		(extends "EABC80")
 		(property "Reference" "U"
-			(at 5.08 6.35 0)
+			(at 7.62 6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects

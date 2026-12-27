@@ -6,6 +6,69 @@ use tiara_format_ports::Import;
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 
+#[test]
+fn csd_import_select_export_reopen_and_reject_stale_files() -> TestResult {
+    use tiara_formats::csd::{Data, Sweep, Trace, Unit, decode, encode};
+    let data = Data {
+        title: "Supply".into(),
+        sweep: Sweep::Time,
+        x: vec![0., 0.125, 0.25],
+        traces: vec![
+            Trace {
+                name: "V(out)".into(),
+                unit: Unit::Volt,
+                values: vec![0., 2.5, 5.],
+            },
+            Trace {
+                name: "I(V1)".into(),
+                unit: Unit::Ampere,
+                values: vec![0., -0.0025, -0.005],
+            },
+        ],
+    };
+    let directory = tempfile::tempdir()?;
+    let source = directory.path().join("source.CSD");
+    let target = directory.path().join("branch.csd");
+    fs::write(&source, encode(&data)?)?;
+    let mut workspace = Workspace::default();
+    let editor = workspace.active_mut();
+    let (owner, pages) = editor.prepare_result_archive().read(source.clone())?;
+    let status = editor.finish_result_archive(&owner, pages)?;
+    let run = status.result.ok_or("Missing imported result")?;
+    let export = Export {
+        id: run.id,
+        name: status.pages.last().ok_or("Missing page")?.name.clone(),
+        sample_revision: run.sample_revision,
+        plot: 0,
+        target: Target::Diagram,
+    };
+    let capture = editor.capture_csd(&export.id)?;
+    let bytes = crate::editor::export_csd(&capture, &export.name, 0, &[1])?;
+    assert!(
+        super::save_csd(
+            &export,
+            &mut workspace,
+            source.with_extension("tsc"),
+            bytes.clone()
+        )
+        .is_err()
+    );
+    super::save_csd(&export, &mut workspace, target.clone(), bytes.clone())?;
+    let reopened = decode(&fs::read(&target)?)?;
+    assert_eq!(reopened.x, data.x);
+    assert_eq!(reopened.traces, &data.traces[1..]);
+    workspace
+        .active_mut()
+        .change_result_page(ResultPageAction::Rename {
+            name: "Changed".into(),
+        })?;
+    fs::write(&target, "keep")?;
+    assert!(super::save_csd(&export, &mut workspace, target.clone(), bytes).is_err());
+    assert_eq!(fs::read(target)?, b"keep");
+    assert_eq!(fs::read(source)?, encode(&data)?);
+    Ok(())
+}
+
 fn page(target: Target) -> Result<(Workspace, Export), String> {
     let mut workspace = Workspace::default();
     workspace.new_document(true);

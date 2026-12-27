@@ -81,7 +81,15 @@ export interface AnalysisSettings
 export type AnalysisRequest = { type: "frequency"; settings: import("./ac-nodal-analysis/FrequencyDialog").FrequencySettings } | { type: "operatingPoint" | "repeat" | "acPhasor" } | { type: "dcTransfer"; settings: DcTransferSettings } | { type: "transient"; settings: TransientSettings } | { type: "acTransfer"; settings: AcTransferSettings } | { type: "acNodal"; frequency: string } | { type: "acTimeFunction"; cycles: number } | { type: "temperature"; settings: TemperatureSettings } | { type: "steadyState"; settings: import("./steady-state-analysis/types").SteadyStateDraft };
 export type ResultCell = number | "+∞" | "−∞" | "Undefined";
 type ResultRow = number[] | [number, ...ResultCell[]];
-export interface AnalysisRun { id?: string; curveGroups?: number[][]; outputGroups?: number[][]; sampleRevision?: string; curveWidth?: number; title: string; engine: string; summary: string; table: { columns: string[]; rows: ResultRow[] }; plots?: AnalysisPlot[]; phasorDiagram?: PhasorDiagram; fourierSeries?: { xLabel: string }; noiseAnalysis?: { diagram: NoiseDiagram }; archive?: { plots: AnalysisPlot[]; figureRevision?: number }; domain?: "point" | "sweep" | "time" | "frequency" | "archive"; speakerAudio?: { sampleRate: number; curves: { column: number; channel: SpeakerChannel }[] } }
+export interface CurveDefinition { name: string; expression: string; xExpression?: string }
+export interface PostProcessor
+{
+  definitions: CurveDefinition[];
+  sourceColumns: number;
+  errors: string[];
+  trajectory?: boolean;
+}
+export interface AnalysisRun { id?: string; postProcessor?: PostProcessor; curveGroups?: number[][]; outputGroups?: number[][]; sampleRevision?: string; curveWidth?: number; title: string; engine: string; summary: string; table: { columns: string[]; rows: ResultRow[] }; plots?: AnalysisPlot[]; phasorDiagram?: PhasorDiagram; fourierSeries?: { xLabel: string }; noiseAnalysis?: { diagram: NoiseDiagram }; archive?: { plots: AnalysisPlot[]; figureRevision?: number }; domain?: "point" | "sweep" | "time" | "frequency" | "archive"; speakerAudio?: { sampleRate: number; curves: { column: number; channel: SpeakerChannel }[] } }
 export interface ResultPageInfo { id: string; name: string; title: string; summary: string }
 export type ResultPageAction = { type: "activate" | "delete"; id: string } | { type: "rename"; name: string } | { type: "clear" };
 type NativeSetupStatus<T> = { type: "ready"; settings: T } | { type: "unavailable"; message: string };

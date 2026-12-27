@@ -254,6 +254,19 @@ fn output_unit(output: &str) -> &'static str {
     }
 }
 
+fn series_unit(format: CoefficientFormat, column: usize, output: &str) -> &'static str {
+    if column == 1
+        && !matches!(
+            format,
+            CoefficientFormat::SineCosine | CoefficientFormat::EffectiveComponents
+        )
+    {
+        "Phase [deg]"
+    } else {
+        output_unit(output)
+    }
+}
+
 const fn columns(format: CoefficientFormat) -> [&'static str; 2] {
     match format {
         CoefficientFormat::CosinePhase => ["Amplitude (D)", "Phase [deg]"],
@@ -507,11 +520,7 @@ impl Editor {
             .map(|bin| polar_sample(f64::from(bin.order), bin.real, bin.imaginary))
             .collect();
         let headings = columns(settings.format);
-        let unit = output_unit(&settings.output);
-        let component_pair = matches!(
-            settings.format,
-            CoefficientFormat::SineCosine | CoefficientFormat::EffectiveComponents
-        );
+
         let plots = series
             .views()
             .into_iter()
@@ -520,12 +529,7 @@ impl Editor {
                 Ok(Plot {
                     title: headings[column],
                     x_label: "Harmonic number".into(),
-                    y_label: if column == 1 && !component_pair {
-                        "Phase [deg]"
-                    } else {
-                        unit
-                    }
-                    .into(),
+                    y_label: series_unit(settings.format, column, &settings.output).into(),
                     logarithmic: false,
                     logarithmic_y: false,
                     curves: vec![Curve {
@@ -538,6 +542,7 @@ impl Editor {
         let result = AnalysisRun {
             curve_groups: Vec::new(),
             output_groups: Vec::new(),
+            processing: crate::editor::post_processor::Page::default(),
             sample_revision: None,
             speaker_audio: None,
             archive: None,

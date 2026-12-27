@@ -35,6 +35,8 @@ pub(crate) mod digital_create;
 #[path = "schematic_file_draft_export.rs"]
 mod draft_export;
 pub use draft_export::export_circuit;
+#[path = "schematic_file_curves.rs"]
+mod curves;
 #[path = "schematic_file_header.rs"]
 mod header;
 #[path = "schematic_file_impedance.rs"]
@@ -672,6 +674,7 @@ fn decode_records_at_depth(
     sheet.mark_saved();
     let mut document = sheet.document().clone();
     document.opaque_native_text_records = opaque_text_records;
+    document.saved_curves = curves::read(records);
     if let Some(rows) = header::parameter_rows(records) {
         document.load_global_parameter_rows(rows);
     }
@@ -1214,6 +1217,7 @@ fn map_with_ids(document: &Document) -> Result<(NativeContainer, Vec<u32>), Erro
     if document.native_source().is_some() {
         header::update(&mut container.records, &document.global_parameters().rows)?;
     }
+    curves::update(&mut container.records, &document.saved_curves)?;
     let mut new_records = Vec::new();
     let (mut encoded, original_ids, end_record, mut encoded_ids) =
         encode_original_records(&container.records, document, &mut new_records)?;

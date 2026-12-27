@@ -59,6 +59,7 @@ impl Editor {
             curve_groups: Vec::new(),
             output_groups: Vec::new(),
             sample_revision: None,
+            processing: crate::editor::post_processor::Page::default(),
             speaker_audio: None,
             archive: None,
             fourier_series: None,

@@ -122,6 +122,11 @@ pub struct AnalysisRun {
     pub(super) output_groups: Vec<Vec<usize>>,
     #[serde(rename = "sampleRevision", skip_serializing_if = "Option::is_none")]
     pub sample_revision: Option<String>,
+    #[serde(
+        rename = "postProcessor",
+        skip_serializing_if = "super::post_processor::Page::absent"
+    )]
+    pub(super) processing: super::post_processor::Page,
     #[serde(rename = "curveWidth")]
     pub curve_width: u8,
     pub title: String,
@@ -958,13 +963,8 @@ impl Editor {
         prepared: &PreparedAnalysis,
         result: AnalysisRun,
     ) -> Result<AnalysisRun, String> {
-        if !prepared.source_is_current(self) {
-            return Err("The circuit changed during analysis. Run the analysis again.".into());
-        }
-        self.result_pages.publish(result.clone())?;
-        self.accept_analysis_setup(prepared);
-        self.set_nodal_probe(prepared, &result.id);
-        Ok(result)
+        self.finish_analysis_pages(prepared, prepared.process_curves(result))?
+            .ok_or_else(|| "No result was produced.".into())
     }
 
     /// Publishes an entire analysis result set against its original source.
@@ -979,13 +979,19 @@ impl Editor {
         if !prepared.source_is_current(self) {
             return Err("The circuit changed during analysis. Run the analysis again.".into());
         }
-        let last = pages.last().cloned();
-        if let Some(result) = &last {
-            self.result_pages.publish_batch(pages)?;
-            self.accept_analysis_setup(prepared);
-            self.set_nodal_probe(prepared, &result.id);
+        let Some(last) = pages.last() else {
+            return Ok(None);
+        };
+        let id = last.id.clone();
+        let bind = !last.processing.absent();
+        self.result_pages.publish_batch(pages)?;
+        self.accept_analysis_setup(prepared);
+        if bind {
+            self.result_pages
+                .bind_formulas(&id, DocumentContext::capture(self));
         }
-        Ok(last)
+        self.set_nodal_probe(prepared, &id);
+        Ok(self.result_pages.current().cloned())
     }
 
     fn accept_analysis_setup(&mut self, prepared: &PreparedAnalysis) {
@@ -1157,7 +1163,18 @@ impl PreparedAnalysis {
         if let Plan::Noise(prepared, settings) = &self.plan {
             return super::noise_analysis::result_pages(prepared, settings);
         }
-        self.execute().map(|run| vec![run])
+        self.execute().map(|run| self.process_curves(run))
+    }
+
+    fn process_curves(&self, run: AnalysisRun) -> Vec<AnalysisRun> {
+        if matches!(self.plan, Plan::Transient { .. } | Plan::Dc(..))
+            && run.processing.absent()
+            && super::post_processor::eligible(&run)
+        {
+            let curves = self.source.document().saved_curves(run.domain);
+            return super::post_processor::replay(run, curves);
+        }
+        vec![run]
     }
 
     fn parameter_steps(
@@ -1251,6 +1268,7 @@ impl PreparedAnalysis {
             output_groups: self.output_groups(dc_width, table.columns.len() - 1),
             id: next_result_id(),
             sample_revision: None,
+            processing: crate::editor::post_processor::Page::default(),
             archive: None,
             fourier_series: None,
             noise: None,
@@ -1527,6 +1545,7 @@ impl PreparedAnalysis {
             output_groups: Vec::new(),
             id: next_result_id(),
             sample_revision: None,
+            processing: crate::editor::post_processor::Page::default(),
             curve_width: 0,
             title: self.title.into(),
             engine: "Built-in impedance solver",

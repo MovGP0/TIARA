@@ -2,11 +2,32 @@
 //!
 //! Calculations hold the original page snapshot until the last expression
 //! succeeds and the owner is rechecked.
-use super::{AnalysisRun, AnalysisStatus, Editor, analysis::next_result_id};
-use serde::{Deserialize, Serialize};
+use super::{AnalysisRun, analysis::next_result_id};
+#[cfg(any(feature = "desktop", test))]
+use super::{AnalysisStatus, Editor};
+#[cfg(any(feature = "desktop", test))]
+use serde::Deserialize;
+use serde::Serialize;
 use std::sync::Arc;
 use tiara_simulation::curve_formula::Definition;
 
+mod replay;
+#[cfg(any(feature = "desktop", test))]
+use replay::Batch;
+pub(super) use replay::{Page, replay};
+
+pub(super) fn eligible(source: &AnalysisRun) -> bool {
+    source.plots.is_none()
+        && source.archive.is_none()
+        && source.phasor_diagram.is_none()
+        && matches!(source.domain, "time" | "sweep")
+        && !matches!(
+            source.engine,
+            "Built-in logic solver" | "Common Simulation Data"
+        )
+}
+
+#[cfg(any(feature = "desktop", test))]
 #[derive(Clone, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Request {
@@ -17,8 +38,11 @@ pub struct Request {
     selected: Vec<usize>,
     definitions: Vec<Definition>,
     preview: bool,
+    edit: Option<String>,
+    remove: Option<String>,
 }
 
+#[cfg(any(feature = "desktop", test))]
 #[derive(Serialize)]
 #[serde(tag = "type", rename_all = "camelCase")]
 pub enum Response {
@@ -26,23 +50,26 @@ pub enum Response {
     Applied { status: Box<AnalysisStatus> },
 }
 
+#[cfg(any(feature = "desktop", test))]
 pub struct Captured {
     request: Request,
     source: Arc<AnalysisRun>,
 }
 
+#[cfg(any(feature = "desktop", test))]
 enum Change {
     Show,
     Preview(Vec<[f64; 2]>),
-    Append(Box<AnalysisRun>),
-    Trajectory(Box<AnalysisRun>),
+    Modify(Box<Batch>),
 }
 
+#[cfg(any(feature = "desktop", test))]
 pub struct Prepared {
     captured: Captured,
     change: Change,
 }
 
+#[cfg(any(feature = "desktop", test))]
 impl Request {
     fn source<'a>(&self, editor: &'a Editor) -> Result<&'a Arc<AnalysisRun>, String> {
         editor.validate_result_page(&self.id, &self.name, self.sample_revision.as_deref())?;
@@ -54,7 +81,18 @@ impl Request {
 
     pub(crate) fn capture(self, editor: &Editor) -> Result<Captured, String> {
         let source = self.source(editor)?.clone();
-        if self.definitions.is_empty() && self.selected.is_empty() {
+        if self.remove.is_some()
+            && (self.preview
+                || self.edit.is_some()
+                || !self.definitions.is_empty()
+                || !self.selected.is_empty())
+        {
+            return Err("Delete one saved function at a time.".into());
+        }
+        if self.edit.is_some() && self.definitions.len() != 1 {
+            return Err("Replace one saved function at a time.".into());
+        }
+        if self.remove.is_none() && self.definitions.is_empty() && self.selected.is_empty() {
             return Err("Select a curve or create a function.".into());
         }
         if self.preview && self.definitions.len() != 1 {
@@ -80,14 +118,22 @@ impl Request {
                 return Err("The selected input curve no longer exists.".into());
             }
         }
-        if !self.definitions.is_empty()
-            && (source.plots.is_some()
-                || source.archive.is_some()
-                || source.phasor_diagram.is_some()
-                || !matches!(source.domain, "time" | "sweep")
-                || source.engine == "Built-in logic solver")
-        {
-            return Err("Use a real transient or sweep table. Complex, digital and archived curves cannot be evaluated.".into());
+        if !self.definitions.is_empty() || self.remove.is_some() {
+            if source.engine == "Common Simulation Data" {
+                return Err("Post-processor functions need a circuit analysis. Imported samples are read-only.".into());
+            }
+            if !eligible(&source) {
+                return Err("Use a real transient or sweep table. Complex, digital and archived curves cannot be evaluated.".into());
+            }
+            source.processing.check(editor)?;
+            if self
+                .definitions
+                .iter()
+                .any(|definition| definition.x_expression.is_some())
+                && (self.definitions.len() != 1 || !self.selected.is_empty())
+            {
+                return Err("Create an XY plot separately from other curves.".into());
+            }
         }
         Ok(Captured {
             request: self,
@@ -96,6 +142,7 @@ impl Request {
     }
 }
 
+#[cfg(any(feature = "desktop", test))]
 impl Captured {
     pub(crate) fn calculate(self) -> Result<Prepared, String> {
         let change = self.evaluate()?;
@@ -107,62 +154,14 @@ impl Captured {
 
     fn evaluate(&self) -> Result<Change, String> {
         let request = &self.request;
-        if request.definitions.is_empty() {
+        if request.definitions.is_empty() && request.remove.is_none() {
             return Ok(Change::Show);
         }
-        let source = &self.source;
-        let table = &source.table;
-        let time = source.domain == "time";
-        if request.preview {
-            let points = request.definitions[0].evaluate(&table.columns, &table.rows, time)?;
-            return Ok(Change::Preview(points));
-        }
-        let mut next = Box::new(source.as_ref().clone());
-        for definition in &request.definitions {
-            let samples = definition.evaluate(&table.columns, &table.rows, time)?;
-            if let Some(x) = &definition.x_expression {
-                if request.definitions.len() != 1 || !request.selected.is_empty() {
-                    return Err("Create an XY plot separately from other curves.".into());
-                }
-                // Its independent variable has changed. Publish a new page
-                // instead of relabelling or resampling the captured time grid.
-                next.id = next_result_id();
-                next.title = format!("XY Plot - {}", definition.name);
-                next.summary = format!("{} samples from {}", samples.len(), request.name);
-                next.domain = "sweep";
-                next.sample_revision = None;
-                next.speaker_audio = None;
-                next.curve_groups.clear();
-                next.output_groups.clear();
-                next.nodal = super::analysis::NodalSamples::default();
-                next.table.columns = vec![x.clone(), definition.name.clone()];
-                next.table.rows = samples.into_iter().map(Vec::from).collect();
-                return Ok(Change::Trajectory(next));
-            }
-            if next
-                .table
-                .columns
-                .iter()
-                .any(|name| name.eq_ignore_ascii_case(&definition.name))
-            {
-                return Err("A curve with that name already exists.".into());
-            }
-            let index = next.table.columns.len() - 1;
-            next.table.columns.push(definition.name.clone());
-            for (row, [_, value]) in next.table.rows.iter_mut().zip(samples) {
-                row.push(value);
-            }
-            for groups in [&mut next.curve_groups, &mut next.output_groups] {
-                if !groups.is_empty() {
-                    groups.push(vec![index]);
-                }
-            }
-        }
-        next.sample_revision = Some(next_result_id());
-        Ok(Change::Append(next))
+        Batch::prepare(&self.source, request)
     }
 }
 
+#[cfg(any(feature = "desktop", test))]
 impl Prepared {
     pub(crate) fn apply(self, editor: &mut Editor) -> Result<Response, String> {
         let request = self.captured.request;
@@ -171,8 +170,7 @@ impl Prepared {
         }
         match self.change {
             Change::Preview(points) => return Ok(Response::Preview { points }),
-            Change::Trajectory(next) => editor.result_pages.publish(*next)?,
-            Change::Append(next) => editor.result_pages.replace(*next)?,
+            Change::Modify(batch) => batch.apply(editor, &self.captured.source, &request)?,
             Change::Show => {
                 if self.captured.source.archive.is_some() {
                     editor.stage_archive_curves(

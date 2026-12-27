@@ -17,7 +17,7 @@ pub(super) fn encode(document: &Document) -> Result<(Vec<u8>, Vec<u32>), Error> 
     Ok((bytes, ids))
 }
 
-pub(super) fn validate(document: &Document, reopened: &Document, ids: &[u32]) -> Result<(), Error> {
+fn validate_contents(document: &Document, reopened: &Document) -> Result<(), Error> {
     if reopened.parts().len() != document.parts().len()
         || reopened.wires().len() != document.wires().len()
         || reopened.notes().len() != document.notes().len()
@@ -25,9 +25,15 @@ pub(super) fn validate(document: &Document, reopened: &Document, ids: &[u32]) ->
         || reopened.pictures().len() != document.pictures().len()
         || reopened.global_parameters() != document.global_parameters()
         || reopened.native_analysis_records != document.native_analysis_records
+        || !super::curves::matches(&reopened.saved_curves, &document.saved_curves)
     {
         return Err(Error::NativeWriteUnsupported);
     }
+    Ok(())
+}
+
+pub(super) fn validate(document: &Document, reopened: &Document, ids: &[u32]) -> Result<(), Error> {
+    validate_contents(document, reopened)?;
     let parts: BTreeMap<_, _> = document
         .parts()
         .iter()

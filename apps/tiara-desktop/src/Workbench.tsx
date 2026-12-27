@@ -867,6 +867,11 @@ export function Workbench()
     setDialog(null);
     showAnalysisCurves(status);
   }
+  async function refreshProject()
+  {
+    const snapshot = await bridge.readSnapshot();
+    setDocument(current => current.documentId === snapshot.documentId ? snapshot : current);
+  }
   const [frequencySettings, setFrequencySettings] = useState<Record<string, FrequencySettings>>({});
   const frequencyKey = `${document.interactiveOwner}:${dialog}`;
   const [acSettings, setAcSettings] = useState(() => structuredClone(defaultAc));
@@ -1290,12 +1295,19 @@ export function Workbench()
           }
         }
       }
-      setAnalysis((status) => ({
-        ...status,
-        repeatSymbolic: undefined,
-        ...(result.phasorDiagram || request.type === "acTimeFunction" || request.type === "frequency" ? { repeatSeries: null, repeatSpectrum: false, repeatNoise: false } : {}),
-        canRepeat: true, result, pages: result.id ? [...(status.pages ?? (status.result?.id ? [{ id: status.result.id, name: status.result.title, title: status.result.title, summary: status.result.summary }] : [])), { id: result.id, name: result.title, title: result.title, summary: result.summary }] : status.pages,
-      }));
+      // Replaying project functions can create several XY pages along with
+      // the source result. Use their native IDs rather than assuming one tab.
+      const withTrajectories = result.postProcessor?.definitions.some(item => item.xExpression != null);
+      if (withTrajectories) { await refreshAnalysis(); }
+      else
+      {
+        setAnalysis((status) => ({
+          ...status,
+          repeatSymbolic: undefined,
+          ...(result.phasorDiagram || request.type === "acTimeFunction" || request.type === "frequency" ? { repeatSeries: null, repeatSpectrum: false, repeatNoise: false } : {}),
+          canRepeat: true, result, pages: result.id ? [...(status.pages ?? (status.result?.id ? [{ id: status.result.id, name: status.result.title, title: status.result.title, summary: status.result.summary }] : [])), { id: result.id, name: result.title, title: result.title, summary: result.summary }] : status.pages,
+        }));
+      }
       setOutput(runText(result));
       setOutputTab(result.phasorDiagram ? "Curves" : result.plots?.length === 0 ? "Table" : result.table.rows.length > 1 || result.plots ? "Curves" : "Output");
       setResults(true);
@@ -2817,7 +2829,7 @@ export function Workbench()
       onSaveFile={bridge.native ? bridge.saveEquationDocument : undefined}
       onReadResult={bridge.currentSymbolicExpression} onFocusSheet={() => schematic.current?.focus()}
       onClose={() => { setEquationVisible(false); schematic.current?.focus(); }} />
-    {resultsWindow && <ResultsWindow run={analysis.result} pages={resultPages} onResult={seriesDrawn} onPageAction={changeResultPage} session={analysis.result ? presentationSession(analysis.result) : emptySession.current} helpAvailable={analysis.helpAvailable} onHelp={bridge.openHelp} onClose={() => setResultsWindow(false)} />}
+    {resultsWindow && <ResultsWindow run={analysis.result} pages={resultPages} onResult={seriesDrawn} onProjectChange={refreshProject} onPageAction={changeResultPage} session={analysis.result ? presentationSession(analysis.result) : emptySession.current} helpAvailable={analysis.helpAvailable} onHelp={bridge.openHelp} onClose={() => setResultsWindow(false)} />}
     {aboutVisible && <AboutDialog onClose={() => setAboutVisible(false)} />}
     {materialsReport && <MaterialsDialog key={materialsReport.session} initial={materialsReport} onClose={() => { setMaterialsReport(null); schematic.current?.focus(); }} />}
     {finderInfo && <FindComponentDialog key={finderInfo.session} initial={finderInfo} onInsert={acceptFinder} onClose={() => { setFinderInfo(null); schematic.current?.focus(); }} />}

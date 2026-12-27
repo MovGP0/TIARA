@@ -100,8 +100,9 @@ mod tina_export;
 pub use materials::{MaterialsReport, PreparedMaterialsExport};
 mod optimization;
 mod output_path;
-#[cfg(any(feature = "desktop", test))]
 pub mod post_processor;
+#[cfg(feature = "desktop")]
+pub use result_archive::csd::export as export_csd;
 mod printing;
 mod spice_export;
 pub use spice_export::{PreparedSpiceExport, SpiceExportInfo, SpiceExportOptions};
@@ -1644,6 +1645,8 @@ mod generator_placement_tests;
 mod net_names_tests;
 #[cfg(test)]
 mod output_path_tests;
+#[cfg(test)]
+mod project_curves;
 #[cfg(test)]
 mod speaker_tests;
 #[cfg(test)]

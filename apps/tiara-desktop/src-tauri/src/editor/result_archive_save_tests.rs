@@ -233,6 +233,7 @@ fn publish_periodic_waveform(workspace: &mut Workspace) -> Result<(), String> {
         id: "series-source".into(),
         curve_groups: Vec::new(),
         output_groups: Vec::new(),
+        processing: crate::editor::post_processor::Page::default(),
         sample_revision: None,
         speaker_audio: None,
         fourier_series: None,

@@ -160,6 +160,7 @@ fn project(
         ),
         id: next_result_id(),
         sample_revision: None,
+        processing: crate::editor::post_processor::Page::default(),
         speaker_audio: None,
         curve_width: 0,
         title,

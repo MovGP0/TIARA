@@ -28,7 +28,7 @@ pub enum ResultPageAction {
     Clear,
 }
 
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 struct ResultPage {
     name: String,
     run: Arc<AnalysisRun>,
@@ -41,7 +41,7 @@ pub(super) struct ComputedArchiveFile {
     pub bytes: Vec<u8>,
 }
 
-#[derive(Debug, Default)]
+#[derive(Debug, Default, Clone)]
 pub(super) struct ResultPages {
     entries: Vec<ResultPage>,
     active: Option<usize>,
@@ -146,7 +146,14 @@ impl ResultPages {
         }
     }
 
-    fn change(&mut self, action: ResultPageAction) -> Result<(), String> {
+    /// Called only on a newly published source page, before sharing its snapshot.
+    pub(super) fn bind_formulas(&mut self, id: &str, context: super::context::DocumentContext) {
+        if let Some(page) = self.entries.iter_mut().find(|page| page.run.id == id) {
+            Arc::make_mut(&mut page.run).processing.bind(context);
+        }
+    }
+
+    pub(super) fn change(&mut self, action: ResultPageAction) -> Result<(), String> {
         match action {
             ResultPageAction::Activate { id } => {
                 let index = self.find(&id)?;

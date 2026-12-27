@@ -97,6 +97,7 @@ impl Frame {
             id: self.id.clone(),
             curve_groups: Vec::new(),
             output_groups: Vec::new(),
+            processing: crate::editor::post_processor::Page::default(),
             sample_revision: Some(analysis::next_result_id()),
             speaker_audio: None,
             curve_width: self.width,

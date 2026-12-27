@@ -1880,8 +1880,10 @@ async fn open_result_archive(
 ) -> Result<Option<crate::AnalysisStatus>, String> {
     let prepared = with_editor(&state, |editor| Ok(editor.prepare_result_archive()))?;
     let Some(file) = rfd::AsyncFileDialog::new()
-        .set_title("Open diagram archive")
+        .set_title("Open analysis results")
+        .add_filter("Analysis results", &["tdr", "csd"])
         .add_filter("TINA diagram archive", &["tdr"])
+        .add_filter("Common Simulation Data", &["csd"])
         .pick_file()
         .await
     else {
@@ -3378,6 +3380,7 @@ const COMMAND_HANDLER: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = tauri::gener
     analysis_result_wav,
     export_result_wav,
     result_export::export_result,
+    result_export::export_result_csd,
     process_result_curves,
     open_noise_analysis,
     accept_noise_analysis,

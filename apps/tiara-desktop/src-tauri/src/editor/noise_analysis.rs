@@ -125,6 +125,7 @@ pub(super) fn result_pages(
     Ok(views
         .into_iter()
         .map(|view| AnalysisRun {
+            processing: super::post_processor::Page::default(),
             id: next_result_id(),
             curve_groups: Vec::new(),
             output_groups: Vec::new(),

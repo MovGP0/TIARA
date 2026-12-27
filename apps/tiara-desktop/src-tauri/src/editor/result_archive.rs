@@ -21,6 +21,7 @@ use super::context::DocumentContext;
 use super::fourier::{series_points, series_title};
 use super::{AnalysisRun, AnalysisStatus, Editor};
 
+pub mod csd;
 mod figures;
 mod save;
 mod text;
@@ -324,6 +325,20 @@ impl PreparedResultArchive {
     /// # Errors
     /// Reports file errors, malformed archives and unsupported curve presentations.
     pub fn read(self, path: PathBuf) -> Result<(Self, Vec<AnalysisRun>), String> {
+        if path
+            .extension()
+            .is_some_and(|ext| ext.eq_ignore_ascii_case("csd"))
+        {
+            use std::io::Read;
+            use tiara_formats::csd::MAX_BYTES;
+
+            let file = std::fs::File::open(&path).map_err(|error| error.to_string())?;
+            let mut bytes = Vec::new();
+            file.take(MAX_BYTES as u64 + 1)
+                .read_to_end(&mut bytes)
+                .map_err(|error| error.to_string())?;
+            return Ok((self, vec![csd::import(&bytes)?]));
+        }
         let bytes = std::fs::read(&path).map_err(|error| error.to_string())?;
         let runs = prepare_pages(path, bytes)?;
         Ok((self, runs))
@@ -331,6 +346,14 @@ impl PreparedResultArchive {
 }
 
 impl Editor {
+    #[cfg(feature = "desktop")]
+    pub(crate) fn capture_csd(&self, id: &str) -> Result<Arc<AnalysisRun>, String> {
+        self.result_pages
+            .snapshot(id)
+            .cloned()
+            .ok_or_else(|| "Select a current result page.".into())
+    }
+
     #[must_use]
     pub fn prepare_result_archive(&self) -> PreparedResultArchive {
         PreparedResultArchive {
@@ -486,6 +509,7 @@ fn project_archive(
                 id: next_result_id(),
                 curve_groups: Vec::new(),
                 output_groups: Vec::new(),
+                processing: crate::editor::post_processor::Page::default(),
                 sample_revision: None,
                 speaker_audio: None,
                 fourier_series: None,

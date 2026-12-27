@@ -7,11 +7,13 @@ import { RunResults } from "./RunResults";
 import "./post-processor.css";
 
 type Pending = number | CurveDefinition;
-type Signal = { name: string; title: string };
+type Signal = { name: string; title: string; definition?: CurveDefinition };
 const functions = ["+", "-", "*", "/", "^", "sin", "cos", "tan", "log10", "atan", "arc", "radtodeg", "degtorad", "ln", "exp", "abs"];
 
 export function evaluationLimit(run: AnalysisRun)
 {
+  if (run.postProcessor?.trajectory) { return "Edit this XY plot on its original analysis page."; }
+  if (run.engine === "Common Simulation Data") { return "Imported CSD data has no circuit project. Run an analysis to create project functions."; }
   if (run.archive || run.plots || run.phasorDiagram || run.engine === "Built-in logic solver" || !["time", "sweep"].includes(run.domain ?? ""))
   {
     return "Use a real transient or sweep table. Complex, digital and archived curves cannot be evaluated.";
@@ -23,7 +25,31 @@ interface Props
 {
   mode: "add" | "evaluate"; run: AnalysisRun; pageName: string; plot: number; labels: Signal[];
   helpAvailable: boolean; onHelp: () => Promise<void>; onCancel: () => void;
-  onApply: (status: AnalysisStatus, indexes: number[]) => void;
+  onApply: (status: AnalysisStatus, indexes: number[], change: "insert" | "replace" | "show") => void;
+}
+
+// Keep trace indexes stable. XY plots and failed expressions still need to
+// be reachable even though they have no column on the source diagram.
+function availableSignals(run: AnalysisRun, labels: Signal[]): Signal[]
+{
+  const project = run.postProcessor;
+  if (!project?.definitions.length || project.trajectory) { return labels; }
+  const unmapped = new Map(project.definitions.map(item => [item.name.toLowerCase(), item]));
+  const signals = labels.map((signal, index) =>
+  {
+    if (index + 1 < project.sourceColumns) { return signal; }
+    const key = signal.name.toLowerCase();
+    const definition = unmapped.get(key);
+    if (!definition) { return signal; }
+    unmapped.delete(key);
+    return { ...signal, definition };
+  });
+  for (const definition of unmapped.values())
+  {
+    const name = definition.name;
+    signals.push({ name, definition, title: name + (definition.xExpression != null ? " · XY" : " · unavailable") });
+  }
+  return signals;
 }
 
 function selected(select: HTMLSelectElement)
@@ -42,7 +68,8 @@ function nextName(labels: Signal[], start: number, pending: Pending[] = [])
 export function PostProcessorDialog({ mode, run, pageName, plot, labels, helpAvailable, onHelp, onCancel, onApply }: Props)
 {
   // Keep the command tied to the page and original source names seen at open.
-  const [source] = useState(() => ({ id: run.id!, name: pageName, sampleRevision: run.sampleRevision, plot, labels }));
+  const [source] = useState(() => ({ id: run.id!, name: pageName, sampleRevision: run.sampleRevision, plot,
+    labels: availableSignals(run, labels), count: labels.length, project: run.postProcessor }));
   const [more, setMore] = useState(mode === "evaluate");
   const [filter, setFilter] = useState("");
   const [chosen, setChosen] = useState<number[]>([]);
@@ -55,20 +82,34 @@ export function PostProcessorDialog({ mode, run, pageName, plot, labels, helpAva
   const [x, setX] = useState("");
   const [y, setY] = useState("");
   const [token, setToken] = useState(0);
-  const [counter, setCounter] = useState(() => nextName(labels, 1));
+  const [counter, setCounter] = useState(() => nextName(source.labels, 1));
   const [name, setName] = useState("MyFunction" + counter);
+  const [editing, setEditing] = useState<string>();
+  const [deleting, setDeleting] = useState<string>();
   const active = useRef<"x" | "y">("y");
   const xInput = useRef<HTMLInputElement>(null);
   const yInput = useRef<HTMLInputElement>(null);
   const unavailable = evaluationLimit(run);
+  const saved = chosen.length === 1 ? source.labels[chosen[0]].definition : undefined;
+  const tracesOnly = chosen.length > 0 && chosen.every(i => i < source.count);
+  const changing = !!editing || !!deleting;
   const available = source.labels.flatMap(({ name, title }, i) => !pending.includes(i)
     && (name + " " + title).toLowerCase().includes(filter.toLowerCase()) ? [i] : []);
-  const stale = source.id !== run.id || source.name !== pageName || source.plot !== plot || source.sampleRevision !== run.sampleRevision;
+  const stale = source.id !== run.id || source.name !== pageName || source.plot !== plot || source.sampleRevision !== run.sampleRevision
+    || (source.project !== run.postProcessor && JSON.stringify(source.project) !== JSON.stringify(run.postProcessor));
   const definition: CurveDefinition = { name: name.trim(), expression: y, ...(xy ? { xExpression: x } : {}) };
   function add()
   {
+    if (!tracesOnly || changing) { return; }
     setPending([...pending, ...available.filter(index => chosen.includes(index))]);
     setChosen([]); setError("");
+  }
+  function edit(item?: CurveDefinition)
+  {
+    setEditing(item?.name); setDeleting(undefined); setPreview(undefined); setError("");
+    setName(item?.name ?? "MyFunction" + counter); setX(item?.xExpression ?? ""); setY(item?.expression ?? "");
+    setXY(item?.xExpression != null); setMore(true); active.current = "y";
+    requestAnimationFrame(() => yInput.current?.focus());
   }
   function remove()
   {
@@ -97,7 +138,7 @@ export function PostProcessorDialog({ mode, run, pageName, plot, labels, helpAva
     const validate = action !== "apply";
     const selected = validate ? [] : pending.filter(item => typeof item === "number");
     const calculated = pending.filter(item => typeof item !== "number");
-    const definitions = validate ? [definition] : calculated;
+    const definitions = validate || editing ? [definition] : calculated;
     if (validate && calculated.some(item => item.name.toLowerCase() === definition.name.toLowerCase()))
     {
       setError("A function with that name is already in Curves to insert."); return;
@@ -106,8 +147,13 @@ export function PostProcessorDialog({ mode, run, pageName, plot, labels, helpAva
     try
     {
       const { id, name, sampleRevision, plot } = source;
-      const response = await processResultCurves({ id, name, sampleRevision, plot, selected, definitions, preview: validate });
-      if (response.type === "applied") { onApply(response.status, selected); return; }
+      const response = await processResultCurves({ id, name, sampleRevision, plot, selected, definitions, preview: validate,
+        ...(editing ? { edit: editing } : {}), ...(deleting ? { remove: deleting } : {}) });
+      if (response.type === "applied")
+      {
+        onApply(response.status, selected, changing ? "replace" : definitions.length ? "insert" : "show");
+        return;
+      }
       if (action === "create")
       {
         const additions = [...pending, definition];
@@ -126,9 +172,13 @@ export function PostProcessorDialog({ mode, run, pageName, plot, labels, helpAva
   }
   return <Dialog title="Post-processor" className="post-processor" busy={busy} initialFocus={more ? "[data-expression]" : "[data-available]"}
     error={stale ? "The result changed. Close this dialog and select the current page." : error} onCancel={onCancel}
-    submitDisabled={!pending.length || stale} onSubmit={() => void process("apply")} helpAvailable={helpAvailable}
+    submitDisabled={(!pending.length && !changing) || stale} onSubmit={() => void process("apply")} helpAvailable={helpAvailable}
+    submitLabel={deleting ? "Delete" : "OK"}
     onHelp={() => void onHelp().catch(reason => setError(String(reason)))}
-    actions={<button type="button" disabled={busy || !!unavailable} title={unavailable} onClick={() => setMore(!more)}>{more ? "Less <<" : "More >>"}</button>}>
+    actions={!changing && <button type="button" disabled={busy || !!unavailable} title={unavailable} onClick={() => setMore(!more)}>{more ? "Less <<" : "More >>"}</button>}>
+    {!!source.project?.errors.length && <ul className="processor-errors" role="alert">
+      {source.project.errors.map((message, index) => <li key={index}>{message}</li>)}
+    </ul>}
     <label className="dialog-field">Filter<input type="search" value={filter} onChange={event => { setFilter(event.target.value); setChosen([]); }} /></label>
     <div className="processor-lists">
       <label>Available curves<select data-available multiple size={6} value={chosen.map(String)}
@@ -136,7 +186,7 @@ export function PostProcessorDialog({ mode, run, pageName, plot, labels, helpAva
         {available.map(i => <option key={i} value={i} title={source.labels[i].name}>{source.labels[i].title}</option>)}
       </select></label>
       <div>
-        <button type="button" disabled={!chosen.length} onClick={add}>{"Add >>"}</button>
+        <button type="button" disabled={!tracesOnly || changing} onClick={add}>{"Add >>"}</button>
         <button type="button" disabled={!removed.length} onClick={remove}>{"<< Remove"}</button>
       </div>
       <label>Curves to insert<select multiple size={6} value={removed.map(String)} onChange={event => setRemoved(selected(event.currentTarget))}>
@@ -144,9 +194,25 @@ export function PostProcessorDialog({ mode, run, pageName, plot, labels, helpAva
       </select></label>
     </div>
     {unavailable && <p>{unavailable}</p>}
-    {more && <section className="processor-edit">
+    {!unavailable && source.project && <section className="processor-project" aria-label="Project functions">
+      {deleting ? <p>Delete <strong>{deleting}</strong> from this project? This removes the calculated curve.</p>
+        : editing ? <div className="processor-actions"><strong>Editing {editing}</strong>
+          <button type="button" onClick={() => edit()}>Stop editing</button></div>
+        : !!source.project.definitions.length && <div className="processor-actions">
+          <button type="button" disabled={!saved || !!pending.length || stale} onClick={() => saved && edit(saved)}>Edit function</button>
+          <button type="button" disabled={!saved || !!pending.length || stale} onClick={() =>
+          {
+            setDeleting(saved?.name); setError(""); setPreview(undefined);
+          }}>Delete function</button>
+          <span>{pending.length ? "Apply or remove pending curves first." : saved
+            ? <code>{saved.xExpression != null ? "(" + saved.xExpression + ", " + saved.expression + ")" : saved.expression}</code>
+            : "Select a project function in Available curves."}</span>
+        </div>}
+      <p>Save the circuit to keep your functions. Running this analysis again recalculates them.</p>
+    </section>}
+    {more && !deleting && <section className="processor-edit">
       <div className="processor-actions">
-        <button type="button" disabled={chosen.length !== 1} onClick={() => insert(source.labels[chosen[0]].name + (run.domain === "time" ? "(t)" : ""))}>Add curve</button>
+        <button type="button" disabled={chosen.length !== 1 || !tracesOnly} onClick={() => insert(source.labels[chosen[0]].name + (run.domain === "time" ? "(t)" : ""))}>Add curve</button>
         <label>Built-in functions <select value={token} onChange={event => insertToken(Number(event.target.value))}>
           {functions.map((fn, i) => <option key={fn} value={i} disabled={fn === "arc"}>{fn}</option>)}
         </select></label>
@@ -160,11 +226,12 @@ export function PostProcessorDialog({ mode, run, pageName, plot, labels, helpAva
           onChange={event => { setY(event.target.value); setPreview(undefined); }} /></label>
       </div>
       <div className="processor-actions">
-        <label>New function name <input value={name} onChange={event => { setName(event.target.value); setPreview(undefined); }} /></label>
-        <button type="button" disabled={stale} onClick={() => void process("create")}>Create</button>
+        <label>{editing ? "Function name" : "New function name"} <input value={name} onChange={event => { setName(event.target.value); setPreview(undefined); }} /></label>
+        {!editing && <button type="button" disabled={stale} onClick={() => void process("create")}>Create</button>}
         <button type="button" disabled={stale} onClick={() => void process("preview")}>Preview</button>
       </div>
-      <p>{xy ? "An XY plot opens on its own page. Insert it separately." : "Create adds the function to Curves to insert. OK applies the list to this page."}</p>
+      <p>{editing ? "Preview checks the new expression. OK updates the project function."
+        : xy ? "An XY plot opens on its own page. Insert it separately." : "Create adds the function to Curves to insert. OK applies the list to this page."}</p>
       {preview && <RunResults run={preview} mode="Curves" />}
     </section>}
   </Dialog>;

@@ -5,11 +5,12 @@
 
 use serde::Deserialize;
 
-#[derive(Clone, Debug, Deserialize)]
+#[derive(Clone, Debug, Deserialize, serde::Serialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Definition {
     pub name: String,
     pub expression: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub x_expression: Option<String>,
 }
 
@@ -221,7 +222,13 @@ impl Formula {
                 (true, _) => format!("{}(t)", column.to_ascii_lowercase()),
                 _ => column.to_ascii_lowercase(),
             };
+            if !time && index > 0 {
+                signals.push((format!("{name}(x)"), index));
+            }
             signals.push((name, index));
+        }
+        if !time && !signals.iter().any(|(name, _)| name == "x") {
+            signals.push(("x".to_owned(), 0));
         }
         // A label can contain parentheses, spaces or an indexed pin pair.
         // Match the complete source token before trying arithmetic or functions.
@@ -267,11 +274,19 @@ impl Formula {
     }
 }
 
+/// Samples and the exact signal bindings used to produce them.
+pub struct Evaluation {
+    pub points: Vec<[f64; 2]>,
+    /// Column indices in expression order, including repeated reads.
+    pub inputs: Vec<usize>,
+}
+
 impl Definition {
     /// Evaluate each original sample in order, preserving repeated coordinates.
     ///
     /// The first column holds the independent variable. Transient signals use
-    /// the documented `name(t)` syntax. Sweep signals use the column labels.
+    /// the documented `name(t)` syntax. Sweep signals use the column labels
+    /// or the native `name(x)` syntax.
     ///
     /// # Errors
     /// Rejects ambiguous names, invalid expressions, malformed rows and
@@ -282,6 +297,22 @@ impl Definition {
         rows: &[Vec<f64>],
         time: bool,
     ) -> Result<Vec<[f64; 2]>, String> {
+        self.evaluate_with_inputs(columns, rows, time)
+            .map(|result| result.points)
+    }
+
+    /// Like [`Self::evaluate`], also returning the matched signal indices.
+    /// The caller can record the corresponding labels and reject a different
+    /// interpretation of the same expression after a solver configuration change.
+    ///
+    /// # Errors
+    /// Reports the same invalid expressions, names and samples as [`Self::evaluate`].
+    pub fn evaluate_with_inputs(
+        &self,
+        columns: &[String],
+        rows: &[Vec<f64>],
+        time: bool,
+    ) -> Result<Evaluation, String> {
         let mut chars = self.name.chars();
         if !chars.next().is_some_and(|c| c.is_alphabetic() || c == '_')
             || !chars.all(|c| c.is_alphanumeric() || c == '_')
@@ -326,7 +357,19 @@ impl Definition {
             let vertical = y.sample(row, &mut stack).ok_or_else(invalid)?;
             result.push([horizontal, vertical]);
         }
-        Ok(result)
+        let inputs = x
+            .iter()
+            .chain([&y])
+            .flat_map(|formula| &formula.0)
+            .filter_map(|op| match op {
+                Op::Read(index) => Some(*index),
+                _ => None,
+            })
+            .collect();
+        Ok(Evaluation {
+            points: result,
+            inputs,
+        })
     }
 }
 

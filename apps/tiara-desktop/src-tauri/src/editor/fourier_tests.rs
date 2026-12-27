@@ -146,6 +146,7 @@ fn existing_time_curve_is_fixed_and_deleted_sources_are_refused() -> Result<(), 
     editor.result_pages.publish(AnalysisRun {
         curve_groups: Vec::new(),
         output_groups: Vec::new(),
+        processing: crate::editor::post_processor::Page::default(),
         sample_revision: None,
         speaker_audio: None,
         archive: None,

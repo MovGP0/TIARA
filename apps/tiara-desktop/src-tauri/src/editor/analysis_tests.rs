@@ -4985,6 +4985,48 @@ fn marker_sweep() -> AnalysisRequest {
 }
 
 #[test]
+fn dc_post_processor_replays_native_functions_and_preserves_surviving_columns() -> Result<(), String>
+{
+    use tiara_circuit::schematic_document::{NoteKind, SavedCurve};
+    let mut editor = Editor::default();
+    editor.example();
+    let marker = editor
+        .sheet
+        .place_analysis_marker(NoteKind::Output, Point::new(44, 20), Point::new(44, 36))
+        .ok_or("Missing output")?;
+    editor.sheet.set_marker_label(marker, "VM1".into())?;
+    let function = |name: &str, expression: &str| SavedCurve {
+        name: name.into(),
+        expression: expression.into(),
+        x_expression: None,
+        inputs: Vec::new(),
+    };
+    editor.sheet.set_saved_curves(
+        "sweep",
+        vec![
+            function("Quarter", "VM1(x)/2"),
+            function("Invalid", "unknown(x)"),
+            function("Delta", "x - Quarter(x)"),
+        ],
+    )?;
+    for request in [marker_sweep(), AnalysisRequest::Repeat] {
+        let run = run(&mut editor, request)?;
+        assert_eq!(run.table.columns, ["V1", "VM1", "Quarter", "Delta"]);
+        assert_eq!(run.processing.errors.len(), 1);
+        assert!(run.processing.errors[0].contains("Invalid"));
+        for row in &run.table.rows {
+            assert!((row[2] - row[0] / 4.0).abs() < 1e-10);
+            assert!(row[0].mul_add(-0.75, row[3]).abs() < 1e-10);
+        }
+    }
+    editor.sheet.set_marker_label(marker, "NewTap".into())?;
+    let run = run(&mut editor, marker_sweep())?;
+    assert_eq!(run.table.columns, ["V1", "NewTap"]);
+    assert_eq!(run.processing.errors.len(), 3);
+    Ok(())
+}
+
+#[test]
 fn dc_marker_sweep_preserves_terminal_order_and_external_column_identity() -> Result<(), String> {
     use tiara_circuit::schematic_document::NoteKind;
     let mut editor = Editor::default();

@@ -190,6 +190,7 @@ impl PreparedAnalysis {
             curve_groups: Vec::new(),
             output_groups: Vec::new(),
             sample_revision: None,
+            processing: crate::editor::post_processor::Page::default(),
             curve_width: 0,
             archive: None,
             fourier_series: None,

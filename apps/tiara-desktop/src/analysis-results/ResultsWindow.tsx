@@ -56,7 +56,7 @@ function ResultsTheme()
   </label>;
 }
 
-export function ResultsWindow({ run, pages, onPageAction, onResult, session, helpAvailable, onHelp, onClose }: { run: AnalysisRun | null; pages: ResultPageInfo[]; onPageAction: (action: ResultPageAction) => Promise<void>; onResult: (status: AnalysisStatus) => void; session: ResultSession; helpAvailable: boolean; onHelp: () => Promise<void>; onClose: () => void })
+export function ResultsWindow({ run, pages, onPageAction, onResult, onProjectChange, session, helpAvailable, onHelp, onClose }: { run: AnalysisRun | null; pages: ResultPageInfo[]; onPageAction: (action: ResultPageAction) => Promise<void>; onResult: (status: AnalysisStatus) => void; onProjectChange: () => Promise<void>; session: ResultSession; helpAvailable: boolean; onHelp: () => Promise<void>; onClose: () => void })
 {
   const ref = useModal("[data-result-canvas]");
   const titleId = useId();
@@ -90,6 +90,13 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, session, hel
   const [about, setAbout] = useState(false);
   const [pageDialog, setPageDialog] = useState<"rename" | "clear" | null>(null);
   const [pageBusy, setPageBusy] = useState(false);
+  const [exportedCsd, setExportedCsd] = useState<string | null>(null);
+  useEffect(() =>
+  {
+    if (!exportedCsd) { return; }
+    const timer = window.setTimeout(() => setExportedCsd(null), 6000);
+    return () => window.clearTimeout(timer);
+  }, [exportedCsd]);
   const [series, setSeries] = useState(false);
   const [processor, setProcessor] = useState<"add" | "evaluate">();
   const [spectrum, setSpectrum] = useState<SeriesSource | null>(null);
@@ -120,7 +127,7 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, session, hel
   useEffect(() =>
   {
     setPlotIndex(0); setTool("select"); setAutoLabel(false); stopDrawing(); setMode(curvesAvailable ? "Curves" : "Table"); setPropertyDialog(null); setAxisDialog(false);
-    setTextDialog(undefined); setPendingText(undefined); setCanvasMenu(null); setGridDialog(false);
+    setTextDialog(undefined); setPendingText(undefined); setCanvasMenu(null); setGridDialog(false); setExportedCsd(null);
     return () => { drawingRequest.current++; };
   }, [run?.id ?? run]);
   const [error, setError] = useState("");
@@ -389,6 +396,20 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, session, hel
     catch (reason) { setError(String(reason)); }
     finally { setPageBusy(false); }
   }
+  async function exportCsd()
+  {
+    if (!run?.id || !state || pageBusy || pageDialog || comparing) { return; }
+    setPageBusy(true); setError(""); setExportedCsd(null);
+    try
+    {
+      // The native writer reads each source column in diagram order. An
+      // empty selection means the entire plot, including hidden channels.
+      const selected = [...state.selected].sort((a, b) => a - b);
+      setExportedCsd(await bridge.exportResultCsd(run.id, pageName, run.sampleRevision, plotIndex, selected));
+    }
+    catch (reason) { setError(String(reason)); }
+    finally { setPageBusy(false); }
+  }
   function exportWav()
   {
     if (!run?.id || !plot || pageBusy || pageDialog) { return; }
@@ -596,6 +617,7 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, session, hel
       { label: "Save As...", shortcut: "Ctrl+Shift+S", disabled: !canSave || pageBusy, run: () => saveArchive(true) },
       { label: "Export", disabled: !canPrint || comparing || !!drawing, children: [
         { label: "As Text...", run: () => exportResult(false) },
+        { label: "Common Simulation Data (.csd)...", disabled: !plot, run: exportCsd },
         { label: "Picture...", disabled: mode !== "Curves", run: () => exportResult(true) },
         { label: "WAV...", disabled: !plot, run: exportWav },
       ] },
@@ -638,7 +660,7 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, session, hel
     { id: "results-help", label: "Help", accelerator: 0, items: [{ label: "Contents", shortcut: "F1", disabled: !helpAvailable, run: help }, { label: "About", run: () => setAbout(true) }] },
   ];
   const toolbar = [
-    { name: "Open", disabled: pageBusy, run: openArchive },
+    { name: "Open", disabled: pageBusy, reason: "Open result files (.tdr, .csd)", run: openArchive },
     { name: "Save", disabled: pageBusy || !canSave, reason: saveReason, run: () => saveArchive(false) },
     { name: "Copy", disabled: !clipboard.canCopy, run: () => clipboard.copy() },
     { name: "Select", run: select, pressed: tool === "select" && !autoLabel && !drawing && !pendingText },
@@ -842,7 +864,11 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, session, hel
       </section>)}</aside>}
     </div>
     {cursors && !digital && <div className="result-cursors" aria-label="Cursor controls">{readout("a")}{readout("b")}{a && b && <section className="result-readout" aria-label="Cursor differences"><strong>B − A</strong><dl><dt>ΔX</dt><dd>{(b[0] - a[0]).toPrecision(10)}</dd><dt>ΔY</dt><dd>{sameUnits ? (b[1] - a[1]).toPrecision(10) : "—"}</dd></dl></section>}</div>}
+    {!!run?.postProcessor?.errors.length && !run.postProcessor.trajectory && <p role="alert" className="dialog-error">
+      {run.postProcessor.errors[0]} <button disabled={unavailable} onClick={() => setProcessor("evaluate")}>Review functions…</button>
+    </p>}
     {error && <p role="alert" className="dialog-error">{error}</p>}
+    {exportedCsd && !error && <p role="status" className="presentation-hint">Saved {exportedCsd}</p>}
     <footer>{drawing && !phasor ? drawing.kind === "line"
       ? "Click vertices. Right-click or double-click to finish. Escape cancels. Links to the first selected visible curve."
       : "Drag between opposite corners. Escape cancels. Links to the first selected visible curve." : tool === "pointer" ? (pointerId === undefined ? "Click a text label, or press Escape to cancel."
@@ -885,13 +911,20 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, session, hel
     {processor && run?.id && state && <PostProcessorDialog mode={processor} run={run} pageName={pageName}
       plot={plotIndex} labels={traces.map((trace, i) => ({ name: trace.name, title: style(i).title }))}
       helpAvailable={helpAvailable} onHelp={onHelp} onCancel={() => setProcessor(undefined)}
-      onApply={(status, indexes) =>
+      onApply={(status, indexes, change) =>
       {
-        if (status.result && status.result.id === run.id)
+        // Renames and removals can shift indexes. Let reconcileRun follow the
+        // remaining channels by name, including cursors and attached labels.
+        if (change !== "replace" && status.result && status.result.id === run.id)
         {
           session.acceptCurves(status.result, plotIndex, state, indexes, traces.length);
         }
-        setProcessor(undefined); setMode("Curves"); onResult(status);
+        if (change === "replace") { setRowIndex(0); }
+        setProcessor(undefined); setMode("Curves"); setError(""); onResult(status);
+        if (run.postProcessor && change !== "show")
+        {
+          void onProjectChange().catch(reason => setError("Function changes applied, but refreshing the circuit failed. " + String(reason)));
+        }
       }} />}
     {spectrum && <FrequencySpectrumDialog source={spectrum} helpAvailable={helpAvailable} onHelp={onHelp} onClose={() => setSpectrum(null)}
       onResult={(status) => { setSpectrum(null); pageFocus.current = true; onResult(status); }} />}

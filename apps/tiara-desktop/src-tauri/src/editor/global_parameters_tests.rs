@@ -463,6 +463,7 @@ fn unrelated_results_and_unchanged_accept_do_not_gain_history() {
         .publish(crate::editor::AnalysisRun {
             curve_groups: Vec::new(),
             output_groups: Vec::new(),
+            processing: crate::editor::post_processor::Page::default(),
             sample_revision: None,
             speaker_audio: None,
             archive: None,

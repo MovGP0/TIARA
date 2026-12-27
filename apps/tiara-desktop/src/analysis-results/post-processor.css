@@ -12,3 +12,7 @@
 .post-processor .processor-expressions input { font-family: monospace; }
 .post-processor p { margin: 0; }
 .post-processor .run-results { max-height: 186px; }
+.post-processor .processor-project { display: grid; gap: 7px; margin-block: 10px; font-size: 12px; }
+.post-processor .processor-project p { color: var(--muted); line-height: 1.45; }
+.post-processor .processor-project span { flex: 1 1 200px; max-height: 4.5em; overflow: auto; overflow-wrap: anywhere; }
+.post-processor .processor-errors { font-size: 12px; max-height: 6em; overflow: auto; padding-left: 18px; }

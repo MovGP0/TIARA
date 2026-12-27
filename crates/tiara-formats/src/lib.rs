@@ -3,6 +3,7 @@
 pub mod application_paths;
 pub mod atomic_file;
 pub mod complex_parameter;
+pub mod csd;
 pub mod csv_import;
 pub mod csv_separator;
 pub mod delimited_fields;

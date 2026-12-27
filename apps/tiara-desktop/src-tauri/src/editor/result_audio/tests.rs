@@ -36,6 +36,7 @@ fn run() -> AnalysisRun {
         id: "audio".into(),
         curve_groups: Vec::new(),
         output_groups: Vec::new(),
+        processing: crate::editor::post_processor::Page::default(),
         sample_revision: Some("initial".into()),
         curve_width: 1,
         title: "Native transient".into(),

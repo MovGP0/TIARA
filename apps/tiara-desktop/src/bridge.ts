@@ -528,10 +528,10 @@ export async function validateResultPrint(id: string, name: string, sampleRevisi
 {
   return requireNative("validate_result_print", { id, name, sampleRevision });
 }
-export interface CurveDefinition { name: string; expression: string; xExpression?: string }
+export type CurveDefinition = import("./analysis").CurveDefinition;
 export async function processResultCurves(request: {
   id: string; name: string; sampleRevision?: string; plot: number; selected: number[];
-  definitions: CurveDefinition[]; preview: boolean;
+  definitions: CurveDefinition[]; preview: boolean; edit?: string; remove?: string;
 }): Promise<{ type: "preview"; points: [number, number][] } | { type: "applied"; status: AnalysisStatus }>
 {
   return requireNative("process_result_curves", { request });
@@ -578,6 +578,10 @@ export async function runAnalysis(request: AnalysisRequest): Promise<AnalysisRun
 export async function readResultWavAudio(pageId: string, selectedColumns: number[], sampleRevision?: string, plotIndex?: number): Promise<ArrayBuffer>
 {
   return requireNative("analysis_result_wav", { pageId, selectedColumns, sampleRevision, ...(plotIndex === undefined ? {} : { plotIndex }) });
+}
+export async function exportResultCsd(pageId: string, name: string, sampleRevision: string | undefined, plot: number, selected: number[]): Promise<string | null>
+{
+  return requireNative("export_result_csd", { pageId, name, sampleRevision, plot, selected });
 }
 export async function exportResultWav(pageId: string, selectedColumns?: number[], sampleRevision?: string, plotIndex?: number): Promise<string | null>
 {

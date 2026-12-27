@@ -65,6 +65,22 @@ fn refuse_mixed_voltage_and_current_sums_but_allow_power() -> Result<(), String>
 }
 
 #[test]
+fn native_signed_signal_and_sweep_suffixes_resolve_to_exact_inputs() -> Result<(), String> {
+    let columns = ["time", "IN+", "IN-"].map(String::from);
+    let rows = vec![vec![2.0, 7.0, 3.0]];
+    let diff = definition("IN+(t)-IN-(t)").evaluate_with_inputs(&columns, &rows, true)?;
+    assert_eq!(diff.points, [[2.0, 4.0]]);
+    assert_eq!(diff.inputs, [1, 2]);
+    let columns = ["V1", "VM1", "I_VID"].map(String::from);
+    let mut xy = definition("VM1(x)/2 + x");
+    xy.x_expression = Some("-I_VID(x)".into());
+    let path = xy.evaluate_with_inputs(&columns, &rows, false)?;
+    assert_eq!(path.points, [[-3.0, 5.5]]);
+    assert_eq!(path.inputs, [2, 1, 0]);
+    Ok(())
+}
+
+#[test]
 fn invalid_input_fails_without_exposing_a_partial_result() {
     let columns = ["time", "out"].map(String::from);
     let rows = vec![vec![0.0, 1.0], vec![1.0, 0.0]];

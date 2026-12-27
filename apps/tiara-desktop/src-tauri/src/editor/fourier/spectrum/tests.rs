@@ -5,6 +5,7 @@ fn transient_page(id: &str) -> AnalysisRun {
     AnalysisRun {
         curve_groups: Vec::new(),
         output_groups: Vec::new(),
+        processing: crate::editor::post_processor::Page::default(),
         sample_revision: None,
         speaker_audio: None,
         archive: None,

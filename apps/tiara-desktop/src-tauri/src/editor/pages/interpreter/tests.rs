@@ -23,6 +23,7 @@ fn run(id: &str, domain: &'static str, columns: &[&str], rows: Vec<Vec<f64>>) ->
         summary: String::new(),
         curve_groups: Vec::new(),
         output_groups: Vec::new(),
+        processing: crate::editor::post_processor::Page::default(),
         sample_revision: None,
         curve_width: 0,
         plots: None,

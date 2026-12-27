@@ -893,6 +893,19 @@ impl Picture {
     }
 }
 
+/// A project-owned result expression, independent of any captured sample table.
+/// Input labels preserve the original meaning of positional references.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct SavedCurve {
+    pub name: String,
+    pub expression: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub x_expression: Option<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub inputs: Vec<String>,
+}
+
 /// The sheet, and everything the editor can do to it.
 /// Every field stands on its own, so a file written before one of them
 /// existed still reads back - it simply has none of that thing.
@@ -905,6 +918,8 @@ pub struct Document {
     global_parameters: crate::global_parameters::GlobalParameters,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     spice_commands: Vec<String>,
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub(crate) saved_curves: BTreeMap<String, Vec<SavedCurve>>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     virtual_labels: Vec<virtual_connections::VirtualLabel>,
     parts: Vec<Part>,
@@ -1145,6 +1160,7 @@ impl Document {
             && self.generator_matching == other.generator_matching
             && self.global_parameters == other.global_parameters
             && self.spice_commands == other.spice_commands
+            && self.saved_curves == other.saved_curves
             && self.virtual_labels == other.virtual_labels
             && self.native_classes == other.native_classes
             && self.native_analysis_records == other.native_analysis_records
@@ -1263,6 +1279,12 @@ impl Document {
     #[must_use]
     pub fn spice_commands(&self) -> &[String] {
         &self.spice_commands
+    }
+
+    /// Definitions in evaluation order, scoped to a single analysis.
+    #[must_use]
+    pub fn saved_curves(&self, key: &str) -> &[SavedCurve] {
+        self.saved_curves.get(key).map_or(&[], Vec::as_slice)
     }
 
     /// The source form looks backward for the last subtype-4 text object,
@@ -1525,6 +1547,28 @@ impl Sheet {
         if self.document.generator_matching != enabled {
             self.remember();
             self.document.generator_matching = enabled;
+        }
+        Ok(())
+    }
+
+    /// Replace the ordered formula list for one analysis in a single undo step.
+    ///
+    /// # Errors
+    /// The project must be at its root and the analysis key must be nonempty.
+    pub fn set_saved_curves(&mut self, key: &str, curves: Vec<SavedCurve>) -> Result<(), String> {
+        if !self.outer.is_empty() {
+            return Err("Return to the main circuit to save result formulas.".into());
+        }
+        if key.trim().is_empty() {
+            return Err("Select an analysis for the result formulas.".into());
+        }
+        if self.document.saved_curves(key) != curves {
+            self.remember();
+            if curves.is_empty() {
+                self.document.saved_curves.remove(key);
+            } else {
+                self.document.saved_curves.insert(key.to_owned(), curves);
+            }
         }
         Ok(())
     }

@@ -140,3 +140,62 @@ pub async fn export_result(
 
 #[cfg(test)]
 mod tests;
+
+/// Read from the captured analysis, never from formatted browser text. Validate
+/// again after the picker, since an interactive page can change while it is open.
+#[tauri::command]
+pub async fn export_result_csd(
+    state: EditorState<'_>,
+    page_id: String,
+    name: String,
+    sample_revision: Option<String>,
+    plot: u32,
+    selected: Vec<usize>,
+) -> Result<Option<String>, String> {
+    let export = Export {
+        id: page_id,
+        name,
+        sample_revision,
+        plot,
+        target: Target::Diagram,
+    };
+    let run = with_editor(&state, |editor| {
+        export.validate(editor)?;
+        editor.capture_csd(&export.id)
+    })?;
+    let title = export.name.clone();
+    let bytes = tauri::async_runtime::spawn_blocking(move || {
+        crate::editor::export_csd(&run, &title, plot as usize, &selected)
+    })
+    .await
+    .map_err(|why| format!("Common Simulation Data export failed: {why}"))??;
+    let Some(file) = rfd::AsyncFileDialog::new()
+        .set_title("Export Common Simulation Data")
+        .set_file_name("signals.csd")
+        .add_filter("Common Simulation Data", &["csd"])
+        .save_file()
+        .await
+    else {
+        return Ok(None);
+    };
+    let path = file.path().to_owned();
+    with_workspace(&state, |workspace| {
+        save_csd(&export, workspace, path, bytes)
+    })
+    .map(Some)
+}
+
+fn save_csd(
+    export: &Export,
+    workspace: &mut Workspace,
+    path: PathBuf,
+    bytes: Vec<u8>,
+) -> Result<String, String> {
+    if !path
+        .extension()
+        .is_some_and(|ext| ext.eq_ignore_ascii_case("csd"))
+    {
+        return Err("Choose a .csd file for Common Simulation Data.".into());
+    }
+    export.save(workspace, &Output { path, bytes })
+}

@@ -1,10 +1,15 @@
+mod gigabit;
 pub(super) mod wiznet;
 
 const LIBRARY: &str = "Interface_Ethernet";
 
 #[test]
 fn kicad_ethernet_phy_variants_keep_the_package_pinout() -> Result<(), String> {
-    super::check_libraries([(LIBRARY, 33)], |part, name, style| {
+    super::check_libraries([(LIBRARY, 36)], |part, name, style| {
+        if matches!(name, "RTL8211EG-VB-CG" | "VSC8541XMV-0x" | "WGI210AT") {
+            gigabit::check_pins(part, name, style);
+            return;
+        }
         if name.starts_with("W5") || name.starts_with("W6") {
             wiznet::check_controller(part, name, style);
             return;

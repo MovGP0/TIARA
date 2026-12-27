@@ -1844,6 +1844,12 @@ extension driver. The FP-80B footprint applies to the FS package.
 - On the [LAN8710A](https://ww1.microchip.com/downloads/en/DeviceDoc/00002164B.pdf#page=8), RMIISEL high selects RMII. The address and mode bits are reset straps. On all three LAN PHYs, pulling REGOFF high disables the internal regulator. Select VDDCR_EXT on pad 6 only with an external 1.2 V supply.
 - On the [LAN8720A](https://ww1.microchip.com/downloads/en/DeviceDoc/00002165B.pdf#page=28) and [LAN8742A](https://ww1.microchip.com/downloads/en/DeviceDoc/8742a.pdf#page=38), pad 14 defaults to an open-drain interrupt with an external pull-up. A low strap on pad 2 selects the 50 MHz reference output on pad 14 instead. The LAN8742A can also route a driven interrupt or power management event to an LED pin.
 
+### Gigabit Ethernet PHYs and Intel I210-AT
+
+- On the [Realtek RTL8211EG-VB-CG](https://dl.radxa.com/rockpi/docs/hw/datasheets/RTL8211E%28G%29-VB%28VL%29-CG-DataSheet-1.7.pdf#page=21), pins 20, 26 and 37 are the 2.5 V or 3.3 V MAC interface supply. TIARA labels them `DVDD33_IO` to distinguish them from fixed 3.3 V pin 49. Match SELRGV to the interface voltage. An external oscillator on CKXTAL1 requires CKXTAL2 at ground.
+- The [VSC8541-01 and -04](https://ww1.microchip.com/downloads/aemDocuments/documents/OTH/ProductDocuments/DataSheets/VMDS-10496.pdf#page=16) and [VSC8541-02 and -05](https://ww1.microchip.com/downloads/en/DeviceDoc/VMDS-10513.pdf#page=15) share the same pins. For RMII, pad 37 receives 50 MHz. When the PHY supplies that clock, route pad 32 back to 37 and to the MAC. With an external 50 MHz source, drive pad 37 and XTAL1 together and disable the clock output. MDINT is active low and requires a pull-up.
+- The [Intel I210-AT](https://cdrdv2-public.intel.com/334026/ethernet-controller-i210-i211-faq.pdf#page=5) uses the copper interface. Keep 51 at 3.3 V and 56 at 1.5 V. Leave pin 22 open when using the internal PCIe regulator. Choose VEXT_PCIE only for the [external supply option](https://cdrdv2-public.intel.com/333016/333016%20-%20I210_Datasheet_v_3_7.pdf#page=30).
+
 ### WIZnet Ethernet controllers
 
 - [W5500](https://docs.wiznet.io/assets/files/W5500_ds_v110e-226ffec190c588b69f88d629789585e1.pdf#page=8) pin 36 drives the active-low interrupt. Ground pad 23. Leave VBG (18) and the reserved inputs 38 through 42 open. The MISO driver releases the bus on deselection.

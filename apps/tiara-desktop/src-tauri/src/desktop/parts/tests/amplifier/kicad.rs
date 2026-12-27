@@ -260,6 +260,9 @@ fn connected_pads(name: &str, unit: u16) -> &'static [&'static [&'static str]] {
         "W5100" | "W5500" | "W5100S-L" | "W5100S-Q" | "W6100-L" | "W6100-Q" => {
             return ethernet::wiznet::connected_pads(name);
         }
+        "RTL8211EG-VB-CG" => return &[&["2", "4", "63", "65"]],
+        "VSC8541XMV-0x" => return &[&["17", "34"], &["22", "28", "39", "44"]],
+        "WGI210AT" => return &[&["10", "27", "41", "64"]],
         "LAN7500-ABJZ" if unit == 1 => {
             return &[
                 &["7", "19", "24", "37"],
@@ -720,7 +723,7 @@ fn reserved_pads(name: &str, unit: u16) -> usize {
         "ENC28J60x-ML" | "ENC28J60x-SO" | "ENC28J60x-SP" | "ENC28J60x-SS" | "KSZ8081RND"
         | "KSZ8081MLX" | "MCF5328-BGA256" | "T32CZ20B20GQ40" | "CMWX1ZZABZ-078"
         | "CMWX1ZZABZ-091" | "MM002" | "TD1208" | "ESP32-S2-WROVER" | "ESP32-S2-WROVER-I"
-        | "ESP8266EX" => 1,
+        | "ESP8266EX" | "WGI210AT" => 1,
         _ => 0,
     }
 }

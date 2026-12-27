@@ -1,4 +1,3 @@
-#[cfg(windows)]
 use super::database;
 use super::{Asset, Catalogue, Fixture, Kind, files, placement};
 use serde_json::json;
@@ -105,6 +104,44 @@ fn database_reads_local_text_driver_when_enabled() -> Result<(), String> {
     let location = f.0.to_string_lossy();
     let root = location.strip_prefix(r"\\?\").unwrap_or(&location);
     config["source"] = json!({"type":"odbc","connection_string":format!("Driver={{Microsoft Access Text Driver (*.txt, *.csv)}};DBQ={root};Extensions=csv;ReadOnly=1;")});
+    check_inventory(&f, &config)
+}
+
+/// Opt in with an installed `SQLite3` ODBC driver. No DSN or inventory
+/// credentials are needed. Both connections use the temporary fixture.
+#[test]
+fn sqlite_inventory_binds_local_rows_when_enabled() -> Result<(), Box<dyn std::error::Error>> {
+    if std::env::var_os("TIARA_TEST_ODBC_SQLITE").is_none() {
+        return Ok(());
+    }
+    let f = Fixture::new()?;
+    let location = f.0.join("inventory.sqlite");
+    let location = location.to_str().ok_or("Non-UTF8 database path")?;
+    let path = location.strip_prefix(r"\\?\").unwrap_or(location);
+    if path.contains(';') {
+        return Err("ODBC fixture path contains a separator".into());
+    }
+    let connection = format!("Driver={{SQLite3 ODBC Driver}};Database={path};");
+    {
+        let db = odbc_api::environment()?
+            .connect_with_connection_string(&connection, odbc_api::ConnectionOptions::default())?;
+        db.execute(
+            "CREATE TABLE Parts (SKU TEXT PRIMARY KEY, Base TEXT, Package TEXT, Vendor TEXT, Product TEXT, Model TEXT, Summary TEXT, NoBom INTEGER)",
+            (), None,
+        )?;
+        db.execute(
+            "INSERT INTO Parts VALUES ('A1','chips:Gate','Sockets:DIP','Logic Inc','L01','Gate','Logic gate',1)",
+            (), None,
+        )?;
+    }
+    let mut config = profile();
+    config["source"] = json!({"type":"odbc","connection_string":connection});
+    config["libraries"][0]["table"] = json!("Parts");
+    check_inventory(&f, &config)?;
+    Ok(())
+}
+
+fn check_inventory(f: &Fixture, config: &serde_json::Value) -> Result<(), String> {
     f.write("stock.kicad_dbl", &config.to_string())?;
     let mut db = Catalogue::default();
     db.add(files::load(&f.0.join("stock.kicad_dbl"), None)?)?;
@@ -120,6 +157,8 @@ fn database_reads_local_text_driver_when_enabled() -> Result<(), String> {
         return Err("bound".into());
     };
     assert_eq!(item.field("Manufacturer"), "Logic Inc");
+    assert_eq!(item.field("MPN"), "L01");
+    assert_eq!(item.field("Description"), "Logic gate");
     assert!(!item.include_in_bom);
     Ok(())
 }

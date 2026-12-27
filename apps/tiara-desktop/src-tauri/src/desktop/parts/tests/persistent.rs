@@ -70,6 +70,47 @@ fn saved_table_symbols_and_placed_parts_survive_source_removal() -> Result<(), S
 }
 
 #[test]
+fn nickname_root_and_search_index_survive_reopen_conflict_and_refresh() -> Result<(), String> {
+    let fixture = Fixture::new()?;
+    let database = fixture.0.join("symbols-v1");
+    let source = fixture.0.join("chips.kicad_sym");
+    let alias = Some(("Logic", Kind::Symbol));
+    let first = {
+        let session = Store::new(database.clone());
+        session.import(&source, alias)?
+    };
+    let store = Store::new(database.clone());
+    let search = |store: &Store, query: &str| store.find(query, 0, false, true, Some("Logic"));
+    assert_eq!(search(&store, "gate abc")?.rows[0].id, first);
+    assert_eq!(store.item(first)?.root, fixture.0);
+
+    fixture.write(
+        "other.kicad_sym",
+        r#"(kicad_symbol_lib(version 20241209)(symbol "Other"))"#,
+    )?;
+    let other = fixture.0.join("other.kicad_sym");
+    assert!(
+        store
+            .import(&other, alias)
+            .is_err_and(|e| e.contains("different library named Logic"))
+    );
+    assert_eq!(search(&store, "abc")?.total, 1);
+    assert_eq!(search(&store, "Other")?.total, 0);
+
+    let text = fs::read_to_string(&source).map_err(|why| why.to_string())?;
+    fixture.write("chips.kicad_sym", &text.replace("ABC", "Updated-923"))?;
+    let refreshed = store.import(&source, alias)?;
+    assert_ne!(first, refreshed);
+    drop(store);
+    let reopened = Store::new(database);
+    assert!(reopened.item(first).is_err());
+    assert_eq!(search(&reopened, "abc")?.total, 0);
+    assert_eq!(search(&reopened, "923 GATE")?.rows[0].id, refreshed);
+    assert_eq!(reopened.item(refreshed)?.root, fixture.0);
+    Ok(())
+}
+
+#[test]
 fn collection_distinguishes_files_and_pages_across_transient_entries() -> Result<(), String> {
     use std::fmt::Write as _;
     let fixture = Fixture::new()?;

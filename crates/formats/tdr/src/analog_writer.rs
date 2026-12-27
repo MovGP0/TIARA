@@ -93,9 +93,12 @@ pub fn new_noise_provider(
                     [
                         (
                             3,
-                            NoiseDiagram::SignalToNoise
-                                .value(sample, signal_amplitude)
-                                .ok_or_else(|| invalid("Missing signal to noise ratio."))?,
+                            noise::display_value(
+                                NoiseDiagram::SignalToNoise,
+                                sample,
+                                signal_amplitude,
+                            )
+                            .ok_or_else(|| invalid("Missing signal to noise ratio."))?,
                         ),
                         (4, frequency),
                     ],

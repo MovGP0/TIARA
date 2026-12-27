@@ -342,6 +342,7 @@ kbd { font-family: inherit; color: var(--muted); font-size: 11px; white-space: n
 .result-readout dd { margin: 0; font-variant-numeric: tabular-nums; }
 .results-window footer { border-top: 1px solid var(--line); padding: 8px 14px; }
 .result-no-data { color: var(--muted); font-size: 12px; padding: 16px; }
+.snr-note { margin: 0; padding: 6px 12px; background: var(--accent-soft); font-size: 12px; line-height: 1.5; }
 .ac-plot svg { display: block; width: 100%; min-height: 180px; max-height: 280px; color: var(--muted); font-size: 11px; }
 .curve-legend { display: flex; flex-wrap: wrap; gap: 8px 14px; padding: 6px 0; }
 .curve-legend label { display: flex; align-items: center; gap: 4px; }

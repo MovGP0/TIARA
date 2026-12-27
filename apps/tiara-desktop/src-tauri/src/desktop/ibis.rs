@@ -16,7 +16,7 @@ async fn choose<R: tauri::Runtime>(window: &tauri::Window<R>) -> Option<PathBuf>
     }
     rfd::AsyncFileDialog::new()
         .set_parent(window)
-        .set_title("Import IBIS input model")
+        .set_title("Import IBIS model")
         .add_filter("IBIS library", &["ibs"])
         .pick_file()
         .await
@@ -84,6 +84,8 @@ mod tests {
             .manage(Picker(Mutex::new(vec![
                 Some(path.clone()),
                 Some(path.clone()),
+                Some(path.clone()),
+                Some(path.clone()),
                 None,
             ])))
             .invoke_handler(tauri::generate_handler![
@@ -118,6 +120,33 @@ mod tests {
         assert!(open()?.is_null());
         std::fs::write(&path, "not an IBIS file")?;
         assert!(open().is_err_and(|e| e.contains("IBIS")));
+        for (kind, component, pin, model, count) in [
+            ("driver", "Demo", "2", "TRI", 5),
+            ("terminator", "Line", "2", "TERM", 2),
+        ] {
+            std::fs::copy(
+                std::path::Path::new(env!("TIARA_TEST_FIXTURES")).join(format!("IBIS/{kind}.ibs")),
+                &path,
+            )?;
+            let token = &open()?["token"];
+            let selection = json!({"spec":{"token":token,"component":component,"pin":pin,"model":model,"corner":"typical"}});
+            let details = invoke("inspect_ibis_receiver", &selection)?;
+            assert_eq!(details["kind"], kind);
+            if kind == "driver" {
+                assert_eq!(details["enableActiveHigh"], false);
+            } else {
+                assert_eq!(details["packageOnly"], true);
+                assert!(details["power"].is_null());
+            }
+            let preview = invoke("stage_ibis_receiver", &selection)?;
+            assert_eq!(
+                preview["part"]["pins"]
+                    .as_array()
+                    .ok_or("missing pins")?
+                    .len(),
+                count
+            );
+        }
         let example = std::path::Path::new(env!("TIARA_TEST_FIXTURES")).join("IBIS/buffer.ibs");
         std::fs::copy(example, &path)?;
         let draft = open()?;

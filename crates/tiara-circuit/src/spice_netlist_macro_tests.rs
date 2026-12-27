@@ -9,6 +9,24 @@ fn flatten(source: &str, names: &mut BTreeSet<String>) -> Result<Vec<String>, St
 }
 
 #[test]
+fn weighted_tables_bind_both_controls_to_the_macro_scope() -> Checked {
+    let lines = flatten(
+        ".subckt top p n\nR1 w n 1\nB1 p n I=(1-v(p,n))*v(w,n)*pwl(v(n,p),0,0,1,-1)\n.ends",
+        &mut BTreeSet::new(),
+    )?;
+    let private = lines[0]
+        .split_whitespace()
+        .nth(1)
+        .ok_or("missing private node")?;
+    assert!(private.starts_with("XM7_"));
+    assert_eq!(
+        lines[1],
+        format!("BXM7_B1 1 2 I=(1-v(1,2))*v({private},2)*pwl(v(2,1),0e0,0e0,1e0,-1e0)")
+    );
+    Ok(())
+}
+
+#[test]
 fn voltage_gain_uses_two_ordered_pairs_and_one_scalar() -> Checked {
     let source = ".subckt top p n params: gain=-5\nE1 n 0 p n {gain}\n.ends";
     assert_eq!(

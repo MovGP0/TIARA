@@ -12,6 +12,24 @@ import type { PhasorTools } from "./PhasorDiagram";
 import { ResultTextLayer } from "./ResultTextLayer";
 import type { ResultTextTools } from "./resultText";
 
+export function SnrLimits({ run }: { run: AnalysisRun })
+{
+  const limits = useMemo(() =>
+  {
+    const seen = new Set<string>();
+    for (const row of run.table.rows)
+    {
+      for (const value of row) { if (typeof value === "string") { seen.add(value); } }
+    }
+    return [
+      seen.has("+∞") && "+∞ dB for zero integrated noise",
+      seen.has("−∞") && "−∞ dB for zero signal",
+      seen.has("Undefined") && "Undefined for zero signal and noise (0/0)",
+    ].filter(Boolean);
+  }, [run.table.rows]);
+  return limits.length ? <p className="snr-note" role="note">S/N curve gaps · {limits.join(" · ")}. The table retains these samples.</p> : null;
+}
+
 export function RunResults({ run, mode, session, phasorTools, textTools, axisLabels }: { run: AnalysisRun; axisLabels?: { xLabel: string; yLabel: string }; mode: "Table" | "Curves"; session?: ResultSession; phasorTools?: PhasorTools; textTools?: ResultTextTools })
 {
   const [page, setPage] = useState(0);
@@ -42,12 +60,20 @@ export function RunResults({ run, mode, session, phasorTools, textTools, axisLab
   }
   if (mode === "Table")
   {
-    return <div className="run-results"><table aria-label="Analysis values"><thead><tr>{columns.map((name, index) => <th key={index}>{name}</th>)}</tr></thead>
-      <tbody>{rows.slice(page * 100, (page + 1) * 100).map((row, index) => <tr key={page * 100 + index}>{row.map((value, column) => <td key={column} title={String(value)}>{value.toPrecision(7)}</td>)}</tr>)}</tbody></table>
+    return <div className="run-results">
+      {run.noiseAnalysis?.diagram === "signalToNoise" && <SnrLimits run={run} />}
+      <table aria-label="Analysis values"><thead><tr>{columns.map((name, index) => <th key={index}>{name}</th>)}</tr></thead>
+      <tbody>{rows.slice(page * 100, (page + 1) * 100).map((row, index) => <tr key={page * 100 + index}>{row.map((value, column) => <td key={column} title={String(value)}>{typeof value === "number" ? value.toPrecision(7) : value}</td>)}</tr>)}</tbody></table>
       <div className="table-pages"><button disabled={page === 0} aria-label="Previous analysis rows" onClick={() => setPage(page - 1)}>Previous</button><span>Rows {page * 100 + 1}–{Math.min((page + 1) * 100, rows.length)} of {rows.length}</span><button disabled={(page + 1) * 100 >= rows.length} aria-label="Next analysis rows" onClick={() => setPage(page + 1)}>Next</button></div>
     </div>;
   }
-  if (run.plots || (states[0]?.groups ?? run.curveGroups)?.length) { return <AcPlots plots={resultPlots(run)} session={store} width={run.curveWidth ?? 0} groups={run.curveGroups} />; }
+  if (run.plots || (states[0]?.groups ?? run.curveGroups)?.length)
+  {
+    return <>
+      {run.noiseAnalysis?.diagram === "signalToNoise" && <SnrLimits run={run} />}
+      <AcPlots plots={resultPlots(run)} session={store} width={run.curveWidth ?? 0} groups={run.curveGroups} />
+    </>;
+  }
   const plot = { ...resultPlots(run)[0], ...axisLabels }; const state = states[0] ?? initialPlot(plot, run.curveWidth ?? 0);
   const range = plotRange(plot, state);
   const [minX, maxX, minY, maxY] = range ?? [0, 1, 0, 1];

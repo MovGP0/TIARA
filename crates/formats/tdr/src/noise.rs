@@ -15,6 +15,21 @@ pub struct NoiseSamples {
     pub samples: Vec<NoiseSample>,
 }
 
+/// Native mode 7 uses fixed display values for the boundary cases
+/// (`FUN_01CCA8E0`). Keep those conventions confined to TDR presentation.
+#[must_use]
+pub fn display_value(
+    diagram: NoiseDiagram,
+    sample: NoiseSample,
+    signal_amplitude: f64,
+) -> Option<f64> {
+    match diagram {
+        NoiseDiagram::SignalToNoise if sample.total_rms <= 0.0 => Some(-100.0),
+        NoiseDiagram::SignalToNoise if signal_amplitude <= 0.0 => Some(100.0),
+        _ => diagram.value(sample, signal_amplitude),
+    }
+}
+
 pub fn read_amplitude(record: Record<'_>) -> io::Result<f64> {
     // FUN_01CC3810 initializes the value before FUN_01CC3E90 reads it.
     let amplitude = if record.revision >= 0x13 {

@@ -118,6 +118,17 @@ fn reads_independent_noise_records_and_writes_the_same_interleaved_rows() -> Tes
 }
 
 #[test]
+fn native_snr_display_keeps_the_mode_seven_boundary_values() {
+    use tiara_signals::noise::NoiseDiagram::SignalToNoise;
+    let first = sample([20.0, 1.0, 1.0, 0.0]);
+    let next = sample([21.0, 1.0, 1.0, 1.0]);
+    assert_eq!(noise_display_value(SignalToNoise, first, 1.0), Some(-100.0));
+    assert_eq!(noise_display_value(SignalToNoise, first, 0.0), Some(-100.0));
+    assert_eq!(noise_display_value(SignalToNoise, next, 0.0), Some(100.0));
+    assert_eq!(noise_display_value(SignalToNoise, next, 10.0), Some(20.0));
+}
+
+#[test]
 fn refuses_different_noise_grids_and_nonfinite_amplitude() {
     let first = [sample([20.0, 1.0, 2.0, 0.0])];
     let second = [sample([21.0, 4.0, 5.0, 0.0])];

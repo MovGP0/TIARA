@@ -1,11 +1,10 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import type { AnalysisRun } from "../src/analysis";
 import type { NoiseSettings } from "../src/noise-analysis/types";
 import { emptySnapshot } from "../src/types";
 import { mockTauri } from "./fixtures/tauri";
 
-for (const format of ["tsm", "tsc"] as const)
-test(`Noise Analysis on ${format} opens from the menu and shortcut, validates, shows selected results, and repeats`, async ({ page }) =>
+async function open(page: Page, format: "tsm" | "tsc")
 {
   await mockTauri(page, ({ snapshot }) =>
   {
@@ -47,6 +46,18 @@ test(`Noise Analysis on ${format} opens from the menu and shortcut, validates, s
               engine: "Built-in solver", table: { columns: ["Frequency [Hz]", `Out [${units}]`], rows: [[20, 1], [200, 2]] },
               plots: [{ title, xLabel: "Frequency [Hz]", yLabel: `${title} [${units}]`, logarithmic: true,
                 curves: [{ name: "Out", points: [[20, 1], [200, 2]] }] }] };
+            if (view === "signalToNoise" && result.plots)
+            {
+              const zero = settings.signalAmplitude === "0";
+              // Flat 2 µV/√Hz output spectrum integrated from 20 Hz.
+              const frequencies = Array.from({ length: 21 }, (_, i) => 20 * 10 ** (i / 20));
+              result.summary = "1 curve over 21 points";
+              result.table.rows = frequencies.map(hz => {
+                if (hz === 20) { return [hz, zero ? "Undefined" : "+∞"]; }
+                return [hz, zero ? "−∞" : 20 * Math.log10(2 / (2e-6 * Math.sqrt(hz - 20)))];
+              });
+              result.plots[0].curves[0].points = result.table.rows.map(([hz, ratio]) => typeof ratio === "number" ? [hz, ratio] : null);
+            }
             resultPages.push(result);
           }
           return status();
@@ -54,13 +65,20 @@ test(`Noise Analysis on ${format} opens from the menu and shortcut, validates, s
         case "change_result_page":
           result = resultPages.find((page) => page.id === (args.action as { id: string }).id) ?? null;
           return status();
+        case "export_result": {
+          if (!(args instanceof Uint8Array)) { throw new Error("Missing export frame."); }
+          const end = 4 + new DataView(args.buffer, args.byteOffset).getUint32(0, true);
+          Reflect.set(window, "noiseText", new TextDecoder().decode(args.subarray(end)));
+          return null;
+        }
         case "save_result_archive":
           saved = resultPages.find((page) => page.id === args.pageId) ?? null;
           return status();
         case "open_result_archive":
           if (!saved?.plots) { throw new Error("Missing saved noise archive."); }
           result = { ...saved, id: "opened-noise", title: "Saved Signal to Noise", domain: "archive", plots: undefined, noiseAnalysis: undefined,
-            archive: { plots: saved.plots } };
+            archive: { plots: structuredClone(saved.plots) } };
+          if (result.archive) { result.archive.plots[0].curves[0].points[0] = [20, -100]; }
           resultPages.push(result);
           return status();
         default: return snapshot;
@@ -69,6 +87,12 @@ test(`Noise Analysis on ${format} opens from the menu and shortcut, validates, s
   }, { snapshot: { ...emptySnapshot, format, documentId: "noise-document", interactiveOwner: "noise-owner" } });
 
   await page.goto("/");
+}
+
+for (const format of ["tsm", "tsc"] as const)
+test(`Noise Analysis on ${format} opens from the menu and shortcut, validates, shows selected results, and repeats`, async ({ page }) =>
+{
+  await open(page, format);
   await page.getByRole("menuitem", { name: "Analysis", exact: true }).click();
   await page.locator('[data-command-id="Noise"]').click();
   const dialog = page.getByRole("dialog", { name: "Noise Analysis", exact: true });
@@ -89,6 +113,14 @@ test(`Noise Analysis on ${format} opens from the menu and shortcut, validates, s
   await expect(dialog).toHaveCount(0);
   const results = page.getByRole("dialog", { name: "Analysis results", exact: true });
   await expect(results.getByRole("tab", { name: "Signal to Noise", exact: true })).toHaveAttribute("aria-selected", "true");
+  await expect(results.getByRole("note")).toContainText("+∞ dB for zero integrated noise");
+  await expect(results.getByRole("img", { name: "Signal to Noise interactive plot" })).toBeVisible();
+  if (format === "tsm" && process.env.TIARA_TEXT_SCREENSHOTS)
+  {
+    await results.screenshot({ path: process.env.TIARA_TEXT_SCREENSHOTS + "/noise-analysis.png" });
+  }
+  await results.getByRole("tab", { name: "Table", exact: true }).click();
+  await expect(results.getByRole("cell", { name: "+∞", exact: true })).toBeVisible();
   await results.getByRole("tab", { name: "Total Noise", exact: true }).click();
   await expect(results.getByRole("img", { name: "Total Noise interactive plot" })).toBeVisible();
   for (const label of ["Output Noise", "Input Noise"]) { await expect(results.getByRole("tab", { name: label, exact: true })).toBeVisible(); }
@@ -103,6 +135,7 @@ test(`Noise Analysis on ${format} opens from the menu and shortcut, validates, s
   await results.getByRole("menuitem", { name: "File", exact: true }).click();
   await results.getByRole("menuitem", { name: /^Open/ }).click();
   await expect(results.getByRole("tab", { name: "Saved Signal to Noise", exact: true })).toHaveAttribute("aria-selected", "true");
+  await expect(results.getByRole("note")).toHaveCount(0);
   await expect(results.getByRole("img", { name: "Signal to Noise interactive plot" })).toBeVisible();
   const calls = await page.evaluate(() => (window as unknown as { calls: { command: string; args: unknown }[] }).calls);
   expect(calls.filter(({ command }) => command === "run_noise_analysis").map(({ args }) => args)).toEqual([
@@ -116,4 +149,34 @@ test(`Noise Analysis on ${format} opens from the menu and shortcut, validates, s
   expect(saves[0].args).toMatchObject({ pageId: "noise-run-2-signalToNoise", saveAs: true,
     plots: [{ x: { scale: "logarithmic", title: "Frequency [Hz]" }, y: { title: "Signal to Noise [dB]" }, curves: [{ title: "Out" }] }] });
   expect(saves[1].args).toMatchObject({ pageId: "noise-run-2-signalToNoise", saveAs: false });
+});
+
+test("zero signal keeps 0/0 and negative infinity distinct in curves, table and text", async ({ page }) =>
+{
+  await open(page, "tsm");
+  await page.keyboard.press("Control+Alt+n");
+  const dialog = page.getByRole("dialog", { name: "Noise Analysis", exact: true });
+  await dialog.getByLabel("Signal to Noise", { exact: true }).check();
+  await dialog.getByLabel("Output Noise", { exact: true }).uncheck();
+  await dialog.getByLabel("S/N signal amplitude").fill("0");
+  await dialog.getByRole("button", { name: "OK", exact: true }).click();
+  const results = page.getByRole("dialog", { name: "Analysis results", exact: true });
+  await expect(results.getByRole("note")).toContainText("−∞ dB for zero signal");
+  await expect(results.getByRole("note")).toContainText("Undefined for zero signal and noise (0/0)");
+  await expect(results.getByRole("img", { name: "Signal to Noise interactive plot" })).toHaveCount(0);
+  for (const mode of ["Curves", "Table"])
+  {
+    await results.getByRole("tab", { name: mode, exact: true }).click();
+    if (mode === "Table")
+    {
+      await expect(results.getByRole("cell", { name: "Undefined" })).toHaveCount(1);
+      await expect(results.getByRole("cell", { name: "−∞" })).toHaveCount(20);
+    }
+    await page.evaluate(() => Reflect.deleteProperty(window, "noiseText"));
+    await results.getByRole("menuitem", { name: "File", exact: true }).click();
+    await results.getByRole("menuitem", { name: "Export", exact: true }).click();
+    await results.getByRole("menuitem", { name: "As Text...", exact: true }).click();
+    await expect.poll(() => page.evaluate(() => Reflect.get(window, "noiseText"))).toContain("20\tUndefined\r\n");
+    expect(await page.evaluate(() => Reflect.get(window, "noiseText"))).toContain("200\t−∞\r\n");
+  }
 });

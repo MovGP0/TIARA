@@ -16,14 +16,22 @@ export interface IbisSelection
   corner: "typical" | "minimum" | "maximum";
 }
 
-export interface IbisDetails
+interface PackageDetails
 {
   ground: number;
   power: number | null;
-  inputLow: number | null;
-  inputHigh: number | null;
   resistance: number;
   inductance: number;
   capacitance: number;
   dieCapacitance: number;
 }
+
+export type IbisDetails = PackageDetails & (
+  | { kind: "receiver"; inputLow: number | null; inputHigh: number | null }
+  | { kind: "driver"; inverting: boolean; enableActiveHigh: boolean | null;
+      bidirectional: boolean; inputLow: number | null; inputHigh: number | null;
+      riseSeconds: number; fallSeconds: number; loadOhms: number;
+      groundClamp: number | null; powerClamp: number | null }
+  | { kind: "terminator"; groundReference: number | null; rgnd: number | null; rpower: number | null;
+      rac: number | null; cac: number | null; packageOnly: boolean }
+);

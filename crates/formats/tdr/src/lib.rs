@@ -60,7 +60,7 @@ pub use digital_writer::{NewDigitalChannel, NewDigitalSamples, new_digital_provi
 pub use encoding::{NewSampleProvider, encode};
 pub use fourier::{FourierMetadata, FourierSample, FourierSamples, FourierSource, FourierView};
 pub use layout_edit::{ChartRow, encode_layout};
-pub use noise::NoiseSamples;
+pub use noise::{NoiseSamples, display_value as noise_display_value};
 pub use presentation::{
     ChartAxis, ChartAxisFormatting, ChartCoordinates, ChartCurve, ChartFont, ChartPage, ChartPen,
     CoordinateMode, CurveSource, CurveSourceKind, CurveView,

@@ -76,7 +76,39 @@ pub enum AnalysisRequest {
 #[derive(Debug, Clone, Serialize)]
 pub struct RunTable {
     pub columns: Vec<String>,
+    #[serde(serialize_with = "serialize_rows")]
     pub rows: Vec<Vec<f64>>,
+}
+
+// JSON would collapse S/N limits and 0/0 to the same null. Preserve each
+// meaning for display and text export without changing numeric samples.
+fn serialize_rows<S: serde::Serializer>(
+    rows: &[Vec<f64>],
+    serializer: S,
+) -> Result<S::Ok, S::Error> {
+    #[derive(Serialize)]
+    #[serde(untagged)]
+    enum Cell {
+        Value(f64),
+        Limit(&'static str),
+    }
+    struct Row<'a>(&'a [f64]);
+    impl Serialize for Row<'_> {
+        fn serialize<T: serde::Serializer>(&self, serializer: T) -> Result<T::Ok, T::Error> {
+            serializer.collect_seq(self.0.iter().map(|&value| {
+                if value.is_finite() {
+                    Cell::Value(value)
+                } else if value.is_nan() {
+                    Cell::Limit("Undefined")
+                } else if value.is_sign_positive() {
+                    Cell::Limit("+∞")
+                } else {
+                    Cell::Limit("−∞")
+                }
+            }))
+        }
+    }
+    serializer.collect_seq(rows.iter().map(|row| Row(row)))
 }
 
 #[derive(Debug, Clone, Serialize)]

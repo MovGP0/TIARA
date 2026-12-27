@@ -339,11 +339,21 @@ export function resultPlots(run: AnalysisRun): AnalysisPlot[]
     const { xLabel } = run.fourierSeries;
     return run.plots.map((plot) => ({ ...plot, xLabel, harmonicStems: true }));
   }
+  if (run.noiseAnalysis?.diagram === "signalToNoise" && run.plots && run.table.rows.length > 1)
+  {
+    // The first sample has zero integration bandwidth. Keep that frequency
+    // in the axis range even when the entire S/N curve consists of gaps.
+    const rows = run.table.rows;
+    return run.plots.map(plot => ({ ...plot, xRange: [rows[0][0], rows[rows.length - 1][0]] }));
+  }
   if (run.plots) { return run.plots; }
   const point = run.domain === "point" || (!run.domain && run.table.rows.length === 1);
   return [{ title: run.title, transientTime: run.domain === "time" && /^time$/i.test(run.table.columns[0]), xLabel: point ? "Point result" : run.table.columns[0], yLabel: "Value", logarithmic: false,
     curves: run.table.columns.slice(point ? 0 : 1).map((name, offset) => ({ name,
-      points: run.table.rows.map((row) => [point ? 0 : row[0], row[offset + (point ? 0 : 1)]]) })) }];
+      points: run.table.rows.map((row) => {
+        const value = row[offset + (point ? 0 : 1)];
+        return typeof value === "number" ? [point ? 0 : row[0], value] : null;
+      }) })) }];
 }
 
 /** Restrict drawing and hit testing to one row without renumbering curves. */

@@ -21,26 +21,20 @@ pub struct NoiseSample {
 }
 
 impl NoiseDiagram {
-    /// Reads the quantity displayed by this Noise Analysis curve.
+    /// Reads the physical quantity. A one-sided S/N limit is signed infinity
+    /// in dB. Zero signal and zero RMS together have no defined ratio.
     #[must_use]
     pub fn value(self, sample: NoiseSample, signal_amplitude: f64) -> Option<f64> {
         match self {
             Self::Output => Some(sample.output_density),
             Self::Input => sample.input_density,
             Self::Total => Some(sample.total_rms),
-            Self::SignalToNoise => Some(signal_to_noise(signal_amplitude, sample.total_rms)),
+            Self::SignalToNoise if signal_amplitude == 0.0 && sample.total_rms == 0.0 => None,
+            Self::SignalToNoise => {
+                // Subtract logarithms to avoid overflow in the ratio. log10(0)
+                // is negative infinity, giving the correct one-sided limits.
+                Some(20.0 * (signal_amplitude.abs().log10() - sample.total_rms.log10()))
+            }
         }
-    }
-}
-
-fn signal_to_noise(signal: f64, rms: f64) -> f64 {
-    // FUN_01CCA8E0 reads the cumulative output field. Subtract logarithms
-    // to avoid overflowing the amplitude ratio for finite positive values.
-    if rms <= 0.0 {
-        -100.0
-    } else if signal <= 0.0 {
-        100.0
-    } else {
-        20.0 * (signal.log10() - rms.log10())
     }
 }

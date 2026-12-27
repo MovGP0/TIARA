@@ -766,7 +766,7 @@ fn analog_curve(
                 .map(|sample| {
                     finite_point([
                         sample.frequency_hz,
-                        diagram.value(sample, samples.signal_amplitude)?,
+                        tdr::noise_display_value(diagram, sample, samples.signal_amplitude)?,
                     ])
                 })
                 .collect()

@@ -1,8 +1,14 @@
-//! DC loading of one IBIS input buffer. Pin inductance is a short and both
+//! IBIS device models and input loading. Pin inductance is a short and both
 //! capacitances are open at DC. The clamp tables were translated to absolute
 //! die voltages by the IBIS mapper.
 mod subcircuit;
 pub use subcircuit::receiver_deck;
+mod driver;
+pub use driver::driver_deck;
+mod terminator;
+pub use terminator::{
+    TerminatorBias, terminator_at_die_voltage, terminator_at_pin_voltage, terminator_deck,
+};
 
 use std::io;
 use tiara_formats::ibis::{Receiver, Sample};
@@ -79,19 +85,18 @@ pub fn at_die_voltage(rx: &Receiver<'_>, die_voltage: f64) -> io::Result<Bias> {
     })
 }
 
-fn knots(rx: &Receiver<'_>) -> Vec<f64> {
+fn knots(ground: &[Sample], power: &[Sample]) -> Vec<f64> {
     let mut lo = f64::NEG_INFINITY;
     let mut hi = f64::INFINITY;
-    for table in [rx.ground(), rx.power()] {
+    for table in [ground, power] {
         if let (Some(a), Some(b)) = (table.first(), table.last()) {
             lo = lo.max(a.die_voltage);
             hi = hi.min(b.die_voltage);
         }
     }
-    let mut points: Vec<_> = rx
-        .ground()
+    let mut points: Vec<_> = ground
         .iter()
-        .chain(rx.power())
+        .chain(power)
         .map(|p| p.die_voltage)
         .filter(|&v| lo <= v && v <= hi)
         .collect();
@@ -116,24 +121,35 @@ pub fn at_pin_voltage(rx: &Receiver<'_>, pin_voltage: f64) -> io::Result<Bias> {
     if rx.parasitics().resistance == 0.0 {
         return at_die_voltage(rx, pin_voltage);
     }
-    let mut previous: Option<Bias> = None;
+    let die = solve_die(rx.ground(), rx.power(), pin_voltage, |die| {
+        Ok(at_die_voltage(rx, die)?.pin_voltage)
+    })?;
+    at_die_voltage(rx, die)
+}
+
+fn solve_die(
+    ground: &[Sample],
+    power: &[Sample],
+    pin_voltage: f64,
+    voltage_at_pin: impl Fn(f64) -> io::Result<f64>,
+) -> io::Result<f64> {
+    let mut previous: Option<(f64, f64)> = None;
     let mut found = None;
-    for voltage in knots(rx) {
-        let b = at_die_voltage(rx, voltage)?;
-        let candidate = if coincident(b.pin_voltage, pin_voltage) {
-            Some(b)
-        } else if let Some(a) = previous
-            && !coincident(a.pin_voltage, pin_voltage)
-            && pin_voltage > a.pin_voltage.min(b.pin_voltage)
-            && pin_voltage < a.pin_voltage.max(b.pin_voltage)
+    for die in knots(ground, power) {
+        let pin = voltage_at_pin(die)?;
+        let candidate = if coincident(pin, pin_voltage) {
+            Some(die)
+        } else if let Some((last_die, last_pin)) = previous
+            && !coincident(last_pin, pin_voltage)
+            && pin_voltage > last_pin.min(pin)
+            && pin_voltage < last_pin.max(pin)
         {
-            let span = b.pin_voltage - a.pin_voltage;
+            let span = pin - last_pin;
             if !span.is_finite() {
                 return Err(invalid("IBIS voltage interval overflow."));
             }
-            let t = (pin_voltage - a.pin_voltage) / span;
-            let die = t.mul_add(b.die_voltage - a.die_voltage, a.die_voltage);
-            Some(at_die_voltage(rx, die)?)
+            let t = (pin_voltage - last_pin) / span;
+            Some(t.mul_add(die - last_die, last_die))
         } else {
             None
         };
@@ -144,7 +160,7 @@ pub fn at_pin_voltage(rx: &Receiver<'_>, pin_voltage: f64) -> io::Result<Bias> {
                 "Multiple IBIS operating points at this pin voltage.",
             ));
         }
-        previous = Some(b);
+        previous = Some((die, pin));
     }
     found.ok_or_else(|| invalid("No IBIS operating point in the measured clamp range."))
 }

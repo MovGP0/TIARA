@@ -161,7 +161,17 @@ fn connect(profile: &Profile) -> Result<odbc_api::Connection<'static>, String> {
             env.connect_with_connection_string(connection_string, options)
         }
     }
-    .map_err(|_| "Cannot connect. Check the ODBC profile, driver and credentials.".into())
+    .map_err(|error| {
+        if matches!(error, odbc_api::Error::Diagnostics { record, .. }
+            if record.state.0 == *b"IM003" || record.state.0 == *b"IM014")
+        {
+            return format!(
+                "Cannot load the ODBC driver. Check that the driver and its dependencies are installed for the {} version of TIARA.",
+                std::env::consts::ARCH
+            );
+        }
+        "Cannot connect. Check the ODBC profile, driver and credentials.".into()
+    })
 }
 
 fn query(table: &Table, columns: &[&str], quote: char) -> Result<String, String> {

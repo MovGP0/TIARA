@@ -20,6 +20,7 @@ pub(super) struct Clamp {
     to: String,
     law: std::sync::Arc<CurrentTable>,
     segment: usize,
+    weight: f64,
 }
 
 pub(super) fn behavioral(line: &str) -> bool {
@@ -44,6 +45,7 @@ impl Branch {
             to: to.into(),
             law: std::sync::Arc::new(law),
             segment: 0,
+            weight: 1.0,
         };
         branch.segment = branch.interval(0.);
         Ok(Self::Clamp(branch))
@@ -87,7 +89,7 @@ impl Clamp {
             to: self.to.clone(),
             sense_from: a.clone(),
             sense_to: b.clone(),
-            gain: slope,
+            gain: slope * self.weight,
         }
     }
 
@@ -102,12 +104,12 @@ impl Clamp {
         parts.push(Part::Current {
             from: self.from.clone(),
             to: self.to.clone(),
-            amps: offset,
+            amps: offset * self.weight,
         });
         Ok(())
     }
 
-    fn voltage(&self, table: &Table) -> Result<f64, Error> {
+    fn differential(table: &Table, from: &str, to: &str) -> Result<f64, Error> {
         let node = |name: &str| {
             if name == GROUND {
                 return Ok(0.);
@@ -117,11 +119,82 @@ impl Clamp {
                 .and_then(|v| v.first().copied())
                 .ok_or(Error::DoesNotSettle)
         };
-        let v = node(&self.from)? - node(&self.to)?;
+        let v = node(from)? - node(to)?;
         if !v.is_finite() {
             return Err(Error::DoesNotSettle);
         }
+        Ok(v)
+    }
+
+    fn voltage(&self, table: &Table) -> Result<f64, Error> {
+        let v = Self::differential(table, &self.from, &self.to)?;
         Ok(if self.law.reversed { -v } else { v })
+    }
+
+    // The control voltages are solved together with the rest of the circuit.
+    // Keep an invalid trial local until upstream ramp segments have settled.
+    fn controls(&self, table: &Table) -> Result<[f64; 2], Error> {
+        let mut values = [1.; 2];
+        for (value, factor) in values.iter_mut().zip(&self.law.factors) {
+            let v = Self::differential(table, &factor.positive, &factor.negative)?;
+            if v < -tolerance(v) || v > 1. + tolerance(v) {
+                return Err(Error::PwlDomain(format!(
+                    "{}: drive voltage across {} and {} is {v} V. Expected 0 to 1 V.",
+                    self.name, factor.positive, factor.negative
+                )));
+            }
+            let v = v.clamp(0., 1.);
+            *value = if factor.complement { 1. - v } else { v };
+        }
+        Ok(values)
+    }
+
+    fn update_weight(&mut self, table: &Table) -> Result<bool, Error> {
+        let [a, b] = self.controls(table)?;
+        let weight = a * b;
+        if (weight - self.weight).abs() <= tolerance(weight)
+            && (weight == 0.) == (self.weight == 0.)
+        {
+            return Ok(false);
+        }
+        self.weight = weight;
+        Ok(true)
+    }
+
+    // d(w1*w2*I)/d(control) is the table current at bias times the
+    // other factor, with a sign change for complemented controls.
+    fn linearize(&self, table: &Table, parts: &mut Vec<Part>) -> Result<(), Error> {
+        if self.weight != 0. {
+            parts.push(self.incremental(table)?);
+        }
+        let factors = self.controls(table)?;
+        for (index, control) in self.law.factors.iter().enumerate() {
+            let other = factors[1 - index];
+            if other == 0. {
+                continue;
+            }
+            let v = self.voltage(table)?;
+            let segment = self.interval(v);
+            let (x, y) = self.law.points[segment];
+            if v < x - tolerance(v) || v > self.law.points[segment + 1].0 + tolerance(v) {
+                return Err(Error::PwlDomain(format!(
+                    "{}: AC control needs a measured bias current.",
+                    self.name
+                )));
+            }
+            let current = self.slope(segment)?.mul_add(v - x, y);
+            if !current.is_finite() {
+                return Err(Error::DoesNotSettle);
+            }
+            parts.push(Part::Vccs {
+                from: self.from.clone(),
+                to: self.to.clone(),
+                sense_from: control.positive.clone(),
+                sense_to: control.negative.clone(),
+                gain: if control.complement { -other } else { other } * current,
+            });
+        }
+        Ok(())
     }
 
     // A sinusoidal perturbation samples both sides of the bias. Only
@@ -184,7 +257,7 @@ pub(super) fn small_signal(netlist: &Netlist) -> Result<Vec<Part>, Error> {
     for branch in branches {
         // The intercept is a DC offset, not another AC drive.
         match branch {
-            Branch::Clamp(clamp) => parts.push(clamp.incremental(&table)?),
+            Branch::Clamp(clamp) => clamp.linearize(&table, &mut parts)?,
             Branch::Product(product) => return Err(product.unsupported_ac()),
         }
     }
@@ -314,6 +387,19 @@ fn resolve(
                 }
                 Branch::Clamp(branch) => branch,
             };
+            if !branch.law.factors.is_empty() {
+                match branch.update_weight(&table) {
+                    Ok(updated) => changed |= updated,
+                    Err(Error::PwlDomain(reason)) => {
+                        outside = Some(reason);
+                        continue;
+                    }
+                    Err(error) => return Err(error),
+                }
+                if branch.weight == 0. {
+                    continue;
+                }
+            }
             let v = branch.voltage(&table)?;
             if !branch.contains(v) {
                 let next = branch.interval(v);
@@ -350,6 +436,59 @@ fn resolve(
 mod tests {
     use super::*;
     use crate::dc_solver::operating_point as solve;
+
+    fn driver(data: &str, enable: &str) -> Netlist {
+        Netlist {
+            lines: vec![
+                format!("Vdata d lo {data}"),
+                format!("Ven en lo {enable}"),
+                "Vlo lo 0 DC 0.25 AC 0".into(),
+                "Vpower hi lo DC 3 AC 0".into(),
+                "Bup out hi I=(1-v(en,lo))*v(d,lo)*pwl(v(hi,out),-1,0.02,4,-0.08)".into(),
+                "Bdn out lo I=(1-v(en,lo))*(1-v(d,lo))*pwl(v(out,lo),-1,-0.02,4,0.08)".into(),
+                "Rload out lo 50".into(),
+            ],
+            ..Netlist::default()
+        }
+    }
+
+    #[test]
+    fn weighted_tables_follow_the_reference_and_linearize_both_controls() -> Result<(), Error> {
+        // Two 50 ohm channels at fractional drive d and common weight w
+        // into a 50 ohm load give Vout - Vlo = 3*d*w/(1+w).
+        for (drive, enable, derivative) in [
+            ("DC 0.25 AC 1", "DC 0.5 AC 0", 1.),
+            ("DC 0.25 AC 0", "DC 0.5 AC 1", -0.75 / 2.25),
+        ] {
+            let net = driver(drive, enable);
+            let dc = solve(&net)?;
+            assert!((dc.column("V(out)").ok_or(Error::DoesNotSettle)?[0] - 0.5).abs() < 1e-12);
+            let ac = crate::ac_solver::ac_nodal(&net, 1000.).map_err(|_| Error::DoesNotSettle)?;
+            let magnitude = ac.column("V(out)").ok_or(Error::DoesNotSettle)?[0];
+            let phase = ac.column("P(out)").ok_or(Error::DoesNotSettle)?[0];
+            assert!(
+                magnitude
+                    .mul_add(phase.to_radians().cos(), -derivative)
+                    .abs()
+                    < 1e-12
+            );
+        }
+        for invalid in [driver("1.2", "0"), driver("1", "-0.1")] {
+            assert!(
+                matches!(solve(&invalid),Err(Error::PwlDomain(message)) if message.contains("drive voltage"))
+            );
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn disabled_weighted_channels_do_not_load_the_bus() -> Result<(), Error> {
+        let mut bus = driver("1", "1");
+        bus.lines.push("Itest lo out 0.01".into());
+        let point = solve(&bus)?;
+        assert!((point.column("V(out)").ok_or(Error::DoesNotSettle)?[0] - 0.75).abs() < 1e-12);
+        Ok(())
+    }
 
     #[test]
     fn solve_active_segment_with_series_resistance_and_reverse_high_rail() -> Result<(), Error> {

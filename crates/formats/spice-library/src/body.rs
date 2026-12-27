@@ -141,23 +141,72 @@ pub fn select(source: &str, model: &str) -> io::Result<Body> {
     })
 }
 
-/// Two-terminal behavioral current source, controlled by its own voltage.
-/// The orientation flips for the high-side clamp of an IBIS receiver.
+/// One normalized differential drive or enable factor multiplying a table.
+#[derive(Debug, PartialEq, Eq)]
+pub struct DriveFactor {
+    pub positive: String,
+    pub negative: String,
+    pub complement: bool,
+}
+
+impl DriveFactor {
+    fn parse(text: &str) -> Result<Self, &'static str> {
+        const BAD: &str = "Expected a normalized v(a,b) or (1-v(a,b)) drive factor.";
+        let complement = text.starts_with("(1-");
+        let text = if complement {
+            text[3..].strip_suffix(')').ok_or(BAD)?
+        } else {
+            text
+        };
+        let (a, b) = text
+            .strip_prefix(['v', 'V'])
+            .and_then(|s| s.strip_prefix('('))
+            .and_then(|s| s.strip_suffix(')'))
+            .and_then(|s| s.split_once(','))
+            .ok_or(BAD)?;
+        let node = |value: &str| {
+            if value.is_empty()
+                || value.len() > 128
+                || !value
+                    .bytes()
+                    .all(|c| c.is_ascii_alphanumeric() || matches!(c, b'_' | b'.' | b'-' | b'+'))
+            {
+                return Err(BAD);
+            }
+            Ok(value.to_owned())
+        };
+        Ok(Self {
+            positive: node(a)?,
+            negative: node(b)?,
+            complement,
+        })
+    }
+}
+
+/// Two-terminal current versus voltage. An IBIS driver can weight its
+/// current by up to two control voltages (data and output enable).
 #[derive(Debug, PartialEq)]
 pub struct CurrentTable {
     pub reversed: bool,
     pub points: Vec<(f64, f64)>,
+    pub factors: Vec<DriveFactor>,
 }
 
 impl CurrentTable {
-    /// Parse only the numeric, two-terminal form I=pwl(v(a,b),x0,y0,...).
+    /// Parse I=pwl(v(a,b),x0,y0,...) with optional normalized multipliers.
     /// # Errors
     /// Reject arbitrary expressions, missing values, foreign control nodes
     /// and tables without a finite, strictly increasing voltage axis.
     pub fn parse(from: &str, to: &str, value: &str) -> Result<Self, &'static str> {
         const INVALID: &str = "Expected I=pwl(v(a,b),voltage,current,...) across the source.";
         let value = value.trim();
-        let prefix = "I=pwl(v(";
+        let mut terms = value
+            .strip_prefix(['I', 'i'])
+            .and_then(|s| s.strip_prefix('='))
+            .ok_or(INVALID)?
+            .rsplit('*');
+        let value = terms.next().ok_or(INVALID)?;
+        let prefix = "pwl(v(";
         if !value
             .get(..prefix.len())
             .is_some_and(|p| p.eq_ignore_ascii_case(prefix))
@@ -200,7 +249,19 @@ impl CurrentTable {
         if points.len() < 2 {
             return Err(INVALID);
         }
-        Ok(Self { reversed, points })
+        let mut factors = Vec::new();
+        for term in terms {
+            if factors.len() >= 2 {
+                return Err(INVALID);
+            }
+            factors.push(DriveFactor::parse(term)?);
+        }
+        factors.reverse();
+        Ok(Self {
+            reversed,
+            points,
+            factors,
+        })
     }
 
     #[must_use]
@@ -211,7 +272,20 @@ impl CurrentTable {
         } else {
             (from, to)
         };
-        let mut text = format!("I=pwl(v({a},{b})");
+        let mut text = String::from("I=");
+        for factor in &self.factors {
+            let (left, right) = if factor.complement {
+                ("(1-", ")")
+            } else {
+                ("", "")
+            };
+            let _ = write!(
+                text,
+                "{left}v({},{}){right}*",
+                factor.positive, factor.negative
+            );
+        }
+        let _ = write!(text, "pwl(v({a},{b})");
         for (x, y) in &self.points {
             let _ = write!(text, ",{x:e},{y:e}");
         }
@@ -223,6 +297,32 @@ impl CurrentTable {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn drive_factors_are_two_named_voltage_pairs_only() -> Result<(), &'static str> {
+        let law = CurrentTable::parse(
+            "out",
+            "hi",
+            "I=(1-v(en,lo))*v(w,lo)*pwl(v(hi,out),0,0,3,-0.06)",
+        )?;
+        assert_eq!(
+            law.expression("a", "b"),
+            "I=(1-v(en,lo))*v(w,lo)*pwl(v(b,a),0e0,0e0,3e0,-6e-2)"
+        );
+        for factors in [
+            "v(x)",
+            "v(a,b)+1",
+            "v(a,b)*v(c,d)*v(e,f)",
+            "(1-v(a,))",
+            "v(a,b,c)",
+            "v(a,0);x",
+        ] {
+            assert!(
+                CurrentTable::parse("a", "b", &format!("I={factors}*pwl(v(a,b),0,0,1,1)")).is_err()
+            );
+        }
+        Ok(())
+    }
 
     #[test]
     fn only_selected_body_with_physical_line_numbers() -> io::Result<()> {

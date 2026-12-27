@@ -17,7 +17,7 @@ mod adapter;
 mod receiver;
 mod selection;
 pub use adapter::{Ibis, IbisExport};
-pub use receiver::{DeviceLibrary, Receiver, Sample};
+pub use receiver::{DeviceLibrary, Driver, Receiver, Sample, Terminator};
 pub use selection::{Corner, Parasitics, SelectedPin};
 
 /// A quantity measured at the three process corners.

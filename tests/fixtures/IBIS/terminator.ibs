@@ -1,0 +1,33 @@
+[IBIS Ver] 4.0
+[File Name] terminator.ibs
+[File Rev] 1.0
+| Synthetic terminations for DC bias and SPICE tests
+[Component] Line
+[Manufacturer] TIARA tests
+[Package]
+R_pkg 1 1 1
+L_pkg 1n 1n 1n
+C_pkg 2p 2p 2p
+[Pin] signal_name model_name R_pin L_pin C_pin
+1 LOAD Split 2 1n 2p
+2 PAD TERM 5m 2n 1p
+3 PAD TERM 4m 1n 0.5p
+[Model] Split
+Model_type Terminator
+C_comp 3p 2p 4p
+[Voltage Range] 3 2 4
+[GND Clamp]
+-1 -10m -10m -10m
+0 0 0 0
+4 40m 40m 40m
+[Rgnd] 100 80 120
+[Rpower] 200 NA 250
+[Rac] 50 NA NA
+[Cac] 10p 8p NA
+[Model] TERM
+Model_type Terminator
+C_comp 0 0 0
+[Voltage Range] 3 2 4
+[POWER Clamp Reference] 3 2 4
+[GND Clamp Reference] 0 0 0
+[End]

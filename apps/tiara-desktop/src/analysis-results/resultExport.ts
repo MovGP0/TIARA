@@ -1,12 +1,13 @@
-import type { AnalysisRun, AnalysisPlot, DigitalLane } from "../analysis";
+import type { AnalysisRun, AnalysisPlot, DigitalLane, ResultCell } from "../analysis";
 import { label, phasorValues } from "./clipboardData";
 import type { PlotState, ResultSession } from "./resultPlot";
 
 type ExportText = { target: "curve" | "diagram"; text: string };
 const decimal = new Intl.NumberFormat().formatToParts(0.5).find(part => part.type === "decimal")?.value ?? ".";
 
-function number(value: number)
+function number(value: ResultCell)
 {
+  if (typeof value === "string") { return value; }
   // Keep the full sample precision, including small transition times.
   return Number.isFinite(value) ? String(value).replace(".", decimal) : "";
 }
@@ -63,6 +64,12 @@ export function resultText(run: AnalysisRun, session: ResultSession, plot: Analy
   const name = (i: number) => label(state.styles[i]?.title ?? traces[i].name);
   const axis = state.axes.x.title || plot.xLabel || "X";
   const x = table ? label(plot.xLabel || "X") : (selected < 0 ? "*" : "") + label(axis.split(/[\[(]/, 1)[0].trim());
+  if (run.noiseAnalysis?.diagram === "signalToNoise" && indexes.every(i => i + 1 < run.table.columns.length))
+  {
+    lines.push([x, ...indexes.map(name)].join("\t"));
+    for (const row of run.table.rows) { lines.push([number(row[0]), ...indexes.map(i => number(row[i + 1]))].join("\t")); }
+    return finish(selected >= 0);
+  }
   if (plot.digital)
   {
     const end = table ? undefined : plot.xRange?.[1] ?? Math.max(...plot.digital.map(lane => lane.events.at(-1)?.time ?? 0));

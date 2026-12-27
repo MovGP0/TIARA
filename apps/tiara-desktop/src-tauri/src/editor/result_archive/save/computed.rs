@@ -275,9 +275,25 @@ fn encode_noise(
     title: &str,
     plots: Vec<ComputedArchivePlot>,
 ) -> Result<Vec<u8>, String> {
-    let [plot]: [ComputedArchivePlot; 1] = plots
+    let [mut plot]: [ComputedArchivePlot; 1] = plots
         .try_into()
         .map_err(|_| "A Noise Analysis page needs one chart presentation.")?;
+    if noise.diagram == NoiseDiagram::SignalToNoise {
+        native_snr_range(
+            noise,
+            &mut plot.y,
+            &mut plot.unzoomed_y,
+            0..plot.curves.len(),
+        );
+        for row in &mut plot.rows {
+            native_snr_range(
+                noise,
+                &mut row.y,
+                &mut row.unzoomed_y,
+                row.indexes.iter().copied(),
+            );
+        }
+    }
     let mut channels = ChannelMap::new();
     let group = group(
         plot,
@@ -300,6 +316,40 @@ fn encode_noise(
     let provider = tdr::new_noise_provider(1, noise.result.signal_amplitude, &signals)
         .map_err(|error| error.to_string())?;
     encode_page(title, &[group], &provider, CoordinateMode::Continuous)
+}
+
+// Physical S/N gaps do not contribute to TIARA's automatic scale. Native
+// mode 7 fills them, so include its bounds without disturbing a user's zoom.
+fn native_snr_range(
+    noise: &ComputedNoise,
+    axis: &mut AxisPresentation,
+    limits: &mut [f64; 2],
+    indexes: impl Iterator<Item = usize>,
+) {
+    if axis.manual_scale || axis.scale != crate::result_axis::AxisScale::Linear {
+        return;
+    }
+    let unzoomed = [axis.lower, axis.upper].map(f64::to_bits) == limits.map(f64::to_bits);
+    for channel in indexes.filter_map(|index| noise.result.channels.get(index)) {
+        // Integrated RMS starts at zero and never decreases. The first and
+        // last samples therefore cover both possible native display limits.
+        for &sample in channel
+            .samples
+            .first()
+            .into_iter()
+            .chain(channel.samples.last())
+        {
+            if let Some(value) =
+                tdr::noise_display_value(noise.diagram, sample, noise.result.signal_amplitude)
+            {
+                limits[0] = limits[0].min(value);
+                limits[1] = limits[1].max(value);
+            }
+        }
+    }
+    if unzoomed {
+        [axis.lower, axis.upper] = *limits;
+    }
 }
 
 fn encode_series(

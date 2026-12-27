@@ -133,6 +133,8 @@ pub struct NoiseSpectra {
 pub struct NoiseView {
     pub diagram: NoiseDiagram,
     pub plot: Plot,
+    /// S/N retains both signed limits and NaN (0/0) in the numeric table.
+    /// The matching plot points are gaps, never artificial dB coordinates.
     pub table: Table,
 }
 
@@ -279,9 +281,13 @@ impl NoiseResult {
             columns.push(format!("{} [{units}]", channel.name));
             let mut points = Vec::with_capacity(rows.len());
             for (row, &sample) in rows.iter_mut().zip(&channel.samples) {
-                let value = diagram.value(sample, self.signal_amplitude)?;
+                let value = match diagram.value(sample, self.signal_amplitude) {
+                    Some(value) => value,
+                    None if diagram == NoiseDiagram::SignalToNoise => f64::NAN,
+                    None => return None,
+                };
                 row.push(value);
-                points.push(Some([sample.frequency_hz, value]));
+                points.push(value.is_finite().then_some([sample.frequency_hz, value]));
             }
             curves.push(Curve {
                 name: if mixed {

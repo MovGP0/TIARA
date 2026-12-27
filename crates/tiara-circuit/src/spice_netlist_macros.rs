@@ -523,7 +523,11 @@ impl<'g> Scope<'g> {
         }
         if kind == 'B' {
             let expression = words.collect::<Vec<_>>().join(" ");
-            let law = CurrentTable::parse(a, b, &expression)?;
+            let mut law = CurrentTable::parse(a, b, &expression)?;
+            for factor in &mut law.factors {
+                factor.positive = self.node(&factor.positive)?;
+                factor.negative = self.node(&factor.negative)?;
+            }
             return Ok(format!("{line} {}", law.expression(&from, &to)));
         }
         if matches!(kind, 'G' | 'E') {

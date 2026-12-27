@@ -112,19 +112,26 @@ fn all_noise_views_follow_the_native_order_and_integrate_output_power() -> Resul
     // densities here would make each nonzero point 6 dB lower.
     assert_eq!(
         results[3].table.rows[0][1].to_bits(),
-        (-100.0_f64).to_bits()
+        f64::INFINITY.to_bits()
     );
+    assert!(results[3].plot.curves[0].points[0].is_none());
     for (row, rms) in results[3].table.rows[1..].iter().zip(&cumulative[1..]) {
         let expected = 20.0 * (20.0 / rms).log10();
         assert!((row[1] - expected).abs() < 1e-12);
     }
-    let nonpositive = spectra
+    let zero = spectra
         .summarize(0.0)?
         .views(&[NoiseDiagram::SignalToNoise]);
+    assert!(zero[0].table.rows[0][1].is_nan());
     assert_eq!(
-        nonpositive[0].table.rows[1][1].to_bits(),
-        100.0_f64.to_bits()
+        zero[0].table.rows[1][1].to_bits(),
+        f64::NEG_INFINITY.to_bits()
     );
+    assert_eq!(zero[0].plot.curves[0].points, [None; 3]);
+    let inverted = spectra
+        .summarize(-20.0)?
+        .views(&[NoiseDiagram::SignalToNoise]);
+    assert_eq!(inverted[0].table.rows, results[3].table.rows);
     Ok(())
 }
 

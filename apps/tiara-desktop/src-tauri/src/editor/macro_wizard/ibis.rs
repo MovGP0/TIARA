@@ -10,8 +10,8 @@ use std::hash::{DefaultHasher, Hash, Hasher};
 use std::path::Path;
 use tiara_format_ports::Import;
 use tiara_format_spice_library::Subcircuits;
-use tiara_formats::ibis::{Corner, DeviceLibrary, Receiver};
-use tiara_simulation::ibis::receiver_deck;
+use tiara_formats::ibis::{Corner, DeviceLibrary, Driver, Receiver, SelectedPin, Terminator};
+use tiara_simulation::ibis::{driver_deck, receiver_deck, terminator_deck};
 
 pub struct Loaded {
     source: Capture,
@@ -77,12 +77,122 @@ pub struct Selection {
 pub struct Details {
     ground: f64,
     power: Option<f64>,
-    input_low: Option<f64>,
-    input_high: Option<f64>,
+    #[serde(flatten)]
+    device: DeviceDetails,
     resistance: f64,
     inductance: f64,
     capacitance: f64,
     die_capacitance: f64,
+}
+
+#[derive(Serialize)]
+#[serde(
+    tag = "kind",
+    rename_all = "camelCase",
+    rename_all_fields = "camelCase"
+)]
+enum DeviceDetails {
+    Receiver {
+        input_low: Option<f64>,
+        input_high: Option<f64>,
+    },
+    Driver {
+        bidirectional: bool,
+        input_low: Option<f64>,
+        input_high: Option<f64>,
+        inverting: bool,
+        enable_active_high: Option<bool>,
+        rise_seconds: f64,
+        fall_seconds: f64,
+        load_ohms: f64,
+        ground_clamp: Option<f64>,
+        power_clamp: Option<f64>,
+    },
+    Terminator {
+        ground_reference: Option<f64>,
+        rgnd: Option<f64>,
+        rpower: Option<f64>,
+        rac: Option<f64>,
+        cac: Option<f64>,
+        package_only: bool,
+    },
+}
+
+enum Device<'a> {
+    Input(Receiver<'a>),
+    Driver(Driver<'a>),
+    Terminator(Terminator<'a>),
+}
+
+impl Device<'_> {
+    const fn pin(&self) -> &SelectedPin<'_> {
+        match self {
+            Self::Input(input) => &input.selected,
+            Self::Driver(output) => &output.selected,
+            Self::Terminator(term) => &term.selected,
+        }
+    }
+
+    fn deck_error(&self, why: &std::io::Error) -> String {
+        let model = self.pin().model;
+        format!("IBIS {} model {}: {why}", model.model_type, model.name)
+    }
+
+    fn details(&self) -> Details {
+        let pkg = self.pin().parasitics;
+        let (ground, power, die_capacitance, device) = match self {
+            Self::Input(rx) => (
+                rx.ground_reference,
+                (!rx.power().is_empty()).then_some(rx.power_reference),
+                rx.die_capacitance,
+                DeviceDetails::Receiver {
+                    input_low: rx.input_low,
+                    input_high: rx.input_high,
+                },
+            ),
+            Self::Driver(tx) => (
+                tx.pulldown_reference,
+                Some(tx.pullup_reference),
+                tx.die_capacitance,
+                DeviceDetails::Driver {
+                    bidirectional: tx.selected.model.model_type.eq_ignore_ascii_case("I/O"),
+                    input_low: tx.input_low,
+                    input_high: tx.input_high,
+                    inverting: tx.inverting,
+                    enable_active_high: tx.enable_active_high,
+                    rise_seconds: tx.rise_seconds,
+                    fall_seconds: tx.fall_seconds,
+                    load_ohms: tx.load_ohms,
+                    ground_clamp: tx.separate_ground_clamp(),
+                    power_clamp: tx.separate_power_clamp(),
+                },
+            ),
+            Self::Terminator(term) => (
+                0.,
+                term.power_reference.filter(|_| term.uses_power()),
+                term.die_capacitance,
+                DeviceDetails::Terminator {
+                    ground_reference: term
+                        .uses_ground_reference()
+                        .then_some(term.ground_reference),
+                    rgnd: term.rgnd,
+                    rpower: term.rpower,
+                    rac: term.rac,
+                    cac: term.cac,
+                    package_only: term.package_only(),
+                },
+            ),
+        };
+        Details {
+            ground,
+            power,
+            die_capacitance,
+            device,
+            resistance: pkg.resistance,
+            inductance: pkg.inductance,
+            capacitance: pkg.capacitance,
+        }
+    }
 }
 
 impl Loaded {
@@ -161,21 +271,44 @@ impl Loaded {
         }
     }
 
-    fn receiver(&self, spec: &Selection) -> Result<Receiver<'_>, String> {
+    fn device(&self, spec: &Selection) -> Result<Device<'_>, String> {
         let corner = match spec.corner {
             Process::Typical => Corner::Typical,
             Process::Minimum => Corner::Minimum,
             Process::Maximum => Corner::Maximum,
         };
-        self.devices
-            .receiver(&spec.component, &spec.pin, Some(&spec.model), corner)
-            .map_err(|why| why.to_string())
+        // The kind comes from the resolved pin, never a webview claim.
+        let component = spec.component.as_str();
+        let pin = spec.pin.as_str();
+        let choice = Some(spec.model.as_str());
+        let selected = self
+            .devices
+            .library()
+            .select_pin(component, pin, choice, corner)
+            .map_err(|why| why.to_string())?;
+        let kind = selected.model.model_type.as_str();
+        match kind.to_ascii_lowercase().as_str() {
+            "input" => self
+                .devices
+                .receiver(component, pin, choice, corner)
+                .map(Device::Input),
+            "output" | "3-state" | "i/o" => self
+                .devices
+                .driver(component, pin, choice, corner)
+                .map(Device::Driver),
+            "terminator" => self
+                .devices
+                .terminator(component, pin, choice, corner)
+                .map(Device::Terminator),
+            _ => return Err(format!("Unsupported IBIS Model_type '{kind}'.")),
+        }
+        .map_err(|why| format!("IBIS {kind} model {}: {why}", spec.model))
     }
 
     fn body(&self, spec: &Selection) -> Result<Document, String> {
         self.source.verify()?;
-        let rx = self.receiver(spec)?;
-        let name = display_name(&rx);
+        let device = self.device(spec)?;
+        let name = display_name(device.pin());
         // Keep different pin loads and corners distinct even for equal model names.
         let mut hash = DefaultHasher::new();
         name.hash(&mut hash);
@@ -184,16 +317,20 @@ impl Loaded {
         spec.pin.hash(&mut hash);
         spec.model.hash(&mut hash);
         let model = format!("IBIS_{:016X}", hash.finish());
-        let deck = receiver_deck(&rx, &model)
-            .map_err(|e| e.to_string())?
-            .render();
+        let deck = match &device {
+            Device::Input(rx) => receiver_deck(rx, &model),
+            Device::Driver(tx) => driver_deck(tx, &model),
+            Device::Terminator(term) => terminator_deck(term, &model),
+        }
+        .map_err(|why| device.deck_error(&why))?
+        .render();
         let mut signatures = Subcircuits
             .import(deck.as_bytes())
             .map_err(|e| e.to_string())?;
         let sig = signatures
             .pop()
             .filter(|s| s.name == model && signatures.is_empty())
-            .ok_or("Invalid IBIS receiver interface.")?;
+            .ok_or("Invalid IBIS model interface.")?;
         let pins = sig
             .terminals
             .iter()
@@ -223,8 +360,7 @@ impl Loaded {
     }
 }
 
-fn display_name(rx: &Receiver<'_>) -> String {
-    let identity = &rx.selected;
+fn display_name(identity: &SelectedPin<'_>) -> String {
     let clean = |name: &str| {
         name.chars()
             .take(32)
@@ -267,18 +403,13 @@ impl Editor {
     }
 
     pub(crate) fn inspect_ibis(&self, spec: &Selection) -> Result<Details, String> {
-        let rx = self.ibis_source(spec)?.receiver(spec)?;
-        let pkg = rx.parasitics();
-        Ok(Details {
-            ground: rx.ground_reference,
-            power: (!rx.power().is_empty()).then_some(rx.power_reference),
-            input_low: rx.input_low,
-            input_high: rx.input_high,
-            resistance: pkg.resistance,
-            inductance: pkg.inductance,
-            capacitance: pkg.capacitance,
-            die_capacitance: rx.die_capacitance,
-        })
+        let device = self.ibis_source(spec)?.device(spec)?;
+        // The measured load may be incompatible with the selected I/V curves.
+        // Validate calibration before offering placement.
+        if let Device::Driver(tx) = &device {
+            driver_deck(tx, "Preview").map_err(|why| device.deck_error(&why))?;
+        }
+        Ok(device.details())
     }
 
     pub(crate) fn stage_ibis(&mut self, spec: &Selection) -> Result<ModelPreview, String> {
@@ -288,6 +419,9 @@ impl Editor {
         Ok(preview)
     }
 }
+
+#[cfg(test)]
+mod placement_tests;
 
 #[cfg(test)]
 mod tests {

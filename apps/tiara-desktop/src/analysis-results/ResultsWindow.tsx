@@ -14,7 +14,7 @@ import { coordinateGroups, linkedViews, sharedRanges } from "./coordinateGroups"
 import { ArchiveTable } from "./ArchiveTable";
 import { DigitalResults } from "./DigitalResults";
 import { digitalAxis, withDigitalAxis } from "./digitalAxis";
-import { RunResults } from "./RunResults";
+import { RunResults, SnrLimits } from "./RunResults";
 import { archivePlot, assertPlotCoordinates, curveRow, extent, initialPlot, navigate, plotRange, resetAxis, resetRanges, resultPlots, scrollX, stagedAxis, zoomOut } from "./resultPlot";
 import type { CurveLayout, PlotState, ResultSession, ResultTool } from "./resultPlot";
 import { curveStyle, widthChoices, vectorChoices } from "./presentation";
@@ -622,7 +622,7 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, session, hel
       <button aria-pressed={!!position || tool === kind} disabled={!graph} onClick={() => cursor(kind)}>Cursor {kind.toUpperCase()}</button>
       {point && position && curve ? <dl><dt>Curve</dt><dd>{style(position.curve).title}</dd><dt>Sample</dt><dd>{position.sample + 1}</dd>
         <dt>{plot.xLabel}</dt><dd title={String(point[0])}>{point[0].toPrecision(10)}</dd><dt>{plot.yLabel}</dt><dd title={String(point[1])}>{point[1].toPrecision(10)}</dd>
-        {frequency !== undefined && <><dt>Frequency [Hz]</dt><dd title={String(frequency)}>{frequency.toPrecision(10)}</dd></>}
+        {typeof frequency === "number" && <><dt>Frequency [Hz]</dt><dd title={String(frequency)}>{frequency.toPrecision(10)}</dd></>}
       </dl> : <p>{tool === kind ? "Select a point on a visible curve." : "Not placed"}</p>}
     </section>;
   }
@@ -732,6 +732,7 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, session, hel
         }))}
       </div>}
     </div>
+    {mode === "Curves" && run?.noiseAnalysis?.diagram === "signalToNoise" && <SnrLimits run={run} />}
     <div className="results-window-body">
       <div className="results-window-content" onContextMenu={(event) =>
       {

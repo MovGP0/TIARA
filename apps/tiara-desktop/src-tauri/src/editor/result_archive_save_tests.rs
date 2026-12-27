@@ -518,15 +518,19 @@ fn computed_noise_views_save_and_open_with_both_output_channels() -> TestResult 
         let plot = &run.plots.as_ref().ok_or("Missing computed noise plot")?[0];
         assert_eq!(plot.curves.len(), 2);
         let names = ["Divider", "Source"];
+        let limits = [0.0, 120.0];
         let presentation = crate::ComputedArchivePlot {
             drawings: vec![],
             view: crate::ArchiveView::default(),
             text: vec![],
             rows: vec![],
             x: computed_axis(&plot.x_label, [20.0, 200.0], true),
-            y: computed_axis(&plot.y_label, [-120.0, 120.0], false),
+            y: AxisPresentation {
+                manual_scale: false,
+                ..computed_axis(&plot.y_label, limits, false)
+            },
             unzoomed_x: [20.0, 200.0],
-            unzoomed_y: [-120.0, 120.0],
+            unzoomed_y: limits,
             curves: names.into_iter().map(computed_curve).collect(),
         };
         let save = workspace.active_mut().prepare_computed_archive_save(
@@ -547,9 +551,15 @@ fn computed_noise_views_save_and_open_with_both_output_channels() -> TestResult 
         assert_eq!(reopened.axes.x_label, plot.x_label);
         assert_eq!(reopened.axes.y_label, plot.y_label);
         assert_eq!(reopened.axes.x_range, Some([20.0, 200.0]));
+        let y_limits = if diagram == NoiseDiagram::SignalToNoise {
+            [-100.0, 120.0]
+        } else {
+            limits
+        };
+        assert_eq!(reopened.axes.y_range, Some(y_limits));
         for ((saved, computed), name) in reopened.curves.iter().zip(&plot.curves).zip(names) {
             assert_eq!(saved.data.name, name);
-            assert_eq!(saved.data.points, computed.points);
+            check_noise_display(&saved.data.points, &computed.points, diagram)?;
             assert_eq!(saved.pen.color.as_deref(), Some("#237403"));
         }
         assert!(
@@ -564,6 +574,25 @@ fn computed_noise_views_save_and_open_with_both_output_channels() -> TestResult 
         };
         let source = reopened.curves[1].data.points[2].ok_or("Missing source sample")?;
         assert_eq!(source[1].to_bits(), source_reference.to_bits());
+    }
+    Ok(())
+}
+
+fn check_noise_display(
+    native: &[Option<[f64; 2]>],
+    physical: &[Option<[f64; 2]>],
+    diagram: NoiseDiagram,
+) -> TestResult {
+    assert_eq!(native.len(), physical.len());
+    for (saved, computed) in native.iter().zip(physical) {
+        if diagram == NoiseDiagram::SignalToNoise && computed.is_none() {
+            assert_eq!(
+                saved.ok_or("Missing TDR limit")?[1].to_bits(),
+                (-100.0_f64).to_bits()
+            );
+        } else {
+            assert_eq!(saved, computed);
+        }
     }
     Ok(())
 }

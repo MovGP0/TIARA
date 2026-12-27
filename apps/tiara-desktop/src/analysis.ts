@@ -76,7 +76,9 @@ export interface AnalysisSettings
   temperature: TemperatureSettings;
 }
 export type AnalysisRequest = { type: "frequency"; settings: import("./ac-nodal-analysis/FrequencyDialog").FrequencySettings } | { type: "operatingPoint" | "repeat" | "acPhasor" } | { type: "dcTransfer"; settings: DcTransferSettings } | { type: "transient"; settings: TransientSettings } | { type: "acTransfer"; settings: AcTransferSettings } | { type: "acNodal"; frequency: string } | { type: "acTimeFunction"; cycles: number } | { type: "temperature"; settings: TemperatureSettings } | { type: "steadyState"; settings: import("./steady-state-analysis/types").SteadyStateDraft };
-export interface AnalysisRun { id?: string; curveGroups?: number[][]; outputGroups?: number[][]; sampleRevision?: string; curveWidth?: number; title: string; engine: string; summary: string; table: { columns: string[]; rows: number[][] }; plots?: AnalysisPlot[]; phasorDiagram?: PhasorDiagram; fourierSeries?: { xLabel: string }; noiseAnalysis?: { diagram: NoiseDiagram }; archive?: { plots: AnalysisPlot[]; figureRevision?: number }; domain?: "point" | "sweep" | "time" | "frequency" | "archive"; speakerAudio?: { sampleRate: number; curves: { column: number; channel: SpeakerChannel }[] } }
+export type ResultCell = number | "+∞" | "−∞" | "Undefined";
+type ResultRow = number[] | [number, ...ResultCell[]];
+export interface AnalysisRun { id?: string; curveGroups?: number[][]; outputGroups?: number[][]; sampleRevision?: string; curveWidth?: number; title: string; engine: string; summary: string; table: { columns: string[]; rows: ResultRow[] }; plots?: AnalysisPlot[]; phasorDiagram?: PhasorDiagram; fourierSeries?: { xLabel: string }; noiseAnalysis?: { diagram: NoiseDiagram }; archive?: { plots: AnalysisPlot[]; figureRevision?: number }; domain?: "point" | "sweep" | "time" | "frequency" | "archive"; speakerAudio?: { sampleRate: number; curves: { column: number; channel: SpeakerChannel }[] } }
 export interface ResultPageInfo { id: string; name: string; title: string; summary: string }
 export type ResultPageAction = { type: "activate" | "delete"; id: string } | { type: "rename"; name: string } | { type: "clear" };
 type NativeSetupStatus<T> = { type: "ready"; settings: T } | { type: "unavailable"; message: string };
@@ -92,5 +94,5 @@ export const emptyAnalysis: AnalysisStatus = { sources: [], canRepeat: false, re
 export function runText(run: AnalysisRun): string
 {
   if (run.archive || run.table.rows.length > 1) { return `${run.title}\n${run.engine} · ${run.summary}\n\nUse Curves or Table to inspect the result.`; }
-  return `${run.title}\n${run.engine} · ${run.summary}\n\n${run.table.rows.map((row) => row.map((value, index) => `${run.table.columns[index]}  ${value.toFixed(6)}`).join("\n")).join("\n")}`;
+  return `${run.title}\n${run.engine} · ${run.summary}\n\n${run.table.rows.map((row) => row.map((value, index) => `${run.table.columns[index]}  ${typeof value === "number" ? value.toFixed(6) : value}`).join("\n")).join("\n")}`;
 }

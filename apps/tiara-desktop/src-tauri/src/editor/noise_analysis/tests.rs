@@ -104,6 +104,36 @@ fn accepted_noise_publishes_all_pages_and_repeats_using_the_shared_settings() ->
 }
 
 #[test]
+fn snr_table_serializes_both_limits_and_undefined_ratios_without_plotting_them()
+-> Result<(), String> {
+    let mut editor = divider_with_output();
+    for (signal, first) in [("0", "Undefined"), ("1m", "+∞")] {
+        let prepared = editor.prepare_analysis(AnalysisRequest::Noise {
+            settings: NoiseSettings {
+                points: "2".into(),
+                signal_amplitude: signal.into(),
+                diagrams: vec![NoiseDiagram::SignalToNoise],
+                ..NoiseSettings::default()
+            },
+        })?;
+        let run = prepared.execute_pages()?.remove(0);
+        let json = serde_json::to_value(run).map_err(|error| error.to_string())?;
+        let rows = &json["table"]["rows"];
+        let points = &json["plots"][0]["curves"][0]["points"];
+        assert_eq!(rows[0][1], first);
+        assert!(points[0].is_null());
+        if signal == "0" {
+            assert_eq!(rows[1][1], "−∞");
+            assert!(points[1].is_null());
+        } else {
+            assert!(rows[1][1].is_number());
+            assert_eq!(points[1][1], rows[1][1]);
+        }
+    }
+    Ok(())
+}
+
+#[test]
 fn empty_noise_selection_leaves_the_existing_page_active() -> Result<(), String> {
     let mut editor = divider_with_output();
     let op = editor.prepare_analysis(AnalysisRequest::OperatingPoint)?;

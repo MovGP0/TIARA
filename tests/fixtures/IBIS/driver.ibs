@@ -1,0 +1,64 @@
+[IBIS Ver] 4.0
+[File Name] driver.ibs
+[File Rev] 1.0
+[Component] Demo
+[Manufacturer] TIARA synthetic test
+[Package]
+R_pkg 0 0 0
+L_pkg 0 0 0
+C_pkg 0 0 0
+[Pin] signal_name model_name
+1 OUT TX
+2 BUS TRI
+[Model] TX
+Model_type Output
+Polarity Non-Inverting
+C_comp 0 0 0
+[Voltage Range] 3 2.7 3.3
+[GND Clamp]
+-4 -350m -350m -350m
+-0.5 0 0 0
+7 0 0 0
+[POWER Clamp]
+-4 350m 350m 350m
+-0.5 0 0 0
+7 0 0 0
+[Pulldown]
+-4 -80m -40m -160m
+0 0 0 0
+7 140m 70m 280m
+[Pullup]
+-4 80m 40m 160m
+0 0 0 0
+7 -140m -70m -280m
+[Ramp]
+dV/dt_r 0.9/1.3862943611198906n 0.54/2n 1.32/1n
+dV/dt_f 0.9/2.772588722239781n 0.54/4n 1.32/2n
+R_load = 50
+[Model] TRI
+Model_type 3-state
+Polarity Non-Inverting
+Enable Active-Low
+C_comp 0 0 0
+[Voltage Range] 3 2.7 3.3
+[GND Clamp]
+-4 -350m -350m -350m
+-0.5 0 0 0
+7 0 0 0
+[POWER Clamp]
+-4 350m 350m 350m
+-0.5 0 0 0
+7 0 0 0
+[Pulldown]
+-4 -80m -40m -160m
+0 0 0 0
+7 140m 70m 280m
+[Pullup]
+-4 80m 40m 160m
+0 0 0 0
+7 -140m -70m -280m
+[Ramp]
+dV/dt_r 0.9/1.3862943611198906n 0.54/2n 1.32/1n
+dV/dt_f 0.9/2.772588722239781n 0.54/4n 1.32/2n
+R_load = 50
+[End]

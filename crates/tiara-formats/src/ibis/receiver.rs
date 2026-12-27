@@ -6,6 +6,11 @@ use std::io;
 use tiara_format_ibis::{self as wire, IbisFile, Record};
 use tiara_format_ports::ImportMapper;
 
+mod driver;
+pub use driver::Driver;
+mod terminator;
+pub use terminator::Terminator;
+
 pub struct DeviceLibrary {
     file: IbisFile,
     library: Library,
@@ -68,7 +73,7 @@ impl DeviceLibrary {
     }
 
     /// # Errors
-    /// Requires a unique input model with supported electrical data.
+    /// Requires a unique Input or I/O model with supported electrical data.
     pub fn receiver(
         &self,
         component: &str,
@@ -78,6 +83,9 @@ impl DeviceLibrary {
     ) -> io::Result<Receiver<'_>> {
         let selected = self.library.select_pin(component, pin, choice, corner)?;
         let model = selected.model;
+        if model.model_type.eq_ignore_ascii_case("I/O") {
+            return self.driver_pin(selected).map(Driver::into_receiver);
+        }
         if !model.model_type.eq_ignore_ascii_case("Input") {
             return Err(invalid(format!(
                 "IBIS model {} has unsupported Model_type '{}'.",
@@ -96,11 +104,7 @@ impl DeviceLibrary {
         if power_reference <= ground_reference {
             return Err(invalid("IBIS POWER reference must exceed GND reference."));
         }
-        let input_low = threshold(params.input_low, corner, &model.input_low)?;
-        let input_high = threshold(params.input_high, corner, &model.input_high)?;
-        if input_low.zip(input_high).is_some_and(|(lo, hi)| lo >= hi) {
-            return Err(invalid("IBIS Vinl must be below Vinh."));
-        }
+        let (input_low, input_high) = thresholds(model, corner)?;
         let die_capacitance = model
             .die_capacitance
             .map(|v| corner.value(v))
@@ -120,17 +124,7 @@ impl DeviceLibrary {
             power_reference,
             fields.contains("POWER CLAMP"),
         )?;
-        if ground.is_empty() && power.is_empty() {
-            return Err(invalid("IBIS receiver has no clamp tables."));
-        }
-        if let (Some(g0), Some(g1), Some(p0), Some(p1)) =
-            (ground.first(), ground.last(), power.first(), power.last())
-            && g0.die_voltage.max(p0.die_voltage) >= g1.die_voltage.min(p1.die_voltage)
-        {
-            return Err(invalid(
-                "IBIS clamp tables have no common voltage interval.",
-            ));
-        }
+        validate_clamps(&ground, &power)?;
         Ok(Receiver {
             selected,
             ground_reference,
@@ -142,6 +136,30 @@ impl DeviceLibrary {
             power,
         })
     }
+}
+
+fn validate_clamps(ground: &[Sample], power: &[Sample]) -> io::Result<()> {
+    if ground.is_empty() && power.is_empty() {
+        return Err(invalid("IBIS receiver has no clamp tables."));
+    }
+    if let (Some(g0), Some(g1), Some(p0), Some(p1)) =
+        (ground.first(), ground.last(), power.first(), power.last())
+        && g0.die_voltage.max(p0.die_voltage) >= g1.die_voltage.min(p1.die_voltage)
+    {
+        return Err(invalid(
+            "IBIS clamp tables have no common voltage interval.",
+        ));
+    }
+    Ok(())
+}
+
+fn thresholds(model: &Model, corner: Corner) -> io::Result<(Option<f64>, Option<f64>)> {
+    let low = threshold(model.receiver.input_low, corner, &model.input_low)?;
+    let high = threshold(model.receiver.input_high, corner, &model.input_high)?;
+    if low.zip(high).is_some_and(|(lo, hi)| lo >= hi) {
+        return Err(invalid("IBIS Vinl must be below Vinh."));
+    }
+    Ok((low, high))
 }
 
 const fn column(values: CornerValues, corner: Corner) -> Option<f64> {
@@ -200,7 +218,7 @@ fn clamp(
             "Invalid IBIS {kind:?} table length or voltage order."
         )));
     }
-    let power = kind == IvTable::PowerClamp;
+    let power = matches!(kind, IvTable::PowerClamp | IvTable::Pullup);
     // IBIS 4.0, pp. 38–39. Vtable = Vpower - Vdie for the upper
     // clamp. Reversing the voltage axis does not reverse current.
     let mut points: Vec<_> = source
@@ -277,29 +295,36 @@ enum Scope {
 }
 
 fn validate(file: &IbisFile, pin: &SelectedPin<'_>) -> io::Result<BTreeSet<String>> {
+    validate_electrical(file, pin, None)
+}
+
+fn validate_electrical(
+    file: &IbisFile,
+    pin: &SelectedPin<'_>,
+    mut drive: Option<&mut driver::Fields>,
+) -> io::Result<BTreeSet<String>> {
     let mut seen = BTreeSet::new();
     let mut scope = Scope::Preamble;
     let mut free_text = false;
+    let mut section = "";
     for row in &file.records {
+        if scope == Scope::Model
+            && let Some(data) = drive.as_deref_mut()
+            && data.consume(row, section, pin.corner, &mut seen)?
+        {
+            if let Record::Header { keyword, .. } = row {
+                section = keyword;
+            }
+            continue;
+        }
         if let Record::Header { keyword, argument } = row {
+            section = keyword;
             free_text = false;
             match keyword.as_str() {
-                "COMPONENT" => {
-                    scope = if argument == &pin.component.name {
-                        Scope::Component
-                    } else {
-                        Scope::Other
-                    }
-                }
-                "MODEL" => {
-                    scope = if argument == &pin.model.name {
-                        Scope::Model
-                    } else {
-                        Scope::Other
-                    }
-                }
+                "COMPONENT" if argument == &pin.component.name => scope = Scope::Component,
+                "MODEL" if argument == &pin.model.name => scope = Scope::Model,
                 "MODEL SELECTOR" if argument == &pin.pin.model => scope = Scope::Selector,
-                "MODEL SELECTOR" | "END" => scope = Scope::Other,
+                "COMPONENT" | "MODEL" | "MODEL SELECTOR" | "END" => scope = Scope::Other,
                 _ if scope == Scope::Other => (),
                 "IBIS VER" | "FILE NAME" | "FILE REV" | "DATE" | "COMMENT CHAR"
                     if scope == Scope::Preamble => {}
@@ -307,6 +332,12 @@ fn validate(file: &IbisFile, pin: &SelectedPin<'_>) -> io::Result<BTreeSet<Strin
                     free_text = true;
                 }
                 "MANUFACTURER" | "PACKAGE" | "PIN" if scope == Scope::Component => {
+                    once(&mut seen, keyword.clone())?;
+                }
+                "RGND" | "RPOWER" | "RAC" | "CAC"
+                    if scope == Scope::Model
+                        && pin.model.model_type.eq_ignore_ascii_case("Terminator") =>
+                {
                     once(&mut seen, keyword.clone())?;
                 }
                 "TEMPERATURE RANGE" | "GND CLAMP" | "POWER CLAMP" | "MODEL SPEC"
@@ -325,6 +356,9 @@ fn validate(file: &IbisFile, pin: &SelectedPin<'_>) -> io::Result<BTreeSet<Strin
                 }
             }
             continue;
+        }
+        if matches!(row, Record::VoltageRange(_) | Record::Receiver(..)) {
+            section = "";
         }
         match row {
             _ if scope == Scope::Other => (),

@@ -97,6 +97,14 @@ On 2026-12-23 TIARA packed the KiCad libraries with the upstream `tools/kicad_li
 
 The [IEC 60617 database](https://webstore.iec.ch/en/publication/2723) is the reference for the symbol review under Beads epic `TIARA-thzb`. The review is in progress. Inclusion in this collection does not imply conformance.
 
+### CERN mounting hardware and contact pads
+
+The [TC2050-IDC](https://www.tag-connect.com/product/tc2050-idc-tag-connect-2050-idc) alternate has ten contacts. The first six retain their original connection points. Pads 7 and 9 continue the left column, with 8 and 10 on the right. On existing drafts check wires near the two added rows before replacing the embedded symbol. Both [TC2030-MCP](https://www.tag-connect.com/product/tc2030-mcp-6-pin-cable-with-rj12-modular-plug-for-microchip-icd) drawings keep six contacts.
+
+The four units of the 4×11 screening box have 44 contacts in total. The heat sink and single SMD pad explicitly labelled for exclusion now stay out of the bill of materials. The single bonding pad still uses both `1` and `L`.
+
+The two OHL notices follow [CERN’s updated wording and exclusions](https://gitlab.com/ohwr/cern-kicad-libs/-/blob/8c717fcfea2830385060778c606b5f5e9fb3099b/SchLib/Pads.kicad_sym). The templates use individual text lines so their fields remain readable in KiCad SVGs and in TIARA. TIARA expands symbol properties once at import, after applying inherited overrides. Names match without regard to case. Unknown references such as `${YEAR}` and ambiguous matches stay literal. Check the project URL and date before using the notices.
+
 ### Mechanical contacts, auxiliary items and graphics
 
 The three KiCad libraries contain 70 symbols. Six mechanical parts expose nine wiring points. `Housing_Pad`, `MountingHole_Pad` and `MountingHole_Pad_MP` use passive contacts, like the three heatsink variants. Pad numbers remain unchanged, including `MP`. Wiring a contact leaves the choice of net to the designer. TIARA makes no automatic earth connection or internal link between mounting pads.

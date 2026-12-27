@@ -257,6 +257,9 @@ fn connected_pads(name: &str, unit: u16) -> &'static [&'static [&'static str]] {
         return cypress::fx2lp_stacks(name);
     }
     match name {
+        "W5100" | "W5500" | "W5100S-L" | "W5100S-Q" | "W6100-L" | "W6100-Q" => {
+            return ethernet::wiznet::connected_pads(name);
+        }
         "LAN7500-ABJZ" if unit == 1 => {
             return &[
                 &["7", "19", "24", "37"],
@@ -708,6 +711,7 @@ fn check_unit_functions(library: &str, cases: &[UnitCase]) -> Result<(), String>
 fn reserved_pads(name: &str, unit: u16) -> usize {
     match name {
         _ if name.starts_with("LAN951") && unit == 1 => 2,
+        "W5500" => 6,
         "MPC8641D" if unit == 2 => 8,
         "MPC8641D" if unit == 3 => 1,
         "TMS470R1B768" => 2,

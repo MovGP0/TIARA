@@ -1844,6 +1844,12 @@ extension driver. The FP-80B footprint applies to the FS package.
 - On the [LAN8710A](https://ww1.microchip.com/downloads/en/DeviceDoc/00002164B.pdf#page=8), RMIISEL high selects RMII. The address and mode bits are reset straps. On all three LAN PHYs, pulling REGOFF high disables the internal regulator. Select VDDCR_EXT on pad 6 only with an external 1.2 V supply.
 - On the [LAN8720A](https://ww1.microchip.com/downloads/en/DeviceDoc/00002165B.pdf#page=28) and [LAN8742A](https://ww1.microchip.com/downloads/en/DeviceDoc/8742a.pdf#page=38), pad 14 defaults to an open-drain interrupt with an external pull-up. A low strap on pad 2 selects the 50 MHz reference output on pad 14 instead. The LAN8742A can also route a driven interrupt or power management event to an LED pin.
 
+### WIZnet Ethernet controllers
+
+- [W5500](https://docs.wiznet.io/assets/files/W5500_ds_v110e-226ffec190c588b69f88d629789585e1.pdf#page=8) pin 36 drives the active-low interrupt. Ground pad 23. Leave VBG (18) and the reserved inputs 38 through 42 open. The MISO driver releases the bus on deselection.
+- On [W5100S](https://docs.wiznet.io/img/products/w5100s/w5100s-ds-v128e.pdf#page=14) and [W6100](https://docs.wiznet.io/assets/files/w6100_ds_v105e-80d78a133f56617f0fde12b69b1f4ca9.pdf#page=15), select ADDR0 and ADDR1 for the parallel bus. In SPI mode leave DAT0 through DAT7 open. The [W5100S evaluation board](https://github.com/Wiznet/Hardware-Files-of-WIZnet/blob/master/02_iEthernet/W5100S/W5100S-EVB-Pico/W5100S-EVB-Pico_V110/Schematic/W5100S-EVB-Pico_SCH_V110.PDF) leaves both strobes open. Keep the QFN exposed pad separate until you verify its required net for your assembly. The package diagrams give its size but omit the electrical connection.
+- With a single-ended 25 MHz clock, check the oscillator voltage. Use 1.8 V for [W5100](https://docs.wiznet.io/assets/files/W5100_DS_V128E-68b8612e5ec92bb4cdf8f53cf6bfb8a9.pdf#page=14), 1.2 V nominal for W5100S and W6100, and 3.3 V for W5500. Leave the crystal output open.
+
 ### Microchip LAN7500 and LAN9303
 
 - Search for [LAN7500-ABZJ](https://ww1.microchip.com/downloads/en/DeviceDoc/00001734B.pdf#page=54). The old library ID `LAN7500-ABJZ` remains available for existing designs. The corrected value uses the orderable suffix. Place both units. Unit A handles power, GPIO and control. Unit B carries the USB and Ethernet pairs. Tie TEST to VSS. Select the swapped USB functions together only when the EEPROM enables port swap.

@@ -1,8 +1,14 @@
+pub(super) mod wiznet;
+
 const LIBRARY: &str = "Interface_Ethernet";
 
 #[test]
 fn kicad_ethernet_phy_variants_keep_the_package_pinout() -> Result<(), String> {
-    super::check_libraries([(LIBRARY, 27)], |part, name, style| {
+    super::check_libraries([(LIBRARY, 33)], |part, name, style| {
+        if name.starts_with("W5") || name.starts_with("W6") {
+            wiznet::check_controller(part, name, style);
+            return;
+        }
         if matches!(name, "LAN7500-ABJZ" | "LAN9303" | "LAN9303i") {
             check_abzj(part, name, style);
             return;

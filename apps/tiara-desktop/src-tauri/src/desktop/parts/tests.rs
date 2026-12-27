@@ -34,6 +34,7 @@ mod emitters;
 mod footprint_filters;
 mod footprints;
 mod fpl;
+mod gate_drivers;
 mod http_library;
 mod kicad_isolators;
 mod kicad_logic;

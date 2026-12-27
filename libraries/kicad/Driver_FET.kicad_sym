@@ -7436,7 +7436,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/FL5150-D.pdf"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/fl5150-d.pdf"
 			(at -2.54 -2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7566,7 +7566,7 @@
 					)
 				)
 			)
-			(pin power_out line
+			(pin power_in line
 				(at 0 -12.7 90)
 				(length 2.54)
 				(name "GND"
@@ -7710,7 +7710,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/FL5150-D.pdf"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/fl5150-d.pdf"
 			(at -2.54 -2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7797,7 +7797,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://docs.broadcom.com/docs/AV02-0161EN"
+		(property "Datasheet" "https://docs.broadcom.com/doc/AV02-0161EN"
 			(at -2.286 0.127 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7840,6 +7840,15 @@
 				(font
 					(size 1.27 1.27)
 				)
+			)
+		)
+		(property "TIARA_Bonds" "6,7"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
 			)
 		)
 		(symbol "HCPL-3120_0_1"
@@ -8390,7 +8399,7 @@
 					)
 				)
 			)
-			(pin power_out line
+			(pin power_in line
 				(at 10.16 -7.62 180)
 				(length 2.54)
 				(name "VEE"
@@ -8426,7 +8435,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin passive line
 				(at 10.16 -2.54 180)
 				(length 2.54)
 				(name "VO"
@@ -9192,7 +9201,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.intersil.com/content/dam/Intersil/documents/hip2/hip2100.pdf"
+		(property "Datasheet" "https://www.renesas.com/en/document/dst/hip2100-datasheet"
 			(at 0 -13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9203,7 +9212,7 @@
 				)
 			)
 		)
-		(property "Description" "High Frequency Half Bridge Driver, Output Current 2.0A, 100V, DFN-8"
+		(property "Description" "High Frequency Half Bridge Driver, Output Current 2.0A, 100V, DFN-12 with exposed pad (package availability unverified)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9470,7 +9479,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin passive line
 				(at 0 -12.7 90)
 				(length 2.54)
 				(name "EP"
@@ -9529,7 +9538,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.intersil.com/content/dam/Intersil/documents/hip2/hip2100.pdf"
+		(property "Datasheet" "https://www.renesas.com/en/document/dst/hip2100-datasheet"
 			(at 0 -13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9731,7 +9740,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin passive line
 				(at 0 -12.7 90)
 				(length 2.54)
 				(name "EP"
@@ -9790,7 +9799,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.intersil.com/content/dam/Intersil/documents/hip2/hip2100.pdf"
+		(property "Datasheet" "https://www.renesas.com/en/document/dst/hip2100-datasheet"
 			(at 0 -13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10144,7 +10153,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin passive line
 				(at 0 -12.7 90)
 				(length 2.54)
 				(name "EP"
@@ -10203,7 +10212,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.intersil.com/content/dam/Intersil/documents/hip2/hip2100.pdf"
+		(property "Datasheet" "https://www.renesas.com/en/document/dst/hip2100-datasheet"
 			(at 0 -13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10442,7 +10451,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.intersil.com/content/dam/Intersil/documents/hip2/hip2101.pdf"
+		(property "Datasheet" "https://www.renesas.com/en/document/dst/hip2101-datasheet"
 			(at 0 -13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10453,7 +10462,7 @@
 				)
 			)
 		)
-		(property "Description" "High Frequency Half Bridge Driver, TTL/CMOS inputs, Output Current 2.0A, 100V, DFN-8"
+		(property "Description" "High Frequency Half Bridge Driver, TTL/CMOS inputs, Output Current 2.0A, 100V, DFN-12 with exposed pad"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10522,7 +10531,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.intersil.com/content/dam/Intersil/documents/hip2/hip2101.pdf"
+		(property "Datasheet" "https://www.renesas.com/en/document/dst/hip2101-datasheet"
 			(at 0 -13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10602,7 +10611,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.intersil.com/content/dam/Intersil/documents/hip2/hip2101.pdf"
+		(property "Datasheet" "https://www.renesas.com/en/document/dst/hip2101-datasheet"
 			(at 0 -13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10682,7 +10691,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.intersil.com/content/dam/Intersil/documents/hip2/hip2101.pdf"
+		(property "Datasheet" "https://www.renesas.com/en/document/dst/hip2101-datasheet"
 			(at 0 -13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10768,7 +10777,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.intersil.com/content/dam/Intersil/documents/hip4/hip4080a.pdf"
+		(property "Datasheet" "https://www.renesas.com/en/document/dst/hip4080a-datasheet"
 			(at -1.27 -10.16 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10790,7 +10799,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Half Bridge Gate Driver"
+		(property "ki_keywords" "Full Bridge H-Bridge Gate Driver"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10826,7 +10835,7 @@
 			)
 		)
 		(symbol "HIP4080A_1_1"
-			(pin input line
+			(pin power_in line
 				(at 12.7 15.24 180)
 				(length 2.54)
 				(name "BHB"
@@ -10844,7 +10853,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin input line
 				(at -12.7 15.24 0)
 				(length 2.54)
 				(name "HEN"
@@ -10862,7 +10871,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin input line
 				(at -12.7 12.7 0)
 				(length 2.54)
 				(name "DIS"
@@ -10988,7 +10997,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin power_in line
 				(at 12.7 12.7 180)
 				(length 2.54)
 				(name "AHB"
@@ -11229,7 +11238,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.intersil.com/content/dam/Intersil/documents/hip4/hip4080a.pdf"
+		(property "Datasheet" "https://www.renesas.com/en/document/dst/hip4081a-datasheet"
 			(at -1.27 -10.16 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11251,7 +11260,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Half Bridge Gate Driver"
+		(property "ki_keywords" "Full Bridge H-Bridge Gate Driver"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11287,7 +11296,7 @@
 			)
 		)
 		(symbol "HIP4081A_1_1"
-			(pin input line
+			(pin power_in line
 				(at 12.7 15.24 180)
 				(length 2.54)
 				(name "BHB"
@@ -11323,7 +11332,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin input line
 				(at -12.7 15.24 0)
 				(length 2.54)
 				(name "DIS"
@@ -11449,7 +11458,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin power_in line
 				(at 12.7 12.7 180)
 				(length 2.54)
 				(name "AHB"

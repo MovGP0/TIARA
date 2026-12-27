@@ -217,6 +217,13 @@ fn check_placement_pads(lib: &str, name: &str, unit: u16, pads: &[String]) {
     if lib == "Interface_Ethernet" && name.starts_with("LAN951") {
         ethernet::check_hub_placement(name, unit, pads);
     }
+    if name == "8087" {
+        assert_eq!(pads.len(), 36);
+        assert!(
+            pads.iter()
+                .all(|n| !matches!(n.as_str(), "17" | "18" | "29" | "30"))
+        );
+    }
     if lib == "CPLD_Altera" {
         altera::check_placement(name, pads);
     }
@@ -261,6 +268,7 @@ fn connected_pads(name: &str, unit: u16) -> &'static [&'static [&'static str]] {
         "W5100" | "W5500" | "W5100S-L" | "W5100S-Q" | "W6100-L" | "W6100-Q" => {
             return ethernet::wiznet::connected_pads(name);
         }
+        "8088" | "8088_Min_Mode" | "8088_Max_Mode" => return &[&["1", "20"]],
         "RTL8211EG-VB-CG" => return &[&["2", "4", "63", "65"]],
         "VSC8541XMV-0x" => return &[&["17", "34"], &["22", "28", "39", "44"]],
         "WGI210AT" => return &[&["10", "27", "41", "64"]],

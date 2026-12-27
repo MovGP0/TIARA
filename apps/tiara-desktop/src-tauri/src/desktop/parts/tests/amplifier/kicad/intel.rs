@@ -1,9 +1,13 @@
+mod processors;
+
 const LIB: &str = "MCU_Intel";
 
 #[test]
-fn kicad_intel_mcs_dip_pinout_and_memory_options() -> Result<(), String> {
-    super::check_libraries([(LIB, 13)], |part, name, style| {
-        if name.starts_with('P') {
+fn kicad_intel_dip_pinout_and_memory_options() -> Result<(), String> {
+    super::check_libraries([(LIB, 21)], |part, name, style| {
+        if name.starts_with("808") {
+            processors::check(part, name, style);
+        } else if name.starts_with('P') {
             check_mcs51(part, name, style);
         } else {
             check_mcs48(part, name, style);

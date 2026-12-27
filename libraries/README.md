@@ -1510,6 +1510,14 @@ All 50 `MCU_Microchip_AVR_Dx` entries offer Standard and IEC 60617 views. PF6 is
 - The [DA family](https://ww1.microchip.com/downloads/en/DeviceDoc/AVR32DA28-32-48-Data-Sheet-40002228B.pdf#page=2) offers touch sensing. The [DB family](https://ww1.microchip.com/downloads/en/DeviceDoc/AVR32DB28-32-48-DataSheet-DS40002301A.pdf#page=2) has two or three op amps and a separate VDDIO2 supply for PORTC.
 - Pin choices were checked using the [Microchip AVR-Dx device pack](https://packs.download.microchip.com/) version 2.8.343 and the family datasheets. The pack lists TCB4 on PC6 for the AVR32DA48. Its TCBROUTEA register only supports TCB0 through TCB3. The TCB4 output is available on 64-pin devices.
 
+### Intel 8080 and 808x processors
+
+The [8080 and 8080A](https://bitsavers.org/components/intel/MCS80/98-153B_Intel_8080_Microcomputer_Systems_Users_Manual_197509.pdf#page=75) release the address bus during HOLD. D0–D7 are bidirectional. Their selectable status labels describe the [SYNC phase](https://bitsavers.org/components/intel/MCS80/98-153B_Intel_8080_Microcomputer_Systems_Users_Manual_197509.pdf#page=20). The processor still uses the same eight wires for data.
+
+Use separate minimum and maximum mode entries for the [8086](https://datasheets.chipdb.org/Intel/x86/808x/datashts/8086/231455-006.pdf) and [8088](https://datasheets.chipdb.org/Intel/x86/808x/datashts/8088/231456-006.pdf). MIN_HI and MAX_LO on pin 33 show the required strap. Both `8088` and `8088_Min_Mode` use the minimum-mode drawing. DEN is active low. Pin 28 uses opposite memory and I/O levels on the two processors.
+
+The [8087](https://datasheets.chipdb.org/Intel/x86/808x/datashts/8087/205835-007.pdf) reads the host queue status. Its address and status lines also drive the bus during coprocessor cycles. Leave pads 17, 18, 29 and 30 disconnected.
+
 ### Intel MCS-48
 
 The eight DIP-40 symbols in `MCU_Intel` use the [Intel MCS-48 pin table](https://bitsavers.org/components/intel/_dataBooks/1988_Intel_Embedded_Controller_Handbook_Volume_I_8-Bit.pdf#page=102). T0 can drive a clock. T1 accepts an event counter input. For [external clock drive](https://bitsavers.org/components/intel/_dataBooks/1988_Intel_Embedded_Controller_Handbook_Volume_I_8-Bit.pdf#page=110), select CLKIN on X1 and its opposite phase on X2. The 8035, 8039 and 8040 require external program memory.

@@ -2,7 +2,7 @@ const LIBRARY: &str = "Interface_Ethernet";
 
 #[test]
 fn kicad_ethernet_phy_variants_keep_the_package_pinout() -> Result<(), String> {
-    super::check_libraries([(LIBRARY, 11)], |part, name, style| {
+    super::check_libraries([(LIBRARY, 14)], |part, name, style| {
         if name.starts_with("ENC") || name.starts_with("KSZ8081") {
             check_microchip(part, name, style);
             return;
@@ -20,6 +20,13 @@ fn kicad_ethernet_phy_variants_keep_the_package_pinout() -> Result<(), String> {
             assert_eq!(p.name, label, "{name} pad {n}");
             assert_eq!(p.electrical, role, "{name} pad {n}");
         };
+        if matches!(name, "LAN8710A" | "LAN8720A" | "LAN8742A") {
+            let mii = name == "LAN8710A";
+            assert_eq!(pins.len(), if mii { 33 } else { 25 });
+            assert_eq!(pin(if mii { 17 } else { 13 }).shape, "clock");
+            check_lan(name, check);
+            return;
+        }
         let rmq = name == "DP83825I";
         let count = if rmq { 25 } else { 48 };
         assert_eq!(pins.len(), usize::from(count));
@@ -65,6 +72,92 @@ fn kicad_ethernet_phy_variants_keep_the_package_pinout() -> Result<(), String> {
             check(12, "TDI", "input");
         }
     })
+}
+
+fn check_lan(name: &str, check: impl Fn(u8, &str, &str)) {
+    check(2, "LED2/~{INTSEL}", "bidirectional");
+    check(3, "LED1/REGOFF", "bidirectional");
+    check(6, "VDDCR", "power_out");
+    if name == "LAN8710A" {
+        // DS00002164B marks straps with an underline, independently of polarity.
+        for (n, label) in [
+            (7, "RXCLK/PHYAD1"),
+            (8, "RXD3/PHYAD2"),
+            (9, "RXD2/RMIISEL"),
+            (10, "RXD1/MODE1"),
+            (11, "RXD0/MODE0"),
+            (13, "RXER/RXD4/PHYAD0"),
+            (15, "COL/CRS_DV/MODE2"),
+        ] {
+            check(n, label, "bidirectional");
+        }
+        check(18, "~{INT}/TXER/TXD4", "bidirectional");
+        check(19, "~{RST}", "input");
+        check(33, "VSS", "power_in");
+    } else {
+        check(10, "RXER/PHYAD0", "bidirectional");
+        check(14, "~{INT}/REFCLKO", "open_collector");
+        check(15, "~{RST}", "input");
+        check(25, "VSS", "power_in");
+    }
+    let start = if name == "LAN8710A" { 28 } else { 20 };
+    for (n, label) in (start..).zip(["TXN", "TXP", "RXN", "RXP"]) {
+        check(n, label, "bidirectional");
+    }
+}
+
+#[test]
+fn kicad_ethernet_lan_straps_and_runtime_outputs() -> Result<(), String> {
+    super::check_functions(
+        LIBRARY,
+        &[
+            (
+                "LAN8710A",
+                &[
+                    ("2", "~{INTSEL}", "input"),
+                    ("3", "REGOFF", "input"),
+                    ("6", "VDDCR_EXT", "power_in"),
+                    ("7", "PHYAD1", "input"),
+                    ("8", "PHYAD2", "input"),
+                    ("9", "RMIISEL", "input"),
+                    ("10", "MODE1", "input"),
+                    ("11", "MODE0", "input"),
+                    ("13", "PHYAD0", "input"),
+                    ("15", "MODE2", "input"),
+                ],
+            ),
+            (
+                "LAN8710A",
+                &[
+                    ("13", "RXD4", "output"),
+                    ("15", "COL", "output"),
+                    ("18", "TXD4", "input"),
+                ],
+            ),
+            (
+                "LAN8720A",
+                &[
+                    ("4", "NC", "no_connect"),
+                    ("5", "CLKIN_50MHz", "input"),
+                    ("10", "PHYAD0", "input"),
+                    ("14", "~{INT}", "open_collector"),
+                ],
+            ),
+            (
+                "LAN8742A",
+                &[
+                    ("2", "~{INT}", "output"),
+                    ("3", "~{PME}", "output"),
+                    ("4", "NC", "no_connect"),
+                    ("5", "CLKIN_25MHz", "input"),
+                    ("10", "RXER", "output"),
+                    ("14", "REFCLKO", "output"),
+                    ("20", "MDIX_RXN", "input"),
+                    ("22", "MDIX_TXN", "output"),
+                ],
+            ),
+        ],
+    )
 }
 
 fn check_microchip(part: &tiara_parts::Component, name: &str, style: u16) {

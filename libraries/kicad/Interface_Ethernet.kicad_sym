@@ -21174,6 +21174,8 @@
 		(embedded_fonts no)
 	)
 	(symbol "LAN8710A"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -21213,7 +21215,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/8710a.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/00002164B.pdf"
 			(at -2.54 -24.13 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21224,7 +21226,7 @@
 				)
 			)
 		)
-		(property "Description" "LAN8710 Ethernet PHY with MII/RMII interface, QFN-32"
+		(property "Description" "Microchip LAN8710A 10/100 Mbps MII or RMII Ethernet PHY, QFN-32"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21235,7 +21237,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "ETH PHY MII RMII"
+		(property "ki_keywords" "Microchip SMSC Ethernet PHY MII RMII Auto-MDIX 10BASE-T 100BASE-TX"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21246,7 +21248,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "QFN*1EP*5x5mm*P0.5mm*"
+		(property "ki_fp_filters" "QFN-32-1EP_5x5mm_P0.5mm_EP3.3x3.3mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21257,7 +21259,7 @@
 				)
 			)
 		)
-		(symbol "LAN8710A_0_1"
+		(symbol "LAN8710A_1_1"
 			(rectangle
 				(start -17.78 33.02)
 				(end 17.78 -33.02)
@@ -21269,15 +21271,13 @@
 					(type background)
 				)
 			)
-		)
-		(symbol "LAN8710A_1_1"
 			(pin power_in line
 				(at 2.54 35.56 270)
 				(length 2.54)
 				(name "VDD2A"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -21295,7 +21295,7 @@
 				(name "LED2/~{INTSEL}"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -21306,14 +21306,16 @@
 						)
 					)
 				)
+				(alternate "LED2" output line)
+				(alternate "~{INTSEL}" input line)
 			)
 			(pin bidirectional line
 				(at 20.32 7.62 180)
 				(length 2.54)
-				(name "LED1/~{REGOFF}"
+				(name "LED1/REGOFF"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -21324,6 +21326,8 @@
 						)
 					)
 				)
+				(alternate "LED1" output line)
+				(alternate "REGOFF" input line)
 			)
 			(pin output line
 				(at -20.32 -30.48 0)
@@ -21331,7 +21335,7 @@
 				(name "XTAL2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -21342,6 +21346,7 @@
 						)
 					)
 				)
+				(alternate "NC" no_connect line)
 			)
 			(pin input line
 				(at -20.32 -27.94 0)
@@ -21349,7 +21354,7 @@
 				(name "XTAL1/CLKIN"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -21360,14 +21365,17 @@
 						)
 					)
 				)
+				(alternate "XTAL1" input line)
+				(alternate "CLKIN_25MHz" input clock)
+				(alternate "CLKIN_50MHz" input clock)
 			)
-			(pin power_in line
+			(pin power_out line
 				(at -2.54 35.56 270)
 				(length 2.54)
 				(name "VDDCR"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -21378,14 +21386,15 @@
 						)
 					)
 				)
+				(alternate "VDDCR_EXT" power_in line)
 			)
 			(pin bidirectional line
 				(at -20.32 0 0)
 				(length 2.54)
-				(name "RXCLK/~{PHYAD1}"
+				(name "RXCLK/PHYAD1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -21396,14 +21405,16 @@
 						)
 					)
 				)
+				(alternate "RXCLK" output line)
+				(alternate "PHYAD1" input line)
 			)
 			(pin bidirectional line
 				(at -20.32 5.08 0)
 				(length 2.54)
-				(name "RXD3/~{PHYAD2}"
+				(name "RXD3/PHYAD2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -21414,14 +21425,16 @@
 						)
 					)
 				)
+				(alternate "RXD3" output line)
+				(alternate "PHYAD2" input line)
 			)
 			(pin bidirectional line
 				(at -20.32 7.62 0)
 				(length 2.54)
-				(name "RXD2/~{RMIISEL}"
+				(name "RXD2/RMIISEL"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -21432,14 +21445,16 @@
 						)
 					)
 				)
+				(alternate "RXD2" output line)
+				(alternate "RMIISEL" input line)
 			)
 			(pin bidirectional line
 				(at -20.32 10.16 0)
 				(length 2.54)
-				(name "RXD1/~{MODE1}"
+				(name "RXD1/MODE1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -21450,14 +21465,16 @@
 						)
 					)
 				)
+				(alternate "RXD1" output line)
+				(alternate "MODE1" input line)
 			)
 			(pin bidirectional line
 				(at -20.32 12.7 0)
 				(length 2.54)
-				(name "RXD0/~{MODE0}"
+				(name "RXD0/MODE0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -21468,6 +21485,8 @@
 						)
 					)
 				)
+				(alternate "RXD0" output line)
+				(alternate "MODE0" input line)
 			)
 			(pin power_in line
 				(at -5.08 35.56 270)
@@ -21475,7 +21494,7 @@
 				(name "VDDIO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -21490,10 +21509,10 @@
 			(pin bidirectional line
 				(at -20.32 -2.54 0)
 				(length 2.54)
-				(name "RXER/RXD4/~{PHYAD0}"
+				(name "RXER/RXD4/PHYAD0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -21504,6 +21523,9 @@
 						)
 					)
 				)
+				(alternate "RXER" output line)
+				(alternate "RXD4" output line)
+				(alternate "PHYAD0" input line)
 			)
 			(pin output line
 				(at -20.32 -10.16 0)
@@ -21511,7 +21533,7 @@
 				(name "CRS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -21526,10 +21548,10 @@
 			(pin bidirectional line
 				(at -20.32 -7.62 0)
 				(length 2.54)
-				(name "COL/CRS_DV/~{MODE2}"
+				(name "COL/CRS_DV/MODE2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -21540,6 +21562,9 @@
 						)
 					)
 				)
+				(alternate "COL" output line)
+				(alternate "CRS_DV" output line)
+				(alternate "MODE2" input line)
 			)
 			(pin bidirectional line
 				(at -20.32 -15.24 0)
@@ -21547,7 +21572,7 @@
 				(name "MDIO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -21559,13 +21584,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input clock
 				(at -20.32 -17.78 0)
 				(length 2.54)
 				(name "MDC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -21583,7 +21608,7 @@
 				(name "~{INT}/TXER/TXD4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -21594,6 +21619,9 @@
 						)
 					)
 				)
+				(alternate "~{INT}" output line)
+				(alternate "TXER" input line)
+				(alternate "TXD4" input line)
 			)
 			(pin input line
 				(at -20.32 -22.86 0)
@@ -21601,7 +21629,7 @@
 				(name "~{RST}"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -21619,7 +21647,7 @@
 				(name "TXCLK"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -21637,7 +21665,7 @@
 				(name "TXEN"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -21655,7 +21683,7 @@
 				(name "TXD0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -21673,7 +21701,7 @@
 				(name "TXD1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -21691,7 +21719,7 @@
 				(name "TXD2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -21709,7 +21737,7 @@
 				(name "TXD3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -21727,7 +21755,7 @@
 				(name "RXDV"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -21745,7 +21773,7 @@
 				(name "VDD1A"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -21763,7 +21791,7 @@
 				(name "TXN"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -21774,6 +21802,8 @@
 						)
 					)
 				)
+				(alternate "MDI_TXN" output line)
+				(alternate "MDIX_RXN" input line)
 			)
 			(pin bidirectional line
 				(at 20.32 27.94 180)
@@ -21781,7 +21811,7 @@
 				(name "TXP"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -21792,6 +21822,8 @@
 						)
 					)
 				)
+				(alternate "MDI_TXP" output line)
+				(alternate "MDIX_RXP" input line)
 			)
 			(pin bidirectional line
 				(at 20.32 20.32 180)
@@ -21799,7 +21831,7 @@
 				(name "RXN"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -21810,6 +21842,8 @@
 						)
 					)
 				)
+				(alternate "MDI_RXN" input line)
+				(alternate "MDIX_TXN" output line)
 			)
 			(pin bidirectional line
 				(at 20.32 22.86 180)
@@ -21817,7 +21851,7 @@
 				(name "RXP"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -21828,6 +21862,8 @@
 						)
 					)
 				)
+				(alternate "MDI_RXP" input line)
+				(alternate "MDIX_TXP" output line)
 			)
 			(pin passive line
 				(at 20.32 -22.86 180)
@@ -21835,7 +21871,7 @@
 				(name "RBIAS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -21853,7 +21889,687 @@
 				(name "VSS"
 					(effects
 						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "33"
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "LAN8710A_1_2"
+			(rectangle
+				(start -17.78 33.02)
+				(end 17.78 -33.02)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "PHY"
+				(at 5.08 1 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.08 -0.36)
+					(xy 9.08 -0.36)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "10/100"
+				(at 5.08 -1.7 0)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
+			(text "MII / RMII"
+				(at 5.08 -3.81 0)
+				(effects
+					(font
+						(size 0.95 0.95)
+					)
+				)
+			)
+			(pin power_in line
+				(at 2.54 35.56 270)
+				(length 2.54)
+				(name "VDD2A"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 20.32 5.08 180)
+				(length 2.54)
+				(name "LED2/~{INTSEL}"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "LED2" output line)
+				(alternate "~{INTSEL}" input line)
+			)
+			(pin bidirectional line
+				(at 20.32 7.62 180)
+				(length 2.54)
+				(name "LED1/REGOFF"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "LED1" output line)
+				(alternate "REGOFF" input line)
+			)
+			(pin output line
+				(at -20.32 -30.48 0)
+				(length 2.54)
+				(name "XTAL2"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "NC" no_connect line)
+			)
+			(pin input line
+				(at -20.32 -27.94 0)
+				(length 2.54)
+				(name "XTAL1/CLKIN"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "XTAL1" input line)
+				(alternate "CLKIN_25MHz" input clock)
+				(alternate "CLKIN_50MHz" input clock)
+			)
+			(pin power_out line
+				(at -2.54 35.56 270)
+				(length 2.54)
+				(name "VDDCR"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "VDDCR_EXT" power_in line)
+			)
+			(pin bidirectional line
+				(at -20.32 0 0)
+				(length 2.54)
+				(name "RXCLK/PHYAD1"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "RXCLK" output line)
+				(alternate "PHYAD1" input line)
+			)
+			(pin bidirectional line
+				(at -20.32 5.08 0)
+				(length 2.54)
+				(name "RXD3/PHYAD2"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "RXD3" output line)
+				(alternate "PHYAD2" input line)
+			)
+			(pin bidirectional line
+				(at -20.32 7.62 0)
+				(length 2.54)
+				(name "RXD2/RMIISEL"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "RXD2" output line)
+				(alternate "RMIISEL" input line)
+			)
+			(pin bidirectional line
+				(at -20.32 10.16 0)
+				(length 2.54)
+				(name "RXD1/MODE1"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "RXD1" output line)
+				(alternate "MODE1" input line)
+			)
+			(pin bidirectional line
+				(at -20.32 12.7 0)
+				(length 2.54)
+				(name "RXD0/MODE0"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "RXD0" output line)
+				(alternate "MODE0" input line)
+			)
+			(pin power_in line
+				(at -5.08 35.56 270)
+				(length 2.54)
+				(name "VDDIO"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -20.32 -2.54 0)
+				(length 2.54)
+				(name "RXER/RXD4/PHYAD0"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "RXER" output line)
+				(alternate "RXD4" output line)
+				(alternate "PHYAD0" input line)
+			)
+			(pin output line
+				(at -20.32 -10.16 0)
+				(length 2.54)
+				(name "CRS"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -20.32 -7.62 0)
+				(length 2.54)
+				(name "COL/CRS_DV/MODE2"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "COL" output line)
+				(alternate "CRS_DV" output line)
+				(alternate "MODE2" input line)
+			)
+			(pin bidirectional line
+				(at -20.32 -15.24 0)
+				(length 2.54)
+				(name "MDIO"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input clock
+				(at -20.32 -17.78 0)
+				(length 2.54)
+				(name "MDC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "17"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 20.32 -15.24 180)
+				(length 2.54)
+				(name "~{INT}/TXER/TXD4"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "18"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "~{INT}" output line)
+				(alternate "TXER" input line)
+				(alternate "TXD4" input line)
+			)
+			(pin input line
+				(at -20.32 -22.86 0)
+				(length 2.54)
+				(name "~{RST}"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "19"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at -20.32 17.78 0)
+				(length 2.54)
+				(name "TXCLK"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "20"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -20.32 20.32 0)
+				(length 2.54)
+				(name "TXEN"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "21"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -20.32 30.48 0)
+				(length 2.54)
+				(name "TXD0"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "22"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -20.32 27.94 0)
+				(length 2.54)
+				(name "TXD1"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "23"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -20.32 25.4 0)
+				(length 2.54)
+				(name "TXD2"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "24"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -20.32 22.86 0)
+				(length 2.54)
+				(name "TXD3"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "25"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at -20.32 2.54 0)
+				(length 2.54)
+				(name "RXDV"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "26"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 35.56 270)
+				(length 2.54)
+				(name "VDD1A"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "27"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 20.32 25.4 180)
+				(length 2.54)
+				(name "TXN"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "28"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "MDI_TXN" output line)
+				(alternate "MDIX_RXN" input line)
+			)
+			(pin bidirectional line
+				(at 20.32 27.94 180)
+				(length 2.54)
+				(name "TXP"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "29"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "MDI_TXP" output line)
+				(alternate "MDIX_RXP" input line)
+			)
+			(pin bidirectional line
+				(at 20.32 20.32 180)
+				(length 2.54)
+				(name "RXN"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "30"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "MDI_RXN" input line)
+				(alternate "MDIX_TXN" output line)
+			)
+			(pin bidirectional line
+				(at 20.32 22.86 180)
+				(length 2.54)
+				(name "RXP"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "31"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "MDI_RXP" input line)
+				(alternate "MDIX_TXP" output line)
+			)
+			(pin passive line
+				(at 20.32 -22.86 180)
+				(length 2.54)
+				(name "RBIAS"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "32"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -35.56 90)
+				(length 2.54)
+				(name "VSS"
+					(effects
+						(font
+							(size 1 1)
 						)
 					)
 				)
@@ -21869,6 +22585,8 @@
 		(embedded_fonts no)
 	)
 	(symbol "LAN8720A"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -21908,7 +22626,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/8720a.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/00002165B.pdf"
 			(at -5.08 -24.13 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21919,7 +22637,7 @@
 				)
 			)
 		)
-		(property "Description" "LAN8720 Ethernet PHY with RMII interface, QFN-24"
+		(property "Description" "Microchip LAN8720A 10/100 Mbps RMII Ethernet PHY, QFN-24"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21930,7 +22648,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "ETH PHY RMII"
+		(property "ki_keywords" "Microchip SMSC Ethernet PHY RMII Auto-MDIX 10BASE-T 100BASE-TX"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21941,7 +22659,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "VQFN*1EP*4x4mm*P0.5mm*"
+		(property "ki_fp_filters" "VQFN-24-1EP_4x4mm_P0.5mm_EP2.5x2.5mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21952,7 +22670,7 @@
 				)
 			)
 		)
-		(symbol "LAN8720A_0_0"
+		(symbol "LAN8720A_1_1"
 			(text "RMII"
 				(at -5.08 -3.81 0)
 				(effects
@@ -21961,8 +22679,6 @@
 					)
 				)
 			)
-		)
-		(symbol "LAN8720A_0_1"
 			(rectangle
 				(start -17.78 27.94)
 				(end 15.24 -25.4)
@@ -21986,15 +22702,13 @@
 					(type none)
 				)
 			)
-		)
-		(symbol "LAN8720A_1_1"
 			(pin power_in line
 				(at 2.54 30.48 270)
 				(length 2.54)
 				(name "VDD2A"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -22012,7 +22726,7 @@
 				(name "LED2/~{INTSEL}"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -22023,6 +22737,8 @@
 						)
 					)
 				)
+				(alternate "LED2" output line)
+				(alternate "~{INTSEL}" input line)
 			)
 			(pin bidirectional line
 				(at 17.78 -7.62 180)
@@ -22030,7 +22746,7 @@
 				(name "LED1/REGOFF"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -22041,6 +22757,8 @@
 						)
 					)
 				)
+				(alternate "LED1" output line)
+				(alternate "REGOFF" input line)
 			)
 			(pin output line
 				(at -20.32 -20.32 0)
@@ -22048,7 +22766,7 @@
 				(name "XTAL2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -22059,6 +22777,7 @@
 						)
 					)
 				)
+				(alternate "NC" no_connect line)
 			)
 			(pin input line
 				(at -20.32 -17.78 0)
@@ -22066,7 +22785,7 @@
 				(name "XTAL1/CLKIN"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -22077,14 +22796,17 @@
 						)
 					)
 				)
+				(alternate "XTAL1" input line)
+				(alternate "CLKIN_25MHz" input clock)
+				(alternate "CLKIN_50MHz" input clock)
 			)
-			(pin power_in line
+			(pin power_out line
 				(at -2.54 30.48 270)
 				(length 2.54)
 				(name "VDDCR"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -22095,6 +22817,7 @@
 						)
 					)
 				)
+				(alternate "VDDCR_EXT" power_in line)
 			)
 			(pin bidirectional line
 				(at -20.32 5.08 0)
@@ -22102,7 +22825,7 @@
 				(name "RXD1/MODE1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -22113,6 +22836,8 @@
 						)
 					)
 				)
+				(alternate "RXD1" output line)
+				(alternate "MODE1" input line)
 			)
 			(pin bidirectional line
 				(at -20.32 7.62 0)
@@ -22120,7 +22845,7 @@
 				(name "RXD0/MODE0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -22131,6 +22856,8 @@
 						)
 					)
 				)
+				(alternate "RXD0" output line)
+				(alternate "MODE0" input line)
 			)
 			(pin power_in line
 				(at -5.08 30.48 270)
@@ -22138,7 +22865,7 @@
 				(name "VDDIO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -22150,13 +22877,13 @@
 					)
 				)
 			)
-			(pin output line
+			(pin bidirectional line
 				(at -20.32 2.54 0)
 				(length 2.54)
 				(name "RXER/PHYAD0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -22167,6 +22894,8 @@
 						)
 					)
 				)
+				(alternate "RXER" output line)
+				(alternate "PHYAD0" input line)
 			)
 			(pin bidirectional line
 				(at -20.32 0 0)
@@ -22174,7 +22903,7 @@
 				(name "CRS_DV/MODE2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -22185,6 +22914,8 @@
 						)
 					)
 				)
+				(alternate "CRS_DV" output line)
+				(alternate "MODE2" input line)
 			)
 			(pin bidirectional line
 				(at -20.32 -2.54 0)
@@ -22192,7 +22923,7 @@
 				(name "MDIO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -22204,13 +22935,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input clock
 				(at -20.32 -5.08 0)
 				(length 2.54)
 				(name "MDC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -22222,13 +22953,13 @@
 					)
 				)
 			)
-			(pin output line
+			(pin open_collector line
 				(at -20.32 -12.7 0)
 				(length 2.54)
 				(name "~{INT}/REFCLKO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -22239,6 +22970,8 @@
 						)
 					)
 				)
+				(alternate "~{INT}" open_collector line)
+				(alternate "REFCLKO" output line)
 			)
 			(pin input line
 				(at -20.32 -10.16 0)
@@ -22246,7 +22979,7 @@
 				(name "~{RST}"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -22264,7 +22997,7 @@
 				(name "TXEN"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -22282,7 +23015,7 @@
 				(name "TXD0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -22300,7 +23033,7 @@
 				(name "TXD1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -22318,7 +23051,7 @@
 				(name "VDD1A"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -22336,7 +23069,7 @@
 				(name "TXN"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -22347,6 +23080,8 @@
 						)
 					)
 				)
+				(alternate "MDI_TXN" output line)
+				(alternate "MDIX_RXN" input line)
 			)
 			(pin bidirectional line
 				(at 17.78 12.7 180)
@@ -22354,7 +23089,7 @@
 				(name "TXP"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -22365,6 +23100,8 @@
 						)
 					)
 				)
+				(alternate "MDI_TXP" output line)
+				(alternate "MDIX_RXP" input line)
 			)
 			(pin bidirectional line
 				(at 17.78 5.08 180)
@@ -22372,7 +23109,7 @@
 				(name "RXN"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -22383,6 +23120,8 @@
 						)
 					)
 				)
+				(alternate "MDI_RXN" input line)
+				(alternate "MDIX_TXN" output line)
 			)
 			(pin bidirectional line
 				(at 17.78 7.62 180)
@@ -22390,7 +23129,7 @@
 				(name "RXP"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -22401,6 +23140,8 @@
 						)
 					)
 				)
+				(alternate "MDI_RXP" input line)
+				(alternate "MDIX_TXP" output line)
 			)
 			(pin passive line
 				(at 17.78 -2.54 180)
@@ -22408,7 +23149,7 @@
 				(name "RBIAS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -22426,7 +23167,534 @@
 				(name "VSS"
 					(effects
 						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "25"
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "LAN8720A_1_2"
+			(rectangle
+				(start -17.78 27.94)
+				(end 15.24 -25.4)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "PHY"
+				(at 2.54 1 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.46 -0.36)
+					(xy 6.54 -0.36)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "10/100"
+				(at 2.54 -1.7 0)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
+			(text "RMII"
+				(at 2.54 -3.81 0)
+				(effects
+					(font
+						(size 0.95 0.95)
+					)
+				)
+			)
+			(pin power_in line
+				(at 2.54 30.48 270)
+				(length 2.54)
+				(name "VDD2A"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 17.78 -10.16 180)
+				(length 2.54)
+				(name "LED2/~{INTSEL}"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "LED2" output line)
+				(alternate "~{INTSEL}" input line)
+			)
+			(pin bidirectional line
+				(at 17.78 -7.62 180)
+				(length 2.54)
+				(name "LED1/REGOFF"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "LED1" output line)
+				(alternate "REGOFF" input line)
+			)
+			(pin output line
+				(at -20.32 -20.32 0)
+				(length 2.54)
+				(name "XTAL2"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "NC" no_connect line)
+			)
+			(pin input line
+				(at -20.32 -17.78 0)
+				(length 2.54)
+				(name "XTAL1/CLKIN"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "XTAL1" input line)
+				(alternate "CLKIN_25MHz" input clock)
+				(alternate "CLKIN_50MHz" input clock)
+			)
+			(pin power_out line
+				(at -2.54 30.48 270)
+				(length 2.54)
+				(name "VDDCR"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "VDDCR_EXT" power_in line)
+			)
+			(pin bidirectional line
+				(at -20.32 5.08 0)
+				(length 2.54)
+				(name "RXD1/MODE1"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "RXD1" output line)
+				(alternate "MODE1" input line)
+			)
+			(pin bidirectional line
+				(at -20.32 7.62 0)
+				(length 2.54)
+				(name "RXD0/MODE0"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "RXD0" output line)
+				(alternate "MODE0" input line)
+			)
+			(pin power_in line
+				(at -5.08 30.48 270)
+				(length 2.54)
+				(name "VDDIO"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -20.32 2.54 0)
+				(length 2.54)
+				(name "RXER/PHYAD0"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "RXER" output line)
+				(alternate "PHYAD0" input line)
+			)
+			(pin bidirectional line
+				(at -20.32 0 0)
+				(length 2.54)
+				(name "CRS_DV/MODE2"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "CRS_DV" output line)
+				(alternate "MODE2" input line)
+			)
+			(pin bidirectional line
+				(at -20.32 -2.54 0)
+				(length 2.54)
+				(name "MDIO"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input clock
+				(at -20.32 -5.08 0)
+				(length 2.54)
+				(name "MDC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin open_collector line
+				(at -20.32 -12.7 0)
+				(length 2.54)
+				(name "~{INT}/REFCLKO"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "~{INT}" open_collector line)
+				(alternate "REFCLKO" output line)
+			)
+			(pin input line
+				(at -20.32 -10.16 0)
+				(length 2.54)
+				(name "~{RST}"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -20.32 10.16 0)
+				(length 2.54)
+				(name "TXEN"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -20.32 15.24 0)
+				(length 2.54)
+				(name "TXD0"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "17"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -20.32 12.7 0)
+				(length 2.54)
+				(name "TXD1"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "18"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 30.48 270)
+				(length 2.54)
+				(name "VDD1A"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "19"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 17.78 10.16 180)
+				(length 2.54)
+				(name "TXN"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "20"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "MDI_TXN" output line)
+				(alternate "MDIX_RXN" input line)
+			)
+			(pin bidirectional line
+				(at 17.78 12.7 180)
+				(length 2.54)
+				(name "TXP"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "21"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "MDI_TXP" output line)
+				(alternate "MDIX_RXP" input line)
+			)
+			(pin bidirectional line
+				(at 17.78 5.08 180)
+				(length 2.54)
+				(name "RXN"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "22"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "MDI_RXN" input line)
+				(alternate "MDIX_TXN" output line)
+			)
+			(pin bidirectional line
+				(at 17.78 7.62 180)
+				(length 2.54)
+				(name "RXP"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "23"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "MDI_RXP" input line)
+				(alternate "MDIX_TXP" output line)
+			)
+			(pin passive line
+				(at 17.78 -2.54 180)
+				(length 2.54)
+				(name "RBIAS"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "24"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -27.94 90)
+				(length 2.54)
+				(name "VSS"
+					(effects
+						(font
+							(size 1 1)
 						)
 					)
 				)
@@ -22442,6 +23710,8 @@
 		(embedded_fonts no)
 	)
 	(symbol "LAN8742A"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -22481,7 +23751,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/8742a.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/8742a.pdf"
 			(at 0 -39.37 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22492,7 +23762,7 @@
 				)
 			)
 		)
-		(property "Description" "LAN8720 Ethernet PHY with RMII interface, QFN-24"
+		(property "Description" "Microchip LAN8742A 10/100 Mbps RMII Ethernet PHY with Wake-on-LAN, SQFN-24"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22503,7 +23773,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "ETH PHY RMII"
+		(property "ki_keywords" "Microchip SMSC Ethernet PHY RMII Auto-MDIX 10BASE-T 100BASE-TX WoL"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22514,7 +23784,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "VQFN*1EP*4x4mm*P0.5mm*"
+		(property "ki_fp_filters" "VQFN-24-1EP_4x4mm_P0.5mm_EP2.5x2.5mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22525,7 +23795,7 @@
 				)
 			)
 		)
-		(symbol "LAN8742A_0_0"
+		(symbol "LAN8742A_1_1"
 			(text "RMII"
 				(at -5.08 -3.81 0)
 				(effects
@@ -22534,8 +23804,6 @@
 					)
 				)
 			)
-		)
-		(symbol "LAN8742A_0_1"
 			(rectangle
 				(start -17.78 27.94)
 				(end 15.24 -25.4)
@@ -22559,15 +23827,13 @@
 					(type none)
 				)
 			)
-		)
-		(symbol "LAN8742A_1_1"
 			(pin power_in line
 				(at 2.54 30.48 270)
 				(length 2.54)
 				(name "VDD2A"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -22585,7 +23851,7 @@
 				(name "LED2/~{INTSEL}"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -22596,8 +23862,12 @@
 						)
 					)
 				)
-				(alternate "~{INT}/~{INTSEL}" output line)
-				(alternate "~{PME}/~{INTSEL}" output line)
+				(alternate "~{INT}/~{INTSEL}" bidirectional line)
+				(alternate "~{PME}/~{INTSEL}" bidirectional line)
+				(alternate "LED2" output line)
+				(alternate "~{INTSEL}" input line)
+				(alternate "~{INT}" output line)
+				(alternate "~{PME}" output line)
 			)
 			(pin bidirectional line
 				(at 17.78 -7.62 180)
@@ -22605,7 +23875,7 @@
 				(name "LED1/REGOFF"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -22618,6 +23888,10 @@
 				)
 				(alternate "~{INT}/REGOFF" bidirectional line)
 				(alternate "~{PME}/REGOFF" bidirectional line)
+				(alternate "LED1" output line)
+				(alternate "REGOFF" input line)
+				(alternate "~{INT}" output line)
+				(alternate "~{PME}" output line)
 			)
 			(pin output line
 				(at -20.32 -20.32 0)
@@ -22625,7 +23899,7 @@
 				(name "XTAL2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -22636,6 +23910,7 @@
 						)
 					)
 				)
+				(alternate "NC" no_connect line)
 			)
 			(pin input line
 				(at -20.32 -17.78 0)
@@ -22643,7 +23918,7 @@
 				(name "XTAL1/CLKIN"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -22654,14 +23929,17 @@
 						)
 					)
 				)
+				(alternate "XTAL1" input line)
+				(alternate "CLKIN_25MHz" input clock)
+				(alternate "CLKIN_50MHz" input clock)
 			)
-			(pin power_in line
+			(pin power_out line
 				(at -2.54 30.48 270)
 				(length 2.54)
 				(name "VDDCR"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -22672,6 +23950,7 @@
 						)
 					)
 				)
+				(alternate "VDDCR_EXT" power_in line)
 			)
 			(pin bidirectional line
 				(at -20.32 5.08 0)
@@ -22679,7 +23958,7 @@
 				(name "RXD1/MODE1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -22690,6 +23969,8 @@
 						)
 					)
 				)
+				(alternate "RXD1" output line)
+				(alternate "MODE1" input line)
 			)
 			(pin bidirectional line
 				(at -20.32 7.62 0)
@@ -22697,7 +23978,7 @@
 				(name "RXD0/MODE0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -22708,6 +23989,8 @@
 						)
 					)
 				)
+				(alternate "RXD0" output line)
+				(alternate "MODE0" input line)
 			)
 			(pin power_in line
 				(at -5.08 30.48 270)
@@ -22715,7 +23998,7 @@
 				(name "VDDIO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -22727,13 +24010,13 @@
 					)
 				)
 			)
-			(pin output line
+			(pin bidirectional line
 				(at -20.32 2.54 0)
 				(length 2.54)
 				(name "RXER/PHYAD0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -22744,6 +24027,8 @@
 						)
 					)
 				)
+				(alternate "RXER" output line)
+				(alternate "PHYAD0" input line)
 			)
 			(pin bidirectional line
 				(at -20.32 0 0)
@@ -22751,7 +24036,7 @@
 				(name "CRS_DV/MODE2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -22762,6 +24047,8 @@
 						)
 					)
 				)
+				(alternate "CRS_DV" output line)
+				(alternate "MODE2" input line)
 			)
 			(pin bidirectional line
 				(at -20.32 -2.54 0)
@@ -22769,7 +24056,7 @@
 				(name "MDIO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -22781,13 +24068,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input clock
 				(at -20.32 -5.08 0)
 				(length 2.54)
 				(name "MDC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -22799,13 +24086,13 @@
 					)
 				)
 			)
-			(pin output line
+			(pin open_collector line
 				(at -20.32 -12.7 0)
 				(length 2.54)
 				(name "~{INT}/REFCLKO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -22816,6 +24103,8 @@
 						)
 					)
 				)
+				(alternate "~{INT}" open_collector line)
+				(alternate "REFCLKO" output line)
 			)
 			(pin input line
 				(at -20.32 -10.16 0)
@@ -22823,7 +24112,7 @@
 				(name "~{RST}"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -22841,7 +24130,7 @@
 				(name "TXEN"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -22859,7 +24148,7 @@
 				(name "TXD0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -22877,7 +24166,7 @@
 				(name "TXD1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -22895,7 +24184,7 @@
 				(name "VDD1A"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -22907,13 +24196,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin bidirectional line
 				(at 17.78 10.16 180)
 				(length 2.54)
 				(name "TXN"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -22924,14 +24213,16 @@
 						)
 					)
 				)
+				(alternate "MDI_TXN" output line)
+				(alternate "MDIX_RXN" input line)
 			)
-			(pin passive line
+			(pin bidirectional line
 				(at 17.78 12.7 180)
 				(length 2.54)
 				(name "TXP"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -22942,14 +24233,16 @@
 						)
 					)
 				)
+				(alternate "MDI_TXP" output line)
+				(alternate "MDIX_RXP" input line)
 			)
-			(pin passive line
+			(pin bidirectional line
 				(at 17.78 5.08 180)
 				(length 2.54)
 				(name "RXN"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -22960,14 +24253,16 @@
 						)
 					)
 				)
+				(alternate "MDI_RXN" input line)
+				(alternate "MDIX_TXN" output line)
 			)
-			(pin passive line
+			(pin bidirectional line
 				(at 17.78 7.62 180)
 				(length 2.54)
 				(name "RXP"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -22978,6 +24273,8 @@
 						)
 					)
 				)
+				(alternate "MDI_RXP" input line)
+				(alternate "MDIX_TXP" output line)
 			)
 			(pin passive line
 				(at 17.78 -2.54 180)
@@ -22985,7 +24282,7 @@
 				(name "RBIAS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -23003,7 +24300,542 @@
 				(name "VSS"
 					(effects
 						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "25"
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "LAN8742A_1_2"
+			(rectangle
+				(start -17.78 27.94)
+				(end 15.24 -25.4)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "PHY"
+				(at 2.54 1 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.46 -0.36)
+					(xy 6.54 -0.36)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "10/100"
+				(at 2.54 -1.7 0)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
+			(text "RMII"
+				(at 2.54 -3.81 0)
+				(effects
+					(font
+						(size 0.95 0.95)
+					)
+				)
+			)
+			(pin power_in line
+				(at 2.54 30.48 270)
+				(length 2.54)
+				(name "VDD2A"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 17.78 -10.16 180)
+				(length 2.54)
+				(name "LED2/~{INTSEL}"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "~{INT}/~{INTSEL}" bidirectional line)
+				(alternate "~{PME}/~{INTSEL}" bidirectional line)
+				(alternate "LED2" output line)
+				(alternate "~{INTSEL}" input line)
+				(alternate "~{INT}" output line)
+				(alternate "~{PME}" output line)
+			)
+			(pin bidirectional line
+				(at 17.78 -7.62 180)
+				(length 2.54)
+				(name "LED1/REGOFF"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "~{INT}/REGOFF" bidirectional line)
+				(alternate "~{PME}/REGOFF" bidirectional line)
+				(alternate "LED1" output line)
+				(alternate "REGOFF" input line)
+				(alternate "~{INT}" output line)
+				(alternate "~{PME}" output line)
+			)
+			(pin output line
+				(at -20.32 -20.32 0)
+				(length 2.54)
+				(name "XTAL2"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "NC" no_connect line)
+			)
+			(pin input line
+				(at -20.32 -17.78 0)
+				(length 2.54)
+				(name "XTAL1/CLKIN"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "XTAL1" input line)
+				(alternate "CLKIN_25MHz" input clock)
+				(alternate "CLKIN_50MHz" input clock)
+			)
+			(pin power_out line
+				(at -2.54 30.48 270)
+				(length 2.54)
+				(name "VDDCR"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "VDDCR_EXT" power_in line)
+			)
+			(pin bidirectional line
+				(at -20.32 5.08 0)
+				(length 2.54)
+				(name "RXD1/MODE1"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "RXD1" output line)
+				(alternate "MODE1" input line)
+			)
+			(pin bidirectional line
+				(at -20.32 7.62 0)
+				(length 2.54)
+				(name "RXD0/MODE0"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "RXD0" output line)
+				(alternate "MODE0" input line)
+			)
+			(pin power_in line
+				(at -5.08 30.48 270)
+				(length 2.54)
+				(name "VDDIO"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -20.32 2.54 0)
+				(length 2.54)
+				(name "RXER/PHYAD0"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "RXER" output line)
+				(alternate "PHYAD0" input line)
+			)
+			(pin bidirectional line
+				(at -20.32 0 0)
+				(length 2.54)
+				(name "CRS_DV/MODE2"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "CRS_DV" output line)
+				(alternate "MODE2" input line)
+			)
+			(pin bidirectional line
+				(at -20.32 -2.54 0)
+				(length 2.54)
+				(name "MDIO"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input clock
+				(at -20.32 -5.08 0)
+				(length 2.54)
+				(name "MDC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin open_collector line
+				(at -20.32 -12.7 0)
+				(length 2.54)
+				(name "~{INT}/REFCLKO"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "~{INT}" open_collector line)
+				(alternate "REFCLKO" output line)
+			)
+			(pin input line
+				(at -20.32 -10.16 0)
+				(length 2.54)
+				(name "~{RST}"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -20.32 10.16 0)
+				(length 2.54)
+				(name "TXEN"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -20.32 15.24 0)
+				(length 2.54)
+				(name "TXD0"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "17"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -20.32 12.7 0)
+				(length 2.54)
+				(name "TXD1"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "18"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 30.48 270)
+				(length 2.54)
+				(name "VDD1A"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "19"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 17.78 10.16 180)
+				(length 2.54)
+				(name "TXN"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "20"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "MDI_TXN" output line)
+				(alternate "MDIX_RXN" input line)
+			)
+			(pin bidirectional line
+				(at 17.78 12.7 180)
+				(length 2.54)
+				(name "TXP"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "21"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "MDI_TXP" output line)
+				(alternate "MDIX_RXP" input line)
+			)
+			(pin bidirectional line
+				(at 17.78 5.08 180)
+				(length 2.54)
+				(name "RXN"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "22"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "MDI_RXN" input line)
+				(alternate "MDIX_TXN" output line)
+			)
+			(pin bidirectional line
+				(at 17.78 7.62 180)
+				(length 2.54)
+				(name "RXP"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "23"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "MDI_RXP" input line)
+				(alternate "MDIX_TXP" output line)
+			)
+			(pin passive line
+				(at 17.78 -2.54 180)
+				(length 2.54)
+				(name "RBIAS"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "24"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -27.94 90)
+				(length 2.54)
+				(name "VSS"
+					(effects
+						(font
+							(size 1 1)
 						)
 					)
 				)

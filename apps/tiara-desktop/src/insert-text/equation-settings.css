@@ -1,0 +1,17 @@
+.workbench-dialog.equation-settings { width: min(750px, calc(100vw - 40px)); }
+.equation-settings-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 24px; }
+.equation-settings-grid section { min-width: 0; }
+.equation-font-summary, .equation-autoformat, .equation-font-styles, .equation-font-styles label { display: flex; align-items: center; gap: 8px; }
+.equation-font-summary, .equation-autoformat { min-height: 32px; }
+.equation-font-summary span { flex: 1; text-overflow: ellipsis; overflow: hidden; white-space: nowrap; color: var(--muted); }
+.equation-font-summary button { border: 1px solid var(--line); padding: 5px 12px; }
+.equation-ratio { display: grid; align-items: center; grid-template-columns: 1fr 70px 14px; gap: 6px; margin-top: 6px; }
+.equation-ratio span { color: var(--muted); }
+.equation-sample { display: grid; place-items: safe center; background: #fff; color: #14171b; --symbol: #14171b; --text: #14171b; overflow: auto; height: 90px; border-radius: 6px; margin: 10px 0; }
+.equation-font-inputs { display: grid; grid-template-columns: 1fr 80px 60px; gap: 12px; }
+.equation-font-inputs label { display: grid; gap: 6px; min-width: 0; }
+.equation-font-inputs input, .equation-replacements input, .equation-ratio input { width: 100%; min-width: 0; height: 30px; box-sizing: border-box; }
+.equation-font-styles { flex-wrap: wrap; margin-block: 16px; }
+.equation-replacements { margin-block: 10px; height: 260px; overflow: auto; border: 1px solid var(--line); border-radius: 6px; }
+.equation-replacements table { table-layout: fixed; width: 100%; }
+.equation-replacements th { text-align: left; padding: 6px; color: var(--muted); position: sticky; top: 0; background: var(--raised); }

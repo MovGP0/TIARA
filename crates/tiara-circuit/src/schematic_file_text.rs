@@ -10,7 +10,7 @@ use super::{
     read_u16,
 };
 use crate::equation_text::TextFormat;
-use crate::schematic_document::{NativeText, Note, NoteKind};
+use crate::schematic_document::{NativeText, Note, NoteKind, TextAppearance, TextBorder};
 
 pub(super) const TAG: u16 = 0x0106;
 
@@ -23,6 +23,14 @@ pub(super) struct Decoded {
     formatting_at: usize,
     pub(super) identity_at: Option<usize>,
     revision: u16,
+}
+
+// FUN_01a61410 reads overlaps before sizes. The settings dialog
+// (FUN_01466720) interleaves each size with its corresponding overlap.
+const DIALOG_SLOTS: [usize; 6] = [1, 3, 0, 2, 4, 5];
+
+const fn font_offset(revision: u16) -> usize {
+    if revision == 0x30 { 47 } else { 49 }
 }
 
 pub(super) fn decode(record: &NativeRecord) -> Result<Option<Decoded>, Error> {
@@ -54,7 +62,7 @@ fn decode_body(data: &[u8], version: u16, revision: u16) -> Option<Decoded> {
         u8::try_from(x.rem_euclid(units)).ok()?,
         u8::try_from(y.rem_euclid(units)).ok()?,
     ];
-    let font_start = if revision == 0x30 { 47 } else { 49 };
+    let font_start = font_offset(revision);
     let mut body = TextBody(data.get(font_start..)?);
     let font_family = body.short_string()?;
     let font_color = body.u32()?;
@@ -65,14 +73,26 @@ fn decode_body(data: &[u8], version: u16, revision: u16) -> Option<Decoded> {
     let lines_end = data.len() - body.0.len();
     let mode = if revision > 0x50 { body.take(1)?[0] } else { 0 };
     let symbol_font = body.short_string()?;
-    let has_background = body.u32()? != 0;
+    let has_background = body.u32()? & 0xff != 0;
     let background_color = body.u32()?;
-    let border = body.u32()? != 0;
+    let border_style = match body.u32()? & 0xff {
+        0 => TextBorder::None,
+        2 => TextBorder::Dotted,
+        _ => TextBorder::Solid,
+    };
     let formatting_at = data.len() - body.0.len();
     // The nested renderer only interprets commands when its format flag is set.
     let formatting = body.u32()? != 0;
-    // The remaining appearance and drawing state stay in the native record.
-    body.take(6 * 8 + 2 + 2 * 4 + 2 + 2 * 8)?;
+    let mut ratios = [0; 6];
+    for slot in DIALOG_SLOTS {
+        let value = f64::from_le_bytes(body.take(8)?.try_into().ok()?);
+        // Project percentages for the dialog. Preserve the actual binary
+        // coefficients when the corresponding spinner has not changed.
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let percent = (value * 100.0).round_ties_even() as u16;
+        ratios[slot] = percent;
+    }
+    body.take(2 + 2 * 4 + 2 + 2 * 8)?;
     if revision >= 0x70 {
         body.wide_string()?;
     }
@@ -99,7 +119,10 @@ fn decode_body(data: &[u8], version: u16, revision: u16) -> Option<Decoded> {
             symbol_font,
             mode,
             background: has_background.then_some(background_color),
-            border,
+            border: border_style != TextBorder::None,
+            border_style,
+            ratios,
+            supports_popup: revision > 0x50,
             line_attributes,
         },
         lines: lines_start..lines_end,
@@ -192,14 +215,14 @@ pub(super) fn rewrite(template: &NativeRecord, note: &Note) -> Result<NativeReco
         .native_text
         .as_ref()
         .ok_or(Error::NativeWriteUnsupported)?;
-    let mut appearance = original.native.clone();
-    appearance
-        .line_attributes
-        .clone_from(&native.line_attributes);
     if note.kind != NoteKind::Text
         || note.marker.is_some()
         || !note.purpose.is_plain()
-        || native != &appearance
+        || note.appearance.is_some()
+        || native.sub_grid != original.native.sub_grid
+        || native.symbol_font != original.native.symbol_font
+        || native.supports_popup != original.native.supports_popup
+        || native.border != (native.border_style != TextBorder::None)
     {
         return Err(Error::NativeWriteUnsupported);
     }
@@ -207,16 +230,77 @@ pub(super) fn rewrite(template: &NativeRecord, note: &Note) -> Result<NativeReco
     if note.at != original.at {
         record.data[..4].copy_from_slice(&anchor_bytes(note.at, native.sub_grid)?);
     }
+    let editable = matches!(original.native.mode, 0 | 3) && matches!(native.mode, 0 | 3);
+    if native != &original.native {
+        if !editable {
+            return Err(Error::NativeWriteUnsupported);
+        }
+        rewrite_appearance(&mut record.data, &original, native)?;
+    }
+    let changed_font = native.font_family != original.native.font_family;
+    let family_bytes = original.lines.start - 12 - font_offset(original.revision);
     if note.text != original.text
         || note.text_format != original.text_format
         || native.line_attributes != original.native.line_attributes
     {
-        if native.mode != 0 || native.line_attributes.len() != note.text.split('\n').count() {
+        if !editable || native.line_attributes.len() != note.text.split('\n').count() {
             return Err(Error::NativeWriteUnsupported);
         }
         rewrite_lines(&mut record, original, note, native)?;
     }
+    if changed_font {
+        // Promoting a legacy string to UTF-16 can also insert an object index.
+        let start = font_offset(read_u16(&record.data, 4).ok_or_else(corrupt)?);
+        let encoded = short_string(&native.font_family).ok_or(Error::NativeWriteUnsupported)?;
+        record.data.splice(start..start + family_bytes, encoded);
+    }
     Ok(record)
+}
+
+fn rewrite_appearance(
+    data: &mut [u8],
+    original: &Decoded,
+    native: &NativeText,
+) -> Result<(), Error> {
+    let old = &original.native;
+    let flag = original.formatting_at;
+    if native.mode != old.mode {
+        if !old.supports_popup {
+            return Err(Error::NativeWriteUnsupported);
+        }
+        data[original.lines.end] = native.mode;
+    }
+    if old.background != native.background {
+        data[flag - 12..flag - 8]
+            .copy_from_slice(&u32::from(native.background.is_some()).to_le_bytes());
+        if let Some(color) = native.background {
+            data[flag - 8..flag - 4].copy_from_slice(&color.to_le_bytes());
+        }
+    }
+    if old.border_style != native.border_style {
+        let value: u32 = match native.border_style {
+            TextBorder::None => 0,
+            TextBorder::Solid => 1,
+            TextBorder::Dotted => 2,
+        };
+        data[flag - 4..flag].copy_from_slice(&value.to_le_bytes());
+    }
+    for (index, slot) in DIALOG_SLOTS.into_iter().enumerate() {
+        if old.ratios[slot] != native.ratios[slot] {
+            let at = flag + 4 + index * 8;
+            let ratio = f64::from(native.ratios[slot]) / 100.0;
+            data[at..at + 8].copy_from_slice(&ratio.to_le_bytes());
+        }
+    }
+    for (field, value) in data[original.lines.start - 12..original.lines.start]
+        .as_chunks_mut::<4>()
+        .0
+        .iter_mut()
+        .zip([native.font_color, native.font_size, native.font_style])
+    {
+        field.copy_from_slice(&value.to_le_bytes());
+    }
+    Ok(())
 }
 
 fn anchor_bytes(at: Point, sub_grid: [u8; 2]) -> Result<[u8; 4], Error> {
@@ -264,12 +348,19 @@ fn legacy_lines(text: &str, attributes: &[i32]) -> Option<Vec<u8>> {
     let count = u32::try_from(attributes.len()).ok()?;
     let mut bytes = count.to_le_bytes().to_vec();
     for (line, attribute) in text.split('\n').zip(attributes) {
-        let encoded = line.chars().map(ansi_byte).collect::<Option<Vec<_>>>()?;
-        bytes.push(u8::try_from(encoded.len() + 1).ok()?);
-        bytes.extend(encoded);
-        bytes.push(0);
+        bytes.extend(short_string(line)?);
         bytes.extend(attribute.to_le_bytes());
     }
+    Some(bytes)
+}
+
+fn short_string(value: &str) -> Option<Vec<u8>> {
+    let mut bytes = vec![0];
+    for ch in value.chars() {
+        bytes.push(ansi_byte(ch)?);
+    }
+    bytes.push(0);
+    bytes[0] = u8::try_from(bytes.len() - 1).ok()?;
     Some(bytes)
 }
 
@@ -293,16 +384,22 @@ pub fn create(
     text: &str,
     format: TextFormat,
 ) -> Result<(NativeRecord, NativeText), Error> {
+    let properties = TextAppearance::native_default()
+        .properties
+        .ok_or_else(corrupt)?;
     let native = NativeText {
         sub_grid: [0; 2],
-        font_family: "Arial".into(),
-        font_color: 0x00ff_0000,
-        font_size: 8,
-        font_style: 0,
+        font_family: properties.font_family,
+        font_color: properties.font_color,
+        font_size: properties.font_size,
+        font_style: properties.font_style,
         symbol_font: "Symbol".into(),
         mode: 0,
         background: Some(0x00ff_ffff),
         border: true,
+        border_style: TextBorder::Solid,
+        ratios: properties.ratios,
+        supports_popup: true,
         line_attributes: vec![0; text.split('\n').count()],
     };
     let anchor = anchor_bytes(at, native.sub_grid)?;
@@ -325,8 +422,8 @@ pub fn create(
         data.extend(value.to_le_bytes());
     }
     // Default fraction, paragraph, exponent, and index settings from FUN_01d11b00.
-    for value in [0.5_f64, 0.5, 0.75, 0.75, 0.3, 0.5] {
-        data.extend(value.to_le_bytes());
+    for slot in DIALOG_SLOTS {
+        data.extend((f64::from(native.ratios[slot]) / 100.0).to_le_bytes());
     }
     data.extend(2_u16.to_le_bytes());
     data.extend([0xff; 10]); // default text colors and secondary axis reference

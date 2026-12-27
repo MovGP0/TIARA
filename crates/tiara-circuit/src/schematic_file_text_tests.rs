@@ -3,7 +3,7 @@ use std::path::Path;
 
 use super::{circuit, component, record, schematic_file_clipboard_tests::stream};
 use crate::equation_text::TextFormat;
-use crate::schematic_document::{PasteLabels, Point, Sheet, WireKind};
+use crate::schematic_document::{PasteLabels, Point, Sheet, TextAppearance, TextBorder, WireKind};
 use crate::schematic_file::{
     Error, checked, decode, decode_clipboard, decode_container, decode_embedded_container,
     encode_clipboard, read_i16, texts,
@@ -15,6 +15,200 @@ fn example(name: &str) -> io::Result<Vec<u8>> {
             .to_path_buf()
             .join(name),
     )
+}
+
+#[test]
+fn native_text_removes_border_and_background_without_rewriting_unrelated_bytes()
+-> Result<(), Box<dyn std::error::Error>> {
+    let (mut object, _) = texts::create(Point::new(1, 2), "Note", TextFormat::Plain)?;
+    // Locate the original fields by the counted Symbol name and first flag.
+    let start = object
+        .data
+        .windows(8)
+        .position(|bytes| bytes == b"\x07Symbol\0")
+        .ok_or("Missing symbol font")?
+        + 8;
+    object.data[start + 4..start + 8].copy_from_slice(&0x00ab_cdef_u32.to_le_bytes());
+    // The projected integer percent must not quantize an unrelated edit.
+    object.data[start + 16..start + 24].copy_from_slice(&0.513_744_f64.to_le_bytes());
+    let mut payload = record(object.tag, object.version, &object.data);
+    payload.extend(record(0xff, 0, &[]));
+    let input = circuit(&payload, false);
+    let mut sheet = Sheet::holding(decode(&input)?);
+    let note = sheet.document().notes()[0].clone();
+    let mut staging = note.text_appearance();
+    assert_eq!(staging.background, Some(0x00ab_cdef));
+    assert_eq!(staging.border, TextBorder::Solid);
+    staging.background = None;
+    staging.border = TextBorder::None;
+    assert_eq!(checked::encode(sheet.document())?.0, input);
+    assert!(!sheet.can_undo());
+    sheet.replace_styled_text(
+        note.id,
+        note.text.clone(),
+        note.text_format,
+        staging.clone(),
+    )?;
+    let bytes = checked::encode(sheet.document())?.0;
+    let reopened = decode(&bytes)?;
+    assert_eq!(reopened.notes()[0].text_appearance(), staging);
+    let mut expected = object.data;
+    expected[start] = 0;
+    expected[start + 8] = 0;
+    assert_eq!(decode_container(&bytes)?.records[0].data, expected);
+    sheet.replace_styled_text(note.id, note.text.clone(), note.text_format, staging)?;
+    sheet.undo();
+    assert_eq!(&sheet.document().notes()[0], &note);
+    assert!(!sheet.can_undo());
+    sheet.redo();
+    assert_eq!(checked::encode(sheet.document())?.0, bytes);
+    Ok(())
+}
+
+#[test]
+fn native_text_dotted_solid_and_background_switch_independently_on_legacy_and_current_records()
+-> Result<(), Box<dyn std::error::Error>> {
+    for path in ["notes/legacy.tsc", "notes/labels.tsc"] {
+        let mut bytes = example(path)?;
+        for (border, code, background) in [
+            (TextBorder::Dotted, 2_u32, Some(0x0000_0000)),
+            (TextBorder::Solid, 1, Some(0x0024_68ac)),
+            (TextBorder::Solid, 1, None),
+            (TextBorder::Dotted, 2, None),
+            (TextBorder::None, 0, Some(0x00ab_cdef)),
+        ] {
+            let mut sheet = Sheet::holding(decode(&bytes)?);
+            let original = &sheet.document().notes()[0];
+            let mut settings = original.text_appearance();
+            settings.border = border;
+            settings.background = background;
+            sheet.replace_styled_text(
+                original.id,
+                original.text.clone(),
+                original.text_format,
+                settings.clone(),
+            )?;
+            let changed = checked::encode(sheet.document())?.0;
+            let reopened = decode(&changed)?;
+            let note = &reopened.notes()[0];
+            assert_eq!(note.text_appearance(), settings);
+            let raw = decode_container(&changed)?
+                .records
+                .into_iter()
+                .find(|r| r.tag == texts::TAG)
+                .ok_or("Missing saved text")?
+                .data;
+            let start = raw
+                .windows(8)
+                .position(|bytes| bytes == b"\x07Symbol\0")
+                .ok_or("Missing symbol font")?
+                + 8;
+            assert_eq!(
+                &raw[start..start + 4],
+                &u32::from(background.is_some()).to_le_bytes()
+            );
+            if let Some(color) = background {
+                assert_eq!(&raw[start + 4..start + 8], &color.to_le_bytes());
+            }
+            assert_eq!(&raw[start + 8..start + 12], &code.to_le_bytes());
+            sheet.undo();
+            assert_eq!(checked::encode(sheet.document())?.0, bytes);
+            bytes = changed;
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn native_text_popup_and_font_use_the_dialog_order_and_keep_the_same_identity()
+-> Result<(), Box<dyn std::error::Error>> {
+    let mut sheet = Sheet::holding(decode(&circuit(&record(0xff, 0, &[]), false))?);
+    let mut style = TextAppearance::native_default();
+    style.popup = true;
+    let p = style.properties.as_mut().ok_or("Missing properties")?;
+    p.font_family = "Café Sans".into();
+    p.font_size = 24;
+    p.font_color = 0x0011_3355;
+    p.font_style = 13;
+    p.ratios = [73, 42, 61, 20, 33, 54];
+    sheet.write_styled_text(
+        "Ω = 5".into(),
+        Point::new(-1, 0),
+        TextFormat::Plain,
+        true,
+        style.clone(),
+    )?;
+    let saved = checked::encode(sheet.document())?.0;
+    let original = &decode_container(&saved)?.records[0].data;
+    let start = original
+        .windows(8)
+        .position(|bytes| bytes == b"\x07Symbol\0")
+        .ok_or("Missing symbol font")?;
+    assert_eq!(original[start - 1], 3);
+    for (index, ratio) in [0.42_f64, 0.2, 0.73, 0.61, 0.33, 0.54]
+        .into_iter()
+        .enumerate()
+    {
+        let at = start + 24 + index * 8;
+        assert_eq!(&original[at..at + 8], &ratio.to_le_bytes());
+    }
+    let mut loaded = Sheet::holding(decode(&saved)?);
+    let note = &loaded.document().notes()[0];
+    assert!(note.is_editable_text() && note.supports_popup_text());
+    assert_eq!(note.text_appearance(), style);
+    let id = note.id;
+    style.popup = false;
+    loaded.replace_styled_text(id, "Change\nΔ".into(), TextFormat::Plain, style.clone())?;
+    let changed = checked::encode(loaded.document())?.0;
+    assert_eq!(decode(&changed)?.notes()[0].text_appearance(), style);
+    let edited = &decode_container(&changed)?.records[0].data;
+    assert_eq!(
+        &original[start..],
+        &edited[edited.len() - (original.len() - start)..]
+    );
+    loaded.undo();
+    assert_eq!(checked::encode(loaded.document())?.0, saved);
+    Ok(())
+}
+
+#[test]
+fn native_text_legacy_popup_and_invalid_font_fail_atomically()
+-> Result<(), Box<dyn std::error::Error>> {
+    let original = example("notes/legacy.tsc")?;
+    let mut sheet = Sheet::holding(decode(&original)?);
+    let note = sheet.document().notes()[0].clone();
+    assert!(!note.supports_popup_text());
+    let mut style = note.text_appearance();
+    style.popup = true;
+    assert!(
+        sheet
+            .replace_styled_text(note.id, "Changed".into(), TextFormat::Plain, style.clone())
+            .is_err_and(|e| e.to_string().contains("popup"))
+    );
+    style.popup = false;
+    style
+        .properties
+        .as_mut()
+        .ok_or("Missing properties")?
+        .font_family = "宋体".into();
+    assert!(
+        sheet
+            .replace_styled_text(note.id, "Changed".into(), TextFormat::Plain, style.clone())
+            .is_err_and(|e| e.to_string().contains("1252"))
+    );
+    assert!(!sheet.can_undo());
+    assert_eq!(checked::encode(sheet.document())?.0, original);
+    style
+        .properties
+        .as_mut()
+        .ok_or("Missing properties")?
+        .font_family = "Serif".into();
+    sheet.replace_styled_text(note.id, "Gain Ω".into(), TextFormat::Plain, style.clone())?;
+    let saved = checked::encode(sheet.document())?.0;
+    let restored = decode(&saved)?;
+    assert_eq!(restored.notes()[0].text_appearance(), style);
+    assert_eq!(restored.notes()[0].text, "Gain Ω");
+    Ok(())
 }
 
 #[test]

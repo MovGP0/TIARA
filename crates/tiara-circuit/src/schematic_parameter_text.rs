@@ -129,6 +129,7 @@ impl Sheet {
                 candidate.notes.push(Note {
                     marker: None,
                     native_text: None,
+                    appearance: None,
                     rounded_native_terminals: false,
                     native_caption_absent: false,
                     id,

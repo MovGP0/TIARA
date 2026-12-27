@@ -6,6 +6,7 @@ interface TextToolsBindings
 {
   available: () => boolean;
   selectAll: () => void;
+  settings?: Partial<Record<string, { run: () => void; checked?: boolean; reason?: string }>>;
   open?: { available: () => boolean; run: () => void };
   saveAs?: { available: () => boolean; run: () => void };
   save?: { available: () => boolean; run: () => void };
@@ -24,14 +25,14 @@ function unavailable(entry: TextMenuReference): string
     case "CutMnu": return "Cutting text to the clipboard is not supported yet.";
     case "CopyMnu": return "Copying text to the clipboard is not supported yet.";
     case "PasteMnu": return "Pasting text from the clipboard is not supported yet.";
-    case "AutoWrapMnu": return "Wrap lines requires the close-time text reflow, which is not supported yet.";
-    case "PopupText": return "Popup text requires a persistent text mode and renderer, which are not supported yet.";
+    case "AutoWrapMnu": return "Wrapping requires an active text editor.";
+    case "PopupText":
     case "TransparentMnu":
-    case "OpaqueMnu": return "Text background settings are not supported yet.";
+    case "OpaqueMnu":
     case "NoneMnu":
     case "SolidMnu":
-    case "DottedMnu": return "Text border settings are not supported yet.";
-    case "Properties1": return "Text properties are not supported yet.";
+    case "DottedMnu":
+    case "Properties1": return "This text session does not provide editable appearance settings.";
     default: throw new Error(`Unknown text popup command: ${entry.id}`);
   }
 }
@@ -49,6 +50,12 @@ export function textToolsMenu(bindings: TextToolsBindings): Menu
     if (entry.children)
     {
       return { ...base, disabled: !bindings.available(), children: entry.children.map(build) };
+    }
+    const setting = bindings.settings?.[entry.id];
+    if (setting)
+    {
+      return { ...base, checked: setting.checked, reason: setting.reason, disabled: !bindings.available() || !!setting.reason,
+        run: () => { if (!setting.reason && bindings.available()) { setting.run(); } } };
     }
     if (entry.id === "Selectall1")
     {

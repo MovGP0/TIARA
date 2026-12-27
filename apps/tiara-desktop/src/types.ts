@@ -7,6 +7,22 @@ export type AnalysisMarkerKind = "Input" | "Output";
 export type NoteKind = "Text" | AnalysisMarkerKind;
 export type Tool = "select" | "pan" | "zoomWindow" | "wire" | "bus" | "hideReconnect" | "voltageProbe" | "optimizationTarget" | "controlObject" | "pastePicture" | "pasteSelection" | "placeMacro" | Kind | `shape:${ShapeKind}` | "note:Text" | `marker:${AnalysisMarkerKind}` | `library:${number}:${number}:${number}` | `model:${number}` | `component:${string}`;
 export interface SheetShape { id: number; kind: ShapeKind; from: Point; to: Point; points?: Point[] }
+export interface TextProperties
+{
+  fontFamily: string;
+  fontSize: number;
+  fontColor: number;
+  fontStyle: number;
+  /** Exponent size and overlap, index size and overlap, fraction gap and special overlap, in percent. */
+  ratios: number[];
+}
+export interface TextAppearance
+{
+  border: "none" | "solid" | "dotted";
+  background: number | null;
+  popup: boolean;
+  properties?: TextProperties;
+}
 export interface SheetNote
 {
   id: number;
@@ -17,7 +33,10 @@ export interface SheetNote
   text: string;
   marker?: { reference: Point; subtype: number };
   nativeCaptionAbsent?: boolean;
+  appearance?: TextAppearance;
   nativeText?: {
+    ratios?: number[];
+    borderStyle?: TextAppearance["border"];
     subGrid: [number, number]; fontFamily: string; fontColor: number; fontSize: number; fontStyle: number;
     symbolFont: string; mode: number; background: number | null; border: boolean; lineAttributes: number[];
   };

@@ -3,7 +3,7 @@
 use std::sync::atomic::{AtomicU64, Ordering};
 
 use serde::{Deserialize, Serialize};
-use tiara_circuit::schematic_document::{Id, NoteKind, Point, Sheet};
+use tiara_circuit::schematic_document::{Id, NoteKind, Point, Sheet, TextAppearance};
 use tiara_text::equation_text::TextFormat;
 
 use super::{Editor, Snapshot, Workspace, context::DocumentContext};
@@ -45,12 +45,18 @@ mod save;
 
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
+#[allow(
+    clippy::struct_excessive_bools,
+    reason = "Independent host and document capabilities in the IPC response"
+)]
 pub struct TextInsertionInfo {
     pub session: String,
     pub at: Point,
     pub help_available: bool,
     pub clipboard_available: bool,
     pub file_dialogs_available: bool,
+    pub appearance: TextAppearance,
+    pub popup_available: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub existing: Option<TextEntry>,
 }
@@ -65,8 +71,17 @@ pub struct TextEntry {
 #[derive(Debug, Deserialize)]
 #[serde(tag = "type", rename_all = "camelCase", deny_unknown_fields)]
 pub enum TextInsertionAction {
-    Accept { body: String },
-    AcceptEquation { body: String },
+    Accept {
+        body: String,
+    },
+    AcceptEquation {
+        body: String,
+    },
+    AcceptStyled {
+        body: String,
+        format: TextFormat,
+        appearance: TextAppearance,
+    },
     Cancel,
 }
 
@@ -93,7 +108,12 @@ impl Editor {
         if owner != self.interactive_owner() {
             return Err("The circuit or scope changed. Select Text again.".into());
         }
-        Ok(self.begin_text_entry(at, None))
+        let appearance = if self.native_file {
+            TextAppearance::native_default()
+        } else {
+            TextAppearance::default()
+        };
+        Ok(self.begin_text_entry(at, None, appearance, true))
     }
 
     /// Open an ordinary note in the same memo used for insertion.
@@ -119,13 +139,20 @@ impl Editor {
             body: note.text.clone(),
             text_format: note.text_format,
         };
-        Ok(self.begin_text_entry(at, Some((note.id, existing))))
+        Ok(self.begin_text_entry(
+            at,
+            Some((note.id, existing)),
+            note.text_appearance(),
+            note.supports_popup_text(),
+        ))
     }
 
     fn begin_text_entry(
         &mut self,
         at: Point,
         existing: Option<(Id, TextEntry)>,
+        appearance: TextAppearance,
+        popup_available: bool,
     ) -> TextInsertionInfo {
         let token = format!("text-{}", NEXT_SESSION.fetch_add(1, Ordering::Relaxed));
         self.insert_text = Some(Session {
@@ -143,6 +170,8 @@ impl Editor {
             help_available: false,
             clipboard_available: false,
             file_dialogs_available: false,
+            appearance,
+            popup_available,
             existing: existing.map(|(_, entry)| entry),
         }
     }
@@ -155,9 +184,14 @@ impl Editor {
         token: &str,
         action: TextInsertionAction,
     ) -> Result<Option<Snapshot>, String> {
-        let (body, format) = match action {
-            TextInsertionAction::Accept { body } => (body, TextFormat::Plain),
-            TextInsertionAction::AcceptEquation { body } => (body, TextFormat::Tina),
+        let (body, format, style) = match action {
+            TextInsertionAction::Accept { body } => (body, TextFormat::Plain, None),
+            TextInsertionAction::AcceptEquation { body } => (body, TextFormat::Tina, None),
+            TextInsertionAction::AcceptStyled {
+                body,
+                format,
+                appearance,
+            } => (body, format, Some(appearance)),
             TextInsertionAction::Cancel => {
                 self.text_session(token)?;
                 self.insert_text = None;
@@ -172,7 +206,17 @@ impl Editor {
             crate::symbol_font::validate(&content)?;
         }
         let mut candidate = self.sheet.clone();
-        if let Some(id) = session.note {
+        if let Some(appearance) = style {
+            if let Some(id) = session.note {
+                candidate
+                    .replace_styled_text(id, body, format, appearance)
+                    .map_err(|error| error.to_string())?;
+            } else {
+                candidate
+                    .write_styled_text(body, session.at, format, session.native_file, appearance)
+                    .map_err(|error| error.to_string())?;
+            }
+        } else if let Some(id) = session.note {
             candidate
                 .replace_text(id, body, format)
                 .map_err(|error| error.to_string())?;

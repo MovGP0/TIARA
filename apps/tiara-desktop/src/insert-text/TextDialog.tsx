@@ -1,12 +1,17 @@
-import { useCallback, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Dialog } from "../shared/Dialog";
 import { MenuBar } from "../MenuBar";
 import { EDIT_TOOLS } from "./domain";
 import { TextEntryActions } from "./actions";
 import { isTextCopy, isTextCut, isTextPaste, isTextSelectAll, textHistoryShortcut, textToolsMenu } from "./menu";
 import { TextMemo } from "./memo";
-import { EquationDrawing } from "../formatted-text/EquationDrawing";
-import type { EquationLayout, EquationText, TextFormat } from "../formatted-text/types";
+import { EquationSettings, TextFontDialog } from "./EquationSettings";
+import { rememberFrame, startAppearance } from "./frame";
+import { BackgroundDialog } from "./BackgroundDialog";
+import { StyledDrawing } from "./StyledDrawing";
+import { memoWrapStyle, wrapMemoForAcceptance } from "./wrap";
+import type { TextAppearance, TextProperties } from "../types";
+import type { EquationText, TextFormat } from "../formatted-text/types";
 import type { TextEntryRange, TextInsertionAction, TextInsertionInfo } from "./types";
 import "./insert-text.css";
 
@@ -69,14 +74,14 @@ export function TextDialog({ initial, onAction, onHelp, onCopy, onPaste, onOpen,
   const [draft] = useState(() => new TextMemo(initial.existing?.body, initial.existing?.textFormat));
   const { body, mode, textFormat } = useSyncExternalStore(draft.subscribe, draft.getSnapshot);
   const [preview, setPreview] = useState<{ body: string; format: TextFormat; content: EquationText }>();
-  const [previewSize, setPreviewSize] = useState({ width: 320, height: 120 });
+  const [defaults] = useState(() => startAppearance(initial));
+  const [appearance, setAppearance] = useState<TextAppearance>(defaults.appearance);
+  const frame = useRef({ appearance, color: defaults.color });
+  frame.current.appearance = appearance;
+  const [wrapLines, setWrapLines] = useState(false);
+  const [panel, setPanel] = useState<"settings" | "font" | "color">();
   const previewPanel = useRef<HTMLDivElement>(null);
   const showPreview = mode === "View" && preview?.body === body && preview.format === textFormat;
-  const sizePreview = useCallback((layout?: EquationLayout) =>
-  {
-    const size = { width: Math.max(32, (layout?.width ?? 300) + 20), height: Math.max(32, (layout?.height ?? 100) + 20) };
-    setPreviewSize((previous) => previous.width === size.width && previous.height === size.height ? previous : size);
-  }, []);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [selectionCompletion, setSelectionCompletion] = useState(0);
@@ -85,7 +90,10 @@ export function TextDialog({ initial, onAction, onHelp, onCopy, onPaste, onOpen,
   const [actions] = useState(() => new TextEntryActions(initial,
     (session, action) => ports.current.onAction(session, action),
     (session) => ports.current.onHelp(session),
-    { busy: setBusy, error: setError, close: (accepted) => ports.current.onClose(accepted) }));
+    { busy: setBusy, error: setError, close: (accepted) => {
+      if (initial.appearance) { rememberFrame(frame.current.appearance, frame.current.color); }
+      ports.current.onClose(accepted);
+    } }));
   const textarea = useRef<HTMLTextAreaElement>(null);
   const pendingRange = useRef<TextEntryRange | null>(null);
   useLayoutEffect(() =>
@@ -261,7 +269,37 @@ export function TextDialog({ initial, onAction, onHelp, onCopy, onPaste, onOpen,
     }, (session, text) => ports.current.onCopy(session, text));
     setSelectionCompletion((value) => value + 1);
   }
-  return <Dialog title="Text" className="insert-text-dialog" busy={busy} error={error} initialFocus="textarea"
+  function restoreSelection()
+  {
+    pendingRange.current = draft.getSnapshot().range;
+    setSelectionCompletion(value => value + 1);
+  }
+  function finishSettings(properties?: TextProperties)
+  {
+    if (properties) { setAppearance({ ...appearance, properties }); }
+    setPanel(undefined);
+    restoreSelection();
+  }
+  function submit()
+  {
+    if (!actions.available || panel) { return; }
+    const current = draft.getSnapshot();
+    try
+    {
+      const text = wrapLines && textarea.current ? wrapMemoForAcceptance(current.body, textarea.current) : current.body;
+      if (initial.appearance && appearance !== initial.appearance)
+      {
+        void actions.send({ type: "acceptStyled", body: text, format: current.textFormat, appearance });
+      }
+      else
+      {
+        void actions.send({ type: current.textFormat === "Tina" ? "acceptEquation" : "accept", body: text });
+      }
+    }
+    catch (reason) { setError(String(reason)); }
+  }
+  const settings = { initial: appearance.properties, onAccept: finishSettings, onCancel: () => finishSettings() };
+  return <><Dialog title="Text" className="insert-text-dialog" busy={busy} error={error} initialFocus="textarea"
     onKeyDown={(event) =>
     {
       if (isTextSelectAll(event))
@@ -296,22 +334,41 @@ export function TextDialog({ initial, onAction, onHelp, onCopy, onPaste, onOpen,
     }}
     helpAvailable={initial.helpAvailable === true} onHelp={help}
     helpUnavailableReason="No installed Windows help file was found."
-    onSubmit={() =>
-    {
-      const current = draft.getSnapshot();
-      void actions.send({ type: current.textFormat === "Tina" ? "acceptEquation" : "accept", body: current.body });
-    }}
+    onSubmit={submit}
     onCancel={() => void actions.send({ type: "cancel" })}
     actions={<><fieldset className="text-entry-popup" disabled={busy} aria-label="Text popup commands">
-      <MenuBar label="Text tools menu" menus={[textToolsMenu({ available: () => actions.available, selectAll,
+      <MenuBar label="Text tools menu" menus={[textToolsMenu({ available: () => actions.available && !panel, selectAll,
+        settings: {
+          AutoWrapMnu: { checked: wrapLines, run: () =>
+          {
+            if (textarea.current) { captureSelection(textarea.current); }
+            setWrapLines(value => !value);
+            restoreSelection();
+          } },
+          ...(initial.appearance && {
+            NoneMnu: { checked: appearance.border === "none", run: () => setAppearance({ ...appearance, border: "none" }) },
+            SolidMnu: { checked: appearance.border === "solid", run: () => setAppearance({ ...appearance, border: "solid" }) },
+            DottedMnu: { checked: appearance.border === "dotted", run: () => setAppearance({ ...appearance, border: "dotted" }) },
+            OpaqueMnu: { checked: appearance.background !== null, run: () =>
+            {
+              setAppearance({ ...appearance, background: frame.current.color });
+              setPanel("color");
+            } },
+            TransparentMnu: { checked: appearance.background === null, run: () => setAppearance({ ...appearance, background: null }) },
+            PopupText: { checked: appearance.popup,
+              reason: initial.popupAvailable === false ? "This legacy TSC text record has no popup mode field." : undefined,
+              run: () => setAppearance({ ...appearance, popup: !appearance.popup }) },
+            Properties1: { run: () => setPanel("settings") },
+          }),
+        },
         open: { available: () => actions.canOpen, run: () => void openFile() },
         save: { available: () => actions.canSaveFile, run: () => void saveFile("save") },
         saveAs: { available: () => actions.canSaveFile, run: () => void saveFile("saveAs") },
         copy: { available: () => actions.canCopy, run: () => void copy() },
         cut: { available: () => actions.canCopy && draft.getSnapshot().mode === "Edit", run: () => void cut() },
         paste: { available: () => actions.canPaste && draft.getSnapshot().mode === "Edit", run: () => void paste() } })]} />
-      </fieldset><button type="button" disabled title="Text font editing is not supported yet.">Font</button>
-      <button type="button" disabled title="Text properties are not supported yet." aria-label="Text properties">…</button></>}>
+      </fieldset><button type="button" disabled={!initial.appearance || busy} onClick={() => setPanel("font")}>Font</button>
+      <button type="button" disabled={!initial.appearance || busy} onClick={() => setPanel("settings")} aria-label="Text properties">…</button></>}>
     <div className="text-entry-tools" role="group" aria-label="Text tools">
       {(["View", "Edit"] as const).map((value) => <button key={value} type="button" aria-pressed={mode === value} onClick={() =>
       {
@@ -337,7 +394,7 @@ export function TextDialog({ initial, onAction, onHelp, onCopy, onPaste, onOpen,
           title={actions.canCopy ? "Copy the complete memo source" : "Copy requires the system clipboard service and an idle text entry."}
           onClick={() => void copyAll()}>Copy to Clipboard</button>}
     </div>
-    <label className="text-entry-body" style={showPreview ? { display: "none" } : undefined}>Text<textarea ref={textarea} aria-label="Text body" value={body} readOnly={mode === "View"} wrap="off"
+    <label className="text-entry-body" style={showPreview ? { display: "none" } : undefined}>Text<textarea ref={textarea} aria-label="Text body" value={body} readOnly={mode === "View"} {...memoWrapStyle(wrapLines)}
       onCopy={(event) => { event.preventDefault(); void copy(); }}
       onCut={(event) => { event.preventDefault(); void cut(); }}
       onPaste={(event) => { event.preventDefault(); void paste(); }}
@@ -373,10 +430,17 @@ export function TextDialog({ initial, onAction, onHelp, onCopy, onPaste, onOpen,
         }
       }} /></label>
     {showPreview && <div ref={previewPanel} className="text-entry-preview" tabIndex={0} role="region" aria-label="Text preview">
-      <svg width={previewSize.width} height={previewSize.height} viewBox={`0 0 ${previewSize.width} ${previewSize.height}`} role="img" aria-label="Text drawing">
-        <g transform="translate(10 10)"><EquationDrawing content={preview.content} onLayout={sizePreview} /></g>
-      </svg>
+      <StyledDrawing label="Text drawing" content={preview.content} properties={appearance.properties} frame={appearance} />
     </div>}
-    <p className="dialog-hint">Insert text at {initial.at.x}, {initial.at.y}. The text tools insert editable templates. View shows the drawing. Other rich text tools, font and text properties are not supported yet.</p>
-  </Dialog>;
+    <p className="dialog-hint">Insert text at {initial.at.x}, {initial.at.y}. The text tools insert editable templates. View shows the drawing. {wrapLines && " Wrap lines adds line breaks when you click OK."}{appearance.popup && " Hover over the note on the sheet to read its full text."}</p>
+  </Dialog>
+    {panel === "settings" && <EquationSettings {...settings} />}
+    {panel === "font" && <TextFontDialog {...settings} />}
+    {panel === "color" && <BackgroundDialog initial={frame.current.color} onCancel={() => finishSettings()} onAccept={color =>
+    {
+      frame.current.color = color;
+      setAppearance({ ...appearance, background: color });
+      finishSettings();
+    }} />}
+  </>;
 }

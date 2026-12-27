@@ -2,8 +2,9 @@ import type { SheetNote } from "./types";
 
 export function editableAnnotationText(note: SheetNote, native: boolean): boolean
 {
+  const mode = note.nativeText?.mode ?? (native ? undefined : 0);
   return note.kind === "Text" && !note.purpose && !note.marker &&
-    (native ? note.nativeText?.mode === 0 : (note.nativeText?.mode ?? 0) === 0);
+    (mode === 0 || mode === 3);
 }
 
 /** Interpret configuration markers only for typed parameter text. */

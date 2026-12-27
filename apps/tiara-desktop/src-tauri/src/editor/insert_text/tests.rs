@@ -214,3 +214,89 @@ fn changing_scope_or_replacing_the_document_invalidates_text_entry() {
     assert!(!editor.sheet.can_undo());
     assert!(editor.sheet.document().is_empty());
 }
+
+fn styled(body: &str, appearance: &serde_json::Value) -> TextInsertionAction {
+    serde_json::from_value(serde_json::json!({
+        "type":"acceptStyled", "format":"Plain", "body":body, "appearance":appearance
+    }))
+    .unwrap()
+}
+
+#[test]
+fn remove_border_and_background_without_replacing_the_native_text() -> Result<(), String> {
+    let path = super::super::editor_tests::test_file("native-text-frame.tsc")
+        .map_err(|error| error.to_string())?;
+    schematic_file::write(&path, &mut Sheet::default()).map_err(|error| error.to_string())?;
+    let mut editor = Editor::default();
+    editor.open(&path)?;
+    let owner = editor.interactive_owner();
+    let at = Point::new(4, 8);
+    let insert = editor.open_insert_text(&owner, at)?;
+    let created = editor
+        .change_insert_text(&insert.session, accept("Bias"))?
+        .unwrap();
+    let id = created.notes[0].id.number();
+    let edit = editor.open_edit_text(&owner, id)?;
+    let mut style = serde_json::to_value(&edit.appearance).unwrap();
+    assert_eq!(style["border"], "solid");
+    assert!(style["background"].is_number());
+    style["border"] = "none".into();
+    style["background"] = serde_json::Value::Null;
+    editor.change_insert_text(&edit.session, TextInsertionAction::Cancel)?;
+    assert_eq!(editor.sheet.document().notes(), created.notes);
+    let edit = editor.open_edit_text(&owner, id)?;
+    let updated = editor
+        .change_insert_text(&edit.session, styled("Bias", &style))?
+        .unwrap();
+    let note = &updated.notes[0];
+    assert_eq!(note.id.number(), id);
+    assert_eq!(note.at, at);
+    assert_eq!(serde_json::to_value(note.text_appearance()).unwrap(), style);
+    editor.sheet.undo();
+    assert_eq!(editor.sheet.document().notes(), created.notes);
+    editor.sheet.redo();
+    editor.save(&path)?;
+    let reopened = editor.open(&path)?;
+    assert_eq!(reopened.notes, updated.notes);
+    std::fs::remove_file(path).map_err(|error| error.to_string())?;
+    Ok(())
+}
+
+#[test]
+fn styled_text_refuses_invalid_properties_and_commits_one_undo_step() -> Result<(), String> {
+    let mut editor = Editor::default();
+    let owner = editor.interactive_owner();
+    let insert = editor.open_insert_text(&owner, Point::new(2, 4))?;
+    assert!(insert.popup_available);
+    let mut style = serde_json::json!({
+        "border":"none", "background":null, "popup":true,
+        "properties":{"fontFamily":"Consolas","fontSize":14,"fontStyle":3,"fontColor":0x0033_6699_u32,
+            "ratios":[0,15,85,25,30,40]}
+    });
+    let text = "Short\nLonger description";
+    assert!(
+        editor
+            .change_insert_text(&insert.session, styled(text, &style))
+            .is_err()
+    );
+    assert!(editor.sheet.document().is_empty());
+    assert!(!editor.sheet.can_undo());
+    style["properties"]["ratios"][0] = 80.into();
+    let snapshot = editor
+        .change_insert_text(&insert.session, styled(text, &style))?
+        .unwrap();
+    let note = &snapshot.notes[0];
+    assert_eq!(note.text, text);
+    let session = editor.open_edit_text(&owner, note.id.number())?;
+    assert_eq!(serde_json::to_value(session.appearance).unwrap(), style);
+    editor.sheet.undo();
+    assert!(editor.sheet.document().is_empty());
+    assert!(
+        editor
+            .change_insert_text(&session.session, styled("Stale", &style))
+            .is_err()
+    );
+    editor.sheet.redo();
+    assert_eq!(editor.sheet.document().notes(), snapshot.notes);
+    Ok(())
+}

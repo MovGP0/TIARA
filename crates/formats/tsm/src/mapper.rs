@@ -4,7 +4,7 @@ use tiara_circuit::schematic_document::Document;
 use tiara_format_ports::{ExportMapper, ImportMapper};
 
 const MAGIC: &str = "TIARA macro";
-const VERSION: u32 = 40;
+const VERSION: u32 = 41;
 
 mod digital;
 
@@ -39,6 +39,7 @@ impl ImportMapper<Record, Macro> for Mapper {
         let required = document_version(&circuit).max(digital_version);
         if !tiara_circuit::library_symbol::valid(&circuit)
             || !circuit.valid_virtual_labels()
+            || !circuit.valid_text_appearances()
             || (required >= 10 && record.version < required)
             || (record.version >= 26 && required != record.version)
         {
@@ -64,6 +65,9 @@ impl ExportMapper<Macro, Record> for Mapper {
         if !model.circuit.valid_virtual_labels() {
             return Err(Error::Io("Invalid virtual terminal or label".into()));
         }
+        if !model.circuit.valid_text_appearances() {
+            return Err(Error::Io("Invalid schematic text properties".into()));
+        }
         if !tiara_circuit::library_symbol::valid(&model.circuit) {
             return Err(Error::Io(
                 "Saved library symbol does not match its terminals".into(),
@@ -87,7 +91,13 @@ impl ExportMapper<Macro, Record> for Mapper {
 }
 
 pub(super) fn document_version(document: &Document) -> u32 {
-    let minimum = if document.generator_matching() {
+    let minimum = if document
+        .notes()
+        .iter()
+        .any(|note| note.appearance.is_some())
+    {
+        41
+    } else if document.generator_matching() {
         39
     } else if document.has_virtual_labels() {
         33

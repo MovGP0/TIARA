@@ -37,6 +37,9 @@ pub use packages::{FootprintChange, FootprintRow};
 pub mod block;
 #[path = "schematic_symbol_edit.rs"]
 mod symbol_edit;
+#[path = "schematic_text_appearance.rs"]
+mod text_appearance;
+pub use text_appearance::{TextAppearance, TextBorder, TextProperties};
 
 #[path = "schematic_clipboard.rs"]
 mod clipboard;
@@ -673,6 +676,9 @@ pub struct Note {
         skip_serializing_if = "Option::is_none"
     )]
     pub native_text: Option<NativeText>,
+    /// Draft overrides. Native notes keep their appearance in the native object.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub appearance: Option<TextAppearance>,
     /// The original TSC terminal coordinates hold sub-grid offsets.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub(crate) rounded_native_terminals: bool,
@@ -701,6 +707,12 @@ pub struct NativeText {
     pub mode: u8,
     pub background: Option<u32>,
     pub border: bool,
+    #[serde(default)]
+    pub border_style: TextBorder,
+    #[serde(default = "text_appearance::native_ratios")]
+    pub ratios: [u16; 6],
+    #[serde(default)]
+    pub(crate) supports_popup: bool,
     pub line_attributes: Vec<i32>,
 }
 
@@ -754,7 +766,7 @@ impl Note {
             && self
                 .native_text
                 .as_ref()
-                .is_none_or(|native| native.mode == 0)
+                .is_none_or(|native| matches!(native.mode, 0 | 3))
     }
 
     /// Literal-only renderers must not display equation source as mathematics.
@@ -2486,16 +2498,7 @@ impl Sheet {
         at: Point,
         format: TextFormat,
     ) -> Result<Id, SchematicError> {
-        let (text, format) = Self::note_source(text, format, true)?;
-        let (record, native) = texts::create(at, &text, format)?;
-        let id = self.add_note(NoteKind::Text, at, text, format);
-        if let Some(note) = self.document.notes.last_mut() {
-            note.native_text = Some(native);
-        }
-        self.document
-            .native_paste_records
-            .insert(id, Arc::new(record));
-        Ok(id)
+        self.write_styled_text(text, at, format, true, TextAppearance::native_default())
     }
 
     /// Edit an ordinary note in place, retaining its native drawing metadata.
@@ -2507,26 +2510,7 @@ impl Sheet {
         text: String,
         format: TextFormat,
     ) -> Result<(), SchematicError> {
-        let index = self
-            .document
-            .notes
-            .iter()
-            .position(|note| note.id == id && note.is_editable_text())
-            .ok_or(SchematicError::NativeWriteUnsupported)?;
-        let note = &self.document.notes[index];
-        let (text, format) = Self::note_source(text, format, note.native_text.is_some())?;
-        if note.text == text && note.text_format == format {
-            return Ok(());
-        }
-        self.remember();
-        let note = &mut self.document.notes[index];
-        if let Some(native) = &mut note.native_text {
-            native.line_attributes.resize(text.split('\n').count(), 0);
-        }
-        note.text = text;
-        note.text_format = format;
-        self.select(id, false);
-        Ok(())
+        self.replace_ordinary_text(id, text, format, None)
     }
 
     fn note_source(
@@ -2572,6 +2556,7 @@ impl Sheet {
             purpose: NotePurpose::Plain,
             text_format,
             native_text: None,
+            appearance: None,
             rounded_native_terminals: false,
             native_caption_absent: false,
         });

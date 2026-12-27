@@ -128,7 +128,7 @@ export async function writeTextEquation(session: string, handle: string): Promis
 }
 export async function changeInsertText(session: string, action: TextInsertionAction): Promise<Snapshot | null>
 {
-  if (action.type === "acceptEquation")
+  if (action.type === "acceptEquation" || (action.type === "acceptStyled" && action.format === "Tina"))
   {
     await previewInsertText(session, action.body, "Tina");
   }

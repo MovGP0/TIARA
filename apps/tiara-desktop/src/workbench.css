@@ -449,6 +449,22 @@ kbd { font-family: inherit; color: var(--muted); font-size: 11px; white-space: n
 .sheet-note [data-equation-link]:focus-visible { outline: 1px solid var(--accent-bright); }
 .sheet-annotation.selected { stroke: var(--accent-bright); }
 .sheet-annotation.selected text { fill: var(--accent-bright); }
+.annotation-popup {
+  position: fixed;
+  z-index: 20;
+  pointer-events: none;
+  --symbol: InfoText;
+  --text: InfoText;
+  color-scheme: light;
+  background: InfoBackground;
+  color: InfoText;
+  padding: 6px 8px;
+  border: 1px solid #0006;
+  border-radius: 4px;
+  box-shadow: 0 3px 12px #0003;
+}
+.annotation-popup svg { display: block; overflow: visible; }
+@media print { .annotation-popup { display: none; } }
 .marker-preview { pointer-events: none; }
 .sheet-shape [data-annotation-hit] { stroke: transparent; stroke-width: 12; fill: none; pointer-events: stroke; }
 .shape-warning { pointer-events: none; position: absolute; bottom: 40px; left: 10px; max-width: calc(100% - 20px);

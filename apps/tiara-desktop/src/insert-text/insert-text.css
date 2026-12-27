@@ -1,7 +1,14 @@
-.insert-text-dialog { width: min(850px, calc(100vw - 48px)); }
+.workbench-dialog.insert-text-dialog { width: min(850px, calc(100vw - 48px)); }
 .text-entry-tools { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 12px; }
 .text-entry-tools [aria-pressed="true"] { border-color: var(--accent); }
 .text-entry-body { display: grid; gap: 6px; }
-.text-entry-preview { min-height: 240px; max-height: 55vh; overflow: auto; border: 1px solid var(--line); border-radius: 5px; padding: 8px; background: var(--sheet); color: var(--text); --symbol: var(--text); }
+.text-entry-preview { min-height: 240px; max-height: 55vh; overflow: auto; border: 1px solid var(--line); border-radius: 5px; padding: 8px; background: #fff; color: #14171b; --symbol: #14171b; --text: #14171b; }
 .text-entry-popup { border: 0; padding: 0; margin: 0; min-width: 0; }
 .text-entry-body textarea { min-height: 240px; max-height: 55vh; resize: vertical; width: 100%; box-sizing: border-box; white-space: pre; border: 1px solid var(--line); border-radius: 5px; padding: 8px; background: var(--sheet); color: var(--text); font: inherit; }
+.workbench-dialog.text-background-dialog { width: min(390px, calc(100vw - 40px)); }
+.text-swatches { display: grid; grid-template-columns: repeat(8, 1fr); gap: 7px; }
+.text-swatches button { aspect-ratio: 1; border-radius: 5px; border: 1px solid #80808070; }
+.text-swatches button[aria-pressed=true] { outline: 2px solid var(--accent); outline-offset: 2px; }
+.text-color-entry { display: flex; gap: 16px; margin-top: 20px; }
+.text-color-entry label { display: grid; flex: 1; gap: 6px; min-width: 0; }
+.text-color-entry input { width: 100%; min-width: 0; height: 32px; }

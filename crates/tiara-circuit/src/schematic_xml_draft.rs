@@ -251,6 +251,7 @@ impl ExportMapper<Document, Schematic> for Draft {
                 || !note.purpose.is_plain()
                 || !note.text_format.is_plain()
                 || note.native_text.is_some()
+                || note.appearance.is_some()
             {
                 return Err(invalid(
                     "XML export requires plain text notes without analysis markers",

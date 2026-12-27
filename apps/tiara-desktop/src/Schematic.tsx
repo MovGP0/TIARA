@@ -700,6 +700,7 @@ export function Schematic({ document, logicMarkers, meterValues, tool, pendingMa
           symbol={symbols.get(part.id)} native={document.format === "tsc"} onBounds={onBounds} />)}
         {[...drawing.notes, ...drawing.shapes].map((item) => <AnnotationDrawing key={item.id} item={item} selected={drawing.selected.includes(item.id)}
           equation={drawing.formattedNotes?.find((entry) => entry.id === item.id)?.content} onBounds={onAnnotationBounds}
+          interactive={enabled && tool === "select"}
           onLink={enabled && tool === "select" && onTextLink ? (destination) => onTextLink(item.id, destination) : undefined} />)}
         {logicMarkers?.map(({ net, at, name, level }) => <g key={net} pointerEvents="none" role="img"
           aria-label={`${name} ${logicDisplay[level].name}`} transform={`translate(${at.x * GRID} ${at.y * GRID}) scale(${1 / camera.scale})`}>

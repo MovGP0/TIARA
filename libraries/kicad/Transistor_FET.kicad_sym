@@ -74129,7 +74129,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "200A Id, 40V Vds, N-Channel TrenchFET MOSFET, 1.5mOhm Ron, 13nC Qqd, -55 to 175 °C, LFPAK88"
+		(property "Description" "200A Id, 40V Vds, N-Channel TrenchFET MOSFET, 1.5mOhm Ron, Qgd 13nC typ at Vgs 10V, Vds 20V, Id 10A, -55 to 175 °C, LFPAK88"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -74212,7 +74212,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "200A Id, 40V Vds, N-Channel TrenchFET MOSFET, 1.5mOhm Ron, 20nC Qqd, -55 to 175 °C, LFPAK88"
+		(property "Description" "200A Id, 40V Vds, N-Channel TrenchFET MOSFET, 1.5mOhm Ron, Qgd 20nC typ at Vgs 10V, Vds 20V, Id 10A, -55 to 175 °C, LFPAK88"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -74295,7 +74295,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "296A Id, 100V Vds, N-Channel TrenchFET MOSFET, 2.53mOhm Ron, 37nC Qqd, -55 to 175 °C, LFPAK88"
+		(property "Description" "296A Id, 100V Vds, N-Channel TrenchFET MOSFET, 2.53mOhm Ron, Qgd 37nC typ at Vgs 10V, Vds 50V, Id 20A, -55 to 175 °C, LFPAK88"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -74378,7 +74378,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "136A Id, 100V Vds, N-Channel TrenchFET MOSFET, 6.2mOhm Ron, 14nC Qqd, -55 to 175 °C, LFPAK88"
+		(property "Description" "136A Id, 100V Vds, N-Channel TrenchFET MOSFET, 6.2mOhm Ron, Qgd 14nC typ at Vgs 10V, Vds 50V, Id 20A, -55 to 175 °C, LFPAK88"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -74461,7 +74461,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "61A Id, 100V Vds, N-Channel TrenchFET MOSFET, 10.3mOhm Ron, 12nC Qqd, -55 to 175 °C, LFPAK88"
+		(property "Description" "61A Id, 100V Vds, N-Channel TrenchFET MOSFET, 10.3mOhm Ron, Qgd 12nC typ at Vgs 10V, Vds 50V, Id 20A, -55 to 175 °C, LFPAK88"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -74544,7 +74544,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "445A Id, 30V Vds, N-Channel TrenchFET MOSFET, 0.7mOhm Ron, 56nC Qqd, -55 to 175 °C, LFPAK88"
+		(property "Description" "445A Id, 30V Vds, N-Channel TrenchFET MOSFET, 0.7mOhm Ron, Qgd 56nC typ at Vgs 10V, Vds 15V, Id 30A, -55 to 175 °C, LFPAK88"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -74979,7 +74979,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "701A Id, 40V Vds, N-Channel TrenchFET MOSFET, 0.53mOhm Ron, 41nC Qqd, -55 to 175 °C, LFPAK88"
+		(property "Description" "701A Id, 40V Vds, N-Channel TrenchFET MOSFET, 0.53mOhm Ron, Qgd 41nC typ at Vgs 10V, Vds 20V, Id 40A, -55 to 175 °C, LFPAK88"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -75062,7 +75062,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "345A Id, 40V Vds, N-Channel TrenchFET MOSFET, 1.24mOhm Ron, 20.1nC Qqd, -55 to 175 °C, LFPAK88"
+		(property "Description" "345A Id, 40V Vds, N-Channel TrenchFET MOSFET, 1.24mOhm Ron, Qgd 20.1nC typ at Vgs 10V, Vds 20V, Id 20A, -55 to 175 °C, LFPAK88"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -75145,7 +75145,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "575A Id, 40V Vds, N-Channel TrenchFET MOSFET, 0.9mOhm Ron, 25nC Qqd, -55 to 175 °C, LFPAK88"
+		(property "Description" "575A Id, 40V Vds, N-Channel TrenchFET MOSFET, 0.9mOhm Ron, Qgd 25nC typ at Vgs 10V, Vds 20V, Id 30A, -55 to 175 °C, LFPAK88"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -75228,7 +75228,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "487A Id, 40V Vds, N-Channel TrenchFET MOSFET, 0.7mOhm Ron, 33nC Qqd, -55 to 175 °C, LFPAK88"
+		(property "Description" "487A Id, 40V Vds, N-Channel TrenchFET MOSFET, 0.7mOhm Ron, Qgd 33nC typ at Vgs 10V, Vds 20V, Id 40A, -55 to 175 °C, LFPAK88"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -75311,7 +75311,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "375A Id, 40V Vds, N-Channel TrenchFET MOSFET, 1.6mOhm Ron, 24nC Qqd, -55 to 175 °C, LFPAK88"
+		(property "Description" "375A Id, 40V Vds, N-Channel TrenchFET MOSFET, 1.6mOhm Ron, Qgd 24nC typ at Vgs 10V, Vds 20V, Id 30A, -55 to 175 °C, LFPAK88"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -75394,7 +75394,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "233A Id, 40V Vds, N-Channel TrenchFET MOSFET, 1.9mOhm Ron, 17nC Qqd, -55 to 175 °C, LFPAK88"
+		(property "Description" "233A Id, 40V Vds, N-Channel TrenchFET MOSFET, 1.9mOhm Ron, Qgd 17nC typ at Vgs 10V, Vds 20V, Id 20A, -55 to 175 °C, LFPAK88"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -75485,7 +75485,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "602A Id, 60V Vds, N-Channel TrenchFET MOSFET, 0.85mOhm Ron, 42nC Qqd, -55 to 175 °C, LFPAK88"
+		(property "Description" "602A Id, 60V Vds, N-Channel TrenchFET MOSFET, 0.85mOhm Ron, Qgd 42nC typ at Vgs 10V, Vds 30V, Id 50A, -55 to 175 °C, LFPAK88"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -75829,7 +75829,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "461A Id, 60V Vds, N-Channel TrenchFET MOSFET, 1.1mOhm Ron, 31nC Qqd, -55 to 175 °C, LFPAK88"
+		(property "Description" "461A Id, 60V Vds, N-Channel TrenchFET MOSFET, 1.1mOhm Ron, Qgd 31nC typ at Vgs 10V, Vds 30V, Id 50A, -55 to 175 °C, LFPAK88"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -75912,7 +75912,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "430A Id, 80V Vds, N-Channel TrenchFET MOSFET, 1.4mOhm Ron, 36nC Qqd, -55 to 175 °C, LFPAK88"
+		(property "Description" "430A Id, 80V Vds, N-Channel TrenchFET MOSFET, 1.4mOhm Ron, Qgd 36nC typ at Vgs 10V, Vds 40V, Id 50A, -55 to 175 °C, LFPAK88"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -75995,7 +75995,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "245A Id, 80V Vds, N-Channel TrenchFET MOSFET, 2.3mOhm Ron, 26nC Qqd, -55 to 175 °C, LFPAK88"
+		(property "Description" "245A Id, 80V Vds, N-Channel TrenchFET MOSFET, 2.3mOhm Ron, Qgd 26nC typ at Vgs 10V, Vds 40V, Id 50A, -55 to 175 °C, LFPAK88"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -76078,7 +76078,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "200A Id, 40V Vds, N-Channel TrenchFET MOSFET, 2mOhm Ron, 29nC Qqd, -55 to 175 °C, LFPAK88"
+		(property "Description" "200A Id, 40V Vds, N-Channel TrenchFET MOSFET, 2mOhm Ron, Qgd 29nC typ at Vgs 10V, Vds 20V, Id 40A, -55 to 175 °C, LFPAK88"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -76161,7 +76161,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "200A Id, 40V Vds, N-Channel TrenchFET MOSFET, 1.72mOhm Ron, 27nC Qqd, -55 to 175 °C, LFPAK88"
+		(property "Description" "200A Id, 40V Vds, N-Channel TrenchFET MOSFET, 1.72mOhm Ron, Qgd 27nC typ at Vgs 10V, Vds 20V, Id 40A, -55 to 175 °C, LFPAK88"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -76244,7 +76244,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "135A Id, 100V Vds, N-Channel TrenchFET MOSFET, 4mOhm Ron, 20nC Qqd, -55 to 175 °C, LFPAK88"
+		(property "Description" "135A Id, 100V Vds, N-Channel TrenchFET MOSFET, 4mOhm Ron, Qgd 20nC typ at Vgs 10V, Vds 50V, Id 10A, -55 to 175 °C, LFPAK88"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -76327,7 +76327,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "200A Id, 60V Vds, N-Channel TrenchFET MOSFET, 1.9mOhm Ron, 14nC Qqd, -55 to 175 °C, LFPAK88"
+		(property "Description" "200A Id, 60V Vds, N-Channel TrenchFET MOSFET, 1.9mOhm Ron, Qgd 14nC typ at Vgs 10V, Vds 30V, Id 10A, -55 to 175 °C, LFPAK88"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -76410,7 +76410,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "150A Id, 80V Vds, N-Channel TrenchFET MOSFET, 3mOhm Ron, 21nC Qqd, -55 to 175 °C, LFPAK88"
+		(property "Description" "150A Id, 80V Vds, N-Channel TrenchFET MOSFET, 3mOhm Ron, Qgd 21nC typ at Vgs 10V, Vds 40V, Id 10A, -55 to 175 °C, LFPAK88"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

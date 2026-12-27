@@ -11,6 +11,7 @@ use tiara_parts::{Component, Field, PinFunction, Simulation, Terminal};
 mod bonds;
 pub mod codec;
 mod drawing;
+mod fields;
 pub mod simulation;
 use codec::{Definition, SymbolLibrary};
 pub struct Symbols;
@@ -169,6 +170,7 @@ fn resolve<'a, 'r>(
     if usize::from(highest) > component.body_styles.len() {
         return Err(invalid("Undeclared symbol body style"));
     }
+    fields::expand(&mut component, budget)?;
     component.bonds = bonds::map(&component, budget)?;
     component.package_bonds = bonds::package(&component, budget)?;
     component.simulation = simulation(&component);

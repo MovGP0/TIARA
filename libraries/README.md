@@ -97,6 +97,20 @@ On 2026-12-23 TIARA packed the KiCad libraries with the upstream `tools/kicad_li
 
 The [IEC 60617 database](https://webstore.iec.ch/en/publication/2723) is the reference for the symbol review under Beads epic `TIARA-thzb`. The review is in progress. Inclusion in this collection does not imply conformance.
 
+### CERN Finder contacts and paired semiconductor leads
+
+Use the IEC 60617 body style for a rectangular coil and make, break or changeover contacts. The default retains the CERN artwork. Coil and contact units keep the same external wire positions in both styles.
+
+- [40.61](https://cdn.findernet.com/app/uploads/S40EN.pdf#page=3) and [41.61](https://cdn.findernet.com/app/uploads/S41EN.pdf#page=3) have one changeover contact each. The two leads for each connection share one site. Check the three nets at pairs 11/21, 12/22 and 14/24.
+- [50.14 and 50.16](https://cdn.findernet.com/app/uploads/S50EN.pdf#page=4) use forcibly guided contacts. The 4220 and 5420 variants each have two normally closed poles. The other two or four poles are normally open. The drawing records the contact arrangement. It does not simulate mechanical interlocking.
+- The [55.34](https://cdn.findernet.com/app/uploads/S55EN.pdf#page=4) has four changeover poles. The [62.23](https://cdn.findernet.com/app/uploads/S62EN.pdf#page=3) has three in the imported 0000 variant. For the [67.23](https://cdn.findernet.com/app/uploads/S67EN.pdf#page=3), the x300 version has three normally open contacts. Its 8 V order option describes the coil. The specified 50 A contact rating depends on the load and operating conditions in the guide.
+
+Check the voltage and current limits of the [IXDN75N120](https://www.littelfuse.com/assetdocs/littelfuse-discrete-igbts-ixdn75n120-datasheet?assetguid=48530af2-9a76-4243-8aa2-d1f5b314aa78). The data sheet gives 1,200 V and a collector current limit of 150 A at a case temperature of 25 °C or 95 A at 90 °C. Both emitter contacts are accessible. TIARA joins them for ideal schematic connectivity. This does not model lead inductance in a Kelvin connection.
+
+The [BFU530X](https://www.nxp.com/docs/en/data-sheet/BFU530X.pdf) uses emitter leads 2 and 4. The [BFG135](https://www.nxp.com/docs/en/data-sheet/BFG135.pdf) and [BFG541](https://www.nxp.com/docs/en/data-sheet/BFG541_CNV.pdf) use 1 and 3. Check emitter assignments by package when replacing symbols.
+
+[SYTX2-451-5W](https://www.minicircuits.com/pdfs/SYTX2-451-5W%2B.pdf#page=2) uses isolated configuration C. Check that the primary is wired to 4 and 1 and the secondary to 5 and 8. Dots mark 4 and 5. Only 2, 3, 6 and 7 are grounds.
+
 ### CERN external contacts and RF terminals
 
 A relay can have PCB coil pins and separately wired switch contacts. When comparing a footprint, TIARA lists the latter under **Wire separately off the PCB**. The optional hidden symbol property `TIARA_ExternalPins` takes a comma-separated list of visible passive pin numbers, for example `4,6`. The contacts remain available for wiring and netlisting. Comparison rejects unknown or duplicate numbers, hidden or selectable contacts, other electrical types and any overlap with copper. Unlisted pins still need matching copper lands. A valid comparison covers the entire package.

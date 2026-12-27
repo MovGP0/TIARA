@@ -10,6 +10,7 @@ mod cern_controls;
 mod cern_devices;
 mod cern_external;
 mod cern_fasteners;
+mod cern_finder;
 mod cern_graphics;
 mod cern_isolation;
 mod cern_mechanical;

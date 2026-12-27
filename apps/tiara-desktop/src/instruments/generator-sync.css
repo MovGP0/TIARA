@@ -1,0 +1,19 @@
+.gen-sync { min-width: 0; border: 1px solid #536a79; border-radius: 6px; background: #15252f; }
+.gen-sync-head { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 3px; gap: 7px; }
+.gen-sync-head > div { display: flex; align-items: center; justify-content: space-between; gap: 5px; padding-right: 4px; }
+.gen-window .gen-sync-head .vi-key { color: var(--vi-color); min-height: 28px; font-size: 12px; padding: 3px 7px; }
+.gen-sync-head .vi-key[aria-expanded="true"] { border-color: var(--vi-color); background: #101f2a; }
+.gen-sync-head output { font-size: 12px; color: #bed0da; }
+.gen-sync-head output[data-active="true"] { color: #96f2cc; }
+.gen-sync-body { display: grid; border-top: 1px solid #536a79; padding: 6px 7px; gap: 6px; }
+.gen-sync-body label { font-size: 12px; }
+.gen-window .gen-sync-fields { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.gen-window .gen-sync-fields label:first-child { align-self: end; display: flex; align-items: center; gap: 5px; min-height: 29px; }
+.gen-window .gen-sync-fields input[type="checkbox"] { width: 15px; height: 15px; margin: 0; accent-color: #96f2cc; }
+.gen-window .gen-sync-fields label select { margin: 0; }
+@media (max-width: 455px) {
+  .gen-sync-head > div { flex-direction: column; padding: 0; gap: 2px; }
+  .gen-sync-head button { width: 100%; }
+  .gen-window .gen-sync-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .gen-window .gen-sync-fields label:first-child { grid-column: 1 / -1; min-height: 22px; }
+}

@@ -6,7 +6,8 @@ use super::{
 };
 #[cfg(feature = "desktop")]
 use tiara_instrument_waveform_generator::{
-    Axis, Channel, CounterControl, CounterPanel, CounterSettings, Entry, Relation, Timing, Track,
+    Axis, Channel, CounterControl, CounterPanel, CounterSettings, Entry, Relation, SyncOutput,
+    Timing, Track,
 };
 use tiara_instrument_waveform_generator::{Counter, Generator, Settings};
 use tiara_simulation::instrument::{DriveSchedule, LAST_TICK, MAX_SOURCE_STEPS};
@@ -30,8 +31,9 @@ impl Device {
         if !matches!(mode, InstrumentMode::Waveform) {
             return Err("The function generator requires a waveform instrument session".into());
         }
-        let [one, two, input] = self.voltage_connections(id)?;
+        let [one, two, input, sync_one, sync_two] = self.voltage_connections(id)?;
         let mut source = Generator::new([one, two])?;
+        source.connect_sync([sync_one, sync_two])?;
         let mut counter = Counter::default();
         counter.configure(settings.counter)?;
         counter.connect(counter::connected(&input));
@@ -49,13 +51,15 @@ impl Device {
         id: InstrumentId,
         previous: &DeviceState,
     ) -> Result<(), String> {
-        let [one, two, input] = self.voltage_connections(id)?;
+        let [one, two, input, sync_one, sync_two] = self.voltage_connections(id)?;
         let mut state = previous.clone();
         state.source.reconnect([one, two])?;
+        state.source.connect_sync([sync_one, sync_two])?;
         if state.input != input {
             state.counter.connect(false);
             state.counter.connect(counter::connected(&input));
             state.input = input;
+            state.source.set_counter_enabled(state.counter.enabled());
         }
         self.generator = Some(Box::new(state));
         Ok(())
@@ -188,17 +192,27 @@ impl Editor {
             Control::External { channel, high } => {
                 updated.set_external(channel_index(channel)?, high, at_ps)?;
             }
+            Control::SyncOutput { channel, output } => {
+                updated.set_sync_output(channel_index(channel)?, output)?;
+            }
             Control::Sync => updated.sync(at_ps)?,
             Control::Reset => {
                 updated.reset();
                 counter.control(CounterControl::Off)?;
             }
         }
-        updated.max_step_ps()?;
         counter.configure(updated.settings().counter)?;
+        updated.set_counter_enabled(counter.enabled());
+        updated.max_step_ps()?;
+        // The counter borrows CH2's auxiliary connector, even while stopped.
+        let affects_signal = if counter_only {
+            source.enabled()[1]
+                && source.sync_connected()[1]
+                && source.sync_available()[1] != updated.sync_available()[1]
+        } else {
+            source.enabled().contains(&true) || updated.enabled().contains(&true)
+        };
         state.counter = counter;
-        let affects_signal = !counter_only
-            && (source.enabled().contains(&true) || updated.enabled().contains(&true));
         *source = updated;
         if affects_signal {
             rack.restart_live_scopes();
@@ -231,6 +245,7 @@ pub enum Control {
     Output { channel: u16, enabled: bool },
     Trigger { channel: u16 },
     External { channel: u16, high: bool },
+    SyncOutput { channel: u16, output: SyncOutput },
     Sync,
     Reset,
 }
@@ -244,6 +259,9 @@ pub struct Panel {
     dbm: [Option<f64>; 2],
     enabled: [bool; 2],
     timing: [Timing; 2],
+    sync_connected: [bool; 2],
+    sync_available: [bool; 2],
+    sync_delay_allowed: [bool; 2],
     counter: CounterPanel,
     preview: [tiara_instrument_waveform_generator::Preview; 2],
 }
@@ -263,6 +281,13 @@ impl Panel {
             dbm: source.settings().channels.each_ref().map(Channel::dbm),
             enabled: source.enabled(),
             timing: source.timing(at_ps),
+            sync_connected: source.sync_connected(),
+            sync_available: source.sync_available(),
+            sync_delay_allowed: source
+                .settings()
+                .channels
+                .each_ref()
+                .map(Channel::sync_delay_allowed),
             preview: source.preview(),
         }
     }

@@ -5,6 +5,7 @@ use tiara_circuit::schematic_document::virtual_connections::ConnectionEnd;
 mod counter;
 mod coupling;
 mod modulation;
+mod sync_output;
 mod timing;
 
 // Both outputs are physically loaded. Route them via the placed symbol's

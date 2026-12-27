@@ -233,6 +233,16 @@ export class Recording
       const { coupling, track = "off" } = d.generator.settings;
       const write = (value: string | number, unit: string) =>
         this.add(lastPs == null ? "sample" : "ps", lastPs ?? this.batch, channel, value, unit);
+      const sync = d.generator.settings.syncOutputs?.[i];
+      if (sync && d.generator.syncConnected?.[i] && d.generator.syncAvailable?.[i])
+      {
+        write(Number(sync.enabled), "sync_enabled");
+        if (sync.enabled)
+        {
+          write(Number(sync.inverted), "sync_inverted");
+          if (d.generator.syncDelayAllowed?.[i]) { write(sync.delaySeconds, "sync_delay_s"); }
+        }
+      }
       const polarity = i === 1 && track === "invert" ? -1 : 1;
       if (track !== "off")
       {

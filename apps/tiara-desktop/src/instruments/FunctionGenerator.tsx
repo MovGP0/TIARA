@@ -8,8 +8,9 @@ import { Indicator, PanelKey } from "./controls/PanelControls";
 import { GeneratorControls, GeneratorDisplay } from "./GeneratorControls";
 import { GeneratorCounter } from "./GeneratorCounter";
 import { GeneratorLinks } from "./GeneratorLinks";
+import { GeneratorSync } from "./GeneratorSync";
 import {
-  couplingActive, defaultCounter, defaultCoupling, editGenerator,
+  couplingActive, defaultCounter, defaultCoupling, editGenerator, editSyncOutput,
   type GeneratorKey, type GeneratorPatch, type GeneratorSettings,
 } from "./generatorTypes";
 import "./generator.css";
@@ -38,7 +39,8 @@ function Panel({ sheet, prefs }: { sheet: Snapshot; prefs: Preferences })
   const [selectedTab, select] = useState(0);
   const [linkBusy, setLinkBusy] = useState(false);
   const [copyRevision, setCopyRevision] = useState(0);
-  const [probes, connect] = useLeads(() => [0, 1, 2].map(() => ({ positive: "", reference: "ground" })));
+  // Two outputs, the counter input, then the two auxiliary sync pairs.
+  const [probes, connect] = useLeads(() => Array.from({ length: 5 }, () => ({ positive: "", reference: "ground" })));
   const [error, report] = useState("");
   const [draft, setDraft] = useState<GeneratorSettings>();
   const pending = useRef(0);
@@ -62,18 +64,21 @@ function Panel({ sheet, prefs }: { sheet: Snapshot; prefs: Preferences })
   {
     const editing = typeof command === "object" && "patch" in command;
     const counter = typeof command === "object" && "counterPatch" in command ? command.counterPatch : undefined;
+    const sync = typeof command === "object" && "syncPatch" in command ? command.syncPatch : undefined;
     const couple = typeof command === "object" && "couple" in command ? command.couple : undefined;
     const replace = typeof command === "object" && ("track" in command || "copy" in command);
     const channel = editing ? command.channel :
       typeof command === "object" && "entry" in command ? command.entry.channel : undefined;
     if (channel) { channelEdits.current[channel - 1]++; }
     if (replace) { setLinkBusy(true); }
-    if (editing || couple || counter)
+    const optimistic = editing || couple || counter || sync;
+    if (optimistic)
     {
       pending.current++;
       setDraft(previous =>
       {
         const base = previous ?? settings;
+        if (sync) { return { ...base, syncOutputs: editSyncOutput(base, sync) }; }
         if (counter) { return { ...base, counter: { ...(base.counter ?? defaultCounter), ...counter } }; }
         // A blur may immediately be followed by enabling that relation.
         // Keep its exact value visible until the last command completes.
@@ -87,8 +92,8 @@ function Panel({ sheet, prefs }: { sheet: Snapshot; prefs: Preferences })
       report("");
       if (replace && "track" in command) { select(0); }
       if (replace && "copy" in command && command.copy.from !== selected + 1) { setCopyRevision(v => v + 1); }
-      if (command === "reset" || replace || couple || channel || counter ||
-        (typeof command === "object" && ("settings" in command || "counterSettings" in command)))
+      if (command === "reset" || replace || optimistic || channel ||
+        (typeof command === "object" && ("settings" in command || "counterSettings" in command || "syncOutput" in command)))
       { prefs.save(() => result.settings); }
     }
     catch (why) { report(why instanceof Error ? why.message : String(why)); }
@@ -96,7 +101,7 @@ function Panel({ sheet, prefs }: { sheet: Snapshot; prefs: Preferences })
     {
       if (channel) { channelEdits.current[channel - 1]--; }
       if (replace) { setLinkBusy(false); }
-      if ((editing || couple || counter) && --pending.current === 0) { setDraft(undefined); }
+      if (optimistic && --pending.current === 0) { setDraft(undefined); }
     }
   }
   function change(patch: GeneratorPatch)
@@ -131,6 +136,10 @@ function Panel({ sheet, prefs }: { sheet: Snapshot; prefs: Preferences })
       <InstrumentLeads nodes={nodes} probes={probes} selected={2} numbered={false}
         label="Counter input (+)" reference="Counter reference (−)" change={next => { report(""); connect(next); }} />
     </GeneratorCounter>
+    <GeneratorSync panel={panel} settings={settings} send={send} hasPendingEdit={() => pending.current > 0}
+      leads={channel => <InstrumentLeads nodes={nodes} probes={probes} selected={channel + 2} numbered={false}
+        label={"CH" + channel + " sync output (+)"} reference={"CH" + channel + " sync reference (−)"}
+        change={next => { report(""); connect(next); }} />} />
     {view.state === "error" ? <PanelKey onPress={() => refresh(retry + 1)}>Retry</PanelKey> :
       !panel ? <Indicator state="connecting" /> : <GeneratorDisplay preview={panel.preview[selected]} selected={selected}
         tracked={tracking ? panel.preview[1] : undefined} />}

@@ -1,5 +1,6 @@
 use crate::{
-    Burst, BurstKind, CounterSettings, Coupling, Harmonics, Modulation, Sum, Sweep, Track,
+    Burst, BurstKind, CounterSettings, Coupling, Harmonics, Modulation, Sum, Sweep, SyncOutput,
+    Track,
 };
 use serde::{Deserialize, Serialize};
 
@@ -114,6 +115,8 @@ pub struct Settings {
     pub track: Track,
     #[serde(default)]
     pub counter: CounterSettings,
+    #[serde(default, rename = "syncOutputs")]
+    pub sync_outputs: [SyncOutput; 2],
 }
 
 impl Default for Settings {
@@ -129,6 +132,7 @@ impl Default for Settings {
             coupling: Coupling::default(),
             track: Track::Off,
             counter: CounterSettings::default(),
+            sync_outputs: [SyncOutput::default(); 2],
         }
     }
 }
@@ -140,6 +144,9 @@ impl Settings {
         for (i, channel) in self.channels.iter().enumerate() {
             channel
                 .validate()
+                .map_err(|why| format!("Generator CH{}: {why}", i + 1))?;
+            self.sync_outputs[i]
+                .validate(channel)
                 .map_err(|why| format!("Generator CH{}: {why}", i + 1))?;
         }
         self.counter.validate()?;

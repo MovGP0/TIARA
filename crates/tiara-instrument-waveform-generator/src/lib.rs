@@ -20,6 +20,7 @@ mod pulse;
 mod settings;
 mod sum;
 mod sweep;
+mod sync_output;
 mod synthesis;
 mod timing;
 mod waveform;
@@ -35,6 +36,7 @@ pub use modulation::{ModWave, Modulation, ModulationKind, Source};
 pub use settings::{Channel, Mode, Settings, Shape};
 pub use sum::Sum;
 pub use sweep::{Sweep, SweepKind};
+pub use sync_output::SyncOutput;
 pub use synthesis::{Harmonic, Harmonics, NOISE_RATE_HZ, Selection};
 use tiara_simulation::instrument::{ChannelId, Connection, DcDrive, DcElement, LAST_TICK, Port};
 use timing::Run;
@@ -48,10 +50,13 @@ pub const OUTPUT_OHMS: f64 = 50.0;
 ///
 /// Solver channel numbers 1 and 2 are the source branches, 11 and 12 the
 /// corresponding parallel resistances of the Norton equivalent. Channel 3
-/// is reserved for the non-loading [`Counter`] probe.
+/// is reserved for the non-loading [`Counter`] probe. Optional sync ports
+/// 4 and 5 use the same output topology with shunts 14 and 15.
 #[derive(Debug, Clone)]
 pub struct Generator {
     connections: [Connection; 2],
+    sync_connections: [Option<Connection>; 2],
+    counter_enabled: bool,
     settings: Settings,
     configured: bool,
     integrals: [Integral; 2],
@@ -68,6 +73,8 @@ impl Generator {
         Self::validate_ports(&connections)?;
         Ok(Self {
             connections,
+            sync_connections: [None, None],
+            counter_enabled: false,
             settings: Settings::default(),
             configured: false,
             integrals: Default::default(),
@@ -206,6 +213,7 @@ impl Generator {
                 *enabled && (wave.mode != Mode::Burst || run.started(wave))
             })
             .filter_map(|((channel, _), _)| channel.sample_interval())
+            .chain((0..2).filter_map(|i| self.sync_clock(i)?.period.map(|period| period / 8.)))
             .reduce(f64::min);
         interval
             .map(|dt| {
@@ -219,7 +227,7 @@ impl Generator {
             .transpose()
     }
 
-    /// Snapshot of the two source and shunt pairs. Time comes from the
+    /// Snapshot of active carrier and sync source pairs. Time comes from the
     /// acquisition, so a failed solve can retry the same tick without drift.
     ///
     /// # Errors
@@ -231,31 +239,39 @@ impl Generator {
             if !self.enabled[i] {
                 continue;
             }
-            let id = source.channel();
-            let shunt = id.instrument.circuit.connect(
-                ChannelId {
-                    channel: id.channel + 10,
-                    ..id
-                },
-                source.port().clone(),
-            )?;
             // LAST_TICK bounds the exact integer range of binary64.
             #[allow(clippy::cast_precision_loss)]
             let elapsed = (at_ps - self.origins[i]) as f64 / 1e12;
             let volts =
                 self.settings.channels[i].open_circuit(elapsed, &self.integrals[i], self.runs[i]);
             let volts = if self.inverted(i) { -volts } else { volts };
-            drives.push(DcDrive {
-                connection: source.clone(),
-                element: DcElement::Amperes(-volts / OUTPUT_OHMS),
-            });
-            drives.push(DcDrive {
-                connection: shunt,
-                element: DcElement::Ohms(OUTPUT_OHMS),
-            });
+            push_source(&mut drives, source, volts)?;
+            if let Some((sync, ttl)) = self.sync_drive(i, elapsed) {
+                push_source(&mut drives, sync, ttl)?;
+            }
         }
         Ok(drives)
     }
+}
+
+fn push_source(drives: &mut Vec<DcDrive>, source: &Connection, volts: f64) -> Result<(), String> {
+    let id = source.channel();
+    let shunt = id.instrument.circuit.connect(
+        ChannelId {
+            channel: id.channel + 10,
+            ..id
+        },
+        source.port().clone(),
+    )?;
+    drives.push(DcDrive {
+        connection: source.clone(),
+        element: DcElement::Amperes(-volts / OUTPUT_OHMS),
+    });
+    drives.push(DcDrive {
+        connection: shunt,
+        element: DcElement::Ohms(OUTPUT_OHMS),
+    });
+    Ok(())
 }
 
 #[cfg(test)]

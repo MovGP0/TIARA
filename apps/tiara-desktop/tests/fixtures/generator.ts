@@ -6,9 +6,11 @@ import { bench } from "./bench";
 import { linkedSettings } from "./generatorCoupling";
 import { counterInput } from "./generatorCounter";
 import { modulationPreview } from "./generatorModulation";
+import { syncChange, syncStatus } from "./generatorSync";
 import { armed, timingPreview, triggerEvent } from "./generatorTiming";
 
-export async function delayEntry(page: Page, command: "entry" | "settings" | "couple" | "counterSettings" | "counter" = "entry")
+export async function delayEntry(page: Page,
+  command: "entry" | "settings" | "couple" | "counterSettings" | "counter" | "syncOutput" = "entry")
 {
   // Hold the acknowledgement until the test releases it, independently of browser speed.
   let release!: () => void;
@@ -175,11 +177,13 @@ function entered(settings: GeneratorSettings, { channel, value }: Entry)
 }
 
 export async function placedGenerator(page: Page, generator: GeneratorSettings = { channels: [sine(1), sine(2)] },
-  wiring: "connected" | "open" | "legacy" = "connected")
+  wiring: "connected" | "open" | "legacy" | "counter" | "partialSync" = "connected")
 {
   await page.setViewportSize({ width: 1440, height: 1720 });
   const symbol = draftSymbols.FunctionGenerator;
-  const pins = symbol.pins.slice(0, wiring === "legacy" ? 4 : 6).map(({ name, x, y }) => ({ name, offset: { x, y } }));
+  const count = wiring === "legacy" ? 4 : wiring === "counter" || wiring === "open" ? 6 : 10;
+  const pins = symbol.pins.slice(0, count).map(({ name, x, y }) => ({ name, offset: { x, y } }));
+  const disconnected = wiring === "open" ? "CNT-" : wiring === "partialSync" ? "SY1-" : undefined;
   const counter = counterInput();
   let source = report(generator, [false, false]);
   const { calls, saved } = await bench(page, { generator }, (action, status) =>
@@ -188,6 +192,7 @@ export async function placedGenerator(page: Page, generator: GeneratorSettings =
     {
       source = report(action.settings, [false, false]);
       counter.attach(source, action.channels.some(c => c.number === 3));
+      syncStatus(source, action.channels);
       status.devices.push({ instance: "1", generator: source, channels: action.channels.map(c =>
         ({ number: c.number, kind: c.port.type, frequencyHz: null, units: ["V"] })) });
       return "1";
@@ -212,6 +217,7 @@ export async function placedGenerator(page: Page, generator: GeneratorSettings =
       }
       else if ("trigger" in control || "external" in control) { triggerEvent(source, control); }
       else if ("counter" in control || "counterSettings" in control) { counter.control(source, control); }
+      else if ("syncOutput" in control) { syncChange(source, control.syncOutput); }
       else
       {
         const request = "entry" in control ? entered(source.settings, control.entry) :
@@ -235,11 +241,12 @@ export async function placedGenerator(page: Page, generator: GeneratorSettings =
         status.devices[0].generator = source;
       }
     }
+    syncStatus(source, status.devices[0].channels);
     return null;
   }, {
     parts: [{ id: 1, kind: "FunctionGenerator", label: "FG1", value: "", at: { x: 16, y: 13 }, pins,
       rotation: "None", mirrored: false, hidden: false, locked: false }],
-    selected: [1], instrumentTerminals: { 1: pins.map(pin => wiring !== "open" || pin.name !== "CNT-") },
+    selected: [1], instrumentTerminals: { 1: pins.map(pin => pin.name !== disconnected) },
   });
   await page.getByRole("button", { name: "Open FG1 · Function generator" }).click();
   const panel = page.getByRole("region", { name: "FG1 · Simulated function generator", exact: true });

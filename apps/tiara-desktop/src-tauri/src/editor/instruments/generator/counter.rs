@@ -71,7 +71,8 @@ impl super::Editor {
         }
         let start = clock.last().map_or(0, |frame| frame.at_ps() + step);
         let (drives, probes) = rack.connections()?;
-        let capacity = MAX_BATCH_READINGS / (drives.len() + probes.len() + 4 * rack.devices.len());
+        // Up to four Norton pairs per generator, including both sync lines.
+        let capacity = MAX_BATCH_READINGS / (drives.len() + probes.len() + 8 * rack.devices.len());
         let count = (gate.div_ceil(step) + 1).min(MAX_BATCH_FRAMES.min(capacity) as u64);
         let ticks: Vec<_> = (0..count).map(|i| start + i * step).collect();
         self.prepare_instrument_batch(session, &ticks)

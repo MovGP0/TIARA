@@ -44,6 +44,8 @@ struct Catalogue {
     symbols: BTreeMap<String, Definition>,
     #[serde(default)]
     placements: BTreeMap<String, Definition>,
+    #[serde(default)]
+    legacy: BTreeMap<String, Vec<Definition>>,
 }
 
 fn catalogue() -> &'static Catalogue {
@@ -58,6 +60,7 @@ fn catalogue() -> &'static Catalogue {
         .fold(Catalogue::default(), |mut all, items| {
             all.symbols.extend(items.symbols);
             all.placements.extend(items.placements);
+            all.legacy.extend(items.legacy);
             all
         })
     })
@@ -69,7 +72,7 @@ pub fn definition(kind: &str) -> Option<&'static Definition> {
     catalogue().symbols.get(kind)
 }
 
-/// New placements use left-side inputs for parallel meters.
+/// Use the current terminal layout when placing a new device.
 #[must_use]
 pub fn placement(kind: &str) -> Option<&'static Definition> {
     catalogue()
@@ -84,8 +87,10 @@ pub fn for_part(part: &Part) -> Option<&'static Definition> {
     catalogue()
         .placements
         .get(&part.kind)
-        .filter(|d| d.matches(part))
-        .or_else(|| definition(&part.kind).filter(|d| d.matches(part)))
+        .into_iter()
+        .chain(catalogue().legacy.get(&part.kind).into_iter().flatten())
+        .chain(definition(&part.kind))
+        .find(|d| d.matches(part))
 }
 
 /// Instruments represented by dedicated functional blocks in a draft.

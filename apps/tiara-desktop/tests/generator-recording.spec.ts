@@ -178,3 +178,30 @@ test("counter CSV logs a held observation once at its gate time with both output
   generator.counter!.reading = null;
   expect(record("2")).toBe(false);
 });
+
+test("CSV reports routed sync settings independently and omits unavailable connectors", () =>
+{
+  const log = new Recording();
+  const preview = { volts: [], durationSeconds: 0.001, clipped: false };
+  const generator: Generator = {
+    settings: { channels: [sine(1), sine(2)], syncOutputs: [
+      { enabled: true, inverted: true, delaySeconds: 0.000025 },
+      { enabled: false, inverted: true, delaySeconds: 0 },
+    ] },
+    enabled: [true, true], preview: [preview, preview], syncConnected: [true, true],
+    syncAvailable: [true, true], syncDelayAllowed: [true, true],
+  };
+  const record = () => log.append({ state: "live", frames: [], measurements: [], ended: false, lastPs: 1000,
+    device: { instance: "1", channels: [], generator } });
+  record();
+  expect(log.csv()).toContain(",ps,1000,1,1,sync_enabled");
+  expect(log.csv()).toContain(",ps,1000,1,1,sync_inverted");
+  expect(log.csv()).toContain(",ps,1000,1,0.000025,sync_delay_s");
+  expect(log.csv()).toContain(",ps,1000,2,0,sync_enabled");
+  expect(log.csv()).not.toContain(",ps,1000,2,1,sync_inverted");
+  log.clear();
+  generator.syncConnected = [false, true];
+  generator.syncAvailable = [true, false];
+  record();
+  expect(log.csv()).not.toContain("sync_");
+});

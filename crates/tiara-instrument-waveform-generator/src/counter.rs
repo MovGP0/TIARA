@@ -173,6 +173,11 @@ impl Counter {
     }
 
     #[must_use]
+    pub const fn enabled(&self) -> bool {
+        !matches!(self.state, CounterState::Off)
+    }
+
+    #[must_use]
     pub const fn active(&self) -> bool {
         self.connected && matches!(self.state, CounterState::Run | CounterState::Single)
     }

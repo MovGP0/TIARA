@@ -49,7 +49,7 @@ test("a shape click committing a linked edit on blur preserves the delayed resul
 test("placed pulse width and duty follow the two 50% crossings of an asymmetric preview", async ({ page }) =>
 {
   const { panel, button, field, edit, wave, calls, capture, channel } = await placedGenerator(page);
-  expect(calls.find(c => c.type === "addGenerator")?.channels).toEqual(["CH1", "CH2", "CNT"].map((name, i) => ({
+  expect(calls.find(c => c.type === "addGenerator")?.channels).toEqual(["CH1", "CH2", "CNT", "SY1", "SY2"].map((name, i) => ({
     number: i + 1, port: { type: "voltage", leads: ["+", "-"].map(sign =>
       ({ type: "pin", value: { part: 1, name: name + sign } })) },
   })));

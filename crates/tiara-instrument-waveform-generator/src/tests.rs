@@ -14,6 +14,7 @@ mod keying;
 mod modulation;
 mod sum;
 mod sweep;
+mod sync_output;
 mod synthesis;
 mod timing;
 mod tracking;

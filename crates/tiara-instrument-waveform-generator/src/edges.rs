@@ -27,6 +27,9 @@ impl Generator {
                 end,
                 ticks: &mut ticks,
             };
+            if let Some(clock) = self.sync_clock(i) {
+                window.sync(clock)?;
+            }
             // A discontinuity in a modulator or added source can fall between
             // two integration steps, even when the carrier is smooth.
             if wave.mode == Mode::Modulation
@@ -144,6 +147,36 @@ impl Window<'_> {
             if self.ticks.len() as u64 > MAX_SOURCE_STEPS {
                 return Err(TOO_MANY.into());
             }
+        }
+        Ok(())
+    }
+
+    fn sync(&mut self, clock: crate::sync_output::SyncClock) -> Result<(), String> {
+        let start = self.elapsed(self.start);
+        let end = self.elapsed(self.end);
+        if clock.width <= 0. || clock.start > end + 1e-12 {
+            return Ok(());
+        }
+        if clock.high(clock.start) {
+            self.insert(clock.start, true)?;
+        }
+        if let Some(period) = clock.period {
+            if clock.width >= period {
+                return Ok(());
+            }
+            let first = ((start - clock.rise) / period).max(-1.);
+            let last = (end - clock.rise) / period;
+            for index in ordinals(first, last) {
+                let rise = index.mul_add(period, clock.rise);
+                for t in [rise, rise + clock.width] {
+                    if t >= clock.start {
+                        self.insert(t, true)?;
+                    }
+                }
+            }
+        } else {
+            self.insert(clock.rise, true)?;
+            self.insert(clock.rise + clock.width, true)?;
         }
         Ok(())
     }

@@ -37,9 +37,15 @@ export function draftDefinition(part: Part): DraftSymbol | undefined
   const definition = draftSymbols[part.kind];
   if (definition && matchesSavedPins(part, definition)) { return definition; }
   // Older instrument drafts retain their original pin count and offsets.
-  if (part.kind === "Multimeter" || part.kind === "ElectronicLoad" || part.kind === "PowerSupply" || part.kind === "RFGenerator" || part.kind === "FunctionGenerator")
+  if (Object.hasOwn(instruments.legacy, part.kind))
   {
-    const legacy = instruments.symbols[part.kind] as DraftSymbol;
+    const variants = instruments.legacy[part.kind as keyof typeof instruments.legacy] as DraftSymbol[];
+    const previous = variants.find(symbol => matchesSavedPins(part, symbol));
+    if (previous) { return previous; }
+  }
+  if (Object.hasOwn(instruments.placements, part.kind))
+  {
+    const legacy = instruments.symbols[part.kind as keyof typeof instruments.placements] as DraftSymbol;
     return matchesSavedPins(part, legacy) ? legacy : undefined;
   }
   if (!Object.hasOwn(catalogue.placements, part.kind)) { return undefined; }

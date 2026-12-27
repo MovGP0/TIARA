@@ -106,3 +106,32 @@ fn shared_draft_asset_has_authored_bodies_and_explicit_terminal_contracts() {
         assert!(definition(unknown).is_none());
     }
 }
+
+#[test]
+fn generator_adds_sync_pairs_around_the_original_outputs() {
+    let symbol = placement("FunctionGenerator").unwrap();
+    let pins: Vec<_> = symbol
+        .pins
+        .iter()
+        .map(|p| (p.name.as_str(), p.x, p.y))
+        .collect();
+    assert_eq!(
+        pins,
+        [
+            ("CH1+", 6, -3),
+            ("CH1-", 6, -1),
+            ("CH2+", 6, 1),
+            ("CH2-", 6, 3),
+            ("CNT+", -6, -1),
+            ("CNT-", -6, 1),
+            ("SY1+", 6, -7),
+            ("SY1-", 6, -5),
+            ("SY2+", 6, 5),
+            ("SY2-", 6, 7)
+        ]
+    );
+    let svg = symbol.svg();
+    for (name, _, _) in pins {
+        assert!(svg.contains(&format!(">{name}</text>")));
+    }
+}

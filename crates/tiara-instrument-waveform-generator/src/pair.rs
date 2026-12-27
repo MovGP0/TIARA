@@ -54,7 +54,8 @@ impl Generator {
         Ok(())
     }
 
-    pub(crate) fn install(&mut self, settings: Settings, at_ps: u64) -> Result<(), String> {
+    pub(crate) fn install(&mut self, mut settings: Settings, at_ps: u64) -> Result<(), String> {
+        self.reconcile_sync(&mut settings)?;
         settings.validate()?;
         let mut align = settings.coupling.phase.enabled && !self.settings.coupling.phase.enabled;
         for (i, channel) in settings.channels.iter().enumerate() {

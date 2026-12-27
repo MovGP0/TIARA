@@ -143,6 +143,7 @@ fn ipc_generator_restores_waveform_but_never_arms_outputs() -> Result<(), Box<dy
         .ok_or("Missing settings")?;
     settings.remove("track");
     settings.remove("counter");
+    settings.remove("syncOutputs");
     settings.remove("coupling");
     let first = &mut profile["settings"]["channels"][0];
     for key in [
@@ -176,6 +177,11 @@ fn ipc_generator_restores_waveform_but_never_arms_outputs() -> Result<(), Box<dy
     assert_eq!(channels[0]["riseSeconds"], 1e-8);
     assert!(channels[0]["sampleRateHz"].is_null());
     assert_eq!(restored["profile"]["settings"]["track"], "off");
+    let sync = json!({"enabled":true, "inverted":false, "delaySeconds":0.0});
+    assert_eq!(
+        restored["profile"]["settings"]["syncOutputs"],
+        json!([sync, sync])
+    );
     assert_eq!(restored["profile"]["settings"]["counter"]["coupling"], "ac");
     assert_eq!(
         restored["profile"]["settings"]["coupling"]["phase"]["enabled"],
@@ -531,5 +537,30 @@ fn ipc_validates_device_controls_and_slot_before_saving() -> Result<(), Box<dyn 
     let result = save(&profile)?;
     assert_eq!(result["profile"], profile);
     assert_eq!(send(read)?, result);
+    Ok(())
+}
+
+#[test]
+fn ipc_generator_saves_sync_preferences_without_arming_or_claiming_connectors()
+-> Result<(), Box<dyn std::error::Error>> {
+    let dir = Scratch::new()?;
+    let send = client(&dir)?;
+    let key = json!({"device":"generator","slot":1});
+    let read = json!({"type":"read","key":key});
+    let mut profile = send(read.clone())?["profile"].clone();
+    let save = |value: &Value| send(json!({"type":"save","key":key,"revision":0,"profile":value}));
+    profile["settings"]["syncOutputs"][0]["delaySeconds"] = json!(0.00004);
+    profile["settings"]["syncOutputs"][0]["inverted"] = json!(true);
+    profile["settings"]["syncOutputs"][1]["enabled"] = json!(false);
+    let mut invalid = profile.clone();
+    invalid["settings"]["syncOutputs"][0]["delaySeconds"] = json!(0.01);
+    assert!(save(&invalid).is_err());
+    let mut live = profile.clone();
+    live["settings"]["syncConnected"] = json!([true, true]);
+    assert!(save(&live).is_err());
+    save(&profile)?;
+    drop(send);
+    let restored = client(&dir)?(read)?;
+    assert_eq!(restored["profile"], profile);
     Ok(())
 }

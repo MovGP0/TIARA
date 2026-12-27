@@ -315,3 +315,27 @@ fn legacy_generator_preserves_four_output_pins_without_counter() -> Result<(), S
     assert!(!body.svg().contains("CNT+"));
     Ok(())
 }
+
+#[test]
+fn legacy_generator_with_counter_keeps_its_six_terminals() -> Result<(), String> {
+    let path = editor_tests::test_file("counter-generator.tsm").map_err(|why| why.to_string())?;
+    let mut editor = Editor::default();
+    let mut pins = definition("FunctionGenerator").0;
+    pins.extend([
+        Pin::new("CNT+", Point::new(-6, -1)),
+        Pin::new("CNT-", Point::new(-6, 1)),
+    ]);
+    editor
+        .sheet
+        .place_pinned("FunctionGenerator", Point::new(10, 20), pins);
+    let saved = editor.save(&path)?;
+    let loaded = Editor::default().open(&path)?;
+    std::fs::remove_file(path).map_err(|why| why.to_string())?;
+    assert_eq!(loaded.parts, saved.parts);
+    let source = loaded.parts.first().ok_or("Missing generator")?;
+    let drawing = tiara_circuit::draft_symbols::for_part(source).ok_or("Missing drawing")?;
+    assert_eq!(drawing.pins.len(), 6);
+    assert!(drawing.svg().contains("CNT+"));
+    assert!(!drawing.svg().contains("SY1+"));
+    Ok(())
+}

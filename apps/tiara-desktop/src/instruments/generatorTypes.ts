@@ -180,12 +180,23 @@ export interface CounterPanel
   statistics: CounterStatistics | null;
 }
 
+export interface SyncOutput { enabled: boolean; inverted: boolean; delaySeconds: number }
+export const defaultSyncOutput: SyncOutput = { enabled: true, inverted: false, delaySeconds: 0 };
+export interface SyncPatch { channel: 1 | 2; patch: Partial<SyncOutput> }
+
 export interface GeneratorSettings
 {
   channels: [Waveform, Waveform];
   coupling?: Coupling;
   track?: Track;
   counter?: CounterSettings;
+  syncOutputs?: [SyncOutput, SyncOutput];
+}
+
+export function editSyncOutput(settings: GeneratorSettings, { channel, patch }: SyncPatch): [SyncOutput, SyncOutput]
+{
+  const [a, b] = settings.syncOutputs ?? [defaultSyncOutput, defaultSyncOutput];
+  return channel === 1 ? [{ ...a, ...patch }, b] : [a, { ...b, ...patch }];
 }
 
 export function couplingActive(coupling: Coupling = defaultCoupling)
@@ -209,6 +220,9 @@ export interface Generator
   dbm?: [number | null, number | null];
   timing?: [Timing, Timing];
   counter?: CounterPanel;
+  syncConnected?: [boolean, boolean];
+  syncAvailable?: [boolean, boolean];
+  syncDelayAllowed?: [boolean, boolean];
 }
 
 export type GeneratorEntry = { periodSeconds: number } | { highVolts: number } | { lowVolts: number } |
@@ -218,6 +232,7 @@ export type GeneratorEvent = { trigger: { channel: 1 | 2 } } | { external: { cha
 export type GeneratorLink = { couple: { axis: Axis; relation: Relation } } | { track: Track } | { copy: { from: 1 | 2 } };
 export type GeneratorControl = "reset" | "sync" | GeneratorEvent | GeneratorLink | { settings: GeneratorSettings } |
   { counter: CounterAction } | { counterSettings: CounterSettings } |
+  { syncOutput: { channel: 1 | 2; output: SyncOutput } } |
   { entry: { channel: 1 | 2; value: GeneratorEntry } } |
   { output: { channel: 1 | 2; enabled: boolean } };
 
@@ -230,7 +245,7 @@ export type GeneratorPatch = Partial<Omit<Waveform, "modulation" | "sum" | "swee
   burst?: Partial<Burst>;
 };
 type ChannelEdit = { channel: 1 | 2; patch: GeneratorPatch };
-export type GeneratorKey = GeneratorControl | ChannelEdit | { counterPatch: Partial<CounterSettings> };
+export type GeneratorKey = GeneratorControl | ChannelEdit | { counterPatch: Partial<CounterSettings> } | { syncPatch: SyncPatch };
 
 export function fmLimit(wave: Waveform)
 {

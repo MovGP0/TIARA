@@ -5,7 +5,7 @@ import type { Action, Channel, Device, Frame, InstrumentPort, Mode, Settings, St
 import type { LcrControl, LcrPanel } from "./lcrTypes";
 import type { Scope, ScopeControl } from "./scopeTypes";
 import { scopeInputs } from "./scopeTypes";
-import { defaultCounter, editGenerator, type Generator, type GeneratorKey } from "./generatorTypes";
+import { defaultCounter, editGenerator, editSyncOutput, type Generator, type GeneratorKey } from "./generatorTypes";
 import { restoreOutput, type Power, type PowerControl } from "./powerTypes";
 import { addCommand, needsAcquisition, running, type BenchControl, type Snapshot } from "./benchTypes";
 
@@ -273,6 +273,13 @@ export class InstrumentStream
         {
           if (!panel.generator) { throw new Error("Missing generator settings."); }
           control = { counterSettings: { ...(panel.generator.settings.counter ?? defaultCounter), ...control.counterPatch } };
+        }
+        else if (typeof control === "object" && "syncPatch" in control)
+        {
+          if (!panel.generator) { throw new Error("Missing generator settings."); }
+          const { channel } = control.syncPatch;
+          const output = editSyncOutput(panel.generator.settings, control.syncPatch)[channel - 1];
+          control = { syncOutput: { channel, output } };
         }
         else if (typeof control === "object" && "patch" in control)
         {

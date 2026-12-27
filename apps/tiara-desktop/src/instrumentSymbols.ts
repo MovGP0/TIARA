@@ -32,6 +32,8 @@ export function instrumentDevice(kind: string): Device | undefined
 
 export const benchPalette = (Object.keys(catalogue.symbols) as BenchKind[]).map(kind =>
 {
-  const { name, summary } = (kind === "Multimeter" || kind === "ElectronicLoad" || kind === "PowerSupply" || kind === "RFGenerator" || kind === "FunctionGenerator" ? catalogue.placements[kind] : catalogue.symbols[kind]).instrument;
+  const definition = Object.hasOwn(catalogue.placements, kind)
+    ? catalogue.placements[kind as keyof typeof catalogue.placements] : catalogue.symbols[kind];
+  const { name, summary } = definition.instrument;
   return { kind, name, measurement: summary, value: kind === "LcrMeter" ? "1k" : "" };
 });

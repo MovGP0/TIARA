@@ -1,8 +1,8 @@
 {
   "spdxLicenseIdentifier": "MIT",
   "description": "Original TIARA functional symbols with instrument marks and labelled ports. Pin order follows the instrument channels, positive before reference.",
-  "placements": {
-    "FunctionGenerator": {
+  "legacy": {
+    "FunctionGenerator": [{
       "instrument": {"name": "Function generator", "designator": "FG", "summary": "2 outputs · waveform · counter input"},
       "bounds": {"left": -72, "top": -48, "right": 72, "bottom": 48},
       "pins": [
@@ -17,6 +17,29 @@
         {"type": "path", "d": "M-48 -48H48V48H-48ZM-72 -12H-48M-72 12H-48M72 -36H48M72 -12H48M72 12H48M72 36H48"},
         {"type": "circle", "cx": 0, "cy": 0, "r": 15},
         {"type": "path", "d": "M-10-4q2.5-7 5 0t5 0t5 0t5 0M-10 7H-5V2H5V7H10"}
+      ]
+    }]
+  },
+  "placements": {
+    "FunctionGenerator": {
+      "instrument": {"name": "Function generator", "designator": "FG", "summary": "2 outputs · sync · counter input"},
+      "bounds": {"left": -72, "top": -96, "right": 72, "bottom": 96},
+      "pins": [
+        {"name": "CH1+", "x": 6, "y": -3},
+        {"name": "CH1-", "x": 6, "y": -1},
+        {"name": "CH2+", "x": 6, "y": 1},
+        {"name": "CH2-", "x": 6, "y": 3},
+        {"name": "CNT+", "x": -6, "y": -1},
+        {"name": "CNT-", "x": -6, "y": 1},
+        {"name": "SY1+", "x": 6, "y": -7},
+        {"name": "SY1-", "x": 6, "y": -5},
+        {"name": "SY2+", "x": 6, "y": 5},
+        {"name": "SY2-", "x": 6, "y": 7}
+      ],
+      "elements": [
+        {"type": "path", "d": "M-48 -96H48V96H-48ZM-72 -12H-48M-72 12H-48M72 -84H48M72 -60H48M72 60H48M72 84H48M72 -36H48M72 -12H48M72 12H48M72 36H48"},
+        {"type": "circle", "cx": 0, "cy": 0, "r": 15},
+        {"type": "path", "d": "M-28 -67H-20V-77H-8V-67H0M-28 77H-20V67H-8V77H0M-10-4q2.5-7 5 0t5 0t5 0t5 0M-10 7H-5V2H5V7H10"}
       ]
     },
     "RFGenerator": {

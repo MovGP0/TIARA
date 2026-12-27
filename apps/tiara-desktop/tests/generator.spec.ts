@@ -1,4 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
+import { join } from "node:path";
+import { isDeepStrictEqual } from "node:util";
 import { emptySnapshot } from "../src/types";
 import { emptyAnalysis } from "../src/analysis";
 import type { Action, Status } from "../src/instruments/types";
@@ -8,6 +10,7 @@ import type { PreferenceAction } from "../src/instruments/preferenceTypes";
 import { mockTauri } from "./fixtures/tauri";
 import { linkedSettings } from "./fixtures/generatorCoupling";
 import { counterInput } from "./fixtures/generatorCounter";
+import { syncChange, syncStatus } from "./fixtures/generatorSync";
 
 const sine: Waveform = {
   shape: "sine", frequencyHz: 1000, amplitudeVpp: 1, offsetVolts: 0, phaseDegrees: 0, dutyPercent: 50,
@@ -115,6 +118,8 @@ async function open(page: Page)
           if (!action.channels.some(c => c.number === i + 1)) { panel.enabled[i] = false; }
         }
         counter.attach(panel, action.channels.some(c => c.number === 3));
+        syncStatus(panel, action.channels.filter(({ port }) =>
+          port.type === "voltage" && !isDeepStrictEqual(port.leads[0], port.leads[1])));
         status.devices = [...status.devices.filter(d => d.instance !== "1"), { instance: "1", generator: panel,
           channels: action.channels.map(c => ({ number: c.number, kind: c.port.type, frequencyHz: null, units: ["V"] })) }];
         break;
@@ -135,19 +140,27 @@ async function open(page: Page)
           }
           else if ("track" in action.control) { panel.settings = linkedSettings(panel.settings, action.control); }
           else if ("counter" in action.control || "counterSettings" in action.control) { counter.control(panel, action.control); }
+          else if ("syncOutput" in action.control) { syncChange(panel, action.control.syncOutput); }
         }
         else if (action.control === "reset") { panel.settings = initial; panel.enabled = [false, false]; }
+        syncStatus(panel);
         break;
       case "stop": status.ready = false; status.session = null; status.devices = []; break;
       default: throw new Error("Unexpected action " + action.type);
     }
-    if (status.devices.length) { panel.preview = [preview(panel.settings.channels[0]), preview(panel.settings.channels[1])]; }
+    if (status.devices.length)
+    {
+      const [a, b] = panel.settings.channels;
+      panel.preview = [preview(a), preview(b)];
+      const rms = (wave: Waveform) => wave.shape === "sine" ? wave.amplitudeVpp / Math.sqrt(8) : null;
+      panel.rmsVolts = [rms(a), rms(b)];
+    }
     if (action.type !== "status" && action.type !== "acquire") { status.revision = String(Number(status.revision) + 1); }
     return { type: "status", status, added };
   });
   await mockTauri(page, ({ empty, analysis }) =>
   {
-    const parts = [1, 2].map(id => ({
+    const parts = [1, 2, 3, 4].map(id => ({
       id, hidden: false, locked: false, mirrored: false, rotation: "None", kind: "R",
       label: "R" + id, value: "1000", at: { x: 8 + (id - 1) * 12, y: 12 }, pins: [{ name: "1", offset: { x: 0, y: -2 } }],
     }));
@@ -189,6 +202,56 @@ async function open(page: Page)
   };
   return { calls, region, launch, button, field, edit, saved: () => saved, pulse: counter.pulse };
 }
+
+test("menu sync leads patch each pair independently and reopen disconnected with saved polarity", async ({ page }) =>
+{
+  const { region, button, calls, launch, saved } = await open(page);
+  await page.setViewportSize({ width: 1440, height: 1280 });
+  const channels = () => calls.filter(c => c.type === "update").at(-1)?.channels;
+  const select = (name: string) => region.getByRole("combobox", { name, exact: true });
+  const state = (n: number) => region.getByLabel("CH" + n + " sync state", { exact: true });
+  await select("CH1 output").selectOption("pin/1/1");
+  await button("Output 1").click();
+  await button("CH1 sync").click();
+  await expect(state(1)).toHaveText("Disconnected");
+  await select("CH1 sync reference (−)").selectOption("pin/3/1");
+  await select("CH1 sync output (+)").selectOption("pin/2/1");
+  await expect(state(1)).toHaveText("Driving");
+  await select("CH1 sync polarity").selectOption("invert");
+  await expect.poll(() => saved().syncOutputs?.[0].inverted).toBe(true);
+  const directory = process.env.TIARA_DG_SCREENSHOTS;
+  if (directory)
+  {
+    await region.focus();
+    await page.mouse.move(0, 0);
+    await region.screenshot({ path: join(directory, "sync-menu.png") });
+  }
+  await button("CH2 sync").click();
+  await select("CH2 sync output (+)").selectOption("pin/4/1");
+  await expect(state(2)).toHaveText("Output off");
+  const terminal = (part: number) => ({ type: "pin", value: { part, name: "1" } });
+  expect(channels()).toEqual([
+    { number: 1, port: { type: "voltage", leads: [terminal(1), { type: "ground" }] } },
+    { number: 4, port: { type: "voltage", leads: [terminal(2), terminal(3)] } },
+    { number: 5, port: { type: "voltage", leads: [terminal(4), { type: "ground" }] } },
+  ]);
+  await button("CH1 sync").click();
+  await select("CH1 sync reference (−)").selectOption("pin/2/1");
+  await expect(state(1)).toHaveText("Disconnected");
+  await expect(region).toContainText("Connect both SY1 terminals to distinct nodes");
+  await select("CH1 sync reference (−)").selectOption("");
+  await expect.poll(() => channels()?.map(c => c.number)).toEqual([1, 5]);
+  await expect(button("Output 1")).toHaveAttribute("aria-pressed", "true");
+  await button("Close function generator").click();
+  await expect(region).toHaveCount(0);
+  await launch();
+  await button("CH1 sync").click();
+  await expect(select("CH1 sync polarity")).toHaveValue("invert");
+  await expect(select("CH1 sync output (+)")).toHaveValue("");
+  await expect(state(1)).toHaveText("Disconnected");
+  await expect(button("Output 1")).toBeDisabled();
+  await expect(region.getByRole("alert")).toHaveCount(0);
+});
 
 test("menu counter inputs can be connected and removed while the first output stays on", async ({ page }) =>
 {

@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { emptySnapshot } from "../src/types";
 import { mockTauri } from "./fixtures/tauri";
 
@@ -219,4 +219,141 @@ test("Anchor preserves selected text, advances the caret and previews only the c
   await button("Anchor").click();
   await expect(editor.getByRole("alert")).toContainText("65,536 UTF-8 bytes");
   expect(await source.inputValue()).toBe("Ω".repeat(32759));
+});
+
+interface EquationClipboard
+{
+  value: string;
+  writes: number;
+  deny?: boolean;
+  image?: { type: string; width: number; height: number };
+}
+
+async function equationTools(page: Page)
+{
+  await mockTauri(page, (snapshot) =>
+  {
+    const clipboard: EquationClipboard = { value: "Initial\r\ntext", writes: 0 };
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: {
+      writeText: async (text: string) =>
+      {
+        if (clipboard.deny) { throw new Error("Clipboard access denied"); }
+        clipboard.value = text;
+        clipboard.writes++;
+      },
+      readText: async () => clipboard.value,
+      write: async ([item]: ClipboardItem[]) =>
+      {
+        const image = await item.getType("image/png");
+        const bitmap = await createImageBitmap(image);
+        clipboard.image = { type: image.type, width: bitmap.width, height: bitmap.height };
+        bitmap.close();
+        clipboard.value = await (await item.getType("text/plain")).text();
+        clipboard.writes++;
+      },
+    } });
+    Object.assign(window, { equationClipboard: clipboard, isTauri: true, __TAURI_INTERNALS__: {
+      invoke: async (command: string, args?: { draft?: { body: string } }) =>
+      {
+        switch (command)
+        {
+          case "snapshot": return snapshot;
+          case "library_snapshot": return { installed: false, totalModels: 0, categories: [], groups: [] };
+          case "prepare_result_text": return {
+            lines: args!.draft!.body.split("\n").map(value => value === "\\e(V,2)"
+              ? [{ type: "exponent", base: [{ type: "text", value: "V" }], exponent: [{ type: "text", value: "2" }] }]
+              : [{ type: "text", value }]),
+            fractionDistance: 0.2, lineHeight: 1, exponentSize: 0.7, exponentOverlap: 0.1,
+            indexSize: 0.7, indexOverlap: 0.1, specialOverlap: 0.1,
+          };
+          default: return null;
+        }
+      },
+    } });
+  }, emptySnapshot);
+  await page.goto("/");
+  await page.getByRole("menuitem", { name: "Tools", exact: true }).click();
+  await page.locator('[data-command-id="mnSymbolicResults"]').click();
+  const editor = page.getByRole("dialog", { name: "Equation Editor" });
+  const source = editor.getByRole("textbox", { name: "Equation source" });
+  const button = (name: string) => editor.getByRole("button", { name, exact: true });
+  const clipboard = () => page.evaluate(() => (window as unknown as { equationClipboard: EquationClipboard }).equationClipboard);
+  const select = (start: number, end = start) => source.evaluate((pane: HTMLTextAreaElement, range) =>
+    pane.setSelectionRange(range.start, range.end, "backward"), { start, end });
+  return { editor, source, button, clipboard, select };
+}
+
+test("standalone clipboard operations use the equation selection, preserve undo and never cut on denied access", async ({ page }) =>
+{
+  const { editor, source, button, clipboard, select } = await equationTools(page);
+  await source.fill("αΩ🙂");
+  await select(1);
+  await button("Cut").click();
+  expect((await clipboard()).writes).toBe(0);
+  await button("Paste").click();
+  await expect(source).toHaveValue("αInitial\ntextΩ🙂");
+  await source.press("Control+z");
+  await expect(source).toHaveValue("αΩ🙂");
+  await button("Copy").click();
+  expect((await clipboard()).value).toBe("αΩ🙂");
+  expect(await source.evaluate((pane: HTMLTextAreaElement) => [pane.selectionStart, pane.selectionEnd])).toEqual([0, 4]);
+  await select(2, 4);
+  await button("Cut").click();
+  await expect(source).toHaveValue("αΩ");
+  expect((await clipboard()).value).toBe("🙂");
+  await source.press("Control+z");
+  await expect(source).toHaveValue("αΩ🙂");
+  expect(await source.evaluate((pane: HTMLTextAreaElement) => [pane.selectionStart, pane.selectionEnd, pane.selectionDirection]))
+    .toEqual([2, 4, "backward"]);
+  await source.press("Control+y");
+  await expect(source).toHaveValue("αΩ");
+  await source.press("Control+a");
+  await button("Paste").click();
+  await expect(source).toHaveValue("🙂");
+  await page.evaluate(() => { (window as unknown as { equationClipboard: EquationClipboard }).equationClipboard.deny = true; });
+  await button("Select all").click();
+  await button("Cut").click();
+  await expect(editor.getByRole("alert")).toContainText("Clipboard access denied");
+  await expect(source).toHaveValue("🙂");
+});
+
+test("Equation Settings stage font and spacing and View copies the whole drawing with selected source", async ({ page }) =>
+{
+  const { editor, source, button, clipboard, select } = await equationTools(page);
+  const settings = page.getByRole("dialog", { name: "Settings", exact: true });
+  const font = page.getByRole("dialog", { name: "Font", exact: true });
+  const ratio = settings.getByRole("spinbutton", { name: "Exponent relative size" });
+  const expression = "\\e(V,2)\nΩ";
+  await source.fill(expression);
+  await select(3, 4);
+  await button("View").click();
+  const drawing = editor.getByRole("img", { name: "Formatted equation" });
+  const exponent = drawing.locator("text[data-annotation-hit]").filter({ hasText: "2" });
+  await expect(exponent).toHaveCSS("font-size", "7.7px");
+  await button("Settings…").click();
+  await ratio.fill("90");
+  await settings.getByRole("button", { name: "Cancel", exact: true }).click();
+  await expect(exponent).toHaveCSS("font-size", "7.7px");
+  await button("Settings…").click();
+  await expect(ratio).toHaveValue("70");
+  await ratio.fill("80");
+  await settings.getByRole("button", { name: "Set…", exact: true }).click();
+  await font.getByRole("textbox", { name: "Font family" }).or(font.getByRole("combobox", { name: "Font family" })).fill("Georgia");
+  await font.getByRole("checkbox", { name: "Bold" }).check();
+  await font.getByRole("button", { name: "OK", exact: true }).click();
+  await settings.getByRole("button", { name: "OK", exact: true }).click();
+  await expect(exponent).toHaveCSS("font-family", "Georgia");
+  await expect(exponent).toHaveCSS("font-weight", "700");
+  await expect(exponent).toHaveCSS("font-size", "8.8px");
+  await expect(editor.getByRole("region", { name: "Equation preview" })).toHaveCSS("background-color", "rgb(255, 255, 255)");
+  await expect(exponent).toHaveCSS("fill", "rgb(0, 0, 0)");
+  await button("Copy").click();
+  await expect.poll(async () => (await clipboard()).writes).toBe(1);
+  const { value, image } = await clipboard();
+  expect(value).toBe("V");
+  expect(image?.type).toBe("image/png");
+  expect(image!.height).toBeGreaterThan(2 * Number(await drawing.getAttribute("height")));
+  await button("Edit").click();
+  await expect(source).toHaveValue(expression);
+  expect(await source.evaluate((pane: HTMLTextAreaElement) => [pane.selectionStart, pane.selectionEnd])).toEqual([3, 4]);
 });

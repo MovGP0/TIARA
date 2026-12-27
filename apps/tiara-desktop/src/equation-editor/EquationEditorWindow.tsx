@@ -1,11 +1,20 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { PointerEvent } from "react";
 import { native, prepareResultText } from "../bridge";
 import { initialResultText } from "../analysis-results/resultText";
-import { EquationDrawing } from "../formatted-text/EquationDrawing";
-import type { EquationLayout, EquationText } from "../formatted-text/types";
+import type { EquationText } from "../formatted-text/types";
+import { EquationSettings } from "../insert-text/EquationSettings";
+import { prepareEquationSource } from "../insert-text/files";
+import { formatResult } from "../insert-text/autoformat";
+import { StyledDrawing } from "../insert-text/StyledDrawing";
+import { selectedMemoText } from "../insert-text/copy";
+import { prepareMemoPaste } from "../insert-text/paste";
+import { textHistoryShortcut } from "../insert-text/menu";
 import { TextMemo } from "../insert-text/memo";
+import type { TextEntryRange } from "../insert-text/types";
 import { Dialog } from "../shared/Dialog";
+import { svgClipboardImage } from "../svgClipboard";
+import type { TextProperties } from "../types";
 import "./equation-editor.css";
 
 const templates = [
@@ -13,6 +22,32 @@ const templates = [
   ["Index", "EEIndxBtn", "insertIndex"], ["Special character", "EESpecBtn", "insertSpecialCharacter"],
   ["Symbol", "EESymbolBtn", "insertSymbol"], ["Anchor", "EEAnchorBtn", "insertAnchor"],
 ] as const;
+
+function selection(pane: HTMLTextAreaElement): TextEntryRange
+{
+  return { start: pane.selectionStart, end: pane.selectionEnd, direction: pane.selectionDirection };
+}
+
+/** Reuse the diagram renderer to copy the complete drawing, including offscreen runs. */
+async function equationImage(svg: SVGSVGElement): Promise<Blob>
+{
+  if (svg.querySelector('[data-equation-text][visibility="hidden"], [data-equation-error]'))
+  {
+    throw new Error("Wait for the formatted equation to finish drawing before copying.");
+  }
+  const frame = await svgClipboardImage(svg.cloneNode(true) as SVGSVGElement, () => svg.viewBox.baseVal);
+  const dimensions = new DataView(frame.buffer);
+  const canvas = document.createElement("canvas");
+  canvas.width = dimensions.getUint32(0, true);
+  canvas.height = dimensions.getUint32(4, true);
+  const context = canvas.getContext("2d");
+  if (!context) { throw new Error("Cannot draw the equation for the clipboard."); }
+  const image = context.createImageData(canvas.width, canvas.height);
+  image.data.set(frame.subarray(8, 8 + image.data.length));
+  context.putImageData(image, 0, 0);
+  return new Promise((resolve, reject) => canvas.toBlob((blob) =>
+    blob ? resolve(blob) : reject(new Error("Cannot encode the equation as PNG.")), "image/png"));
+}
 
 interface Props
 {
@@ -34,10 +69,13 @@ export function EquationEditorWindow({ visible, activation, resultAvailable, res
   const editor = useRef<HTMLTextAreaElement>(null);
   const view = useRef<HTMLDivElement>(null);
   const [preview, setPreview] = useState<EquationText>();
-  const [layout, setLayout] = useState<EquationLayout>();
-  const [source, setSource] = useState("");
+  const [properties, setProperties] = useState<TextProperties>();
+  const [settings, setSettings] = useState(false);
+  const [keepResults, setKeepResults] = useState(false);
+  const [memo, setMemo] = useState(() => new TextMemo("", "Tina"));
+  const { body: source } = useSyncExternalStore(memo.subscribe, memo.getSnapshot);
   const [checkpoint, setCheckpoint] = useState("");
-  const [caret, setCaret] = useState<{ offset: number } | null>(null);
+  const [caret, setCaret] = useState<TextEntryRange>();
   const [replacement, setReplacement] = useState<"new" | "open" | null>(null);
   const [mode, setMode] = useState<"edit" | "view">("edit");
   const [operation, setOperation] = useState<string | null>(null);
@@ -45,23 +83,32 @@ export function EquationEditorWindow({ visible, activation, resultAvailable, res
   const operationInProgress = useRef(false);
   const [error, setError] = useState("");
   const displayedResult = useRef<Props["result"]>(undefined);
+  const generated = useRef<{ body: string; userText: string }>(undefined);
   useEffect(() =>
   {
-    if (!result || displayedResult.current === result || loading || replacement) { return; }
+    if (!result || displayedResult.current === result || loading || replacement || settings) { return; }
     displayedResult.current = result;
-    const text = source + (source && !source.endsWith("\n") ? "\n" : "") + result.expression;
-    setSource(text);
-    setMode("edit");
-    setError("");
-    setCaret({ offset: text.length });
-  }, [result, loading, replacement, source]);
+    // Replace generated lines only. Preserve unsaved edits preceding them,
+    // even after several consecutive runs with retention turned off.
+    const userText = source === checkpoint ? "" : generated.current?.body === source ? generated.current.userText : source;
+    const prefix = keepResults ? source : userText;
+    let text: string;
+    try
+    {
+      text = prepareEquationSource(prefix + (prefix && !prefix.endsWith("\n") ? "\n" : "") + formatResult(result.expression));
+    }
+    catch (reason) { setError(String(reason)); return; }
+    generated.current = { body: text, userText };
+    edit(text, text.length);
+    showPreview(text);
+  }, [result, loading, replacement, source, settings, checkpoint, keepResults]);
   const [position, setPosition] = useState(() => ({ x: Math.max(12, window.innerWidth - 800), y: 80 }));
   const drag = useRef<{ pointer: number; x: number; y: number } | null>(null);
   useLayoutEffect(() =>
   {
     if (!caret) { return; }
     editor.current?.focus();
-    editor.current?.setSelectionRange(caret.offset, caret.offset);
+    editor.current?.setSelectionRange(caret.start, caret.end, caret.direction);
   }, [caret]);
   useEffect(() =>
   {
@@ -96,8 +143,10 @@ export function EquationEditorWindow({ visible, activation, resultAvailable, res
   }
   function setDocument(text: string)
   {
-    setSource(text); setCheckpoint(text); setError(""); setMode("edit");
-    setCaret({ offset: 0 });
+    const next = new TextMemo(text, "Tina");
+    generated.current = undefined;
+    setMemo(next); setCheckpoint(text); setError(""); setMode("edit");
+    setCaret(next.getSnapshot().range);
   }
   async function runOperation(status: string, run: () => Promise<void>)
   {
@@ -132,33 +181,37 @@ export function EquationEditorWindow({ visible, activation, resultAvailable, res
       if (await onSaveFile(source)) { setCheckpoint(source); }
     });
   }
+  function edit(text: string, offset: number)
+  {
+    const cursor: TextEntryRange = { start: offset, end: offset, direction: "none" };
+    memo.input(text, cursor);
+    setMode("edit");
+    setCaret(cursor);
+    setError("");
+  }
   function insertTemplate(action: typeof templates[number][2])
   {
     const pane = editor.current;
     if (!pane || mode !== "edit" || operationInProgress.current) { return; }
     // The six template commands preserve selected text and insert at SelStart.
-    const memo = new TextMemo(source, "Tina");
     try
     {
-      memo.select({ start: pane.selectionStart, end: pane.selectionEnd, direction: pane.selectionDirection });
+      memo.select(selection(pane));
       memo[action]();
-      const { body, range } = memo.getSnapshot();
       setError("");
-      setSource(body);
-      setCaret({ offset: range.start });
+      setCaret(memo.getSnapshot().range);
     }
     catch (reason) { setError(String(reason)); pane.focus(); }
   }
-  function showPreview()
+  function showPreview(body: string)
   {
     void runOperation("Formatting equation…", async () =>
     {
       // Parse the staged memo without creating an Insert Text session or
       // committing a diagram label. The empty document has a blank view.
-      const content = native && source.length ?
-        await prepareResultText({ ...initialResultText, format: "Tina", body: source }) : undefined;
+      const content = native && body.length ?
+        await prepareResultText({ ...initialResultText, format: "Tina", body }) : undefined;
       setPreview(content);
-      setLayout(undefined);
       setMode("view");
     });
   }
@@ -171,9 +224,69 @@ export function EquationEditorWindow({ visible, activation, resultAvailable, res
       const expression = await onReadResult();
       if (expression == null) { setError("No current symbolic result. Run a symbolic analysis for this circuit and target."); return; }
       const prefix = source.slice(0, start);
-      const insert = `${prefix && !prefix.endsWith("\n") && mode === "view" ? "\n" : ""}${expression}`;
-      setSource(prefix + insert + source.slice(end)); setMode("edit");
-      setCaret({ offset: start + insert.length });
+      const insert = `${prefix && !prefix.endsWith("\n") && mode === "view" ? "\n" : ""}${formatResult(expression)}`;
+      edit(prepareEquationSource(prefix + insert + source.slice(end)), start + insert.length);
+    });
+  }
+  function selectAll()
+  {
+    const pane = editor.current;
+    if (!pane || loading) { return; }
+    if (mode === "edit") { pane.focus(); }
+    pane.setSelectionRange(0, source.length, "forward");
+    memo.select(selection(pane));
+  }
+  function copy(cut: boolean, drawing = false)
+  {
+    const pane = editor.current;
+    if (!pane || loading || (cut && mode !== "edit")) { return; }
+    if (pane.selectionStart === pane.selectionEnd)
+    {
+      if (cut || !source) { pane.focus(); return; }
+      selectAll();
+    }
+    memo.select(selection(pane));
+    const captured = memo.getSnapshot();
+    void runOperation(cut ? "Cutting equation text…" : "Copying equation…", async () =>
+    {
+      const text = selectedMemoText(source, captured.range);
+      const svg = drawing ? view.current?.querySelector("svg") : undefined;
+      if (svg && navigator.clipboard?.write && typeof ClipboardItem !== "undefined")
+      {
+        await navigator.clipboard.write([new ClipboardItem({
+          "text/plain": new Blob([text], { type: "text/plain" }),
+          "image/png": equationImage(svg),
+        })]);
+      }
+      else
+      {
+        if (!navigator.clipboard?.writeText) { throw new Error("Clipboard unavailable. Select text in Edit and use Ctrl+C."); }
+        await navigator.clipboard.writeText(text);
+      }
+      if (cut)
+      {
+        memo.select(selection(pane));
+        memo.replace(captured, "");
+        setCaret(memo.getSnapshot().range);
+      }
+      else { (mode === "edit" ? pane : view.current)?.focus(); }
+    });
+  }
+  function paste(provided?: string)
+  {
+    const pane = editor.current;
+    if (!pane || loading || mode !== "edit") { return; }
+    memo.select(selection(pane));
+    const captured = memo.getSnapshot();
+    void runOperation("Pasting equation text…", async () =>
+    {
+      if (provided === undefined && !navigator.clipboard?.readText)
+      { throw new Error("Clipboard unavailable. Use Ctrl+V in Equation source."); }
+      const text = provided ?? await navigator.clipboard.readText();
+      if (!text) { return; }
+      memo.select(selection(pane));
+      memo.replace(captured, prepareMemoPaste(captured, text));
+      setCaret(memo.getSnapshot().range);
     });
   }
   return <><section ref={ref} hidden={!visible} className="equation-window island" role="dialog" aria-modal="false" aria-labelledby={title}
@@ -182,9 +295,36 @@ export function EquationEditorWindow({ visible, activation, resultAvailable, res
       event.stopPropagation();
       if (event.key === "Escape") { event.preventDefault(); if (!loading) { onClose(); } }
       if (event.key === "F5") { event.preventDefault(); }
+      const history = textHistoryShortcut(event);
+      if (history)
+      {
+        event.preventDefault();
+        if (!loading && mode === "edit" && memo[history]())
+        {
+          setCaret(memo.getSnapshot().range);
+          setError("");
+        }
+        return;
+      }
       if (event.ctrlKey || event.metaKey)
       {
         const key = event.key.toLowerCase();
+        if (!event.altKey && !event.shiftKey && ["a", "c", "x", "v"].includes(key))
+        {
+          // Leave native clipboard shortcuts on the textarea to the WebView.
+          // They work even when its asynchronous clipboard API is unavailable.
+          const pane = editor.current;
+          if (!loading && event.target === pane && pane && key !== "a")
+          {
+            if (key === "c" && pane.selectionStart === pane.selectionEnd) { selectAll(); }
+            return;
+          }
+          event.preventDefault();
+          if (key === "a" && mode === "edit") { selectAll(); }
+          if (key === "c" || key === "x") { copy(key === "x"); }
+          if (key === "v") { paste(); }
+          return;
+        }
         if (["n", "o", "s"].includes(key))
         {
           event.preventDefault();
@@ -212,9 +352,23 @@ export function EquationEditorWindow({ visible, activation, resultAvailable, res
       <button type="button" disabled={loading || !onSaveFile} onClick={saveDocument}>Save</button>
       <button type="button" disabled={loading || !onSaveFile} onClick={saveDocument}>Save As…</button>
       <button type="button" disabled={loading} aria-pressed={mode === "edit"} onClick={() => setMode("edit")}>Edit</button>
-      <button type="button" disabled={loading} aria-pressed={mode === "view"} onClick={showPreview}>View</button>
+      <button type="button" disabled={loading} aria-pressed={mode === "view"} onClick={() => showPreview(source)}>View</button>
+      <button type="button" data-command-id="EESettingsMnu" disabled={loading} onClick={() => setSettings(true)}>Settings…</button>
       <span className="toolbar-spacer" />
       <button type="button" disabled={loading || !resultAvailable} onClick={insertResult}>Insert current result</button>
+    </div>
+    <div className="equation-window-toolbar equation-commands" role="toolbar" aria-label="Equation editing">
+      {mode === "edit" ? <>
+        <button type="button" data-command-id="EECutMnu" disabled={loading} onClick={() => copy(true)} title="Cut (Ctrl+X)">Cut</button>
+        <button type="button" data-command-id="EECopyMnu" disabled={loading} onClick={() => copy(false)} title="Copy selection or all (Ctrl+C)">Copy</button>
+        <button type="button" data-command-id="EEPasteMnu" disabled={loading} onClick={() => paste()} title="Paste (Ctrl+V)">Paste</button>
+        <button type="button" disabled={loading} onClick={selectAll} title="Select all (Ctrl+A)">Select all</button>
+      </> : <button type="button" data-command-id="EECpyBtn" disabled={loading || !source} onClick={() => copy(false, true)}
+        title="Copy the drawing and equation source where supported">Copy</button>}
+      <span className="toolbar-spacer" />
+      <label title="Append successful results instead of replacing earlier generated lines">
+        <input type="checkbox" data-command-id="KeepresultsMnu" checked={keepResults} disabled={loading}
+          onChange={event => setKeepResults(event.target.checked)} /> Keep results</label>
     </div>
     {mode === "edit" && <div className="equation-window-toolbar equation-templates" role="toolbar" aria-label="Equation templates">
       {templates.map(([name, command, action]) =>
@@ -222,18 +376,21 @@ export function EquationEditorWindow({ visible, activation, resultAvailable, res
           title={"Insert " + name.toLowerCase() + " at the caret"} onClick={() => insertTemplate(action)}>{name}</button>)}
     </div>}
     <textarea ref={editor} hidden={mode !== "edit"} aria-label="Equation source" spellCheck={false} readOnly={loading}
-      value={source} onChange={(event) => { setSource(event.target.value); setError(""); }} />
+      value={source}
+      onSelect={(event) => { if (!loading && event.currentTarget.value === source) { memo.select(selection(event.currentTarget)); } }}
+      onBeforeInput={(event) => { if (!loading) { memo.select(selection(event.currentTarget)); } }}
+      onPaste={(event) => { event.preventDefault(); paste(event.clipboardData.getData("text/plain")); }}
+      onChange={(event) => { memo.input(event.currentTarget.value, selection(event.currentTarget)); setError(""); }} />
     {mode === "view" && <div ref={view} className="equation-preview" role="region" aria-label="Equation preview" tabIndex={0}>
-      {preview ? <svg role="img" aria-label="Formatted equation" width={Math.ceil(layout?.width ?? 300) + 20}
-        height={Math.ceil(layout?.height ?? 100) + 20}>
-        <g transform="translate(10 10)"><EquationDrawing content={preview} onLayout={setLayout} /></g>
-      </svg> : source}
+      {preview ? <StyledDrawing content={preview} properties={properties} label="Formatted equation" /> : source}
     </div>}
     {error && <p className="dialog-error" role="alert">{error}</p>}
     <footer><span role="status">{operation ?? (mode === "edit" ? "Edit mode" : "View mode")}</span>
       <span className="toolbar-spacer" /><button type="button" onClick={onFocusSheet}>Focus schematic</button>
       <button type="button" disabled={loading} onClick={onClose}>Close</button></footer>
   </section>
+  {visible && settings && <EquationSettings initial={properties} onCancel={() => setSettings(false)}
+    onAccept={value => { setProperties(value); setSettings(false); }} />}
   {visible && replacement && <Dialog title="Discard equation changes?" busy={false} error="" showHelp={false} helpAvailable={false}
     initialFocus="footer button[type=button]" submitLabel={replacement === "open" ? "Discard and open" : "Discard and create"}
     onCancel={() => setReplacement(null)} onSubmit={() => { setReplacement(null); replaceDocument(replacement); }}>

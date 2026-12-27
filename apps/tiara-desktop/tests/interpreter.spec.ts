@@ -2,11 +2,13 @@ import { test, expect, type Page, type Locator } from "@playwright/test";
 import { join } from "node:path";
 import { emptySnapshot } from "../src/types";
 import type { AnalysisStatus } from "../src/analysis";
+import type { InterpreterSymbol } from "../src/bridge";
 import type { DrawingPreferencesAction, DrawingPreferencesInfo } from "../src/drawing-preferences/types";
 import { mockTauri } from "./fixtures/tauri";
 
 const divider = "Vin := 12;\nR1 := 1k;\nR2 := 2k;\nVout := Vin*R2/(R1+R2);\nVout =";
 const draw = "R := 1k; C := 2n;\nDraw(1-exp(-t/(R*C)), Rise);\nDraw(exp(-t/(R*C)), Decay)";
+const power = "t := 0.25m;\nP := Sqr(TR_result1(t))/R;\nP =";
 
 const examples = [
   [
@@ -38,6 +40,10 @@ interface Session
   holdOpen: boolean;
   finishOpen?: () => void;
   finishRun?: () => void;
+  symbols: InterpreterSymbol[];
+  holdSymbols?: boolean;
+  finishSymbols?: () => void;
+  symbolFailure?: string;
 }
 type Browser = Window & typeof globalThis & { interpreterFixture: Session };
 
@@ -49,7 +55,7 @@ async function capture(window: Locator, name: string)
 
 async function setup(page: Page, shortcut = false)
 {
-  await mockTauri(page, ({ snapshot, divider, draw, examples }) =>
+  await mockTauri(page, ({ snapshot, divider, draw, power, examples }) =>
   {
     const analysis: AnalysisStatus = { sources: [], result: null, canRepeat: false, helpAvailable: true, pages: [] };
     const drawing: DrawingPreferencesInfo = {
@@ -59,7 +65,13 @@ async function setup(page: Page, shortcut = false)
       controls: { drawingType: "linearLinear", parameterUnit: "s", resultUnit: "V", parameterName: "t", resultName: "Out",
         leftLimit: "0", rightLimit: "0.00002", subdivisions: "100" },
     };
-    const session: Session = { runs: [], saves: [], resets: 0, helps: 0, stops: 0, dirty: false, clipboard: "", holdOpen: false };
+    const session: Session = { runs: [], saves: [], resets: 0, helps: 0, stops: 0, dirty: false, clipboard: "", holdOpen: false,
+      symbols: [
+        { name: "R", value: 250, origin: "Component value" },
+        { name: "VGA", value: 4, origin: "Amplitude" },
+        { name: "VGw", value: 6283.185307179586, origin: "Angular frequency (rad/s)" },
+        { name: "TR_result1", parameter: "t", origin: "Transient · Output voltage [V]" },
+      ] };
     Object.defineProperty(navigator, "clipboard", { configurable: true, value: {
       readText: async () => session.clipboard,
       writeText: async (text: string) => { session.clipboard = text; },
@@ -71,6 +83,19 @@ async function setup(page: Page, shortcut = false)
         switch (command)
         {
           case "snapshot": return snapshot;
+          case "new_document":
+            session.symbols = [];
+            return { ...snapshot, name: "New circuit", documentId: "blank" };
+          case "interpreter_symbols": {
+            if (session.symbolFailure) { throw new Error(session.symbolFailure); }
+            const symbols = structuredClone(session.symbols);
+            if (session.holdSymbols)
+            {
+              session.holdSymbols = false;
+              await new Promise<void>(resolve => { session.finishSymbols = resolve; });
+            }
+            return symbols;
+          }
           case "analysis_status": return structuredClone(analysis);
           case "result_defaults": return { curveWidth: 0, vectorStyle: 0 };
           case "interactive_status": return { owner: snapshot.interactiveOwner, epoch: "1", mode: "dc",
@@ -109,6 +134,7 @@ async function setup(page: Page, shortcut = false)
             }
             if (args.evaluate && args.source === "6*7") { return { output: "42" }; }
             if (!args.evaluate && args.source === divider) { return { output: "Vout = [8]" }; }
+            if (!args.evaluate && args.source === power) { return { output: "P = [0.1]" }; }
             const example = examples.find(([, source]) => source === args.source);
             if (!args.evaluate && example) { return { output: example[2] }; }
             if (!args.evaluate && args.source === draw)
@@ -142,7 +168,7 @@ async function setup(page: Page, shortcut = false)
         }
       },
     } });
-  }, { snapshot: { ...emptySnapshot, interactiveOwner: "interpreter-owner" }, divider, draw, examples });
+  }, { snapshot: { ...emptySnapshot, name: "Signal.tsm", interactiveOwner: "interpreter-owner" }, divider, draw, power, examples });
   await page.goto("/");
   const tools = page.getByRole("menuitem", { name: "Tools", exact: true });
   await expect(tools).toBeVisible();
@@ -172,6 +198,83 @@ async function setup(page: Page, shortcut = false)
   const selected = () => source.evaluate((pane: HTMLTextAreaElement) => pane.value.slice(pane.selectionStart, pane.selectionEnd));
   return { panel, source, output, prompt, button, state, tools, select, selected };
 }
+
+test("Symbols inserts circuit values and analysis functions as undoable source edits", async ({ page }) =>
+{
+  const { source, panel, output, button, select, selected, state } = await setup(page);
+  const draft = power.replace("TR_result1(t)", "voltage").replace("/R", "/");
+  await source.fill(draft);
+  const at = draft.indexOf("voltage");
+  await select(at, at + "voltage".length);
+  await panel.getByRole("menuitem", { name: "Edit", exact: true }).click();
+  await panel.locator('[data-command-id="miSymbols"]').click();
+  const table = panel.getByRole("complementary", { name: "Symbol table" });
+  await expect(table.getByRole("heading", { name: "Circuit variables" })).toBeVisible();
+  await expect(table.getByRole("heading", { name: "External Functions" })).toBeVisible();
+  await expect(button("Insert R")).toContainText("250");
+  await expect(button("Insert VGA")).toContainText("Amplitude");
+  await expect(button("Insert VGw")).toContainText("Angular frequency (rad/s)");
+  await button("Insert TR_result1(t)").click();
+  await expect(source).toBeFocused();
+  await expect(source).toHaveValue(power.replace("/R", "/"));
+  await source.press("Control+z");
+  await expect(source).toHaveValue(draft);
+  await expect.poll(selected).toBe("voltage");
+  await source.press("Control+y");
+  const caret = power.indexOf("/R") + 1;
+  await select(caret, caret);
+  await button("Insert R").click();
+  await expect(source).toHaveValue(power);
+  await page.evaluate(() => { (window as Browser).interpreterFixture.symbols[1].value = 5; });
+  await button("Run").click();
+  await expect(output).toContainText("P = [0.1]");
+  await expect(button("Insert VGA")).toContainText("5");
+  expect((await state()).runs).toEqual([{ source: power, evaluate: false }]);
+  await capture(panel, "interpreter-symbols");
+  await button("Symbols").click();
+  await expect(table).toBeHidden();
+});
+
+test("Symbols refreshes on focus and document changes, ignoring late replies and preserving diagnostics", async ({ page }) =>
+{
+  const { source, panel, output, button } = await setup(page);
+  await button("Symbols").click();
+  await expect(button("Insert R")).toBeEnabled();
+  await page.evaluate(() =>
+  {
+    (window as Browser).interpreterFixture.symbols[0] = { name: "R", origin: "R", error: "Conflicting resistance values" };
+    window.dispatchEvent(new Event("focus"));
+  });
+  await expect(button("Insert R")).toBeDisabled();
+  await expect(button("Insert R")).toContainText("Conflicting resistance values");
+  await source.fill("x := 1;\nx := x / 0;");
+  await button("Run").click();
+  await expect(output.getByRole("alert")).toContainText("Division by zero");
+  await page.evaluate(() => { (window as Browser).interpreterFixture.symbolFailure = "Cannot read the active circuit"; });
+  await button("Refresh").click();
+  const table = panel.getByRole("complementary", { name: "Symbol table" });
+  await expect(table.getByRole("alert")).toContainText("Cannot read the active circuit");
+  await expect(output.getByRole("alert")).toContainText("Division by zero");
+  await page.evaluate(() =>
+  {
+    const fixture = (window as Browser).interpreterFixture;
+    fixture.symbolFailure = "";
+    fixture.holdSymbols = true;
+  });
+  await button("Refresh").click();
+  await expect.poll(() => page.evaluate(() => !!(window as Browser).interpreterFixture.finishSymbols)).toBe(true);
+  await page.getByRole("menubar", { name: "Main menu" }).getByRole("menuitem", { name: "File", exact: true }).click();
+  await page.locator('[data-command-id="mnNew"]').click();
+  await expect(table).toContainText("New circuit");
+  await expect(table).toContainText("No symbols");
+  await page.evaluate(async () =>
+  {
+    (window as Browser).interpreterFixture.finishSymbols!();
+    await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+  });
+  await expect(table).toContainText("No symbols");
+  await expect(button("Insert R")).toHaveCount(0);
+});
 
 test("the Interpreter shortcut runs the unsaved divider, evaluates a selection and focuses the diagnostic", async ({ page }) =>
 {

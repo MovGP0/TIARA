@@ -9,6 +9,7 @@ import type { ObjectMenuPosition } from "../shared/ObjectMenu";
 import type { GeneratorPreview, GeneratorSignal, GeneratorSignalKind } from "../types";
 import { SignalFontDialog } from "./SignalFontDialog";
 import { PwlOptionsDialog } from "./PwlOptionsDialog";
+import { InterpreterSignalDialog, initialSignalProgram } from "./InterpreterSignalDialog";
 import { WavSignalFields } from "./WavSignalFields";
 import "./signal-editor.css";
 
@@ -54,6 +55,8 @@ export function SignalEditorDialog({ session, bias, initial, unit, helpAvailable
   const [fileBusy, setFileBusy] = useState(false);
   const [fileError, setFileError] = useState("");
   const [confirmNew, setConfirmNew] = useState(false);
+  const [editingProgram, setEditingProgram] = useState(false);
+  const [program, setProgram] = useState(initialSignalProgram);
   const [options, setOptions] = useState<PwlOptions>();
   const source = useRef<HTMLTextAreaElement>(null);
   const [menu, setMenu] = useState<ObjectMenuPosition>();
@@ -177,11 +180,14 @@ export function SignalEditorDialog({ session, bias, initial, unit, helpAvailable
       if (key === "o") { void loadPwl(); }
       if (key === "s") { void savePwl(event.shiftKey); }
     }}>
-    <label className="dialog-field signal-shape">Waveform
-      <select value={kind} onChange={(event) => { setFileError(""); setConfirmNew(false); setKind(event.target.value as GeneratorSignalKind); }}>
-        {Object.entries(signalShapes).map(([value, shape]) => <option key={value} value={value}>{shape.label}</option>)}
-      </select>
-    </label>
+    <div className="signal-shape">
+      <label className="dialog-field">Waveform
+        <select value={kind} onChange={(event) => { setFileError(""); setConfirmNew(false); setKind(event.target.value as GeneratorSignalKind); }}>
+          {Object.entries(signalShapes).map(([value, shape]) => <option key={value} value={value}>{shape.label}</option>)}
+        </select>
+      </label>
+      <button type="button" disabled={confirmNew} onClick={() => setEditingProgram(true)}>User defined…</button>
+    </div>
     <div className="signal-preview" aria-busy={!current}>
       {preview ? <PreviewPlot preview={preview} /> : <p role="status">{current ? "Preview unavailable" : "Updating preview…"}</p>}
     </div>
@@ -238,6 +244,17 @@ export function SignalEditorDialog({ session, bias, initial, unit, helpAvailable
         </label>)}
     </div>}
   </Dialog>
+  {editingProgram && <InterpreterSignalDialog session={session} program={program} setProgram={setProgram}
+    existingPwl={(kind === "piecewiseLinear" || !!drafts.piecewiseLinear) && !!pwl.values[0].trim()} onCancel={() => setEditingProgram(false)}
+    renderPreview={points => <PreviewPlot preview={{ unit, points }} />}
+    onAccept={text =>
+    {
+      // Start a fresh PWL draft so Save cannot overwrite a previously opened file.
+      setPwlFile({ name: "", text: "", repeat: "0" });
+      setPwl(text, "0");
+      setKind("piecewiseLinear");
+      setEditingProgram(false);
+    }} />}
   {options && <PwlOptionsDialog initial={options} repeat={pwl.values[1]} onCancel={() => setOptions(undefined)}
     onAccept={(text, repeat) =>
     {

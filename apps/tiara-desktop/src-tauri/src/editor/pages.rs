@@ -8,6 +8,9 @@ use serde::{Deserialize, Serialize};
 use super::ArchivedResult;
 use super::{AnalysisRun, AnalysisStatus, Editor};
 
+#[cfg(feature = "desktop")]
+mod interpreter;
+
 #[derive(Debug, Clone, Serialize)]
 pub struct ResultPageInfo {
     pub id: String,

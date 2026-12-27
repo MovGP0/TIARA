@@ -4,6 +4,7 @@ import * as bridge from "../bridge";
 import { MenuBar } from "../MenuBar";
 import { Dialog } from "../shared/Dialog";
 import type { AnalysisStatus } from "../analysis";
+import type { Snapshot } from "../types";
 import { DrawingPreferencesDialog } from "../drawing-preferences/DrawingPreferencesDialog";
 import type { DrawingPreferencesInfo } from "../drawing-preferences/types";
 import { selectedMemoText } from "../insert-text/copy";
@@ -11,6 +12,7 @@ import { TextMemo } from "../insert-text/memo";
 import type { TextEntryRange } from "../insert-text/types";
 import { initialSearch, InterpreterSearch, matches } from "./InterpreterSearch";
 import type { Search } from "./InterpreterSearch";
+import { InterpreterSymbols, symbolText } from "./InterpreterSymbols";
 import "./interpreter.css";
 
 interface Program { source: string }
@@ -18,6 +20,8 @@ interface Props
 {
   visible: boolean;
   activation: number;
+  document: Snapshot;
+  analysis: AnalysisStatus;
   generated?: Program;
   helpAvailable: boolean;
   onDraw: (status: AnalysisStatus) => void;
@@ -38,7 +42,7 @@ function offsetAt(source: string, line: number, column: number)
   return start + [...lines[row]].slice(0, Math.max(0, column - 1)).join("").length;
 }
 
-export function InterpreterWindow({ visible, activation, generated, helpAvailable, onDraw, onClose }: Props)
+export function InterpreterWindow({ visible, activation, document, analysis, generated, helpAvailable, onDraw, onClose }: Props)
 {
   const panel = useRef<HTMLElement>(null);
   const editor = useRef<HTMLTextAreaElement>(null);
@@ -51,6 +55,10 @@ export function InterpreterWindow({ visible, activation, generated, helpAvailabl
   const [error, setError] = useState("");
   const [result, setResult] = useState("");
   const [status, setStatus] = useState("Editing commands");
+  const [showSymbols, setShowSymbols] = useState(false);
+  const [symbols, setSymbols] = useState<bridge.InterpreterSymbol[]>();
+  const [symbolError, setSymbolError] = useState("");
+  const [symbolRevision, setSymbolRevision] = useState(0);
   const [operation, setOperation] = useState("");
   const locked = useRef(false);
   const stopping = useRef<Promise<void> | null>(null);
@@ -72,6 +80,25 @@ export function InterpreterWindow({ visible, activation, generated, helpAvailabl
   const prefix = source.slice(0, range.direction === "backward" ? range.start : range.end);
   const row = prefix.split("\n").length;
   const column = [...prefix.slice(prefix.lastIndexOf("\n") + 1)].length + 1;
+
+  function refreshSymbols() { setSymbolRevision(revision => revision + 1); }
+  useLayoutEffect(() =>
+  {
+    if (!visible || !showSymbols) { return; }
+    // Hide the previous sheet's bindings before they can be inserted or painted.
+    let active = true;
+    setSymbols(undefined);
+    setSymbolError("");
+    void bridge.interpreterSymbols().then(rows =>
+    {
+      if (active) { setSymbols(rows); }
+    }).catch(reason =>
+    {
+      if (active) { setSymbolError(String(reason)); }
+    });
+    window.addEventListener("focus", refreshSymbols);
+    return () => { active = false; window.removeEventListener("focus", refreshSymbols); };
+  }, [visible, showSymbols, activation, document, analysis, symbolRevision]);
 
   useEffect(() =>
   {
@@ -218,6 +245,7 @@ export function InterpreterWindow({ visible, activation, generated, helpAvailabl
           if (menu) { select(rangeAt(source.lastIndexOf("\n") + 1)); }
           // The modal result window restores focus to the program when it closes.
           editor.current?.focus();
+          if (showSymbols) { refreshSymbols(); }
           if (answer.analysis?.result) { onDraw(answer.analysis); }
         }
         setResult(answer.output);
@@ -246,6 +274,12 @@ export function InterpreterWindow({ visible, activation, generated, helpAvailabl
   function remove()
   {
     if (selected) { memo.replace(memo.getSnapshot(), ""); edited(); setCaret(memo.getSnapshot().range); }
+  }
+  function insertSymbol(symbol: bridge.InterpreterSymbol)
+  {
+    memo.replace(memo.getSnapshot(), symbolText(symbol));
+    edited();
+    setCaret(memo.getSnapshot().range);
   }
   function clipboard(action: "cut" | "copy" | "paste")
   {
@@ -391,7 +425,7 @@ export function InterpreterWindow({ visible, activation, generated, helpAvailabl
     return () => { observer.disconnect(); window.removeEventListener("resize", fit); };
   }, [visible]);
 
-  return <><section ref={panel} hidden={!visible} className="interpreter-window island"
+  return <><section ref={panel} hidden={!visible} className={"interpreter-window island" + (showSymbols ? " with-symbols" : "")}
     role="dialog" aria-modal="false" aria-label="Interpreter" aria-busy={busy}
     style={{ left: position.x, top: position.y }} onKeyDown={shortcut}>
     <header tabIndex={0} aria-label="Move Interpreter" onPointerDown={event =>
@@ -430,6 +464,7 @@ export function InterpreterWindow({ visible, activation, generated, helpAvailabl
           { id: "miPaste", label: "Paste", shortcut: "Ctrl+V", disabled: busy, run: () => clipboard("paste") },
           { id: "miDelete", label: "Delete", shortcut: "Ctrl+Delete", disabled: busy || !selected, run: remove },
           { id: "miSelectAll", label: "Select All", shortcut: "Ctrl+A", disabled: busy, run: () => select(rangeAt(0, source.length)) },
+          { id: "miSymbols", label: "Symbols", checked: showSymbols, disabled: busy, run: () => setShowSymbols(!showSymbols) },
           { id: "miFind", label: "Find…", shortcut: "Ctrl+F", disabled: busy, run: () => setSearching("find") },
           { id: "miSearchAgain", label: "Search Again", shortcut: "F3", disabled: busy || !search.term, run: again },
           { id: "miReplace", label: "Replace…", shortcut: "Ctrl+R", disabled: busy, run: () => setSearching("replace") },
@@ -449,6 +484,8 @@ export function InterpreterWindow({ visible, activation, generated, helpAvailabl
       <button type="button" data-command-id="sbFileSave" disabled={busy} onClick={() => saveFile(false)}>Save</button>
       <button type="button" disabled={busy} onClick={() => saveFile(true)}>Save As…</button>
       <span className="toolbar-spacer" />
+      <button type="button" data-command-id="sbSymbols" title="Show circuit variables and analysis functions"
+        aria-expanded={showSymbols} disabled={busy} onClick={() => setShowSymbols(!showSymbols)}>Symbols</button>
       <button type="button" data-command-id="sbRun" title="Run the program (F9)" disabled={busy} onClick={() => execute(false)}>Run</button>
       <button type="button" title="Evaluate the selection or the whole expression" disabled={busy} onClick={() => execute(true)}>Evaluate</button>
       <button type="button" disabled={!running || stopPending} onClick={stop}>Stop</button>
@@ -472,6 +509,14 @@ export function InterpreterWindow({ visible, activation, generated, helpAvailabl
       <pre ref={output} tabIndex={0}>{result}</pre>
       {error && <div role="alert">{error}</div>}
     </section>
+    {showSymbols && <aside className="interpreter-symbol-panel" aria-label="Symbol table">
+      <div>
+        <h3 title={document.name}>{document.name || "Active circuit"}</h3>
+        <button type="button" disabled={busy} onClick={refreshSymbols}>Refresh</button>
+      </div>
+      {symbolError ? <p role="alert">{symbolError}</p> : symbols ?
+        <InterpreterSymbols symbols={symbols} disabled={busy} onInsert={insertSymbol} /> : <p>Loading symbols…</p>}
+    </aside>}
     <footer><span role="status">{stopPending ? "Stopping…" : operation || status}</span>
       <span className="toolbar-spacer" /><span>{dirty ? "Modified" : ""}</span><span>Line {row}, column {column}</span>
     </footer>

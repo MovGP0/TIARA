@@ -463,6 +463,15 @@ impl Editor {
         Ok(self.path.as_deref().and_then(Path::parent))
     }
 
+    #[cfg(feature = "desktop")]
+    pub(crate) fn check_signal_session(&self, session: &str) -> Result<(), String> {
+        let part = self.current_properties_part(session)?;
+        if !self.native_file || part.native_generator_signal().is_none() {
+            return Err("Select an editable native generator to test a signal.".into());
+        }
+        Ok(())
+    }
+
     #[cfg(any(feature = "desktop", test))]
     pub(crate) fn read_wav_audio(
         &self,

@@ -230,10 +230,12 @@ fn failed_equations_leave_state_unchanged() -> Result<(), Diagnostic> {
         ]);
         let mut machine = Runtime {
             functions: &p.functions,
+            bindings: &crate::interpreter::Bindings::default(),
             options: &Options::default(),
             traces: Vec::new(),
             sampling: 0,
             globals: original.clone(),
+            solving: Vec::new(),
             output: String::new(),
             steps,
             nesting: 0,

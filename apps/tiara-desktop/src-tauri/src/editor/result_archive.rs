@@ -50,6 +50,18 @@ pub struct ArchivedResult {
 pub(super) type ArchivedCurveIndex = (usize, usize);
 
 impl ArchivedResult {
+    /// Borrow the saved analog functions without decoding the archive again.
+    /// Logic lanes use transitions, and Nyquist loci have no independent axis.
+    #[cfg(feature = "desktop")]
+    pub(super) fn analog_curves(&self) -> impl Iterator<Item = (&str, &str, &ac_response::Curve)> {
+        self.plots.iter().flat_map(|plot| {
+            plot.curves
+                .iter()
+                .filter(|curve| curve.view != CurveView::Nyquist)
+                .map(move |curve| (plot.title.as_str(), plot.axes.x_label.as_str(), &curve.data))
+        })
+    }
+
     pub(super) fn audio_candidates(
         &self,
         plot_index: usize,
@@ -216,6 +228,9 @@ fn project_font(font: ChartFont<'_>) -> AxisFont {
 struct ArchivedCurve {
     #[serde(flatten)]
     data: ac_response::Curve,
+    #[cfg(feature = "desktop")]
+    #[serde(skip)]
+    view: CurveView,
     pen: DisplayPen,
     #[serde(skip)]
     native_curve: u32,
@@ -743,6 +758,8 @@ fn analog_curve(
         },
     };
     Ok(ArchivedCurve {
+        #[cfg(feature = "desktop")]
+        view: curve.view,
         data: ac_response::Curve {
             name: text(&trace.name),
             points,
@@ -859,3 +876,5 @@ mod result_archive_save_tests;
 #[cfg(test)]
 #[path = "result_archive_tests.rs"]
 mod result_archive_tests;
+#[cfg(all(test, feature = "desktop"))]
+pub(super) use result_archive_tests::diagrams;

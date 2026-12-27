@@ -81,9 +81,13 @@ impl Runtime<'_> {
                 )
             })
             .collect::<Vec<_>>();
+        // Hide snapshot values too, including inside nested coefficient calls.
+        let outer = self.solving.len();
+        self.solving.extend_from_slice(names);
         self.sampling += 1;
         let matrix = self.equations(at, names, equations, frame);
         self.sampling -= 1;
+        self.solving.truncate(outer);
         for (global, local) in previous {
             self.globals.extend(global);
             frame.locals.extend(local);

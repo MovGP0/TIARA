@@ -1,4 +1,5 @@
 use super::*;
+use tiara_core::interpreter::run_with_options;
 type Check = Result<(), Box<dyn std::error::Error>>;
 
 #[test]
@@ -75,6 +76,8 @@ fn editor_translates_the_whole_equation_then_the_interpreter_runs_it_only_on_req
             super::change_interpreter_drawing,
             super::translate_equation,
             super::run_interpreter,
+            super::interpreter_symbols,
+            super::test_interpreter_signal,
             super::stop_interpreter,
             super::new_interpreter,
             super::interpreter_dirty
@@ -127,6 +130,84 @@ fn editor_translates_the_whole_equation_then_the_interpreter_runs_it_only_on_req
     assert_eq!(bad["output"], "");
     assert!(!session.busy() && session.dirty());
     verify_drawing(&invoke)?;
+    verify_bound_commands(&invoke, app.state::<Mutex<crate::Workspace>>())
+}
+
+#[cfg(feature = "ipc-tests")]
+fn verify_bound_commands(
+    invoke: &impl Fn(&str, serde_json::Value) -> Result<serde_json::Value, String>,
+    state: EditorState<'_>,
+) -> Check {
+    use serde_json::json;
+    let symbols = invoke("interpreter_symbols", json!({}))?;
+    assert!(symbols.as_array().is_some_and(|items| {
+        items
+            .iter()
+            .any(|s| s["name"] == "IP_result1" && s["parameter"] == "t" && s.get("value").is_none())
+    }));
+    let sample = invoke(
+        "run_interpreter",
+        json!({"source":"IP_result2(0)", "evaluate":true}),
+    )?;
+    assert_eq!(sample["output"], "1");
+    let token = super::super::with_editor(&state, |editor| {
+        let path = std::path::Path::new(env!("TIARA_TEST_FIXTURES")).join("analog/filter.tsc");
+        let circuit = editor.open(&path)?;
+        let vin = circuit
+            .parts
+            .iter()
+            .find(|p| p.label == "Vin")
+            .ok_or("Missing Vin")?;
+        editor.edit(crate::Edit::Select {
+            id: Some(vin.id.number()),
+        })?;
+        Ok(editor.component_properties(vin.id.number())?.session)
+    })?;
+    verify_signal(invoke, &token)?;
+    super::super::with_editor(&state, |editor| {
+        editor.cancel_component_properties(&token);
+        Ok(())
+    })?;
+    let cancelled_request = json!({
+        "source":"Function Signal(t); Begin Signal:=t End;",
+        "session":token, "start":0, "end":1, "subdivisions":4
+    });
+    assert!(
+        invoke("test_interpreter_signal", cancelled_request)
+            .is_err_and(|e| e.contains("no longer active"))
+    );
+    Ok(())
+}
+
+#[cfg(feature = "ipc-tests")]
+fn verify_signal(
+    invoke: &impl Fn(&str, serde_json::Value) -> Result<serde_json::Value, String>,
+    token: &str,
+) -> Check {
+    use serde_json::json;
+    let symbols = invoke("interpreter_symbols", json!({}))?;
+    let items = symbols.as_array().ok_or("Missing symbol list")?;
+    assert!(!items.iter().any(|s| s["name"] == "IP_result1"));
+    let vin = items
+        .iter()
+        .find(|s| s["name"] == "Vin")
+        .and_then(|s| s["value"].as_f64())
+        .ok_or("Missing Vin bias")?;
+    let signal = |source: &str| {
+        invoke(
+            "test_interpreter_signal",
+            json!({"source":source, "session":token,"start":0,"end":1,"subdivisions":2}),
+        )
+    };
+    let samples = signal("Function Signal(t); Begin Signal:=Vin+t*t; End;")?;
+    assert_eq!(
+        samples,
+        json!([[0.0, vin], [0.5, vin + 0.25], [1.0, vin + 1.0]])
+    );
+    assert!(
+        signal("Function Signal(t); Begin Signal:=missing; End;")
+            .is_err_and(|e| e.contains("Line 1"))
+    );
     Ok(())
 }
 

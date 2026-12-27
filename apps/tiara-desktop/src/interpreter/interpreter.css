@@ -1,6 +1,6 @@
 .interpreter-window.island {
   position: fixed; z-index: 37; display: flex; flex-direction: column;
-  width: min(700px, calc(100vw - 24px)); height: min(490px, calc(100vh - 24px));
+  width: min(760px, calc(100vw - 24px)); height: min(490px, calc(100vh - 24px));
   min-width: min(360px, calc(100vw - 24px)); min-height: min(330px, calc(100vh - 24px));
   max-width: calc(100vw - 24px); max-height: calc(100vh - 24px);
   resize: both; overflow: auto; padding: 0; background: var(--panel); box-shadow: 0 20px 70px #0007;
@@ -16,7 +16,9 @@
 .interpreter-tools { flex-wrap: wrap; gap: 4px; padding: 6px 10px; }
 .interpreter-tools .menu-root > button { padding-inline: 7px; }
 .interpreter-tools > button { padding: 5px 6px; border-radius: 4px; font-size: 12px; color: var(--text); }
-.interpreter-tools > button[data-command-id=sbRun] { color: var(--accent-bright); background: var(--accent-soft); font-weight: 600; }
+.interpreter-tools > button[data-command-id=sbRun], .interpreter-tools > button[aria-expanded=true] {
+  color: var(--accent-bright); background: var(--accent-soft); font-weight: 600;
+}
 .interpreter-divider { width: 1px; height: 18px; background: var(--line); margin: 0 4px; }
 .interpreter-source { display: flex; flex: 3 1 0; min-height: 88px; background: var(--sheet); }
 .interpreter-gutter, .interpreter-source textarea, .interpreter-output pre {
@@ -38,3 +40,33 @@
 .interpreter-output [role=alert] { color: var(--danger, #e26862); font-size: 13px; overflow-wrap: anywhere; margin: 8px 14px; }
 .interpreter-window > footer { border-top: 1px solid var(--line); border-bottom: 0; color: var(--muted); font-size: 12px; gap: 14px; padding-right: 22px; }
 .interpreter-window > footer [role=status] { color: var(--accent-bright); }
+.interpreter-window.with-symbols:not([hidden]) {
+  display: grid; width: min(980px, calc(100vw - 24px));
+  grid-template-columns: minmax(0, 1fr) clamp(160px, 36%, 330px);
+  grid-template-rows: auto auto minmax(88px, 3fr) minmax(80px, 1fr) auto;
+}
+.interpreter-window.with-symbols > :is(header, .interpreter-tools, footer) { grid-column: 1 / -1; }
+.interpreter-symbol-panel {
+  grid-area: 3 / 2 / 5; min-height: 0; display: flex; flex-direction: column;
+  border-left: 1px solid var(--line); font-size: 12px;
+}
+.interpreter-symbol-panel > div:first-child {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 6px 12px;
+  border-bottom: 1px solid var(--line);
+}
+.interpreter-symbol-panel h3 { margin: 0; font-size: 13px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.interpreter-symbol-panel > div:first-child button { padding: 4px 6px; font-size: 12px; }
+.interpreter-symbol-panel p, .interpreter-symbols p { padding: 0 12px; overflow-wrap: anywhere; }
+.interpreter-symbols { min-height: 0; overflow: auto; }
+.interpreter-symbols h4 { font-size: 12px; margin: 0; padding: 9px 12px; color: var(--muted); }
+.interpreter-symbols section > button {
+  width: 100%; display: grid; grid-template-columns: 1fr auto; gap: 3px 8px; align-items: baseline;
+  border-radius: 0; padding: 7px 12px; text-align: left; white-space: normal; overflow-wrap: anywhere;
+  font: 13px/1.3 "Cascadia Code", Consolas, monospace; background: var(--sheet); color: var(--text);
+  border: 0; border-bottom: 1px solid var(--line); outline-offset: -2px;
+}
+.interpreter-symbols section > button:enabled:hover { background: var(--accent-soft); }
+.interpreter-symbols section > button:has(.symbol-error) { opacity: 1; cursor: default; }
+.interpreter-symbols code { color: var(--accent-bright); font: inherit; }
+.interpreter-symbols small { grid-column: 1 / -1; color: var(--muted); font: 12px/1.35 system-ui, sans-serif; }
+.interpreter-symbols .symbol-error, .interpreter-symbol-panel [role=alert] { color: var(--danger, #e26862); }

@@ -1,6 +1,8 @@
 .signal-property { margin-left: auto; }
 .workbench-dialog.signal-editor { width: min(660px, calc(100vw - 40px)); }
-.signal-editor .signal-shape { margin-top: 0; }
+.signal-editor .signal-shape { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 12px; }
+.signal-shape .dialog-field { flex: 1 1 230px; margin: 0; }
+.signal-shape > button { border: 1px solid var(--line); padding: 7px 12px; color: var(--accent-bright); font-size: 12px; }
 .signal-preview { display: grid; min-height: 150px; place-items: center; border: 1px solid var(--line); border-radius: 6px; background: var(--sheet); }
 .signal-preview svg { display: block; width: 100%; }
 .signal-preview p { padding: 16px; font-size: 12px; }
@@ -21,3 +23,22 @@
 .pwl-options .pwl-repeat { margin-top: 12px; }
 .signal-font-dialog .axis-font-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .signal-font-dialog .axis-font-fields > button { grid-column: 1 / -1; justify-self: start; }
+.workbench-dialog.interpreter-signal { width: min(920px, calc(100vw - 40px)); }
+.interpreter-signal footer { flex-wrap: wrap; }
+.interpreter-signal .dialog-fields { font-size: 12px; }
+.interpreter-signal .dialog-fields > p { margin: 14px 0 0; color: var(--muted); }
+.signal-program { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 16px; }
+.signal-program textarea {
+  display: block; width: 100%; margin-top: 6px; padding: 8px; resize: vertical;
+  background: var(--sheet); color: var(--text); border: 1px solid var(--line); border-radius: 6px;
+  font: 14px/1.4 "Cascadia Code", Consolas, monospace;
+}
+.signal-program .signal-fields { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 10px; }
+.signal-program .signal-fields input { width: 100%; }
+.signal-program aside { overflow: auto; overflow-wrap: anywhere; max-height: 470px; border: 1px solid var(--line); border-radius: 6px; }
+.signal-program aside > p { margin: 12px; }
+.signal-program [role=alert] { color: var(--danger, #e26862); }
+@media (max-width: 700px) {
+  .signal-program { grid-template-columns: minmax(0, 1fr); }
+  .signal-program aside { max-height: 180px; }
+}

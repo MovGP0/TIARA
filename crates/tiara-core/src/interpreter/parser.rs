@@ -89,7 +89,7 @@ struct Parser<'s> {
     at: usize,
 }
 
-fn identifier(text: &str) -> bool {
+pub(super) fn identifier(text: &str) -> bool {
     text.starts_with(|c: char| c.is_ascii_alphabetic() || c == '_')
 }
 

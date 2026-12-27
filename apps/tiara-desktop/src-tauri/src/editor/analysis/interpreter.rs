@@ -1,6 +1,6 @@
 //! Interpreter draws share one grid and a page in the active result notebook.
 use super::{AnalysisRun, AnalysisStatus, Editor, NodalSamples, RunTable, next_result_id};
-use tiara_core::interpreter::Trace;
+use tiara_core::interpreter::{Bindings, Trace};
 use tiara_format_ipr::Configuration;
 use tiara_simulation::ac_response::{Curve, Plot};
 
@@ -15,6 +15,13 @@ fn label(name: &str, unit: &str) -> String {
 }
 
 impl Editor {
+    pub(crate) fn interpreter_bindings(&self) -> Bindings {
+        let mut bindings = Bindings::default();
+        bindings.bind_circuit(self.sheet.document());
+        self.result_pages.bind_curves(&mut bindings);
+        bindings
+    }
+
     pub(crate) fn publish_interpreter(
         &mut self,
         owner: &str,

@@ -8,7 +8,12 @@ type Names = BTreeMap<String, Complex64>;
 mod number;
 use number::{checked, complex_binary, complex_builtin, display, real};
 
+mod bindings;
 mod calculus;
+mod circuit;
+mod signal;
+pub use bindings::{Bindings, InterpreterSymbol};
+pub use signal::SignalProgram;
 mod drawing;
 mod parser;
 mod system;
@@ -94,8 +99,10 @@ enum Operation<'a> {
 }
 
 struct Runtime<'a> {
+    bindings: &'a Bindings,
     functions: &'a BTreeMap<String, Function<'a>>,
     globals: Names,
+    solving: Vec<String>,
     options: &'a Options,
     sampling: usize,
     traces: Vec<Trace>,
@@ -134,29 +141,39 @@ pub fn run_with_options(
     cancelled: &AtomicBool,
     options: &Options,
 ) -> Result<Report> {
-    let start = Token {
-        text: "",
-        line: 1,
-        column: 1,
-    };
+    run_bound(source, evaluate, cancelled, options, &Bindings::default())
+}
+
+const START: Token<'static> = Token {
+    text: "",
+    line: 1,
+    column: 1,
+};
+
+fn compile(source: &str, evaluate: bool) -> Result<Program<'_>> {
     if source.len() > MAX_SOURCE {
-        return Err(start.error("Interpreter source exceeds 65,536 UTF-8 bytes."));
+        return Err(START.error("Interpreter source exceeds 65,536 UTF-8 bytes."));
     }
+    parser::compile(source, evaluate)
+}
+
+/// Evaluate with a read-only snapshot of circuit parameters and result curves.
+/// Assignments shadow snapshot names for the current run only.
+///
+/// # Errors
+/// Returns diagnostics for invalid programs, unavailable data or resource limits.
+pub fn run_bound(
+    source: &str,
+    evaluate: bool,
+    cancelled: &AtomicBool,
+    options: &Options,
+    bindings: &Bindings,
+) -> Result<Report> {
     if cancelled.load(Ordering::Relaxed) {
-        return Err(start.error("Execution stopped."));
+        return Err(START.error("Execution stopped."));
     }
-    let program = parser::compile(source, evaluate)?;
-    let mut machine = Runtime {
-        functions: &program.functions,
-        options,
-        traces: Vec::new(),
-        sampling: 0,
-        globals: Names::new(),
-        output: String::new(),
-        steps: MAX_STEPS,
-        nesting: 0,
-        cancelled,
-    };
+    let program = compile(source, evaluate)?;
+    let mut machine = Runtime::new(&program, bindings, options, cancelled);
     machine.execute(&program.body, &mut Frame::default())?;
     Ok(Report {
         output: machine.output,
@@ -164,7 +181,28 @@ pub fn run_with_options(
     })
 }
 
-impl Runtime<'_> {
+impl<'a> Runtime<'a> {
+    const fn new(
+        program: &'a Program<'a>,
+        bindings: &'a Bindings,
+        options: &'a Options,
+        cancelled: &'a AtomicBool,
+    ) -> Self {
+        Self {
+            functions: &program.functions,
+            bindings,
+            options,
+            traces: Vec::new(),
+            sampling: 0,
+            globals: Names::new(),
+            solving: Vec::new(),
+            output: String::new(),
+            steps: MAX_STEPS,
+            nesting: 0,
+            cancelled,
+        }
+    }
+
     fn step(&mut self, token: Token<'_>) -> Result<()> {
         if self.cancelled.load(Ordering::Relaxed) {
             return Err(token.error("Execution stopped."));
@@ -289,6 +327,10 @@ impl Runtime<'_> {
                     let key = token.text.to_ascii_lowercase();
                     if let Some(value) = frame.locals.get(&key).or_else(|| self.globals.get(&key)) {
                         *value
+                    } else if self.solving.contains(&key) {
+                        return Err(token.error("A Sys coefficient cannot depend on an unknown."));
+                    } else if let Some(value) = self.bindings.scalar(&key, token)? {
+                        value.into()
                     } else if key == "j" || key == "i" {
                         Complex64::i()
                     } else {
@@ -323,6 +365,9 @@ impl Runtime<'_> {
     fn call(&mut self, token: Token<'_>, args: &[Complex64], depth: usize) -> Result<Complex64> {
         let name = token.text.to_ascii_lowercase();
         let Some(function) = self.functions.get(&name) else {
+            if let Some(value) = self.bindings.sample(&name, token, args)? {
+                return Ok(value.into());
+            }
             return complex_builtin(token, &name, args);
         };
         if args.len() != function.parameters.len() {

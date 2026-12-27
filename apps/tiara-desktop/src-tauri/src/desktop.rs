@@ -3122,6 +3122,8 @@ const COMMAND_HANDLER: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = tauri::gener
     interpreter::new_interpreter,
     interpreter::interpreter_dirty,
     interpreter::run_interpreter,
+    interpreter::interpreter_symbols,
+    interpreter::test_interpreter_signal,
     interpreter::stop_interpreter,
     interpreter::translate_equation,
     interpreter::help_interpreter,

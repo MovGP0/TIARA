@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { join } from "node:path";
 import { mockTauri } from "./fixtures/tauri";
 import type { Page } from "@playwright/test";
 import tauriConfig from "../src-tauri/tauri.conf.json" with { type: "json" };
@@ -120,6 +121,23 @@ async function start(page: Page, mode = "single")
         if (!Number.isFinite(Number(scales[1]))) { throw new Error("invalid VALUE_SCALE_FACTOR"); }
         const body = text.replace(/^(TIME|VALUE)_SCALE_FACTOR=.*\n/gm, "");
         return { text: "TIME_SCALE_FACTOR=" + scales[0] + "\nVALUE_SCALE_FACTOR=" + scales[1] + "\n" + body, scales, explicitRepeat };
+      }
+      if (command === "interpreter_symbols")
+      {
+        return [
+          { name: "DriveA", origin: "Amplitude", value: 1 },
+          { name: "Drivew", origin: "Angular frequency (rad/s)", value: 400 * Math.PI },
+        ];
+      }
+      if (command === "test_interpreter_signal")
+      {
+        if (args.source === "broken") { throw new Error("Define Function Signal(t)."); }
+        const { start, end, subdivisions } = args as { start: number; end: number; subdivisions: number };
+        return Array.from({ length: subdivisions + 1 }, (_, index) =>
+        {
+          const time = start + (end - start) * index / subdivisions;
+          return [time, Math.sin(2 * Math.PI * 1000 * time)];
+        });
       }
       if (command === "preview_component_signal")
       {
@@ -925,6 +943,89 @@ test("PWL Options preserve explicit repeats and Escape leaves the text unchanged
   await expect(options).toHaveCount(0);
   await expect(source).toHaveValue(original);
   await expect(editor.getByLabel("Repeat entire table")).not.toBeChecked();
+});
+
+test("Signal Editor tests user defined excitation and only stages confirmed PWL samples", async ({ page }) =>
+{
+  await start(page, "generator");
+  await page.getByRole("button", { name: "Edit component properties" }).click();
+  const properties = page.getByRole("dialog", { name: "Properties of VG", exact: true });
+  await properties.getByRole("button", { name: "Edit signal" }).click();
+  const editor = page.getByRole("dialog", { name: "Signal Editor", exact: true });
+  const waveform = editor.getByRole("combobox", { name: "Waveform" });
+  const userDefined = editor.getByRole("button", { name: "User defined…" });
+  await userDefined.click();
+  const dialog = page.getByRole("dialog", { name: "User defined signal", exact: true });
+  const source = dialog.getByLabel("Interpreter program");
+  const testSignal = dialog.getByRole("button", { name: "Test", exact: true });
+  const use = dialog.getByRole("button", { name: "Use samples as PWL" });
+  const plot = dialog.getByRole("img", { name: "Waveform preview in V" });
+  const subdivisions = dialog.getByLabel("Subdivisions");
+  const template = await source.inputValue();
+  expect(template).toContain("Function Signal(t);");
+  await expect(use).toBeDisabled();
+  await source.fill("broken");
+  await testSignal.click();
+  await expect(dialog.getByRole("alert")).toContainText("Define Function Signal(t)");
+  await subdivisions.fill("1001");
+  await testSignal.click();
+  await expect(dialog.getByRole("alert")).toContainText("1 to 1000");
+  await subdivisions.fill("100");
+  await source.fill(template.replace("sin(", "*sin("));
+  await source.evaluate((pane: HTMLTextAreaElement) =>
+  {
+    const at = pane.value.indexOf("*sin(");
+    pane.setSelectionRange(at, at);
+  });
+  await dialog.getByRole("button", { name: "Insert DriveA" }).click();
+  const program = template.replace("sin(", "DriveA*sin(");
+  await expect(source).toHaveValue(program);
+  await testSignal.click();
+  await expect(plot).toBeVisible();
+  await expect(dialog).toContainText("Preview before DC bias · 101 samples");
+  await expect(use).toBeEnabled();
+  expect(await calls(page)).toContainEqual({ command: "test_interpreter_signal", args: {
+    session: "owned-session", source: program, start: 0, end: 0.001, subdivisions: 100,
+  } });
+  const screenshots = process.env.TIARA_TEXT_SCREENSHOTS;
+  if (screenshots) { await dialog.screenshot({ path: join(screenshots, "interpreter-signal.png") }); }
+  await subdivisions.fill("4");
+  await expect(plot).toHaveCount(0);
+  await expect(use).toBeDisabled();
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  await expect(waveform).toHaveValue("sine");
+  await waveform.selectOption("piecewiseLinear");
+  const text = editor.getByRole("textbox", { name: "PWL text" });
+  await text.fill("0 10\n1m 20\n");
+  const repeat = editor.getByLabel("Repeat entire table");
+  await repeat.check();
+  await userDefined.click();
+  await expect(source).toHaveValue(program);
+  await expect(subdivisions).toHaveValue("4");
+  await testSignal.click();
+  await use.click();
+  const confirm = page.getByRole("dialog", { name: "Replace PWL draft?" });
+  await confirm.getByRole("button", { name: "Cancel" }).click();
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  await expect(text).toHaveValue("0 10\n1m 20\n");
+  await expect(repeat).toBeChecked();
+  await waveform.selectOption("sine");
+  await userDefined.click();
+  await testSignal.click();
+  await use.click();
+  await confirm.getByRole("button", { name: "Replace", exact: true }).click();
+  await expect(waveform).toHaveValue("piecewiseLinear");
+  const rows = (await text.inputValue()).trim().split("\n").map(row => row.split(" ").map(Number));
+  expect(rows.map(([time]) => time)).toEqual([0, 0.00025, 0.0005, 0.00075, 0.001]);
+  rows.forEach(([, level], index) => expect(level).toBeCloseTo([0, 1, 0, -1, 0][index], 12));
+  await expect(repeat).not.toBeChecked();
+  const sampled = await text.inputValue();
+  await editor.getByRole("button", { name: "OK", exact: true }).click();
+  expect((await calls(page)).some(call => call.command === "apply_component_properties")).toBe(false);
+  await properties.getByRole("button", { name: "OK", exact: true }).click();
+  expect(await calls(page)).toContainEqual({ command: "apply_component_properties", args: {
+    session: "owned-session", label: "Drive", value: "0", generatorSignal: { kind: "piecewiseLinear", values: [sampled, "0"] },
+  } });
 });
 
 test("the Signal Editor opens, edits, previews, saves and applies a PWL waveform", async ({ page }) =>

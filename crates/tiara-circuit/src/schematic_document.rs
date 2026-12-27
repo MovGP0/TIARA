@@ -44,6 +44,7 @@ pub use text_appearance::{TextAppearance, TextBorder, TextProperties};
 #[path = "schematic_clipboard.rs"]
 mod clipboard;
 pub use clipboard::{PasteLabels, SchematicClipboard};
+pub mod values;
 #[path = "virtual_connections.rs"]
 pub mod virtual_connections;
 #[path = "schematic_wire_crossing.rs"]

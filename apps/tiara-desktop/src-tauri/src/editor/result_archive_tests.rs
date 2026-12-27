@@ -11,7 +11,7 @@ use crate::editor::output_path_tests::TestFile;
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 
 #[path = "../../../../../tests/fixtures/diagrams.rs"]
-pub(super) mod diagrams;
+pub(in crate::editor) mod diagrams;
 
 pub(super) fn write_archive(bytes: &[u8]) -> std::io::Result<TestFile> {
     let file = TestFile::new("tdr");

@@ -14,6 +14,39 @@ mod periodic;
 use advanced::Analytic;
 use periodic::PeriodicLinear;
 
+/// Numeric properties of a draft source, as interpreted by the solver.
+#[derive(Debug, Clone, Copy)]
+pub struct SourceParameters {
+    pub dc: f64,
+    /// Explicit small-signal magnitude and phase in degrees.
+    pub ac: Option<[f64; 2]>,
+    /// Offset, peak amplitude, frequency in Hz and phase in degrees.
+    pub sine: Option<[f64; 4]>,
+}
+
+/// Parse the value field of a draft voltage or current source.
+///
+/// # Errors
+/// Rejects invalid or unsupported source clauses.
+pub fn source_parameters(value: &str) -> Result<SourceParameters, Error> {
+    let source = read(&format!("Vsource 1 0 {value}"))?;
+    Ok(SourceParameters {
+        dc: source.dc,
+        ac: source
+            .explicit_ac
+            .then_some([source.magnitude, source.phase]),
+        sine: match source.waveform {
+            Some(Waveform::Sinusoidal(sine)) => Some([
+                sine.offset,
+                sine.amplitude,
+                sine.frequency,
+                sine.phase.to_degrees(),
+            ]),
+            _ => None,
+        },
+    })
+}
+
 #[derive(Debug, Clone)]
 pub struct Excitation {
     pub dc: f64,

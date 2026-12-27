@@ -20,6 +20,7 @@ pub mod fourier;
 pub mod generator_preview;
 pub mod ibis;
 mod independent_source;
+pub use independent_source::{SourceParameters, source_parameters};
 pub mod instrument;
 pub mod interactive;
 mod linear;

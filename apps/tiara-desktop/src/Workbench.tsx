@@ -2729,7 +2729,8 @@ export function Workbench()
         setNetlistEditor((current) => current === netlistEditor ? null : current); schematic.current?.focus();
         if (netlistEditor.getSnapshot().exitRequested) { void bridge.closeApplication().catch((reason) => setError(String(reason))); }
       }} />}
-    <InterpreterWindow visible={interpreterVisible} activation={interpreterActivation} generated={generatedProgram} onDraw={showAnalysisCurves}
+    <InterpreterWindow visible={interpreterVisible} activation={interpreterActivation} document={document} analysis={analysis}
+      generated={generatedProgram} onDraw={showAnalysisCurves}
       helpAvailable={analysis.helpAvailable} onClose={() => { setInterpreterVisible(false); schematic.current?.focus(); }} />
     <EquationEditorWindow visible={equationVisible} activation={equationActivation} resultAvailable={available} result={equationResult}
       onProgram={showInterpreter}

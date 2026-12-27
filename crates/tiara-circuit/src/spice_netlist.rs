@@ -757,7 +757,9 @@ fn draft_value<'a>(
         .map(|value| std::borrow::Cow::Owned(format!("{value:e}")))
 }
 
-fn is_source_clause(text: &str) -> bool {
+/// Whether a draft source value is a SPICE clause rather than a scalar expression.
+#[must_use]
+pub fn is_source_clause(text: &str) -> bool {
     let mut fields = text.split(|character: char| character.is_whitespace() || character == '(');
     let first = fields.next().unwrap_or_default();
     let Some(next) = fields.find(|field| !field.is_empty()) else {

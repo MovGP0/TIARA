@@ -410,6 +410,19 @@ export interface InterpreterResult
   diagnostic?: { message: string; line: number; column: number };
   analysis?: AnalysisStatus;
 }
+export interface InterpreterSymbol
+{
+  name: string;
+  origin: string;
+  value?: number;
+  parameter?: string;
+  error?: string;
+}
+export async function interpreterSymbols(): Promise<InterpreterSymbol[]> { return requireNative("interpreter_symbols"); }
+export async function testInterpreterSignal(session: string, source: string, start: number, end: number, subdivisions: number): Promise<[number, number][]>
+{
+  return requireNative("test_interpreter_signal", { session, source, start, end, subdivisions });
+}
 export async function openInterpreterDrawing(): Promise<DrawingPreferencesInfo> { return requireNative("open_interpreter_drawing"); }
 export async function changeInterpreterDrawing(session: string, action: DrawingPreferencesAction): Promise<DrawingPreferencesReply>
 {

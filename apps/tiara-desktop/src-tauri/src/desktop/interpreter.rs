@@ -12,7 +12,7 @@ use std::sync::{
     atomic::{AtomicBool, Ordering},
 };
 use tauri::State;
-use tiara_core::interpreter::{Options, Report, run_with_options};
+use tiara_core::interpreter::{InterpreterSymbol, Options, Report, SignalProgram, run_bound};
 use tiara_format_ipr::Program;
 
 #[cfg(test)]
@@ -287,6 +287,45 @@ impl Execution {
 }
 
 #[tauri::command]
+pub fn interpreter_symbols(state: EditorState<'_>) -> Result<Vec<InterpreterSymbol>, String> {
+    super::with_editor(&state, |editor| Ok(editor.interpreter_bindings().symbols()))
+}
+
+#[tauri::command]
+pub async fn test_interpreter_signal(
+    state: EditorState<'_>,
+    session: String,
+    source: String,
+    start: f64,
+    end: f64,
+    subdivisions: u32,
+) -> Result<Vec<[f64; 2]>, String> {
+    let (owner, bindings) = super::with_editor(&state, |editor| {
+        editor.check_signal_session(&session)?;
+        Ok((editor.interactive_owner(), editor.interpreter_bindings()))
+    })?;
+    let points = tauri::async_runtime::spawn_blocking(move || {
+        SignalProgram::compile(&source)?.preview(
+            start,
+            end,
+            subdivisions,
+            &bindings,
+            &AtomicBool::new(false),
+        )
+    })
+    .await
+    .map_err(|why| format!("Signal worker failed: {why}"))?
+    .map_err(|why| format!("Line {}, column {}: {}", why.line, why.column, why.message))?;
+    super::with_editor(&state, |editor| {
+        if editor.interactive_owner() != owner {
+            return Err("The active circuit changed while testing the signal.".into());
+        }
+        editor.check_signal_session(&session)?;
+        Ok(points)
+    })
+}
+
+#[tauri::command]
 pub async fn run_interpreter(
     state: EditorState<'_>,
     session: State<'_, Session>,
@@ -295,11 +334,13 @@ pub async fn run_interpreter(
     evaluate: bool,
 ) -> Result<Execution, String> {
     let _operation = session.begin(&exiting)?;
-    let owner = super::with_editor(&state, |editor| Ok(editor.interactive_owner()))?;
+    let (owner, bindings) = super::with_editor(&state, |editor| {
+        Ok((editor.interactive_owner(), editor.interpreter_bindings()))
+    })?;
     let options = session.lock()?.options();
     let cancel = Arc::clone(&session.cancelled);
     let response = tauri::async_runtime::spawn_blocking(move || {
-        run_with_options(&source, evaluate, &cancel, &options)
+        run_bound(&source, evaluate, &cancel, &options, &bindings)
     })
     .await
     .map_err(|why| format!("Interpreter worker failed: {why}"))?;
@@ -308,7 +349,12 @@ pub async fn run_interpreter(
         Err(why) => return Ok(Execution::failed(why)),
     };
     let analysis = if traces.is_empty() {
-        None
+        super::with_editor(&state, |editor| {
+            if editor.interactive_owner() != owner {
+                return Err("The active circuit changed during execution.".into());
+            }
+            Ok(None)
+        })?
     } else {
         let config = session
             .lock()?

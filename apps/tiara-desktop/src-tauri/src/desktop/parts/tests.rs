@@ -5,6 +5,7 @@ mod bridges;
 mod cern;
 mod cern_arrays;
 mod cern_bonding;
+mod cern_connectors;
 mod cern_contacts;
 mod cern_controls;
 mod cern_devices;

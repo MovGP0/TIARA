@@ -59132,7 +59132,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.minicircuits.com/pdfs/ZMSW-1211.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -59141,7 +59141,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "10 to 2500MHZ, 50 Ohm SPDT Pin Diode Reflective"
+		(property "Description" "10–2500 MHz reflective 50 Ω SPDT PIN diode coaxial switch, PCB case contact only"
 			(at 0 0 0)
 			(effects
 				(font
@@ -60348,7 +60348,7 @@
 			(pin passive line
 				(at -2.54 -27.94 0)
 				(length 2.54)
-				(name "1"
+				(name "CASE"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -60402,7 +60402,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.minicircuits.com/pdfs/ZMSW-1211.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -60411,7 +60411,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "10 to 2500MHZ, 50 Ohm SPDT Pin Diode Reflective"
+		(property "Description" "10–2500 MHz reflective 50 Ω SPDT PIN diode coaxial switch, mating connectors shown, PCB case contact only"
 			(at 0 0 0)
 			(effects
 				(font
@@ -62131,7 +62131,7 @@
 			(pin passive line
 				(at -2.54 -27.94 0)
 				(length 2.54)
-				(name "1"
+				(name "CASE"
 					(effects
 						(font
 							(size 1.27 1.27)

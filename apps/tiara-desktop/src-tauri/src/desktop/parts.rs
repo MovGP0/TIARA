@@ -16,6 +16,7 @@ use std::{
 };
 pub use store::Store;
 use tiara_circuit::spice_netlist::{LocalModel, LocalSubcircuit};
+use tiara_format_kicad_symbol::FootprintFilters;
 use tiara_parts::{Component, Footprint, LibrarySource};
 
 #[derive(serde::Serialize, serde::Deserialize)]
@@ -317,20 +318,32 @@ impl Catalogue {
     }
 
     fn find(&self, query: &str, offset: usize, footprints_only: bool) -> Page {
+        self.search(query, offset, |item| {
+            !footprints_only || matches!(item.asset, Asset::Footprint(_))
+        })
+    }
+
+    fn filtered_footprints(&self, query: &str, offset: usize, filters: &FootprintFilters) -> Page {
+        self.search(query, offset, |item| {
+            let Asset::Footprint(package) = &item.asset else {
+                return false;
+            };
+            filters.matches(&item.library, &item.name)
+                || (item.name != package.name && filters.matches(&item.library, &package.name))
+        })
+    }
+
+    fn search(&self, query: &str, offset: usize, accept: impl Fn(&Item) -> bool) -> Page {
         let text = query.to_lowercase();
         let terms = text.split_whitespace().collect::<Vec<_>>();
         let mut rows = Vec::new();
         let mut total = 0;
         for (id, item) in self.items.iter().enumerate() {
-            let unavailable = matches!(item.asset, Asset::UnavailableFootprint(_));
-            if footprints_only && (item.kind != Kind::Footprint || unavailable) {
-                continue;
-            }
-            if terms.iter().all(|word| item.search.contains(word)) {
+            if terms.iter().all(|word| item.search.contains(word)) && accept(item) {
                 if total >= offset && rows.len() < PAGE_SIZE {
                     rows.push(Row {
                         record: item.record,
-                        unavailable,
+                        unavailable: matches!(item.asset, Asset::UnavailableFootprint(_)),
                         id,
                         kind: item.kind,
                         name: item.name.clone(),
@@ -489,9 +502,17 @@ pub async fn find_library_parts(
     footprints_only: Option<bool>,
     symbols_only: Option<bool>,
     library: Option<String>,
+    filter_symbol: Option<usize>,
 ) -> Result<Page, String> {
     store
         .blocking(move |catalogue| {
+            if let Some(id) = filter_symbol {
+                if footprints_only != Some(true) || symbols_only == Some(true) || library.is_some()
+                {
+                    return Err("Symbol filters apply only to footprint searches.".into());
+                }
+                return catalogue.filtered_footprints(&query, offset, id);
+            }
             catalogue.find(
                 &query,
                 offset,

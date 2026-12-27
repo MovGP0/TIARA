@@ -35,8 +35,9 @@ function Result({ result }: { result: FootprintComparison })
   </div>;
 }
 
-function Picker({ choose }: { choose: (id: number) => void })
+function Picker({ id, patterns, choose }: { id: number; patterns: string; choose: (id: number) => void })
 {
+  const [filtered, setFiltered] = useState(Boolean(patterns));
   const [query, setQuery] = useState("");
   const [offset, setOffset] = useState(0);
   const [page, setPage] = useState<Page>();
@@ -48,14 +49,21 @@ function Picker({ choose }: { choose: (id: number) => void })
     setError("");
     const timer = setTimeout(() =>
     {
-      partsLibrary.search(query, offset, true).then(
+      partsLibrary.search(query, offset, true, filtered ? id : undefined).then(
         result => { if (active) { setPage(result); } },
         why => { if (active) { setError(String(why)); } },
       );
     }, 120);
     return () => { active = false; clearTimeout(timer); };
-  }, [query, offset]);
+  }, [query, offset, filtered, id]);
   return <div className="pad-picker">
+    {patterns && <div className="pad-filter">
+      <label><input type="checkbox" checked={filtered} onChange={event => {
+        setFiltered(event.target.checked);
+        setOffset(0);
+      }} />Use symbol filters</label>
+      {filtered && <small>{patterns}</small>}
+    </div>}
     <input type="search" aria-label="Search footprints" placeholder="Search loaded footprints" maxLength={200}
       value={query} onChange={event => { setOffset(0); setQuery(event.target.value); }}
       onKeyDown={event => { if (event.key === "Enter") { event.preventDefault(); } }} />
@@ -69,7 +77,7 @@ function Picker({ choose }: { choose: (id: number) => void })
         <span>{offset + 1}–{offset + page.rows.length} of {page.total}</span>
         <button type="button" disabled={offset + 100 >= page.total} onClick={() => setOffset(offset + 100)}>Next footprints</button>
       </div>}
-    </> : <p>{query ? "No matching footprints." : "Open a .pretty folder or a .kicad_mod, .mod or .fpl file, then select this symbol again."}</p>)}
+    </> : <p>{filtered ? "No loaded footprints match. Clear the search or turn off symbol filters." : query ? "No matching footprints." : "Open a .pretty folder or a .kicad_mod, .mod or .fpl file, then select this symbol again."}</p>)}
   </div>;
 }
 
@@ -91,6 +99,9 @@ export function FootprintCheck({ id, detail, open }: { id: number; detail: Detai
   }
   const { footprint_id, footprint_check, footprint_issue } = detail;
   const result = candidate?.result ?? footprint_check;
+  const patterns = detail.asset.kind === "symbol"
+    ? detail.asset.data.fields.find(f => f.name === "ki_fp_filters")?.value.trim() ?? "" : "";
+  const unrestricted = !patterns || patterns === "~" || patterns.split(/\s+/).includes("*");
   return <div className="footprint-check">
     {error && <div role="alert">{error}</div>}
     {busy ? <small>Comparing footprint…</small> : <>
@@ -103,7 +114,7 @@ export function FootprintCheck({ id, detail, open }: { id: number; detail: Detai
         </> : footprint_id !== null && <button type="button" onClick={() => open(footprint_id)}>View linked footprint</button>}
         <button type="button" aria-expanded={picking} onClick={() => setPicking(!picking)}>{picking ? "Cancel search" : "Compare footprint…"}</button>
       </div>
-      {picking && <Picker choose={fp => void compare(fp)} />}
+      {picking && <Picker id={id} patterns={unrestricted ? "" : patterns} choose={fp => void compare(fp)} />}
     </>}
   </div>;
 }

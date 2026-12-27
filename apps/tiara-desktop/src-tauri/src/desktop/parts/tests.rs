@@ -31,6 +31,7 @@ mod diode_library;
 mod diodes;
 mod displays;
 mod emitters;
+mod footprint_filters;
 mod footprints;
 mod fpl;
 mod http_library;

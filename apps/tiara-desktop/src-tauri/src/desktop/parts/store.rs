@@ -9,7 +9,7 @@ use super::{
     Kind, PAGE_SIZE, Page, files,
     persistence::{FIRST_ID, SymbolStore},
 };
-use tiara_format_kicad_symbol::Symbols;
+use tiara_format_kicad_symbol::{FootprintFilters, Symbols};
 
 struct Shared {
     session: Mutex<Catalogue>,
@@ -95,6 +95,22 @@ impl Store {
             page.rows.extend(saved.rows);
         }
         Ok(page)
+    }
+
+    pub(super) fn filtered_footprints(
+        &self,
+        query: &str,
+        offset: usize,
+        symbol: usize,
+    ) -> Result<Page, String> {
+        // Read the symbol before locking the footprint catalogue. It may
+        // live in this same session, or in a persistent library.
+        let super::Asset::Symbol(component) = self.item(symbol)?.asset else {
+            return Err("Select a symbol for footprint filtering.".into());
+        };
+        let filters = FootprintFilters::parse(component.field("ki_fp_filters"))
+            .map_err(|why| why.to_string())?;
+        Ok(self.get()?.filtered_footprints(query, offset, &filters))
     }
 
     pub(super) fn offset(&self, id: usize) -> Result<usize, String> {

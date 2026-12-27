@@ -111,7 +111,10 @@
 .pad-result details { max-height: 100px; overflow: auto; }
 .pad-result summary { cursor: pointer; }
 .pad-actions { display: flex; flex-wrap: wrap; gap: 6px; }
-.pad-picker input { width: 100%; box-sizing: border-box; margin-top: 8px; }
+.pad-filter { margin-top: 10px; }
+.pad-filter label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+.pad-filter small { font-family: monospace; overflow-wrap: anywhere; }
+.pad-picker input[type=search] { width: 100%; box-sizing: border-box; margin-top: 8px; }
 .pad-options { max-height: 160px; overflow: auto; margin: 4px 0; }
 .parts-library .pad-options button { width: 100%; text-align: left; white-space: normal; overflow-wrap: anywhere; }
 

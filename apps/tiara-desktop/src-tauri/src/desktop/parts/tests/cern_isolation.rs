@@ -1,28 +1,12 @@
-use super::{Asset, Fixture, Item, files, placement, power::load, wiring::probe_groups};
-use std::path::Path;
+use super::{
+    Asset, Fixture,
+    cern::{check, library},
+    placement,
+    power::load,
+    wiring::probe_groups,
+};
 use tiara_circuit::schematic_document::Point;
 use tiara_core::{electrical_rules::ElectricalRulesSettings, rules_check};
-use tiara_parts::drawing::Drawing;
-
-fn library(name: &str) -> Result<Vec<Item>, String> {
-    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../../libraries/cern/SchLib")
-        .join(format!("{name}.kicad_sym"));
-    files::load(&path, None)
-}
-
-fn check(body: &Drawing, number: &str, name: &str, role: &str) -> Result<(), String> {
-    let p = body
-        .terminal(number)
-        .ok_or_else(|| format!("missing {name} contact {number}"))?;
-    assert_eq!(
-        (p.name.as_str(), p.electrical.as_str()),
-        (name, role),
-        "pad {number}"
-    );
-    Ok(())
-}
-
 #[test]
 fn cern_supply_drawings_keep_drivers_sense_and_mounting_contacts_separate() -> Result<(), String> {
     let fixture = Fixture::new()?;

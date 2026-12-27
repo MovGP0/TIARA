@@ -97,6 +97,18 @@ On 2026-12-23 TIARA packed the KiCad libraries with the upstream `tools/kicad_li
 
 The [IEC 60617 database](https://webstore.iec.ch/en/publication/2723) is the reference for the symbol review under Beads epic `TIARA-thzb`. The review is in progress. Inclusion in this collection does not imply conformance.
 
+### CERN switch contacts, protection arrays and timing parts
+
+**Review the board before replacing `ESD3V3U4ULC [alt]`.** [Infineon’s package diagram](https://www.infineon.com/assets/row/public/documents/non-assigned/49/infineon-esd3v3u4ulc-ds-en.pdf#page=4) places ground on the central land 3. The old alternative assigned ground to 9, I/O3 to 3, I/O4 to 4 and NC to 5. Their replacements are 3, 4, 5 and 9 respectively. Both entries now use pads 1, 2, 4 and 5 for channels and 6 through 9 for unused leads.
+
+Both [PUSB3AB4](https://assets.nexperia.com/documents/data-sheet/PUSB3AB4.pdf#page=2) drawings keep their pin numbers. The channel names follow the four individual protection paths. Ground is on 3 and 8. The package views identify the terminals directly. Use the manufacturer diagrams for the internal protection circuit. The generic A2C3 diode descriptions refer to CERN pad numbers. For example, [BAL74](https://assets.nexperia.com/documents/data-sheet/BAL74.pdf#page=3) has its anode on 2 and cathode on 3. The C1A2 variants use two pads.
+
+The 22 DIP switch entries offer alternate drawings based on IEC 60617 make, break and changeover contacts (07-02-01, 07-02-03 and 07-02-04). A broken line links the operation of two poles. The contact terminals remain separate and passive. NC means normally closed on a changeover switch. The [CTS 204 series](https://www.ctscorp.com/Files/DataSheets/Switches/DIP-Switches/CTS-Switches-DIP-204-Series-Datasheet.pdf#page=3) and [206-125](https://www.ctscorp.com/Files/DataSheets/Switches/DIP-Switches/CTS-Switches-DIP-206-Series-Datasheet.pdf#page=5) retain four pads per paired position. The 206-125 has five positions and 20 pads in both the single and split drawings.
+
+On the Epson [EG-2102CA](https://download.epsondevice.com/td/pdf/brief/EG-2102CA_en.pdf), [EG-2121CA](https://download.epsondevice.com/td/pdf/brief/EG-2121CA_en.pdf), [SG5032VAN](https://download.epsondevice.com/td/pdf/td_spxo_spso_mhz/SG5032VAN_X1G0042610020_en.pdf#page=3) and [SG7050VEN](https://download.epsondevice.com/td/pdf/td_spxo_spso_mhz/SG7050VEN_X1G0053311002_en.pdf#page=14), driving OE low places both clock outputs in high impedance. The two SG parts use LVDS. Leave pad 2 open. The [SG7050VEN pin table](https://download.epsondevice.com/td/pdf/td_spxo_spso_mhz/SG7050VEN_X1G0053311002_en.pdf#page=2) also permits VCC on pad 2, so the symbol uses a passive terminal there.
+
+Two historical quartz library names remain available for catalogue lookup. The alternate drawing for `Quartz Crystal 1X 2GND 3X` shows the two internal load capacitors of the [Murata CSTNE_G](https://www.murata.com/en-us/products/timingdevice/ceralock/overview/lineup/cstneg) ceramic resonator. Connect their common pad 2 to ground. The [RV-8803-C7](https://www.microcrystal.com/fileadmin/Media/Products/RTC/Demoboard/RV-8803-C7_Demo-Board.pdf#page=3) is an I²C real-time clock. New placements use reference U, with a three-state clock on 2 and an open-drain interrupt on 6. The interrupt needs a pull-up.
+
 ### CERN oscillators
 
 **Review existing PCB assignments before updating these three symbols.** The new pad numbers keep all wire endpoints in place. The two silicon clocks offer a square-wave drawing alongside the original crystal graphic.

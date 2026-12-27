@@ -774,7 +774,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "24VDC to 0-6000VDC Negative Output 1W"
+		(property "Description" "Advanced Energy UltraVolt 4D-24-N1, 24 V DC input, adjustable negative output to -4 kV, 1 W"
 			(at 0 0 0)
 			(effects
 				(font
@@ -1698,7 +1698,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "BELLNIX OHV Series, EMCO CA-T Series, High Performance, Precision Regulated, High-Voltage Power Supply , Body 45.72x28.45mm"
+		(property "Description" "EMCO CA-T series, precision regulated high-voltage power supply"
 			(at 0 0 0)
 			(effects
 				(font
@@ -6485,7 +6485,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "85-305VAC 3W Power Supply"
+		(property "Description" "MEAN WELL IRM-30 series, 30 W AC/DC module"
 			(at 0 0 0)
 			(effects
 				(font
@@ -6623,7 +6623,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "85-305VAC 3W Power Supply"
+		(property "Description" "MEAN WELL IRM-60 series, 60 W AC/DC module"
 			(at 0 0 0)
 			(effects
 				(font
@@ -6761,7 +6761,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "85-305VAC 3W Power Supply"
+		(property "Description" "MEAN WELL IRM-90 series, 90 W AC/DC module"
 			(at 0 0 0)
 			(effects
 				(font
@@ -7487,7 +7487,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "20W Power Supply, Dual Outputs"
+		(property "Description" "RECOM RAC04 series, 4 W dual-output AC/DC converter"
 			(at 0 0 0)
 			(effects
 				(font
@@ -7643,7 +7643,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "20W Power Supply, Dual Outputs"
+		(property "Description" "RECOM RAC04-0512DC/277, 4 W dual-output AC/DC converter, +5 V and +12 V"
 			(at 0 0 0)
 			(effects
 				(font
@@ -7799,7 +7799,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "20W Power Supply, Dual Outputs"
+		(property "Description" "RECOM RAC10-K series, 10 W dual-output AC/DC converter"
 			(at 0 0 0)
 			(effects
 				(font
@@ -10198,7 +10198,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "TMLP 30 Series, 30W Dual Outputs Power Supply, PCB Version"
+		(property "Description" "TRACO Power TMM 40 series, 40 W single-output AC/DC power supply"
 			(at 0 0 0)
 			(effects
 				(font
@@ -10354,7 +10354,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "TMLP 10 Series, 10W Symetrical Dual Output Power Supply, PCB Version"
+		(property "Description" "TRACO Power TMP 10 series, 10 W dual-output AC/DC module"
 			(at 0 0 0)
 			(effects
 				(font
@@ -10510,7 +10510,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "TMLP 30 Series, 30W Dual Outputs Power Supply, PCB Version"
+		(property "Description" "TRACO Power TMP 30 series, 30 W single-output AC/DC module"
 			(at 0 0 0)
 			(effects
 				(font
@@ -10648,7 +10648,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "TMLP 30 Series, 30W Triple Output Power Supply, PCB Version"
+		(property "Description" "TRACO Power TMP 30 series, 30 W triple-output AC/DC module"
 			(at 0 0 0)
 			(effects
 				(font
@@ -11134,7 +11134,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "TMP 05 Series, 5W AC/DC Power Module"
+		(property "Description" "TRACO Power TMPS 05 series, 5 W AC/DC module"
 			(at 0 0 0)
 			(effects
 				(font

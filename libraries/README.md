@@ -97,6 +97,26 @@ On 2026-12-23 TIARA packed the KiCad libraries with the upstream `tools/kicad_li
 
 The [IEC 60617 database](https://webstore.iec.ch/en/publication/2723) is the reference for the symbol review under Beads epic `TIARA-thzb`. The review is in progress. Inclusion in this collection does not imply conformance.
 
+### CERN power supply descriptions
+
+The [UltraVolt D ordering table](https://www.advancedenergy.com/getmedia/93f29d3c-3e85-4dde-a57b-a90405cc0a97/ENG-HV-DSeries-235-01-10-20-23.pdf#page=4) specifies 4 kV for 4D and 6 kV for 6D. The 4D-24-N1 has a negative output. The new description corrects CERN’s 6 kV reference. The MEAN WELL IRM-30, IRM-60 and IRM-90 descriptions identify their respective series ratings. The [RAC04](https://recom-power.com/pdf/Powerline_AC-DC/RAC04-C_277.pdf) and [RAC10-K](https://recom-power.com/pdf/Powerline_AC-DC/RAC10-K_277.pdf) families no longer carry the 20 W description.
+
+**Do not use the affected TMM 40 or IRM-03 symbol and footprint pairs for board layout until the pin maps are reconciled.** CERN revisions `41959205` and `8c717fcf` both repeat land 3 and omit 2 on PWS_TRACO_TMM40. The [TRACO TMM 40 pinout](https://www.tracopower.com/sites/default/files/products/datasheets/tmm40_datasheet.pdf#page=5) assigns 2 to AC line and 3 to the positive DC output. The IRM-03 symbol has NC 13 but its through-hole footprint has a land 2 instead. Compare the through-hole drawing with the separate surface-mount table on [MEAN WELL’s mechanical sheet](https://www.meanwell.com/Upload/PDF/IRM-03/IRM-03-SPEC.PDF#page=4). The description corrections leave all electrical connections unchanged.
+
+### CERN resistor networks and sensors
+
+When placing a section of a divider or bussed array, select its existing package to share taps. Starting another package keeps its connections separate, even when both labels match. A wire to any section reaches the other occurrences of the same shared pad. An unplaced section adds no contacts.
+
+The optional `TIARA_SharedPads` field lists passive pad numbers separated by commas. Each number is its own connection across units. For example, `2,5` on the dual Vishay divider keeps the two taps separate. A KiCad unit-zero bus also works. Only visible passive pads without selectable functions qualify. A stack requires all of its members to be shared. Drafts using shared pads require TSM version 42.
+
+* The [Caddock HVD5](https://www.caddock.com/online-catalog/mrktg-lit/TypeHVD.pdf) connects 1–3 at the input and 4–5 at the tap. The [USVD2](https://www.caddock.com/online-catalog/mrktg-lit/TypeUSVD.pdf) needs an external trace between 3 and 4. TIARA leaves all four USVD2 pads separate.
+* The [Bourns 4816P-2](https://www.bourns.com/docs/product-datasheets/4800p.pdf#page=2) uses pad 16 as its common contact. The [Panasonic EXBE](https://na.industrial.panasonic.com/products/resistors/smd-chip-resistors/series/57489) drawings use the two common lands numbered 1 and 6 in the CERN footprint. **Check existing boards for the old fictitious pad 16 on the split EXBE symbol.**
+* On the [LT5400](https://www.analog.com/media/en/technical-documentation/data-sheets/5400fc.pdf#page=6), pin 9 is a separate substrate connection. Wire it explicitly. Replacing an old drawing removes the implicit EP supply. Confirm the new connection before using the sheet.
+* The [Bourns PTL60](https://www.bourns.com/docs/product-datasheets/ptl4ee04f2c90e165f58a72ff000066632f.pdf#page=4) has a dummy terminal L. Pad 4 represents CERN’s additional copper area under the slider and has no implicit ground connection.
+* The three thermistors and the varistor retain their original body and offer an IEC 60617 alternative with a temperature or voltage qualifier. The [TMP61](https://www.ti.com/lit/ds/symlink/tmp61.pdf#page=3) uses pin 2 for positive bias.
+
+**Check catalogue assignments before selecting a high-voltage divider.** In CERN’s catalogue, the two 10 MΩ Metallux entries for 1:300 and 1:1000 and the 100 MΩ EBG entry for 1333:1 point to equal-resistance pairs. Those pairs cannot provide the listed ratios. Keep the four-terminal VHP4Z on the Current Sense Resistor drawing. The version with a case terminal has an extra contact that its footprint lacks.
+
 ### CERN fasteners, schematic graphics and bonding chips
 
 **Before replacing an embedded symbol**, back up the sheet and check nearby wires. Both 48-way connector alternatives extend ten rows below their previous outline. Pads 1–28 retain their original positions. Pads 29–48 continue with odd numbers on the left and even numbers on the right. Open circles identify sockets and solid circles identify male contacts. The 19-way variants keep their single column. All ten connectable alternatives use passive leads. The original pinless connector illustrations stay available.

@@ -17284,6 +17284,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "D_Dual_CommonAnode_AKK"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0.762)
 			(hide yes)
@@ -17354,6 +17355,62 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "D_Dual_CommonAnode_AKK_0_0"
+			(pin passive line
+				(at 0 -5.08 90)
+				(length 2.54)
+				(name "A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -7.62 0 0)
+				(length 3.81)
+				(name "K"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 7.62 0 180)
+				(length 3.81)
+				(name "K"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
 				)
 			)
 		)
@@ -17441,64 +17498,106 @@
 					(type none)
 				)
 			)
-			(pin passive line
-				(at 0 -5.08 90)
-				(length 2.54)
-				(name "A"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "D_Dual_CommonAnode_AKK_0_2"
+			(polyline
+				(pts
+					(xy -3.81 0)
+					(xy 3.81 0)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at -7.62 0 0)
-				(length 3.81)
-				(name "K"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 0 0)
+					(xy 0 -2.54)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 7.62 0 180)
-				(length 3.81)
-				(name "K"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(circle
+				(center 0 0)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type default)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 1.46647)
+					(xy -1.27 -1.46647)
+					(xy -3.81 0)
+					(xy -1.27 1.46647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -3.81 -1.46647)
+					(xy -3.81 1.46647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 1.46647)
+					(xy 1.27 -1.46647)
+					(xy 3.81 0)
+					(xy 1.27 1.46647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 -1.46647)
+					(xy 3.81 1.46647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "D_Dual_CommonAnode_AKK_Parallel"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0.762)
 			(hide yes)
@@ -17573,6 +17672,62 @@
 			)
 		)
 		(symbol "D_Dual_CommonAnode_AKK_Parallel_0_0"
+			(pin passive line
+				(at -5.08 0 0)
+				(length 2.54)
+				(name "A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 5.08 2.54 180)
+				(length 2.54)
+				(name "K"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 5.08 -2.54 180)
+				(length 2.54)
+				(name "K"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "D_Dual_CommonAnode_AKK_Parallel_0_1"
 			(polyline
 				(pts
 					(xy 2.54 3.81) (xy 2.54 1.27)
@@ -17597,8 +17752,6 @@
 					(type none)
 				)
 			)
-		)
-		(symbol "D_Dual_CommonAnode_AKK_Parallel_0_1"
 			(circle
 				(center -1.27 0)
 				(radius 0.254)
@@ -17658,64 +17811,108 @@
 					(type none)
 				)
 			)
-			(pin passive line
-				(at -5.08 0 0)
-				(length 2.54)
-				(name "A"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "D_Dual_CommonAnode_AKK_Parallel_0_2"
+			(polyline
+				(pts
+					(xy 2.54 2.54)
+					(xy -1.27 2.54)
+					(xy -1.27 -2.54)
+					(xy 2.54 -2.54)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0)
+					(type default)
 				)
-			)
-			(pin passive line
-				(at 5.08 2.54 180)
-				(length 2.54)
-				(name "K"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 5.08 -2.54 180)
-				(length 2.54)
-				(name "K"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy -1.27 0)
+					(xy -2.54 0)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center -1.27 0)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 4.00647)
+					(xy 0 1.07353)
+					(xy 2.54 2.54)
+					(xy 0 4.00647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 1.07353)
+					(xy 2.54 4.00647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -1.07353)
+					(xy 0 -4.00647)
+					(xy 2.54 -2.54)
+					(xy 0 -1.07353)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 -4.00647)
+					(xy 2.54 -1.07353)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "D_Dual_CommonAnode_AKK_Split"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0.762)
 			(hide yes)
@@ -17800,6 +17997,26 @@
 			)
 		)
 		(symbol "D_Dual_CommonAnode_AKK_Split_0_0"
+			(pin passive line
+				(at -3.81 0 0)
+				(length 2.54)
+				(name "A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "D_Dual_CommonAnode_AKK_Split_0_1"
 			(polyline
 				(pts
 					(xy 1.27 1.27) (xy 1.27 -1.27)
@@ -17824,8 +18041,6 @@
 					(type none)
 				)
 			)
-		)
-		(symbol "D_Dual_CommonAnode_AKK_Split_0_1"
 			(polyline
 				(pts
 					(xy -1.27 1.27) (xy 1.27 0) (xy -1.27 -1.27) (xy -1.27 1.27) (xy -1.27 1.27) (xy -1.27 1.27)
@@ -17838,26 +18053,51 @@
 					(type none)
 				)
 			)
-			(pin passive line
-				(at -3.81 0 0)
-				(length 2.54)
-				(name "A"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "D_Dual_CommonAnode_AKK_Split_0_2"
+			(polyline
+				(pts
+					(xy -1.27 1.46647)
+					(xy -1.27 -1.46647)
+					(xy 1.27 0)
+					(xy -1.27 1.46647)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 -1.46647)
+					(xy 1.27 1.46647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 0)
+					(xy 1.27 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
-		(symbol "D_Dual_CommonAnode_AKK_Split_1_1"
+		(symbol "D_Dual_CommonAnode_AKK_Split_1_0"
 			(pin passive line
 				(at 3.81 0 180)
 				(length 2.54)
@@ -17877,7 +18117,7 @@
 				)
 			)
 		)
-		(symbol "D_Dual_CommonAnode_AKK_Split_2_1"
+		(symbol "D_Dual_CommonAnode_AKK_Split_2_0"
 			(pin passive line
 				(at 3.81 0 180)
 				(length 2.54)
@@ -17900,6 +18140,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "D_Dual_CommonAnode_KAK"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0.762)
 			(hide yes)
@@ -17970,6 +18211,62 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "D_Dual_CommonAnode_KAK_0_0"
+			(pin passive line
+				(at -7.62 0 0)
+				(length 3.81)
+				(name "K"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -5.08 90)
+				(length 2.54)
+				(name "A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 7.62 0 180)
+				(length 3.81)
+				(name "K"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
 				)
 			)
 		)
@@ -18057,64 +18354,106 @@
 					(type none)
 				)
 			)
-			(pin passive line
-				(at -7.62 0 0)
-				(length 3.81)
-				(name "K"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "D_Dual_CommonAnode_KAK_0_2"
+			(polyline
+				(pts
+					(xy -3.81 0)
+					(xy 3.81 0)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 0 -5.08 90)
-				(length 2.54)
-				(name "A"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 0 0)
+					(xy 0 -2.54)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 7.62 0 180)
-				(length 3.81)
-				(name "K"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(circle
+				(center 0 0)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type default)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 1.46647)
+					(xy -1.27 -1.46647)
+					(xy -3.81 0)
+					(xy -1.27 1.46647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -3.81 -1.46647)
+					(xy -3.81 1.46647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 1.46647)
+					(xy 1.27 -1.46647)
+					(xy 3.81 0)
+					(xy 1.27 1.46647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 -1.46647)
+					(xy 3.81 1.46647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "D_Dual_CommonAnode_KAK_Parallel"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0.762)
 			(hide yes)
@@ -18189,6 +18528,62 @@
 			)
 		)
 		(symbol "D_Dual_CommonAnode_KAK_Parallel_0_0"
+			(pin passive line
+				(at 5.08 2.54 180)
+				(length 2.54)
+				(name "K"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 0 0)
+				(length 2.54)
+				(name "A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 5.08 -2.54 180)
+				(length 2.54)
+				(name "K"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "D_Dual_CommonAnode_KAK_Parallel_0_1"
 			(polyline
 				(pts
 					(xy 2.54 3.81) (xy 2.54 1.27)
@@ -18213,8 +18608,6 @@
 					(type none)
 				)
 			)
-		)
-		(symbol "D_Dual_CommonAnode_KAK_Parallel_0_1"
 			(circle
 				(center -1.27 0)
 				(radius 0.254)
@@ -18274,64 +18667,108 @@
 					(type none)
 				)
 			)
-			(pin passive line
-				(at 5.08 2.54 180)
-				(length 2.54)
-				(name "K"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "D_Dual_CommonAnode_KAK_Parallel_0_2"
+			(polyline
+				(pts
+					(xy 2.54 2.54)
+					(xy -1.27 2.54)
+					(xy -1.27 -2.54)
+					(xy 2.54 -2.54)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0)
+					(type default)
 				)
-			)
-			(pin passive line
-				(at -5.08 0 0)
-				(length 2.54)
-				(name "A"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 5.08 -2.54 180)
-				(length 2.54)
-				(name "K"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy -1.27 0)
+					(xy -2.54 0)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center -1.27 0)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 4.00647)
+					(xy 0 1.07353)
+					(xy 2.54 2.54)
+					(xy 0 4.00647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 1.07353)
+					(xy 2.54 4.00647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -1.07353)
+					(xy 0 -4.00647)
+					(xy 2.54 -2.54)
+					(xy 0 -1.07353)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 -4.00647)
+					(xy 2.54 -1.07353)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "D_Dual_CommonAnode_KAK_Split"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0.762)
 			(hide yes)
@@ -18416,6 +18853,26 @@
 			)
 		)
 		(symbol "D_Dual_CommonAnode_KAK_Split_0_0"
+			(pin passive line
+				(at -3.81 0 0)
+				(length 2.54)
+				(name "A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "D_Dual_CommonAnode_KAK_Split_0_1"
 			(polyline
 				(pts
 					(xy 1.27 1.27) (xy 1.27 -1.27)
@@ -18440,8 +18897,6 @@
 					(type none)
 				)
 			)
-		)
-		(symbol "D_Dual_CommonAnode_KAK_Split_0_1"
 			(polyline
 				(pts
 					(xy -1.27 1.27) (xy 1.27 0) (xy -1.27 -1.27) (xy -1.27 1.27) (xy -1.27 1.27) (xy -1.27 1.27)
@@ -18454,26 +18909,51 @@
 					(type none)
 				)
 			)
-			(pin passive line
-				(at -3.81 0 0)
-				(length 2.54)
-				(name "A"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "D_Dual_CommonAnode_KAK_Split_0_2"
+			(polyline
+				(pts
+					(xy -1.27 1.46647)
+					(xy -1.27 -1.46647)
+					(xy 1.27 0)
+					(xy -1.27 1.46647)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 -1.46647)
+					(xy 1.27 1.46647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 0)
+					(xy 1.27 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
-		(symbol "D_Dual_CommonAnode_KAK_Split_1_1"
+		(symbol "D_Dual_CommonAnode_KAK_Split_1_0"
 			(pin passive line
 				(at 3.81 0 180)
 				(length 2.54)
@@ -18493,7 +18973,7 @@
 				)
 			)
 		)
-		(symbol "D_Dual_CommonAnode_KAK_Split_2_1"
+		(symbol "D_Dual_CommonAnode_KAK_Split_2_0"
 			(pin passive line
 				(at 3.81 0 180)
 				(length 2.54)
@@ -18516,6 +18996,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "D_Dual_CommonAnode_KKA"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0.762)
 			(hide yes)
@@ -18586,6 +19067,62 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "D_Dual_CommonAnode_KKA_0_0"
+			(pin passive line
+				(at -7.62 0 0)
+				(length 3.81)
+				(name "K"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 7.62 0 180)
+				(length 3.81)
+				(name "K"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -5.08 90)
+				(length 2.54)
+				(name "A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
 				)
 			)
 		)
@@ -18673,64 +19210,106 @@
 					(type none)
 				)
 			)
-			(pin passive line
-				(at -7.62 0 0)
-				(length 3.81)
-				(name "K"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "D_Dual_CommonAnode_KKA_0_2"
+			(polyline
+				(pts
+					(xy -3.81 0)
+					(xy 3.81 0)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 7.62 0 180)
-				(length 3.81)
-				(name "K"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 0 0)
+					(xy 0 -2.54)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 0 -5.08 90)
-				(length 2.54)
-				(name "A"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(circle
+				(center 0 0)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type default)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 1.46647)
+					(xy -1.27 -1.46647)
+					(xy -3.81 0)
+					(xy -1.27 1.46647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -3.81 -1.46647)
+					(xy -3.81 1.46647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 1.46647)
+					(xy 1.27 -1.46647)
+					(xy 3.81 0)
+					(xy 1.27 1.46647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 -1.46647)
+					(xy 3.81 1.46647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "D_Dual_CommonAnode_KKA_Parallel"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0.762)
 			(hide yes)
@@ -18805,6 +19384,62 @@
 			)
 		)
 		(symbol "D_Dual_CommonAnode_KKA_Parallel_0_0"
+			(pin passive line
+				(at 5.08 2.54 180)
+				(length 2.54)
+				(name "K"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 5.08 -2.54 180)
+				(length 2.54)
+				(name "K"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 0 0)
+				(length 2.54)
+				(name "A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "D_Dual_CommonAnode_KKA_Parallel_0_1"
 			(polyline
 				(pts
 					(xy 2.54 1.27) (xy 2.54 3.81)
@@ -18829,8 +19464,6 @@
 					(type none)
 				)
 			)
-		)
-		(symbol "D_Dual_CommonAnode_KKA_Parallel_0_1"
 			(circle
 				(center -1.27 0)
 				(radius 0.254)
@@ -18890,64 +19523,108 @@
 					(type none)
 				)
 			)
-			(pin passive line
-				(at 5.08 2.54 180)
-				(length 2.54)
-				(name "K"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "D_Dual_CommonAnode_KKA_Parallel_0_2"
+			(polyline
+				(pts
+					(xy 2.54 2.54)
+					(xy -1.27 2.54)
+					(xy -1.27 -2.54)
+					(xy 2.54 -2.54)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0)
+					(type default)
 				)
-			)
-			(pin passive line
-				(at 5.08 -2.54 180)
-				(length 2.54)
-				(name "K"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at -5.08 0 0)
-				(length 2.54)
-				(name "A"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy -1.27 0)
+					(xy -2.54 0)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center -1.27 0)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 4.00647)
+					(xy 0 1.07353)
+					(xy 2.54 2.54)
+					(xy 0 4.00647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 1.07353)
+					(xy 2.54 4.00647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -1.07353)
+					(xy 0 -4.00647)
+					(xy 2.54 -2.54)
+					(xy 0 -1.07353)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 -4.00647)
+					(xy 2.54 -1.07353)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "D_Dual_CommonAnode_KKA_Split"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0.762)
 			(hide yes)
@@ -19032,6 +19709,26 @@
 			)
 		)
 		(symbol "D_Dual_CommonAnode_KKA_Split_0_0"
+			(pin passive line
+				(at -3.81 0 0)
+				(length 2.54)
+				(name "A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "D_Dual_CommonAnode_KKA_Split_0_1"
 			(polyline
 				(pts
 					(xy 1.27 1.27) (xy 1.27 -1.27)
@@ -19056,8 +19753,6 @@
 					(type none)
 				)
 			)
-		)
-		(symbol "D_Dual_CommonAnode_KKA_Split_0_1"
 			(polyline
 				(pts
 					(xy -1.27 1.27) (xy 1.27 0) (xy -1.27 -1.27) (xy -1.27 1.27) (xy -1.27 1.27) (xy -1.27 1.27)
@@ -19070,26 +19765,51 @@
 					(type none)
 				)
 			)
-			(pin passive line
-				(at -3.81 0 0)
-				(length 2.54)
-				(name "A"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "D_Dual_CommonAnode_KKA_Split_0_2"
+			(polyline
+				(pts
+					(xy -1.27 1.46647)
+					(xy -1.27 -1.46647)
+					(xy 1.27 0)
+					(xy -1.27 1.46647)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 -1.46647)
+					(xy 1.27 1.46647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 0)
+					(xy 1.27 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
-		(symbol "D_Dual_CommonAnode_KKA_Split_1_1"
+		(symbol "D_Dual_CommonAnode_KKA_Split_1_0"
 			(pin passive line
 				(at 3.81 0 180)
 				(length 2.54)
@@ -19109,7 +19829,7 @@
 				)
 			)
 		)
-		(symbol "D_Dual_CommonAnode_KKA_Split_2_1"
+		(symbol "D_Dual_CommonAnode_KKA_Split_2_0"
 			(pin passive line
 				(at 3.81 0 180)
 				(length 2.54)
@@ -29562,6 +30282,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "D_Schottky_Dual_CommonAnode_AKK"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0.762)
 			(hide yes)
@@ -29632,6 +30353,62 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "D_Schottky_Dual_CommonAnode_AKK_0_0"
+			(pin passive line
+				(at 0 -5.08 90)
+				(length 2.54)
+				(name "A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -7.62 0 0)
+				(length 3.81)
+				(name "K"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 7.62 0 180)
+				(length 3.81)
+				(name "K"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
 				)
 			)
 		)
@@ -29767,64 +30544,114 @@
 					(type none)
 				)
 			)
-			(pin passive line
-				(at 0 -5.08 90)
-				(length 2.54)
-				(name "A"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "D_Schottky_Dual_CommonAnode_AKK_0_2"
+			(polyline
+				(pts
+					(xy -3.81 0)
+					(xy 3.81 0)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at -7.62 0 0)
-				(length 3.81)
-				(name "K"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 0 0)
+					(xy 0 -2.54)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 7.62 0 180)
-				(length 3.81)
-				(name "K"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(circle
+				(center 0 0)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type default)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 1.46647)
+					(xy -1.27 -1.46647)
+					(xy -3.81 0)
+					(xy -1.27 1.46647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -4.318 -0.83147)
+					(xy -4.318 -1.46647)
+					(xy -3.81 -1.46647)
+					(xy -3.81 1.46647)
+					(xy -3.302 1.46647)
+					(xy -3.302 0.83147)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 1.46647)
+					(xy 1.27 -1.46647)
+					(xy 3.81 0)
+					(xy 1.27 1.46647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.302 -0.83147)
+					(xy 3.302 -1.46647)
+					(xy 3.81 -1.46647)
+					(xy 3.81 1.46647)
+					(xy 4.318 1.46647)
+					(xy 4.318 0.83147)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "D_Schottky_Dual_CommonAnode_AKK_Parallel"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0.762)
 			(hide yes)
@@ -29895,6 +30722,62 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "D_Schottky_Dual_CommonAnode_AKK_Parallel_0_0"
+			(pin passive line
+				(at -5.08 0 0)
+				(length 2.54)
+				(name "A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 5.08 2.54 180)
+				(length 2.54)
+				(name "K"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 5.08 -2.54 180)
+				(length 2.54)
+				(name "K"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
 				)
 			)
 		)
@@ -29982,64 +30865,116 @@
 					(type none)
 				)
 			)
-			(pin passive line
-				(at -5.08 0 0)
-				(length 2.54)
-				(name "A"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "D_Schottky_Dual_CommonAnode_AKK_Parallel_0_2"
+			(polyline
+				(pts
+					(xy 2.54 2.54)
+					(xy -1.27 2.54)
+					(xy -1.27 -2.54)
+					(xy 2.54 -2.54)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0)
+					(type default)
 				)
-			)
-			(pin passive line
-				(at 5.08 2.54 180)
-				(length 2.54)
-				(name "K"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 5.08 -2.54 180)
-				(length 2.54)
-				(name "K"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy -1.27 0)
+					(xy -2.54 0)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center -1.27 0)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 4.00647)
+					(xy 0 1.07353)
+					(xy 2.54 2.54)
+					(xy 0 4.00647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.032 1.70853)
+					(xy 2.032 1.07353)
+					(xy 2.54 1.07353)
+					(xy 2.54 4.00647)
+					(xy 3.048 4.00647)
+					(xy 3.048 3.37147)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -1.07353)
+					(xy 0 -4.00647)
+					(xy 2.54 -2.54)
+					(xy 0 -1.07353)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.032 -3.37147)
+					(xy 2.032 -4.00647)
+					(xy 2.54 -4.00647)
+					(xy 2.54 -1.07353)
+					(xy 3.048 -1.07353)
+					(xy 3.048 -1.70853)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "D_Schottky_Dual_CommonAnode_AKK_Split"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0.762)
 			(hide yes)
@@ -30123,6 +31058,26 @@
 				)
 			)
 		)
+		(symbol "D_Schottky_Dual_CommonAnode_AKK_Split_0_0"
+			(pin passive line
+				(at -3.81 0 0)
+				(length 2.54)
+				(name "A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
 		(symbol "D_Schottky_Dual_CommonAnode_AKK_Split_0_1"
 			(polyline
 				(pts
@@ -30160,26 +31115,55 @@
 					(type none)
 				)
 			)
-			(pin passive line
-				(at -3.81 0 0)
-				(length 2.54)
-				(name "A"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "D_Schottky_Dual_CommonAnode_AKK_Split_0_2"
+			(polyline
+				(pts
+					(xy -1.27 1.46647)
+					(xy -1.27 -1.46647)
+					(xy 1.27 0)
+					(xy -1.27 1.46647)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.762 -0.83147)
+					(xy 0.762 -1.46647)
+					(xy 1.27 -1.46647)
+					(xy 1.27 1.46647)
+					(xy 1.778 1.46647)
+					(xy 1.778 0.83147)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 0)
+					(xy 1.27 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
-		(symbol "D_Schottky_Dual_CommonAnode_AKK_Split_1_1"
+		(symbol "D_Schottky_Dual_CommonAnode_AKK_Split_1_0"
 			(pin passive line
 				(at 3.81 0 180)
 				(length 2.54)
@@ -30199,7 +31183,7 @@
 				)
 			)
 		)
-		(symbol "D_Schottky_Dual_CommonAnode_AKK_Split_2_1"
+		(symbol "D_Schottky_Dual_CommonAnode_AKK_Split_2_0"
 			(pin passive line
 				(at 3.81 0 180)
 				(length 2.54)
@@ -30222,6 +31206,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "D_Schottky_Dual_CommonAnode_KAK"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0.762)
 			(hide yes)
@@ -30292,6 +31277,62 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "D_Schottky_Dual_CommonAnode_KAK_0_0"
+			(pin passive line
+				(at -7.62 0 0)
+				(length 3.81)
+				(name "K"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -5.08 90)
+				(length 2.54)
+				(name "A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 7.62 0 180)
+				(length 3.81)
+				(name "K"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
 				)
 			)
 		)
@@ -30427,64 +31468,114 @@
 					(type none)
 				)
 			)
-			(pin passive line
-				(at -7.62 0 0)
-				(length 3.81)
-				(name "K"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "D_Schottky_Dual_CommonAnode_KAK_0_2"
+			(polyline
+				(pts
+					(xy -3.81 0)
+					(xy 3.81 0)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 0 -5.08 90)
-				(length 2.54)
-				(name "A"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 0 0)
+					(xy 0 -2.54)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 7.62 0 180)
-				(length 3.81)
-				(name "K"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(circle
+				(center 0 0)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type default)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 1.46647)
+					(xy -1.27 -1.46647)
+					(xy -3.81 0)
+					(xy -1.27 1.46647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -4.318 -0.83147)
+					(xy -4.318 -1.46647)
+					(xy -3.81 -1.46647)
+					(xy -3.81 1.46647)
+					(xy -3.302 1.46647)
+					(xy -3.302 0.83147)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 1.46647)
+					(xy 1.27 -1.46647)
+					(xy 3.81 0)
+					(xy 1.27 1.46647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.302 -0.83147)
+					(xy 3.302 -1.46647)
+					(xy 3.81 -1.46647)
+					(xy 3.81 1.46647)
+					(xy 4.318 1.46647)
+					(xy 4.318 0.83147)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "D_Schottky_Dual_CommonAnode_KAK_Parallel"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0.762)
 			(hide yes)
@@ -30555,6 +31646,62 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "D_Schottky_Dual_CommonAnode_KAK_Parallel_0_0"
+			(pin passive line
+				(at 5.08 2.54 180)
+				(length 2.54)
+				(name "K"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 0 0)
+				(length 2.54)
+				(name "A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 5.08 -2.54 180)
+				(length 2.54)
+				(name "K"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
 				)
 			)
 		)
@@ -30642,64 +31789,116 @@
 					(type none)
 				)
 			)
-			(pin passive line
-				(at 5.08 2.54 180)
-				(length 2.54)
-				(name "K"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "D_Schottky_Dual_CommonAnode_KAK_Parallel_0_2"
+			(polyline
+				(pts
+					(xy 2.54 2.54)
+					(xy -1.27 2.54)
+					(xy -1.27 -2.54)
+					(xy 2.54 -2.54)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0)
+					(type default)
 				)
-			)
-			(pin passive line
-				(at -5.08 0 0)
-				(length 2.54)
-				(name "A"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 5.08 -2.54 180)
-				(length 2.54)
-				(name "K"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy -1.27 0)
+					(xy -2.54 0)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center -1.27 0)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 4.00647)
+					(xy 0 1.07353)
+					(xy 2.54 2.54)
+					(xy 0 4.00647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.032 1.70853)
+					(xy 2.032 1.07353)
+					(xy 2.54 1.07353)
+					(xy 2.54 4.00647)
+					(xy 3.048 4.00647)
+					(xy 3.048 3.37147)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -1.07353)
+					(xy 0 -4.00647)
+					(xy 2.54 -2.54)
+					(xy 0 -1.07353)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.032 -3.37147)
+					(xy 2.032 -4.00647)
+					(xy 2.54 -4.00647)
+					(xy 2.54 -1.07353)
+					(xy 3.048 -1.07353)
+					(xy 3.048 -1.70853)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "D_Schottky_Dual_CommonAnode_KAK_Split"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0.762)
 			(hide yes)
@@ -30783,6 +31982,26 @@
 				)
 			)
 		)
+		(symbol "D_Schottky_Dual_CommonAnode_KAK_Split_0_0"
+			(pin passive line
+				(at -3.81 0 0)
+				(length 2.54)
+				(name "A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
 		(symbol "D_Schottky_Dual_CommonAnode_KAK_Split_0_1"
 			(polyline
 				(pts
@@ -30820,26 +32039,55 @@
 					(type none)
 				)
 			)
-			(pin passive line
-				(at -3.81 0 0)
-				(length 2.54)
-				(name "A"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "D_Schottky_Dual_CommonAnode_KAK_Split_0_2"
+			(polyline
+				(pts
+					(xy -1.27 1.46647)
+					(xy -1.27 -1.46647)
+					(xy 1.27 0)
+					(xy -1.27 1.46647)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.762 -0.83147)
+					(xy 0.762 -1.46647)
+					(xy 1.27 -1.46647)
+					(xy 1.27 1.46647)
+					(xy 1.778 1.46647)
+					(xy 1.778 0.83147)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 0)
+					(xy 1.27 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
-		(symbol "D_Schottky_Dual_CommonAnode_KAK_Split_1_1"
+		(symbol "D_Schottky_Dual_CommonAnode_KAK_Split_1_0"
 			(pin passive line
 				(at 3.81 0 180)
 				(length 2.54)
@@ -30859,7 +32107,7 @@
 				)
 			)
 		)
-		(symbol "D_Schottky_Dual_CommonAnode_KAK_Split_2_1"
+		(symbol "D_Schottky_Dual_CommonAnode_KAK_Split_2_0"
 			(pin passive line
 				(at 3.81 0 180)
 				(length 2.54)
@@ -30882,6 +32130,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "D_Schottky_Dual_CommonAnode_KKA"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0.762)
 			(hide yes)
@@ -30952,6 +32201,62 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "D_Schottky_Dual_CommonAnode_KKA_0_0"
+			(pin passive line
+				(at -7.62 0 0)
+				(length 3.81)
+				(name "K"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 7.62 0 180)
+				(length 3.81)
+				(name "K"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -5.08 90)
+				(length 2.54)
+				(name "A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
 				)
 			)
 		)
@@ -31087,64 +32392,114 @@
 					(type none)
 				)
 			)
-			(pin passive line
-				(at -7.62 0 0)
-				(length 3.81)
-				(name "K"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "D_Schottky_Dual_CommonAnode_KKA_0_2"
+			(polyline
+				(pts
+					(xy -3.81 0)
+					(xy 3.81 0)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 7.62 0 180)
-				(length 3.81)
-				(name "K"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 0 0)
+					(xy 0 -2.54)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 0 -5.08 90)
-				(length 2.54)
-				(name "A"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(circle
+				(center 0 0)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type default)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 1.46647)
+					(xy -1.27 -1.46647)
+					(xy -3.81 0)
+					(xy -1.27 1.46647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -4.318 -0.83147)
+					(xy -4.318 -1.46647)
+					(xy -3.81 -1.46647)
+					(xy -3.81 1.46647)
+					(xy -3.302 1.46647)
+					(xy -3.302 0.83147)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 1.46647)
+					(xy 1.27 -1.46647)
+					(xy 3.81 0)
+					(xy 1.27 1.46647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.302 -0.83147)
+					(xy 3.302 -1.46647)
+					(xy 3.81 -1.46647)
+					(xy 3.81 1.46647)
+					(xy 4.318 1.46647)
+					(xy 4.318 0.83147)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "D_Schottky_Dual_CommonAnode_KKA_Parallel"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0.762)
 			(hide yes)
@@ -31215,6 +32570,62 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "D_Schottky_Dual_CommonAnode_KKA_Parallel_0_0"
+			(pin passive line
+				(at 5.08 2.54 180)
+				(length 2.54)
+				(name "K"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 5.08 -2.54 180)
+				(length 2.54)
+				(name "K"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 0 0)
+				(length 2.54)
+				(name "A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
 				)
 			)
 		)
@@ -31302,64 +32713,116 @@
 					(type none)
 				)
 			)
-			(pin passive line
-				(at 5.08 2.54 180)
-				(length 2.54)
-				(name "K"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "D_Schottky_Dual_CommonAnode_KKA_Parallel_0_2"
+			(polyline
+				(pts
+					(xy 2.54 2.54)
+					(xy -1.27 2.54)
+					(xy -1.27 -2.54)
+					(xy 2.54 -2.54)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0)
+					(type default)
 				)
-			)
-			(pin passive line
-				(at 5.08 -2.54 180)
-				(length 2.54)
-				(name "K"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at -5.08 0 0)
-				(length 2.54)
-				(name "A"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy -1.27 0)
+					(xy -2.54 0)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center -1.27 0)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 4.00647)
+					(xy 0 1.07353)
+					(xy 2.54 2.54)
+					(xy 0 4.00647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.032 1.70853)
+					(xy 2.032 1.07353)
+					(xy 2.54 1.07353)
+					(xy 2.54 4.00647)
+					(xy 3.048 4.00647)
+					(xy 3.048 3.37147)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -1.07353)
+					(xy 0 -4.00647)
+					(xy 2.54 -2.54)
+					(xy 0 -1.07353)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.032 -3.37147)
+					(xy 2.032 -4.00647)
+					(xy 2.54 -4.00647)
+					(xy 2.54 -1.07353)
+					(xy 3.048 -1.07353)
+					(xy 3.048 -1.70853)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "D_Schottky_Dual_CommonAnode_KKA_Split"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0.762)
 			(hide yes)
@@ -31443,6 +32906,26 @@
 				)
 			)
 		)
+		(symbol "D_Schottky_Dual_CommonAnode_KKA_Split_0_0"
+			(pin passive line
+				(at -3.81 0 0)
+				(length 2.54)
+				(name "A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
 		(symbol "D_Schottky_Dual_CommonAnode_KKA_Split_0_1"
 			(polyline
 				(pts
@@ -31480,26 +32963,55 @@
 					(type none)
 				)
 			)
-			(pin passive line
-				(at -3.81 0 0)
-				(length 2.54)
-				(name "A"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "D_Schottky_Dual_CommonAnode_KKA_Split_0_2"
+			(polyline
+				(pts
+					(xy -1.27 1.46647)
+					(xy -1.27 -1.46647)
+					(xy 1.27 0)
+					(xy -1.27 1.46647)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.762 -0.83147)
+					(xy 0.762 -1.46647)
+					(xy 1.27 -1.46647)
+					(xy 1.27 1.46647)
+					(xy 1.778 1.46647)
+					(xy 1.778 0.83147)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 0)
+					(xy 1.27 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
-		(symbol "D_Schottky_Dual_CommonAnode_KKA_Split_1_1"
+		(symbol "D_Schottky_Dual_CommonAnode_KKA_Split_1_0"
 			(pin passive line
 				(at 3.81 0 180)
 				(length 2.54)
@@ -31519,7 +33031,7 @@
 				)
 			)
 		)
-		(symbol "D_Schottky_Dual_CommonAnode_KKA_Split_2_1"
+		(symbol "D_Schottky_Dual_CommonAnode_KKA_Split_2_0"
 			(pin passive line
 				(at 3.81 0 180)
 				(length 2.54)
@@ -42269,6 +43781,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "D_Zener_Dual_CommonAnode_AKK"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0.762)
 			(hide yes)
@@ -42350,6 +43863,62 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "D_Zener_Dual_CommonAnode_AKK_0_0"
+			(pin passive line
+				(at 0 -5.08 90)
+				(length 2.54)
+				(name "A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -7.62 0 0)
+				(length 3.81)
+				(name "K"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 7.62 0 180)
+				(length 3.81)
+				(name "K"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
 				)
 			)
 		)
@@ -42437,64 +44006,108 @@
 					(type none)
 				)
 			)
-			(pin passive line
-				(at 0 -5.08 90)
-				(length 2.54)
-				(name "A"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "D_Zener_Dual_CommonAnode_AKK_0_2"
+			(polyline
+				(pts
+					(xy -3.81 0)
+					(xy 3.81 0)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at -7.62 0 0)
-				(length 3.81)
-				(name "K"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 0 0)
+					(xy 0 -2.54)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 7.62 0 180)
-				(length 3.81)
-				(name "K"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(circle
+				(center 0 0)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type default)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 1.46647)
+					(xy -1.27 -1.46647)
+					(xy -3.81 0)
+					(xy -1.27 1.46647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -3.81 -1.46647)
+					(xy -3.81 1.46647)
+					(xy -3.175 1.46647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 1.46647)
+					(xy 1.27 -1.46647)
+					(xy 3.81 0)
+					(xy 1.27 1.46647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 1.46647)
+					(xy 3.81 -1.46647)
+					(xy 3.175 -1.46647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "D_Zener_Dual_CommonAnode_AKK_Parallel"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0.762)
 			(hide yes)
@@ -42569,6 +44182,62 @@
 			)
 		)
 		(symbol "D_Zener_Dual_CommonAnode_AKK_Parallel_0_0"
+			(pin passive line
+				(at -5.08 0 0)
+				(length 2.54)
+				(name "A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 5.08 2.54 180)
+				(length 2.54)
+				(name "K"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 5.08 -2.54 180)
+				(length 2.54)
+				(name "K"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "D_Zener_Dual_CommonAnode_AKK_Parallel_0_1"
 			(polyline
 				(pts
 					(xy 2.032 1.27) (xy 2.54 1.27) (xy 2.54 3.81)
@@ -42593,8 +44262,6 @@
 					(type none)
 				)
 			)
-		)
-		(symbol "D_Zener_Dual_CommonAnode_AKK_Parallel_0_1"
 			(circle
 				(center -1.27 0)
 				(radius 0.254)
@@ -42654,64 +44321,110 @@
 					(type none)
 				)
 			)
-			(pin passive line
-				(at -5.08 0 0)
-				(length 2.54)
-				(name "A"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "D_Zener_Dual_CommonAnode_AKK_Parallel_0_2"
+			(polyline
+				(pts
+					(xy 2.54 2.54)
+					(xy -1.27 2.54)
+					(xy -1.27 -2.54)
+					(xy 2.54 -2.54)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0)
+					(type default)
 				)
-			)
-			(pin passive line
-				(at 5.08 2.54 180)
-				(length 2.54)
-				(name "K"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 5.08 -2.54 180)
-				(length 2.54)
-				(name "K"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy -1.27 0)
+					(xy -2.54 0)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center -1.27 0)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 4.00647)
+					(xy 0 1.07353)
+					(xy 2.54 2.54)
+					(xy 0 4.00647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 4.00647)
+					(xy 2.54 1.07353)
+					(xy 1.905 1.07353)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -1.07353)
+					(xy 0 -4.00647)
+					(xy 2.54 -2.54)
+					(xy 0 -1.07353)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 -1.07353)
+					(xy 2.54 -4.00647)
+					(xy 1.905 -4.00647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "D_Zener_Dual_CommonAnode_AKK_Split"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0.762)
 			(hide yes)
@@ -42796,6 +44509,26 @@
 			)
 		)
 		(symbol "D_Zener_Dual_CommonAnode_AKK_Split_0_0"
+			(pin passive line
+				(at -3.81 0 0)
+				(length 2.54)
+				(name "A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "D_Zener_Dual_CommonAnode_AKK_Split_0_1"
 			(polyline
 				(pts
 					(xy 1.27 1.27) (xy 1.27 -1.27) (xy 0.762 -1.27)
@@ -42808,8 +44541,6 @@
 					(type none)
 				)
 			)
-		)
-		(symbol "D_Zener_Dual_CommonAnode_AKK_Split_0_1"
 			(polyline
 				(pts
 					(xy -1.27 1.27) (xy 1.27 0) (xy -1.27 -1.27) (xy -1.27 1.27) (xy -1.27 1.27) (xy -1.27 1.27)
@@ -42834,26 +44565,52 @@
 					(type none)
 				)
 			)
-			(pin passive line
-				(at -3.81 0 0)
-				(length 2.54)
-				(name "A"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "D_Zener_Dual_CommonAnode_AKK_Split_0_2"
+			(polyline
+				(pts
+					(xy -1.27 1.46647)
+					(xy -1.27 -1.46647)
+					(xy 1.27 0)
+					(xy -1.27 1.46647)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 1.46647)
+					(xy 1.27 -1.46647)
+					(xy 0.635 -1.46647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 0)
+					(xy 1.27 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
-		(symbol "D_Zener_Dual_CommonAnode_AKK_Split_1_1"
+		(symbol "D_Zener_Dual_CommonAnode_AKK_Split_1_0"
 			(pin passive line
 				(at 3.81 0 180)
 				(length 2.54)
@@ -42873,7 +44630,7 @@
 				)
 			)
 		)
-		(symbol "D_Zener_Dual_CommonAnode_AKK_Split_2_1"
+		(symbol "D_Zener_Dual_CommonAnode_AKK_Split_2_0"
 			(pin passive line
 				(at 3.81 0 180)
 				(length 2.54)
@@ -42896,6 +44653,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "D_Zener_Dual_CommonAnode_KAK"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0.762)
 			(hide yes)
@@ -42977,6 +44735,62 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "D_Zener_Dual_CommonAnode_KAK_0_0"
+			(pin passive line
+				(at -7.62 0 0)
+				(length 3.81)
+				(name "K"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -5.08 90)
+				(length 2.54)
+				(name "A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 7.62 0 180)
+				(length 3.81)
+				(name "K"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
 				)
 			)
 		)
@@ -43064,64 +44878,108 @@
 					(type none)
 				)
 			)
-			(pin passive line
-				(at -7.62 0 0)
-				(length 3.81)
-				(name "K"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "D_Zener_Dual_CommonAnode_KAK_0_2"
+			(polyline
+				(pts
+					(xy -3.81 0)
+					(xy 3.81 0)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 0 -5.08 90)
-				(length 2.54)
-				(name "A"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 0 0)
+					(xy 0 -2.54)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 7.62 0 180)
-				(length 3.81)
-				(name "K"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(circle
+				(center 0 0)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type default)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 1.46647)
+					(xy -1.27 -1.46647)
+					(xy -3.81 0)
+					(xy -1.27 1.46647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -3.81 -1.46647)
+					(xy -3.81 1.46647)
+					(xy -3.175 1.46647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 1.46647)
+					(xy 1.27 -1.46647)
+					(xy 3.81 0)
+					(xy 1.27 1.46647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 1.46647)
+					(xy 3.81 -1.46647)
+					(xy 3.175 -1.46647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "D_Zener_Dual_CommonAnode_KAK_Parallel"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0.762)
 			(hide yes)
@@ -43196,6 +45054,62 @@
 			)
 		)
 		(symbol "D_Zener_Dual_CommonAnode_KAK_Parallel_0_0"
+			(pin passive line
+				(at 5.08 2.54 180)
+				(length 2.54)
+				(name "K"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 0 0)
+				(length 2.54)
+				(name "A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 5.08 -2.54 180)
+				(length 2.54)
+				(name "K"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "D_Zener_Dual_CommonAnode_KAK_Parallel_0_1"
 			(polyline
 				(pts
 					(xy 2.032 1.27) (xy 2.54 1.27) (xy 2.54 3.81)
@@ -43220,8 +45134,6 @@
 					(type none)
 				)
 			)
-		)
-		(symbol "D_Zener_Dual_CommonAnode_KAK_Parallel_0_1"
 			(circle
 				(center -1.27 0)
 				(radius 0.254)
@@ -43281,64 +45193,110 @@
 					(type none)
 				)
 			)
-			(pin passive line
-				(at 5.08 2.54 180)
-				(length 2.54)
-				(name "K"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "D_Zener_Dual_CommonAnode_KAK_Parallel_0_2"
+			(polyline
+				(pts
+					(xy 2.54 2.54)
+					(xy -1.27 2.54)
+					(xy -1.27 -2.54)
+					(xy 2.54 -2.54)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0)
+					(type default)
 				)
-			)
-			(pin passive line
-				(at -5.08 0 0)
-				(length 2.54)
-				(name "A"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 5.08 -2.54 180)
-				(length 2.54)
-				(name "K"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy -1.27 0)
+					(xy -2.54 0)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center -1.27 0)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 4.00647)
+					(xy 0 1.07353)
+					(xy 2.54 2.54)
+					(xy 0 4.00647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 4.00647)
+					(xy 2.54 1.07353)
+					(xy 1.905 1.07353)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -1.07353)
+					(xy 0 -4.00647)
+					(xy 2.54 -2.54)
+					(xy 0 -1.07353)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 -1.07353)
+					(xy 2.54 -4.00647)
+					(xy 1.905 -4.00647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "D_Zener_Dual_CommonAnode_KAK_Split"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0.762)
 			(hide yes)
@@ -43423,6 +45381,26 @@
 			)
 		)
 		(symbol "D_Zener_Dual_CommonAnode_KAK_Split_0_0"
+			(pin passive line
+				(at -3.81 0 0)
+				(length 2.54)
+				(name "A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "D_Zener_Dual_CommonAnode_KAK_Split_0_1"
 			(polyline
 				(pts
 					(xy 1.27 1.27) (xy 1.27 -1.27) (xy 0.762 -1.27)
@@ -43435,8 +45413,6 @@
 					(type none)
 				)
 			)
-		)
-		(symbol "D_Zener_Dual_CommonAnode_KAK_Split_0_1"
 			(polyline
 				(pts
 					(xy -1.27 1.27) (xy 1.27 0) (xy -1.27 -1.27) (xy -1.27 1.27) (xy -1.27 1.27) (xy -1.27 1.27)
@@ -43461,26 +45437,52 @@
 					(type none)
 				)
 			)
-			(pin passive line
-				(at -3.81 0 0)
-				(length 2.54)
-				(name "A"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "D_Zener_Dual_CommonAnode_KAK_Split_0_2"
+			(polyline
+				(pts
+					(xy -1.27 1.46647)
+					(xy -1.27 -1.46647)
+					(xy 1.27 0)
+					(xy -1.27 1.46647)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 1.46647)
+					(xy 1.27 -1.46647)
+					(xy 0.635 -1.46647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 0)
+					(xy 1.27 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
-		(symbol "D_Zener_Dual_CommonAnode_KAK_Split_1_1"
+		(symbol "D_Zener_Dual_CommonAnode_KAK_Split_1_0"
 			(pin passive line
 				(at 3.81 0 180)
 				(length 2.54)
@@ -43500,7 +45502,7 @@
 				)
 			)
 		)
-		(symbol "D_Zener_Dual_CommonAnode_KAK_Split_2_1"
+		(symbol "D_Zener_Dual_CommonAnode_KAK_Split_2_0"
 			(pin passive line
 				(at 3.81 0 180)
 				(length 2.54)
@@ -43523,6 +45525,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "D_Zener_Dual_CommonAnode_KKA"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0.762)
 			(hide yes)
@@ -43604,6 +45607,62 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "D_Zener_Dual_CommonAnode_KKA_0_0"
+			(pin passive line
+				(at -7.62 0 0)
+				(length 3.81)
+				(name "K"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 7.62 0 180)
+				(length 3.81)
+				(name "K"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -5.08 90)
+				(length 2.54)
+				(name "A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
 				)
 			)
 		)
@@ -43691,64 +45750,108 @@
 					(type none)
 				)
 			)
-			(pin passive line
-				(at -7.62 0 0)
-				(length 3.81)
-				(name "K"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "D_Zener_Dual_CommonAnode_KKA_0_2"
+			(polyline
+				(pts
+					(xy -3.81 0)
+					(xy 3.81 0)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 7.62 0 180)
-				(length 3.81)
-				(name "K"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 0 0)
+					(xy 0 -2.54)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 0 -5.08 90)
-				(length 2.54)
-				(name "A"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(circle
+				(center 0 0)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type default)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 1.46647)
+					(xy -1.27 -1.46647)
+					(xy -3.81 0)
+					(xy -1.27 1.46647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -3.81 -1.46647)
+					(xy -3.81 1.46647)
+					(xy -3.175 1.46647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 1.46647)
+					(xy 1.27 -1.46647)
+					(xy 3.81 0)
+					(xy 1.27 1.46647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 1.46647)
+					(xy 3.81 -1.46647)
+					(xy 3.175 -1.46647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "D_Zener_Dual_CommonAnode_KKA_Parallel"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0.762)
 			(hide yes)
@@ -43823,6 +45926,62 @@
 			)
 		)
 		(symbol "D_Zener_Dual_CommonAnode_KKA_Parallel_0_0"
+			(pin passive line
+				(at 5.08 2.54 180)
+				(length 2.54)
+				(name "K"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 5.08 -2.54 180)
+				(length 2.54)
+				(name "K"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 0 0)
+				(length 2.54)
+				(name "A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "D_Zener_Dual_CommonAnode_KKA_Parallel_0_1"
 			(polyline
 				(pts
 					(xy 2.032 1.27) (xy 2.54 1.27) (xy 2.54 3.81)
@@ -43847,8 +46006,6 @@
 					(type none)
 				)
 			)
-		)
-		(symbol "D_Zener_Dual_CommonAnode_KKA_Parallel_0_1"
 			(circle
 				(center -1.27 0)
 				(radius 0.254)
@@ -43908,64 +46065,110 @@
 					(type none)
 				)
 			)
-			(pin passive line
-				(at 5.08 2.54 180)
-				(length 2.54)
-				(name "K"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "D_Zener_Dual_CommonAnode_KKA_Parallel_0_2"
+			(polyline
+				(pts
+					(xy 2.54 2.54)
+					(xy -1.27 2.54)
+					(xy -1.27 -2.54)
+					(xy 2.54 -2.54)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0)
+					(type default)
 				)
-			)
-			(pin passive line
-				(at 5.08 -2.54 180)
-				(length 2.54)
-				(name "K"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at -5.08 0 0)
-				(length 2.54)
-				(name "A"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy -1.27 0)
+					(xy -2.54 0)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center -1.27 0)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 4.00647)
+					(xy 0 1.07353)
+					(xy 2.54 2.54)
+					(xy 0 4.00647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 4.00647)
+					(xy 2.54 1.07353)
+					(xy 1.905 1.07353)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -1.07353)
+					(xy 0 -4.00647)
+					(xy 2.54 -2.54)
+					(xy 0 -1.07353)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 -1.07353)
+					(xy 2.54 -4.00647)
+					(xy 1.905 -4.00647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "D_Zener_Dual_CommonAnode_KKA_Split"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0.762)
 			(hide yes)
@@ -44050,6 +46253,26 @@
 			)
 		)
 		(symbol "D_Zener_Dual_CommonAnode_KKA_Split_0_0"
+			(pin passive line
+				(at -3.81 0 0)
+				(length 2.54)
+				(name "A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "D_Zener_Dual_CommonAnode_KKA_Split_0_1"
 			(polyline
 				(pts
 					(xy 1.27 1.27) (xy 1.27 -1.27) (xy 0.762 -1.27)
@@ -44062,8 +46285,6 @@
 					(type none)
 				)
 			)
-		)
-		(symbol "D_Zener_Dual_CommonAnode_KKA_Split_0_1"
 			(polyline
 				(pts
 					(xy -1.27 1.27) (xy 1.27 0) (xy -1.27 -1.27) (xy -1.27 1.27) (xy -1.27 1.27) (xy -1.27 1.27)
@@ -44088,26 +46309,52 @@
 					(type none)
 				)
 			)
-			(pin passive line
-				(at -3.81 0 0)
-				(length 2.54)
-				(name "A"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "D_Zener_Dual_CommonAnode_KKA_Split_0_2"
+			(polyline
+				(pts
+					(xy -1.27 1.46647)
+					(xy -1.27 -1.46647)
+					(xy 1.27 0)
+					(xy -1.27 1.46647)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 1.46647)
+					(xy 1.27 -1.46647)
+					(xy 0.635 -1.46647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 0)
+					(xy 1.27 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
-		(symbol "D_Zener_Dual_CommonAnode_KKA_Split_1_1"
+		(symbol "D_Zener_Dual_CommonAnode_KKA_Split_1_0"
 			(pin passive line
 				(at 3.81 0 180)
 				(length 2.54)
@@ -44127,7 +46374,7 @@
 				)
 			)
 		)
-		(symbol "D_Zener_Dual_CommonAnode_KKA_Split_2_1"
+		(symbol "D_Zener_Dual_CommonAnode_KKA_Split_2_0"
 			(pin passive line
 				(at 3.81 0 180)
 				(length 2.54)

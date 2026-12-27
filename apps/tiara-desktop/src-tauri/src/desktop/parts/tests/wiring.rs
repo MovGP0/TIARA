@@ -63,6 +63,7 @@ pub(super) fn probe_groups(
     let endpoints = part.pin_places();
     assert_eq!(endpoints.len(), source.len(), "{name}");
     let mut probes = Vec::new();
+    let mut wires = Vec::new();
     for (number, from) in endpoints {
         let pin = source
             .iter()
@@ -78,9 +79,12 @@ pub(super) fn probe_groups(
         let to = Point::new(from.x + dx, from.y + dy);
         // A stack has multiple package pads at one schematic endpoint.
         if !probes.iter().any(|(_, point)| *point == to) {
-            editor.edit(crate::Edit::Wire { from, to })?;
+            wires.push((from, to));
         }
         probes.push((number.to_owned(), to));
+    }
+    if !wires.is_empty() {
+        editor.wire_test_terminals(&wires)?;
     }
     editor.save(saved)?;
     let doc = tiara_core::macro_file::read(saved)

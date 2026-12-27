@@ -214,7 +214,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin power_out line
 				(at 25.4 -2.54 180)
 				(length 5.08)
 				(name "+Vo"
@@ -232,7 +232,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 25.4 -12.7 180)
 				(length 5.08)
 				(name "-Vo"
@@ -352,7 +352,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin power_out line
 				(at 25.4 -2.54 180)
 				(length 5.08)
 				(name "+Vo"
@@ -370,7 +370,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 25.4 -12.7 180)
 				(length 5.08)
 				(name "-Vo"
@@ -556,7 +556,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin power_out line
 				(at 25.4 -2.54 180)
 				(length 5.08)
 				(name "+Vo"
@@ -574,7 +574,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 25.4 -12.7 180)
 				(length 5.08)
 				(name "-Vo"
@@ -694,7 +694,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin power_out line
 				(at 25.4 -2.54 180)
 				(length 5.08)
 				(name "+VOUT"
@@ -712,7 +712,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 25.4 -12.7 180)
 				(length 5.08)
 				(name "-VOUT"
@@ -886,7 +886,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin power_out line
 				(at 40.64 -2.54 180)
 				(length 5.08)
 				(name "HV_Output"
@@ -1036,7 +1036,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin power_in line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "+VIN"
@@ -1054,7 +1054,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin input line
 				(at -5.08 -7.62 0)
 				(length 5.08)
 				(name "ON/OFF"
@@ -1090,7 +1090,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at -5.08 -15.24 0)
 				(length 5.08)
 				(name "CASE"
@@ -1108,7 +1108,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at -5.08 -17.78 0)
 				(length 5.08)
 				(name "CASE"
@@ -1126,7 +1126,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin power_out line
 				(at 25.4 -2.54 180)
 				(length 5.08)
 				(name "VOUT"
@@ -1180,7 +1180,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 25.4 -17.78 180)
 				(length 5.08)
 				(name "COM"
@@ -1242,7 +1242,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Power Supply"
+		(property "Description" "COSEL TUNS300F AC/DC power module, 300 W"
 			(at 0 0 0)
 			(effects
 				(font
@@ -1267,7 +1267,7 @@
 			(pin power_in line
 				(at -5.08 -2.54 0)
 				(length 5.08)
-				(name "AC(L)"
+				(name "AC1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -1285,7 +1285,7 @@
 			(pin power_in line
 				(at -5.08 -7.62 0)
 				(length 5.08)
-				(name "AC(C)"
+				(name "AC2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -1300,10 +1300,10 @@
 					)
 				)
 			)
-			(pin input line
+			(pin output line
 				(at -5.08 -12.7 0)
 				(length 5.08)
-				(name "ENA"
+				(name "IOG"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -1339,7 +1339,7 @@
 			(pin passive line
 				(at -5.08 -22.86 0)
 				(length 5.08)
-				(name "BC"
+				(name "+BC"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -1357,7 +1357,7 @@
 			(pin passive line
 				(at -5.08 -25.4 0)
 				(length 5.08)
-				(name "BC"
+				(name "-BC"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -1372,7 +1372,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin input line
 				(at 25.4 -2.54 180)
 				(length 5.08)
 				(name "+S"
@@ -1390,7 +1390,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin power_out line
 				(at 25.4 -5.08 180)
 				(length 5.08)
 				(name "+V"
@@ -1408,7 +1408,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 25.4 -10.16 180)
 				(length 5.08)
 				(name "-V"
@@ -1426,7 +1426,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin input line
 				(at 25.4 -12.7 180)
 				(length 5.08)
 				(name "-S"
@@ -1444,10 +1444,10 @@
 					)
 				)
 			)
-			(pin output line
+			(pin passive line
 				(at 25.4 -17.78 180)
 				(length 5.08)
-				(name "TRIM"
+				(name "TRM"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -1465,7 +1465,7 @@
 			(pin passive line
 				(at 25.4 -25.4 180)
 				(length 5.08)
-				(name "MECH"
+				(name "FG"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -1618,7 +1618,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin power_out line
 				(at 25.4 -2.54 180)
 				(length 5.08)
 				(name "+Vo"
@@ -1636,7 +1636,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 25.4 -12.7 180)
 				(length 5.08)
 				(name "-Vo"
@@ -1731,7 +1731,7 @@
 					(type background)
 				)
 			)
-			(pin input line
+			(pin power_in line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "+VIN"
@@ -1821,7 +1821,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at -5.08 -25.4 0)
 				(length 5.08)
 				(name "CASE"
@@ -1839,7 +1839,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin power_out line
 				(at 25.4 -2.54 180)
 				(length 5.08)
 				(name "HVOUT"
@@ -1857,7 +1857,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin passive line
 				(at 25.4 -25.4 180)
 				(length 5.08)
 				(name "HVRET"
@@ -2085,7 +2085,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin power_out line
 				(at 25.4 -2.54 180)
 				(length 5.08)
 				(name "Vo"
@@ -2103,7 +2103,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 25.4 -12.7 180)
 				(length 5.08)
 				(name "NC"
@@ -2121,7 +2121,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 25.4 -15.24 180)
 				(length 5.08)
 				(name "NC"
@@ -2139,7 +2139,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 25.4 -17.78 180)
 				(length 5.08)
 				(name "NC"
@@ -2157,7 +2157,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 25.4 -20.32 180)
 				(length 5.08)
 				(name "NC"
@@ -2175,7 +2175,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 25.4 -22.86 180)
 				(length 5.08)
 				(name "NC"
@@ -2193,7 +2193,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 25.4 -25.4 180)
 				(length 5.08)
 				(name "NC"
@@ -2211,7 +2211,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 25.4 -27.94 180)
 				(length 5.08)
 				(name "NC"
@@ -2397,7 +2397,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -30.48 0)
 				(length 5.08)
 				(name "NC"
@@ -2415,7 +2415,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -33.02 0)
 				(length 5.08)
 				(name "NC"
@@ -2433,7 +2433,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -35.56 0)
 				(length 5.08)
 				(name "NC"
@@ -2451,7 +2451,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -38.1 0)
 				(length 5.08)
 				(name "NC"
@@ -2469,7 +2469,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin power_out line
 				(at 25.4 -2.54 180)
 				(length 5.08)
 				(name "VO"
@@ -2613,7 +2613,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 25.4 -30.48 180)
 				(length 5.08)
 				(name "NC"
@@ -2631,7 +2631,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 25.4 -33.02 180)
 				(length 5.08)
 				(name "NC"
@@ -2649,7 +2649,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 25.4 -35.56 180)
 				(length 5.08)
 				(name "NC"
@@ -2667,7 +2667,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 25.4 -38.1 180)
 				(length 5.08)
 				(name "NC"
@@ -2853,7 +2853,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -30.48 0)
 				(length 5.08)
 				(name "NC"
@@ -2871,7 +2871,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -33.02 0)
 				(length 5.08)
 				(name "NC"
@@ -2889,7 +2889,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -35.56 0)
 				(length 5.08)
 				(name "NC"
@@ -2907,7 +2907,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -38.1 0)
 				(length 5.08)
 				(name "NC"
@@ -2925,7 +2925,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin power_out line
 				(at 25.4 -2.54 180)
 				(length 5.08)
 				(name "VO"
@@ -3069,7 +3069,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 25.4 -30.48 180)
 				(length 5.08)
 				(name "NC"
@@ -3087,7 +3087,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 25.4 -33.02 180)
 				(length 5.08)
 				(name "NC"
@@ -3105,7 +3105,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 25.4 -35.56 180)
 				(length 5.08)
 				(name "NC"
@@ -3123,7 +3123,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 25.4 -38.1 180)
 				(length 5.08)
 				(name "NC"
@@ -3259,7 +3259,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin power_in line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "+12V"
@@ -3349,7 +3349,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin power_out line
 				(at 25.4 -2.54 180)
 				(length 5.08)
 				(name "HVOUT"
@@ -3367,7 +3367,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 25.4 -15.24 180)
 				(length 5.08)
 				(name "CASE"
@@ -3385,7 +3385,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 25.4 -17.78 180)
 				(length 5.08)
 				(name "CASE"
@@ -3403,7 +3403,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 25.4 -20.32 180)
 				(length 5.08)
 				(name "CASE"
@@ -3421,7 +3421,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 25.4 -22.86 180)
 				(length 5.08)
 				(name "CASE"
@@ -3557,7 +3557,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin power_in line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "+15V"
@@ -3647,7 +3647,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin power_out line
 				(at 25.4 -2.54 180)
 				(length 5.08)
 				(name "HVOUT"
@@ -3665,7 +3665,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 25.4 -15.24 180)
 				(length 5.08)
 				(name "CASE"
@@ -3683,7 +3683,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 25.4 -17.78 180)
 				(length 5.08)
 				(name "CASE"
@@ -3701,7 +3701,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 25.4 -20.32 180)
 				(length 5.08)
 				(name "CASE"
@@ -3719,7 +3719,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 25.4 -22.86 180)
 				(length 5.08)
 				(name "CASE"
@@ -3855,7 +3855,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin power_in line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "+12V"
@@ -3927,7 +3927,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin power_out line
 				(at 25.4 -2.54 180)
 				(length 5.08)
 				(name "HVOUT"
@@ -3945,7 +3945,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 25.4 -10.16 180)
 				(length 5.08)
 				(name "CASE"
@@ -3963,7 +3963,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 25.4 -12.7 180)
 				(length 5.08)
 				(name "CASE"
@@ -3981,7 +3981,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 25.4 -15.24 180)
 				(length 5.08)
 				(name "CASE"
@@ -3999,7 +3999,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 25.4 -17.78 180)
 				(length 5.08)
 				(name "CASE"
@@ -4083,7 +4083,7 @@
 					(type background)
 				)
 			)
-			(pin input line
+			(pin power_in line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "IN"
@@ -4137,7 +4137,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin output line
 				(at -5.08 -12.7 0)
 				(length 5.08)
 				(name "VMON"
@@ -4173,7 +4173,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin power_out line
 				(at 25.4 -2.54 180)
 				(length 5.08)
 				(name "HV"
@@ -4347,7 +4347,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin output line
 				(at -5.08 -17.78 0)
 				(length 5.08)
 				(name "VMON"
@@ -4365,7 +4365,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin power_out line
 				(at 25.4 -2.54 180)
 				(length 5.08)
 				(name "HV"
@@ -4539,7 +4539,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin output line
 				(at -5.08 -17.78 0)
 				(length 5.08)
 				(name "VMON"
@@ -4557,7 +4557,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin output line
 				(at -5.08 -20.32 0)
 				(length 5.08)
 				(name "IMON"
@@ -4575,7 +4575,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin power_out line
 				(at 25.4 -2.54 180)
 				(length 5.08)
 				(name "HV"
@@ -4691,7 +4691,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Power Supply"
+		(property "Description" "TDK-Lambda PFE300SA AC/DC power module, 300 W"
 			(at 0 0 0)
 			(effects
 				(font
@@ -4716,7 +4716,7 @@
 			(pin power_in line
 				(at -5.08 -2.54 0)
 				(length 5.08)
-				(name "AC(L)"
+				(name "AC(N)"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -4734,7 +4734,7 @@
 			(pin power_in line
 				(at -5.08 -7.62 0)
 				(length 5.08)
-				(name "AC(C)"
+				(name "AC(L)"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -4749,7 +4749,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin open_collector line
 				(at -5.08 -12.7 0)
 				(length 5.08)
 				(name "ENA"
@@ -4788,7 +4788,7 @@
 			(pin passive line
 				(at -5.08 -22.86 0)
 				(length 5.08)
-				(name "BC"
+				(name "+BC"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -4806,7 +4806,7 @@
 			(pin passive line
 				(at -5.08 -25.4 0)
 				(length 5.08)
-				(name "BC"
+				(name "-BC"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -4821,7 +4821,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin input line
 				(at 25.4 -2.54 180)
 				(length 5.08)
 				(name "+S"
@@ -4839,7 +4839,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin power_out line
 				(at 25.4 -5.08 180)
 				(length 5.08)
 				(name "+V"
@@ -4857,7 +4857,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 25.4 -10.16 180)
 				(length 5.08)
 				(name "-V"
@@ -4875,7 +4875,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin input line
 				(at 25.4 -12.7 180)
 				(length 5.08)
 				(name "-S"
@@ -4893,7 +4893,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin passive line
 				(at 25.4 -17.78 180)
 				(length 5.08)
 				(name "TRIM"
@@ -5006,7 +5006,7 @@
 					(type background)
 				)
 			)
-			(pin input line
+			(pin power_in line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "VIN"
@@ -5096,7 +5096,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin power_out line
 				(at 25.4 -2.54 180)
 				(length 5.08)
 				(name "HVOUT"
@@ -5114,7 +5114,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 25.4 -20.32 180)
 				(length 5.08)
 				(name "HVGND"
@@ -5209,7 +5209,7 @@
 					(type background)
 				)
 			)
-			(pin input line
+			(pin power_in line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "VIN"
@@ -5281,7 +5281,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin output line
 				(at -5.08 -22.86 0)
 				(length 5.08)
 				(name "Vmoni"
@@ -5335,7 +5335,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin power_out line
 				(at 25.4 -2.54 180)
 				(length 5.08)
 				(name "HV-OUT"
@@ -5353,7 +5353,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 25.4 -30.48 180)
 				(length 5.08)
 				(name "HV-GND"
@@ -5390,7 +5390,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 10.16 -16.51 0)
+			(at 10.16 -24.13 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -5415,7 +5415,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Power Supply"
+		(property "Description" "Matsusada TS series high-voltage DC/DC converter"
 			(at 0 0 0)
 			(effects
 				(font
@@ -5427,7 +5427,7 @@
 		(symbol "PWS_MATSUSADA_TS_1_0"
 			(rectangle
 				(start 20.32 0)
-				(end 0 -15.24)
+				(end 0 -22.86)
 				(stroke
 					(width 0.0254)
 					(type solid)
@@ -5437,18 +5437,7 @@
 					(type background)
 				)
 			)
-			(circle
-				(center 20.32 -12.7)
-				(radius 0.381)
-				(stroke
-					(width -0.0001)
-					(type solid)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(pin input line
+			(pin power_in line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "VCC"
@@ -5466,7 +5455,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin power_in line
 				(at -5.08 -7.62 0)
 				(length 5.08)
 				(name "COM"
@@ -5502,7 +5491,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin power_out line
 				(at 25.4 -2.54 180)
 				(length 5.08)
 				(name "HV-OUT"
@@ -5520,7 +5509,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 25.4 -7.62 180)
 				(length 5.08)
 				(name "HV-COM"
@@ -5559,7 +5548,6 @@
 			(pin passive line
 				(at 25.4 -15.24 180)
 				(length 5.08)
-				(hide yes)
 				(name "CASE"
 					(effects
 						(font
@@ -5578,7 +5566,6 @@
 			(pin passive line
 				(at 25.4 -17.78 180)
 				(length 5.08)
-				(hide yes)
 				(name "CASE"
 					(effects
 						(font
@@ -5597,7 +5584,6 @@
 			(pin passive line
 				(at 25.4 -20.32 180)
 				(length 5.08)
-				(hide yes)
 				(name "CASE"
 					(effects
 						(font
@@ -6267,7 +6253,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at -5.08 -25.4 0)
 				(length 5.08)
 				(name "CASE"
@@ -6361,7 +6347,7 @@
 						)
 					)
 				)
-				(number "1"
+				(number "2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -6369,7 +6355,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -7.62 0)
 				(length 5.08)
 				(name "NC"
@@ -6379,7 +6365,7 @@
 						)
 					)
 				)
-				(number "13"
+				(number "3"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -6397,7 +6383,7 @@
 						)
 					)
 				)
-				(number "3"
+				(number "1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -6405,7 +6391,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin power_out line
 				(at 25.4 -2.54 180)
 				(length 5.08)
 				(name "+Vo"
@@ -6423,7 +6409,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 25.4 -12.7 180)
 				(length 5.08)
 				(name "-Vo"
@@ -6543,7 +6529,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin power_out line
 				(at 25.4 -2.54 180)
 				(length 5.08)
 				(name "+Vo"
@@ -6561,7 +6547,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 25.4 -12.7 180)
 				(length 5.08)
 				(name "-Vo"
@@ -6681,7 +6667,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin power_out line
 				(at 25.4 -2.54 180)
 				(length 5.08)
 				(name "+Vo"
@@ -6699,7 +6685,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 25.4 -12.7 180)
 				(length 5.08)
 				(name "-Vo"
@@ -6819,7 +6805,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin power_out line
 				(at 25.4 -2.54 180)
 				(length 5.08)
 				(name "+Vo"
@@ -6837,7 +6823,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 25.4 -12.7 180)
 				(length 5.08)
 				(name "-Vo"
@@ -6957,7 +6943,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin power_out line
 				(at 25.4 -2.54 180)
 				(length 5.08)
 				(name "+U1"
@@ -6975,7 +6961,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 25.4 -7.62 180)
 				(length 5.08)
 				(name "GND"
@@ -6993,7 +6979,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin power_out line
 				(at 25.4 -12.7 180)
 				(length 5.08)
 				(name "-U2"
@@ -7113,7 +7099,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin power_out line
 				(at 25.4 -2.54 180)
 				(length 5.08)
 				(name "+U1"
@@ -7131,7 +7117,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 25.4 -12.7 180)
 				(length 5.08)
 				(name "GND"
@@ -7215,7 +7201,7 @@
 					(type background)
 				)
 			)
-			(pin passive line
+			(pin power_in line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "AC(L)"
@@ -7233,7 +7219,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin power_in line
 				(at -5.08 -12.7 0)
 				(length 5.08)
 				(name "AC(N)"
@@ -7251,7 +7237,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin power_out line
 				(at 25.4 -2.54 180)
 				(length 5.08)
 				(name "+VOUT"
@@ -7269,7 +7255,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 25.4 -7.62 180)
 				(length 5.08)
 				(name "NC"
@@ -7407,7 +7393,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin power_out line
 				(at 25.4 -2.54 180)
 				(length 5.08)
 				(name "+Vo"
@@ -7425,7 +7411,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 25.4 -12.7 180)
 				(length 5.08)
 				(name "-Vo"
@@ -7509,6 +7495,25 @@
 					(type background)
 				)
 			)
+			(pin no_connect line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
 			(pin power_in line
 				(at -5.08 -2.54 0)
 				(length 5.08)
@@ -7545,7 +7550,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin power_out line
 				(at 30.48 -2.54 180)
 				(length 5.08)
 				(name "+Vout"
@@ -7563,7 +7568,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 30.48 -7.62 180)
 				(length 5.08)
 				(name "COM"
@@ -7581,7 +7586,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin power_out line
 				(at 30.48 -12.7 180)
 				(length 5.08)
 				(name "-Vout"
@@ -7665,6 +7670,25 @@
 					(type background)
 				)
 			)
+			(pin no_connect line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
 			(pin power_in line
 				(at -5.08 -2.54 0)
 				(length 5.08)
@@ -7701,7 +7725,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin power_out line
 				(at 30.48 -2.54 180)
 				(length 5.08)
 				(name "+5V"
@@ -7719,7 +7743,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 30.48 -7.62 180)
 				(length 5.08)
 				(name "COM"
@@ -7737,7 +7761,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin power_out line
 				(at 30.48 -12.7 180)
 				(length 5.08)
 				(name "+12V"
@@ -7857,7 +7881,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin power_out line
 				(at 30.48 -2.54 180)
 				(length 5.08)
 				(name "+Vout"
@@ -7875,7 +7899,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 30.48 -7.62 180)
 				(length 5.08)
 				(name "COM"
@@ -7893,7 +7917,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin power_out line
 				(at 30.48 -12.7 180)
 				(length 5.08)
 				(name "-Vout"
@@ -8013,7 +8037,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin power_out line
 				(at 30.48 -2.54 180)
 				(length 5.08)
 				(name "+Vout"
@@ -8031,7 +8055,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 30.48 -7.62 180)
 				(length 5.08)
 				(name "COM"
@@ -8049,7 +8073,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin power_out line
 				(at 30.48 -12.7 180)
 				(length 5.08)
 				(name "-Vout"
@@ -8111,7 +8135,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "85-264VAC To 28VDC(18A) 500W Single Output Power Module"
+		(property "Description" "TDK-Lambda PFE500F AC/DC power module, 500 W"
 			(at 0 0 0)
 			(effects
 				(font
@@ -8144,7 +8168,7 @@
 					(type background)
 				)
 			)
-			(pin input line
+			(pin power_in line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "AC(L)"
@@ -8162,7 +8186,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin power_in line
 				(at -5.08 -12.7 0)
 				(length 5.08)
 				(name "AC(N)"
@@ -8252,7 +8276,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin input line
 				(at 30.48 -2.54 180)
 				(length 5.08)
 				(name "+S"
@@ -8270,7 +8294,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin power_out line
 				(at 30.48 -5.08 180)
 				(length 5.08)
 				(name "+VOUT"
@@ -8288,7 +8312,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin passive line
 				(at 30.48 -15.24 180)
 				(length 5.08)
 				(name "-VOUT"
@@ -8306,7 +8330,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin input line
 				(at 30.48 -17.78 180)
 				(length 5.08)
 				(name "-S"
@@ -8324,7 +8348,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin passive line
 				(at 30.48 -22.86 180)
 				(length 5.08)
 				(name "TRIM"
@@ -8342,7 +8366,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin power_out line
 				(at 30.48 -25.4 180)
 				(length 5.08)
 				(name "AUX"
@@ -8360,7 +8384,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin open_collector line
 				(at 30.48 -27.94 180)
 				(length 5.08)
 				(name "IOG"
@@ -8378,7 +8402,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin passive line
 				(at 30.48 -30.48 180)
 				(length 5.08)
 				(name "PC"
@@ -8396,7 +8420,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin open_collector line
 				(at 30.48 -33.02 180)
 				(length 5.08)
 				(name "ENA"
@@ -8450,7 +8474,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin passive line
 				(at 30.48 -40.64 180)
 				(length 5.08)
 				(name "COM"
@@ -8570,7 +8594,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin power_out line
 				(at 25.4 -2.54 180)
 				(length 5.08)
 				(name "+15V"
@@ -8588,7 +8612,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin power_out line
 				(at 25.4 -10.16 180)
 				(length 5.08)
 				(name "+5V"
@@ -8606,7 +8630,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 25.4 -17.78 180)
 				(length 5.08)
 				(name "COM"
@@ -8624,7 +8648,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin power_out line
 				(at 25.4 -25.4 180)
 				(length 5.08)
 				(name "-15V"
@@ -8744,7 +8768,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin power_out line
 				(at 25.4 -2.54 180)
 				(length 5.08)
 				(name "+VOUT"
@@ -8762,7 +8786,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 25.4 -12.7 180)
 				(length 5.08)
 				(name "-VOUT"
@@ -8882,7 +8906,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin power_out line
 				(at 25.4 -2.54 180)
 				(length 5.08)
 				(name "+VOUT"
@@ -8900,7 +8924,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 25.4 -12.7 180)
 				(length 5.08)
 				(name "-VOUT"
@@ -9038,7 +9062,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin power_out line
 				(at 25.4 -2.54 180)
 				(length 5.08)
 				(name "+VOUT"
@@ -9056,7 +9080,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 25.4 -7.62 180)
 				(length 5.08)
 				(name "COM"
@@ -9074,7 +9098,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin power_out line
 				(at 25.4 -12.7 180)
 				(length 5.08)
 				(name "-VOUT"
@@ -9212,7 +9236,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin power_out line
 				(at 25.4 -2.54 180)
 				(length 5.08)
 				(name "+VOUT"
@@ -9230,7 +9254,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 25.4 -12.7 180)
 				(length 5.08)
 				(name "-VOUT"
@@ -9368,7 +9392,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin power_out line
 				(at 25.4 -2.54 180)
 				(length 5.08)
 				(name "+VOUT1"
@@ -9386,7 +9410,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 25.4 -7.62 180)
 				(length 5.08)
 				(name "-VOUT1"
@@ -9404,7 +9428,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin power_out line
 				(at 25.4 -15.24 180)
 				(length 5.08)
 				(name "VOUT2"
@@ -9422,7 +9446,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 25.4 -20.32 180)
 				(length 5.08)
 				(name "COM2/3"
@@ -9440,7 +9464,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin power_out line
 				(at 25.4 -25.4 180)
 				(length 5.08)
 				(name "VOUT3"
@@ -9560,7 +9584,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin power_out line
 				(at 25.4 -2.54 180)
 				(length 5.08)
 				(name "VOUT1"
@@ -9578,7 +9602,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 25.4 -7.62 180)
 				(length 5.08)
 				(name "COM1/2"
@@ -9596,7 +9620,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin power_out line
 				(at 25.4 -12.7 180)
 				(length 5.08)
 				(name "VOUT2"
@@ -9716,7 +9740,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin power_out line
 				(at 25.4 -2.54 180)
 				(length 5.08)
 				(name "+VOUT1"
@@ -9734,7 +9758,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 25.4 -7.62 180)
 				(length 5.08)
 				(name "NC"
@@ -9752,7 +9776,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 25.4 -12.7 180)
 				(length 5.08)
 				(name "-VOUT1"
@@ -9854,7 +9878,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -7.62 0)
 				(length 5.08)
 				(name "NC"
@@ -9872,7 +9896,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -10.16 0)
 				(length 5.08)
 				(name "NC"
@@ -9908,7 +9932,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin power_out line
 				(at 25.4 -2.54 180)
 				(length 5.08)
 				(name "+VOUT"
@@ -9926,7 +9950,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 25.4 -10.16 180)
 				(length 5.08)
 				(name "NC"
@@ -9944,7 +9968,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 25.4 -15.24 180)
 				(length 5.08)
 				(name "-VOUT"
@@ -10046,7 +10070,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -7.62 0)
 				(length 5.08)
 				(name "NC"
@@ -10064,7 +10088,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -10.16 0)
 				(length 5.08)
 				(name "NC"
@@ -10100,7 +10124,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin power_out line
 				(at 25.4 -2.54 180)
 				(length 5.08)
 				(name "VOUT_1"
@@ -10136,7 +10160,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin power_out line
 				(at 25.4 -15.24 180)
 				(length 5.08)
 				(name "VOUT_2"
@@ -10220,6 +10244,25 @@
 					(type background)
 				)
 			)
+			(pin no_connect line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
 			(pin power_in line
 				(at -5.08 -2.54 0)
 				(length 5.08)
@@ -10256,7 +10299,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin power_out line
 				(at 25.4 -2.54 180)
 				(length 5.08)
 				(name "+VOUT"
@@ -10274,7 +10317,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 25.4 -10.16 180)
 				(length 5.08)
 				(name "-VOUT"
@@ -10292,7 +10335,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 25.4 -15.24 180)
 				(length 5.08)
 				(name "Mech"
@@ -10412,7 +10455,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin power_out line
 				(at 25.4 -2.54 180)
 				(length 5.08)
 				(name "VOUT1"
@@ -10430,7 +10473,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 25.4 -7.62 180)
 				(length 5.08)
 				(name "COM1/2"
@@ -10448,7 +10491,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin power_out line
 				(at 25.4 -12.7 180)
 				(length 5.08)
 				(name "VOUT2"
@@ -10532,6 +10575,25 @@
 					(type background)
 				)
 			)
+			(pin no_connect line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
 			(pin power_in line
 				(at -5.08 -2.54 0)
 				(length 5.08)
@@ -10568,7 +10630,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin power_out line
 				(at 25.4 -2.54 180)
 				(length 5.08)
 				(name "+VOUT"
@@ -10586,7 +10648,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 25.4 -12.7 180)
 				(length 5.08)
 				(name "-VOUT"
@@ -10706,7 +10768,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin power_out line
 				(at 25.4 -2.54 180)
 				(length 5.08)
 				(name "+VOUT1"
@@ -10724,7 +10786,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 25.4 -7.62 180)
 				(length 5.08)
 				(name "-VOUT1"
@@ -10742,7 +10804,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin power_out line
 				(at 25.4 -15.24 180)
 				(length 5.08)
 				(name "VOUT2"
@@ -10760,7 +10822,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 25.4 -20.32 180)
 				(length 5.08)
 				(name "COM2/3"
@@ -10778,7 +10840,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin power_out line
 				(at 25.4 -25.4 180)
 				(length 5.08)
 				(name "VOUT3"
@@ -10898,7 +10960,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin power_out line
 				(at 25.4 -2.54 180)
 				(length 5.08)
 				(name "+VOUT"
@@ -10916,7 +10978,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 25.4 -12.7 180)
 				(length 5.08)
 				(name "-VOUT"
@@ -11000,6 +11062,44 @@
 					(type background)
 				)
 			)
+			(pin no_connect line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
 			(pin power_in line
 				(at -5.08 -2.54 0)
 				(length 5.08)
@@ -11036,7 +11136,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin power_out line
 				(at 25.4 -2.54 180)
 				(length 5.08)
 				(name "VOUT1"
@@ -11054,7 +11154,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 25.4 -7.62 180)
 				(length 5.08)
 				(name "COM1/2"
@@ -11072,7 +11172,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin power_out line
 				(at 25.4 -12.7 180)
 				(length 5.08)
 				(name "VOUT2"
@@ -11192,7 +11292,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin power_out line
 				(at 25.4 -2.54 180)
 				(length 5.08)
 				(name "+VOUT"
@@ -11210,7 +11310,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 25.4 -7.62 180)
 				(length 5.08)
 				(name "NC"
@@ -11228,7 +11328,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 25.4 -12.7 180)
 				(length 5.08)
 				(name "-VOUT"
@@ -11348,7 +11448,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin power_out line
 				(at 25.4 -2.54 180)
 				(length 5.08)
 				(name "VOUT1"
@@ -11366,7 +11466,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 25.4 -7.62 180)
 				(length 5.08)
 				(name "COM"
@@ -11384,7 +11484,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin power_out line
 				(at 25.4 -12.7 180)
 				(length 5.08)
 				(name "VOUT2"
@@ -11570,7 +11670,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin power_out line
 				(at 25.4 -2.54 180)
 				(length 5.08)
 				(name "+Vo"
@@ -11588,7 +11688,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 25.4 -7.62 180)
 				(length 5.08)
 				(name "COM"
@@ -11606,7 +11706,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin power_out line
 				(at 25.4 -12.7 180)
 				(length 5.08)
 				(name "-Vo"
@@ -11726,7 +11826,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin power_out line
 				(at 25.4 -2.54 180)
 				(length 5.08)
 				(name "+Vo"
@@ -11744,7 +11844,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 25.4 -7.62 180)
 				(length 5.08)
 				(name "COM"
@@ -11762,7 +11862,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin power_out line
 				(at 25.4 -12.7 180)
 				(length 5.08)
 				(name "-Vo"
@@ -14244,7 +14344,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin power_out line
 				(at 25.4 -2.54 180)
 				(length 5.08)
 				(name "+VOUT1"
@@ -14262,7 +14362,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 25.4 -7.62 180)
 				(length 5.08)
 				(name "-VOUT1"
@@ -14280,7 +14380,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin power_out line
 				(at 25.4 -15.24 180)
 				(length 5.08)
 				(name "+VOUT2"
@@ -14298,7 +14398,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 25.4 -20.32 180)
 				(length 5.08)
 				(name "COM2/3"
@@ -14316,7 +14416,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin power_out line
 				(at 25.4 -25.4 180)
 				(length 5.08)
 				(name "-VOUT3"
@@ -14818,7 +14918,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at -5.08 -20.32 0)
 				(length 5.08)
 				(name "CASE"
@@ -14938,7 +15038,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin power_out line
 				(at 25.4 -2.54 180)
 				(length 5.08)
 				(name "+VOUT"
@@ -14956,7 +15056,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin passive line
 				(at 25.4 -7.62 180)
 				(length 5.08)
 				(name "TRIM"
@@ -14974,7 +15074,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 25.4 -12.7 180)
 				(length 5.08)
 				(name "-VOUT"
@@ -15094,7 +15194,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin power_out line
 				(at 25.4 -2.54 180)
 				(length 5.08)
 				(name "+VOUT"
@@ -15112,7 +15212,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin passive line
 				(at 25.4 -7.62 180)
 				(length 5.08)
 				(name "TRIM"
@@ -15130,7 +15230,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 25.4 -12.7 180)
 				(length 5.08)
 				(name "-VOUT"
@@ -15250,7 +15350,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin power_out line
 				(at 25.4 -2.54 180)
 				(length 5.08)
 				(name "+VOUT"
@@ -15268,7 +15368,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin passive line
 				(at 25.4 -7.62 180)
 				(length 5.08)
 				(name "TRIM"
@@ -15286,7 +15386,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 25.4 -12.7 180)
 				(length 5.08)
 				(name "-VOUT"
@@ -15406,7 +15506,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin power_out line
 				(at 25.4 -2.54 180)
 				(length 5.08)
 				(name "+VOUT"
@@ -15424,7 +15524,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin passive line
 				(at 25.4 -7.62 180)
 				(length 5.08)
 				(name "TRIM"
@@ -15442,7 +15542,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 25.4 -12.7 180)
 				(length 5.08)
 				(name "-VOUT"
@@ -16787,7 +16887,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at -5.08 -20.32 0)
 				(length 5.08)
 				(name "CASE"
@@ -18565,7 +18665,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at -5.08 -17.78 0)
 				(length 5.08)
 				(name "CASE"
@@ -18982,7 +19082,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at -5.08 -20.32 0)
 				(length 5.08)
 				(name "CASE"

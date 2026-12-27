@@ -1805,6 +1805,14 @@ In the G230 stack, pads 8, 26 and 55 correspond to IOVDD_0, IOVDD_3 and IOVDD_5.
 - **Confirm PVD_IN on G431 before routing.** TIARA retains PB7 from [DS12589, page 59](https://www.st.com/resource/en/datasheet/stm32g431cb.pdf#page=59). ST's [open pin data](https://github.com/STMicroelectronics/STM32_open_pin_data/tree/45c04599e2e0a788c5ed9b6218dc5a28a36041f7/mcu) specifies PA10. Beads issue TIARA-s10v.212.125 tracks the discrepancy. [G441](https://www.st.com/resource/en/datasheet/stm32g441cb.pdf#page=57) and the other G4 families use PA10.
 - UART4 TX and RX on PC10 and PC11 are available on [G491 UFQFPN48](https://www.st.com/resource/en/datasheet/stm32g491cc.pdf#page=59) and [G4A1 UFQFPN48](https://www.st.com/resource/en/datasheet/stm32g4a1ce.pdf#page=61). Check the package before selecting these pins.
 
+### Jumpers
+
+The IEC drawing uses paired lines for the fitted link and a raised arm for
+an open link. SJ identifies solder jumpers. For three pads, pin 2 is the
+common contact. Select the matching open, 1–2 or 1–2–3 footprint. A bridge
+in the drawing describes the fitted state. The three pad numbers remain
+independent in the symbol.
+
 ### Altera programmable logic
 
 EP310 now has a separate pin map. Its clock input and the EP320 clock

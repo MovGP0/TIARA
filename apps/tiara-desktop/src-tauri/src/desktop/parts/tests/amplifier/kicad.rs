@@ -18,6 +18,7 @@ mod esp;
 mod espressif_mcu;
 mod hc11;
 mod hc12;
+mod jumper;
 mod lora;
 mod lpc11;
 mod lpc122x;

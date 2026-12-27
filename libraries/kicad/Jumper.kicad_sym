@@ -3,6 +3,7 @@
 	(generator "kicad_symbol_editor")
 	(generator_version "10.0")
 	(symbol "Jumper_2_Bridged"
+		(body_styles "Standard" "IEC 60617")
 		(pin_numbers
 			(hide yes)
 		)
@@ -16,7 +17,7 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "JP"
-			(at 0 1.905 0)
+			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -79,7 +80,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Jumper* TestPoint*2Pads* TestPoint*Bridge*"
+		(property "ki_fp_filters" "PinHeader_1x02_* Jumper_Harwin_S1621_* TestPoint_2Pads_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -90,7 +91,7 @@
 				)
 			)
 		)
-		(symbol "Jumper_2_Bridged_0_0"
+		(symbol "Jumper_2_Bridged_1_1"
 			(circle
 				(center -2.032 0)
 				(radius 0.508)
@@ -113,8 +114,6 @@
 					(type none)
 				)
 			)
-		)
-		(symbol "Jumper_2_Bridged_0_1"
 			(arc
 				(start -1.524 0.254)
 				(mid 0 0.762)
@@ -127,8 +126,6 @@
 					(type none)
 				)
 			)
-		)
-		(symbol "Jumper_2_Bridged_1_1"
 			(pin passive line
 				(at -5.08 0 0)
 				(length 2.54)
@@ -166,9 +163,96 @@
 				)
 			)
 		)
+		(symbol "Jumper_2_Bridged_1_2"
+			(circle
+				(center -2.54 0)
+				(radius 0.381)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 2.54 0)
+				(radius 0.381)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 -0.381)
+					(xy 2.54 -0.381)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 0.381)
+					(xy 2.54 0.381)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at -5.08 0 0)
+				(length 2.159)
+				(name "A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 5.08 0 180)
+				(length 2.159)
+				(name "B"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "Jumper_2_Open"
+		(body_styles "Standard" "IEC 60617")
 		(pin_numbers
 			(hide yes)
 		)
@@ -182,7 +266,7 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "JP"
-			(at 0 2.794 0)
+			(at 0 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -245,7 +329,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Jumper* TestPoint*2Pads* TestPoint*Bridge*"
+		(property "ki_fp_filters" "PinHeader_1x02_* Jumper_Harwin_S1621_* TestPoint_2Pads_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -256,7 +340,7 @@
 				)
 			)
 		)
-		(symbol "Jumper_2_Open_0_0"
+		(symbol "Jumper_2_Open_1_1"
 			(circle
 				(center -2.032 0)
 				(radius 0.508)
@@ -279,8 +363,6 @@
 					(type none)
 				)
 			)
-		)
-		(symbol "Jumper_2_Open_0_1"
 			(arc
 				(start -1.524 1.27)
 				(mid 0 1.778)
@@ -293,8 +375,6 @@
 					(type none)
 				)
 			)
-		)
-		(symbol "Jumper_2_Open_1_1"
 			(pin passive line
 				(at -5.08 0 0)
 				(length 2.54)
@@ -332,9 +412,107 @@
 				)
 			)
 		)
+		(symbol "Jumper_2_Open_1_2"
+			(circle
+				(center -2.54 0)
+				(radius 0.381)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 2.54 0)
+				(radius 0.381)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 2.0259 2.2269)
+				(radius 0.381)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.373 -0.3424)
+					(xy 2.1929 1.8845)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.707 0.3424)
+					(xy 1.8589 2.5694)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at -5.08 0 0)
+				(length 2.159)
+				(name "A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 5.08 0 180)
+				(length 2.159)
+				(name "B"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "Jumper_2_Small_Bridged"
+		(body_styles "Standard" "IEC 60617")
 		(pin_numbers
 			(hide yes)
 		)
@@ -348,7 +526,7 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "JP"
-			(at 0 2.032 0)
+			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -411,7 +589,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Jumper* TestPoint*2Pads* TestPoint*Bridge*"
+		(property "ki_fp_filters" "PinHeader_1x02_* Jumper_Harwin_S1621_* TestPoint_2Pads_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -422,7 +600,7 @@
 				)
 			)
 		)
-		(symbol "Jumper_2_Small_Bridged_0_0"
+		(symbol "Jumper_2_Small_Bridged_1_1"
 			(circle
 				(center -1.016 0)
 				(radius 0.254)
@@ -445,8 +623,6 @@
 					(type none)
 				)
 			)
-		)
-		(symbol "Jumper_2_Small_Bridged_0_1"
 			(arc
 				(start -0.762 0.254)
 				(mid 0 0.5696)
@@ -459,8 +635,6 @@
 					(type none)
 				)
 			)
-		)
-		(symbol "Jumper_2_Small_Bridged_1_1"
 			(pin passive line
 				(at -2.54 0 0)
 				(length 1.27)
@@ -498,9 +672,96 @@
 				)
 			)
 		)
+		(symbol "Jumper_2_Small_Bridged_1_2"
+			(circle
+				(center -1.27 0)
+				(radius 0.254)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 1.27 0)
+				(radius 0.254)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 -0.254)
+					(xy 1.27 -0.254)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 0.254)
+					(xy 1.27 0.254)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at -2.54 0 0)
+				(length 1.016)
+				(name "A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 0 180)
+				(length 1.016)
+				(name "B"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "Jumper_2_Small_Open"
+		(body_styles "Standard" "IEC 60617")
 		(pin_numbers
 			(hide yes)
 		)
@@ -514,7 +775,7 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "JP"
-			(at 0 2.794 0)
+			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -577,7 +838,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Jumper* TestPoint*2Pads* TestPoint*Bridge*"
+		(property "ki_fp_filters" "PinHeader_1x02_* Jumper_Harwin_S1621_* TestPoint_2Pads_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -588,7 +849,7 @@
 				)
 			)
 		)
-		(symbol "Jumper_2_Small_Open_0_0"
+		(symbol "Jumper_2_Small_Open_1_1"
 			(circle
 				(center -1.016 0)
 				(radius 0.254)
@@ -611,8 +872,6 @@
 					(type none)
 				)
 			)
-		)
-		(symbol "Jumper_2_Small_Open_0_1"
 			(arc
 				(start -0.762 0.7656)
 				(mid 0 1.0189)
@@ -625,8 +884,6 @@
 					(type none)
 				)
 			)
-		)
-		(symbol "Jumper_2_Small_Open_1_1"
 			(pin passive line
 				(at -2.54 0 0)
 				(length 1.27)
@@ -664,9 +921,107 @@
 				)
 			)
 		)
+		(symbol "Jumper_2_Small_Open_1_2"
+			(circle
+				(center -1.27 0)
+				(radius 0.254)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 1.27 0)
+				(radius 0.254)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 1.0129 1.1135)
+				(radius 0.254)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.1587 -0.2283)
+					(xy 1.1243 0.8852)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.3813 0.2283)
+					(xy 0.9016 1.3418)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at -2.54 0 0)
+				(length 1.016)
+				(name "A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 0 180)
+				(length 1.016)
+				(name "B"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "Jumper_3_Bridged12"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0)
 			(hide yes)
@@ -677,7 +1032,7 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "JP"
-			(at -2.54 -2.54 0)
+			(at -3.81 -2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -687,7 +1042,7 @@
 			)
 		)
 		(property "Value" "Jumper_3_Bridged12"
-			(at 0 2.794 0)
+			(at 0 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -740,7 +1095,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Jumper* TestPoint*3Pads* TestPoint*Bridge*"
+		(property "ki_fp_filters" "PinHeader_1x03_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -751,7 +1106,7 @@
 				)
 			)
 		)
-		(symbol "Jumper_3_Bridged12_0_0"
+		(symbol "Jumper_3_Bridged12_1_1"
 			(circle
 				(center -2.032 0)
 				(radius 0.508)
@@ -785,8 +1140,6 @@
 					(type none)
 				)
 			)
-		)
-		(symbol "Jumper_3_Bridged12_0_1"
 			(arc
 				(start -2.032 0.508)
 				(mid -1.143 0.8155)
@@ -811,8 +1164,6 @@
 					(type none)
 				)
 			)
-		)
-		(symbol "Jumper_3_Bridged12_1_1"
 			(pin passive line
 				(at -5.08 0 0)
 				(length 2.54)
@@ -868,9 +1219,125 @@
 				)
 			)
 		)
+		(symbol "Jumper_3_Bridged12_1_2"
+			(circle
+				(center -2.54 0)
+				(radius 0.381)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 0 0)
+				(radius 0.381)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 2.54 0)
+				(radius 0.381)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 -0.381)
+					(xy 0 -0.381)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 0.381)
+					(xy 0 0.381)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at -5.08 0 0)
+				(length 2.159)
+				(name "A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -3.81 90)
+				(length 3.429)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 5.08 0 180)
+				(length 2.159)
+				(name "B"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "Jumper_3_Open"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0)
 			(hide yes)
@@ -881,7 +1348,7 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "JP"
-			(at -2.54 -2.54 0)
+			(at -3.81 -2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -891,7 +1358,7 @@
 			)
 		)
 		(property "Value" "Jumper_3_Open"
-			(at 0 2.794 0)
+			(at 0 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -966,7 +1433,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Jumper* TestPoint*3Pads* TestPoint*Bridge*"
+		(property "ki_fp_filters" "PinHeader_1x03_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -977,7 +1444,7 @@
 				)
 			)
 		)
-		(symbol "Jumper_3_Open_0_0"
+		(symbol "Jumper_3_Open_1_1"
 			(circle
 				(center -2.032 0)
 				(radius 0.508)
@@ -1011,8 +1478,6 @@
 					(type none)
 				)
 			)
-		)
-		(symbol "Jumper_3_Open_0_1"
 			(arc
 				(start -2.032 1.016)
 				(mid -1.143 1.3235)
@@ -1049,8 +1514,6 @@
 					(type none)
 				)
 			)
-		)
-		(symbol "Jumper_3_Open_1_1"
 			(pin passive line
 				(at -5.08 0 0)
 				(length 2.54)
@@ -1106,9 +1569,173 @@
 				)
 			)
 		)
+		(symbol "Jumper_3_Open_1_2"
+			(circle
+				(center -2.54 0)
+				(radius 0.381)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 0 0)
+				(radius 0.381)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 2.54 0)
+				(radius 0.381)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center -0.7129 1.7644)
+				(radius 0.381)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.2753 -0.2741)
+					(xy -0.4482 1.4904)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.8047 0.2741)
+					(xy -0.9775 2.0385)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 0.7129 1.7644)
+				(radius 0.381)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.8047 0.2741)
+					(xy 0.9775 2.0385)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.2753 -0.2741)
+					(xy 0.4482 1.4904)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at -5.08 0 0)
+				(length 2.159)
+				(name "A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -3.81 90)
+				(length 3.429)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 5.08 0 180)
+				(length 2.159)
+				(name "B"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "SolderJumper_2_Bridged"
+		(body_styles "Standard" "IEC 60617")
 		(pin_numbers
 			(hide yes)
 		)
@@ -1122,7 +1749,7 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "JP"
-			(at 0 2.032 0)
+			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -1185,7 +1812,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SolderJumper*Bridged*"
+		(property "ki_fp_filters" "SolderJumper-2_*_Bridged_* SolderJumper-2_*_Bridged2Bar_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1196,7 +1823,7 @@
 				)
 			)
 		)
-		(symbol "SolderJumper_2_Bridged_0_1"
+		(symbol "SolderJumper_2_Bridged_1_1"
 			(rectangle
 				(start -0.508 0.508)
 				(end 0.508 -0.508)
@@ -1256,8 +1883,6 @@
 					(type none)
 				)
 			)
-		)
-		(symbol "SolderJumper_2_Bridged_1_1"
 			(pin passive line
 				(at -5.08 0 0)
 				(length 3.81)
@@ -1295,9 +1920,104 @@
 				)
 			)
 		)
+		(symbol "SolderJumper_2_Bridged_1_2"
+			(circle
+				(center -2.54 0)
+				(radius 0.381)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 2.54 0)
+				(radius 0.381)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 -0.381)
+					(xy 2.54 -0.381)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 0.381)
+					(xy 2.54 0.381)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "SJ"
+				(at 0 -1.17 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 0 0)
+				(length 2.159)
+				(name "A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 5.08 0 180)
+				(length 2.159)
+				(name "B"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "SolderJumper_2_Open"
+		(body_styles "Standard" "IEC 60617")
 		(pin_numbers
 			(hide yes)
 		)
@@ -1311,7 +2031,7 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "JP"
-			(at 0 2.032 0)
+			(at 0 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -1374,7 +2094,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SolderJumper*Open*"
+		(property "ki_fp_filters" "SolderJumper-2_*_Open_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1385,7 +2105,7 @@
 				)
 			)
 		)
-		(symbol "SolderJumper_2_Open_0_1"
+		(symbol "SolderJumper_2_Open_1_1"
 			(polyline
 				(pts
 					(xy -0.254 1.016) (xy -0.254 -1.016)
@@ -1434,8 +2154,6 @@
 					(type none)
 				)
 			)
-		)
-		(symbol "SolderJumper_2_Open_1_1"
 			(pin passive line
 				(at -5.08 0 0)
 				(length 3.81)
@@ -1473,9 +2191,115 @@
 				)
 			)
 		)
+		(symbol "SolderJumper_2_Open_1_2"
+			(circle
+				(center -2.54 0)
+				(radius 0.381)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 2.54 0)
+				(radius 0.381)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 2.0259 2.2269)
+				(radius 0.381)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.373 -0.3424)
+					(xy 2.1929 1.8845)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.707 0.3424)
+					(xy 1.8589 2.5694)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "SJ"
+				(at 0 -1.17 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 0 0)
+				(length 2.159)
+				(name "A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 5.08 0 180)
+				(length 2.159)
+				(name "B"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "SolderJumper_3_Bridged12"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0)
 			(hide yes)
@@ -1486,7 +2310,7 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "JP"
-			(at -2.54 -2.54 0)
+			(at -3.81 -2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -1496,7 +2320,7 @@
 			)
 		)
 		(property "Value" "SolderJumper_3_Bridged12"
-			(at 0 2.794 0)
+			(at 0 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -1549,7 +2373,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SolderJumper*Bridged12*"
+		(property "ki_fp_filters" "SolderJumper-3_*_Bridged12_* SolderJumper-3_*_Bridged2Bar12_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1560,7 +2384,7 @@
 				)
 			)
 		)
-		(symbol "SolderJumper_3_Bridged12_0_1"
+		(symbol "SolderJumper_3_Bridged12_1_1"
 			(polyline
 				(pts
 					(xy -2.54 0) (xy -2.032 0)
@@ -1667,8 +2491,6 @@
 					(type none)
 				)
 			)
-		)
-		(symbol "SolderJumper_3_Bridged12_1_1"
 			(pin passive line
 				(at -5.08 0 0)
 				(length 2.54)
@@ -1724,9 +2546,133 @@
 				)
 			)
 		)
+		(symbol "SolderJumper_3_Bridged12_1_2"
+			(circle
+				(center -2.54 0)
+				(radius 0.381)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 0 0)
+				(radius 0.381)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 2.54 0)
+				(radius 0.381)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 -0.381)
+					(xy 0 -0.381)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 0.381)
+					(xy 0 0.381)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "SJ"
+				(at 2.54 -1.7 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 0 0)
+				(length 2.159)
+				(name "A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -3.81 90)
+				(length 3.429)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 5.08 0 180)
+				(length 2.159)
+				(name "B"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "SolderJumper_3_Bridged123"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0)
 			(hide yes)
@@ -1737,7 +2683,7 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "JP"
-			(at -2.54 -2.54 0)
+			(at -3.81 -2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -1747,7 +2693,7 @@
 			)
 		)
 		(property "Value" "SolderJumper_3_Bridged123"
-			(at 0 2.794 0)
+			(at 0 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -1789,7 +2735,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Solder Jumper SPDT"
+		(property "ki_keywords" "Solder Jumper three-pad all bridged"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1800,7 +2746,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SolderJumper*Bridged123*"
+		(property "ki_fp_filters" "SolderJumper-3_*_Bridged123_* SolderJumper-3_*_Bridged2Bar123_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1811,7 +2757,7 @@
 				)
 			)
 		)
-		(symbol "SolderJumper_3_Bridged123_0_1"
+		(symbol "SolderJumper_3_Bridged123_1_1"
 			(polyline
 				(pts
 					(xy -2.54 0) (xy -2.032 0)
@@ -1929,8 +2875,6 @@
 					(type none)
 				)
 			)
-		)
-		(symbol "SolderJumper_3_Bridged123_1_1"
 			(pin passive line
 				(at -5.08 0 0)
 				(length 2.54)
@@ -1986,9 +2930,159 @@
 				)
 			)
 		)
+		(symbol "SolderJumper_3_Bridged123_1_2"
+			(circle
+				(center -2.54 0)
+				(radius 0.381)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 0 0)
+				(radius 0.381)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 2.54 0)
+				(radius 0.381)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 -0.381)
+					(xy 0 -0.381)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 0.381)
+					(xy 0 0.381)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 0.381)
+					(xy 0 0.381)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 -0.381)
+					(xy 0 -0.381)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "SJ"
+				(at 2.54 -1.7 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 0 0)
+				(length 2.159)
+				(name "A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -3.81 90)
+				(length 3.429)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 5.08 0 180)
+				(length 2.159)
+				(name "B"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "SolderJumper_3_Open"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0)
 			(hide yes)
@@ -1999,7 +3093,7 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "JP"
-			(at -2.54 -2.54 0)
+			(at -3.81 -2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2009,7 +3103,7 @@
 			)
 		)
 		(property "Value" "SolderJumper_3_Open"
-			(at 0 2.794 0)
+			(at 0 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2084,7 +3178,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SolderJumper*Open*"
+		(property "ki_fp_filters" "SolderJumper-3_*_Open_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2095,7 +3189,7 @@
 				)
 			)
 		)
-		(symbol "SolderJumper_3_Open_0_1"
+		(symbol "SolderJumper_3_Open_1_1"
 			(polyline
 				(pts
 					(xy -2.54 0) (xy -2.032 0)
@@ -2191,8 +3285,6 @@
 					(type none)
 				)
 			)
-		)
-		(symbol "SolderJumper_3_Open_1_1"
 			(pin passive line
 				(at -5.08 0 0)
 				(length 2.54)
@@ -2232,6 +3324,177 @@
 			(pin passive line
 				(at 5.08 0 180)
 				(length 2.54)
+				(name "B"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "SolderJumper_3_Open_1_2"
+			(circle
+				(center -2.54 0)
+				(radius 0.381)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 0 0)
+				(radius 0.381)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 2.54 0)
+				(radius 0.381)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center -0.7129 1.7644)
+				(radius 0.381)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.2753 -0.2741)
+					(xy -0.4482 1.4904)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.8047 0.2741)
+					(xy -0.9775 2.0385)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 0.7129 1.7644)
+				(radius 0.381)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.8047 0.2741)
+					(xy 0.9775 2.0385)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.2753 -0.2741)
+					(xy 0.4482 1.4904)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "SJ"
+				(at 2.54 -1.7 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 0 0)
+				(length 2.159)
+				(name "A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -3.81 90)
+				(length 3.429)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 5.08 0 180)
+				(length 2.159)
 				(name "B"
 					(effects
 						(font

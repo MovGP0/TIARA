@@ -5,6 +5,7 @@ mod bridges;
 mod cern_bonding;
 mod cern_fasteners;
 mod cern_graphics;
+mod cern_isolation;
 mod cern_mechanical;
 mod cern_passives;
 mod common_pad;

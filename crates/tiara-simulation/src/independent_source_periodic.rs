@@ -96,6 +96,10 @@ impl PeriodicLinear {
         self.knots[0].before
     }
 
+    pub(super) const fn period(&self) -> f64 {
+        self.period
+    }
+
     pub(super) const fn shift(&self) -> f64 {
         self.shift
     }

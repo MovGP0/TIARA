@@ -37,7 +37,7 @@ export function draftDefinition(part: Part): DraftSymbol | undefined
   const definition = draftSymbols[part.kind];
   if (definition && matchesSavedPins(part, definition)) { return definition; }
   // Older instrument drafts retain their original pin count and offsets.
-  if (part.kind === "Multimeter" || part.kind === "ElectronicLoad" || part.kind === "PowerSupply" || part.kind === "RFGenerator")
+  if (part.kind === "Multimeter" || part.kind === "ElectronicLoad" || part.kind === "PowerSupply" || part.kind === "RFGenerator" || part.kind === "FunctionGenerator")
   {
     const legacy = instruments.symbols[part.kind] as DraftSymbol;
     return matchesSavedPins(part, legacy) ? legacy : undefined;

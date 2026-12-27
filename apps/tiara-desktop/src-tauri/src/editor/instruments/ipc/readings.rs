@@ -187,6 +187,12 @@ impl ReadJob {
         let (editor, session) = target.resolve(workspace)?;
         let id = super::instance(session, instance)?;
         let rack = editor.rack(session)?;
+        if rack.devices.get(&id).is_some_and(|d| d.generator.is_some()) {
+            return Ok(Self::Waveform(
+                target,
+                editor.prepare_counter_window(session, id)?,
+            ));
+        }
         if rack.devices.get(&id).is_some_and(|d| d.spectrum.is_some()) {
             return Ok(Self::Analysis(
                 target,
@@ -321,7 +327,7 @@ impl Completed {
                 let frames = rack.clock_mut()?.finish_batch(reply)?;
                 // Scope records include both endpoints. Count a periodic boundary once.
                 rack.update_bench(&frames[..frames.len().saturating_sub(1)])?;
-                rack.update_scopes(&frames)?;
+                rack.update_receivers(&frames)?;
                 Ok(Accepted::Panels(editor.instrument_report(None)))
             }
             Self::Power(target, completed) => {

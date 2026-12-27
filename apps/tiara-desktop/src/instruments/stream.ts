@@ -5,7 +5,7 @@ import type { Action, Channel, Device, Frame, InstrumentPort, Mode, Settings, St
 import type { LcrControl, LcrPanel } from "./lcrTypes";
 import type { Scope, ScopeControl } from "./scopeTypes";
 import { scopeInputs } from "./scopeTypes";
-import { editGenerator, type Generator, type GeneratorKey } from "./generatorTypes";
+import { defaultCounter, editGenerator, type Generator, type GeneratorKey } from "./generatorTypes";
 import { restoreOutput, type Power, type PowerControl } from "./powerTypes";
 import { addCommand, needsAcquisition, running, type BenchControl, type Snapshot } from "./benchTypes";
 
@@ -269,7 +269,12 @@ export class InstrumentStream
         // A linked field may have just committed on blur. Merge direct edits
         // here so they preserve the settings acknowledged by that command.
         let control = press.generator;
-        if (typeof control === "object" && "patch" in control)
+        if (typeof control === "object" && "counterPatch" in control)
+        {
+          if (!panel.generator) { throw new Error("Missing generator settings."); }
+          control = { counterSettings: { ...(panel.generator.settings.counter ?? defaultCounter), ...control.counterPatch } };
+        }
+        else if (typeof control === "object" && "patch" in control)
         {
           if (!panel.generator) { throw new Error("Missing generator settings."); }
           control = { settings: editGenerator(panel.generator.settings, control) };
@@ -601,6 +606,11 @@ export class InstrumentStream
         {
           if (!panel.settings.generator) { continue; }
           if (!device.generator) { throw new Error("Missing generator status."); }
+          const counter = device.generator.counter;
+          if (counter?.connected && (counter.state === "run" || counter.state === "single"))
+          {
+            receivers.push({ panel, device });
+          }
           panel.generator = { settings: device.generator.settings, enabled: device.generator.enabled };
           panel.publish({ state: "live", device, frames: [], measurements: [], ended: false, lastPs: status.lastPs });
         }

@@ -1,4 +1,6 @@
-use crate::{Burst, BurstKind, Coupling, Harmonics, Modulation, Sum, Sweep, Track};
+use crate::{
+    Burst, BurstKind, CounterSettings, Coupling, Harmonics, Modulation, Sum, Sweep, Track,
+};
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -110,6 +112,8 @@ pub struct Settings {
     pub coupling: Coupling,
     #[serde(default)]
     pub track: Track,
+    #[serde(default)]
+    pub counter: CounterSettings,
 }
 
 impl Default for Settings {
@@ -124,6 +128,7 @@ impl Default for Settings {
             ],
             coupling: Coupling::default(),
             track: Track::Off,
+            counter: CounterSettings::default(),
         }
     }
 }
@@ -137,6 +142,7 @@ impl Settings {
                 .validate()
                 .map_err(|why| format!("Generator CH{}: {why}", i + 1))?;
         }
+        self.counter.validate()?;
         self.validate_pair()
     }
 }

@@ -7,6 +7,7 @@ use tiara_simulation::instrument::{
 };
 
 mod burst;
+mod counter;
 mod coupling;
 mod entries;
 mod keying;

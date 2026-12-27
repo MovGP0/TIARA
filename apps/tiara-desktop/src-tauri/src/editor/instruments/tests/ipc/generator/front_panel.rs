@@ -2,6 +2,7 @@ use super::*;
 
 use tiara_circuit::schematic_document::virtual_connections::ConnectionEnd;
 
+mod counter;
 mod coupling;
 mod modulation;
 mod timing;

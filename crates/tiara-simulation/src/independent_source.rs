@@ -110,6 +110,14 @@ impl Sinusoid {
 }
 
 impl Waveform {
+    pub(crate) fn nominal_period(&self) -> Option<f64> {
+        match self {
+            Self::Sinusoidal(sine) if sine.frequency > 0.0 => Some(sine.frequency.recip()),
+            Self::Periodic(cycle) | Self::RepeatingPwl { cycle, .. } => Some(cycle.period()),
+            _ => None,
+        }
+    }
+
     pub(crate) fn between(start: (f64, f64), end: (f64, f64)) -> Self {
         Self::Pwl(LinearPwl::new(vec![start, end]))
     }

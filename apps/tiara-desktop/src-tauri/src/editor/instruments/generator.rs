@@ -5,9 +5,20 @@ use super::{
     InstrumentMode, InstrumentSession, Rack,
 };
 #[cfg(feature = "desktop")]
-use tiara_instrument_waveform_generator::{Axis, Channel, Entry, Relation, Timing, Track};
-use tiara_instrument_waveform_generator::{Generator, Settings};
+use tiara_instrument_waveform_generator::{
+    Axis, Channel, CounterControl, CounterPanel, CounterSettings, Entry, Relation, Timing, Track,
+};
+use tiara_instrument_waveform_generator::{Counter, Generator, Settings};
 use tiara_simulation::instrument::{DriveSchedule, LAST_TICK, MAX_SOURCE_STEPS};
+
+mod counter;
+
+#[derive(Debug, Clone)]
+pub(super) struct DeviceState {
+    pub(super) source: Generator,
+    pub(super) input: Connection,
+    pub(super) counter: Counter,
+}
 
 impl Device {
     pub(super) fn attach_generator(
@@ -19,20 +30,34 @@ impl Device {
         if !matches!(mode, InstrumentMode::Waveform) {
             return Err("The function generator requires a waveform instrument session".into());
         }
-        let mut generator = Generator::new(self.voltage_connections(id)?)?;
-        generator.configure(settings, 0)?;
-        self.generator = Some(Box::new(generator));
+        let [one, two, input] = self.voltage_connections(id)?;
+        let mut source = Generator::new([one, two])?;
+        let mut counter = Counter::default();
+        counter.configure(settings.counter)?;
+        counter.connect(counter::connected(&input));
+        source.configure(settings, 0)?;
+        self.generator = Some(Box::new(DeviceState {
+            source,
+            input,
+            counter,
+        }));
         Ok(())
     }
 
     pub(super) fn reconnect_generator(
         &mut self,
         id: InstrumentId,
-        previous: &Generator,
+        previous: &DeviceState,
     ) -> Result<(), String> {
-        let mut generator = previous.clone();
-        generator.reconnect(self.voltage_connections(id)?)?;
-        self.generator = Some(Box::new(generator));
+        let [one, two, input] = self.voltage_connections(id)?;
+        let mut state = previous.clone();
+        state.source.reconnect([one, two])?;
+        if state.input != input {
+            state.counter.connect(false);
+            state.counter.connect(counter::connected(&input));
+            state.input = input;
+        }
+        self.generator = Some(Box::new(state));
         Ok(())
     }
 
@@ -43,7 +68,7 @@ impl Device {
         }
         self.generator
             .as_ref()
-            .is_some_and(|g| g.enabled().contains(&true))
+            .is_some_and(|g| g.source.enabled().contains(&true))
     }
 }
 
@@ -73,7 +98,7 @@ impl Rack {
             .devices
             .values()
             .filter(|d| d.driving())
-            .filter_map(|d| d.generator.as_deref())
+            .filter_map(|d| d.generator.as_ref().map(|g| &g.source))
         {
             if let Some(step) = source.max_step_ps()? {
                 step_ps = step_ps.min(step);
@@ -131,13 +156,22 @@ impl Editor {
     ) -> Result<(), String> {
         let rack = self.rack(session)?;
         let at_ps = rack.clock_mut()?.last().map_or(0, super::Frame::at_ps);
-        let source = rack
+        let state = rack
             .devices
             .get_mut(&id)
             .and_then(|d| d.generator.as_deref_mut())
             .ok_or("Unknown function generator")?;
+        let source = &mut state.source;
         let mut updated = source.clone();
+        let mut counter = state.counter.clone();
+        let counter_only = matches!(control, Control::Counter(_) | Control::CounterSettings(_));
         match control {
+            Control::Counter(action) => counter.control(action)?,
+            Control::CounterSettings(settings) => {
+                let mut next = source.settings().clone();
+                next.counter = settings;
+                updated.configure(next, at_ps)?;
+            }
             Control::Settings(settings) => updated.configure(*settings, at_ps)?,
             Control::Entry { channel, value } => {
                 let mut settings = updated.settings().clone();
@@ -155,10 +189,16 @@ impl Editor {
                 updated.set_external(channel_index(channel)?, high, at_ps)?;
             }
             Control::Sync => updated.sync(at_ps)?,
-            Control::Reset => updated.reset(),
+            Control::Reset => {
+                updated.reset();
+                counter.control(CounterControl::Off)?;
+            }
         }
         updated.max_step_ps()?;
-        let affects_signal = source.enabled().contains(&true) || updated.enabled().contains(&true);
+        counter.configure(updated.settings().counter)?;
+        state.counter = counter;
+        let affects_signal = !counter_only
+            && (source.enabled().contains(&true) || updated.enabled().contains(&true));
         *source = updated;
         if affects_signal {
             rack.restart_live_scopes();
@@ -182,6 +222,8 @@ fn channel_index(channel: u16) -> Result<usize, String> {
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub enum Control {
     Settings(Box<Settings>),
+    Counter(CounterControl),
+    CounterSettings(CounterSettings),
     Entry { channel: u16, value: Entry },
     Couple { axis: Axis, relation: Relation },
     Track(Track),
@@ -202,13 +244,16 @@ pub struct Panel {
     dbm: [Option<f64>; 2],
     enabled: [bool; 2],
     timing: [Timing; 2],
+    counter: CounterPanel,
     preview: [tiara_instrument_waveform_generator::Preview; 2],
 }
 
 #[cfg(feature = "desktop")]
 impl Panel {
-    pub(super) fn new(source: &Generator, at_ps: u64) -> Self {
+    pub(super) fn new(state: &DeviceState, at_ps: u64) -> Self {
+        let source = &state.source;
         Self {
+            counter: state.counter.panel(),
             settings: source.settings().clone(),
             rms_volts: source
                 .settings()

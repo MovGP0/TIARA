@@ -58,6 +58,30 @@ pub fn meter_interval_ps(deck: &crate::spice_netlist::Netlist) -> Result<u64, St
     Ok(step)
 }
 
+/// Sample the fastest periodic excitation for pulse width and edge timing.
+///
+/// # Errors
+/// Rejects periods too short for the instrument clock.
+pub fn counter_interval_ps(deck: &crate::spice_netlist::Netlist) -> Result<Option<u64>, String> {
+    deck.lines
+        .iter()
+        .filter_map(|line| {
+            crate::independent_source::read(line)
+                .ok()?
+                .waveform?
+                .nominal_period()
+        })
+        .reduce(f64::min)
+        .map(|period| {
+            let step = picoseconds(period / f64::from(METER_SAMPLES))?;
+            if step == 0 {
+                return Err("Source frequency exceeds counter sampling resolution".into());
+            }
+            Ok(step)
+        })
+        .transpose()
+}
+
 pub const METER_SAMPLES: u32 = 128;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]

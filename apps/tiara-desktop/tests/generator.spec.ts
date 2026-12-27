@@ -7,6 +7,7 @@ import type { Generator, GeneratorSettings, Waveform } from "../src/instruments/
 import type { PreferenceAction } from "../src/instruments/preferenceTypes";
 import { mockTauri } from "./fixtures/tauri";
 import { linkedSettings } from "./fixtures/generatorCoupling";
+import { counterInput } from "./fixtures/generatorCounter";
 
 const sine: Waveform = {
   shape: "sine", frequencyHz: 1000, amplitudeVpp: 1, offsetVolts: 0, phaseDegrees: 0, dutyPercent: 50,
@@ -39,6 +40,7 @@ async function open(page: Page)
   let panel: Generator;
   let scope: Scope;
   const calls: Action[] = [];
+  const counter = counterInput();
   const status: Status = { owner: "RC:[]", devices: [], session: null, revision: "0", lastPs: null,
     ready: false, mode: null, ports: ["voltage"], maxFrames: 2000, maxReadings: 8000 };
   await page.exposeFunction("preferences", (action: PreferenceAction<"generator"> | PreferenceAction<"oscilloscope">) =>
@@ -84,6 +86,7 @@ async function open(page: Page)
         break;
       case "acquire":
       {
+        if (action.instance === "1") { counter.acquire(panel, status); break; }
         const source = status.devices.find(d => d.generator)?.generator;
         const volts = source?.enabled[0] ? source.preview[0].volts : [0, 0];
         const minVolts = Math.min(...volts);
@@ -111,6 +114,7 @@ async function open(page: Page)
         {
           if (!action.channels.some(c => c.number === i + 1)) { panel.enabled[i] = false; }
         }
+        counter.attach(panel, action.channels.some(c => c.number === 3));
         status.devices = [...status.devices.filter(d => d.instance !== "1"), { instance: "1", generator: panel,
           channels: action.channels.map(c => ({ number: c.number, kind: c.port.type, frequencyHz: null, units: ["V"] })) }];
         break;
@@ -130,6 +134,7 @@ async function open(page: Page)
             panel.settings = action.control.settings;
           }
           else if ("track" in action.control) { panel.settings = linkedSettings(panel.settings, action.control); }
+          else if ("counter" in action.control || "counterSettings" in action.control) { counter.control(panel, action.control); }
         }
         else if (action.control === "reset") { panel.settings = initial; panel.enabled = [false, false]; }
         break;
@@ -182,8 +187,41 @@ async function open(page: Page)
     await input.fill(text);
     await input.press("Enter");
   };
-  return { calls, region, launch, button, field, edit, saved: () => saved };
+  return { calls, region, launch, button, field, edit, saved: () => saved, pulse: counter.pulse };
 }
+
+test("menu counter inputs can be connected and removed while the first output stays on", async ({ page }) =>
+{
+  const { region, button, calls, pulse } = await open(page);
+  await region.getByLabel("CH1 output").selectOption({ label: "R1 · 1" });
+  await button("Output 1").click();
+  await button("Counter").click();
+  await expect(button("Run")).toBeDisabled();
+  const connected = region.getByLabel("Counter input", { exact: true });
+  const terminal = region.getByLabel("Counter input (+)", { exact: true });
+  const reference = region.getByLabel("Counter reference (−)", { exact: true });
+  await expect(connected).toHaveText("Disconnected");
+  await reference.selectOption({ label: "R1 · 1" });
+  await terminal.selectOption({ label: "R2 · 1" });
+  await expect(connected).toHaveText("Connected");
+  const channels = () => calls.filter(c => c.type === "update").at(-1)?.channels;
+  expect(channels()).toEqual([
+    { number: 1, port: { type: "voltage", leads: [{ type: "pin", value: { part: 1, name: "1" } }, { type: "ground" }] } },
+    { number: 3, port: { type: "voltage", leads: [2, 1].map(part => ({ type: "pin", value: { part, name: "1" } })) } },
+  ]);
+  await button("Run").click();
+  pulse(4000);
+  const reading = region.getByLabel("Counter reading");
+  await expect(reading).toHaveText("4 kHz");
+  await terminal.selectOption({ label: "Disconnected" });
+  await expect(connected).toHaveText("Disconnected");
+  await expect(reading).toHaveText("—");
+  await expect(button("Run")).toBeDisabled();
+  expect(channels()?.map(c => c.number)).toEqual([1]);
+  await expect(button("Output 1")).toHaveAttribute("aria-pressed", "true");
+  await expect(region.getByLabel("CH1 output")).toHaveValue("pin/1/1");
+  await expect(region.getByRole("alert")).toHaveCount(0);
+});
 
 test("tracking still permits patching both menu-generator terminal pairs", async ({ page }) =>
 {

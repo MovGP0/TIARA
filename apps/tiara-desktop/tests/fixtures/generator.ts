@@ -4,10 +4,11 @@ import { draftSymbols } from "../../src/draftSymbols";
 import type { Generator, GeneratorControl, GeneratorSettings, Preview, Waveform } from "../../src/instruments/generatorTypes";
 import { bench } from "./bench";
 import { linkedSettings } from "./generatorCoupling";
+import { counterInput } from "./generatorCounter";
 import { modulationPreview } from "./generatorModulation";
 import { armed, timingPreview, triggerEvent } from "./generatorTiming";
 
-export async function delayEntry(page: Page, command: "entry" | "settings" | "couple" = "entry")
+export async function delayEntry(page: Page, command: "entry" | "settings" | "couple" | "counterSettings" | "counter" = "entry")
 {
   // Hold the acknowledgement until the test releases it, independently of browser speed.
   let release!: () => void;
@@ -173,27 +174,32 @@ function entered(settings: GeneratorSettings, { channel, value }: Entry)
   return next;
 }
 
-export async function placedGenerator(page: Page, generator: GeneratorSettings = { channels: [sine(1), sine(2)] })
+export async function placedGenerator(page: Page, generator: GeneratorSettings = { channels: [sine(1), sine(2)] },
+  wiring: "connected" | "open" | "legacy" = "connected")
 {
   await page.setViewportSize({ width: 1440, height: 1720 });
   const symbol = draftSymbols.FunctionGenerator;
-  const pins = symbol.pins.map(({ name, x, y }) => ({ name, offset: { x, y } }));
+  const pins = symbol.pins.slice(0, wiring === "legacy" ? 4 : 6).map(({ name, x, y }) => ({ name, offset: { x, y } }));
+  const counter = counterInput();
   let source = report(generator, [false, false]);
   const { calls, saved } = await bench(page, { generator }, (action, status) =>
   {
     if (action.type === "addGenerator")
     {
       source = report(action.settings, [false, false]);
+      counter.attach(source, action.channels.some(c => c.number === 3));
       status.devices.push({ instance: "1", generator: source, channels: action.channels.map(c =>
         ({ number: c.number, kind: c.port.type, frequencyHz: null, units: ["V"] })) });
       return "1";
     }
+    if (action.type === "acquire" && action.instance === "1") { counter.acquire(source, status); return null; }
     if (action.type !== "generator" || action.instance !== "1") { throw new Error("Unexpected generator control"); }
     const control = action.control;
     if (typeof control === "string")
     {
       if (control === "reset") { source.enabled = [false, false]; }
-      source = report(source.settings, source.enabled);
+      if (control === "reset") { counter.control(source, { counter: "off" }); }
+      source = { ...report(source.settings, source.enabled), counter: source.counter };
       status.devices[0].generator = source;
     }
     else
@@ -205,6 +211,7 @@ export async function placedGenerator(page: Page, generator: GeneratorSettings =
         source.timing![i] = armed(source.settings.channels[i], source.enabled[i]);
       }
       else if ("trigger" in control || "external" in control) { triggerEvent(source, control); }
+      else if ("counter" in control || "counterSettings" in control) { counter.control(source, control); }
       else
       {
         const request = "entry" in control ? entered(source.settings, control.entry) :
@@ -218,6 +225,7 @@ export async function placedGenerator(page: Page, generator: GeneratorSettings =
           { throw new Error("Pulse edges cannot exceed 0.625 times the width."); }
         }
         const result = report(next, source.enabled);
+        result.counter = source.counter;
         for (const i of [0, 1])
         {
           if (JSON.stringify(next.channels[i]) === JSON.stringify(source.settings.channels[i]))
@@ -231,7 +239,7 @@ export async function placedGenerator(page: Page, generator: GeneratorSettings =
   }, {
     parts: [{ id: 1, kind: "FunctionGenerator", label: "FG1", value: "", at: { x: 16, y: 13 }, pins,
       rotation: "None", mirrored: false, hidden: false, locked: false }],
-    selected: [1], instrumentTerminals: { 1: [true, true, true, true] },
+    selected: [1], instrumentTerminals: { 1: pins.map(pin => wiring !== "open" || pin.name !== "CNT-") },
   });
   await page.getByRole("button", { name: "Open FG1 · Function generator" }).click();
   const panel = page.getByRole("region", { name: "FG1 · Simulated function generator", exact: true });
@@ -254,6 +262,6 @@ export async function placedGenerator(page: Page, generator: GeneratorSettings =
   };
   await expect(button("Output 1")).toBeEnabled();
   await expect(button("Output 2")).toBeEnabled();
-  return { calls, panel, button, field, select, channel, edit, capture, saved,
+  return { calls, panel, button, field, select, channel, edit, capture, saved, pulse: counter.pulse,
     source: () => source, wave: (n = 1) => source.settings.channels[n - 1] };
 }

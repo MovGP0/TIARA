@@ -58,6 +58,7 @@ export class Recording
   private start = 0;
   private sequence = 0;
   private cursor?: number;
+  private counterPs?: number;
   private dcCursor?: Tick;
   private lastTrace?: string;
   private lastInstance?: string;
@@ -74,7 +75,7 @@ export class Recording
 
   private resetCursor()
   {
-    this.dcCursor = this.lastInstance = this.cursor = this.lastTrace = undefined;
+    this.dcCursor = this.lastInstance = this.cursor = this.counterPs = this.lastTrace = undefined;
   }
 
   csv()
@@ -214,6 +215,17 @@ export class Recording
     }
     else if (power && lastPs === null) { this.dcCursor = undefined; }
     // Sources expose drive settings, not measured output voltages.
+    const counter = d.generator?.counter;
+    if (counter?.reading && counter.atPs != null && counter.atPs !== this.counterPs)
+    {
+      this.counterPs = counter.atPs;
+      const reading = counter.reading;
+      add(reading.frequencyHz, "Hz", 3, counter.atPs, "ps");
+      add(reading.periodSeconds, "period_s", 3, counter.atPs, "ps");
+      add(reading.dutyPercent, "duty_%", 3, counter.atPs, "ps");
+      add(reading.positiveSeconds, "positive_s", 3, counter.atPs, "ps");
+      add(reading.negativeSeconds, "negative_s", 3, counter.atPs, "ps");
+    }
     d.generator?.settings.channels.forEach((c, i) =>
     {
       if (!d.generator?.enabled[i]) { return; }

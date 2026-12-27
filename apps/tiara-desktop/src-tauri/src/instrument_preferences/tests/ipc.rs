@@ -142,6 +142,7 @@ fn ipc_generator_restores_waveform_but_never_arms_outputs() -> Result<(), Box<dy
         .as_object_mut()
         .ok_or("Missing settings")?;
     settings.remove("track");
+    settings.remove("counter");
     settings.remove("coupling");
     let first = &mut profile["settings"]["channels"][0];
     for key in [
@@ -175,6 +176,7 @@ fn ipc_generator_restores_waveform_but_never_arms_outputs() -> Result<(), Box<dy
     assert_eq!(channels[0]["riseSeconds"], 1e-8);
     assert!(channels[0]["sampleRateHz"].is_null());
     assert_eq!(restored["profile"]["settings"]["track"], "off");
+    assert_eq!(restored["profile"]["settings"]["counter"]["coupling"], "ac");
     assert_eq!(
         restored["profile"]["settings"]["coupling"]["phase"]["enabled"],
         false
@@ -211,6 +213,11 @@ fn ipc_generator_saves_timing_controls_without_trigger_or_gate_state()
     channels[1]["burst"]["idle"] = json!("bottom");
     let save = |value: &Value| send(json!({"type":"save","key":key,"revision":0,"profile":value}));
     let mut invalid = profile.clone();
+    profile["settings"]["counter"]["gateSeconds"] = json!(0.025);
+    profile["settings"]["counter"]["statistics"] = json!(true);
+    invalid["settings"]["counter"]["state"] = json!("run");
+    assert!(save(&invalid).is_err());
+    invalid = profile.clone();
     invalid["settings"]["timing"] = json!([{"state":"running","externalHigh":true},null]);
     assert!(save(&invalid).is_err());
     save(&profile)?;

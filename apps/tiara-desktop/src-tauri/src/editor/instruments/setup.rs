@@ -212,6 +212,8 @@ impl InstrumentSetup {
             let waveform = super::Waveform {
                 interval,
                 #[cfg(feature = "desktop")]
+                counter_interval: tiara_simulation::instrument::counter_interval_ps(&deck),
+                #[cfg(feature = "desktop")]
                 sweep: super::analysis::Sweep::new(deck.clone()),
             };
             return Acquisition::transient(circuit, deck, None, options)

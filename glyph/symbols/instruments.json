@@ -2,6 +2,23 @@
   "spdxLicenseIdentifier": "MIT",
   "description": "Original TIARA functional symbols with instrument marks and labelled ports. Pin order follows the instrument channels, positive before reference.",
   "placements": {
+    "FunctionGenerator": {
+      "instrument": {"name": "Function generator", "designator": "FG", "summary": "2 outputs · waveform · counter input"},
+      "bounds": {"left": -72, "top": -48, "right": 72, "bottom": 48},
+      "pins": [
+        {"name": "CH1+", "x": 6, "y": -3},
+        {"name": "CH1-", "x": 6, "y": -1},
+        {"name": "CH2+", "x": 6, "y": 1},
+        {"name": "CH2-", "x": 6, "y": 3},
+        {"name": "CNT+", "x": -6, "y": -1},
+        {"name": "CNT-", "x": -6, "y": 1}
+      ],
+      "elements": [
+        {"type": "path", "d": "M-48 -48H48V48H-48ZM-72 -12H-48M-72 12H-48M72 -36H48M72 -12H48M72 12H48M72 36H48"},
+        {"type": "circle", "cx": 0, "cy": 0, "r": 15},
+        {"type": "path", "d": "M-10-4q2.5-7 5 0t5 0t5 0t5 0M-10 7H-5V2H5V7H10"}
+      ]
+    },
     "RFGenerator": {
       "instrument": {"name": "RF signal generator", "designator": "RF", "summary": "RF carrier · modulation · independent LF output"},
       "bounds": {"left": -48, "top": -48, "right": 72, "bottom": 48},

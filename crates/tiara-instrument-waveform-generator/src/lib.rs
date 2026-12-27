@@ -10,6 +10,7 @@
 //! one signal clock, while [`Generator::copy_channel`] snapshots settings only.
 
 mod burst;
+mod counter;
 mod coupling;
 mod edges;
 mod entry;
@@ -23,6 +24,10 @@ mod synthesis;
 mod timing;
 mod waveform;
 pub use burst::{Burst, BurstKind, Idle};
+pub use counter::{
+    Counter, CounterControl, CounterCoupling, CounterDisplay, CounterMeasure, CounterPanel,
+    CounterReading, CounterSettings, CounterState, CounterStatistics,
+};
 pub use coupling::{Axis, Coupling, Relation, RelationKind, Track};
 pub use entry::Entry;
 use modulation::Integral;
@@ -41,8 +46,9 @@ pub const OUTPUT_OHMS: f64 = 50.0;
 
 /// One instance on the shared circuit clock. Public channel indices start at zero.
 ///
-/// Solver channel numbers 1 and 2 are the source branches, 3 and 4 the
-/// corresponding parallel resistances of the Norton equivalent.
+/// Solver channel numbers 1 and 2 are the source branches, 11 and 12 the
+/// corresponding parallel resistances of the Norton equivalent. Channel 3
+/// is reserved for the non-loading [`Counter`] probe.
 #[derive(Debug, Clone)]
 pub struct Generator {
     connections: [Connection; 2],
@@ -228,7 +234,7 @@ impl Generator {
             let id = source.channel();
             let shunt = id.instrument.circuit.connect(
                 ChannelId {
-                    channel: id.channel + 2,
+                    channel: id.channel + 10,
                     ..id
                 },
                 source.port().clone(),

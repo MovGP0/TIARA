@@ -121,11 +121,71 @@ export const defaultCoupling: Coupling = {
   phase: { enabled: false, kind: "deviation", value: 0 },
 };
 
+export interface CounterSettings
+{
+  gateSeconds: number | null;
+  measure: "frequency" | "period" | "duty" | "positiveWidth" | "negativeWidth";
+  coupling: "ac" | "dc";
+  levelVolts: number;
+  sensitivityPercent: number;
+  hfSuppression: boolean;
+  statistics: boolean;
+  display: "digital" | "curve";
+}
+
+export const defaultCounter: CounterSettings = {
+  gateSeconds: 0.00131, measure: "frequency", coupling: "ac", levelVolts: 0,
+  sensitivityPercent: 25, hfSuppression: false, statistics: false, display: "digital",
+};
+
+export interface CounterReading
+{
+  frequencyHz: number;
+  periodSeconds: number;
+  dutyPercent: number;
+  positiveSeconds: number;
+  negativeSeconds: number;
+}
+
+export function counterMetric(reading: CounterReading, measure: CounterSettings["measure"]): number
+{
+  switch (measure)
+  {
+    case "frequency": return reading.frequencyHz;
+    case "period": return reading.periodSeconds;
+    case "duty": return reading.dutyPercent;
+    case "positiveWidth": return reading.positiveSeconds;
+    case "negativeWidth": return reading.negativeSeconds;
+  }
+}
+
+export interface CounterStatistics
+{
+  count: number;
+  min: number;
+  max: number;
+  mean: number;
+  deviation: number;
+  history: number[];
+}
+
+export type CounterAction = "run" | "single" | "stop" | "off" | "clear";
+export interface CounterPanel
+{
+  state: Exclude<CounterAction, "clear">;
+  connected: boolean;
+  gateSeconds: number;
+  reading: CounterReading | null;
+  atPs: number | null;
+  statistics: CounterStatistics | null;
+}
+
 export interface GeneratorSettings
 {
   channels: [Waveform, Waveform];
   coupling?: Coupling;
   track?: Track;
+  counter?: CounterSettings;
 }
 
 export function couplingActive(coupling: Coupling = defaultCoupling)
@@ -148,6 +208,7 @@ export interface Generator
   rmsVolts?: [number | null, number | null];
   dbm?: [number | null, number | null];
   timing?: [Timing, Timing];
+  counter?: CounterPanel;
 }
 
 export type GeneratorEntry = { periodSeconds: number } | { highVolts: number } | { lowVolts: number } |
@@ -156,6 +217,7 @@ export type GeneratorEntry = { periodSeconds: number } | { highVolts: number } |
 export type GeneratorEvent = { trigger: { channel: 1 | 2 } } | { external: { channel: 1 | 2; high: boolean } };
 export type GeneratorLink = { couple: { axis: Axis; relation: Relation } } | { track: Track } | { copy: { from: 1 | 2 } };
 export type GeneratorControl = "reset" | "sync" | GeneratorEvent | GeneratorLink | { settings: GeneratorSettings } |
+  { counter: CounterAction } | { counterSettings: CounterSettings } |
   { entry: { channel: 1 | 2; value: GeneratorEntry } } |
   { output: { channel: 1 | 2; enabled: boolean } };
 
@@ -168,7 +230,7 @@ export type GeneratorPatch = Partial<Omit<Waveform, "modulation" | "sum" | "swee
   burst?: Partial<Burst>;
 };
 type ChannelEdit = { channel: 1 | 2; patch: GeneratorPatch };
-export type GeneratorKey = GeneratorControl | ChannelEdit;
+export type GeneratorKey = GeneratorControl | ChannelEdit | { counterPatch: Partial<CounterSettings> };
 
 export function fmLimit(wave: Waveform)
 {

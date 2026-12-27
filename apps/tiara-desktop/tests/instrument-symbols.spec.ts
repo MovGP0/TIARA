@@ -14,6 +14,14 @@ test("the 16 device models have placement tools and stable channel identities", 
     "CH1+", "CH1-", "CH2+", "CH2-", "CH3+", "CH3-", "CH4+", "CH4-",
   ]);
   expect(draftSymbols.XYRecorder.pins.map(p => p.name)).toEqual(["X+", "X-", "Y+", "Y-"]);
+  const outputs = ["CH1+", "CH1-", "CH2+", "CH2-"].map((name, i) => ({ name, x: 6, y: 2 * i - 3 }));
+  expect(draftSymbols.FunctionGenerator.pins).toEqual([
+    ...outputs, { name: "CNT+", x: -6, y: -1 }, { name: "CNT-", x: -6, y: 1 },
+  ]);
+  const legacy: Part = { id: 1, kind: "FunctionGenerator", label: "FG1", value: "", at: { x: 0, y: 0 },
+    rotation: "None", mirrored: false, locked: false, hidden: false,
+    pins: outputs.map(({ name, x, y }) => ({ name, offset: { x, y } })) };
+  expect(draftDefinition(legacy)?.pins).toEqual(outputs);
 });
 
 test("parallel meters place both leads on the left and retain older inline wiring", () =>

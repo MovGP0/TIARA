@@ -303,3 +303,14 @@ fn interruption_between_substeps_preserves_saved_charge_for_retry() -> Result<()
     near(voltage[0], 3.0 * (-1.0_f64).exp(), 1e-5);
     Ok(())
 }
+
+#[test]
+fn counter_uses_fastest_periodic_drive_independent_of_meter_window() -> Result<(), String> {
+    let mut deck = circuit(&["Vdc a 0 1"]);
+    assert_eq!(counter_interval_ps(&deck)?, None);
+    deck.lines.push("Vsin b 0 SIN(0 1 1k 1u)".into());
+    assert_eq!(counter_interval_ps(&deck)?, Some(MS / 128));
+    deck.lines.push("Vp c 0 PULSE(0 1 1u 0 0 2u 8u)".into());
+    assert_eq!(counter_interval_ps(&deck)?, Some(8_000_000 / 128));
+    Ok(())
+}

@@ -295,3 +295,23 @@ fn legacy_rf_preserves_both_original_pins_without_lf() -> Result<(), String> {
     assert!(!body.svg().contains("LF+"));
     Ok(())
 }
+
+#[test]
+fn legacy_generator_preserves_four_output_pins_without_counter() -> Result<(), String> {
+    let path = editor_tests::test_file("legacy-generator.tsm").map_err(|why| why.to_string())?;
+    let mut editor = Editor::default();
+    editor.sheet.place_pinned(
+        "FunctionGenerator",
+        Point::new(10, 20),
+        definition("FunctionGenerator").0,
+    );
+    let saved = editor.save(&path)?;
+    let loaded = Editor::default().open(&path)?;
+    std::fs::remove_file(path).map_err(|why| why.to_string())?;
+    assert_eq!(loaded.parts, saved.parts);
+    let source = loaded.parts.first().ok_or("Missing generator")?;
+    assert_eq!(source.pins.len(), 4);
+    let body = tiara_circuit::draft_symbols::for_part(source).ok_or("Missing generator drawing")?;
+    assert!(!body.svg().contains("CNT+"));
+    Ok(())
+}

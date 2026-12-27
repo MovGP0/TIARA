@@ -104,7 +104,7 @@ struct Device {
     #[cfg(feature = "desktop")]
     load: Option<Box<tiara_instrument_electronic_load::Load>>,
     bench: Option<bench::Bench>,
-    generator: Option<Box<tiara_instrument_waveform_generator::Generator>>,
+    generator: Option<Box<generator::DeviceState>>,
     scope: Option<Box<tiara_instrument_oscilloscope::Scope>>,
     monitor: Option<Box<scope::Monitor>>,
     quick: Vec<quick::Meter>,
@@ -152,6 +152,8 @@ enum Engine {
 #[derive(Debug)]
 struct Waveform {
     interval: Result<u64, String>,
+    #[cfg(feature = "desktop")]
+    counter_interval: Result<Option<u64>, String>,
     #[cfg(feature = "desktop")]
     sweep: analysis::Sweep,
 }
@@ -424,7 +426,7 @@ impl Editor {
             rack.update_meters(&frames)?;
         } else if matches!(rack.mode, InstrumentMode::Waveform | InstrumentMode::Dc) {
             rack.update_bench(&frames)?;
-            rack.update_scopes(&frames)?;
+            rack.update_receivers(&frames)?;
         }
         Ok(frames)
     }
@@ -442,7 +444,7 @@ impl Editor {
         }
         let frames = rack.clock_mut()?.finish_batch(reply)?;
         rack.update_bench(&frames)?;
-        rack.update_scopes(&frames)?;
+        rack.update_receivers(&frames)?;
         rack.clock_mut()?
             .last()
             .ok_or_else(|| "Missing instrument frame".into())
@@ -488,7 +490,11 @@ impl Rack {
             drives.extend_from_slice(&device.drives);
             if let Some(bench) = &device.bench {
                 bench.append(&mut probes, &mut drives);
-            } else if device.generator.is_none() {
+            } else if let Some(generator) = &device.generator {
+                if generator.counter.active() {
+                    probes.push(generator.input.clone());
+                }
+            } else {
                 device.append_probes(&mut probes, &mut drives);
             }
             for meter in &device.quick {

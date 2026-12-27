@@ -153,3 +153,28 @@ test("generator logs only active channel relations and the signed follower offse
   expect(log.csv()).toContain(",2,-0.25,set_V");
   expect(log.csv()).not.toContain(",1,1,track_sign");
 });
+
+test("counter CSV logs a held observation once at its gate time with both outputs off", () =>
+{
+  const log = new Recording();
+  const preview = { volts: [], durationSeconds: 0.001, clipped: false };
+  const generator: Generator = {
+    settings: { channels: [sine(1), sine(2)] }, enabled: [false, false], preview: [preview, preview],
+    counter: { connected: true, gateSeconds: 0.001, atPs: 1000000000, state: "stop", statistics: null,
+      reading: { frequencyHz: 4000, periodSeconds: 0.00025, dutyPercent: 25, positiveSeconds: 0.0000625, negativeSeconds: 0.0001875 } },
+  };
+  const record = (instance: string) => log.append({ state: "live", frames: [], measurements: [], ended: false,
+    device: { instance, channels: [], generator } });
+  expect(record("1")).toBe(true);
+  expect(record("1")).toBe(false);
+  expect(log.length).toBe(5);
+  for (const pair of ["4000,Hz", "0.00025,period_s", "25,duty_%", "0.0000625,positive_s", "0.0001875,negative_s"])
+  {
+    expect(log.csv()).toContain(",ps,1000000000,3," + pair);
+  }
+  expect(record("2")).toBe(true);
+  log.clear();
+  expect(record("2")).toBe(true);
+  generator.counter!.reading = null;
+  expect(record("2")).toBe(false);
+});

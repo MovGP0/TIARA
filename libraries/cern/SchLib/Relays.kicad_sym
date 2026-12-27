@@ -3765,7 +3765,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.te.com/en/product-1419106-4.html"
 			(at 0 0 0)
 			(effects
 				(font
@@ -3774,7 +3774,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "PCB Socket for PANASONIC SFS Relays, 4 Poles"
+		(property "Description" "TE Potter & Brumfield KUP 27E046, 11-terminal PCB socket, coil contacts only"
 			(at 0 0 0)
 			(effects
 				(font
@@ -3881,7 +3881,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.te.com/en/product-1419106-4.html"
 			(at 0 0 0)
 			(effects
 				(font
@@ -3890,7 +3890,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "PCB Socket for PANASONIC SFS Relays, 4 Poles"
+		(property "Description" "TE 27E046 socket entry, incompatible ten-contact drawing, verify before use"
 			(at 0 0 0)
 			(effects
 				(font
@@ -7466,7 +7466,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.cotorelay.com/wp-content/uploads/2014/09/9011_series_reed_relay_datasheet.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -7475,7 +7475,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "SPDT (1 Form A (NO)) Reed Relay, 9117 Serie with diode"
+		(property "Description" "Coto 9117 SPST-NO (1 Form A) reed relay with flyback diode, coil +1 and −2"
 			(at 0 0 0)
 			(effects
 				(font
@@ -7523,7 +7523,7 @@
 			)
 			(polyline
 				(pts
-					(xy 4.826 -3.048) (xy 5.588 -3.81) (xy 4.826 -4.572) (xy 4.826 -3.048)
+					(xy 5.334 -3.048) (xy 4.572 -3.81) (xy 5.334 -4.572) (xy 5.334 -3.048)
 				)
 				(stroke
 					(width -0.0001)
@@ -7535,7 +7535,7 @@
 			)
 			(polyline
 				(pts
-					(xy 5.588 -4.572) (xy 5.588 -3.048)
+					(xy 4.572 -4.572) (xy 4.572 -3.048)
 				)
 				(stroke
 					(width 0)
@@ -7689,7 +7689,7 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
 				(name "C"
@@ -7707,7 +7707,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 0 180)
 				(length 4.445)
 				(name "NO"

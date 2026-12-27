@@ -729,7 +729,7 @@ fn check_unit_functions(library: &str, cases: &[UnitCase]) -> Result<(), String>
 
 fn reserved_pads(name: &str, unit: u16) -> usize {
     match name {
-        _ if name.starts_with("LAN951") && unit == 1 => 2,
+        _ if (name.starts_with("LAN951") || name.starts_with("EA_eDIP320")) && unit == 1 => 2,
         "W5500" => 6,
         "MPC8641D" if unit == 2 => 8,
         "MPC8641D" if unit == 3 => 1,

@@ -1,3 +1,5 @@
+mod edip;
+
 const LIB: &str = "Display_Graphic";
 const LARGE: &str = "EA_DOGL128X-6";
 const MEDIUM: &str = "EA_DOGM128X-6";
@@ -7,7 +9,11 @@ const XL: &str = "EA_DOGXL160-7";
 // Display Visions pin tables on page 8 (DOGXL160 on page 2).
 #[test]
 fn kicad_graphic_display_contact_gaps_and_backlights() -> Result<(), String> {
-    super::check_libraries([(LIB, 4)], |part, name, style| {
+    super::check_libraries([(LIB, 24)], |part, name, style| {
+        if name.starts_with("EA_eDIP") {
+            edip::check(part, name, style);
+            return;
+        }
         let pins: Vec<_> = part.pins.iter().filter(|p| p.style == style).collect();
         let (fp, edge, first_right) = match name {
             LARGE => ("EA_DOGL128-6", 3, 18),

@@ -1841,6 +1841,18 @@ In the G230 stack, pads 8, 26 and 55 correspond to IOVDD_0, IOVDD_3 and IOVDD_5.
 - **Confirm PVD_IN on G431 before routing.** TIARA retains PB7 from [DS12589, page 59](https://www.st.com/resource/en/datasheet/stm32g431cb.pdf#page=59). ST's [open pin data](https://github.com/STMicroelectronics/STM32_open_pin_data/tree/45c04599e2e0a788c5ed9b6218dc5a28a36041f7/mcu) specifies PA10. Beads issue TIARA-s10v.212.125 tracks the discrepancy. [G441](https://www.st.com/resource/en/datasheet/stm32g441cb.pdf#page=57) and the other G4 families use PA10.
 - UART4 TX and RX on PC10 and PC11 are available on [G491 UFQFPN48](https://www.st.com/resource/en/datasheet/stm32g491cc.pdf#page=59) and [G4A1 UFQFPN48](https://www.st.com/resource/en/datasheet/stm32g4a1ce.pdf#page=61). Check the package before selecting these pins.
 
+### Display Visions eDIP graphic LCDs
+
+The eDIP128, 160, 240 and 320 symbols default to a CMOS UART. Use a level converter for a PC serial port. For SPI select the active-low SPI strap on 11 and ground it. For I²C ground the I²C strap on 12 and select SDA and SCL on 14 and 15. Pin 20 samples TEST at power-up and then signals buffered data with an open-drain low. The alternate functions model these two roles separately.
+
+| Family | Wiring details |
+| --- | --- |
+| [eDIP128](https://www.lcd-module.com/fileadmin/eng/pdf/grafik/edip128-6e.pdf#page=4) and [eDIP160](https://www.lcd-module.com/fileadmin/eng/pdf/grafik/edip160-7e.pdf#page=4) | Connect both supply pairs. The I²C table lists 5 V on 2 despite the general 3.3–5 V rating. Check the module revision before using 3.3 V in I²C mode. Pads 25–32 run from IN8 to IN1 or OUT1 to OUT8. Leave 12 open in SPI mode. |
+| [eDIP240](https://www.lcd-module.com/fileadmin/eng/pdf/grafik/edip240-7e.pdf#page=4) | Firmware 1.6 and later supports open-drain outputs on unused configuration pins. Choose the function matching the active bus. For example, pad 13 can be `OUT5_UART`, `OUT3_SPI` or `OUT7_I2C`. EEPROM write protection on 19 is active high. |
+| [eDIP320](https://www.lcd-module.com/fileadmin/eng/pdf/grafik/edip320-8e.pdf#page=4) | Pad 17 provides OUT8 for UART or I²C and OUT6 for SPI. Flash write protection on 19 is active low. Leave pads 21–48 open, including the visible PDI and PDO service pins. |
+
+Existing schematics should refresh the eDIP128 symbol to expose pin 20 and the eDIP320 symbol to replace invalid pad 78 with 48. All existing wire endpoints keep their positions.
+
 ### Display Visions DOG modules
 
 The KiCad `Display_Graphic` library offers Standard and IEC views. The IEC panel shows the LCD resolution in pixels or, for DOGS104, characters. The backlight terminals are passive by default. Choose NC for bare display contacts. The reflective L variants cannot accept backlighting.

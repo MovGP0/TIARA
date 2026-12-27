@@ -290,3 +290,61 @@ fn cern_connectors_keep_contacts_and_artwork() -> Result<(), String> {
     assert_eq!((entries, units, contacts), (196, 200, 7846));
     Ok(())
 }
+
+// Mounted connectors: contacts on unit 1, MTG anchors on unit 2.
+fn parse_mounted(name: &str) -> Option<(usize, Kind, usize)> {
+    let core = name.strip_suffix(" [alt]").unwrap_or(name);
+    let (base, holes) = core.rsplit_once('+')?;
+    let mounts = match holes {
+        "2MTG" => 2,
+        "4MTG" => 4,
+        _ => return None,
+    };
+    let (total, kind) = parse(base)?;
+    Some((total, kind, mounts))
+}
+
+fn check_mounting(item: &Item, mounts: usize, saved: &Path) -> Result<(), String> {
+    let name = &item.name;
+    let shared = verify_wired_styles(item, 2, saved)?;
+    let (_, standard) = super::wiring::probe_unit(item, 2, 1, &[], saved)?;
+    assert_eq!(standard.artwork, shared.artwork, "{name} mounting graphics");
+    assert!(!shared.artwork.graphics.is_empty(), "{name}");
+    assert_eq!(shared.pins.len(), mounts, "{name} mounting pins");
+    for n in 1..=mounts {
+        let number = format!("MTG{n}");
+        let row = i32::try_from(n).map_err(|e| e.to_string())?;
+        let pin = shared
+            .pins
+            .iter()
+            .find(|p| p.number == number)
+            .ok_or_else(|| format!("{name} lacks {number}"))?;
+        assert_eq!(pin.name, number, "{name}");
+        assert_eq!(pin.length_nm, LENGTH, "{name}");
+        assert_eq!(pin.electrical, "passive", "{name} {number}");
+        assert_eq!(pin.position_nm, [-LENGTH, -PITCH * row], "{name} {number}");
+        assert_eq!(i32::from(pin.angle), 0, "{name} {number} angle");
+    }
+    Ok(())
+}
+
+#[test]
+fn cern_mounted_connectors_keep_contacts_and_anchors() -> Result<(), String> {
+    let items = library("Connectors")?;
+    let fixture = Fixture::new()?;
+    let saved = fixture.0.join("cern_mounted.tsm");
+    let (mut entries, mut units, mut contacts, mut holes) = (0, 0, 0, 0);
+    for item in &items {
+        let Some((total, kind, mounts)) = parse_mounted(&item.name) else {
+            continue;
+        };
+        assert!(total < SPLIT_TOTAL, "{}", item.name);
+        units += check_item(item, total, kind, &saved)? + 1;
+        check_mounting(item, mounts, &saved)?;
+        entries += 1;
+        contacts += total;
+        holes += mounts;
+    }
+    assert_eq!((entries, units, contacts, holes), (54, 108, 1576, 120));
+    Ok(())
+}

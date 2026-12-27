@@ -157,8 +157,8 @@ fn check_libraries<const N: usize>(
                 "FU540-C000" | "SAMA7D65-4HB" => 6,
                 "SE150A4" | "MPC8641D" => 7,
                 "MCP4431-xxxx-ST" | "MCP4441-xxxx-ST" | "MCP4451-xxxx-ST" | "MCP4461-xxxx-ST" => 5,
-                "AD8213" | "LAN9512" | "LAN9512i" | "LAN9513" | "LAN9513i" | "LAN9514"
-                | "LAN9514i" => 2,
+                "AD8213" | "LAN7500-ABJZ" | "LAN9512" | "LAN9512i" | "LAN9513" | "LAN9513i"
+                | "LAN9514" | "LAN9514i" => 2,
                 _ if name.starts_with("EPM1270") || name.starts_with("EPM2210") => 2,
                 "INA2180AxxDSG" | "INA2180AxxDGK" => 3,
                 _ if name.starts_with("INA4180") => 5,
@@ -257,6 +257,21 @@ fn connected_pads(name: &str, unit: u16) -> &'static [&'static [&'static str]] {
         return cypress::fx2lp_stacks(name);
     }
     match name {
+        "LAN7500-ABJZ" if unit == 1 => {
+            return &[
+                &["7", "19", "24", "37"],
+                &["8", "11", "20", "23", "30", "36"],
+                &["45", "48", "53", "56"],
+            ];
+        }
+        "LAN9303" | "LAN9303i" => {
+            return &[
+                &["9", "15", "23", "30", "32"],
+                &["10", "31"],
+                &["44", "47"],
+                &["52", "55"],
+            ];
+        }
         _ if name.starts_with("LAN951") && unit == 1 => {
             return &[
                 &["5", "10", "49", "51", "54", "57", "64"],

@@ -2,106 +2,271 @@ const LIBRARY: &str = "Interface_Ethernet";
 
 #[test]
 fn kicad_ethernet_phy_variants_keep_the_package_pinout() -> Result<(), String> {
-    super::check_libraries([(LIBRARY, 24)], |part, name, style| {
+    super::check_libraries([(LIBRARY, 27)], |part, name, style| {
+        if matches!(name, "LAN7500-ABJZ" | "LAN9303" | "LAN9303i") {
+            check_abzj(part, name, style);
+            return;
+        }
         if name.starts_with("ENC") || matches!(name, "KSZ8081RNA" | "KSZ8081RND") {
             check_microchip(part, name, style);
             return;
         }
-        let pins: Vec<_> = part.pins.iter().filter(|pin| pin.style == style).collect();
-        let pin = |n: u8| {
-            let number = n.to_string();
-            pins.iter()
-                .copied()
-                .find(|p| p.number == number)
-                .unwrap_or_else(|| panic!("{name} lost pad {n}"))
+        check_phy_pins(part, name, style);
+    })
+}
+
+fn check_phy_pins(part: &tiara_parts::Component, name: &str, style: u16) {
+    let pins: Vec<_> = part.pins.iter().filter(|pin| pin.style == style).collect();
+    let pin = |n: u8| {
+        let number = n.to_string();
+        pins.iter()
+            .copied()
+            .find(|p| p.number == number)
+            .unwrap_or_else(|| panic!("{name} lost pad {n}"))
+    };
+    let check = |n, label: &str, role: &str| {
+        let p = pin(n);
+        assert_eq!(p.name, label, "{name} pad {n}");
+        assert_eq!(p.electrical, role, "{name} pad {n}");
+    };
+    if name.starts_with("KSZ") {
+        let count = match name {
+            "KSZ8081MLX" => 48,
+            "KSZ9031RNXCA" => 49,
+            _ => 65,
         };
-        let check = |n, label: &str, role: &str| {
-            let p = pin(n);
-            assert_eq!(p.name, label, "{name} pad {n}");
-            assert_eq!(p.electrical, role, "{name} pad {n}");
-        };
-        if name.starts_with("KSZ") {
-            let count = match name {
-                "KSZ8081MLX" => 48,
-                "KSZ9031RNXCA" => 49,
-                _ => 65,
-            };
-            assert_eq!(pins.len(), usize::from(count));
-            for n in 1..=count {
-                let p = pin(n);
-                let stacked = match name {
-                    "KSZ8081MLX" => matches!(n, 2 | 3 | 13 | 17 | 24 | 30 | 37),
-                    "KSZ9031RNXCA" => false,
-                    _ => n == 65,
-                };
-                assert_eq!(p.hidden, stacked || p.name == "NC", "{name} pad {n}");
-            }
-            check_ksz(part, name, check);
-            return;
-        }
-        if name.starts_with("LAN951") {
-            assert_eq!(pins.len(), 65);
-            for n in 1..=65 {
-                let p = pin(n);
-                let stacked = matches!(n, 10 | 27 | 33 | 38 | 39 | 46 | 49 | 51 | 54 | 57 | 64);
-                assert_eq!(p.hidden, stacked || p.name == "NC", "{name} pad {n}");
-            }
-            assert_eq!(pin(32).shape, "clock");
-            check_hub(part, name, check);
-            return;
-        }
-        if matches!(name, "LAN8710A" | "LAN8720A" | "LAN8742A") {
-            let mii = name == "LAN8710A";
-            assert_eq!(pins.len(), if mii { 33 } else { 25 });
-            assert_eq!(pin(if mii { 17 } else { 13 }).shape, "clock");
-            check_lan(name, check);
-            return;
-        }
-        let rmq = name == "DP83825I";
-        let count = if rmq { 25 } else { 48 };
         assert_eq!(pins.len(), usize::from(count));
         for n in 1..=count {
-            let hidden = match name {
-                "DP83825I" => matches!(n, 21 | 25),
-                "DP83848C" => matches!(n, 8..=12 | 19 | 47 | 48),
-                "DP83848I" => matches!(n, 19 | 47 | 48),
-                _ => panic!("missing Ethernet PHY test for {name}"),
+            let p = pin(n);
+            let stacked = match name {
+                "KSZ8081MLX" => matches!(n, 2 | 3 | 13 | 17 | 24 | 30 | 37),
+                "KSZ9031RNXCA" => false,
+                _ => n == 65,
             };
-            assert_eq!(pin(n).hidden, hidden, "{name} pad {n}");
+            assert_eq!(p.hidden, stacked || p.name == "NC", "{name} pad {n}");
         }
-        let rx = if rmq { 7 } else { 13 };
-        for (offset, label) in [(0, "RD-"), (1, "RD+"), (3, "TD-"), (4, "TD+")] {
-            check(rx + offset, label, "bidirectional");
+        check_ksz(part, name, check);
+        return;
+    }
+    if name.starts_with("LAN951") {
+        assert_eq!(pins.len(), 65);
+        for n in 1..=65 {
+            let p = pin(n);
+            let stacked = matches!(n, 10 | 27 | 33 | 38 | 39 | 46 | 49 | 51 | 54 | 57 | 64);
+            assert_eq!(p.hidden, stacked || p.name == "NC", "{name} pad {n}");
         }
-        assert_eq!(pin(if rmq { 16 } else { 31 }).shape, "clock");
-        if rmq {
-            check(20, "CRS_DV/RX_DV/PHYAD1", "output");
-            check(14, "RBIAS", "passive");
-            check(25, "GND", "passive");
-            assert!(part.field("Footprint").contains("RMQ0024A"));
-            return;
+        assert_eq!(pin(32).shape, "clock");
+        check_hub(part, name, check);
+        return;
+    }
+    if matches!(name, "LAN8710A" | "LAN8720A" | "LAN8742A") {
+        let mii = name == "LAN8710A";
+        assert_eq!(pins.len(), if mii { 33 } else { 25 });
+        assert_eq!(pin(if mii { 17 } else { 13 }).shape, "clock");
+        check_lan(name, check);
+        return;
+    }
+    let rmq = name == "DP83825I";
+    let count = if rmq { 25 } else { 48 };
+    assert_eq!(pins.len(), usize::from(count));
+    for n in 1..=count {
+        let hidden = match name {
+            "DP83825I" => matches!(n, 21 | 25),
+            "DP83848C" => matches!(n, 8..=12 | 19 | 47 | 48),
+            "DP83848I" => matches!(n, 19 | 47 | 48),
+            _ => panic!("missing Ethernet PHY test for {name}"),
+        };
+        assert_eq!(pin(n).hidden, hidden, "{name} pad {n}");
+    }
+    let rx = if rmq { 7 } else { 13 };
+    for (offset, label) in [(0, "RD-"), (1, "RD+"), (3, "TD-"), (4, "TD+")] {
+        check(rx + offset, label, "bidirectional");
+    }
+    assert_eq!(pin(if rmq { 16 } else { 31 }).shape, "clock");
+    if rmq {
+        check(20, "CRS_DV/RX_DV/PHYAD1", "output");
+        check(14, "RBIAS", "passive");
+        check(25, "GND", "passive");
+        assert!(part.field("Footprint").contains("RMQ0024A"));
+        return;
+    }
+    assert_eq!(part.field("Footprint"), "Package_QFP:LQFP-48_7x7mm_P0.5mm");
+    check(18, "PFBIN1", "power_in");
+    check(23, "PFBOUT", "power_out");
+    check(37, "PFBIN2", "power_in");
+    check(25, "CLK_OUT", "output");
+    check(38, "RX_CLK", "output");
+    check(48, "IOVDD33", "passive");
+    // SNLS266E section 4.7 excludes only the commercial variant.
+    if name == "DP83848C" {
+        for n in 8..=12 {
+            check(n, "NC", "no_connect");
         }
-        assert_eq!(part.field("Footprint"), "Package_QFP:LQFP-48_7x7mm_P0.5mm");
-        check(18, "PFBIN1", "power_in");
-        check(23, "PFBOUT", "power_out");
-        check(37, "PFBIN2", "power_in");
-        check(25, "CLK_OUT", "output");
-        check(38, "RX_CLK", "output");
-        check(48, "IOVDD33", "passive");
-        // SNLS266E section 4.7 excludes only the commercial variant.
-        if name == "DP83848C" {
-            for n in 8..=12 {
-                check(n, "NC", "no_connect");
-            }
+    } else {
+        check(8, "TCK", "input");
+        assert_eq!(pin(8).shape, "clock");
+        check(9, "TDO", "output");
+        check(10, "TMS", "input");
+        check(11, "~{TRST}", "input");
+        check(12, "TDI", "input");
+    }
+}
+
+fn check_abzj(part: &tiara_parts::Component, name: &str, style: u16) {
+    let usb = name == "LAN7500-ABJZ";
+    let pins: Vec<_> = part.pins.iter().filter(|pin| pin.style == style).collect();
+    assert_eq!(pins.len(), 57);
+    let pin = |n: u8| {
+        let number = n.to_string();
+        pins.iter()
+            .copied()
+            .find(|p| p.number == number)
+            .unwrap_or_else(|| panic!("{name} lost pad {n}"))
+    };
+    for n in 1..=57 {
+        let stacked = if usb {
+            matches!(n, 11 | 19 | 20 | 23 | 24 | 30 | 36 | 37 | 48 | 53 | 56)
         } else {
-            check(8, "TCK", "input");
-            assert_eq!(pin(8).shape, "clock");
-            check(9, "TDO", "output");
-            check(10, "TMS", "input");
-            check(11, "~{TRST}", "input");
-            check(12, "TDI", "input");
+            matches!(n, 15 | 23 | 30 | 31 | 32 | 47 | 55)
+        };
+        assert_eq!(pin(n).hidden, stacked, "{name} pad {n}");
+        if usb {
+            let data = matches!(n, 12..=14 | 16 | 41 | 43 | 44 | 46 | 47 | 51 | 52 | 54 | 55);
+            assert_eq!(pin(n).unit, if data { 2 } else { 1 });
         }
-    })
+    }
+    let check = |n, label: &str, role: &str| {
+        assert_eq!(pin(n).name, label, "{name} pad {n}");
+        assert_eq!(pin(n).electrical, role, "{name} pad {n}");
+    };
+    check(57, "VSS", "power_in");
+    assert!(
+        part.field("Footprint")
+            .contains("QFN-56-1EP_8x8mm_P0.5mm_EP5.9x5.9mm")
+    );
+    if usb {
+        // Keep the original lookup key but put the orderable part on the BOM.
+        assert_eq!(part.field("Value"), "LAN7500-ABZJ");
+        assert_eq!(pin(2).shape, "clock");
+        check(6, "XO", "output");
+        check(9, "SW_MODE", "output");
+        check(39, "TEST", "input");
+        check(42, "~{RESET}", "input");
+        for (pair, n) in [(0, 43), (1, 46), (2, 51), (3, 54)] {
+            check(n, &format!("TR{pair}N"), "bidirectional");
+            check(n + 1, &format!("TR{pair}P"), "bidirectional");
+        }
+        return;
+    }
+    assert!(part.field("Description").contains(&format!("{name}-ABZJ")));
+    check(8, "P0_INCLK", "bidirectional");
+    check(10, "VDD18CORE", "power_out");
+    check(17, "P0_OUTCLK", "bidirectional");
+    check(18, "P0_COL", "bidirectional");
+    check(19, "P0_CRS", "bidirectional");
+    check(33, "TEST1", "input");
+    check(34, "TEST2", "input");
+    check(37, "~{RST}", "input");
+    check(38, "IRQ", "output");
+    check(40, "XO", "output");
+    check(41, "VDD18PLL", "power_in");
+    check(48, "VDD18TX1", "power_in");
+    check(51, "VDD18TX2", "power_out");
+    for bit in 0..4 {
+        check(5 - bit, &format!("P0_IND{bit}"), "input");
+        check(14 - bit, &format!("P0_OUTD{bit}"), "bidirectional");
+    }
+}
+
+#[test]
+fn kicad_ethernet_usb_port_swap_and_wakeup() -> Result<(), String> {
+    super::check_unit_functions(
+        LIBRARY,
+        &[
+            (
+                "LAN7500-ABJZ",
+                1,
+                &[
+                    ("5", "CLKIN_25MHz", "input"),
+                    ("6", "NC", "no_connect"),
+                    ("31", "LED0", "open_collector"),
+                    ("35", "LED4", "open_collector"),
+                    ("38", "PME_OD", "open_collector"),
+                    ("40", "PME_MODE_SEL", "input"),
+                    ("42", "PME_CLEAR", "input"),
+                ],
+            ),
+            (
+                "LAN7500-ABJZ",
+                2,
+                &[
+                    ("12", "USBDP_SWAP", "bidirectional"),
+                    ("13", "USBDM_SWAP", "bidirectional"),
+                ],
+            ),
+        ],
+    )
+}
+
+#[test]
+fn kicad_ethernet_lan9303_port_zero_and_reset_straps() -> Result<(), String> {
+    super::check_unit_functions(
+        LIBRARY,
+        &[
+            (
+                "LAN9303",
+                1,
+                &[
+                    ("8", "MAC_RX_CLK", "input"),
+                    ("17", "MAC_TX_CLK", "input"),
+                    ("18", "MAC_COL", "input"),
+                    ("19", "MAC_CRS", "input"),
+                    ("22", "MDC_OUT", "output"),
+                    ("38", "IRQ_OD", "open_collector"),
+                ],
+            ),
+            (
+                "LAN9303i",
+                1,
+                &[
+                    ("8", "PHY_TX_CLK", "output"),
+                    ("17", "PHY_RX_CLK", "output"),
+                    ("18", "PHY_COL", "output"),
+                    ("19", "PHY_CRS", "output"),
+                    ("22", "MDC_IN", "input"),
+                    ("24", "LED5_OS", "open_emitter"),
+                    ("29", "GPIO0_OD", "open_collector"),
+                ],
+            ),
+            (
+                "LAN9303",
+                1,
+                &[
+                    ("8", "NC_RMII", "no_connect"),
+                    ("16", "RMII_CRS_DV", "output"),
+                    ("17", "RMII_CLK_IN", "input"),
+                    ("36", "SCL", "input"),
+                ],
+            ),
+            (
+                "LAN9303i",
+                1,
+                &[
+                    ("11", "DUPLEX_POL_0", "input"),
+                    ("12", "P0_MODE2", "input"),
+                    ("13", "P0_MODE1", "input"),
+                    ("14", "P0_MODE0", "input"),
+                    ("17", "RMII_CLK_OUT", "output"),
+                    ("24", "PHYADDR_LED5P", "input"),
+                    ("25", "MNGT1_LED4P", "input"),
+                    ("26", "MNGT0_LED3P", "input"),
+                    ("27", "E2PSIZE_LED2P", "input"),
+                    ("28", "AMDIX2_LED1P", "input"),
+                    ("29", "AMDIX1_LED0P", "input"),
+                ],
+            ),
+        ],
+    )
 }
 
 fn check_ksz(part: &tiara_parts::Component, name: &str, check: impl Fn(u8, &str, &str)) {

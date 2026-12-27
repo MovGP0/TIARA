@@ -1844,6 +1844,12 @@ extension driver. The FP-80B footprint applies to the FS package.
 - On the [LAN8710A](https://ww1.microchip.com/downloads/en/DeviceDoc/00002164B.pdf#page=8), RMIISEL high selects RMII. The address and mode bits are reset straps. On all three LAN PHYs, pulling REGOFF high disables the internal regulator. Select VDDCR_EXT on pad 6 only with an external 1.2 V supply.
 - On the [LAN8720A](https://ww1.microchip.com/downloads/en/DeviceDoc/00002165B.pdf#page=28) and [LAN8742A](https://ww1.microchip.com/downloads/en/DeviceDoc/8742a.pdf#page=38), pad 14 defaults to an open-drain interrupt with an external pull-up. A low strap on pad 2 selects the 50 MHz reference output on pad 14 instead. The LAN8742A can also route a driven interrupt or power management event to an LED pin.
 
+### Microchip LAN7500 and LAN9303
+
+- Search for [LAN7500-ABZJ](https://ww1.microchip.com/downloads/en/DeviceDoc/00001734B.pdf#page=54). The old library ID `LAN7500-ABJZ` remains available for existing designs. The corrected value uses the orderable suffix. Place both units. Unit A handles power, GPIO and control. Unit B carries the USB and Ethernet pairs. Tie TEST to VSS. Select the swapped USB functions together only when the EEPROM enables port swap.
+- **When updating [LAN9303 or LAN9303i](https://ww1.microchip.com/downloads/en/DeviceDoc/00002308A.pdf#page=26), reconnect the two test pins.** Tie TEST1 (33) to VDD33IO and TEST2 (34) to VSS. Exposed pad 57 takes the old ground contact. Connect VDD18PLL (41) to VDD18CORE and VDD18TX1 (48) to VDD18TX2 (51). Check these nets after replacing the symbol.
+- The LAN9303 MAC and PHY selections describe port 0 on the switch. In RMII mode pad 17 supplies or receives 50 MHz. Strap inputs are sampled at reset, including on pins unused during normal operation. The LED polarity depends on configuration. Both I²C lines need external pull-ups.
+
 ### Microchip KSZ Ethernet PHYs and switches
 
 - [KSZ8081MLX](https://ww1.microchip.com/downloads/aemDocuments/documents/UNG/ProductDocuments/DataSheets/KSZ8081MLX-Data-Sheet-DS00002264.pdf#page=6) uses MII. Join pads 4 and 31 on the 1.2 V rail. Check wires near the new visible TEST contact on pad 44. Leave it open except for the pull-up used in NAND tree testing. Pad 48 is unconnected.

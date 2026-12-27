@@ -13547,7 +13547,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.analog.com/media/jp/technical-documentation/data-sheets/2991.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -13556,7 +13556,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "ESD Protection Diode with Resistors"
+		(property "Description" "DS9503P ESD protector with two series resistors for 1-Wire interfaces"
 			(at 0 0 0)
 			(effects
 				(font
@@ -13810,7 +13810,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -5.08 0)
 				(length 5.08)
 				(name "NC"
@@ -13864,7 +13864,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 15.24 -5.08 180)
 				(length 5.08)
 				(name "NC"
@@ -13936,7 +13936,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.littelfuse.com/assetdocs/littelfuse-power-semiconductors-dsep2x25-12c-datasheet?assetguid=a9b91929-48a5-4ab4-b3df-fe22d0e11b74"
 			(at 0 0 0)
 			(effects
 				(font
@@ -13945,7 +13945,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "High Performance Dynamic Fast Recovery Diode Extreme Low Loss and Soft Recovery Parallel legs with series connected dice"
+		(property "Description" "DSEP2x25-12C dual fast recovery diode with two series dice per leg"
 			(at 0 0 0)
 			(effects
 				(font
@@ -14197,7 +14197,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Two-Chip Broadband Optimized SIDACtor"
+		(property "Description" "Two-chip bidirectional SIDACtor broadband surge protector"
 			(at 0 0 0)
 			(effects
 				(font
@@ -14432,7 +14432,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Ultralow capacitance ESD protection"
+		(property "Description" "DVIULC6-4SC6 four-line low-capacitance ESD protection array"
 			(at 0 0 0)
 			(effects
 				(font
@@ -16037,7 +16037,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Breakover Diode"
+		(property "Description" "Breakover diode"
 			(at 0 0 0)
 			(effects
 				(font
@@ -16179,7 +16179,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Breakover Diode Type R"
+		(property "Description" "Type R breakover diode"
 			(at 0 0 0)
 			(effects
 				(font
@@ -16297,7 +16297,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Breakover Diode Type RD"
+		(property "Description" "Type RD breakover diode with series rectifier"
 			(at 0 0 0)
 			(effects
 				(font
@@ -17019,7 +17019,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Current Regulator Diode"
+		(property "Description" "Two-terminal current regulator diode"
 			(at 0 0 0)
 			(effects
 				(font
@@ -17031,7 +17031,7 @@
 		(symbol "Diode CRD_1_0"
 			(polyline
 				(pts
-					(xy 3.048 0) (xy 4.191 0)
+					(xy 2.54 0) (xy 4.191 0)
 				)
 				(stroke
 					(width 0)
@@ -17043,7 +17043,7 @@
 			)
 			(polyline
 				(pts
-					(xy 4.191 0.508) (xy 4.191 -0.508) (xy 4.699 0) (xy 4.191 0.508)
+					(xy 4.191 0.508) (xy 4.191 -0.508) (xy 5.08 0) (xy 4.191 0.508)
 				)
 				(stroke
 					(width -0.0001)
@@ -26974,7 +26974,7 @@
 	)
 	(symbol "Diode x4 DIL TVS Bi-Directional"
 		(pin_numbers
-			(hide yes)
+			(hide no)
 		)
 		(pin_names
 			(offset 1.27)
@@ -27017,7 +27017,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Transient Voltage Suppressor Diode (Bi-Directional) Array"
+		(property "Description" "Four independent bidirectional transient voltage suppressors"
 			(at 0 0 0)
 			(effects
 				(font
@@ -27029,7 +27029,7 @@
 		(symbol "Diode x4 DIL TVS Bi-Directional_1_0"
 			(polyline
 				(pts
-					(xy 2.032 -1.524) (xy 3.556 0) (xy 2.032 1.524) (xy 2.032 -1.524)
+					(xy 2.032 -1.524) (xy 3.81 0) (xy 2.032 1.524) (xy 2.032 -1.524)
 				)
 				(stroke
 					(width -0.0001)
@@ -27077,7 +27077,7 @@
 			)
 			(polyline
 				(pts
-					(xy 5.588 1.524) (xy 4.064 0) (xy 5.588 -1.524) (xy 5.588 1.524)
+					(xy 5.588 1.524) (xy 3.81 0) (xy 5.588 -1.524) (xy 5.588 1.524)
 				)
 				(stroke
 					(width -0.0001)
@@ -27087,28 +27087,10 @@
 					(type outline)
 				)
 			)
-			(text "1"
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-					(justify left bottom)
-				)
-			)
-			(text "8"
-				(at 6.858 0 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-					(justify left bottom)
-				)
-			)
 			(pin passive line
 				(at 0 0 0)
 				(length 2.54)
-				(name "A"
+				(name "IO1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -27126,7 +27108,7 @@
 			(pin passive line
 				(at 7.62 0 180)
 				(length 2.54)
-				(name "C"
+				(name "IO8"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -27145,7 +27127,7 @@
 		(symbol "Diode x4 DIL TVS Bi-Directional_2_0"
 			(polyline
 				(pts
-					(xy 2.032 -1.524) (xy 3.556 0) (xy 2.032 1.524) (xy 2.032 -1.524)
+					(xy 2.032 -1.524) (xy 3.81 0) (xy 2.032 1.524) (xy 2.032 -1.524)
 				)
 				(stroke
 					(width -0.0001)
@@ -27193,7 +27175,7 @@
 			)
 			(polyline
 				(pts
-					(xy 5.588 1.524) (xy 4.064 0) (xy 5.588 -1.524) (xy 5.588 1.524)
+					(xy 5.588 1.524) (xy 3.81 0) (xy 5.588 -1.524) (xy 5.588 1.524)
 				)
 				(stroke
 					(width -0.0001)
@@ -27203,28 +27185,10 @@
 					(type outline)
 				)
 			)
-			(text "2"
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-					(justify left bottom)
-				)
-			)
-			(text "7"
-				(at 6.858 0 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-					(justify left bottom)
-				)
-			)
 			(pin passive line
 				(at 0 0 0)
 				(length 2.54)
-				(name "A"
+				(name "IO2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -27242,7 +27206,7 @@
 			(pin passive line
 				(at 7.62 0 180)
 				(length 2.54)
-				(name "C"
+				(name "IO7"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -27261,7 +27225,7 @@
 		(symbol "Diode x4 DIL TVS Bi-Directional_3_0"
 			(polyline
 				(pts
-					(xy 2.032 -1.524) (xy 3.556 0) (xy 2.032 1.524) (xy 2.032 -1.524)
+					(xy 2.032 -1.524) (xy 3.81 0) (xy 2.032 1.524) (xy 2.032 -1.524)
 				)
 				(stroke
 					(width -0.0001)
@@ -27309,7 +27273,7 @@
 			)
 			(polyline
 				(pts
-					(xy 5.588 1.524) (xy 4.064 0) (xy 5.588 -1.524) (xy 5.588 1.524)
+					(xy 5.588 1.524) (xy 3.81 0) (xy 5.588 -1.524) (xy 5.588 1.524)
 				)
 				(stroke
 					(width -0.0001)
@@ -27319,28 +27283,10 @@
 					(type outline)
 				)
 			)
-			(text "3"
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-					(justify left bottom)
-				)
-			)
-			(text "6"
-				(at 6.858 0 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-					(justify left bottom)
-				)
-			)
 			(pin passive line
 				(at 0 0 0)
 				(length 2.54)
-				(name "A"
+				(name "IO3"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -27358,7 +27304,7 @@
 			(pin passive line
 				(at 7.62 0 180)
 				(length 2.54)
-				(name "C"
+				(name "IO6"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -27377,7 +27323,7 @@
 		(symbol "Diode x4 DIL TVS Bi-Directional_4_0"
 			(polyline
 				(pts
-					(xy 2.032 -1.524) (xy 3.556 0) (xy 2.032 1.524) (xy 2.032 -1.524)
+					(xy 2.032 -1.524) (xy 3.81 0) (xy 2.032 1.524) (xy 2.032 -1.524)
 				)
 				(stroke
 					(width -0.0001)
@@ -27425,7 +27371,7 @@
 			)
 			(polyline
 				(pts
-					(xy 5.588 1.524) (xy 4.064 0) (xy 5.588 -1.524) (xy 5.588 1.524)
+					(xy 5.588 1.524) (xy 3.81 0) (xy 5.588 -1.524) (xy 5.588 1.524)
 				)
 				(stroke
 					(width -0.0001)
@@ -27435,28 +27381,10 @@
 					(type outline)
 				)
 			)
-			(text "4"
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-					(justify left bottom)
-				)
-			)
-			(text "5"
-				(at 6.858 0 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-					(justify left bottom)
-				)
-			)
 			(pin passive line
 				(at 0 0 0)
 				(length 2.54)
-				(name "A"
+				(name "IO4"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -27474,7 +27402,7 @@
 			(pin passive line
 				(at 7.62 0 180)
 				(length 2.54)
-				(name "C"
+				(name "IO5"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -27801,9 +27729,9 @@
 			(offset 1.27)
 			(hide yes)
 		)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
+		(exclude_from_sim yes)
+		(in_bom no)
+		(on_board no)
 		(property "Reference" "V"
 			(at 5.08 4.826 0)
 			(effects
@@ -27838,7 +27766,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Dual Triode"
+		(property "Description" "E88CC twin triode illustration without electrical terminals"
 			(at 0 0 0)
 			(effects
 				(font
@@ -28499,7 +28427,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "SEMIKRON SKT80 Adapter Kit for PCB Mount"
+		(property "Description" "SEMIKRON SKT80 thyristor PCB adapter with auxiliary cathode"
 			(at 0 0 0)
 			(effects
 				(font
@@ -30786,7 +30714,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://media.digikey.com/pdf/Data%20Sheets/Infineon%20PDFs/ESD5V3L1U-02LRH.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -30795,7 +30723,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "30kV ESD Low Capacitance TVS Diode"
+		(property "Description" "Infineon ESD5V3L1U-02LRH unidirectional ESD protector, signal on pad 1 and ground on pad 2"
 			(at 0 0 0)
 			(effects
 				(font
@@ -31010,7 +30938,7 @@
 			(pin passive line
 				(at -5.08 -2.54 0)
 				(length 5.08)
-				(name "I/O1"
+				(name "GND"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -31028,7 +30956,7 @@
 			(pin passive line
 				(at 12.7 -2.54 180)
 				(length 5.08)
-				(name "GND"
+				(name "I/O1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -33539,7 +33467,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Ultra Large Bandwidth HDMI ESD Protection"
+		(property "Description" "HDMIULC6-4SC6 four-line ESD protection array for HDMI"
 			(at 0 0 0)
 			(effects
 				(font
@@ -34750,7 +34678,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "905nm Fiber Pigtailed Pulsed Laser Diode 905 XX FP-Series"
+		(property "Description" "905 nm fiber-coupled pulsed laser diode, 905 FP series"
 			(at 0 0 0)
 			(effects
 				(font
@@ -35532,7 +35460,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Low Capacitance TVS Diode Array for High-Speed Data Interfaces"
+		(property "Description" "Four-channel bidirectional low-capacitance TVS array"
 			(at 0 0 0)
 			(effects
 				(font
@@ -35544,7 +35472,7 @@
 		(symbol "LCDAxx_1_0"
 			(polyline
 				(pts
-					(xy 2.032 -2.54) (xy 8.128 -2.54)
+					(xy 0 -2.54) (xy 10.16 -2.54)
 				)
 				(stroke
 					(width 0)
@@ -35556,7 +35484,7 @@
 			)
 			(polyline
 				(pts
-					(xy 2.032 -5.08) (xy 8.128 -5.08)
+					(xy 0 -5.08) (xy 10.16 -5.08)
 				)
 				(stroke
 					(width 0)
@@ -35568,7 +35496,7 @@
 			)
 			(polyline
 				(pts
-					(xy 2.032 -7.62) (xy 8.128 -7.62)
+					(xy 0 -7.62) (xy 10.16 -7.62)
 				)
 				(stroke
 					(width 0)
@@ -35580,7 +35508,7 @@
 			)
 			(polyline
 				(pts
-					(xy 2.032 -10.16) (xy 8.128 -10.16)
+					(xy 0 -10.16) (xy 10.16 -10.16)
 				)
 				(stroke
 					(width 0)
@@ -37714,7 +37642,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "NUP4114 four-line low-capacitance ESD protection array"
 			(at 0 0 0)
 			(effects
 				(font
@@ -38410,7 +38338,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/nup4201dr2-d.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -38419,7 +38347,16 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Low Capacitance Surface Mount TVS for High Speed Data Interfaces"
+		(property "Description" "NUP4201DR2 four-channel ESD protection array with two reference rails"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "TIARA_Bonds" "2,3;5,8"
 			(at 0 0 0)
 			(effects
 				(font
@@ -39252,7 +39189,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "12 Gbps PIN Photodiode Chip, Single Channel"
+		(property "Description" "Single-channel 12 Gbps PIN photodiode die"
 			(at 0 0 0)
 			(effects
 				(font
@@ -39462,7 +39399,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "D"
-			(at 3.81 2.54 0)
+			(at 3.81 3.81 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -39486,7 +39423,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/PESDXL5UF_V_Y.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -39495,7 +39432,16 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Fivefold ESD Protection Diode Arrays"
+		(property "Description" "Five unidirectional ESD protection diodes with common anode on pad 2"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "TIARA_SharedPads" "2"
 			(at 0 0 0)
 			(effects
 				(font
@@ -39968,7 +39914,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/PESD1LVDS.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -39977,7 +39923,16 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "ESD Protection for In-Vehicle Ultra High-Speed Interfaces"
+		(property "Description" "PESD1LVDS two-pair ESD protection array for automotive data lines"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "TIARA_Bonds" "3,8"
 			(at 0 0 0)
 			(effects
 				(font
@@ -40695,7 +40650,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 20.32 -12.7 180)
 				(length 5.08)
 				(name "NC"
@@ -40713,7 +40668,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 20.32 -15.24 180)
 				(length 5.08)
 				(name "NC"
@@ -40731,7 +40686,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 20.32 -17.78 180)
 				(length 5.08)
 				(name "NC"
@@ -40749,7 +40704,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 20.32 -20.32 180)
 				(length 5.08)
 				(name "NC"

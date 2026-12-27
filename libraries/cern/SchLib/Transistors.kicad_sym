@@ -22653,7 +22653,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://datasheet.octopart.com/DE275-102N06A-IXYS-datasheet-180481430.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -22662,7 +22662,16 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "6A, 1000V,  RF power MOSFET"
+		(property "Description" "IXYS DE275-102N06A N-channel RF power MOSFET, isolated substrate, four source leads"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "TIARA_Bonds" "1,3,4,6"
 			(at 0 0 0)
 			(effects
 				(font
@@ -22967,18 +22976,6 @@
 				)
 			)
 			(rectangle
-				(start 13.843 -12.192)
-				(end 11.557 -12.7)
-				(stroke
-					(width -0.0001)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(rectangle
 				(start 15.24 0)
 				(end 0 -12.7)
 				(stroke
@@ -23015,15 +23012,6 @@
 						(size 0.762 0.762)
 					)
 					(justify left bottom)
-				)
-			)
-			(text "EP"
-				(at 11.43 -10.287 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-					(justify left top)
 				)
 			)
 			(pin passive line
@@ -23119,7 +23107,7 @@
 			(pin passive line
 				(at 10.16 -17.78 90)
 				(length 5.08)
-				(name "D"
+				(name "S"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -23127,24 +23115,6 @@
 					)
 				)
 				(number "6"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at 12.7 -17.78 90)
-				(length 5.08)
-				(name "EP"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "7"
 					(effects
 						(font
 							(size 1.27 1.27)

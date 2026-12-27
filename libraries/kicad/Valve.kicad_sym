@@ -2182,7 +2182,7 @@
 			(pin power_in line
 				(at 2.54 -11.43 90)
 				(length 5.08)
-				(name "F1"
+				(name "F2"
 					(effects
 						(font
 							(size 0.7112 0.7112)
@@ -2200,7 +2200,7 @@
 			(pin power_in line
 				(at 0 -11.43 90)
 				(length 5.08)
-				(name "F2"
+				(name "CT"
 					(effects
 						(font
 							(size 0.7112 0.7112)
@@ -5728,10 +5728,10 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at -2.54 -10.16 90)
 				(length 3.302)
-				(name "F1"
+				(name "K"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -5739,6 +5739,25 @@
 					)
 				)
 				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -2.54 -10.16 90)
+				(length 3.302)
+				(hide yes)
+				(name "K"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -6584,7 +6603,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.r-type.org/pdfs/ef85.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7216,10 +7235,10 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at -2.54 -8.89 90)
 				(length 3.81)
-				(name "F1"
+				(name "K"
 					(effects
 						(font
 							(size 1.27 1.27)

@@ -108,7 +108,8 @@ const CASES: &[(&str, &[Case])] = &[
         &[
             case("PB SPST 12NO-34NO", 1, "1,2 3,4"),
             case("PB SPST 14NO-23NO 5CASE", 1, "1,4 2,3"),
-            case("SW_WURTH_461011220101", 1, "!Pads 1 and 2 overlap"),
+            case("SW_WURTH_461011220101", 1, "1,2 3,4"),
+            // The rollerball footprint still needs a verified contact map.
             case("Tilt Switch Type1", 1, "!Pads 1 and 2 overlap"),
         ],
     ),

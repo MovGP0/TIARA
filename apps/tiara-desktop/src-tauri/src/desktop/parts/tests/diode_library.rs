@@ -5,11 +5,36 @@ use tiara_parts::drawing::{Drawing, Geometry};
 
 #[test]
 fn diode_library_styles_keep_every_unit_and_physical_connection() -> Result<(), String> {
+    verify_diode_styles("Diode", |_| true, (763, 820), check_polarity)
+}
+
+#[test]
+fn dual_diodes_keep_their_common_pad_and_current_direction() -> Result<(), String> {
+    verify_diode_styles(
+        "Device",
+        |name| {
+            name.starts_with("D_Dual_")
+                || name.starts_with("D_Schottky_Dual_")
+                || name.starts_with("D_Zener_Dual_")
+        },
+        (90, 120),
+        check_dual_diode,
+    )
+}
+
+fn verify_diode_styles(
+    library: &str,
+    include: fn(&str) -> bool,
+    counts: (usize, usize),
+    check: fn(&str, u16, &Drawing),
+) -> Result<(), String> {
     let f = Fixture::new()?;
     let saved = f.0.join("diode-units.tsm");
-    let path =
-        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../libraries/kicad/Diode.kicad_sym");
-    let items = files::load(&path, None)?;
+    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../libraries/kicad")
+        .join(format!("{library}.kicad_sym"));
+    let mut items = files::load(&path, None)?;
+    items.retain(|item| include(&item.name));
     let mut unit_count = 0;
     for item in &items {
         let name = item.name.as_str();
@@ -51,7 +76,7 @@ fn diode_library_styles_keep_every_unit_and_physical_connection() -> Result<(), 
                     .collect();
                 if let Some(first) = &original {
                     assert_eq!(&endpoints, first, "{name} unit {unit}");
-                    check_polarity(name, unit, body);
+                    check(name, unit, body);
                 } else {
                     original = Some(endpoints);
                 }
@@ -84,8 +109,7 @@ fn diode_library_styles_keep_every_unit_and_physical_connection() -> Result<(), 
             }
         }
     }
-    assert_eq!(items.len(), 763);
-    assert_eq!(unit_count, 820);
+    assert_eq!((items.len(), unit_count), counts);
     Ok(())
 }
 
@@ -148,5 +172,100 @@ fn check_polarity(name: &str, unit: u16, body: &Drawing) {
             ("3", "K3A4")
         };
         assert_eq!(body.terminal(number).map(|p| p.name.as_str()), Some(role));
+    }
+}
+
+fn check_dual_diode(name: &str, unit: u16, body: &Drawing) {
+    let stem = name
+        .trim_end_matches("_Parallel")
+        .trim_end_matches("_Split");
+    let (_, order) = stem.rsplit_once('_').unwrap_or_else(|| panic!("{name}"));
+    let split = name.ends_with("_Split");
+    let common = if name.contains("_Series_") {
+        "common"
+    } else if name.contains("_CommonAnode_") {
+        "A"
+    } else {
+        "K"
+    };
+    assert_eq!(body.pins.len(), if split { 2 } else { 3 });
+    for pin in &body.pins {
+        let expected = match pin.number.as_str() {
+            "1" => order.get(0..1),
+            "2" => order.get(1..2),
+            "3" => order.get(2..3),
+            _ => panic!("{name} unexpected pad"),
+        };
+        let label = if expected == Some("C") {
+            Some("common")
+        } else {
+            expected
+        };
+        assert_eq!(Some(pin.name.as_str()), label, "{name} pad {}", pin.number);
+        if split {
+            assert_eq!(pin.unit, if pin.name == common { 0 } else { unit });
+        }
+    }
+
+    // A series pair reverses direction on its second split unit. The lower
+    // branch of the folded (Parallel) drawing runs back to the midpoint.
+    let x = 1_270_000;
+    let mut tips: Vec<_> = body
+        .artwork
+        .graphics
+        .iter()
+        .filter_map(|g| match &g.geometry {
+            Geometry::Polyline { points } if points.len() == 4 && points[0] == points[3] => {
+                Some(points[2])
+            }
+            _ => None,
+        })
+        .collect();
+    tips.sort_unstable();
+    check_diode_strokes(name, body, &tips);
+    if split {
+        let cathode = if common == "common" && unit == 2 {
+            -x
+        } else {
+            x
+        };
+        assert_eq!(tips, [[cathode, 0]], "{name} unit {unit}");
+    } else if name.ends_with("_Parallel") {
+        let lower = if common == "A" { 2 * x } else { 0 };
+        let upper = if common == "K" { 0 } else { 2 * x };
+        assert_eq!(tips, [[lower, -2 * x], [upper, 2 * x]], "{name}");
+    } else {
+        let left = if common == "A" { -3 * x } else { -x };
+        let right = if common == "K" { x } else { 3 * x };
+        assert_eq!(tips, [[left, 0], [right, 0]], "{name}");
+    }
+}
+
+// IEC 05-02-01 is a single open hook with five axis-aligned segments.
+// The middle segment must pass through the cathode tip.
+fn check_diode_strokes(name: &str, body: &Drawing, tips: &[[i32; 2]]) {
+    let schottky = name.starts_with("D_Schottky_");
+    let mut bars = Vec::new();
+    for graphic in &body.artwork.graphics {
+        match &graphic.geometry {
+            Geometry::Circle { .. } => {} // Junction dot
+            Geometry::Polyline { points } if schottky && points.len() == 6 => {
+                let p = points;
+                assert_eq!(p[0][0], p[1][0]);
+                assert_eq!(p[1][1], p[2][1]);
+                assert_eq!(p[2][0], p[3][0]);
+                assert_eq!(p[3][1], p[4][1]);
+                assert_eq!(p[4][0], p[5][0]);
+                assert!(p[0][0] < p[2][0] && p[4][0] > p[2][0]);
+                assert!(p[1][1] < p[0][1] && p[0][1] < p[5][1] && p[5][1] < p[4][1]);
+                bars.push([p[2][0], i32::midpoint(p[2][1], p[3][1])]);
+            }
+            Geometry::Polyline { points } => assert!((2..=4).contains(&points.len()), "{name}"),
+            _ => panic!("{name} unexpected diode geometry"),
+        }
+    }
+    if schottky {
+        bars.sort_unstable();
+        assert_eq!(bars, tips, "{name}");
     }
 }

@@ -1805,13 +1805,25 @@ In the G230 stack, pads 8, 26 and 55 correspond to IOVDD_0, IOVDD_3 and IOVDD_5.
 - **Confirm PVD_IN on G431 before routing.** TIARA retains PB7 from [DS12589, page 59](https://www.st.com/resource/en/datasheet/stm32g431cb.pdf#page=59). ST's [open pin data](https://github.com/STMicroelectronics/STM32_open_pin_data/tree/45c04599e2e0a788c5ed9b6218dc5a28a36041f7/mcu) specifies PA10. Beads issue TIARA-s10v.212.125 tracks the discrepancy. [G441](https://www.st.com/resource/en/datasheet/stm32g441cb.pdf#page=57) and the other G4 families use PA10.
 - UART4 TX and RX on PC10 and PC11 are available on [G491 UFQFPN48](https://www.st.com/resource/en/datasheet/stm32g491cc.pdf#page=59) and [G4A1 UFQFPN48](https://www.st.com/resource/en/datasheet/stm32g4a1ce.pdf#page=61). Check the package before selecting these pins.
 
-### Jumpers
+### Jumpers and display controllers
 
 The IEC drawing uses paired lines for the fitted link and a raised arm for
 an open link. SJ identifies solder jumpers. For three pads, pin 2 is the
 common contact. Select the matching open, 1–2 or 1–2–3 footprint. A bridge
 in the drawing describes the fitted state. The three pad numbers remain
 independent in the symbol.
+
+**Check existing TSC2007 YZG boards before updating.** The previous footprint
+uses A1–C4. TI assigns A1–D3, with A1 at the lower left in the
+[top view](https://www.ti.com/lit/ds/symlink/tsc2007.pdf#page=5).
+Load [the TIARA footprint table](kicad/fp-lib-table) alongside the symbols.
+The [new YZG footprint](kicad/TIARA.pretty/Texas_YZG-12_2.11x1.61mm_P0.5mm.kicad_mod)
+uses the TI drawing orientation and 0.5 mm pitch. Check board orientation,
+pad mapping and manufacturing rules before fabrication.
+
+Intel 82720 pin 33 is AD11 and pin 2 is a read-strobe output.
+XPT2046 VBAT measures battery voltage. The QFN exposed pad remains
+unverified. Do not rely on its existing NC designation for layout.
 
 ### Altera programmable logic
 

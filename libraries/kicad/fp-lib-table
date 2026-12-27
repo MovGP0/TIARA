@@ -1,0 +1,4 @@
+(fp_lib_table
+	(version 7)
+	(lib (name "TIARA") (type "KiCad") (uri "${KIPRJMOD}/TIARA.pretty") (options "") (descr "TIARA package corrections"))
+)

@@ -2406,16 +2406,15 @@
 		(embedded_fonts no)
 	)
 	(symbol "82720"
-		(pin_names
-			(offset 1.016)
-		)
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -19.05 33.02 0)
+			(at 14 35.56 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2426,7 +2425,7 @@
 			)
 		)
 		(property "Value" "82720"
-			(at 12.7 33.02 0)
+			(at 14 33.02 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2448,7 +2447,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.vgamuseum.info/images/doc/intel/82720_data_sheet_preliminary_jun83.pdf"
 			(at 0 -2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2459,7 +2458,7 @@
 				)
 			)
 		)
-		(property "Description" "Graphics Display Controller, PDIP-40"
+		(property "Description" "Intel 82720 graphics display controller, 16-bit display data bus, PDIP-40"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2470,7 +2469,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Graphics Controller"
+		(property "ki_keywords" "Intel GDC graphics controller CRT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2481,7 +2480,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP*W15.24mm*"
+		(property "ki_fp_filters" "DIP-40_W15.24mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2492,7 +2491,7 @@
 				)
 			)
 		)
-		(symbol "82720_0_0"
+		(symbol "82720_1_1"
 			(rectangle
 				(start -19.05 -31.75)
 				(end 19.05 31.75)
@@ -2504,15 +2503,13 @@
 					(type background)
 				)
 			)
-		)
-		(symbol "82720_1_1"
-			(pin input line
+			(pin input clock
 				(at -22.86 27.94 0)
 				(length 3.81)
 				(name "2xWCLK"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -2524,13 +2521,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin output line
 				(at -22.86 25.4 0)
 				(length 3.81)
 				(name "~{DBIN}"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -2548,7 +2545,7 @@
 				(name "HSYNC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -2563,10 +2560,10 @@
 			(pin bidirectional line
 				(at -22.86 17.78 0)
 				(length 3.81)
-				(name "VSYNC"
+				(name "VSYNC/EXT_SYNC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -2577,6 +2574,8 @@
 						)
 					)
 				)
+				(alternate "VSYNC" output line)
+				(alternate "EXT_SYNC" input line)
 			)
 			(pin output line
 				(at -22.86 12.7 0)
@@ -2584,7 +2583,7 @@
 				(name "BLANK"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -2599,10 +2598,10 @@
 			(pin output line
 				(at 22.86 20.32 180)
 				(length 3.81)
-				(name "(ALE)~{RAS}"
+				(name "~{RAS}/ALE"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -2613,14 +2612,16 @@
 						)
 					)
 				)
+				(alternate "~{RAS}" output line)
+				(alternate "ALE" output line)
 			)
 			(pin output line
 				(at -22.86 5.08 0)
 				(length 3.81)
-				(name "DREQ"
+				(name "DRQ"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -2638,7 +2639,7 @@
 				(name "~{DACK}"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -2656,7 +2657,7 @@
 				(name "~{RD}"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -2674,7 +2675,7 @@
 				(name "~{WR}"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -2692,7 +2693,7 @@
 				(name "A0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -2710,7 +2711,7 @@
 				(name "DB0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -2728,7 +2729,7 @@
 				(name "DB1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -2746,7 +2747,7 @@
 				(name "DB2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -2764,7 +2765,7 @@
 				(name "DB3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -2782,7 +2783,7 @@
 				(name "DB4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -2800,7 +2801,7 @@
 				(name "DB5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -2818,7 +2819,7 @@
 				(name "DB6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -2836,7 +2837,7 @@
 				(name "DB7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -2854,7 +2855,7 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -2872,7 +2873,7 @@
 				(name "LPEN"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -2890,7 +2891,7 @@
 				(name "AD0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -2908,7 +2909,7 @@
 				(name "AD1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -2926,7 +2927,7 @@
 				(name "AD2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -2944,7 +2945,7 @@
 				(name "AD3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -2962,7 +2963,7 @@
 				(name "AD4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -2980,7 +2981,7 @@
 				(name "AD5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -2998,7 +2999,7 @@
 				(name "AD6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -3016,7 +3017,7 @@
 				(name "AD7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -3034,7 +3035,7 @@
 				(name "AD8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -3052,7 +3053,7 @@
 				(name "AD9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -3070,7 +3071,7 @@
 				(name "AD10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -3085,10 +3086,10 @@
 			(pin bidirectional line
 				(at 22.86 0 180)
 				(length 3.81)
-				(name "AD14"
+				(name "AD11"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -3106,7 +3107,7 @@
 				(name "AD12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -3124,7 +3125,7 @@
 				(name "AD13"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -3142,7 +3143,7 @@
 				(name "AD14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -3160,7 +3161,7 @@
 				(name "AD15"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -3178,7 +3179,7 @@
 				(name "A16"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -3196,7 +3197,7 @@
 				(name "A17"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -3214,7 +3215,773 @@
 				(name "VCC"
 					(effects
 						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "40"
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "82720_1_2"
+			(rectangle
+				(start -19.05 -31.75)
+				(end 19.05 31.75)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "GDC"
+				(at 0 1.58 0)
+				(effects
+					(font
+						(size 0.95 0.95)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.85 0.54)
+					(xy 1.85 0.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "16 bit"
+				(at 0 -0.55 0)
+				(effects
+					(font
+						(size 0.83 0.83)
+					)
+				)
+			)
+			(pin input clock
+				(at -22.86 27.94 0)
+				(length 3.81)
+				(name "2xWCLK"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at -22.86 25.4 0)
+				(length 3.81)
+				(name "~{DBIN}"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at -22.86 20.32 0)
+				(length 3.81)
+				(name "HSYNC"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -22.86 17.78 0)
+				(length 3.81)
+				(name "VSYNC/EXT_SYNC"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "VSYNC" output line)
+				(alternate "EXT_SYNC" input line)
+			)
+			(pin output line
+				(at -22.86 12.7 0)
+				(length 3.81)
+				(name "BLANK"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 22.86 20.32 180)
+				(length 3.81)
+				(name "~{RAS}/ALE"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "~{RAS}" output line)
+				(alternate "ALE" output line)
+			)
+			(pin output line
+				(at -22.86 5.08 0)
+				(length 3.81)
+				(name "DRQ"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -22.86 2.54 0)
+				(length 3.81)
+				(name "~{DACK}"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -22.86 0 0)
+				(length 3.81)
+				(name "~{RD}"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -22.86 -2.54 0)
+				(length 3.81)
+				(name "~{WR}"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -22.86 -5.08 0)
+				(length 3.81)
+				(name "A0"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -22.86 -10.16 0)
+				(length 3.81)
+				(name "DB0"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -22.86 -12.7 0)
+				(length 3.81)
+				(name "DB1"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -22.86 -15.24 0)
+				(length 3.81)
+				(name "DB2"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -22.86 -17.78 0)
+				(length 3.81)
+				(name "DB3"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -22.86 -20.32 0)
+				(length 3.81)
+				(name "DB4"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -22.86 -22.86 0)
+				(length 3.81)
+				(name "DB5"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "17"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -22.86 -25.4 0)
+				(length 3.81)
+				(name "DB6"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "18"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -22.86 -27.94 0)
+				(length 3.81)
+				(name "DB7"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "19"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -35.56 90)
+				(length 3.81)
+				(name "GND"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "20"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 22.86 27.94 180)
+				(length 3.81)
+				(name "LPEN"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "21"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 22.86 -27.94 180)
+				(length 3.81)
+				(name "AD0"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "22"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 22.86 -25.4 180)
+				(length 3.81)
+				(name "AD1"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "23"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 22.86 -22.86 180)
+				(length 3.81)
+				(name "AD2"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "24"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 22.86 -20.32 180)
+				(length 3.81)
+				(name "AD3"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "25"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 22.86 -17.78 180)
+				(length 3.81)
+				(name "AD4"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "26"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 22.86 -15.24 180)
+				(length 3.81)
+				(name "AD5"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "27"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 22.86 -12.7 180)
+				(length 3.81)
+				(name "AD6"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "28"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 22.86 -10.16 180)
+				(length 3.81)
+				(name "AD7"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "29"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 22.86 -7.62 180)
+				(length 3.81)
+				(name "AD8"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "30"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 22.86 -5.08 180)
+				(length 3.81)
+				(name "AD9"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "31"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 22.86 -2.54 180)
+				(length 3.81)
+				(name "AD10"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "32"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 22.86 0 180)
+				(length 3.81)
+				(name "AD11"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "33"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 22.86 2.54 180)
+				(length 3.81)
+				(name "AD12"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "34"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 22.86 5.08 180)
+				(length 3.81)
+				(name "AD13"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "35"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 22.86 7.62 180)
+				(length 3.81)
+				(name "AD14"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "36"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 22.86 10.16 180)
+				(length 3.81)
+				(name "AD15"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "37"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 22.86 12.7 180)
+				(length 3.81)
+				(name "A16"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "38"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 22.86 15.24 180)
+				(length 3.81)
+				(name "A17"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "39"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 35.56 270)
+				(length 3.81)
+				(name "VCC"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -3230,16 +3997,15 @@
 		(embedded_fonts no)
 	)
 	(symbol "ADS7843E"
-		(pin_names
-			(offset 1.016)
-		)
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -10.16 11.176 0)
+			(at 9 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3250,7 +4016,7 @@
 			)
 		)
 		(property "Value" "ADS7843E"
-			(at 3.556 11.43 0)
+			(at 9 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3272,7 +4038,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/ads7843.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/ads7843.pdf"
 			(at 5.08 -13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3283,7 +4049,7 @@
 				)
 			)
 		)
-		(property "Description" "Single-supply, 12bit, 4 ch, touch screen driver, 2.2 - 5.25 VDD, -40 to +85 C, QSPI, SPI, 3-wire serial interface, SSOP-16"
+		(property "Description" "Texas Instruments 12-bit resistive touch screen controller, 2.7 to 5.25 V, SPI, SSOP-16"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3294,7 +4060,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Single-supply, 12bit, 4 ch, touch screen driver, 2.2 - 5.25 VDD, -40 to +85 C, QSPI, SPI, 3-wire serial interface, SSOP-16"
+		(property "ki_keywords" "Texas Instruments ADS7843 SPI QSPI touch panel ADC DBQ"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3305,7 +4071,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*SSOP*3.9x4.9mm*P0.635mm*"
+		(property "ki_fp_filters" "SSOP-16_3.9x4.9mm_P0.635mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3316,7 +4082,7 @@
 				)
 			)
 		)
-		(symbol "ADS7843E_0_1"
+		(symbol "ADS7843E_1_1"
 			(rectangle
 				(start -10.16 10.16)
 				(end 10.16 -10.16)
@@ -3328,8 +4094,6 @@
 					(type background)
 				)
 			)
-		)
-		(symbol "ADS7843E_1_1"
 			(pin passive line
 				(at 0 12.7 270)
 				(length 2.54)
@@ -3337,7 +4101,7 @@
 				(name "+VCC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -3355,7 +4119,7 @@
 				(name "X+"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -3373,7 +4137,7 @@
 				(name "Y+"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -3391,7 +4155,7 @@
 				(name "X-"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -3409,7 +4173,7 @@
 				(name "Y-"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -3427,7 +4191,7 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -3445,7 +4209,7 @@
 				(name "IN3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -3463,7 +4227,7 @@
 				(name "IN4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -3481,7 +4245,7 @@
 				(name "VREF"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -3499,7 +4263,7 @@
 				(name "+VCC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -3517,7 +4281,7 @@
 				(name "~{PENIRQ}"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -3529,13 +4293,13 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 12.7 5.08 180)
 				(length 2.54)
 				(name "DOUT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -3547,13 +4311,13 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 12.7 0 180)
 				(length 2.54)
 				(name "BUSY"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -3571,7 +4335,7 @@
 				(name "DIN"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -3589,7 +4353,7 @@
 				(name "~{CS}"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -3601,13 +4365,352 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input clock
 				(at 12.7 2.54 180)
 				(length 2.54)
 				(name "DCLK"
 					(effects
 						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "ADS7843E_1_2"
+			(rectangle
+				(start -10.16 10.16)
+				(end 10.16 -10.16)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "ADC"
+				(at 0 1.58 0)
+				(effects
+					(font
+						(size 0.95 0.95)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.85 0.54)
+					(xy 1.85 0.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "SPI"
+				(at 0 -0.55 0)
+				(effects
+					(font
+						(size 0.83 0.83)
+					)
+				)
+			)
+			(text "12 bit"
+				(at 0 -2.15 0)
+				(effects
+					(font
+						(size 0.75 0.75)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 12.7 270)
+				(length 2.54)
+				(hide yes)
+				(name "+VCC"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 7.62 0)
+				(length 2.54)
+				(name "X+"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 5.08 0)
+				(length 2.54)
+				(name "Y+"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 2.54 0)
+				(length 2.54)
+				(name "X-"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 0 0)
+				(length 2.54)
+				(name "Y-"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -12.7 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 -2.54 0)
+				(length 2.54)
+				(name "IN3"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 -5.08 0)
+				(length 2.54)
+				(name "IN4"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 -7.62 0)
+				(length 2.54)
+				(name "VREF"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 12.7 270)
+				(length 2.54)
+				(name "+VCC"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin open_collector line
+				(at 12.7 -5.08 180)
+				(length 2.54)
+				(name "~{PENIRQ}"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 12.7 5.08 180)
+				(length 2.54)
+				(name "DOUT"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 12.7 0 180)
+				(length 2.54)
+				(name "BUSY"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 12.7 7.62 180)
+				(length 2.54)
+				(name "DIN"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 12.7 -2.54 180)
+				(length 2.54)
+				(name "~{CS}"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input clock
+				(at 12.7 2.54 180)
+				(length 2.54)
+				(name "DCLK"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -3625,7 +4728,7 @@
 	(symbol "ADS7843E-2K5"
 		(extends "ADS7843E")
 		(property "Reference" "U"
-			(at -10.16 11.176 0)
+			(at 9 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3636,7 +4739,7 @@
 			)
 		)
 		(property "Value" "ADS7843E-2K5"
-			(at 3.556 11.43 0)
+			(at 9 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3658,7 +4761,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/ads7843.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/ads7843.pdf"
 			(at 5.08 -13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3669,7 +4772,7 @@
 				)
 			)
 		)
-		(property "Description" "Single-supply, 12bit, 4 ch, touch screen driver, 2.2 - 5.25 VDD, -40 to +85 C, QSPI, SPI, 3-wire serial interface, SSOP-16"
+		(property "Description" "Texas Instruments 12-bit resistive touch screen controller, 2.7 to 5.25 V, SPI, SSOP-16"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3680,7 +4783,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Single-supply, 12bit, 4 ch, touch screen driver, 2.2 - 5.25 VDD, -40 to +85 C, QSPI, SPI, 3-wire serial interface, SSOP-16"
+		(property "ki_keywords" "Texas Instruments ADS7843 SPI QSPI touch panel ADC DBQ"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3691,7 +4794,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*SSOP*3.9x4.9mm*P0.635mm*"
+		(property "ki_fp_filters" "SSOP-16_3.9x4.9mm_P0.635mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3707,7 +4810,7 @@
 	(symbol "ADS7843EG4"
 		(extends "ADS7843E")
 		(property "Reference" "U"
-			(at -10.16 11.176 0)
+			(at 9 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3718,7 +4821,7 @@
 			)
 		)
 		(property "Value" "ADS7843EG4"
-			(at 3.556 11.43 0)
+			(at 9 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3740,7 +4843,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/ads7843.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/ads7843.pdf"
 			(at 5.08 -13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3751,7 +4854,7 @@
 				)
 			)
 		)
-		(property "Description" "Single-supply, 12bit, 4 ch, touch screen driver, 2.2 - 5.25 VDD, -40 to +85 C, QSPI, SPI, 3-wire serial interface, SSOP-16"
+		(property "Description" "Texas Instruments 12-bit resistive touch screen controller, 2.7 to 5.25 V, SPI, SSOP-16"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3762,7 +4865,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Single-supply, 12bit, 4 ch, touch screen driver, 2.2 - 5.25 VDD, -40 to +85 C, QSPI, SPI, 3-wire serial interface, SSOP-16"
+		(property "ki_keywords" "Texas Instruments ADS7843 SPI QSPI touch panel ADC DBQ"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3773,7 +4876,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*SSOP*3.9x4.9mm*P0.635mm*"
+		(property "ki_fp_filters" "SSOP-16_3.9x4.9mm_P0.635mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3789,7 +4892,7 @@
 	(symbol "ADS7843IDBQRQ1"
 		(extends "ADS7843E")
 		(property "Reference" "U"
-			(at -10.16 11.176 0)
+			(at 9 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3800,7 +4903,7 @@
 			)
 		)
 		(property "Value" "ADS7843IDBQRQ1"
-			(at 3.556 11.43 0)
+			(at 9 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3822,7 +4925,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/ads7843-q1.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/ads7843-q1.pdf"
 			(at 5.08 -13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3833,7 +4936,7 @@
 				)
 			)
 		)
-		(property "Description" "Single-supply, 12bit, 4 ch, touch screen driver, 2.2 - 5.25 VDD, -40 to +125 C, QSPI, SPI, 3-wire serial interface, SSOP-16"
+		(property "Description" "Texas Instruments automotive 12-bit resistive touch screen controller, 2.7 to 5.25 V, SPI, SSOP-16"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3844,7 +4947,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Single-supply, 12bit, 4 ch, touch screen driver, 2.2 - 5.25 VDD, -40 to +125 C, QSPI, SPI, 3-wire serial interface, SSOP-16"
+		(property "ki_keywords" "Texas Instruments ADS7843 SPI QSPI touch panel ADC DBQ"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3855,7 +4958,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*SSOP*3.9x4.9mm*P0.635mm*"
+		(property "ki_fp_filters" "SSOP-16_3.9x4.9mm_P0.635mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8619,13 +9722,15 @@
 		(embedded_fonts no)
 	)
 	(symbol "TSC2007xPW"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -10.16 11.176 0)
+			(at 9 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -8636,7 +9741,7 @@
 			)
 		)
 		(property "Value" "TSC2007xPW"
-			(at 3.556 11.43 0)
+			(at 9 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -8669,7 +9774,7 @@
 				)
 			)
 		)
-		(property "Description" "12-bit, 4-wire touchscreen controller, 1.2 - 3.6V single supply, I2C interface, TSSOP-16"
+		(property "Description" "Texas Instruments 12-bit resistive touch screen controller, 1.2 to 3.6 V, I2C, TSSOP-16"
 			(at 0 -19.05 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8691,7 +9796,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TSSOP*4.4x5mm?P0.65mm*"
+		(property "ki_fp_filters" "TSSOP-16_4.4x5mm_P0.65mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8702,7 +9807,7 @@
 				)
 			)
 		)
-		(symbol "TSC2007xPW_0_1"
+		(symbol "TSC2007xPW_1_1"
 			(rectangle
 				(start -10.16 10.16)
 				(end 10.16 -10.16)
@@ -8714,15 +9819,13 @@
 					(type background)
 				)
 			)
-		)
-		(symbol "TSC2007xPW_1_1"
 			(pin power_in line
 				(at 0 12.7 270)
 				(length 2.54)
 				(name "VDD/REF"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -8740,7 +9843,7 @@
 				(name "X+"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -8758,7 +9861,7 @@
 				(name "Y+"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -8776,7 +9879,7 @@
 				(name "X-"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -8794,7 +9897,7 @@
 				(name "Y-"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -8812,7 +9915,7 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -8831,7 +9934,7 @@
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -8850,7 +9953,7 @@
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -8869,7 +9972,7 @@
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -8887,7 +9990,7 @@
 				(name "~{PENIRQ}"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -8905,7 +10008,7 @@
 				(name "SDA"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -8923,7 +10026,7 @@
 				(name "SCL"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -8941,7 +10044,7 @@
 				(name "A1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -8959,7 +10062,7 @@
 				(name "A0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -8978,7 +10081,7 @@
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -8996,7 +10099,349 @@
 				(name "AUX"
 					(effects
 						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "TSC2007xPW_1_2"
+			(rectangle
+				(start -10.16 10.16)
+				(end 10.16 -10.16)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "ADC"
+				(at 0 0.16 0)
+				(effects
+					(font
+						(size 0.95 0.95)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.85 -0.88)
+					(xy 1.85 -0.88)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "I2C"
+				(at 0 -1.97 0)
+				(effects
+					(font
+						(size 0.83 0.83)
+					)
+				)
+			)
+			(text "12 bit"
+				(at 0 -3.57 0)
+				(effects
+					(font
+						(size 0.75 0.75)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 12.7 270)
+				(length 2.54)
+				(name "VDD/REF"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 7.62 0)
+				(length 2.54)
+				(name "X+"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 2.54 0)
+				(length 2.54)
+				(name "Y+"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 5.08 0)
+				(length 2.54)
+				(name "X-"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 0 0)
+				(length 2.54)
+				(name "Y-"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -12.7 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -10.16 -2.54 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -10.16 -5.08 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 10.16 -2.54 180)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin open_collector line
+				(at 12.7 0 180)
+				(length 2.54)
+				(name "~{PENIRQ}"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 12.7 5.08 180)
+				(length 2.54)
+				(name "SDA"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 12.7 7.62 180)
+				(length 2.54)
+				(name "SCL"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 12.7 -7.62 180)
+				(length 2.54)
+				(name "A1"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 12.7 -5.08 180)
+				(length 2.54)
+				(name "A0"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 10.16 2.54 180)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 -7.62 0)
+				(length 2.54)
+				(name "AUX"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -9012,13 +10457,15 @@
 		(embedded_fonts no)
 	)
 	(symbol "TSC2007xYZG"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -10.16 11.176 0)
+			(at 9 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -9029,7 +10476,7 @@
 			)
 		)
 		(property "Value" "TSC2007xYZG"
-			(at 3.556 11.43 0)
+			(at 9 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -9039,7 +10486,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_BGA:Texas_DSBGA-12_2.11x1.61mm_Layout4x3_P0.5mm"
+		(property "Footprint" "TIARA:Texas_YZG-12_2.11x1.61mm_P0.5mm"
 			(at 0 -16.51 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9062,7 +10509,7 @@
 				)
 			)
 		)
-		(property "Description" "12-bit, 4-wire touchscreen controller, 1.2 - 3.6V single supply, I2C interface, UFBGA-12 (Texas DSBGA / YZG)"
+		(property "Description" "Texas Instruments 12-bit resistive touch screen controller, 1.2 to 3.6 V, I2C, DSBGA-12 (YZG)"
 			(at 0 -19.05 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9084,7 +10531,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*BGA*2.11x1.61mm?Layout4x3?P0.5mm*"
+		(property "ki_fp_filters" "Texas_YZG-12_2.11x1.61mm_P0.5mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9095,7 +10542,7 @@
 				)
 			)
 		)
-		(symbol "TSC2007xYZG_0_1"
+		(symbol "TSC2007xYZG_1_1"
 			(rectangle
 				(start -10.16 10.16)
 				(end 10.16 -10.16)
@@ -9107,15 +10554,13 @@
 					(type background)
 				)
 			)
-		)
-		(symbol "TSC2007xYZG_1_1"
 			(pin input line
 				(at -12.7 -7.62 0)
 				(length 2.54)
 				(name "AUX"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -9133,7 +10578,7 @@
 				(name "VDD/REF"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -9151,7 +10596,7 @@
 				(name "X+"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -9169,7 +10614,7 @@
 				(name "~{PENIRQ}"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -9187,7 +10632,7 @@
 				(name "A0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -9205,7 +10650,7 @@
 				(name "Y+"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -9223,7 +10668,7 @@
 				(name "SDA"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -9241,7 +10686,7 @@
 				(name "A1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -9259,7 +10704,7 @@
 				(name "X-"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -9277,7 +10722,7 @@
 				(name "SCL"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -9295,7 +10740,7 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -9313,7 +10758,273 @@
 				(name "Y-"
 					(effects
 						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "D3"
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "TSC2007xYZG_1_2"
+			(rectangle
+				(start -10.16 10.16)
+				(end 10.16 -10.16)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "ADC"
+				(at 0 0.16 0)
+				(effects
+					(font
+						(size 0.95 0.95)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.85 -0.88)
+					(xy 1.85 -0.88)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "I2C"
+				(at 0 -1.97 0)
+				(effects
+					(font
+						(size 0.83 0.83)
+					)
+				)
+			)
+			(text "12 bit"
+				(at 0 -3.57 0)
+				(effects
+					(font
+						(size 0.75 0.75)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 -7.62 0)
+				(length 2.54)
+				(name "AUX"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "A1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 12.7 270)
+				(length 2.54)
+				(name "VDD/REF"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "A2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 7.62 0)
+				(length 2.54)
+				(name "X+"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "A3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin open_collector line
+				(at 12.7 0 180)
+				(length 2.54)
+				(name "~{PENIRQ}"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "B1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 12.7 -5.08 180)
+				(length 2.54)
+				(name "A0"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "B2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 2.54 0)
+				(length 2.54)
+				(name "Y+"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "B3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 12.7 5.08 180)
+				(length 2.54)
+				(name "SDA"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "C1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 12.7 -7.62 180)
+				(length 2.54)
+				(name "A1"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "C2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 5.08 0)
+				(length 2.54)
+				(name "X-"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "C3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 12.7 7.62 180)
+				(length 2.54)
+				(name "SCL"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "D1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -12.7 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "D2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 0 0)
+				(length 2.54)
+				(name "Y-"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -9329,13 +11040,15 @@
 		(embedded_fonts no)
 	)
 	(symbol "XPT2046QF"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -8.89 11.43 0)
+			(at 9 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -9345,7 +11058,7 @@
 			)
 		)
 		(property "Value" "XPT2046QF"
-			(at 4.064 11.43 0)
+			(at 9 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -9367,7 +11080,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.xptek.cn/uploadfile/download/201707171401161883.pdf"
+		(property "Datasheet" "https://files.waveshare.com/upload/9/98/XPT2046-EN.pdf"
 			(at 5.08 -13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9378,7 +11091,7 @@
 				)
 			)
 		)
-		(property "Description" "Single-supply, 12bit, 4 ch, touch screen driver, 2.2 - 5.25 VDD, -40 to +85 C, QSPI, SPI, 3-wire serial interface, QFN-16"
+		(property "Description" "XPTEK 12-bit resistive touch screen controller with battery monitor, SPI, QFN-16"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9389,7 +11102,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*QFN*1EP*4x4mm*P0.65mm*"
+		(property "ki_keywords" "XPTEK XPT2046 SPI touch panel pressure ADC"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9400,7 +11113,18 @@
 				)
 			)
 		)
-		(symbol "XPT2046QF_0_1"
+		(property "ki_fp_filters" "QFN-16-1EP_4x4mm_P0.65mm_EP2.1x2.1mm*"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "XPT2046QF_1_1"
 			(rectangle
 				(start -10.16 10.16)
 				(end 10.16 -10.16)
@@ -9412,15 +11136,13 @@
 					(type background)
 				)
 			)
-		)
-		(symbol "XPT2046QF_1_1"
-			(pin output line
+			(pin tri_state line
 				(at 12.7 0 180)
 				(length 2.54)
 				(name "BUSY"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -9438,7 +11160,7 @@
 				(name "DIN"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -9456,7 +11178,7 @@
 				(name "~{CS}"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -9468,13 +11190,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input clock
 				(at 12.7 2.54 180)
 				(length 2.54)
 				(name "DCLK"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -9492,7 +11214,7 @@
 				(name "VCC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -9510,7 +11232,7 @@
 				(name "XP"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -9528,7 +11250,7 @@
 				(name "YP"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -9546,7 +11268,7 @@
 				(name "XN"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -9564,7 +11286,7 @@
 				(name "YN"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -9582,7 +11304,7 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -9594,13 +11316,13 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin input line
 				(at -12.7 -2.54 0)
 				(length 2.54)
 				(name "VBAT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -9618,7 +11340,7 @@
 				(name "AUX"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -9636,7 +11358,7 @@
 				(name "VREF"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -9654,7 +11376,7 @@
 				(name "IOVDD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -9672,7 +11394,7 @@
 				(name "~{PENIRQ}"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -9684,13 +11406,13 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 12.7 5.08 180)
 				(length 2.54)
 				(name "DOUT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -9709,7 +11431,364 @@
 				(name "NC"
 					(effects
 						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "17"
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "XPT2046QF_1_2"
+			(rectangle
+				(start -10.16 10.16)
+				(end 10.16 -10.16)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "ADC"
+				(at 0 1.58 0)
+				(effects
+					(font
+						(size 0.95 0.95)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.85 0.54)
+					(xy 1.85 0.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "SPI"
+				(at 0 -0.55 0)
+				(effects
+					(font
+						(size 0.83 0.83)
+					)
+				)
+			)
+			(text "12 bit"
+				(at 0 -2.15 0)
+				(effects
+					(font
+						(size 0.75 0.75)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 12.7 0 180)
+				(length 2.54)
+				(name "BUSY"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 12.7 7.62 180)
+				(length 2.54)
+				(name "DIN"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 12.7 -2.54 180)
+				(length 2.54)
+				(name "~{CS}"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input clock
+				(at 12.7 2.54 180)
+				(length 2.54)
+				(name "DCLK"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -2.54 12.7 270)
+				(length 2.54)
+				(name "VCC"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 7.62 0)
+				(length 2.54)
+				(name "XP"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 5.08 0)
+				(length 2.54)
+				(name "YP"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 2.54 0)
+				(length 2.54)
+				(name "XN"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 0 0)
+				(length 2.54)
+				(name "YN"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -12.7 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 -2.54 0)
+				(length 2.54)
+				(name "VBAT"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 -5.08 0)
+				(length 2.54)
+				(name "AUX"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -12.7 -7.62 0)
+				(length 2.54)
+				(name "VREF"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 12.7 270)
+				(length 2.54)
+				(name "IOVDD"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin open_collector line
+				(at 12.7 -5.08 180)
+				(length 2.54)
+				(name "~{PENIRQ}"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 12.7 5.08 180)
+				(length 2.54)
+				(name "DOUT"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 10.16 -7.62 180)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -9725,13 +11804,15 @@
 		(embedded_fonts no)
 	)
 	(symbol "XPT2046TS"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -8.89 11.43 0)
+			(at 9 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -9741,7 +11822,7 @@
 			)
 		)
 		(property "Value" "XPT2046TS"
-			(at 3.81 11.43 0)
+			(at 9 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -9763,7 +11844,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.xptek.cn/uploadfile/download/201707171401161883.pdf"
+		(property "Datasheet" "https://files.waveshare.com/upload/9/98/XPT2046-EN.pdf"
 			(at 5.08 -13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9774,7 +11855,7 @@
 				)
 			)
 		)
-		(property "Description" "Single-supply, 12bit, 4 ch, touch screen driver, 2.2 - 5.25 VDD, -40 to +85 C, QSPI, SPI, 3-wire serial interface, TSSOP-16"
+		(property "Description" "XPTEK 12-bit resistive touch screen controller with battery monitor, SPI, TSSOP-16"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9785,7 +11866,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Single-supply, 12bit, 4 ch, touch screen driver, 2.2 - 5.25 VDD, -40 to +85 C, QSPI, SPI, 3-wire serial interface, TSSOP-16"
+		(property "ki_keywords" "XPTEK XPT2046 SPI touch panel pressure ADC"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9796,7 +11877,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*TSSOP*4.4x5mm*P0.65mm*"
+		(property "ki_fp_filters" "TSSOP-16_4.4x5mm_P0.65mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9807,7 +11888,7 @@
 				)
 			)
 		)
-		(symbol "XPT2046TS_0_1"
+		(symbol "XPT2046TS_1_1"
 			(rectangle
 				(start -10.16 10.16)
 				(end 10.16 -10.16)
@@ -9819,15 +11900,13 @@
 					(type background)
 				)
 			)
-		)
-		(symbol "XPT2046TS_1_1"
 			(pin power_in line
 				(at -2.54 12.7 270)
 				(length 2.54)
 				(name "VCC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -9845,7 +11924,7 @@
 				(name "XP"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -9863,7 +11942,7 @@
 				(name "YP"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -9881,7 +11960,7 @@
 				(name "XN"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -9899,7 +11978,7 @@
 				(name "YN"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -9917,7 +11996,7 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -9929,13 +12008,13 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin input line
 				(at -12.7 -2.54 0)
 				(length 2.54)
 				(name "VBAT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -9950,10 +12029,10 @@
 			(pin input line
 				(at -12.7 -5.08 0)
 				(length 2.54)
-				(name "IN"
+				(name "AUX"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -9971,7 +12050,7 @@
 				(name "VREF"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -9989,7 +12068,7 @@
 				(name "IOVDD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -10007,7 +12086,7 @@
 				(name "~{PENIRQ}"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -10019,13 +12098,13 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 12.7 5.08 180)
 				(length 2.54)
 				(name "DOUT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -10037,13 +12116,13 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 12.7 0 180)
 				(length 2.54)
 				(name "BUSY"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -10061,7 +12140,7 @@
 				(name "DIN"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -10079,7 +12158,7 @@
 				(name "~{CS}"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -10091,13 +12170,351 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input clock
 				(at 12.7 2.54 180)
 				(length 2.54)
 				(name "DCLK"
 					(effects
 						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "XPT2046TS_1_2"
+			(rectangle
+				(start -10.16 10.16)
+				(end 10.16 -10.16)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "ADC"
+				(at 0 1.58 0)
+				(effects
+					(font
+						(size 0.95 0.95)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.85 0.54)
+					(xy 1.85 0.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "SPI"
+				(at 0 -0.55 0)
+				(effects
+					(font
+						(size 0.83 0.83)
+					)
+				)
+			)
+			(text "12 bit"
+				(at 0 -2.15 0)
+				(effects
+					(font
+						(size 0.75 0.75)
+					)
+				)
+			)
+			(pin power_in line
+				(at -2.54 12.7 270)
+				(length 2.54)
+				(name "VCC"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 7.62 0)
+				(length 2.54)
+				(name "XP"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 5.08 0)
+				(length 2.54)
+				(name "YP"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 2.54 0)
+				(length 2.54)
+				(name "XN"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 0 0)
+				(length 2.54)
+				(name "YN"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -12.7 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 -2.54 0)
+				(length 2.54)
+				(name "VBAT"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 -5.08 0)
+				(length 2.54)
+				(name "AUX"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -12.7 -7.62 0)
+				(length 2.54)
+				(name "VREF"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 12.7 270)
+				(length 2.54)
+				(name "IOVDD"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin open_collector line
+				(at 12.7 -5.08 180)
+				(length 2.54)
+				(name "~{PENIRQ}"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 12.7 5.08 180)
+				(length 2.54)
+				(name "DOUT"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 12.7 0 180)
+				(length 2.54)
+				(name "BUSY"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 12.7 7.62 180)
+				(length 2.54)
+				(name "DIN"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 12.7 -2.54 180)
+				(length 2.54)
+				(name "~{CS}"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input clock
+				(at 12.7 2.54 180)
+				(length 2.54)
+				(name "DCLK"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)

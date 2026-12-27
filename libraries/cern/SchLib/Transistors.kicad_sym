@@ -85124,9 +85124,6 @@
 		(embedded_fonts no)
 	)
 	(symbol "N-MOSFET-D 1D 2S 3G"
-		(pin_numbers
-			(hide yes)
-		)
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -85161,7 +85158,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.nxp.com/docs/en/data-sheet/MRF101AN.pdf#page=1"
 			(at 0 0 0)
 			(effects
 				(font
@@ -85170,7 +85167,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "N-CHANNEL MOSFET WITH DIODE"
+		(property "Description" "N-channel MOSFET with body diode, drain 1, source 2, gate 3"
 			(at 0 0 0)
 			(effects
 				(font
@@ -85368,7 +85365,7 @@
 				)
 			)
 			(text "G"
-				(at 0.762 0 0)
+				(at 0.762 -1.32 0)
 				(effects
 					(font
 						(size 0.762 0.762)
@@ -85377,7 +85374,7 @@
 				)
 			)
 			(text "D"
-				(at 5.08 5.334 0)
+				(at 7.65 5.65 0)
 				(effects
 					(font
 						(size 0.762 0.762)
@@ -85386,7 +85383,7 @@
 				)
 			)
 			(text "S"
-				(at 5.08 -2.794 0)
+				(at 8.98 -3.27 0)
 				(effects
 					(font
 						(size 0.762 0.762)
@@ -85407,7 +85404,7 @@
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.762 0.762)
 						)
 					)
 				)
@@ -85425,7 +85422,7 @@
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.762 0.762)
 						)
 					)
 				)
@@ -85443,7 +85440,7 @@
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.762 0.762)
 						)
 					)
 				)
@@ -85452,9 +85449,6 @@
 		(embedded_fonts no)
 	)
 	(symbol "N-MOSFET-D 1D 2S 3G 4S"
-		(pin_numbers
-			(hide yes)
-		)
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -85489,7 +85483,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.nxp.com/docs/en/data-sheet/MRF101AN.pdf#page=1"
 			(at 0 0 0)
 			(effects
 				(font
@@ -85498,7 +85492,16 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "N-CHANNEL MOSFET WITH DIODE"
+		(property "Description" "N-channel MOSFET with body diode, drain 1, source 2, gate 3, source tab 4"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "TIARA_Bonds" "2,4"
 			(at 0 0 0)
 			(effects
 				(font
@@ -85708,7 +85711,7 @@
 				)
 			)
 			(text "G"
-				(at 0.762 0 0)
+				(at 0.762 -1.32 0)
 				(effects
 					(font
 						(size 0.762 0.762)
@@ -85717,7 +85720,7 @@
 				)
 			)
 			(text "D"
-				(at 5.08 5.334 0)
+				(at 7.65 5.65 0)
 				(effects
 					(font
 						(size 0.762 0.762)
@@ -85726,7 +85729,7 @@
 				)
 			)
 			(text "S"
-				(at 5.08 -2.794 0)
+				(at 8.98 -3.27 0)
 				(effects
 					(font
 						(size 0.762 0.762)
@@ -85747,7 +85750,7 @@
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.762 0.762)
 						)
 					)
 				)
@@ -85765,7 +85768,7 @@
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.762 0.762)
 						)
 					)
 				)
@@ -85783,7 +85786,7 @@
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.762 0.762)
 						)
 					)
 				)
@@ -85801,7 +85804,7 @@
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.762 0.762)
 						)
 					)
 				)
@@ -87281,9 +87284,6 @@
 		(embedded_fonts no)
 	)
 	(symbol "N-MOSFET-D 1G 2S 3D"
-		(pin_numbers
-			(hide yes)
-		)
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -87327,7 +87327,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "N-CHANNEL MOSFET WITH DIODE"
+		(property "Description" "N-channel MOSFET with body diode, gate 1, source 2, drain 3"
 			(at 0 0 0)
 			(effects
 				(font
@@ -87525,7 +87525,7 @@
 				)
 			)
 			(text "G"
-				(at 0.762 0 0)
+				(at 0.762 -1.32 0)
 				(effects
 					(font
 						(size 0.762 0.762)
@@ -87534,7 +87534,7 @@
 				)
 			)
 			(text "D"
-				(at 5.08 5.334 0)
+				(at 7.65 5.65 0)
 				(effects
 					(font
 						(size 0.762 0.762)
@@ -87543,7 +87543,7 @@
 				)
 			)
 			(text "S"
-				(at 5.08 -2.794 0)
+				(at 8.98 -3.27 0)
 				(effects
 					(font
 						(size 0.762 0.762)
@@ -87564,7 +87564,7 @@
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.762 0.762)
 						)
 					)
 				)
@@ -87582,7 +87582,7 @@
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.762 0.762)
 						)
 					)
 				)
@@ -87600,7 +87600,7 @@
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.762 0.762)
 						)
 					)
 				)
@@ -87609,9 +87609,6 @@
 		(embedded_fonts no)
 	)
 	(symbol "N-MOSFET-D 1G 2S 3D 4S"
-		(pin_numbers
-			(hide yes)
-		)
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -87646,7 +87643,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.nxp.com/docs/en/data-sheet/MRF101AN.pdf#page=1"
 			(at 0 0 0)
 			(effects
 				(font
@@ -87655,7 +87652,16 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "N-CHANNEL MOSFET WITH DIODE"
+		(property "Description" "N-channel MOSFET with body diode, gate 1, source 2, drain 3, source tab 4"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "TIARA_Bonds" "2,4"
 			(at 0 0 0)
 			(effects
 				(font
@@ -87865,7 +87871,7 @@
 				)
 			)
 			(text "G"
-				(at 0.762 0 0)
+				(at 0.762 -1.32 0)
 				(effects
 					(font
 						(size 0.762 0.762)
@@ -87874,7 +87880,7 @@
 				)
 			)
 			(text "D"
-				(at 5.08 5.334 0)
+				(at 7.65 5.65 0)
 				(effects
 					(font
 						(size 0.762 0.762)
@@ -87883,7 +87889,7 @@
 				)
 			)
 			(text "S"
-				(at 5.08 -2.794 0)
+				(at 8.98 -3.27 0)
 				(effects
 					(font
 						(size 0.762 0.762)
@@ -87904,7 +87910,7 @@
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.762 0.762)
 						)
 					)
 				)
@@ -87922,7 +87928,7 @@
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.762 0.762)
 						)
 					)
 				)
@@ -87940,7 +87946,7 @@
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.762 0.762)
 						)
 					)
 				)
@@ -87958,7 +87964,7 @@
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.762 0.762)
 						)
 					)
 				)

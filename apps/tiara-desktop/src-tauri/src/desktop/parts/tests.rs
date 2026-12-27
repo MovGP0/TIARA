@@ -17,6 +17,7 @@ mod cern_mechanical;
 mod cern_omron;
 mod cern_oscillators;
 mod cern_pairs;
+mod cern_panasonic;
 mod cern_passives;
 mod cern_power;
 mod cern_rf;

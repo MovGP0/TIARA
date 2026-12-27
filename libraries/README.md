@@ -97,6 +97,14 @@ On 2026-12-23 TIARA packed the KiCad libraries with the upstream `tools/kicad_li
 
 The [IEC 60617 database](https://webstore.iec.ch/en/publication/2723) is the reference for the symbol review under Beads epic `TIARA-thzb`. The review is in progress. Inclusion in this collection does not imply conformance.
 
+### CERN Panasonic relay coils and contact states
+
+Both drawings follow the de-energized or reset view. The [GN](https://industry.panasonic.com/ac/cdn/e/control/relay/signal/catalog/mech_eng_gn.pdf#page=8) and [GQ](https://industry.panasonic.com/ac/cdn/e/control/relay/signal/catalog/mech_eng_gq.pdf#page=7) use coil terminals 1 positive and 8 negative. The [DS1E](https://industry.panasonic.com/ac/cdn/e/control/relay/signal/catalog/mech_eng_ds.pdf#page=7) and [DS2E](https://datasheet.octopart.com/DS2E-M-DC24V-Panasonic-datasheet-10519843.pdf#page=5) have one and two changeover contacts respectively. The [JS1](https://datasheets.b-cdn.net/files/JS1-12V-F-Panasonic-datasheet-9686065.pdf#page=3) has a non-polarized coil on 2 and 5.
+
+The [DK1A and DK2A](https://industry.panasonic.com/ac/cdn/e/control/relay/power/catalog/mech_eng_dk.pdf#page=6) have one and two normally open contacts. [DSP1](https://industry.panasonic.com/ac/cdn/e/control/relay/power/catalog/mech_eng_dsp.pdf#page=8) and [ST1](https://industry.panasonic.com/ac/cdn/e/control/relay/power/catalog/mech_eng_st.pdf#page=5) each have one make and one break pole. Both poles of [DSP2A-L2](https://industry.panasonic.com/ac/cdn/e/control/relay/power/catalog/mech_eng_dsp.pdf#page=9) are open after reset. Set uses 1 positive and 16 negative. Reset uses 2 positive and 15 negative. On the [S2 and S4EB](https://industry.panasonic.com/ac/cdn/e/control/relay/power/catalog/mech_eng_s.pdf#page=6) the footprint positions 6 and 7 are unused. Only S2 closes 3–2 and 9–8 at rest.
+
+[TX2](https://industry.panasonic.com/ac/cdn/e/control/relay/signal/catalog/mech_eng_tx.pdf#page=4) uses 270 mW at 48 V and [TX2-TH](https://industry.panasonic.com/ac/cdn/e/control/relay/signal/catalog/mech_eng_txth.pdf#page=7) uses 140 mW at 12 V. [TXS2-L](https://static.datasheets.com/doc/11624077-panasonic-txs2sa-l2-3v-ds.pdf#page=6) reverses a single winding to reset with 1 negative and 12 positive. The [12 V latching coil](https://static.datasheets.com/doc/11624077-panasonic-txs2sa-l2-3v-ds.pdf#page=2) uses 35 mW. The [TXS2SS](https://industry.panasonic.com/ac/cdn/e/control/relay/signal/catalog/mech_eng_txs.pdf#page=3) surface-mount version uses 50 mW at 4.5 V.
+
 ### CERN MOSFETs, inductive drivers and Murata windings
 
 The new **IEC 60617** views use the same terminals as **Standard**. The simplified transistor views show channel mode and polarity. Use Standard to inspect the device-specific protection circuit. The NUD driver views retain their internal resistor and clamp networks in both styles. These are schematic drawings. They do not provide simulation models.

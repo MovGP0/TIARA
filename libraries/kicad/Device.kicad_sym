@@ -22193,7 +22193,7 @@
 			(pin passive line
 				(at 3.81 0 180)
 				(length 2.54)
-				(name "K"
+				(name "common"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -22309,7 +22309,7 @@
 			(pin passive line
 				(at -3.81 0 0)
 				(length 2.54)
-				(name "common"
+				(name "K"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -33957,7 +33957,7 @@
 			(pin passive line
 				(at 5.08 -2.54 180)
 				(length 2.54)
-				(name "K"
+				(name "A"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -33975,7 +33975,7 @@
 			(pin passive line
 				(at -5.08 0 0)
 				(length 2.54)
-				(name "A"
+				(name "common"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -34099,7 +34099,7 @@
 			(pin passive line
 				(at 3.81 0 180)
 				(length 2.54)
-				(name "K"
+				(name "common"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -34665,7 +34665,7 @@
 			(pin passive line
 				(at 5.08 -2.54 180)
 				(length 2.54)
-				(name "K"
+				(name "A"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -34701,7 +34701,7 @@
 			(pin passive line
 				(at -5.08 0 0)
 				(length 2.54)
-				(name "A"
+				(name "common"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -34807,7 +34807,7 @@
 			(pin passive line
 				(at 3.81 0 180)
 				(length 2.54)
-				(name "K"
+				(name "common"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -35361,7 +35361,7 @@
 			(pin passive line
 				(at -5.08 0 0)
 				(length 2.54)
-				(name "A"
+				(name "common"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -35379,7 +35379,7 @@
 			(pin passive line
 				(at 5.08 -2.54 180)
 				(length 2.54)
-				(name "K"
+				(name "A"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -35503,7 +35503,7 @@
 			(pin passive line
 				(at 3.81 0 180)
 				(length 2.54)
-				(name "K"
+				(name "common"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -36057,7 +36057,7 @@
 			(pin passive line
 				(at -5.08 0 0)
 				(length 2.54)
-				(name "A"
+				(name "common"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -36093,7 +36093,7 @@
 			(pin passive line
 				(at 5.08 -2.54 180)
 				(length 2.54)
-				(name "K"
+				(name "A"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -36199,7 +36199,7 @@
 			(pin passive line
 				(at 3.81 0 180)
 				(length 2.54)
-				(name "K"
+				(name "common"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -36771,7 +36771,7 @@
 			(pin passive line
 				(at 5.08 -2.54 180)
 				(length 2.54)
-				(name "K"
+				(name "A"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -36789,7 +36789,7 @@
 			(pin passive line
 				(at -5.08 0 0)
 				(length 2.54)
-				(name "A"
+				(name "common"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -36895,7 +36895,7 @@
 			(pin passive line
 				(at 3.81 0 180)
 				(length 2.54)
-				(name "K"
+				(name "common"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -37479,7 +37479,7 @@
 			(pin passive line
 				(at -5.08 0 0)
 				(length 2.54)
-				(name "A"
+				(name "common"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -37497,7 +37497,7 @@
 			(pin passive line
 				(at 5.08 -2.54 180)
 				(length 2.54)
-				(name "K"
+				(name "A"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -37603,7 +37603,7 @@
 			(pin passive line
 				(at 3.81 0 180)
 				(length 2.54)
-				(name "K"
+				(name "common"
 					(effects
 						(font
 							(size 1.27 1.27)

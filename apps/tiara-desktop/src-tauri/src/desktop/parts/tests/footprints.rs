@@ -116,6 +116,61 @@ fn compare_whole_package_and_reserve_no_connects() -> Result<(), String> {
 }
 
 #[test]
+fn external_contacts_must_be_explicit_and_unambiguous() -> Result<(), String> {
+    let f = Fixture::new()?;
+    f.write(
+        "Sockets.pretty/Two.kicad_mod",
+        r#"(footprint "Two" (layer "F.Cu")
+        (pad "1" thru_hole circle (at 0 0) (size 2 2) (drill 1) (layers "*.Cu")))"#,
+    )?;
+    let mut db = Catalogue::default();
+    let symbol = db.add(files::load(&f.0.join("chips.kicad_sym"), None)?)?;
+    let package = db.add(files::load(
+        &f.0.join("Sockets.pretty/Two.kicad_mod"),
+        None,
+    )?)?;
+    let Asset::Symbol(mut c) = db.detail(symbol)?.asset else {
+        return Err("Expected symbol".into());
+    };
+    let Asset::Footprint(mut fp) = db.detail(package)?.asset else {
+        return Err("Expected footprint".into());
+    };
+    c.pins[1].electrical = "passive".into();
+    c.pins[1].hidden = false;
+    assert_eq!(c.check_pads(&fp).missing, ["2"]);
+    let declare = |value: &str| tiara_parts::Field {
+        name: "TIARA_ExternalPins".into(),
+        value: value.into(),
+    };
+    for value in ["", "2,", "2,2", "2,3", "02", "1,2"] {
+        c.fields.push(declare(value));
+        let check = c.check_pads(&fp);
+        assert!(check.external_pin_error.is_some() && check.mapping.is_none());
+        assert_eq!(check.missing, ["2"]);
+        c.fields.pop();
+    }
+    c.fields.push(declare("2"));
+    let check = c.check_pads(&fp);
+    assert_eq!(check.external_pins, ["2"]);
+    assert_eq!(check.mapping.ok_or("Missing coil land")?[0].number, "1");
+    c.fields.push(declare("2"));
+    assert!(c.check_pads(&fp).mapping.is_none());
+    c.fields.pop();
+    c.pins[1].hidden = true;
+    assert!(c.check_pads(&fp).mapping.is_none());
+    c.pins[1].hidden = false;
+    c.pins[1].electrical = "no_connect".into();
+    assert!(c.check_pads(&fp).mapping.is_none());
+    c.pins[1].electrical = "passive".into();
+    let mut conflict = fp.pads[0].clone();
+    conflict.number = "2".into();
+    fp.pads.push(conflict);
+    let check = c.check_pads(&fp);
+    assert!(check.mapping.is_none() && check.external_pin_error.is_some());
+    Ok(())
+}
+
+#[test]
 fn distar_corner_holes_cannot_map_the_display_header() -> Result<(), String> {
     use std::fmt::Write as _;
     let f = Fixture::new()?;

@@ -20,6 +20,9 @@ pub struct PadCheck {
     pub copper_numbers: usize,
     pub unnumbered_pins: usize,
     pub unnumbered_copper: usize,
+    /// Passive contacts wired off the PCB, still present in the schematic.
+    pub external_pins: Vec<String>,
+    pub external_pin_error: Option<String>,
     pub missing: Vec<String>,
     pub extra: Vec<String>,
     pub ambiguous: Vec<String>,
@@ -36,6 +39,45 @@ impl Pad {
 }
 
 impl Component {
+    // Never infer off-board wiring from a missing land or a contact name.
+    // Validate the entire declaration before excluding even one terminal.
+    fn external_pins<'a>(
+        &'a self,
+        terminals: &BTreeMap<&str, bool>,
+        copper: &BTreeMap<&str, Vec<usize>>,
+    ) -> Result<BTreeSet<&'a str>, String> {
+        let mut fields = self
+            .fields
+            .iter()
+            .filter(|f| f.name == "TIARA_ExternalPins");
+        let mut external = BTreeSet::new();
+        let Some(field) = fields.next() else {
+            return Ok(external);
+        };
+        if fields.next().is_some() {
+            return Err("Multiple external pin declarations".into());
+        }
+        for number in field.value.split(',').map(str::trim) {
+            if number.is_empty() || !terminals.contains_key(number) || !external.insert(number) {
+                return Err("External pins must list distinct, existing pin numbers".into());
+            }
+            if copper.contains_key(number) {
+                return Err(format!("External pin {number} also has a copper pad"));
+            }
+        }
+        for pin in &self.pins {
+            if external.contains(pin.number.as_str())
+                && (pin.hidden || pin.electrical != "passive" || !pin.functions.is_empty())
+            {
+                return Err(format!(
+                    "External pin {} must be a visible, fixed passive contact",
+                    pin.number
+                ));
+            }
+        }
+        Ok(external)
+    }
+
     /// Match exact pad identifiers. Alternative drawings of the same physical
     /// pin contribute one number, as do shared pins of a multi-unit device.
     #[must_use]
@@ -89,9 +131,19 @@ impl Component {
         check.pin_numbers = terminals.len();
         check.copper_numbers = copper.len();
         check.ambiguous = ambiguous.into_iter().collect();
+        match self.external_pins(&terminals, &copper) {
+            Ok(external) => {
+                for number in external {
+                    terminals.remove(number);
+                    check.external_pins.push(number.to_owned());
+                }
+            }
+            Err(error) => check.external_pin_error = Some(error),
+        }
         check.missing = difference(&terminals, &copper);
         check.extra = difference(&copper, &terminals);
         if !terminals.is_empty()
+            && check.external_pin_error.is_none()
             && check.unnumbered_pins == 0
             && check.ambiguous.is_empty()
             && check.missing.is_empty()

@@ -1,11 +1,16 @@
+mod embedded;
 mod processors;
+
+pub(super) use embedded::is_embedded;
 
 const LIB: &str = "MCU_Intel";
 
 #[test]
-fn kicad_intel_dip_pinout_and_memory_options() -> Result<(), String> {
-    super::check_libraries([(LIB, 21)], |part, name, style| {
-        if name.starts_with("808") {
+fn kicad_intel_pinout_and_memory_options() -> Result<(), String> {
+    super::check_libraries([(LIB, 30)], |part, name, style| {
+        if is_embedded(name) {
+            embedded::check(part, name, style);
+        } else if name.starts_with("808") {
             processors::check(part, name, style);
         } else if name.starts_with('P') {
             check_mcs51(part, name, style);

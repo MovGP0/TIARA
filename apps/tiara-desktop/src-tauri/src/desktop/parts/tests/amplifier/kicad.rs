@@ -268,6 +268,7 @@ fn connected_pads(name: &str, unit: u16) -> &'static [&'static [&'static str]] {
         "W5100" | "W5500" | "W5100S-L" | "W5100S-Q" | "W6100-L" | "W6100-Q" => {
             return ethernet::wiznet::connected_pads(name);
         }
+        _ if intel::is_embedded(name) => return &[&["26", "60"]],
         "8088" | "8088_Min_Mode" | "8088_Max_Mode" => return &[&["1", "20"]],
         "RTL8211EG-VB-CG" => return &[&["2", "4", "63", "65"]],
         "VSC8541XMV-0x" => return &[&["17", "34"], &["22", "28", "39", "44"]],

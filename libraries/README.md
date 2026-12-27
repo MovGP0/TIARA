@@ -1510,6 +1510,12 @@ All 50 `MCU_Microchip_AVR_Dx` entries offer Standard and IEC 60617 views. PF6 is
 - The [DA family](https://ww1.microchip.com/downloads/en/DeviceDoc/AVR32DA28-32-48-Data-Sheet-40002228B.pdf#page=2) offers touch sensing. The [DB family](https://ww1.microchip.com/downloads/en/DeviceDoc/AVR32DB28-32-48-DataSheet-DS40002301A.pdf#page=2) has two or three op amps and a separate VDDIO2 supply for PORTC.
 - Pin choices were checked using the [Microchip AVR-Dx device pack](https://packs.download.microchip.com/) version 2.8.343 and the family datasheets. The pack lists TCB4 on PC6 for the AVR32DA48. Its TCBROUTEA register only supports TCB0 through TCB3. The TCB4 output is available on 64-pin devices.
 
+### Intel and Innovasic 186 and 188 processors
+
+The D16 and D8 marks identify the width of the **external data bus**. Both families have a 16-bit CPU. On the [80186 and 80188](https://datasheets.chipdb.org/Intel/x86/8018x/datashts/27243002.PDF#page=5), pad 64 carries BHE and S7 or S7 alone. On the [CMOS XL devices](https://datasheets.chipdb.org/Intel/x86/8018x/datashts/27243104.PDF#page=19), that pad carries BHE or refresh. Select the function that matches the fitted device and bus mode.
+
+Use the TIARA footprint library for these 68-pin parts. The PLCC has pin 1 at the end of the left row in board view. A PLCC numbered from the middle of a side would misroute the bus. The [military PGA](https://datasheets.chipdb.org/Intel/x86/8018x/datashts/80186/27127602.pdf#page=4) uses two rows around the perimeter, with pin 1 at the lower left. Check the package and assembly clearances against the exact order code before fabrication. The M80C186 QFP uses a different pin map.
+
 ### Intel 8080 and 808x processors
 
 The [8080 and 8080A](https://bitsavers.org/components/intel/MCS80/98-153B_Intel_8080_Microcomputer_Systems_Users_Manual_197509.pdf#page=75) release the address bus during HOLD. D0–D7 are bidirectional. Their selectable status labels describe the [SYNC phase](https://bitsavers.org/components/intel/MCS80/98-153B_Intel_8080_Microcomputer_Systems_Users_Manual_197509.pdf#page=20). The processor still uses the same eight wires for data.

@@ -4,7 +4,7 @@ use tiara_circuit::schematic_document::Document;
 use tiara_format_ports::{ExportMapper, ImportMapper};
 
 const MAGIC: &str = "TIARA macro";
-const VERSION: u32 = 43;
+const VERSION: u32 = 44;
 
 mod digital;
 
@@ -100,6 +100,7 @@ fn library_version(drawing: Option<&tiara_circuit::library_symbol::Drawing>) -> 
     match drawing {
         Some(body) if body.has_shared_pads() => 42,
         Some(body) if body.has_common_pad() => 40,
+        Some(body) if body.repeated_pads().is_some_and(|pads| !pads.is_empty()) => 44,
         Some(body) if body.package.is_some() => 38,
         Some(body) if !body.bonds.is_empty() => 31,
         Some(body) if body.power.is_some() || !body.supplies.is_empty() => 30,

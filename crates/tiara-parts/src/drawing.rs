@@ -151,27 +151,49 @@ impl Drawing {
             .find(|p| p.number == number)
     }
 
+    /// Group wire sites by physical pad. Distinct passive sites are safe only
+    /// when they describe the same fixed terminal. Stacks and package bonds
+    /// have their own connection semantics and cannot disambiguate aliases.
+    #[must_use]
+    pub fn repeated_pads(&self) -> Option<BTreeSet<&str>> {
+        let mut first = BTreeMap::new();
+        let mut repeated = BTreeSet::new();
+        for pin in self.pins.iter().chain(&self.supplies) {
+            let number = pin.number.as_str();
+            let Some(anchor) = first.insert(number, pin) else {
+                continue;
+            };
+            if self.package.is_some()
+                || self.power.is_some()
+                || !self.supplies.is_empty()
+                || pin.name != anchor.name
+                || pin.shape != anchor.shape
+                || [anchor, pin]
+                    .iter()
+                    .any(|p| p.electrical != "passive" || p.hidden || !p.functions.is_empty())
+            {
+                return None;
+            }
+            repeated.insert(number);
+        }
+        if !repeated.is_empty()
+            && (self.has_stacks()
+                || self
+                    .bonds
+                    .iter()
+                    .flatten()
+                    .any(|pad| repeated.contains(pad.as_str())))
+        {
+            return None;
+        }
+        Some(repeated)
+    }
+
     /// A one-pad device may expose the same passive contact at several sites.
-    /// No stacked, programmable, supply or otherwise distinct terminals qualify.
     #[must_use]
     pub fn has_common_pad(&self) -> bool {
-        let [first, _, ..] = self.pins.as_slice() else {
-            return false;
-        };
-        let mut sites = BTreeSet::new();
-        self.supplies.is_empty()
-            && self.bonds.is_empty()
-            && self.power.is_none()
-            && self.package.is_none()
-            && self.pins.iter().all(|pin| {
-                pin.electrical == "passive"
-                    && pin.number == first.number
-                    && pin.name == first.name
-                    && pin.shape == first.shape
-                    && pin.functions.is_empty()
-                    && !pin.hidden
-                    && sites.insert(pin.position_nm)
-            })
+        matches!(self.pins.as_slice(), [first, _, ..] if self.pins.iter().all(|p| p.number == first.number))
+            && self.repeated_pads().is_some()
     }
 
     /// A stack retains every source pad but occupies one physical endpoint.
@@ -204,6 +226,7 @@ impl Drawing {
         self.pins.len() + self.supplies.len() <= MAX_GRID_PINS
             && grid_nm(&self.pins) == Some(self.grid_nm)
             && self.valid_bonds()
+            && self.repeated_pads().is_some()
             && (self.power.is_none()
                 || (self.supplies.is_empty()
                     && matches!(self.pins.as_slice(), [p]

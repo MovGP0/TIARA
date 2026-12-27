@@ -814,16 +814,13 @@ fn configured_placement(
         power: component.power,
         artwork,
     };
-    let mut seen = BTreeSet::new();
-    let common = body.has_common_pad();
-    if pins
-        .iter()
-        .any(|number| number.trim().is_empty() || (!common && !seen.insert(number)))
-    {
-        return Err("Each physical pin needs a distinct number.".into());
+    if pins.iter().any(|number| number.trim().is_empty()) {
+        return Err("Each physical pin needs a number.".into());
     }
     if !body.valid_connections() || !body.valid_package(unit) {
-        return Err("Invalid power symbol, hidden supply or internal pad connection.".into());
+        return Err(
+            "Invalid power symbol, hidden supply, duplicate pin or internal pad connection.".into(),
+        );
     }
     let drawing = Some(Box::new(body));
     Ok(Entry {

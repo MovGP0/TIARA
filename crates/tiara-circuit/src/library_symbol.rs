@@ -75,8 +75,6 @@ fn project(symbol: &Symbol) -> Option<Vec<Pin>> {
     {
         return None;
     }
-    let common = body.has_common_pad();
-    let mut seen = BTreeSet::new();
     for (i, pin) in body.pins.iter().chain(&body.supplies).enumerate() {
         if !applies(pin.unit, pin.style)
             || pin.length_nm < 0
@@ -85,7 +83,6 @@ fn project(symbol: &Symbol) -> Option<Vec<Pin>> {
             || pin.number.trim().is_empty()
             || pin.number.chars().count() > 128
             || pin.number.chars().any(char::is_control)
-            || (!common && !seen.insert(&pin.number))
         {
             return None;
         }

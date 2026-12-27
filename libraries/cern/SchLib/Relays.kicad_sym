@@ -56738,6 +56738,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "REL_PANASONIC_NC4D-JP"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -56746,7 +56747,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "RL"
-			(at 5.08 2.54 0)
+			(at 5.08 3.81 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -56772,7 +56773,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://industry.panasonic.com/ac/cdn/e/control/relay/power/catalog/mech_eng_nc.pdf#page=11"
 			(at 0 0 0)
 			(effects
 				(font
@@ -56781,7 +56782,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "60mA 12V, 4 Form C (CO), Transistor drive, Slim Power Relays,\r NC Series"
+		(property "Description" "Panasonic NC4D-JP single-side stable polarized relay, 4 Form C, 60 mA at 12 V"
 			(at 0 0 0)
 			(effects
 				(font
@@ -56790,7 +56791,7 @@
 				(hide yes)
 			)
 		)
-		(symbol "REL_PANASONIC_NC4D-JP_1_0"
+		(symbol "REL_PANASONIC_NC4D-JP_1_1"
 			(polyline
 				(pts
 					(xy 2.54 -2.54) (xy 3.81 -2.54)
@@ -56840,18 +56841,17 @@
 				)
 			)
 			(text "+"
-				(at 2.032 -1.524 0)
+				(at 2.78 -3.64 0)
 				(effects
 					(font
-						(size 1.524 1.524)
+						(size 1.1 1.1)
 					)
-					(justify left bottom)
 				)
 			)
 			(pin passive line
 				(at 0 -2.54 0)
 				(length 2.54)
-				(name "5"
+				(name "COIL+"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -56869,7 +56869,7 @@
 			(pin passive line
 				(at 10.16 -2.54 180)
 				(length 2.54)
-				(name "4"
+				(name "COIL-"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -56885,7 +56885,113 @@
 				)
 			)
 		)
-		(symbol "REL_PANASONIC_NC4D-JP_2_0"
+		(symbol "REL_PANASONIC_NC4D-JP_1_2"
+			(polyline
+				(pts
+					(xy 3.8100 -5.0800) (xy 3.8100 0.0000) (xy 6.3500 0.0000) (xy 6.3500 -5.0800) (xy 3.8100 -5.0800)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.5400 -2.5400) (xy 3.8100 -2.5400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.3500 -2.5400) (xy 7.6200 -2.5400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.8100 -4.3180) (xy 6.3500 -4.3180)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.1500 -4.7000) (xy 4.9300 -4.7000)
+				)
+				(stroke
+					(width 0.72)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "+"
+				(at 2.7800000000000002 -3.64 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -2.54 0)
+				(length 2.54)
+				(name "COIL+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 -2.54 180)
+				(length 2.54)
+				(name "COIL-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_PANASONIC_NC4D-JP_2_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -56931,10 +57037,10 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
-				(name "1"
+				(name "C"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -56949,10 +57055,10 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 2.54 180)
 				(length 4.445)
-				(name "15"
+				(name "NC"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -56967,10 +57073,10 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 -2.54 180)
 				(length 4.445)
-				(name "16"
+				(name "NO"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -56986,7 +57092,99 @@
 				)
 			)
 		)
-		(symbol "REL_PANASONIC_NC4D-JP_3_0"
+		(symbol "REL_PANASONIC_NC4D-JP_2_2"
+			(polyline
+				(pts
+					(xy 4.4450 0.0000) (xy 5.0800 0.0000) (xy 10.1600 1.9050)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 2.5400) (xy 9.5250 2.5400) (xy 9.5250 1.2700)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 -2.5400) (xy 9.5250 -2.5400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 2.54 180)
+				(length 4.445)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 -2.54 180)
+				(length 4.445)
+				(name "NO"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_PANASONIC_NC4D-JP_3_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -57032,10 +57230,10 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
-				(name "2"
+				(name "C"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -57050,10 +57248,10 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 2.54 180)
 				(length 4.445)
-				(name "14"
+				(name "NC"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -57068,10 +57266,10 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 -2.54 180)
 				(length 4.445)
-				(name "13"
+				(name "NO"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -57087,7 +57285,99 @@
 				)
 			)
 		)
-		(symbol "REL_PANASONIC_NC4D-JP_4_0"
+		(symbol "REL_PANASONIC_NC4D-JP_3_2"
+			(polyline
+				(pts
+					(xy 4.4450 0.0000) (xy 5.0800 0.0000) (xy 10.1600 1.9050)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 2.5400) (xy 9.5250 2.5400) (xy 9.5250 1.2700)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 -2.5400) (xy 9.5250 -2.5400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 2.54 180)
+				(length 4.445)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 -2.54 180)
+				(length 4.445)
+				(name "NO"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_PANASONIC_NC4D-JP_4_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -57133,10 +57423,10 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
-				(name "7"
+				(name "C"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -57151,10 +57441,10 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 2.54 180)
 				(length 4.445)
-				(name "11"
+				(name "NC"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -57169,10 +57459,10 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 -2.54 180)
 				(length 4.445)
-				(name "12"
+				(name "NO"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -57188,7 +57478,99 @@
 				)
 			)
 		)
-		(symbol "REL_PANASONIC_NC4D-JP_5_0"
+		(symbol "REL_PANASONIC_NC4D-JP_4_2"
+			(polyline
+				(pts
+					(xy 4.4450 0.0000) (xy 5.0800 0.0000) (xy 10.1600 1.9050)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 2.5400) (xy 9.5250 2.5400) (xy 9.5250 1.2700)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 -2.5400) (xy 9.5250 -2.5400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 2.54 180)
+				(length 4.445)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 -2.54 180)
+				(length 4.445)
+				(name "NO"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_PANASONIC_NC4D-JP_5_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -57234,10 +57616,10 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
-				(name "8"
+				(name "C"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -57252,10 +57634,10 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 2.54 180)
 				(length 4.445)
-				(name "10"
+				(name "NC"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -57270,10 +57652,102 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 -2.54 180)
 				(length 4.445)
-				(name "9"
+				(name "NO"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_PANASONIC_NC4D-JP_5_2"
+			(polyline
+				(pts
+					(xy 4.4450 0.0000) (xy 5.0800 0.0000) (xy 10.1600 1.9050)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 2.5400) (xy 9.5250 2.5400) (xy 9.5250 1.2700)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 -2.5400) (xy 9.5250 -2.5400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 2.54 180)
+				(length 4.445)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 -2.54 180)
+				(length 4.445)
+				(name "NO"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -58924,6 +59398,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "REL_PANASONIC_SF4D"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -58958,7 +59433,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://mediap.industry.panasonic.eu/assets/download-files/import/ds_61407_en_sf4d.pdf#page=3"
 			(at 0 0 0)
 			(effects
 				(font
@@ -58967,7 +59442,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "6A 250VAC, 4 Form A (SPST-NO) + 4 Form B (SPST-NC), Flat Type Safety Relay, SF Series"
+		(property "Description" "Panasonic SF4D flat safety relay, 4 normally open and 4 normally closed contacts"
 			(at 0 0 0)
 			(effects
 				(font
@@ -58976,7 +59451,7 @@
 				(hide yes)
 			)
 		)
-		(symbol "REL_PANASONIC_SF4D_1_0"
+		(symbol "REL_PANASONIC_SF4D_1_1"
 			(polyline
 				(pts
 					(xy 6.35 2.54) (xy 3.81 2.54) (xy 3.81 -2.54) (xy 6.35 -2.54) (xy 6.35 2.54)
@@ -59002,12 +59477,11 @@
 				)
 			)
 			(text "+"
-				(at 2.286 0.254 0)
+				(at 2.78 -1.1 0)
 				(effects
 					(font
-						(size 1.524 1.524)
+						(size 1.1 1.1)
 					)
-					(justify left bottom)
 				)
 			)
 			(pin passive line
@@ -59047,7 +59521,89 @@
 				)
 			)
 		)
-		(symbol "REL_PANASONIC_SF4D_2_0"
+		(symbol "REL_PANASONIC_SF4D_1_2"
+			(polyline
+				(pts
+					(xy 3.8100 -2.5400) (xy 3.8100 2.5400) (xy 6.3500 2.5400) (xy 6.3500 -2.5400) (xy 3.8100 -2.5400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.8100 -1.7780) (xy 6.3500 -1.7780)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.1500 -2.1600) (xy 4.9300 -2.1600)
+				)
+				(stroke
+					(width 0.72)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "+"
+				(at 2.7800000000000002 -1.1 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 3.81)
+				(name "COIL+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 0 180)
+				(length 3.81)
+				(name "COIL-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_PANASONIC_SF4D_2_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -59072,7 +59628,7 @@
 			)
 			(polyline
 				(pts
-					(xy 10.414 0.762) (xy 5.588 0.254)
+					(xy 10.16 0.508) (xy 5.588 0.254)
 				)
 				(stroke
 					(width 0)
@@ -59082,7 +59638,7 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
 				(name "C"
@@ -59100,7 +59656,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 0 180)
 				(length 4.445)
 				(name "NC"
@@ -59119,7 +59675,69 @@
 				)
 			)
 		)
-		(symbol "REL_PANASONIC_SF4D_3_0"
+		(symbol "REL_PANASONIC_SF4D_2_2"
+			(polyline
+				(pts
+					(xy 4.4450 0.0000) (xy 5.0800 0.0000) (xy 10.1600 -1.7780)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 0.0000) (xy 9.5250 0.0000) (xy 9.5250 -2.0320)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 0 180)
+				(length 4.445)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_PANASONIC_SF4D_3_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -59154,7 +59772,7 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
 				(name "C"
@@ -59172,7 +59790,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 0 180)
 				(length 4.445)
 				(name "NO"
@@ -59191,7 +59809,69 @@
 				)
 			)
 		)
-		(symbol "REL_PANASONIC_SF4D_4_0"
+		(symbol "REL_PANASONIC_SF4D_3_2"
+			(polyline
+				(pts
+					(xy 4.4450 0.0000) (xy 5.0800 0.0000) (xy 10.1600 2.0320)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 0.0000) (xy 9.5250 0.0000)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 0 180)
+				(length 4.445)
+				(name "NO"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_PANASONIC_SF4D_4_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -59226,7 +59906,7 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
 				(name "C"
@@ -59244,7 +59924,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 0 180)
 				(length 4.445)
 				(name "NO"
@@ -59263,7 +59943,69 @@
 				)
 			)
 		)
-		(symbol "REL_PANASONIC_SF4D_5_0"
+		(symbol "REL_PANASONIC_SF4D_4_2"
+			(polyline
+				(pts
+					(xy 4.4450 0.0000) (xy 5.0800 0.0000) (xy 10.1600 2.0320)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 0.0000) (xy 9.5250 0.0000)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 0 180)
+				(length 4.445)
+				(name "NO"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_PANASONIC_SF4D_5_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -59288,7 +60030,7 @@
 			)
 			(polyline
 				(pts
-					(xy 10.414 0.762) (xy 5.588 0.254)
+					(xy 10.16 0.508) (xy 5.588 0.254)
 				)
 				(stroke
 					(width 0)
@@ -59298,7 +60040,7 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
 				(name "C"
@@ -59316,7 +60058,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 0 180)
 				(length 4.445)
 				(name "NC"
@@ -59335,7 +60077,69 @@
 				)
 			)
 		)
-		(symbol "REL_PANASONIC_SF4D_6_0"
+		(symbol "REL_PANASONIC_SF4D_5_2"
+			(polyline
+				(pts
+					(xy 4.4450 0.0000) (xy 5.0800 0.0000) (xy 10.1600 -1.7780)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 0.0000) (xy 9.5250 0.0000) (xy 9.5250 -2.0320)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 0 180)
+				(length 4.445)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_PANASONIC_SF4D_6_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -59370,7 +60174,7 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
 				(name "C"
@@ -59388,7 +60192,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 0 180)
 				(length 4.445)
 				(name "NO"
@@ -59407,7 +60211,69 @@
 				)
 			)
 		)
-		(symbol "REL_PANASONIC_SF4D_7_0"
+		(symbol "REL_PANASONIC_SF4D_6_2"
+			(polyline
+				(pts
+					(xy 4.4450 0.0000) (xy 5.0800 0.0000) (xy 10.1600 2.0320)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 0.0000) (xy 9.5250 0.0000)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 0 180)
+				(length 4.445)
+				(name "NO"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_PANASONIC_SF4D_7_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -59432,7 +60298,7 @@
 			)
 			(polyline
 				(pts
-					(xy 10.414 0.762) (xy 5.588 0.254)
+					(xy 10.16 0.508) (xy 5.588 0.254)
 				)
 				(stroke
 					(width 0)
@@ -59442,7 +60308,7 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
 				(name "C"
@@ -59460,7 +60326,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 0 180)
 				(length 4.445)
 				(name "NC"
@@ -59479,7 +60345,69 @@
 				)
 			)
 		)
-		(symbol "REL_PANASONIC_SF4D_8_0"
+		(symbol "REL_PANASONIC_SF4D_7_2"
+			(polyline
+				(pts
+					(xy 4.4450 0.0000) (xy 5.0800 0.0000) (xy 10.1600 -1.7780)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 0.0000) (xy 9.5250 0.0000) (xy 9.5250 -2.0320)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 0 180)
+				(length 4.445)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_PANASONIC_SF4D_8_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -59504,7 +60432,7 @@
 			)
 			(polyline
 				(pts
-					(xy 10.414 0.762) (xy 5.588 0.254)
+					(xy 10.16 0.508) (xy 5.588 0.254)
 				)
 				(stroke
 					(width 0)
@@ -59514,7 +60442,7 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
 				(name "C"
@@ -59532,10 +60460,10 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 0 180)
 				(length 4.445)
-				(name "NO"
+				(name "NC"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -59551,7 +60479,69 @@
 				)
 			)
 		)
-		(symbol "REL_PANASONIC_SF4D_9_0"
+		(symbol "REL_PANASONIC_SF4D_8_2"
+			(polyline
+				(pts
+					(xy 4.4450 0.0000) (xy 5.0800 0.0000) (xy 10.1600 -1.7780)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 0.0000) (xy 9.5250 0.0000) (xy 9.5250 -2.0320)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "18"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 0 180)
+				(length 4.445)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "17"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_PANASONIC_SF4D_9_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -59586,7 +60576,7 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
 				(name "C"
@@ -59604,10 +60594,72 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 0 180)
 				(length 4.445)
-				(name "NC"
+				(name "NO"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "20"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_PANASONIC_SF4D_9_2"
+			(polyline
+				(pts
+					(xy 4.4450 0.0000) (xy 5.0800 0.0000) (xy 10.1600 2.0320)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 0.0000) (xy 9.5250 0.0000)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "19"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 0 180)
+				(length 4.445)
+				(name "NO"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -59626,6 +60678,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "REL_PANASONIC_SFS3"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -59660,7 +60713,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://industry.panasonic.com/ac/cdn/e/control/relay/safety/catalog/mech_eng_sfs.pdf#page=7"
 			(at 0 0 0)
 			(effects
 				(font
@@ -59669,7 +60722,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "6A 250VAC, 4 Poles (3 Form A (NO) + 1 Form B (NC)), Slim Type Safety Relay, SF Series"
+		(property "Description" "Panasonic SFS3 slim safety relay, 3 normally open and 1 normally closed contact, direct PCB mount"
 			(at 0 0 0)
 			(effects
 				(font
@@ -59678,7 +60731,7 @@
 				(hide yes)
 			)
 		)
-		(symbol "REL_PANASONIC_SFS3_1_0"
+		(symbol "REL_PANASONIC_SFS3_1_1"
 			(polyline
 				(pts
 					(xy 6.35 2.54) (xy 3.81 2.54) (xy 3.81 -2.54) (xy 6.35 -2.54) (xy 6.35 2.54)
@@ -59704,18 +60757,17 @@
 				)
 			)
 			(text "+"
-				(at 2.286 0.254 0)
+				(at 2.78 -1.1 0)
 				(effects
 					(font
-						(size 1.524 1.524)
+						(size 1.1 1.1)
 					)
-					(justify left bottom)
 				)
 			)
 			(pin passive line
 				(at 0 0 0)
 				(length 3.81)
-				(name "1"
+				(name "COIL+"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -59733,7 +60785,7 @@
 			(pin passive line
 				(at 10.16 0 180)
 				(length 3.81)
-				(name "2"
+				(name "COIL-"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -59749,10 +60801,92 @@
 				)
 			)
 		)
-		(symbol "REL_PANASONIC_SFS3_2_0"
+		(symbol "REL_PANASONIC_SFS3_1_2"
 			(polyline
 				(pts
-					(xy 4.826 0.762) (xy 9.652 0.254)
+					(xy 3.8100 -2.5400) (xy 3.8100 2.5400) (xy 6.3500 2.5400) (xy 6.3500 -2.5400) (xy 3.8100 -2.5400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.8100 -1.7780) (xy 6.3500 -1.7780)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.1500 -2.1600) (xy 4.9300 -2.1600)
+				)
+				(stroke
+					(width 0.72)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "+"
+				(at 2.7800000000000002 -1.1 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 3.81)
+				(name "COIL+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 0 180)
+				(length 3.81)
+				(name "COIL-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_PANASONIC_SFS3_2_1"
+			(polyline
+				(pts
+					(xy 5.08 0.508) (xy 9.652 0.254)
 				)
 				(stroke
 					(width 0)
@@ -59784,7 +60918,7 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
 				(name "NC"
@@ -59802,7 +60936,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 0 180)
 				(length 4.445)
 				(name "C"
@@ -59821,7 +60955,69 @@
 				)
 			)
 		)
-		(symbol "REL_PANASONIC_SFS3_3_0"
+		(symbol "REL_PANASONIC_SFS3_2_2"
+			(polyline
+				(pts
+					(xy 10.7950 0.0000) (xy 10.1600 0.0000) (xy 5.0800 -1.7780)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.4450 0.0000) (xy 5.7150 0.0000) (xy 5.7150 -2.0320)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 0 180)
+				(length 4.445)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_PANASONIC_SFS3_3_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -59856,10 +61052,10 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
-				(name "NO"
+				(name "C"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -59874,10 +61070,10 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 0 180)
 				(length 4.445)
-				(name "C"
+				(name "NO"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -59893,7 +61089,69 @@
 				)
 			)
 		)
-		(symbol "REL_PANASONIC_SFS3_4_0"
+		(symbol "REL_PANASONIC_SFS3_3_2"
+			(polyline
+				(pts
+					(xy 4.4450 0.0000) (xy 5.0800 0.0000) (xy 10.1600 2.0320)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 0.0000) (xy 9.5250 0.0000)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 0 180)
+				(length 4.445)
+				(name "NO"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_PANASONIC_SFS3_4_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -59928,7 +61186,7 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
 				(name "C"
@@ -59946,7 +61204,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 0 180)
 				(length 4.445)
 				(name "NO"
@@ -59965,7 +61223,69 @@
 				)
 			)
 		)
-		(symbol "REL_PANASONIC_SFS3_5_0"
+		(symbol "REL_PANASONIC_SFS3_4_2"
+			(polyline
+				(pts
+					(xy 4.4450 0.0000) (xy 5.0800 0.0000) (xy 10.1600 2.0320)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 0.0000) (xy 9.5250 0.0000)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 0 180)
+				(length 4.445)
+				(name "NO"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_PANASONIC_SFS3_5_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -60000,7 +61320,7 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
 				(name "C"
@@ -60018,7 +61338,69 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
+				(at 15.24 0 180)
+				(length 4.445)
+				(name "NO"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_PANASONIC_SFS3_5_2"
+			(polyline
+				(pts
+					(xy 4.4450 0.0000) (xy 5.0800 0.0000) (xy 10.1600 2.0320)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 0.0000) (xy 9.5250 0.0000)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
 				(at 15.24 0 180)
 				(length 4.445)
 				(name "NO"
@@ -60040,6 +61422,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "REL_PANASONIC_SFS3_a"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -60074,7 +61457,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://industry.panasonic.com/ac/cdn/e/control/relay/safety/catalog/mech_eng_sfs.pdf#page=7"
 			(at 0 0 0)
 			(effects
 				(font
@@ -60083,7 +61466,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "6A 250VAC, 4 Poles (3 Form A (NO) + 1 Form B (NC)), Slim Type Safety Relay, SF Series, Use Only With Socket"
+		(property "Description" "Panasonic SFS3 socket overlay, coil only, positive on left, contact terminals on socket"
 			(at 0 0 0)
 			(effects
 				(font
@@ -60092,10 +61475,10 @@
 				(hide yes)
 			)
 		)
-		(symbol "REL_PANASONIC_SFS3_a_1_0"
+		(symbol "REL_PANASONIC_SFS3_a_1_1"
 			(polyline
 				(pts
-					(xy 4.826 -6.858) (xy 9.652 -7.366)
+					(xy 5.08 -7.112) (xy 9.652 -7.366)
 				)
 				(stroke
 					(width 0)
@@ -60386,18 +61769,17 @@
 				)
 			)
 			(text "+"
-				(at 4.826 0.254 0)
+				(at 5.32 -1.1 0)
 				(effects
 					(font
-						(size 1.524 1.524)
+						(size 1.1 1.1)
 					)
-					(justify left bottom)
 				)
 			)
 			(pin passive line
 				(at 0 0 0)
 				(length 6.35)
-				(name "1"
+				(name "COIL+"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -60415,7 +61797,449 @@
 			(pin passive line
 				(at 15.24 0 180)
 				(length 6.35)
-				(name "2"
+				(name "COIL-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_PANASONIC_SFS3_a_1_2"
+			(polyline
+				(pts
+					(xy 6.3500 -2.5400) (xy 6.3500 2.5400) (xy 8.8900 2.5400) (xy 8.8900 -2.5400) (xy 6.3500 -2.5400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.3500 -1.7780) (xy 8.8900 -1.7780)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.6900 -2.1600) (xy 7.4700 -2.1600)
+				)
+				(stroke
+					(width 0.72)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "+"
+				(at 5.32 -1.1 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.6200 -2.5400) (xy 7.6200 -3.2385)
+				)
+				(stroke
+					(width 0.1524)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.6200 -3.8100) (xy 7.6200 -4.5085)
+				)
+				(stroke
+					(width 0.1524)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.6200 -5.0800) (xy 7.6200 -5.7785)
+				)
+				(stroke
+					(width 0.1524)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.6200 -6.3500) (xy 7.6200 -7.0485)
+				)
+				(stroke
+					(width 0.1524)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.6200 -7.6200) (xy 7.6200 -8.3185)
+				)
+				(stroke
+					(width 0.1524)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.6200 -8.8900) (xy 7.6200 -9.5885)
+				)
+				(stroke
+					(width 0.1524)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.6200 -10.1600) (xy 7.6200 -10.8585)
+				)
+				(stroke
+					(width 0.1524)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.6200 -11.4300) (xy 7.6200 -12.1285)
+				)
+				(stroke
+					(width 0.1524)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.6200 -12.7000) (xy 7.6200 -13.3985)
+				)
+				(stroke
+					(width 0.1524)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.6200 -13.9700) (xy 7.6200 -14.6685)
+				)
+				(stroke
+					(width 0.1524)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.6200 -15.2400) (xy 7.6200 -15.9385)
+				)
+				(stroke
+					(width 0.1524)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.6200 -16.5100) (xy 7.6200 -17.2085)
+				)
+				(stroke
+					(width 0.1524)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.6200 -17.7800) (xy 7.6200 -18.4785)
+				)
+				(stroke
+					(width 0.1524)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.6200 -19.0500) (xy 7.6200 -19.7485)
+				)
+				(stroke
+					(width 0.1524)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.6200 -20.3200) (xy 7.6200 -21.0185)
+				)
+				(stroke
+					(width 0.1524)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.6200 -21.5900) (xy 7.6200 -22.2885)
+				)
+				(stroke
+					(width 0.1524)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.6200 -22.8600) (xy 7.6200 -23.5585)
+				)
+				(stroke
+					(width 0.1524)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.6200 -24.1300) (xy 7.6200 -24.8285)
+				)
+				(stroke
+					(width 0.1524)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.6200 -25.4000) (xy 7.6200 -26.0985)
+				)
+				(stroke
+					(width 0.1524)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.6200 -26.6700) (xy 7.6200 -27.3685)
+				)
+				(stroke
+					(width 0.1524)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.6200 -27.9400) (xy 7.6200 -28.6385)
+				)
+				(stroke
+					(width 0.1524)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.6200 -29.2100) (xy 7.6200 -29.9085)
+				)
+				(stroke
+					(width 0.1524)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.1600 -7.6200) (xy 5.0800 -9.3980)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.7150 -7.6200) (xy 5.7150 -9.6520)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.0800 -15.2400) (xy 10.1600 -13.2080)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.1600 -15.2400) (xy 9.5250 -15.2400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.0800 -22.8600) (xy 10.1600 -20.8280)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.1600 -22.8600) (xy 9.5250 -22.8600)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.0800 -30.4800) (xy 10.1600 -28.4480)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.1600 -30.4800) (xy 9.5250 -30.4800)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 6.35)
+				(name "COIL+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 0 180)
+				(length 6.35)
+				(name "COIL-"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -60434,6 +62258,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "REL_PANASONIC_SFS3_a [alt]"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -60468,7 +62293,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://industry.panasonic.com/ac/cdn/e/control/relay/safety/catalog/mech_eng_sfs.pdf#page=7"
 			(at 0 0 0)
 			(effects
 				(font
@@ -60477,7 +62302,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "6A 250VAC, 4 Poles (3 Form A (NO) + 1 Form B (NC)), Slim Type Safety Relay, SF Series, Use Only With Socket"
+		(property "Description" "Panasonic SFS3 socket overlay, coil only, positive on right, contact terminals on socket"
 			(at 0 0 0)
 			(effects
 				(font
@@ -60486,10 +62311,10 @@
 				(hide yes)
 			)
 		)
-		(symbol "REL_PANASONIC_SFS3_a [alt]_1_0"
+		(symbol "REL_PANASONIC_SFS3_a [alt]_1_1"
 			(polyline
 				(pts
-					(xy 4.826 -6.858) (xy 9.652 -7.366)
+					(xy 5.08 -7.112) (xy 9.652 -7.366)
 				)
 				(stroke
 					(width 0)
@@ -60780,18 +62605,17 @@
 				)
 			)
 			(text "+"
-				(at 10.414 0.254 0)
+				(at 9.92 -1.1 0)
 				(effects
 					(font
-						(size 1.524 1.524)
+						(size 1.1 1.1)
 					)
-					(justify right bottom)
 				)
 			)
 			(pin passive line
 				(at 0 0 0)
 				(length 6.35)
-				(name "2"
+				(name "COIL-"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -60809,7 +62633,449 @@
 			(pin passive line
 				(at 15.24 0 180)
 				(length 6.35)
-				(name "1"
+				(name "COIL+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_PANASONIC_SFS3_a [alt]_1_2"
+			(polyline
+				(pts
+					(xy 6.3500 -2.5400) (xy 6.3500 2.5400) (xy 8.8900 2.5400) (xy 8.8900 -2.5400) (xy 6.3500 -2.5400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.3500 -1.7780) (xy 8.8900 -1.7780)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.5500 -2.1600) (xy 7.7700 -2.1600)
+				)
+				(stroke
+					(width 0.72)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "+"
+				(at 9.92 -1.1 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.6200 -2.5400) (xy 7.6200 -3.2385)
+				)
+				(stroke
+					(width 0.1524)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.6200 -3.8100) (xy 7.6200 -4.5085)
+				)
+				(stroke
+					(width 0.1524)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.6200 -5.0800) (xy 7.6200 -5.7785)
+				)
+				(stroke
+					(width 0.1524)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.6200 -6.3500) (xy 7.6200 -7.0485)
+				)
+				(stroke
+					(width 0.1524)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.6200 -7.6200) (xy 7.6200 -8.3185)
+				)
+				(stroke
+					(width 0.1524)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.6200 -8.8900) (xy 7.6200 -9.5885)
+				)
+				(stroke
+					(width 0.1524)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.6200 -10.1600) (xy 7.6200 -10.8585)
+				)
+				(stroke
+					(width 0.1524)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.6200 -11.4300) (xy 7.6200 -12.1285)
+				)
+				(stroke
+					(width 0.1524)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.6200 -12.7000) (xy 7.6200 -13.3985)
+				)
+				(stroke
+					(width 0.1524)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.6200 -13.9700) (xy 7.6200 -14.6685)
+				)
+				(stroke
+					(width 0.1524)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.6200 -15.2400) (xy 7.6200 -15.9385)
+				)
+				(stroke
+					(width 0.1524)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.6200 -16.5100) (xy 7.6200 -17.2085)
+				)
+				(stroke
+					(width 0.1524)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.6200 -17.7800) (xy 7.6200 -18.4785)
+				)
+				(stroke
+					(width 0.1524)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.6200 -19.0500) (xy 7.6200 -19.7485)
+				)
+				(stroke
+					(width 0.1524)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.6200 -20.3200) (xy 7.6200 -21.0185)
+				)
+				(stroke
+					(width 0.1524)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.6200 -21.5900) (xy 7.6200 -22.2885)
+				)
+				(stroke
+					(width 0.1524)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.6200 -22.8600) (xy 7.6200 -23.5585)
+				)
+				(stroke
+					(width 0.1524)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.6200 -24.1300) (xy 7.6200 -24.8285)
+				)
+				(stroke
+					(width 0.1524)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.6200 -25.4000) (xy 7.6200 -26.0985)
+				)
+				(stroke
+					(width 0.1524)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.6200 -26.6700) (xy 7.6200 -27.3685)
+				)
+				(stroke
+					(width 0.1524)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.6200 -27.9400) (xy 7.6200 -28.6385)
+				)
+				(stroke
+					(width 0.1524)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.6200 -29.2100) (xy 7.6200 -29.9085)
+				)
+				(stroke
+					(width 0.1524)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.1600 -7.6200) (xy 5.0800 -9.3980)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.7150 -7.6200) (xy 5.7150 -9.6520)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.0800 -15.2400) (xy 10.1600 -13.2080)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.1600 -15.2400) (xy 9.5250 -15.2400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.0800 -22.8600) (xy 10.1600 -20.8280)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.1600 -22.8600) (xy 9.5250 -22.8600)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.0800 -30.4800) (xy 10.1600 -28.4480)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.1600 -30.4800) (xy 9.5250 -30.4800)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 6.35)
+				(name "COIL-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 0 180)
+				(length 6.35)
+				(name "COIL+"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -60828,6 +63094,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "REL_PANASONIC_SP2-P"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -60836,7 +63103,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "RL"
-			(at 5.08 2.54 0)
+			(at 5.08 3.81 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -60862,7 +63129,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://media.digikey.com/pdf/Data%20Sheets/Panasonic%20Electric%20Works%20PDFs/SP%20Relays.pdf#page=5"
 			(at 0 0 0)
 			(effects
 				(font
@@ -60871,7 +63138,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "60.2mA 5V, 4 Form C (CO), Polarized Power Relays, \rSP Series"
+		(property "Description" "Panasonic SP2-P single-side stable polarized power relay, 2 Form C, 12 V coil"
 			(at 0 0 0)
 			(effects
 				(font
@@ -60880,7 +63147,7 @@
 				(hide yes)
 			)
 		)
-		(symbol "REL_PANASONIC_SP2-P_1_0"
+		(symbol "REL_PANASONIC_SP2-P_1_1"
 			(polyline
 				(pts
 					(xy 2.54 -2.54) (xy 3.81 -2.54)
@@ -60930,18 +63197,17 @@
 				)
 			)
 			(text "+"
-				(at 2.032 -1.524 0)
+				(at 2.78 -3.64 0)
 				(effects
 					(font
-						(size 1.524 1.524)
+						(size 1.1 1.1)
 					)
-					(justify left bottom)
 				)
 			)
 			(pin passive line
 				(at 0 -2.54 0)
 				(length 2.54)
-				(name "1"
+				(name "COIL+"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -60959,7 +63225,7 @@
 			(pin passive line
 				(at 10.16 -2.54 180)
 				(length 2.54)
-				(name "2"
+				(name "COIL-"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -60975,7 +63241,113 @@
 				)
 			)
 		)
-		(symbol "REL_PANASONIC_SP2-P_2_0"
+		(symbol "REL_PANASONIC_SP2-P_1_2"
+			(polyline
+				(pts
+					(xy 3.8100 -5.0800) (xy 3.8100 0.0000) (xy 6.3500 0.0000) (xy 6.3500 -5.0800) (xy 3.8100 -5.0800)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.5400 -2.5400) (xy 3.8100 -2.5400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.3500 -2.5400) (xy 7.6200 -2.5400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.8100 -4.3180) (xy 6.3500 -4.3180)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.1500 -4.7000) (xy 4.9300 -4.7000)
+				)
+				(stroke
+					(width 0.72)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "+"
+				(at 2.7800000000000002 -3.64 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -2.54 0)
+				(length 2.54)
+				(name "COIL+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 -2.54 180)
+				(length 2.54)
+				(name "COIL-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_PANASONIC_SP2-P_2_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -61021,10 +63393,10 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
-				(name "6"
+				(name "C"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -61039,10 +63411,10 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 2.54 180)
 				(length 4.445)
-				(name "5"
+				(name "NC"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -61057,10 +63429,10 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 -2.54 180)
 				(length 4.445)
-				(name "7"
+				(name "NO"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -61076,7 +63448,99 @@
 				)
 			)
 		)
-		(symbol "REL_PANASONIC_SP2-P_3_0"
+		(symbol "REL_PANASONIC_SP2-P_2_2"
+			(polyline
+				(pts
+					(xy 4.4450 0.0000) (xy 5.0800 0.0000) (xy 10.1600 1.9050)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 2.5400) (xy 9.5250 2.5400) (xy 9.5250 1.2700)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 -2.5400) (xy 9.5250 -2.5400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 2.54 180)
+				(length 4.445)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 -2.54 180)
+				(length 4.445)
+				(name "NO"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_PANASONIC_SP2-P_3_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -61122,10 +63586,10 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
-				(name "9"
+				(name "C"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -61140,10 +63604,10 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 2.54 180)
 				(length 4.445)
-				(name "10"
+				(name "NC"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -61158,10 +63622,102 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 -2.54 180)
 				(length 4.445)
-				(name "8"
+				(name "NO"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_PANASONIC_SP2-P_3_2"
+			(polyline
+				(pts
+					(xy 4.4450 0.0000) (xy 5.0800 0.0000) (xy 10.1600 1.9050)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 2.5400) (xy 9.5250 2.5400) (xy 9.5250 1.2700)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 -2.5400) (xy 9.5250 -2.5400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 2.54 180)
+				(length 4.445)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 -2.54 180)
+				(length 4.445)
+				(name "NO"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -61180,6 +63736,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "REL_PANASONIC_SP4-P"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -61188,7 +63745,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "RL"
-			(at 5.08 2.54 0)
+			(at 5.08 3.81 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -61214,7 +63771,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://media.digikey.com/pdf/Data%20Sheets/Panasonic%20Electric%20Works%20PDFs/SP%20Relays.pdf#page=5"
 			(at 0 0 0)
 			(effects
 				(font
@@ -61223,7 +63780,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "60.2mA 5V, 4 Form C (CO), Polarized Power Relays, \rSP Series"
+		(property "Description" "Panasonic SP4-P single-side stable polarized power relay, 4 Form C, 5 V coil"
 			(at 0 0 0)
 			(effects
 				(font
@@ -61232,7 +63789,7 @@
 				(hide yes)
 			)
 		)
-		(symbol "REL_PANASONIC_SP4-P_1_0"
+		(symbol "REL_PANASONIC_SP4-P_1_1"
 			(polyline
 				(pts
 					(xy 2.54 -2.54) (xy 3.81 -2.54)
@@ -61282,18 +63839,17 @@
 				)
 			)
 			(text "+"
-				(at 2.032 -1.524 0)
+				(at 2.78 -3.64 0)
 				(effects
 					(font
-						(size 1.524 1.524)
+						(size 1.1 1.1)
 					)
-					(justify left bottom)
 				)
 			)
 			(pin passive line
 				(at 0 -2.54 0)
 				(length 2.54)
-				(name "1"
+				(name "COIL+"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -61311,7 +63867,7 @@
 			(pin passive line
 				(at 10.16 -2.54 180)
 				(length 2.54)
-				(name "2"
+				(name "COIL-"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -61327,7 +63883,113 @@
 				)
 			)
 		)
-		(symbol "REL_PANASONIC_SP4-P_2_0"
+		(symbol "REL_PANASONIC_SP4-P_1_2"
+			(polyline
+				(pts
+					(xy 3.8100 -5.0800) (xy 3.8100 0.0000) (xy 6.3500 0.0000) (xy 6.3500 -5.0800) (xy 3.8100 -5.0800)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.5400 -2.5400) (xy 3.8100 -2.5400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.3500 -2.5400) (xy 7.6200 -2.5400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.8100 -4.3180) (xy 6.3500 -4.3180)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.1500 -4.7000) (xy 4.9300 -4.7000)
+				)
+				(stroke
+					(width 0.72)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "+"
+				(at 2.7800000000000002 -3.64 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -2.54 0)
+				(length 2.54)
+				(name "COIL+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 -2.54 180)
+				(length 2.54)
+				(name "COIL-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_PANASONIC_SP4-P_2_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -61373,10 +64035,10 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
-				(name "6"
+				(name "C"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -61391,10 +64053,10 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 2.54 180)
 				(length 4.445)
-				(name "5"
+				(name "NC"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -61409,10 +64071,10 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 -2.54 180)
 				(length 4.445)
-				(name "7"
+				(name "NO"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -61428,7 +64090,99 @@
 				)
 			)
 		)
-		(symbol "REL_PANASONIC_SP4-P_3_0"
+		(symbol "REL_PANASONIC_SP4-P_2_2"
+			(polyline
+				(pts
+					(xy 4.4450 0.0000) (xy 5.0800 0.0000) (xy 10.1600 1.9050)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 2.5400) (xy 9.5250 2.5400) (xy 9.5250 1.2700)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 -2.5400) (xy 9.5250 -2.5400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 2.54 180)
+				(length 4.445)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 -2.54 180)
+				(length 4.445)
+				(name "NO"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_PANASONIC_SP4-P_3_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -61474,10 +64228,10 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
-				(name "9"
+				(name "C"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -61492,10 +64246,10 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 2.54 180)
 				(length 4.445)
-				(name "10"
+				(name "NC"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -61510,10 +64264,10 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 -2.54 180)
 				(length 4.445)
-				(name "8"
+				(name "NO"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -61529,7 +64283,99 @@
 				)
 			)
 		)
-		(symbol "REL_PANASONIC_SP4-P_4_0"
+		(symbol "REL_PANASONIC_SP4-P_3_2"
+			(polyline
+				(pts
+					(xy 4.4450 0.0000) (xy 5.0800 0.0000) (xy 10.1600 1.9050)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 2.5400) (xy 9.5250 2.5400) (xy 9.5250 1.2700)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 -2.5400) (xy 9.5250 -2.5400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 2.54 180)
+				(length 4.445)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 -2.54 180)
+				(length 4.445)
+				(name "NO"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_PANASONIC_SP4-P_4_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -61575,10 +64421,10 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
-				(name "12"
+				(name "C"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -61593,10 +64439,10 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 2.54 180)
 				(length 4.445)
-				(name "11"
+				(name "NC"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -61611,10 +64457,10 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 -2.54 180)
 				(length 4.445)
-				(name "13"
+				(name "NO"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -61630,7 +64476,99 @@
 				)
 			)
 		)
-		(symbol "REL_PANASONIC_SP4-P_5_0"
+		(symbol "REL_PANASONIC_SP4-P_4_2"
+			(polyline
+				(pts
+					(xy 4.4450 0.0000) (xy 5.0800 0.0000) (xy 10.1600 1.9050)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 2.5400) (xy 9.5250 2.5400) (xy 9.5250 1.2700)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 -2.5400) (xy 9.5250 -2.5400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 2.54 180)
+				(length 4.445)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 -2.54 180)
+				(length 4.445)
+				(name "NO"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_PANASONIC_SP4-P_5_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -61676,10 +64614,10 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
-				(name "15"
+				(name "C"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -61694,10 +64632,10 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 2.54 180)
 				(length 4.445)
-				(name "16"
+				(name "NC"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -61712,10 +64650,102 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 -2.54 180)
 				(length 4.445)
-				(name "14"
+				(name "NO"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_PANASONIC_SP4-P_5_2"
+			(polyline
+				(pts
+					(xy 4.4450 0.0000) (xy 5.0800 0.0000) (xy 10.1600 1.9050)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 2.5400) (xy 9.5250 2.5400) (xy 9.5250 1.2700)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 -2.5400) (xy 9.5250 -2.5400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 2.54 180)
+				(length 4.445)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 -2.54 180)
+				(length 4.445)
+				(name "NO"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -62210,6 +65240,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "REL_PANASONIC_TQ2"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -62244,7 +65275,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://industry.panasonic.com/ac/cdn/e/control/relay/signal/catalog/mech_eng_tq.pdf#page=13"
 			(at 0 0 0)
 			(effects
 				(font
@@ -62253,7 +65284,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "DPDT, Single Side Stable, Very High Sensitivity (200mW) Relay, TQ Series"
+		(property "Description" "Panasonic TQ2 single-side stable polarized relay, 2 Form C, positions 5 and 6 unused"
 			(at 0 0 0)
 			(effects
 				(font
@@ -62262,7 +65293,7 @@
 				(hide yes)
 			)
 		)
-		(symbol "REL_PANASONIC_TQ2_1_0"
+		(symbol "REL_PANASONIC_TQ2_1_1"
 			(polyline
 				(pts
 					(xy 6.35 2.54) (xy 3.81 2.54) (xy 3.81 -2.54) (xy 6.35 -2.54) (xy 6.35 2.54)
@@ -62288,18 +65319,17 @@
 				)
 			)
 			(text "+"
-				(at 2.286 0.254 0)
+				(at 2.78 -1.1 0)
 				(effects
 					(font
-						(size 1.524 1.524)
+						(size 1.1 1.1)
 					)
-					(justify left bottom)
 				)
 			)
 			(pin passive line
 				(at 0 0 0)
 				(length 3.81)
-				(name "1"
+				(name "COIL+"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -62317,7 +65347,7 @@
 			(pin passive line
 				(at 10.16 0 180)
 				(length 3.81)
-				(name "10"
+				(name "COIL-"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -62332,8 +65362,162 @@
 					)
 				)
 			)
+			(pin no_connect line
+				(at 0 -5.08 0)
+				(length 3.81)
+				(name "NU"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 10.16 -5.08 180)
+				(length 3.81)
+				(name "NU"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
 		)
-		(symbol "REL_PANASONIC_TQ2_2_0"
+		(symbol "REL_PANASONIC_TQ2_1_2"
+			(polyline
+				(pts
+					(xy 3.8100 -2.5400) (xy 3.8100 2.5400) (xy 6.3500 2.5400) (xy 6.3500 -2.5400) (xy 3.8100 -2.5400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.8100 -1.7780) (xy 6.3500 -1.7780)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.1500 -2.1600) (xy 4.9300 -2.1600)
+				)
+				(stroke
+					(width 0.72)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "+"
+				(at 2.7800000000000002 -1.1 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 3.81)
+				(name "COIL+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 0 180)
+				(length 3.81)
+				(name "COIL-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 0 -5.08 0)
+				(length 3.81)
+				(name "NU"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 10.16 -5.08 180)
+				(length 3.81)
+				(name "NU"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_PANASONIC_TQ2_2_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -62379,7 +65563,7 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
 				(name "C"
@@ -62397,7 +65581,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 2.54 180)
 				(length 4.445)
 				(name "NC"
@@ -62415,7 +65599,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 -2.54 180)
 				(length 4.445)
 				(name "NO"
@@ -62434,7 +65618,99 @@
 				)
 			)
 		)
-		(symbol "REL_PANASONIC_TQ2_3_0"
+		(symbol "REL_PANASONIC_TQ2_2_2"
+			(polyline
+				(pts
+					(xy 4.4450 0.0000) (xy 5.0800 0.0000) (xy 10.1600 1.9050)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 2.5400) (xy 9.5250 2.5400) (xy 9.5250 1.2700)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 -2.5400) (xy 9.5250 -2.5400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 2.54 180)
+				(length 4.445)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 -2.54 180)
+				(length 4.445)
+				(name "NO"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_PANASONIC_TQ2_3_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -62480,7 +65756,7 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
 				(name "C"
@@ -62498,7 +65774,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 2.54 180)
 				(length 4.445)
 				(name "NC"
@@ -62516,7 +65792,99 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
+				(at 15.24 -2.54 180)
+				(length 4.445)
+				(name "NO"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_PANASONIC_TQ2_3_2"
+			(polyline
+				(pts
+					(xy 4.4450 0.0000) (xy 5.0800 0.0000) (xy 10.1600 1.9050)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 2.5400) (xy 9.5250 2.5400) (xy 9.5250 1.2700)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 -2.5400) (xy 9.5250 -2.5400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 2.54 180)
+				(length 4.445)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
 				(at 15.24 -2.54 180)
 				(length 4.445)
 				(name "NO"
@@ -62538,6 +65906,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "REL_PANASONIC_TQ2-L2"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -62572,7 +65941,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://industry.panasonic.com/ac/cdn/e/control/relay/signal/catalog/mech_eng_tq.pdf#page=13"
 			(at 0 0 0)
 			(effects
 				(font
@@ -62581,7 +65950,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "DPDT, 2 Coil Latching, Very High Sensitivity (140mW) Relay, TQ Series"
+		(property "Description" "Panasonic TQ2-L2 two-coil latching relay, 2 Form C, 200 mW per coil"
 			(at 0 0 0)
 			(effects
 				(font
@@ -62590,7 +65959,7 @@
 				(hide yes)
 			)
 		)
-		(symbol "REL_PANASONIC_TQ2-L2_1_0"
+		(symbol "REL_PANASONIC_TQ2-L2_1_1"
 			(polyline
 				(pts
 					(xy 6.35 2.54) (xy 3.81 2.54) (xy 3.81 -2.54) (xy 6.35 -2.54) (xy 6.35 2.54)
@@ -62616,12 +65985,11 @@
 				)
 			)
 			(text "+"
-				(at 2.286 0.254 0)
+				(at 2.78 -1.1 0)
 				(effects
 					(font
-						(size 1.524 1.524)
+						(size 1.1 1.1)
 					)
-					(justify left bottom)
 				)
 			)
 			(text "S"
@@ -62635,7 +66003,7 @@
 			(pin passive line
 				(at 0 0 0)
 				(length 3.81)
-				(name "COIL+"
+				(name "SET+"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -62653,7 +66021,7 @@
 			(pin passive line
 				(at 10.16 0 180)
 				(length 3.81)
-				(name "COIL-"
+				(name "SET-"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -62669,7 +66037,97 @@
 				)
 			)
 		)
-		(symbol "REL_PANASONIC_TQ2-L2_2_0"
+		(symbol "REL_PANASONIC_TQ2-L2_1_2"
+			(polyline
+				(pts
+					(xy 3.8100 -2.5400) (xy 3.8100 2.5400) (xy 6.3500 2.5400) (xy 6.3500 -2.5400) (xy 3.8100 -2.5400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.8100 -1.7780) (xy 6.3500 -1.7780)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.1500 -2.1600) (xy 4.9300 -2.1600)
+				)
+				(stroke
+					(width 0.72)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "+"
+				(at 2.7800000000000002 -1.1 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(text "S"
+				(at 5.08 0.38 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 3.81)
+				(name "SET+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 0 180)
+				(length 3.81)
+				(name "SET-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_PANASONIC_TQ2-L2_2_1"
 			(polyline
 				(pts
 					(xy 6.35 2.54) (xy 3.81 2.54) (xy 3.81 -2.54) (xy 6.35 -2.54) (xy 6.35 2.54)
@@ -62695,12 +66153,11 @@
 				)
 			)
 			(text "+"
-				(at 2.286 0.254 0)
+				(at 2.78 -1.1 0)
 				(effects
 					(font
-						(size 1.524 1.524)
+						(size 1.1 1.1)
 					)
-					(justify left bottom)
 				)
 			)
 			(text "R"
@@ -62714,7 +66171,7 @@
 			(pin passive line
 				(at 0 0 0)
 				(length 3.81)
-				(name "COIL+"
+				(name "RESET+"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -62732,7 +66189,7 @@
 			(pin passive line
 				(at 10.16 0 180)
 				(length 3.81)
-				(name "COIL-"
+				(name "RESET-"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -62748,7 +66205,97 @@
 				)
 			)
 		)
-		(symbol "REL_PANASONIC_TQ2-L2_3_0"
+		(symbol "REL_PANASONIC_TQ2-L2_2_2"
+			(polyline
+				(pts
+					(xy 3.8100 -2.5400) (xy 3.8100 2.5400) (xy 6.3500 2.5400) (xy 6.3500 -2.5400) (xy 3.8100 -2.5400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.8100 -1.7780) (xy 6.3500 -1.7780)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.1500 -2.1600) (xy 4.9300 -2.1600)
+				)
+				(stroke
+					(width 0.72)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "+"
+				(at 2.7800000000000002 -1.1 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(text "R"
+				(at 5.08 0.38 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 3.81)
+				(name "RESET+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 0 180)
+				(length 3.81)
+				(name "RESET-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_PANASONIC_TQ2-L2_3_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -62794,7 +66341,7 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
 				(name "C"
@@ -62812,7 +66359,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 2.54 180)
 				(length 4.445)
 				(name "NC"
@@ -62830,7 +66377,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 -2.54 180)
 				(length 4.445)
 				(name "NO"
@@ -62849,7 +66396,99 @@
 				)
 			)
 		)
-		(symbol "REL_PANASONIC_TQ2-L2_4_0"
+		(symbol "REL_PANASONIC_TQ2-L2_3_2"
+			(polyline
+				(pts
+					(xy 4.4450 0.0000) (xy 5.0800 0.0000) (xy 10.1600 1.9050)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 2.5400) (xy 9.5250 2.5400) (xy 9.5250 1.2700)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 -2.5400) (xy 9.5250 -2.5400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 2.54 180)
+				(length 4.445)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 -2.54 180)
+				(length 4.445)
+				(name "NO"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_PANASONIC_TQ2-L2_4_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -62895,7 +66534,7 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
 				(name "C"
@@ -62913,7 +66552,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 2.54 180)
 				(length 4.445)
 				(name "NC"
@@ -62931,7 +66570,99 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
+				(at 15.24 -2.54 180)
+				(length 4.445)
+				(name "NO"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_PANASONIC_TQ2-L2_4_2"
+			(polyline
+				(pts
+					(xy 4.4450 0.0000) (xy 5.0800 0.0000) (xy 10.1600 1.9050)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 2.5400) (xy 9.5250 2.5400) (xy 9.5250 1.2700)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 -2.5400) (xy 9.5250 -2.5400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 2.54 180)
+				(length 4.445)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
 				(at 15.24 -2.54 180)
 				(length 4.445)
 				(name "NO"
@@ -85871,6 +89602,712 @@
 					)
 				)
 				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+	(symbol "REL_PANASONIC_TQ2-2M"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names
+			(offset 1.27)
+			(hide yes)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(property "Reference" "RL"
+			(at 5.08 3.81 0)
+			(effects
+				(font
+					(size 1.524 1.524)
+				)
+			)
+		)
+		(property "Value" "*"
+			(at 2.286 -3.048 0)
+			(effects
+				(font
+					(size 1.524 1.524)
+				)
+				(justify right)
+				(hide yes)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "https://industry.panasonic.com/ac/cdn/e/control/relay/signal/catalog/mech_eng_tq.pdf#page=13"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Panasonic TQ2-2M single-side stable polarized relay, 2 Form D make-before-break contacts, 200 mW at 12 V"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(symbol "REL_PANASONIC_TQ2-2M_1_1"
+			(polyline
+				(pts
+					(xy 6.35 2.54) (xy 3.81 2.54) (xy 3.81 -2.54) (xy 6.35 -2.54) (xy 6.35 2.54)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.35 1.27) (xy 3.81 -1.27)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "+"
+				(at 2.78 -1.1 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 3.81)
+				(name "COIL+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 0 180)
+				(length 3.81)
+				(name "COIL-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 0 -5.08 0)
+				(length 3.81)
+				(name "NU"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 10.16 -5.08 180)
+				(length 3.81)
+				(name "NU"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_PANASONIC_TQ2-2M_1_2"
+			(polyline
+				(pts
+					(xy 3.8100 -2.5400) (xy 3.8100 2.5400) (xy 6.3500 2.5400) (xy 6.3500 -2.5400) (xy 3.8100 -2.5400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.8100 -1.7780) (xy 6.3500 -1.7780)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.1500 -2.1600) (xy 4.9300 -2.1600)
+				)
+				(stroke
+					(width 0.72)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "+"
+				(at 2.7800000000000002 -1.1 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 3.81)
+				(name "COIL+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 0 180)
+				(length 3.81)
+				(name "COIL-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 0 -5.08 0)
+				(length 3.81)
+				(name "NU"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 10.16 -5.08 180)
+				(length 3.81)
+				(name "NU"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_PANASONIC_TQ2-2M_2_1"
+			(circle
+				(center 5.08 0)
+				(radius 0.635)
+				(stroke
+					(width 0.0254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 10.16 2.54)
+				(radius 0.635)
+				(stroke
+					(width 0.0254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 10.16 -2.54)
+				(radius 0.635)
+				(stroke
+					(width 0.0254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.668 2.032) (xy 5.588 0.254)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "MBB"
+				(at 7.55 -1.43 0)
+				(effects
+					(font
+						(size 0.86 0.86)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 2.54 180)
+				(length 4.445)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 -2.54 180)
+				(length 4.445)
+				(name "NO"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_PANASONIC_TQ2-2M_2_2"
+			(polyline
+				(pts
+					(xy 4.4450 0.0000) (xy 5.0800 0.0000) (xy 10.5800 1.7000)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 2.5400) (xy 9.5250 2.5400) (xy 9.5250 1.0000)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 -2.5400) (xy 9.5250 -2.5400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.4300 2.1900) (xy 10.7300 1.2100)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 2.54 180)
+				(length 4.445)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 -2.54 180)
+				(length 4.445)
+				(name "NO"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_PANASONIC_TQ2-2M_3_1"
+			(circle
+				(center 5.08 0)
+				(radius 0.635)
+				(stroke
+					(width 0.0254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 10.16 2.54)
+				(radius 0.635)
+				(stroke
+					(width 0.0254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 10.16 -2.54)
+				(radius 0.635)
+				(stroke
+					(width 0.0254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.668 2.032) (xy 5.588 0.254)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "MBB"
+				(at 7.55 -1.43 0)
+				(effects
+					(font
+						(size 0.86 0.86)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 2.54 180)
+				(length 4.445)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 -2.54 180)
+				(length 4.445)
+				(name "NO"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_PANASONIC_TQ2-2M_3_2"
+			(polyline
+				(pts
+					(xy 4.4450 0.0000) (xy 5.0800 0.0000) (xy 10.5800 1.7000)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 2.5400) (xy 9.5250 2.5400) (xy 9.5250 1.0000)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 -2.5400) (xy 9.5250 -2.5400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.4300 2.1900) (xy 10.7300 1.2100)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 2.54 180)
+				(length 4.445)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 -2.54 180)
+				(length 4.445)
+				(name "NO"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
 					(effects
 						(font
 							(size 1.27 1.27)

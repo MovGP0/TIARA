@@ -1836,6 +1836,12 @@ DB7 busy flag and an external clock option on OSC1. Units 2–3 drive
 the commons, units 4–11 drive segments and unit 12 connects to an
 extension driver. The FP-80B footprint applies to the FS package.
 
+### Microchip Ethernet controllers and PHYs
+
+- Check existing [ENC28J60](https://ww1.microchip.com/downloads/en/DeviceDoc/39662e.pdf#page=4) designs for a connection to the former WOL pin. Leave QFN pad 1 or leaded pin 5 open. Wake events use INT. QFN pad 29 now shares VSS with pad 26. With an external 25 MHz clock, select NC on OSC2 only when left open. Keep OSC2 as an output for the optional resistor in figure 2-2.
+- On the [ENC424J600](https://ww1.microchip.com/downloads/en/DeviceDoc/39935c.pdf#page=9), pad 39 carries bidirectional AD1. Choose active-low CS for SPI or active-high CS for multiplexed PSP modes 5 and 6. Connect QFN pad 45 to VSS. Reserve VCAP on both controller families for the decoupling capacitor.
+- [KSZ8081RNA and RND](https://ww1.microchip.com/downloads/en/DeviceDoc/KSZ8081RNA-RND-10BASE-T-100BASE-TX-PHY-with-RMII-Support-DS00002199C.pdf#page=6) start with different clocks. RNA takes 25 MHz and supplies 50 MHz on pin 16. RND takes 50 MHz on XI, leaves XO open and samples pin 16 for the address at reset. Match pin choices to register 1Fh bit 7 if changing modes. Use an external pull-up on INTRP.
+
 ### TI Ethernet PHYs
 
 DP83848C and DP83848I use 48-lead PT packages. Pads 8–12 stay

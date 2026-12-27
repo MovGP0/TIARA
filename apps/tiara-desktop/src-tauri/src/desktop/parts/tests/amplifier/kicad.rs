@@ -253,6 +253,9 @@ fn connected_pads(name: &str, unit: u16) -> &'static [&'static [&'static str]] {
         return cypress::fx2lp_stacks(name);
     }
     match name {
+        "ENC28J60x-ML" => return &[&["26", "29"]],
+        "ENC424J600-ML" | "ENC424J600-PT" => return &[&["19", "22"], &["33", "42"]],
+        "KSZ8081RNA" | "KSZ8081RND" => return &[&["22", "25"]],
         "DP83825I" => return &[&["9", "21", "25"]],
         "DP83848C" | "DP83848I" => return &[&["15", "19"], &["35", "47"], &["32", "48"]],
         "NHS3100" => return &[&["8", "17", "18", "21", "22", "23", "24", "25"]],
@@ -632,6 +635,7 @@ fn check_unit_functions(library: &str, cases: &[UnitCase]) -> Result<(), String>
         };
         for style in [1, 2] {
             let mut selected = Vec::new();
+            let mut replaced_nc = 0;
             for &(n, label, role) in choices {
                 let p = component
                     .pins
@@ -639,6 +643,7 @@ fn check_unit_functions(library: &str, cases: &[UnitCase]) -> Result<(), String>
                     .find(|p| p.style == style && (p.unit == 0 || p.unit == unit) && p.number == n)
                     .ok_or(name)?;
                 assert!(p.name_size_nm > 0);
+                replaced_nc += usize::from(p.electrical == "no_connect");
                 let idx = p
                     .functions
                     .iter()
@@ -665,7 +670,7 @@ fn check_unit_functions(library: &str, cases: &[UnitCase]) -> Result<(), String>
                 &mut editor,
                 part,
                 connected_pads(name, unit),
-                nc + reserved_pads(name, unit),
+                nc + reserved_pads(name, unit) - replaced_nc,
             )?;
         }
     }
@@ -679,7 +684,8 @@ fn reserved_pads(name: &str, unit: u16) -> usize {
         "TMS470R1B768" => 2,
         "BC66" => 4,
         "RAK4200" => 3,
-        "MCF5328-BGA256" | "T32CZ20B20GQ40" | "CMWX1ZZABZ-078" | "CMWX1ZZABZ-091" | "MM002"
+        "ENC28J60x-ML" | "ENC28J60x-SO" | "ENC28J60x-SP" | "ENC28J60x-SS" | "KSZ8081RND"
+        | "MCF5328-BGA256" | "T32CZ20B20GQ40" | "CMWX1ZZABZ-078" | "CMWX1ZZABZ-091" | "MM002"
         | "TD1208" | "ESP32-S2-WROVER" | "ESP32-S2-WROVER-I" | "ESP8266EX" => 1,
         _ => 0,
     }

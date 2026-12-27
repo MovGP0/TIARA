@@ -12156,7 +12156,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "50mA min, 40V, 25mOhm max, 4-10V Vgs(off), N-Channel JFET, SOT-23"
+		(property "Description" "N-channel JFET, Vds ±40V, Idss >50mA, Rds(on) <25Ω, Vgs(off) magnitude 4-10V, SOT-23"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12369,7 +12369,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "20mA min, 40V, 40mOhm max, 2-6V Vgs(off), N-Channel JFET, SOT-23"
+		(property "Description" "N-channel JFET, Vds ±40V, Idss 20-100mA, Rds(on) <40Ω, Vgs(off) magnitude 2-6V, SOT-23"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12453,7 +12453,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "80mA min, 40V, 60mOhm max, 0.8-4V Vgs(off), N-Channel JFET, SOT-23"
+		(property "Description" "N-channel JFET, Vds ±40V, Idss 8-80mA, Rds(on) <60Ω, Vgs(off) magnitude 0.8-4V, SOT-23"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

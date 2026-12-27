@@ -10,6 +10,7 @@ mod cern_isolation;
 mod cern_mechanical;
 mod cern_oscillators;
 mod cern_passives;
+mod cern_selectors;
 mod common_pad;
 mod controlled;
 mod db_library;

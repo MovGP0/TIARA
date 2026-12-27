@@ -97,6 +97,28 @@ On 2026-12-23 TIARA packed the KiCad libraries with the upstream `tools/kicad_li
 
 The [IEC 60617 database](https://webstore.iec.ch/en/publication/2723) is the reference for the symbol review under Beads epic `TIARA-thzb`. The review is in progress. Inclusion in this collection does not imply conformance.
 
+### CERN selectors, rectifiers and differential clocks
+
+**Check existing boards and wires before updating these symbols.**
+
+* The [Nidec CS-4-12XA](https://www.nidec-components.com/e/catalog/switch/cs-4.pdf#page=4) common is the single land opposite the pair. On CERN footprint `SW_NIDEC_CS-4-12XA` the common moves from 2 to **3**, and the second throw moves from 3 to **2**. The first throw stays on 1. The old lookup key still contains `1 OFF`. The [switching table](https://www.nidec-components.com/e/catalog/switch/cs-4.pdf#page=2) shows two positions. Only the CS-4-22YB of this pair has a center-off detent.
+* On the four-pole CK1052 selector, reconnect throws 9–12 at the outer ends of the left leads. Their schematic endpoints move from x = 0 to −5.08 mm. Pad numbers and vertical positions stay fixed. The two rotary code switches retain their complete first unit. The former second and third units had no terminals.
+* On [Infineon DDB6U145N16L](https://sy-dep-epc-lpc.web.cern.ch/components/datasheets/epc-lpc%20%28converters%29/DDB6U145N16L_Diode-Rectifier-Bridge_INFINEON.pdf#page=3), the old GND and VDD labels were reversed relative to the rectifier polarity. **Pad 4 is DC positive. Pads 5 and 6 are DC negative and connected internally.** The three AC phases enter on pads 1, 2 and 3. Check the mounting side before layout. CERN's ISOPACK footprint lists 1, 2 and 3 from right to left, the reverse of the datasheet terminal view.
+* `Bridge Rectifier Tri` is a pinless illustration. The two assigned CERN footprints `VISHAY_D-63` and `SEMIKRON_G11B` each contain only one numbered pad. The illustration is excluded from simulation, board transfer and the BOM. Do not use it to wire the 26MT160 or SKD25/08.
+
+The alternate single-phase bridges use the IEC 60617 rectifier diamond with a diode pointing toward the positive terminal. The three-phase DDB6U145N16L view shows all six rectifiers. A dot marks a junction. Wires that cross without a dot remain separate.
+
+| Part | Wiring and role checks |
+| --- | --- |
+| [APA4401040001](https://www.coherent.com/media/resources/datasheet/networking/850nm-14gbps-dual-top-contact-multimode-vcsel-array.pdf#page=3) | Drive P1–P4 individually. N1–N4 share the cathode. M1–M4 are mechanical. DIEPAD is separate. |
+| [BAV99S](https://assets.nexperia.com/documents/data-sheet/BAV99S.pdf#page=1) and [BZA462A](https://assets.nexperia.com/documents/data-sheet/BZA462A.pdf#page=3) | The two BAV99S series junctions are 6 and 3. The BZA462A has common anodes on 2 and 5. |
+| [CDNBS08-SRDA](https://bourns.com/docs/product-datasheets/cdnbs08_srdaxx_4.pdf#page=1) | Reference pads 2 and 3 share one rail. Pads 5 and 8 share the other. The four protected signals stay separate. |
+| [CDDFN10-0506N](https://www.bourns.com/docs/product-datasheets/cddfn10-0506n.pdf#page=4) | Ground both 9 and center pad 11 on the board. Leave 3 and 8 unconnected. The diagram on page 1 shows the series diode at supply pin 2. |
+| [CDSOT23-SLVU2.8](https://bourns.com/docs/product-datasheets/cdsot23-slvu2.8.pdf#page=1) | Pad 3 is the common node. The original diode directions match the device drawing. |
+| [CCLD-033](https://www.crystek.com/Specification/CCLD-033#page=3) | Leave pin 2 open. Driving enable low puts true output 4 and complementary output 5 in high impedance. The [SG-8002](https://download.epsondevice.com/td/pdf/brief/SG-8002CA_en.pdf#page=2) OE option also has a three-state output. |
+
+[Regression tests](../apps/tiara-desktop/src-tauri/src/desktop/parts/tests/cern_selectors.rs) cover both styles of the 16 switches and 15 oscillators, the three single-phase bridges, the three-phase rectifier and the VCSEL array, plus selected protection arrays. Each placement is wired, saved and reopened.
+
 ### CERN push-buttons, diode pairs and programmable clocks
 
 The 18 push-button symbols retain their contact positions and add an IEC 60617 drawing with a plunger. The 21 switch units have 80 passive terminals in both styles. A normally closed contact remains available for wiring. Mechanical links do not connect nets.

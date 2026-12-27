@@ -1,5 +1,6 @@
 import type { AnalysisPlot, AnalysisRun } from "../analysis";
 import type { ClipboardPlot } from "./clipboardArtwork";
+import { amplitudeTitle, curveAxes } from "./amplitude";
 import { initialPlot } from "./resultPlot";
 import type { PlotState, ResultSession } from "./resultPlot";
 import { curveStyle } from "./presentation";
@@ -67,17 +68,19 @@ export function selectionText(name: string, entries: ClipboardPlot[]): string
     line(indexes.flatMap(index =>
     {
       const members = lanes?.[index].members;
-      const title = pen(entry, index).title;
+      const name = pen(entry, index).title;
+      const title = plot.curves[index]?.amplitudePoints && curveAxes(entry.state, index).y.scale === "decibels"
+        ? amplitudeTitle(name, "decibels") : name;
       return [label(plot.xLabel), label(members?.length ? title + " (" + members.join(", ") + ")" : title)];
     }));
     const count = series.reduce((max, items) => Math.max(max, items.length), 0);
     for (let i = 0; i < count; ++i)
     {
       const cells: (string | number)[] = [];
-      for (const values of series)
+      for (const [column, values] of series.entries())
       {
         const sample = values[i];
-        if (!sample) { cells.push("", ""); }
+        if (!sample) { cells.push(plot.curves[indexes[column]]?.amplitudePoints?.[i]?.[0] ?? "", ""); }
         else if ("time" in sample) { cells.push(sample.time, label(sample.value)); }
         else { cells.push(sample[0], sample[1]); }
       }

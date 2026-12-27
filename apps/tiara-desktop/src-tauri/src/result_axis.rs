@@ -14,6 +14,7 @@ mod font_picker_tests;
 pub enum AxisScale {
     Linear,
     Logarithmic,
+    Decibels,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]

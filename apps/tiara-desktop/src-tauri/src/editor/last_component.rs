@@ -30,6 +30,13 @@ impl Editor {
             .last()
             .ok_or("The active sheet has no last component.")?
             .clone();
+        if self.native_file && part.native_speaker_channel().is_some() {
+            return Ok(LastComponentChoice {
+                owner: owner.to_owned(),
+                tool: "Speaker".to_owned(),
+                name: "Speaker".to_owned(),
+            });
+        }
         let draft_meter = crate::library::DRAFT_METERS
             .into_iter()
             .chain(tiara_circuit::draft_symbols::bench_instruments())

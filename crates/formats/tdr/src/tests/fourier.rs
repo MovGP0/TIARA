@@ -208,6 +208,34 @@ fn saves_harmonics_and_frequency_bins_with_their_native_curve_selectors() -> Tes
 }
 
 #[test]
+fn shared_amplitude_view_does_not_make_fourier_bins_ac_magnitudes() -> TestResult {
+    let samples = samples(1.0, FourierMetadata::default(), 1);
+    let provider = new_fourier_provider(3, FourierSource::Series, &[channel(&samples)])?;
+    let page = page(3, "Fourier Series", "Harmonic number", CurveView::Amplitude);
+    let bytes = encode_charts(&[provider.as_object()], &[page])?;
+    let archive = decode(&bytes)?;
+    let pages = archive.chart_pages()?;
+    let group = &pages[0].coordinates[0];
+    let curve = &group.curves[0];
+    let edit = AxisEdit {
+        mode: Some(AxisMode::Decibels),
+        ..AxisEdit::default()
+    };
+    let target = PresentationEdit::Axis {
+        id: curve.y_axis,
+        edit,
+    };
+    assert!(encode_edited(&archive, &[target]).is_err());
+    let row = ChartRow {
+        curves: vec![curve.id],
+        x: AxisEdit::default(),
+        y: edit,
+    };
+    assert!(encode_layout(&archive, group.id, &[row]).is_err());
+    Ok(())
+}
+
+#[test]
 fn reads_writes_and_edits_the_native_stem_record() -> TestResult {
     let samples = samples(1.0, FourierMetadata::default(), 1);
     let provider = new_fourier_provider(3, FourierSource::Series, &[channel(&samples)])?;

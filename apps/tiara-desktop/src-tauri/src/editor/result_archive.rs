@@ -158,6 +158,7 @@ struct ArchivedAxes {
     y_suffix: String,
     logarithmic: bool,
     logarithmic_y: bool,
+    decibels_y: bool,
     x_range: Option<[f64; 2]>,
     y_range: Option<[f64; 2]>,
     x_formatting: SavedAxisFormatting,
@@ -241,6 +242,9 @@ fn project_font(font: ChartFont<'_>) -> AxisFont {
 struct ArchivedCurve {
     #[serde(flatten)]
     data: ac_response::Curve,
+    // Keep the provider values even when the displayed dB trace has gaps at zero.
+    #[serde(rename = "amplitudePoints", skip_serializing_if = "Option::is_none")]
+    amplitude_points: Option<Vec<Option<[f64; 2]>>>,
     #[cfg(feature = "desktop")]
     #[serde(skip)]
     view: CurveView,
@@ -614,6 +618,7 @@ fn project_group(
                     },
                     logarithmic: x.scale == AxisScale::Logarithmic,
                     logarithmic_y: !digital && y.scale == AxisScale::Logarithmic,
+                    decibels_y: !digital && y.decibels,
                     x_range: axis_range(x),
                     y_range: (!digital).then(|| axis_range(y)).flatten(),
                     x_formatting: SavedAxisFormatting::from(*x),
@@ -747,6 +752,7 @@ fn analog_curve(
     let trace = provider
         .analog_trace(curve.source.channel)
         .map_err(|error| error.to_string())?;
+    let mut amplitude_points = None;
     let points = match trace.samples {
         AnalogSamples::Transient(points) | AnalogSamples::DcSweep(points) => {
             points.into_iter().map(finite_point).collect()
@@ -755,7 +761,17 @@ fn analog_curve(
             .into_iter()
             .map(|[_, x, y]| finite_point([x, y]))
             .collect(),
-        AnalogSamples::FrequencySweep(samples) => frequency_points(samples, curve.view, decibels)?,
+        AnalogSamples::FrequencySweep(samples) => {
+            if matches!(curve.view, CurveView::Amplitude | CurveView::Values) {
+                amplitude_points = Some(
+                    samples
+                        .iter()
+                        .map(|sample| finite_point([sample.frequency_hz, sample.magnitude]))
+                        .collect(),
+                );
+            }
+            frequency_points(samples, curve.view, decibels)?
+        }
         AnalogSamples::Noise(samples) => {
             let CurveView::Noise(diagram) = curve.view else {
                 return Err("The archived noise curve has an incompatible view.".into());
@@ -783,6 +799,7 @@ fn analog_curve(
         },
     };
     Ok(ArchivedCurve {
+        amplitude_points,
         #[cfg(feature = "desktop")]
         view: curve.view,
         data: ac_response::Curve {

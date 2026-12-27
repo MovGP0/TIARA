@@ -10,7 +10,8 @@ import { draftSummary } from "./draftSource";
 interface Props
 {
   properties: ComponentProperties; busy: boolean; helpAvailable: boolean;
-  onSubmit: (label: string, value: string, signal?: GeneratorSignal, startup?: StorageStartup, pulse?: PulseDraft, switchHigh?: boolean) => Promise<string | null>;
+  onSubmit: (label: string, value: string, signal?: GeneratorSignal, startup?: StorageStartup, pulse?: PulseDraft,
+    switchHigh?: boolean, speakerIo?: ComponentProperties["speaker_io"]) => Promise<string | null>;
   onCancel: () => void; onHelp: () => void;
 }
 
@@ -25,6 +26,7 @@ export function ComponentPropertiesDialog({ properties, busy, helpAvailable, onS
   const [signal, setSignal] = useState(properties.generator_signal);
   const [startup, setStartup] = useState(properties.storage_startup);
   const [switchHigh, setSwitchHigh] = useState(properties.switch_high);
+  const [speakerIo, setSpeakerIo] = useState(properties.speaker_io);
   const original = properties.digital_pulse;
   const [pulse, setPulse] = useState(original?.rows);
   const [repeat, setRepeat] = useState(!!original?.repeatFrom);
@@ -39,6 +41,7 @@ export function ComponentPropertiesDialog({ properties, busy, helpAvailable, onS
   const draftUnit = signal ? undefined : properties.draft_source_unit;
   const voltageStartup = properties.part.kind === "C" || properties.part.kind === "ChargedCapacitor";
   const valueLabel = startup ? (voltageStartup ? "Capacitance (F)" : "Inductance (H)")
+    : speakerIo !== undefined ? "Resistance (Ω)"
     : properties.impedance_frequency_editable ? "Test frequency (Hz)"
     : signal ? "DC level" : editor?.kind === "diodeModel" ? "Model"
     : properties.part.kind === "Nodeset1" ? "Voltage (V)" : "Value";
@@ -76,7 +79,7 @@ export function ComponentPropertiesDialog({ properties, busy, helpAvailable, onS
       return;
     }
     const edited = changedTrack ? resistance.trim() + (wiper.trim() ? ` ${wiper.trim()}%` : "") : value;
-    const why = await onSubmit(label, edited, changedSignal, changedStartup, changedPulse, switchHigh);
+    const why = await onSubmit(label, edited, changedSignal, changedStartup, changedPulse, switchHigh, speakerIo);
     if (why) { setError(why); }
   }
 
@@ -131,6 +134,18 @@ export function ComponentPropertiesDialog({ properties, busy, helpAvailable, onS
           <small>Enter 0 to 100. A blank wiper position uses 50%.</small>
         </>
         : <label className="dialog-field">{valueLabel}<input value={value} maxLength={256} onChange={(event) => { setValue(event.target.value); setError(""); }} /></label>}
+      {speakerIo !== undefined && <>
+        <label className="dialog-field">Speaker I/O
+          <select aria-label="Speaker I/O" value={speakerIo}
+            onChange={event => { setSpeakerIo(event.target.value as ComponentProperties["speaker_io"]); setError(""); }}>
+            <option value="none">None</option>
+            <option value="mono">Mono</option>
+            <option value="left">Left</option>
+            <option value="right">Right</option>
+          </select>
+        </label>
+        <small>Choose the audio channel for transient analysis. None keeps the resistive load and disables audio output.</small>
+      </>}
       {editor?.kind === "numericPassive" && <small>This record stores a number. For example, 2.2k is saved as 2200. M means mega and m means milli.</small>}
       {editor?.kind === "diodeModel" && <small>Use one model name. Simulation requires a resolved model.</small>}
       {startup && <>

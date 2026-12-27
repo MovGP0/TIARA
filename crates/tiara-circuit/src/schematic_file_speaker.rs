@@ -1,6 +1,7 @@
 //! Resistance and I/O state in saved `TSpeaker` components.
 
 use super::properties::{self, NominalValue, SavedScalar};
+use super::{Document, Error, NativeRecord, Part, component_label};
 use crate::global_parameters::Bindings;
 
 pub const TAG: u16 = 0x0201 + crate::stock_components::SPEAKER;
@@ -16,13 +17,53 @@ pub struct Model {
 
 impl Model {
     pub(crate) fn resistance(&self, value: &str, bindings: &Bindings) -> Result<f64, String> {
-        let resistance = self.resistance.value_with(value, bindings)?;
-        if resistance > 0.0 && resistance.is_finite() {
-            Ok(resistance)
-        } else {
-            Err("its speaker resistance must be finite and positive".into())
-        }
+        positive(self.resistance.value_with(value, bindings)?)
     }
+}
+
+fn positive(resistance: f64) -> Result<f64, String> {
+    if resistance > 0.0 && resistance.is_finite() {
+        Ok(resistance)
+    } else {
+        Err("its speaker resistance must be finite and positive".into())
+    }
+}
+
+pub fn validate(value: &str, document: &Document) -> Result<(), String> {
+    if value.trim().is_empty() || !value.is_ascii() || value.contains(['\0', '\r', '\n']) {
+        return Err("Enter a positive speaker resistance in ohms.".into());
+    }
+    let resistance = if let Some(number) = properties::numeric_value(value) {
+        number
+    } else {
+        Bindings::new(&document.global_parameters().rows)
+            .map_err(|why| why.to_string())?
+            .evaluate(value)
+            .map_err(|why| format!("Invalid speaker resistance: {why}"))?
+    };
+    positive(resistance).map(|_| ())
+}
+
+pub(super) fn write_channel(record: &mut NativeRecord, part: &Part) -> Result<(), Error> {
+    let Some(channel) = part.native_speaker_channel() else {
+        return Ok(());
+    };
+    let (_, start) = component_label(record.version, &record.data)
+        .filter(|_| record.tag == TAG)
+        .ok_or(Error::NativeWriteUnsupported)?;
+    // Prove the exact trailer layout before touching its final byte. Preserve
+    // both property-state flags, the resistance field and any common metadata.
+    read_model(record.version, &record.data[start..]).map_err(|_| Error::NativeWriteUnsupported)?;
+    *record
+        .data
+        .last_mut()
+        .ok_or(Error::NativeWriteUnsupported)? = match channel {
+        None => 0,
+        Some(SpeakerChannel::Mono) => 1,
+        Some(SpeakerChannel::Left) => 2,
+        Some(SpeakerChannel::Right) => 3,
+    };
+    Ok(())
 }
 
 pub(super) fn nominal_offset(version: u16, body: &[u8]) -> Option<usize> {
@@ -53,3 +94,7 @@ pub(super) fn read_model(version: u16, body: &[u8]) -> Result<Model, &'static st
         channel,
     })
 }
+
+#[cfg(test)]
+#[path = "schematic_file_speaker_tests.rs"]
+mod tests;

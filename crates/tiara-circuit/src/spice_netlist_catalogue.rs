@@ -32,6 +32,28 @@ impl std::fmt::Debug for CatalogueBindings {
 }
 
 impl super::Netlist {
+    /// Compile against a specified installation's catalogue and the migrated
+    /// user catalogue. The installation overrides `TIARA_TINA_HOME` for this
+    /// request alone. Inspect `wanting` for unresolved models before solving.
+    #[must_use]
+    pub fn with_catalogue(
+        document: &crate::schematic_document::Document,
+        title: &str,
+        installation: &Path,
+    ) -> Self {
+        super::compile(
+            document,
+            title,
+            None,
+            None,
+            None,
+            super::CompileOptions {
+                installation: Some(installation),
+                ..Default::default()
+            },
+        )
+    }
+
     /// Render a temporary external simulation request. Only replace the
     /// compiler's own include prefix, never a user-supplied include.
     ///
@@ -121,7 +143,7 @@ impl Models {
                 ('X', subcircuit_pins(identity, formals).map_err(fail)?)
             }
             (Kind::Model, Declaration::Device(model)) => {
-                primitive_pins(&identity.symbol, &model.kind).map_err(|why| fail(&why))?
+                primitive_pins(identity, &model.kind).map_err(|why| fail(&why))?
             }
             _ => {
                 return Err(fail(
@@ -129,7 +151,12 @@ impl Models {
                 ));
             }
         };
-        let nodes = ordered_nodes(part, terminals, nets, numbers).map_err(|why| fail(&why))?;
+        let source_bulk = designator == 'M' && part.pins.len() == 3;
+        if source_bulk {
+            check_source_bulk(identity).map_err(fail)?;
+        }
+        let nodes =
+            ordered_nodes(part, terminals, source_bulk, nets, numbers).map_err(|why| fail(&why))?;
         let name = super::native::reference(part, designator);
         let key = name.to_ascii_uppercase();
         if names.contains(&key) {
@@ -283,12 +310,35 @@ fn subcircuit_pins<'a>(
     Ok(order.iter().map(String::as_str).collect())
 }
 
-fn primitive_pins(symbol: &Symbol, kind: &str) -> Result<(char, Vec<&'static str>), String> {
-    if let Symbol::Drawn(shape) = symbol {
+// TI's TINA-TI MOSFET reference, fig. 1.2.98 (p. 24), distinguishes the
+// three-terminal enhancement symbols from those with an independent B.
+// https://e2e.ti.com/cfs-file/__key/communityserver-blogs-components-weblogfiles/00-00-00-09-74/TINA_2D00_TI_5F00_OPA_5F00_1p2p2_5F004A530E5C534F207D505B2800_MOSFET_2900_.pdf#page=24
+// TI SLUM246's NMOSE drawing joins the body to S. The native Relaxation
+// Oscillator Noise example also repeats S on its embedded NMOS card.
+// This is a symbol convention, not a claim about a part's physical package.
+fn check_source_bulk(identity: &Identity) -> Result<(), &'static str> {
+    if !matches!(&identity.symbol, Symbol::Drawn(name) if matches!(name.as_str(), "NMOSE" | "PMOSE"))
+    {
+        return Err("this three-pin MOSFET symbol has no verified bulk connection");
+    }
+    let declared = &identity.model_pins;
+    if !declared.is_empty()
+        && (declared.len() != 3
+            || !["D", "G", "S"]
+                .iter()
+                .all(|role| declared.iter().any(|name| name.eq_ignore_ascii_case(role))))
+    {
+        return Err("the catalogue terminals disagree with the three-pin MOSFET symbol");
+    }
+    Ok(())
+}
+
+fn primitive_pins(identity: &Identity, kind: &str) -> Result<(char, Vec<&'static str>), String> {
+    if let Symbol::Drawn(shape) = &identity.symbol {
         let expected = match shape.as_str() {
             "D" | "NPN" | "PNP" | "NJF" | "PJF" => Some(shape.as_str()),
-            "NMOSE" => Some("NMOS"),
-            "PMOSE" => Some("PMOS"),
+            "NMOSE" | "NMOSEnh 4" | "NMOS_Enh_4" => Some("NMOS"),
+            "PMOSE" | "PMOSEnh 4" | "PMOS_Enh_4" => Some("PMOS"),
             _ => None,
         };
         if let Some(expected) = expected
@@ -298,6 +348,16 @@ fn primitive_pins(symbol: &Symbol, kind: &str) -> Result<(char, Vec<&'static str
                 "the {expected} symbol disagrees with the {kind} model"
             ));
         }
+    }
+    let group = identity.category.split('|').next().unwrap_or_default();
+    if let Some(expected) = ["NMOS", "PMOS"]
+        .iter()
+        .find(|name| group.eq_ignore_ascii_case(name))
+        && *expected != kind
+    {
+        return Err(format!(
+            "the {expected} catalogue category disagrees with the {kind} model"
+        ));
     }
     let (designator, pins): (_, &[&str]) = match kind {
         "D" => ('D', &["A", "C"]),
@@ -316,10 +376,11 @@ fn primitive_pins(symbol: &Symbol, kind: &str) -> Result<(char, Vec<&'static str
 fn ordered_nodes(
     part: &Part,
     terminals: Vec<&str>,
+    source_bulk: bool,
     nets: &[Net],
     numbers: &BTreeMap<u32, String>,
 ) -> Result<Vec<String>, String> {
-    if terminals.len() != part.pins.len() {
+    if terminals.len() != part.pins.len() + usize::from(source_bulk) {
         return Err(format!(
             "the model needs pins {} and the placed symbol has {} pins",
             terminals.join(", "),
@@ -330,6 +391,11 @@ fn ordered_nodes(
     terminals
         .into_iter()
         .map(|terminal| {
+            let terminal = if source_bulk && terminal == "B" {
+                "S"
+            } else {
+                terminal
+            };
             let mut found = pin_places
                 .iter()
                 .copied()

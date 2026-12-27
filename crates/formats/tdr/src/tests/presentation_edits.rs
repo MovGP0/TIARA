@@ -115,6 +115,60 @@ fn rewrites_one_page_axis_and_curve_without_changing_samples_or_opaque_records()
 }
 
 #[test]
+fn ac_amplitude_modes_round_trip_in_display_units_without_touching_samples() -> TestResult {
+    let mut bytes = diagrams::sweep(&[CurveView::Amplitude, CurveView::Phase])?;
+    for (mode, range) in [
+        (AxisMode::Linear, AxisRange::new(0.0, 1.0)),
+        (AxisMode::Logarithmic, AxisRange::new(0.01, 1.0)),
+        (AxisMode::Decibels, AxisRange::new(-40.0, 0.0)),
+    ] {
+        let before = decode(&bytes)?;
+        let pages = before.chart_pages()?;
+        let id = pages[0].coordinates[0].curves[0].y_axis;
+        let edit = AxisEdit {
+            mode: Some(mode),
+            current_range: Some(range),
+            saved_range: Some(range),
+            ..AxisEdit::default()
+        };
+        let saved = encode_edited(&before, &[PresentationEdit::Axis { id, edit }])?;
+        let after = decode(&saved)?;
+        assert_untouched(&before, &after, &[id]);
+        let edited = after.chart_pages()?;
+        let axis = &edited[0].coordinates[0].axes[1];
+        assert_eq!(axis.mode(), mode);
+        assert_eq!(axis.current_range, range);
+        assert_eq!(axis.saved_range, range);
+        if mode == AxisMode::Decibels {
+            assert_eq!(axis.scale, AxisScale::Linear);
+            assert!(axis.decibels);
+        }
+        bytes = saved;
+    }
+    Ok(())
+}
+
+#[test]
+fn decibel_mode_cannot_be_applied_to_frequency_phase_or_transient_axes() -> TestResult {
+    let edit = AxisEdit {
+        mode: Some(AxisMode::Decibels),
+        ..AxisEdit::default()
+    };
+    for bytes in [
+        diagrams::sweep(&[CurveView::Phase])?,
+        diagrams::transient()?,
+    ] {
+        let before = decode(&bytes)?;
+        let pages = before.chart_pages()?;
+        let curve = &pages[0].coordinates[0].curves[0];
+        for id in [curve.x_axis, curve.y_axis] {
+            assert!(encode_edited(&before, &[PresentationEdit::Axis { id, edit }]).is_err());
+        }
+    }
+    Ok(())
+}
+
+#[test]
 fn upgrades_only_the_legacy_caption_field_to_utf16() -> TestResult {
     let bytes = diagrams::transient()?;
     let mut archive = decode(&bytes)?;

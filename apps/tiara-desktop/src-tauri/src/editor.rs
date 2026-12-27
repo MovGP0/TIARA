@@ -137,6 +137,8 @@ pub use optimization::{
     TemperatureOptimizationDraft, TemperatureOptimizationInfo,
 };
 pub use optimization::{CompletedOptimization, OptimizationReport, PreparedOptimization};
+#[cfg(any(feature = "desktop", test))]
+pub use properties::SpeakerIo;
 pub use properties::{ComponentProperties, PulseDraft, PulseRow};
 #[cfg(feature = "desktop")]
 pub use properties::{PsgSourceFile, PwlSourceFile, WavSourceFile};
@@ -935,7 +937,7 @@ impl Editor {
         kind: &str,
         at: Point,
     ) -> Result<(), String> {
-        if native && matches!(kind, "VG" | "IG") {
+        if native && matches!(kind, "VG" | "IG" | "Speaker") {
             schematic_file::place_stock(sheet, symbols, kind, at, "")
                 .map_err(|why| format!("Cannot place {kind}: {why}"))?;
             return Ok(());
@@ -1642,5 +1644,7 @@ mod generator_placement_tests;
 mod net_names_tests;
 #[cfg(test)]
 mod output_path_tests;
+#[cfg(test)]
+mod speaker_tests;
 #[cfg(test)]
 mod virtual_connection_tests;

@@ -144,6 +144,28 @@ fn voltage_tap() -> SymbolDrawing {
     )
 }
 
+// The upper terminal is the positive side of the recorded differential signal.
+fn vertical_meter(kind: &str, mut body: Vec<Figure>) -> SymbolDrawing {
+    body.extend([line(-7, 5, -3, 5), line(-5, 3, -5, 7), line(-7, 35, -3, 35)]);
+    drawing(
+        kind,
+        body,
+        &[("+", 0, 0, Facing::Up), ("-", 0, SPAN, Facing::Down)],
+    )
+}
+
+fn speaker() -> SymbolDrawing {
+    vertical_meter(
+        "SP",
+        vec![
+            line(0, 0, 0, 12),
+            path(&[(-5, 12), (5, 12), (5, 28), (-5, 28), (-5, 12)]),
+            path(&[(5, 12), (16, 5), (16, 35), (5, 28)]),
+            line(0, 28, 0, SPAN),
+        ],
+    )
+}
+
 // The unrotated v0x42 modulator and stereo circuits place the inputs
 // three and five grid squares below the anchor. The output is at (8,4).
 fn multiplier() -> SymbolDrawing {
@@ -233,22 +255,19 @@ pub fn native_fallback(tag: u16) -> Option<&'static SymbolDrawing> {
         )
     });
     static METER: LazyLock<SymbolDrawing> = LazyLock::new(|| {
-        drawing(
+        vertical_meter(
             "Voltmeter",
             vec![
                 line(0, 0, 0, 10),
                 circle(0, 20, 10),
                 line(0, 30, 0, SPAN),
                 path(&[(-5, 15), (0, 25), (5, 15)]),
-                line(-7, 5, -3, 5),
-                line(-5, 3, -5, 7),
-                line(-7, 35, -3, 35),
             ],
-            &[("+", 0, 0, Facing::Up), ("-", 0, SPAN, Facing::Down)],
         )
     });
     static MULTIPLIER: LazyLock<SymbolDrawing> = LazyLock::new(multiplier);
     static TAP: LazyLock<SymbolDrawing> = LazyLock::new(voltage_tap);
+    static SPEAKER: LazyLock<SymbolDrawing> = LazyLock::new(speaker);
     if tag == crate::schematic_file::multiplier::TAG {
         return Some(&MULTIPLIER);
     }
@@ -266,6 +285,7 @@ pub fn native_fallback(tag: u16) -> Option<&'static SymbolDrawing> {
         "GND" => &GROUND,
         "Output" => &OUTPUT,
         "Voltmeter" => &METER,
+        "Speaker" => &SPEAKER,
         "VoltageTap" => &TAP,
         _ => return None,
     })

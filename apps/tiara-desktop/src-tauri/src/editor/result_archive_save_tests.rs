@@ -997,6 +997,70 @@ fn computed_speaker_result_can_play_and_export_after_reopening_tdr() -> TestResu
 }
 
 #[test]
+fn archived_gain_switches_units_without_changing_the_shared_ac_provider() -> TestResult {
+    let bytes = diagrams::sweep(&[CurveView::Amplitude, CurveView::Phase])?;
+    let original = tdr::decode(&bytes)?;
+    let file = write_archive(&bytes)?;
+    let mut db = computed_axis("Gain (dB)", [-40., 0.], false);
+    db.scale = PresentationScale::Decibels;
+    let linear = computed_axis("Gain", [0., 1.], false);
+    let log = computed_axis("Gain", [0.01, 1.], true);
+    for (from, to) in [(&db, &linear), (&linear, &log), (&log, &db)] {
+        let mut workspace = Workspace::default();
+        let run = open(&mut workspace, &file.0)?
+            .result
+            .ok_or("Missing AC plot")?;
+        let editor = workspace.active_mut();
+        let x = shown_x(&run, 0)?;
+        assert!(
+            editor
+                .stage_result_archive_axis(&run.id, 0, ArchiveAxis::X, &x, db.clone())
+                .is_err()
+        );
+        assert!(
+            editor
+                .stage_result_archive_axis(&run.id, 1, ArchiveAxis::Y, &linear, db.clone())
+                .is_err()
+        );
+        editor.stage_result_archive_axis(&run.id, 0, ArchiveAxis::Y, from, to.clone())?;
+        if from.scale == PresentationScale::Decibels {
+            assert!(
+                editor
+                    .stage_result_archive_axis(&run.id, 0, ArchiveAxis::Y, from, to.clone())
+                    .is_err()
+            );
+        }
+        let pending = editor.prepare_result_archive_save(&run.id)?;
+        workspace.finish_result_archive_save(&pending, &file.0)?;
+        let saved = fs::read(&file.0)?;
+        let after = tdr::decode(&saved)?;
+        assert_eq!(original.objects[0], after.objects[0]);
+        let reopened = open(&mut Workspace::default(), &file.0)?
+            .result
+            .ok_or("Missing saved AC")?;
+        let plots = reopened.archive.ok_or("Missing archive")?.plots;
+        let magnitude = serde_json::to_value(&plots[0])?;
+        let is_db = to.scale == PresentationScale::Decibels;
+        assert_eq!(magnitude["decibelsY"], is_db);
+        assert_eq!(
+            magnitude["logarithmicY"],
+            to.scale == PresentationScale::Logarithmic
+        );
+        assert_eq!(magnitude["yLabel"], to.title);
+        assert_eq!(magnitude["yRange"], serde_json::json!([to.lower, to.upper]));
+        assert_eq!(
+            magnitude["curves"][0]["amplitudePoints"][9],
+            serde_json::json!([1000., 0.1])
+        );
+        let expected = if is_db { -20. } else { 0.1 };
+        let [_, value] = plots[0].curves[0].data.points[9].ok_or("Missing 1 kHz sample")?;
+        assert!((value - expected).abs() < 1e-12);
+        assert!(plots[1].curves[0].amplitude_points.is_none());
+    }
+    Ok(())
+}
+
+#[test]
 fn computed_ac_shares_a_raw_provider_across_gain_and_phase() -> TestResult {
     let mut workspace = Workspace::default();
     let editor = workspace.active_mut();

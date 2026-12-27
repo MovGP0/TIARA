@@ -20,6 +20,7 @@ struct Row<'a> {
     curves: Vec<u32>,
     x: ComputedAxis,
     y: ComputedAxis,
+    decibels_y: bool,
     source: [&'a tdr::ChartAxis<'a>; 2],
 }
 
@@ -69,7 +70,19 @@ fn bind<'a>(
     };
     let x = find_axis(first.x_axis)?;
     let y = find_axis(first.y_axis)?;
+    // Editable AC rows carry the requested scale. Other providers (e.g. noise)
+    // have a fixed display quantity and keep their original native mode.
+    let magnitude = row
+        .indexes
+        .iter()
+        .all(|&i| plot.curves[i].amplitude_points.is_some());
+    let decibels_y = if magnitude {
+        row.y.scale == crate::result_axis::AxisScale::Decibels
+    } else {
+        y.decibels
+    };
     Ok(Row {
+        decibels_y,
         curves,
         x: ComputedAxis::with_template(row.x, row.unzoomed_x, Some(x))?,
         y: ComputedAxis::with_template(row.y, row.unzoomed_y, Some(y))?,
@@ -114,7 +127,7 @@ fn rebind(
             Ok::<_, String>(ChartRow {
                 curves: row.curves.clone(),
                 x: edit(x, row.x.chart(0, x.decibels)?),
-                y: edit(y, row.y.chart(1, y.decibels)?),
+                y: edit(y, row.y.chart(1, row.decibels_y)?),
             })
         })
         .collect::<Result<Vec<_>, _>>()?;
@@ -122,6 +135,72 @@ fn rebind(
 }
 
 impl Editor {
+    /// Select the overlay whose X and Y ticks define the grid. The curve
+    /// bindings and the other diagrams in the shared draft stay intact.
+    ///
+    /// # Errors
+    /// Rejects stale pages, single plots, stacked rows and ambiguous grids.
+    pub fn stage_result_archive_grid(
+        &mut self,
+        page_id: &str,
+        index: usize,
+        slot: usize,
+    ) -> Result<AnalysisStatus, String> {
+        let archive = self.active_archive(page_id)?;
+        let plot = archive
+            .plots
+            .get(index)
+            .ok_or("Select a diagram for the grid.")?;
+        let group = plot.coordinate_id;
+        let peers = archive.plots.iter().filter(|p| p.coordinate_id == group);
+        if peers.clone().count() < 2
+            || peers
+                .clone()
+                .any(|p| p.digital.is_some() || !p.saved_rows.is_empty())
+        {
+            return Err("Grid selection requires overlaid analog curves.".into());
+        }
+        let axes = [
+            plot.axes.x_axis,
+            plot.axes.y_axis.ok_or("Missing grid Y axis.")?,
+        ];
+        let mut grids = peers
+            .clone()
+            .flat_map(|p| p.grid_axes.iter().copied())
+            .collect::<Vec<_>>();
+        if grids.is_empty() && slot == 0 {
+            grids.push(axes);
+        } else {
+            *grids.get_mut(slot).ok_or("Select an existing grid.")? = axes;
+        }
+        let draft = tdr::decode(&archive.draft).map_err(|error| error.to_string())?;
+        let bytes: Arc<[u8]> = tdr::encode_grid(&draft, group, slot, axes)
+            .map_err(|error| error.to_string())?
+            .into();
+        let source = archive.bytes.clone();
+        let page = archive.native_page;
+        self.result_pages.update_archive(&source, |entry, _, _| {
+            entry.draft = Arc::clone(&bytes);
+            if entry.native_page == page
+                && let Some(first) = entry.plots.iter_mut().find(|p| p.coordinate_id == group)
+            {
+                first.grid_axes.clone_from(&grids);
+            }
+        });
+        Ok(self.analysis_status())
+    }
+
+    fn active_archive(&self, page_id: &str) -> Result<&ArchivedResult, String> {
+        if self
+            .result_pages
+            .current()
+            .is_none_or(|run| run.id != page_id)
+        {
+            return Err("The result page is no longer active.".into());
+        }
+        self.archive_page(page_id)
+    }
+
     /// Stage a whole page together, retaining the shared draft for Save and Save As.
     ///
     /// # Errors
@@ -132,14 +211,7 @@ impl Editor {
         page_id: &str,
         layouts: Vec<ArchiveLayout>,
     ) -> Result<AnalysisStatus, String> {
-        if self
-            .result_pages
-            .current()
-            .is_none_or(|run| run.id != page_id)
-        {
-            return Err("The result page is no longer active.".into());
-        }
-        let archive = self.archive_page(page_id)?;
+        let archive = self.active_archive(page_id)?;
         let mut bytes = archive.draft.clone();
         let mut changed = BTreeSet::new();
         for layout in layouts {

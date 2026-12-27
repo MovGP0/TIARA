@@ -1,6 +1,7 @@
 import type { AnalysisRun, AnalysisPlot, DigitalLane, ResultCell } from "../analysis";
 import { label, phasorValues } from "./clipboardData";
 import type { PlotState, ResultSession } from "./resultPlot";
+import { amplitudeCaption, amplitudeTitle, curveAxes } from "./amplitude";
 
 type ExportText = { target: "curve" | "diagram"; text: string };
 const decimal = new Intl.NumberFormat().formatToParts(0.5).find(part => part.type === "decimal")?.value ?? ".";
@@ -33,7 +34,8 @@ function digitalRows(lines: string[], lane: DigitalLane, end?: number)
 
 function sameGrid(a: AnalysisPlot["curves"][number], b: AnalysisPlot["curves"][number])
 {
-  return a.points.length === b.points.length && a.points.every((point, row) => point?.[0] === b.points[row]?.[0]);
+  return a.points.length === b.points.length && (a.amplitudePoints ?? a.points).every((point, row) =>
+    point?.[0] === (b.amplitudePoints ?? b.points)[row]?.[0]);
 }
 
 /** Export plotted samples in diagram order, without interpolation, cursor
@@ -61,7 +63,11 @@ export function resultText(run: AnalysisRun, session: ResultSession, plot: Analy
   const selected = table ? tableIndex : traces.findIndex((_, i) => state.selected.has(i));
   const indexes = selected < 0 ? [...traces.keys()] : [selected];
   if (!indexes.length || !traces[indexes[0]]) { throw new Error("The result has no matching curves."); }
-  const name = (i: number) => label(state.styles[i]?.title ?? traces[i].name);
+  const name = (i: number) =>
+  {
+    const title = state.styles[i]?.title ?? traces[i].name;
+    return label(plot.curves[i]?.amplitudePoints && curveAxes(state, i).y.scale === "decibels" ? amplitudeTitle(title, "decibels") : title);
+  };
   const axis = state.axes.x.title || plot.xLabel || "X";
   const x = table ? label(plot.xLabel || "X") : (selected < 0 ? "*" : "") + label(axis.split(/[\[(]/, 1)[0].trim());
   if (run.noiseAnalysis?.diagram === "signalToNoise" && indexes.every(i => i + 1 < run.table.columns.length))
@@ -94,11 +100,13 @@ export function resultText(run: AnalysisRun, session: ResultSession, plot: Analy
   for (const group of groups)
   {
     if (lines.length) { lines.push(""); }
-    const columns = table ? [plot.yLabel ? label(plot.yLabel) : name(group[0])] : group.map(name);
+    const caption = amplitudeCaption(plot, state, group[0]);
+    const columns = table ? [caption ? label(caption) : name(group[0])] : group.map(name);
     lines.push([x, ...columns].join("\t"));
     plot.curves[group[0]].points.forEach((point, row) =>
     {
-      lines.push([point ? number(point[0]) : "", ...group.map(i => number(plot.curves[i].points[row]?.[1] ?? NaN))].join("\t"));
+      const frequency = point?.[0] ?? plot.curves[group[0]].amplitudePoints?.[row]?.[0];
+      lines.push([number(frequency ?? NaN), ...group.map(i => number(plot.curves[i].points[row]?.[1] ?? NaN))].join("\t"));
     });
   }
   return finish(selected >= 0);

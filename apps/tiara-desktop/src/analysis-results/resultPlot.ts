@@ -2,6 +2,7 @@ import type { AnalysisPlot, AnalysisRun, DiagramView } from "../analysis";
 import type { CurveStyle } from "./presentation";
 import { curveStyle } from "./presentation";
 import { defaultAxes, digitalDomain, forward, inverse, roundLimits, validPoint } from "./axes";
+import { axisPoints } from "./amplitude";
 import type { AxisKey, AxisPair, AxisPresentation } from "./axes";
 import { independentSamples, reconcileLiveStates, reconcileLiveText } from "./livePresentation";
 import { archiveDrawing } from "./curveDrawing";
@@ -18,6 +19,9 @@ export interface PlotState extends DiagramView
 {
   visible: Set<number>; selected: Set<number>; range: Range | null;
   a: Cursor | null; b: Cursor | null;
+  // Logic waveforms hold their last value between transitions. A time can
+  // therefore be meaningful even when no sample exists at that instant.
+  digitalCursors?: { active: "a" | "b"; a?: number; b?: number };
   drawings?: LocalDrawing[];
   birthWidth: number; styles: Record<number, CurveStyle>;
   axes: AxisPair;
@@ -388,7 +392,7 @@ export function extent(plot: AnalysisPlot, visible: Set<number>, axes = defaultA
   let minX = Infinity; let maxX = -Infinity; let minY = Infinity; let maxY = -Infinity;
   for (const index of visible)
   {
-    for (const point of plot.curves[index].points)
+    for (const point of axisPoints(plot.curves[index], axes.y.scale))
     {
       if (!validPoint(point, axes)) { continue; }
       const x = forward(point[0], axes.x); const y = forward(point[1], axes.y);
@@ -441,7 +445,7 @@ export function assertPlotCoordinates(plot: AnalysisPlot, state: PlotState)
   if (!range) { return; }
   for (const curve of plot.curves)
   {
-    for (const point of curve.points)
+    for (const point of axisPoints(curve, state.axes.y.scale))
     {
       if (!validPoint(point, state.axes)) { continue; }
       const x = (forward(point[0], state.axes.x) - range[0]) / (range[1] - range[0]) * 880;

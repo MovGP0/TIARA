@@ -59,7 +59,7 @@ pub use digital_bus::{DigitalBus, DigitalBusTransition};
 pub use digital_writer::{NewDigitalChannel, NewDigitalSamples, new_digital_provider};
 pub use encoding::{NewSampleProvider, encode};
 pub use fourier::{FourierMetadata, FourierSample, FourierSamples, FourierSource, FourierView};
-pub use layout_edit::{ChartRow, encode_layout};
+pub use layout_edit::{ChartRow, encode_grid, encode_layout};
 pub use noise::{NoiseSamples, display_value as noise_display_value};
 pub use presentation::{
     ChartAxis, ChartAxisFormatting, ChartCoordinates, ChartCurve, ChartFont, ChartPage, ChartPen,

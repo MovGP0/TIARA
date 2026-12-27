@@ -1,0 +1,5 @@
+* Synthetic Level 1 pairs with the same body coefficient and opposite polarity.
+.model TESTN NMOS (LEVEL=1 KP=200u VTO=1 GAMMA=0.6 PHI=0.64)
+.model TESTP PMOS (LEVEL=1 KP=200u VTO=-1 GAMMA=0.6 PHI=0.64)
+.model TESTN4 NMOS (LEVEL=1 KP=200u VTO=1 GAMMA=0.6 PHI=0.64)
+.model TESTP4 PMOS (LEVEL=1 KP=200u VTO=-1 GAMMA=0.6 PHI=0.64)

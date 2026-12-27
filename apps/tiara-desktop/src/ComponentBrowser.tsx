@@ -17,6 +17,9 @@ const nativeGenerators: ComponentEntry[] = [
   { id: "id_component_voltage_generator", kind: "VG", name: "Voltage generator", category: null },
   { id: "id_component_current_generator", kind: "IG", name: "Current generator", category: null },
 ];
+const nativeMeters: ComponentEntry[] = [
+  { id: "id_component_speaker", kind: "Speaker", name: "Speaker", category: null },
+];
 const instruments: ComponentGroup = {
   id: "instruments", name: "Instruments",
   entries: draftMeters.map(({ kind, name }) => ({ id: `basic-${kind}`, name, kind, category: null })),
@@ -28,6 +31,7 @@ const fallback: ComponentGroup[] = mainReference.componentGroups.map((name, inde
 function description(kind: Kind)
 {
   if (kind === "VG" || kind === "IG") { return "Unit step · 1 " + (kind === "VG" ? "V" : "A"); }
+  if (kind === "Speaker") { return "8 Ω · Audio off"; }
   const item = palette.find(part => part.kind === kind);
   return item?.measurement || item?.value || (kind === "D" ? "Model required" : "Reference node");
 }
@@ -121,8 +125,9 @@ export function ComponentBrowser({ editable, tool, onChoose, onChooseModel, onCh
   const preview = previewResult?.id === model?.id ? previewResult?.data : null;
   const registry = library.groups.length ? library.groups.map((group, index) => ({
     ...group, name: library.groups.length === mainReference.componentGroups.length ? mainReference.componentGroups[index] : group.name,
-  })) : fallback.filter(group => group.name !== "Meters").map(group =>
-    nativeDocument && group.name === "Sources" ? { ...group, entries: nativeGenerators } : group);
+  })) : fallback.filter(group => nativeDocument || group.name !== "Meters").map(group =>
+    nativeDocument && group.name === "Sources" ? { ...group, entries: nativeGenerators }
+      : group.name === "Meters" ? { ...group, entries: nativeMeters } : group);
   const groups = [registry[0], instruments, ...registry.slice(1)];
   const group = groups.find((item) => item.id === groupId) ?? groups[0];
   const source = all ? groups.flatMap(item => item.entries) : local || models ? [] : group.entries;

@@ -1724,14 +1724,15 @@ export function Workbench()
     catch (reason) { setError(String(reason)); }
     finally { running.current = false; setBusy(false); interactiveController.setPaused(false); }
   }
-  async function acceptProperties(label: string, value: string, signal?: GeneratorSignal, startup?: StorageStartup, pulse?: PulseDraft, switchHigh?: boolean): Promise<string | null>
+  async function acceptProperties(label: string, value: string, signal?: GeneratorSignal, startup?: StorageStartup, pulse?: PulseDraft,
+    switchHigh?: boolean, speakerIo?: ComponentProperties["speaker_io"]): Promise<string | null>
   {
     if (running.current || !propertiesDialog) { return "Properties is not ready to apply."; }
     interactiveController.setPaused(true);
     running.current = true; setBusy(true);
     try
     {
-      setDocument(await bridge.applyComponentProperties(propertiesDialog.session, label, value, signal, startup, pulse, switchHigh));
+      setDocument(await bridge.applyComponentProperties(propertiesDialog.session, label, value, signal, startup, pulse, switchHigh, speakerIo));
       setNetlist(""); setPropertiesDialog(null); return null;
     }
     catch (reason) { return String(reason); }

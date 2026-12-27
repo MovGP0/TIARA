@@ -358,6 +358,7 @@ pub fn native_registry_kind(entry: &component_registry::Entry) -> Option<&'stati
         // identify the native source, independent of the installed handler name.
         ("id_component_voltage_generator", _) => "VG",
         ("id_component_current_generator", _) => "IG",
+        ("id_component_speaker", "TSpeaker") => "Speaker",
         ("id_component_nodeset1", "TNodeset1") => "Nodeset1",
         ("id_component_charged_capacitor", "TEnergyCap") => "ChargedCapacitor",
         ("id_component_energy_storing_inductor", "TEnergyInd") => "EnergyStoringInductor",

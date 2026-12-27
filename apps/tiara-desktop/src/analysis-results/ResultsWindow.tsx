@@ -21,7 +21,9 @@ import { curveStyle, widthChoices, vectorChoices } from "./presentation";
 import type { CurvePresentation, DrawingKind, ResultDefaults } from "./presentation";
 import { CurvePresentationDialog, DefaultPresentationDialog } from "./PresentationDialogs";
 import { AxisDialog } from "./AxisDialog";
+import { GridDialog, gridReference } from "./GridDialog";
 import { validPoint } from "./axes";
+import { amplitudeCaption, amplitudePlot, axisPoints, canChangeAmplitude, curveAxes } from "./amplitude";
 import type { AxisKey, AxisPresentation } from "./axes";
 import { ResultPageDialog, ResultPageTabs } from "./ResultPages";
 import { AboutDialog } from "../about-box/AboutDialog";
@@ -59,18 +61,19 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, session, hel
   const ref = useModal("[data-result-canvas]");
   const titleId = useId();
   const comparisons = useSyncExternalStore(session.subscribe, session.getComparisons);
+  const savedStates = useSyncExternalStore(session.subscribe, session.getSnapshot);
   const original = useMemo(() => run ? resultPlots(run) : [], [run]);
   const plots = useMemo(() => original.map((plot, index) =>
   {
     const item = comparisons[index];
-    return item ? { ...plot, curves: [...plot.curves, ...item.curves] } : plot;
-  }), [original, comparisons]);
+    const shown = amplitudePlot(plot, item?.state ?? savedStates[index]);
+    return item ? { ...shown, curves: [...shown.curves, ...item.curves] } : shown;
+  }), [original, comparisons, savedStates]);
   const phasor = run?.phasorDiagram;
   const curvesAvailable = plots.length > 0 || !!phasor;
   const [plotIndex, setPlotIndex] = useState(0);
   const [rowIndex, setRowIndex] = useState(0);
   useEffect(() => { setRowIndex(0); }, [plotIndex, run?.id]);
-  const savedStates = useSyncExternalStore(session.subscribe, session.getSnapshot);
   const states = { ...savedStates };
   for (const [index, item] of Object.entries(comparisons)) { if (item) { states[Number(index)] = item.state; } }
   const comparing = !!comparisons[plotIndex];
@@ -83,6 +86,7 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, session, hel
   const [laneIndex, setLaneIndex] = useState<number>();
   useEffect(() => { setLaneIndex(undefined); }, [plotIndex, run?.id]);
   const [axisDialog, setAxisDialog] = useState(false);
+  const [gridDialog, setGridDialog] = useState(false);
   const [about, setAbout] = useState(false);
   const [pageDialog, setPageDialog] = useState<"rename" | "clear" | null>(null);
   const [pageBusy, setPageBusy] = useState(false);
@@ -116,7 +120,7 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, session, hel
   useEffect(() =>
   {
     setPlotIndex(0); setTool("select"); setAutoLabel(false); stopDrawing(); setMode(curvesAvailable ? "Curves" : "Table"); setPropertyDialog(null); setAxisDialog(false);
-    setTextDialog(undefined); setPendingText(undefined); setCanvasMenu(null);
+    setTextDialog(undefined); setPendingText(undefined); setCanvasMenu(null); setGridDialog(false);
     return () => { drawingRequest.current++; };
   }, [run?.id ?? run]);
   const [error, setError] = useState("");
@@ -124,7 +128,6 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, session, hel
   const plot = plots[plotIndex];
   const digital = !!plot?.digital;
   const activeAxis = digital ? "x" : axisKey;
-  const importedAxis = !!(activeAxis === "x" ? plot?.xFormatting : plot?.yFormatting);
   const traces = plot?.digital ?? plot?.curves ?? [];
   const state = plot ? states[plotIndex] ?? initialPlot(plot, run?.curveWidth ?? 0) : null;
   const diagrams = useMemo(() => coordinateGroups(plots), [plots]);
@@ -173,7 +176,32 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, session, hel
   }
   const row = groups?.[rowIndex];
   const active = state && row ? curveRow(state, row, rowIndex) : state;
+  const imported = row ? plot?.savedRows?.[rowIndex] ?? plot : plot;
+  const importedAxis = !!(activeAxis === "x" ? imported?.xFormatting : imported?.yFormatting);
+  const amplitude = !!run?.archive && !!plot && activeAxis === "y" && !comparing && canChangeAmplitude(plots, plotIndex, row);
+  function amplitudeLimits(scale: AxisPresentation["scale"]): [number, number]
+  {
+    const current = active!;
+    const y = { ...current.axes.y, scale, manualScale: false,
+      lower: scale === "logarithmic" ? 1 : 0, upper: scale === "logarithmic" ? 10 : 1 };
+    const visible = current.visible.size ? current.visible : new Set(row ?? plot.curves.keys());
+    const fitted = stagedAxis(plot, { ...current, visible, axes: { ...current.axes, y }, range: null }, "y");
+    if (!row && plot.yAxis !== undefined)
+    {
+      for (const [index, diagram] of plots.entries())
+      {
+        if (index === plotIndex || diagram.yAxis !== plot.yAxis) { continue; }
+        const peer = states[index] ?? initialPlot(diagram, run?.curveWidth);
+        if (!peer.visible.size) { continue; }
+        const limits = stagedAxis(diagram, { ...peer, axes: { ...peer.axes, y }, range: null }, "y");
+        fitted.lower = Math.min(fitted.lower, limits.lower);
+        fitted.upper = Math.max(fitted.upper, limits.upper);
+      }
+    }
+    return [fitted.lower, fitted.upper];
+  }
   const axes = phasor ? phasorPresentation.showAxes : state?.showAxes ?? true; const grid = state?.showGrid ?? true;
+  const reference = run?.archive && run.id && !hasComparisons ? gridReference(bindings) : null;
   useEffect(() =>
   {
     if (pageBusy || pageDialog) { return; }
@@ -214,22 +242,42 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, session, hel
     }
     session.update(plotIndex, next); setError("");
   }
-  async function changeView(change: Partial<DiagramView>)
+  async function stageView(change: Partial<DiagramView>)
   {
-    if (!state || !run || pageBusy) { return; }
+    if (!state || !run) { return; }
     if (comparing) { update(change); return; }
     const view = { showAxes: state.showAxes, showGrid: state.showGrid, adjust: state.adjust, ...change };
+    if (run.archive && run.id) { await bridge.stageResultArchiveView(run.id, view); }
+    session.setPageView(original, run.curveWidth ?? 0, view);
+  }
+  async function changeView(change: Partial<DiagramView>)
+  {
+    if (pageBusy) { return; }
+    if (run?.archive && run.id && !comparing) { setPageBusy(true); }
+    try { await stageView(change); setError(""); }
+    catch (reason) { setError(String(reason)); }
+    finally { setPageBusy(false); }
+  }
+  async function applyGrid(slot: number, target: number | undefined, visible: boolean)
+  {
+    if (!run?.id || !reference || pageBusy) { return; }
+    setPageBusy(true);
+    let updated = false;
     try
     {
-      if (run.archive && run.id)
+      if (target !== undefined && target !== reference[slot].index)
       {
-        setPageBusy(true);
-        await bridge.stageResultArchiveView(run.id, view);
+        onResult(await bridge.stageResultArchiveGrid(run.id, target, slot));
+        updated = true;
       }
-      session.setPageView(original, run.curveWidth ?? 0, view);
-      setError("");
+      if (visible !== grid) { await stageView({ showGrid: visible }); }
+      setGridDialog(false); setError("");
     }
-    catch (reason) { setError(String(reason)); }
+    catch (reason)
+    {
+      if (updated) { throw new Error("The reference axes changed, but grid visibility stayed the same. " + String(reason)); }
+      throw reason;
+    }
     finally { setPageBusy(false); }
   }
   async function showTrace(curve: number, visible: boolean)
@@ -392,7 +440,9 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, session, hel
       for (const cursor of ["a", "b"] as const)
       {
         const position = next[cursor];
-        if (position && !validPoint(diagram.curves[position.curve]?.points[position.sample] ?? null, next.axes)) { next[cursor] = null; }
+        if (!position) { continue; }
+        const trace = diagram.curves[position.curve];
+        if (!trace || !validPoint(axisPoints(trace, next.axes.y.scale)[position.sample] ?? null, next.axes)) { next[cursor] = null; }
       }
       return [{ index, next }];
     });
@@ -595,7 +645,9 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, session, hel
     { name: "Zoom in", run: zoomIn, pressed: tool === "zoom", disabled: !graph },
     { name: "Zoom out", run: out, disabled: !graph },
     { name: "100%", run: normal, disabled: !plot || digital },
-    { name: "Grid", disabled: true, reason: "Grid axis rebinding is not connected yet." },
+    { name: "Grid", disabled: pageBusy || !plot, pressed: !!plot && grid,
+      reason: !plot ? "No diagram grid available" : reference ? "Choose grid reference axes" : "Display grid",
+      run: () => reference ? setGridDialog(true) : void changeView({ showGrid: !grid }) },
     { name: "Text", disabled: !canAnnotate || pageBusy, pressed: !!pendingText, run: openText },
     ...(!phasor && !digital ? [{ name: "Pointer", disabled: !graph || comparing || pageBusy || !annotations.length,
       pressed: tool === "pointer", run: startPointer }] : []),
@@ -621,13 +673,15 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, session, hel
     return <section className="result-readout" aria-label={`Cursor ${kind.toUpperCase()} readout`}>
       <button aria-pressed={!!position || tool === kind} disabled={!graph} onClick={() => cursor(kind)}>Cursor {kind.toUpperCase()}</button>
       {point && position && curve ? <dl><dt>Curve</dt><dd>{style(position.curve).title}</dd><dt>Sample</dt><dd>{position.sample + 1}</dd>
-        <dt>{plot.xLabel}</dt><dd title={String(point[0])}>{point[0].toPrecision(10)}</dd><dt>{plot.yLabel}</dt><dd title={String(point[1])}>{point[1].toPrecision(10)}</dd>
+        <dt>{plot.xLabel}</dt><dd title={String(point[0])}>{point[0].toPrecision(10)}</dd><dt>{amplitudeCaption(plot, state!, position.curve)}</dt><dd title={String(point[1])}>{point[1].toPrecision(10)}</dd>
         {typeof frequency === "number" && <><dt>Frequency [Hz]</dt><dd title={String(frequency)}>{frequency.toPrecision(10)}</dd></>}
       </dl> : <p>{tool === kind ? "Select a point on a visible curve." : "Not placed"}</p>}
     </section>;
   }
   const a = state?.a && plot?.curves[state.a.curve].points[state.a.sample];
   const b = state?.b && plot?.curves[state.b.curve].points[state.b.sample];
+  const sameUnits = state?.a && state.b && (curveAxes(state, state.a.curve).y.scale === "decibels")
+    === (curveAxes(state, state.b.curve).y.scale === "decibels");
   return <dialog ref={ref} inert={arranging} className="results-window" aria-labelledby={titleId} aria-modal="true" tabIndex={-1}
     onPointerDownCapture={(event) => { if (showSpectrumMenu && !(event.target as Element).closest("[data-spectrum-menu]")) { setSpectrumMenu(null); } }}
     onCancel={(event) => { event.preventDefault(); setTool("select"); setAutoLabel(false); stopDrawing(); setPendingText(undefined); }} onKeyDown={(event) =>
@@ -670,7 +724,9 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, session, hel
         }
         else if (!event.shiftKey && !event.altKey)
         {
-          const kind = control ? "b" : "a"; update({ [kind]: navigate(plot, state.visible, state[kind], event.key, state.axes) });
+          const kind = control ? "b" : "a";
+          const position = state[kind];
+          update({ [kind]: navigate(plot, state.visible, position, event.key, position ? curveAxes(state, position.curve) : state.axes) });
         }
       }
     }}>
@@ -752,11 +808,12 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, session, hel
         : phasor ? <RunResults key={run.id} run={run} mode={mode} session={session} textTools={textTools}
           phasorTools={{ helpAvailable, autoLabel: autoLabel ? labelStyle(defaults?.vectorStyle) : undefined, onLabelled: () => setAutoLabel(false), drawing, armDrawing, finishDrawing: stopDrawing }} />
         : digital ? <DigitalResults key={`${run.id}-${plotIndex}`} plot={plot} mode={mode} state={state ?? undefined} cursors={cursors}
+          onCursors={digitalCursors => update({ digitalCursors })}
           onEditAxis={() => { setLaneIndex(undefined); setAxisDialog(true); }}
           onEditLane={laneAxesAvailable && !pageBusy && !pendingText ? index => { setLaneIndex(index); setAxisDialog(true); } : undefined}
           text={diagramText} focusable />
         : run.archive && !plot ? <p className="result-no-data">No saved curves on this page.</p>
-        : mode === "Table" ? run.archive ? <ArchiveTable key={`${run.id}-${plotIndex}`} plot={plot} /> : <RunResults run={run} mode="Table" />
+        : mode === "Table" ? run.archive ? <ArchiveTable key={`${run.id}-${plotIndex}`} plot={plot} state={state ?? undefined} /> : <RunResults run={run} mode="Table" />
         : plot && state && <ResultCanvas key={`${run.id}-${plotIndex}`} plot={plot} state={canvasState!} tool={tool} axes={axes} grid={grid} text={diagramText} playbackTime={playback.position}
         overlays={overlays} bindingIndex={plotIndex} onActivateBinding={activateBinding}
         drawings={tool === "select" && !pendingText && !comparing && !pageBusy ? {
@@ -784,7 +841,7 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, session, hel
           style={{ color: peer.state.styles[i]?.color ?? undefined }}>{peer.state.styles[i]?.title ?? curve.name}</div>)}
       </section>)}</aside>}
     </div>
-    {cursors && !digital && <div className="result-cursors" aria-label="Cursor controls">{readout("a")}{readout("b")}{a && b && <section className="result-readout" aria-label="Cursor differences"><strong>B − A</strong><dl><dt>ΔX</dt><dd>{(b[0] - a[0]).toPrecision(10)}</dd><dt>ΔY</dt><dd>{(b[1] - a[1]).toPrecision(10)}</dd></dl></section>}</div>}
+    {cursors && !digital && <div className="result-cursors" aria-label="Cursor controls">{readout("a")}{readout("b")}{a && b && <section className="result-readout" aria-label="Cursor differences"><strong>B − A</strong><dl><dt>ΔX</dt><dd>{(b[0] - a[0]).toPrecision(10)}</dd><dt>ΔY</dt><dd>{sameUnits ? (b[1] - a[1]).toPrecision(10) : "—"}</dd></dl></section>}</div>}
     {error && <p role="alert" className="dialog-error">{error}</p>}
     <footer>{drawing && !phasor ? drawing.kind === "line"
       ? "Click vertices. Right-click or double-click to finish. Escape cancels. Links to the first selected visible curve."
@@ -838,7 +895,10 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, session, hel
       }} />}
     {spectrum && <FrequencySpectrumDialog source={spectrum} helpAvailable={helpAvailable} onHelp={onHelp} onClose={() => setSpectrum(null)}
       onResult={(status) => { setSpectrum(null); pageFocus.current = true; onResult(status); }} />}
+    {gridDialog && reference && <GridDialog bindings={bindings} slots={reference} visible={grid}
+      helpAvailable={helpAvailable} onHelp={onHelp} onCancel={() => setGridDialog(false)} onSubmit={applyGrid} />}
     {axisDialog && plot && active && <AxisDialog axis={activeAxis} lane={laneAxis ? lane : undefined}
+      amplitudeLimits={amplitude ? amplitudeLimits : undefined}
       presentation={laneAxis ?? stagedAxis(plot, overlays.length ? canvasState! : active, activeAxis)} imported={!!laneAxis || importedAxis}
       helpAvailable={helpAvailable} onHelp={onHelp} onCancel={() => setAxisDialog(false)} onSubmit={acceptAxis} />}
     {propertyDialog === "curve" && state && firstSelected !== undefined && <CurvePresentationDialog presentation={{ ...style(firstSelected), visible: state.visible.has(firstSelected) }} imported={!!run?.archive && !comparing} colorIndex={firstSelected} count={state.selected.size} helpAvailable={helpAvailable} onHelp={onHelp} onCancel={() => setPropertyDialog(null)} onSubmit={acceptPresentation} />}

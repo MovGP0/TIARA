@@ -32,7 +32,7 @@ type SpeakerChannel = "mono" | "left" | "right";
 
 export interface PlotAxesData
 {
-  xLabel: string; yLabel: string; logarithmic: boolean; logarithmicY?: boolean;
+  xLabel: string; yLabel: string; logarithmic: boolean; logarithmicY?: boolean; decibelsY?: boolean;
   xRange?: [number, number] | null; yRange?: [number, number] | null;
   xFormatting?: AxisFormatting; yFormatting?: AxisFormatting;
   xAxis?: number; yAxis?: number;
@@ -59,7 +59,10 @@ export interface AnalysisPlot extends PlotAxesData
   savedText?: import("./analysis-results/resultText").ResultTextAnnotation[];
   savedRows?: (PlotAxesData & { indexes: number[] })[];
   digital?: DigitalLane[];
-  curves: { name: string; points: ([number, number] | null)[]; pen?: PlotPen; speakerAudio?: { channel: SpeakerChannel; sampleRate: number } }[];
+  curves: { name: string; points: ([number, number] | null)[]; pen?: PlotPen;
+    /** Native AC magnitude samples before the saved Y display mode was applied. */
+    amplitudePoints?: ([number, number] | null)[];
+    speakerAudio?: { channel: SpeakerChannel; sampleRate: number } }[];
 }
 export interface DigitalEvent { time: number; value: string }
 export interface DigitalLane

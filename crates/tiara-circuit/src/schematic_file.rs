@@ -555,6 +555,9 @@ pub fn place_stock(
         .filter(|drawing| !drawing.pins.is_empty())
         .ok_or_else(|| Error::NativeSymbolUnavailable(kind.to_owned()))?;
     let value = stock::initial_value(tag, value);
+    if tag == speaker::TAG {
+        speaker::validate(value, sheet.document()).map_err(Error::NativeValueExpression)?;
+    }
     let package = if tag == crate::stock_components::VOLTMETER_TAG {
         let body = stock::body(tag, "", 0, false, value, |_| Ok(0.0), None)?;
         Some(properties::package(stock::VERSION, &body).ok_or(Error::NativeWriteUnsupported)?)
@@ -583,6 +586,7 @@ pub fn place_stock(
     } else {
         let designator = match tag {
             crate::stock_components::NODESET_1_TAG => Some("NS"),
+            speaker::TAG => Some("SP"),
             crate::stock_components::CHARGED_CAPACITOR_TAG => Some("C"),
             crate::stock_components::ENERGY_STORING_INDUCTOR_TAG => Some("L"),
             _ => None,
@@ -942,9 +946,7 @@ fn has_component_body_pose(tag: u16, version: u16, body: &[u8]) -> bool {
         return (0x34..=0x47).contains(&version)
             && properties::scalar_offset(version, body).is_some();
     }
-    !stock::is_legacy(tag, version, body)
-        && (nominal_offset(tag, version, body).is_some()
-            || (tag == speaker::TAG && speaker::nominal_offset(version, body).is_some()))
+    !stock::is_legacy(tag, version, body) && nominal_offset(tag, version, body).is_some()
 }
 
 fn reverse_quarter_turn(index: u8) -> Option<u8> {
@@ -1088,6 +1090,9 @@ fn component_value(tag: u16, version: u16, data: &[u8], after_label: usize) -> S
 }
 
 fn nominal_offset(tag: u16, version: u16, body: &[u8]) -> Option<usize> {
+    if tag == speaker::TAG {
+        return speaker::nominal_offset(version, body);
+    }
     passives::nominal_offset(tag, version, body)
         .or_else(|| potentiometer::nominal_offset(tag, version, body))
         .or_else(|| sources::nominal_offset(tag, version, body))
@@ -1664,6 +1669,7 @@ fn encode_preserved_component(
         }
     }
     encode_storage_startup(&mut changed, part)?;
+    speaker::write_channel(&mut changed, part)?;
     if let Some(high) = part.native_switch_high() {
         digital::write_switch(&mut changed, high)?;
     }
@@ -1833,6 +1839,11 @@ fn encode_component_from_template(
         *flags = (*flags & !7) | orientation(part);
     }
     if part.value != original.value {
+        if record.tag == speaker::TAG {
+            speaker::read_model(record.version, &data[after_label..])
+                .map_err(|_| Error::NativeWriteUnsupported)?;
+            speaker::validate(&part.value, document).map_err(Error::NativeValueExpression)?;
+        }
         replace_component_value(
             record.tag,
             record.version,
@@ -1937,6 +1948,9 @@ fn encode_new_component(part: &Part, document: &Document) -> Result<NativeRecord
         });
     }
     let mut data = vec![0; 13];
+    if tag == speaker::TAG {
+        speaker::validate(&part.value, document).map_err(Error::NativeValueExpression)?;
+    }
     write_native_point(&mut data, 0, part.at)?;
     replace_component_label(stock::VERSION, &mut data, &part.label)?;
     let direction =
@@ -1961,6 +1975,7 @@ fn encode_new_component(part: &Part, document: &Document) -> Result<NativeRecord
         data,
     };
     encode_storage_startup(&mut record, part)?;
+    speaker::write_channel(&mut record, part)?;
     properties::write_package(&mut record, part)?;
     Ok(record)
 }
@@ -2131,6 +2146,7 @@ fn component_value_range(
 #[must_use]
 pub const fn supports_component_value(tag: u16) -> bool {
     passives::is_passive(tag)
+        || tag == speaker::TAG
         || initial_condition::is_single_node_voltage(tag)
         || matches!(tag, 0x020a..=0x0211 | 0x0225 | 0x0244)
 }

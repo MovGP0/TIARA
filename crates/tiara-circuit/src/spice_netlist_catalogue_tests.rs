@@ -285,3 +285,96 @@ fn catalogue_diagnostics_name_unusable_parts_and_omit_their_cards() {
         assert!(deck.wanting[0].contains(diagnostic), "{:?}", deck.wanting);
     }
 }
+
+#[test]
+fn enhancement_drawings_repeat_source_but_keep_explicit_bulk_and_subcircuit_formals() {
+    let fixture = Fixture::new(
+        "source-bulk",
+        "TIARA fixture\nMODEL SAMPLE G D S <NMOSE> [NMOS|sample]\nMODEL FETP <PMOSE> [PMOS]\nMODEL FOUR <NMOS_Enh_4> [NMOS]\nSUBCKT THREE D G S <NMOSE> [NMOS]\n",
+        Some(
+            ".model Sample nmos\n.model FETP pmos\n.model FOUR NMOS\n.subckt THREE D G S\nR1 D S 1k\n.ends THREE\n",
+        ),
+    );
+    let mut sheet = Sheet::default();
+    let n = place(&mut sheet, fixture.identity("SAMPLE"), &["g", "d", "s"], 10);
+    let p = place(&mut sheet, fixture.identity("FETP"), &["S", "G", "D"], 30);
+    let four = place(
+        &mut sheet,
+        fixture.identity("FOUR"),
+        &["G", "B", "S", "D"],
+        50,
+    );
+    let sub = place(&mut sheet, fixture.identity("THREE"), &["G", "S", "D"], 70);
+    let deck = fixture.compile(&sheet);
+    assert!(deck.wanting.is_empty(), "{:?}", deck.wanting);
+    assert_eq!(deck.lines.len(), 5);
+    assert_eq!(
+        deck.lines[1],
+        format!("M_SAMPLE1 {} {} {} {} SAMPLE", n[1], n[0], n[2], n[2])
+    );
+    assert_eq!(
+        deck.lines[2],
+        format!("M_FETP1 {} {} {} {} FETP", p[2], p[1], p[0], p[0])
+    );
+    assert_eq!(
+        deck.lines[3],
+        format!(
+            "M_FOUR1 {} {} {} {} FOUR",
+            four[3], four[0], four[2], four[1]
+        )
+    );
+    assert_eq!(
+        deck.lines[4],
+        format!("X_THREE1 {} {} {} THREE", sub[2], sub[0], sub[1])
+    );
+}
+
+#[test]
+fn no_guessed_bulk_or_model_card_for_conflicting_mosfet_identities() {
+    for (index, (entry, model, expected)) in [
+        ("<NMOSE> [NMOS]", "PMOS", "NMOS symbol disagrees"),
+        ("<PMOSE> [PMOS]", "NMOS", "PMOS symbol disagrees"),
+        (
+            "<NMOSE> [pmos|mismatch]",
+            "NMOS",
+            "PMOS catalogue category disagrees",
+        ),
+        ("<NMOSE> [NMOS]", "NJF", "NMOS symbol disagrees"),
+        (
+            "D G S B <NMOSE> [NMOS]",
+            "NMOS",
+            "catalogue terminals disagree",
+        ),
+        (
+            "D S S <PMOSE> [PMOS]",
+            "PMOS",
+            "catalogue terminals disagree",
+        ),
+        ("<OTHER> [NMOS]", "NMOS", "no verified bulk connection"),
+        (
+            "Devices:custom [NMOS]",
+            "NMOS",
+            "no verified bulk connection",
+        ),
+        ("<NMOS_Enh_4> [NMOS]", "NMOS", "no verified bulk connection"),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let fixture = Fixture::new(
+            &format!("bulk-error-{index}"),
+            &format!("TIARA fixture\nMODEL SAMPLE {entry}\n"),
+            Some(&format!(".model SAMPLE {model}\n")),
+        );
+        let mut sheet = Sheet::default();
+        place(&mut sheet, fixture.identity("SAMPLE"), &["G", "S", "D"], 10);
+        let deck = fixture.compile(&sheet);
+        assert!(deck.lines.is_empty());
+        assert_eq!(deck.wanting.len(), 1);
+        assert!(
+            deck.wanting[0].contains(expected),
+            "{entry}: {:?}",
+            deck.wanting
+        );
+    }
+}

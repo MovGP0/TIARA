@@ -45,12 +45,17 @@ pub(super) fn axis_edit<'a>(
     accepted: &'a AxisPresentation,
 ) -> Result<StagedAxis<'a>, String> {
     let (caption, unit_suffix) = caption_edit(native, &previous.title, &accepted.title);
-    let range = (changed_number(previous.lower, accepted.lower).is_some()
+    if native.decibels != (previous.scale == AxisScale::Decibels) {
+        return Err("The decibel setting has changed. Reopen the axis editor.".into());
+    }
+    let range = (native.decibels != (accepted.scale == AxisScale::Decibels)
+        || changed_number(previous.lower, accepted.lower).is_some()
         || changed_number(previous.upper, accepted.upper).is_some())
     .then_some(AxisRange::new(accepted.lower, accepted.upper));
     let mode = (previous.scale != accepted.scale).then_some(match accepted.scale {
         AxisScale::Linear => AxisMode::Linear,
         AxisScale::Logarithmic => AxisMode::Logarithmic,
+        AxisScale::Decibels => AxisMode::Decibels,
     });
     let divisions = (previous.divisions != accepted.divisions)
         .then(|| i32::try_from(accepted.divisions).map_err(|error| error.to_string()))
@@ -259,6 +264,10 @@ impl ComputedAxis {
             (AxisScale::Linear, false) => AxisMode::Linear,
             (AxisScale::Logarithmic, false) => AxisMode::Logarithmic,
             (AxisScale::Linear, true) => AxisMode::Decibels,
+            (AxisScale::Decibels, true) if orientation == 1 => AxisMode::Decibels,
+            (AxisScale::Decibels, _) => {
+                return Err("Decibels require a magnitude Y axis.".into());
+            }
             (AxisScale::Logarithmic, true) => {
                 return Err("The native archive uses a linear axis for decibel values.".into());
             }

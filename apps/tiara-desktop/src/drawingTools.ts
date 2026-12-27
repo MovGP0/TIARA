@@ -14,6 +14,7 @@ export function toolName(tool: Tool): string | undefined
   if (tool === "VG") { return "Place voltage generator"; }
   if (tool === "netLabel") { return "Net label · Click a pin or wire. Esc cancels."; }
   if (tool === "IG") { return "Place current generator"; }
+  if (tool === "Speaker") { return "Place speaker"; }
   if (tool === "voltageProbe") { return "Voltage probe (Esc to exit)"; }
   if (tool === "note:Text") { return "Text: click to enter another text object; Escape cancels"; }
   if (tool === "zoomWindow") { return "Zoom window: click two corners or drag a box; Escape cancels"; }

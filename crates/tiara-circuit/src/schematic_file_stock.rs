@@ -1,6 +1,6 @@
 //! Native records for newly placed stock components.
 
-use super::{Error, encode_obss_string, properties, read_obss_string, sources};
+use super::{Error, encode_obss_string, properties, read_obss_string, sources, speaker};
 use crate::stock_components::VOLTMETER_TAG;
 use crate::stock_components::{CHARGED_CAPACITOR_TAG, ENERGY_STORING_INDUCTOR_TAG, NODESET_1_TAG};
 
@@ -19,7 +19,7 @@ pub(super) const fn footprint(tag: u16) -> Option<&'static str> {
         0x020f => Some("TIARA (VS)"),
         0x0210 => Some("TIARA (IG)"),
         0x0211 => Some("TIARA (VG)"),
-        NODESET_1_TAG => Some(""),
+        NODESET_1_TAG | speaker::TAG => Some(""),
         _ => None,
     }
 }
@@ -71,6 +71,7 @@ pub(super) const fn initial_value(tag: u16, value: &str) -> &str {
         CHARGED_CAPACITOR_TAG => "100n",
         ENERGY_STORING_INDUCTOR_TAG => "1m",
         NODESET_1_TAG => "0",
+        speaker::TAG => "8",
         _ if sources::is_source(tag) => "0",
         _ => value,
     }
@@ -120,7 +121,7 @@ pub(super) fn body(
     // empty. Use the unassigned index for the new schematic-only records.
     let model_index = if matches!(
         tag,
-        NODESET_1_TAG | CHARGED_CAPACITOR_TAG | ENERGY_STORING_INDUCTOR_TAG
+        NODESET_1_TAG | CHARGED_CAPACITOR_TAG | ENERGY_STORING_INDUCTOR_TAG | speaker::TAG
     ) {
         u8::MAX
     } else {
@@ -147,6 +148,8 @@ pub(super) fn body(
     }
     if sources::is_source(tag) {
         append_source(&mut bytes, tag, signal);
+    } else if tag == speaker::TAG {
+        bytes.extend([0, 0]); // I/O property state, no audio output.
     } else if !nodeset {
         append_passive(&mut bytes, tag);
     }

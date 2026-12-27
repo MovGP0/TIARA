@@ -1,4 +1,4 @@
-import { useId, useMemo, useRef, useState } from "react";
+import { useId, useMemo, useRef } from "react";
 import type { AnalysisPlot, DigitalEvent, DigitalLane } from "../analysis";
 import { ArchiveTable } from "./ArchiveTable";
 import { axisTicks, defaultAxes, digitalDomain, fontStyle, forward, inverse } from "./axes";
@@ -16,7 +16,6 @@ const left = 144;
 const right = 858;
 const top = 14;
 const laneHeight = 42;
-type Cursor = "a" | "b";
 
 function eventIndex(events: DigitalEvent[], time: number): number
 {
@@ -76,8 +75,9 @@ function Waveform({ lane, style, stateFont, selected, y, lower, upper, x }: {
   </g>;
 }
 
-export function DigitalResults({ plot, mode, state, cursors = false, focusable = false, onEditAxis, onEditLane, text }: {
+export function DigitalResults({ plot, mode, state, cursors = false, onCursors, focusable = false, onEditAxis, onEditLane, text }: {
   plot: AnalysisPlot; mode: "Curves" | "Table"; state?: PlotState; cursors?: boolean; focusable?: boolean;
+  onCursors?: (positions: NonNullable<PlotState["digitalCursors"]>) => void;
   onEditAxis?: () => void; onEditLane?: (index: number) => void; text?: DiagramText;
 })
 {
@@ -89,14 +89,14 @@ export function DigitalResults({ plot, mode, state, cursors = false, focusable =
   const [lower, upper] = digitalDomain(plot, axis, state?.adjust[0]);
   const first = forward(lower, axis);
   const span = forward(upper, axis) - first;
-  const [cursor, setCursor] = useState<Cursor>("a");
-  const [positions, setPositions] = useState<Partial<Record<Cursor, number>>>({});
+  const positions = state?.digitalCursors ?? { active: "a" };
+  const cursor = positions.active;
   const svg = useRef<SVGSVGElement>(null);
   const clip = useId();
   const bottom = top + lanes.length * laneHeight;
   const timeTicks = useMemo(() => [...new Set(lanes.flatMap((lane) => lane.events.map(({ time }) => time)).filter((time) => time >= lower && time <= upper))].sort((a, b) => a - b), [lanes, lower, upper]);
   const x = (time: number) => left + (forward(time, axis) - first) / span * (right - left);
-  const place = (time: number) => setPositions((previous) => ({ ...previous, [cursor]: time }));
+  const place = (time: number) => onCursors?.({ ...positions, [cursor]: time });
   if (mode === "Table")
   {
     return <ArchiveTable plot={{ ...plot, digital: lanes.map((lane, i) => ({ ...lane, name: styleAt(i).title })) }} />;
@@ -175,7 +175,7 @@ export function DigitalResults({ plot, mode, state, cursors = false, focusable =
     {
       const time = positions[kind];
       return <section className="result-readout" aria-label={`Cursor ${kind.toUpperCase()} readout`} key={kind}>
-        <button aria-pressed={cursor === kind} onClick={() => { setCursor(kind); svg.current?.focus(); }}>Cursor {kind.toUpperCase()}</button>
+        <button aria-pressed={cursor === kind} onClick={() => { onCursors?.({ ...positions, active: kind }); svg.current?.focus(); }}>Cursor {kind.toUpperCase()}</button>
         {time === undefined ? <p>Click the waveform or use the arrow keys to place the cursor.</p> : <dl>
           <dt>{axis.title || "Time"}</dt><dd>{Number(time.toPrecision(10))}</dd>
           {lanes.map((lane, index) =>
@@ -185,6 +185,9 @@ export function DigitalResults({ plot, mode, state, cursors = false, focusable =
           })}
         </dl>}
       </section>;
-    })}</div>}
+    })}{positions.a !== undefined && positions.b !== undefined &&
+      <section className="result-readout" aria-label="Cursor differences"><strong>B − A</strong>
+        <dl><dt>Δt [s]</dt><dd>{Number((positions.b - positions.a).toPrecision(10))}</dd></dl>
+      </section>}</div>}
   </div>;
 }

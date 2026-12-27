@@ -4,6 +4,7 @@ import { Dialog } from "../shared/Dialog";
 import type { DigitalLane } from "../analysis";
 import type { AxisFont, AxisKey, AxisPresentation } from "./axes";
 import { fontColor, fontColorChannels } from "./axes";
+import { amplitudeTitle } from "./amplitude";
 
 export function FontFields({ label, font, onChange, onPick }: { label: string; font: AxisFont; onChange: (font: AxisFont) => void; onPick: (font: AxisFont, themeColor: string, source: HTMLButtonElement) => Promise<void> })
 {
@@ -23,8 +24,9 @@ export function FontFields({ label, font, onChange, onPick }: { label: string; f
   </fieldset>;
 }
 
-export function AxisDialog({ axis, lane, presentation, imported, helpAvailable, onHelp, onCancel, onSubmit }: {
+export function AxisDialog({ axis, lane, presentation, imported, amplitudeLimits, helpAvailable, onHelp, onCancel, onSubmit }: {
   axis: AxisKey; lane?: DigitalLane; presentation: AxisPresentation; imported: boolean; helpAvailable: boolean;
+  amplitudeLimits?: (scale: AxisPresentation["scale"]) => [number, number];
   onHelp: () => Promise<void>; onCancel: () => void; onSubmit: (value: AxisPresentation) => Promise<void>;
 })
 {
@@ -33,6 +35,7 @@ export function AxisDialog({ axis, lane, presentation, imported, helpAvailable, 
   const [factor, setFactor] = useState(String(presentation.divideByFactor));
   const [busy, setBusy] = useState(false); const [error, setError] = useState("");
   const running = useRef(false);
+  const editedTitle = useRef(false);
   const pickerFocus = useRef<HTMLButtonElement | null>(null);
   useLayoutEffect(() =>
   {
@@ -43,6 +46,18 @@ export function AxisDialog({ axis, lane, presentation, imported, helpAvailable, 
     }
   }, [busy]);
   function change(update: Partial<AxisPresentation>) { setDraft((current) => ({ ...current, ...update })); setError(""); }
+  function changeScale(scale: AxisPresentation["scale"])
+  {
+    if (!amplitudeLimits) { change({ scale }); return; }
+    // dB limits can be negative, and a linear zero cannot be a log bound.
+    // Offer a fresh range in the target units, then allow manual adjustment.
+    const original = scale === presentation.scale;
+    const limits = original ? [presentation.lower, presentation.upper] : amplitudeLimits(scale);
+    setLower(String(limits[0])); setUpper(String(limits[1]));
+    const title = original || (scale !== "decibels" && presentation.scale !== "decibels")
+      ? presentation.title : amplitudeTitle(presentation.title, scale);
+    change({ scale, title: editedTitle.current ? draft.title : title });
+  }
   async function pick(font: AxisFont, themeColor: string, source: HTMLButtonElement, apply: (font: AxisFont) => void)
   {
     if (running.current) { return; }
@@ -83,11 +98,18 @@ export function AxisDialog({ axis, lane, presentation, imported, helpAvailable, 
       </fieldset>
       <p className="presentation-hint">The state font applies to bus values and special logic states. Formatting keeps all recorded transitions.</p>
     </> : <>
-    <label className="dialog-field">Title<input value={draft.title} maxLength={1024} onChange={(event) => change({ title: event.target.value })} /></label>
+    <label className="dialog-field">Title<input value={draft.title} maxLength={1024} onChange={(event) => { editedTitle.current = true; change({ title: event.target.value }); }} /></label>
     <label className="dialog-check"><input type="checkbox" checked={draft.manualScale} onChange={(event) => change({ manualScale: event.target.checked })} />Manual scale</label>
     <label className="dialog-field">Lower limit<input value={lower} onChange={(event) => { setLower(event.target.value); setError(""); }} /></label>
     <label className="dialog-field">Upper limit<input value={upper} onChange={(event) => { setUpper(event.target.value); setError(""); }} /></label>
-    <label className="dialog-field">Scale<select aria-label="Scale" value={draft.scale} onChange={(event) => change({ scale: event.target.value as AxisPresentation["scale"] })}><option value="linear">Linear</option><option value="logarithmic">Logarithmic</option></select></label>
+    <label className="dialog-field">Scale<select aria-label="Scale" value={draft.scale} disabled={draft.scale === "decibels" && !amplitudeLimits}
+      onChange={event => changeScale(event.target.value as AxisPresentation["scale"])}>
+      <option value="linear">Linear</option><option value="logarithmic">Logarithmic</option>
+      {(amplitudeLimits || draft.scale === "decibels") && <option value="decibels">Decibels (dB)</option>}
+    </select></label>
+    {draft.scale === "decibels" && <p className="presentation-hint">{amplitudeLimits
+      ? "Limits are in dB. Zero magnitude leaves a gap. Linear scale restores the original magnitudes."
+      : "This saved scale requires AC magnitude samples on every curve sharing the axis to change units."}</p>}
     <label className="dialog-field">Divisions<input type="number" min="1" max="20" value={draft.divisions} onChange={(event) => change({ divisions: Number(event.target.value) })} /></label>
     <label className="dialog-field">Precision<input type="number" min={draft.numberFormat === "general" ? 1 : 0} max="15" value={draft.precision} onChange={(event) => change({ precision: Number(event.target.value) })} /></label>
     <label className="dialog-field">Number format<select aria-label="Number format" value={draft.numberFormat} onChange={(event) => change({ numberFormat: event.target.value as AxisPresentation["numberFormat"] })}>

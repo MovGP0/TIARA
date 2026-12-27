@@ -8,6 +8,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use serde::{Deserialize, Serialize};
 use tiara_circuit::schematic_file::digital::{PulseLevel, PulseSequence};
 use tiara_circuit::schematic_file::{GeneratorSignal, StorageStartup};
+use tiara_circuit::spice_netlist::SpeakerChannel;
 use tiara_circuit::{schematic_document::Document, schematic_file, spice_netlist};
 use tiara_formats::numeric_format::{format_display_value, parse_engineering_number};
 use tiara_simulation::digital_solver::timing::picoseconds;
@@ -46,11 +47,46 @@ pub struct ComponentProperties {
     pub digital_pulse: Option<PulseDraft>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub switch_high: Option<bool>,
+    /// Omitted for non-speakers and unrecognized records. "none" is an
+    /// editable speaker whose resistance is active but has no audio output.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub speaker_io: Option<SpeakerIo>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub digital_pulse_error: Option<&'static str>,
     /// Only present for native impedance meters. False means an unknown layout.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub impedance_frequency_editable: Option<bool>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum SpeakerIo {
+    None,
+    Mono,
+    Left,
+    Right,
+}
+
+impl From<Option<SpeakerChannel>> for SpeakerIo {
+    fn from(channel: Option<SpeakerChannel>) -> Self {
+        match channel {
+            None => Self::None,
+            Some(SpeakerChannel::Mono) => Self::Mono,
+            Some(SpeakerChannel::Left) => Self::Left,
+            Some(SpeakerChannel::Right) => Self::Right,
+        }
+    }
+}
+
+impl SpeakerIo {
+    const fn channel(self) -> Option<SpeakerChannel> {
+        match self {
+            Self::None => None,
+            Self::Mono => Some(SpeakerChannel::Mono),
+            Self::Left => Some(SpeakerChannel::Left),
+            Self::Right => Some(SpeakerChannel::Right),
+        }
+    }
 }
 
 #[derive(Debug, Serialize, PartialEq, Eq)]
@@ -70,6 +106,9 @@ fn draft_track(document: &Document, part: &Part) -> bool {
 fn value_editor(document: &Document, part: &Part, native: bool) -> ValueEditor {
     if native {
         if let Some(tag) = document.native_component_class(part.id) {
+            if part.native_speaker_channel().is_some() {
+                return ValueEditor::Plain;
+            }
             if schematic_file::numeric_only_passive(document, part) {
                 return ValueEditor::NumericPassive;
             }
@@ -248,6 +287,10 @@ impl Editor {
             session: token,
             value_editor: value_editor(self.sheet.document(), &part, self.native_file),
             switch_high: part.native_switch_high().filter(|_| self.native_file),
+            speaker_io: part
+                .native_speaker_channel()
+                .filter(|_| self.native_file)
+                .map(SpeakerIo::from),
             digital_pulse: part
                 .native_pulse_sequence()
                 .filter(|_| self.native_file)
@@ -344,6 +387,33 @@ impl Editor {
             directory,
         )? {
             return Err("The component properties cannot be changed.".into());
+        }
+        let accepted = self.accept_sheet(candidate, false)?;
+        self.properties = None;
+        Ok(accepted)
+    }
+
+    /// Apply a speaker's resistance, output routing and caption together.
+    ///
+    /// # Errors
+    /// Rejects stale sessions, invalid loads and incompatible native records.
+    pub fn apply_speaker_properties(
+        &mut self,
+        session: &str,
+        label: String,
+        value: String,
+        io: SpeakerIo,
+    ) -> Result<Snapshot, String> {
+        let part = self.current_properties_part(session)?;
+        selected_unlocked_component(self.sheet.document(), part.id.number())?;
+        if !self.native_file || part.native_speaker_channel().is_none() {
+            return Err("Select an editable native speaker.".into());
+        }
+        validate_component_field("label", &label)?;
+        validate_component_field("value", &value)?;
+        let mut candidate = self.sheet.clone();
+        if !candidate.set_speaker_properties(part.id, label, value, io.channel())? {
+            return Err("The speaker properties cannot be changed.".into());
         }
         let accepted = self.accept_sheet(candidate, false)?;
         self.properties = None;

@@ -1,16 +1,19 @@
 //! Edits to the native presentation fields of an existing archive.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::io;
 
 use tiara_signals::axis::{AxisRange, AxisScale};
 
+use super::analog::SampleMode;
 use super::encoding::{short_text, write_utf16};
 use super::presentation::{AXIS_FONTS_AT, curve_pen_at, read_axis, read_axis_caption, read_font};
 use super::{
     ANALOG_CURVE, AXIS, Archive, ChartFont, DIGITAL_CURVE, Object, PAGE, Record, STEM_CURVE,
 };
-use super::{encode, invalid, obss};
+use super::{
+    ChartAxis, ChartCurve, ChartPage, CurveView, ObjectKind, Signals, encode, invalid, obss,
+};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AxisMode {
@@ -29,11 +32,103 @@ impl AxisMode {
     }
 }
 
+impl ChartAxis<'_> {
+    /// Native value conversion and spacing. Decibel ticks are evenly spaced
+    /// in dB, so spacing alone cannot distinguish this mode from linear.
+    #[must_use]
+    pub const fn mode(&self) -> AxisMode {
+        if self.decibels {
+            AxisMode::Decibels
+        } else {
+            match self.scale {
+                AxisScale::Linear => AxisMode::Linear,
+                AxisScale::Logarithmic => AxisMode::Logarithmic,
+            }
+        }
+    }
+}
+
+/// Curve view 2 is shared with Fourier readers. Inspect the provider's
+/// signal-list mode without decoding or copying any sample blocks.
+pub struct FrequencySweeps(BTreeSet<u32>);
+
+impl FrequencySweeps {
+    pub fn new(archive: &Archive<'_>) -> Self {
+        Self(
+            archive
+                .objects
+                .iter()
+                .filter_map(|object| {
+                    let ObjectKind::Provider {
+                        id,
+                        signals: Signals::Analog,
+                        ..
+                    } = object.kind
+                    else {
+                        return None;
+                    };
+                    (SampleMode::read(*object.records.get(1)?).ok()? == SampleMode::FrequencySweep)
+                        .then_some(id)
+                })
+                .collect(),
+        )
+    }
+
+    pub fn amplitude(&self, curve: &ChartCurve<'_>) -> bool {
+        matches!(curve.view, CurveView::Amplitude | CurveView::Values)
+            && self.0.contains(&curve.source.provider_id)
+    }
+}
+
+fn validate_mode_changes(
+    archive: &Archive<'_>,
+    pages: &[ChartPage<'_>],
+    edits: &BTreeMap<u32, PresentationEdit<'_>>,
+) -> io::Result<()> {
+    let groups = pages.iter().flat_map(|page| &page.coordinates);
+    let changed = groups
+        .clone()
+        .flat_map(|group| &group.axes)
+        .filter_map(|axis| {
+            let PresentationEdit::Axis { edit, .. } = edits.get(&axis.id)? else {
+                return None;
+            };
+            (axis.decibels != (edit.mode? == AxisMode::Decibels)).then_some(axis.id)
+        })
+        .collect::<BTreeSet<_>>();
+    if changed.is_empty() {
+        return Ok(());
+    }
+    let sweeps = FrequencySweeps::new(archive);
+    let mut verified = BTreeSet::new();
+    for curve in groups.flat_map(|group| &group.curves) {
+        if changed.contains(&curve.x_axis) {
+            return Err(invalid("Cannot change decibel mode on a TDR X axis."));
+        }
+        if changed.contains(&curve.y_axis) {
+            if !sweeps.amplitude(curve) {
+                return Err(invalid(
+                    "Changing decibel mode requires AC amplitude curves.",
+                ));
+            }
+            verified.insert(curve.y_axis);
+        }
+    }
+    if changed != verified {
+        return Err(invalid(
+            "Cannot change decibel mode on an unbound TDR axis.",
+        ));
+    }
+    Ok(())
+}
+
 #[derive(Debug, Clone, Copy, Default)]
 pub struct AxisEdit<'a> {
     pub caption: Option<&'a str>,
     /// Replacement legacy bytes, including any unit punctuation.
     pub unit_suffix: Option<&'a [u8]>,
+    /// Switching decibel mode requires an AC amplitude Y axis. Specify
+    /// replacement ranges in the target display units when needed.
     pub mode: Option<AxisMode>,
     pub current_range: Option<AxisRange>,
     pub saved_range: Option<AxisRange>,
@@ -126,6 +221,7 @@ pub fn encode_edited(archive: &Archive<'_>, edits: &[PresentationEdit<'_>]) -> i
             )));
         }
     }
+    validate_mode_changes(archive, &pages, &pending)?;
     let rewritten = archive
         .objects
         .iter()

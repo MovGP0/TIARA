@@ -6,6 +6,7 @@ import { forward, validPoint } from "./axes";
 import { PlotAxes } from "./PlotAxes";
 import { curveStyle, dashes } from "./presentation";
 import { ArchiveTable } from "./ArchiveTable";
+import { amplitudePlot } from "./amplitude";
 import { DigitalResults } from "./DigitalResults";
 import { PhasorDiagram, PhasorTable } from "./PhasorDiagram";
 import type { PhasorTools } from "./PhasorDiagram";
@@ -52,10 +53,11 @@ export function RunResults({ run, mode, session, phasorTools, textTools, axisLab
   }
   if (run.archive)
   {
-    const [plot] = run.archive.plots;
-    if (!plot) { return <p className="result-no-data">No saved curves on this page.</p>; }
+    const [original] = run.archive.plots;
+    if (!original) { return <p className="result-no-data">No saved curves on this page.</p>; }
+    const plot = amplitudePlot(original, states[0]);
     if (plot.digital) { return <DigitalResults key={run.id} plot={plot} mode={mode} state={states[0]} text={{ annotations: annotations[0] ?? [] }} />; }
-    if (mode === "Table") { return <ArchiveTable key={run.id} plot={plot} />; }
+    if (mode === "Table") { return <ArchiveTable key={run.id} plot={plot} state={states[0]} />; }
     return <AcPlots plots={[plot]} session={store} width={run.curveWidth ?? 0} />;
   }
   if (mode === "Table")

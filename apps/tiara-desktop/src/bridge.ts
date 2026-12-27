@@ -497,11 +497,12 @@ export async function savePwlSignal(session: string, text: string, saveAs: boole
   return requireNative("save_pwl_signal", { session, text, saveAs, repeatEntire });
 }
 export async function applyComponentProperties(session: string, label: string, value: string,
-  generatorSignal?: GeneratorSignal, storageStartup?: StorageStartup, digitalPulse?: PulseDraft, switchHigh?: boolean): Promise<Snapshot>
+  generatorSignal?: GeneratorSignal, storageStartup?: StorageStartup, digitalPulse?: PulseDraft, switchHigh?: boolean,
+  speakerIo?: ComponentProperties["speaker_io"]): Promise<Snapshot>
 {
   return requireNative("apply_component_properties", { session, label, value,
     ...(generatorSignal && { generatorSignal }), ...(storageStartup && { storageStartup }), ...(digitalPulse && { digitalPulse }),
-    ...(switchHigh !== undefined && { switchHigh }) });
+    ...(switchHigh !== undefined && { switchHigh }), ...(speakerIo !== undefined && { speakerIo }) });
 }
 export async function cancelComponentProperties(session: string): Promise<void> { return requireNative("cancel_component_properties", { session }); }
 
@@ -548,6 +549,10 @@ export async function stageResultArchiveFigure(pageId: string, plot: number, rev
 export async function stageResultArchiveLayout(pageId: string, layouts: import("./analysis-results/resultPlot").ArchiveLayout[]): Promise<AnalysisStatus>
 {
   return requireNative("stage_result_archive_layout", { pageId, layouts });
+}
+export async function stageResultArchiveGrid(pageId: string, plot: number, slot: number): Promise<AnalysisStatus>
+{
+  return requireNative("stage_result_archive_grid", { pageId, plot, slot });
 }
 export async function stageResultArchiveAxis(pageId: string, plot: number, axis: "x" | "y" | { rowX: number } | { rowY: number } | { lane: number }, previous: AxisPresentation, presentation: AxisPresentation): Promise<void>
 {

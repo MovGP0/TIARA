@@ -19,7 +19,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
 use crate::equation_text::{self, TextError, TextFormat};
-use crate::schematic_file::{Error as SchematicError, digital, texts};
+use crate::schematic_file::{Error as SchematicError, NativeLinearModel, digital, speaker, texts};
 use serde::{Deserialize, Serialize};
 
 #[cfg(test)]
@@ -261,6 +261,7 @@ impl PartialEq for Part {
             && self.native_package == other.native_package
             && self.native_generator_signal_bytes() == other.native_generator_signal_bytes()
             && self.native_storage_startup_bytes() == other.native_storage_startup_bytes()
+            && self.native_speaker_channel() == other.native_speaker_channel()
             && self.native_digital == other.native_digital
     }
 }
@@ -276,6 +277,9 @@ enum NativeOrigin {
 
 impl Part {
     fn reference_prefix(&self) -> &str {
+        if self.native_speaker_channel().is_some() {
+            return "SP";
+        }
         if let Some(identity) = &self.registry {
             return match identity.designator.as_str() {
                 "" | "Label" => "U",
@@ -379,6 +383,16 @@ impl Part {
 
     pub(crate) fn native_generator_signal_bytes(&self) -> Option<&[u8]> {
         self.native_generator()?.editable_signal_bytes()
+    }
+
+    /// Outer None means no editable speaker. Some(None) is a speaker load
+    /// with its audio output turned off.
+    #[must_use]
+    pub const fn native_speaker_channel(&self) -> Option<Option<speaker::SpeakerChannel>> {
+        match &self.native_linear_model {
+            Some(Ok(NativeLinearModel::Speaker(model))) => Some(model.channel),
+            _ => None,
+        }
     }
 
     /// Package selected in the native component header, if it has no pin overrides.
@@ -1873,6 +1887,46 @@ impl Sheet {
             .unwrap_or(false)
     }
 
+    /// Change resistance, caption and audio routing in a single undo step.
+    /// Missing and locked components are left unchanged.
+    ///
+    /// # Errors
+    /// Refuses unverified speaker records and non-positive or invalid loads.
+    pub fn set_speaker_properties(
+        &mut self,
+        id: Id,
+        label: String,
+        value: String,
+        channel: Option<speaker::SpeakerChannel>,
+    ) -> Result<bool, String> {
+        let Some(index) = self
+            .document
+            .parts
+            .iter()
+            .position(|p| p.id == id && !p.locked)
+        else {
+            return Ok(false);
+        };
+        let part = &self.document.parts[index];
+        let previous = part
+            .native_speaker_channel()
+            .ok_or_else(|| format!("{} has no editable native speaker properties.", part.label))?;
+        if previous == channel && part.label == label && part.value == value {
+            return Ok(true);
+        }
+        speaker::validate(&value, &self.document)
+            .map_err(|why| format!("{}: {why}", part.label))?;
+        self.remember();
+        let part = &mut self.document.parts[index];
+        part.label = label;
+        part.value = value;
+        if let Some(Ok(NativeLinearModel::Speaker(model))) = &mut part.native_linear_model {
+            model.channel = channel;
+        }
+        self.refresh_virtual_paths();
+        Ok(true)
+    }
+
     /// Change the caption and digital pulse sequence in one history entry.
     ///
     /// # Errors
@@ -1977,6 +2031,17 @@ impl Sheet {
         };
         if part.locked {
             return Ok(false);
+        }
+        if signal.is_none()
+            && startup.is_none()
+            && self.document.native_component_class(id) == Some(speaker::TAG)
+        {
+            return self.set_speaker_properties(
+                id,
+                label,
+                value,
+                part.native_speaker_channel().flatten(),
+            );
         }
         let edited = signal
             .map(|signal| {

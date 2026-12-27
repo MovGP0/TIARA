@@ -1,7 +1,7 @@
 import { benchPalette, type InstrumentKind } from "./instrumentSymbols.ts";
 
 export interface Point { x: number; y: number }
-export type Kind = "R" | "C" | "L" | "D" | "V" | "I" | "VG" | "IG" | "GND" | InstrumentKind;
+export type Kind = "R" | "C" | "L" | "D" | "V" | "I" | "VG" | "IG" | "Speaker" | "GND" | InstrumentKind;
 export type ShapeKind = "Line" | "ArrowLinear" | "ArrowRoundedCorner" | "ArrowCircular" | "Polygon" | "Rectangle" | "Ellipse" | "Arc";
 export type AnalysisMarkerKind = "Input" | "Output";
 export type NoteKind = "Text" | AnalysisMarkerKind;
@@ -91,6 +91,7 @@ export interface ComponentProperties
   storage_startup_can_disable?: boolean;
   digital_pulse?: PulseDraft;
   switch_high?: boolean;
+  speaker_io?: "none" | "mono" | "left" | "right";
   digital_pulse_error?: string;
   impedance_frequency_editable?: boolean;
   /** Present only for draft voltage/current sources whose value the native side can preview. */

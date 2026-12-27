@@ -214,7 +214,7 @@ test.beforeEach(async ({ page }) =>
             xFormatting: { divisions: 4, precision: 1, numberFormat: "decimal" as const, divideByFactor: 0.001,
               axisFont: { ...captionFont, color: "#b9bfe7" }, numberFont: { ...numberFont, color: "#a9b5c8" } } };
           const saved = buildPage("Output stage", [
-            { ...time, title: "Voltage", yAxis: 6, gridAxes: [[5, 6]], yLabel: "Voltage (V)", ySuffix: "V)", yRange: [0, 2],
+            { ...time, title: "Voltage", yAxis: 6, gridAxes: Reflect.get(window, "__grids") ?? [[5, 6]], yLabel: "Voltage (V)", ySuffix: "V)", yRange: [0, 2],
               curves: [{ name: "V(out)", points: [[0, 0], [0.0005, 0.8], [0.001, 1.2], [0.0015, 1.4], [0.002, 1.5]] }] },
             { ...time, title: "Current", yAxis: 7, yLabel: "Current (A)", ySuffix: "A)", yRange: [0, 0.02],
               curves: [{ name: "I(load)", points: [[0, 0.02], [0.0005, 0.012], [0.001, 0.008], [0.0015, 0.006], [0.002, 0.005]] }] },
@@ -236,6 +236,12 @@ test.beforeEach(async ({ page }) =>
             { name: "Probe", members: [], events: [{ time: 0, value: "X" }, { time: 0.25, value: "Z" }, { time: 0.25, value: "?" }, { time: 0.5, value: "1" }] },
             { name: "Bus", members: ["MSB", "LSB"], events: [{ time: 0, value: "10" }, { time: 0.25, value: "ZX" }, { time: 0.25, value: "?1" }] },
           ] }]);
+        if (Reflect.get(window, "__cursorPages"))
+        {
+          digital.archive.plots.push({ ...digital.archive.plots[0], title: "Other diagram" });
+          const other = buildPage("Second capture", [digital.archive.plots[0]]);
+          stored.push({ name: other.title, run: other });
+        }
         if (Reflect.get(window, "__hiddenClock"))
         {
           digital.archive.plots[0].savedView = { showAxes: true, showGrid: false, adjust: [true, false] };
@@ -274,6 +280,16 @@ test.beforeEach(async ({ page }) =>
             : { kind, points, pen, anchor, objectIndex };
         }
         archive.figureRevision = (archive.figureRevision ?? 0) + 1;
+        return structuredClone(status());
+      }
+      if (command === "stage_result_archive_grid")
+      {
+        if (Reflect.get(window, "__rejectGrid")) { throw new Error("Cannot change the reference."); }
+        const plots = status().result!.archive!.plots;
+        const target = plots[Number(args.plot)];
+        if (args.pageId !== active || target.nativeGroup !== 11) { throw new Error("Wrong diagram."); }
+        const slots = plots[0].gridAxes ??= [];
+        slots[Number(args.slot)] = [target.xAxis!, target.yAxis!];
         return structuredClone(status());
       }
       if (command === "stage_result_archive_layout")
@@ -1294,6 +1310,56 @@ test("computed AC Save As sends every chart and retains the computed result", as
   await expect(dialog.locator('[data-axis-title="x"]')).toHaveText("Edited real axis");
 });
 
+test("digital cursor times, held bus states and active cursor stay local to each page and diagram", async ({ page }) =>
+{
+  const dialog = await open(page);
+  const toolbar = dialog.getByRole("toolbar");
+  await page.evaluate(() => Object.assign(window, { __archiveChoice: "fixture", __cursorPages: true }));
+  await toolbar.getByRole("button", { name: "Open", exact: true }).click();
+  await toolbar.getByRole("button", { name: "Cursor", exact: true }).click();
+  const canvas = dialog.getByRole("img", { name: "Digital waveforms" });
+  const a = dialog.getByRole("region", { name: "Cursor A readout" });
+  const b = dialog.getByRole("region", { name: "Cursor B readout" });
+  const selectB = b.getByRole("button", { name: "Cursor B" });
+  const delta = dialog.getByRole("region", { name: "Cursor differences" });
+  const diagram = dialog.getByLabel("Result diagram", { exact: true });
+  const at = await screenPoint(canvas, 144 + 714 * 0.1, 35);
+  await page.mouse.click(at.x, at.y);
+  await expect(a).toContainText("Constant—");
+  await expect(a).toContainText("MSB = 1, LSB = 0");
+  const clicked = await a.locator("dd").first().innerText();
+  expect(Number(clicked)).toBeCloseTo(0.1, 2);
+  await selectB.click();
+  await page.keyboard.press("End");
+  await page.keyboard.press("ArrowLeft");
+  await expect(b.locator("dd").first()).toHaveText("0.6");
+  await expect(b).toContainText("MSB = ?, LSB = 1");
+  expect(Number(await delta.locator("dd").innerText())).toBeCloseTo(0.6 - Number(clicked), 8);
+  await diagram.selectOption("1");
+  await expect(canvas.locator(".digital-cursor")).toHaveCount(0);
+  await canvas.focus();
+  await page.keyboard.press("Home");
+  await page.keyboard.press("ArrowRight");
+  await expect(a.locator("dd").first()).toHaveText("0.2");
+  await diagram.selectOption("0");
+  await expect(a.locator("dd").first()).toHaveText(clicked);
+  await dialog.getByRole("tab", { name: "Second capture" }).click();
+  await expect(canvas.locator(".digital-cursor")).toHaveCount(0);
+  await canvas.focus();
+  await page.keyboard.press("End");
+  await expect(a.locator("dd").first()).toHaveText("1");
+  await dialog.getByRole("tab", { name: "Saved digital" }).click();
+  await dialog.getByRole("tab", { name: "Table", exact: true }).click();
+  await dialog.getByRole("tab", { name: "Curves", exact: true }).click();
+  await expect(canvas.locator(".digital-cursor")).toHaveCount(2);
+  await expect(a.locator("dd").first()).toHaveText(clicked);
+  await expect(selectB).toHaveAttribute("aria-pressed", "true");
+  await canvas.focus();
+  await page.keyboard.press("ArrowLeft");
+  await expect(b.locator("dd").first()).toHaveText("0.5");
+  if (process.env.TIARA_TEXT_SCREENSHOTS) { await dialog.screenshot({ path: process.env.TIARA_TEXT_SCREENSHOTS + "/digital-cursors.png" }); }
+});
+
 test("saved analog and digital axis formatting survives acceptance without edits", async ({ page }) =>
 {
   const dialog = await open(page);
@@ -1630,7 +1696,13 @@ test("results surface preserves reference controls, scopes menu focus and separa
   expect(await dialog.getByRole("toolbar").getByRole("button").allTextContents()).toEqual(["Open", "Save", "Copy", "Select", "Zoom in", "Zoom out", "100%", "Grid", "Text", "Pointer", "Line", "Circle", "Curve", "Cursor", "Play sound"]);
   await expect(dialog.getByRole("toolbar").getByRole("button", { name: "Pointer", exact: true })).toBeDisabled();
   await expect(dialog.getByRole("toolbar").getByRole("button", { name: "Play sound", exact: true })).toBeDisabled();
-  await expect(dialog.getByRole("toolbar").getByRole("button", { name: "Grid", exact: true })).toHaveAttribute("title", "Grid axis rebinding is not connected yet.");
+  const grid = dialog.getByRole("toolbar").getByRole("button", { name: "Grid", exact: true });
+  await expect(grid).toHaveAttribute("aria-pressed", "true");
+  await grid.click();
+  await expect(grid).toHaveAttribute("aria-pressed", "false");
+  await expect(dialog.locator(".result-grid")).toHaveCount(0);
+  await grid.click();
+  await expect(dialog.locator(".result-grid")).toHaveCount(1);
   await page.keyboard.press("Alt+f");
   await expect(dialog.getByRole("menu", { name: "File", exact: true })).toBeVisible();
   expect(await dialog.getByRole("menu", { name: "File", exact: true }).getByRole("menuitem").allTextContents()).toEqual(["Open...Ctrl+O", "SaveCtrl+S", "Save As...Ctrl+Shift+S", "Export›", "Print...Ctrl+P", "Close"]);
@@ -2314,6 +2386,116 @@ test("a busy clipboard preserves a hidden curve and its selection for retry", as
   expect(meta.text).toContain("I(out)");
   expect(meta.text).not.toContain("V(out)");
   expect(image?.svg).toContain("I(out)");
+});
+
+test("Grid chooses the reference axes independently of channel selection, visibility and axis edits", async ({ page }) =>
+{
+  const dialog = await open(page);
+  await page.evaluate(() => Reflect.set(window, "__archiveChoice", "bindings"));
+  const tools = dialog.getByRole("toolbar");
+  await tools.getByRole("button", { name: "Open", exact: true }).click();
+  const grid = tools.getByRole("button", { name: "Grid", exact: true });
+  const canvas = dialog.locator("[data-result-canvas]");
+  const points = () => canvas.locator(".curve-line").evaluateAll(items => items.map(item => item.getAttribute("points")));
+  const original = await points();
+  await dialog.getByLabel("Select V(out)", { exact: true }).check();
+  await canvas.locator('[data-axis-id="6"] [data-axis-title]').dblclick();
+  const axis = page.getByRole("dialog", { name: "Y axis properties" });
+  await axis.getByLabel("Title", { exact: true }).fill("Output (V)");
+  await axis.getByRole("button", { name: "OK", exact: true }).click();
+  const picker = page.getByRole("dialog", { name: "Grid reference axes" });
+  const voltage = picker.getByRole("radio", { name: /Output \(V\).*V\(out\)/ });
+  const current = picker.getByRole("radio", { name: /Current \(A\).*I\(load\)/ });
+  const ok = picker.getByRole("button", { name: "OK", exact: true });
+  await grid.click();
+  await expect(voltage).toBeChecked();
+  await expect(picker.getByRole("radio")).toHaveCount(2);
+  await current.check();
+  await page.keyboard.press("Escape");
+  await expect(canvas.locator('[data-grid-axis="6"]')).toHaveCount(1);
+  await grid.click();
+  await expect(voltage).toBeChecked();
+  await current.check();
+  await ok.click();
+  await expect(picker).toBeHidden();
+  await expect(canvas.locator('[data-grid-axis="6"]')).toHaveCount(0);
+  await expect(canvas.locator('[data-grid-axis="7"]')).toHaveCount(1);
+  await expect(dialog.getByLabel("Axis binding")).toHaveValue("0");
+  await expect(canvas.locator('[data-axis-title="y"]')).toHaveText(["Output (V)", "Current (A)"]);
+  await expect(dialog.getByLabel("Select V(out)", { exact: true })).toBeChecked();
+  expect(await points()).toEqual(original);
+  await tools.getByRole("button", { name: "Save", exact: true }).click();
+  await grid.click();
+  await expect(current).toBeChecked();
+  await picker.getByLabel("Display grid on this page").uncheck();
+  await ok.click();
+  await expect(grid).toHaveAttribute("aria-pressed", "false");
+  await expect(canvas.locator("[data-grid-axis]")).toHaveCount(0);
+  const calls = await page.evaluate(() => (window as unknown as { __calls: { command: string; args: unknown }[] }).__calls);
+  expect(calls.filter(call => call.command === "stage_result_archive_grid").map(call => call.args))
+    .toEqual([{ pageId: "owned-result-2", plot: 1, slot: 0 }]);
+});
+
+test("Grid keeps repeated slots and lets a failed visibility change retry independently", async ({ page }) =>
+{
+  const dialog = await open(page);
+  await page.evaluate(() => { Object.assign(window, { __archiveChoice: "bindings", __grids: [[5, 6], [5, 7]], __rejectGrid: true }); });
+  const tools = dialog.getByRole("toolbar");
+  await tools.getByRole("button", { name: "Open", exact: true }).click();
+  const grid = tools.getByRole("button", { name: "Grid", exact: true });
+  await grid.click();
+  const picker = page.getByRole("dialog", { name: "Grid reference axes" });
+  const slot = picker.getByLabel("Grid slot", { exact: true });
+  const ok = picker.getByRole("button", { name: "OK", exact: true });
+  await expect(slot.locator("option")).toHaveText(["1 · Time (s) / Voltage (V)", "2 · Time (s) / Current (A)"]);
+  await slot.selectOption({ value: "1" });
+  await expect(picker.getByRole("radio", { name: /I\(load\)/ })).toBeChecked();
+  if (process.env.TIARA_TEXT_SCREENSHOTS)
+  {
+    await page.screenshot({ path: process.env.TIARA_TEXT_SCREENSHOTS + "/grid-axis.png" });
+  }
+  await picker.getByRole("radio", { name: /V\(out\)/ }).check();
+  await picker.getByLabel("Display grid on this page").uncheck();
+  await ok.click();
+  await expect(picker.getByRole("alert")).toContainText("Cannot change the reference.");
+  await expect(dialog.locator("[data-grid-axis]")).toHaveCount(3);
+  await page.evaluate(() => { Object.assign(window, { __rejectGrid: false, __rejectView: true }); });
+  await ok.click();
+  await expect(picker.getByRole("alert")).toContainText("grid visibility stayed the same");
+  await expect(slot.locator("option")).toHaveText(["1 · Time (s) / Voltage (V)", "2 · Time (s) / Voltage (V)"]);
+  await expect(dialog.locator('[data-grid-axis="7"]')).toHaveCount(0);
+  await expect(dialog.locator('[data-grid-axis="6"]')).toHaveCount(1);
+  await page.evaluate(() => Reflect.set(window, "__rejectView", false));
+  await ok.click();
+  await expect(picker).toBeHidden();
+  await expect(grid).toHaveAttribute("aria-pressed", "false");
+  const calls = await page.evaluate(() => (window as unknown as { __calls: { command: string; args: unknown }[] }).__calls);
+  expect(calls.filter(call => call.command === "stage_result_archive_grid").map(call => call.args)).toEqual([
+    { pageId: "owned-result-2", plot: 0, slot: 1 }, { pageId: "owned-result-2", plot: 0, slot: 1 },
+  ]);
+});
+
+test("Grid creates an absent reference and toggles a stacked page without rebinding", async ({ page }) =>
+{
+  const dialog = await open(page);
+  await page.evaluate(() => { Object.assign(window, { __archiveChoice: "bindings", __grids: [] }); });
+  const tools = dialog.getByRole("toolbar");
+  const grid = tools.getByRole("button", { name: "Grid", exact: true });
+  await tools.getByRole("button", { name: "Open", exact: true }).click();
+  await grid.click();
+  const picker = page.getByRole("dialog", { name: "Grid reference axes" });
+  await expect(picker.getByRole("radio", { name: /All displayed axes/ })).toBeChecked();
+  await picker.getByRole("radio", { name: /I\(load\)/ }).check();
+  await picker.getByRole("button", { name: "OK", exact: true }).click();
+  await expect(dialog.locator('[data-grid-axis="6"]')).toHaveCount(0);
+  await expect(dialog.locator('[data-grid-axis="7"]')).toHaveCount(1);
+  await page.evaluate(() => Reflect.set(window, "__archiveChoice", "rows"));
+  await tools.getByRole("button", { name: "Open", exact: true }).click();
+  await expect(dialog.locator("[data-curve-row]")).toHaveCount(2);
+  await grid.click();
+  await expect(picker).toBeHidden();
+  await expect(grid).toHaveAttribute("aria-pressed", "false");
+  await expect(dialog.locator(".result-grid")).toHaveCount(0);
 });
 
 test("saved coordinate systems share axes across bindings, print and Copy all", async ({ page }) =>

@@ -2,6 +2,8 @@ use tiara_signals::axis::{AxisRange, AxisScale};
 
 use super::*;
 
+mod grid;
+
 const FREQUENCY: NewChartAxis<'_> = NewChartAxis {
     caption: "Frequency (",
     unit_suffix: b"Hz)",
@@ -155,6 +157,104 @@ fn layout_edits_preserve_native_curve_order_opaque_records_and_other_pages() -> 
     ] {
         assert!(encode_layout(&before, group.id, &[row(bad)]).is_err());
     }
+    Ok(())
+}
+
+fn ac_pair(other: CurveView) -> io::Result<Vec<u8>> {
+    let ac = diagrams::sweep(&[CurveView::Amplitude])?;
+    let archive = decode(&ac)?;
+    let pages = archive.chart_pages()?;
+    let source = &pages[0].coordinates[0].curves[0].source;
+    let page = NewChartPage {
+        title: b"AC",
+        coordinates: vec![NewChartCoordinates {
+            mode: CoordinateMode::Continuous,
+            axes: vec![FREQUENCY, GAIN, PHASE],
+            curves: vec![
+                curve(source, CurveView::Amplitude),
+                NewChartCurve {
+                    axes: [0, 2],
+                    ..curve(source, other)
+                },
+            ],
+            grids: vec![[0, 1], [0, 2]],
+        }],
+        adjust_x: false,
+        adjust_y: false,
+    };
+    encode_charts(&[provider(archive, source.provider_id)?], &[page])
+}
+
+fn ac_row(curves: Vec<u32>, mode: Option<AxisMode>) -> ChartRow<'static> {
+    let range = mode.map(|mode| match mode {
+        AxisMode::Decibels => AxisRange::new(-40.0, 0.0),
+        AxisMode::Linear | AxisMode::Logarithmic => AxisRange::new(0.01, 1.0),
+    });
+    ChartRow {
+        curves,
+        x: AxisEdit::default(),
+        y: AxisEdit {
+            mode,
+            current_range: range,
+            saved_range: range,
+            ..AxisEdit::default()
+        },
+    }
+}
+
+#[test]
+fn explicit_ac_amplitude_mode_allows_mixed_axes_to_merge_and_split() -> TestResult {
+    let bytes = ac_pair(CurveView::Amplitude)?;
+    let original = decode(&bytes)?;
+    let pages = original.chart_pages()?;
+    let group = &pages[0].coordinates[0];
+    let first = group.curves[0].id;
+    let second = group.curves[1].id;
+    let implicit = ac_row(vec![first, second], None);
+    assert!(encode_layout(&original, group.id, &[implicit]).is_err());
+    for mode in [AxisMode::Linear, AxisMode::Logarithmic, AxisMode::Decibels] {
+        let row = ac_row(vec![second, first], Some(mode));
+        let merged = encode_layout(&original, group.id, &[row])?;
+        let archive = decode(&merged)?;
+        let combined = archive.chart_pages()?;
+        let result = &combined[0].coordinates[0];
+        assert_eq!(result.axes.len(), 2);
+        assert_eq!(result.axes[1].mode(), mode);
+        assert_eq!(result.curves[0].y_axis, result.curves[1].y_axis);
+        assert_eq!(archive.objects[0], original.objects[0]);
+        let rows = [
+            ac_row(vec![first], Some(AxisMode::Decibels)),
+            ac_row(vec![second], Some(AxisMode::Logarithmic)),
+        ];
+        let split = encode_layout(&archive, group.id, &rows)?;
+        let saved = decode(&split)?;
+        assert_eq!(saved.objects[0], original.objects[0]);
+        let charts = saved.chart_pages()?;
+        let axes = &charts[0].coordinates[0].axes;
+        assert_eq!(axes[1].mode(), AxisMode::Decibels);
+        assert_eq!(axes[3].mode(), AxisMode::Logarithmic);
+    }
+    Ok(())
+}
+
+#[test]
+fn layout_cannot_reinterpret_phase_as_amplitude_or_frequency_as_db() -> TestResult {
+    let bytes = ac_pair(CurveView::Phase)?;
+    let original = decode(&bytes)?;
+    let pages = original.chart_pages()?;
+    let group = &pages[0].coordinates[0];
+    let ids = group
+        .curves
+        .iter()
+        .map(|curve| curve.id)
+        .collect::<Vec<_>>();
+    for mode in [AxisMode::Linear, AxisMode::Logarithmic, AxisMode::Decibels] {
+        let row = ac_row(ids.clone(), Some(mode));
+        assert!(encode_layout(&original, group.id, &[row]).is_err());
+    }
+    let mut x = ac_row(vec![ids[0]], None);
+    x.x.mode = Some(AxisMode::Decibels);
+    assert!(encode_layout(&original, group.id, &[x, ac_row(vec![ids[1]], None)]).is_err());
     Ok(())
 }
 

@@ -38,6 +38,8 @@ mod result_export;
 mod schematic_links;
 mod schematic_xml;
 #[cfg(all(test, feature = "ipc-tests"))]
+mod speaker_ipc;
+#[cfg(all(test, feature = "ipc-tests"))]
 mod symbolic_response_ipc;
 #[cfg(all(test, feature = "ipc-tests"))]
 mod temperature_optimization_ipc;
@@ -1678,8 +1680,19 @@ fn apply_component_properties(
     storage_startup: Option<tiara_circuit::schematic_file::StorageStartup>,
     digital_pulse: Option<crate::editor::PulseDraft>,
     switch_high: Option<bool>,
+    speaker_io: Option<crate::editor::SpeakerIo>,
 ) -> Result<Snapshot, String> {
     with_snapshot(&state, |editor| {
+        if let Some(io) = speaker_io {
+            if generator_signal.is_some()
+                || storage_startup.is_some()
+                || digital_pulse.is_some()
+                || switch_high.is_some()
+            {
+                return Err("A speaker cannot apply settings for another device.".into());
+            }
+            return editor.apply_speaker_properties(&session, label, value, io);
+        }
         if let Some(high) = switch_high {
             if generator_signal.is_some() || storage_startup.is_some() || digital_pulse.is_some() {
                 return Err("A switch cannot apply generator, storage or pulse fields.".into());
@@ -1905,6 +1918,18 @@ fn stage_result_archive_layout(
 ) -> Result<crate::AnalysisStatus, String> {
     with_editor(&state, |editor| {
         editor.stage_result_archive_layout(&page_id, layouts)
+    })
+}
+
+#[tauri::command]
+fn stage_result_archive_grid(
+    state: EditorState<'_>,
+    page_id: String,
+    plot: usize,
+    slot: usize,
+) -> Result<crate::AnalysisStatus, String> {
+    with_editor(&state, |editor| {
+        editor.stage_result_archive_grid(&page_id, plot, slot)
     })
 }
 
@@ -3343,6 +3368,7 @@ const COMMAND_HANDLER: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = tauri::gener
     stage_result_archive_axis,
     stage_result_archive_figure,
     stage_result_archive_layout,
+    stage_result_archive_grid,
     stage_result_archive_visibility,
     stage_result_archive_view,
     stage_result_archive_pens,

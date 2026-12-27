@@ -4,6 +4,61 @@ use tiara_core::diagram_persistence::tdr::{AxisEdit, PresentationEdit, Record};
 const SYSTEM_WINDOW: u32 = 0x8000_0005;
 const EXTRA_STYLE: u32 = 0x4000_0000;
 
+#[test]
+fn overlay_grid_rebinds_one_slot_without_moving_the_curves() -> TestResult {
+    let bytes = diagrams::annotated()?;
+    let file = write_archive(&bytes)?;
+    let mut workspace = Workspace::default();
+    let run = open(&mut workspace, &file.0)?
+        .result
+        .ok_or("Missing overlay")?;
+    let plots = &run.archive.as_ref().ok_or("Missing plots")?.plots;
+    assert_eq!(plots.len(), 3);
+    let mut pairs = plots[0].grid_axes.clone();
+    assert_eq!(pairs.len(), 3);
+    let target = &plots[2].axes;
+    pairs[1] = [target.x_axis, target.y_axis.ok_or("Missing target Y")?];
+    assert_ne!(pairs, plots[0].grid_axes);
+    let editor = workspace.active_mut();
+    let stale = editor.prepare_result_archive_save(&run.id)?;
+    assert!(editor.stage_result_archive_grid("stale", 2, 1).is_err());
+    assert!(editor.stage_result_archive_grid(&run.id, 3, 0).is_err());
+    assert!(editor.stage_result_archive_grid(&run.id, 2, 3).is_err());
+    let result = editor
+        .stage_result_archive_grid(&run.id, 2, 1)?
+        .result
+        .ok_or("Missing staged grid")?;
+    let changed = result.archive.ok_or("Missing staged plots")?;
+    assert_eq!(changed.plots[0].grid_axes, pairs);
+    assert!(changed.plots[2].grid_axes.is_empty());
+    let pending = editor.prepare_result_archive_save(&run.id)?;
+    assert!(
+        workspace
+            .finish_result_archive_save(&stale, &file.0)
+            .is_err()
+    );
+    assert_eq!(fs::read(&file.0)?, bytes);
+    workspace.finish_result_archive_save(&pending, &file.0)?;
+    let reopened = open(&mut Workspace::default(), &file.0)?
+        .result
+        .ok_or("Missing saved grid")?;
+    let saved = reopened.archive.ok_or("Missing saved plots")?;
+    assert_eq!(saved.plots[0].grid_axes, pairs);
+    assert_eq!(saved.plots.len(), plots.len());
+    let original = tdr::decode(&bytes)?;
+    let after = tdr::decode(&saved.bytes)?;
+    assert_eq!(original.chart_pages()?, after.chart_pages()?);
+    let unchanged = |o: &&Object<'_>| !matches!(o.kind, ObjectKind::Grid { .. });
+    assert!(
+        original
+            .objects
+            .iter()
+            .filter(unchanged)
+            .eq(after.objects.iter().filter(unchanged))
+    );
+    Ok(())
+}
+
 fn comparison_with_native_styles() -> std::io::Result<Vec<u8>> {
     let bytes = diagrams::comparison()?;
     let mut archive = tdr::decode(&bytes)?;

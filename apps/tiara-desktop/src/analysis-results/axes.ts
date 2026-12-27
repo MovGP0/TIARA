@@ -15,7 +15,7 @@ export interface AxisFormatting
 }
 export interface AxisPresentation extends AxisFormatting
 {
-  lower: number; upper: number; scale: "linear" | "logarithmic";
+  lower: number; upper: number; scale: "linear" | "logarithmic" | "decibels";
   title: string; manualScale: boolean;
 }
 export type AxisPair = Record<AxisKey, AxisPresentation>;
@@ -25,8 +25,12 @@ export function defaultAxes(plot: PlotAxesData): AxisPair
   const axis = (title: string, logarithmic: boolean, range?: [number, number] | null, formatting?: AxisFormatting): AxisPresentation => ({ title, lower: range?.[0] ?? (logarithmic ? 1 : 0), upper: range?.[1] ?? (logarithmic ? 10 : 1),
     scale: logarithmic ? "logarithmic" : "linear", divisions: 5, precision: 5, numberFormat: "general", divideByFactor: 1,
     axisFont: font(), numberFont: font(), manualScale: !!range, ...formatting });
-  return { x: axis(plot.xLabel, plot.logarithmic, plot.xRange, plot.xFormatting), y: axis(plot.yLabel, plot.logarithmicY ?? false, plot.yRange, plot.yFormatting) };
+  const y = axis(plot.yLabel, plot.logarithmicY ?? false, plot.yRange, plot.yFormatting);
+  if (plot.decibelsY) { y.scale = "decibels"; }
+  return { x: axis(plot.xLabel, plot.logarithmic, plot.xRange, plot.xFormatting), y };
 }
+// Decibel samples and saved limits are already in dB. Only an ordinary log
+// axis needs a coordinate transform here.
 export function forward(value: number, axis: AxisPresentation) { return axis.scale === "logarithmic" ? Math.log10(value) : value; }
 export function inverse(value: number, axis: AxisPresentation) { return axis.scale === "logarithmic" ? 10 ** value : value; }
 export function validPoint(point: [number, number] | null, axes: AxisPair): point is [number, number]

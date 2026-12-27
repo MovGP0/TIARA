@@ -1,6 +1,6 @@
 import type { Part } from "./types";
 
-const units = new Map([["R", "Ω"], ["C", "F"], ["L", "H"], ["V", "V"], ["I", "A"]]);
+const units = new Map([["R", "Ω"], ["Speaker", "Ω"], ["C", "F"], ["L", "H"], ["V", "V"], ["I", "A"]]);
 const prefixes = new Map([["meg", "M"], ["u", "µ"], ["μ", "µ"], ["K", "k"], ["g", "G"], ["t", "T"]]);
 
 /** Only annotate a bare quantity. An existing unit, expression, waveform or model name is already display text. */

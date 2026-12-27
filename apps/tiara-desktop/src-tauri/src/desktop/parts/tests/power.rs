@@ -627,6 +627,134 @@ fn ld1117v_pin_1_needs_power_drive_only_when_fixed() -> Result<(), String> {
     Ok(())
 }
 
+// Pin 1 is ADJ on the adjustable variants. Repeated labels are stacked pads.
+fn regulator_terminals(name: &str) -> &'static [&'static str] {
+    if name.starts_with("AMS1117CS") {
+        &["GND", "VO", "VO", "VI", "NC", "VO", "VO", "NC"]
+    } else if name.starts_with("LM1117LD-") {
+        &["GND", "VI", "VI", "VI", "VO", "VO", "VO", "NC", "VO"]
+    } else {
+        &["GND", "VO", "VI"]
+    }
+}
+
+fn check_regulator_footprints(name: &str, pattern: &str, footprint: &str) -> Result<(), String> {
+    let filters = FootprintFilters::parse(pattern).map_err(|error| format!("{name}: {error}"))?;
+    let (library, default) = footprint
+        .split_once(':')
+        .ok_or_else(|| format!("{name} lacks a library"))?;
+    assert!(
+        filters.matches(library, default),
+        "{name} rejects {default}"
+    );
+    if default.starts_with("TO-220-") {
+        for orientation in ["Vertical", "Horizontal_TabUp", "Horizontal_TabDown"] {
+            assert!(
+                filters.matches(library, &format!("TO-220-3_{orientation}")),
+                "{name}"
+            );
+        }
+        for bad in ["TO-220-2_Vertical", "TO-220-5_Horizontal_TabDown"] {
+            assert!(!filters.matches(library, bad), "{name} accepts {bad}");
+        }
+    } else if name.starts_with("LM1117LD-") {
+        assert!(
+            filters.matches(library, "WSON-8-1EP_4x4mm_P0.8mm_EP2.2x3mm_ThermalVias"),
+            "{name}"
+        );
+        assert!(
+            !filters.matches(library, "WSON-8-1EP_4x4mm_P0.8mm_EP1.98x3mm"),
+            "{name}"
+        );
+    } else if default == "TO-252-2" {
+        assert!(!filters.matches(library, "TO-252-2_TabPin1"), "{name}");
+        assert!(!filters.matches(library, "TO-252-3_TabPin4"), "{name}");
+    } else if default.starts_with("SOIC-") {
+        assert!(
+            !filters.matches(library, "SOIC-8-1EP_3.9x4.9mm_P1.27mm_EP2.29x3mm"),
+            "{name}"
+        );
+    } else {
+        let (package, _) = default.rsplit_once('-').ok_or(default)?;
+        assert!(!filters.matches(library, package), "{name}");
+        for suffix in ["2_TabPin1", "3_TabPin4", "5_TabPin3", "6_TabPin3", "6", "8"] {
+            let bad = format!("{package}-{suffix}");
+            assert!(!filters.matches(library, &bad), "{name} accepts {bad}");
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn regulator_filters_match_terminal_counts_and_tab_numbers() -> Result<(), String> {
+    const FAMILIES: [&str; 6] = ["AP1117", "LD1117", "AMS1117", "LM1117", "NCP1117", "TLV761"];
+    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../libraries/kicad/Regulator_Linear.kicad_sym");
+    let items = files::load(&path, None)?;
+    let mut matched = std::collections::BTreeSet::new();
+    for item in &items {
+        let name = item.name.as_str();
+        if !FAMILIES.iter().any(|family| name.starts_with(family)) {
+            continue;
+        }
+        let Asset::Symbol(symbol) = &item.asset else {
+            return Err(name.to_owned());
+        };
+        assert!(matched.insert(name), "{name}");
+        let terminals = regulator_terminals(name);
+        assert_eq!(symbol.pins.len(), terminals.len(), "{name}");
+        for (index, label) in terminals.iter().enumerate() {
+            let number = (index + 1).to_string();
+            let pin = symbol
+                .pins
+                .iter()
+                .find(|pin| pin.number == number)
+                .ok_or_else(|| format!("{name} lacks pin {number}"))?;
+            let expected = if index == 0
+                && (name.contains("-ADJ")
+                    || matches!(name, "AMS1117" | "AMS1117CD" | "AMS1117CS" | "LD1117V"))
+            {
+                "ADJ"
+            } else {
+                *label
+            };
+            assert_eq!(pin.name, expected, "{name} pin {number}");
+        }
+        placement(item, 1, 1)?;
+        check_regulator_footprints(
+            name,
+            symbol.field("ki_fp_filters"),
+            symbol.field("Footprint"),
+        )?;
+        if matches!(name, "AMS1117CD" | "AMS1117CS" | "NCP1117-ADJ_SOT223") {
+            let keywords = symbol.field("ki_keywords").to_ascii_lowercase();
+            assert!(
+                keywords.contains("adjustable")
+                    && !keywords.contains("fixed")
+                    && !keywords.contains("12v"),
+                "{name}: {keywords}"
+            );
+        }
+        if let Some(rest) = name.strip_prefix("NCP1117-")
+            && let Some(voltage) = rest.strip_suffix("_TO252")
+            && voltage != "ADJ"
+        {
+            let expected = format!("{voltage}V");
+            let keywords = symbol.field("ki_keywords");
+            assert!(
+                keywords.split_whitespace().any(|token| token == expected),
+                "{name}: ki_keywords {keywords:?} lacks exact voltage token {expected}"
+            );
+        }
+        if name.starts_with("TLV761") {
+            let description = symbol.field("Description");
+            assert!(description.contains("2.5V...18V"), "{name}: {description}");
+        }
+    }
+    assert_eq!(matched.len(), 79);
+    Ok(())
+}
+
 #[test]
 fn regulator_inputs_need_drive_and_outputs_conflict_even_with_a_flag() -> Result<(), String> {
     let f = Fixture::new()?;

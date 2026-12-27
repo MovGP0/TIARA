@@ -2822,7 +2822,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "linear regulator ldo fixed positive"
+		(property "ki_keywords" "linear regulator ldo adjustable positive"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3534,7 +3534,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "linear regulator ldo fixed positive"
+		(property "ki_keywords" "linear regulator ldo adjustable positive"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3545,7 +3545,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOIC*3.9x4.9mm*P1.27mm*"
+		(property "ki_fp_filters" "SOIC?8_3.9x4.9mm_P1.27mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3796,7 +3796,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOIC*3.9x4.9mm*P1.27mm*"
+		(property "ki_fp_filters" "SOIC?8_3.9x4.9mm_P1.27mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4040,7 +4040,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOIC*3.9x4.9mm*P1.27mm*"
+		(property "ki_fp_filters" "SOIC?8_3.9x4.9mm_P1.27mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4120,7 +4120,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOIC*3.9x4.9mm*P1.27mm*"
+		(property "ki_fp_filters" "SOIC?8_3.9x4.9mm_P1.27mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4200,7 +4200,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOIC*3.9x4.9mm*P1.27mm*"
+		(property "ki_fp_filters" "SOIC?8_3.9x4.9mm_P1.27mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4280,7 +4280,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOIC*3.9x4.9mm*P1.27mm*"
+		(property "ki_fp_filters" "SOIC?8_3.9x4.9mm_P1.27mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4360,7 +4360,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOIC*3.9x4.9mm*P1.27mm*"
+		(property "ki_fp_filters" "SOIC?8_3.9x4.9mm_P1.27mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -41216,7 +41216,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*TO*220*"
+		(property "ki_fp_filters" "TO?220?3*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -41296,7 +41296,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*TO*220*"
+		(property "ki_fp_filters" "TO?220?3*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -41376,7 +41376,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*TO?220*"
+		(property "ki_fp_filters" "TO?220?3*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -41456,7 +41456,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*TO*220*"
+		(property "ki_fp_filters" "TO?220?3*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -50409,7 +50409,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?252*"
+		(property "ki_fp_filters" "TO?252*TabPin2*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -50489,7 +50489,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?252*"
+		(property "ki_fp_filters" "TO?252*TabPin2*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -50569,7 +50569,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?252*"
+		(property "ki_fp_filters" "TO?252*TabPin2*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -50649,7 +50649,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?252*"
+		(property "ki_fp_filters" "TO?252*TabPin2*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -50729,7 +50729,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?252*"
+		(property "ki_fp_filters" "TO?252*TabPin2*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -50813,7 +50813,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "WSON?8*"
+		(property "ki_fp_filters" "WSON?8?1EP_4x4mm_P0.8mm_EP2.2x3mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -51076,7 +51076,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "WSON?8*"
+		(property "ki_fp_filters" "WSON?8?1EP_4x4mm_P0.8mm_EP2.2x3mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -51156,7 +51156,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "WSON?8*"
+		(property "ki_fp_filters" "WSON?8?1EP_4x4mm_P0.8mm_EP2.2x3mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -51236,7 +51236,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "WSON?8*"
+		(property "ki_fp_filters" "WSON?8?1EP_4x4mm_P0.8mm_EP2.2x3mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -51320,7 +51320,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "WSON?8*"
+		(property "ki_fp_filters" "WSON?8?1EP_4x4mm_P0.8mm_EP2.2x3mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -51583,7 +51583,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?223*"
+		(property "ki_fp_filters" "SOT?223*TabPin2*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -51663,7 +51663,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?223*"
+		(property "ki_fp_filters" "SOT?223*TabPin2*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -51743,7 +51743,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?223*"
+		(property "ki_fp_filters" "SOT?223*TabPin2*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -51823,7 +51823,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?223*"
+		(property "ki_fp_filters" "SOT?223*TabPin2*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -51903,7 +51903,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?223*"
+		(property "ki_fp_filters" "SOT?223*TabPin2*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -51983,7 +51983,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?263*"
+		(property "ki_fp_filters" "TO?263*TabPin2*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -52063,7 +52063,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?263*"
+		(property "ki_fp_filters" "TO?263*TabPin2*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -52143,7 +52143,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?263*"
+		(property "ki_fp_filters" "TO?263*TabPin2*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -52223,7 +52223,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220*"
+		(property "ki_fp_filters" "TO?220?3*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -52303,7 +52303,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220*"
+		(property "ki_fp_filters" "TO?220?3*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -52383,7 +52383,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220*"
+		(property "ki_fp_filters" "TO?220?3*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -52463,7 +52463,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220*"
+		(property "ki_fp_filters" "TO?220?3*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -121359,7 +121359,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?252*"
+		(property "ki_fp_filters" "TO?252?2"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -121508,7 +121508,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "REGULATOR LDO 18.V"
+		(property "ki_keywords" "REGULATOR LDO 1.8V"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -121519,7 +121519,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?252*"
+		(property "ki_fp_filters" "TO?252?2"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -121599,7 +121599,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?252*"
+		(property "ki_fp_filters" "TO?252?2"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -121766,7 +121766,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?252*"
+		(property "ki_fp_filters" "TO?252?2"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -121995,7 +121995,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?252*"
+		(property "ki_fp_filters" "TO?252?2"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -122155,7 +122155,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?252*"
+		(property "ki_fp_filters" "TO?252?2"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -122315,7 +122315,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?252*"
+		(property "ki_fp_filters" "TO?252?2"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -122475,7 +122475,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?252*"
+		(property "ki_fp_filters" "TO?252?2"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -122635,7 +122635,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?252*"
+		(property "ki_fp_filters" "TO?252?2"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -122704,7 +122704,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "REGULATOR LDO 12V"
+		(property "ki_keywords" "REGULATOR LDO ADJUSTABLE"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -122802,7 +122802,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?252*"
+		(property "ki_fp_filters" "TO?252?2"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -147679,7 +147679,7 @@
 				)
 			)
 		)
-		(property "Description" "3.3V, 1A, Low Noise, High-PSRR LDO Regulator, 2.5V...16V input, SOT-223"
+		(property "Description" "3.3V, 1A, Low Noise, High-PSRR LDO Regulator, 2.5V...18V operating input, SOT-223"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -147701,7 +147701,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT*223*"
+		(property "ki_fp_filters" "SOT?223*TabPin2*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -147760,7 +147760,7 @@
 				)
 			)
 		)
-		(property "Description" "5.0V, 1A, Low Noise, High-PSRR LDO Regulator, 2.5V...16V input, SOT-223"
+		(property "Description" "5.0V, 1A, Low Noise, High-PSRR LDO Regulator, 2.5V...18V operating input, SOT-223"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -147782,7 +147782,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT*223*"
+		(property "ki_fp_filters" "SOT?223*TabPin2*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

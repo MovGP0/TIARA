@@ -89,8 +89,12 @@ pub(super) fn probe_groups(
     let body = library_symbol::embedded(&doc.parts()[0]).ok_or("lost drawing")?;
     assert_eq!(body.style, style);
     assert_eq!(body.pins, source, "{name}");
+    let nets = netlist::nets(&doc);
     for (pad, at) in &probes {
-        let net = netlist::net_at(&doc, *at).ok_or("missing net")?;
+        let net = nets
+            .iter()
+            .find(|net| net.holds(*at))
+            .ok_or("missing net")?;
         let single = [pad.as_str()];
         let expected = groups
             .iter()

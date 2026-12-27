@@ -4411,7 +4411,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.diodes.com/datasheets/AP1117.pdf"
+		(property "Datasheet" "https://www.diodes.com/datasheet/download/AP1117%20%28Not%20Recommended%29.pdf"
 			(at 2.54 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4560,7 +4560,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.diodes.com/datasheets/AP1117.pdf"
+		(property "Datasheet" "https://www.diodes.com/datasheet/download/AP1117%20%28Not%20Recommended%29.pdf"
 			(at 2.54 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4640,7 +4640,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.diodes.com/datasheets/AP1117.pdf"
+		(property "Datasheet" "https://www.diodes.com/datasheet/download/AP1117%20%28Not%20Recommended%29.pdf"
 			(at 2.54 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4720,7 +4720,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.diodes.com/datasheets/AP1117.pdf"
+		(property "Datasheet" "https://www.diodes.com/datasheet/download/AP1117%20%28Not%20Recommended%29.pdf"
 			(at 2.54 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4800,7 +4800,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.diodes.com/datasheets/AP1117.pdf"
+		(property "Datasheet" "https://www.diodes.com/datasheet/download/AP1117%20%28Not%20Recommended%29.pdf"
 			(at 2.54 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4884,7 +4884,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.diodes.com/datasheets/AP1117.pdf"
+		(property "Datasheet" "https://www.diodes.com/datasheet/download/AP1117%20%28Not%20Recommended%29.pdf"
 			(at 2.54 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -40783,7 +40783,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.st.com/st-web-ui/static/active/en/resource/technical/document/datasheet/CD00000544.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/ld1117.pdf"
 			(at 2.54 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -40863,7 +40863,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.st.com/st-web-ui/static/active/en/resource/technical/document/datasheet/CD00000544.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/ld1117.pdf"
 			(at 2.54 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -40943,7 +40943,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.st.com/st-web-ui/static/active/en/resource/technical/document/datasheet/CD00000544.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/ld1117.pdf"
 			(at 2.54 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -41023,7 +41023,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.st.com/st-web-ui/static/active/en/resource/technical/document/datasheet/CD00000544.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/ld1117.pdf"
 			(at 2.54 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -41103,7 +41103,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.st.com/st-web-ui/static/active/en/resource/technical/document/datasheet/CD00000544.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/ld1117.pdf"
 			(at 2.54 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -41150,7 +41150,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "LD1117V"
-		(extends "AP1117-15")
+		(extends "AP1117-ADJ")
 		(property "Reference" "U"
 			(at -3.81 3.175 0)
 			(show_name no)
@@ -41194,7 +41194,7 @@
 				)
 			)
 		)
-		(property "Description" "800 mA Variable Low Drop Positive Voltage Regulator (ldo). Max input 15V. Output from 1.25V to 25V. TO-220-3"
+		(property "Description" "800 mA Adjustable Low Drop Positive Voltage Regulator (LDO). Max input 15V. Reference 1.25V. TO-220-3"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

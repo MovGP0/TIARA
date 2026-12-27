@@ -11,6 +11,12 @@ These data files retain their upstream licences independently of the TIARA appli
 
 ## Before reimporting Regulator_Linear
 
+**Review pin 1 on existing `LD1117V` designs.** The previous symbol called
+this pin ground. ST identifies it as the [adjustment input](https://www.st.com/resource/en/datasheet/ld1117.pdf#page=6).
+Refresh the symbol and verify the feedback network against the intended
+output voltage. The pin positions are unchanged. The fixed `LD1117V18`,
+`LD1117V33` and `LD1117V50` still use pin 1 for ground.
+
 **Check designs that use `TPS76329`.** The previous entry described a 2.8 V
 regulator under the wrong name. The corrected library uses `TPS76328` for
 the [2.8 V part listed by TI](https://www.ti.com/lit/ds/symlink/tps763.pdf#page=6).

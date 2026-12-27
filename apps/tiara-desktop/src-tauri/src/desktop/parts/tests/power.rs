@@ -515,6 +515,119 @@ fn tps763_tps769_regulators_follow_ti_sot23_5_terminals() -> Result<(), String> 
 }
 
 #[test]
+fn ld1117_and_ap1117_regulators_keep_pinout_package_and_datasheet() -> Result<(), String> {
+    const AP: &str =
+        "https://www.diodes.com/datasheet/download/AP1117%20%28Not%20Recommended%29.pdf";
+    const ST: &str = "https://www.st.com/resource/en/datasheet/ld1117.pdf";
+    const NAMES: [&str; 15] = [
+        "AP1117-15",
+        "AP1117-18",
+        "AP1117-25",
+        "AP1117-33",
+        "AP1117-50",
+        "AP1117-ADJ",
+        "LD1117S12TR_SOT223",
+        "LD1117S18TR_SOT223",
+        "LD1117S25TR_SOT223",
+        "LD1117S33TR_SOT223",
+        "LD1117S50TR_SOT223",
+        "LD1117V",
+        "LD1117V18",
+        "LD1117V33",
+        "LD1117V50",
+    ];
+    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../libraries/kicad/Regulator_Linear.kicad_sym");
+    let items = files::load(&path, None)?;
+    for name in NAMES {
+        let item = items
+            .iter()
+            .find(|item| item.name == name)
+            .ok_or_else(|| format!("missing {name}"))?;
+        let Asset::Symbol(symbol) = &item.asset else {
+            return Err(name.to_owned());
+        };
+        let adjustable = name == "LD1117V" || name.ends_with("ADJ");
+        let (label, first) = if adjustable {
+            ("ADJ", "input")
+        } else {
+            ("GND", "power_in")
+        };
+        assert_eq!(symbol.pins.len(), 3, "{name}");
+        for (number, expected, role) in [
+            ("1", label, first),
+            ("2", "VO", "power_out"),
+            ("3", "VI", "power_in"),
+        ] {
+            let pin = symbol
+                .pins
+                .iter()
+                .find(|pin| pin.number == number)
+                .ok_or_else(|| format!("{name} lacks pin {number}"))?;
+            assert_eq!(pin.electrical, role, "{name} pin {number}");
+            assert_eq!(pin.name, expected, "{name} pin {number}");
+        }
+        let package = if name.starts_with("LD1117V") {
+            "Package_TO_SOT_THT:TO-220-3_Vertical"
+        } else {
+            "Package_TO_SOT_SMD:SOT-223-3_TabPin2"
+        };
+        assert_eq!(symbol.field("Footprint"), package, "{name}");
+        let sheet = if name.starts_with("AP") { AP } else { ST };
+        assert_eq!(symbol.field("Datasheet"), sheet, "{name}");
+        if name == "LD1117V" {
+            let description = symbol.field("Description");
+            assert!(
+                description.contains("Adjustable")
+                    && description.contains("1.25V")
+                    && !description.contains(" 25V"),
+                "{name}: {description}"
+            );
+        }
+        placement(item, 1, 1)?;
+    }
+    Ok(())
+}
+
+#[test]
+fn ld1117v_pin_1_needs_power_drive_only_when_fixed() -> Result<(), String> {
+    let f = Fixture::new()?;
+    for (name, fixed) in [("LD1117V33", true), ("LD1117V", false)] {
+        let path = f.0.join(format!("{name}.tsm"));
+        let mut editor = crate::Editor::default();
+        let reg = entry("kicad/Regulator_Linear.kicad_sym", name, 1)?;
+        let placed = editor.place_model(&reg, Point::new(40, 30))?;
+        let p = placed.parts.last().ok_or("regulator")?;
+        let id = u64::from(p.id.number());
+        for (number, at) in p.pin_places() {
+            let other = match number {
+                "1" => Point::new(at.x, at.y + 4),
+                "3" => Point::new(at.x - 4, at.y),
+                _ => continue,
+            };
+            editor.edit(crate::Edit::Wire {
+                from: at,
+                to: other,
+            })?;
+            if number == "3" {
+                editor.place_model(&power("PWR_FLAG")?, other)?;
+            }
+        }
+        let report = check(&load(&mut editor, &path)?);
+        let no_drive: Vec<_> = report
+            .rows
+            .iter()
+            .filter(|r| r.message.contains("no power driver"))
+            .collect();
+        assert_eq!(no_drive.len(), usize::from(fixed), "{name}");
+        assert!(no_drive.iter().all(|r| r.message.contains("pad 1")
+            && !r.message.contains("pad 3")
+            && r.targets.iter().any(|t| t.object.0 == id)));
+    }
+    Ok(())
+}
+
+#[test]
 fn regulator_inputs_need_drive_and_outputs_conflict_even_with_a_flag() -> Result<(), String> {
     let f = Fixture::new()?;
     let path = f.0.join("regulator.tsm");

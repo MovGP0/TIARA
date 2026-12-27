@@ -97,6 +97,16 @@ On 2026-12-23 TIARA packed the KiCad libraries with the upstream `tools/kicad_li
 
 The [IEC 60617 database](https://webstore.iec.ch/en/publication/2723) is the reference for the symbol review under Beads epic `TIARA-thzb`. The review is in progress. Inclusion in this collection does not imply conformance.
 
+### CERN Omron relays and MRF101 source tabs
+
+The 32 Omron entries in [Relays](cern/SchLib/Relays.kicad_sym) keep **Standard** as the default. Choose **IEC 60617** to change the drawing without moving a wire. The diagrams show contacts at rest or in the reset state. The styles describe wiring and do not simulate coil operation.
+
+- On [G2R-1A-E](https://omronfs.omron.com/en_US/ecb/products/pdf/en-g2r.pdf#page=9), pads 3 and 6 share the common terminal. Pads 4 and 5 share the make contact. On [G5V-1](https://omronfs.omron.com/en_US/ecb/products/pdf/en-g5v_1.pdf#page=4), pads 5 and 6 share the common terminal. Check for wires that previously treated these pairs as separate nets.
+- [G6A-434](https://media.digikey.com/pdf/Data%20Sheets/Omron%20PDFs/G6A.pdf#page=7) has four changeover poles. G6AK has separate set and reset windings. Apply positive voltage to 1 relative to 16 to set it, or to 2 relative to 15 to reset it. G6AU, G6KU and [G6SU](https://omronfs.omron.com/en_US/ecb/products/pdf/en-g6s.pdf#page=5) reverse the voltage across one winding. Read the signs on the **S** and **R** rows from left to right.
+- [G6B-2014P](https://omronfs.omron.com/en_US/ecb/products/pdf/en-g6b.pdf#page=9) has two normally closed poles. G6B-2114P and [G6C-2114P](https://omronfs.omron.com/en_US/ecb/products/pdf/en-g6c.pdf#page=7) close 6–5 at rest and 3–4 when operated. G6B-2214P has two normally open poles. [G6L-1F](https://media.digikey.com/pdf/Data%20Sheets/Omron%20PDFs/G6L.pdf#page=5) has a single normally open contact on 2–4.
+- Leave the two new **NU** terminals on the [G6H-2](https://www.100y.com.tw/pdf_file/G6H-2-12VDC.pdf#page=6) coil unit unwired. They represent unused physical pins 5 and 6. **NC** on the contact units means normally closed. On [G6K RF](https://omronfs.omron.com/en_US/ecb/products/pdf/en-g6k_2f_rf.pdf#page=4), all CASE pads share the shield, including all ten on RF-T. G6J-2 has no catalogue row in either checked revision. Select a mounting variant before assigning a footprint.
+- In [Transistors](cern/SchLib/Transistors.kicad_sym), [MRF101AN](https://www.nxp.com/docs/en/data-sheet/MRF101AN.pdf#page=1) has gate 1 and drain 3. MRF101BN swaps them. Both have source 2. Only the horizontal footprints with a separate fourth pad use the source bond between 2 and 4. Check for conflicting nets when replacing these symbols in an existing design.
+
 ### CERN RF filters and bias tee
 
 When replacing a library symbol in an existing design, check the following nets before reusing its wiring. Saved TIARA drawings embed their old symbols.

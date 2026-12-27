@@ -1844,6 +1844,14 @@ extension driver. The FP-80B footprint applies to the FS package.
 - On the [LAN8710A](https://ww1.microchip.com/downloads/en/DeviceDoc/00002164B.pdf#page=8), RMIISEL high selects RMII. The address and mode bits are reset straps. On all three LAN PHYs, pulling REGOFF high disables the internal regulator. Select VDDCR_EXT on pad 6 only with an external 1.2 V supply.
 - On the [LAN8720A](https://ww1.microchip.com/downloads/en/DeviceDoc/00002165B.pdf#page=28) and [LAN8742A](https://ww1.microchip.com/downloads/en/DeviceDoc/8742a.pdf#page=38), pad 14 defaults to an open-drain interrupt with an external pull-up. A low strap on pad 2 selects the 50 MHz reference output on pad 14 instead. The LAN8742A can also route a driven interrupt or power management event to an LED pin.
 
+### Microchip USB hubs with Ethernet
+
+The [LAN9512](https://ww1.microchip.com/downloads/en/DeviceDoc/00002304A.pdf#page=12), [LAN9513](https://ww1.microchip.com/downloads/en/DeviceDoc/00002305A.pdf#page=12) and [LAN9514](https://ww1.microchip.com/downloads/en/DeviceDoc/00002306A.pdf#page=13) use a 64-pin JZX package with exposed ground pad 65. The industrial variants share the same connections. Place both units. Unit A holds power, clocks and control. Unit B holds the Ethernet pairs and USB ports.
+
+- Leave TEST1 and TEST4 open. Tie TEST2 to VSS and TEST3 to VDD33IO. With a single-ended 25 MHz clock on XI, select NC on XO.
+- VDD18CORE pads 15 and 38 share the internal core regulator output. Feed VDD18ETHPLL on pad 48 from VDD18USBPLL on pad 62 through the external ferrite shown in figure 2-2.
+- PRTCTL shares an open-drain enable and active-low overcurrent sensing on one wire. Keep the bidirectional setting to show both roles. GPIO outputs can be push-pull or open-drain.
+
 ### TI Ethernet PHYs
 
 DP83848C and DP83848I use 48-lead PT packages. Pads 8–12 stay

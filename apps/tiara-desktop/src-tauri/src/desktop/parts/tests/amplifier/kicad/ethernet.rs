@@ -2,7 +2,7 @@ const LIBRARY: &str = "Interface_Ethernet";
 
 #[test]
 fn kicad_ethernet_phy_variants_keep_the_package_pinout() -> Result<(), String> {
-    super::check_libraries([(LIBRARY, 14)], |part, name, style| {
+    super::check_libraries([(LIBRARY, 20)], |part, name, style| {
         if name.starts_with("ENC") || name.starts_with("KSZ8081") {
             check_microchip(part, name, style);
             return;
@@ -20,6 +20,17 @@ fn kicad_ethernet_phy_variants_keep_the_package_pinout() -> Result<(), String> {
             assert_eq!(p.name, label, "{name} pad {n}");
             assert_eq!(p.electrical, role, "{name} pad {n}");
         };
+        if name.starts_with("LAN951") {
+            assert_eq!(pins.len(), 65);
+            for n in 1..=65 {
+                let p = pin(n);
+                let stacked = matches!(n, 10 | 27 | 33 | 38 | 39 | 46 | 49 | 51 | 54 | 57 | 64);
+                assert_eq!(p.hidden, stacked || p.name == "NC", "{name} pad {n}");
+            }
+            assert_eq!(pin(32).shape, "clock");
+            check_hub(part, name, check);
+            return;
+        }
         if matches!(name, "LAN8710A" | "LAN8720A" | "LAN8742A") {
             let mii = name == "LAN8710A";
             assert_eq!(pins.len(), if mii { 33 } else { 25 });
@@ -72,6 +83,143 @@ fn kicad_ethernet_phy_variants_keep_the_package_pinout() -> Result<(), String> {
             check(12, "TDI", "input");
         }
     })
+}
+
+fn hub_ports(name: &str) -> u8 {
+    match name {
+        "LAN9512" | "LAN9512i" => 2,
+        "LAN9513" | "LAN9513i" => 3,
+        "LAN9514" | "LAN9514i" => 4,
+        _ => panic!("unknown hub {name}"),
+    }
+}
+
+pub(super) fn check_hub_placement(name: &str, unit: u16, pads: &[String]) {
+    let ports = hub_ports(name);
+    let has = |n: u8| pads.contains(&n.to_string());
+    if unit == 1 {
+        assert!(has(13) && has(47) && has(65));
+        assert!(!has(1));
+    } else {
+        for (port, group) in [
+            (2, [1, 2, 14]),
+            (3, [3, 4, 16]),
+            (4, [6, 7, 17]),
+            (5, [8, 9, 18]),
+        ] {
+            for n in group {
+                assert_eq!(has(n), port <= ports + 1, "{name} pad {n}");
+            }
+        }
+        assert!(!has(65));
+    }
+}
+
+fn check_hub(part: &tiara_parts::Component, name: &str, check: impl Fn(u8, &str, &str)) {
+    let ports = hub_ports(name);
+    assert!(
+        part.field("Footprint")
+            .ends_with("QFN-64-1EP_9x9mm_P0.5mm_EP7.3x7.3mm")
+    );
+    let desc = part.field("Description");
+    assert!(desc.contains(&format!("{ports}-port")) && desc.contains("QFN-64"));
+    assert!(desc.contains(if name.ends_with('i') {
+        "-40°C to +85°C"
+    } else {
+        "0°C to +70°C"
+    }));
+    // Figure 2-2 puts the Ethernet PLL on the far side of the ferrite.
+    check(15, "VDD18CORE", "power_out");
+    check(38, "VDD18CORE", "passive");
+    check(48, "VDD18ETHPLL", "power_in");
+    check(62, "VDD18USBPLL", "power_out");
+    check(65, "VSS", "power_in");
+    check(60, "XO", "output");
+    check(61, "XI", "input");
+    check(13, "TEST1", "no_connect");
+    check(34, "TEST2", "input");
+    check(40, "TEST3", "input");
+    check(47, "TEST4", "no_connect");
+    for (n, label) in [
+        (52, "RXP"),
+        (53, "RXN"),
+        (55, "TXP"),
+        (56, "TXN"),
+        (58, "USBDM0"),
+        (59, "USBDP0"),
+    ] {
+        check(n, label, "bidirectional");
+    }
+    for (port, minus, control) in [(2, 1, 14), (3, 3, 16), (4, 6, 17), (5, 8, 18)] {
+        if port <= ports + 1 {
+            check(minus, &format!("USBDM{port}"), "bidirectional");
+            check(minus + 1, &format!("USBDP{port}"), "bidirectional");
+            check(control, &format!("PRTCTL{port}"), "bidirectional");
+        } else {
+            for n in [minus, minus + 1, control] {
+                check(n, "NC", "no_connect");
+            }
+        }
+    }
+}
+
+#[test]
+fn kicad_ethernet_usb_hub_functions_survive_reload() -> Result<(), String> {
+    super::check_unit_functions(
+        LIBRARY,
+        &[
+            (
+                "LAN9512i",
+                1,
+                &[
+                    ("20", "~{FDX_LED}", "open_collector"),
+                    ("21", "~{LNKA_LED}", "open_collector"),
+                    ("22", "~{SPD_LED}", "open_collector"),
+                    ("60", "NC", "no_connect"),
+                    ("61", "CLKIN_25MHz", "input"),
+                ],
+            ),
+            (
+                "LAN9513",
+                1,
+                &[
+                    ("20", "GPIO0_IN", "input"),
+                    ("21", "GPIO1_OD", "open_collector"),
+                    ("22", "GPIO2_OUT", "output"),
+                    ("35", "GPIO3_IN", "input"),
+                    ("43", "GPIO7_OD", "open_collector"),
+                ],
+            ),
+            (
+                "LAN9512",
+                2,
+                &[
+                    ("14", "PWR_EN2", "open_collector"),
+                    ("16", "~{OC3}", "input"),
+                ],
+            ),
+            (
+                "LAN9513i",
+                2,
+                &[
+                    ("17", "PWR_EN4", "open_collector"),
+                    ("52", "MDI_RXP", "input"),
+                    ("56", "MDI_TXN", "output"),
+                ],
+            ),
+            (
+                "LAN9514i",
+                2,
+                &[
+                    ("18", "~{OC5}", "input"),
+                    ("52", "MDIX_TXP", "output"),
+                    ("53", "MDIX_TXN", "output"),
+                    ("55", "MDIX_RXP", "input"),
+                    ("56", "MDIX_RXN", "input"),
+                ],
+            ),
+        ],
+    )
 }
 
 fn check_lan(name: &str, check: impl Fn(u8, &str, &str)) {

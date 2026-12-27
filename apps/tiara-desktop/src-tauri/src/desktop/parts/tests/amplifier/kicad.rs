@@ -157,7 +157,8 @@ fn check_libraries<const N: usize>(
                 "FU540-C000" | "SAMA7D65-4HB" => 6,
                 "SE150A4" | "MPC8641D" => 7,
                 "MCP4431-xxxx-ST" | "MCP4441-xxxx-ST" | "MCP4451-xxxx-ST" | "MCP4461-xxxx-ST" => 5,
-                "AD8213" => 2,
+                "AD8213" | "LAN9512" | "LAN9512i" | "LAN9513" | "LAN9513i" | "LAN9514"
+                | "LAN9514i" => 2,
                 _ if name.starts_with("EPM1270") || name.starts_with("EPM2210") => 2,
                 "INA2180AxxDSG" | "INA2180AxxDGK" => 3,
                 _ if name.starts_with("INA4180") => 5,
@@ -212,6 +213,9 @@ fn check_libraries<const N: usize>(
 }
 
 fn check_placement_pads(lib: &str, name: &str, unit: u16, pads: &[String]) {
+    if lib == "Interface_Ethernet" && name.starts_with("LAN951") {
+        ethernet::check_hub_placement(name, unit, pads);
+    }
     if lib == "CPLD_Altera" {
         altera::check_placement(name, pads);
     }
@@ -253,6 +257,13 @@ fn connected_pads(name: &str, unit: u16) -> &'static [&'static [&'static str]] {
         return cypress::fx2lp_stacks(name);
     }
     match name {
+        _ if name.starts_with("LAN951") && unit == 1 => {
+            return &[
+                &["5", "10", "49", "51", "54", "57", "64"],
+                &["19", "27", "33", "39", "46"],
+                &["15", "38"],
+            ];
+        }
         "ENC28J60x-ML" => return &[&["26", "29"]],
         "ENC424J600-ML" | "ENC424J600-PT" => return &[&["19", "22"], &["33", "42"]],
         "KSZ8081RNA" | "KSZ8081RND" => return &[&["22", "25"]],
@@ -679,6 +690,7 @@ fn check_unit_functions(library: &str, cases: &[UnitCase]) -> Result<(), String>
 
 fn reserved_pads(name: &str, unit: u16) -> usize {
     match name {
+        _ if name.starts_with("LAN951") && unit == 1 => 2,
         "MPC8641D" if unit == 2 => 8,
         "MPC8641D" if unit == 3 => 1,
         "TMS470R1B768" => 2,

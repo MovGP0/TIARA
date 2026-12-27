@@ -97,6 +97,27 @@ On 2026-12-23 TIARA packed the KiCad libraries with the upstream `tools/kicad_li
 
 The [IEC 60617 database](https://webstore.iec.ch/en/publication/2723) is the reference for the symbol review under Beads epic `TIARA-thzb`. The review is in progress. Inclusion in this collection does not imply conformance.
 
+### CERN power MOSFETs, dual JFET and Darlington pairs
+
+The Standard and IEC 60617 views keep the same wire locations. Both corrected
+gate labels matter when selecting a device or checking the package map.
+
+| Device | Connection check |
+| --- | --- |
+| [Vishay SiRA90DP](https://www.vishay.com/docs/67854/sira90dp.pdf) | Pin 4 is the gate. Sources 1 through 3 are bonded. The four schematic sites marked D share one drain with the five D lands on the CERN footprint. |
+| [Toshiba XPQ1R00AQB](https://toshiba.semicon-storage.com/info/XPQ1R00AQB_datasheet_en_20230608.pdf?did=152793&prodName=XPQ1R00AQB) | Pin 1 is the gate. Sources 2 through 8 are bonded. Pin 9 is the drain and heatsink. |
+| [Vishay U430](https://media.digikey.com/pdf/Data%20Sheets/Vishay%20Siliconix%20PDFs/U430%2CU431.pdf#page=1) | The two channels have source, gate and drain on 1, 2, 3 and 7, 6, 5 respectively. Pin 4 is the case. Each of the seven pins stays independent. |
+| onsemi [BDW93C](https://www.onsemi.com/download/data-sheet/pdf/bdw93c-d.pdf#page=2) and [BDW94C](https://www.onsemi.com/download/data-sheet/pdf/bdw94c-d.pdf#page=2) | The NPN and PNP pairs have base 1, collector 2 and emitter 3. Each drawing shows both stages, two shunt resistors and the clamp diode. Its cathode faces the collector on BDW93C and the emitter on BDW94C. |
+
+The dedicated Darlington symbols fit both TO-220 orientations. Existing generic
+bipolar drawings remain available to other parts. The internal circuit shows
+the connections only. No resistor values or simulation parameters are implied.
+
+TIARA saves a repeated passive pad alongside independent pins in TSM version
+44. One-pad devices still use version 40 when no other feature requires a
+later reader. A repeated number must have identical visible passive names and
+shapes at distinct positions. It cannot also belong to a bond group.
+
 ### CERN Panasonic relay coils and contact states
 
 Both drawings follow the de-energized or reset view. The [GN](https://industry.panasonic.com/ac/cdn/e/control/relay/signal/catalog/mech_eng_gn.pdf#page=8) and [GQ](https://industry.panasonic.com/ac/cdn/e/control/relay/signal/catalog/mech_eng_gq.pdf#page=7) use coil terminals 1 positive and 8 negative. The [DS1E](https://industry.panasonic.com/ac/cdn/e/control/relay/signal/catalog/mech_eng_ds.pdf#page=7) and [DS2E](https://datasheet.octopart.com/DS2E-M-DC24V-Panasonic-datasheet-10519843.pdf#page=5) have one and two changeover contacts respectively. The [JS1](https://datasheets.b-cdn.net/files/JS1-12V-F-Panasonic-datasheet-9686065.pdf#page=3) has a non-polarized coil on 2 and 5.
@@ -681,6 +702,23 @@ On 2026-12-25 TIARA added IEC alternatives to thirteen entries covering sixteen 
 | NC7SZ66P5X | The [Fairchild switch table](https://www.mouser.com/datasheet/2/149/NC7SZ66-1011527.pdf#page=3) connects A and B only when pad 4 is high. Both contacts pass signals in either direction. TIARA uses passive roles to avoid a spurious driver warning. There is no permanent connection between the contacts. |
 
 IEC 60617-12 references include 12-09-02 for hysteresis, 12-09-05 for sinking open outputs, 12-09-08 for three-state outputs, 12-29-10 for a transmission gate, 12-36-01 for a multiplexer and 12-42-07 for an edge-triggered D element. The [desktop tests](../apps/tiara-desktop/src-tauri/src/desktop/parts/tests/logic.rs) compare wiring after saving and reopening both styles. They also check that the rules engine accepts a driver at the switch and flags two push-pull outputs on one net.
+
+### KiCad valve contacts and 2N7000 ratings
+
+The [2N7000](https://www.vishay.com/docs/70226/70226.pdf#page=1) has a 60 V
+drain-to-source rating and a 200 mA continuous drain current rating. A gate
+threshold alone cannot establish a fully enhanced operating point. The
+library no longer advertises 2.6 V logic drive.
+
+| Valve | Connection check |
+| --- | --- |
+| [EF80](https://www.r-type.org/pdfs/ef80.pdf#page=2) and [EF85](https://www.r-type.org/pdfs/ef85.pdf#page=1) | Cathode pins 1 and 3 share the original pin 3 connection. Pins 4 and 5 belong to the separate heater unit. |
+| [EL34](https://www.r-type.org/pdfs/el34.pdf#page=5) | Pin 8 is the cathode. Pins 2 and 7 are the heater. Suppressor grid pin 1 stays independent. |
+| [ECC81](https://www.r-type.org/pdfs/ecc81.pdf#page=1) and [ECC83](https://www.r-type.org/pdfs/ecc83.pdf#page=2) | Heater ends 4 and 5 are marked F1 and F2. The centre tap on pin 9 is marked CT. All three are independently wireable. |
+
+These corrections retain the existing terminal positions and default artwork.
+The 320S14-U reference and affected valve fields move clear of pin text.
+Closely spaced heater and grid pins use smaller lettering.
 
 ### KiCad microphones, distance and humidity sensors
 

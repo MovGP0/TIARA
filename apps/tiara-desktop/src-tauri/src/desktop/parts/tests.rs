@@ -26,6 +26,7 @@ mod cern_rf;
 mod cern_selectors;
 mod cern_timing;
 mod common_pad;
+mod connector_catalogue;
 mod contacts;
 mod controlled;
 mod db_library;

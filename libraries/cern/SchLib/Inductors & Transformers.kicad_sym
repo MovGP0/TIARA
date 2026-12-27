@@ -115780,6 +115780,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "XFMR_MURATA_5600"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -115812,7 +115813,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://docs.rs-online.com/016f/0900766b813ecf34.pdf#page=2"
 			(at 0 0 0)
 			(effects
 				(font
@@ -115821,7 +115822,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "10A Current Sensing Transformers 5600 Serie"
+		(property "Description" "Murata 56100C current transformer, 100 turns, winding 1 to 3, center position 2 not fitted"
 			(at 0 0 0)
 			(effects
 				(font
@@ -115830,7 +115831,7 @@
 				(hide yes)
 			)
 		)
-		(symbol "XFMR_MURATA_5600_1_0"
+		(symbol "XFMR_MURATA_5600_1_1"
 			(polyline
 				(pts
 					(xy -2.54 -2.54) (xy 2.286 -2.54)
@@ -115993,18 +115994,6 @@
 			)
 			(polyline
 				(pts
-					(xy 7.62 -5.08) (xy 5.334 -5.08)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
 					(xy 7.62 -7.62) (xy 5.334 -7.62)
 				)
 				(stroke
@@ -116018,7 +116007,7 @@
 			(pin passive line
 				(at 12.7 -2.54 180)
 				(length 5.08)
-				(name "S1"
+				(name "SEC_DOT"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -116033,10 +116022,10 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 12.7 -5.08 180)
 				(length 5.08)
-				(name "S2"
+				(name "NF"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -116054,7 +116043,134 @@
 			(pin passive line
 				(at 12.7 -7.62 180)
 				(length 5.08)
-				(name "S3"
+				(name "SEC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "XFMR_MURATA_5600_1_2"
+			(polyline
+				(pts
+					(xy 0.6350 -1.2700) (xy 0.6350 -8.8900)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.8100 -2.5400) (xy 7.6200 -2.5400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.8100 -7.6200) (xy 7.6200 -7.6200)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 3.81 -2.5400)
+				(mid 2.5400 -3.8100)
+				(end 3.81 -5.0800)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 3.81 -5.0800)
+				(mid 2.5400 -6.3500)
+				(end 3.81 -7.6200)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 4.445 -1.778)
+				(radius 0.254)
+				(stroke
+					(width 0.1016)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(pin passive line
+				(at 12.7 -2.54 180)
+				(length 5.08)
+				(name "SEC_DOT"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 12.7 -5.08 180)
+				(length 5.08)
+				(name "NF"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 12.7 -7.62 180)
+				(length 5.08)
+				(name "SEC"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -116073,6 +116189,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "XFMR_MURATA_786-3"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -116105,7 +116222,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.ic-1101.com/files/05/78604-9c.pdf#page=4"
 			(at 0 0 0)
 			(effects
 				(font
@@ -116114,7 +116231,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "General Purpose Pulse Transformer"
+		(property "Description" "Murata 78613/3MC pulse transformer, 1CT:1, primary tap 2, pin 5 unused"
 			(at 0 0 0)
 			(effects
 				(font
@@ -116123,7 +116240,7 @@
 				(hide yes)
 			)
 		)
-		(symbol "XFMR_MURATA_786-3_1_0"
+		(symbol "XFMR_MURATA_786-3_1_1"
 			(polyline
 				(pts
 					(xy 0 -2.54) (xy 2.54 -2.54) (xy 2.54 -3.175)
@@ -116585,7 +116702,7 @@
 			(pin passive line
 				(at -5.08 -2.54 0)
 				(length 5.08)
-				(name "P1"
+				(name "PRI_DOT"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -116603,7 +116720,7 @@
 			(pin passive line
 				(at -5.08 -7.62 0)
 				(length 5.08)
-				(name "P1"
+				(name "PRI_CT"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -116621,7 +116738,7 @@
 			(pin passive line
 				(at -5.08 -12.7 0)
 				(length 5.08)
-				(name "P2"
+				(name "PRI"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -116639,7 +116756,7 @@
 			(pin passive line
 				(at 17.78 -2.54 180)
 				(length 5.08)
-				(name "S2"
+				(name "SEC_DOT"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -116654,10 +116771,10 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 17.78 -7.62 180)
 				(length 5.08)
-				(name "S2"
+				(name "NU"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -116675,7 +116792,295 @@
 			(pin passive line
 				(at 17.78 -12.7 180)
 				(length 5.08)
-				(name "P2"
+				(name "SEC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "XFMR_MURATA_786-3_1_2"
+			(arc
+				(start 3.81 -2.5400)
+				(mid 5.0800 -3.8100)
+				(end 3.81 -5.0800)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 3.81 -5.0800)
+				(mid 5.0800 -6.3500)
+				(end 3.81 -7.6200)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 3.81 -7.6200)
+				(mid 5.0800 -8.8900)
+				(end 3.81 -10.1600)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 3.81 -10.1600)
+				(mid 5.0800 -11.4300)
+				(end 3.81 -12.7000)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 8.89 -2.5400)
+				(mid 7.6200 -3.8100)
+				(end 8.89 -5.0800)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 8.89 -5.0800)
+				(mid 7.6200 -6.3500)
+				(end 8.89 -7.6200)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 8.89 -7.6200)
+				(mid 7.6200 -8.8900)
+				(end 8.89 -10.1600)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 8.89 -10.1600)
+				(mid 7.6200 -11.4300)
+				(end 8.89 -12.7000)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 3.81 -1.778)
+				(radius 0.254)
+				(stroke
+					(width 0.1016)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 8.89 -1.778)
+				(radius 0.254)
+				(stroke
+					(width 0.1016)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.0000 -2.5400) (xy 3.8100 -2.5400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.0000 -7.6200) (xy 3.8100 -7.6200)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.0000 -12.7000) (xy 3.8100 -12.7000)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 12.7000 -2.5400) (xy 8.8900 -2.5400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 12.7000 -12.7000) (xy 8.8900 -12.7000)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "PRI_DOT"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "PRI_CT"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "PRI"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 17.78 -2.54 180)
+				(length 5.08)
+				(name "SEC_DOT"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 17.78 -7.62 180)
+				(length 5.08)
+				(name "NU"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 17.78 -12.7 180)
+				(length 5.08)
+				(name "SEC"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -116694,6 +117099,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "XFMR_MURATA_78602"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -116726,7 +117132,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://docs.rs-online.com/97eb/A700000006415384.pdf#page=2"
 			(at 0 0 0)
 			(effects
 				(font
@@ -116735,7 +117141,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "General Purpose Pulse Transformer"
+		(property "Description" "Murata 78602/2JC pulse transformer, 1:1:1, independent secondaries 2 to 5 and 3 to 4"
 			(at 0 0 0)
 			(effects
 				(font
@@ -116744,7 +117150,7 @@
 				(hide yes)
 			)
 		)
-		(symbol "XFMR_MURATA_78602_1_0"
+		(symbol "XFMR_MURATA_78602_1_1"
 			(polyline
 				(pts
 					(xy 0 -2.54) (xy 2.54 -2.54) (xy 2.54 -5.715)
@@ -117198,34 +117604,34 @@
 					(type none)
 				)
 			)
-			(text "PR"
-				(at 1.27 -10.16 900)
+			(text "PRI"
+				(at 1.18 -10.16 0)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 0.69 0.69)
 					)
 				)
 			)
-			(text "SEC"
-				(at 11.43 -5.08 900)
+			(text "S2"
+				(at 11.45 -5.08 0)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 0.83 0.83)
 					)
 				)
 			)
-			(text "SEC"
-				(at 11.43 -15.24 900)
+			(text "S1"
+				(at 11.45 -15.24 0)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 0.83 0.83)
 					)
 				)
 			)
 			(pin passive line
 				(at -5.08 -2.54 0)
 				(length 5.08)
-				(name "6"
+				(name "PRI"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -117243,7 +117649,7 @@
 			(pin passive line
 				(at -5.08 -17.78 0)
 				(length 5.08)
-				(name "1"
+				(name "PRI_DOT"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -117261,7 +117667,7 @@
 			(pin passive line
 				(at 17.78 -2.54 180)
 				(length 5.08)
-				(name "4"
+				(name "SEC2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -117279,7 +117685,7 @@
 			(pin passive line
 				(at 17.78 -7.62 180)
 				(length 5.08)
-				(name "3"
+				(name "SEC2_DOT"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -117297,7 +117703,7 @@
 			(pin passive line
 				(at 17.78 -12.7 180)
 				(length 5.08)
-				(name "5"
+				(name "SEC1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -117315,7 +117721,366 @@
 			(pin passive line
 				(at 17.78 -17.78 180)
 				(length 5.08)
-				(name "2"
+				(name "SEC1_DOT"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "XFMR_MURATA_78602_1_2"
+			(arc
+				(start 3.81 -7.6200)
+				(mid 4.4450 -8.2550)
+				(end 3.81 -8.8900)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 3.81 -8.8900)
+				(mid 4.4450 -9.5250)
+				(end 3.81 -10.1600)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 3.81 -10.1600)
+				(mid 4.4450 -10.7950)
+				(end 3.81 -11.4300)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 3.81 -11.4300)
+				(mid 4.4450 -12.0650)
+				(end 3.81 -12.7000)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.0000 -2.5400) (xy 3.8100 -2.5400) (xy 3.8100 -7.6200)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.0000 -17.7800) (xy 3.8100 -17.7800) (xy 3.8100 -12.7000)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 2.92 -12.7)
+				(radius 0.254)
+				(stroke
+					(width 0.1016)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(arc
+				(start 8.89 -2.5400)
+				(mid 8.2550 -3.1750)
+				(end 8.89 -3.8100)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 8.89 -3.8100)
+				(mid 8.2550 -4.4450)
+				(end 8.89 -5.0800)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 8.89 -5.0800)
+				(mid 8.2550 -5.7150)
+				(end 8.89 -6.3500)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 8.89 -6.3500)
+				(mid 8.2550 -6.9850)
+				(end 8.89 -7.6200)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 12.7000 -2.5400) (xy 8.8900 -2.5400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 12.7000 -7.6200) (xy 8.8900 -7.6200)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 8.89 -8.382)
+				(radius 0.254)
+				(stroke
+					(width 0.1016)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(arc
+				(start 8.89 -12.7000)
+				(mid 8.2550 -13.3350)
+				(end 8.89 -13.9700)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 8.89 -13.9700)
+				(mid 8.2550 -14.6050)
+				(end 8.89 -15.2400)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 8.89 -15.2400)
+				(mid 8.2550 -15.8750)
+				(end 8.89 -16.5100)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 8.89 -16.5100)
+				(mid 8.2550 -17.1450)
+				(end 8.89 -17.7800)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 12.7000 -12.7000) (xy 8.8900 -12.7000)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 12.7000 -17.7800) (xy 8.8900 -17.7800)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 8.89 -18.541999999999998)
+				(radius 0.254)
+				(stroke
+					(width 0.1016)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(pin passive line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "PRI"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -17.78 0)
+				(length 5.08)
+				(name "PRI_DOT"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 17.78 -2.54 180)
+				(length 5.08)
+				(name "SEC2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 17.78 -7.62 180)
+				(length 5.08)
+				(name "SEC2_DOT"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 17.78 -12.7 180)
+				(length 5.08)
+				(name "SEC1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 17.78 -17.78 180)
+				(length 5.08)
+				(name "SEC1_DOT"
 					(effects
 						(font
 							(size 1.27 1.27)

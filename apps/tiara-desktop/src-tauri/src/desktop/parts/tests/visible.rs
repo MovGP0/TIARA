@@ -106,8 +106,8 @@ const CASES: &[(&str, &[Case])] = &[
     (
         "cern/SchLib/Switches",
         &[
-            case("PB SPST 12NO-34NO", 1, "!Pads 1 and 2 overlap"),
-            case("PB SPST 14NO-23NO 5CASE", 1, "!Pads 1 and 4 overlap"),
+            case("PB SPST 12NO-34NO", 1, "1,2 3,4"),
+            case("PB SPST 14NO-23NO 5CASE", 1, "1,4 2,3"),
             case("SW_WURTH_461011220101", 1, "!Pads 1 and 2 overlap"),
             case("Tilt Switch Type1", 1, "!Pads 1 and 2 overlap"),
         ],

@@ -50,6 +50,7 @@ mod simulation_binding;
 mod stacks;
 mod subcircuit;
 mod suppressors;
+mod switches;
 mod visible;
 mod wiring;
 use std::fs;

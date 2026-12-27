@@ -703,6 +703,35 @@ On 2026-12-25 TIARA added IEC alternatives to thirteen entries covering sixteen 
 
 IEC 60617-12 references include 12-09-02 for hysteresis, 12-09-05 for sinking open outputs, 12-09-08 for three-state outputs, 12-29-10 for a transmission gate, 12-36-01 for a multiplexer and 12-42-07 for an edge-triggered D element. The [desktop tests](../apps/tiara-desktop/src-tauri/src/desktop/parts/tests/logic.rs) compare wiring after saving and reopening both styles. They also check that the rules engine accepts a driver at the switch and flags two push-pull outputs on one net.
 
+### KiCad switch contacts and DIP banks
+
+Choose **IEC 60617** for the alternative contact drawing on 25 entries in
+`Switch`. Standard retains the imported drawing. The two styles use the same
+wire locations and physical pad numbers. A drawn blade indicates a switch
+position. It does not create a permanent connection in the netlist.
+
+- **DIP switches** have one independent contact per row. On an eight-position
+  bank the top pair is 1 and 16, followed by 2 and 15, down to 8 and 9.
+  The KiCad footprint filters target SPST banks of the same size at 1.27 or
+  2.54 mm pitch. Check extra copper pads before selecting a 1 mm Copal CVS
+  footprint. The generic bank has no pad for its additional number.
+- **SW_DPST** shows mechanically linked contacts on 1–2 and 3–4. Use
+  `SW_DPST_x2` for separate sections. The two poles remain electrically
+  independent.
+- **Changeover switches** can use different common pads. Use 0 on
+  `SW_SPDT_201`, 1 on `SW_SPDT_312` and 2 on `SW_SPDT` or `SW_SPDT_321`.
+  Check the [Nidec CAS-120A1](https://www.nidec-components.com/e/catalog/switch/cas.pdf#page=3)
+  on common 2 and the [Würth 450301014042](https://www.we-online.com/components/products/datasheet/450301014042.pdf#page=1)
+  on common 1. The IEC view of `SW_SPDT_MSM` shows the centre-off position.
+  Its middle position has no terminal.
+- **Three throws** use common 3 on `SW_SP3T` and commons 3 and 7 on
+  `SW_DP3T`. Check the manufacturer's terminal arrangement before choosing
+  a footprint. The pole and throw counts alone cannot establish the pinout.
+
+The contact drawings use 07-02-01, 07-02-04, 07-02-05 and 07-11-05.
+The [switch tests](../apps/tiara-desktop/src-tauri/src/desktop/parts/tests/switches.rs)
+check the saved wiring of every section in both styles.
+
 ### KiCad valves with a common cathode
 
 When placing a second section, select the existing **Package** to connect

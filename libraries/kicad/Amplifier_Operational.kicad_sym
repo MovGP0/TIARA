@@ -83222,6 +83222,17 @@
 				)
 			)
 		)
+		(property "TIARA_Bonds" "6,1"
+			(at 10.16 10.16 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "Description" "5.5 GHz gain-bandwidth FET-input amplifier, minimum stable gain 7 V/V, WSON-8 (DSG)"
 			(at 0 0 0)
 			(show_name no)

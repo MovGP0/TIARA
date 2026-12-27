@@ -40,14 +40,25 @@ fn amplifier_feedback_is_a_single_output_even_when_wired_only_at_fb() -> Result<
     use tiara_core::electrical_rules::PinElectricalType;
 
     let f = Fixture::new()?;
-    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../../libraries/cern/SchLib/Operational Amplifiers.kicad_sym");
-    let items = files::load(&path, None)?;
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../libraries");
     let saved = f.0.join("feedback.tsm");
-    for base in ["OPA858", "OPA859"] {
-        for suffix in ["", " [alt]"] {
-            let name = format!("{base}{suffix}");
-            let item = items.iter().find(|i| i.name == name).ok_or(&name)?;
+    for (library, names, output, thermal) in [
+        (
+            "cern/SchLib/Operational Amplifiers.kicad_sym",
+            &["OPA858", "OPA858 [alt]", "OPA859", "OPA859 [alt]"][..],
+            "OUT",
+            ("9", "EP", "power_in"),
+        ),
+        (
+            "kicad/Amplifier_Operational.kicad_sym",
+            &["OPA855xDSG", "OPA858xDSG", "OPA859xDSG"][..],
+            "",
+            ("9", "V-", "passive"),
+        ),
+    ] {
+        let items = files::load(&root.join(library), None)?;
+        for &name in names {
+            let item = items.iter().find(|i| i.name == name).ok_or(name)?;
             for style in [1, 2] {
                 let mut editor = Editor::default();
                 let entry = placement(item, 1, style)?;
@@ -55,10 +66,18 @@ fn amplifier_feedback_is_a_single_output_even_when_wired_only_at_fb() -> Result<
                 let part = &state.parts[0];
                 let fb = pad(part, "1")?;
                 let out = pad(part, "6")?;
-                for (from, to) in [
-                    (fb, Point::new(fb.x, fb.y - 4)),
-                    (out, Point::new(out.x + 4, out.y)),
-                ] {
+                assert_ne!(fb, out);
+                let tap = tiara_circuit::library_symbol::embedded(part)
+                    .and_then(|drawing| drawing.terminal("1"))
+                    .ok_or("lost feedback pin")?;
+                let end = match tap.angle {
+                    180 => Point::new(fb.x + 4, fb.y),
+                    270 => Point::new(fb.x, fb.y - 4),
+                    0 => Point::new(fb.x - 4, fb.y),
+                    90 => Point::new(fb.x, fb.y + 4),
+                    _ => return Err(format!("invalid feedback orientation for {name}")),
+                };
+                for (from, to) in [(fb, end), (out, Point::new(out.x + 4, out.y))] {
                     editor.edit(Edit::Wire { from, to })?;
                     let doc = save(&mut editor, &saved)?;
                     let net = netlist::net_at(&doc, fb).ok_or("lost feedback")?;
@@ -74,9 +93,9 @@ fn amplifier_feedback_is_a_single_output_even_when_wired_only_at_fb() -> Result<
                     assert_eq!(body.bonds, [["6", "1"]]);
                     for (pad, label, role) in [
                         ("1", "FB", "input"),
-                        ("6", "OUT", "output"),
+                        ("6", output, "output"),
                         ("8", "~{PD}", "input"),
-                        ("9", "EP", "power_in"),
+                        thermal,
                     ] {
                         let pin = body.terminal(pad).ok_or("lost terminal")?;
                         assert_eq!((pin.name.as_str(), pin.electrical.as_str()), (label, role));

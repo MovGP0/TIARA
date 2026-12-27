@@ -22,7 +22,7 @@ const CHANNELS: &[(&str, &str, &str)] = &[
         "16",
     ),
     ("OPA818xDRG", "3 4 7 2 1 5 8 9", "6"),
-    ("OPA855xDSG OPA858xDSG OPA859xDSG", "3 4 6 1 8 5,9 7", "2"),
+    ("OPA855xDSG OPA858xDSG OPA859xDSG", "3 4 6,1 8 5,9 7", "2"),
     ("THS3491xDDA", "2 3 6 8 1 4 7 9", "5"),
     ("THS4226DGQ", "2 3 1 5|8 7 9 6|4 10 11", ""),
     (

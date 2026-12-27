@@ -3,6 +3,7 @@ mod amplifier;
 mod bonds;
 mod bridges;
 mod cern_mechanical;
+mod cern_passives;
 mod controlled;
 mod db_library;
 mod diode_library;

@@ -97,6 +97,17 @@ On 2026-12-23 TIARA packed the KiCad libraries with the upstream `tools/kicad_li
 
 The [IEC 60617 database](https://webstore.iec.ch/en/publication/2723) is the reference for the symbol review under Beads epic `TIARA-thzb`. The review is in progress. Inclusion in this collection does not imply conformance.
 
+### CERN batteries, fuse holders and capacitors
+
+Back up existing sheets before replacing embedded symbols. Check polarity and run the electrical rules check again. Newly connected pads on one electrode can expose a short between wires that were previously separate.
+
+* The cell and holder contacts are passive. Odd numbers mark positive contacts and even numbers mark negative contacts. The dual holder keeps its separate `HOLE` contact. The [four-cell holder](https://products.memoryprotectiondevices.com/?page_id=773) exposes eight contacts, so the designer chooses the cell connections. Five holder drawings offer an IEC alternative.
+* `Fuse Holder 2x3` retains all six numbered pads. The two existing stacks form leads A (1–3) and B (4–6). TIARA leaves the leads separate. Check a prospective footprint against these groups because CERN’s catalogue does not assign a package to this drawing.
+* The five-pin capacitor shares pads 2–5. The [AVX W2L](https://www.kyocera-avx.com/docs/techinfo/CeramicCapacitors/decoupling-principle-and-low-inductance-mlcc.pdf#page=5), [Murata LLA](https://media.digikey.com/pdf/Data%20Sheets/Murata%20PDFs/CeramicChipMonolithicpdf.pdf#page=45) and [TDK CLL](https://media.digikey.com/pdf/Data%20Sheets/TDK%20PDFs/CLL%20Series_Commercial_Rev2014.pdf#page=3) families use alternating terminals. TIARA groups odd pads on one electrode and even pads on the other using `TIARA_Bonds`. The A and B marks on the alternative drawings identify electrodes without assigning polarity. The four capacitors in the DIL8 network remain independent.
+* [Murata LXRW19V600-055](https://www.murata.com/products/productdata/8807789101086/M19X-LXRW-055.pdf?1633442419000=#page=3) has four usable terminals and a hidden, unconnected fifth pad. The LCL filters have three separate passive terminals. The remaining capacitor alternatives cover two adjustable parts and the pinless polarized graphic.
+
+All 41 standard unit drawings in this review retain their original KiCad appearance. The 11 alternatives keep the same external wire positions. The catalogue pin counts and SCHURTER centre holes are separate package questions documented in the metadata report.
+
 ### CERN mounting hardware and contact pads
 
 The [TC2050-IDC](https://www.tag-connect.com/product/tc2050-idc-tag-connect-2050-idc) alternate has ten contacts. The first six retain their original connection points. Pads 7 and 9 continue the left column, with 8 and 10 on the right. On existing drafts check wires near the two added rows before replacing the embedded symbol. Both [TC2030-MCP](https://www.tag-connect.com/product/tc2030-mcp-6-pin-cable-with-rj12-modular-plug-for-microchip-icd) drawings keep six contacts.

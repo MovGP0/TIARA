@@ -25,6 +25,22 @@ pub(super) fn probe_unit(
     functions: &[(String, u16)],
     saved: &Path,
 ) -> Result<(Probes, Drawing), String> {
+    let groups: &[&[&str]] = match item.name.as_str() {
+        "LED_AVAGO_ASMT-MYB9" => &[&["1", "3"]],
+        _ => &[],
+    };
+    probe_groups(item, unit, style, functions, saved, groups)
+}
+
+// Groups are supplied by the fixture independently of the imported netlist.
+pub(super) fn probe_groups(
+    item: &Item,
+    unit: u16,
+    style: u16,
+    functions: &[(String, u16)],
+    saved: &Path,
+    groups: &[&[&str]],
+) -> Result<(Probes, Drawing), String> {
     let name = item.name.as_str();
     let Asset::Symbol(symbol) = &item.asset else {
         return Err(name.to_owned());
@@ -60,7 +76,10 @@ pub(super) fn probe_unit(
             _ => return Err(format!("invalid pin angle on {name}")),
         };
         let to = Point::new(from.x + dx, from.y + dy);
-        editor.edit(crate::Edit::Wire { from, to })?;
+        // A stack has multiple package pads at one schematic endpoint.
+        if !probes.iter().any(|(_, point)| *point == to) {
+            editor.edit(crate::Edit::Wire { from, to })?;
+        }
         probes.push((number.to_owned(), to));
     }
     editor.save(saved)?;
@@ -72,11 +91,12 @@ pub(super) fn probe_unit(
     assert_eq!(body.pins, source, "{name}");
     for (pad, at) in &probes {
         let net = netlist::net_at(&doc, *at).ok_or("missing net")?;
-        let expected = if name == "LED_AVAGO_ASMT-MYB9" && matches!(pad.as_str(), "1" | "3") {
-            vec!["1", "3"]
-        } else {
-            vec![pad.as_str()]
-        };
+        let single = [pad.as_str()];
+        let expected = groups
+            .iter()
+            .copied()
+            .find(|pads| pads.contains(&pad.as_str()))
+            .unwrap_or(&single);
         let mut actual: Vec<_> = net.pins.iter().map(|(_, n)| n.as_str()).collect();
         actual.sort_unstable();
         assert_eq!(actual, expected, "{name} pad {pad}");

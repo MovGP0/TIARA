@@ -34,6 +34,7 @@ pub mod qspice;
 pub use tiara_obss as obss;
 pub mod package;
 pub mod page_setup;
+pub mod pcb;
 pub mod proteus;
 pub mod pulse_level;
 pub mod schematic_document;

@@ -68,6 +68,8 @@ pub struct EditorSettings {
     pub package_numbers: bool,
     pub node_numbers: bool,
     pub digital_node_states: bool,
+    #[serde(alias = "Enable3DShapes")]
+    pub enable_3d_shapes: bool,
 
     // What the window shows around it.
     pub tool_bar: bool,
@@ -140,6 +142,7 @@ impl Default for EditorSettings {
             component_bar: true,
 
             page_layout: false,
+            enable_3d_shapes: false,
 
             faults_enabled: false,
             stress_analysis: false,
@@ -234,6 +237,10 @@ impl EditorSettings {
     /// A command that is not a setting is left for whoever else answers it,
     /// which is why this says so rather than quietly doing nothing.
     pub fn apply(&mut self, command: &str) -> bool {
+        if command == "mn2DView" {
+            self.enable_3d_shapes = false;
+            return true;
+        }
         if let Some((_, field)) = SWITCHES.iter().find(|(name, _)| *name == command) {
             let switch = field(self);
             *switch = !*switch;
@@ -260,6 +267,11 @@ impl EditorSettings {
     /// setting that is off.
     #[must_use]
     pub fn is_checked(&self, command: &str) -> Option<bool> {
+        match command {
+            "mn2DView" => return Some(!self.enable_3d_shapes),
+            "mn3DView" => return Some(self.enable_3d_shapes),
+            _ => {}
+        }
         if let Some((_, field)) = SWITCHES.iter().find(|(name, _)| *name == command) {
             // Reading through the same accessor the writer uses keeps the two
             // from ever disagreeing about which switch a command means.
@@ -285,6 +297,7 @@ impl EditorSettings {
             .iter()
             .map(|(name, _)| *name)
             .chain(LAYOUTS.iter().map(|(name, _)| *name))
+            .chain(["mn2DView"])
             .chain(LANGUAGES.iter().map(|(name, _)| *name))
             .chain(PCB_LIBRARIES.iter().map(|(name, _)| *name))
             .collect()

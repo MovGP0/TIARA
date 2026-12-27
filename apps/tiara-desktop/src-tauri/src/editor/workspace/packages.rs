@@ -28,6 +28,8 @@ type Key = (SectionKind, PackageSelection);
 
 #[derive(Default, Debug)]
 pub(super) struct Libraries {
+    #[cfg(feature = "desktop")]
+    name: Option<String>,
     folders: Vec<PathBuf>,
     cache: RefCell<BTreeMap<Key, Option<Package>>>,
 }
@@ -45,7 +47,7 @@ impl Workspace {
         ));
     }
 
-    fn set_packages(&mut self, packages: Libraries) {
+    pub(super) fn set_packages(&mut self, packages: Libraries) {
         self.packages = packages;
         for document in &mut self.open {
             document.editor.printing = None;
@@ -54,8 +56,13 @@ impl Workspace {
 }
 
 impl Libraries {
-    fn at(name: &str, home: Option<&Path>, catalogue: &Path) -> Self {
-        let mut result = Self::default();
+    pub(super) fn at(name: &str, home: Option<&Path>, catalogue: &Path) -> Self {
+        let mut result = Self {
+            #[cfg(feature = "desktop")]
+            name: Some(name.into()),
+            folders: Vec::new(),
+            cache: RefCell::default(),
+        };
         if tiara_core::editor_settings::PCB_LIBRARIES
             .iter()
             .any(|(_, id)| *id == name)
@@ -89,18 +96,34 @@ impl Libraries {
         if parts.is_empty() {
             return;
         }
-        let mut cache = self.cache.borrow_mut();
-        if cache.len() > 2048 {
-            cache.clear();
-        }
-        let mut pending = BTreeMap::<String, Vec<Key>>::new();
-        for symbol in &snapshot.symbols {
+        self.load(
+            snapshot
+                .symbols
+                .iter()
+                .filter_map(|symbol| key_for(parts.get(&symbol.id)?, symbol)),
+        );
+        let cache = self.cache.borrow();
+        for symbol in &mut snapshot.symbols {
             let Some(part) = parts.get(&symbol.id) else {
                 continue;
             };
             let Some(key) = key_for(part, symbol) else {
                 continue;
             };
+            let Some(Some(package)) = cache.get(&key) else {
+                continue;
+            };
+            symbol.package_pads = pads_for(&part.pins, symbol.class, key.0, package);
+        }
+    }
+
+    fn load(&self, keys: impl IntoIterator<Item = Key>) {
+        let mut cache = self.cache.borrow_mut();
+        if cache.len() > 2048 {
+            cache.clear();
+        }
+        let mut pending = BTreeMap::<String, Vec<Key>>::new();
+        for key in keys {
             if let std::collections::btree_map::Entry::Vacant(slot) = cache.entry(key) {
                 let (stem, _) = library_key(&slot.key().1.id.component);
                 pending
@@ -135,18 +158,58 @@ impl Libraries {
                 cache.insert(key, package);
             }
         }
-        for symbol in &mut snapshot.symbols {
-            let Some(part) = parts.get(&symbol.id) else {
-                continue;
-            };
-            let Some(key) = key_for(part, symbol) else {
-                continue;
-            };
-            let Some(Some(package)) = cache.get(&key) else {
-                continue;
-            };
-            symbol.package_pads = pads_for(&part.pins, symbol.class, key.0, package);
+    }
+
+    #[cfg(feature = "desktop")]
+    pub(super) fn name(&self) -> &str {
+        self.name.as_deref().unwrap_or("ALTIUM")
+    }
+
+    #[cfg(feature = "desktop")]
+    pub(super) fn for_export(&self) -> Self {
+        Self {
+            name: self.name.clone(),
+            folders: self.folders.clone(),
+            cache: RefCell::default(),
         }
+    }
+
+    #[cfg(feature = "desktop")]
+    pub(super) fn project(
+        &self,
+        doc: &tiara_circuit::schematic_document::Document,
+    ) -> Result<tiara_circuit::pcb::Board, String> {
+        use tiara_circuit::schematic_document::Document as Schematic;
+        fn collect(doc: &Schematic, keys: &mut Vec<Key>) {
+            for part in doc.parts() {
+                if let Some(body) = doc.macro_body(part.id) {
+                    collect(body, keys);
+                } else if let Some(key) = doc
+                    .native_component_class(part.id)
+                    .and_then(|tag| key_for_class(part, tag))
+                {
+                    keys.push(key);
+                }
+            }
+        }
+        let mut keys = Vec::new();
+        collect(doc, &mut keys);
+        self.load(keys);
+        let cache = self.cache.borrow();
+        tiara_circuit::pcb::project(doc, |scope, part| {
+            let class = scope.native_component_class(part.id);
+            let key = class
+                .and_then(|tag| key_for_class(part, tag))
+                .ok_or("Unsupported component class or PCB package selection.")?;
+            let package = cache.get(&key).and_then(Option::as_ref).ok_or_else(|| {
+                format!(
+                    "Cannot verify footprint '{}' in the {} PCB library.",
+                    key.1.id.footprint,
+                    self.name()
+                )
+            })?;
+            Ok(pads_for(&part.pins, class, key.0, package))
+        })
     }
 
     fn read(&self, stem: &str) -> Option<Vec<u8>> {
@@ -261,7 +324,10 @@ fn key_for(part: &Part, symbol: &super::super::PartSymbol) -> Option<Key> {
     if !symbol.available {
         return None;
     }
-    let tag = symbol.class?;
+    key_for_class(part, symbol.class?)
+}
+
+fn key_for_class(part: &Part, tag: u16) -> Option<Key> {
     let selected = part.native_package_selection()?;
     let section = if tag == OP_AMP_TAG {
         // This analog part is filed under DigitalICs with ordinal terminals.

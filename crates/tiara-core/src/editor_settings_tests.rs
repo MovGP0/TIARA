@@ -23,7 +23,8 @@ fn extended_spice_export_defaults_off_and_reads_both_setting_names() {
 }
 
 /// What the running original was seen to tick, and nothing else.
-const TICKED_AT_START: [&str; 13] = [
+const TICKED_AT_START: [&str; 14] = [
+    "mn2DView",
     "mnGrid",
     "mnPinMarkers",
     "mnAppendValueToLabel",
@@ -144,8 +145,8 @@ fn every_command_is_answered_and_can_be_ticked() {
 
 #[test]
 fn there_are_as_many_commands_as_the_menus_carry() {
-    // 21 switches, 2 layouts, 10 languages, 8 libraries.
-    assert_eq!(EditorSettings::commands().len(), 41);
+    // 21 switches, 2 layouts, 1 supported shape view, 10 languages, 8 libraries.
+    assert_eq!(EditorSettings::commands().len(), 42);
 }
 
 #[test]

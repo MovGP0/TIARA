@@ -56,6 +56,17 @@ pub struct VirtualLink {
     pub to: ConnectionEnd,
 }
 
+impl LabelStatus {
+    /// Only ordinary net names may caption an exported net. A pin or wire
+    /// address identifies an endpoint and is local to the source sheet.
+    pub(crate) fn net_name(&self) -> Option<&str> {
+        match parse(&self.label) {
+            Ok(Address::Name(name)) => Some(name),
+            _ => None,
+        }
+    }
+}
+
 enum Address<'a> {
     Name(&'a str),
     Wire(Id),

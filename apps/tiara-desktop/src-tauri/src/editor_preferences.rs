@@ -275,6 +275,38 @@ impl EditorPreferences {
         self.settings.page_layout
     }
 
+    /// Selects the editor-wide schematic projection without changing a document.
+    ///
+    /// # Errors
+    /// Rejects unsupported views and leaves unreadable settings untouched.
+    pub fn select_schematic_view(&mut self, command: &str) -> Result<(), String> {
+        match command {
+            "mn2DView" => {}
+            "mn3DView" => return Err("3D View requires unsupported 3D schematic geometry.".into()),
+            _ => return Err("Unknown schematic view command.".into()),
+        }
+        // The editor can start with defaults after a read failure. Never write
+        // those defaults over an existing file or discard other applications' keys.
+        let save = || -> std::io::Result<()> {
+            let bytes = match std::fs::read(&self.path) {
+                Ok(bytes) => bytes,
+                Err(why) if why.kind() == std::io::ErrorKind::NotFound => {
+                    return self.settings.write(&self.path);
+                }
+                Err(why) => return Err(why),
+            };
+            serde_json::from_slice::<EditorSettings>(&bytes)?;
+            let mut fields: serde_json::Map<String, serde_json::Value> =
+                serde_json::from_slice(&bytes)?;
+            fields.remove("Enable3DShapes");
+            fields.insert("enable_3d_shapes".into(), false.into());
+            tiara_formats::atomic_file::write(&self.path, &serde_json::to_vec_pretty(&fields)?)
+        };
+        save().map_err(|why| format!("Could not save 2D View: {why}"))?;
+        self.settings.apply(command);
+        Ok(())
+    }
+
     /// Selects the reference radio value; repeated selection does not toggle it.
     pub fn select_normal_view(&mut self) -> bool {
         self.settings.apply("mnNormalView");
@@ -307,6 +339,8 @@ impl EditorPreferences {
     #[must_use]
     pub fn read(path: &Path) -> Self {
         let mut settings = EditorSettings::read(path);
+        // A 3D request from another editor cannot change the active renderer.
+        settings.apply("mn2DView");
         // Malformed persisted margins must not enter camera or SVG arithmetic.
         for margin in [
             &mut settings.page.margins.left,

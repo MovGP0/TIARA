@@ -30,12 +30,15 @@ mod netlist_clipboard;
 mod netlist_editor;
 mod netlist_print;
 mod parts;
+mod pcb_export;
 mod picture_export;
 mod printer_setup;
 mod proteus;
 mod result_clipboard;
 mod result_export;
 mod schematic_links;
+#[cfg(all(test, feature = "ipc-tests"))]
+mod schematic_view_ipc;
 mod schematic_xml;
 #[cfg(all(test, feature = "ipc-tests"))]
 mod speaker_ipc;
@@ -937,6 +940,14 @@ fn page_layout(state: EditorPreferenceState<'_>) -> Result<bool, String> {
         .lock()
         .map(|preferences| preferences.page_layout())
         .map_err(|_| "The editor preferences lock failed.".into())
+}
+
+#[tauri::command]
+fn select_schematic_view(state: EditorPreferenceState<'_>, command: String) -> Result<(), String> {
+    state
+        .lock()
+        .map_err(|_| "The editor preferences lock failed.".to_owned())?
+        .select_schematic_view(&command)
 }
 
 #[tauri::command]
@@ -3213,6 +3224,7 @@ const COMMAND_HANDLER: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = tauri::gener
     help_editor_options,
     select_editor_language,
     select_normal_view,
+    select_schematic_view,
     select_page_layout_view,
     open_print_preview,
     layout_print_preview,
@@ -3269,6 +3281,7 @@ const COMMAND_HANDLER: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = tauri::gener
     title_blocks::commit_title_block,
     title_blocks::discard_title_block,
     altium_export::export_altium_schematic,
+    pcb_export::export_pcb,
     schematic_xml::export_schematic_xml,
     schematic_xml::import_schematic_xml,
     picture_export::export_schematic_picture,

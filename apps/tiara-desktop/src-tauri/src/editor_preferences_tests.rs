@@ -592,6 +592,44 @@ fn invalid_language_commands_keep_live_and_persisted_settings_unchanged() {
 }
 
 #[test]
+fn schematic_view_is_effectively_2d_and_only_persists_the_selected_projection()
+-> Result<(), Box<dyn std::error::Error>> {
+    let file = SettingsFile::new()?;
+    for key in ["Enable3DShapes", "enable_3d_shapes"] {
+        let initial = serde_json::json!({key: true, "page_layout": true, "other": 37});
+        std::fs::write(&file.0, initial.to_string())?;
+        let mut preferences = EditorPreferences::read(&file.0);
+        assert_eq!(preferences.settings.is_checked("mn2DView"), Some(true));
+        assert_eq!(preferences.settings.is_checked("mn3DView"), Some(false));
+        assert!(preferences.select_schematic_view("mnGrid").is_err());
+        assert_eq!(std::fs::read_to_string(&file.0)?, initial.to_string());
+        preferences.select_schematic_view("mn2DView")?;
+        preferences.select_schematic_view("mn2DView")?;
+        let saved: serde_json::Value = serde_json::from_slice(&std::fs::read(&file.0)?)?;
+        assert_eq!(
+            saved,
+            serde_json::json!({"enable_3d_shapes": false, "page_layout": true, "other": 37})
+        );
+        assert_eq!(preferences.settings, EditorSettings::read(&file.0));
+    }
+    Ok(())
+}
+
+#[test]
+fn schematic_view_never_clobbers_unreadable_or_malformed_settings() -> std::io::Result<()> {
+    let file = SettingsFile::new()?;
+    let mut preferences = EditorPreferences::read(&file.0);
+    for text in ["{", r#"{"Enable3DShapes":"yes"}"#, r#"{"page_layout":3}"#] {
+        std::fs::write(&file.0, text)?;
+        assert!(preferences.select_schematic_view("mn2DView").is_err());
+        assert_eq!(std::fs::read_to_string(&file.0)?, text);
+    }
+    let mut blocked = EditorPreferences::read(&file.0.join("editor.json"));
+    assert!(blocked.select_schematic_view("mn2DView").is_err());
+    Ok(())
+}
+
+#[test]
 fn normal_view_selects_false_explicitly_and_round_trips_without_replacing_other_preferences() {
     let file = SettingsFile::new().unwrap();
     let initial = EditorSettings {

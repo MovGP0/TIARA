@@ -8707,6 +8707,8 @@ dependencies = [
  "serde_json",
  "tiara-circuit",
  "tiara-format-3dv",
+ "tiara-format-altium-archive",
+ "tiara-format-altium-schematic",
  "tiara-format-analysis-parameters",
  "tiara-format-dgb",
  "tiara-format-dsg",

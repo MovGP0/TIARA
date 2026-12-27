@@ -8,6 +8,8 @@ license.workspace = true
 repository.workspace = true
 
 [dependencies]
+tiara-format-altium-archive.workspace = true
+tiara-format-altium-schematic.workspace = true
 tiara-format-vhdl.workspace = true
 tiara-format-verilog.workspace = true
 tiara-format-verilog-a.workspace = true

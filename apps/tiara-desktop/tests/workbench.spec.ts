@@ -106,6 +106,27 @@ test("reference coverage keeps unconnected commands pending and rejects unknown 
   expect(() => referenceMenus({ wrongCommand: { run: () => {} } })).toThrow("Unknown reference menu command");
 });
 
+test("vendor account and remote file commands stay hidden in every editor mode", () =>
+{
+  const excluded = [
+    "mnCloud", "mnLoginToCloud", "mnLogoutFromCloud", "mnUploadToCloud",
+    "mnDownloadFromCloud", "mnOpenFileFromWeb"
+  ];
+  const flatten = (entries: ReturnType<typeof referenceEntries>): ReturnType<typeof referenceEntries> =>
+    entries.flatMap((entry) => [entry, ...flatten(entry.children)]);
+  for (const insideMacro of [false, true])
+  {
+    for (const interactiveRunning of [false, true])
+    {
+      const entries = flatten(referenceEntries({ insideMacro, interactiveRunning }));
+      for (const id of excluded)
+      {
+        expect(entries.find((entry) => entry.id === id), id).toMatchObject({ visible: false, shortcut: null });
+      }
+    }
+  }
+});
+
 test("runtime visibility and dynamic languages follow main without completing pending commands", () =>
 {
   const flatten = (entries: ReturnType<typeof referenceEntries>): ReturnType<typeof referenceEntries> => entries.flatMap((entry) => [entry, ...flatten(entry.children)]);
@@ -385,11 +406,13 @@ const tauriConfig = JSON.parse(readFileSync(new URL("../src-tauri/tauri.conf.jso
   app: { security: { devCsp: string; csp: string } };
 };
 
-async function mockNative(page: Page, options: { pageLayout?: boolean; nativeDc?: "ready" | "unsupported"; nativeTransient?: NativeTransientStatus } = {})
+async function mockNative(page: Page, options: {
+  pageLayout?: boolean; nativeDc?: "ready" | "unsupported"; nativeTransient?: NativeTransientStatus; viewWriteError?: boolean;
+} = {})
 {
   // Mock only the Tauri transport. Rust tests independently prove document
   // edits, undo, native persistence and actual solver output.
-  await mockTauri(page, ({ pageLayout: initialPageLayout, nativeDc, nativeTransient }) =>
+  await mockTauri(page, ({ pageLayout: initialPageLayout, nativeDc, nativeTransient, viewWriteError }) =>
   {
     let pageLayout = initialPageLayout ?? false;
     let language = "French";
@@ -453,6 +476,11 @@ async function mockNative(page: Page, options: { pageLayout?: boolean; nativeDc?
           if (command === "select_editor_language" && args.command === "mnLanguage.ru") { language = "Russian"; return language; }
           if (command === "select_editor_language" && args.command === "mnLanguage.es") { language = "Spanish"; return language; }
           if (command === "select_normal_view") { pageLayout = false; return pageLayout; }
+          if (command === "select_schematic_view")
+          {
+            if (viewWriteError) { viewWriteError = false; throw new Error("Could not save 2D View: access denied"); }
+            return null;
+          }
           if (command === "select_page_layout_view") { pageLayout = true; return pageLayout; }
           if (command === "save_document")
           {
@@ -513,6 +541,45 @@ async function mockNative(page: Page, options: { pageLayout?: boolean; nativeDc?
   await page.goto("/");
   await expect(page.locator("[data-part-id]")).toHaveCount(2);
 }
+
+test("2D View is editor-wide, remains selected after a write failure and never changes the circuit or camera", async ({ page }) =>
+{
+  await mockNative(page, { pageLayout: true, viewWriteError: true });
+  const sheet = page.getByRole("application", { name: "Schematic sheet" });
+  await page.getByRole("button", { name: /Resistor/ }).click();
+  await sheet.click({ position: { x: 510, y: 180 } });
+  await page.keyboard.press("Escape");
+  await expect(page.getByLabel("Unsaved changes")).toBeVisible();
+  await page.locator('[data-part-id="3"]').click();
+  await page.getByRole("button", { name: "Zoom in", exact: true }).click();
+  await expect(sheet).toHaveAttribute("data-zoom", "1.25");
+  const world = page.getByTestId("world");
+  const camera = await world.getAttribute("transform");
+  const calls = () => page.evaluate(() => (window as unknown as {
+    __testCalls: { command: string; args: Record<string, unknown> }[];
+  }).__testCalls.filter(call => ["edit", "save_document", "select_schematic_view"].includes(call.command)));
+  const before = await calls();
+  for (let attempt = 0; attempt < 3; attempt++)
+  {
+    await page.getByRole("menuitem", { name: "View", exact: true }).click();
+    const item = page.locator('[data-command-id="mn2DView"]');
+    await expect(item).toHaveAttribute("aria-checked", "true");
+    await expect(page.locator('[data-command-id="mn3DView"]')).toHaveCount(0);
+    await expect(page.locator('[data-command-id="mnPageLayoutView"]')).toHaveAttribute("aria-checked", "true");
+    if (attempt === 2 && process.env.TIARA_TEXT_SCREENSHOTS)
+    {
+      await item.hover();
+      await page.screenshot({ path: process.env.TIARA_TEXT_SCREENSHOTS + "/view-2d.png" });
+    }
+    await item.click();
+    if (attempt === 0) { await expect(page.getByRole("alert")).toContainText("Could not save 2D View"); }
+    else { await expect(page.getByRole("alert")).toHaveCount(0); }
+    await expect(page.locator('[data-part-id="3"]')).toHaveClass(/selected/);
+    await expect(page.getByLabel("Unsaved changes")).toBeVisible();
+    expect(await world.getAttribute("transform")).toEqual(camera);
+  }
+  expect((await calls()).slice(before.length)).toEqual(Array(3).fill({ command: "select_schematic_view", args: { command: "mn2DView" } }));
+});
 
 test("Normal View selects the persisted radio value without changing zoom or editing the circuit", async ({ page }) =>
 {

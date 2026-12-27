@@ -163,7 +163,30 @@ fn frame(output: &mut impl Write, properties: &str) -> io::Result<()> {
 impl Export<Sheet> for Altium {
     type Error = io::Error;
     fn export(&self, sheet: &Sheet, out: &mut dyn Write) -> io::Result<()> {
-        let (count, records) = sheet.encode()?;
+        Self::write_sheet(sheet, None, out)
+    }
+}
+
+impl Altium {
+    /// Attach one current PCB library model per component in sheet order.
+    /// Pin designators must already match the physical pad numbers.
+    ///
+    /// # Errors
+    /// Rejects mismatched counts, invalid names and unsupported sheet data.
+    pub fn export_with_footprints(
+        sheet: &Sheet,
+        footprints: &[&str],
+        out: &mut dyn Write,
+    ) -> io::Result<()> {
+        Self::write_sheet(sheet, Some(footprints), out)
+    }
+
+    fn write_sheet(
+        sheet: &Sheet,
+        footprints: Option<&[&str]>,
+        out: &mut dyn Write,
+    ) -> io::Result<()> {
+        let (count, records) = sheet.encode(footprints)?;
         let mut buf = Cursor::new(Vec::new());
         {
             let mut file = cfb::CompoundFile::create(&mut buf)?;

@@ -727,6 +727,20 @@ export function Workbench()
       }
     });
   }
+  async function exportPcb(owner: string)
+  {
+    await rulesOperation(async () =>
+    {
+      setError("");
+      const paths = await bridge.exportPcb(owner);
+      if (paths?.length)
+      {
+        setOutput(`PCB export complete\n${paths.join("\n")}`);
+        setOutputTab("Output");
+        setResults(true);
+      }
+    });
+  }
   async function exportPicture()
   {
     await rulesOperation(async () =>
@@ -1633,6 +1647,11 @@ export function Workbench()
     selectedParts[0].kind === "Macro" && !selectedParts[0].hidden
     ? document.symbols.find((s) => s.id === selectedParts[0].id && s.available)?.symbolEditor : undefined;
   const componentOwner = document.interactiveOwner;
+  const pcbExportBlock = document.macroDepth ? "Return to the main sheet to export a PCB."
+    : !componentOwner || !document.parts.some(part => !part.hidden) ? "Open a schematic with components to export a PCB."
+      : !pcbLibrary ? "Select a PCB library from the File menu." : undefined;
+  const pcbDestination = pcbLibrary === "ALTIUM" ? "an Altium PCB project as a ZIP file"
+    : pcbLibrary === "REDAC" ? "the REDAC component list (.CMP) and netlist (.NET)" : `the ${pcbLibrary} netlist (.NET)`;
   const selectedLabel = document.selected.length === 1 && document.format === "tsm" && componentOwner
     ? document.virtualLabels?.find(item => item.id === document.selected[0]) : undefined;
   function openNetLabel(target: LabelTarget)
@@ -2149,6 +2168,14 @@ export function Workbench()
     },
     ExportWMF: { disabled: !available || !document.pictureSource,
       run: () => { void exportPicture().catch((reason) => setError(String(reason))); } },
+    PCBAuto1: {
+      disabled: !available || !!pcbExportBlock,
+      reason: pcbExportBlock ?? `Save ${pcbDestination}. Change the format under File → PCB library.`,
+      run: () =>
+      {
+        if (componentOwner) { void exportPcb(componentOwner).catch((reason) => setError(String(reason))); }
+      }
+    },
     mnExportMacro: { disabled: !editable || !document.macroDepth,
       run: () => { void exportMacro().catch((reason) => setError(String(reason))); } },
     mnImportBan: { disabled: !available, run: () => { void backAnnotate().catch((reason) => setError(String(reason))); } },
@@ -2257,6 +2284,12 @@ export function Workbench()
     mnNormalView: { checked: pageLayout === false, disabled: !available || pageLayout == null, run: () =>
     {
       void rulesOperation(async () => setPageLayout(await bridge.selectNormalView())).catch((reason) => setError(String(reason)));
+    } },
+    // The schematic renderer is always 2D, including when a legacy file requests 3D.
+    mn2DView: { checked: true, disabled: !available, run: () =>
+    {
+      setError("");
+      void rulesOperation(bridge.select2DView).catch((reason) => setError(String(reason)));
     } },
     mnNative: languageAction("mnNative", "English"),
     "mnLanguage.zh-Hans": languageAction("mnLanguage.zh-Hans", "Chinese, Simplified"),

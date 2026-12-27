@@ -17,6 +17,8 @@ mod clipboard;
 mod close;
 mod packages;
 #[cfg(feature = "desktop")]
+mod pcb_export;
+#[cfg(feature = "desktop")]
 mod picture_export;
 #[cfg(feature = "desktop")]
 mod schematic_export;

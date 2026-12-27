@@ -148,7 +148,10 @@ impl Stream {
 }
 
 impl Sheet {
-    pub(crate) fn encode(&self) -> io::Result<(usize, Vec<u8>)> {
+    pub(crate) fn encode(&self, footprints: Option<&[&str]>) -> io::Result<(usize, Vec<u8>)> {
+        if footprints.is_some_and(|names| names.len() != self.components.len()) {
+            return Err(invalid("Expected one footprint per SchDoc component"));
+        }
         let mut stream = Stream::default();
         let mut references = BTreeSet::new();
         let mut index = 1;
@@ -169,7 +172,15 @@ impl Sheet {
             if !references.insert(part.reference.to_ascii_uppercase()) {
                 return Err(invalid("Duplicate SchDoc designator"));
             }
+            let owner = stream.count;
             stream.component(index, part)?;
+            if let Some(names) = footprints {
+                let footprint = names[index - 1];
+                check(footprint)?;
+                let list = stream.count;
+                stream.push(format!("|RECORD=44|OwnerIndex={owner}|OwnerPartId=-1"))?;
+                stream.push(format!("|RECORD=45|OwnerIndex={list}|OwnerPartId=-1|ModelName={footprint}|ModelType=PCBLIB|IsCurrent=T"))?;
+            }
             index += 1;
         }
         for wire in &self.wires {

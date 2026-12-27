@@ -262,6 +262,10 @@ export type LanguageCommand =
   "mnLanguage.pt" | "mnLanguage.ru" | "mnLanguage.es";
 export async function selectLanguage(command: LanguageCommand): Promise<string> { return requireNative("select_editor_language", { command }); }
 export async function selectNormalView(): Promise<boolean> { return requireNative("select_normal_view"); }
+export async function select2DView(): Promise<void>
+{
+  return requireNative("select_schematic_view", { command: "mn2DView" });
+}
 export async function selectPageLayoutView(): Promise<boolean> { return requireNative("select_page_layout_view"); }
 
 export async function openPrintPreview(): Promise<PrintPreviewInfo>
@@ -839,6 +843,11 @@ export async function exportSchematicXml(source: string): Promise<string | null>
 export async function exportAltiumSchematic(source: string): Promise<string | null>
 {
   return requireNative("export_altium_schematic", { source });
+}
+
+export async function exportPcb(owner: string): Promise<string[] | null>
+{
+  return requireNative("export_pcb", { owner });
 }
 
 export async function exportSchematicPicture(source: string, image: Uint8Array): Promise<string | null>

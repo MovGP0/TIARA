@@ -63,6 +63,7 @@ mod stm32mp1;
 mod stm32u0;
 mod stm32wb;
 mod stm32wl;
+mod stm8;
 mod switched_capacitors;
 mod temperature;
 mod thyristors;
@@ -160,6 +161,9 @@ fn check_libraries<const N: usize>(
                 let mut endpoints = None;
                 for style in [1, 2] {
                     let entry = placement(&item, unit, style)?;
+                    if name.starts_with("STM8L151") {
+                        assert!(!entry.pins.iter().any(|pad| pad == "13"), "{name}");
+                    }
                     if name == "REF200AU" {
                         assert!(
                             entry.pins.iter().any(|pad| pad == "6"),
@@ -209,6 +213,9 @@ fn connected_pads(name: &str, unit: u16) -> &'static [&'static [&'static str]] {
     }
     if let Some(pads) = silabs::package_bonds(name) {
         return pads;
+    }
+    if name.starts_with("STM8L152") {
+        return &[&["10", "30", "56"]];
     }
     if name.starts_with("STM32H7") {
         return stm32h7::ground_bonds(name);

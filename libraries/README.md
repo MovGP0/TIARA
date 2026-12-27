@@ -1805,6 +1805,15 @@ In the G230 stack, pads 8, 26 and 55 correspond to IOVDD_0, IOVDD_3 and IOVDD_5.
 - **Confirm PVD_IN on G431 before routing.** TIARA retains PB7 from [DS12589, page 59](https://www.st.com/resource/en/datasheet/stm32g431cb.pdf#page=59). ST's [open pin data](https://github.com/STMicroelectronics/STM32_open_pin_data/tree/45c04599e2e0a788c5ed9b6218dc5a28a36041f7/mcu) specifies PA10. Beads issue TIARA-s10v.212.125 tracks the discrepancy. [G441](https://www.st.com/resource/en/datasheet/stm32g441cb.pdf#page=57) and the other G4 families use PA10.
 - UART4 TX and RX on PC10 and PC11 are available on [G491 UFQFPN48](https://www.st.com/resource/en/datasheet/stm32g491cc.pdf#page=59) and [G4A1 UFQFPN48](https://www.st.com/resource/en/datasheet/stm32g4a1ce.pdf#page=61). Check the package before selecting these pins.
 
+### STM8 packages and alternate functions
+
+All 36 STM8 parts offer Standard and IEC 60617 views. The two views keep the same terminals. Check the exact order code before replacing a component in an existing circuit. A saved draft retains its embedded drawing. Selecting a function changes the schematic label and electrical type. Configure remapping and peripherals separately in firmware and option bytes.
+
+- On [STM8S001J3](https://www.st.com/resource/en/datasheet/stm8s001j3.pdf#page=23), pads 1, 5, 7 and 8 each connect multiple GPIOs. Each pad is one net. Keep the other drivers on it inactive. SWIM shares pad 8.
+- On [STM8L101](https://www.st.com/resource/en/datasheet/stm8l101f1.pdf#page=22) the UFQFPN20 entries use the standard PA3 pinout. The COMP_REF order codes use PA6 on pad 3 and require a different symbol. Check the reset and SWIM pins on TSSOP20, especially on older drafts that treated PA0 as a power input.
+- [STM8AL318](https://www.st.com/resource/en/datasheet/stm8al3188.pdf#page=37) requires RES_VDD tied to VDD. STM8AL3L8 uses this terminal for VLCD. [STM8L151C](https://www.st.com/resource/en/datasheet/stm8l151c2.pdf#page=30) leaves pad 13 unconnected.
+- [STM8S208](https://www.st.com/resource/en/datasheet/stm8s207mb.pdf#page=31) adds CAN transmit and receive on PG0 and PG1. The corresponding STM8S207 symbols omit these choices. Neither family offers the LQFP44-only PD7 timer remap in the 48, 64 or 80 pin packages.
+
 ### STM32MP1 processor and pin choices
 
 - The [MP13 device table](https://www.st.com/resource/en/datasheet/stm32mp131a.pdf#page=16) counts 135 GPIOs. PWR_CPU_ON is a power-control output. PI4, PI5 and PI6 double as BOOT0, BOOT1 and BOOT2. Check the [boot connections](https://www.st.com/resource/en/datasheet/stm32mp131a.pdf#page=61) when assigning these pins.

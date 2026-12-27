@@ -19,7 +19,8 @@ export interface AdvancedInfo
 export interface AnalysisOptionsInfo
 {
   session: string;
-  options: { numericPrecision: number; performance: { acceleration: boolean }; digital: { glitchControlEnabled: boolean }; erc: ErcFlags };
+  options: { numericPrecision: number; performance: { acceleration: boolean };
+    digital: { glitchControlEnabled: boolean; generateSynthesizableCode?: boolean }; erc: ErcFlags };
   page: OptionsPage;
   pages: Choice<OptionsPage>[];
   integrationMethod: IntegrationMethod;
@@ -45,7 +46,7 @@ export interface AnalysisOptionsInfo
 }
 export type OptionsMessage =
   | { type: "pageChanged"; value: OptionsPage }
-  | { type: "glitchControlToggled" | "accelerationToggled"; value: boolean }
+  | { type: "glitchControlToggled" | "accelerationToggled" | "synthesisToggled"; value: boolean }
   | { type: "delayModeChanged"; value: DelayMode }
   | { type: "nonlinearSolverChanged"; value: NonlinearSolver }
   | { type: "integrationMethodChanged"; value: IntegrationMethod }

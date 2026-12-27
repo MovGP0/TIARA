@@ -54,7 +54,7 @@ type EditorPreferenceState<'a> = State<'a, Mutex<crate::EditorPreferences>>;
 type DrawingPreferenceState<'a> = State<'a, Mutex<crate::DrawingPreferencesState>>;
 
 #[tauri::command]
-fn analysis_options_dialog(
+pub fn analysis_options_dialog(
     state: State<'_, Mutex<crate::AnalysisOptionsState>>,
     workspace: EditorState<'_>,
     action: crate::AnalysisOptionsAction,
@@ -3079,6 +3079,7 @@ pub fn run() -> tauri::Result<()> {
             Ok(())
         })
         .manage(Mutex::new(Workspace::default()))
+        .manage(crate::editor::fpga::Store::default())
         .manage(Mutex::new(crate::DrawingPreferencesState::default()))
         .manage(Mutex::new(crate::AnalysisModeState::default()))
         .manage(Mutex::new(crate::NetlistEditorState::default()))
@@ -3359,6 +3360,7 @@ const COMMAND_HANDLER: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = tauri::gener
     instruments::multimeter_characteristics,
     crate::instrument_preferences::instrument_preferences,
     crate::editor::measurement_options::measurement_options,
+    crate::editor::fpga::fpga_project,
     crate::editor::measurement_options::hardware::measurement_hardware,
     interactive::interactive_start,
     interactive::interactive_tick,

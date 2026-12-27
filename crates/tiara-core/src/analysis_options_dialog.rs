@@ -280,6 +280,7 @@ pub enum Message {
     NumericPrecisionChanged(u8),
     GlitchControlChanged(String),
     GlitchControlToggled(bool),
+    SynthesisToggled(bool),
     DelayModeChanged(DelayMode),
     NonlinearSolverChanged(NonlinearSolver),
     AccelerationToggled(bool),
@@ -425,6 +426,9 @@ impl Window {
                 self.working.numeric_precision = *precision;
             }
             Message::GlitchControlChanged(value) => self.glitch_control_text.clone_from(value),
+            Message::SynthesisToggled(checked) => {
+                self.working.digital.generate_synthesizable_code = *checked;
+            }
             Message::GlitchControlToggled(checked) => {
                 if self.glitch_toggle_enabled() {
                     self.synchronize_glitch_control(*checked);
@@ -485,6 +489,7 @@ impl Window {
             Message::PageChanged(_)
             | Message::NumericPrecisionChanged(_)
             | Message::GlitchControlToggled(_)
+            | Message::SynthesisToggled(_)
             | Message::DelayModeChanged(_)
             | Message::NonlinearSolverChanged(_)
             | Message::AccelerationToggled(_)

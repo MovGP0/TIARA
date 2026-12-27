@@ -50,6 +50,7 @@ pub mod field_reach;
 pub mod filter_report;
 pub mod forwarding_routines;
 pub mod fpga_constraints;
+pub mod fpga_project;
 pub mod frame_pads;
 pub mod frame_pads_many;
 pub mod goal_functions;

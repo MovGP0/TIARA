@@ -64,6 +64,8 @@ mod finder;
 mod last_component;
 pub use finder::{FinderChoice, FinderInfo, FinderSelection, PreparedFinderExport};
 pub use last_component::LastComponentChoice;
+#[cfg(feature = "desktop")]
+pub mod fpga;
 mod instruments;
 #[cfg(feature = "desktop")]
 pub mod measurement_options;

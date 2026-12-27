@@ -84,6 +84,8 @@ export function AnalysisOptionsDialog({ initial, onAction, onFolder, onHelp, onC
           <label className="analysis-option-check"><input type="checkbox" disabled={!info.glitchToggleEnabled} checked={info.options.digital.glitchControlEnabled}
             onChange={(event) => change({ type: "glitchControlToggled", value: event.target.checked })} />Enable glitch control</label>
           <label>Glitch control [%]<input aria-label="Glitch control" disabled={!info.glitchEditorEnabled} value={glitch} onChange={(event) => setGlitch(event.target.value)} /></label>
+          <label className="analysis-option-check"><input type="checkbox" checked={info.options.digital.generateSynthesizableCode ?? false}
+            onChange={event => change({ type: "synthesisToggled", value: event.target.checked })} />Generate synthesizable code</label>
         </fieldset>
         <fieldset><legend>Miscellaneous</legend>
           <label>Numeric precision<input type="number" min={0} max={255} step={1} required value={precision}

@@ -1,0 +1,36 @@
+.workbench-dialog.fpga-project { width: min(560px, calc(100vw - 24px)); }
+.fpga-project > form { display: flex; flex-direction: column; max-height: calc(100vh - 42px); }
+.fpga-project .dialog-fields { display: contents; }
+.fpga-body { min-height: 0; overflow: auto; font-size: 13px; padding: 18px; }
+.fpga-body > * + * { margin-top: 10px; }
+.fpga-target { display: grid; grid-template-columns: minmax(0, 2fr) minmax(130px, 1fr); gap: 10px; }
+.fpga-target label { display: grid; gap: 5px; }
+.fpga-project :is(input, select) {
+  width: 100%; min-width: 0; padding: 6px; border: 1px solid var(--line); border-radius: 4px;
+  color: var(--text); background: var(--sheet); font: inherit;
+}
+.fpga-project .dialog-fields p { margin: 10px 0 0; line-height: 1.4; }
+.fpga-project .fpga-hint { color: var(--muted); font-size: 12px; }
+.fpga-project .dialog-error { overflow-wrap: anywhere; max-height: 80px; overflow: auto; flex: none; }
+.fpga-ports {
+  overflow: auto; max-height: clamp(110px, 100vh - 420px, 36vh); scroll-padding-top: 34px;
+  border: 1px solid var(--line); border-radius: 6px;
+}
+.fpga-ports table { width: 100%; table-layout: fixed; border-spacing: 0; font-size: 12px; }
+.fpga-ports th, .fpga-ports td { padding: 5px 8px; text-align: left; overflow-wrap: anywhere; }
+.fpga-ports thead th { position: sticky; top: 0; background: var(--raised); padding-block: 8px; }
+.fpga-ports thead th:nth-child(2) { width: 82px; }
+.fpga-ports tbody th { font-family: monospace; font-weight: normal; }
+.fpga-ports tbody tr + tr > * { border-top: 1px solid var(--line); }
+.fpga-pair { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; }
+.fpga-pair code { color: var(--accent-bright); overflow-wrap: anywhere; }
+.workbench-dialog.fpga-project footer { flex-wrap: wrap; }
+.notice.fpga-saved { color: var(--text); max-height: 24vh; overflow: auto; }
+.fpga-saved code { display: block; overflow-wrap: anywhere; user-select: text; margin-top: 2px; }
+@media (max-width: 440px) {
+  .fpga-target { grid-template-columns: minmax(0, 1fr); }
+  .fpga-body, .workbench-dialog.fpga-project footer { padding: 10px; }
+  .workbench-dialog.fpga-project footer button { padding-inline: 10px; }
+  .fpga-ports th, .fpga-ports td { padding-inline: 4px; }
+  .fpga-ports thead th:nth-child(2) { width: 66px; }
+}

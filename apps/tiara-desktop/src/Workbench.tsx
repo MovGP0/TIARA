@@ -118,6 +118,8 @@ import { DrawingPreferencesDialog } from "./drawing-preferences/DrawingPreferenc
 import { EditorOptionsDialog, type SchematicEditorOptions } from "./editor-options/EditorOptionsDialog";
 import { AnalysisParametersDialog } from "./analysis-parameters/AnalysisParametersDialog";
 import { AnalysisOptionsDialog } from "./analysis-options/AnalysisOptionsDialog";
+import { FpgaProjectDialog, FpgaSaved } from "./fpga-project/FpgaProjectDialog";
+import type { FpgaProjectInfo, FpgaProjectFiles } from "./fpga-project/types";
 import { TinaImportDialog } from "./tina-import/TinaImportDialog";
 import type { TinaImportInfo } from "./tina-import/types";
 import { AnalysisOptionsEntry } from "./analysis-options/entry";
@@ -228,6 +230,8 @@ export function Workbench()
   const [analysisMode, setAnalysisMode] = useState<AnalysisModeInfo | null>(null);
   const analysisModeEntry = useRef(new ModalEntry<AnalysisModeInfo>("Analysis Mode Selection"));
   const [analysisOptions, setAnalysisOptions] = useState<AnalysisOptionsInfo | null>(null);
+  const [fpgaProject, setFpgaProject] = useState<FpgaProjectInfo>();
+  const [fpgaFiles, setFpgaFiles] = useState<FpgaProjectFiles>();
   const analysisOptionsEntry = useRef(new AnalysisOptionsEntry<AnalysisOptionsInfo>());
   const [steadyState, setSteadyState] = useState<SteadyStateInfo | null>(null);
   const [batchSimulation, setBatchSimulation] = useState<BatchDialogInfo | null>(null);
@@ -1043,6 +1047,22 @@ export function Workbench()
     {
       const snapshot = await bridge.changeInsertText(session, action);
       if (snapshot) { setDocument(snapshot); }
+    });
+  }
+  async function openFpgaProject()
+  {
+    const owner = document.interactiveOwner;
+    await rulesOperation(async () =>
+    {
+      setError("");
+      setFpgaFiles(undefined);
+      const info = await bridge.fpgaProject({ type: "open" });
+      if (placementOwner.current !== owner)
+      {
+        await bridge.fpgaProject({ type: "cancel", session: info.session });
+        throw new Error("The active schematic changed. Reopen the FPGA project dialog.");
+      }
+      setFpgaProject(info);
     });
   }
   async function analysisOptionsAction(action: AnalysisOptionsAction)
@@ -2245,6 +2265,15 @@ export function Workbench()
       { id: "draft-netlist", label: "SPICE netlist", disabled: !tsmEditable, run: () => { void perform(bridge.readNetlist, "Netlist"); } },
     ],
   }, menuState);
+  const measurementItems = menus.find(menu => menu.id === "mnTM")?.items;
+  const fpgaIndex = measurementItems?.findIndex(item => item.id === "mnConfigFPGA") ?? -1;
+  if (measurementItems && fpgaIndex >= 0)
+  {
+    measurementItems.splice(fpgaIndex + 1, 0, {
+      id: "draft-fpga-project", label: "Create VHD & UCF File…", disabled: !available || !!fpgaProject,
+      run: () => { void openFpgaProject().catch(reason => setError(String(reason))); },
+    });
+  }
   function changeLayout(change: Partial<WorkbenchLayout>)
   {
     setLayout((current) => ({ ...current, ...change }));
@@ -2524,7 +2553,7 @@ export function Workbench()
       </div>
       {componentExplorer && <ComponentExplorerWindow initial={componentExplorer} activation={explorerActivation}
         revision={JSON.stringify([document.documents, document.documentId, document.macroDepth, document.parts, document.wires, document.virtualLabels, document.notes, document.shapes])}
-        blocked={busy || !!measurementOwner || !!propertiesDialog || !!markerDialog || !!pictureProperties || !!titleDraft || !!wizardOwner || dialog !== null || pageSetupVisible || !!printPreview || !!finderInfo || !!materialsReport || !!spiceExport || !!drawingPreferences || !!analysisParameters || !!analysisOptions || !!globalParameters || !!spiceCommands || !!textInsertion || !!acOptimization || !!steadyState || !!batchSimulation || !!noiseAnalysis || !!ltspiceImport || !!tinaImport || !!converters || aboutVisible}
+        blocked={busy || !!fpgaProject || !!measurementOwner || !!propertiesDialog || !!markerDialog || !!pictureProperties || !!titleDraft || !!wizardOwner || dialog !== null || pageSetupVisible || !!printPreview || !!finderInfo || !!materialsReport || !!spiceExport || !!drawingPreferences || !!analysisParameters || !!analysisOptions || !!globalParameters || !!spiceCommands || !!textInsertion || !!acOptimization || !!steadyState || !!batchSimulation || !!noiseAnalysis || !!ltspiceImport || !!tinaImport || !!converters || aboutVisible}
         onAction={explorerAction} onFocusSheet={() => schematic.current?.focus()}
         onClose={() => { setComponentExplorer(null); schematic.current?.focus(); }} />}
       <nav className="right-rail" aria-label="Inspector windows"><button title="Properties" aria-label="Properties" aria-pressed={properties} onClick={() => changeLayout({ properties: !properties })}><Icon name="properties" /></button></nav>
@@ -2533,6 +2562,15 @@ export function Workbench()
       close={() => { setPlacedRequest(undefined); schematic.current?.focus(); }} />}
     {scopeRequest && scopeRequest.owner === document.interactiveOwner && <Oscilloscope sheet={document}
       focusRequest={scopeRequest} onClose={() => { setScopeRequest(undefined); schematic.current?.focus(); }} />}
+    {fpgaProject && <FpgaProjectDialog key={fpgaProject.session} info={fpgaProject}
+      onAction={action => rulesOperation(() => bridge.fpgaProject(action))}
+      onClose={(files, why) =>
+      {
+        setFpgaProject(undefined);
+        setFpgaFiles(files);
+        if (why) { setError(why); }
+        schematic.current?.focus();
+      }} />}
     {measurementOwner && measurementOwner === document.interactiveOwner &&
       <MeasurementOptionsDialog key={measurementOwner} owner={measurementOwner}
         onHardwareInfo={testcard.onHardwareInfo}
@@ -2750,6 +2788,7 @@ export function Workbench()
         setTemperatureOptimization(null);
         schematic.current?.focus();
       }} />}
+    {fpgaFiles && <FpgaSaved files={fpgaFiles} onDismiss={() => setFpgaFiles(undefined)} />}
     {(error || document.notices.length > 0) && <div className="notice" role={error ? "alert" : "status"}><span>{error || document.notices.join(" ")}</span><button aria-label="Dismiss message" onClick={() => { setError(""); setDocument((current) => ({ ...current, notices: [] })); }}>×</button></div>}
     <footer className="status-bar"><span className="status-dot" /><span role="status">{busy ? progress : bridge.native ? interactiveMessage || libraryMessage || "Ready" : "Read-only preview"}</span><span className="status-separator" /><span>{toolName(tool) ?? (tool === "placeMacro" ? (pendingMacro?.block ? "Place block " : "Place macro ") + pendingMacro?.preview.part.value : tool === "select" ? "Select" : tool === "pan" ? "Pan" : `Place ${tool.startsWith("library:") || tool.startsWith("model:") || tool.startsWith("component:") ? modelName : palette.find((item) => item.kind === tool)?.name}`)}</span>
       {testcard.active && <output aria-label="Active testcard" title={testcard.active.name}

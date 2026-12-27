@@ -218,6 +218,11 @@ impl AnalysisOptionsState {
         }
     }
 
+    #[cfg(feature = "desktop")]
+    pub(crate) const fn synthesis_enabled(&self) -> bool {
+        self.stored.options.digital.generate_synthesizable_code
+    }
+
     #[must_use]
     pub const fn erc_options(&self) -> &ErcOptions {
         &self.stored.options.erc

@@ -94,13 +94,26 @@ test("every reachable reference menu level retains item order and stays inside t
   await page.setViewportSize({ width: 900, height: 620 });
   await mockNative(page);
   interface Entry { id: string; label: string; visible: boolean; separator: boolean; enabled: boolean; children: Entry[] }
-  async function check(entries: Entry[], popupId: string, extraSeparator = false)
+  async function check(entries: Entry[], popupId: string, rootId?: string)
   {
     const popup = page.locator(`[id="${popupId}"]`);
     const visible = entries.filter((item) => item.visible);
     const ids = await popup.locator(":scope > button").evaluateAll((items) => items.map((item) => item.getAttribute("data-command-id")));
-    expect(ids.filter((id) => id && !id.startsWith("draft-"))).toEqual(visible.filter((item) => !item.separator).map((item) => item.id));
-    await expect(popup.getByRole("separator")).toHaveCount(visible.filter((item) => item.separator).length + Number(extraSeparator));
+    const expected = visible.filter((item) => !item.separator).map((item) => item.id);
+    if (rootId === "View")
+    {
+      expected.push("sheet-black", "plot-black", "theme-light", "theme-dark", "theme-contrast");
+    }
+    if (rootId === "mnTM")
+    {
+      const after = expected.indexOf("mnConfigFPGA") + 1;
+      expect(after).toBeGreaterThan(0);
+      expected.splice(after, 0, "draft-fpga-project");
+      await expect(popup.locator(':scope > [data-command-id="mnConfigFPGA"] + button')).toHaveAttribute("data-command-id", "draft-fpga-project");
+    }
+    expect(ids.filter(id => id && (!id.startsWith("draft-") || id === "draft-fpga-project"))).toEqual(expected);
+    const extraSeparator = rootId && ["mnFile", "View", "mnAnalysis", "mnTM"].includes(rootId);
+    await expect(popup.getByRole("separator")).toHaveCount(visible.filter((item) => item.separator).length + Number(!!extraSeparator));
     const bounds = (await popup.boundingBox())!;
     expect(bounds.x).toBeGreaterThanOrEqual(7);
     expect(bounds.y).toBeGreaterThanOrEqual(7);
@@ -122,7 +135,7 @@ test("every reachable reference menu level retains item order and stays inside t
   {
     const button = page.locator(`.menu-root > [data-command-id="${root.id}"]`);
     await button.click();
-    await check(root.children, (await button.getAttribute("aria-controls"))!, ["mnFile", "View", "mnAnalysis", "mnTM"].includes(root.id));
+    await check(root.children, (await button.getAttribute("aria-controls"))!, root.id);
     await page.keyboard.press("Escape");
     await expect(page.getByRole("menu")).toHaveCount(0);
   }

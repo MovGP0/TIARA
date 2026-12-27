@@ -9411,7 +9411,7 @@
 				)
 			)
 		)
-		(property "Description" "DC Barrel Jack with an internal switch"
+		(property "Description" "DC barrel jack, center pin 1, sleeve pin 2, normally closed switch pin 3"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9650,7 +9650,7 @@
 				)
 			)
 		)
-		(property "Description" "DC Barrel Jack with an internal switch and a mounting pin"
+		(property "Description" "DC barrel jack, center pin 1, sleeve pin 2, normally closed switch pin 3, mounting pin MP"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9926,7 +9926,7 @@
 				)
 			)
 		)
-		(property "Description" "DC Barrel Jack with an internal switch"
+		(property "Description" "DC barrel jack, center pin 1, sleeve pin 3, normally closed switch pin 2"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -273027,7 +273027,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "8P8C RJ socket connector"
+		(property "ki_keywords" "8P8C RJ socket jack connector"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -294590,7 +294590,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "8P8C RJ socket jack connector led"
+		(property "ki_keywords" "8P8C RJ socket jack connector led dual"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

@@ -12445,6 +12445,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "REL_FINDER_30.22"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -12479,7 +12480,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://cdn.findernet.com/app/uploads/S30EN.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -12488,7 +12489,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "2A DPDT High Sensitivity, 200mW Nominal Operating Power, Relay 30 Series"
+		(property "Description" "Finder 30.22 2 A high-sensitivity DPDT relay, 200 mW nominal coil"
 			(at 0 0 0)
 			(effects
 				(font
@@ -12497,7 +12498,7 @@
 				(hide yes)
 			)
 		)
-		(symbol "REL_FINDER_30.22_1_0"
+		(symbol "REL_FINDER_30.22_1_1"
 			(polyline
 				(pts
 					(xy 6.35 2.54) (xy 3.81 2.54) (xy 3.81 -2.54) (xy 6.35 -2.54) (xy 6.35 2.54)
@@ -12559,7 +12560,57 @@
 				)
 			)
 		)
-		(symbol "REL_FINDER_30.22_2_0"
+		(symbol "REL_FINDER_30.22_1_2"
+			(polyline
+				(pts
+					(xy 3.8100 -2.5400) (xy 3.8100 2.5400) (xy 6.3500 2.5400) (xy 6.3500 -2.5400) (xy 3.8100 -2.5400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 3.81)
+				(name "COIL"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "A1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 0 180)
+				(length 3.81)
+				(name "COIL"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "A2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_FINDER_30.22_2_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -12605,7 +12656,7 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
 				(name "C"
@@ -12623,7 +12674,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 2.54 180)
 				(length 4.445)
 				(name "NC"
@@ -12641,7 +12692,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 -2.54 180)
 				(length 4.445)
 				(name "NO"
@@ -12660,7 +12711,99 @@
 				)
 			)
 		)
-		(symbol "REL_FINDER_30.22_3_0"
+		(symbol "REL_FINDER_30.22_2_2"
+			(polyline
+				(pts
+					(xy 4.4450 0.0000) (xy 5.0800 0.0000) (xy 10.1600 1.9050)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 2.5400) (xy 9.5250 2.5400) (xy 9.5250 1.2700)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 -2.5400) (xy 9.5250 -2.5400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 2.54 180)
+				(length 4.445)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 -2.54 180)
+				(length 4.445)
+				(name "NO"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_FINDER_30.22_3_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -12706,7 +12849,7 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
 				(name "C"
@@ -12724,7 +12867,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 2.54 180)
 				(length 4.445)
 				(name "NC"
@@ -12742,7 +12885,99 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
+				(at 15.24 -2.54 180)
+				(length 4.445)
+				(name "NO"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "24"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_FINDER_30.22_3_2"
+			(polyline
+				(pts
+					(xy 4.4450 0.0000) (xy 5.0800 0.0000) (xy 10.1600 1.9050)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 2.5400) (xy 9.5250 2.5400) (xy 9.5250 1.2700)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 -2.5400) (xy 9.5250 -2.5400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "21"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 2.54 180)
+				(length 4.445)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "22"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
 				(at 15.24 -2.54 180)
 				(length 4.445)
 				(name "NO"
@@ -12764,6 +12999,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "REL_FINDER_32.21"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -12798,7 +13034,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://cdn.findernet.com/app/uploads/S32EN.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -12807,7 +13043,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "1 CO (SPDT), 6A PCB Mount Subminiature Relays, 32 Serie"
+		(property "Description" "Finder 32.21 6 A SPDT subminiature PCB relay"
 			(at 0 0 0)
 			(effects
 				(font
@@ -12816,7 +13052,7 @@
 				(hide yes)
 			)
 		)
-		(symbol "REL_FINDER_32.21_1_0"
+		(symbol "REL_FINDER_32.21_1_1"
 			(polyline
 				(pts
 					(xy 6.35 2.54) (xy 3.81 2.54) (xy 3.81 -2.54) (xy 6.35 -2.54) (xy 6.35 2.54)
@@ -12878,7 +13114,57 @@
 				)
 			)
 		)
-		(symbol "REL_FINDER_32.21_2_0"
+		(symbol "REL_FINDER_32.21_1_2"
+			(polyline
+				(pts
+					(xy 3.8100 -2.5400) (xy 3.8100 2.5400) (xy 6.3500 2.5400) (xy 6.3500 -2.5400) (xy 3.8100 -2.5400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 3.81)
+				(name "A1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "A1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 0 180)
+				(length 3.81)
+				(name "A2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "A2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_FINDER_32.21_2_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -12924,7 +13210,7 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
 				(name "C"
@@ -12942,7 +13228,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 2.54 180)
 				(length 4.445)
 				(name "NC"
@@ -12960,7 +13246,99 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
+				(at 15.24 -2.54 180)
+				(length 4.445)
+				(name "NO"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_FINDER_32.21_2_2"
+			(polyline
+				(pts
+					(xy 4.4450 0.0000) (xy 5.0800 0.0000) (xy 10.1600 1.9050)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 2.5400) (xy 9.5250 2.5400) (xy 9.5250 1.2700)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 -2.5400) (xy 9.5250 -2.5400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 2.54 180)
+				(length 4.445)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
 				(at 15.24 -2.54 180)
 				(length 4.445)
 				(name "NO"
@@ -12982,6 +13360,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "REL_FINDER_32.21.X.XXX.X300"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -13016,7 +13395,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://cdn.findernet.com/app/uploads/S32EN.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -13025,7 +13404,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "1 NO (SPST-NO), 6 A PCB Mount Subminiature Relays, 32 Serie"
+		(property "Description" "Finder 32.21 6 A SPST-NO subminiature PCB relay, contact option 3"
 			(at 0 0 0)
 			(effects
 				(font
@@ -13034,7 +13413,7 @@
 				(hide yes)
 			)
 		)
-		(symbol "REL_FINDER_32.21.X.XXX.X300_1_0"
+		(symbol "REL_FINDER_32.21.X.XXX.X300_1_1"
 			(polyline
 				(pts
 					(xy 6.35 2.54) (xy 3.81 2.54) (xy 3.81 -2.54) (xy 6.35 -2.54) (xy 6.35 2.54)
@@ -13096,7 +13475,57 @@
 				)
 			)
 		)
-		(symbol "REL_FINDER_32.21.X.XXX.X300_2_0"
+		(symbol "REL_FINDER_32.21.X.XXX.X300_1_2"
+			(polyline
+				(pts
+					(xy 3.8100 -2.5400) (xy 3.8100 2.5400) (xy 6.3500 2.5400) (xy 6.3500 -2.5400) (xy 3.8100 -2.5400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 3.81)
+				(name "A1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "A1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 0 180)
+				(length 3.81)
+				(name "A2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "A2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_FINDER_32.21.X.XXX.X300_2_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -13131,10 +13560,10 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
-				(name "11"
+				(name "C"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -13149,10 +13578,72 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 0 180)
 				(length 4.445)
-				(name "14"
+				(name "NO"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_FINDER_32.21.X.XXX.X300_2_2"
+			(polyline
+				(pts
+					(xy 4.4450 0.0000) (xy 5.0800 0.0000) (xy 10.1600 2.0320)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 0.0000) (xy 9.5250 0.0000)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 0 180)
+				(length 4.445)
+				(name "NO"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -13378,6 +13869,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "REL_FINDER_36.11-4001"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -13412,7 +13904,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://cdn.findernet.com/app/uploads/S36EN.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -13421,7 +13913,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "10A SPDT PCB Relay, 36 Serie"
+		(property "Description" "Finder 36.11 SPDT PCB relay, common 3, break 5, make 4"
 			(at 0 0 0)
 			(effects
 				(font
@@ -13430,7 +13922,7 @@
 				(hide yes)
 			)
 		)
-		(symbol "REL_FINDER_36.11-4001_1_0"
+		(symbol "REL_FINDER_36.11-4001_1_1"
 			(polyline
 				(pts
 					(xy 6.35 2.54) (xy 3.81 2.54) (xy 3.81 -2.54) (xy 6.35 -2.54) (xy 6.35 2.54)
@@ -13492,7 +13984,57 @@
 				)
 			)
 		)
-		(symbol "REL_FINDER_36.11-4001_2_0"
+		(symbol "REL_FINDER_36.11-4001_1_2"
+			(polyline
+				(pts
+					(xy 3.8100 -2.5400) (xy 3.8100 2.5400) (xy 6.3500 2.5400) (xy 6.3500 -2.5400) (xy 3.8100 -2.5400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 3.81)
+				(name "COIL"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 0 180)
+				(length 3.81)
+				(name "COIL"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_FINDER_36.11-4001_2_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -13538,7 +14080,7 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
 				(name "C"
@@ -13556,7 +14098,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 2.54 180)
 				(length 4.445)
 				(name "NC"
@@ -13574,7 +14116,99 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
+				(at 15.24 -2.54 180)
+				(length 4.445)
+				(name "NO"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_FINDER_36.11-4001_2_2"
+			(polyline
+				(pts
+					(xy 4.4450 0.0000) (xy 5.0800 0.0000) (xy 10.1600 1.9050)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 2.5400) (xy 9.5250 2.5400) (xy 9.5250 1.2700)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 -2.5400) (xy 9.5250 -2.5400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 2.54 180)
+				(length 4.445)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
 				(at 15.24 -2.54 180)
 				(length 4.445)
 				(name "NO"
@@ -13596,6 +14230,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "REL_FINDER_40.51"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -13630,7 +14265,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://cdn.findernet.com/app/uploads/S40EN.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -13639,7 +14274,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "10A SPDT PCB Relay, 40.51 Serie"
+		(property "Description" "Finder 40.51 SPDT PCB relay"
 			(at 0 0 0)
 			(effects
 				(font
@@ -13648,7 +14283,7 @@
 				(hide yes)
 			)
 		)
-		(symbol "REL_FINDER_40.51_1_0"
+		(symbol "REL_FINDER_40.51_1_1"
 			(polyline
 				(pts
 					(xy 6.35 2.54) (xy 3.81 2.54) (xy 3.81 -2.54) (xy 6.35 -2.54) (xy 6.35 2.54)
@@ -13710,7 +14345,57 @@
 				)
 			)
 		)
-		(symbol "REL_FINDER_40.51_2_0"
+		(symbol "REL_FINDER_40.51_1_2"
+			(polyline
+				(pts
+					(xy 3.8100 -2.5400) (xy 3.8100 2.5400) (xy 6.3500 2.5400) (xy 6.3500 -2.5400) (xy 3.8100 -2.5400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 3.81)
+				(name "COIL"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "A1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 0 180)
+				(length 3.81)
+				(name "COIL"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "A2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_FINDER_40.51_2_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -13756,7 +14441,7 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
 				(name "C"
@@ -13774,7 +14459,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 2.54 180)
 				(length 4.445)
 				(name "NC"
@@ -13792,7 +14477,99 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
+				(at 15.24 -2.54 180)
+				(length 4.445)
+				(name "NO"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_FINDER_40.51_2_2"
+			(polyline
+				(pts
+					(xy 4.4450 0.0000) (xy 5.0800 0.0000) (xy 10.1600 1.9050)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 2.5400) (xy 9.5250 2.5400) (xy 9.5250 1.2700)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 -2.5400) (xy 9.5250 -2.5400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 2.54 180)
+				(length 4.445)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
 				(at 15.24 -2.54 180)
 				(length 4.445)
 				(name "NO"
@@ -13814,6 +14591,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "REL_FINDER_40.52"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -13848,7 +14626,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://cdn.findernet.com/app/uploads/S40EN.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -13857,7 +14635,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "8A DPDT PCB Relay, 40.52 Serie"
+		(property "Description" "Finder 40.52 8 A DPDT PCB relay"
 			(at 0 0 0)
 			(effects
 				(font
@@ -13866,7 +14644,7 @@
 				(hide yes)
 			)
 		)
-		(symbol "REL_FINDER_40.52_1_0"
+		(symbol "REL_FINDER_40.52_1_1"
 			(polyline
 				(pts
 					(xy 6.35 2.54) (xy 3.81 2.54) (xy 3.81 -2.54) (xy 6.35 -2.54) (xy 6.35 2.54)
@@ -13928,7 +14706,57 @@
 				)
 			)
 		)
-		(symbol "REL_FINDER_40.52_2_0"
+		(symbol "REL_FINDER_40.52_1_2"
+			(polyline
+				(pts
+					(xy 3.8100 -2.5400) (xy 3.8100 2.5400) (xy 6.3500 2.5400) (xy 6.3500 -2.5400) (xy 3.8100 -2.5400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 3.81)
+				(name "COIL"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "A1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 0 180)
+				(length 3.81)
+				(name "COIL"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "A2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_FINDER_40.52_2_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -13974,7 +14802,7 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
 				(name "C"
@@ -13992,7 +14820,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 2.54 180)
 				(length 4.445)
 				(name "NC"
@@ -14010,7 +14838,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 -2.54 180)
 				(length 4.445)
 				(name "NO"
@@ -14029,7 +14857,99 @@
 				)
 			)
 		)
-		(symbol "REL_FINDER_40.52_3_0"
+		(symbol "REL_FINDER_40.52_2_2"
+			(polyline
+				(pts
+					(xy 4.4450 0.0000) (xy 5.0800 0.0000) (xy 10.1600 1.9050)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 2.5400) (xy 9.5250 2.5400) (xy 9.5250 1.2700)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 -2.5400) (xy 9.5250 -2.5400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 2.54 180)
+				(length 4.445)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 -2.54 180)
+				(length 4.445)
+				(name "NO"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_FINDER_40.52_3_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -14075,7 +14995,7 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
 				(name "C"
@@ -14093,7 +15013,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 2.54 180)
 				(length 4.445)
 				(name "NC"
@@ -14111,7 +15031,99 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
+				(at 15.24 -2.54 180)
+				(length 4.445)
+				(name "NO"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "24"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_FINDER_40.52_3_2"
+			(polyline
+				(pts
+					(xy 4.4450 0.0000) (xy 5.0800 0.0000) (xy 10.1600 1.9050)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 2.5400) (xy 9.5250 2.5400) (xy 9.5250 1.2700)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 -2.5400) (xy 9.5250 -2.5400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "21"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 2.54 180)
+				(length 4.445)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "22"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
 				(at 15.24 -2.54 180)
 				(length 4.445)
 				(name "NO"
@@ -14133,6 +15145,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "REL_FINDER_40.61"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -14167,7 +15180,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://cdn.findernet.com/app/uploads/S40EN.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -14176,7 +15189,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "16A SPDT PCB Relay, 40.61 Serie"
+		(property "Description" "Finder 40.61 16 A SPDT PCB relay, parallel terminals on each contact"
 			(at 0 0 0)
 			(effects
 				(font
@@ -14185,7 +15198,7 @@
 				(hide yes)
 			)
 		)
-		(symbol "REL_FINDER_40.61_1_0"
+		(symbol "REL_FINDER_40.61_1_1"
 			(polyline
 				(pts
 					(xy 6.35 2.54) (xy 3.81 2.54) (xy 3.81 -2.54) (xy 6.35 -2.54) (xy 6.35 2.54)
@@ -14247,7 +15260,57 @@
 				)
 			)
 		)
-		(symbol "REL_FINDER_40.61_2_0"
+		(symbol "REL_FINDER_40.61_1_2"
+			(polyline
+				(pts
+					(xy 3.8100 -2.5400) (xy 3.8100 2.5400) (xy 6.3500 2.5400) (xy 6.3500 -2.5400) (xy 3.8100 -2.5400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 3.81)
+				(name "COIL"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "A1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 0 180)
+				(length 3.81)
+				(name "COIL"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "A2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_FINDER_40.61_2_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -14294,33 +15357,33 @@
 				)
 			)
 			(text "11, 21"
-				(at -0.254 0.254 0)
+				(at -0.254 0.49 0)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 0.88 0.88)
 					)
 					(justify left bottom)
 				)
 			)
 			(text "12, 22"
-				(at 10.922 2.794 0)
+				(at 10.922 3.03 0)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 0.88 0.88)
 					)
 					(justify left bottom)
 				)
 			)
 			(text "14, 24"
-				(at 10.922 -2.286 0)
+				(at 10.922 -2.05 0)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 0.88 0.88)
 					)
 					(justify left bottom)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
 				(name "C"
@@ -14338,7 +15401,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
 				(name "C"
@@ -14356,7 +15419,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 2.54 180)
 				(length 4.445)
 				(name "NC"
@@ -14374,7 +15437,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 2.54 180)
 				(length 4.445)
 				(name "NC"
@@ -14392,7 +15455,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 -2.54 180)
 				(length 4.445)
 				(name "NO"
@@ -14410,7 +15473,180 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
+				(at 15.24 -2.54 180)
+				(length 4.445)
+				(name "NO"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "24"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_FINDER_40.61_2_2"
+			(polyline
+				(pts
+					(xy 4.4450 0.0000) (xy 5.0800 0.0000) (xy 10.1600 1.9050)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 2.5400) (xy 9.5250 2.5400) (xy 9.5250 1.2700)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 -2.5400) (xy 9.5250 -2.5400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "11, 21"
+				(at -0.254 0.49 0)
+				(effects
+					(font
+						(size 0.88 0.88)
+					)
+					(justify left bottom)
+				)
+			)
+			(text "12, 22"
+				(at 10.922 3.03 0)
+				(effects
+					(font
+						(size 0.88 0.88)
+					)
+					(justify left bottom)
+				)
+			)
+			(text "14, 24"
+				(at 10.922 -2.05 0)
+				(effects
+					(font
+						(size 0.88 0.88)
+					)
+					(justify left bottom)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "21"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 2.54 180)
+				(length 4.445)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 2.54 180)
+				(length 4.445)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "22"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 -2.54 180)
+				(length 4.445)
+				(name "NO"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+			)
+			(pin passive line
 				(at 15.24 -2.54 180)
 				(length 4.445)
 				(name "NO"
@@ -14432,6 +15668,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "REL_FINDER_40.62"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -14466,7 +15703,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://cdn.findernet.com/app/uploads/S40EN.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -14475,7 +15712,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "10A DPDT PCB Relay, 40.62 Serie"
+		(property "Description" "Finder 40.62 10 A DPDT PCB relay"
 			(at 0 0 0)
 			(effects
 				(font
@@ -14484,7 +15721,7 @@
 				(hide yes)
 			)
 		)
-		(symbol "REL_FINDER_40.62_1_0"
+		(symbol "REL_FINDER_40.62_1_1"
 			(polyline
 				(pts
 					(xy 6.35 2.54) (xy 3.81 2.54) (xy 3.81 -2.54) (xy 6.35 -2.54) (xy 6.35 2.54)
@@ -14546,7 +15783,57 @@
 				)
 			)
 		)
-		(symbol "REL_FINDER_40.62_2_0"
+		(symbol "REL_FINDER_40.62_1_2"
+			(polyline
+				(pts
+					(xy 3.8100 -2.5400) (xy 3.8100 2.5400) (xy 6.3500 2.5400) (xy 6.3500 -2.5400) (xy 3.8100 -2.5400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 3.81)
+				(name "COIL"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "A1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 0 180)
+				(length 3.81)
+				(name "COIL"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "A2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_FINDER_40.62_2_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -14592,7 +15879,7 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
 				(name "C"
@@ -14610,7 +15897,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 2.54 180)
 				(length 4.445)
 				(name "NC"
@@ -14628,7 +15915,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 -2.54 180)
 				(length 4.445)
 				(name "NO"
@@ -14647,7 +15934,99 @@
 				)
 			)
 		)
-		(symbol "REL_FINDER_40.62_3_0"
+		(symbol "REL_FINDER_40.62_2_2"
+			(polyline
+				(pts
+					(xy 4.4450 0.0000) (xy 5.0800 0.0000) (xy 10.1600 1.9050)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 2.5400) (xy 9.5250 2.5400) (xy 9.5250 1.2700)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 -2.5400) (xy 9.5250 -2.5400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 2.54 180)
+				(length 4.445)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 -2.54 180)
+				(length 4.445)
+				(name "NO"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_FINDER_40.62_3_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -14693,7 +16072,7 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
 				(name "C"
@@ -14711,7 +16090,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 2.54 180)
 				(length 4.445)
 				(name "NC"
@@ -14729,7 +16108,99 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
+				(at 15.24 -2.54 180)
+				(length 4.445)
+				(name "NO"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "24"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_FINDER_40.62_3_2"
+			(polyline
+				(pts
+					(xy 4.4450 0.0000) (xy 5.0800 0.0000) (xy 10.1600 1.9050)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 2.5400) (xy 9.5250 2.5400) (xy 9.5250 1.2700)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 -2.5400) (xy 9.5250 -2.5400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "21"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 2.54 180)
+				(length 4.445)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "22"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
 				(at 15.24 -2.54 180)
 				(length 4.445)
 				(name "NO"
@@ -14751,6 +16222,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "REL_FINDER_41.52"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -14785,7 +16257,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://cdn.findernet.com/app/uploads/S41EN.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -14794,7 +16266,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "DPDT Low Profile PCB Relay, 41 Series"
+		(property "Description" "Finder 41.52 low-profile DPDT PCB relay"
 			(at 0 0 0)
 			(effects
 				(font
@@ -14803,7 +16275,7 @@
 				(hide yes)
 			)
 		)
-		(symbol "REL_FINDER_41.52_1_0"
+		(symbol "REL_FINDER_41.52_1_1"
 			(polyline
 				(pts
 					(xy 6.35 2.54) (xy 3.81 2.54) (xy 3.81 -2.54) (xy 6.35 -2.54) (xy 6.35 2.54)
@@ -14865,7 +16337,57 @@
 				)
 			)
 		)
-		(symbol "REL_FINDER_41.52_2_0"
+		(symbol "REL_FINDER_41.52_1_2"
+			(polyline
+				(pts
+					(xy 3.8100 -2.5400) (xy 3.8100 2.5400) (xy 6.3500 2.5400) (xy 6.3500 -2.5400) (xy 3.8100 -2.5400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 3.81)
+				(name "COIL"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "A1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 0 180)
+				(length 3.81)
+				(name "COIL"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "A2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_FINDER_41.52_2_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -14911,7 +16433,7 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
 				(name "C"
@@ -14929,7 +16451,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 2.54 180)
 				(length 4.445)
 				(name "NC"
@@ -14947,7 +16469,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 -2.54 180)
 				(length 4.445)
 				(name "NO"
@@ -14966,7 +16488,99 @@
 				)
 			)
 		)
-		(symbol "REL_FINDER_41.52_3_0"
+		(symbol "REL_FINDER_41.52_2_2"
+			(polyline
+				(pts
+					(xy 4.4450 0.0000) (xy 5.0800 0.0000) (xy 10.1600 1.9050)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 2.5400) (xy 9.5250 2.5400) (xy 9.5250 1.2700)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 -2.5400) (xy 9.5250 -2.5400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 2.54 180)
+				(length 4.445)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 -2.54 180)
+				(length 4.445)
+				(name "NO"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_FINDER_41.52_3_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -15012,7 +16626,7 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
 				(name "C"
@@ -15030,7 +16644,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 2.54 180)
 				(length 4.445)
 				(name "NC"
@@ -15048,7 +16662,99 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
+				(at 15.24 -2.54 180)
+				(length 4.445)
+				(name "NO"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "24"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_FINDER_41.52_3_2"
+			(polyline
+				(pts
+					(xy 4.4450 0.0000) (xy 5.0800 0.0000) (xy 10.1600 1.9050)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 2.5400) (xy 9.5250 2.5400) (xy 9.5250 1.2700)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 -2.5400) (xy 9.5250 -2.5400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "21"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 2.54 180)
+				(length 4.445)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "22"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
 				(at 15.24 -2.54 180)
 				(length 4.445)
 				(name "NO"
@@ -15070,6 +16776,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "REL_FINDER_41.61"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -15104,7 +16811,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://cdn.findernet.com/app/uploads/S41EN.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -15113,7 +16820,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "16A SPST PCB Relay, 41.61 Serie"
+		(property "Description" "Finder 41.61 16 A low-profile SPDT PCB relay, parallel terminals on each contact"
 			(at 0 0 0)
 			(effects
 				(font
@@ -15122,7 +16829,7 @@
 				(hide yes)
 			)
 		)
-		(symbol "REL_FINDER_41.61_1_0"
+		(symbol "REL_FINDER_41.61_1_1"
 			(polyline
 				(pts
 					(xy 6.35 2.54) (xy 3.81 2.54) (xy 3.81 -2.54) (xy 6.35 -2.54) (xy 6.35 2.54)
@@ -15184,7 +16891,57 @@
 				)
 			)
 		)
-		(symbol "REL_FINDER_41.61_2_0"
+		(symbol "REL_FINDER_41.61_1_2"
+			(polyline
+				(pts
+					(xy 3.8100 -2.5400) (xy 3.8100 2.5400) (xy 6.3500 2.5400) (xy 6.3500 -2.5400) (xy 3.8100 -2.5400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 3.81)
+				(name "COIL"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "A1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 0 180)
+				(length 3.81)
+				(name "COIL"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "A2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_FINDER_41.61_2_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -15231,33 +16988,33 @@
 				)
 			)
 			(text "11, 21"
-				(at -0.254 0.254 0)
+				(at -0.254 0.49 0)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 0.88 0.88)
 					)
 					(justify left bottom)
 				)
 			)
 			(text "12, 22"
-				(at 10.922 2.794 0)
+				(at 10.922 3.03 0)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 0.88 0.88)
 					)
 					(justify left bottom)
 				)
 			)
 			(text "14, 24"
-				(at 10.922 -2.286 0)
+				(at 10.922 -2.05 0)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 0.88 0.88)
 					)
 					(justify left bottom)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
 				(name "C"
@@ -15275,7 +17032,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
 				(name "C"
@@ -15293,7 +17050,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 2.54 180)
 				(length 4.445)
 				(name "NC"
@@ -15311,7 +17068,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 2.54 180)
 				(length 4.445)
 				(name "NC"
@@ -15329,7 +17086,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 -2.54 180)
 				(length 4.445)
 				(name "NO"
@@ -15347,7 +17104,180 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
+				(at 15.24 -2.54 180)
+				(length 4.445)
+				(name "NO"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "24"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_FINDER_41.61_2_2"
+			(polyline
+				(pts
+					(xy 4.4450 0.0000) (xy 5.0800 0.0000) (xy 10.1600 1.9050)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 2.5400) (xy 9.5250 2.5400) (xy 9.5250 1.2700)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 -2.5400) (xy 9.5250 -2.5400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "11, 21"
+				(at -0.254 0.49 0)
+				(effects
+					(font
+						(size 0.88 0.88)
+					)
+					(justify left bottom)
+				)
+			)
+			(text "12, 22"
+				(at 10.922 3.03 0)
+				(effects
+					(font
+						(size 0.88 0.88)
+					)
+					(justify left bottom)
+				)
+			)
+			(text "14, 24"
+				(at 10.922 -2.05 0)
+				(effects
+					(font
+						(size 0.88 0.88)
+					)
+					(justify left bottom)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "21"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 2.54 180)
+				(length 4.445)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 2.54 180)
+				(length 4.445)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "22"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 -2.54 180)
+				(length 4.445)
+				(name "NO"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+			)
+			(pin passive line
 				(at 15.24 -2.54 180)
 				(length 4.445)
 				(name "NO"
@@ -15923,6 +17853,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "REL_FINDER_50.12"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -15957,7 +17888,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://cdn.findernet.com/app/uploads/S50EN.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -15966,7 +17897,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "8A 2 Pole PCB Relay, 50.12 Serie"
+		(property "Description" "Finder 50.12 8 A DPDT relay with forcibly guided contacts"
 			(at 0 0 0)
 			(effects
 				(font
@@ -15975,7 +17906,7 @@
 				(hide yes)
 			)
 		)
-		(symbol "REL_FINDER_50.12_1_0"
+		(symbol "REL_FINDER_50.12_1_1"
 			(polyline
 				(pts
 					(xy 6.35 2.54) (xy 3.81 2.54) (xy 3.81 -2.54) (xy 6.35 -2.54) (xy 6.35 2.54)
@@ -16037,7 +17968,57 @@
 				)
 			)
 		)
-		(symbol "REL_FINDER_50.12_2_0"
+		(symbol "REL_FINDER_50.12_1_2"
+			(polyline
+				(pts
+					(xy 3.8100 -2.5400) (xy 3.8100 2.5400) (xy 6.3500 2.5400) (xy 6.3500 -2.5400) (xy 3.8100 -2.5400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 3.81)
+				(name "COIL"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "A1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 0 180)
+				(length 3.81)
+				(name "COIL"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "A2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_FINDER_50.12_2_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -16083,7 +18064,7 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
 				(name "C"
@@ -16101,7 +18082,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 2.54 180)
 				(length 4.445)
 				(name "NC"
@@ -16119,7 +18100,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 -2.54 180)
 				(length 4.445)
 				(name "NO"
@@ -16138,7 +18119,99 @@
 				)
 			)
 		)
-		(symbol "REL_FINDER_50.12_3_0"
+		(symbol "REL_FINDER_50.12_2_2"
+			(polyline
+				(pts
+					(xy 4.4450 0.0000) (xy 5.0800 0.0000) (xy 10.1600 1.9050)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 2.5400) (xy 9.5250 2.5400) (xy 9.5250 1.2700)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 -2.5400) (xy 9.5250 -2.5400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 2.54 180)
+				(length 4.445)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 -2.54 180)
+				(length 4.445)
+				(name "NO"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_FINDER_50.12_3_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -16184,7 +18257,7 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
 				(name "C"
@@ -16202,7 +18275,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 2.54 180)
 				(length 4.445)
 				(name "NC"
@@ -16220,7 +18293,99 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
+				(at 15.24 -2.54 180)
+				(length 4.445)
+				(name "NO"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "24"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_FINDER_50.12_3_2"
+			(polyline
+				(pts
+					(xy 4.4450 0.0000) (xy 5.0800 0.0000) (xy 10.1600 1.9050)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 2.5400) (xy 9.5250 2.5400) (xy 9.5250 1.2700)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 -2.5400) (xy 9.5250 -2.5400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "21"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 2.54 180)
+				(length 4.445)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "22"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
 				(at 15.24 -2.54 180)
 				(length 4.445)
 				(name "NO"
@@ -16242,6 +18407,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "REL_FINDER_50.14-X22X"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -16276,7 +18442,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://cdn.findernet.com/app/uploads/S50EN.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -16285,7 +18451,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "8A 2NO+2NC Forcibly Guided Contacts Relay"
+		(property "Description" "Finder 50.14 8 A relay with forcibly guided contacts, two NC and two NO"
 			(at 0 0 0)
 			(effects
 				(font
@@ -16294,7 +18460,7 @@
 				(hide yes)
 			)
 		)
-		(symbol "REL_FINDER_50.14-X22X_1_0"
+		(symbol "REL_FINDER_50.14-X22X_1_1"
 			(polyline
 				(pts
 					(xy 6.35 1.27) (xy 3.81 -1.27)
@@ -16356,7 +18522,57 @@
 				)
 			)
 		)
-		(symbol "REL_FINDER_50.14-X22X_2_0"
+		(symbol "REL_FINDER_50.14-X22X_1_2"
+			(polyline
+				(pts
+					(xy 3.8100 -2.5400) (xy 3.8100 2.5400) (xy 6.3500 2.5400) (xy 6.3500 -2.5400) (xy 3.8100 -2.5400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 3.81)
+				(name "COIL"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "A1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 0 180)
+				(length 3.81)
+				(name "COIL"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "A2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_FINDER_50.14-X22X_2_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -16381,7 +18597,7 @@
 			)
 			(polyline
 				(pts
-					(xy 10.414 0.762) (xy 5.588 0.254)
+					(xy 10.16 0.508) (xy 5.588 0.254)
 				)
 				(stroke
 					(width 0)
@@ -16391,10 +18607,10 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
-				(name "C"
+				(name "NC"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -16409,10 +18625,10 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 0 180)
 				(length 4.445)
-				(name "NC"
+				(name "C"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -16428,7 +18644,69 @@
 				)
 			)
 		)
-		(symbol "REL_FINDER_50.14-X22X_3_0"
+		(symbol "REL_FINDER_50.14-X22X_2_2"
+			(polyline
+				(pts
+					(xy 4.4450 0.0000) (xy 5.0800 0.0000) (xy 10.1600 -1.7780)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 0.0000) (xy 9.5250 0.0000) (xy 9.5250 -2.0320)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 0 180)
+				(length 4.445)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_FINDER_50.14-X22X_3_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -16453,7 +18731,7 @@
 			)
 			(polyline
 				(pts
-					(xy 10.414 0.762) (xy 5.588 0.254)
+					(xy 10.16 0.508) (xy 5.588 0.254)
 				)
 				(stroke
 					(width 0)
@@ -16463,10 +18741,10 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
-				(name "C"
+				(name "NC"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -16481,10 +18759,10 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 0 180)
 				(length 4.445)
-				(name "NC"
+				(name "C"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -16500,7 +18778,69 @@
 				)
 			)
 		)
-		(symbol "REL_FINDER_50.14-X22X_4_0"
+		(symbol "REL_FINDER_50.14-X22X_3_2"
+			(polyline
+				(pts
+					(xy 4.4450 0.0000) (xy 5.0800 0.0000) (xy 10.1600 -1.7780)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 0.0000) (xy 9.5250 0.0000) (xy 9.5250 -2.0320)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "22"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 0 180)
+				(length 4.445)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "21"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_FINDER_50.14-X22X_4_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -16535,10 +18875,10 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
-				(name "C"
+				(name "NO"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -16553,10 +18893,10 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 0 180)
 				(length 4.445)
-				(name "NO"
+				(name "C"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -16572,7 +18912,69 @@
 				)
 			)
 		)
-		(symbol "REL_FINDER_50.14-X22X_5_0"
+		(symbol "REL_FINDER_50.14-X22X_4_2"
+			(polyline
+				(pts
+					(xy 4.4450 0.0000) (xy 5.0800 0.0000) (xy 10.1600 2.0320)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 0.0000) (xy 9.5250 0.0000)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
+				(name "NO"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "34"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 0 180)
+				(length 4.445)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "33"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_FINDER_50.14-X22X_5_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -16607,10 +19009,10 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
-				(name "C"
+				(name "NO"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -16625,10 +19027,72 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 0 180)
 				(length 4.445)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "43"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_FINDER_50.14-X22X_5_2"
+			(polyline
+				(pts
+					(xy 4.4450 0.0000) (xy 5.0800 0.0000) (xy 10.1600 2.0320)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 0.0000) (xy 9.5250 0.0000)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
 				(name "NO"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "44"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 0 180)
+				(length 4.445)
+				(name "C"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -16647,6 +19111,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "REL_FINDER_50.16-X42X"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -16681,7 +19146,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://cdn.findernet.com/app/uploads/S50EN.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -16690,7 +19155,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "8A 4NO+2NC Forcibly Guided Contacts Relay"
+		(property "Description" "Finder 50.16 8 A relay with forcibly guided contacts, two NC and four NO"
 			(at 0 0 0)
 			(effects
 				(font
@@ -16699,7 +19164,7 @@
 				(hide yes)
 			)
 		)
-		(symbol "REL_FINDER_50.16-X42X_1_0"
+		(symbol "REL_FINDER_50.16-X42X_1_1"
 			(polyline
 				(pts
 					(xy 6.35 1.27) (xy 3.81 -1.27)
@@ -16761,7 +19226,57 @@
 				)
 			)
 		)
-		(symbol "REL_FINDER_50.16-X42X_2_0"
+		(symbol "REL_FINDER_50.16-X42X_1_2"
+			(polyline
+				(pts
+					(xy 3.8100 -2.5400) (xy 3.8100 2.5400) (xy 6.3500 2.5400) (xy 6.3500 -2.5400) (xy 3.8100 -2.5400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 3.81)
+				(name "COIL"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "A1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 0 180)
+				(length 3.81)
+				(name "COIL"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "A2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_FINDER_50.16-X42X_2_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -16786,7 +19301,7 @@
 			)
 			(polyline
 				(pts
-					(xy 10.414 0.762) (xy 5.588 0.254)
+					(xy 10.16 0.508) (xy 5.588 0.254)
 				)
 				(stroke
 					(width 0)
@@ -16796,10 +19311,10 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
-				(name "C"
+				(name "NC"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -16814,10 +19329,10 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 0 180)
 				(length 4.445)
-				(name "NC"
+				(name "C"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -16833,7 +19348,69 @@
 				)
 			)
 		)
-		(symbol "REL_FINDER_50.16-X42X_3_0"
+		(symbol "REL_FINDER_50.16-X42X_2_2"
+			(polyline
+				(pts
+					(xy 4.4450 0.0000) (xy 5.0800 0.0000) (xy 10.1600 -1.7780)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 0.0000) (xy 9.5250 0.0000) (xy 9.5250 -2.0320)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 0 180)
+				(length 4.445)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_FINDER_50.16-X42X_3_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -16858,7 +19435,7 @@
 			)
 			(polyline
 				(pts
-					(xy 10.414 0.762) (xy 5.588 0.254)
+					(xy 10.16 0.508) (xy 5.588 0.254)
 				)
 				(stroke
 					(width 0)
@@ -16868,10 +19445,10 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
-				(name "C"
+				(name "NC"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -16886,10 +19463,10 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 0 180)
 				(length 4.445)
-				(name "NC"
+				(name "C"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -16905,7 +19482,69 @@
 				)
 			)
 		)
-		(symbol "REL_FINDER_50.16-X42X_4_0"
+		(symbol "REL_FINDER_50.16-X42X_3_2"
+			(polyline
+				(pts
+					(xy 4.4450 0.0000) (xy 5.0800 0.0000) (xy 10.1600 -1.7780)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 0.0000) (xy 9.5250 0.0000) (xy 9.5250 -2.0320)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "22"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 0 180)
+				(length 4.445)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "21"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_FINDER_50.16-X42X_4_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -16940,10 +19579,10 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
-				(name "C"
+				(name "NO"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -16958,10 +19597,10 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 0 180)
 				(length 4.445)
-				(name "NO"
+				(name "C"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -16977,7 +19616,69 @@
 				)
 			)
 		)
-		(symbol "REL_FINDER_50.16-X42X_5_0"
+		(symbol "REL_FINDER_50.16-X42X_4_2"
+			(polyline
+				(pts
+					(xy 4.4450 0.0000) (xy 5.0800 0.0000) (xy 10.1600 2.0320)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 0.0000) (xy 9.5250 0.0000)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
+				(name "NO"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "34"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 0 180)
+				(length 4.445)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "33"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_FINDER_50.16-X42X_5_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -17012,10 +19713,10 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
-				(name "C"
+				(name "NO"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -17030,10 +19731,10 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 0 180)
 				(length 4.445)
-				(name "NO"
+				(name "C"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -17049,7 +19750,69 @@
 				)
 			)
 		)
-		(symbol "REL_FINDER_50.16-X42X_6_0"
+		(symbol "REL_FINDER_50.16-X42X_5_2"
+			(polyline
+				(pts
+					(xy 4.4450 0.0000) (xy 5.0800 0.0000) (xy 10.1600 2.0320)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 0.0000) (xy 9.5250 0.0000)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
+				(name "NO"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "44"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 0 180)
+				(length 4.445)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "43"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_FINDER_50.16-X42X_6_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -17084,10 +19847,10 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
-				(name "C"
+				(name "NO"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -17102,10 +19865,10 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 0 180)
 				(length 4.445)
-				(name "NO"
+				(name "C"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -17121,7 +19884,69 @@
 				)
 			)
 		)
-		(symbol "REL_FINDER_50.16-X42X_7_0"
+		(symbol "REL_FINDER_50.16-X42X_6_2"
+			(polyline
+				(pts
+					(xy 4.4450 0.0000) (xy 5.0800 0.0000) (xy 10.1600 2.0320)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 0.0000) (xy 9.5250 0.0000)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
+				(name "NO"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "54"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 0 180)
+				(length 4.445)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "53"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_FINDER_50.16-X42X_7_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -17156,10 +19981,10 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
-				(name "C"
+				(name "NO"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -17174,10 +19999,72 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 0 180)
 				(length 4.445)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "63"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_FINDER_50.16-X42X_7_2"
+			(polyline
+				(pts
+					(xy 4.4450 0.0000) (xy 5.0800 0.0000) (xy 10.1600 2.0320)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 0.0000) (xy 9.5250 0.0000)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
 				(name "NO"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "64"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 0 180)
+				(length 4.445)
+				(name "C"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -17196,6 +20083,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "REL_FINDER_55.12"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -17230,7 +20118,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://cdn.findernet.com/app/uploads/S55EN.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -17239,7 +20127,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "10A, 2xSPDT General Purpose Relay, 55 Serie"
+		(property "Description" "Finder 55.12 10 A DPDT general-purpose relay"
 			(at 0 0 0)
 			(effects
 				(font
@@ -17248,7 +20136,7 @@
 				(hide yes)
 			)
 		)
-		(symbol "REL_FINDER_55.12_1_0"
+		(symbol "REL_FINDER_55.12_1_1"
 			(polyline
 				(pts
 					(xy 6.35 1.27) (xy 3.81 -1.27)
@@ -17310,7 +20198,57 @@
 				)
 			)
 		)
-		(symbol "REL_FINDER_55.12_2_0"
+		(symbol "REL_FINDER_55.12_1_2"
+			(polyline
+				(pts
+					(xy 3.8100 -2.5400) (xy 3.8100 2.5400) (xy 6.3500 2.5400) (xy 6.3500 -2.5400) (xy 3.8100 -2.5400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 3.81)
+				(name "A1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 0 180)
+				(length 3.81)
+				(name "A2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_FINDER_55.12_2_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -17356,7 +20294,7 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
 				(name "11"
@@ -17374,7 +20312,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 2.54 180)
 				(length 4.445)
 				(name "12"
@@ -17392,7 +20330,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 -2.54 180)
 				(length 4.445)
 				(name "14"
@@ -17411,7 +20349,99 @@
 				)
 			)
 		)
-		(symbol "REL_FINDER_55.12_3_0"
+		(symbol "REL_FINDER_55.12_2_2"
+			(polyline
+				(pts
+					(xy 4.4450 0.0000) (xy 5.0800 0.0000) (xy 10.1600 1.9050)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 2.5400) (xy 9.5250 2.5400) (xy 9.5250 1.2700)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 -2.5400) (xy 9.5250 -2.5400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
+				(name "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 2.54 180)
+				(length 4.445)
+				(name "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 -2.54 180)
+				(length 4.445)
+				(name "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_FINDER_55.12_3_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -17457,7 +20487,7 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
 				(name "41"
@@ -17475,7 +20505,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 2.54 180)
 				(length 4.445)
 				(name "42"
@@ -17493,7 +20523,99 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
+				(at 15.24 -2.54 180)
+				(length 4.445)
+				(name "44"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_FINDER_55.12_3_2"
+			(polyline
+				(pts
+					(xy 4.4450 0.0000) (xy 5.0800 0.0000) (xy 10.1600 1.9050)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 2.5400) (xy 9.5250 2.5400) (xy 9.5250 1.2700)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 -2.5400) (xy 9.5250 -2.5400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
+				(name "41"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 2.54 180)
+				(length 4.445)
+				(name "42"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
 				(at 15.24 -2.54 180)
 				(length 4.445)
 				(name "44"
@@ -17515,6 +20637,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "REL_FINDER_55.13"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -17549,7 +20672,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://cdn.findernet.com/app/uploads/S55EN.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -17558,7 +20681,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "10A, 3xSPDT General Purpose Relay, 55 Serie"
+		(property "Description" "Finder 55.13 10 A 3PDT general-purpose relay"
 			(at 0 0 0)
 			(effects
 				(font
@@ -17567,7 +20690,7 @@
 				(hide yes)
 			)
 		)
-		(symbol "REL_FINDER_55.13_1_0"
+		(symbol "REL_FINDER_55.13_1_1"
 			(polyline
 				(pts
 					(xy 6.35 1.27) (xy 3.81 -1.27)
@@ -17629,7 +20752,57 @@
 				)
 			)
 		)
-		(symbol "REL_FINDER_55.13_2_0"
+		(symbol "REL_FINDER_55.13_1_2"
+			(polyline
+				(pts
+					(xy 3.8100 -2.5400) (xy 3.8100 2.5400) (xy 6.3500 2.5400) (xy 6.3500 -2.5400) (xy 3.8100 -2.5400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 3.81)
+				(name "COIL"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 0 180)
+				(length 3.81)
+				(name "COIL"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_FINDER_55.13_2_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -17675,7 +20848,7 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
 				(name "C"
@@ -17693,7 +20866,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 2.54 180)
 				(length 4.445)
 				(name "NC"
@@ -17711,7 +20884,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 -2.54 180)
 				(length 4.445)
 				(name "NO"
@@ -17730,7 +20903,99 @@
 				)
 			)
 		)
-		(symbol "REL_FINDER_55.13_3_0"
+		(symbol "REL_FINDER_55.13_2_2"
+			(polyline
+				(pts
+					(xy 4.4450 0.0000) (xy 5.0800 0.0000) (xy 10.1600 1.9050)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 2.5400) (xy 9.5250 2.5400) (xy 9.5250 1.2700)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 -2.5400) (xy 9.5250 -2.5400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 2.54 180)
+				(length 4.445)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 -2.54 180)
+				(length 4.445)
+				(name "NO"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_FINDER_55.13_3_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -17776,7 +21041,7 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
 				(name "C"
@@ -17794,7 +21059,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 2.54 180)
 				(length 4.445)
 				(name "NC"
@@ -17812,7 +21077,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 -2.54 180)
 				(length 4.445)
 				(name "NO"
@@ -17831,7 +21096,99 @@
 				)
 			)
 		)
-		(symbol "REL_FINDER_55.13_4_0"
+		(symbol "REL_FINDER_55.13_3_2"
+			(polyline
+				(pts
+					(xy 4.4450 0.0000) (xy 5.0800 0.0000) (xy 10.1600 1.9050)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 2.5400) (xy 9.5250 2.5400) (xy 9.5250 1.2700)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 -2.5400) (xy 9.5250 -2.5400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 2.54 180)
+				(length 4.445)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 -2.54 180)
+				(length 4.445)
+				(name "NO"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_FINDER_55.13_4_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -17877,7 +21234,7 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
 				(name "C"
@@ -17895,7 +21252,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 2.54 180)
 				(length 4.445)
 				(name "NC"
@@ -17913,7 +21270,99 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
+				(at 15.24 -2.54 180)
+				(length 4.445)
+				(name "NO"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_FINDER_55.13_4_2"
+			(polyline
+				(pts
+					(xy 4.4450 0.0000) (xy 5.0800 0.0000) (xy 10.1600 1.9050)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 2.5400) (xy 9.5250 2.5400) (xy 9.5250 1.2700)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 -2.5400) (xy 9.5250 -2.5400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 2.54 180)
+				(length 4.445)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
 				(at 15.24 -2.54 180)
 				(length 4.445)
 				(name "NO"
@@ -17935,6 +21384,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "REL_FINDER_55.32"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -17969,7 +21419,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://cdn.findernet.com/app/uploads/S55EN.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -17978,7 +21428,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "DPDT General Purpose Relay, 55.32 Serie (Must be Used with FINDER 94.12 Socket)"
+		(property "Description" "Finder 55.32 DPDT general-purpose relay for 94.12 socket"
 			(at 0 0 0)
 			(effects
 				(font
@@ -17987,7 +21437,7 @@
 				(hide yes)
 			)
 		)
-		(symbol "REL_FINDER_55.32_1_0"
+		(symbol "REL_FINDER_55.32_1_1"
 			(polyline
 				(pts
 					(xy 6.35 1.27) (xy 3.81 -1.27)
@@ -18049,7 +21499,57 @@
 				)
 			)
 		)
-		(symbol "REL_FINDER_55.32_2_0"
+		(symbol "REL_FINDER_55.32_1_2"
+			(polyline
+				(pts
+					(xy 3.8100 -2.5400) (xy 3.8100 2.5400) (xy 6.3500 2.5400) (xy 6.3500 -2.5400) (xy 3.8100 -2.5400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 3.81)
+				(name "A1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 0 180)
+				(length 3.81)
+				(name "A2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_FINDER_55.32_2_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -18095,7 +21595,7 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
 				(name "11"
@@ -18113,7 +21613,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 2.54 180)
 				(length 4.445)
 				(name "12"
@@ -18131,7 +21631,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 -2.54 180)
 				(length 4.445)
 				(name "14"
@@ -18150,7 +21650,99 @@
 				)
 			)
 		)
-		(symbol "REL_FINDER_55.32_3_0"
+		(symbol "REL_FINDER_55.32_2_2"
+			(polyline
+				(pts
+					(xy 4.4450 0.0000) (xy 5.0800 0.0000) (xy 10.1600 1.9050)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 2.5400) (xy 9.5250 2.5400) (xy 9.5250 1.2700)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 -2.5400) (xy 9.5250 -2.5400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
+				(name "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 2.54 180)
+				(length 4.445)
+				(name "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 -2.54 180)
+				(length 4.445)
+				(name "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_FINDER_55.32_3_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -18196,7 +21788,7 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
 				(name "41"
@@ -18214,7 +21806,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 2.54 180)
 				(length 4.445)
 				(name "42"
@@ -18232,7 +21824,99 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
+				(at 15.24 -2.54 180)
+				(length 4.445)
+				(name "44"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_FINDER_55.32_3_2"
+			(polyline
+				(pts
+					(xy 4.4450 0.0000) (xy 5.0800 0.0000) (xy 10.1600 1.9050)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 2.5400) (xy 9.5250 2.5400) (xy 9.5250 1.2700)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 -2.5400) (xy 9.5250 -2.5400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
+				(name "41"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 2.54 180)
+				(length 4.445)
+				(name "42"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
 				(at 15.24 -2.54 180)
 				(length 4.445)
 				(name "44"
@@ -18254,6 +21938,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "REL_FINDER_55.33"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -18288,7 +21973,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://cdn.findernet.com/app/uploads/S55EN.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -18297,7 +21982,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "3PDT General Purpose Relay, 55.33 Serie (Must be Used with FINDER 94.13 Socket)"
+		(property "Description" "Finder 55.33 3PDT general-purpose relay for 94.13 socket"
 			(at 0 0 0)
 			(effects
 				(font
@@ -18306,7 +21991,7 @@
 				(hide yes)
 			)
 		)
-		(symbol "REL_FINDER_55.33_1_0"
+		(symbol "REL_FINDER_55.33_1_1"
 			(polyline
 				(pts
 					(xy 6.35 1.27) (xy 3.81 -1.27)
@@ -18368,7 +22053,57 @@
 				)
 			)
 		)
-		(symbol "REL_FINDER_55.33_2_0"
+		(symbol "REL_FINDER_55.33_1_2"
+			(polyline
+				(pts
+					(xy 3.8100 -2.5400) (xy 3.8100 2.5400) (xy 6.3500 2.5400) (xy 6.3500 -2.5400) (xy 3.8100 -2.5400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 3.81)
+				(name "A1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 0 180)
+				(length 3.81)
+				(name "A2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_FINDER_55.33_2_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -18414,7 +22149,7 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
 				(name "11"
@@ -18432,7 +22167,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 2.54 180)
 				(length 4.445)
 				(name "12"
@@ -18450,7 +22185,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 -2.54 180)
 				(length 4.445)
 				(name "14"
@@ -18469,7 +22204,99 @@
 				)
 			)
 		)
-		(symbol "REL_FINDER_55.33_3_0"
+		(symbol "REL_FINDER_55.33_2_2"
+			(polyline
+				(pts
+					(xy 4.4450 0.0000) (xy 5.0800 0.0000) (xy 10.1600 1.9050)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 2.5400) (xy 9.5250 2.5400) (xy 9.5250 1.2700)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 -2.5400) (xy 9.5250 -2.5400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
+				(name "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 2.54 180)
+				(length 4.445)
+				(name "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 -2.54 180)
+				(length 4.445)
+				(name "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_FINDER_55.33_3_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -18515,7 +22342,7 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
 				(name "21"
@@ -18533,7 +22360,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 2.54 180)
 				(length 4.445)
 				(name "22"
@@ -18551,7 +22378,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 -2.54 180)
 				(length 4.445)
 				(name "24"
@@ -18570,7 +22397,99 @@
 				)
 			)
 		)
-		(symbol "REL_FINDER_55.33_4_0"
+		(symbol "REL_FINDER_55.33_3_2"
+			(polyline
+				(pts
+					(xy 4.4450 0.0000) (xy 5.0800 0.0000) (xy 10.1600 1.9050)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 2.5400) (xy 9.5250 2.5400) (xy 9.5250 1.2700)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 -2.5400) (xy 9.5250 -2.5400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
+				(name "21"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 2.54 180)
+				(length 4.445)
+				(name "22"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 -2.54 180)
+				(length 4.445)
+				(name "24"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_FINDER_55.33_4_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -18616,7 +22535,7 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
 				(name "31"
@@ -18634,7 +22553,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 2.54 180)
 				(length 4.445)
 				(name "32"
@@ -18652,7 +22571,99 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
+				(at 15.24 -2.54 180)
+				(length 4.445)
+				(name "34"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_FINDER_55.33_4_2"
+			(polyline
+				(pts
+					(xy 4.4450 0.0000) (xy 5.0800 0.0000) (xy 10.1600 1.9050)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 2.5400) (xy 9.5250 2.5400) (xy 9.5250 1.2700)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 -2.5400) (xy 9.5250 -2.5400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
+				(name "31"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 2.54 180)
+				(length 4.445)
+				(name "32"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
 				(at 15.24 -2.54 180)
 				(length 4.445)
 				(name "34"
@@ -18674,6 +22685,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "REL_FINDER_55.34"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -18708,7 +22720,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://cdn.findernet.com/app/uploads/S55EN.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -18717,7 +22729,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "DPDT General Purpose Relay, 55.34 Serie (Must be Used with FINDER 94.14 Socket)"
+		(property "Description" "Finder 55.34 4PDT general-purpose relay for 94.14 socket"
 			(at 0 0 0)
 			(effects
 				(font
@@ -18726,7 +22738,7 @@
 				(hide yes)
 			)
 		)
-		(symbol "REL_FINDER_55.34_1_0"
+		(symbol "REL_FINDER_55.34_1_1"
 			(polyline
 				(pts
 					(xy 6.35 1.27) (xy 3.81 -1.27)
@@ -18788,7 +22800,57 @@
 				)
 			)
 		)
-		(symbol "REL_FINDER_55.34_2_0"
+		(symbol "REL_FINDER_55.34_1_2"
+			(polyline
+				(pts
+					(xy 3.8100 -2.5400) (xy 3.8100 2.5400) (xy 6.3500 2.5400) (xy 6.3500 -2.5400) (xy 3.8100 -2.5400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 3.81)
+				(name "A1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 0 180)
+				(length 3.81)
+				(name "A2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_FINDER_55.34_2_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -18834,7 +22896,7 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
 				(name "11"
@@ -18852,7 +22914,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 2.54 180)
 				(length 4.445)
 				(name "12"
@@ -18870,7 +22932,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 -2.54 180)
 				(length 4.445)
 				(name "14"
@@ -18889,7 +22951,99 @@
 				)
 			)
 		)
-		(symbol "REL_FINDER_55.34_3_0"
+		(symbol "REL_FINDER_55.34_2_2"
+			(polyline
+				(pts
+					(xy 4.4450 0.0000) (xy 5.0800 0.0000) (xy 10.1600 1.9050)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 2.5400) (xy 9.5250 2.5400) (xy 9.5250 1.2700)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 -2.5400) (xy 9.5250 -2.5400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
+				(name "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 2.54 180)
+				(length 4.445)
+				(name "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 -2.54 180)
+				(length 4.445)
+				(name "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_FINDER_55.34_3_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -18935,7 +23089,7 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
 				(name "21"
@@ -18953,7 +23107,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 2.54 180)
 				(length 4.445)
 				(name "22"
@@ -18971,7 +23125,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 -2.54 180)
 				(length 4.445)
 				(name "24"
@@ -18990,7 +23144,99 @@
 				)
 			)
 		)
-		(symbol "REL_FINDER_55.34_4_0"
+		(symbol "REL_FINDER_55.34_3_2"
+			(polyline
+				(pts
+					(xy 4.4450 0.0000) (xy 5.0800 0.0000) (xy 10.1600 1.9050)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 2.5400) (xy 9.5250 2.5400) (xy 9.5250 1.2700)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 -2.5400) (xy 9.5250 -2.5400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
+				(name "21"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 2.54 180)
+				(length 4.445)
+				(name "22"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 -2.54 180)
+				(length 4.445)
+				(name "24"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_FINDER_55.34_4_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -19036,7 +23282,7 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
 				(name "31"
@@ -19054,7 +23300,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 2.54 180)
 				(length 4.445)
 				(name "32"
@@ -19072,7 +23318,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 -2.54 180)
 				(length 4.445)
 				(name "34"
@@ -19091,7 +23337,99 @@
 				)
 			)
 		)
-		(symbol "REL_FINDER_55.34_5_0"
+		(symbol "REL_FINDER_55.34_4_2"
+			(polyline
+				(pts
+					(xy 4.4450 0.0000) (xy 5.0800 0.0000) (xy 10.1600 1.9050)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 2.5400) (xy 9.5250 2.5400) (xy 9.5250 1.2700)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 -2.5400) (xy 9.5250 -2.5400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
+				(name "31"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 2.54 180)
+				(length 4.445)
+				(name "32"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 -2.54 180)
+				(length 4.445)
+				(name "34"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_FINDER_55.34_5_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -19137,7 +23475,7 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
 				(name "41"
@@ -19155,7 +23493,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 2.54 180)
 				(length 4.445)
 				(name "42"
@@ -19173,7 +23511,99 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
+				(at 15.24 -2.54 180)
+				(length 4.445)
+				(name "44"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_FINDER_55.34_5_2"
+			(polyline
+				(pts
+					(xy 4.4450 0.0000) (xy 5.0800 0.0000) (xy 10.1600 1.9050)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 2.5400) (xy 9.5250 2.5400) (xy 9.5250 1.2700)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 -2.5400) (xy 9.5250 -2.5400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
+				(name "41"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 2.54 180)
+				(length 4.445)
+				(name "42"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
 				(at 15.24 -2.54 180)
 				(length 4.445)
 				(name "44"
@@ -19195,6 +23625,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "REL_FINDER_62.22"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -19229,7 +23660,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://cdn.findernet.com/app/uploads/S62EN.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -19238,7 +23669,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "16A, DPDT Power Relay, 62.22 Serie"
+		(property "Description" "Finder 62.22 16 A DPDT power relay"
 			(at 0 0 0)
 			(effects
 				(font
@@ -19247,7 +23678,7 @@
 				(hide yes)
 			)
 		)
-		(symbol "REL_FINDER_62.22_1_0"
+		(symbol "REL_FINDER_62.22_1_1"
 			(polyline
 				(pts
 					(xy 6.35 1.27) (xy 3.81 -1.27)
@@ -19309,7 +23740,57 @@
 				)
 			)
 		)
-		(symbol "REL_FINDER_62.22_2_0"
+		(symbol "REL_FINDER_62.22_1_2"
+			(polyline
+				(pts
+					(xy 3.8100 -2.5400) (xy 3.8100 2.5400) (xy 6.3500 2.5400) (xy 6.3500 -2.5400) (xy 3.8100 -2.5400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 3.81)
+				(name "COIL"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 0 180)
+				(length 3.81)
+				(name "COIL"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "B"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_FINDER_62.22_2_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -19355,7 +23836,7 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
 				(name "C"
@@ -19373,7 +23854,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 2.54 180)
 				(length 4.445)
 				(name "NC"
@@ -19391,7 +23872,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 -2.54 180)
 				(length 4.445)
 				(name "NO"
@@ -19410,7 +23891,99 @@
 				)
 			)
 		)
-		(symbol "REL_FINDER_62.22_3_0"
+		(symbol "REL_FINDER_62.22_2_2"
+			(polyline
+				(pts
+					(xy 4.4450 0.0000) (xy 5.0800 0.0000) (xy 10.1600 1.9050)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 2.5400) (xy 9.5250 2.5400) (xy 9.5250 1.2700)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 -2.5400) (xy 9.5250 -2.5400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 2.54 180)
+				(length 4.445)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 -2.54 180)
+				(length 4.445)
+				(name "NO"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_FINDER_62.22_3_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -19456,7 +24029,7 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
 				(name "C"
@@ -19474,7 +24047,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 2.54 180)
 				(length 4.445)
 				(name "NC"
@@ -19492,7 +24065,99 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
+				(at 15.24 -2.54 180)
+				(length 4.445)
+				(name "NO"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_FINDER_62.22_3_2"
+			(polyline
+				(pts
+					(xy 4.4450 0.0000) (xy 5.0800 0.0000) (xy 10.1600 1.9050)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 2.5400) (xy 9.5250 2.5400) (xy 9.5250 1.2700)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 -2.5400) (xy 9.5250 -2.5400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 2.54 180)
+				(length 4.445)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
 				(at 15.24 -2.54 180)
 				(length 4.445)
 				(name "NO"
@@ -19514,6 +24179,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "REL_FINDER_62.23"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -19548,7 +24214,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://cdn.findernet.com/app/uploads/S62EN.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -19557,7 +24223,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "16A, DPDT Power Relay, 62.23 Serie"
+		(property "Description" "Finder 62.23 16 A 3PDT power relay"
 			(at 0 0 0)
 			(effects
 				(font
@@ -19566,7 +24232,7 @@
 				(hide yes)
 			)
 		)
-		(symbol "REL_FINDER_62.23_1_0"
+		(symbol "REL_FINDER_62.23_1_1"
 			(polyline
 				(pts
 					(xy 6.35 1.27) (xy 3.81 -1.27)
@@ -19628,7 +24294,57 @@
 				)
 			)
 		)
-		(symbol "REL_FINDER_62.23_2_0"
+		(symbol "REL_FINDER_62.23_1_2"
+			(polyline
+				(pts
+					(xy 3.8100 -2.5400) (xy 3.8100 2.5400) (xy 6.3500 2.5400) (xy 6.3500 -2.5400) (xy 3.8100 -2.5400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 3.81)
+				(name "COIL"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 0 180)
+				(length 3.81)
+				(name "COIL"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "B"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_FINDER_62.23_2_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -19674,7 +24390,7 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
 				(name "C"
@@ -19692,7 +24408,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 2.54 180)
 				(length 4.445)
 				(name "NC"
@@ -19710,7 +24426,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 -2.54 180)
 				(length 4.445)
 				(name "NO"
@@ -19729,7 +24445,99 @@
 				)
 			)
 		)
-		(symbol "REL_FINDER_62.23_3_0"
+		(symbol "REL_FINDER_62.23_2_2"
+			(polyline
+				(pts
+					(xy 4.4450 0.0000) (xy 5.0800 0.0000) (xy 10.1600 1.9050)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 2.5400) (xy 9.5250 2.5400) (xy 9.5250 1.2700)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 -2.5400) (xy 9.5250 -2.5400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 2.54 180)
+				(length 4.445)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 -2.54 180)
+				(length 4.445)
+				(name "NO"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_FINDER_62.23_3_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -19775,7 +24583,7 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
 				(name "C"
@@ -19793,7 +24601,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 2.54 180)
 				(length 4.445)
 				(name "NC"
@@ -19811,7 +24619,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 -2.54 180)
 				(length 4.445)
 				(name "NO"
@@ -19830,7 +24638,99 @@
 				)
 			)
 		)
-		(symbol "REL_FINDER_62.23_4_0"
+		(symbol "REL_FINDER_62.23_3_2"
+			(polyline
+				(pts
+					(xy 4.4450 0.0000) (xy 5.0800 0.0000) (xy 10.1600 1.9050)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 2.5400) (xy 9.5250 2.5400) (xy 9.5250 1.2700)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 -2.5400) (xy 9.5250 -2.5400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 2.54 180)
+				(length 4.445)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 -2.54 180)
+				(length 4.445)
+				(name "NO"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_FINDER_62.23_4_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -19876,7 +24776,7 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
 				(name "C"
@@ -19894,7 +24794,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 2.54 180)
 				(length 4.445)
 				(name "NC"
@@ -19912,7 +24812,99 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
+				(at 15.24 -2.54 180)
+				(length 4.445)
+				(name "NO"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_FINDER_62.23_4_2"
+			(polyline
+				(pts
+					(xy 4.4450 0.0000) (xy 5.0800 0.0000) (xy 10.1600 1.9050)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 2.5400) (xy 9.5250 2.5400) (xy 9.5250 1.2700)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 -2.5400) (xy 9.5250 -2.5400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 2.54 180)
+				(length 4.445)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
 				(at 15.24 -2.54 180)
 				(length 4.445)
 				(name "NO"
@@ -19934,6 +24926,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "REL_FINDER_66.22"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -19968,7 +24961,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://cdn.findernet.com/app/uploads/S66EN.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -19977,7 +24970,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "30A DPDT PCB Relay, 66 Serie"
+		(property "Description" "Finder 66.22 DPDT PCB power relay, two changeover contacts"
 			(at 0 0 0)
 			(effects
 				(font
@@ -19986,7 +24979,7 @@
 				(hide yes)
 			)
 		)
-		(symbol "REL_FINDER_66.22_1_0"
+		(symbol "REL_FINDER_66.22_1_1"
 			(polyline
 				(pts
 					(xy 6.35 2.54) (xy 3.81 2.54) (xy 3.81 -2.54) (xy 6.35 -2.54) (xy 6.35 2.54)
@@ -20048,7 +25041,57 @@
 				)
 			)
 		)
-		(symbol "REL_FINDER_66.22_2_0"
+		(symbol "REL_FINDER_66.22_1_2"
+			(polyline
+				(pts
+					(xy 3.8100 -2.5400) (xy 3.8100 2.5400) (xy 6.3500 2.5400) (xy 6.3500 -2.5400) (xy 3.8100 -2.5400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 3.81)
+				(name "COIL"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "A1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 0 180)
+				(length 3.81)
+				(name "COIL"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "A2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_FINDER_66.22_2_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -20094,7 +25137,7 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
 				(name "C"
@@ -20112,7 +25155,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 2.54 180)
 				(length 4.445)
 				(name "NC"
@@ -20130,7 +25173,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 -2.54 180)
 				(length 4.445)
 				(name "NO"
@@ -20149,7 +25192,99 @@
 				)
 			)
 		)
-		(symbol "REL_FINDER_66.22_3_0"
+		(symbol "REL_FINDER_66.22_2_2"
+			(polyline
+				(pts
+					(xy 4.4450 0.0000) (xy 5.0800 0.0000) (xy 10.1600 1.9050)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 2.5400) (xy 9.5250 2.5400) (xy 9.5250 1.2700)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 -2.5400) (xy 9.5250 -2.5400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 2.54 180)
+				(length 4.445)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 -2.54 180)
+				(length 4.445)
+				(name "NO"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_FINDER_66.22_3_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -20195,7 +25330,7 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
 				(name "C"
@@ -20213,7 +25348,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 2.54 180)
 				(length 4.445)
 				(name "NC"
@@ -20231,7 +25366,99 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
+				(at 15.24 -2.54 180)
+				(length 4.445)
+				(name "NO"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "24"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_FINDER_66.22_3_2"
+			(polyline
+				(pts
+					(xy 4.4450 0.0000) (xy 5.0800 0.0000) (xy 10.1600 1.9050)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 2.5400) (xy 9.5250 2.5400) (xy 9.5250 1.2700)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 -2.5400) (xy 9.5250 -2.5400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "21"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 2.54 180)
+				(length 4.445)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "22"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
 				(at 15.24 -2.54 180)
 				(length 4.445)
 				(name "NO"
@@ -20253,6 +25480,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "REL_FINDER_66.22-X30X"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -20287,7 +25515,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://cdn.findernet.com/app/uploads/S66EN.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -20296,7 +25524,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "DPST 30A Power Relay, FINDER 66 Series"
+		(property "Description" "Finder 66.22 DPST-NO power relay, two normally open contacts"
 			(at 0 0 0)
 			(effects
 				(font
@@ -20305,7 +25533,7 @@
 				(hide yes)
 			)
 		)
-		(symbol "REL_FINDER_66.22-X30X_1_0"
+		(symbol "REL_FINDER_66.22-X30X_1_1"
 			(polyline
 				(pts
 					(xy 6.35 1.27) (xy 3.81 -1.27)
@@ -20367,7 +25595,57 @@
 				)
 			)
 		)
-		(symbol "REL_FINDER_66.22-X30X_2_0"
+		(symbol "REL_FINDER_66.22-X30X_1_2"
+			(polyline
+				(pts
+					(xy 3.8100 -2.5400) (xy 3.8100 2.5400) (xy 6.3500 2.5400) (xy 6.3500 -2.5400) (xy 3.8100 -2.5400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 3.81)
+				(name "COIL"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "A1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 0 180)
+				(length 3.81)
+				(name "COIL"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "A2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_FINDER_66.22-X30X_2_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -20402,7 +25680,7 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
 				(name "C"
@@ -20420,7 +25698,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 0 180)
 				(length 4.445)
 				(name "NO"
@@ -20439,7 +25717,69 @@
 				)
 			)
 		)
-		(symbol "REL_FINDER_66.22-X30X_3_0"
+		(symbol "REL_FINDER_66.22-X30X_2_2"
+			(polyline
+				(pts
+					(xy 4.4450 0.0000) (xy 5.0800 0.0000) (xy 10.1600 2.0320)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 0.0000) (xy 9.5250 0.0000)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 0 180)
+				(length 4.445)
+				(name "NO"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_FINDER_66.22-X30X_3_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -20474,7 +25814,7 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
 				(name "C"
@@ -20492,7 +25832,69 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
+				(at 15.24 0 180)
+				(length 4.445)
+				(name "NO"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "24"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_FINDER_66.22-X30X_3_2"
+			(polyline
+				(pts
+					(xy 4.4450 0.0000) (xy 5.0800 0.0000) (xy 10.1600 2.0320)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 0.0000) (xy 9.5250 0.0000)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "21"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
 				(at 15.24 0 180)
 				(length 4.445)
 				(name "NO"
@@ -20514,6 +25916,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "REL_FINDER_67.23"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -20548,7 +25951,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://cdn.findernet.com/app/uploads/S67EN.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -20557,7 +25960,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "8A, 3 SPST (3 Form A (NO)) High Power PCB Relay, 67 Series"
+		(property "Description" "Finder 67.23 50 A three-pole normally open PCB power relay, x300 option"
 			(at 0 0 0)
 			(effects
 				(font
@@ -20566,7 +25969,7 @@
 				(hide yes)
 			)
 		)
-		(symbol "REL_FINDER_67.23_1_0"
+		(symbol "REL_FINDER_67.23_1_1"
 			(polyline
 				(pts
 					(xy 6.35 1.27) (xy 3.81 -1.27)
@@ -20628,7 +26031,57 @@
 				)
 			)
 		)
-		(symbol "REL_FINDER_67.23_2_0"
+		(symbol "REL_FINDER_67.23_1_2"
+			(polyline
+				(pts
+					(xy 3.8100 -2.5400) (xy 3.8100 2.5400) (xy 6.3500 2.5400) (xy 6.3500 -2.5400) (xy 3.8100 -2.5400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 3.81)
+				(name "COIL"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "A1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 0 180)
+				(length 3.81)
+				(name "COIL"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "A2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_FINDER_67.23_2_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -20663,7 +26116,7 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
 				(name "C"
@@ -20681,7 +26134,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 0 180)
 				(length 4.445)
 				(name "NO"
@@ -20700,7 +26153,69 @@
 				)
 			)
 		)
-		(symbol "REL_FINDER_67.23_3_0"
+		(symbol "REL_FINDER_67.23_2_2"
+			(polyline
+				(pts
+					(xy 4.4450 0.0000) (xy 5.0800 0.0000) (xy 10.1600 2.0320)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 0.0000) (xy 9.5250 0.0000)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 0 180)
+				(length 4.445)
+				(name "NO"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_FINDER_67.23_3_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -20735,7 +26250,7 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
 				(name "C"
@@ -20753,7 +26268,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 0 180)
 				(length 4.445)
 				(name "NO"
@@ -20772,7 +26287,69 @@
 				)
 			)
 		)
-		(symbol "REL_FINDER_67.23_4_0"
+		(symbol "REL_FINDER_67.23_3_2"
+			(polyline
+				(pts
+					(xy 4.4450 0.0000) (xy 5.0800 0.0000) (xy 10.1600 2.0320)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 0.0000) (xy 9.5250 0.0000)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "21"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 0 180)
+				(length 4.445)
+				(name "NO"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "24"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_FINDER_67.23_4_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -20807,7 +26384,7 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
 				(name "C"
@@ -20825,7 +26402,69 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
+				(at 15.24 0 180)
+				(length 4.445)
+				(name "NO"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "34"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_FINDER_67.23_4_2"
+			(polyline
+				(pts
+					(xy 4.4450 0.0000) (xy 5.0800 0.0000) (xy 10.1600 2.0320)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 0.0000) (xy 9.5250 0.0000)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "31"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
 				(at 15.24 0 180)
 				(length 4.445)
 				(name "NO"

@@ -12,13 +12,17 @@ function Numbers({ label, numbers }: { label: string; numbers: string[] })
 function Result({ result }: { result: FootprintComparison })
 {
   const { library, name, check } = result;
+  const external = check.external_pins ?? [];
+  const match = external.length ? "PCB pin and pad numbers match" : "Pin and pad numbers match";
   const reserved = check.mapping?.filter(p => p.reserved).map(p => p.number) ?? [];
   const repeated = check.mapping?.filter(p => p.indices.length > 1).map(p => p.number) ?? [];
   return <div role="status" className="pad-result" data-match={!!check.mapping}>
-    <strong>{check.mapping ? "Pin and pad numbers match" : "No complete pin mapping"}</strong>
+    <strong>{check.mapping ? match : "No complete pin mapping"}</strong>
     <div>{library}:{name}{result.record != null && " · #" + result.record}</div>
     <small>Whole package · {check.pin_numbers} pin numbers · {check.copper_numbers} copper pad numbers</small>
     {!check.pin_numbers && <div>No numbered pins to compare</div>}
+    {check.external_pin_error && <div>{check.external_pin_error}</div>}
+    <Numbers label="Wire separately off the PCB" numbers={external} />
     <Numbers label="Missing pads" numbers={check.missing} />
     <Numbers label="Extra pads" numbers={check.extra} />
     <Numbers label="Ambiguous pins" numbers={check.ambiguous} />

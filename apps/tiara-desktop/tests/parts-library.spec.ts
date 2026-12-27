@@ -580,6 +580,10 @@ test("check a linked package and compare a candidate without changing the symbol
       }
       if (command === "compare_library_footprint" && args.footprint === 3 && (args.symbol === 0 || args.symbol === 1))
       {
+        if (args.symbol === 1) {
+          return { library:"LCD", name:"Header", check:{ ...counts, copper_numbers:1, missing:[], extra:[],
+            external_pins:["2"], mapping:[{number:"1", indices:[0], reserved:false}] } };
+        }
         return { library:"LCD", name:"Header", check:{ ...counts, missing:[], extra:[],
           mapping:[{number:"1", indices:[0,2], reserved:false},{number:"2", indices:[1], reserved:true}] } };
       }
@@ -611,8 +615,10 @@ test("check a linked package and compare a candidate without changing the symbol
   await expect(dialog.getByText("Missing pads · 2")).toHaveCount(0);
   await dialog.getByText("Compare footprint…").click();
   await dialog.getByText("LCD:Header").click();
-  await expect(dialog.getByText("Pin and pad numbers match")).toBeVisible();
+  await expect(dialog.getByText("PCB pin and pad numbers match")).toBeVisible();
+  await expect(dialog.getByText("Wire separately off the PCB · 2")).toBeVisible();
   await dialog.locator(".parts-index").getByText("Display").click();
+  await expect(dialog.getByText("Wire separately off the PCB · 2")).toHaveCount(0);
   await expect(dialog.getByText("Missing pads · 2")).toBeVisible();
   await expect(dialog.getByText("View candidate")).toHaveCount(0);
 });

@@ -38,6 +38,7 @@ export type FootprintComparison = {
   library: string; name: string;
   check: {
     pin_numbers: number; copper_numbers: number; unnumbered_pins: number; unnumbered_copper: number;
+    external_pins?: string[]; external_pin_error?: string | null;
     missing: string[]; extra: string[]; ambiguous: string[]; non_copper: string[];
     mapping: { number: string; indices: number[]; reserved: boolean }[] | null;
   };

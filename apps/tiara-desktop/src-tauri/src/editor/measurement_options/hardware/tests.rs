@@ -6,6 +6,8 @@ use std::sync::{Arc, mpsc};
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 type Inventory = Arc<Mutex<Result<Vec<Device>, String>>>;
 
+mod testcard_ipc;
+
 fn device(id: &str) -> Device {
     Device {
         id: id.into(),
@@ -38,7 +40,7 @@ impl Hardware for Provider {
         self.events
             .send(format!("open {}", device.id))
             .map_err(|why| why.to_string())?;
-        Ok(Box::new(Driver(self.events.clone())))
+        Ok(Box::new(Driver(self.events.clone(), device.id.clone())))
     }
 
     fn set_enabled(&mut self, enabled: bool) {
@@ -47,7 +49,7 @@ impl Hardware for Provider {
 }
 
 #[derive(Debug)]
-struct Driver(mpsc::Sender<String>);
+struct Driver(mpsc::Sender<String>, String);
 
 impl Drop for Driver {
     fn drop(&mut self) {
@@ -56,6 +58,14 @@ impl Drop for Driver {
 }
 
 impl Connection for Driver {
+    fn testcard_slot(&self) -> Option<&dyn Slot> {
+        if self.1 == "slot-plain" {
+            Some(&self.0)
+        } else {
+            self.1.starts_with("slot").then_some(self)
+        }
+    }
+
     fn information(&mut self, device: &Device) -> Result<String, String> {
         self.0
             .send(format!("info {}", device.id))

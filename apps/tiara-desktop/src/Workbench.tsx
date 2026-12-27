@@ -55,6 +55,7 @@ import { SteadyStateDialog } from "./steady-state-analysis/SteadyStateDialog";
 import { InteractiveOptionsDialog } from "./interactive-options/InteractiveOptionsDialog";
 import { MeasurementOptionsDialog } from "./measurement-options/MeasurementOptionsDialog";
 import { realTimeMenuActions } from "./measurement-options/services";
+import { useTestcard } from "./measurement-options/useTestcard";
 import { AnalysisModeDialog } from "./analysis-mode/AnalysisModeDialog";
 import type { AnalysisModeInfo } from "./analysis-mode/types";
 import { ModalEntry } from "./shared/modalEntry";
@@ -1493,6 +1494,8 @@ export function Workbench()
     void perform(() => fileAction(bridge.readSnapshot));
   }, [workspaceRefresh, busy]);
   const available = bridge.native && !busy;
+  const testcard = useTestcard(document.interactiveOwner, available && !measurementOwner,
+    action => rulesOperation(() => bridge.measurementHardware(action)), setError);
   const editable = available && document.access === "edit";
   const tsmEditable = editable && document.format === "tsm";
   const nativePartIds = new Set(document.symbols.filter((symbol) => symbol.class != null).map((symbol) => symbol.id));
@@ -1819,6 +1822,8 @@ export function Workbench()
       if (document.interactiveOwner) { setTool("select"); setMultimeterRequest({ owner: document.interactiveOwner }); }
     } },
     ...realTimeMenuActions,
+    mnOpenTestcard: testcard.open,
+    mnCloseTestcard: testcard.close,
     MeasOptions: { disabled: !available || !document.interactiveOwner || !!measurementOwner,
       run: () => setMeasurementOwner(document.interactiveOwner) },
     mnFGVirtual: { disabled: !available || !document.interactiveOwner || !document.parts.length, run: () =>
@@ -2530,6 +2535,7 @@ export function Workbench()
       focusRequest={scopeRequest} onClose={() => { setScopeRequest(undefined); schematic.current?.focus(); }} />}
     {measurementOwner && measurementOwner === document.interactiveOwner &&
       <MeasurementOptionsDialog key={measurementOwner} owner={measurementOwner}
+        onHardwareInfo={testcard.onHardwareInfo}
         onHardware={action => rulesOperation(() => bridge.measurementHardware(action))}
         onAction={action => action.type === "read" ? bridge.measurementOptions(action) :
           rulesOperation(() => bridge.measurementOptions(action))}
@@ -2745,6 +2751,9 @@ export function Workbench()
         schematic.current?.focus();
       }} />}
     {(error || document.notices.length > 0) && <div className="notice" role={error ? "alert" : "status"}><span>{error || document.notices.join(" ")}</span><button aria-label="Dismiss message" onClick={() => { setError(""); setDocument((current) => ({ ...current, notices: [] })); }}>×</button></div>}
-    <footer className="status-bar"><span className="status-dot" /><span role="status">{busy ? progress : bridge.native ? interactiveMessage || libraryMessage || "Ready" : "Read-only preview"}</span><span className="status-separator" /><span>{toolName(tool) ?? (tool === "placeMacro" ? (pendingMacro?.block ? "Place block " : "Place macro ") + pendingMacro?.preview.part.value : tool === "select" ? "Select" : tool === "pan" ? "Pan" : `Place ${tool.startsWith("library:") || tool.startsWith("model:") || tool.startsWith("component:") ? modelName : palette.find((item) => item.kind === tool)?.name}`)}</span><span className="toolbar-spacer" /><span>Grid 1</span><span className="status-separator" /><span className="coordinates">X {cursor.x} &nbsp; Y {cursor.y}</span><span className="status-separator" /><span>TIARA draft</span></footer>
+    <footer className="status-bar"><span className="status-dot" /><span role="status">{busy ? progress : bridge.native ? interactiveMessage || libraryMessage || "Ready" : "Read-only preview"}</span><span className="status-separator" /><span>{toolName(tool) ?? (tool === "placeMacro" ? (pendingMacro?.block ? "Place block " : "Place macro ") + pendingMacro?.preview.part.value : tool === "select" ? "Select" : tool === "pan" ? "Pan" : `Place ${tool.startsWith("library:") || tool.startsWith("model:") || tool.startsWith("component:") ? modelName : palette.find((item) => item.kind === tool)?.name}`)}</span>
+      {testcard.active && <output aria-label="Active testcard" title={testcard.active.name}
+        className="active-testcard">Testcard · {testcard.active.name}</output>}
+      <span className="toolbar-spacer" /><span>Grid 1</span><span className="status-separator" /><span className="coordinates">X {cursor.x} &nbsp; Y {cursor.y}</span><span className="status-separator" /><span>TIARA draft</span></footer>
   </div></DeviceProvider></InstrumentProvider>;
 }

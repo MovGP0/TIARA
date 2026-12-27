@@ -25,6 +25,15 @@
 .hardware-heading { justify-content: space-between; }
 .hardware-heading h3 { margin: 0; font-size: 13px; }
 .hardware-heading output { color: var(--accent-bright); font-weight: 600; }
+.active-testcard { font-weight: 600; color: var(--accent-bright); overflow-wrap: anywhere; }
+.status-bar .active-testcard {
+  margin-left: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 33vw; flex: none;
+}
+@media (max-width: 600px) {
+  .status-bar .active-testcard { max-width: 50vw; margin-left: auto; }
+  .status-bar .active-testcard ~ span { display: none; }
+  .status-bar:has(.active-testcard) span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}
 .hardware-picker { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 5px 8px; }
 .hardware-picker label { grid-column: 1 / -1; }
 .hardware-picker select {

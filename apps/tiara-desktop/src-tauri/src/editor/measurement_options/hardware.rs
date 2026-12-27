@@ -9,6 +9,9 @@ use std::sync::{
 };
 use tauri::State;
 
+mod testcard;
+use testcard::{Board, CardInfo, Slot};
+
 #[cfg(windows)]
 mod windows;
 
@@ -46,6 +49,9 @@ pub(super) trait Hardware: Send {
 // Dropping a connection relinquishes all resources belonging to its owner.
 pub(super) trait Connection: Send + std::fmt::Debug {
     fn information(&mut self, device: &Device) -> Result<String, String>;
+    fn testcard_slot(&self) -> Option<&dyn Slot> {
+        None
+    }
     fn unavailable(&self, _command: &str) -> Option<&'static str> {
         Some("No compatible measurement service is installed.")
     }
@@ -104,6 +110,8 @@ impl Connection for UsbReservation {
 pub(in crate::editor) struct Session {
     owner: String,
     handle: Handle,
+    // Drop the board before its parent connection, including on unplug.
+    card: Option<Board>,
     connection: Box<dyn Connection>,
 }
 
@@ -124,6 +132,7 @@ pub struct Info {
     owner: String,
     devices: Vec<Device>,
     session: Option<Handle>,
+    testcard: Option<CardInfo>,
     notice: Option<String>,
     services: [Service; COMMANDS.len()],
 }
@@ -146,6 +155,7 @@ impl Info {
             notice: notice.or_else(|| devices.is_empty().then(|| NO_DEVICE.to_owned())),
             devices,
             session: session.map(|s| s.handle.clone()),
+            testcard: session.and_then(Session::card_info),
             services,
         }
     }
@@ -162,9 +172,23 @@ pub struct Action {
 #[serde(tag = "type", rename_all = "camelCase", deny_unknown_fields)]
 pub(super) enum Operation {
     Refresh,
-    Connect { id: String },
-    Disconnect { token: String },
-    Information { token: String },
+    Connect {
+        id: String,
+    },
+    Disconnect {
+        token: String,
+    },
+    Information {
+        token: String,
+    },
+    OpenTestcard {
+        token: String,
+    },
+    CloseTestcard {
+        token: String,
+        #[serde(rename = "cardToken")]
+        card_token: String,
+    },
 }
 
 impl Workspace {
@@ -184,7 +208,10 @@ impl Workspace {
             return Err("The active circuit or scope changed. Reopen T&M Options.".into());
         }
         match operation {
-            Operation::Disconnect { token } | Operation::Information { token }
+            Operation::Disconnect { token }
+            | Operation::Information { token }
+            | Operation::OpenTestcard { token }
+            | Operation::CloseTestcard { token, .. }
                 if self
                     .measurement
                     .as_ref()
@@ -192,6 +219,12 @@ impl Workspace {
             {
                 Err(STALE.into())
             }
+            Operation::OpenTestcard { .. } => self.measurement.as_ref().ok_or(STALE)?.check_open(),
+            Operation::CloseTestcard { card_token, .. } => self
+                .measurement
+                .as_ref()
+                .ok_or(STALE)?
+                .check_close(card_token),
             Operation::Connect { .. } if self.measurement.is_some() => {
                 Err("Release the reserved device before selecting another one.".into())
             }
@@ -266,6 +299,7 @@ pub(super) fn request(
                 *session = Some(Session {
                     owner: owner.to_owned(),
                     handle: Handle { id, token },
+                    card: None,
                     connection,
                 });
                 None
@@ -281,6 +315,14 @@ pub(super) fn request(
                         ))
                     }
                 }
+            }
+            Operation::OpenTestcard { .. } => {
+                session.as_mut().ok_or(STALE)?.open_testcard()?;
+                None
+            }
+            Operation::CloseTestcard { .. } => {
+                session.as_mut().ok_or(STALE)?.close_testcard()?;
+                None
             }
         }
     };

@@ -23,6 +23,7 @@ export interface HardwareInfo
   owner: string;
   devices: { id: string; name: string; unavailable: string | null }[];
   session: { id: string; token: string } | null;
+  testcard?: { active: { name: string; token: string } | null } | null;
   notice: string | null;
   services: { command: string; unavailable: string | null }[];
 }
@@ -30,4 +31,5 @@ export interface HardwareInfo
 export type HardwareAction =
   | { type: "refresh"; owner: string }
   | { type: "connect"; owner: string; id: string }
-  | { type: "disconnect" | "information"; owner: string; token: string };
+  | { type: "closeTestcard"; owner: string; token: string; cardToken: string }
+  | { type: "disconnect" | "information" | "openTestcard"; owner: string; token: string };

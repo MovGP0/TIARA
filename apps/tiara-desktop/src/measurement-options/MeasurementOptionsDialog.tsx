@@ -10,6 +10,7 @@ interface Props
   owner: string;
   onAction: (action: MeasurementAction) => Promise<MeasurementReply>;
   onHardware: (action: HardwareAction) => Promise<HardwareInfo>;
+  onHardwareInfo: (info: HardwareInfo | null | undefined, disabled: boolean) => void;
   onClose: (snapshot?: Snapshot) => void;
 }
 
@@ -20,7 +21,7 @@ function values({ generatorMatching, disableHardware }: MeasurementReply): Measu
   return { generatorMatching, disableHardware };
 }
 
-export function MeasurementOptionsDialog({ owner, onAction, onHardware, onClose }: Props)
+export function MeasurementOptionsDialog({ owner, onAction, onHardware, onHardwareInfo, onClose }: Props)
 {
   const id = useId();
   const [initial, setInitial] = useState<MeasurementReply>();
@@ -42,6 +43,7 @@ export function MeasurementOptionsDialog({ owner, onAction, onHardware, onClose 
     // A replacement with the same friendly name needs a new selection.
     select(previous => info.session?.id ?? (info.devices.some(device => device.id === previous) ? previous : ""));
     setHardware(info);
+    onHardwareInfo(info, false);
   }
 
   async function act(action: MeasurementAction | HardwareAction)
@@ -66,6 +68,7 @@ export function MeasurementOptionsDialog({ owner, onAction, onHardware, onClose 
       { throw new Error("The measurement options response is incomplete."); }
       if (action.type === "read")
       {
+        onHardwareInfo(undefined, result.disableHardware);
         setInitial(result);
         setDraft(values(result));
       }
@@ -76,14 +79,20 @@ export function MeasurementOptionsDialog({ owner, onAction, onHardware, onClose 
         if (result.generatorMatching !== action.expected.generatorMatching)
         {
           if (result.document?.interactiveOwner !== owner) { throw new Error(changedOwner); }
+          onHardwareInfo(undefined, result.disableHardware);
           onClose(result.document);
         }
-        else { onClose(); }
+        else
+        {
+          onHardwareInfo(undefined, result.disableHardware);
+          onClose();
+        }
       }
       else
       {
         // Setup is independent of the two edits. Keep the staged choices.
         if (result.hardware) { showHardware(result.hardware); }
+        else { onHardwareInfo(null, result.disableHardware); }
         setInitial(previous => previous && { ...previous, setupUnavailable: result.setupUnavailable });
       }
     }

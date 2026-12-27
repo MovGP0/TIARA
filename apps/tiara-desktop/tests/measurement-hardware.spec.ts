@@ -1,42 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
-import { join } from "node:path";
-import { fixture } from "./fixtures/measurementOptions";
-import { Hardware, commands, empty, first, lost, name, second, stale } from "./fixtures/measurementHardware";
-
-async function setup(page: Page)
-{
-  const driver = new Hardware();
-  const options = await fixture(page, driver);
-  const { open, dialog } = options;
-  await open();
-  const region = dialog.getByRole("region", { name: "Hardware setup" });
-  const button = (label: string) => region.getByRole("button", { name: label, exact: true });
-  const device = region.getByRole("combobox", { name: "USB device" });
-  const status = region.getByLabel("Reservation", { exact: true });
-  const reserve = button("Reserve for this schematic");
-  const release = button("Release");
-  const refresh = button("Refresh");
-  const information = button("HW Information");
-  const discover = async () =>
-  {
-    await options.setup.click();
-    await expect(region).toBeVisible();
-  };
-  const connect = async (id: string) =>
-  {
-    await device.selectOption(id);
-    await reserve.click();
-    await expect(status).toHaveText("Reserved for this schematic");
-  };
-  const capture = async (file: string) =>
-  {
-    const directory = process.env.TIARA_HW_SCREENSHOTS;
-    if (!directory) { return; }
-    await page.mouse.move(0, 0);
-    await dialog.screenshot({ path: join(directory, file + ".png") });
-  };
-  return { ...options, driver, region, device, status, reserve, release, refresh, information, discover, connect, capture };
-}
+import { expect, test } from "@playwright/test";
+import { commands, empty, first, lost, name, second, setup, stale } from "./fixtures/measurementHardware";
 
 test("empty USB discovery disables owned commands and refresh reports a device with a failed driver", async ({ page }) =>
 {

@@ -56,6 +56,8 @@ export function HardwareSetup({ info, selected, busy, disabling, onSelect, onAct
       <h3>Hardware setup</h3>
       <output aria-label="Reservation">{session ? "Reserved for this schematic" : "Not reserved"}</output>
     </div>
+    {session && info.testcard?.active &&
+      <output aria-label="Active testcard" className="active-testcard">Testcard · {info.testcard.active.name}</output>}
     <div className="hardware-picker">
       <label htmlFor={id}>USB device</label>
       <select id={id} ref={chooser} disabled={!!session || !devices.length} value={selected}

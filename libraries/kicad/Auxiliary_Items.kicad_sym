@@ -260,7 +260,7 @@
 				)
 			)
 		)
-		(property "Description" "Build in antenna, usually with a U.Fl Pigtail, or soldered in"
+		(property "Description" "Built-in antenna with a U.FL pigtail or soldered connection"
 			(at 0 -3.556 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -628,7 +628,7 @@
 				)
 			)
 		)
-		(property "Description" "Generic non resettable Fuse"
+		(property "Description" "Generic non-resettable fuse"
 			(at 0 -5.08 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1049,7 +1049,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "jumper shunt "
+		(property "ki_keywords" "jumper shunt"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1145,7 +1145,7 @@
 				)
 			)
 		)
-		(property "Description" "Exta label that could be printed, lasered,engraved, ... after assembly"
+		(property "Description" "Extra label printed, laser-marked or engraved after assembly"
 			(at 0 -4.318 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14500,7 +14500,7 @@
 				)
 			)
 		)
-		(property "Description" "Secure digital card, micro-sd"
+		(property "Description" "Secure Digital card, microSD"
 			(at 0 -10.16 0)
 			(show_name no)
 			(do_not_autoplace no)

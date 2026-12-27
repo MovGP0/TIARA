@@ -498,7 +498,7 @@
 				)
 			)
 		)
-		(property "Description" "Heatsink with electrical connection, 2 pin"
+		(property "Description" "Heatsink with electrical connections, 2 pins"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -651,7 +651,7 @@
 				)
 			)
 		)
-		(property "Description" "Heatsink with electrical connection, 3 pin"
+		(property "Description" "Heatsink with electrical connections, 3 pins"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1586,7 +1586,7 @@
 			)
 		)
 		(symbol "Housing_Pad_1_1"
-			(pin input line
+			(pin passive line
 				(at -5.08 -5.08 90)
 				(length 2.54)
 				(name "PAD"
@@ -1906,7 +1906,7 @@
 			)
 		)
 		(symbol "MountingHole_Pad_1_1"
-			(pin input line
+			(pin passive line
 				(at 0 -2.54 90)
 				(length 2.54)
 				(name "1"
@@ -2029,7 +2029,7 @@
 			)
 		)
 		(symbol "MountingHole_Pad_MP_1_1"
-			(pin input line
+			(pin passive line
 				(at 0 -2.54 90)
 				(length 2.54)
 				(name "MP"

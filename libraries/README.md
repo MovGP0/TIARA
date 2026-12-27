@@ -97,6 +97,12 @@ On 2026-12-23 TIARA packed the KiCad libraries with the upstream `tools/kicad_li
 
 The [IEC 60617 database](https://webstore.iec.ch/en/publication/2723) is the reference for the symbol review under Beads epic `TIARA-thzb`. The review is in progress. Inclusion in this collection does not imply conformance.
 
+### Mechanical contacts, auxiliary items and graphics
+
+The three KiCad libraries contain 70 symbols. Six mechanical parts expose nine wiring points. `Housing_Pad`, `MountingHole_Pad` and `MountingHole_Pad_MP` use passive contacts, like the three heatsink variants. Pad numbers remain unchanged, including `MP`. Wiring a contact leaves the choice of net to the designer. TIARA makes no automatic earth connection or internal link between mounting pads.
+
+The other 64 drawings have no electrical pins. This includes the auxiliary battery and fuse, the protective earth **graphic** and the warning marks. Use an electrical symbol when a circuit needs terminals. Both sizes of the hot-surface warning stay out of the bill of materials. KiCad exported identical artwork for all 70 entries before and after the metadata edits, apart from the export time. No separate IEC drawing was added for these items.
+
 ### Simulation symbols
 
 TIARA made the four assignments explicit on `ESOURCE` and `GSOURCE`. KiCad 10.0.9 exports the same output and control terminals with or without these entries.

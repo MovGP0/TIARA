@@ -13,6 +13,7 @@ mod fpl;
 mod http_library;
 mod kicad_logic;
 mod logic;
+mod mechanical;
 mod models;
 mod no_connect;
 mod packages;

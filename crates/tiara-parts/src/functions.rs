@@ -51,12 +51,16 @@ impl PinFunction {
 impl Terminal {
     /// ERC uses the first pad of a permanent connection as its logical endpoint.
     /// A feedback tap may be classified as input or I/O in the pin table.
+    /// A second lead of one output can be a named passive copy.
     #[must_use]
     pub fn can_bond_to(&self, first: &Self) -> bool {
         if self.hidden || !self.functions.is_empty() {
             return false;
         }
         match first.electrical.as_str() {
+            "output" if self.electrical == "passive" && self.number != first.number => {
+                self.name == first.name && !matches!(self.name.trim(), "" | "~")
+            }
             "output" | "tri_state" if self.number != first.number => {
                 matches!(self.electrical.as_str(), "input" | "bidirectional")
             }

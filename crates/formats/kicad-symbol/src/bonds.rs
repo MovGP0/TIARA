@@ -387,6 +387,39 @@ mod tests {
     }
 
     #[test]
+    fn a_second_lead_of_one_output_needs_an_explicit_named_bond() -> Result<()> {
+        let source = r#"(kicad_symbol_lib(version 20260101)
+            (symbol "DualLead"(property "TIARA_Bonds" "6,7")
+                (symbol "DualLead_1_1"
+                    (pin output line(at 0 0 0)(length 1)(name "OUT")(number "6"))
+                    (pin passive line(at 0 1 0)(length 1)(name "OUT")(number "7")))))"#;
+        assert_eq!(Symbols.import(source.as_bytes())?[0].bonds, [["6", "7"]]);
+        let unlinked = source.replace("6,7", "");
+        assert!(Symbols.import(unlinked.as_bytes())?[0].bonds.is_empty());
+        for (old, new) in [
+            ("6,7", "7,6"),
+            ("pin output", "pin tri_state"),
+            ("pin passive", "pin output"),
+            (
+                "(name \"OUT\")(number \"7\")",
+                "(name \"AUX\")(number \"7\")",
+            ),
+            (
+                "(name \"OUT\")(number \"7\")",
+                "(hide yes)(name \"OUT\")(number \"7\")",
+            ),
+            ("OUT", ""),
+            ("OUT", "~"),
+        ] {
+            assert!(
+                Symbols.import(source.replace(old, new).as_bytes()).is_err(),
+                "{new}"
+            );
+        }
+        Ok(())
+    }
+
+    #[test]
     fn driver_must_be_first_and_unique_for_feedback_taps() -> Result<()> {
         assert_eq!(sample("11,12")?[0].bonds, [["11", "12"]]);
         assert_eq!(sample("11,15;6,7")?[0].bonds, [["11", "15"], ["6", "7"]]);

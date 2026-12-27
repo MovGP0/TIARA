@@ -945,6 +945,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "LTC6909"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 		)
@@ -976,7 +977,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.analog.com/media/en/technical-documentation/data-sheets/6909fa.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -985,7 +986,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "5kHz to 20MHz Multiphase Oscillator with Spread Spectrum Frequency Modulation"
+		(property "Description" "LTC6909 multiphase silicon oscillator, 8 outputs, selectable spread spectrum modulation"
 			(at 0 0 0)
 			(effects
 				(font
@@ -994,7 +995,7 @@
 				(hide yes)
 			)
 		)
-		(symbol "LTC6909_1_0"
+		(symbol "LTC6909_1_1"
 			(polyline
 				(pts
 					(xy 8.89 -9.144) (xy 8.89 -11.176)
@@ -1083,7 +1084,7 @@
 						)
 					)
 				)
-				(number "10"
+				(number "16"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -1101,7 +1102,7 @@
 						)
 					)
 				)
-				(number "9"
+				(number "14"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -1155,7 +1156,7 @@
 						)
 					)
 				)
-				(number "5"
+				(number "15"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -1173,7 +1174,7 @@
 						)
 					)
 				)
-				(number "8"
+				(number "2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -1191,7 +1192,7 @@
 						)
 					)
 				)
-				(number "2"
+				(number "13"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -1199,28 +1200,10 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 25.4 -7.62 180)
 				(length 5.08)
 				(name "OUT1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "4"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin output line
-				(at 25.4 -10.16 180)
-				(length 5.08)
-				(name "OUT2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -1235,10 +1218,10 @@
 					)
 				)
 			)
-			(pin output line
-				(at 25.4 -12.7 180)
+			(pin tri_state line
+				(at 25.4 -10.16 180)
 				(length 5.08)
-				(name "OUT3"
+				(name "OUT2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -1253,10 +1236,10 @@
 					)
 				)
 			)
-			(pin output line
-				(at 25.4 -15.24 180)
+			(pin tri_state line
+				(at 25.4 -12.7 180)
 				(length 5.08)
-				(name "OUT4"
+				(name "OUT3"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -1271,10 +1254,10 @@
 					)
 				)
 			)
-			(pin output line
-				(at 25.4 -17.78 180)
+			(pin tri_state line
+				(at 25.4 -15.24 180)
 				(length 5.08)
-				(name "OUT5"
+				(name "OUT4"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -1289,10 +1272,10 @@
 					)
 				)
 			)
-			(pin output line
-				(at 25.4 -20.32 180)
+			(pin tri_state line
+				(at 25.4 -17.78 180)
 				(length 5.08)
-				(name "OUT6"
+				(name "OUT5"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -1307,10 +1290,10 @@
 					)
 				)
 			)
-			(pin output line
-				(at 25.4 -22.86 180)
+			(pin tri_state line
+				(at 25.4 -20.32 180)
 				(length 5.08)
-				(name "OUT7"
+				(name "OUT6"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -1325,7 +1308,25 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
+				(at 25.4 -22.86 180)
+				(length 5.08)
+				(name "OUT7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
 				(at 25.4 -25.4 180)
 				(length 5.08)
 				(name "OUT8"
@@ -1335,7 +1336,321 @@
 						)
 					)
 				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "LTC6909_1_2"
+			(polyline
+				(pts
+					(xy 7.620 -11.430) (xy 8.890 -11.430) (xy 8.890 -8.890) (xy 11.430 -8.890) (xy 11.430 -11.430) (xy 12.700 -11.430)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(rectangle
+				(start 20.32 0)
+				(end 0 -27.94)
+				(stroke
+					(width 0.0254)
+					(type solid)
+					(color 128 0 0 1)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "V+A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "SET"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "MOD"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "PH0"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -17.78 0)
+				(length 5.08)
+				(name "PH1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -20.32 0)
+				(length 5.08)
+				(name "PH2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -25.4 0)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 25.4 -2.54 180)
+				(length 5.08)
+				(name "V+D"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 25.4 -7.62 180)
+				(length 5.08)
+				(name "OUT1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 25.4 -10.16 180)
+				(length 5.08)
+				(name "OUT2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 25.4 -12.7 180)
+				(length 5.08)
+				(name "OUT3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 25.4 -15.24 180)
+				(length 5.08)
+				(name "OUT4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 25.4 -17.78 180)
+				(length 5.08)
+				(name "OUT5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 25.4 -20.32 180)
+				(length 5.08)
+				(name "OUT6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 25.4 -22.86 180)
+				(length 5.08)
+				(name "OUT7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
 				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 25.4 -25.4 180)
+				(length 5.08)
+				(name "OUT8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "12"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -6819,6 +7134,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "Oscillator 1V+ 2 CLK 3GND"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 		)
@@ -6850,7 +7166,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.analog.com/media/en/technical-documentation/data-sheets/max7375.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -6859,7 +7175,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Oscillator 4 pins 1=AFC 2=GND 3=OUT 4=VDD"
+		(property "Description" "MAX7375 three-pin silicon oscillator, pin 1 supply, pin 2 clock, pin 3 ground"
 			(at 0 0 0)
 			(effects
 				(font
@@ -6868,7 +7184,7 @@
 				(hide yes)
 			)
 		)
-		(symbol "Oscillator 1V+ 2 CLK 3GND_1_0"
+		(symbol "Oscillator 1V+ 2 CLK 3GND_1_1"
 			(polyline
 				(pts
 					(xy 6.35 -4.064) (xy 6.35 -6.096)
@@ -6957,7 +7273,87 @@
 						)
 					)
 				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 20.32 -7.62 180)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
 				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "Oscillator 1V+ 2 CLK 3GND_1_2"
+			(polyline
+				(pts
+					(xy 5.080 -6.350) (xy 6.350 -6.350) (xy 6.350 -3.810) (xy 8.890 -3.810) (xy 8.890 -6.350) (xy 10.160 -6.350)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(rectangle
+				(start 15.24 0)
+				(end 0 -10.16)
+				(stroke
+					(width 0.0254)
+					(type solid)
+					(color 128 0 0 1)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "V+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 20.32 -2.54 180)
+				(length 5.08)
+				(name "CLK"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -9730,7 +10126,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://abracon.com/Precisiontiming/AOCJY4.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -9739,7 +10135,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "THD CRYSTAL OSCILLATOR  AOCJY4A Serie"
+		(property "Description" "Abracon AOCJY4A through-hole oven-controlled crystal oscillator"
 			(at 0 0 0)
 			(effects
 				(font
@@ -9845,7 +10241,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin input line
 				(at -5.08 -10.16 0)
 				(length 5.08)
 				(name "CTRLV"
@@ -9873,7 +10269,7 @@
 						)
 					)
 				)
-				(number "8"
+				(number "4"
 					(effects
 						(font
 							(size 1.27 1.27)

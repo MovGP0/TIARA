@@ -97,6 +97,14 @@ On 2026-12-23 TIARA packed the KiCad libraries with the upstream `tools/kicad_li
 
 The [IEC 60617 database](https://webstore.iec.ch/en/publication/2723) is the reference for the symbol review under Beads epic `TIARA-thzb`. The review is in progress. Inclusion in this collection does not imply conformance.
 
+### CERN oscillators
+
+**Review existing PCB assignments before updating these three symbols.** The new pad numbers keep all wire endpoints in place. The two silicon clocks offer a square-wave drawing alongside the original crystal graphic.
+
+- The [LTC6909 pin table and phase selection](https://www.analog.com/media/en/technical-documentation/data-sheets/6909fa.pdf#page=6) put OUT1 through OUT8 on pads 5 through 12. Use 1 and 13 for analog and digital power, 2 for ground, 3/4/15 for PH0/PH1/PH2, 14 for MOD and 16 for SET. With all phase selects low, all eight outputs enter high impedance. The CERN and KiCad Timer symbols both use three-state outputs.
+- The [MAX7375](https://www.analog.com/media/en/technical-documentation/data-sheets/max7375.pdf#page=4) uses 1 for supply, 2 for the clock and 3 for ground. The old symbol used 3 for both clock and ground.
+- The [AOCJY4A](https://abracon.com/parametric/oscillators/AOCJY4A-10.000MHZ-F-SW) uses the [AOCJY4 package](https://abracon.com/Support/PackageDrawing/Oscillators/AOCJY4.PDF). RF output is pad 4. Check whether pad 2 provides a reference or must stay open for the fitted variant. CERN revision `8c717fcf` already uses 4 and rearranges the terminals. TIARA keeps the wire positions from its pinned revision.
+
 ### CERN power supplies and isolators
 
 The [UltraVolt D ordering table](https://www.advancedenergy.com/getmedia/93f29d3c-3e85-4dde-a57b-a90405cc0a97/ENG-HV-DSeries-235-01-10-20-23.pdf#page=4) specifies 4 kV for 4D and 6 kV for 6D. The 4D-24-N1 has a negative output. The new description corrects CERN’s 6 kV reference. The MEAN WELL IRM-30, IRM-60 and IRM-90 descriptions identify their respective series ratings. The [RAC04](https://recom-power.com/pdf/Powerline_AC-DC/RAC04-C_277.pdf) and [RAC10-K](https://recom-power.com/pdf/Powerline_AC-DC/RAC10-K_277.pdf) families no longer carry the 20 W description.

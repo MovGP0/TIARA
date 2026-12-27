@@ -7,6 +7,7 @@ mod cern_fasteners;
 mod cern_graphics;
 mod cern_isolation;
 mod cern_mechanical;
+mod cern_oscillators;
 mod cern_passives;
 mod common_pad;
 mod controlled;

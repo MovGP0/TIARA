@@ -51776,7 +51776,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "2P2T 2-Form-B double dual pole throw NC"
+		(property "ki_keywords" "2P1T 2-Form-B double pole single throw NC"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -52263,7 +52263,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "2P2T 2-Form-A double dual pole throw NO"
+		(property "ki_keywords" "2P1T 2-Form-A double pole single throw NO"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -52739,7 +52739,7 @@
 				)
 			)
 		)
-		(property "Description" "Relay DPST, monostable, normally open, EN50005"
+		(property "Description" "Relay DPST, bistable, single-coil, EN50005"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -52750,7 +52750,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "2P2Tdouble dual pole throw latching"
+		(property "ki_keywords" "2P1T double pole single throw latching"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -53255,7 +53255,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "2P2T double dual pole throw latching"
+		(property "ki_keywords" "2P1T double pole single throw latching"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -53266,7 +53266,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Relay?DPDT*"
+		(property "ki_fp_filters" "Relay?DPST*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -54174,7 +54174,7 @@
 				)
 			)
 		)
-		(property "Description" "Relay SPDT, bistable, double-coil, EN50005"
+		(property "Description" "Relay SPDT, bistable, single-coil, EN50005"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -54185,7 +54185,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "1P2T 1-Form-C single pole throw latching"
+		(property "ki_keywords" "1P2T 1-Form-C single pole double throw latching"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

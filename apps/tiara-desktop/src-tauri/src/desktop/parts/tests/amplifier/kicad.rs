@@ -36,6 +36,7 @@ mod pic24;
 mod pic32;
 mod potentiometers;
 mod power_modules;
+mod powerpc;
 mod pressure;
 mod proximity;
 mod radio;
@@ -146,7 +147,7 @@ fn check_libraries<const N: usize>(
             let units = match name {
                 "ATSAMA5D21" => 10,
                 "FU540-C000" | "SAMA7D65-4HB" => 6,
-                "SE150A4" => 7,
+                "SE150A4" | "MPC8641D" => 7,
                 "MCP4431-xxxx-ST" | "MCP4441-xxxx-ST" | "MCP4451-xxxx-ST" | "MCP4461-xxxx-ST" => 5,
                 "AD8213" => 2,
                 "INA2180AxxDSG" | "INA2180AxxDGK" => 3,
@@ -215,7 +216,7 @@ fn check_libraries<const N: usize>(
                         part,
                         connected_pads(name, unit),
                         // Count wired contacts that the fitted variant must leave open.
-                        reserved_pads(name),
+                        reserved_pads(name, unit),
                     )?;
                 }
             }
@@ -643,15 +644,17 @@ fn check_unit_functions(library: &str, cases: &[UnitCase]) -> Result<(), String>
                 &mut editor,
                 part,
                 connected_pads(name, unit),
-                nc + reserved_pads(name),
+                nc + reserved_pads(name, unit),
             )?;
         }
     }
     Ok(())
 }
 
-fn reserved_pads(name: &str) -> usize {
+fn reserved_pads(name: &str, unit: u16) -> usize {
     match name {
+        "MPC8641D" if unit == 2 => 8,
+        "MPC8641D" if unit == 3 => 1,
         "TMS470R1B768" => 2,
         "BC66" => 4,
         "RAK4200" => 3,

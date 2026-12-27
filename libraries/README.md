@@ -1805,6 +1805,20 @@ In the G230 stack, pads 8, 26 and 55 correspond to IOVDD_0, IOVDD_3 and IOVDD_5.
 - **Confirm PVD_IN on G431 before routing.** TIARA retains PB7 from [DS12589, page 59](https://www.st.com/resource/en/datasheet/stm32g431cb.pdf#page=59). ST's [open pin data](https://github.com/STMicroelectronics/STM32_open_pin_data/tree/45c04599e2e0a788c5ed9b6218dc5a28a36041f7/mcu) specifies PA10. Beads issue TIARA-s10v.212.125 tracks the discrepancy. [G441](https://www.st.com/resource/en/datasheet/stm32g441cb.pdf#page=57) and the other G4 families use PA10.
 - UART4 TX and RX on PC10 and PC11 are available on [G491 UFQFPN48](https://www.st.com/resource/en/datasheet/stm32g491cc.pdf#page=59) and [G4A1 UFQFPN48](https://www.st.com/resource/en/datasheet/stm32g4a1ce.pdf#page=61). Check the package before selecting these pins.
 
+### PowerPC MPC8641D
+
+The seven units share one 1,023-ball footprint. In order they cover DDR
+interface 2, SerDes and Ethernet, the local bus and control signals, core
+and platform power, peripheral power, ground and DDR interface 1.
+Choose an alternate signal on its physical ball. The `cfg_` names show
+the input sampled during reset. The same ball can drive an output later.
+
+When updating an existing design, check the missing platform supply N16,
+the corrected J15 ground number and the LCS2 through LCS4 assignments.
+Unit 3 labels three groups of reserved pins with their required connections.
+Keep the eight SerDes test pins and spare J17 open. See
+[NXP table 63 and notes 13 through 16](https://www.nxp.com/docs/en/data-sheet/MPC8641DEC.pdf#page=103).
+
 ### Motorola 6800 and 68000 pin choices
 
 The 6800 and 68000 families offer Standard and IEC 60617 bodies. Select

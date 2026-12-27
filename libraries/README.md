@@ -1805,6 +1805,14 @@ In the G230 stack, pads 8, 26 and 55 correspond to IOVDD_0, IOVDD_3 and IOVDD_5.
 - **Confirm PVD_IN on G431 before routing.** TIARA retains PB7 from [DS12589, page 59](https://www.st.com/resource/en/datasheet/stm32g431cb.pdf#page=59). ST's [open pin data](https://github.com/STMicroelectronics/STM32_open_pin_data/tree/45c04599e2e0a788c5ed9b6218dc5a28a36041f7/mcu) specifies PA10. Beads issue TIARA-s10v.212.125 tracks the discrepancy. [G441](https://www.st.com/resource/en/datasheet/stm32g441cb.pdf#page=57) and the other G4 families use PA10.
 - UART4 TX and RX on PC10 and PC11 are available on [G491 UFQFPN48](https://www.st.com/resource/en/datasheet/stm32g491cc.pdf#page=59) and [G4A1 UFQFPN48](https://www.st.com/resource/en/datasheet/stm32g4a1ce.pdf#page=61). Check the package before selecting these pins.
 
+### STC and SiFive pin choices
+
+The ten STC and three SiFive entries offer Standard and IEC 60617 views. Pin selection changes the drawing and electrical type. Firmware and programming options still determine the hardware function. Check saved drafts before replacing older symbols.
+
+- P5.4 can serve as reset. The [STC15W201S series](https://stcmicro.com/datasheet/STC15-English.pdf#page=63) uses active high. [STC8G](https://stcmicro.com/datasheet/STC8G-en.pdf#page=108) uses active low. On the STC8G1K08A DFN8, pad 9 is an [isolated substrate](https://stcmicro.com/datasheet/STC8G-en.pdf#page=81) that may be left floating or connected to ground.
+- Compare [FE310-G000](https://www.sifive.com/document-file/freedom-e310-g000-datasheet) and [FE310-G002](https://www.sifive.com/document-file/freedom-e310-g002-datasheet) before swapping packages. Both have 19 bonded GPIOs. The nominal always-on supply changes from 1.8 V to 3.3 V. Ground pad 49 and follow the separate PLL bypass instructions for pad 8. Only the G002 exposes I2C0 and UART1.
+- The [FU540-C000](https://www.sifive.com/document-file/freedom-u540-c000-manual) uses six units. Check the Ethernet clock direction on existing designs. GTX_CLK on E12 drives the external PHY in GMII mode. TX_CLK on C8 is an input in MII mode.
+
 ### STM8 packages and alternate functions
 
 All 36 STM8 parts offer Standard and IEC 60617 views. The two views keep the same terminals. Check the exact order code before replacing a component in an existing circuit. A saved draft retains its embedded drawing. Selecting a function changes the schematic label and electrical type. Configure remapping and peripherals separately in firmware and option bytes.

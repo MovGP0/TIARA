@@ -5,7 +5,7 @@
 	(symbol "IAP15W205S-35x-SOP16"
 		(extends "STC15W201S-35x-SOP16")
 		(property "Reference" "U"
-			(at -22.86 19.05 0)
+			(at 24.13 21.59 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -16,7 +16,7 @@
 			)
 		)
 		(property "Value" "IAP15W205S-35x-SOP16"
-			(at 1.27 19.05 0)
+			(at 24.13 19.05 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -37,7 +37,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "www.stcmicro.com/datasheet/STC15F2K60S2-en.pdf"
+		(property "Datasheet" "https://stcmicro.com/datasheet/STC15-English.pdf"
 			(at 0 -19.05 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -48,7 +48,7 @@
 				)
 			)
 		)
-		(property "Description" "Single Chip MCU based on the 8051 architecture, 5KB Flash, unified program/data memory, SOP-16"
+		(property "Description" "IAP15W205S, 1T 8051 MCU, up to 35 MHz, 5 kB flash, 256 B SRAM, IAP in program flash, 14 GPIO, 2.5-5.5 V, SOP-16"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -59,7 +59,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "STC 8051 microcontroller"
+		(property "ki_keywords" "STC 8051 microcontroller UART comparator ISP"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -86,7 +86,7 @@
 	(symbol "IRC15W207S-35x-SOP16"
 		(extends "STC15W201S-35x-SOP16")
 		(property "Reference" "U"
-			(at -22.86 19.05 0)
+			(at 24.13 21.59 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -97,7 +97,7 @@
 			)
 		)
 		(property "Value" "IRC15W207S-35x-SOP16"
-			(at 1.27 19.05 0)
+			(at 24.13 19.05 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -118,7 +118,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "www.stcmicro.com/datasheet/STC15F2K60S2-en.pdf"
+		(property "Datasheet" "https://stcmicro.com/datasheet/STC15-English.pdf"
 			(at 0 -19.05 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -129,7 +129,7 @@
 				)
 			)
 		)
-		(property "Description" "Single Chip MCU based on the 8051 architecture, 7.5KB Flash, unified program/data memory, fixed 24MHz Clock, SOP-16"
+		(property "Description" "IRC15W207S, 1T 8051 MCU, fixed 24 MHz, 7.5 kB flash, 256 B SRAM, IAP in program flash, 14 GPIO, 2.5-5.5 V, SOP-16"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -140,7 +140,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "STC 8051 microcontroller"
+		(property "ki_keywords" "STC 8051 microcontroller UART comparator ISP"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -165,13 +165,15 @@
 		(embedded_fonts no)
 	)
 	(symbol "STC15W201S-35x-SOP16"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 0.65))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -22.86 19.05 0)
+			(at 24.13 21.59 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -182,7 +184,7 @@
 			)
 		)
 		(property "Value" "STC15W201S-35x-SOP16"
-			(at 1.27 19.05 0)
+			(at 24.13 19.05 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -203,7 +205,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "www.stcmicro.com/datasheet/STC15F2K60S2-en.pdf"
+		(property "Datasheet" "https://stcmicro.com/datasheet/STC15-English.pdf"
 			(at 0 -19.05 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -214,7 +216,7 @@
 				)
 			)
 		)
-		(property "Description" "Single Chip MCU based on the 8051 architecture, 1KB Flash, 4KB EEPROM, SOP-16"
+		(property "Description" "STC15W201S, 1T 8051 MCU, up to 35 MHz, 1 kB flash, 256 B SRAM, 4 kB EEPROM, 14 GPIO, 2.5-5.5 V, SOP-16"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -225,7 +227,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "STC 8051 microcontroller"
+		(property "ki_keywords" "STC 8051 microcontroller UART comparator ISP"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -247,7 +249,7 @@
 				)
 			)
 		)
-		(symbol "STC15W201S-35x-SOP16_0_1"
+		(symbol "STC15W201S-35x-SOP16_1_1"
 			(rectangle
 				(start -22.86 17.78)
 				(end 22.86 -17.78)
@@ -259,25 +261,25 @@
 					(type background)
 				)
 			)
-		)
-		(symbol "STC15W201S-35x-SOP16_1_1"
 			(pin bidirectional line
 				(at -25.4 5.08 0)
 				(length 2.54)
-				(name "P1.2/CMPO/T0"
+				(name "P1.2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "CMPO" output line)
+				(alternate "T0" input line)
 			)
 			(pin bidirectional line
 				(at -25.4 2.54 0)
@@ -285,14 +287,14 @@
 				(name "P1.3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
@@ -300,20 +302,21 @@
 			(pin bidirectional line
 				(at -25.4 0 0)
 				(length 2.54)
-				(name "P1.4/T0CLKO"
+				(name "P1.4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "T0CLKO" output line)
 			)
 			(pin bidirectional line
 				(at -25.4 -2.54 0)
@@ -321,14 +324,14 @@
 				(name "P1.5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
@@ -336,20 +339,23 @@
 			(pin bidirectional line
 				(at 25.4 -7.62 180)
 				(length 2.54)
-				(name "CMP-/MCLKO/RST/P5.4"
+				(name "P5.4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "CMP-" input line)
+				(alternate "MCLKO" output line)
+				(alternate "RST" input line)
 			)
 			(pin power_in line
 				(at 0 20.32 270)
@@ -357,14 +363,14 @@
 				(name "VCC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
@@ -372,20 +378,21 @@
 			(pin bidirectional line
 				(at 25.4 -10.16 180)
 				(length 2.54)
-				(name "CMP+/P5.5"
+				(name "P5.5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "CMP+" input line)
 			)
 			(pin power_in line
 				(at 0 -20.32 90)
@@ -393,14 +400,14 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
@@ -408,128 +415,140 @@
 			(pin bidirectional line
 				(at 25.4 10.16 180)
 				(length 2.54)
-				(name "RxD/~{INT4}/T2CLKO/P3.0"
+				(name "P3.0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "RxD" input line)
+				(alternate "~{INT4}" input line)
+				(alternate "T2CLKO" output line)
 			)
 			(pin bidirectional line
 				(at 25.4 7.62 180)
 				(length 2.54)
-				(name "TxD/T2/P3.1"
+				(name "P3.1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "TxD" output line)
+				(alternate "T2" input line)
 			)
 			(pin bidirectional line
 				(at 25.4 5.08 180)
 				(length 2.54)
-				(name "INT0/P3.2"
+				(name "P3.2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "11"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "INT0" input line)
 			)
 			(pin bidirectional line
 				(at 25.4 2.54 180)
 				(length 2.54)
-				(name "INT1/P3.3"
+				(name "P3.3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "INT1" input line)
 			)
 			(pin bidirectional line
 				(at 25.4 0 180)
 				(length 2.54)
-				(name "~{INT2}/RxD_2/P3.6"
+				(name "P3.6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "13"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "~{INT2}" input line)
+				(alternate "RxD_2" input line)
 			)
 			(pin bidirectional line
 				(at 25.4 -2.54 180)
 				(length 2.54)
-				(name "~{INT3}/TxD_2/P3.7"
+				(name "P3.7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "~{INT3}" input line)
+				(alternate "TxD_2" output line)
 			)
 			(pin bidirectional line
 				(at -25.4 10.16 0)
 				(length 2.54)
-				(name "P1.0/RSTOUT_LOW"
+				(name "P1.0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "15"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "RSTOUT_LOW" output line)
 			)
 			(pin bidirectional line
 				(at -25.4 7.62 0)
@@ -537,14 +556,379 @@
 				(name "P1.1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "16"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
+						)
+					)
+				)
+			)
+		)
+		(symbol "STC15W201S-35x-SOP16_1_2"
+			(rectangle
+				(start -22.86 17.78)
+				(end 22.86 -17.78)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "MCU"
+				(at 0 3.8 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(text "8051"
+				(at 0 0.9 0)
+				(effects
+					(font
+						(size 1.0 1.0)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -3 -0.56)
+					(xy 3 -0.56)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "8 bit"
+				(at 0 -2.16 0)
+				(effects
+					(font
+						(size 0.94 0.94)
+					)
+				)
+			)
+			(text "SOP-16"
+				(at 0 -4.7 0)
+				(effects
+					(font
+						(size 0.94 0.94)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -25.4 5.08 0)
+				(length 2.54)
+				(name "P1.2"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "CMPO" output line)
+				(alternate "T0" input line)
+			)
+			(pin bidirectional line
+				(at -25.4 2.54 0)
+				(length 2.54)
+				(name "P1.3"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -25.4 0 0)
+				(length 2.54)
+				(name "P1.4"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "T0CLKO" output line)
+			)
+			(pin bidirectional line
+				(at -25.4 -2.54 0)
+				(length 2.54)
+				(name "P1.5"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 25.4 -7.62 180)
+				(length 2.54)
+				(name "P5.4"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "CMP-" input line)
+				(alternate "MCLKO" output line)
+				(alternate "RST" input line)
+			)
+			(pin power_in line
+				(at 0 20.32 270)
+				(length 2.54)
+				(name "VCC"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 25.4 -10.16 180)
+				(length 2.54)
+				(name "P5.5"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "CMP+" input line)
+			)
+			(pin power_in line
+				(at 0 -20.32 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 25.4 10.16 180)
+				(length 2.54)
+				(name "P3.0"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "RxD" input line)
+				(alternate "~{INT4}" input line)
+				(alternate "T2CLKO" output line)
+			)
+			(pin bidirectional line
+				(at 25.4 7.62 180)
+				(length 2.54)
+				(name "P3.1"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "TxD" output line)
+				(alternate "T2" input line)
+			)
+			(pin bidirectional line
+				(at 25.4 5.08 180)
+				(length 2.54)
+				(name "P3.2"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "INT0" input line)
+			)
+			(pin bidirectional line
+				(at 25.4 2.54 180)
+				(length 2.54)
+				(name "P3.3"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "INT1" input line)
+			)
+			(pin bidirectional line
+				(at 25.4 0 180)
+				(length 2.54)
+				(name "P3.6"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "~{INT2}" input line)
+				(alternate "RxD_2" input line)
+			)
+			(pin bidirectional line
+				(at 25.4 -2.54 180)
+				(length 2.54)
+				(name "P3.7"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "~{INT3}" input line)
+				(alternate "TxD_2" output line)
+			)
+			(pin bidirectional line
+				(at -25.4 10.16 0)
+				(length 2.54)
+				(name "P1.0"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "RSTOUT_LOW" output line)
+			)
+			(pin bidirectional line
+				(at -25.4 7.62 0)
+				(length 2.54)
+				(name "P1.1"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 0.69 0.69)
 						)
 					)
 				)
@@ -555,7 +939,7 @@
 	(symbol "STC15W202S-35x-SOP16"
 		(extends "STC15W201S-35x-SOP16")
 		(property "Reference" "U"
-			(at -22.86 19.05 0)
+			(at 24.13 21.59 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -566,7 +950,7 @@
 			)
 		)
 		(property "Value" "STC15W202S-35x-SOP16"
-			(at 1.27 19.05 0)
+			(at 24.13 19.05 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -587,7 +971,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "www.stcmicro.com/datasheet/STC15F2K60S2-en.pdf"
+		(property "Datasheet" "https://stcmicro.com/datasheet/STC15-English.pdf"
 			(at 0 -19.05 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -598,7 +982,7 @@
 				)
 			)
 		)
-		(property "Description" "Single Chip MCU based on the 8051 architecture, 2KB Flash, 3KB EEPROM, SOP-16"
+		(property "Description" "STC15W202S, 1T 8051 MCU, up to 35 MHz, 2 kB flash, 256 B SRAM, 3 kB EEPROM, 14 GPIO, 2.5-5.5 V, SOP-16"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -609,7 +993,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "STC 8051 microcontroller"
+		(property "ki_keywords" "STC 8051 microcontroller UART comparator ISP"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -636,7 +1020,7 @@
 	(symbol "STC15W203S-35x-SOP16"
 		(extends "STC15W201S-35x-SOP16")
 		(property "Reference" "U"
-			(at -22.86 19.05 0)
+			(at 24.13 21.59 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -647,7 +1031,7 @@
 			)
 		)
 		(property "Value" "STC15W203S-35x-SOP16"
-			(at 1.27 19.05 0)
+			(at 24.13 19.05 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -668,7 +1052,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "www.stcmicro.com/datasheet/STC15F2K60S2-en.pdf"
+		(property "Datasheet" "https://stcmicro.com/datasheet/STC15-English.pdf"
 			(at 0 -19.05 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -679,7 +1063,7 @@
 				)
 			)
 		)
-		(property "Description" "Single Chip MCU based on the 8051 architecture, 3KB Flash, 2KB EEPROM, SOP-16"
+		(property "Description" "STC15W203S, 1T 8051 MCU, up to 35 MHz, 3 kB flash, 256 B SRAM, 2 kB EEPROM, 14 GPIO, 2.5-5.5 V, SOP-16"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -690,7 +1074,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "STC 8051 microcontroller"
+		(property "ki_keywords" "STC 8051 microcontroller UART comparator ISP"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -717,7 +1101,7 @@
 	(symbol "STC15W204S-35x-SOP16"
 		(extends "STC15W201S-35x-SOP16")
 		(property "Reference" "U"
-			(at -22.86 19.05 0)
+			(at 24.13 21.59 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -728,7 +1112,7 @@
 			)
 		)
 		(property "Value" "STC15W204S-35x-SOP16"
-			(at 1.27 19.05 0)
+			(at 24.13 19.05 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -749,7 +1133,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "www.stcmicro.com/datasheet/STC15F2K60S2-en.pdf"
+		(property "Datasheet" "https://stcmicro.com/datasheet/STC15-English.pdf"
 			(at 0 -19.05 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -760,7 +1144,7 @@
 				)
 			)
 		)
-		(property "Description" "Single Chip MCU based on the 8051 architecture, 4KB Flash, 1KB EEPROM, SOP-16"
+		(property "Description" "STC15W204S, 1T 8051 MCU, up to 35 MHz, 4 kB flash, 256 B SRAM, 1 kB EEPROM, 14 GPIO, 2.5-5.5 V, SOP-16"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -771,7 +1155,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "STC 8051 microcontroller"
+		(property "ki_keywords" "STC 8051 microcontroller UART comparator ISP"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -798,7 +1182,7 @@
 	(symbol "STC8G1K04-38I-TSSOP20"
 		(extends "STC8G1K08-38I-TSSOP20")
 		(property "Reference" "U"
-			(at -39.37 16.51 0)
+			(at 41.910000000000004 19.05 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -809,7 +1193,7 @@
 			)
 		)
 		(property "Value" "STC8G1K04-38I-TSSOP20"
-			(at 13.97 16.51 0)
+			(at 41.910000000000004 16.51 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -830,7 +1214,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "www.stcmicro.com/datasheet/STC8G-en.pdf"
+		(property "Datasheet" "https://stcmicro.com/datasheet/STC8G-en.pdf"
 			(at 0 -17.78 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -841,7 +1225,7 @@
 				)
 			)
 		)
-		(property "Description" "Single Chip MCU based on the 8051 architecture, 4KB Flash, 8KB EEPROM, TSSOP-20"
+		(property "Description" "STC8G1K04, 1T 8051 MCU, up to 38 MHz, 4 kB flash, 256 B + 1 kB SRAM, 8 kB EEPROM, 1.9-5.5 V, 18 GPIO, 15 ADC inputs, TSSOP-20"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -852,7 +1236,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "STC 8051 microcontroller"
+		(property "ki_keywords" "STC 8051 microcontroller I2C SPI UART PWM ADC ISP"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -877,13 +1261,15 @@
 		(embedded_fonts no)
 	)
 	(symbol "STC8G1K08-38I-TSSOP20"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 0.65))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -40.64 16.51 0)
+			(at 41.910000000000004 19.05 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -894,7 +1280,7 @@
 			)
 		)
 		(property "Value" "STC8G1K08-38I-TSSOP20"
-			(at 15.24 16.51 0)
+			(at 41.910000000000004 16.51 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -915,7 +1301,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "www.stcmicro.com/datasheet/STC8G-en.pdf"
+		(property "Datasheet" "https://stcmicro.com/datasheet/STC8G-en.pdf"
 			(at 0 -16.51 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -926,7 +1312,7 @@
 				)
 			)
 		)
-		(property "Description" "Single Chip MCU based on the 8051 architecture, 8KB Flash, 4KB EEPROM, TSSOP-20"
+		(property "Description" "STC8G1K08, 1T 8051 MCU, up to 38 MHz, 8 kB flash, 256 B + 1 kB SRAM, 4 kB EEPROM, 1.9-5.5 V, 18 GPIO, 15 ADC inputs, TSSOP-20"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -937,7 +1323,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "STC 8051 microcontroller"
+		(property "ki_keywords" "STC 8051 microcontroller I2C SPI UART PWM ADC ISP"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -959,7 +1345,7 @@
 				)
 			)
 		)
-		(symbol "STC8G1K08-38I-TSSOP20_0_1"
+		(symbol "STC8G1K08-38I-TSSOP20_1_1"
 			(rectangle
 				(start -40.64 15.24)
 				(end 40.64 -15.24)
@@ -971,148 +1357,168 @@
 					(type background)
 				)
 			)
-		)
-		(symbol "STC8G1K08-38I-TSSOP20_1_1"
 			(pin bidirectional line
 				(at -43.18 5.08 0)
 				(length 2.54)
-				(name "P1.2/ADC2/SS/T2/ECI"
+				(name "P1.2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "ADC2" input line)
+				(alternate "SS" bidirectional line)
+				(alternate "T2" input line)
+				(alternate "ECI" input line)
 			)
 			(pin bidirectional line
 				(at -43.18 2.54 0)
 				(length 2.54)
-				(name "P1.3/ADC3/MOSI/T2CLKO"
+				(name "P1.3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "ADC3" input line)
+				(alternate "MOSI" bidirectional line)
+				(alternate "T2CLKO" output line)
 			)
 			(pin bidirectional line
 				(at -43.18 0 0)
 				(length 2.54)
-				(name "P1.4/ADC4/MISO/SDA"
+				(name "P1.4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "ADC4" input line)
+				(alternate "MISO" bidirectional line)
+				(alternate "SDA" bidirectional line)
 			)
 			(pin bidirectional line
 				(at -43.18 -2.54 0)
 				(length 2.54)
-				(name "P1.5/ADC5/SCLK/SCL"
+				(name "P1.5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "ADC5" input line)
+				(alternate "SCLK" bidirectional line)
+				(alternate "SCL" bidirectional line)
 			)
 			(pin bidirectional line
 				(at -43.18 -5.08 0)
 				(length 2.54)
-				(name "P1.6/ADC6/RxD_3/MCLKO_2/XTALO"
+				(name "P1.6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "ADC6" input line)
+				(alternate "RxD_3" input line)
+				(alternate "MCLKO_2" output line)
+				(alternate "XTALO" output line)
 			)
 			(pin bidirectional line
 				(at -43.18 -7.62 0)
 				(length 2.54)
-				(name "P1.7/ADC7/TxD_3/XTALI"
+				(name "P1.7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "ADC7" input line)
+				(alternate "TxD_3" output line)
+				(alternate "XTALI" input line)
 			)
 			(pin bidirectional line
 				(at 43.18 -10.16 180)
 				(length 2.54)
-				(name "MCLKO/RST/P5.4"
+				(name "P5.4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "MCLKO" output line)
+				(alternate "~{RST}" input line)
 			)
 			(pin power_in line
 				(at 0 17.78 270)
 				(length 2.54)
-				(name "VCC"
+				(name "VCC/AVCC/VREF+"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
 				(number "8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
@@ -1123,14 +1529,14 @@
 				(name "P5.5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
@@ -1138,17 +1544,17 @@
 			(pin power_in line
 				(at 0 -17.78 90)
 				(length 2.54)
-				(name "GND"
+				(name "GND/AGND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.78 0.78)
 						)
 					)
 				)
 				(number "10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
@@ -1156,194 +1562,716 @@
 			(pin bidirectional line
 				(at 43.18 12.7 180)
 				(length 2.54)
-				(name "INT4/RxD/ADC8/P3.0"
+				(name "P3.0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "11"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "INT4" input line)
+				(alternate "RxD" input line)
+				(alternate "ADC8" input line)
 			)
 			(pin bidirectional line
 				(at 43.18 10.16 180)
 				(length 2.54)
-				(name "TxD/ADC9/P3.1"
+				(name "P3.1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "TxD" output line)
+				(alternate "ADC9" input line)
 			)
 			(pin bidirectional line
 				(at 43.18 7.62 180)
 				(length 2.54)
-				(name "INT0/SCLK_4/SCL_4/ADC10/P3.2"
+				(name "P3.2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "13"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "INT0" input line)
+				(alternate "SCLK_4" bidirectional line)
+				(alternate "SCL_4" bidirectional line)
+				(alternate "ADC10" input line)
 			)
 			(pin bidirectional line
 				(at 43.18 5.08 180)
 				(length 2.54)
-				(name "INT1/MISO_4/SDA_4/ADC11/P3.3"
+				(name "P3.3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "INT1" input line)
+				(alternate "MISO_4" bidirectional line)
+				(alternate "SDA_4" bidirectional line)
+				(alternate "ADC11" input line)
 			)
 			(pin bidirectional line
 				(at 43.18 2.54 180)
 				(length 2.54)
-				(name "CMPO/ECI_2/T1CLKO/MOSI_4/T0/ADC12/P3.4"
+				(name "P3.4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "15"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "CMPO" output line)
+				(alternate "ECI_2" input line)
+				(alternate "T1CLKO" output line)
+				(alternate "MOSI_4" bidirectional line)
+				(alternate "T0" input line)
+				(alternate "ADC12" input line)
 			)
 			(pin bidirectional line
 				(at 43.18 0 180)
 				(length 2.54)
-				(name "SS_4/CCP0_2/T0CLKO/T1/ADC13/P3.5"
+				(name "P3.5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "16"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "SS_4" bidirectional line)
+				(alternate "CCP0_2" bidirectional line)
+				(alternate "T0CLKO" output line)
+				(alternate "T1" input line)
+				(alternate "ADC13" input line)
 			)
 			(pin bidirectional line
 				(at 43.18 -2.54 180)
 				(length 2.54)
-				(name "INT2/CMP-/CCP1_2/RxD_2/ADC14/P3.6"
+				(name "P3.6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "17"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "INT2" input line)
+				(alternate "CMP-" input line)
+				(alternate "CCP1_2" bidirectional line)
+				(alternate "RxD_2" input line)
+				(alternate "ADC14" input line)
 			)
 			(pin bidirectional line
 				(at 43.18 -5.08 180)
 				(length 2.54)
-				(name "INT3/CMP+/CCP2/CCP2_2/TxD_2/P3.7"
+				(name "P3.7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "18"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "INT3" input line)
+				(alternate "CMP+" input line)
+				(alternate "CCP2" bidirectional line)
+				(alternate "CCP2_2" bidirectional line)
+				(alternate "TxD_2" output line)
 			)
 			(pin bidirectional line
 				(at -43.18 10.16 0)
 				(length 2.54)
-				(name "P1.0/ADC0/RxD2/CCP1"
+				(name "P1.0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "19"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "ADC0" input line)
+				(alternate "RxD2" input line)
+				(alternate "CCP1" bidirectional line)
 			)
 			(pin bidirectional line
 				(at -43.18 7.62 0)
 				(length 2.54)
-				(name "P1.1/ADC1/TxD2/CCP0"
+				(name "P1.1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "20"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
+				(alternate "ADC1" input line)
+				(alternate "TxD2" output line)
+				(alternate "CCP0" bidirectional line)
+			)
+		)
+		(symbol "STC8G1K08-38I-TSSOP20_1_2"
+			(rectangle
+				(start -40.64 15.24)
+				(end 40.64 -15.24)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "MCU"
+				(at 0 2.16 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(text "8051"
+				(at 0 -0.74 0)
+				(effects
+					(font
+						(size 1.0 1.0)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -3 -2.2)
+					(xy 3 -2.2)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "8 bit"
+				(at 0 -3.8 0)
+				(effects
+					(font
+						(size 0.94 0.94)
+					)
+				)
+			)
+			(text "TSSOP-20"
+				(at 0 -6.34 0)
+				(effects
+					(font
+						(size 0.94 0.94)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -43.18 5.08 0)
+				(length 2.54)
+				(name "P1.2"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "ADC2" input line)
+				(alternate "SS" bidirectional line)
+				(alternate "T2" input line)
+				(alternate "ECI" input line)
+			)
+			(pin bidirectional line
+				(at -43.18 2.54 0)
+				(length 2.54)
+				(name "P1.3"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "ADC3" input line)
+				(alternate "MOSI" bidirectional line)
+				(alternate "T2CLKO" output line)
+			)
+			(pin bidirectional line
+				(at -43.18 0 0)
+				(length 2.54)
+				(name "P1.4"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "ADC4" input line)
+				(alternate "MISO" bidirectional line)
+				(alternate "SDA" bidirectional line)
+			)
+			(pin bidirectional line
+				(at -43.18 -2.54 0)
+				(length 2.54)
+				(name "P1.5"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "ADC5" input line)
+				(alternate "SCLK" bidirectional line)
+				(alternate "SCL" bidirectional line)
+			)
+			(pin bidirectional line
+				(at -43.18 -5.08 0)
+				(length 2.54)
+				(name "P1.6"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "ADC6" input line)
+				(alternate "RxD_3" input line)
+				(alternate "MCLKO_2" output line)
+				(alternate "XTALO" output line)
+			)
+			(pin bidirectional line
+				(at -43.18 -7.62 0)
+				(length 2.54)
+				(name "P1.7"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "ADC7" input line)
+				(alternate "TxD_3" output line)
+				(alternate "XTALI" input line)
+			)
+			(pin bidirectional line
+				(at 43.18 -10.16 180)
+				(length 2.54)
+				(name "P5.4"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "MCLKO" output line)
+				(alternate "~{RST}" input line)
+			)
+			(pin power_in line
+				(at 0 17.78 270)
+				(length 2.54)
+				(name "VCC/AVCC/VREF+"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 43.18 -12.7 180)
+				(length 2.54)
+				(name "P5.5"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -17.78 90)
+				(length 2.54)
+				(name "GND/AGND"
+					(effects
+						(font
+							(size 0.78 0.78)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 43.18 12.7 180)
+				(length 2.54)
+				(name "P3.0"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "INT4" input line)
+				(alternate "RxD" input line)
+				(alternate "ADC8" input line)
+			)
+			(pin bidirectional line
+				(at 43.18 10.16 180)
+				(length 2.54)
+				(name "P3.1"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "TxD" output line)
+				(alternate "ADC9" input line)
+			)
+			(pin bidirectional line
+				(at 43.18 7.62 180)
+				(length 2.54)
+				(name "P3.2"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "INT0" input line)
+				(alternate "SCLK_4" bidirectional line)
+				(alternate "SCL_4" bidirectional line)
+				(alternate "ADC10" input line)
+			)
+			(pin bidirectional line
+				(at 43.18 5.08 180)
+				(length 2.54)
+				(name "P3.3"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "INT1" input line)
+				(alternate "MISO_4" bidirectional line)
+				(alternate "SDA_4" bidirectional line)
+				(alternate "ADC11" input line)
+			)
+			(pin bidirectional line
+				(at 43.18 2.54 180)
+				(length 2.54)
+				(name "P3.4"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "CMPO" output line)
+				(alternate "ECI_2" input line)
+				(alternate "T1CLKO" output line)
+				(alternate "MOSI_4" bidirectional line)
+				(alternate "T0" input line)
+				(alternate "ADC12" input line)
+			)
+			(pin bidirectional line
+				(at 43.18 0 180)
+				(length 2.54)
+				(name "P3.5"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "SS_4" bidirectional line)
+				(alternate "CCP0_2" bidirectional line)
+				(alternate "T0CLKO" output line)
+				(alternate "T1" input line)
+				(alternate "ADC13" input line)
+			)
+			(pin bidirectional line
+				(at 43.18 -2.54 180)
+				(length 2.54)
+				(name "P3.6"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "17"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "INT2" input line)
+				(alternate "CMP-" input line)
+				(alternate "CCP1_2" bidirectional line)
+				(alternate "RxD_2" input line)
+				(alternate "ADC14" input line)
+			)
+			(pin bidirectional line
+				(at 43.18 -5.08 180)
+				(length 2.54)
+				(name "P3.7"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "18"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "INT3" input line)
+				(alternate "CMP+" input line)
+				(alternate "CCP2" bidirectional line)
+				(alternate "CCP2_2" bidirectional line)
+				(alternate "TxD_2" output line)
+			)
+			(pin bidirectional line
+				(at -43.18 10.16 0)
+				(length 2.54)
+				(name "P1.0"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "19"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "ADC0" input line)
+				(alternate "RxD2" input line)
+				(alternate "CCP1" bidirectional line)
+			)
+			(pin bidirectional line
+				(at -43.18 7.62 0)
+				(length 2.54)
+				(name "P1.1"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "20"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "ADC1" input line)
+				(alternate "TxD2" output line)
+				(alternate "CCP0" bidirectional line)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "STC8G1K08A-36I-DFN8"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 0.65))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -10.414 8.89 0)
+			(at 11.43 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -1354,7 +2282,7 @@
 			)
 		)
 		(property "Value" "STC8G1K08A-36I-DFN8"
-			(at 1.778 8.89 0)
+			(at 11.43 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -1386,7 +2314,7 @@
 				)
 			)
 		)
-		(property "Description" "Single Chip MCU based on the 8051 architecture, 8KiB Flash, 1.25KiB SRAM, 4KiB EEPROM, 1.9..5.5V, 36 MHz, 6 GPIO, DFN-8"
+		(property "Description" "STC8G1K08A, 1T 8051 MCU, up to 36 MHz, 8 kB flash, 256 B + 1 kB SRAM, 4 kB EEPROM, 1.9-5.5 V, 6 GPIO, 6 ADC inputs, DFN-8 with isolated pad"
 			(at 3.81 -33.528 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1397,7 +2325,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "STC microcontroller I2C SPI UART PWM ADC ISP"
+		(property "ki_keywords" "STC 8051 microcontroller I2C SPI UART PWM ADC ISP"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1419,7 +2347,7 @@
 				)
 			)
 		)
-		(symbol "STC8G1K08A-36I-DFN8_0_1"
+		(symbol "STC8G1K08A-36I-DFN8_1_1"
 			(rectangle
 				(start -10.16 7.62)
 				(end 10.16 -7.62)
@@ -1431,42 +2359,38 @@
 					(type background)
 				)
 			)
-		)
-		(symbol "STC8G1K08A-36I-DFN8_1_0"
 			(pin passive line
 				(at 2.54 -10.16 90)
 				(length 2.54)
 				(name "EPAD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.8 0.8)
 						)
 					)
 				)
 				(number "9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
 			)
-		)
-		(symbol "STC8G1K08A-36I-DFN8_1_1"
 			(pin bidirectional line
 				(at 12.7 0 180)
 				(length 2.54)
 				(name "P5.4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.8 0.8)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
@@ -1480,21 +2404,22 @@
 				(alternate "SCL_{2}" bidirectional line)
 				(alternate "T0" input line)
 				(alternate "~{RST}" input line)
+				(alternate "T1CLKO" output line)
 			)
 			(pin power_in line
 				(at 0 10.16 270)
 				(length 2.54)
-				(name "VCC"
+				(name "VCC/AVCC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.61 0.61)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
@@ -1505,14 +2430,14 @@
 				(name "P5.5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.8 0.8)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
@@ -1530,17 +2455,17 @@
 			(pin power_in line
 				(at -2.54 -10.16 90)
 				(length 2.54)
-				(name "GND"
+				(name "GND/AGND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.61 0.61)
 						)
 					)
 				)
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
@@ -1551,14 +2476,14 @@
 				(name "P3.0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.8 0.8)
 						)
 					)
 				)
 				(number "5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
@@ -1572,19 +2497,19 @@
 				(name "P3.1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.8 0.8)
 						)
 					)
 				)
 				(number "6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
 				(alternate "ADC1" input line)
-				(alternate "CCP0_{2]" bidirectional line)
+				(alternate "CCP0_{2}" bidirectional line)
 				(alternate "ECI_{3}" input line)
 				(alternate "TxD" output line)
 			)
@@ -1594,14 +2519,14 @@
 				(name "P3.2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.8 0.8)
 						)
 					)
 				)
 				(number "7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
 						)
 					)
 				)
@@ -1619,14 +2544,261 @@
 				(name "P3.3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.8 0.8)
 						)
 					)
 				)
 				(number "8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "ADC3" input line)
+				(alternate "CCP1" bidirectional line)
+				(alternate "CCP1_{2}" bidirectional line)
+				(alternate "CCP1_{3}" bidirectional line)
+				(alternate "INT1" input line)
+				(alternate "MISO" bidirectional line)
+				(alternate "SDA" bidirectional line)
+				(alternate "TxD_{2}" output line)
+			)
+		)
+		(symbol "STC8G1K08A-36I-DFN8_1_2"
+			(rectangle
+				(start -10.16 7.62)
+				(end 10.16 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "8051"
+				(at 0 0.95 0)
+				(effects
+					(font
+						(size 0.94 0.94)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.75 -0.24)
+					(xy 1.75 -0.24)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "8 bit"
+				(at 0 -1.42 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 -10.16 90)
+				(length 2.54)
+				(name "EPAD"
+					(effects
+						(font
+							(size 0.8 0.8)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 12.7 0 180)
+				(length 2.54)
+				(name "P5.4"
+					(effects
+						(font
+							(size 0.8 0.8)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "ADC4" input line)
+				(alternate "CCP2" bidirectional line)
+				(alternate "CCP2_{2}" bidirectional line)
+				(alternate "INT2" input line)
+				(alternate "MCLKO" output line)
+				(alternate "MOSI" bidirectional line)
+				(alternate "RxD_{3}" input line)
+				(alternate "SCL_{2}" bidirectional line)
+				(alternate "T0" input line)
+				(alternate "~{RST}" input line)
+				(alternate "T1CLKO" output line)
+			)
+			(pin power_in line
+				(at 0 10.16 270)
+				(length 2.54)
+				(name "VCC/AVCC"
+					(effects
+						(font
+							(size 0.61 0.61)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 12.7 -2.54 180)
+				(length 2.54)
+				(name "P5.5"
+					(effects
+						(font
+							(size 0.8 0.8)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "ADC5" input line)
+				(alternate "CCP2_{3}" bidirectional line)
+				(alternate "ECI" input line)
+				(alternate "ECI_{2}" input line)
+				(alternate "INT3" input line)
+				(alternate "SDA_{2}" bidirectional line)
+				(alternate "SS" bidirectional line)
+				(alternate "T0CLKO" output line)
+				(alternate "T1" input line)
+				(alternate "TxD_{3}" output line)
+			)
+			(pin power_in line
+				(at -2.54 -10.16 90)
+				(length 2.54)
+				(name "GND/AGND"
+					(effects
+						(font
+							(size 0.61 0.61)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -12.7 2.54 0)
+				(length 2.54)
+				(name "P3.0"
+					(effects
+						(font
+							(size 0.8 0.8)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "ADC0" input line)
+				(alternate "INT4" input line)
+				(alternate "RxD" input line)
+			)
+			(pin bidirectional line
+				(at -12.7 0 0)
+				(length 2.54)
+				(name "P3.1"
+					(effects
+						(font
+							(size 0.8 0.8)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "ADC1" input line)
+				(alternate "CCP0_{2}" bidirectional line)
+				(alternate "ECI_{3}" input line)
+				(alternate "TxD" output line)
+			)
+			(pin bidirectional line
+				(at -12.7 -2.54 0)
+				(length 2.54)
+				(name "P3.2"
+					(effects
+						(font
+							(size 0.8 0.8)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.69 0.69)
+						)
+					)
+				)
+				(alternate "ADC2" input line)
+				(alternate "CCP0" bidirectional line)
+				(alternate "CCP0_{3}" bidirectional line)
+				(alternate "INT0" input line)
+				(alternate "RxD_{2}" input line)
+				(alternate "SCL" bidirectional line)
+				(alternate "SCLK" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 12.7 2.54 180)
+				(length 2.54)
+				(name "P3.3"
+					(effects
+						(font
+							(size 0.8 0.8)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.69 0.69)
 						)
 					)
 				)
@@ -1645,7 +2817,7 @@
 	(symbol "STC8G1K17-38I-TSSOP20"
 		(extends "STC8G1K08-38I-TSSOP20")
 		(property "Reference" "U"
-			(at -39.37 16.51 0)
+			(at 41.910000000000004 19.05 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -1656,7 +2828,7 @@
 			)
 		)
 		(property "Value" "STC8G1K17-38I-TSSOP20"
-			(at 13.97 16.51 0)
+			(at 41.910000000000004 16.51 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -1677,7 +2849,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "www.stcmicro.com/datasheet/STC8G-en.pdf"
+		(property "Datasheet" "https://stcmicro.com/datasheet/STC8G-en.pdf"
 			(at 0 -17.78 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1688,7 +2860,7 @@
 				)
 			)
 		)
-		(property "Description" "Single Chip MCU based on the 8051 architecture, 17KB Flash, IAP, TSSOP-20"
+		(property "Description" "STC8G1K17, 1T 8051 MCU, up to 38 MHz, 17 kB flash, 256 B + 1 kB SRAM, IAP in program flash, 1.9-5.5 V, 18 GPIO, 15 ADC inputs, TSSOP-20"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1699,7 +2871,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "STC 8051 microcontroller"
+		(property "ki_keywords" "STC 8051 microcontroller I2C SPI UART PWM ADC ISP"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

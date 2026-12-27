@@ -44,7 +44,9 @@ mod same;
 mod saml;
 mod samv;
 mod sensors;
+mod sifive;
 mod silabs;
+mod stc;
 mod stm32c0;
 mod stm32f0;
 mod stm32f1;
@@ -138,7 +140,7 @@ fn check_libraries<const N: usize>(
             assert_eq!(component.body_styles, ["Standard", "IEC 60617"], "{name}");
             let units = match name {
                 "ATSAMA5D21" => 10,
-                "SAMA7D65-4HB" => 6,
+                "FU540-C000" | "SAMA7D65-4HB" => 6,
                 "SE150A4" => 7,
                 "MCP4431-xxxx-ST" | "MCP4441-xxxx-ST" | "MCP4451-xxxx-ST" | "MCP4461-xxxx-ST" => 5,
                 "AD8213" => 2,
@@ -210,6 +212,12 @@ fn connected_pads(name: &str, unit: u16) -> &'static [&'static [&'static str]] {
         "CY7C68013A-56LTX" | "CY7C68013A-56PVX" | "CY7C68014A-56LTX" | "CY7C68014A-56PVX"
     ) {
         return cypress::fx2lp_stacks(name);
+    }
+    if matches!(name, "FE310-G000" | "FE310-G002") {
+        return &[&["6", "30", "46"], &["11", "32", "47"]];
+    }
+    if name == "FU540-C000" && unit == 6 {
+        return sifive::SUPPLIES;
     }
     if let Some(pads) = silabs::package_bonds(name) {
         return pads;

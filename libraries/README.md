@@ -1805,6 +1805,24 @@ In the G230 stack, pads 8, 26 and 55 correspond to IOVDD_0, IOVDD_3 and IOVDD_5.
 - **Confirm PVD_IN on G431 before routing.** TIARA retains PB7 from [DS12589, page 59](https://www.st.com/resource/en/datasheet/stm32g431cb.pdf#page=59). ST's [open pin data](https://github.com/STMicroelectronics/STM32_open_pin_data/tree/45c04599e2e0a788c5ed9b6218dc5a28a36041f7/mcu) specifies PA10. Beads issue TIARA-s10v.212.125 tracks the discrepancy. [G441](https://www.st.com/resource/en/datasheet/stm32g441cb.pdf#page=57) and the other G4 families use PA10.
 - UART4 TX and RX on PC10 and PC11 are available on [G491 UFQFPN48](https://www.st.com/resource/en/datasheet/stm32g491cc.pdf#page=59) and [G4A1 UFQFPN48](https://www.st.com/resource/en/datasheet/stm32g4a1ce.pdf#page=61). Check the package before selecting these pins.
 
+### Microchip CPLDs and Renesas GreenPAK
+
+Select Standard or IEC 60617 without moving a wire. For ATF1502, ATF1504
+and ATF1508, select the JTAG, clock, output enable or power-down function
+on the shared pad. TQFP-44 exposes 32 programmable I/O on both the 32-
+and 64-macrocell parts. The PLCC-84 has separate core and I/O supplies.
+
+On SLG46826G, `EXT_OSC0` through `EXT_OSC2` select clock inputs.
+`I2C_EXP0` through `I2C_EXP3` select expander outputs. On SLG47011V,
+choose the ADC or DAC reference input or DAC reference buffer output on
+pad 15 to show its direction. These choices label a design. They do
+not program the device.
+
+Wire the repeated regulator pads together on the PCB. For SLG46582,
+join 11 to 13 and 14 to 16 as two separate nets. For SLG46583, join
+11, 13, 14 and 16 for the output and 12 and 15 for the input. See the
+[SLG46580/82/83 pin tables](https://www.renesas.com/en/document/dst/slg465808283-datasheet#page=7).
+
 ### PowerPC MPC8641D
 
 The seven units share one 1,023-ball footprint. In order they cover DDR

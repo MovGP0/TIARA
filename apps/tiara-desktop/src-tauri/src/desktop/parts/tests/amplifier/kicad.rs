@@ -7,6 +7,7 @@ mod avr_dx;
 mod cellular;
 mod coldfire;
 mod connectors;
+mod cpld;
 mod current_amplifiers;
 mod current_sensors;
 mod cypress;
@@ -399,6 +400,7 @@ fn library_bonds(name: &str) -> &'static [&'static [&'static str]] {
         .or_else(|| current_amplifiers::bonds(name))
         .or_else(|| temperature::bonds(name))
         .or_else(|| motion::bonds(name))
+        .or_else(|| cpld::bonds(name))
         .or_else(|| motorola::bonds(name))
         .or_else(|| at90::bonds(name))
         .or_else(|| pic24::bonds(name))

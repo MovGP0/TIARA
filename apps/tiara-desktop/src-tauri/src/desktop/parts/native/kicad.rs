@@ -332,7 +332,7 @@ fn include_y(span: &mut (i32, i32), geometry: &Geometry) {
         }
         Geometry::Text { label } => {
             add(label.at[1]);
-            add(label.at[1].saturating_sub(label.size_nm[1]));
+            add(label.at[1].saturating_sub(label.size_nm[0]));
         }
     }
 }
@@ -454,6 +454,9 @@ fn text(out: &mut String, label: &Label) -> fmt::Result {
         flag(label.bold),
         flag(label.italic)
     )?;
+    if let Some(width) = label.thickness_nm {
+        write!(out, " (thickness {})", mm(width))?;
+    }
     if let Some(c) = label.color {
         color(out, c)?;
     }

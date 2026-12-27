@@ -6,7 +6,7 @@ use std::io::{Error, Read, Result};
 use std::ops::Range;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
-use tiara_kicad_sexpr::{MAX_BYTES, invalid, parse, visit_children};
+use tiara_kicad_sexpr::{MAX_BYTES, invalid, parse, visit_body};
 use tiara_parts::Component;
 
 mod paths;
@@ -29,21 +29,31 @@ struct Record {
 struct Index {
     records: Vec<Record>,
     by_name: BTreeMap<Rc<str>, usize>,
+    members: Vec<MemberLayout>,
+}
+
+struct MemberLayout {
+    body: Range<usize>,
+    headers: Vec<Range<usize>>,
+    version: u32,
 }
 
 impl Index {
     fn append(&mut self, input: impl Read, file: usize) -> Result<()> {
         let start = self.records.len();
         let mut version = None;
-        visit_children(input, "kicad_symbol_lib", |range, node| {
+        let mut headers = Vec::new();
+        let body = visit_body(input, "kicad_symbol_lib", |range, node| {
             match node.at(0) {
                 Some("version") if version.is_none() => {
+                    headers.push(range);
                     version = Some(
                         node.require(1)?
                             .parse::<u32>()
                             .map_err(|_| invalid("Invalid library version"))?,
                     );
                 }
+                Some("generator" | "generator_version") => headers.push(range),
                 Some("symbol") => {
                     let name: Rc<str> = node.require(1)?.into();
                     if self.records.len() >= MAX_SYMBOLS {
@@ -75,6 +85,11 @@ impl Index {
         })?;
         // Versions can occur after symbols. A folder may mix file versions.
         let version = version.ok_or_else(|| invalid("Missing version"))?;
+        self.members.push(MemberLayout {
+            body,
+            headers,
+            version,
+        });
         for record in &mut self.records[start..] {
             record.version = version;
         }
@@ -153,6 +168,19 @@ impl Symbols {
     /// Discard partial work on any file, parsing, resource-limit or callback error.
     pub fn visit_paths(paths: &[PathBuf], emit: &mut Emit<'_>) -> std::result::Result<(), String> {
         paths::visit(paths, emit).map_err(|e| e.to_string())
+    }
+
+    /// Stream resolved records with their original file context. A single
+    /// file is byte-preserving. Unpacked libraries share a new root, keeping
+    /// the member bodies in order, including comments and extension records.
+    ///
+    /// # Errors
+    /// As for [`Self::visit_paths`], discard all partial output on error.
+    pub fn visit_library(
+        paths: &[impl AsRef<Path>],
+        emit: &mut dyn FnMut(tiara_parts::LibrarySymbol) -> std::result::Result<(), String>,
+    ) -> std::result::Result<(), String> {
+        paths::preserved(paths, emit).map_err(|e| e.to_string())
     }
 
     /// Visit definitions in folder order, resolving references across files.

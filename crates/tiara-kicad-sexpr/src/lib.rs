@@ -3,7 +3,7 @@
 use std::io::{Error, ErrorKind, Result};
 
 mod stream;
-pub use stream::{MAX_CHILD_BYTES, parse_record, visit_children};
+pub use stream::{MAX_CHILD_BYTES, parse_record, visit_body, visit_children};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Node {
@@ -80,7 +80,8 @@ impl Node {
         // The first atom after a symbol or model token is a name, even
         // when the user has named the symbol "in_bom" or the file "hide".
         let start = match self.at(0) {
-            Some("model" | "symbol") => 2,
+            Some("model" | "symbol" | "footprint") => 2,
+            Some("group") if self.at(1).is_some() => 2,
             Some("pin") => 3,
             _ => 1,
         };
@@ -193,12 +194,36 @@ pub fn parse(bytes: &[u8], root: &str) -> Result<Node> {
         return Err(invalid("Invalid KiCad file size or NUL byte"));
     }
     let input = std::str::from_utf8(bytes).map_err(|_| invalid("Expected UTF-8"))?;
+    document(input, root, |_, _| {})
+}
+
+/// Read a complete document and locate each immediate item in the original UTF-8 bytes.
+/// The first span covers the tag. Surrounding whitespace, BOM and comments stay outside spans.
+///
+/// # Errors
+/// Reject malformed, oversized or multiple documents exactly as [`parse`] does.
+pub fn parse_document(input: &str, root: &str) -> Result<(Node, Vec<std::ops::Range<usize>>)> {
+    if input.len() > MAX_BYTES || input.as_bytes().contains(&0) {
+        return Err(invalid("Invalid KiCad file size or NUL byte"));
+    }
+    let mut spans = Vec::new();
+    let node = document(input, root, |start, end| {
+        spans.push(input.len() - start..input.len() - end);
+    })?;
+    Ok((node, spans))
+}
+
+fn document(input: &str, root: &str, span: impl FnMut(usize, usize)) -> Result<Node> {
     let mut reader = Reader {
         rest: input.strip_prefix('\u{feff}').unwrap_or(input),
-        remaining: MAX_NODES,
+        remaining: MAX_NODES - 1,
     };
     reader.skip();
-    let result = reader.read(0)?;
+    reader.rest = reader
+        .rest
+        .strip_prefix('(')
+        .ok_or_else(|| invalid("Expected a KiCad document"))?;
+    let result = reader.list(0, span)?;
     reader.skip();
     if result.at(0) != Some(root) || !reader.rest.is_empty() {
         return Err(invalid(format!("Expected a single {root} document")));
@@ -209,6 +234,23 @@ pub fn parse(bytes: &[u8], root: &str) -> Result<Node> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn document_spans_keep_comment_and_multibyte_boundaries() -> Result<()> {
+        let text = "\u{feff}; μ\r\n(footprint \"Å\" # note\r\n (at 1 2) (descr \"() ; #\")) ; end";
+        let (tree, spans) = parse_document(text, "footprint")?;
+        assert_eq!(parse(text.as_bytes(), "footprint")?, tree);
+        assert_eq!(
+            spans
+                .into_iter()
+                .map(|range| &text[range])
+                .collect::<Vec<_>>(),
+            ["footprint", "\"Å\"", "(at 1 2)", "(descr \"() ; #\")"]
+        );
+        for extra in ["\0", "\n(foo)", "\n)"] {
+            assert!(parse_document(&format!("{text}\n{extra}"), "footprint").is_err());
+        }
+        Ok(())
+    }
     #[test]
     fn strings_comments_and_bounds() -> Result<()> {
         let n = parse(

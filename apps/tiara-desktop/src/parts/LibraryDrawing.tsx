@@ -15,8 +15,8 @@ const units = (nm: number) => nm/drawingUnitNm;
 const svg = ([x, y]: Point): Point => [units(x), -units(y)];
 const patterns: Record<string, string> = { dash: "6 3", dot: "1 3", dash_dot: "6 3 1 3", dash_dot_dot: "6 3 1 3 1 3" };
 
-// Keep the raw name in the inspector and pin map. Only the SVG interprets KiCad markup.
-function pinLabel(name: string): ReactNode
+// Keep raw names and artwork text in the model. Only SVG interprets KiCad markup.
+function formattedLabel(name: string): ReactNode
 {
   if (name === "-") { return "−"; }
   if (!/[~_^]\{/.test(name)) { return name; }
@@ -86,15 +86,23 @@ function Shape({ graphic }: { graphic: Graphic })
       const top = t.justify.includes("top"), bottom = t.justify.includes("bottom");
       const [w,h] = (t.box_size ?? [0,0]).map(units), [l,u,r,b] = t.margins.map(units);
       const lines = t.value.split("\n");
-      const dy = units(t.size_nm[1]) * 1.25;
+      // KiCad stores height before width. Stretch around the text anchor,
+      // leaving the surrounding box and its margins in unscaled coordinates.
+      const [height, width] = t.size_nm.map(units);
+      const dy = height * 1.25;
+      const aspect = height > 0 && width > 0 ? width / height : 1;
+      const x = left ? l : right ? w-r : (w+l-r)/2;
       const y = top ? u : bottom ? h-b : (h+u-b)/2;
+      const weight = units(t.thickness_nm ?? 0);
       return <g transform={`translate(${svg(t.at)}) rotate(${-t.angle/10})`}>
         {t.box_size && <rect {...props} width={w} height={h} />}
-        <text fill={color(t.color)} fontSize={dy} fontWeight={t.bold ? "bold" : undefined}
+        <text transform={`translate(${x} 0) scale(${aspect} 1)`}
+          fill={color(t.color)} fontSize={dy} fontWeight={t.bold ? "bold" : undefined}
+          stroke={weight > 0 ? color(t.color) : undefined} strokeWidth={weight} strokeLinejoin="round"
           fontStyle={t.italic ? "italic" : undefined} fontFamily={t.face ?? undefined}
           textAnchor={left ? "start" : right ? "end" : "middle"} dominantBaseline={top ? "hanging" : bottom ? "auto" : "central"}>
-          {lines.map((line,i) => <tspan key={i} x={left ? l : right ? w-r : (w+l-r)/2}
-            y={y + dy*(i-(top ? 0 : bottom ? lines.length-1 : (lines.length-1)/2))}>{line}</tspan>)}
+          {lines.map((line,i) => <tspan key={i} x={0}
+            y={y + dy*(i-(top ? 0 : bottom ? lines.length-1 : (lines.length-1)/2))}>{formattedLabel(line)}</tspan>)}
         </text>
       </g>;
     }
@@ -172,7 +180,7 @@ function Terminal({ pin, art, group, pins }: { pin: Pin; art: Artwork; group: Pi
     </text>}
     {art.show_names && nameSize > 0 && pin.name !== "~" && <text fontSize={nameSize} dominantBaseline="central"
       textAnchor={nameInside ? flip ? "end" : "start" : "middle"}
-      transform={`translate(${nameInside ? length + Math.max(units(art.name_offset_nm), nameSize * 0.25) : length/2} ${nameInside ? 0 : -side*nameSize*0.65}) rotate(${flip ? 180 : 0})`}>{pinLabel(pin.name)}</text>}
+      transform={`translate(${nameInside ? length + Math.max(units(art.name_offset_nm), nameSize * 0.25) : length/2} ${nameInside ? 0 : -side*nameSize*0.65}) rotate(${flip ? 180 : 0})`}>{formattedLabel(pin.name)}</text>}
   </g>;
 }
 

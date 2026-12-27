@@ -116,7 +116,17 @@ impl Store {
 
     pub(super) fn detail(&self, id: usize) -> Result<Detail, String> {
         if id < FIRST_ID {
-            return self.get()?.detail(id);
+            let (mut detail, source) = {
+                let db = self.get()?;
+                (db.detail(id)?, db.item(id)?.footprint_source.clone())
+            };
+            if let Some(source) = source {
+                match source.geometry() {
+                    Ok(geometry) => detail.geometry = Some(geometry),
+                    Err(why) => detail.geometry_issue = Some(why),
+                }
+            }
+            return Ok(detail);
         }
         let item = self.symbols()?.with_resources(id)?;
         Ok(self.get()?.detail_item(&item))
@@ -187,12 +197,11 @@ impl Store {
         let db = self.symbols()?;
         match input {
             files::SymbolInput::Single(alias, file) => self.import_file(&db, &file, &alias),
-            files::SymbolInput::Unpacked(alias, members) => db.import(&alias, path, path, |emit| {
-                Symbols::visit_paths(&members, &mut |part, source, version| {
-                    self.validate_symbol(&alias, &part)?;
-                    emit(part, source, version)
+            files::SymbolInput::Unpacked(alias, members) => {
+                db.import_library(&alias, path, path, &members, &mut |part| {
+                    self.validate_symbol(&alias, part)
                 })
-            }),
+            }
             files::SymbolInput::Collection(members) => {
                 let mut first = None;
                 for (completed, file) in members.iter().enumerate() {
@@ -209,6 +218,14 @@ impl Store {
 
     fn import_file(&self, db: &SymbolStore, path: &Path, library: &str) -> Result<usize, String> {
         let root = path.parent().ok_or("Missing library folder.")?;
+        if path
+            .extension()
+            .is_some_and(|ext| ext.eq_ignore_ascii_case("kicad_sym"))
+        {
+            return db.import_library(library, path, root, &[path], &mut |part| {
+                self.validate_symbol(library, part)
+            });
+        }
         db.import(library, path, root, |emit| {
             files::visit_file(path, &mut |part, source, version| {
                 self.validate_symbol(library, &part)?;

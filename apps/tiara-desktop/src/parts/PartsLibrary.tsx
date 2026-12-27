@@ -11,6 +11,8 @@ import type { Part } from "../types";
 import { packages, PackagePads } from "./Package";
 import { PadBonds } from "./PadBonds";
 import { FootprintCheck } from "./FootprintCheck";
+import { FootprintPreview } from "./FootprintPreview";
+import { FootprintEditor } from "./FootprintEditor";
 import { EmbeddedFiles } from "./EmbeddedFiles";
 import { AssemblyPreview } from "./AssemblyPreview";
 import { InspectModel } from "./InspectModel";
@@ -37,39 +39,6 @@ function padDescription(pad: Pad)
     drill && "Drill " + (drill[0] === drill[1] ? "Ø" + drill[0] : drill.join(" × ")) + " mm",
     pad.layers.join(", "),
   ].filter(Boolean).join(" · ");
-}
-
-function Layout({ detail }: { detail: Detail })
-{
-  const { asset } = detail;
-  if (asset.kind !== "footprint" || !asset.data.pads.length) { return null; }
-  const pads = asset.data.pads;
-  const x: number[] = [], y: number[] = [];
-  const uncertain = pads.filter(p => p.has_shape_overrides).length;
-  const copper = pads.map((pad, i) =>
-  {
-    const [a, b] = pad.position_mm, [w, h] = pad.size_mm, r = Math.hypot(w, h) / 2;
-    const [dx,dy] = pad.offset_mm ?? [0,0];
-    const extent = Math.max(r + Math.hypot(dx,dy), Math.max(...(pad.drill_mm ?? [0])) / 2);
-    x.push(a - extent, a + extent); y.push(b - extent, b + extent);
-    return <g key={i} transform={"translate(" + a + " " + b + ") rotate(" + -pad.angle + ")"}>
-      <title>{pad.number} {padDescription(pad)}</title>
-      {pad.has_shape_overrides
-        ? <rect x={dx - w / 2} y={dy - h / 2} width={w} height={h} fill="none"
-          stroke="var(--warning)" vectorEffect="non-scaling-stroke" strokeWidth="1.5" strokeDasharray="3 2" />
-        : <rect x={dx - w / 2} y={dy - h / 2} width={w} height={h}
-        rx={["circle", "oval"].includes(pad.shape) ? Math.min(w, h) / 2 : pad.corner_radius_mm ?? 0} fill="currentColor" />}
-      {pad.drill_mm && <rect x={-pad.drill_mm[0] / 2} y={-pad.drill_mm[1] / 2} width={pad.drill_mm[0]} height={pad.drill_mm[1]}
-        rx={Math.min(...pad.drill_mm) / 2} fill="var(--sheet)" />}
-    </g>;
-  });
-  const min = (v: number[]) => v.reduce((a,b) => Math.min(a,b));
-  const max = (v: number[]) => v.reduce((a,b) => Math.max(a,b));
-  const box = [min(x) - 2, min(y) - 2, max(x) - min(x) + 4, max(y) - min(y) + 4];
-  return <figure><svg role="img" aria-label="Pad locations" viewBox={box.join(" ")}>{copper}</svg>
-    <figcaption>Pad layout · approximate shapes · mm
-      {uncertain > 0 && <div className="pad-outline-note">{uncertain === 1 ? "The dashed box marks a pad with an unverified outline." : "Dashed boxes mark " + uncertain + " pads with unverified outlines."}</div>}
-    </figcaption></figure>;
 }
 
 function Inspector({ id, detail, unit, setUnit, style, setStyle, open, load, assign, choices, select }: {
@@ -130,7 +99,10 @@ function Inspector({ id, detail, unit, setUnit, style, setStyle, open, load, ass
       {styles.map((name,i) => <option key={i} value={i+1} disabled={!available.includes(i+1)}>{name}</option>)}
     </select></label>}
     {symbol ? <SymbolPreview symbol={symbol} unit={unit} style={style} focus={focus} reset={() => setFocus(undefined)} /> : footprint &&
-      <AssemblyPreview id={id} footprint={footprint}><Layout detail={detail} /></AssemblyPreview>}
+      <AssemblyPreview id={id} footprint={footprint} rotation={detail.geometry?.rotate}>
+        <FootprintPreview footprint={footprint} geometry={detail.geometry} />
+      </AssemblyPreview>}
+    {detail.geometryIssue && <p role="alert">Limited footprint preview. {detail.geometryIssue}</p>}
     {symbol && <PowerPins pins={implicitPins(symbol,unit,style)} />}
     {symbol && pins && <PadBonds pins={pins} bonds={symbol.bonds} />}
     {symbol && <PinFunctions key={unit + "-" + style} focus={focus} onFocusPin={setFocus} pins={schematicPins(symbol,unit,style)}
@@ -188,6 +160,7 @@ export function PartsLibrary({ draft, parts, initial, library: initialLibrary, o
   const [libraries, setLibraries] = useState<SavedLibrary[]>(initialLibrary ? [initialLibrary] : []);
   const [filter, setFilter] = useState(initialLibrary?.name ?? "");
   const [editor, setEditor] = useState<{ library: SavedLibrary; selected?: Row }>();
+  const [editingFootprint, setEditingFootprint] = useState(false);
   const [exporting, setExporting] = useState<SavedLibrary>();
   const [exported, setExported] = useState<string | null>(null);
   const latestLibraries = useRef(0);
@@ -343,6 +316,27 @@ export function PartsLibrary({ draft, parts, initial, library: initialLibrary, o
     finally { setBusy(false); }
   }
 
+  async function appliedFootprint(id: number)
+  {
+    setEditingFootprint(false); setBusy(true); setError(""); setSelected(undefined);
+    try { await reveal(id); }
+    catch (why) { setError(String(why)); }
+    finally { setBusy(false); }
+  }
+
+  async function exportFootprint(id: number)
+  {
+    setBusy(true); setError(""); setExported(null);
+    try
+    {
+      const { revision } = await partsLibrary.footprintDefinition(id);
+      setExported(await partsLibrary.exportFootprint(id, revision));
+    }
+    catch (why) { setError(String(why)); }
+    finally { setBusy(false); }
+  }
+
+  const editable = selected?.detail.editableFootprint && selected.detail.asset.kind === "footprint" ? selected.detail.asset.data : undefined;
   const symbol = selected?.detail.asset.kind === "symbol" ? selected.detail.asset.data : undefined;
   const row = page.rows.find(item => item.id === selected?.id);
   const library = libraries.find(item => item.name === filter || (!filter && selected
@@ -369,17 +363,26 @@ export function PartsLibrary({ draft, parts, initial, library: initialLibrary, o
       </select></label>
       <button type="button" onClick={() => void add(false)}>Import file…</button>
       <button type="button" onClick={() => void add(true)}>Import folder…</button>
-      <button type="button" disabled={!library} onClick={() => {
-        if (library) { setExported(null); setEditor({ library, selected: row?.library === library.name ? row : undefined }); }
-      }}>{format ? "Remove library…" : "Edit library…"}</button>
-      <button type="button" disabled={!library} onClick={() => { setError(""); setExported(null); setExporting(library); }}>Export…</button>
+      {editable && selected ? <>
+        <button type="button" onClick={() => setEditingFootprint(true)}>Edit footprint…</button>
+        <button type="button" onClick={() => void exportFootprint(selected.id)}>{selected.detail.boardFootprint ? "Export board…" : "Export footprint…"}</button>
+      </> : <>
+        <button type="button" disabled={!library} onClick={() => {
+          if (library) { setExported(null); setEditor({ library, selected: row?.library === library.name ? row : undefined }); }
+        }}>{format ? "Remove library…" : "Edit library…"}</button>
+        <button type="button" disabled={!library} onClick={() => { setError(""); setExported(null); setExporting(library); }}>Export…</button>
+      </>}
     </div>
     <div className="parts-actions library-search">
       <input type="search" aria-label="Search parts" placeholder="Search by name, library or property" maxLength={200} value={query} onChange={e => { setQuery(e.target.value); changePage(0); }} />
       <span>{library ? `${library.name} · ${library.count} ${library.count === 1 ? "symbol" : "symbols"}${library.edited ? " · Edited locally" : ""}`
+        : editable ? selected?.detail.boardFootprint ? "Board footprint" : "Library footprint"
         : "Select a saved library or symbol to edit or export."}</span>
     </div>
     {exported && <p className="parts-hint" role="status">Exported to {exported}</p>}
+    {editable && <p className="parts-hint">{selected?.detail.boardFootprint
+      ? "Export board saves a copy with all applied footprint edits. Moving footprints does not reroute tracks."
+      : "Edits stay in this session. Export a .kicad_mod copy to keep them."}</p>}
     {format && <p className="parts-hint">Read-only {format} library. Export in the original .{library?.format} format or convert to KiCad and import the copy for editing.
       {(library?.format === "schlib" || library?.format === "intlib") && " Only the original file preserves native models and footprints."}</p>}
     {symbol && <p className="parts-hint">{library?.format === "tld" && !symbol.pins.length ? "No matching DDB symbol. This record is searchable but cannot be placed. Import the referenced DDB file first, then import this TLD again."
@@ -461,7 +464,7 @@ export function PartsLibrary({ draft, parts, initial, library: initialLibrary, o
           <p>Import a .kicad_sym file or .kicad_symdir folder. For library tables, choose All files.</p>
           <p>For legacy symbols, select the .lib file or its matching .dcm documentation file. Keep both in the same folder. TIARA converts the symbols for editing and .kicad_sym export.</p>
           <p>Use New Macro Wizard for SPICE .lib models.</p>
-          <p>Open a .kicad_mod file, .pretty folder or legacy .mod library to inspect and compare footprints for this session.</p>
+          <p>Open a .kicad_mod file, .pretty folder or .kicad_pcb board to edit footprints and export a copy. Open a legacy .mod library to inspect and compare footprints for this session.</p>
           <p>Open .kicad_dbl and .kicad_httplib profiles offline. Review the settings before connecting.</p>
           <h4>Altium and TINA</h4>
           <p>Altium .SchLib and .IntLib files supply schematic symbols only. Export the original file to keep native models and footprints.</p>
@@ -472,6 +475,8 @@ export function PartsLibrary({ draft, parts, initial, library: initialLibrary, o
           </details></>}</section>
     </div>
   </Dialog>
+  {editingFootprint && editable && selected && <FootprintEditor id={selected.id} footprint={editable} geometry={selected.detail.geometry}
+    onCancel={() => setEditingFootprint(false)} onApply={id => void appliedFootprint(id)} />}
   {exporting && <LibraryExport library={exporting} stale={!libraries.some(item => item.name === exporting.name && item.revision === exporting.revision)}
     onClose={path => { setExporting(undefined); setExported(path ?? null); }} />}
   {editor && <LibraryEditor {...editor} onCancel={() => setEditor(undefined)} onChange={result => void changed(result)} />}</>;

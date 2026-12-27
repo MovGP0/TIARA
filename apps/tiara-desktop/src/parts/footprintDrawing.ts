@@ -1,0 +1,81 @@
+import type { Pad, Point } from "./types";
+
+export type Drawing = {
+  kind: "line" | "rect" | "circle" | "poly" | "arc" | "curve";
+  points: Point[]; arcs?: number[]; width: number; fill: boolean; dash: string;
+};
+export type Land = {
+  delta: Point; chamfer: string[]; chamfer_ratio: number; mask: number; paste: Point;
+  anchor: "rect" | "circle" | null; primitives: Drawing[]; stacked: boolean;
+};
+export type Geometry = {
+  translate: Point; rotate: number; scale: Point; pads: Land[];
+  graphics: {layer:string; drawing:Drawing}[];
+  texts: {value:string; layer:string; at:Point; angle:number; size:Point; bold:boolean;
+    italic:boolean; hidden:boolean; justify:string[]; frame?:Point[] | null}[];
+  zones: {name:string; keepout:boolean; polygons:Point[][]; arcs?:number[][]; layers:string[]}[];
+  groups: {name:string; members:number}[];
+  warnings: string[];
+};
+
+export const format = (n: number) => String(Number(n.toFixed(5)));
+
+export function belongs(layers: string[], layer: string)
+{
+  return layers.some(l => l === layer || l === "*." + layer.split(".").slice(1).join(".")
+    || (l === "F&B.Cu" && (layer === "F.Cu" || layer === "B.Cu")));
+}
+
+export function padView(pad: Pad, extra: Land | undefined, layer: string)
+{
+  const [width,height] = pad.size_mm;
+  const shape = extra?.anchor ?? pad.shape;
+  const unknown = !!(extra?.stacked || (pad.has_shape_overrides && !extra?.chamfer.length)
+    || (!extra && shape === "trapezoid") || !["oval","circle","rect","roundrect","trapezoid"].includes(shape));
+  const mask = extra?.mask ?? 0;
+  const [mx,my] = layer.endsWith(".Mask") ? [mask,mask] : layer.endsWith(".Paste") ? extra?.paste ?? [0,0] : [0,0];
+  const w = width + 2*mx, h = height + 2*my;
+  const r = Math.min(w,h)/2;
+  const radius = ["oval","circle"].includes(shape) ? r
+    : Math.min(r, Math.max(0, (pad.corner_radius_mm ?? 0) + Math.min(mx,my)));
+  const path = shape === "trapezoid" && extra ? trapezoid(w,h,extra.delta)
+    : extra?.chamfer.length ? corners(w,h,radius,Math.min(w,h)*extra.chamfer_ratio,extra.chamfer)
+    : undefined;
+  return { w,h,radius,path,unknown,mx,my };
+}
+
+// KiCad rect_delta.x changes the heights of the left and right sides.
+// rect_delta.y changes the widths of the top and bottom sides.
+function trapezoid(width:number,height:number,[dx,dy]:Point)
+{
+  return "M" + [(dy-width)/2,(-height-dx)/2] + "L" + [(width-dy)/2,(dx-height)/2]
+    + "L" + [(width+dy)/2,(height-dx)/2] + "L" + [(-width-dy)/2,(height+dx)/2] + "Z";
+}
+
+function corners(width:number,height:number,radius:number,cut:number,bevels:string[])
+{
+  const x = width/2, y = height/2;
+  const ends = ["top_left","top_right","bottom_right","bottom_left"].map(name => bevels.includes(name));
+  const [tl,tr,br,bl] = ends.map(bevel => bevel ? cut : radius);
+  const turn = (index:number) => ends[index] || !radius ? "L" : "A" + [radius,radius] + " 0 0 1 ";
+  return "M" + [-x+tl,-y] + "L" + [x-tr,-y] + turn(1) + [x,-y+tr]
+    + "L" + [x,y-br] + turn(2) + [x-br,y] + "L" + [-x+bl,y] + turn(3) + [-x,y-bl]
+    + "L" + [-x,-y+tl] + turn(0) + [-x+tl,-y] + "Z";
+}
+
+export function placed([x,y]: Point, geometry?: Geometry | null): Point
+{
+  if (!geometry) { return [x,y]; }
+  const theta = -geometry.rotate*Math.PI/180, cos = Math.cos(theta), sin = Math.sin(theta);
+  const [sx,sy] = geometry.scale, [tx,ty] = geometry.translate;
+  return [tx + x*sx*cos - y*sy*sin, ty + x*sx*sin + y*sy*cos];
+}
+
+export function layerList(geometry?: Geometry | null)
+{
+  const layers = new Set(["F.Cu","B.Cu","F.Mask","B.Mask","F.Paste","B.Paste"]);
+  for (const {layer} of geometry?.graphics ?? []) { layers.add(layer); }
+  for (const {layer} of geometry?.texts ?? []) { layers.add(layer); }
+  for (const zone of geometry?.zones ?? []) { zone.layers.forEach(layer => layers.add(layer)); }
+  return [...layers];
+}

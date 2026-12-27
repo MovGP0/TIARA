@@ -5,7 +5,7 @@ import { hasVisibleFaces } from "./modelRenderer";
 import { padGeometry } from "./padGeometry";
 import type { Footprint, Mesh } from "./types";
 
-type Props = { id: number; footprint: Footprint };
+type Props = { id: number; footprint: Footprint; rotation?: number };
 type Group = { index: number; surfaces: Mesh["surfaces"] };
 const padsIndex = -1;
 const maxModels = 32;
@@ -28,9 +28,12 @@ function checkBudget(groups: Group[], model: Mesh)
   }
 }
 
-function Assembly({ id, footprint }: Props)
+function Assembly({ id, footprint, rotation = 0 }: Props)
 {
-  const pads = useMemo(() => padGeometry(footprint.pads), [footprint]);
+  // Board pad angles are absolute. Model transforms and pad centers are local.
+  const pads = useMemo(() => padGeometry(rotation
+    ? footprint.pads.map(p => ({ ...p, angle: p.angle - rotation }))
+    : footprint.pads), [footprint, rotation]);
   const [groups, setGroups] = useState<Group[]>(() => pads.surfaces.length
     ? [{ index: padsIndex, surfaces: pads.surfaces }] : []);
   const [visible, setVisible] = useState(() => new Set([padsIndex, ...footprint.models
@@ -129,14 +132,14 @@ function Assembly({ id, footprint }: Props)
   </div>;
 }
 
-export function AssemblyPreview({ id, footprint, children }: Props & { children: ReactNode })
+export function AssemblyPreview({ id, footprint, rotation, children }: Props & { children: ReactNode })
 {
   const [open,setOpen] = useState(false);
-  if (!footprint.models.length && !footprint.pads.length) { return null; }
+  if (!footprint.models.length && !footprint.pads.length) { return children; }
   return <div className="assembly-preview">
     <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}>
       {open ? "Close assembly" : "Preview assembly"}
     </button>
-    {open ? <Assembly id={id} footprint={footprint} /> : children}
+    {open ? <Assembly id={id} footprint={footprint} rotation={rotation} /> : children}
   </div>;
 }

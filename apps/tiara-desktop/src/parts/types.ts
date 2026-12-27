@@ -54,18 +54,26 @@ export type FootprintComparison = {
   };
 };
 export type EmbeddedFile = { name: string; kind: string; checksum: string };
+export type FootprintRecord = { index: number; tag: string; text: string };
+export type FootprintDefinition = { revision: number; board: boolean; name: string; records: FootprintRecord[] };
+export type FootprintChange = { index: number | null; text: string };
+export type FootprintDraft = { footprint: Footprint; geometry: import("./FootprintPreview").Geometry };
 export type ResourceVerification = { bytes: number; legacy: boolean };
 export type Detail = {
   library?: string;
   record?: number | null;
   resources?: EmbeddedFile[];
+  editableFootprint?: boolean;
+  boardFootprint?: boolean;
+  geometry?: import("./FootprintPreview").Geometry | null;
+  geometryIssue?: string | null;
   asset: Asset; links: { path: string; status: string }[]; footprint_id: number | null;
   footprint_issue: string | null; footprint_check: FootprintComparison | null;
 };
 
 export type Color = [number, number, number, number];
 type Label = {
-  value: string; at: Point; angle: number; size_nm: Point; face: string | null;
+  value: string; at: Point; angle: number; size_nm: Point; thickness_nm?: number; face: string | null;
   bold: boolean; italic: boolean; justify: string[]; color: Color | null;
   box_size: Point | null; margins: [number, number, number, number];
 };

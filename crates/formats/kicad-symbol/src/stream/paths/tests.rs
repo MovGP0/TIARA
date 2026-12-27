@@ -98,3 +98,35 @@ fn aggregate_size_is_checked_before_parsing_any_member() -> Result<()> {
     assert!(result.is_err_and(|e| e.contains("64 MiB")));
     Ok(())
 }
+
+#[test]
+fn merging_files_retains_interleaved_extension_data_and_only_one_header() -> Result<()> {
+    let files = Files::new()?;
+    fs::write(
+        &files.paths[0],
+        "(kicad_symbol_lib(version 1)(generator a)(symbol A(extends C)) ; note\r\n(extra 1)(symbol B))",
+    )?;
+    fs::write(
+        &files.paths[1],
+        "(kicad_symbol_lib(generator b)(extra 2)(symbol C(property Key Value))(version 2)(extra 3))",
+    )?;
+    let mut content = String::new();
+    Symbols::visit_library(&files.paths, &mut |row| {
+        let tiara_parts::SymbolSource::KiCad { definition, .. } = row.source else {
+            return Err("Missing definition".into());
+        };
+        let frame = row.context.ok_or("Missing context")?;
+        content.push_str(&frame.before);
+        content.push_str(&definition);
+        content.push_str(&frame.after);
+        Ok(())
+    })
+    .map_err(Error::other)?;
+    assert_eq!(content.matches("(generator ").count(), 1);
+    assert_eq!(content.matches("(version ").count(), 1);
+    assert!(content.contains("(version 2)"));
+    assert!(content.contains(
+        " ; note\r\n(extra 1)(symbol B)\n(extra 2)(symbol C(property Key Value))(extra 3)"
+    ));
+    Ok(())
+}

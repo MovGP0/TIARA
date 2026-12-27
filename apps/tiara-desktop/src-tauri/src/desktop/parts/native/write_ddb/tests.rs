@@ -74,6 +74,7 @@ fn sample_part() -> Component {
                         at: [-NM, 2 * NM],
                         angle: 0,
                         size_nm: [4 * NM; 2],
+                        thickness_nm: None,
                         face: Some("Arial".into()),
                         bold: true,
                         italic: false,

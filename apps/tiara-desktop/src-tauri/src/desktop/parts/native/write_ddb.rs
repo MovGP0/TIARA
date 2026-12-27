@@ -404,10 +404,13 @@ impl Writer<'_> {
             || t.value.len() > 255
             || t.value.contains('~')
             || t.value.chars().any(char::is_control)
-            || t.size_nm[1] <= 0
+            || t.size_nm[0] <= 0
         {
             self.warn("Non-ASCII, multiline, overbar, invalid or oversized text is omitted.");
             return Ok(());
+        }
+        if t.thickness_nm.is_some_and(|width| width > 0) {
+            self.warn("DDB text does not retain an explicit font stroke thickness.");
         }
         if t.angle != 0
             || t.box_size.is_some()
@@ -437,7 +440,7 @@ impl Writer<'_> {
             body.push(0);
         }
         put_point(&mut body, self.point(t.at)?);
-        let scale = f64::from(t.size_nm[1]) * 1.25 / f64::from(NM) * 3.0 / 32.0;
+        let scale = f64::from(t.size_nm[0]) * 1.25 / f64::from(NM) * 3.0 / 32.0;
         body.extend(scale.to_le_bytes());
         body.extend([u8::from(t.bold), u8::from(t.italic)]);
         body.extend(self.color(t.color));

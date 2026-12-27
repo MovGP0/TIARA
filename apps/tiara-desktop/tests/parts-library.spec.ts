@@ -18,6 +18,9 @@ test("search, inspect model references and place one symbol unit from the librar
       { ...pin, name:"~{EN_{A}}B^{2}", show_stack_numbers:true },
     ];
     const line = { stroke:{ width_nm:150000, pattern:"default", color:null }, fill:{kind:"none"}, unit:0 };
+    const lettering = { value:"H", at:[0,3000000], angle:0, size_nm:[2000000,1000000],
+      thickness_nm:120000, bold:false, italic:false, justify:[], face:null, color:null,
+      box_size:null, margins:[0,0,0,0] };
     const artwork = { show_names:true, show_numbers:true, name_offset_nm:200000, graphics:[
       // Some CERN displays store their lit segments before the opaque case.
       { ...line, style:1, fill:{kind:"outline"}, geometry:{kind:"polyline",points:[[-400000,0],[400000,0],[0,200000],[-400000,0]]} },
@@ -26,6 +29,9 @@ test("search, inspect model references and place one symbol unit from the librar
       { ...line, style:3, fill:{kind:"background"}, geometry:{ kind:"circle", center:[0,0], radius_nm:1000000 } },
       { ...line, style:2, geometry:{ kind:"rectangle", start:[-10000000,40000000], end:[10000000,-40000000] } },
       { ...line, style:2, geometry:{ kind:"arc", start:[0,1000000], mid:[1000000,0], end:[0,-1000000] } },
+      { ...line, style:2, geometry:{ kind:"text", label:lettering } },
+      { ...line, style:2, geometry:{ kind:"text", label:{...lettering, at:[0,0], size_nm:[1000000,2000000]} } },
+      { ...line, style:2, geometry:{ kind:"text", label:{...lettering, at:[0,-3000000], value:"~{ENA}_{i}^{2}", bold:true, italic:true} } },
     ] };
     Object.assign(window, { isTauri: true, __TAURI_INTERNALS__: { invoke: async (command: string, args: Record<string, unknown> = {}) =>
     {
@@ -102,6 +108,20 @@ test("search, inspect model references and place one symbol unit from the librar
   await expect(dialog.getByText("Place on draft")).toBeDisabled();
   await expect(dialog.getByText(/Hidden pad 4 has no visible lead/)).toBeVisible();
   await expect(preview.locator("text").filter({hasText:"V~{BAD"})).toHaveCount(1);
+  const letters = preview.locator("text").filter({hasText:/^H$/});
+  await expect(letters).toHaveCount(2);
+  const [tall,wide] = await letters.evaluateAll(rows => rows.map(t => {
+    const {width,height} = t.getBoundingClientRect();
+    return {width,height};
+  }));
+  expect(tall.height / wide.height).toBeCloseTo(2, 1);
+  expect(wide.width / tall.width).toBeCloseTo(2, 1);
+  await expect(letters.first()).toHaveAttribute("stroke-width","1.2");
+  const marked = preview.locator("text").filter({hasText:"ENAi2"});
+  await expect(marked).toHaveCSS("font-style","italic");
+  await expect(marked.locator('[text-decoration="overline"]')).toHaveText("ENA");
+  await expect(marked.locator('[baseline-shift="sub"]')).toHaveText("i");
+  await expect(marked.locator('[baseline-shift="super"]')).toHaveText("2");
   // An 80 mm body and a lead at its lower edge used to clamp at 33.55 mm.
   const extent = await preview.evaluate(svg =>
   {

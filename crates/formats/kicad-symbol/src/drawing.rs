@@ -132,6 +132,16 @@ fn label(node: &Node, budget: &mut usize) -> Result<Label> {
             .parse()
             .map_err(|_| invalid("Invalid text angle"))?,
         size_nm: point(font.need("size")?)?,
+        thickness_nm: font
+            .child("thickness")
+            .map(|thickness| {
+                let width = nm(thickness.number(1)?)?;
+                if width < 0 {
+                    return Err(invalid("Negative symbol font thickness"));
+                }
+                Ok(width)
+            })
+            .transpose()?,
         face: face.map(str::to_owned),
         bold: font.flag("bold", false)?,
         italic: font.flag("italic", false)?,

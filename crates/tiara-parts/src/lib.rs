@@ -139,6 +139,16 @@ pub struct LibrarySource {
 pub struct LibrarySymbol {
     pub component: Component,
     pub source: SymbolSource,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub context: Option<SymbolContext>,
+}
+
+/// Source outside a symbol, kept in file order. Only the final symbol owns
+/// the library trailer. Older stores have no context and use a generated root.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SymbolContext {
+    pub before: String,
+    pub after: String,
 }
 
 /// A native record keeps its identity in a byte-preserving library archive.

@@ -312,6 +312,7 @@ fn label(text: &Text) -> Result<Option<Label>, &'static str> {
         at: point(text.at)?,
         angle: 0,
         size_nm: [size, size],
+        thickness_nm: None,
         face: Some(text.font.clone()),
         bold: text.bold,
         italic: text.italic,

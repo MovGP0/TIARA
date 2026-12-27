@@ -45,6 +45,7 @@ impl Properties {
                 at: self.point("LOCATION")?,
                 angle: orientation * 900,
                 size_nm: [1_270_000; 2],
+                thickness_nm: None,
                 face: None,
                 bold: false,
                 italic: false,

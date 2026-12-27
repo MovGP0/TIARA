@@ -82,7 +82,10 @@ pub struct Label {
     pub value: String,
     pub at: Point,
     pub angle: i32,
+    /// `KiCad` stores font height before width.
     pub size_nm: Point,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub thickness_nm: Option<i32>,
     pub face: Option<String>,
     pub bold: bool,
     pub italic: bool,

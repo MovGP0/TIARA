@@ -9063,6 +9063,7 @@ dependencies = [
 name = "tiara-format-kicad-footprint"
 version = "0.1.0"
 dependencies = [
+ "serde",
  "tiara-format-ports",
  "tiara-kicad-sexpr",
  "tiara-parts",

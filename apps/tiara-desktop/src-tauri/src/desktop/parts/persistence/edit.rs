@@ -83,22 +83,46 @@ impl SymbolStore {
         file: &mut NamedTempFile,
     ) -> Result<()> {
         let mut out = BufWriter::new(file);
-        writeln!(
-            out,
-            "(kicad_symbol_lib (version {}) (generator \"TIARA\")",
-            group.format_version
-        )
-        .map_err(error)?;
-        for slot in group.first_slot..=group.end() {
-            if let Some(update) = change.filter(|c| c.slot == slot) {
-                if let Some(text) = &update.replacement {
-                    writeln!(out, "{text}").map_err(error)?;
+        for slot in group.first_slot..group.end() {
+            let row = self.stored(slot)?;
+            let tiara_parts::SymbolSource::KiCad { definition, .. } = row.source else {
+                return Err("Missing KiCad definition.".into());
+            };
+            // Legacy imports and databases created before source context
+            // was stored have only bare definitions.
+            let context = row.context.as_ref();
+            if let Some(frame) = context {
+                out.write_all(frame.before.as_bytes()).map_err(error)?;
+            } else if slot == group.first_slot {
+                writeln!(
+                    out,
+                    "(kicad_symbol_lib (version {}) (generator \"TIARA\")",
+                    group.format_version
+                )
+                .map_err(error)?;
+            }
+            let text = change
+                .filter(|c| c.slot == slot)
+                .map_or(Some(definition.as_str()), |c| c.replacement.as_deref());
+            if let Some(text) = text {
+                out.write_all(text.as_bytes()).map_err(error)?;
+            }
+            if slot + 1 == group.end()
+                && let Some(add) = change
+                    .filter(|c| c.slot == group.end())
+                    .and_then(|c| c.replacement.as_deref())
+            {
+                write!(out, "\n{add}").map_err(error)?;
+            }
+            if let Some(frame) = context {
+                out.write_all(frame.after.as_bytes()).map_err(error)?;
+            } else {
+                writeln!(out).map_err(error)?;
+                if slot + 1 == group.end() {
+                    writeln!(out, ")").map_err(error)?;
                 }
-            } else if slot < group.end() {
-                writeln!(out, "{}", self.raw(slot)?).map_err(error)?;
             }
         }
-        writeln!(out, ")").map_err(error)?;
         out.flush().map_err(error)
     }
 
@@ -189,9 +213,9 @@ impl SymbolStore {
         group.edited = true;
         group.published = false;
         let first = self.stage(&mut next, group, Some(revision), &[], |emit| {
-            Symbols::visit_definitions(file.path(), &mut |part, source, version| {
-                validate(&name, &part)?;
-                emit(part, source, version)
+            Symbols::visit_library(&[file.path()], &mut |row| {
+                validate(&name, &row.component)?;
+                emit(row)
             })
         })?;
         drop(next);

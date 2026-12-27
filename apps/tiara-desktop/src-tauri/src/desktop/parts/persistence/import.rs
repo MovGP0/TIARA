@@ -1,5 +1,8 @@
 use super::{Collection, Component, Path, Result, SurrealValue, SymbolStore, error};
 use surrealdb::types::RecordId;
+use tiara_parts::{LibrarySymbol, SymbolSource};
+
+type Emit<'a> = dyn FnMut(LibrarySymbol) -> Result<()> + 'a;
 
 const BATCH_SIZE: usize = 128;
 const BATCH_BYTES: usize = 1_048_576;
@@ -41,45 +44,9 @@ fn path_text(path: &Path) -> Result<String> {
 }
 
 impl Batch {
-    fn push(
-        &mut self,
-        group: &Collection,
-        symbol: Component,
-        original: &str,
-        version: u32,
-    ) -> Result<()> {
-        use tiara_parts::{LibrarySymbol, SymbolSource};
+    fn push(&mut self, group: &Collection, row: &LibrarySymbol) -> Result<()> {
         let slot = group.first_slot + group.entries + self.headers.len();
-        let archive = group.first_slot;
-        let ordinal = slot - archive;
-        let source = match group.source_kind.as_str() {
-            "kicad_sym" => SymbolSource::KiCad {
-                version,
-                definition: original.to_owned(),
-            },
-            "schlib" => SymbolSource::AltiumSchematic {
-                archive,
-                slot: ordinal,
-            },
-            "intlib" => SymbolSource::AltiumIntegrated {
-                archive,
-                slot: ordinal,
-            },
-            "ddb" => SymbolSource::TinaDevice {
-                archive,
-                slot: ordinal,
-            },
-            "tld" => SymbolSource::TinaCatalogue {
-                archive,
-                slot: ordinal,
-            },
-            _ => return Err("Unknown symbol format.".into()),
-        };
-        let row = LibrarySymbol {
-            component: symbol,
-            source,
-        };
-        let payload = serde_json::to_string(&row).map_err(error)?;
+        let payload = serde_json::to_string(row).map_err(error)?;
         let symbol = &row.component;
         let mut searchable = format!("{}\n{}", group.library, symbol.name);
         for field in &symbol.fields {
@@ -122,6 +89,69 @@ impl SymbolStore {
         archive: &[u8],
         visit: impl FnOnce(&mut dyn FnMut(Component, &str, u32) -> Result<()>) -> Result<()>,
     ) -> Result<usize> {
+        self.import_source(library, source, root, format, archive, |archive, emit| {
+            let mut ordinal = 0;
+            visit(&mut |symbol, original, version| {
+                let source = match format {
+                    "kicad_sym" => SymbolSource::KiCad {
+                        version,
+                        definition: original.to_owned(),
+                    },
+                    "schlib" => SymbolSource::AltiumSchematic {
+                        archive,
+                        slot: ordinal,
+                    },
+                    "intlib" => SymbolSource::AltiumIntegrated {
+                        archive,
+                        slot: ordinal,
+                    },
+                    "ddb" => SymbolSource::TinaDevice {
+                        archive,
+                        slot: ordinal,
+                    },
+                    "tld" => SymbolSource::TinaCatalogue {
+                        archive,
+                        slot: ordinal,
+                    },
+                    _ => return Err("Unknown symbol format.".into()),
+                };
+                let row = LibrarySymbol {
+                    component: symbol,
+                    source,
+                    context: None,
+                };
+
+                ordinal += 1;
+                emit(row)
+            })
+        })
+    }
+
+    pub(in super::super) fn import_library(
+        &self,
+        library: &str,
+        source: &Path,
+        root: &Path,
+        files: &[impl AsRef<Path>],
+        validate: &mut dyn FnMut(&Component) -> Result<()>,
+    ) -> Result<usize> {
+        self.import_source(library, source, root, "kicad_sym", &[], |_, emit| {
+            tiara_format_kicad_symbol::Symbols::visit_library(files, &mut |row| {
+                validate(&row.component)?;
+                emit(row)
+            })
+        })
+    }
+
+    fn import_source(
+        &self,
+        library: &str,
+        source: &Path,
+        root: &Path,
+        format: &str,
+        archive: &[u8],
+        visit: impl FnOnce(usize, &mut Emit<'_>) -> Result<()>,
+    ) -> Result<usize> {
         if library.trim().is_empty() {
             return Err("Enter a library name.".into());
         }
@@ -154,7 +184,8 @@ impl SymbolStore {
                 }
             })
             .transpose()?;
-        let result = self.stage(&mut next, group, old, archive, visit);
+        let first = group.first_slot;
+        let result = self.stage(&mut next, group, old, archive, |emit| visit(first, emit));
         drop(next);
         result
     }
@@ -165,12 +196,14 @@ impl SymbolStore {
         mut group: Collection,
         old: Option<usize>,
         archive: &[u8],
-        visit: impl FnOnce(&mut dyn FnMut(Component, &str, u32) -> Result<()>) -> Result<()>,
+        visit: impl FnOnce(&mut Emit<'_>) -> Result<()>,
     ) -> Result<usize> {
         let mut batch = Batch::default();
-        let staged = visit(&mut |symbol, original, version| {
-            group.format_version = group.format_version.max(version);
-            batch.push(&group, symbol, original, version)?;
+        let staged = visit(&mut |row| {
+            if let SymbolSource::KiCad { version, .. } = &row.source {
+                group.format_version = group.format_version.max(*version);
+            }
+            batch.push(&group, &row)?;
             if batch.headers.len() >= BATCH_SIZE || batch.bytes >= BATCH_BYTES {
                 self.write_batch(&mut group, &mut batch)?;
             }

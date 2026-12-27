@@ -1,0 +1,17 @@
+.fp-view { min-width: 0; margin: 0; color: var(--text); font-size: 12px; }
+.fp-view .fp-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding-bottom: 7px; }
+.fp-view .fp-tools :is(button, select) { font-size: 12px; line-height: 1.4; padding: 4px 7px; min-width: 28px; }
+.fp-view .fp-tools select { max-width: 130px; margin-right: auto; }
+.fp-view .fp-tools button[aria-pressed=true] { border-color: var(--accent); color: var(--accent-bright); background: var(--accent-soft); }
+figure.fp-view > svg {
+  display: block; width: 100%; height: clamp(185px, 26vh, 300px); border-radius: 4px;
+  touch-action: none; user-select: none; cursor: grab; background: #0c1722;
+}
+.fp-view svg:active { cursor: grabbing; }
+.fp-view .fp-pad { cursor: pointer; }
+.fp-view .fp-pad:hover { color: #fff3a7; }
+.fp-view .fp-pad text { pointer-events: none; }
+.fp-view .fp-readout { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px; margin-top: 5px; font-variant-numeric: tabular-nums; }
+.fp-view .fp-measure { margin-top: 4px; color: var(--text); }
+.fp-view summary { cursor: pointer; }
+.fp-view figcaption { color: var(--muted); line-height: 1.5; text-align: left; }

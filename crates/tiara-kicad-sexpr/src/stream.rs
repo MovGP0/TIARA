@@ -48,6 +48,7 @@ enum Phase {
 
 struct Document<'a> {
     root: &'a str,
+    body: Range<usize>,
     phase: Phase,
     offset: usize,
     remaining: usize,
@@ -63,12 +64,26 @@ struct Document<'a> {
 /// records are limited to 8 MiB and 500,000 nodes, in addition to the whole
 /// document limits. Long comments count towards the next record's size.
 pub fn visit_children(
+    source: impl Read,
+    root: &str,
+    visit: impl FnMut(Range<usize>, &Node) -> Result<()>,
+) -> Result<()> {
+    visit_body(source, root, visit).map(drop)
+}
+
+/// Like [`visit_children`], also return the byte span between the root name
+/// and its closing parenthesis, including comments and whitespace.
+///
+/// # Errors
+/// Returns the same read, syntax and callback errors as [`visit_children`].
+pub fn visit_body(
     mut source: impl Read,
     root: &str,
     mut visit: impl FnMut(Range<usize>, &Node) -> Result<()>,
-) -> Result<()> {
+) -> Result<Range<usize>> {
     let mut document = Document {
         root,
+        body: 0..0,
         phase: Phase::Open,
         offset: 0,
         remaining: MAX_NODES - 1, // outer list
@@ -101,7 +116,7 @@ pub fn visit_children(
         let consumed = document.window(input, eof, &mut visit)?;
         if eof {
             return if matches!(document.phase, Phase::Closed) {
-                Ok(())
+                Ok(document.body)
             } else {
                 Err(invalid(format!("Expected a single {root} document")))
             };
@@ -147,6 +162,7 @@ impl Document<'_> {
                 }
                 Phase::Closed => return Err(invalid("Unexpected data after KiCad document")),
                 Phase::Children if reader.rest.starts_with(')') => {
+                    self.body.end = self.offset + start;
                     reader.rest = &reader.rest[1..];
                     self.phase = Phase::Closed;
                 }
@@ -168,6 +184,7 @@ impl Document<'_> {
                         if node.text() != Some(self.root) {
                             return Err(invalid(format!("Expected a {} document", self.root)));
                         }
+                        self.body.start = self.offset + end;
                         self.phase = Phase::Children;
                     } else {
                         visit(self.offset + start..self.offset + end, &node)?;

@@ -1,6 +1,7 @@
 //! A session catalogue and persistent symbol libraries share an opaque ID space.
 mod database;
 mod files;
+pub(super) mod footprint_edit;
 pub(super) mod http;
 mod models;
 mod native;
@@ -57,11 +58,13 @@ struct UnavailableFootprint {
 #[derive(PartialEq, Eq, PartialOrd, Ord)]
 enum Key {
     Named(Kind, String, String),
+    Board(PathBuf, usize),
     Fpl(PathBuf, usize),
 }
 
 #[derive(Clone)]
 struct Item {
+    footprint_source: Option<footprint_edit::Source>,
     resources: std::sync::Arc<[tiara_format_kicad_embedded::Resource]>,
     record: Option<usize>,
     root: PathBuf,
@@ -73,6 +76,11 @@ struct Item {
 }
 impl Item {
     fn key(&self) -> Key {
+        if let Some(source) = &self.footprint_source
+            && source.board()
+        {
+            return Key::Board(self.root.join(&self.library), source.slot);
+        }
         self.record.map_or_else(
             || Key::Named(self.kind, self.library.clone(), self.name.clone()),
             |index| Key::Fpl(self.root.join(&self.library), index),
@@ -89,6 +97,7 @@ impl Item {
         let name = c.name.clone();
         let search = format!("{alias}\n{name}\n{extra}").to_lowercase();
         Self {
+            footprint_source: None,
             resources: std::sync::Arc::default(),
             record: None,
             root: root.to_owned(),
@@ -139,6 +148,7 @@ impl Item {
         };
         let search = format!("{alias}\n{name}\n{extra}").to_lowercase();
         Ok(Self {
+            footprint_source: None,
             resources: std::sync::Arc::default(),
             record: None,
             root: root.to_owned(),
@@ -175,6 +185,14 @@ pub struct Page {
 }
 #[derive(Serialize)]
 pub struct Detail {
+    #[serde(rename = "editableFootprint")]
+    editable_footprint: bool,
+    #[serde(rename = "boardFootprint")]
+    board_footprint: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    geometry: Option<tiara_format_kicad_footprint::geometry::Geometry>,
+    #[serde(rename = "geometryIssue", skip_serializing_if = "Option::is_none")]
+    geometry_issue: Option<String>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     resources: Vec<resources::Description>,
     library: String,
@@ -272,6 +290,14 @@ impl Catalogue {
             // FPL names are aliases only. Each record keeps its own identity,
             // even if another entry of the same name failed physical mapping.
             let alias = match &item.asset {
+                Asset::Footprint(_)
+                    if item
+                        .footprint_source
+                        .as_ref()
+                        .is_some_and(footprint_edit::Source::board) =>
+                {
+                    None
+                }
                 Asset::Footprint(f) if item.record.is_some() || f.name != item.name => {
                     Some(&f.name)
                 }
@@ -432,6 +458,13 @@ impl Catalogue {
             }
         };
         Detail {
+            editable_footprint: item.footprint_source.is_some(),
+            board_footprint: item
+                .footprint_source
+                .as_ref()
+                .is_some_and(footprint_edit::Source::board),
+            geometry: None,
+            geometry_issue: None,
             resources: item
                 .resources
                 .iter()
@@ -676,6 +709,7 @@ pub async fn add_part_library(
                     &[
                         "kicad_sym",
                         "kicad_mod",
+                        "kicad_pcb",
                         "kicad_dbl",
                         "kicad_httplib",
                         "lib",
@@ -692,11 +726,13 @@ pub async fn add_part_library(
                 .add_filter("TINA device libraries", &["ddb", "tld"])
                 .add_filter("TINA footprint libraries", &["fpl"])
                 .add_filter("Legacy KiCad libraries", &["lib", "dcm", "mod"])
+                .add_filter("KiCad board footprints", &["kicad_pcb"])
                 .add_filter(
                     "KiCad files",
                     &[
                         "kicad_sym",
                         "kicad_mod",
+                        "kicad_pcb",
                         "kicad_dbl",
                         "kicad_httplib",
                         "lib",

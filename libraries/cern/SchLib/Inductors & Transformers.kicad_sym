@@ -101908,7 +101908,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.minicircuits.com/pdfs/SYTX2-451-5W%2B.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -101917,7 +101917,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "50 Ohms 10 to 450MHz RF Transformer"
+		(property "Description" "Mini-Circuits SYTX2-451-5W 1:2 RF transformer, 50 Ω, 10 to 450 MHz, configuration C"
 			(at 0 0 0)
 			(effects
 				(font
@@ -102301,7 +102301,7 @@
 			(pin passive line
 				(at -5.08 -2.54 0)
 				(length 5.08)
-				(name "RFIN"
+				(name "PRI_DOT"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -102319,7 +102319,7 @@
 			(pin passive line
 				(at -5.08 -7.62 0)
 				(length 5.08)
-				(name "GND"
+				(name "PRI"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -102334,7 +102334,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at -5.08 -12.7 0)
 				(length 5.08)
 				(name "GND"
@@ -102352,7 +102352,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at -5.08 -15.24 0)
 				(length 5.08)
 				(name "GND"
@@ -102373,7 +102373,7 @@
 			(pin passive line
 				(at 15.24 -2.54 180)
 				(length 5.08)
-				(name "GND"
+				(name "SEC_DOT"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -102391,7 +102391,7 @@
 			(pin passive line
 				(at 15.24 -7.62 180)
 				(length 5.08)
-				(name "GND"
+				(name "SEC"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -102406,7 +102406,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 15.24 -12.7 180)
 				(length 5.08)
 				(name "GND"
@@ -102424,7 +102424,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 15.24 -15.24 180)
 				(length 5.08)
 				(name "GND"

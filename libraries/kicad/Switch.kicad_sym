@@ -8581,7 +8581,7 @@
 				)
 			)
 		)
-		(property "Description" "Switch, three position, dual pole triple throw, 3 position switch, SP3T"
+		(property "Description" "Double pole triple throw (DP3T) switch, three positions, separate symbols"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9715,7 +9715,7 @@
 				)
 			)
 		)
-		(property "Description" "Single Pole Single Throw (SPST) switch, separate symbol"
+		(property "Description" "Double pole single throw (DPST) switch, separate symbols"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

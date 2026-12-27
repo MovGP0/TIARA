@@ -14964,6 +14964,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "D_Bridge_+-AA"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0)
 		)
@@ -15203,7 +15204,66 @@
 				)
 			)
 		)
-		(symbol "D_Bridge_+-AA_1_1"
+		(symbol "D_Bridge_+-AA_0_2"
+			(polyline
+				(pts
+					(xy -5.08 0)
+					(xy 0 -5.08)
+					(xy 5.08 0)
+					(xy 0 5.08)
+					(xy -5.08 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 0)
+					(xy 2.54 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 1.46647)
+					(xy -1.27 -1.46647)
+					(xy 1.27 0)
+					(xy -1.27 1.46647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 1.46647)
+					(xy 1.27 -1.46647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "D_Bridge_+-AA_1_0"
 			(pin passive line
 				(at 7.62 0 180)
 				(length 2.54)
@@ -15280,6 +15340,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "D_Bridge_+A-A"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0)
 		)
@@ -15519,7 +15580,66 @@
 				)
 			)
 		)
-		(symbol "D_Bridge_+A-A_1_1"
+		(symbol "D_Bridge_+A-A_0_2"
+			(polyline
+				(pts
+					(xy -5.08 0)
+					(xy 0 -5.08)
+					(xy 5.08 0)
+					(xy 0 5.08)
+					(xy -5.08 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 0)
+					(xy 2.54 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 1.46647)
+					(xy -1.27 -1.46647)
+					(xy 1.27 0)
+					(xy -1.27 1.46647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 1.46647)
+					(xy 1.27 -1.46647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "D_Bridge_+A-A_1_0"
 			(pin passive line
 				(at 7.62 0 180)
 				(length 2.54)
@@ -15596,6 +15716,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "D_Bridge_+AA-"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0)
 		)
@@ -15835,7 +15956,66 @@
 				)
 			)
 		)
-		(symbol "D_Bridge_+AA-_1_1"
+		(symbol "D_Bridge_+AA-_0_2"
+			(polyline
+				(pts
+					(xy -5.08 0)
+					(xy 0 -5.08)
+					(xy 5.08 0)
+					(xy 0 5.08)
+					(xy -5.08 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 0)
+					(xy 2.54 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 1.46647)
+					(xy -1.27 -1.46647)
+					(xy 1.27 0)
+					(xy -1.27 1.46647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 1.46647)
+					(xy 1.27 -1.46647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "D_Bridge_+AA-_1_0"
 			(pin passive line
 				(at 7.62 0 180)
 				(length 2.54)
@@ -15912,6 +16092,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "D_Bridge_-A+A"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0)
 		)
@@ -16151,7 +16332,66 @@
 				)
 			)
 		)
-		(symbol "D_Bridge_-A+A_1_1"
+		(symbol "D_Bridge_-A+A_0_2"
+			(polyline
+				(pts
+					(xy -5.08 0)
+					(xy 0 -5.08)
+					(xy 5.08 0)
+					(xy 0 5.08)
+					(xy -5.08 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 0)
+					(xy 2.54 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 1.46647)
+					(xy -1.27 -1.46647)
+					(xy 1.27 0)
+					(xy -1.27 1.46647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 1.46647)
+					(xy 1.27 -1.46647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "D_Bridge_-A+A_1_0"
 			(pin passive line
 				(at -7.62 0 0)
 				(length 2.54)
@@ -16228,6 +16468,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "D_Bridge_-AA+"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0)
 		)
@@ -16467,7 +16708,66 @@
 				)
 			)
 		)
-		(symbol "D_Bridge_-AA+_1_1"
+		(symbol "D_Bridge_-AA+_0_2"
+			(polyline
+				(pts
+					(xy -5.08 0)
+					(xy 0 -5.08)
+					(xy 5.08 0)
+					(xy 0 5.08)
+					(xy -5.08 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 0)
+					(xy 2.54 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 1.46647)
+					(xy -1.27 -1.46647)
+					(xy 1.27 0)
+					(xy -1.27 1.46647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 1.46647)
+					(xy 1.27 -1.46647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "D_Bridge_-AA+_1_0"
 			(pin passive line
 				(at -7.62 0 0)
 				(length 2.54)

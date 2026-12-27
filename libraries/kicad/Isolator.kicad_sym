@@ -2039,7 +2039,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.onsemi.com/pub/Collateral/HCPL2731-D.pdf"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/hcpl2731-d.pdf"
 			(at 7.366 -7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2050,7 +2050,7 @@
 				)
 			)
 		)
-		(property "Description" "Low Input Current high Gain Split Darlington Optocouplers, -0.5V to 7V VDD, DIP-8"
+		(property "Description" "Single-channel high-gain split Darlington optocoupler, 7 V maximum VCC, DIP-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2371,7 +2371,7 @@
 			(pin passive line
 				(at -7.62 2.54 0)
 				(length 2.54)
-				(name "C1"
+				(name "A"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -2389,7 +2389,7 @@
 			(pin passive line
 				(at -7.62 -2.54 0)
 				(length 2.54)
-				(name "C2"
+				(name "C"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -2423,7 +2423,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin power_in line
 				(at 7.62 -5.08 180)
 				(length 2.54)
 				(name "GND"
@@ -2441,10 +2441,10 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin open_collector line
 				(at 7.62 -2.54 180)
 				(length 2.54)
-				(name "VO2"
+				(name "VO"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -2462,7 +2462,7 @@
 			(pin passive line
 				(at 7.62 2.54 180)
 				(length 2.54)
-				(name "VO1"
+				(name "VB"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -2477,7 +2477,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin power_in line
 				(at 7.62 5.08 180)
 				(length 2.54)
 				(name "VCC"
@@ -2531,7 +2531,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.onsemi.com/pub/Collateral/HCPL2731-D.pdf"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/hcpl2731-d.pdf"
 			(at 7.366 -7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2542,7 +2542,7 @@
 				)
 			)
 		)
-		(property "Description" "Low Input Current high Gain Split Darlington Optocouplers, -0.5V to 18V VDD, DIP-8"
+		(property "Description" "Single-channel high-gain split Darlington optocoupler, 18 V maximum VCC, DIP-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4428,7 +4428,7 @@
 				)
 			)
 		)
-		(property "Description" "Dual-channel digital isolator, Bidirectional communication, 3V/5V level translation, SOIC-8"
+		(property "Description" "Dual-channel digital isolator, two channels from side 1 to side 2, 1 Mbps, 150 ns max propagation delay at 5V, 3V/5V level translation, SOIC-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4778,7 +4778,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.analog.com/static/imported-files/data_sheets/ADuM1200_1201.pdf"
+		(property "Datasheet" "https://www.analog.com/media/en/technical-documentation/data-sheets/ADuM1200_1201.pdf"
 			(at -11.43 10.16 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4789,7 +4789,7 @@
 				)
 			)
 		)
-		(property "Description" "Dual-Channel Digital Isolator, 10Mbps 50ns, bidirectional communication, 3V/5V level translation, SOIC-8"
+		(property "Description" "Dual-channel digital isolator, two channels from side 1 to side 2, 10 Mbps, 50 ns max propagation delay at 5V, 3V/5V level translation, SOIC-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4860,7 +4860,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.analog.com/static/imported-files/data_sheets/ADuM1200_1201.pdf"
+		(property "Datasheet" "https://www.analog.com/media/en/technical-documentation/data-sheets/ADuM1200_1201.pdf"
 			(at -11.43 10.16 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4871,7 +4871,7 @@
 				)
 			)
 		)
-		(property "Description" "Dual-Channel Digital Isolator, 25Mbps 45ns, bidirectional communication, 3V/5V level translation, SOIC-8"
+		(property "Description" "Dual-channel digital isolator, two channels from side 1 to side 2, 25 Mbps, 45 ns max propagation delay at 5V, 3V/5V level translation, SOIC-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4942,7 +4942,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.analog.com/static/imported-files/data_sheets/ADuM1200_1201.pdf"
+		(property "Datasheet" "https://www.analog.com/media/en/technical-documentation/data-sheets/ADuM1200_1201.pdf"
 			(at -11.43 10.16 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4953,7 +4953,7 @@
 				)
 			)
 		)
-		(property "Description" "Dual-Channel Digital Isolator, 1Mbps 150ns, Highest Tem. Grade, bidirectional communication, 3V/5V level translation, SOIC-8"
+		(property "Description" "Dual-channel digital isolator, two channels from side 1 to side 2, 1 Mbps, 150 ns max propagation delay at 5V, automotive, 3V/5V level translation, SOIC-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5024,7 +5024,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.analog.com/static/imported-files/data_sheets/ADuM1200_1201.pdf"
+		(property "Datasheet" "https://www.analog.com/media/en/technical-documentation/data-sheets/ADuM1200_1201.pdf"
 			(at -11.43 10.16 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5035,7 +5035,7 @@
 				)
 			)
 		)
-		(property "Description" "Dual-Channel Digital Isolator, 10Mbps 50ns, Highest Tem. Grade, bidirectional communication, 3V/5V level translation, SOIC-8"
+		(property "Description" "Dual-channel digital isolator, two channels from side 1 to side 2, 10 Mbps, 50 ns max propagation delay at 5V, automotive, 3V/5V level translation, SOIC-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5106,7 +5106,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.analog.com/static/imported-files/data_sheets/ADuM1200_1201.pdf"
+		(property "Datasheet" "https://www.analog.com/media/en/technical-documentation/data-sheets/ADuM1200_1201.pdf"
 			(at -11.43 10.16 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5117,7 +5117,7 @@
 				)
 			)
 		)
-		(property "Description" "Dual-Channel Digital Isolator, 25Mbps 45ns, Highest Tem. Grade, bidirectional communication, 3V/5V level translation, SOIC-8"
+		(property "Description" "Dual-channel digital isolator, two channels from side 1 to side 2, 25 Mbps, 45 ns max propagation delay at 5V, automotive, 3V/5V level translation, SOIC-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5206,7 +5206,7 @@
 				)
 			)
 		)
-		(property "Description" "Dual-channel digital isolator, bidirectional communication, 3V/5V level translation, SOIC-8"
+		(property "Description" "Dual-channel digital isolator, one channel in each direction, 1 Mbps, 150 ns max propagation delay at 5V, 3V/5V level translation, SOIC-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5556,7 +5556,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.analog.com/static/imported-files/data_sheets/ADuM1200_1201.pdf"
+		(property "Datasheet" "https://www.analog.com/media/en/technical-documentation/data-sheets/ADuM1200_1201.pdf"
 			(at 0 -2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5567,7 +5567,7 @@
 				)
 			)
 		)
-		(property "Description" "Dual-Channel Digital Isolator, 10Mbps 50ns, bidirectional communication, 3V/5V level translation, SOIC-8"
+		(property "Description" "Dual-channel digital isolator, one channel in each direction, 10 Mbps, 50 ns max propagation delay at 5V, 3V/5V level translation, SOIC-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5638,7 +5638,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.analog.com/static/imported-files/data_sheets/ADuM1200_1201.pdf"
+		(property "Datasheet" "https://www.analog.com/media/en/technical-documentation/data-sheets/ADuM1200_1201.pdf"
 			(at 0 -2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5649,7 +5649,7 @@
 				)
 			)
 		)
-		(property "Description" "Dual-Channel Digital Isolator, 25Mbps 45ns, bidirectional communication, 3V/5V level translation, SOIC-8"
+		(property "Description" "Dual-channel digital isolator, one channel in each direction, 25 Mbps, 45 ns max propagation delay at 5V, 3V/5V level translation, SOIC-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5720,7 +5720,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.analog.com/static/imported-files/data_sheets/ADuM1200_1201.pdf"
+		(property "Datasheet" "https://www.analog.com/media/en/technical-documentation/data-sheets/ADuM1200_1201.pdf"
 			(at 0 -2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5731,7 +5731,7 @@
 				)
 			)
 		)
-		(property "Description" "Dual-Channel Digital Isolator, 1Mbps 150ns, Highest Temp. Grade, bidirectional communication, 3V/5V level translation, SOIC-8"
+		(property "Description" "Dual-channel digital isolator, one channel in each direction, 1 Mbps, 150 ns max propagation delay at 5V, automotive, 3V/5V level translation, SOIC-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5802,7 +5802,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.analog.com/static/imported-files/data_sheets/ADuM1200_1201.pdf"
+		(property "Datasheet" "https://www.analog.com/media/en/technical-documentation/data-sheets/ADuM1200_1201.pdf"
 			(at 0 -2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5813,7 +5813,7 @@
 				)
 			)
 		)
-		(property "Description" "Dual-Channel Digital Isolator, 10Mbps 50ns, Hihgest Temp. Grade, bidirectional communication, 3V/5V level translation, SOIC-8"
+		(property "Description" "Dual-channel digital isolator, one channel in each direction, 10 Mbps, 50 ns max propagation delay at 5V, automotive, 3V/5V level translation, SOIC-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5884,7 +5884,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.analog.com/static/imported-files/data_sheets/ADuM1200_1201.pdf"
+		(property "Datasheet" "https://www.analog.com/media/en/technical-documentation/data-sheets/ADuM1200_1201.pdf"
 			(at 0 -2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5895,7 +5895,7 @@
 				)
 			)
 		)
-		(property "Description" "Dual-Channel Digital Isolator, 25Mbps 45ns, Highest Temp. Grade, bidirectional communication, 3V/5V level translation, SOIC-8"
+		(property "Description" "Dual-channel digital isolator, one channel in each direction, 25 Mbps, 45 ns max propagation delay at 5V, automotive, 3V/5V level translation, SOIC-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5984,7 +5984,7 @@
 				)
 			)
 		)
-		(property "Description" "Dual-channel digital isolator,1.8 to 5V, 150Mbs, 3kV"
+		(property "Description" "Dual-channel digital isolator, two channels from side 1 to side 2, 1.8V to 5V level translation, 150 Mbps, 3 kV RMS isolation, SOIC-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6349,7 +6349,7 @@
 				)
 			)
 		)
-		(property "Description" "Dual-channel digital isolator,1.8 to 5V, 150Mbs, 3kV"
+		(property "Description" "Dual-channel digital isolator, one channel in each direction, 1.8V to 5V level translation, 150 Mbps, 3 kV RMS isolation, SOIC-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -45366,7 +45366,7 @@
 					(type outline)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -7.62 5.08 0)
 				(length 2.54)
 				(name "NC"
@@ -45420,7 +45420,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -7.62 -5.08 0)
 				(length 2.54)
 				(name "NC"

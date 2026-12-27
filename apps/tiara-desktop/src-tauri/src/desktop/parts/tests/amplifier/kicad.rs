@@ -210,6 +210,9 @@ fn connected_pads(name: &str, unit: u16) -> &'static [&'static [&'static str]] {
     if let Some(pads) = silabs::package_bonds(name) {
         return pads;
     }
+    if name.starts_with("STM32H7") {
+        return stm32h7::ground_bonds(name);
+    }
     if name.starts_with("STM32MP1") {
         return stm32mp1::ground_bonds(name);
     }

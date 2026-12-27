@@ -429,6 +429,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "LTC6902"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 		)
@@ -460,7 +461,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.analog.com/media/en/technical-documentation/data-sheets/6902f.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -469,7 +470,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "5kHz to 20MHz Multiphase Oscillator with Spread Spectrum Frequency Modulation"
+		(property "Description" "LTC6902 resistor-set multiphase oscillator with spread spectrum modulation, 5 kHz to 20 MHz"
 			(at 0 0 0)
 			(effects
 				(font
@@ -478,7 +479,7 @@
 				(hide yes)
 			)
 		)
-		(symbol "LTC6902_1_0"
+		(symbol "LTC6902_1_1"
 			(polyline
 				(pts
 					(xy 8.89 -9.144) (xy 8.89 -11.176)
@@ -720,9 +721,216 @@
 				)
 			)
 		)
+		(symbol "LTC6902_1_2"
+			(rectangle
+				(start 20.32 0)
+				(end 0 -17.78)
+				(stroke
+					(width 0.0254)
+					(type solid)
+					(color 128 0 0 1)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.1500 -9.7400) (xy 7.9500 -9.7400) (xy 7.9500 -8.0400) (xy 9.5500 -8.0400) (xy 9.5500 -9.7400) (xy 11.1500 -9.7400) (xy 11.1500 -8.0400) (xy 11.9500 -8.0400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin input line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "SET"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "MOD"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "PH"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "DIV"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "V+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 25.4 -2.54 180)
+				(length 5.08)
+				(name "OUT1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 25.4 -5.08 180)
+				(length 5.08)
+				(name "OUT2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 25.4 -7.62 180)
+				(length 5.08)
+				(name "OUT3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 25.4 -10.16 180)
+				(length 5.08)
+				(name "OUT4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 25.4 -15.24 180)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "LTC6908HS6"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 		)
@@ -754,7 +962,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.analog.com/media/en/technical-documentation/data-sheets/LTC6908-1-6908-2.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -763,7 +971,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Resistor Set SOT-23 Oscillator with Spread Spectrum Modulation"
+		(property "Description" "LTC6908 resistor-set dual output oscillator with selectable spread spectrum modulation"
 			(at 0 0 0)
 			(effects
 				(font
@@ -772,7 +980,7 @@
 				(hide yes)
 			)
 		)
-		(symbol "LTC6908HS6_1_0"
+		(symbol "LTC6908HS6_1_1"
 			(polyline
 				(pts
 					(xy 6.35 -9.144) (xy 6.35 -11.176)
@@ -833,7 +1041,7 @@
 					(type background)
 				)
 			)
-			(pin input line
+			(pin power_in line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "V+"
@@ -923,7 +1131,141 @@
 					)
 				)
 			)
+			(pin input line
+				(at 20.32 -17.78 180)
+				(length 5.08)
+				(name "MOD"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "LTC6908HS6_1_2"
+			(rectangle
+				(start 15.24 0)
+				(end 0 -20.32)
+				(stroke
+					(width 0.0254)
+					(type solid)
+					(color 128 0 0 1)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.2200 -11.0100) (xy 6.0200 -11.0100) (xy 6.0200 -9.3100) (xy 7.6200 -9.3100) (xy 7.6200 -11.0100) (xy 9.2200 -11.0100) (xy 9.2200 -9.3100) (xy 10.0200 -9.3100)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
 			(pin power_in line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "V+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "SET"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -17.78 0)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 20.32 -2.54 180)
+				(length 5.08)
+				(name "OUT1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 20.32 -5.08 180)
+				(length 5.08)
+				(name "OUT2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
 				(at 20.32 -17.78 180)
 				(length 5.08)
 				(name "MOD"
@@ -1662,6 +2004,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "LTC6992HS6"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 		)
@@ -1693,7 +2036,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.analog.com/media/en/technical-documentation/data-sheets/LTC6992-1-6992-2-6992-3-6992-4.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -1702,7 +2045,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "3.81Hz to 1MHz TimerBlox: Voltage-Controlled Pulse Width Modulator (PWM)"
+		(property "Description" "LTC6992 voltage-controlled pulse width modulator with programmable frequency divider"
 			(at 0 0 0)
 			(effects
 				(font
@@ -1711,7 +2054,7 @@
 				(hide yes)
 			)
 		)
-		(symbol "LTC6992HS6_1_0"
+		(symbol "LTC6992HS6_1_1"
 			(rectangle
 				(start 17.78 0)
 				(end 0 -15.24)
@@ -1760,7 +2103,141 @@
 					)
 				)
 			)
+			(pin input line
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "DIV"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
 			(pin output line
+				(at 22.86 -2.54 180)
+				(length 5.08)
+				(name "OUT"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 22.86 -12.7 180)
+				(length 5.08)
+				(name "V+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "LTC6992HS6_1_2"
+			(rectangle
+				(start 17.78 0)
+				(end 0 -15.24)
+				(stroke
+					(width 0.0254)
+					(type solid)
+					(color 128 0 0 1)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.5000 -8.4700) (xy 8.3000 -8.4700) (xy 8.3000 -6.7700) (xy 9.9000 -6.7700) (xy 9.9000 -8.4700) (xy 11.5000 -8.4700) (xy 11.5000 -6.7700) (xy 12.3000 -6.7700)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin input line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "MOD"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "SET"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
 				(at -5.08 -10.16 0)
 				(length 5.08)
 				(name "DIV"
@@ -24016,7 +24493,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.skyworksinc.com/-/media/SkyWorks/SL/documents/public/data-sheets/si549-datasheet.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -24025,7 +24502,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Any-Rate I2C Programmable XO Oscillator Si549 Series"
+		(property "Description" "Si549 single CMOS output, 549CBAC000112ABG, OE on pad 1, leave pads 2 and 5 open"
 			(at 0 0 0)
 			(effects
 				(font
@@ -24167,10 +24644,10 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 25.4 -2.54 180)
 				(length 5.08)
-				(name "CLK+"
+				(name "CLK"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -24185,10 +24662,10 @@
 					)
 				)
 			)
-			(pin output line
+			(pin no_connect line
 				(at 25.4 -5.08 180)
 				(length 5.08)
-				(name "CLK-"
+				(name "NC"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -24203,7 +24680,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 25.4 -7.62 180)
 				(length 5.08)
 				(name "NC"
@@ -24274,7 +24751,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.skyworksinc.com/-/media/SkyWorks/SL/documents/public/data-sheets/si549-datasheet.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -24283,7 +24760,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Ultra Low Jitter I2C Programmable Crystal Oscillator (XO), Si549 Series"
+		(property "Description" "Si549 differential I2C programmable crystal oscillator, OE on pad 2"
 			(at 0 0 0)
 			(effects
 				(font
@@ -24425,7 +24902,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 25.4 -2.54 180)
 				(length 5.08)
 				(name "CLK+"
@@ -24443,7 +24920,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 25.4 -5.08 180)
 				(length 5.08)
 				(name "CLK-"
@@ -24461,7 +24938,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 25.4 -7.62 180)
 				(length 5.08)
 				(name "NC"
@@ -25048,7 +25525,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.skyworksinc.com/-/media/SkyWorks/SL/documents/public/data-sheets/si549-datasheet.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -25057,7 +25534,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Ultra Low Jitter I2C Programmable XO , 0.2 to 1500MHz"
+		(property "Description" "Si549 differential I2C programmable crystal oscillator, FS0 on pad 1 and OE on pad 2"
 			(at 0 0 0)
 			(effects
 				(font
@@ -25217,7 +25694,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 25.4 -2.54 180)
 				(length 5.08)
 				(name "CLK+"
@@ -25235,7 +25712,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 25.4 -5.08 180)
 				(length 5.08)
 				(name "CLK-"
@@ -25306,7 +25783,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.skyworksinc.com/-/media/SkyWorks/SL/documents/public/data-sheets/si549-datasheet.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -25315,7 +25792,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Ultra Low Jitter I2C Programmable Crystal Oscillator (XO), Si549 Series"
+		(property "Description" "Si549 differential I2C programmable crystal oscillator, OE on pad 2"
 			(at 0 0 0)
 			(effects
 				(font
@@ -25457,7 +25934,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 25.4 -2.54 180)
 				(length 5.08)
 				(name "CLK+"
@@ -25475,7 +25952,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 25.4 -5.08 180)
 				(length 5.08)
 				(name "CLK-"
@@ -25493,7 +25970,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 25.4 -7.62 180)
 				(length 5.08)
 				(name "NC"

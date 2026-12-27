@@ -97,6 +97,24 @@ On 2026-12-23 TIARA packed the KiCad libraries with the upstream `tools/kicad_li
 
 The [IEC 60617 database](https://webstore.iec.ch/en/publication/2723) is the reference for the symbol review under Beads epic `TIARA-thzb`. The review is in progress. Inclusion in this collection does not imply conformance.
 
+### CERN push-buttons, diode pairs and programmable clocks
+
+The 18 push-button symbols retain their contact positions and add an IEC 60617 drawing with a plunger. The 21 switch units have 80 passive terminals in both styles. A normally closed contact remains available for wiring. Mechanical links do not connect nets.
+
+* The [MJTP2205](https://www.mouser.com/catalog/specsheets/appms00297-1.pdf#page=4) and [TL2243](https://www.e-switch.com/product/tl2243-series-dual-through-hole-right-angle-tactile-switch/) have two independent normally open contacts. Pad 5 remains separate. The [SPUJ193700](https://tech.alpsalpine.com/e/products/detail/SPUJ193700/) latches four changeover poles together.
+* `PB SPST 12NO-34NO` has pads 1 and 2 at one endpoint and 3 and 4 at the other. The [Würth 435451019820](https://www.we-online.com/components/products/datasheet/435451019820.pdf#page=1) has 1 and 4 together, opposite 2 and 3. The old label repeated 2 and omitted 4. In both drawings, each stack now has a common pin name and its actual pad numbers. Keep the case lead separate.
+* The two knob accessories have no electrical terminals. A drawing on a cap does not place a switch.
+
+For the 16 dual diodes with shared leads, place the second unit in the **same package** to share the common anode, cathode or series junction. Starting a new package keeps the two devices independent. The four-pad Schottky pair stacks its cathodes on 2 and 4. The dual unidirectional TVS has one common pin 3. The [BZV49](https://assets.nexperia.com/documents/data-sheet/BZV49_SERIES.pdf#page=3) has a common anode on 1 and 3, with cathode 2. The [SP720](https://www.littelfuse.com/~/media/electronics/datasheets/tvs_diode_arrays/littelfuse_tvs_diode_array_sp720_datasheet.pdf.pdf) protects 14 independent signal lines.
+
+Check the specific package before connecting repeated lead names on the generic three- and four-pad rectifiers. For example, the [ADR5040](https://www.analog.com/media/en/technical-documentation/data-sheets/ADR5040_5041_5043_5044_5045.pdf#page=1) recommends routing its test pin 3 to V+ on 1. TIARA leaves that board connection to the designer.
+
+The alternative [LTC6902](https://www.analog.com/media/en/technical-documentation/data-sheets/6902f.pdf), [LTC6908](https://www.analog.com/media/en/technical-documentation/data-sheets/LTC6908-1-6908-2.pdf) and [LTC6992](https://www.analog.com/media/en/technical-documentation/data-sheets/LTC6992-1-6992-2-6992-3-6992-4.pdf) drawings use a pulse waveform. On the six-lead LTC6908, pin 1 supplies power and pin 4 controls modulation. On the six-lead LTC6992, pin 4 is the divider input.
+
+**Check the full [Si549 ordering code](https://www.skyworksinc.com/-/media/SkyWorks/SL/documents/public/data-sheets/si549-datasheet.pdf#page=2) before reusing a symbol.** The CERN `Si549-AB` entry represents the single CMOS part 549CBAC000112ABG. Its clock is on 4. Leave 2 and 5 open. For differential parts use a matching pinout with both clock outputs. The two CD entries use OE on 2 and NC on 1. The G option has FS0 on 1 and OE on 2. Disabled outputs enter high impedance.
+
+The [placement tests](../apps/tiara-desktop/src-tauri/src/desktop/parts/tests/packages/switches_and_semiconductors.rs) wire the terminals and reopen the saved circuits. The switch and clock alternatives preserve the original wire endpoints.
+
 ### CERN switch contacts, protection arrays and timing parts
 
 **Review the board before replacing `ESD3V3U4ULC [alt]`.** [Infineon’s package diagram](https://www.infineon.com/assets/row/public/documents/non-assigned/49/infineon-esd3v3u4ulc-ds-en.pdf#page=4) places ground on the central land 3. The old alternative assigned ground to 9, I/O3 to 3, I/O4 to 4 and NC to 5. Their replacements are 3, 4, 5 and 9 respectively. Both entries now use pads 1, 2, 4 and 5 for channels and 6 through 9 for unused leads.

@@ -101091,7 +101091,7 @@
 			)
 		)
 		(property "Value" "${VALUE}"
-			(at 7.62 -21.59 0)
+			(at 7.62 -19.05 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -101107,7 +101107,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.minicircuits.com/pdfs/SYTX1-52HP-15W%2B.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -101116,7 +101116,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "50 Ohms 10 to 450MHz RF Transformer"
+		(property "Description" "Mini-Circuits SYTX1-52HP-15W 1:1 RF transformer, 50 Ω, 20 to 520 MHz, configuration G"
 			(at 0 0 0)
 			(effects
 				(font
@@ -101127,7 +101127,7 @@
 		)
 		(symbol "XFMR_MINI-CIRCUITS_SYTX1-52HP-15W_1_0"
 			(circle
-				(center 0.762 -1.778)
+				(center 0.762 -8.382)
 				(radius 0.254)
 				(stroke
 					(width -0.0001)
@@ -101666,7 +101666,7 @@
 				)
 			)
 			(circle
-				(center 14.478 -1.778)
+				(center 14.478 -8.382)
 				(radius 0.254)
 				(stroke
 					(width -0.0001)
@@ -101678,7 +101678,7 @@
 			)
 			(rectangle
 				(start 15.24 0)
-				(end 0 -20.32)
+				(end 0 -17.78)
 				(stroke
 					(width 0.0254)
 					(type solid)
@@ -101712,19 +101712,6 @@
 					(type none)
 				)
 			)
-			(rectangle
-				(start 15.24 -17.018)
-				(end 14.732 -18.542)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type color)
-					(color 152 0 0 1)
-				)
-			)
 			(text "PRI"
 				(at 2.54 -5.08 0)
 				(effects
@@ -101744,7 +101731,7 @@
 			(pin passive line
 				(at -5.08 -2.54 0)
 				(length 5.08)
-				(name "RFIN"
+				(name "PRI"
 					(effects
 						(font
 							(size 0 0)
@@ -101762,7 +101749,7 @@
 			(pin passive line
 				(at -5.08 -7.62 0)
 				(length 5.08)
-				(name "GND"
+				(name "PRI_DOT"
 					(effects
 						(font
 							(size 0 0)
@@ -101777,7 +101764,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at -5.08 -12.7 0)
 				(length 5.08)
 				(name "GND"
@@ -101795,7 +101782,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at -5.08 -15.24 0)
 				(length 5.08)
 				(name "GND"
@@ -101816,7 +101803,7 @@
 			(pin passive line
 				(at 20.32 -2.54 180)
 				(length 5.08)
-				(name "GND"
+				(name "SEC"
 					(effects
 						(font
 							(size 0 0)
@@ -101834,7 +101821,7 @@
 			(pin passive line
 				(at 20.32 -7.62 180)
 				(length 5.08)
-				(name "GND"
+				(name "SEC_DOT"
 					(effects
 						(font
 							(size 0 0)
@@ -101849,7 +101836,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 20.32 -12.7 180)
 				(length 5.08)
 				(name "GND"
@@ -101867,7 +101854,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 20.32 -15.24 180)
 				(length 5.08)
 				(name "GND"
@@ -101878,24 +101865,6 @@
 					)
 				)
 				(number "7"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin power_in line
-				(at 20.32 -17.78 180)
-				(length 5.08)
-				(name "EP"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "9"
 					(effects
 						(font
 							(size 1.27 1.27)

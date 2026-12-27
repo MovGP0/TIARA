@@ -829,6 +829,42 @@ fn generator_record_signal_range(record: &super::NativeRecord) -> std::ops::Rang
 }
 
 #[test]
+fn native_unknown_generator_mode_is_named_and_cannot_turn_into_a_flat_trace() {
+    use crate::spice_netlist::{Analysis, native_operating_point, native_transient};
+    use crate::symbol_library::SymbolLibrary;
+
+    let mut container = decode_container(&example("analog/pulse-load.tsc")).unwrap();
+    let record = container
+        .records
+        .iter_mut()
+        .find(|r| r.tag == 0x0211)
+        .unwrap();
+    let range = generator_record_signal_range(record);
+    // Code 8 has a counted line table and 16 bytes of parameters. It can
+    // be skipped for DC, but its transfer law has not been recovered.
+    let mut signal = [0; 21];
+    signal[0] = 8;
+    record.data.splice(range, signal);
+    let bytes = encode_container(&container).unwrap();
+    let doc =
+        crate::schematic_file::decode_with_symbols(&bytes, Some(&mut SymbolLibrary::at(None)))
+            .unwrap();
+    let dc = native_operating_point(&doc, "Bias only").unwrap();
+    assert!(dc.lines.iter().any(|line| line.starts_with("V_Source ")));
+    let analysis = Analysis::Transient {
+        step: "1u".into(),
+        stop: "20u".into(),
+        start: "0".into(),
+    };
+    let error = native_transient(&doc, "Unknown waveform", analysis).unwrap_err();
+    assert!(
+        error.contains("V_Source:") && error.contains("waveform code 8 is unsupported"),
+        "{error}"
+    );
+    assert_eq!(checked::encode(&doc).unwrap().0, bytes);
+}
+
+#[test]
 fn synthetic_dc_sources_read_their_binary_value_and_body_direction() {
     for (name, kind, value, rotation) in [
         ("analog/current.tsc", "VS", "5", Rotation::Half),

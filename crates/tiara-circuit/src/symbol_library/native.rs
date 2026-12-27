@@ -126,6 +126,24 @@ fn current_source() -> SymbolDrawing {
     )
 }
 
+// The open tap in analog/tap.tsc spans the same five squares as a
+// vertical voltmeter. The caption end is the positive terminal.
+fn voltage_tap() -> SymbolDrawing {
+    drawing(
+        "VoltageTap",
+        vec![
+            line(0, 0, 0, 9),
+            circle(0, 12, 3),
+            line(0, SPAN - 9, 0, SPAN),
+            circle(0, SPAN - 12, 3),
+            line(-9, 12, -5, 12),
+            line(-7, 10, -7, 14),
+            line(-9, SPAN - 12, -5, SPAN - 12),
+        ],
+        &[("+", 0, 0, Facing::Up), ("-", 0, SPAN, Facing::Down)],
+    )
+}
+
 // The unrotated v0x42 modulator and stereo circuits place the inputs
 // three and five grid squares below the anchor. The output is at (8,4).
 fn multiplier() -> SymbolDrawing {
@@ -230,6 +248,7 @@ pub fn native_fallback(tag: u16) -> Option<&'static SymbolDrawing> {
         )
     });
     static MULTIPLIER: LazyLock<SymbolDrawing> = LazyLock::new(multiplier);
+    static TAP: LazyLock<SymbolDrawing> = LazyLock::new(voltage_tap);
     if tag == crate::schematic_file::multiplier::TAG {
         return Some(&MULTIPLIER);
     }
@@ -247,6 +266,7 @@ pub fn native_fallback(tag: u16) -> Option<&'static SymbolDrawing> {
         "GND" => &GROUND,
         "Output" => &OUTPUT,
         "Voltmeter" => &METER,
+        "VoltageTap" => &TAP,
         _ => return None,
     })
 }

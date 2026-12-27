@@ -3899,7 +3899,7 @@
 					(justify left bottom)
 				)
 			)
-			(pin input line
+			(pin passive line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "AC"
@@ -3917,7 +3917,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin passive line
 				(at -5.08 -17.78 0)
 				(length 5.08)
 				(name "AC"
@@ -3935,7 +3935,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 22.86 -10.16 180)
 				(length 5.08)
 				(name "+"
@@ -3953,7 +3953,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 22.86 -22.86 180)
 				(length 5.08)
 				(name "-"
@@ -4872,7 +4872,7 @@
 					(justify left bottom)
 				)
 			)
-			(pin input line
+			(pin passive line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "AC"
@@ -4890,7 +4890,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin passive line
 				(at -5.08 -17.78 0)
 				(length 5.08)
 				(name "AC"
@@ -4908,7 +4908,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 22.86 -10.16 180)
 				(length 5.08)
 				(name "+"
@@ -4926,7 +4926,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 22.86 -22.86 180)
 				(length 5.08)
 				(name "-"
@@ -5253,7 +5253,7 @@
 					(justify left bottom)
 				)
 			)
-			(pin input line
+			(pin passive line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "AC"
@@ -5271,7 +5271,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin passive line
 				(at -5.08 -17.78 0)
 				(length 5.08)
 				(name "AC"
@@ -5289,7 +5289,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 22.86 -10.16 180)
 				(length 5.08)
 				(name "+"
@@ -5307,7 +5307,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 22.86 -22.86 180)
 				(length 5.08)
 				(name "-"
@@ -10616,7 +10616,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.bourns.com/docs/product-datasheets/cdsot23-t03lc_t36lc.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -10625,7 +10625,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Low Capacitance TVS Diode T03LC, ESD and EFT, Surge Protection"
+		(property "Description" "Low-capacitance TVS with common anode on pin 3"
 			(at 0 0 0)
 			(effects
 				(font
@@ -10661,7 +10661,7 @@
 			)
 			(polyline
 				(pts
-					(xy 3.493 -6.541) (xy 3.493 -8.573)
+					(xy 3.62 -6.604) (xy 3.62 -8.636)
 				)
 				(stroke
 					(width 0)
@@ -10767,10 +10767,33 @@
 					(type background)
 				)
 			)
+			(polyline
+				(pts
+					(xy 6.8580 -5.0800) (xy 7.6200 -5.0800)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 6.858 -5.08)
+				(radius 0.254)
+				(stroke
+					(width 0.1016)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
 			(pin passive line
 				(at -5.08 -2.54 0)
 				(length 5.08)
-				(name "I/O1"
+				(name "TVS"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -10788,7 +10811,7 @@
 			(pin passive line
 				(at -5.08 -7.62 0)
 				(length 5.08)
-				(name "I/O2"
+				(name "D"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -10806,7 +10829,7 @@
 			(pin passive line
 				(at 12.7 -5.08 180)
 				(length 5.08)
-				(name "GND"
+				(name "COM"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -12657,7 +12680,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.diodes.com/datasheet/download/DRTR5V0U2SR.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -12666,7 +12689,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "4 Channel Low Capacitance TVS Diode Array"
+		(property "Description" "2 Channel Low Capacitance TVS Diode Array"
 			(at 0 0 0)
 			(effects
 				(font
@@ -13102,7 +13125,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.diodes.com/datasheet/download/DRTR5V0U4SL.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -13111,7 +13134,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "2 Channel Low Capacitance TVS Diode Array"
+		(property "Description" "4 Channel Low Capacitance TVS Diode Array"
 			(at 0 0 0)
 			(effects
 				(font
@@ -13121,300 +13144,6 @@
 			)
 		)
 		(symbol "DRTR5V0U4SL_1_0"
-			(polyline
-				(pts
-					(xy 0 -2.54) (xy 10.16 -2.54)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.27 -2.54) (xy 1.27 -7.62)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 1.27 -2.54)
-				(radius 0.254)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.27 -5.08) (xy 8.89 -5.08)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 1.27 -5.08)
-				(radius 0.254)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.27 -7.62) (xy 8.89 -7.62)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 2.286 -6.096) (xy 3.302 -5.08) (xy 2.286 -4.064) (xy 2.286 -6.096)
-				)
-				(stroke
-					(width -0.0001)
-					(type solid)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(polyline
-				(pts
-					(xy 2.286 -8.636) (xy 3.302 -7.62) (xy 2.286 -6.604) (xy 2.286 -8.636)
-				)
-				(stroke
-					(width -0.0001)
-					(type solid)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(polyline
-				(pts
-					(xy 3.302 -4.064) (xy 3.302 -6.096)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 3.302 -6.604) (xy 3.302 -8.636)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 4.064 -3.556) (xy 5.08 -2.54) (xy 4.064 -1.524) (xy 4.064 -3.556)
-				)
-				(stroke
-					(width -0.0001)
-					(type solid)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(circle
-				(center 4.318 -5.08)
-				(radius 0.254)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(polyline
-				(pts
-					(xy 4.318 -10.16) (xy 0 -10.16)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 4.318 -10.16) (xy 4.318 -5.08)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 4.572 -1.524) (xy 5.08 -1.524)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 5.08 -1.524) (xy 5.08 -3.556)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 5.08 -7.62) (xy 5.08 -10.16)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 5.08 -7.62)
-				(radius 0.254)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(polyline
-				(pts
-					(xy 6.096 -6.096) (xy 7.112 -5.08) (xy 6.096 -4.064) (xy 6.096 -6.096)
-				)
-				(stroke
-					(width -0.0001)
-					(type solid)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(polyline
-				(pts
-					(xy 6.096 -8.636) (xy 7.112 -7.62) (xy 6.096 -6.604) (xy 6.096 -8.636)
-				)
-				(stroke
-					(width -0.0001)
-					(type solid)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(polyline
-				(pts
-					(xy 7.112 -4.064) (xy 7.112 -6.096)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 7.112 -6.604) (xy 7.112 -8.636)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 8.89 -2.54) (xy 8.89 -7.62)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 8.89 -2.54)
-				(radius 0.254)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(circle
-				(center 8.89 -5.08)
-				(radius 0.254)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type outline)
-				)
-			)
 			(rectangle
 				(start 10.16 0)
 				(end 0 -12.7)
@@ -13429,20 +13158,537 @@
 			)
 			(polyline
 				(pts
-					(xy 10.16 -10.16) (xy 5.08 -10.16)
+					(xy 1.2700 -1.2700) (xy 8.8900 -1.2700)
 				)
 				(stroke
-					(width 0)
+					(width 0.254)
 					(type solid)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(pin power_in line
+			(polyline
+				(pts
+					(xy 1.2700 -11.4300) (xy 8.8900 -11.4300) (xy 8.8900 -10.1600) (xy 10.1600 -10.1600)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.2700 -1.2700) (xy 1.2700 -11.4300)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.6800 -4.3800) (xy 1.8600 -4.3800) (xy 1.2700 -3.2200) (xy 0.6800 -4.3800)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.6200 -3.2200) (xy 1.9200 -3.2200)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.6800 -9.1800) (xy 1.8600 -9.1800) (xy 1.2700 -8.0200) (xy 0.6800 -9.1800)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.6200 -8.0200) (xy 1.9200 -8.0200)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.1750 -1.2700) (xy 3.1750 -11.4300)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 3.175 -1.27)
+				(radius 0.254)
+				(stroke
+					(width 0.1016)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 3.175 -11.43)
+				(radius 0.254)
+				(stroke
+					(width 0.1016)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.5850 -4.3800) (xy 3.7650 -4.3800) (xy 3.1750 -3.2200) (xy 2.5850 -4.3800)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.5250 -3.2200) (xy 3.8250 -3.2200)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.5850 -9.1800) (xy 3.7650 -9.1800) (xy 3.1750 -8.0200) (xy 2.5850 -9.1800)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.5250 -8.0200) (xy 3.8250 -8.0200)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.0800 -1.2700) (xy 5.0800 -11.4300)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 5.08 -1.27)
+				(radius 0.254)
+				(stroke
+					(width 0.1016)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 5.08 -11.43)
+				(radius 0.254)
+				(stroke
+					(width 0.1016)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.4900 -6.9300) (xy 5.6700 -6.9300) (xy 5.0800 -5.7700) (xy 4.4900 -6.9300)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.4300 -5.7700) (xy 5.7300 -5.7700)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.4300 -5.7700) (xy 4.1800 -6.0300)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.7300 -5.7700) (xy 5.9800 -5.5100)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.9850 -1.2700) (xy 6.9850 -11.4300)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 6.985 -1.27)
+				(radius 0.254)
+				(stroke
+					(width 0.1016)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 6.985 -11.43)
+				(radius 0.254)
+				(stroke
+					(width 0.1016)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.3950 -4.3800) (xy 7.5750 -4.3800) (xy 6.9850 -3.2200) (xy 6.3950 -4.3800)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.3350 -3.2200) (xy 7.6350 -3.2200)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.3950 -9.1800) (xy 7.5750 -9.1800) (xy 6.9850 -8.0200) (xy 6.3950 -9.1800)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.3350 -8.0200) (xy 7.6350 -8.0200)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.8900 -1.2700) (xy 8.8900 -10.1600)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.3000 -4.3800) (xy 9.4800 -4.3800) (xy 8.8900 -3.2200) (xy 8.3000 -4.3800)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.2400 -3.2200) (xy 9.5400 -3.2200)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.3000 -9.1800) (xy 9.4800 -9.1800) (xy 8.8900 -8.0200) (xy 8.3000 -9.1800)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.2400 -8.0200) (xy 9.5400 -8.0200)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.0000 -2.5400) (xy 0.4500 -2.5400) (xy 0.4500 -5.0800) (xy 1.2700 -5.0800)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 1.27 -5.08)
+				(radius 0.254)
+				(stroke
+					(width 0.1016)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.0000 -10.1600) (xy 0.4500 -10.1600) (xy 0.4500 -6.3500) (xy 3.1750 -6.3500)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 3.175 -6.35)
+				(radius 0.254)
+				(stroke
+					(width 0.1016)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.1600 -2.5400) (xy 9.7100 -2.5400) (xy 9.7100 -5.0800) (xy 8.8900 -5.0800)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 8.89 -5.08)
+				(radius 0.254)
+				(stroke
+					(width 0.1016)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.1600 -7.6200) (xy 9.7100 -7.6200) (xy 9.7100 -6.3500) (xy 6.9850 -6.3500)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 6.985 -6.35)
+				(radius 0.254)
+				(stroke
+					(width 0.1016)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 8.89 -10.16)
+				(radius 0.254)
+				(stroke
+					(width 0.1016)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(pin bidirectional line
+				(at 15.24 -7.62 180)
+				(length 5.08)
+				(name "I/O4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
 				(at -5.08 -2.54 0)
 				(length 5.08)
-				(name "GND"
+				(name "I/O1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -13460,7 +13706,7 @@
 			(pin bidirectional line
 				(at -5.08 -10.16 0)
 				(length 5.08)
-				(name "I/O1"
+				(name "I/O2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -13475,10 +13721,10 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin bidirectional line
 				(at 15.24 -2.54 180)
 				(length 5.08)
-				(name "VCC"
+				(name "I/O3"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -13493,10 +13739,10 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin power_in line
 				(at 15.24 -10.16 180)
 				(length 5.08)
-				(name "I/O2"
+				(name "GND"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -23639,6 +23885,15 @@
 				(hide yes)
 			)
 		)
+		(property "TIARA_SharedPads" "2,4"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(symbol "Diode x2 A1C2C4_A3C2C4_0_0"
 			(pin passive line
 				(at 7.62 0 180)
@@ -24868,6 +25123,53 @@
 				(hide yes)
 			)
 		)
+		(property "TIARA_SharedPads" "2,4"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(symbol "Diode x2 C1A2A4_C3A2A4_0_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 2.54)
+				(name "COMA"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 0 0)
+				(length 2.54)
+				(name "COMA"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
 		(symbol "Diode x2 C1A2A4_C3A2A4_1_0"
 			(polyline
 				(pts
@@ -24921,42 +25223,6 @@
 						(size 1.2192 1.2192)
 					)
 					(justify left bottom)
-				)
-			)
-			(pin passive line
-				(at 0 0 0)
-				(length 2.54)
-				(name "COMA"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at 0 0 0)
-				(length 2.54)
-				(name "COMA"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "4"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
 				)
 			)
 			(pin passive line
@@ -25031,42 +25297,6 @@
 						(size 1.2192 1.2192)
 					)
 					(justify left bottom)
-				)
-			)
-			(pin passive line
-				(at 0 0 0)
-				(length 2.54)
-				(name "COMA"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at 0 0 0)
-				(length 2.54)
-				(name "COMA"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "4"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
 				)
 			)
 			(pin passive line
@@ -27453,7 +27683,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/esd122.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -27462,7 +27692,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Bi-Directional ESD Protection Diode"
+		(property "Description" "ESD122 dual bidirectional ESD protection, common ground on pin 1"
 			(at 0 0 0)
 			(effects
 				(font
@@ -27582,30 +27812,6 @@
 			)
 			(polyline
 				(pts
-					(xy 6.096 1.016) (xy 6.096 -1.016)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 6.096 -4.064) (xy 6.096 -6.096)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
 					(xy 6.096 -4.064) (xy 6.096 -6.096)
 				)
 				(stroke
@@ -27667,7 +27873,7 @@
 			(pin passive line
 				(at 0 -2.54 0)
 				(length 2.286)
-				(name ""
+				(name "GND"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -27685,7 +27891,7 @@
 			(pin passive line
 				(at 10.16 0 180)
 				(length 2.286)
-				(name ""
+				(name "I/O1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -27703,7 +27909,7 @@
 			(pin passive line
 				(at 10.16 -5.08 180)
 				(length 2.286)
-				(name ""
+				(name "I/O2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -32544,32 +32750,6 @@
 					(type background)
 				)
 			)
-			(polyline
-				(pts
-					(xy 0 0) (xy 7.62 0) (xy 7.62 -2.54) (xy 10.16 -2.54) (xy 10.16 -7.62) (xy 7.62 -7.62) (xy 7.62 -15.24)
-					(xy 0 -15.24) (xy 0 0)
-				)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
-			(rectangle
-				(start 0.508 -11.557)
-				(end 0 -13.843)
-				(stroke
-					(width -0.0001)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type outline)
-				)
-			)
 			(rectangle
 				(start 0.508 -11.557)
 				(end 0 -13.843)
@@ -32596,43 +32776,7 @@
 			)
 			(polyline
 				(pts
-					(xy 2.286 -4.318) (xy 3.81 -5.842) (xy 5.334 -4.318) (xy 2.286 -4.318)
-				)
-				(stroke
-					(width -0.0001)
-					(type solid)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(polyline
-				(pts
 					(xy 3.81 -2.54) (xy 0 -2.54)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 3.81 -2.54) (xy 0 -2.54)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 3.81 -2.54) (xy 3.81 -7.62)
 				)
 				(stroke
 					(width 0)
@@ -32668,18 +32812,6 @@
 			)
 			(polyline
 				(pts
-					(xy 3.81 -7.62) (xy 0 -7.62)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
 					(xy 5.334 -5.842) (xy 2.286 -5.842)
 				)
 				(stroke
@@ -32688,30 +32820,6 @@
 				)
 				(fill
 					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 5.334 -5.842) (xy 2.286 -5.842)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 6.35 -5.08) (xy 7.112 -4.826) (xy 6.604 -4.318) (xy 6.35 -5.08)
-				)
-				(stroke
-					(width -0.0001)
-					(type solid)
-				)
-				(fill
-					(type outline)
 				)
 			)
 			(polyline
@@ -32740,18 +32848,6 @@
 			)
 			(polyline
 				(pts
-					(xy 7.62 -3.81) (xy 6.35 -5.08)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
 					(xy 7.62 -5.334) (xy 8.382 -5.08) (xy 7.874 -4.572) (xy 7.62 -5.334)
 				)
 				(stroke
@@ -32760,30 +32856,6 @@
 				)
 				(fill
 					(type outline)
-				)
-			)
-			(polyline
-				(pts
-					(xy 7.62 -5.334) (xy 8.382 -5.08) (xy 7.874 -4.572) (xy 7.62 -5.334)
-				)
-				(stroke
-					(width -0.0001)
-					(type solid)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(polyline
-				(pts
-					(xy 8.89 -4.064) (xy 7.62 -5.334)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
 				)
 			)
 			(polyline
@@ -32887,7 +32959,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.vniva.com/pdf-c8/FP-1310-5I-50SMF-FCAPC.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -33231,7 +33303,7 @@
 			(pin passive line
 				(at -5.08 -2.54 0)
 				(length 5.08)
-				(name "LDA"
+				(name "LDA/PDC"
 					(effects
 						(font
 							(size 0 0)
@@ -33249,7 +33321,7 @@
 			(pin passive line
 				(at -5.08 -7.62 0)
 				(length 5.08)
-				(name "LDC"
+				(name "PDA"
 					(effects
 						(font
 							(size 0 0)
@@ -33267,7 +33339,7 @@
 			(pin passive line
 				(at -5.08 -10.16 0)
 				(length 5.08)
-				(name "PDC"
+				(name "LDC"
 					(effects
 						(font
 							(size 0 0)
@@ -34059,7 +34131,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.rxelectronics.si/datasheet/54/HSMP-3866-TR2G.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -34068,7 +34140,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Quad PIN Diode Pi  Attenuator 300 kHz to 3 GHz"
+		(property "Description" "Quad PIN diode pi attenuator, 300 kHz to 3 GHz"
 			(at 0 0 0)
 			(effects
 				(font
@@ -34282,7 +34354,7 @@
 			(pin passive line
 				(at -5.08 -2.54 0)
 				(length 5.08)
-				(name "I/O1"
+				(name "RF1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -34300,7 +34372,7 @@
 			(pin passive line
 				(at -5.08 -5.08 0)
 				(length 5.08)
-				(name "GND"
+				(name "SERIES"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -34318,7 +34390,7 @@
 			(pin passive line
 				(at -5.08 -7.62 0)
 				(length 5.08)
-				(name "I/O2"
+				(name "RF2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -34336,7 +34408,7 @@
 			(pin passive line
 				(at 12.7 -2.54 180)
 				(length 5.08)
-				(name "VBUS"
+				(name "SHUNT1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -34354,7 +34426,7 @@
 			(pin passive line
 				(at 12.7 -7.62 180)
 				(length 5.08)
-				(name "I/O3"
+				(name "SHUNT2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -34392,7 +34464,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 3.81 -2.54 0)
+			(at 3.81 -8.89 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -34408,7 +34480,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.infineon.com/assets/row/public/documents/24/49/infineon-idl08g65c5-ds-en.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -34417,7 +34489,16 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "IDL08G65C5"
+		(property "Description" "650 V, 8 A SiC Schottky diode in ThinPAK 8x8"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "TIARA_Bonds" "3,4"
 			(at 0 0 0)
 			(effects
 				(font
@@ -34473,6 +34554,58 @@
 				)
 				(fill
 					(type none)
+				)
+			)
+			(pin no_connect line
+				(at 0 -3.81 0)
+				(length 2.54)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 0 -6.35 0)
+				(length 2.54)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "NC1"
+				(at 3.9 -3.81 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "NC2"
+				(at 3.9 -6.35 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
 				)
 			)
 			(pin passive line
@@ -34796,7 +34929,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.littelfuse.com/assetdocs/littelfuse-tvs-diode-array-lc03-3-3-datasheet?assetguid=D83420F8-A78B-4E54-BDF9-C8F98DE21314"
 			(at 0 0 0)
 			(effects
 				(font
@@ -34805,7 +34938,16 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Lightning Surge Protection, ESD Suppressor Diode Diode Array Uni-Dir 3.3V"
+		(property "Description" "3.3 V lightning surge protection diode array"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "TIARA_Bonds" "1,8;2,3,6,7;4,5"
 			(at 0 0 0)
 			(effects
 				(font
@@ -35167,10 +35309,21 @@
 					(type none)
 				)
 			)
-			(pin input line
+			(circle
+				(center 3.81 -8.89)
+				(radius 0.254)
+				(stroke
+					(width 0.1016)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(pin passive line
 				(at -5.08 -2.54 0)
 				(length 5.08)
-				(name "GND"
+				(name "LINE1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -35188,7 +35341,7 @@
 			(pin passive line
 				(at -5.08 -7.62 0)
 				(length 5.08)
-				(name "I/O1"
+				(name "COM"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -35206,7 +35359,7 @@
 			(pin passive line
 				(at -5.08 -10.16 0)
 				(length 5.08)
-				(name "I/O2"
+				(name "COM"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -35221,10 +35374,10 @@
 					)
 				)
 			)
-			(pin input line
+			(pin passive line
 				(at -5.08 -15.24 0)
 				(length 5.08)
-				(name "VCC"
+				(name "LINE2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -35239,10 +35392,10 @@
 					)
 				)
 			)
-			(pin output line
+			(pin passive line
 				(at 20.32 -2.54 180)
 				(length 5.08)
-				(name "I/O3"
+				(name "LINE1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -35260,7 +35413,7 @@
 			(pin passive line
 				(at 20.32 -7.62 180)
 				(length 5.08)
-				(name "I/O2"
+				(name "COM"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -35278,7 +35431,7 @@
 			(pin passive line
 				(at 20.32 -10.16 180)
 				(length 5.08)
-				(name "GND"
+				(name "COM"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -35293,10 +35446,10 @@
 					)
 				)
 			)
-			(pin output line
+			(pin passive line
 				(at 20.32 -15.24 180)
 				(length 5.08)
-				(name "VCC"
+				(name "LINE2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -35877,7 +36030,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 3.81 -8.89 0)
+			(at 5.08 -16.51 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -35938,33 +36091,9 @@
 					(type outline)
 				)
 			)
-			(rectangle
-				(start 0.508 -11.557)
-				(end 0 -13.843)
-				(stroke
-					(width -0.0001)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type outline)
-				)
-			)
 			(polyline
 				(pts
-					(xy 2.286 -4.318) (xy 3.81 -5.842) (xy 5.334 -4.318) (xy 2.286 -4.318)
-				)
-				(stroke
-					(width -0.0001)
-					(type solid)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(polyline
-				(pts
-					(xy 2.286 -4.318) (xy 3.81 -5.842) (xy 5.334 -4.318) (xy 2.286 -4.318)
+					(xy 2.286 -5.842) (xy 3.81 -4.318) (xy 5.334 -5.842) (xy 2.286 -5.842)
 				)
 				(stroke
 					(width -0.0001)
@@ -35977,30 +36106,6 @@
 			(polyline
 				(pts
 					(xy 3.81 -2.54) (xy 0 -2.54)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 3.81 -2.54) (xy 0 -2.54)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 3.81 -2.54) (xy 3.81 -7.62)
 				)
 				(stroke
 					(width 0)
@@ -36036,7 +36141,7 @@
 			)
 			(polyline
 				(pts
-					(xy 3.81 -7.62) (xy 0 -7.62)
+					(xy 5.334 -4.318) (xy 2.286 -4.318)
 				)
 				(stroke
 					(width 0)
@@ -36044,42 +36149,6 @@
 				)
 				(fill
 					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 5.334 -5.842) (xy 2.286 -5.842)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 5.334 -5.842) (xy 2.286 -5.842)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 6.35 -5.08) (xy 7.112 -4.826) (xy 6.604 -4.318) (xy 6.35 -5.08)
-				)
-				(stroke
-					(width -0.0001)
-					(type solid)
-				)
-				(fill
-					(type outline)
 				)
 			)
 			(polyline
@@ -36108,18 +36177,6 @@
 			)
 			(polyline
 				(pts
-					(xy 7.62 -3.81) (xy 6.35 -5.08)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
 					(xy 7.62 -5.334) (xy 8.382 -5.08) (xy 7.874 -4.572) (xy 7.62 -5.334)
 				)
 				(stroke
@@ -36128,30 +36185,6 @@
 				)
 				(fill
 					(type outline)
-				)
-			)
-			(polyline
-				(pts
-					(xy 7.62 -5.334) (xy 8.382 -5.08) (xy 7.874 -4.572) (xy 7.62 -5.334)
-				)
-				(stroke
-					(width -0.0001)
-					(type solid)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(polyline
-				(pts
-					(xy 8.89 -4.064) (xy 7.62 -5.334)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
 				)
 			)
 			(polyline
@@ -36314,7 +36347,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "AttennuationValues of 1-40dB Wavelength: 1525-1610nm,Customized Single-channel Attenuator"
+		(property "Description" "Single-channel variable optical attenuator, 1–40 dB, 1525–1610 nm"
 			(at 0 0 0)
 			(effects
 				(font
@@ -36324,20 +36357,6 @@
 			)
 		)
 		(symbol "MEMS-VOA-5.5_1_0"
-			(polyline
-				(pts
-					(xy 0 0) (xy 7.62 0) (xy 7.62 -2.54) (xy 10.16 -2.54) (xy 10.16 -7.62) (xy 7.62 -7.62) (xy 7.62 -15.24)
-					(xy 0 -15.24) (xy 0 0)
-				)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
 			(polyline
 				(pts
 					(xy 0 0) (xy 7.62 0) (xy 7.62 -2.54) (xy 10.16 -2.54) (xy 10.16 -7.62) (xy 7.62 -7.62) (xy 7.62 -15.24)
@@ -36390,31 +36409,7 @@
 			)
 			(polyline
 				(pts
-					(xy 3.81 -2.54) (xy 0 -2.54)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
 					(xy 3.81 -2.54) (xy 3.81 -3.302)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 3.81 -2.54) (xy 3.81 -7.62)
 				)
 				(stroke
 					(width 0)
@@ -36461,18 +36456,6 @@
 			)
 			(polyline
 				(pts
-					(xy 3.81 -7.62) (xy 0 -7.62)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
 					(xy 5.08 -3.81) (xy 4.572 -3.81)
 				)
 				(stroke
@@ -36493,36 +36476,6 @@
 				)
 				(fill
 					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 7.62 -3.81) (xy 6.35 -5.08)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(text "+"
-				(at 0.254 -2.286 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-					(justify left bottom)
-				)
-			)
-			(text "-"
-				(at 0.508 -7.62 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-					(justify left bottom)
 				)
 			)
 			(pin passive line
@@ -36623,7 +36576,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "2GHz, 1310nm, PPD Laser Diode"
+		(property "Description" "2 GHz pigtailed PIN photodiode, 1270–1635 nm"
 			(at 0 0 0)
 			(effects
 				(font
@@ -36922,7 +36875,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "5GHz, 1310nm, PPD Laser Diode"
+		(property "Description" "5 GHz pigtailed PIN photodiode, 1270–1635 nm"
 			(at 0 0 0)
 			(effects
 				(font
@@ -37230,7 +37183,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "5GHz, 1310nm, PPD Laser Diode"
+		(property "Description" "5 GHz pigtailed PIN photodiode, 1270–1635 nm, reversed lead layout"
 			(at 0 0 0)
 			(effects
 				(font
@@ -37256,7 +37209,7 @@
 			)
 			(polyline
 				(pts
-					(xy 2.286 -4.318) (xy 3.81 -5.842) (xy 5.334 -4.318) (xy 2.286 -4.318)
+					(xy 2.286 -5.842) (xy 3.81 -4.318) (xy 5.334 -5.842) (xy 2.286 -5.842)
 				)
 				(stroke
 					(width -0.0001)
@@ -37304,7 +37257,7 @@
 			)
 			(polyline
 				(pts
-					(xy 5.334 -5.842) (xy 2.286 -5.842)
+					(xy 5.334 -4.318) (xy 2.286 -4.318)
 				)
 				(stroke
 					(width 0)
@@ -58933,7 +58886,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.vishay.com/docs/93513/vs-40hfrseries.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -58942,7 +58895,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Diode 1 Pin (Cathode to Stud)"
+		(property "Description" "Standard recovery diode, cathode stud on pad 1"
 			(at 0 0 0)
 			(effects
 				(font
@@ -59002,7 +58955,7 @@
 			(pin passive line
 				(at 7.62 0 180)
 				(length 2.54)
-				(name "A"
+				(name "C"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -59056,7 +59009,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.vishay.com/docs/93521/vs-70hfrseries.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -59065,7 +59018,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Diode 1 Pin (Anode to Stud)"
+		(property "Description" "Standard recovery diode, anode stud on pad 1"
 			(at 0 0 0)
 			(effects
 				(font

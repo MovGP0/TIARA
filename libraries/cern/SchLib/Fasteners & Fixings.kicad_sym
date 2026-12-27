@@ -359,7 +359,7 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 90)
 				(length 0)
 				(name "1"
@@ -557,7 +557,7 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 90)
 				(length 0)
 				(name "1"
@@ -755,7 +755,7 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 90)
 				(length 1.27)
 				(name "1"
@@ -953,7 +953,7 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 90)
 				(length 1.27)
 				(name "1"
@@ -1283,7 +1283,7 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 -2.54 90)
 				(length 0)
 				(name "1"
@@ -1565,7 +1565,7 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 -2.54 90)
 				(length 0)
 				(name "1"
@@ -1691,7 +1691,7 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 90)
 				(length 1.27)
 				(name "1"
@@ -1709,7 +1709,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 2.54 0 90)
 				(length 1.27)
 				(name "1"
@@ -1835,7 +1835,7 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 90)
 				(length 1.27)
 				(name "1"
@@ -1937,7 +1937,7 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at -3.81 -12.7 90)
 				(length 0)
 				(name "1"
@@ -1948,6 +1948,24 @@
 					)
 				)
 				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 -12.7 90)
+				(length 0)
+				(name "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -2278,7 +2296,7 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 -2.54 90)
 				(length 1.016)
 				(name "1"
@@ -2367,7 +2385,7 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 0)
 				(length 1.524)
 				(name "1"
@@ -2517,7 +2535,7 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at -2.54 0 0)
 				(length 3.81)
 				(name "1"
@@ -2584,7 +2602,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Cable Clamp 2 PIn"
+		(property "Description" "Cable clamp with two mounting holes"
 			(at 0 0 0)
 			(effects
 				(font
@@ -2846,7 +2864,7 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at -2.54 -2.54 90)
 				(length 1.27)
 				(name "1"
@@ -2864,7 +2882,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 2.54 -2.54 90)
 				(length 1.27)
 				(name "2"
@@ -2931,7 +2949,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Cable Clamp 2 PIn"
+		(property "Description" "Cable clamp with two mounting holes"
 			(at 0 0 0)
 			(effects
 				(font
@@ -2953,7 +2971,7 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 0)
 				(length 1.524)
 				(name "1"
@@ -4038,7 +4056,7 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 90)
 				(length 0)
 				(name "1"
@@ -4260,7 +4278,7 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 90)
 				(length 0)
 				(name "1"
@@ -4278,7 +4296,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 3.302 0 90)
 				(length 0)
 				(name "1"
@@ -4500,7 +4518,7 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 90)
 				(length 0)
 				(name "1"
@@ -5732,7 +5750,7 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at -2.54 0 270)
 				(length 0)
 				(name "2"
@@ -5750,7 +5768,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 270)
 				(length 0)
 				(name "1"
@@ -5768,7 +5786,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 2.54 0 270)
 				(length 0)
 				(name "3"
@@ -6145,7 +6163,7 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 -2.54 90)
 				(length 0)
 				(name "1"
@@ -6415,7 +6433,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "SCREW"
-			(at 3.81 0 0)
+			(at 3.81 1.27 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -6424,12 +6442,12 @@
 			)
 		)
 		(property "Value" "${VALUE}"
-			(at 21.59 0 0)
+			(at 3.81 -1.27 0)
 			(effects
 				(font
 					(size 1.524 1.524)
 				)
-				(justify right)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -6717,7 +6735,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "SCREW"
-			(at 3.81 0 0)
+			(at 3.81 1.27 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -6726,12 +6744,12 @@
 			)
 		)
 		(property "Value" "${VALUE}"
-			(at 21.59 0 0)
+			(at 3.81 -1.27 0)
 			(effects
 				(font
 					(size 1.524 1.524)
 				)
-				(justify right)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -7033,7 +7051,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "SCREW"
-			(at 3.81 0 0)
+			(at 3.81 1.27 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -7042,12 +7060,12 @@
 			)
 		)
 		(property "Value" "${VALUE}"
-			(at 21.59 0 0)
+			(at 3.81 -1.27 0)
 			(effects
 				(font
 					(size 1.524 1.524)
 				)
-				(justify right)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -7301,7 +7319,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "SCREW"
-			(at 3.81 0 0)
+			(at 3.81 1.27 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -7310,12 +7328,12 @@
 			)
 		)
 		(property "Value" "${VALUE}"
-			(at 21.59 0 0)
+			(at 3.81 -1.27 0)
 			(effects
 				(font
 					(size 1.524 1.524)
 				)
-				(justify right)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -9212,7 +9230,7 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 -0.254 90)
 				(length 0.254)
 				(name "1"
@@ -9650,7 +9668,7 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 -3.81 90)
 				(length 0.254)
 				(name "1"
@@ -10165,7 +10183,7 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 -5.08 90)
 				(length 0.254)
 				(name "1"
@@ -10339,7 +10357,7 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 -2.54 90)
 				(length 0)
 				(name "1"
@@ -10758,7 +10776,7 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at -1.27 -2.54 90)
 				(length 1.27)
 				(name "1"
@@ -10776,7 +10794,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 1.27 -2.54 90)
 				(length 1.27)
 				(name "1"

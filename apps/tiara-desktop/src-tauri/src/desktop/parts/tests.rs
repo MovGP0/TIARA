@@ -2,6 +2,7 @@ use super::*;
 mod amplifier;
 mod bonds;
 mod bridges;
+mod cern_fasteners;
 mod cern_mechanical;
 mod cern_passives;
 mod common_pad;

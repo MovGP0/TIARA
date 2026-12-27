@@ -4383,7 +4383,10 @@ fn check_manual_rlc_response(result: &AnalysisRun) -> Result<(), String> {
     }
     let plots = result.plots.as_ref().ok_or("Missing AC transfer plots")?;
     assert_eq!(
-        plots.iter().map(|plot| plot.y_label).collect::<Vec<_>>(),
+        plots
+            .iter()
+            .map(|plot| plot.y_label.as_str())
+            .collect::<Vec<_>>(),
         ["Gain", "Gain [dB]", "Phase [deg]", "Imaginary"]
     );
     Ok(())

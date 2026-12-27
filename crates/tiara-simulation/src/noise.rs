@@ -296,8 +296,8 @@ impl NoiseResult {
             diagram,
             plot: Plot {
                 title,
-                x_label: FREQUENCY_LABEL,
-                y_label,
+                x_label: FREQUENCY_LABEL.into(),
+                y_label: y_label.into(),
                 logarithmic: true,
                 logarithmic_y: false,
                 curves,

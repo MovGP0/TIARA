@@ -519,12 +519,13 @@ impl Editor {
             .map(|(column, view)| {
                 Ok(Plot {
                     title: headings[column],
-                    x_label: "Harmonic number",
+                    x_label: "Harmonic number".into(),
                     y_label: if column == 1 && !component_pair {
                         "Phase [deg]"
                     } else {
                         unit
-                    },
+                    }
+                    .into(),
                     logarithmic: false,
                     logarithmic_y: false,
                     curves: vec![Curve {

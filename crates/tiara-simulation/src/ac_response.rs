@@ -17,8 +17,8 @@ pub struct Curve {
 #[serde(rename_all = "camelCase")]
 pub struct Plot {
     pub title: &'static str,
-    pub x_label: &'static str,
-    pub y_label: &'static str,
+    pub x_label: String,
+    pub y_label: String,
     pub logarithmic: bool,
     pub logarithmic_y: bool,
     pub curves: Vec<Curve>,
@@ -299,8 +299,8 @@ fn project(
             };
             Plot {
                 title,
-                x_label,
-                y_label,
+                x_label: x_label.into(),
+                y_label: y_label.into(),
                 logarithmic: !matches!(kind, Quantity::Nyquist)
                     && settings.sweep_type == Spacing::Logarithmic,
                 logarithmic_y: false,

@@ -120,3 +120,46 @@ wave(t)=
     );
     Ok(())
 }
+
+#[test]
+fn electrical_helpers_have_their_interpreter_meanings() {
+    assert_eq!(
+        program("Replus(1k,1k); Db(100); Not(1)"),
+        Ok("500\n40\n-2".into())
+    );
+    assert_eq!(
+        program("Sgn(-1); Sgn(0); Sgn(1); E(-1); E(0); E(1)"),
+        Ok("-1\n0\n1\n0\n0\n1".into())
+    );
+    assert_eq!(
+        program("Periodic(-0.25,2); Re(-3); Im(9); Arc(1); Arc(-1)/pi"),
+        Ok("1.75\n-3\n0\n0\n1".into())
+    );
+    for invalid in [
+        "Periodic(3,0)",
+        "Replus(10,-10)",
+        "Db(0)",
+        "Not(1.1)",
+        "Arc(0)",
+    ] {
+        assert!(program(invalid).is_err(), "{invalid}");
+    }
+}
+
+#[test]
+fn editor_examples_produce_the_displayed_answers() {
+    assert_eq!(
+        program("Vin := 12;\nSys A, B\n  2*A - B = Vin\n  2*B - A = 0\nEnd;\nA =\nB ="),
+        Ok("A = [8]\nB = [4]".into())
+    );
+    assert_eq!(
+        program("Slope := D(Sqr(2));\nArea := Integ(x^2, 0, 3, x);\nRound(Slope) =\nRound(Area) ="),
+        Ok("Round(Slope) = [4]\nRound(Area) = [9]".into())
+    );
+    assert_eq!(
+        program(
+            "R := 1k; C := 1u;\nf := 1/(2*pi*R*C);\nH := 1/(1+j*2*pi*f*R*C);\nRound(1000*Abs(H)) =\nRound(RadToDeg(Arc(H))) ="
+        ),
+        Ok("Round(1000*Abs(H)) = [707]\nRound(RadToDeg(Arc(H))) = [-45]".into())
+    );
+}

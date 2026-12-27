@@ -274,6 +274,9 @@ fn parse_control<T: std::str::FromStr>(
     }
 }
 
+#[cfg(feature = "desktop")]
+mod interpreter;
+
 #[cfg(test)]
 #[path = "drawing_preferences_tests.rs"]
 mod tests;

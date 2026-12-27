@@ -152,6 +152,7 @@ impl PreparedAnalysis {
                         } else {
                             "Magnitude [S]"
                         }
+                        .into();
                     }
                     Some(ac_response::Quantity::Decibels) => {
                         plot.y_label = if ohms {
@@ -159,14 +160,16 @@ impl PreparedAnalysis {
                         } else {
                             "Magnitude [dB re 1 S]"
                         }
+                        .into();
                     }
                     Some(ac_response::Quantity::Nyquist) => {
-                        plot.x_label = if ohms { "Real [Ω]" } else { "Real [S]" };
+                        plot.x_label = if ohms { "Real [Ω]" } else { "Real [S]" }.into();
                         plot.y_label = if ohms {
                             "Imaginary [Ω]"
                         } else {
                             "Imaginary [S]"
-                        };
+                        }
+                        .into();
                     }
                     _ => {}
                 }

@@ -1,5 +1,9 @@
 //! One application-wide Interpreter, kept separate from schematic undo and TEQ files.
 use super::{EditorPreferenceState, EditorState, ExitPending, editor_language, with_workspace};
+use crate::{
+    DrawingPreferencesAction, DrawingPreferencesInfo, DrawingPreferencesReply,
+    DrawingPreferencesState,
+};
 use serde::Serialize;
 use std::io::Read;
 use std::path::{Path, PathBuf};
@@ -8,6 +12,7 @@ use std::sync::{
     atomic::{AtomicBool, Ordering},
 };
 use tauri::State;
+use tiara_core::interpreter::{Options, Report, run_with_options};
 use tiara_format_ipr::Program;
 
 #[cfg(test)]
@@ -20,6 +25,7 @@ struct Document {
     program: Program,
     path: Option<PathBuf>,
     original: Vec<u8>,
+    drawing: DrawingPreferencesState,
 }
 
 fn read(path: &Path) -> Result<Vec<u8>, String> {
@@ -41,7 +47,21 @@ impl Document {
             path: Some(path),
             program,
             original,
+            drawing: DrawingPreferencesState::default(),
         })
+    }
+
+    fn options(&self) -> Options {
+        let cfg = self.program.configuration.as_ref();
+        // Preserve files with unknown drawing types. Only a Draw statement
+        // requires interpreting the type.
+        DrawingPreferencesState::for_program(cfg).map_or_else(
+            |_| Options {
+                drawing: None,
+                ..DrawingPreferencesState::default().execution_options(cfg)
+            },
+            |state| state.execution_options(cfg),
+        )
     }
 
     fn save(&mut self, path: &Path, source: &str) -> Result<(), String> {
@@ -202,8 +222,44 @@ pub fn interpreter_dirty(session: State<'_, Session>, dirty: bool) {
     session.dirty.store(dirty, Ordering::Release);
 }
 
+#[tauri::command]
+pub fn open_interpreter_drawing(
+    interpreter: State<'_, Session>,
+    exiting: State<'_, ExitPending>,
+) -> Result<DrawingPreferencesInfo, String> {
+    let _operation = interpreter.begin(&exiting)?;
+    let mut document = interpreter.lock()?;
+    document.drawing =
+        DrawingPreferencesState::for_program(document.program.configuration.as_ref())?;
+    Ok(document.drawing.open())
+}
+
+#[tauri::command]
+pub fn change_interpreter_drawing(
+    interpreter: State<'_, Session>,
+    exiting: State<'_, ExitPending>,
+    session: String,
+    action: DrawingPreferencesAction,
+) -> Result<DrawingPreferencesReply, String> {
+    let _operation = interpreter.begin(&exiting)?;
+    let mut doc = interpreter.lock()?;
+    let accept = matches!(action, DrawingPreferencesAction::Accept { .. });
+    let reply = doc.drawing.change_program(&session, action)?;
+    if accept && reply.info.is_none() {
+        let cfg = doc
+            .drawing
+            .configuration(doc.program.configuration.as_ref());
+        doc.program.configuration = Some(cfg);
+        drop(doc);
+        interpreter.dirty.store(true, Ordering::Release);
+    }
+    Ok(reply)
+}
+
 #[derive(Serialize)]
 pub struct Execution {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    analysis: Option<crate::AnalysisStatus>,
     output: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     diagnostic: Option<Diagnostic>,
@@ -216,35 +272,62 @@ struct Diagnostic {
     message: String,
 }
 
-fn execute(source: &str, evaluate: bool, cancelled: &AtomicBool) -> Execution {
-    match tiara_core::interpreter::run(source, evaluate, cancelled) {
-        Ok(output) => Execution {
-            output,
-            diagnostic: None,
-        },
-        Err(why) => Execution {
+impl Execution {
+    fn failed(why: tiara_core::interpreter::Diagnostic) -> Self {
+        Self {
             output: String::new(),
+            analysis: None,
             diagnostic: Some(Diagnostic {
                 line: why.line,
                 column: why.column,
                 message: why.message,
             }),
-        },
+        }
     }
 }
 
 #[tauri::command]
 pub async fn run_interpreter(
+    state: EditorState<'_>,
     session: State<'_, Session>,
     exiting: State<'_, ExitPending>,
     source: String,
     evaluate: bool,
 ) -> Result<Execution, String> {
     let _operation = session.begin(&exiting)?;
+    let owner = super::with_editor(&state, |editor| Ok(editor.interactive_owner()))?;
+    let options = session.lock()?.options();
     let cancel = Arc::clone(&session.cancelled);
-    tauri::async_runtime::spawn_blocking(move || execute(&source, evaluate, &cancel))
-        .await
-        .map_err(|why| format!("Interpreter worker failed: {why}"))
+    let response = tauri::async_runtime::spawn_blocking(move || {
+        run_with_options(&source, evaluate, &cancel, &options)
+    })
+    .await
+    .map_err(|why| format!("Interpreter worker failed: {why}"))?;
+    let Report { output, traces } = match response {
+        Ok(report) => report,
+        Err(why) => return Ok(Execution::failed(why)),
+    };
+    let analysis = if traces.is_empty() {
+        None
+    } else {
+        let config = session
+            .lock()?
+            .program
+            .configuration
+            .clone()
+            .unwrap_or_else(|| DrawingPreferencesState::default().configuration(None));
+        Some(super::with_editor(&state, |editor| {
+            if exiting.0.load(Ordering::Acquire) || session.cancelled.load(Ordering::Acquire) {
+                return Err("Execution stopped.".into());
+            }
+            editor.publish_interpreter(&owner, &config, traces)
+        })?)
+    };
+    Ok(Execution {
+        output,
+        diagnostic: None,
+        analysis,
+    })
 }
 
 #[tauri::command]

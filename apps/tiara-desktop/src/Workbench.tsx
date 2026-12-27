@@ -832,12 +832,17 @@ export function Workbench()
   const [timingEnd, setTimingEnd] = useState("");
   const [seriesSource, setSeriesSource] = useState<SeriesSource | undefined>();
   function openSeries(source?: SeriesSource) { setSeriesSource(source); setDialog("series"); }
-  function seriesDrawn(status: AnalysisStatus)
+  function showAnalysisCurves(status: AnalysisStatus)
   {
     interactiveController.setPaused(true);
-    acceptAnalysisStatus(status); setDialog(null); setResults(true); setResultsWindow(true); setOutputTab("Curves");
+    acceptAnalysisStatus(status); setResults(true); setResultsWindow(true); setOutputTab("Curves");
     if (status.result) { setOutput(runText(status.result)); }
     interactiveController.setPaused(false);
+  }
+  function seriesDrawn(status: AnalysisStatus)
+  {
+    setDialog(null);
+    showAnalysisCurves(status);
   }
   const [frequencySettings, setFrequencySettings] = useState<Record<string, FrequencySettings>>({});
   const frequencyKey = `${document.interactiveOwner}:${dialog}`;
@@ -2724,7 +2729,7 @@ export function Workbench()
         setNetlistEditor((current) => current === netlistEditor ? null : current); schematic.current?.focus();
         if (netlistEditor.getSnapshot().exitRequested) { void bridge.closeApplication().catch((reason) => setError(String(reason))); }
       }} />}
-    <InterpreterWindow visible={interpreterVisible} activation={interpreterActivation} generated={generatedProgram}
+    <InterpreterWindow visible={interpreterVisible} activation={interpreterActivation} generated={generatedProgram} onDraw={showAnalysisCurves}
       helpAvailable={analysis.helpAvailable} onClose={() => { setInterpreterVisible(false); schematic.current?.focus(); }} />
     <EquationEditorWindow visible={equationVisible} activation={equationActivation} resultAvailable={available} result={equationResult}
       onProgram={showInterpreter}

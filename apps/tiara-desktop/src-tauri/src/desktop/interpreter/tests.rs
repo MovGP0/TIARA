@@ -41,9 +41,7 @@ fn a_pending_operation_owns_the_interpreter_and_stop_resets_between_runs() -> Ch
     assert!(session.begin(&exit).is_err());
     session.cancelled.store(true, Ordering::Release);
     assert!(
-        execute("1+2", true, &session.cancelled)
-            .diagnostic
-            .is_some()
+        matches!(run_with_options("1+2", true, &session.cancelled, &Options::default()), Err(why) if why.message.contains("stopped"))
     );
     drop(guard);
     assert!(!session.busy());
@@ -52,7 +50,9 @@ fn a_pending_operation_owns_the_interpreter_and_stop_resets_between_runs() -> Ch
     assert!(!session.busy());
     exit.0.store(false, Ordering::Release);
     let _next = session.begin(&exit)?;
-    assert_eq!(execute("1+2", true, &session.cancelled).output, "3");
+    assert!(
+        matches!(run_with_options("1+2", true, &session.cancelled, &Options::default()), Ok(report) if report.output == "3")
+    );
     Ok(())
 }
 
@@ -67,9 +67,12 @@ fn editor_translates_the_whole_equation_then_the_interpreter_runs_it_only_on_req
         webview::InvokeRequest,
     };
     let app = test::mock_builder()
+        .manage(Mutex::new(crate::Workspace::default()))
         .manage(Session::default())
         .manage(ExitPending::default())
         .invoke_handler(tauri::generate_handler![
+            super::open_interpreter_drawing,
+            super::change_interpreter_drawing,
             super::translate_equation,
             super::run_interpreter,
             super::stop_interpreter,
@@ -123,5 +126,153 @@ fn editor_translates_the_whole_equation_then_the_interpreter_runs_it_only_on_req
     assert_eq!(bad["diagnostic"]["line"], 2);
     assert_eq!(bad["output"], "");
     assert!(!session.busy() && session.dirty());
+    verify_drawing(&invoke)?;
     Ok(())
+}
+
+#[cfg(feature = "ipc-tests")]
+fn verify_drawing(
+    invoke: &impl Fn(&str, serde_json::Value) -> Result<serde_json::Value, String>,
+) -> Check {
+    use serde_json::json;
+    let run = |source| {
+        invoke(
+            "run_interpreter",
+            json!({"source":source, "evaluate":false}),
+        )
+    };
+    let report = run("R:=1k; C:=2n; Draw(1-exp(-t/(R*C)), Rise); Draw(exp(-t/(R*C)), Decay)")?;
+    let result = &report["analysis"]["result"];
+    assert_eq!(result["domain"], "time");
+    assert_eq!(
+        result["table"]["columns"],
+        json!(["t [s]", "Rise", "Decay"])
+    );
+    assert_eq!(result["plots"][0]["yLabel"], "Out [V]");
+    let rows = result["table"]["rows"]
+        .as_array()
+        .ok_or("Missing samples")?;
+    assert_eq!(rows.len(), 101);
+    let at_tau = &rows[10];
+    let expected = 1.0 - (-1.0_f64).exp();
+    assert!((at_tau[1].as_f64().ok_or("Missing rise")? - expected).abs() < 1e-12);
+    assert_eq!(at_tau[2], result["plots"][0]["curves"][1]["points"][10][1]);
+    let failed = run("Draw(t,Valid); Draw(1/t,Invalid)")?;
+    assert!(failed.get("analysis").is_none());
+    assert_eq!(failed["diagnostic"]["line"], 1);
+    let info = invoke("open_interpreter_drawing", json!({}))?;
+    let mut controls = info["controls"].clone();
+    controls["leftLimit"] = json!("1");
+    controls["rightLimit"] = json!("100");
+    controls["parameterName"] = json!("x");
+    controls["parameterUnit"] = json!("Hz");
+    controls["resultName"] = json!("Gain");
+    controls["resultUnit"] = json!("");
+    controls["drawingType"] = json!("logarithmicLinear");
+    controls["subdivisions"] = json!("2");
+    let reply = invoke(
+        "change_interpreter_drawing",
+        json!({
+            "session":info["session"],"action":{"type":"accept","controls":controls}
+        }),
+    )?;
+    assert!(reply["info"].is_null());
+    let second = run("Sys A,B; A+B=6; A-B=2; End; Draw(A*x+B,Test); D(sin(0))=")?;
+    assert_eq!(
+        second["analysis"]["pages"]
+            .as_array()
+            .ok_or("No pages")?
+            .len(),
+        2
+    );
+    let plot = &second["analysis"]["result"]["plots"][0];
+    assert_eq!(plot["xLabel"], "x [Hz]");
+    assert_eq!(plot["yLabel"], "Gain");
+    assert_eq!(plot["logarithmic"], true);
+    let y = plot["curves"][0]["points"][1][1]
+        .as_f64()
+        .ok_or("No log midpoint")?;
+    assert!((y - 42.0).abs() < 1e-12);
+    assert!(
+        second["output"]
+            .as_str()
+            .is_some_and(|s| s.starts_with("D(sin(0)) = [0.99998"))
+    );
+    Ok(())
+}
+
+#[test]
+fn drawing_settings_round_trip_without_changing_math_or_the_other_editor() -> Check {
+    let dir = tempfile::tempdir()?;
+    let path = dir.path().join("curves.ipr");
+    let mut doc = Document::default();
+    let mut original = doc.drawing.configuration(None);
+    original.differentiation_step = 0.125;
+    original.integration_subdivisions = 81;
+    original.curve_label = "Previously stored label".into();
+    original.precision = 8;
+    doc.program.configuration = Some(original.clone());
+    doc.drawing = DrawingPreferencesState::for_program(Some(&original))?;
+    let info = doc.drawing.open();
+    let mut controls = info.controls;
+    controls.left_limit = "NaN".into();
+    let invalid = doc
+        .drawing
+        .change_program(&info.session, DrawingPreferencesAction::Accept { controls })?;
+    assert!(invalid.error.is_some());
+    let mut controls = invalid
+        .info
+        .ok_or("Dialog closed on invalid input")?
+        .controls;
+    controls.left_limit = "1".into();
+    controls.right_limit = "21".into();
+    controls.parameter_name = "u".into();
+    controls.result_unit = "mV".into();
+    doc.drawing
+        .change_program(&info.session, DrawingPreferencesAction::Accept { controls })?;
+    doc.program.configuration = Some(doc.drawing.configuration(Some(&original)));
+    doc.save(&path, "Draw(3*u,Y)")?;
+    let reopened = Document::open(path)?;
+    let options = reopened.options();
+    let mut expected = original;
+    expected.left_limit = 1.0;
+    expected.right_limit = 21.0;
+    expected.parameter_name = "u".into();
+    expected.result_unit = "mV".into();
+    assert_eq!(reopened.program.configuration.as_ref(), Some(&expected));
+    let report = run_with_options(
+        &reopened.program.source,
+        false,
+        &AtomicBool::new(false),
+        &options,
+    )
+    .map_err(|why| why.message)?;
+    let points = &report.traces[0].points;
+    assert_eq!(points[0][1].to_bits(), 3.0_f64.to_bits());
+    assert_eq!(points[100][1].to_bits(), 63.0_f64.to_bits());
+    assert_eq!(options.differentiation_step.to_bits(), 0.125_f64.to_bits());
+    assert_eq!(options.integration_subdivisions, 81);
+    assert_eq!(
+        DrawingPreferencesState::default()
+            .open()
+            .controls
+            .parameter_name,
+        "t"
+    );
+    Ok(())
+}
+
+#[test]
+fn draw_cannot_publish_to_another_circuit() {
+    let mut workspace = crate::Workspace::default();
+    let owner = workspace.active_mut().interactive_owner();
+    let _snapshot = workspace.new_document(false);
+    let target = workspace.active_mut();
+    let cfg = DrawingPreferencesState::default().configuration(None);
+    let traces = vec![tiara_core::interpreter::Trace {
+        label: "Error".into(),
+        points: vec![[0.0, 1.0], [1.0, 2.0]],
+    }];
+    assert!(target.publish_interpreter(&owner, &cfg, traces).is_err());
+    assert!(target.analysis_status().pages.is_empty());
 }

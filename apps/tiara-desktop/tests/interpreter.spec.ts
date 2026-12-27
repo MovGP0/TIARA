@@ -1,9 +1,30 @@
 import { test, expect, type Page, type Locator } from "@playwright/test";
 import { join } from "node:path";
 import { emptySnapshot } from "../src/types";
+import type { AnalysisStatus } from "../src/analysis";
+import type { DrawingPreferencesAction, DrawingPreferencesInfo } from "../src/drawing-preferences/types";
 import { mockTauri } from "./fixtures/tauri";
 
 const divider = "Vin := 12;\nR1 := 1k;\nR2 := 2k;\nVout := Vin*R2/(R1+R2);\nVout =";
+const draw = "R := 1k; C := 2n;\nDraw(1-exp(-t/(R*C)), Rise);\nDraw(exp(-t/(R*C)), Decay)";
+
+const examples = [
+  [
+    "system",
+    "Vin := 12;\nSys A, B\n  2*A - B = Vin\n  2*B - A = 0\nEnd;\nA =\nB =",
+    "A = [8]\nB = [4]"
+  ],
+  [
+    "calculus",
+    "Slope := D(Sqr(2));\nArea := Integ(x^2, 0, 3, x);\nRound(Slope) =\nRound(Area) =",
+    "Round(Slope) = [4]\nRound(Area) = [9]"
+  ],
+  [
+    "phasor",
+    "R := 1k; C := 1u;\nf := 1/(2*pi*R*C);\nH := 1/(1+j*2*pi*f*R*C);\nRound(1000*Abs(H)) =\nRound(RadToDeg(Arc(H))) =",
+    "Round(1000*Abs(H)) = [707]\nRound(RadToDeg(Arc(H))) = [-45]"
+  ]
+] as const;
 
 interface Session
 {
@@ -28,23 +49,32 @@ async function capture(window: Locator, name: string)
 
 async function setup(page: Page, shortcut = false)
 {
-  await mockTauri(page, ({ snapshot, divider }) =>
+  await mockTauri(page, ({ snapshot, divider, draw, examples }) =>
   {
-    const analysis = { sources: [], result: null, canRepeat: false, helpAvailable: true, pages: [] };
+    const analysis: AnalysisStatus = { sources: [], result: null, canRepeat: false, helpAvailable: true, pages: [] };
+    const drawing: DrawingPreferencesInfo = {
+      session: "interpreter-drawing", limitsEnabled: true,
+      choices: [{ value: "linearLinear", label: "Lin-Lin" }, { value: "logarithmicLinear", label: "Log-Lin" },
+        { value: "bode", label: "Bode" }, { value: "amplitudeAndPhase", label: "Amplitude & Phase" }, { value: "fourier", label: "Fourier" }],
+      controls: { drawingType: "linearLinear", parameterUnit: "s", resultUnit: "V", parameterName: "t", resultName: "Out",
+        leftLimit: "0", rightLimit: "0.00002", subdivisions: "100" },
+    };
     const session: Session = { runs: [], saves: [], resets: 0, helps: 0, stops: 0, dirty: false, clipboard: "", holdOpen: false };
     Object.defineProperty(navigator, "clipboard", { configurable: true, value: {
       readText: async () => session.clipboard,
       writeText: async (text: string) => { session.clipboard = text; },
     } });
     Object.assign(window, { isTauri: true, interpreterFixture: session, __TAURI_INTERNALS__: {
-      invoke: async (command: string, args: { source: string; evaluate: boolean; saveAs: boolean; dirty: boolean; draft?: { body: string } }) =>
+      invoke: async (command: string, args: { source: string; evaluate: boolean; saveAs: boolean; dirty: boolean;
+        draft?: { body: string }; session: string; action: DrawingPreferencesAction }) =>
       {
         switch (command)
         {
           case "snapshot": return snapshot;
-          case "analysis_status": return analysis;
+          case "analysis_status": return structuredClone(analysis);
+          case "result_defaults": return { curveWidth: 0, vectorStyle: 0 };
           case "interactive_status": return { owner: snapshot.interactiveOwner, epoch: "1", mode: "dc",
-            page: null, running: false, busy: false, session: null, notice: null, analysis };
+            page: null, running: false, busy: false, session: null, notice: null, analysis: structuredClone(analysis) };
           case "library_snapshot": return { installed: false, totalModels: 0, categories: [], groups: [] };
           case "open_interpreter":
             if (session.holdOpen) { await new Promise<void>(resolve => { session.finishOpen = resolve; }); }
@@ -57,6 +87,19 @@ async function setup(page: Page, shortcut = false)
             if (args.source === "Stale" && !args.saveAs) { throw new Error("The program changed on disk. Use Save As to keep your edits."); }
             return args.saveAs ? "D:\\Examples\\Updated.ipr" : "D:\\Examples\\Divider.ipr";
           case "help_interpreter": session.helps++; return;
+          case "open_interpreter_drawing": return structuredClone(drawing);
+          case "change_interpreter_drawing":
+            if (args.session !== drawing.session) { throw new Error("Wrong drawing owner."); }
+            if (args.action.type === "accept")
+            {
+              const { controls } = args.action;
+              if (!Number.isInteger(Number(controls.subdivisions)))
+              {
+                return { info: { ...drawing, controls }, error: "Interval subdivision is not a valid integer." };
+              }
+              drawing.controls = controls;
+            }
+            return { info: null, error: null };
           case "run_interpreter":
             session.runs.push({ source: args.source, evaluate: args.evaluate });
             if (args.source === "Busy")
@@ -66,7 +109,28 @@ async function setup(page: Page, shortcut = false)
             }
             if (args.evaluate && args.source === "6*7") { return { output: "42" }; }
             if (!args.evaluate && args.source === divider) { return { output: "Vout = [8]" }; }
-            return { output: "", diagnostic: { line: 2, column: 9, message: "Division by zero." } };
+            const example = examples.find(([, source]) => source === args.source);
+            if (!args.evaluate && example) { return { output: example[2] }; }
+            if (!args.evaluate && args.source === draw)
+            {
+              const count = Number(drawing.controls.subdivisions);
+              const rows = Array.from({ length: count + 1 }, (_, index) =>
+              {
+                const t = Number(drawing.controls.rightLimit) * index / count;
+                const decay = Math.exp(-t / (1000 * 2e-9));
+                return [t, 1 - decay, decay];
+              });
+              const page = { id: "ipr-1", title: "Interpreter", summary: "2 curves" };
+              analysis.pages = [{ ...page, name: page.title }];
+              analysis.result = { ...page, engine: "Interpreter", domain: "time",
+                table: { columns: ["t [s]", "Rise", "Decay"], rows },
+                plots: [{ title: page.title, xLabel: "t [s]", yLabel: "Out [V]", logarithmic: false, logarithmicY: false,
+                  curves: ["Rise", "Decay"].map((name, i) => ({ name, points: rows.map(row => [row[0], row[i + 1]]) })) }] };
+              return { output: "", analysis: structuredClone(analysis) };
+            }
+            // Even a reply carrying the previous analysis cannot reopen it on failure.
+            return { output: "", diagnostic: { line: 2, column: 9, message: "Division by zero." },
+              analysis: analysis.result ? structuredClone(analysis) : undefined };
           case "stop_interpreter": session.stops++; session.finishRun?.(); return;
           case "translate_equation": return "Vout := 8;\nVout =";
           case "equation_capabilities": return { windowsHelp: false, nativeClipboard: false, mathcad: false };
@@ -78,7 +142,7 @@ async function setup(page: Page, shortcut = false)
         }
       },
     } });
-  }, { snapshot: { ...emptySnapshot, interactiveOwner: "interpreter-owner" }, divider });
+  }, { snapshot: { ...emptySnapshot, interactiveOwner: "interpreter-owner" }, divider, draw, examples });
   await page.goto("/");
   const tools = page.getByRole("menuitem", { name: "Tools", exact: true });
   await expect(tools).toBeVisible();
@@ -132,6 +196,86 @@ test("the Interpreter shortcut runs the unsaved divider, evaluates a selection a
   await capture(panel, "interpreter-diagnostic");
   await source.press("F1");
   await expect.poll(async () => (await state()).helps).toBe(1);
+});
+
+test("Interpreter Drawing Preferences stage, cancel, validate and save a configuration without text edits", async ({ page }) =>
+{
+  const { source, panel, prompt, button, state } = await setup(page);
+  await button("Open…").click();
+  await expect(source).toHaveValue(divider);
+  const dialog = page.getByRole("dialog", { name: "Drawing Preferences" });
+  const intervals = dialog.getByLabel("Interval subdivision");
+  const settings = async () =>
+  {
+    await panel.getByRole("menuitem", { name: "Settings", exact: true }).click();
+    await panel.locator('[data-command-id="miDrawing"]').click();
+    await expect(dialog).toBeVisible();
+  };
+  await settings();
+  await expect(intervals).toHaveValue("100");
+  await capture(dialog, "interpreter-drawing");
+  await intervals.fill("250");
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  await expect(source).toBeFocused();
+  expect((await state()).dirty).toBe(false);
+  await settings();
+  await expect(intervals).toHaveValue("100");
+  await intervals.fill("1.5");
+  const ok = dialog.getByRole("button", { name: "OK", exact: true });
+  await ok.click();
+  await expect(dialog.getByRole("alert")).toContainText("not a valid integer");
+  expect((await state()).dirty).toBe(false);
+  await intervals.fill("250");
+  await ok.click();
+  await expect(source).toBeFocused();
+  await expect.poll(async () => (await state()).dirty).toBe(true);
+  await expect(panel.locator("header")).toContainText("Divider.ipr *");
+  await button("New").click();
+  await prompt.getByRole("button", { name: "Cancel" }).click();
+  await settings();
+  await expect(intervals).toHaveValue("250");
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  await expect(source).toHaveValue(divider);
+  expect((await state()).dirty).toBe(true);
+  expect((await state()).runs).toHaveLength(0);
+  await button("Save").click();
+  await expect.poll(async () => (await state()).dirty).toBe(false);
+  expect((await state()).saves).toEqual([{ source: divider, saveAs: false }]);
+});
+
+test("Draw shows both RC curves and the sample table and keeps the accepted result after a diagnostic", async ({ page }) =>
+{
+  const { source, output, button, state } = await setup(page);
+  await source.fill(draw);
+  await button("Run").click();
+  const results = page.getByRole("dialog", { name: "Analysis results", exact: true });
+  await expect(results.getByRole("tab", { name: "Curves", exact: true })).toHaveAttribute("aria-selected", "true");
+  const graph = results.locator("svg[data-result-canvas]");
+  await expect(graph).toBeFocused();
+  await expect(graph.locator("[data-result-curve] polyline.curve-line")).toHaveCount(2);
+  await expect(results.getByLabel("Show Rise")).toBeChecked();
+  await expect(results.getByLabel("Show Decay")).toBeChecked();
+  await capture(results, "interpreter-curves");
+  await results.getByRole("tab", { name: "Table", exact: true }).click();
+  const table = results.getByRole("table", { name: "Analysis values" });
+  await expect(table.getByRole("columnheader")).toHaveText(["t [s]", "Rise", "Decay"]);
+  const sample = table.locator("tbody tr").nth(10).getByRole("cell");
+  const tau = 1000 * 2e-9;
+  expect(Number(await sample.nth(0).innerText())).toBeCloseTo(tau, 12);
+  expect(Number(await sample.nth(1).innerText())).toBeCloseTo(1 - Math.exp(-1), 6);
+  expect(Number(await sample.nth(2).innerText())).toBeCloseTo(Math.exp(-1), 6);
+  await results.getByRole("button", { name: "Close Analysis results" }).click();
+  await expect(source).toBeFocused();
+  await expect(source).toHaveValue(draw);
+  expect((await state()).dirty).toBe(true);
+  const docked = page.getByRole("region", { name: "Results", exact: true });
+  await expect(docked.getByRole("tab", { name: "Curves", exact: true })).toHaveAttribute("aria-selected", "true");
+  await source.fill("R := 10;\n  I := 8/0;");
+  await source.press("F9");
+  await expect(output.getByRole("alert")).toContainText("Division by zero.");
+  await expect(results).toHaveCount(0);
+  await expect(source).toBeFocused();
+  await expect(docked.locator("polyline.curve-line")).toHaveCount(2);
 });
 
 test("Interpreter IPR commands preserve dirty edits on cancellation, hide and save failure", async ({ page }) =>
@@ -238,4 +382,19 @@ test("Equation Editor translation waits for an active Open and never runs the ge
   expect((await state()).runs).toHaveLength(0);
   expect((await state()).resets).toBe(1);
   await expect(equation.getByLabel("Equation source")).toHaveValue("Vout = 8");
+});
+
+test("repeated runs keep every system, calculus and AC input intact and replace earlier output", async ({ page }) =>
+{
+  const { panel, source, output, state } = await setup(page);
+  for (const [name, program, expected] of examples)
+  {
+    await source.fill(program);
+    await source.press("F9");
+    await expect(output.locator("pre")).toHaveText(expected);
+    await expect(source).toHaveValue(program);
+    await expect(panel.getByText("Successfully compiled", { exact: true })).toBeVisible();
+    await capture(panel, "interpreter-" + name);
+  }
+  expect((await state()).runs).toEqual(examples.map(([, source]) => ({ source, evaluate: false })));
 });

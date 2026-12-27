@@ -3,6 +3,9 @@ import type { KeyboardEvent } from "react";
 import * as bridge from "../bridge";
 import { MenuBar } from "../MenuBar";
 import { Dialog } from "../shared/Dialog";
+import type { AnalysisStatus } from "../analysis";
+import { DrawingPreferencesDialog } from "../drawing-preferences/DrawingPreferencesDialog";
+import type { DrawingPreferencesInfo } from "../drawing-preferences/types";
 import { selectedMemoText } from "../insert-text/copy";
 import { TextMemo } from "../insert-text/memo";
 import type { TextEntryRange } from "../insert-text/types";
@@ -17,6 +20,7 @@ interface Props
   activation: number;
   generated?: Program;
   helpAvailable: boolean;
+  onDraw: (status: AnalysisStatus) => void;
   onClose: () => void;
 }
 
@@ -34,16 +38,18 @@ function offsetAt(source: string, line: number, column: number)
   return start + [...lines[row]].slice(0, Math.max(0, column - 1)).join("").length;
 }
 
-export function InterpreterWindow({ visible, activation, generated, helpAvailable, onClose }: Props)
+export function InterpreterWindow({ visible, activation, generated, helpAvailable, onDraw, onClose }: Props)
 {
   const panel = useRef<HTMLElement>(null);
   const editor = useRef<HTMLTextAreaElement>(null);
   const [memo, setMemo] = useState(() => new TextMemo());
   const { body: source, range, canUndo, canRedo } = useSyncExternalStore(memo.subscribe, memo.getSnapshot);
   const [saved, setSaved] = useState("");
+  const [drawing, setDrawing] = useState<DrawingPreferencesInfo>();
+  const [drawingChanged, setDrawingChanged] = useState(false);
   const [path, setPath] = useState("");
   const [error, setError] = useState("");
-  const [result, setResult] = useState<bridge.InterpreterResult>();
+  const [result, setResult] = useState("");
   const [status, setStatus] = useState("Editing commands");
   const [operation, setOperation] = useState("");
   const locked = useRef(false);
@@ -58,8 +64,8 @@ export function InterpreterWindow({ visible, activation, generated, helpAvailabl
   const [replacements, setReplacements] = useState<string[]>([]);
   const seen = useRef<Program | undefined>(undefined);
   const deferred = useRef<Program | undefined>(undefined);
-  const dirty = saved !== source;
-  const busy = !!operation;
+  const dirty = saved !== source || drawingChanged;
+  const busy = !!operation || !!drawing;
   const running = operation === "Running…" || operation === "Evaluating…";
   const selected = range.start !== range.end;
   const filename = path.split(/[\\/]/).at(-1) || "noname.ipr";
@@ -114,13 +120,14 @@ export function InterpreterWindow({ visible, activation, generated, helpAvailabl
   }
   function edited()
   {
-    setError(""); setResult(undefined); setStatus("Editing commands");
+    setError(""); setResult(""); setStatus("Editing commands");
   }
   function install(body: string, location = "")
   {
     const text = normalize(body);
     const next = new TextMemo(text);
     setSaved(location ? text : "");
+    setDrawingChanged(false);
     setPath(location);
     setMemo(next);
     setCaret(next.getSnapshot().range);
@@ -140,7 +147,7 @@ export function InterpreterWindow({ visible, activation, generated, helpAvailabl
   {
     const location = await bridge.saveInterpreter(source, as);
     if (!location) { return false; }
-    setSaved(source); setPath(location); setStatus("Saved");
+    setSaved(source); setDrawingChanged(false); setPath(location); setStatus("Saved");
     return true;
   }
   function saveFile(as: boolean)
@@ -191,7 +198,7 @@ export function InterpreterWindow({ visible, activation, generated, helpAvailabl
     const program = partial ? source.slice(range.start, range.end) : source;
     void perform(evaluate ? "Evaluating…" : "Running…", async () =>
     {
-      setResult(undefined);
+      setResult("");
       setStatus("Editing commands");
       try
       {
@@ -206,9 +213,14 @@ export function InterpreterWindow({ visible, activation, generated, helpAvailabl
           setError("Line " + line + ", column " + col + " · " + diagnostic.message);
           select(rangeAt(at));
         }
-        else if (menu) { select(rangeAt(source.lastIndexOf("\n") + 1)); }
-        else { editor.current?.focus(); }
-        setResult(answer);
+        else
+        {
+          if (menu) { select(rangeAt(source.lastIndexOf("\n") + 1)); }
+          // The modal result window restores focus to the program when it closes.
+          editor.current?.focus();
+          if (answer.analysis?.result) { onDraw(answer.analysis); }
+        }
+        setResult(answer.output);
         setStatus(stopping.current ? "Stopped" : diagnostic ? "Execution failed" : evaluate ? "Evaluated" : "Successfully compiled");
       }
       finally
@@ -325,6 +337,15 @@ export function InterpreterWindow({ visible, activation, generated, helpAvailabl
   {
     if (helpAvailable) { void perform("Opening help…", bridge.helpInterpreter); }
   }
+  function preferences()
+  {
+    void perform("Opening drawing preferences…", async () =>
+    {
+      const info = await bridge.openInterpreterDrawing();
+      editor.current?.focus();
+      setDrawing(info);
+    });
+  }
   function shortcut(event: KeyboardEvent<HTMLElement>)
   {
     event.stopPropagation();
@@ -418,6 +439,9 @@ export function InterpreterWindow({ visible, activation, generated, helpAvailabl
           { label: "Evaluate", disabled: busy, run: () => execute(true) },
           { label: "Stop", disabled: !running || stopPending, run: stop },
         ] },
+        { id: "miSettings", label: "Settings", accelerator: 0, items: [
+          { id: "miDrawing", label: "Drawing Preferences…", accelerator: 0, disabled: busy, run: preferences },
+        ] },
       ]} />
       <span className="interpreter-divider" />
       <button type="button" data-command-id="sbFileNew" disabled={busy} onClick={() => request("new")}>New</button>
@@ -445,13 +469,19 @@ export function InterpreterWindow({ visible, activation, generated, helpAvailabl
     </div>
     <section className="interpreter-output" aria-label="Interpreter output">
       <h3>Output</h3>
-      <pre ref={output} tabIndex={0}>{result?.output}</pre>
+      <pre ref={output} tabIndex={0}>{result}</pre>
       {error && <div role="alert">{error}</div>}
     </section>
     <footer><span role="status">{stopPending ? "Stopping…" : operation || status}</span>
       <span className="toolbar-spacer" /><span>{dirty ? "Modified" : ""}</span><span>Line {row}, column {column}</span>
     </footer>
   </section>
+  {visible && drawing && <DrawingPreferencesDialog initial={drawing} changePreferences={bridge.changeInterpreterDrawing}
+    onClose={accepted =>
+    {
+      setDrawing(undefined);
+      if (accepted) { setDrawingChanged(true); setStatus("Drawing preferences updated"); }
+    }} />}
   {visible && replacement && <Dialog title="Replace Interpreter program?" busy={busy} error="" showHelp={false}
     helpAvailable={false} initialFocus="footer button[type=button]" onCancel={() => setReplacement(undefined)}
     onSubmit={() => replace(replacement)} submitLabel={dirty ? "Discard changes" : "Replace"}

@@ -27,6 +27,7 @@ tiara-format-psg.workspace = true
 tiara-format-dsg.workspace = true
 tiara-format-dgb.workspace = true
 glob.workspace = true
+num-complex.workspace = true
 tiara-text.workspace = true
 tiara-circuit.workspace = true
 tiara-simulation.workspace = true

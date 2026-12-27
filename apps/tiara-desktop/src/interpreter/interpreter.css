@@ -14,7 +14,8 @@
 .interpreter-window > header span { flex: 1; text-overflow: ellipsis; overflow: hidden; white-space: nowrap; color: var(--muted); font-size: 12px; }
 .interpreter-window > header button { font-size: 20px; padding: 2px 8px; }
 .interpreter-tools { flex-wrap: wrap; gap: 4px; padding: 6px 10px; }
-.interpreter-tools > button { padding: 5px 8px; border-radius: 4px; font-size: 12px; color: var(--text); }
+.interpreter-tools .menu-root > button { padding-inline: 7px; }
+.interpreter-tools > button { padding: 5px 6px; border-radius: 4px; font-size: 12px; color: var(--text); }
 .interpreter-tools > button[data-command-id=sbRun] { color: var(--accent-bright); background: var(--accent-soft); font-weight: 600; }
 .interpreter-divider { width: 1px; height: 18px; background: var(--line); margin: 0 4px; }
 .interpreter-source { display: flex; flex: 3 1 0; min-height: 88px; background: var(--sheet); }

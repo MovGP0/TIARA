@@ -408,6 +408,12 @@ export interface InterpreterResult
 {
   output: string;
   diagnostic?: { message: string; line: number; column: number };
+  analysis?: AnalysisStatus;
+}
+export async function openInterpreterDrawing(): Promise<DrawingPreferencesInfo> { return requireNative("open_interpreter_drawing"); }
+export async function changeInterpreterDrawing(session: string, action: DrawingPreferencesAction): Promise<DrawingPreferencesReply>
+{
+  return requireNative("change_interpreter_drawing", { session, action });
 }
 export async function openInterpreter(): Promise<{ source: string; path: string } | null> { return requireNative("open_interpreter"); }
 export async function saveInterpreter(source: string, saveAs: boolean): Promise<string | null>

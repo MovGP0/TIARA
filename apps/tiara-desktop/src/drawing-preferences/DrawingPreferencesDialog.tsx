@@ -6,7 +6,8 @@ import type { DrawingControls, DrawingPreferencesAction, DrawingPreferencesInfo,
 interface Props
 {
   initial: DrawingPreferencesInfo;
-  onClose: () => void;
+  changePreferences?: typeof bridge.changeDrawingPreferences;
+  onClose: (accepted: boolean) => void;
 }
 
 const fields = [
@@ -15,7 +16,7 @@ const fields = [
   ["leftLimit", "Left limit"], ["rightLimit", "Right limit"], ["subdivisions", "Interval subdivision"],
 ] as const;
 
-export function DrawingPreferencesDialog({ initial, onClose }: Props)
+export function DrawingPreferencesDialog({ initial, changePreferences = bridge.changeDrawingPreferences, onClose }: Props)
 {
   const [info, setInfo] = useState(initial);
   const [controls, setControls] = useState<DrawingControls>(initial.controls);
@@ -28,9 +29,9 @@ export function DrawingPreferencesDialog({ initial, onClose }: Props)
     running.current = true; setBusy(true); setError("");
     try
     {
-      const reply = await bridge.changeDrawingPreferences(initial.session, action);
+      const reply = await changePreferences(initial.session, action);
       if (reply.info) { setInfo(reply.info); setControls(reply.info.controls); setError(reply.error ?? ""); }
-      else { onClose(); }
+      else { onClose(action.type === "accept"); }
     }
     catch (reason) { setError(String(reason)); }
     finally { running.current = false; setBusy(false); }

@@ -3116,6 +3116,8 @@ const COMMAND_HANDLER: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = tauri::gener
     equation_clipboard::copy_equation_drawing,
     help_equation_editor,
     interpreter::open_interpreter,
+    interpreter::open_interpreter_drawing,
+    interpreter::change_interpreter_drawing,
     interpreter::save_interpreter,
     interpreter::new_interpreter,
     interpreter::interpreter_dirty,

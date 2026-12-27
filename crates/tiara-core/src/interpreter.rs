@@ -1,10 +1,19 @@
-//! Scalar IPR execution. Each run starts with a fresh symbol table and only
+//! IPR execution with real and complex values. Each run starts with a fresh symbol table and only
 //! returns output if the whole program completes. No file or host calls.
+use num_complex::Complex64;
 use std::collections::BTreeMap;
 use std::sync::atomic::{AtomicBool, Ordering};
-use tiara_circuit::expression::{self, Names};
+use tiara_circuit::expression;
+type Names = BTreeMap<String, Complex64>;
+mod number;
+use number::{checked, complex_binary, complex_builtin, display, real};
 
+mod calculus;
+mod drawing;
 mod parser;
+mod system;
+
+pub use drawing::{Drawing, Options, Report, Trace};
 #[cfg(test)]
 mod tests;
 
@@ -68,12 +77,15 @@ enum StatementKind<'a> {
     If(Expr<'a>, Block<'a>, Block<'a>),
     While(Expr<'a>, Block<'a>),
     For(String, Expr<'a>, Expr<'a>, Block<'a>),
+    System(Vec<String>, Vec<(Expr<'a>, Expr<'a>)>),
+    Draw(Expr<'a>, String),
     Group(Block<'a>),
 }
 
 /// Expressions are compiled once into postfix operations, so long left
 /// associative sums and repeated loop bodies don't recurse or reparse.
 enum Operation<'a> {
+    Calculus(Token<'a>, Box<calculus::Calculus<'a>>),
     Number(f64),
     Name(Token<'a>),
     Negate(Token<'a>),
@@ -84,26 +96,44 @@ enum Operation<'a> {
 struct Runtime<'a> {
     functions: &'a BTreeMap<String, Function<'a>>,
     globals: Names,
+    options: &'a Options,
+    sampling: usize,
+    traces: Vec<Trace>,
     output: String,
     steps: usize,
     nesting: usize,
     cancelled: &'a AtomicBool,
 }
 
-#[derive(Default)]
+#[derive(Clone, Default)]
 struct Frame {
     locals: Names,
     result: String,
     depth: usize,
 }
 
-/// Run a scalar program, or evaluate one expression in isolation. Bare
+/// Run a program without a drawing destination, or evaluate an expression. Bare
 /// expressions and postfix `=` requests produce output in source order.
 ///
 /// # Errors
 /// Reports the source position of syntax errors, unsupported operations,
 /// non-finite arithmetic, cancellation and exhausted execution budgets.
 pub fn run(source: &str, evaluate: bool, cancelled: &AtomicBool) -> Result<String> {
+    let report = run_with_options(source, evaluate, cancelled, &Options::default())?;
+    Ok(report.output)
+}
+
+/// Execute a program with its numerical and plot settings. A failed run
+/// returns no partial curves, variable assignments or text.
+///
+/// # Errors
+/// Returns diagnostics for invalid expressions, sampling errors and resource limits.
+pub fn run_with_options(
+    source: &str,
+    evaluate: bool,
+    cancelled: &AtomicBool,
+    options: &Options,
+) -> Result<Report> {
     let start = Token {
         text: "",
         line: 1,
@@ -118,6 +148,9 @@ pub fn run(source: &str, evaluate: bool, cancelled: &AtomicBool) -> Result<Strin
     let program = parser::compile(source, evaluate)?;
     let mut machine = Runtime {
         functions: &program.functions,
+        options,
+        traces: Vec::new(),
+        sampling: 0,
         globals: Names::new(),
         output: String::new(),
         steps: MAX_STEPS,
@@ -125,7 +158,10 @@ pub fn run(source: &str, evaluate: bool, cancelled: &AtomicBool) -> Result<Strin
         cancelled,
     };
     machine.execute(&program.body, &mut Frame::default())?;
-    Ok(machine.output)
+    Ok(Report {
+        output: machine.output,
+        traces: machine.traces,
+    })
 }
 
 impl Runtime<'_> {
@@ -140,16 +176,34 @@ impl Runtime<'_> {
         Ok(())
     }
 
-    fn assign(&mut self, frame: &mut Frame, name: &str, value: f64) {
-        if frame.depth == 0
+    fn is_global(&self, frame: &Frame, name: &str) -> bool {
+        frame.depth == 0
             || (frame.result != name
                 && !frame.locals.contains_key(name)
                 && self.globals.contains_key(name))
-        {
+    }
+
+    fn check_assignment(&self, frame: &Frame, name: &str, at: Token<'_>) -> Result<()> {
+        if self.sampling != 0 && self.is_global(frame, name) {
+            return Err(at.error("A sampled function cannot change global variables."));
+        }
+        Ok(())
+    }
+
+    fn assign(
+        &mut self,
+        frame: &mut Frame,
+        name: &str,
+        value: Complex64,
+        at: Token<'_>,
+    ) -> Result<()> {
+        self.check_assignment(frame, name, at)?;
+        if self.is_global(frame, name) {
             self.globals.insert(name.into(), value);
         } else {
             frame.locals.insert(name.into(), value);
         }
+        Ok(())
     }
 
     fn execute(&mut self, block: &[Statement<'_>], frame: &mut Frame) -> Result<()> {
@@ -163,12 +217,20 @@ impl Runtime<'_> {
             match &statement.kind {
                 StatementKind::Assign(name, expr) => {
                     let value = self.value(expr, frame)?;
-                    self.assign(frame, name, value);
+                    self.assign(frame, name, value, at)?;
                 }
+                StatementKind::System(names, equations) => {
+                    self.solve(at, names, equations, frame)?;
+                }
+                StatementKind::Draw(expr, label) => self.draw(at, expr, label, frame)?,
                 StatementKind::Output(label, expr) => {
+                    if self.sampling != 0 {
+                        return Err(at.error("A sampled function cannot write output."));
+                    }
                     let value = self.value(expr, frame)?;
+                    let value = display(value);
                     let line = if label.is_empty() {
-                        value.to_string()
+                        value
                     } else {
                         format!("{label} = [{value}]")
                     };
@@ -182,7 +244,7 @@ impl Runtime<'_> {
                 }
                 StatementKind::Group(body) => self.execute(body, frame)?,
                 StatementKind::If(test, yes, no) => {
-                    let body = if self.value(test, frame)? == 0.0 {
+                    let body = if real(at, self.value(test, frame)?)? == 0.0 {
                         no
                     } else {
                         yes
@@ -190,18 +252,18 @@ impl Runtime<'_> {
                     self.execute(body, frame)?;
                 }
                 StatementKind::While(test, body) => loop {
-                    if self.value(test, frame)? == 0.0 {
+                    if real(at, self.value(test, frame)?)? == 0.0 {
                         break;
                     }
                     self.step(at)?;
                     self.execute(body, frame)?;
                 },
                 StatementKind::For(name, first, last, body) => {
-                    let start = loop_bound(at, self.value(first, frame)?)?;
-                    let end = loop_bound(at, self.value(last, frame)?)?;
+                    let start = loop_bound(at, real(at, self.value(first, frame)?)?)?;
+                    let end = loop_bound(at, real(at, self.value(last, frame)?)?)?;
                     for index in start..=end {
                         self.step(at)?;
-                        self.assign(frame, name, f64::from(index));
+                        self.assign(frame, name, Complex64::from(f64::from(index)), at)?;
                         self.execute(body, frame)?;
                     }
                 }
@@ -211,11 +273,15 @@ impl Runtime<'_> {
         Ok(())
     }
 
-    fn value(&mut self, expr: &[Operation<'_>], frame: &Frame) -> Result<f64> {
-        let mut stack: Vec<f64> = Vec::new();
+    fn value(&mut self, expr: &[Operation<'_>], frame: &Frame) -> Result<Complex64> {
+        let mut stack: Vec<Complex64> = Vec::new();
         for op in expr {
             let number = match *op {
-                Operation::Number(value) => value,
+                Operation::Calculus(at, ref request) => {
+                    self.step(at)?;
+                    self.calculus(at, request, frame)?
+                }
+                Operation::Number(value) => value.into(),
                 Operation::Negate(at) => -stack
                     .pop()
                     .ok_or_else(|| at.error("Missing unary operand."))?,
@@ -223,8 +289,11 @@ impl Runtime<'_> {
                     let key = token.text.to_ascii_lowercase();
                     if let Some(value) = frame.locals.get(&key).or_else(|| self.globals.get(&key)) {
                         *value
+                    } else if key == "j" || key == "i" {
+                        Complex64::i()
                     } else {
                         expression::evaluate(token.text)
+                            .map(Complex64::from)
                             .map_err(|why| token.error(why.to_string()))?
                     }
                 }
@@ -236,7 +305,7 @@ impl Runtime<'_> {
                     let lhs = stack
                         .pop()
                         .ok_or_else(|| token.error("Missing left operand."))?;
-                    binary(token, lhs, rhs)?
+                    complex_binary(token, lhs, rhs)?
                 }
                 Operation::Call(token, arity) => {
                     self.step(token)?;
@@ -251,10 +320,10 @@ impl Runtime<'_> {
         Ok(stack[0])
     }
 
-    fn call(&mut self, token: Token<'_>, args: &[f64], depth: usize) -> Result<f64> {
+    fn call(&mut self, token: Token<'_>, args: &[Complex64], depth: usize) -> Result<Complex64> {
         let name = token.text.to_ascii_lowercase();
         let Some(function) = self.functions.get(&name) else {
-            return builtin(token, &name, args);
+            return complex_builtin(token, &name, args);
         };
         if args.len() != function.parameters.len() {
             return Err(token.error(format!(
@@ -307,17 +376,48 @@ fn finite(token: Token<'_>, result: f64) -> Result<f64> {
 fn builtin(token: Token<'_>, name: &str, args: &[f64]) -> Result<f64> {
     let result = match (name, args) {
         ("sqr", [x]) => x * x,
+        ("sgn", [x]) if *x == 0.0 => 0.0,
+        ("e", [x]) => f64::from(*x > 0.0),
+        ("db", [x]) if *x > 0.0 => 20.0 * x.log10(),
+        ("db", [_]) => return Err(token.error("Db requires a positive magnitude.")),
+        ("replus", [x, y]) => {
+            if x + y == 0.0 {
+                return Err(token.error("Replus requires a nonzero sum of impedances."));
+            }
+            // Avoid overflowing the product of two large impedances.
+            if x.abs() < y.abs() {
+                x / (1.0 + x / y)
+            } else {
+                y / (1.0 + y / x)
+            }
+        }
+        ("periodic", [x, period]) if *period > 0.0 => {
+            let phase = x.rem_euclid(*period);
+            if phase < *period { phase } else { 0.0 }
+        }
+        ("periodic", [_, _]) => return Err(token.error("Periodic requires a positive period.")),
+        ("not", [x]) => {
+            let value =
+                loop_bound(token, *x).map_err(|_| token.error("Not requires a 32-bit integer."))?;
+            f64::from(!value)
+        }
+        ("re", [x]) => *x,
+        ("im", [_]) => 0.0,
+        ("arc", [x]) if *x < 0.0 => std::f64::consts::PI,
+        ("arc", [x]) if *x > 0.0 => 0.0,
+        ("arc", [_]) => return Err(token.error("Arc is undefined at zero magnitude.")),
         ("mod", [x, y]) => x % y,
         ("int", [x]) => x.trunc(),
         ("degtorad", [x]) => x.to_radians(),
         ("radtodeg", [x]) => x.to_degrees(),
-        (_, [x]) => {
-            expression::evaluate_with(&format!("{name}(x)"), &Names::from([("x".into(), *x)]))
-                .map_err(|why| token.error(why.to_string()))?
-        }
+        (_, [x]) => expression::evaluate_with(
+            &format!("{name}(x)"),
+            &expression::Names::from([("x".into(), *x)]),
+        )
+        .map_err(|why| token.error(why.to_string()))?,
         (_, [x, y]) => expression::evaluate_with(
             &format!("{name}(x,y)"),
-            &Names::from([("x".into(), *x), ("y".into(), *y)]),
+            &expression::Names::from([("x".into(), *x), ("y".into(), *y)]),
         )
         .map_err(|why| token.error(why.to_string()))?,
         _ => {

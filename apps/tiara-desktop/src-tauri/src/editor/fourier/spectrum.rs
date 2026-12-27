@@ -591,8 +591,8 @@ fn build_result(
             kind,
             Plot {
                 title: kind.title(),
-                x_label: "Frequency [Hz]",
-                y_label: kind.y_label(settings.scale, settings.mode, unit),
+                x_label: "Frequency [Hz]".into(),
+                y_label: kind.y_label(settings.scale, settings.mode, unit).into(),
                 logarithmic: false,
                 logarithmic_y: settings.scale == Scale::Logarithmic && kind != Diagram::Phase,
                 curves: Vec::new(),

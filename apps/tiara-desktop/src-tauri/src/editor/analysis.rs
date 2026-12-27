@@ -35,6 +35,8 @@ use super::{
 mod curve_groups;
 mod dc_sources;
 mod frequency;
+#[cfg(feature = "desktop")]
+mod interpreter;
 mod steady;
 pub use frequency::FrequencyRequest;
 mod output_voltages;

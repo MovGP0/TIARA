@@ -1,4 +1,5 @@
 //! Source spans stay with the program so diagnostics also work inside calls.
+use super::calculus::Calculus;
 use super::{
     Block, Expr, Function, Operation, Program, Result, Statement, StatementKind, Token, finite,
 };
@@ -222,6 +223,56 @@ impl<'s> Parser<'s> {
         Ok(vec![self.statement(depth)?])
     }
 
+    fn system(&mut self) -> Result<StatementKind<'s>> {
+        let mut names = Vec::new();
+        loop {
+            let at = self.current();
+            let name = self.name()?;
+            if names.contains(&name) {
+                return Err(at.error("Duplicate Sys unknown."));
+            }
+            if names.len() >= 64 {
+                return Err(at.error("Sys supports at most 64 unknowns."));
+            }
+            names.push(name);
+            if !self.take(",") {
+                break;
+            }
+        }
+        self.finish()?;
+        let mut equations = Vec::new();
+        while !self.take("end") {
+            if self.current().text.is_empty() {
+                return Err(self.current().error("Expected 'End' to close Sys."));
+            }
+            if equations.len() >= names.len() {
+                return Err(self
+                    .current()
+                    .error("Sys has more equations than unknowns."));
+            }
+            let left = self.expression(false)?;
+            self.require("=")?;
+            equations.push((left, self.expression(false)?));
+            self.finish()?;
+        }
+        if equations.len() != names.len() {
+            return Err(self
+                .current()
+                .error("Sys requires one equation per unknown."));
+        }
+        Ok(StatementKind::System(names, equations))
+    }
+
+    fn draw(&mut self) -> Result<StatementKind<'s>> {
+        self.require("(")?;
+        let expr = self.expression(false)?;
+        self.require(",")?;
+        let label = self.current();
+        self.name()?;
+        self.require(")")?;
+        Ok(StatementKind::Draw(expr, label.text.to_owned()))
+    }
+
     fn statement(&mut self, depth: usize) -> Result<Statement<'s>> {
         let start = self.current();
         if depth >= MAX_NESTING {
@@ -229,6 +280,11 @@ impl<'s> Parser<'s> {
         }
         let kind = if self.take("begin") {
             StatementKind::Group(self.group(depth + 1)?)
+        } else if self.take("sys") {
+            self.system()?
+        } else if start.is("draw") && self.tokens[self.at + 1].text == "(" {
+            self.at += 1;
+            self.draw()?
         } else if self.take("while") {
             let condition = self.expression(true)?;
             self.require("do")?;
@@ -296,6 +352,60 @@ impl<'s> Parser<'s> {
         Ok(ops)
     }
 
+    // The integrand is compiled but not evaluated until the integration
+    // variable is bound. Carry depth through special forms, too.
+    fn operand(&mut self, depth: usize) -> Result<Expr<'s>> {
+        let mut expr = Vec::new();
+        self.parse(&mut expr, depth + 1, 0, false)?;
+        Ok(expr)
+    }
+
+    fn call(
+        &mut self,
+        ops: &mut Expr<'s>,
+        token: Token<'s>,
+        depth: usize,
+        condition: bool,
+    ) -> Result<()> {
+        let request = if token.is("integ") {
+            let body = self.operand(depth)?;
+            self.require(",")?;
+            let lo = self.operand(depth)?;
+            self.require(",")?;
+            let hi = self.operand(depth)?;
+            self.require(",")?;
+            Calculus::Integral(body, lo, hi, self.name()?)
+        } else if token.is("d") || token.is("sum") {
+            let function = self.current();
+            self.name()?;
+            self.require("(")?;
+            let argument = self.operand(depth)?;
+            self.require(")")?;
+            if token.is("d") {
+                Calculus::Derivative(function, argument)
+            } else {
+                Calculus::Sum(function, argument)
+            }
+        } else {
+            let mut count = 0;
+            if !self.take(")") {
+                loop {
+                    self.parse(ops, depth + 1, 0, condition)?;
+                    count += 1;
+                    if !self.take(",") {
+                        break;
+                    }
+                }
+                self.require(")")?;
+            }
+            ops.push(Operation::Call(token, count));
+            return Ok(());
+        };
+        self.require(")")?;
+        ops.push(Operation::Calculus(token, Box::new(request)));
+        Ok(())
+    }
+
     fn parse(
         &mut self,
         ops: &mut Expr<'s>,
@@ -318,23 +428,7 @@ impl<'s> Parser<'s> {
         } else if identifier(token.text) {
             self.at += 1;
             if self.take("(") {
-                if token.is("draw") {
-                    return Err(
-                        token.error("Draw plots are not supported by the scalar interpreter.")
-                    );
-                }
-                let mut count = 0;
-                if !self.take(")") {
-                    loop {
-                        self.parse(ops, depth + 1, 0, condition)?;
-                        count += 1;
-                        if !self.take(",") {
-                            break;
-                        }
-                    }
-                    self.require(")")?;
-                }
-                ops.push(Operation::Call(token, count));
+                self.call(ops, token, depth, condition)?;
             } else {
                 ops.push(Operation::Name(token));
             }

@@ -5053,6 +5053,7 @@ name = "tiara-core"
 version = "0.1.0"
 dependencies = [
  "glob",
+ "num-complex",
  "serde",
  "serde_json",
  "tiara-circuit",

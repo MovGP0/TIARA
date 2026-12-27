@@ -594,7 +594,7 @@ test("check a linked package and compare a candidate without changing the symbol
       {
         const row = rows[Number(args.id)];
         const linked = row.id === 0;
-        return { asset:{ kind:"symbol", data:{ name:row.name, artwork, fields:[], body_styles:["Original","IEC"], pins, on_board:true } },
+        return { asset:{ kind:"symbol", data:{ name:row.name, artwork, fields:[{ name:"Pin Count", value:linked ? "3" : "7" }], body_styles:["Original","IEC"], pins, on_board:true } },
           links:[], footprint_id:linked ? 2 : null, footprint_issue:null,
           footprint_check:linked ? { library:"LCD", name:"Corners", check:{ ...counts, missing:["2"], extra:["8"], mapping:null } } : null };
       }
@@ -613,8 +613,10 @@ test("check a linked package and compare a candidate without changing the symbol
   await page.goto("/");
   await page.getByRole("button",{name:"Parts library",exact:true}).click();
   const dialog = page.getByRole("dialog",{name:"Library manager"});
+  const note = dialog.locator(".pad-result").getByRole("note");
   await dialog.getByText("Import file…").click();
   await expect(dialog.getByText("Missing pads · 2")).toBeVisible();
+  await expect(note).toHaveText("Catalogue Pin Count 3 differs from the symbol. Pad mapping is incomplete.");
   await expect(dialog.getByText("Extra pads · 8")).toBeVisible();
   await expect(dialog.getByText("Place on draft")).toBeEnabled();
   await dialog.getByText("Compare footprint…").click();
@@ -625,21 +627,29 @@ test("check a linked package and compare a candidate without changing the symbol
   await expect(dialog.locator(".pad-options button")).toHaveCount(1);
   await dialog.getByText("LCD:Header").click();
   await expect(dialog.getByText("Pin and pad numbers match")).toBeVisible();
+  const repeated = "Catalogue Pin Count 3 matches the 3 copper lands across 2 pad numbers.";
+  await expect(note).toHaveText(repeated);
   await dialog.getByLabel("Unit").selectOption("2");
   await dialog.getByLabel("Body style").selectOption("2");
   await expect(dialog.getByText("Reserved no-connects · 2")).toBeVisible();
   await expect(dialog.getByText("Multiple pads per number · 1")).toBeVisible();
+  await expect(note).toHaveText(repeated);
   await dialog.getByText("Clear comparison").click();
   await expect(dialog.getByText("Missing pads · 2")).toBeVisible();
+  await expect(note).toHaveText("Catalogue Pin Count 3 differs from the symbol. Pad mapping is incomplete.");
   await dialog.getByText("Unlinked").click();
   await expect(dialog.getByText("Missing pads · 2")).toHaveCount(0);
+  await expect(note).toHaveCount(0);
   await dialog.getByText("Compare footprint…").click();
   await dialog.getByText("LCD:Header").click();
   await expect(dialog.getByText("PCB pin and pad numbers match")).toBeVisible();
   await expect(dialog.getByText("Wire separately off the PCB · 2")).toBeVisible();
+  await expect(note).toContainText("Catalogue Pin Count 7 differs from the symbol.");
+  await expect(note).toContainText("1 copper land and 1 off-board pin");
   await dialog.locator(".parts-index").getByText("Display").click();
   await expect(dialog.getByText("Wire separately off the PCB · 2")).toHaveCount(0);
   await expect(dialog.getByText("Missing pads · 2")).toBeVisible();
+  await expect(note).toHaveText("Catalogue Pin Count 3 differs from the symbol. Pad mapping is incomplete.");
   await expect(dialog.getByText("View candidate")).toHaveCount(0);
 });
 

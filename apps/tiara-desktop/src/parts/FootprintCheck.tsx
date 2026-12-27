@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { partsLibrary } from "../bridge";
-import type { Detail, FootprintComparison, Page } from "./types";
+import { pinCountNote } from "./pinCount";
+import type { Detail, Field, FootprintComparison, Page } from "./types";
 
 function Numbers({ label, numbers }: { label: string; numbers: string[] })
 {
@@ -9,9 +10,10 @@ function Numbers({ label, numbers }: { label: string; numbers: string[] })
   return <details><summary>{label} ({numbers.length})</summary>{numbers.join(", ")}</details>;
 }
 
-function Result({ result }: { result: FootprintComparison })
+function Result({ result, fields }: { result: FootprintComparison; fields: Field[] })
 {
   const { library, name, check } = result;
+  const note = pinCountNote(fields, check);
   const external = check.external_pins ?? [];
   const match = external.length ? "PCB pin and pad numbers match" : "Pin and pad numbers match";
   const reserved = check.mapping?.filter(p => p.reserved).map(p => p.number) ?? [];
@@ -20,6 +22,7 @@ function Result({ result }: { result: FootprintComparison })
     <strong>{check.mapping ? match : "No complete pin mapping"}</strong>
     <div>{library}:{name}{result.record != null && " · #" + result.record}</div>
     <small>Whole package · {check.pin_numbers} pin numbers · {check.copper_numbers} copper pad numbers</small>
+    {note && <div role="note">{note}</div>}
     {!check.pin_numbers && <div>No numbered pins to compare</div>}
     {check.external_pin_error && <div>{check.external_pin_error}</div>}
     <Numbers label="Wire separately off the PCB" numbers={external} />
@@ -99,14 +102,14 @@ export function FootprintCheck({ id, detail, open }: { id: number; detail: Detai
   }
   const { footprint_id, footprint_check, footprint_issue } = detail;
   const result = candidate?.result ?? footprint_check;
-  const patterns = detail.asset.kind === "symbol"
-    ? detail.asset.data.fields.find(f => f.name === "ki_fp_filters")?.value.trim() ?? "" : "";
+  const fields = detail.asset.kind === "symbol" ? detail.asset.data.fields : [];
+  const patterns = fields.find(f => f.name === "ki_fp_filters")?.value.trim() ?? "";
   const unrestricted = !patterns || patterns === "~" || patterns.split(/\s+/).includes("*");
   return <div className="footprint-check">
     {error && <div role="alert">{error}</div>}
     {busy ? <small>Comparing footprint…</small> : <>
       {candidate && <small>Comparison only · The symbol’s footprint is unchanged.</small>}
-      {result ? <Result result={result} /> : footprint_issue && <p>{footprint_issue}</p>}
+      {result ? <Result result={result} fields={fields} /> : footprint_issue && <p>{footprint_issue}</p>}
       <div className="pad-actions">
         {candidate ? <>
           <button type="button" onClick={() => open(candidate.id)}>View candidate</button>

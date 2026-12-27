@@ -93,3 +93,34 @@ test("a concentric through drill consuming the land has a guide, a diagnostic an
     assert.match(offset.warnings[0], /omitted/);
   }
 });
+
+const { pinCountNote } = require("../src/parts/pinCount.ts");
+
+test("catalogue counts distinguish repeated lands from extra contacts", () => {
+  const check = { pin_numbers: 2, copper_numbers: 2, mapping: [
+    { number: "1", indices: [0, 3], reserved: false },
+    { number: "2", indices: [1, 4], reserved: true },
+  ], unnumbered_copper: 1 };
+  const note = (...values) => pinCountNote(values.map(value => ({ name: "Pin Count", value })), check);
+  assert.equal(note(), null);
+  assert.equal(note(" ", "~"), null);
+  assert.equal(note(" 02 "), null);
+  assert.equal(pinCountNote([{ name: "Max Pin Count", value: "7" }], check), null);
+  assert.match(note("4"), /matches the 4 copper lands across 2 pad numbers/);
+  assert.match(note("5"), /differs from the symbol/);
+  assert.match(note("2", "4"), /Multiple/);
+  for (const bad of ["0", "-1", "3.5", "2e0", "4 pads", "9007199254740993"]) {
+    assert.match(note(bad), /positive whole number/);
+  }
+  assert.match(pinCountNote([{ name: "Pin Count", value: "4" }], { ...check, mapping: null }), /incomplete/);
+});
+
+test("off-board terminals do not add PCB lands to a catalogue comparison", () => {
+  const check = { pin_numbers: 3, copper_numbers: 2, external_pins: ["X"], mapping: [
+    { number: "1", indices: [0] }, { number: "2", indices: [1] },
+  ] };
+  const note = value => pinCountNote([{ name: "Pin Count", value }], check);
+  assert.equal(note("3"), null);
+  assert.match(note("2"), /matches the PCB pad numbers.*1 off-board pin/);
+  assert.match(note("4"), /2 copper lands and 1 off-board pin/);
+});

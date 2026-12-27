@@ -1,4 +1,5 @@
 mod dividers;
+mod modular;
 mod switches_and_semiconductors;
 mod valves;
 use super::{Fixture, files, placement, select_package};

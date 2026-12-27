@@ -14020,7 +14020,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Diode Anode Pin 2 Cathode Pin 3 (pin 2 Not Connected)"
+		(property "Description" "Diode, anode on pad 2 and cathode on pad 3"
 			(at 0 0 0)
 			(effects
 				(font
@@ -14552,7 +14552,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Diode Cathode Pin 1 Anode Pin 2  (pin 3 NC)"
+		(property "Description" "Diode, cathode on pad 1 and anode on pad 2"
 			(at 0 0 0)
 			(effects
 				(font
@@ -16973,7 +16973,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Diode Schottky Anode Pin 2 Cathode Pin 3 (pin 2 Not Connected)"
+		(property "Description" "Schottky diode, anode on pad 2 and cathode on pad 3"
 			(at 0 0 0)
 			(effects
 				(font
@@ -26658,6 +26658,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "ESD3V3U4ULC"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -26690,7 +26691,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.infineon.com/assets/row/public/documents/non-assigned/49/infineon-esd3v3u4ulc-ds-en.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -26699,7 +26700,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Ultra Low Capacitance TVS Arrays, ESD (20kV) Protection"
+		(property "Description" "Infineon ESD3V3U4ULC four-channel ESD protection array, ground pad 3"
 			(at 0 0 0)
 			(effects
 				(font
@@ -26708,7 +26709,7 @@
 				(hide yes)
 			)
 		)
-		(symbol "ESD3V3U4ULC_1_0"
+		(symbol "ESD3V3U4ULC_1_1"
 			(polyline
 				(pts
 					(xy 0 -5.08) (xy 9.144 -5.08)
@@ -27313,7 +27314,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -12.7 0)
 				(length 5.08)
 				(name "NC"
@@ -27331,7 +27332,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -15.24 0)
 				(length 5.08)
 				(name "NC"
@@ -27385,7 +27386,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 15.24 -12.7 180)
 				(length 5.08)
 				(name "NC"
@@ -27403,7 +27404,264 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
+				(at 15.24 -15.24 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "ESD3V3U4ULC_1_2"
+			(rectangle
+				(start 10.16 0)
+				(end 0 -17.78)
+				(stroke
+					(width 0.0254)
+					(type solid)
+					(color 128 0 0 1)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "I/O2"
+				(at 1.016 -2.54 0)
+				(effects
+					(font
+						(size 1.016 1.016)
+					)
+					(justify left)
+				)
+			)
+			(text "GND"
+				(at 1.016 -5.08 0)
+				(effects
+					(font
+						(size 1.016 1.016)
+					)
+					(justify left)
+				)
+			)
+			(text "I/O3"
+				(at 1.016 -7.62 0)
+				(effects
+					(font
+						(size 1.016 1.016)
+					)
+					(justify left)
+				)
+			)
+			(text "NC"
+				(at 1.016 -12.7 0)
+				(effects
+					(font
+						(size 1.016 1.016)
+					)
+					(justify left)
+				)
+			)
+			(text "NC"
+				(at 1.016 -15.24 0)
+				(effects
+					(font
+						(size 1.016 1.016)
+					)
+					(justify left)
+				)
+			)
+			(text "I/O1"
+				(at 9.144 -2.54 0)
+				(effects
+					(font
+						(size 1.016 1.016)
+					)
+					(justify right)
+				)
+			)
+			(text "I/O4"
+				(at 9.144 -7.62 0)
+				(effects
+					(font
+						(size 1.016 1.016)
+					)
+					(justify right)
+				)
+			)
+			(text "NC"
+				(at 9.144 -12.7 0)
+				(effects
+					(font
+						(size 1.016 1.016)
+					)
+					(justify right)
+				)
+			)
+			(text "NC"
+				(at 9.144 -15.24 0)
+				(effects
+					(font
+						(size 1.016 1.016)
+					)
+					(justify right)
+				)
+			)
+			(pin bidirectional line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "I/O2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "I/O3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 15.24 -2.54 180)
+				(length 5.08)
+				(name "I/O1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 15.24 -7.62 180)
+				(length 5.08)
+				(name "I/O4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 15.24 -12.7 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
 				(at 15.24 -15.24 180)
 				(length 5.08)
 				(name "NC"
@@ -27425,6 +27683,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "ESD3V3U4ULC [alt]"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -27457,7 +27716,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.infineon.com/assets/row/public/documents/non-assigned/49/infineon-esd3v3u4ulc-ds-en.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -27466,7 +27725,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Ultra Low Capacitance TVS Arrays, ESD (20kV) Protection"
+		(property "Description" "Infineon ESD3V3U4ULC four-channel ESD protection array, ground pad 3"
 			(at 0 0 0)
 			(effects
 				(font
@@ -27475,7 +27734,7 @@
 				(hide yes)
 			)
 		)
-		(symbol "ESD3V3U4ULC [alt]_1_0"
+		(symbol "ESD3V3U4ULC [alt]_1_1"
 			(polyline
 				(pts
 					(xy 0 -7.62) (xy 9.144 -7.62)
@@ -28050,7 +28309,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "NC"
@@ -28096,7 +28355,7 @@
 						)
 					)
 				)
-				(number "9"
+				(number "3"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -28114,7 +28373,7 @@
 						)
 					)
 				)
-				(number "3"
+				(number "4"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -28122,7 +28381,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -12.7 0)
 				(length 5.08)
 				(name "NC"
@@ -28140,7 +28399,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 15.24 -2.54 180)
 				(length 5.08)
 				(name "NC"
@@ -28186,7 +28445,7 @@
 						)
 					)
 				)
-				(number "4"
+				(number "5"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -28194,7 +28453,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 15.24 -12.7 180)
 				(length 5.08)
 				(name "NC"
@@ -28204,7 +28463,264 @@
 						)
 					)
 				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "ESD3V3U4ULC [alt]_1_2"
+			(rectangle
+				(start 10.16 0)
+				(end 0 -15.24)
+				(stroke
+					(width 0.0254)
+					(type solid)
+					(color 128 0 0 1)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "NC"
+				(at 1.016 -2.54 0)
+				(effects
+					(font
+						(size 1.016 1.016)
+					)
+					(justify left)
+				)
+			)
+			(text "I/O2"
+				(at 1.016 -5.08 0)
+				(effects
+					(font
+						(size 1.016 1.016)
+					)
+					(justify left)
+				)
+			)
+			(text "GND"
+				(at 1.016 -7.62 0)
+				(effects
+					(font
+						(size 1.016 1.016)
+					)
+					(justify left)
+				)
+			)
+			(text "I/O3"
+				(at 1.016 -10.16 0)
+				(effects
+					(font
+						(size 1.016 1.016)
+					)
+					(justify left)
+				)
+			)
+			(text "NC"
+				(at 1.016 -12.7 0)
+				(effects
+					(font
+						(size 1.016 1.016)
+					)
+					(justify left)
+				)
+			)
+			(text "NC"
+				(at 9.144 -2.54 0)
+				(effects
+					(font
+						(size 1.016 1.016)
+					)
+					(justify right)
+				)
+			)
+			(text "I/O1"
+				(at 9.144 -5.08 0)
+				(effects
+					(font
+						(size 1.016 1.016)
+					)
+					(justify right)
+				)
+			)
+			(text "I/O4"
+				(at 9.144 -10.16 0)
+				(effects
+					(font
+						(size 1.016 1.016)
+					)
+					(justify right)
+				)
+			)
+			(text "NC"
+				(at 9.144 -12.7 0)
+				(effects
+					(font
+						(size 1.016 1.016)
+					)
+					(justify right)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "I/O2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "I/O3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 15.24 -2.54 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 15.24 -5.08 180)
+				(length 5.08)
+				(name "I/O1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 15.24 -10.16 180)
+				(length 5.08)
+				(name "I/O4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
 				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 15.24 -12.7 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -42044,6 +42560,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "PUSB3AB4"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 		)
@@ -42075,7 +42592,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/PUSB3AB4.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -42084,7 +42601,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "ESD protection for ultra high-speed interfaces"
+		(property "Description" "Nexperia PUSB3AB4 four-channel ESD protection array, ground pads 3 and 8"
 			(at 0 0 0)
 			(effects
 				(font
@@ -42093,7 +42610,7 @@
 				(hide yes)
 			)
 		)
-		(symbol "PUSB3AB4_1_0"
+		(symbol "PUSB3AB4_1_1"
 			(polyline
 				(pts
 					(xy 0 -7.62) (xy 2.54 -7.62) (xy 2.54 -10.16) (xy 0 -10.16)
@@ -42414,7 +42931,7 @@
 					(type none)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "NC"
@@ -42432,7 +42949,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -5.08 0)
 				(length 5.08)
 				(name "NC"
@@ -42486,7 +43003,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -12.7 0)
 				(length 5.08)
 				(name "NC"
@@ -42504,7 +43021,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -15.24 0)
 				(length 5.08)
 				(name "NC"
@@ -42525,7 +43042,7 @@
 			(pin bidirectional line
 				(at 20.32 -2.54 180)
 				(length 5.08)
-				(name "CH1-"
+				(name "CH1"
 					(effects
 						(font
 							(size 0 0)
@@ -42543,7 +43060,7 @@
 			(pin bidirectional line
 				(at 20.32 -5.08 180)
 				(length 5.08)
-				(name "CH1+"
+				(name "CH2"
 					(effects
 						(font
 							(size 0 0)
@@ -42561,7 +43078,7 @@
 			(pin bidirectional line
 				(at 20.32 -10.16 180)
 				(length 5.08)
-				(name "CH2-"
+				(name "CH3"
 					(effects
 						(font
 							(size 0 0)
@@ -42579,7 +43096,7 @@
 			(pin bidirectional line
 				(at 20.32 -12.7 180)
 				(length 5.08)
-				(name "CH2+"
+				(name "CH4"
 					(effects
 						(font
 							(size 0 0)
@@ -42595,9 +43112,204 @@
 				)
 			)
 		)
+		(symbol "PUSB3AB4_1_2"
+			(rectangle
+				(start 15.24 0)
+				(end 0 -17.78)
+				(stroke
+					(width 0.0254)
+					(type solid)
+					(color 128 0 0 1)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 20.32 -2.54 180)
+				(length 5.08)
+				(name "CH1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 20.32 -5.08 180)
+				(length 5.08)
+				(name "CH2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 20.32 -10.16 180)
+				(length 5.08)
+				(name "CH3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 20.32 -12.7 180)
+				(length 5.08)
+				(name "CH4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "PUSB3AB4 [alt]"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 		)
@@ -42629,7 +43341,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/PUSB3AB4.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -42638,7 +43350,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "ESD protection for ultra high-speed interfaces"
+		(property "Description" "Nexperia PUSB3AB4 four-channel ESD protection array, ground pads 3 and 8"
 			(at 0 0 0)
 			(effects
 				(font
@@ -42647,7 +43359,7 @@
 				(hide yes)
 			)
 		)
-		(symbol "PUSB3AB4 [alt]_1_0"
+		(symbol "PUSB3AB4 [alt]_1_1"
 			(polyline
 				(pts
 					(xy 0 -7.62) (xy 7.62 -7.62)
@@ -42971,7 +43683,7 @@
 			(pin bidirectional line
 				(at -5.08 -2.54 0)
 				(length 5.08)
-				(name "CH1-"
+				(name "CH1"
 					(effects
 						(font
 							(size 0 0)
@@ -42989,7 +43701,7 @@
 			(pin bidirectional line
 				(at -5.08 -5.08 0)
 				(length 5.08)
-				(name "CH1+"
+				(name "CH2"
 					(effects
 						(font
 							(size 0 0)
@@ -43007,7 +43719,7 @@
 			(pin bidirectional line
 				(at -5.08 -7.62 0)
 				(length 5.08)
-				(name "CH2-"
+				(name "CH3"
 					(effects
 						(font
 							(size 0 0)
@@ -43025,7 +43737,7 @@
 			(pin bidirectional line
 				(at -5.08 -10.16 0)
 				(length 5.08)
-				(name "CH2+"
+				(name "CH4"
 					(effects
 						(font
 							(size 0 0)
@@ -43058,7 +43770,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 20.32 -2.54 180)
 				(length 5.08)
 				(name "NC"
@@ -43076,7 +43788,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 20.32 -5.08 180)
 				(length 5.08)
 				(name "NC"
@@ -43094,7 +43806,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 20.32 -7.62 180)
 				(length 5.08)
 				(name "NC"
@@ -43112,7 +43824,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 20.32 -10.16 180)
 				(length 5.08)
 				(name "NC"
@@ -43137,6 +43849,200 @@
 					(effects
 						(font
 							(size 0 0)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "PUSB3AB4 [alt]_1_2"
+			(rectangle
+				(start 15.24 0)
+				(end 0 -17.78)
+				(stroke
+					(width 0.0254)
+					(type solid)
+					(color 128 0 0 1)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(pin bidirectional line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "CH1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "CH2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "CH3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "CH4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 20.32 -2.54 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 20.32 -5.08 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 20.32 -7.62 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 20.32 -10.16 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 20.32 -15.24 180)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
 						)
 					)
 				)

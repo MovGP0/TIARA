@@ -13312,6 +13312,8 @@
 		(embedded_fonts no)
 	)
 	(symbol "KSZ8081MLX"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -13351,7 +13353,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/KSZ8081MLX.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/aemDocuments/documents/UNG/ProductDocuments/DataSheets/KSZ8081MLX-Data-Sheet-DS00002264.pdf"
 			(at 8.89 -24.13 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13362,7 +13364,7 @@
 				)
 			)
 		)
-		(property "Description" "10BASE-T/100BASE-TX PHY with RMII Support, 25 MHz input clock, LQFP-48"
+		(property "Description" "Microchip KSZ8081MLX 10/100 Mbps MII Ethernet PHY with back-to-back mode, LQFP-48"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13373,7 +13375,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "ETH PHY RMII MII"
+		(property "ki_keywords" "Microchip Micrel Ethernet Auto-MDIX 10BASE-T 100BASE-TX MII PHY"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13384,7 +13386,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "LQFP?48*7x7mm*P0.5mm*"
+		(property "ki_fp_filters" "LQFP-48_7x7mm_P0.5mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13413,7 +13415,7 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -13432,7 +13434,7 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -13451,7 +13453,7 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -13469,7 +13471,7 @@
 				(name "VDD_1.2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -13488,7 +13490,7 @@
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -13507,7 +13509,7 @@
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -13525,7 +13527,7 @@
 				(name "VDDA_3.3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -13544,7 +13546,7 @@
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -13556,13 +13558,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin bidirectional line
 				(at 17.78 20.32 180)
 				(length 2.54)
 				(name "RXM"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -13573,14 +13575,16 @@
 						)
 					)
 				)
+				(alternate "MDI_RXM" input line)
+				(alternate "MDIX_TXM" output line)
 			)
-			(pin passive line
+			(pin bidirectional line
 				(at 17.78 22.86 180)
 				(length 2.54)
 				(name "RXP"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -13591,14 +13595,16 @@
 						)
 					)
 				)
+				(alternate "MDI_RXP" input line)
+				(alternate "MDIX_TXP" output line)
 			)
-			(pin passive line
+			(pin bidirectional line
 				(at 17.78 12.7 180)
 				(length 2.54)
 				(name "TXM"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -13609,14 +13615,16 @@
 						)
 					)
 				)
+				(alternate "MDI_TXM" output line)
+				(alternate "MDIX_RXM" input line)
 			)
-			(pin passive line
+			(pin bidirectional line
 				(at 17.78 15.24 180)
 				(length 2.54)
 				(name "TXP"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -13627,6 +13635,8 @@
 						)
 					)
 				)
+				(alternate "MDI_TXP" output line)
+				(alternate "MDIX_RXP" input line)
 			)
 			(pin passive line
 				(at 0 -33.02 90)
@@ -13635,7 +13645,7 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -13653,7 +13663,7 @@
 				(name "XO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -13664,6 +13674,7 @@
 						)
 					)
 				)
+				(alternate "NC" no_connect line)
 			)
 			(pin input line
 				(at 17.78 -25.4 180)
@@ -13671,7 +13682,7 @@
 				(name "XI"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -13682,6 +13693,7 @@
 						)
 					)
 				)
+				(alternate "CLKIN_25MHz" input clock)
 			)
 			(pin passive line
 				(at 17.78 -17.78 180)
@@ -13689,7 +13701,7 @@
 				(name "REXT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -13708,7 +13720,7 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -13726,7 +13738,7 @@
 				(name "MDIO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -13737,14 +13749,15 @@
 						)
 					)
 				)
+				(alternate "NAND1" input line)
 			)
-			(pin input line
+			(pin input clock
 				(at -17.78 -17.78 0)
 				(length 2.54)
 				(name "MDC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -13755,14 +13768,15 @@
 						)
 					)
 				)
+				(alternate "NAND2" input line)
 			)
-			(pin output line
+			(pin bidirectional line
 				(at -17.78 -2.54 0)
 				(length 2.54)
 				(name "RXD3/PHYAD0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -13773,14 +13787,17 @@
 						)
 					)
 				)
+				(alternate "RXD3" output line)
+				(alternate "PHYAD0" input line)
+				(alternate "NAND3" input line)
 			)
-			(pin output line
+			(pin bidirectional line
 				(at -17.78 0 0)
 				(length 2.54)
 				(name "RXD2/PHYAD1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -13791,14 +13808,17 @@
 						)
 					)
 				)
+				(alternate "RXD2" output line)
+				(alternate "PHYAD1" input line)
+				(alternate "NAND4" input line)
 			)
-			(pin output line
+			(pin bidirectional line
 				(at -17.78 2.54 0)
 				(length 2.54)
 				(name "RXD1/PHYAD2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -13809,14 +13829,17 @@
 						)
 					)
 				)
+				(alternate "RXD1" output line)
+				(alternate "PHYAD2" input line)
+				(alternate "NAND5" input line)
 			)
-			(pin output line
+			(pin bidirectional line
 				(at -17.78 5.08 0)
 				(length 2.54)
 				(name "RXD0/DUPLEX"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -13827,6 +13850,9 @@
 						)
 					)
 				)
+				(alternate "RXD0" output line)
+				(alternate "DUPLEX" input line)
+				(alternate "NAND6" input line)
 			)
 			(pin passive line
 				(at 0 -33.02 90)
@@ -13835,7 +13861,7 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -13853,7 +13879,7 @@
 				(name "VDDIO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -13872,7 +13898,7 @@
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -13890,7 +13916,7 @@
 				(name "RXDV/CONFIG2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -13901,6 +13927,9 @@
 						)
 					)
 				)
+				(alternate "RXDV" output line)
+				(alternate "CONFIG2" input line)
+				(alternate "NAND7" input line)
 			)
 			(pin bidirectional line
 				(at -17.78 -7.62 0)
@@ -13908,7 +13937,7 @@
 				(name "RXC/B-CAST_OFF"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -13919,14 +13948,17 @@
 						)
 					)
 				)
+				(alternate "RXC" output line)
+				(alternate "B-CAST_OFF" input line)
+				(alternate "NAND8" input line)
 			)
-			(pin output line
+			(pin bidirectional line
 				(at -17.78 -10.16 0)
 				(length 2.54)
 				(name "RXER/ISO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -13937,6 +13969,9 @@
 						)
 					)
 				)
+				(alternate "RXER" output line)
+				(alternate "ISO" input line)
+				(alternate "NAND9" input line)
 			)
 			(pin passive line
 				(at 0 -33.02 90)
@@ -13945,7 +13980,7 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -13957,13 +13992,13 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at -2.54 33.02 270)
 				(length 2.54)
 				(name "VDD_1.2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -13975,13 +14010,13 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin open_collector line
 				(at -17.78 -22.86 0)
 				(length 2.54)
-				(name "INTRP/NAND_Tree#"
+				(name "~{INTRP}/~{NAND_Tree}"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -13992,6 +14027,10 @@
 						)
 					)
 				)
+				(alternate "~{INTRP}" open_collector line)
+				(alternate "INTRP" open_collector line)
+				(alternate "~{NAND_Tree}" input line)
+				(alternate "NAND10" input line)
 			)
 			(pin bidirectional line
 				(at -17.78 10.16 0)
@@ -13999,7 +14038,7 @@
 				(name "TXC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -14010,6 +14049,8 @@
 						)
 					)
 				)
+				(alternate "TXC_MII" output line)
+				(alternate "NAND11" input line)
 			)
 			(pin input line
 				(at -17.78 27.94 0)
@@ -14017,7 +14058,7 @@
 				(name "TXEN"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -14028,6 +14069,7 @@
 						)
 					)
 				)
+				(alternate "NAND12" input line)
 			)
 			(pin input line
 				(at -17.78 25.4 0)
@@ -14035,7 +14077,7 @@
 				(name "TXD0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -14046,6 +14088,7 @@
 						)
 					)
 				)
+				(alternate "NAND13" input line)
 			)
 			(pin input line
 				(at -17.78 22.86 0)
@@ -14053,7 +14096,7 @@
 				(name "TXD1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -14064,6 +14107,7 @@
 						)
 					)
 				)
+				(alternate "NAND14" input line)
 			)
 			(pin passive line
 				(at 0 -33.02 90)
@@ -14072,7 +14116,7 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -14090,7 +14134,7 @@
 				(name "TXD2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -14101,6 +14145,7 @@
 						)
 					)
 				)
+				(alternate "NAND15" input line)
 			)
 			(pin input line
 				(at -17.78 17.78 0)
@@ -14108,7 +14153,7 @@
 				(name "TXD3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -14119,6 +14164,7 @@
 						)
 					)
 				)
+				(alternate "NAND16" input line)
 			)
 			(pin bidirectional line
 				(at -17.78 15.24 0)
@@ -14126,7 +14172,7 @@
 				(name "COL/CONFIG0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -14137,6 +14183,9 @@
 						)
 					)
 				)
+				(alternate "COL" output line)
+				(alternate "CONFIG0" input line)
+				(alternate "NAND19" input line)
 			)
 			(pin bidirectional line
 				(at -17.78 12.7 0)
@@ -14144,7 +14193,7 @@
 				(name "CRS/CONFIG1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -14155,6 +14204,9 @@
 						)
 					)
 				)
+				(alternate "CRS" output line)
+				(alternate "CONFIG1" input line)
+				(alternate "NAND_OUT" output line)
 			)
 			(pin bidirectional line
 				(at 17.78 7.62 180)
@@ -14162,7 +14214,7 @@
 				(name "LED0/NWAYEN"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -14173,14 +14225,17 @@
 						)
 					)
 				)
+				(alternate "LED0" output line)
+				(alternate "NWAYEN" input line)
+				(alternate "NAND17" input line)
 			)
-			(pin output line
+			(pin bidirectional line
 				(at 17.78 5.08 180)
 				(length 2.54)
 				(name "LED1/SPEED"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -14191,15 +14246,17 @@
 						)
 					)
 				)
+				(alternate "LED1" output line)
+				(alternate "SPEED" input line)
+				(alternate "NAND18" input line)
 			)
 			(pin no_connect line
-				(at 15.24 -15.24 180)
+				(at 17.78 -15.24 180)
 				(length 2.54)
-				(hide yes)
 				(name "TEST/NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -14210,6 +14267,7 @@
 						)
 					)
 				)
+				(alternate "TEST" input line)
 			)
 			(pin no_connect line
 				(at 15.24 -10.16 180)
@@ -14218,7 +14276,7 @@
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -14237,7 +14295,7 @@
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -14255,11 +14313,1015 @@
 				(name "~{RST}"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "47"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 15.24 -20.32 180)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "48"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "KSZ8081MLX_1_2"
+			(rectangle
+				(start -15.24 30.48)
+				(end 15.24 -30.48)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "PHY"
+				(at 5.08 -3.48 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.31 -5.08)
+					(xy 9.85 -5.08)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "10/100"
+				(at 5.08 -6.68 0)
+				(effects
+					(font
+						(size 1.04 1.04)
+					)
+				)
+			)
+			(text "MII"
+				(at 5.08 -8.8 0)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -33.02 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -33.02 90)
+				(length 2.54)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -33.02 90)
+				(length 2.54)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_out line
+				(at -5.08 33.02 270)
+				(length 2.54)
+				(name "VDD_1.2"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 15.24 0 180)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 15.24 -2.54 180)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 33.02 270)
+				(length 2.54)
+				(name "VDDA_3.3"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 15.24 -5.08 180)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 17.78 20.32 180)
+				(length 2.54)
+				(name "RXM"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "MDI_RXM" input line)
+				(alternate "MDIX_TXM" output line)
+			)
+			(pin bidirectional line
+				(at 17.78 22.86 180)
+				(length 2.54)
+				(name "RXP"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "MDI_RXP" input line)
+				(alternate "MDIX_TXP" output line)
+			)
+			(pin bidirectional line
+				(at 17.78 12.7 180)
+				(length 2.54)
+				(name "TXM"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "MDI_TXM" output line)
+				(alternate "MDIX_RXM" input line)
+			)
+			(pin bidirectional line
+				(at 17.78 15.24 180)
+				(length 2.54)
+				(name "TXP"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "MDI_TXP" output line)
+				(alternate "MDIX_RXP" input line)
+			)
+			(pin passive line
+				(at 0 -33.02 90)
+				(length 2.54)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 17.78 -22.86 180)
+				(length 2.54)
+				(name "XO"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "NC" no_connect line)
+			)
+			(pin input line
+				(at 17.78 -25.4 180)
+				(length 2.54)
+				(name "XI"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "CLKIN_25MHz" input clock)
+			)
+			(pin passive line
+				(at 17.78 -17.78 180)
+				(length 2.54)
+				(name "REXT"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -33.02 90)
+				(length 2.54)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "17"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -17.78 -15.24 0)
+				(length 2.54)
+				(name "MDIO"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "18"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "NAND1" input line)
+			)
+			(pin input clock
+				(at -17.78 -17.78 0)
+				(length 2.54)
+				(name "MDC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "19"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "NAND2" input line)
+			)
+			(pin bidirectional line
+				(at -17.78 -2.54 0)
+				(length 2.54)
+				(name "RXD3/PHYAD0"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "20"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "RXD3" output line)
+				(alternate "PHYAD0" input line)
+				(alternate "NAND3" input line)
+			)
+			(pin bidirectional line
+				(at -17.78 0 0)
+				(length 2.54)
+				(name "RXD2/PHYAD1"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "21"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "RXD2" output line)
+				(alternate "PHYAD1" input line)
+				(alternate "NAND4" input line)
+			)
+			(pin bidirectional line
+				(at -17.78 2.54 0)
+				(length 2.54)
+				(name "RXD1/PHYAD2"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "22"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "RXD1" output line)
+				(alternate "PHYAD2" input line)
+				(alternate "NAND5" input line)
+			)
+			(pin bidirectional line
+				(at -17.78 5.08 0)
+				(length 2.54)
+				(name "RXD0/DUPLEX"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "23"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "RXD0" output line)
+				(alternate "DUPLEX" input line)
+				(alternate "NAND6" input line)
+			)
+			(pin passive line
+				(at 0 -33.02 90)
+				(length 2.54)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "24"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 2.54 33.02 270)
+				(length 2.54)
+				(name "VDDIO"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "25"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 15.24 -7.62 180)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "26"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -17.78 -5.08 0)
+				(length 2.54)
+				(name "RXDV/CONFIG2"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "27"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "RXDV" output line)
+				(alternate "CONFIG2" input line)
+				(alternate "NAND7" input line)
+			)
+			(pin bidirectional line
+				(at -17.78 -7.62 0)
+				(length 2.54)
+				(name "RXC/B-CAST_OFF"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "28"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "RXC" output line)
+				(alternate "B-CAST_OFF" input line)
+				(alternate "NAND8" input line)
+			)
+			(pin bidirectional line
+				(at -17.78 -10.16 0)
+				(length 2.54)
+				(name "RXER/ISO"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "29"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "RXER" output line)
+				(alternate "ISO" input line)
+				(alternate "NAND9" input line)
+			)
+			(pin passive line
+				(at 0 -33.02 90)
+				(length 2.54)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "30"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -2.54 33.02 270)
+				(length 2.54)
+				(name "VDD_1.2"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "31"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin open_collector line
+				(at -17.78 -22.86 0)
+				(length 2.54)
+				(name "~{INTRP}/~{NAND_Tree}"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "32"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "~{INTRP}" open_collector line)
+				(alternate "INTRP" open_collector line)
+				(alternate "~{NAND_Tree}" input line)
+				(alternate "NAND10" input line)
+			)
+			(pin bidirectional line
+				(at -17.78 10.16 0)
+				(length 2.54)
+				(name "TXC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "33"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "TXC_MII" output line)
+				(alternate "NAND11" input line)
+			)
+			(pin input line
+				(at -17.78 27.94 0)
+				(length 2.54)
+				(name "TXEN"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "34"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "NAND12" input line)
+			)
+			(pin input line
+				(at -17.78 25.4 0)
+				(length 2.54)
+				(name "TXD0"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "35"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "NAND13" input line)
+			)
+			(pin input line
+				(at -17.78 22.86 0)
+				(length 2.54)
+				(name "TXD1"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "36"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "NAND14" input line)
+			)
+			(pin passive line
+				(at 0 -33.02 90)
+				(length 2.54)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "37"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -17.78 20.32 0)
+				(length 2.54)
+				(name "TXD2"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "38"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "NAND15" input line)
+			)
+			(pin input line
+				(at -17.78 17.78 0)
+				(length 2.54)
+				(name "TXD3"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "39"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "NAND16" input line)
+			)
+			(pin bidirectional line
+				(at -17.78 15.24 0)
+				(length 2.54)
+				(name "COL/CONFIG0"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "40"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "COL" output line)
+				(alternate "CONFIG0" input line)
+				(alternate "NAND19" input line)
+			)
+			(pin bidirectional line
+				(at -17.78 12.7 0)
+				(length 2.54)
+				(name "CRS/CONFIG1"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "41"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "CRS" output line)
+				(alternate "CONFIG1" input line)
+				(alternate "NAND_OUT" output line)
+			)
+			(pin bidirectional line
+				(at 17.78 7.62 180)
+				(length 2.54)
+				(name "LED0/NWAYEN"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "42"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "LED0" output line)
+				(alternate "NWAYEN" input line)
+				(alternate "NAND17" input line)
+			)
+			(pin bidirectional line
+				(at 17.78 5.08 180)
+				(length 2.54)
+				(name "LED1/SPEED"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "43"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "LED1" output line)
+				(alternate "SPEED" input line)
+				(alternate "NAND18" input line)
+			)
+			(pin no_connect line
+				(at 17.78 -15.24 180)
+				(length 2.54)
+				(name "TEST/NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "44"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "TEST" input line)
+			)
+			(pin no_connect line
+				(at 15.24 -10.16 180)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "45"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 15.24 -12.7 180)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "46"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -17.78 -25.4 0)
+				(length 2.54)
+				(name "~{RST}"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "47"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 15.24 -20.32 180)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "48"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -16491,6 +17553,8 @@
 		(embedded_fonts no)
 	)
 	(symbol "KSZ9031RNXCA"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -16518,7 +17582,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "Package_DFN_QFN:QFN-48-1EP_7x7mm_P0.5mm_EP5.15x5.15mm"
+		(property "Footprint" "Package_DFN_QFN:QFN-48-1EP_7x7mm_P0.5mm_EP3.5x3.5mm"
 			(at 11.43 -39.37 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16530,7 +17594,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/00002117C.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/aemDocuments/documents/OTH/ProductDocuments/DataSheets/00002117G.pdf"
 			(at 0 -41.91 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16541,7 +17605,7 @@
 				)
 			)
 		)
-		(property "Description" "10/100/1000Mbps Ethernet Transceiver with RGMII Interface, QFN-48"
+		(property "Description" "Microchip KSZ9031RNXCA 10/100/1000 Mbps RGMII Ethernet PHY with Wake-on-LAN, commercial, QFN-48 with 3.5 mm exposed pad"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16552,7 +17616,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "ETHERNET PHY RGMII WOL IEEE 802.3 MICROCHIP"
+		(property "ki_keywords" "Microchip Micrel Ethernet Auto-MDIX RGMII Gigabit PHY WoL"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16563,7 +17627,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "QFN*1EP*7x7mm*P0.5mm*"
+		(property "ki_fp_filters" "QFN-48-1EP_7x7mm_P0.5mm_EP3.5x3.5mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16574,7 +17638,7 @@
 				)
 			)
 		)
-		(symbol "KSZ9031RNXCA_0_1"
+		(symbol "KSZ9031RNXCA_1_1"
 			(rectangle
 				(start -30.48 38.1)
 				(end 30.48 -38.1)
@@ -16586,15 +17650,13 @@
 					(type background)
 				)
 			)
-		)
-		(symbol "KSZ9031RNXCA_1_1"
 			(pin power_in line
 				(at -7.62 40.64 270)
 				(length 2.54)
 				(name "AVDDH"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -16606,13 +17668,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin bidirectional line
 				(at 33.02 -20.32 180)
 				(length 2.54)
 				(name "TXRXP_A"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -16624,13 +17686,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin bidirectional line
 				(at 33.02 -17.78 180)
 				(length 2.54)
 				(name "TXRXM_A"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -16648,7 +17710,7 @@
 				(name "AVDDL"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -16660,13 +17722,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin bidirectional line
 				(at 33.02 -12.7 180)
 				(length 2.54)
 				(name "TXRXP_B"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -16678,13 +17740,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin bidirectional line
 				(at 33.02 -10.16 180)
 				(length 2.54)
 				(name "TXRXM_B"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -16696,13 +17758,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin bidirectional line
 				(at 33.02 -5.08 180)
 				(length 2.54)
 				(name "TXRXP_C"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -16714,13 +17776,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin bidirectional line
 				(at 33.02 -2.54 180)
 				(length 2.54)
 				(name "TXRXM_C"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -16738,7 +17800,7 @@
 				(name "AVDDL"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -16750,13 +17812,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin bidirectional line
 				(at 33.02 2.54 180)
 				(length 2.54)
 				(name "TXRXP_D"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -16768,13 +17830,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin bidirectional line
 				(at 33.02 5.08 180)
 				(length 2.54)
 				(name "TXRXM_D"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -16792,7 +17854,7 @@
 				(name "AVDDH"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -16811,7 +17873,7 @@
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -16829,7 +17891,7 @@
 				(name "DVDDL"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -16847,7 +17909,7 @@
 				(name "LED2/PHYAD1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -16858,6 +17920,9 @@
 						)
 					)
 				)
+				(alternate "LED2" output line)
+				(alternate "PHYAD1" input line)
+				(alternate "NAND1" input line)
 			)
 			(pin power_in line
 				(at -15.24 40.64 270)
@@ -16865,7 +17930,7 @@
 				(name "DVDDH"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -16880,10 +17945,10 @@
 			(pin bidirectional line
 				(at -33.02 -20.32 0)
 				(length 2.54)
-				(name "LED1/PHAD0/PME_N1"
+				(name "LED1/PHYAD0/~{PME1}"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -16894,6 +17959,10 @@
 						)
 					)
 				)
+				(alternate "LED1" output line)
+				(alternate "PHYAD0" input line)
+				(alternate "~{PME1}" output line)
+				(alternate "NAND2" input line)
 			)
 			(pin power_in line
 				(at 7.62 40.64 270)
@@ -16901,7 +17970,7 @@
 				(name "DVDDL"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -16919,7 +17988,7 @@
 				(name "TXD0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -16930,6 +17999,7 @@
 						)
 					)
 				)
+				(alternate "NAND3" input line)
 			)
 			(pin input line
 				(at -33.02 12.7 0)
@@ -16937,7 +18007,7 @@
 				(name "TXD1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -16948,6 +18018,7 @@
 						)
 					)
 				)
+				(alternate "NAND4" input line)
 			)
 			(pin input line
 				(at -33.02 10.16 0)
@@ -16955,7 +18026,7 @@
 				(name "TXD2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -16966,6 +18037,7 @@
 						)
 					)
 				)
+				(alternate "NAND5" input line)
 			)
 			(pin input line
 				(at -33.02 7.62 0)
@@ -16973,7 +18045,7 @@
 				(name "TXD3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -16984,6 +18056,7 @@
 						)
 					)
 				)
+				(alternate "NAND6" input line)
 			)
 			(pin power_in line
 				(at 5.08 40.64 270)
@@ -16991,7 +18064,7 @@
 				(name "DVDDL"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -17003,13 +18076,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input clock
 				(at -33.02 5.08 0)
 				(length 2.54)
 				(name "GTX_CLK"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -17020,6 +18093,7 @@
 						)
 					)
 				)
+				(alternate "NAND7" input line)
 			)
 			(pin input line
 				(at -33.02 17.78 0)
@@ -17027,7 +18101,7 @@
 				(name "TX_EN"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -17038,6 +18112,7 @@
 						)
 					)
 				)
+				(alternate "NAND8" input line)
 			)
 			(pin power_in line
 				(at 2.54 40.64 270)
@@ -17045,7 +18120,7 @@
 				(name "DVDDL"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -17057,13 +18132,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin bidirectional line
 				(at -33.02 -10.16 0)
 				(length 2.54)
 				(name "RXD3/MODE3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -17074,14 +18149,16 @@
 						)
 					)
 				)
+				(alternate "RXD3" output line)
+				(alternate "MODE3" input line)
 			)
-			(pin input line
+			(pin bidirectional line
 				(at -33.02 -7.62 0)
 				(length 2.54)
 				(name "RXD2/MODE2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -17092,6 +18169,8 @@
 						)
 					)
 				)
+				(alternate "RXD2" output line)
+				(alternate "MODE2" input line)
 			)
 			(pin power_in line
 				(at 0 -40.64 90)
@@ -17099,7 +18178,7 @@
 				(name "VSS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -17117,7 +18196,7 @@
 				(name "DVDDL"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -17129,13 +18208,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin bidirectional line
 				(at -33.02 -5.08 0)
 				(length 2.54)
 				(name "RXD1/MODE1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -17146,14 +18225,16 @@
 						)
 					)
 				)
+				(alternate "RXD1" output line)
+				(alternate "MODE1" input line)
 			)
-			(pin input line
+			(pin bidirectional line
 				(at -33.02 -2.54 0)
 				(length 2.54)
 				(name "RXD0/MODE0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -17164,14 +18245,16 @@
 						)
 					)
 				)
+				(alternate "RXD0" output line)
+				(alternate "MODE0" input line)
 			)
-			(pin input line
+			(pin bidirectional line
 				(at -33.02 0 0)
 				(length 2.54)
 				(name "RX_DV/CLK125_EN"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -17182,6 +18265,9 @@
 						)
 					)
 				)
+				(alternate "RX_DV" output line)
+				(alternate "CLK125_EN" input line)
+				(alternate "NAND9" input line)
 			)
 			(pin power_in line
 				(at -17.78 40.64 270)
@@ -17189,7 +18275,7 @@
 				(name "DVDDH"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -17201,13 +18287,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin bidirectional line
 				(at -33.02 -12.7 0)
 				(length 2.54)
 				(name "RX_CLK/PHYAD2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -17218,14 +18304,17 @@
 						)
 					)
 				)
+				(alternate "RX_CLK" output line)
+				(alternate "PHYAD2" input line)
+				(alternate "NAND10" input line)
 			)
-			(pin input line
+			(pin input clock
 				(at -33.02 25.4 0)
 				(length 2.54)
 				(name "MDC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -17236,14 +18325,15 @@
 						)
 					)
 				)
+				(alternate "NAND12" input line)
 			)
-			(pin input line
+			(pin bidirectional line
 				(at -33.02 22.86 0)
 				(length 2.54)
 				(name "MDIO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -17254,14 +18344,15 @@
 						)
 					)
 				)
+				(alternate "NAND13" input line)
 			)
-			(pin input line
+			(pin output line
 				(at -33.02 -22.86 0)
 				(length 2.54)
-				(name "INT_N/PME_N2"
+				(name "~{INT}/~{PME2}"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -17272,6 +18363,10 @@
 						)
 					)
 				)
+				(alternate "~{INT}" output line)
+				(alternate "INT" output line)
+				(alternate "~{PME2}" output line)
+				(alternate "NAND11" input line)
 			)
 			(pin power_in line
 				(at -2.54 40.64 270)
@@ -17279,7 +18374,7 @@
 				(name "DVDDL"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -17297,7 +18392,7 @@
 				(name "DVDDH"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -17309,13 +18404,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin bidirectional line
 				(at -33.02 -27.94 0)
 				(length 2.54)
 				(name "CLK125_NDO/LED_MODE"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -17326,14 +18421,17 @@
 						)
 					)
 				)
+				(alternate "CLK125_NDO" output line)
+				(alternate "LED_MODE" input line)
+				(alternate "NAND_OUT" output line)
 			)
 			(pin input line
 				(at -33.02 -30.48 0)
 				(length 2.54)
-				(name "RESET_N"
+				(name "~{RESET}"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -17345,13 +18443,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin output line
 				(at 33.02 20.32 180)
 				(length 2.54)
 				(name "LDO_O"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -17362,6 +18460,7 @@
 						)
 					)
 				)
+				(alternate "NC" no_connect line)
 			)
 			(pin power_in line
 				(at 22.86 40.64 270)
@@ -17369,7 +18468,7 @@
 				(name "AVDDL_PLL"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -17381,13 +18480,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin output line
 				(at 33.02 -30.48 180)
 				(length 2.54)
 				(name "XO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -17398,6 +18497,7 @@
 						)
 					)
 				)
+				(alternate "NC" no_connect line)
 			)
 			(pin input line
 				(at 33.02 -27.94 180)
@@ -17405,7 +18505,7 @@
 				(name "XI"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -17416,6 +18516,7 @@
 						)
 					)
 				)
+				(alternate "CLKIN_25MHz" input clock)
 			)
 			(pin no_connect line
 				(at 30.48 10.16 180)
@@ -17424,7 +18525,7 @@
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -17436,13 +18537,13 @@
 					)
 				)
 			)
-			(pin output line
+			(pin passive line
 				(at 10.16 -40.64 90)
 				(length 2.54)
 				(name "ISET"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -17457,10 +18558,983 @@
 			(pin power_in line
 				(at 2.54 -40.64 90)
 				(length 2.54)
-				(name "PAD_GND"
+				(name "P_GND"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "49"
 					(effects
 						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "KSZ9031RNXCA_1_2"
+			(rectangle
+				(start -30.48 38.1)
+				(end 30.48 -38.1)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "PHY"
+				(at 0 1.6 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -4.77 0)
+					(xy 4.77 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "1 Gbit/s"
+				(at 0 -1.6 0)
+				(effects
+					(font
+						(size 1.04 1.04)
+					)
+				)
+			)
+			(text "RGMII"
+				(at 0 -3.72 0)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
+			(pin power_in line
+				(at -7.62 40.64 270)
+				(length 2.54)
+				(name "AVDDH"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 33.02 -20.32 180)
+				(length 2.54)
+				(name "TXRXP_A"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 33.02 -17.78 180)
+				(length 2.54)
+				(name "TXRXM_A"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 17.78 40.64 270)
+				(length 2.54)
+				(name "AVDDL"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 33.02 -12.7 180)
+				(length 2.54)
+				(name "TXRXP_B"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 33.02 -10.16 180)
+				(length 2.54)
+				(name "TXRXM_B"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 33.02 -5.08 180)
+				(length 2.54)
+				(name "TXRXP_C"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 33.02 -2.54 180)
+				(length 2.54)
+				(name "TXRXM_C"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 15.24 40.64 270)
+				(length 2.54)
+				(name "AVDDL"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 33.02 2.54 180)
+				(length 2.54)
+				(name "TXRXP_D"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 33.02 5.08 180)
+				(length 2.54)
+				(name "TXRXM_D"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -10.16 40.64 270)
+				(length 2.54)
+				(name "AVDDH"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 12.7 180)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 10.16 40.64 270)
+				(length 2.54)
+				(name "DVDDL"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -33.02 -17.78 0)
+				(length 2.54)
+				(name "LED2/PHYAD1"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "LED2" output line)
+				(alternate "PHYAD1" input line)
+				(alternate "NAND1" input line)
+			)
+			(pin power_in line
+				(at -15.24 40.64 270)
+				(length 2.54)
+				(name "DVDDH"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -33.02 -20.32 0)
+				(length 2.54)
+				(name "LED1/PHYAD0/~{PME1}"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "17"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "LED1" output line)
+				(alternate "PHYAD0" input line)
+				(alternate "~{PME1}" output line)
+				(alternate "NAND2" input line)
+			)
+			(pin power_in line
+				(at 7.62 40.64 270)
+				(length 2.54)
+				(name "DVDDL"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "18"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -33.02 15.24 0)
+				(length 2.54)
+				(name "TXD0"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "19"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "NAND3" input line)
+			)
+			(pin input line
+				(at -33.02 12.7 0)
+				(length 2.54)
+				(name "TXD1"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "20"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "NAND4" input line)
+			)
+			(pin input line
+				(at -33.02 10.16 0)
+				(length 2.54)
+				(name "TXD2"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "21"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "NAND5" input line)
+			)
+			(pin input line
+				(at -33.02 7.62 0)
+				(length 2.54)
+				(name "TXD3"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "22"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "NAND6" input line)
+			)
+			(pin power_in line
+				(at 5.08 40.64 270)
+				(length 2.54)
+				(name "DVDDL"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "23"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input clock
+				(at -33.02 5.08 0)
+				(length 2.54)
+				(name "GTX_CLK"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "24"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "NAND7" input line)
+			)
+			(pin input line
+				(at -33.02 17.78 0)
+				(length 2.54)
+				(name "TX_EN"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "25"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "NAND8" input line)
+			)
+			(pin power_in line
+				(at 2.54 40.64 270)
+				(length 2.54)
+				(name "DVDDL"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "26"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -33.02 -10.16 0)
+				(length 2.54)
+				(name "RXD3/MODE3"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "27"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "RXD3" output line)
+				(alternate "MODE3" input line)
+			)
+			(pin bidirectional line
+				(at -33.02 -7.62 0)
+				(length 2.54)
+				(name "RXD2/MODE2"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "28"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "RXD2" output line)
+				(alternate "MODE2" input line)
+			)
+			(pin power_in line
+				(at 0 -40.64 90)
+				(length 2.54)
+				(name "VSS"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "29"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 40.64 270)
+				(length 2.54)
+				(name "DVDDL"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "30"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -33.02 -5.08 0)
+				(length 2.54)
+				(name "RXD1/MODE1"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "31"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "RXD1" output line)
+				(alternate "MODE1" input line)
+			)
+			(pin bidirectional line
+				(at -33.02 -2.54 0)
+				(length 2.54)
+				(name "RXD0/MODE0"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "32"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "RXD0" output line)
+				(alternate "MODE0" input line)
+			)
+			(pin bidirectional line
+				(at -33.02 0 0)
+				(length 2.54)
+				(name "RX_DV/CLK125_EN"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "33"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "RX_DV" output line)
+				(alternate "CLK125_EN" input line)
+				(alternate "NAND9" input line)
+			)
+			(pin power_in line
+				(at -17.78 40.64 270)
+				(length 2.54)
+				(name "DVDDH"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "34"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -33.02 -12.7 0)
+				(length 2.54)
+				(name "RX_CLK/PHYAD2"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "35"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "RX_CLK" output line)
+				(alternate "PHYAD2" input line)
+				(alternate "NAND10" input line)
+			)
+			(pin input clock
+				(at -33.02 25.4 0)
+				(length 2.54)
+				(name "MDC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "36"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "NAND12" input line)
+			)
+			(pin bidirectional line
+				(at -33.02 22.86 0)
+				(length 2.54)
+				(name "MDIO"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "37"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "NAND13" input line)
+			)
+			(pin output line
+				(at -33.02 -22.86 0)
+				(length 2.54)
+				(name "~{INT}/~{PME2}"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "38"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "~{INT}" output line)
+				(alternate "INT" output line)
+				(alternate "~{PME2}" output line)
+				(alternate "NAND11" input line)
+			)
+			(pin power_in line
+				(at -2.54 40.64 270)
+				(length 2.54)
+				(name "DVDDL"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "39"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -20.32 40.64 270)
+				(length 2.54)
+				(name "DVDDH"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "40"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -33.02 -27.94 0)
+				(length 2.54)
+				(name "CLK125_NDO/LED_MODE"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "41"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "CLK125_NDO" output line)
+				(alternate "LED_MODE" input line)
+				(alternate "NAND_OUT" output line)
+			)
+			(pin input line
+				(at -33.02 -30.48 0)
+				(length 2.54)
+				(name "~{RESET}"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "42"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 33.02 20.32 180)
+				(length 2.54)
+				(name "LDO_O"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "43"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "NC" no_connect line)
+			)
+			(pin power_in line
+				(at 22.86 40.64 270)
+				(length 2.54)
+				(name "AVDDL_PLL"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "44"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 33.02 -30.48 180)
+				(length 2.54)
+				(name "XO"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "45"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "NC" no_connect line)
+			)
+			(pin input line
+				(at 33.02 -27.94 180)
+				(length 2.54)
+				(name "XI"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "46"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "CLKIN_25MHz" input clock)
+			)
+			(pin no_connect line
+				(at 30.48 10.16 180)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "47"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 -40.64 90)
+				(length 2.54)
+				(name "ISET"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "48"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 2.54 -40.64 90)
+				(length 2.54)
+				(name "P_GND"
+					(effects
+						(font
+							(size 1 1)
 						)
 					)
 				)
@@ -17476,6 +19550,8 @@
 		(embedded_fonts no)
 	)
 	(symbol "KSZ9563RNX"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -17512,7 +19588,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/KSZ9563R-Data-Sheet-DS00002419C.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/KSZ9563R-Data-Sheet-DS00002419D.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17523,7 +19599,7 @@
 				)
 			)
 		)
-		(property "Description" "3-Port Gigabit Ethernet Switch with RGMII/MII/RMII Interface and IEEE 1588v2, QFN-64"
+		(property "Description" "Microchip KSZ9563RNX Three-port Gigabit Ethernet switch with RGMII/MII/RMII and IEEE 1588v2, VQFN-64"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17534,7 +19610,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Gigabit Ethernet Switch RGMII MII RMII ieee1588v2"
+		(property "ki_keywords" "Microchip Micrel Ethernet Auto-MDIX Gigabit switch RGMII MII RMII PTP IEEE1588"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17545,7 +19621,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "QFN*1EP*8x8mm*P0.4mm*"
+		(property "ki_fp_filters" "QFN-64-1EP_8x8mm_P0.4mm_EP6.5x6.5mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17556,7 +19632,7 @@
 				)
 			)
 		)
-		(symbol "KSZ9563RNX_0_1"
+		(symbol "KSZ9563RNX_1_1"
 			(rectangle
 				(start 35.56 -35.56)
 				(end -35.56 35.56)
@@ -17568,15 +19644,13 @@
 					(type background)
 				)
 			)
-		)
-		(symbol "KSZ9563RNX_1_1"
-			(pin passive line
+			(pin bidirectional line
 				(at 38.1 27.94 180)
 				(length 2.54)
 				(name "TXRX1P_B"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -17588,13 +19662,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin bidirectional line
 				(at 38.1 25.4 180)
 				(length 2.54)
 				(name "TXRX1M_B"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -17606,13 +19680,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin bidirectional line
 				(at 38.1 22.86 180)
 				(length 2.54)
 				(name "TXRX1P_C"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -17624,13 +19698,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin bidirectional line
 				(at 38.1 20.32 180)
 				(length 2.54)
 				(name "TXRX1M_C"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -17648,7 +19722,7 @@
 				(name "AVDDL"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -17660,13 +19734,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin bidirectional line
 				(at 38.1 17.78 180)
 				(length 2.54)
 				(name "TXRX1P_D"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -17678,13 +19752,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin bidirectional line
 				(at 38.1 15.24 180)
 				(length 2.54)
 				(name "TXRX1M_D"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -17702,7 +19776,7 @@
 				(name "AVDDH"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -17714,13 +19788,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin bidirectional line
 				(at 38.1 0 180)
 				(length 2.54)
 				(name "TXRX2P_A"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -17732,13 +19806,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin bidirectional line
 				(at 38.1 -2.54 180)
 				(length 2.54)
 				(name "TXRX2M_A"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -17756,7 +19830,7 @@
 				(name "AVDDL"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -17768,13 +19842,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin bidirectional line
 				(at 38.1 -5.08 180)
 				(length 2.54)
 				(name "TXRX2P_B"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -17786,13 +19860,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin bidirectional line
 				(at 38.1 -7.62 180)
 				(length 2.54)
 				(name "TXRX2M_B"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -17804,13 +19878,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin bidirectional line
 				(at 38.1 -10.16 180)
 				(length 2.54)
 				(name "TXRX2P_C"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -17822,13 +19896,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin bidirectional line
 				(at 38.1 -12.7 180)
 				(length 2.54)
 				(name "TXRX2M_C"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -17846,7 +19920,7 @@
 				(name "AVDDL"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -17858,13 +19932,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin bidirectional line
 				(at 38.1 -15.24 180)
 				(length 2.54)
 				(name "TXRX2P_D"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -17876,13 +19950,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin bidirectional line
 				(at 38.1 -17.78 180)
 				(length 2.54)
 				(name "TXRX2M_D"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -17900,7 +19974,7 @@
 				(name "AVDDH"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -17918,7 +19992,7 @@
 				(name "DVDDL"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -17930,13 +20004,13 @@
 					)
 				)
 			)
-			(pin output line
+			(pin bidirectional line
 				(at -38.1 -27.94 0)
 				(length 2.54)
 				(name "RXD3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -17947,14 +20021,17 @@
 						)
 					)
 				)
+				(alternate "XMII_MODE1" input line)
+				(alternate "RXD3_OUT" output line)
+				(alternate "NC_RMII" no_connect line)
 			)
-			(pin output line
+			(pin bidirectional line
 				(at -38.1 -25.4 0)
 				(length 2.54)
 				(name "RXD2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -17965,14 +20042,17 @@
 						)
 					)
 				)
+				(alternate "XMII_MODE0" input line)
+				(alternate "RXD2_OUT" output line)
+				(alternate "NC_RMII" no_connect line)
 			)
-			(pin output line
+			(pin bidirectional line
 				(at -38.1 -22.86 0)
 				(length 2.54)
 				(name "RXD1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -17983,14 +20063,16 @@
 						)
 					)
 				)
+				(alternate "SERIAL_MODE1" input line)
+				(alternate "RXD1_OUT" output line)
 			)
-			(pin output line
+			(pin bidirectional line
 				(at -38.1 -20.32 0)
 				(length 2.54)
 				(name "RXD0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -18001,6 +20083,8 @@
 						)
 					)
 				)
+				(alternate "SERIAL_MODE0" input line)
+				(alternate "RXD0_OUT" output line)
 			)
 			(pin bidirectional line
 				(at -38.1 -17.78 0)
@@ -18008,7 +20092,7 @@
 				(name "RX_CLK/REFCLKO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -18019,6 +20103,11 @@
 						)
 					)
 				)
+				(alternate "MII_PHY_RX_CLK" output line)
+				(alternate "MII_MAC_RX_CLK" input clock)
+				(alternate "REFCLKO" output line)
+				(alternate "NC_RMII" no_connect line)
+				(alternate "RGMII_RX_CLK" output line)
 			)
 			(pin power_in line
 				(at -25.4 38.1 270)
@@ -18026,7 +20115,7 @@
 				(name "VDDIO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -18038,13 +20127,13 @@
 					)
 				)
 			)
-			(pin output line
+			(pin bidirectional line
 				(at -38.1 -30.48 0)
 				(length 2.54)
 				(name "RX_DV/CRS_DV/RX_CTL"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -18055,14 +20144,18 @@
 						)
 					)
 				)
+				(alternate "RX_TEST_SEL" input line)
+				(alternate "RX_DV" output line)
+				(alternate "CRS_DV" output line)
+				(alternate "RX_CTL" output line)
 			)
-			(pin output line
+			(pin bidirectional line
 				(at -38.1 -33.02 0)
 				(length 2.54)
 				(name "RX_ER"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -18073,6 +20166,10 @@
 						)
 					)
 				)
+				(alternate "PHY_CFG1" input line)
+				(alternate "MII_RX_ER" output line)
+				(alternate "NC_RGMII" no_connect line)
+				(alternate "NC_RMII" no_connect line)
 			)
 			(pin input line
 				(at -38.1 -7.62 0)
@@ -18080,7 +20177,7 @@
 				(name "TXD3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -18091,6 +20188,7 @@
 						)
 					)
 				)
+				(alternate "NC_RMII" no_connect line)
 			)
 			(pin input line
 				(at -38.1 -5.08 0)
@@ -18098,7 +20196,7 @@
 				(name "TXD2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -18109,6 +20207,7 @@
 						)
 					)
 				)
+				(alternate "NC_RMII" no_connect line)
 			)
 			(pin input line
 				(at -38.1 -2.54 0)
@@ -18116,7 +20215,7 @@
 				(name "TXD1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -18134,7 +20233,7 @@
 				(name "TXD0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -18152,7 +20251,7 @@
 				(name "TX_CLK/REFCLKI"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -18163,6 +20262,11 @@
 						)
 					)
 				)
+				(alternate "MII_PHY_TX_CLK" output line)
+				(alternate "MII_MAC_TX_CLK" input clock)
+				(alternate "REFCLKI" input clock)
+				(alternate "NC_RMII" no_connect line)
+				(alternate "RGMII_TX_CLK" input clock)
 			)
 			(pin power_in line
 				(at -12.7 38.1 270)
@@ -18170,7 +20274,7 @@
 				(name "DVDDL"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -18188,7 +20292,7 @@
 				(name "TX_EN/TX_CTL"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -18199,6 +20303,8 @@
 						)
 					)
 				)
+				(alternate "TX_EN" input line)
+				(alternate "TX_CTL" input line)
 			)
 			(pin input line
 				(at -38.1 -12.7 0)
@@ -18206,7 +20312,7 @@
 				(name "TX_ER"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -18217,6 +20323,8 @@
 						)
 					)
 				)
+				(alternate "NC_RMII" no_connect line)
+				(alternate "NC_RGMII" no_connect line)
 			)
 			(pin power_in line
 				(at -10.16 38.1 270)
@@ -18224,7 +20332,7 @@
 				(name "DVDDL"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -18242,7 +20350,7 @@
 				(name "VDDIO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -18260,7 +20368,7 @@
 				(name "GPIO_1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -18271,6 +20379,8 @@
 						)
 					)
 				)
+				(alternate "GPIO_1_CAPTURE" input line)
+				(alternate "GPIO_1_TRIGGER" output line)
 			)
 			(pin bidirectional line
 				(at 38.1 -30.48 180)
@@ -18278,7 +20388,7 @@
 				(name "GPIO_2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -18289,6 +20399,8 @@
 						)
 					)
 				)
+				(alternate "GPIO_2_CAPTURE" input line)
+				(alternate "GPIO_2_TRIGGER" output line)
 			)
 			(pin power_in line
 				(at -7.62 38.1 270)
@@ -18296,7 +20408,7 @@
 				(name "DVDDL"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -18308,13 +20420,13 @@
 					)
 				)
 			)
-			(pin output line
+			(pin bidirectional line
 				(at 38.1 -22.86 180)
 				(length 2.54)
-				(name "LED2_0"
+				(name "~{LED2_0}"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -18325,14 +20437,16 @@
 						)
 					)
 				)
+				(alternate "PORT3_MODE" input line)
+				(alternate "LED2_0_OUT" output line)
 			)
-			(pin output line
+			(pin bidirectional line
 				(at 38.1 -25.4 180)
 				(length 2.54)
-				(name "LED2_1"
+				(name "~{LED2_1}"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -18343,14 +20457,16 @@
 						)
 					)
 				)
+				(alternate "PORT3_SPEED" input line)
+				(alternate "LED2_1_OUT" output line)
 			)
-			(pin output line
+			(pin bidirectional line
 				(at -38.1 12.7 0)
 				(length 2.54)
 				(name "~{PME}"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -18361,6 +20477,9 @@
 						)
 					)
 				)
+				(alternate "PHY_CFG0" input line)
+				(alternate "~{PME_OUT}" output line)
+				(alternate "PME_OUT" output line)
 			)
 			(pin open_collector line
 				(at -38.1 10.16 0)
@@ -18368,7 +20487,7 @@
 				(name "~{INTRP}"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -18386,7 +20505,7 @@
 				(name "~{RESET}"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -18398,13 +20517,13 @@
 					)
 				)
 			)
-			(pin output line
+			(pin bidirectional line
 				(at -38.1 25.4 0)
 				(length 2.54)
 				(name "SDO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -18415,6 +20534,8 @@
 						)
 					)
 				)
+				(alternate "SDO_TEST_SEL" input line)
+				(alternate "SPI_SDO" output line)
 			)
 			(pin bidirectional line
 				(at -38.1 22.86 0)
@@ -18422,7 +20543,7 @@
 				(name "SDI/SDA/MDIO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -18433,6 +20554,9 @@
 						)
 					)
 				)
+				(alternate "SDI" input line)
+				(alternate "SDA" bidirectional line)
+				(alternate "MDIO" bidirectional line)
 			)
 			(pin input line
 				(at -38.1 20.32 0)
@@ -18440,7 +20564,7 @@
 				(name "~{SCS}"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -18452,13 +20576,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input clock
 				(at -38.1 17.78 0)
 				(length 2.54)
 				(name "SCL/MDC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -18469,6 +20593,8 @@
 						)
 					)
 				)
+				(alternate "SCL" input clock)
+				(alternate "MDC" input clock)
 			)
 			(pin power_in line
 				(at -5.08 38.1 270)
@@ -18476,7 +20602,7 @@
 				(name "DVDDL"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -18488,13 +20614,13 @@
 					)
 				)
 			)
-			(pin output line
+			(pin bidirectional line
 				(at 38.1 10.16 180)
 				(length 2.54)
-				(name "LED1_0"
+				(name "~{LED1_0}"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -18505,14 +20631,16 @@
 						)
 					)
 				)
+				(alternate "SWITCH_EN" input line)
+				(alternate "LED1_0_OUT" output line)
 			)
-			(pin output line
+			(pin bidirectional line
 				(at 38.1 7.62 180)
 				(length 2.54)
-				(name "LED1_1"
+				(name "~{LED1_1}"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -18523,6 +20651,8 @@
 						)
 					)
 				)
+				(alternate "IBA_SEL" input line)
+				(alternate "LED1_1_OUT" output line)
 			)
 			(pin power_in line
 				(at -20.32 38.1 270)
@@ -18530,7 +20660,7 @@
 				(name "VDDIO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -18548,7 +20678,7 @@
 				(name "DVDDL"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -18566,7 +20696,7 @@
 				(name "AVDDL"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -18584,7 +20714,7 @@
 				(name "XO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -18595,6 +20725,7 @@
 						)
 					)
 				)
+				(alternate "NC" no_connect line)
 			)
 			(pin input line
 				(at -38.1 30.48 0)
@@ -18602,7 +20733,7 @@
 				(name "XI"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -18613,6 +20744,7 @@
 						)
 					)
 				)
+				(alternate "CLKIN" input clock)
 			)
 			(pin power_in line
 				(at 0 -38.1 90)
@@ -18620,7 +20752,7 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -18638,7 +20770,7 @@
 				(name "ISET"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -18656,7 +20788,7 @@
 				(name "AVDDH"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -18668,13 +20800,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin bidirectional line
 				(at 38.1 33.02 180)
 				(length 2.54)
 				(name "TXRX1P_A"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -18686,13 +20818,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin bidirectional line
 				(at 38.1 30.48 180)
 				(length 2.54)
 				(name "TXRX1M_A"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -18710,7 +20842,7 @@
 				(name "AVDDL"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -18729,7 +20861,1286 @@
 				(name "GND"
 					(effects
 						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "65"
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "KSZ9563RNX_1_2"
+			(rectangle
+				(start 35.56 -35.56)
+				(end -35.56 35.56)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "SWITCH"
+				(at 0 1.6 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -4.77 0)
+					(xy 4.77 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "3 × 1 Gbit/s"
+				(at 0 -1.6 0)
+				(effects
+					(font
+						(size 1.04 1.04)
+					)
+				)
+			)
+			(text "PTP"
+				(at 0 -3.72 0)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 38.1 27.94 180)
+				(length 2.54)
+				(name "TXRX1P_B"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 38.1 25.4 180)
+				(length 2.54)
+				(name "TXRX1M_B"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 38.1 22.86 180)
+				(length 2.54)
+				(name "TXRX1P_C"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 38.1 20.32 180)
+				(length 2.54)
+				(name "TXRX1M_C"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 12.7 38.1 270)
+				(length 2.54)
+				(name "AVDDL"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 38.1 17.78 180)
+				(length 2.54)
+				(name "TXRX1P_D"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 38.1 15.24 180)
+				(length 2.54)
+				(name "TXRX1M_D"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 2.54 38.1 270)
+				(length 2.54)
+				(name "AVDDH"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 38.1 0 180)
+				(length 2.54)
+				(name "TXRX2P_A"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 38.1 -2.54 180)
+				(length 2.54)
+				(name "TXRX2M_A"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 15.24 38.1 270)
+				(length 2.54)
+				(name "AVDDL"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 38.1 -5.08 180)
+				(length 2.54)
+				(name "TXRX2P_B"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 38.1 -7.62 180)
+				(length 2.54)
+				(name "TXRX2M_B"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 38.1 -10.16 180)
+				(length 2.54)
+				(name "TXRX2P_C"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 38.1 -12.7 180)
+				(length 2.54)
+				(name "TXRX2M_C"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 17.78 38.1 270)
+				(length 2.54)
+				(name "AVDDL"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 38.1 -15.24 180)
+				(length 2.54)
+				(name "TXRX2P_D"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "17"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 38.1 -17.78 180)
+				(length 2.54)
+				(name "TXRX2M_D"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "18"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 5.08 38.1 270)
+				(length 2.54)
+				(name "AVDDH"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "19"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -15.24 38.1 270)
+				(length 2.54)
+				(name "DVDDL"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "20"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -38.1 -27.94 0)
+				(length 2.54)
+				(name "RXD3"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "21"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "XMII_MODE1" input line)
+				(alternate "RXD3_OUT" output line)
+				(alternate "NC_RMII" no_connect line)
+			)
+			(pin bidirectional line
+				(at -38.1 -25.4 0)
+				(length 2.54)
+				(name "RXD2"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "22"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "XMII_MODE0" input line)
+				(alternate "RXD2_OUT" output line)
+				(alternate "NC_RMII" no_connect line)
+			)
+			(pin bidirectional line
+				(at -38.1 -22.86 0)
+				(length 2.54)
+				(name "RXD1"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "23"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "SERIAL_MODE1" input line)
+				(alternate "RXD1_OUT" output line)
+			)
+			(pin bidirectional line
+				(at -38.1 -20.32 0)
+				(length 2.54)
+				(name "RXD0"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "24"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "SERIAL_MODE0" input line)
+				(alternate "RXD0_OUT" output line)
+			)
+			(pin bidirectional line
+				(at -38.1 -17.78 0)
+				(length 2.54)
+				(name "RX_CLK/REFCLKO"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "25"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "MII_PHY_RX_CLK" output line)
+				(alternate "MII_MAC_RX_CLK" input clock)
+				(alternate "REFCLKO" output line)
+				(alternate "NC_RMII" no_connect line)
+				(alternate "RGMII_RX_CLK" output line)
+			)
+			(pin power_in line
+				(at -25.4 38.1 270)
+				(length 2.54)
+				(name "VDDIO"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "26"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -38.1 -30.48 0)
+				(length 2.54)
+				(name "RX_DV/CRS_DV/RX_CTL"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "27"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "RX_TEST_SEL" input line)
+				(alternate "RX_DV" output line)
+				(alternate "CRS_DV" output line)
+				(alternate "RX_CTL" output line)
+			)
+			(pin bidirectional line
+				(at -38.1 -33.02 0)
+				(length 2.54)
+				(name "RX_ER"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "28"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "PHY_CFG1" input line)
+				(alternate "MII_RX_ER" output line)
+				(alternate "NC_RGMII" no_connect line)
+				(alternate "NC_RMII" no_connect line)
+			)
+			(pin input line
+				(at -38.1 -7.62 0)
+				(length 2.54)
+				(name "TXD3"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "29"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "NC_RMII" no_connect line)
+			)
+			(pin input line
+				(at -38.1 -5.08 0)
+				(length 2.54)
+				(name "TXD2"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "30"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "NC_RMII" no_connect line)
+			)
+			(pin input line
+				(at -38.1 -2.54 0)
+				(length 2.54)
+				(name "TXD1"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "31"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -38.1 0 0)
+				(length 2.54)
+				(name "TXD0"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "32"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -38.1 2.54 0)
+				(length 2.54)
+				(name "TX_CLK/REFCLKI"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "33"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "MII_PHY_TX_CLK" output line)
+				(alternate "MII_MAC_TX_CLK" input clock)
+				(alternate "REFCLKI" input clock)
+				(alternate "NC_RMII" no_connect line)
+				(alternate "RGMII_TX_CLK" input clock)
+			)
+			(pin power_in line
+				(at -12.7 38.1 270)
+				(length 2.54)
+				(name "DVDDL"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "34"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -38.1 -10.16 0)
+				(length 2.54)
+				(name "TX_EN/TX_CTL"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "35"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "TX_EN" input line)
+				(alternate "TX_CTL" input line)
+			)
+			(pin input line
+				(at -38.1 -12.7 0)
+				(length 2.54)
+				(name "TX_ER"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "36"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "NC_RMII" no_connect line)
+				(alternate "NC_RGMII" no_connect line)
+			)
+			(pin power_in line
+				(at -10.16 38.1 270)
+				(length 2.54)
+				(name "DVDDL"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "37"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -22.86 38.1 270)
+				(length 2.54)
+				(name "VDDIO"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "38"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 38.1 -27.94 180)
+				(length 2.54)
+				(name "GPIO_1"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "39"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "GPIO_1_CAPTURE" input line)
+				(alternate "GPIO_1_TRIGGER" output line)
+			)
+			(pin bidirectional line
+				(at 38.1 -30.48 180)
+				(length 2.54)
+				(name "GPIO_2"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "40"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "GPIO_2_CAPTURE" input line)
+				(alternate "GPIO_2_TRIGGER" output line)
+			)
+			(pin power_in line
+				(at -7.62 38.1 270)
+				(length 2.54)
+				(name "DVDDL"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "41"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 38.1 -22.86 180)
+				(length 2.54)
+				(name "~{LED2_0}"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "42"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "PORT3_MODE" input line)
+				(alternate "LED2_0_OUT" output line)
+			)
+			(pin bidirectional line
+				(at 38.1 -25.4 180)
+				(length 2.54)
+				(name "~{LED2_1}"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "43"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "PORT3_SPEED" input line)
+				(alternate "LED2_1_OUT" output line)
+			)
+			(pin bidirectional line
+				(at -38.1 12.7 0)
+				(length 2.54)
+				(name "~{PME}"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "44"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "PHY_CFG0" input line)
+				(alternate "~{PME_OUT}" output line)
+				(alternate "PME_OUT" output line)
+			)
+			(pin open_collector line
+				(at -38.1 10.16 0)
+				(length 2.54)
+				(name "~{INTRP}"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "45"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -38.1 7.62 0)
+				(length 2.54)
+				(name "~{RESET}"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "46"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -38.1 25.4 0)
+				(length 2.54)
+				(name "SDO"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "47"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "SDO_TEST_SEL" input line)
+				(alternate "SPI_SDO" output line)
+			)
+			(pin bidirectional line
+				(at -38.1 22.86 0)
+				(length 2.54)
+				(name "SDI/SDA/MDIO"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "48"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "SDI" input line)
+				(alternate "SDA" bidirectional line)
+				(alternate "MDIO" bidirectional line)
+			)
+			(pin input line
+				(at -38.1 20.32 0)
+				(length 2.54)
+				(name "~{SCS}"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "49"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input clock
+				(at -38.1 17.78 0)
+				(length 2.54)
+				(name "SCL/MDC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "50"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "SCL" input clock)
+				(alternate "MDC" input clock)
+			)
+			(pin power_in line
+				(at -5.08 38.1 270)
+				(length 2.54)
+				(name "DVDDL"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "51"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 38.1 10.16 180)
+				(length 2.54)
+				(name "~{LED1_0}"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "52"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "SWITCH_EN" input line)
+				(alternate "LED1_0_OUT" output line)
+			)
+			(pin bidirectional line
+				(at 38.1 7.62 180)
+				(length 2.54)
+				(name "~{LED1_1}"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "53"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "IBA_SEL" input line)
+				(alternate "LED1_1_OUT" output line)
+			)
+			(pin power_in line
+				(at -20.32 38.1 270)
+				(length 2.54)
+				(name "VDDIO"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "54"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -2.54 38.1 270)
+				(length 2.54)
+				(name "DVDDL"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "55"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 20.32 38.1 270)
+				(length 2.54)
+				(name "AVDDL"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "56"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at -38.1 33.02 0)
+				(length 2.54)
+				(name "XO"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "57"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "NC" no_connect line)
+			)
+			(pin input line
+				(at -38.1 30.48 0)
+				(length 2.54)
+				(name "XI"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "58"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "CLKIN" input clock)
+			)
+			(pin power_in line
+				(at 0 -38.1 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "59"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 38.1 -33.02 180)
+				(length 2.54)
+				(name "ISET"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "60"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 7.62 38.1 270)
+				(length 2.54)
+				(name "AVDDH"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "61"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 38.1 33.02 180)
+				(length 2.54)
+				(name "TXRX1P_A"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "62"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 38.1 30.48 180)
+				(length 2.54)
+				(name "TXRX1M_A"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "63"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 22.86 38.1 270)
+				(length 2.54)
+				(name "AVDDL"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "64"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -38.1 90)
+				(length 2.54)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 1 1)
 						)
 					)
 				)
@@ -18745,6 +22156,8 @@
 		(embedded_fonts no)
 	)
 	(symbol "KSZ9893RNX"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -18781,7 +22194,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/KSZ9893R-Data-Sheet-DS00002420C.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/aemDocuments/documents/UNG/ProductDocuments/DataSheets/KSZ9893R-Data-Sheet-DS00002420.pdf"
 			(at -2.54 38.1 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18792,7 +22205,7 @@
 				)
 			)
 		)
-		(property "Description" "3-Port Gigabit Ethernet Switch with RGMII/MII/RMII Interface, QFN-64"
+		(property "Description" "Microchip KSZ9893RNX Three-port Gigabit Ethernet switch with RGMII/MII/RMII, VQFN-64"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18803,7 +22216,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Gigabit Ethernet Switch RGMII MII RMII"
+		(property "ki_keywords" "Microchip Micrel Ethernet Auto-MDIX Gigabit switch RGMII MII RMII"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18814,7 +22227,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "QFN*1EP*8x8mm*P0.4mm*"
+		(property "ki_fp_filters" "QFN-64-1EP_8x8mm_P0.4mm_EP6.5x6.5mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18825,7 +22238,7 @@
 				)
 			)
 		)
-		(symbol "KSZ9893RNX_0_1"
+		(symbol "KSZ9893RNX_1_1"
 			(rectangle
 				(start 35.56 -35.56)
 				(end -35.56 35.56)
@@ -18837,15 +22250,13 @@
 					(type background)
 				)
 			)
-		)
-		(symbol "KSZ9893RNX_1_1"
-			(pin passive line
+			(pin bidirectional line
 				(at 38.1 27.94 180)
 				(length 2.54)
 				(name "TXRX1P_B"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -18857,13 +22268,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin bidirectional line
 				(at 38.1 25.4 180)
 				(length 2.54)
 				(name "TXRX1M_B"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -18875,13 +22286,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin bidirectional line
 				(at 38.1 22.86 180)
 				(length 2.54)
 				(name "TXRX1P_C"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -18893,13 +22304,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin bidirectional line
 				(at 38.1 20.32 180)
 				(length 2.54)
 				(name "TXRX1M_C"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -18917,7 +22328,7 @@
 				(name "AVDDL"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -18929,13 +22340,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin bidirectional line
 				(at 38.1 17.78 180)
 				(length 2.54)
 				(name "TXRX1P_D"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -18947,13 +22358,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin bidirectional line
 				(at 38.1 15.24 180)
 				(length 2.54)
 				(name "TXRX1M_D"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -18971,7 +22382,7 @@
 				(name "AVDDH"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -18983,13 +22394,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin bidirectional line
 				(at 38.1 0 180)
 				(length 2.54)
 				(name "TXRX2P_A"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -19001,13 +22412,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin bidirectional line
 				(at 38.1 -2.54 180)
 				(length 2.54)
 				(name "TXRX2M_A"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -19025,7 +22436,7 @@
 				(name "AVDDL"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -19037,13 +22448,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin bidirectional line
 				(at 38.1 -5.08 180)
 				(length 2.54)
 				(name "TXRX2P_B"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -19055,13 +22466,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin bidirectional line
 				(at 38.1 -7.62 180)
 				(length 2.54)
 				(name "TXRX2M_B"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -19073,13 +22484,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin bidirectional line
 				(at 38.1 -10.16 180)
 				(length 2.54)
 				(name "TXRX2P_C"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -19091,13 +22502,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin bidirectional line
 				(at 38.1 -12.7 180)
 				(length 2.54)
 				(name "TXRX2M_C"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -19115,7 +22526,7 @@
 				(name "AVDDL"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -19127,13 +22538,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin bidirectional line
 				(at 38.1 -15.24 180)
 				(length 2.54)
 				(name "TXRX2P_D"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -19145,13 +22556,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin bidirectional line
 				(at 38.1 -17.78 180)
 				(length 2.54)
 				(name "TXRX2M_D"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -19169,7 +22580,7 @@
 				(name "AVDDH"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -19187,7 +22598,7 @@
 				(name "DVDDL"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -19199,13 +22610,13 @@
 					)
 				)
 			)
-			(pin output line
+			(pin bidirectional line
 				(at -38.1 -27.94 0)
 				(length 2.54)
 				(name "RXD3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -19216,14 +22627,17 @@
 						)
 					)
 				)
+				(alternate "XMII_MODE1" input line)
+				(alternate "RXD3_OUT" output line)
+				(alternate "NC_RMII" no_connect line)
 			)
-			(pin output line
+			(pin bidirectional line
 				(at -38.1 -25.4 0)
 				(length 2.54)
 				(name "RXD2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -19234,14 +22648,17 @@
 						)
 					)
 				)
+				(alternate "XMII_MODE0" input line)
+				(alternate "RXD2_OUT" output line)
+				(alternate "NC_RMII" no_connect line)
 			)
-			(pin output line
+			(pin bidirectional line
 				(at -38.1 -22.86 0)
 				(length 2.54)
 				(name "RXD1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -19252,14 +22669,16 @@
 						)
 					)
 				)
+				(alternate "SERIAL_MODE1" input line)
+				(alternate "RXD1_OUT" output line)
 			)
-			(pin output line
+			(pin bidirectional line
 				(at -38.1 -20.32 0)
 				(length 2.54)
 				(name "RXD0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -19270,14 +22689,16 @@
 						)
 					)
 				)
+				(alternate "SERIAL_MODE0" input line)
+				(alternate "RXD0_OUT" output line)
 			)
-			(pin output line
+			(pin bidirectional line
 				(at -38.1 -17.78 0)
 				(length 2.54)
 				(name "RX_CLK/REFCLKO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -19288,6 +22709,11 @@
 						)
 					)
 				)
+				(alternate "MII_PHY_RX_CLK" output line)
+				(alternate "MII_MAC_RX_CLK" input clock)
+				(alternate "REFCLKO" output line)
+				(alternate "NC_RMII" no_connect line)
+				(alternate "RGMII_RX_CLK" output line)
 			)
 			(pin power_in line
 				(at -25.4 38.1 270)
@@ -19295,7 +22721,7 @@
 				(name "VDDIO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -19307,13 +22733,13 @@
 					)
 				)
 			)
-			(pin output line
+			(pin bidirectional line
 				(at -38.1 -30.48 0)
 				(length 2.54)
 				(name "RX_DV/CRS_DV/RX_CTL"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -19324,14 +22750,18 @@
 						)
 					)
 				)
+				(alternate "RX_TEST_SEL" input line)
+				(alternate "RX_DV" output line)
+				(alternate "CRS_DV" output line)
+				(alternate "RX_CTL" output line)
 			)
-			(pin output line
+			(pin bidirectional line
 				(at -38.1 -33.02 0)
 				(length 2.54)
 				(name "RX_ER"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -19342,6 +22772,10 @@
 						)
 					)
 				)
+				(alternate "PHY_CFG1" input line)
+				(alternate "MII_RX_ER" output line)
+				(alternate "NC_RGMII" no_connect line)
+				(alternate "RMII_RX_ER" output line)
 			)
 			(pin input line
 				(at -38.1 -7.62 0)
@@ -19349,7 +22783,7 @@
 				(name "TXD3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -19360,6 +22794,7 @@
 						)
 					)
 				)
+				(alternate "NC_RMII" no_connect line)
 			)
 			(pin input line
 				(at -38.1 -5.08 0)
@@ -19367,7 +22802,7 @@
 				(name "TXD2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -19378,6 +22813,7 @@
 						)
 					)
 				)
+				(alternate "NC_RMII" no_connect line)
 			)
 			(pin input line
 				(at -38.1 -2.54 0)
@@ -19385,7 +22821,7 @@
 				(name "TXD1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -19403,7 +22839,7 @@
 				(name "TXD0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -19415,13 +22851,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin bidirectional line
 				(at -38.1 2.54 0)
 				(length 2.54)
 				(name "TX_CLK/REFCLKI"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -19432,6 +22868,11 @@
 						)
 					)
 				)
+				(alternate "MII_PHY_TX_CLK" output line)
+				(alternate "MII_MAC_TX_CLK" input clock)
+				(alternate "REFCLKI" input clock)
+				(alternate "NC_RMII" no_connect line)
+				(alternate "RGMII_TX_CLK" input clock)
 			)
 			(pin power_in line
 				(at -12.7 38.1 270)
@@ -19439,7 +22880,7 @@
 				(name "DVDDL"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -19457,7 +22898,7 @@
 				(name "TX_EN/TX_CTL"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -19468,6 +22909,8 @@
 						)
 					)
 				)
+				(alternate "TX_EN" input line)
+				(alternate "TX_CTL" input line)
 			)
 			(pin input line
 				(at -38.1 -12.7 0)
@@ -19475,7 +22918,7 @@
 				(name "TX_ER"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -19486,6 +22929,8 @@
 						)
 					)
 				)
+				(alternate "NC_RMII" no_connect line)
+				(alternate "NC_RGMII" no_connect line)
 			)
 			(pin power_in line
 				(at -10.16 38.1 270)
@@ -19493,7 +22938,7 @@
 				(name "DVDDL"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -19511,7 +22956,7 @@
 				(name "VDDIO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -19530,7 +22975,7 @@
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -19549,7 +22994,7 @@
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -19567,7 +23012,7 @@
 				(name "DVDDL"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -19579,13 +23024,13 @@
 					)
 				)
 			)
-			(pin output line
+			(pin bidirectional line
 				(at 38.1 -22.86 180)
 				(length 2.54)
-				(name "LED2_0"
+				(name "~{LED2_0}"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -19596,14 +23041,16 @@
 						)
 					)
 				)
+				(alternate "PORT3_MODE" input line)
+				(alternate "LED2_0_OUT" output line)
 			)
-			(pin output line
+			(pin bidirectional line
 				(at 38.1 -25.4 180)
 				(length 2.54)
-				(name "LED2_1"
+				(name "~{LED2_1}"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -19614,14 +23061,16 @@
 						)
 					)
 				)
+				(alternate "PORT3_SPEED" input line)
+				(alternate "LED2_1_OUT" output line)
 			)
-			(pin output line
+			(pin bidirectional line
 				(at -38.1 12.7 0)
 				(length 2.54)
 				(name "~{PME}"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -19632,14 +23081,17 @@
 						)
 					)
 				)
+				(alternate "PHY_CFG0" input line)
+				(alternate "~{PME_OUT}" output line)
+				(alternate "PME_OUT" output line)
 			)
-			(pin output line
+			(pin open_collector line
 				(at -38.1 10.16 0)
 				(length 2.54)
 				(name "~{INTRP}"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -19657,7 +23109,7 @@
 				(name "~{RESET}"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -19669,13 +23121,13 @@
 					)
 				)
 			)
-			(pin output line
+			(pin bidirectional line
 				(at -38.1 25.4 0)
 				(length 2.54)
 				(name "SDO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -19686,6 +23138,8 @@
 						)
 					)
 				)
+				(alternate "SDO_TEST_SEL" input line)
+				(alternate "SPI_SDO" output line)
 			)
 			(pin bidirectional line
 				(at -38.1 22.86 0)
@@ -19693,7 +23147,7 @@
 				(name "SDI/SDA/MDIO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -19704,6 +23158,9 @@
 						)
 					)
 				)
+				(alternate "SDI" input line)
+				(alternate "SDA" bidirectional line)
+				(alternate "MDIO" bidirectional line)
 			)
 			(pin input line
 				(at -38.1 20.32 0)
@@ -19711,7 +23168,7 @@
 				(name "~{SCS}"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -19723,13 +23180,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input clock
 				(at -38.1 17.78 0)
 				(length 2.54)
 				(name "SCL/MDC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -19740,6 +23197,8 @@
 						)
 					)
 				)
+				(alternate "SCL" input clock)
+				(alternate "MDC" input clock)
 			)
 			(pin power_in line
 				(at -5.08 38.1 270)
@@ -19747,7 +23206,7 @@
 				(name "DVDDL"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -19759,13 +23218,13 @@
 					)
 				)
 			)
-			(pin output line
+			(pin bidirectional line
 				(at 38.1 10.16 180)
 				(length 2.54)
-				(name "LED1_0"
+				(name "~{LED1_0}"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -19776,14 +23235,16 @@
 						)
 					)
 				)
+				(alternate "SWITCH_EN" input line)
+				(alternate "LED1_0_OUT" output line)
 			)
-			(pin output line
+			(pin bidirectional line
 				(at 38.1 7.62 180)
 				(length 2.54)
-				(name "LED1_1"
+				(name "~{LED1_1}"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -19794,6 +23255,8 @@
 						)
 					)
 				)
+				(alternate "IBA_SEL" input line)
+				(alternate "LED1_1_OUT" output line)
 			)
 			(pin power_in line
 				(at -20.32 38.1 270)
@@ -19801,7 +23264,7 @@
 				(name "VDDIO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -19819,7 +23282,7 @@
 				(name "DVDDL"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -19837,7 +23300,7 @@
 				(name "AVDDL"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -19855,7 +23318,7 @@
 				(name "XO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -19866,6 +23329,7 @@
 						)
 					)
 				)
+				(alternate "NC" no_connect line)
 			)
 			(pin input line
 				(at -38.1 30.48 0)
@@ -19873,7 +23337,7 @@
 				(name "XI"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -19884,6 +23348,7 @@
 						)
 					)
 				)
+				(alternate "CLKIN" input clock)
 			)
 			(pin power_in line
 				(at 0 -38.1 90)
@@ -19891,7 +23356,7 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -19909,7 +23374,7 @@
 				(name "ISET"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -19927,7 +23392,7 @@
 				(name "AVDDH"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -19939,13 +23404,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin bidirectional line
 				(at 38.1 33.02 180)
 				(length 2.54)
 				(name "TXRX1P_A"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -19957,13 +23422,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin bidirectional line
 				(at 38.1 30.48 180)
 				(length 2.54)
 				(name "TXRX1M_A"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -19981,7 +23446,7 @@
 				(name "AVDDL"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -20000,7 +23465,1276 @@
 				(name "GND"
 					(effects
 						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "65"
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "KSZ9893RNX_1_2"
+			(rectangle
+				(start 35.56 -35.56)
+				(end -35.56 35.56)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "SWITCH"
+				(at 0 1.6 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -4.77 0)
+					(xy 4.77 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "3 × 1 Gbit/s"
+				(at 0 -1.6 0)
+				(effects
+					(font
+						(size 1.04 1.04)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 38.1 27.94 180)
+				(length 2.54)
+				(name "TXRX1P_B"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 38.1 25.4 180)
+				(length 2.54)
+				(name "TXRX1M_B"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 38.1 22.86 180)
+				(length 2.54)
+				(name "TXRX1P_C"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 38.1 20.32 180)
+				(length 2.54)
+				(name "TXRX1M_C"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 12.7 38.1 270)
+				(length 2.54)
+				(name "AVDDL"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 38.1 17.78 180)
+				(length 2.54)
+				(name "TXRX1P_D"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 38.1 15.24 180)
+				(length 2.54)
+				(name "TXRX1M_D"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 2.54 38.1 270)
+				(length 2.54)
+				(name "AVDDH"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 38.1 0 180)
+				(length 2.54)
+				(name "TXRX2P_A"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 38.1 -2.54 180)
+				(length 2.54)
+				(name "TXRX2M_A"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 15.24 38.1 270)
+				(length 2.54)
+				(name "AVDDL"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 38.1 -5.08 180)
+				(length 2.54)
+				(name "TXRX2P_B"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 38.1 -7.62 180)
+				(length 2.54)
+				(name "TXRX2M_B"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 38.1 -10.16 180)
+				(length 2.54)
+				(name "TXRX2P_C"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 38.1 -12.7 180)
+				(length 2.54)
+				(name "TXRX2M_C"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 17.78 38.1 270)
+				(length 2.54)
+				(name "AVDDL"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 38.1 -15.24 180)
+				(length 2.54)
+				(name "TXRX2P_D"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "17"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 38.1 -17.78 180)
+				(length 2.54)
+				(name "TXRX2M_D"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "18"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 5.08 38.1 270)
+				(length 2.54)
+				(name "AVDDH"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "19"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -15.24 38.1 270)
+				(length 2.54)
+				(name "DVDDL"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "20"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -38.1 -27.94 0)
+				(length 2.54)
+				(name "RXD3"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "21"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "XMII_MODE1" input line)
+				(alternate "RXD3_OUT" output line)
+				(alternate "NC_RMII" no_connect line)
+			)
+			(pin bidirectional line
+				(at -38.1 -25.4 0)
+				(length 2.54)
+				(name "RXD2"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "22"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "XMII_MODE0" input line)
+				(alternate "RXD2_OUT" output line)
+				(alternate "NC_RMII" no_connect line)
+			)
+			(pin bidirectional line
+				(at -38.1 -22.86 0)
+				(length 2.54)
+				(name "RXD1"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "23"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "SERIAL_MODE1" input line)
+				(alternate "RXD1_OUT" output line)
+			)
+			(pin bidirectional line
+				(at -38.1 -20.32 0)
+				(length 2.54)
+				(name "RXD0"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "24"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "SERIAL_MODE0" input line)
+				(alternate "RXD0_OUT" output line)
+			)
+			(pin bidirectional line
+				(at -38.1 -17.78 0)
+				(length 2.54)
+				(name "RX_CLK/REFCLKO"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "25"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "MII_PHY_RX_CLK" output line)
+				(alternate "MII_MAC_RX_CLK" input clock)
+				(alternate "REFCLKO" output line)
+				(alternate "NC_RMII" no_connect line)
+				(alternate "RGMII_RX_CLK" output line)
+			)
+			(pin power_in line
+				(at -25.4 38.1 270)
+				(length 2.54)
+				(name "VDDIO"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "26"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -38.1 -30.48 0)
+				(length 2.54)
+				(name "RX_DV/CRS_DV/RX_CTL"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "27"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "RX_TEST_SEL" input line)
+				(alternate "RX_DV" output line)
+				(alternate "CRS_DV" output line)
+				(alternate "RX_CTL" output line)
+			)
+			(pin bidirectional line
+				(at -38.1 -33.02 0)
+				(length 2.54)
+				(name "RX_ER"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "28"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "PHY_CFG1" input line)
+				(alternate "MII_RX_ER" output line)
+				(alternate "NC_RGMII" no_connect line)
+				(alternate "RMII_RX_ER" output line)
+			)
+			(pin input line
+				(at -38.1 -7.62 0)
+				(length 2.54)
+				(name "TXD3"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "29"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "NC_RMII" no_connect line)
+			)
+			(pin input line
+				(at -38.1 -5.08 0)
+				(length 2.54)
+				(name "TXD2"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "30"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "NC_RMII" no_connect line)
+			)
+			(pin input line
+				(at -38.1 -2.54 0)
+				(length 2.54)
+				(name "TXD1"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "31"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -38.1 0 0)
+				(length 2.54)
+				(name "TXD0"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "32"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -38.1 2.54 0)
+				(length 2.54)
+				(name "TX_CLK/REFCLKI"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "33"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "MII_PHY_TX_CLK" output line)
+				(alternate "MII_MAC_TX_CLK" input clock)
+				(alternate "REFCLKI" input clock)
+				(alternate "NC_RMII" no_connect line)
+				(alternate "RGMII_TX_CLK" input clock)
+			)
+			(pin power_in line
+				(at -12.7 38.1 270)
+				(length 2.54)
+				(name "DVDDL"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "34"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -38.1 -10.16 0)
+				(length 2.54)
+				(name "TX_EN/TX_CTL"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "35"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "TX_EN" input line)
+				(alternate "TX_CTL" input line)
+			)
+			(pin input line
+				(at -38.1 -12.7 0)
+				(length 2.54)
+				(name "TX_ER"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "36"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "NC_RMII" no_connect line)
+				(alternate "NC_RGMII" no_connect line)
+			)
+			(pin power_in line
+				(at -10.16 38.1 270)
+				(length 2.54)
+				(name "DVDDL"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "37"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -22.86 38.1 270)
+				(length 2.54)
+				(name "VDDIO"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "38"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 35.56 2.54 180)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "39"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 35.56 5.08 180)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "40"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -7.62 38.1 270)
+				(length 2.54)
+				(name "DVDDL"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "41"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 38.1 -22.86 180)
+				(length 2.54)
+				(name "~{LED2_0}"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "42"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "PORT3_MODE" input line)
+				(alternate "LED2_0_OUT" output line)
+			)
+			(pin bidirectional line
+				(at 38.1 -25.4 180)
+				(length 2.54)
+				(name "~{LED2_1}"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "43"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "PORT3_SPEED" input line)
+				(alternate "LED2_1_OUT" output line)
+			)
+			(pin bidirectional line
+				(at -38.1 12.7 0)
+				(length 2.54)
+				(name "~{PME}"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "44"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "PHY_CFG0" input line)
+				(alternate "~{PME_OUT}" output line)
+				(alternate "PME_OUT" output line)
+			)
+			(pin open_collector line
+				(at -38.1 10.16 0)
+				(length 2.54)
+				(name "~{INTRP}"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "45"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -38.1 7.62 0)
+				(length 2.54)
+				(name "~{RESET}"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "46"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -38.1 25.4 0)
+				(length 2.54)
+				(name "SDO"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "47"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "SDO_TEST_SEL" input line)
+				(alternate "SPI_SDO" output line)
+			)
+			(pin bidirectional line
+				(at -38.1 22.86 0)
+				(length 2.54)
+				(name "SDI/SDA/MDIO"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "48"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "SDI" input line)
+				(alternate "SDA" bidirectional line)
+				(alternate "MDIO" bidirectional line)
+			)
+			(pin input line
+				(at -38.1 20.32 0)
+				(length 2.54)
+				(name "~{SCS}"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "49"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input clock
+				(at -38.1 17.78 0)
+				(length 2.54)
+				(name "SCL/MDC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "50"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "SCL" input clock)
+				(alternate "MDC" input clock)
+			)
+			(pin power_in line
+				(at -5.08 38.1 270)
+				(length 2.54)
+				(name "DVDDL"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "51"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 38.1 10.16 180)
+				(length 2.54)
+				(name "~{LED1_0}"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "52"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "SWITCH_EN" input line)
+				(alternate "LED1_0_OUT" output line)
+			)
+			(pin bidirectional line
+				(at 38.1 7.62 180)
+				(length 2.54)
+				(name "~{LED1_1}"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "53"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "IBA_SEL" input line)
+				(alternate "LED1_1_OUT" output line)
+			)
+			(pin power_in line
+				(at -20.32 38.1 270)
+				(length 2.54)
+				(name "VDDIO"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "54"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -2.54 38.1 270)
+				(length 2.54)
+				(name "DVDDL"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "55"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 20.32 38.1 270)
+				(length 2.54)
+				(name "AVDDL"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "56"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at -38.1 33.02 0)
+				(length 2.54)
+				(name "XO"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "57"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "NC" no_connect line)
+			)
+			(pin input line
+				(at -38.1 30.48 0)
+				(length 2.54)
+				(name "XI"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "58"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "CLKIN" input clock)
+			)
+			(pin power_in line
+				(at 0 -38.1 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "59"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 38.1 -33.02 180)
+				(length 2.54)
+				(name "ISET"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "60"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 7.62 38.1 270)
+				(length 2.54)
+				(name "AVDDH"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "61"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 38.1 33.02 180)
+				(length 2.54)
+				(name "TXRX1P_A"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "62"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 38.1 30.48 180)
+				(length 2.54)
+				(name "TXRX1M_A"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "63"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 22.86 38.1 270)
+				(length 2.54)
+				(name "AVDDL"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "64"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -38.1 90)
+				(length 2.54)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 1 1)
 						)
 					)
 				)

@@ -2,8 +2,8 @@ const LIBRARY: &str = "Interface_Ethernet";
 
 #[test]
 fn kicad_ethernet_phy_variants_keep_the_package_pinout() -> Result<(), String> {
-    super::check_libraries([(LIBRARY, 20)], |part, name, style| {
-        if name.starts_with("ENC") || name.starts_with("KSZ8081") {
+    super::check_libraries([(LIBRARY, 24)], |part, name, style| {
+        if name.starts_with("ENC") || matches!(name, "KSZ8081RNA" | "KSZ8081RND") {
             check_microchip(part, name, style);
             return;
         }
@@ -20,6 +20,25 @@ fn kicad_ethernet_phy_variants_keep_the_package_pinout() -> Result<(), String> {
             assert_eq!(p.name, label, "{name} pad {n}");
             assert_eq!(p.electrical, role, "{name} pad {n}");
         };
+        if name.starts_with("KSZ") {
+            let count = match name {
+                "KSZ8081MLX" => 48,
+                "KSZ9031RNXCA" => 49,
+                _ => 65,
+            };
+            assert_eq!(pins.len(), usize::from(count));
+            for n in 1..=count {
+                let p = pin(n);
+                let stacked = match name {
+                    "KSZ8081MLX" => matches!(n, 2 | 3 | 13 | 17 | 24 | 30 | 37),
+                    "KSZ9031RNXCA" => false,
+                    _ => n == 65,
+                };
+                assert_eq!(p.hidden, stacked || p.name == "NC", "{name} pad {n}");
+            }
+            check_ksz(part, name, check);
+            return;
+        }
         if name.starts_with("LAN951") {
             assert_eq!(pins.len(), 65);
             for n in 1..=65 {
@@ -83,6 +102,154 @@ fn kicad_ethernet_phy_variants_keep_the_package_pinout() -> Result<(), String> {
             check(12, "TDI", "input");
         }
     })
+}
+
+fn check_ksz(part: &tiara_parts::Component, name: &str, check: impl Fn(u8, &str, &str)) {
+    match name {
+        "KSZ8081MLX" => {
+            assert!(part.field("Description").contains(" MII "));
+            check(4, "VDD_1.2", "power_out");
+            check(31, "VDD_1.2", "passive");
+            check(32, "~{INTRP}/~{NAND_Tree}", "open_collector");
+            check(44, "TEST/NC", "no_connect");
+            check(48, "NC", "no_connect");
+        }
+        "KSZ9031RNXCA" => {
+            // DS00002117G p. 79 distinguishes the CA and CC lead frames.
+            assert_eq!(
+                part.field("Footprint"),
+                "Package_DFN_QFN:QFN-48-1EP_7x7mm_P0.5mm_EP3.5x3.5mm"
+            );
+            check(17, "LED1/PHYAD0/~{PME1}", "bidirectional");
+            check(35, "RX_CLK/PHYAD2", "bidirectional");
+            check(37, "MDIO", "bidirectional");
+            check(38, "~{INT}/~{PME2}", "output");
+            check(43, "LDO_O", "output");
+            check(45, "XO", "output");
+            check(48, "ISET", "passive");
+            check(49, "P_GND", "power_in");
+        }
+        "KSZ9563RNX" | "KSZ9893RNX" => {
+            check(25, "RX_CLK/REFCLKO", "bidirectional");
+            check(33, "TX_CLK/REFCLKI", "bidirectional");
+            check(45, "~{INTRP}", "open_collector");
+            check(59, "GND", "power_in");
+            check(65, "GND", "passive");
+            if name == "KSZ9893RNX" {
+                check(39, "NC", "no_connect");
+                check(40, "NC", "no_connect");
+            } else {
+                check(39, "GPIO_1", "bidirectional");
+                check(40, "GPIO_2", "bidirectional");
+            }
+        }
+        _ => panic!("missing KSZ pinout for {name}"),
+    }
+}
+
+#[test]
+fn kicad_ethernet_ksz_straps_and_test_modes() -> Result<(), String> {
+    super::check_functions(
+        LIBRARY,
+        &[
+            (
+                "KSZ8081MLX",
+                &[
+                    ("14", "NC", "no_connect"),
+                    ("15", "CLKIN_25MHz", "input"),
+                    ("20", "PHYAD0", "input"),
+                    ("28", "RXC", "output"),
+                    ("32", "~{INTRP}", "open_collector"),
+                    ("33", "TXC_MII", "output"),
+                ],
+            ),
+            (
+                "KSZ8081MLX",
+                &[
+                    ("18", "NAND1", "input"),
+                    ("32", "~{NAND_Tree}", "input"),
+                    ("40", "NAND19", "input"),
+                    ("41", "NAND_OUT", "output"),
+                    ("44", "TEST", "input"),
+                ],
+            ),
+            (
+                "KSZ9031RNXCA",
+                &[
+                    ("17", "PHYAD0", "input"),
+                    ("27", "RXD3", "output"),
+                    ("33", "RX_DV", "output"),
+                    ("35", "RX_CLK", "output"),
+                    ("38", "~{PME2}", "output"),
+                    ("43", "NC", "no_connect"),
+                ],
+            ),
+            (
+                "KSZ9031RNXCA",
+                &[
+                    ("15", "NAND1", "input"),
+                    ("37", "NAND13", "input"),
+                    ("41", "NAND_OUT", "output"),
+                ],
+            ),
+        ],
+    )
+}
+
+#[test]
+fn kicad_ethernet_ksz_switch_clock_and_management_modes() -> Result<(), String> {
+    super::check_functions(
+        LIBRARY,
+        &[
+            (
+                "KSZ9563RNX",
+                &[
+                    ("25", "MII_PHY_RX_CLK", "output"),
+                    ("33", "MII_PHY_TX_CLK", "output"),
+                    ("39", "GPIO_1_CAPTURE", "input"),
+                    ("40", "GPIO_2_TRIGGER", "output"),
+                    ("48", "SDA", "bidirectional"),
+                ],
+            ),
+            (
+                "KSZ9893RNX",
+                &[
+                    ("25", "MII_MAC_RX_CLK", "input"),
+                    ("33", "MII_MAC_TX_CLK", "input"),
+                    ("48", "MDIO", "bidirectional"),
+                    ("50", "MDC", "input"),
+                ],
+            ),
+            (
+                "KSZ9563RNX",
+                &[
+                    ("25", "REFCLKO", "output"),
+                    ("28", "NC_RMII", "no_connect"),
+                    ("33", "NC_RMII", "no_connect"),
+                    ("47", "SPI_SDO", "output"),
+                    ("48", "SDI", "input"),
+                ],
+            ),
+            (
+                "KSZ9893RNX",
+                &[
+                    ("25", "NC_RMII", "no_connect"),
+                    ("28", "RMII_RX_ER", "output"),
+                    ("33", "REFCLKI", "input"),
+                    ("36", "NC_RMII", "no_connect"),
+                ],
+            ),
+            (
+                "KSZ9893RNX",
+                &[
+                    ("25", "RGMII_RX_CLK", "output"),
+                    ("27", "RX_CTL", "output"),
+                    ("33", "RGMII_TX_CLK", "input"),
+                    ("35", "TX_CTL", "input"),
+                ],
+            ),
+        ],
+    )
 }
 
 fn hub_ports(name: &str) -> u8 {

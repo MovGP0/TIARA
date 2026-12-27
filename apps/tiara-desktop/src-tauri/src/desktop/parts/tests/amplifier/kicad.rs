@@ -266,6 +266,8 @@ fn connected_pads(name: &str, unit: u16) -> &'static [&'static [&'static str]] {
         }
         "ENC28J60x-ML" => return &[&["26", "29"]],
         "ENC424J600-ML" | "ENC424J600-PT" => return &[&["19", "22"], &["33", "42"]],
+        "KSZ8081MLX" => return &[&["1", "2", "3", "13", "17", "24", "30", "37"]],
+        "KSZ9563RNX" | "KSZ9893RNX" => return &[&["59", "65"]],
         "KSZ8081RNA" | "KSZ8081RND" => return &[&["22", "25"]],
         "DP83825I" => return &[&["9", "21", "25"]],
         "DP83848C" | "DP83848I" => return &[&["15", "19"], &["35", "47"], &["32", "48"]],
@@ -697,8 +699,9 @@ fn reserved_pads(name: &str, unit: u16) -> usize {
         "BC66" => 4,
         "RAK4200" => 3,
         "ENC28J60x-ML" | "ENC28J60x-SO" | "ENC28J60x-SP" | "ENC28J60x-SS" | "KSZ8081RND"
-        | "MCF5328-BGA256" | "T32CZ20B20GQ40" | "CMWX1ZZABZ-078" | "CMWX1ZZABZ-091" | "MM002"
-        | "TD1208" | "ESP32-S2-WROVER" | "ESP32-S2-WROVER-I" | "ESP8266EX" => 1,
+        | "KSZ8081MLX" | "MCF5328-BGA256" | "T32CZ20B20GQ40" | "CMWX1ZZABZ-078"
+        | "CMWX1ZZABZ-091" | "MM002" | "TD1208" | "ESP32-S2-WROVER" | "ESP32-S2-WROVER-I"
+        | "ESP8266EX" => 1,
         _ => 0,
     }
 }

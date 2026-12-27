@@ -3,6 +3,7 @@
 	(generator "kicad_symbol_editor")
 	(generator_version "9.0")
 	(symbol "AD2S99"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 		)
@@ -34,7 +35,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.analog.com/media/en/technical-documentation/data-sheets/ad2s99.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -43,7 +44,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Programmable Sinusoidal Oscillator"
+		(property "Description" "Programmable sinusoidal oscillator for resolver excitation, open-drain LOS"
 			(at 0 0 0)
 			(effects
 				(font
@@ -52,7 +53,7 @@
 				(hide yes)
 			)
 		)
-		(symbol "AD2S99_1_0"
+		(symbol "AD2S99_1_1"
 			(rectangle
 				(start 20.32 0)
 				(end 0 -38.1)
@@ -155,7 +156,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -20.32 0)
 				(length 5.08)
 				(name "NC"
@@ -173,7 +174,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -22.86 0)
 				(length 5.08)
 				(name "NC"
@@ -191,7 +192,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -25.4 0)
 				(length 5.08)
 				(name "NC"
@@ -299,7 +300,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin open_collector line
 				(at 25.4 -15.24 180)
 				(length 5.08)
 				(name "LOS"
@@ -317,7 +318,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 25.4 -20.32 180)
 				(length 5.08)
 				(name "NC"
@@ -335,7 +336,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 25.4 -22.86 180)
 				(length 5.08)
 				(name "NC"
@@ -353,7 +354,393 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
+				(at 25.4 -25.4 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 25.4 -30.48 180)
+				(length 5.08)
+				(name "VSS"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "19"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 25.4 -33.02 180)
+				(length 5.08)
+				(name "VSS"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "20"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 25.4 -35.56 180)
+				(length 5.08)
+				(name "AGND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "AD2S99_1_2"
+			(rectangle
+				(start 20.32 0)
+				(end 0 -38.1)
+				(stroke
+					(width 0.0254)
+					(type solid)
+					(color 128 0 0 1)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.8800 -19.0500) (xy 8.0700 -18.8119) (xy 8.2600 -18.5900) (xy 8.4500 -18.3995) (xy 8.6400 -18.2533) (xy 8.8300 -18.1613) (xy 9.0200 -18.1300) (xy 9.2100 -18.1613) (xy 9.4000 -18.2533) (xy 9.5900 -18.3995) (xy 9.7800 -18.5900) (xy 9.9700 -18.8119) (xy 10.1600 -19.0500) (xy 10.3500 -19.2881) (xy 10.5400 -19.5100) (xy 10.7300 -19.7005) (xy 10.9200 -19.8467) (xy 11.1100 -19.9387) (xy 11.3000 -19.9700) (xy 11.4900 -19.9387) (xy 11.6800 -19.8467) (xy 11.8700 -19.7005) (xy 12.0600 -19.5100) (xy 12.2500 -19.2881) (xy 12.4400 -19.0500)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin input line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "SEL2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "SEL1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "FBIAS"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "SIN"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "COS"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -20.32 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -22.86 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -25.4 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -33.02 0)
+				(length 5.08)
+				(name "VDD"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -35.56 0)
+				(length 5.08)
+				(name "DGND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 25.4 -2.54 180)
+				(length 5.08)
+				(name "EXC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "17"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 25.4 -5.08 180)
+				(length 5.08)
+				(name "~{EXC}"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "18"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 25.4 -10.16 180)
+				(length 5.08)
+				(name "SYNREF"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin open_collector line
+				(at 25.4 -15.24 180)
+				(length 5.08)
+				(name "LOS"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 25.4 -20.32 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 25.4 -22.86 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
 				(at 25.4 -25.4 180)
 				(length 5.08)
 				(name "NC"
@@ -2734,7 +3121,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/mc100el1648-d.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -2743,7 +3130,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "5 V ECL Voltage Controlled Oscillator Amplifier"
+		(property "Description" "5 V ECL voltage-controlled oscillator amplifier for an external LC tank"
 			(at 0 0 0)
 			(effects
 				(font
@@ -2981,7 +3368,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin passive line
 				(at -5.08 -10.16 0)
 				(length 5.08)
 				(name "BIAS"
@@ -2999,7 +3386,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin passive line
 				(at -5.08 -15.24 0)
 				(length 5.08)
 				(name "TANK"
@@ -3071,7 +3458,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin passive line
 				(at 25.4 -20.32 180)
 				(length 5.08)
 				(name "AGC"
@@ -4590,6 +4977,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "Oscillator 1E/D 2GND 3OUT 4VDD"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 		)
@@ -4621,7 +5009,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://datasheet.octopart.com/XLH736048.000000I-Renesas-datasheet-140260125.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -4630,7 +5018,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Oscillator 4 pins 1=E/D 2=GND 3=OUT 4=VDD"
+		(property "Description" "Four-pin HCMOS oscillator, enable on 1, ground on 2, output on 3, VDD on 4"
 			(at 0 0 0)
 			(effects
 				(font
@@ -4639,7 +5027,7 @@
 				(hide yes)
 			)
 		)
-		(symbol "Oscillator 1E/D 2GND 3OUT 4VDD_1_0"
+		(symbol "Oscillator 1E/D 2GND 3OUT 4VDD_1_1"
 			(polyline
 				(pts
 					(xy 6.35 -4.064) (xy 6.35 -6.096)
@@ -4736,7 +5124,105 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
+				(at 20.32 -2.54 180)
+				(length 5.08)
+				(name "OUT"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 20.32 -7.62 180)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "Oscillator 1E/D 2GND 3OUT 4VDD_1_2"
+			(rectangle
+				(start 15.24 0)
+				(end 0 -10.16)
+				(stroke
+					(width 0.0254)
+					(type solid)
+					(color 128 0 0 1)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.2200 -5.9300) (xy 6.0200 -5.9300) (xy 6.0200 -4.2300) (xy 7.6200 -4.2300) (xy 7.6200 -5.9300) (xy 9.2200 -5.9300) (xy 9.2200 -4.2300) (xy 10.0200 -4.2300)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "VDD"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "E/D"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
 				(at 20.32 -2.54 180)
 				(length 5.08)
 				(name "OUT"
@@ -7056,6 +7542,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "Oscillator 1OE 2GND 3OUT 4VDD"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 		)
@@ -7096,7 +7583,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Oscillator 4 pins 1=OE 2=GND 3=OUT 4=VDD"
+		(property "Description" "Four-pin oscillator, output enable on 1, ground on 2, output on 3, VDD on 4"
 			(at 0 0 0)
 			(effects
 				(font
@@ -7105,7 +7592,7 @@
 				(hide yes)
 			)
 		)
-		(symbol "Oscillator 1OE 2GND 3OUT 4VDD_1_0"
+		(symbol "Oscillator 1OE 2GND 3OUT 4VDD_1_1"
 			(polyline
 				(pts
 					(xy 6.35 -4.064) (xy 6.35 -6.096)
@@ -7202,7 +7689,105 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
+				(at 20.32 -2.54 180)
+				(length 5.08)
+				(name "OUT"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 20.32 -7.62 180)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "Oscillator 1OE 2GND 3OUT 4VDD_1_2"
+			(rectangle
+				(start 15.24 0)
+				(end 0 -10.16)
+				(stroke
+					(width 0.0254)
+					(type solid)
+					(color 128 0 0 1)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.2200 -5.9300) (xy 6.0200 -5.9300) (xy 6.0200 -4.2300) (xy 7.6200 -4.2300) (xy 7.6200 -5.9300) (xy 9.2200 -5.9300) (xy 9.2200 -4.2300) (xy 10.0200 -4.2300)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "VDD"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "OE"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
 				(at 20.32 -2.54 180)
 				(length 5.08)
 				(name "OUT"
@@ -7242,6 +7827,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "Oscillator 1OE 3GND 4OUT 6VCC"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 		)
@@ -7273,7 +7859,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://abracon.com/Oscillators/ASEMP.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -7282,7 +7868,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Oscillator 4 pins 1=OE 3=GND 4=OUT 6=VCC"
+		(property "Description" "CMOS oscillator with four lands, OE on 1, GND on 3, OUT on 4 and VCC on 6"
 			(at 0 0 0)
 			(effects
 				(font
@@ -7291,7 +7877,7 @@
 				(hide yes)
 			)
 		)
-		(symbol "Oscillator 1OE 3GND 4OUT 6VCC_1_0"
+		(symbol "Oscillator 1OE 3GND 4OUT 6VCC_1_1"
 			(polyline
 				(pts
 					(xy 6.35 -4.064) (xy 6.35 -6.096)
@@ -7388,7 +7974,105 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
+				(at 20.32 -2.54 180)
+				(length 5.08)
+				(name "OUT"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 20.32 -7.62 180)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "Oscillator 1OE 3GND 4OUT 6VCC_1_2"
+			(rectangle
+				(start 15.24 0)
+				(end 0 -10.16)
+				(stroke
+					(width 0.0254)
+					(type solid)
+					(color 128 0 0 1)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.2200 -5.9300) (xy 6.0200 -5.9300) (xy 6.0200 -4.2300) (xy 7.6200 -4.2300) (xy 7.6200 -5.9300) (xy 9.2200 -5.9300) (xy 9.2200 -4.2300) (xy 10.0200 -4.2300)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "OE"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
 				(at 20.32 -2.54 180)
 				(length 5.08)
 				(name "OUT"
@@ -7428,6 +8112,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "Oscillator 1OUT 2GND 3TUNE 4NC 5+VS"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 		)
@@ -7459,7 +8144,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://wenzel.com/wp-content/parts/501-22578.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -7468,7 +8153,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Oscillator 4 pins 1=OUT 2=GND 3=TUNE 4=+VS"
+		(property "Description" "Five-pin oscillator, 1 RF output, 2 ground, 3 tuning, 4 NC, 5 positive supply"
 			(at 0 0 0)
 			(effects
 				(font
@@ -7477,7 +8162,7 @@
 				(hide yes)
 			)
 		)
-		(symbol "Oscillator 1OUT 2GND 3TUNE 4NC 5+VS_1_0"
+		(symbol "Oscillator 1OUT 2GND 3TUNE 4NC 5+VS_1_1"
 			(polyline
 				(pts
 					(xy 6.35 -4.064) (xy 6.35 -6.096)
@@ -7556,7 +8241,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -5.08 0)
 				(length 5.08)
 				(name "NC"
@@ -7577,7 +8262,123 @@
 			(pin input line
 				(at -5.08 -7.62 0)
 				(length 5.08)
-				(name "TUN"
+				(name "TUNE"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 20.32 -2.54 180)
+				(length 5.08)
+				(name "OUT"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 20.32 -7.62 180)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "Oscillator 1OUT 2GND 3TUNE 4NC 5+VS_1_2"
+			(rectangle
+				(start 15.24 0)
+				(end 0 -10.16)
+				(stroke
+					(width 0.0254)
+					(type solid)
+					(color 128 0 0 1)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.3400 -5.0800) (xy 5.5300 -4.8419) (xy 5.7200 -4.6200) (xy 5.9100 -4.4295) (xy 6.1000 -4.2833) (xy 6.2900 -4.1913) (xy 6.4800 -4.1600) (xy 6.6700 -4.1913) (xy 6.8600 -4.2833) (xy 7.0500 -4.4295) (xy 7.2400 -4.6200) (xy 7.4300 -4.8419) (xy 7.6200 -5.0800) (xy 7.8100 -5.3181) (xy 8.0000 -5.5400) (xy 8.1900 -5.7305) (xy 8.3800 -5.8767) (xy 8.5700 -5.9687) (xy 8.7600 -6.0000) (xy 8.9500 -5.9687) (xy 9.1400 -5.8767) (xy 9.3300 -5.7305) (xy 9.5200 -5.5400) (xy 9.7100 -5.3181) (xy 9.9000 -5.0800)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "+Vs"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "TUNE"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -8487,6 +9288,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "Oscillator 1S{backslash}T{backslash} 2GND 3OUT 4VCC"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 		)
@@ -8518,7 +9320,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://download.epsondevice.com/td/pdf/td_spxo_spso_mhz/SG-210STF_X1G0041710300_en.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -8527,7 +9329,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Oscillator 4 pins 1=S\\T\\ 2=GND 3=OUT 4=VCC"
+		(property "Description" "CMOS oscillator, active-low standby on 1, ground on 2, output on 3, VCC on 4"
 			(at 0 0 0)
 			(effects
 				(font
@@ -8536,7 +9338,7 @@
 				(hide yes)
 			)
 		)
-		(symbol "Oscillator 1S{backslash}T{backslash} 2GND 3OUT 4VCC_1_0"
+		(symbol "Oscillator 1S{backslash}T{backslash} 2GND 3OUT 4VCC_1_1"
 			(polyline
 				(pts
 					(xy 6.35 -4.064) (xy 6.35 -6.096)
@@ -8633,7 +9435,105 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
+				(at 20.32 -2.54 180)
+				(length 5.08)
+				(name "OUT"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 20.32 -7.62 180)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "Oscillator 1S{backslash}T{backslash} 2GND 3OUT 4VCC_1_2"
+			(rectangle
+				(start 15.24 0)
+				(end 0 -10.16)
+				(stroke
+					(width 0.0254)
+					(type solid)
+					(color 128 0 0 1)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.2200 -5.9300) (xy 6.0200 -5.9300) (xy 6.0200 -4.2300) (xy 7.6200 -4.2300) (xy 7.6200 -5.9300) (xy 9.2200 -5.9300) (xy 9.2200 -4.2300) (xy 10.0200 -4.2300)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "~{ST}"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
 				(at 20.32 -2.54 180)
 				(length 5.08)
 				(name "OUT"
@@ -8673,6 +9573,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "Oscillator 1S{backslash}T{backslash} 2GND 3OUT 4VDD"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 		)
@@ -8713,7 +9614,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Oscillator 4 pins 1=S\\T\\ 2=GND 3=OUT 4=VDD"
+		(property "Description" "CMOS oscillator, active-low standby on 1, ground on 2, output on 3, VDD on 4"
 			(at 0 0 0)
 			(effects
 				(font
@@ -8722,7 +9623,7 @@
 				(hide yes)
 			)
 		)
-		(symbol "Oscillator 1S{backslash}T{backslash} 2GND 3OUT 4VDD_1_0"
+		(symbol "Oscillator 1S{backslash}T{backslash} 2GND 3OUT 4VDD_1_1"
 			(polyline
 				(pts
 					(xy 6.35 -4.064) (xy 6.35 -6.096)
@@ -8819,7 +9720,105 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
+				(at 20.32 -2.54 180)
+				(length 5.08)
+				(name "OUT"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 20.32 -7.62 180)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "Oscillator 1S{backslash}T{backslash} 2GND 3OUT 4VDD_1_2"
+			(rectangle
+				(start 15.24 0)
+				(end 0 -10.16)
+				(stroke
+					(width 0.0254)
+					(type solid)
+					(color 128 0 0 1)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.2200 -5.9300) (xy 6.0200 -5.9300) (xy 6.0200 -4.2300) (xy 7.6200 -4.2300) (xy 7.6200 -5.9300) (xy 9.2200 -5.9300) (xy 9.2200 -4.2300) (xy 10.0200 -4.2300)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "VDD"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "~{ST}"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
 				(at 20.32 -2.54 180)
 				(length 5.08)
 				(name "OUT"
@@ -10533,6 +11532,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "Oscillator 1VC 2GND 3OUT 4VDD"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 		)
@@ -10573,7 +11573,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Oscillator 4 pins 1=VC 2=GND 3=OUT 4=VDD"
+		(property "Description" "Four-pin voltage-controlled oscillator, VC on 1, GND on 2, OUT on 3 and VDD on 4"
 			(at 0 0 0)
 			(effects
 				(font
@@ -10582,7 +11582,7 @@
 				(hide yes)
 			)
 		)
-		(symbol "Oscillator 1VC 2GND 3OUT 4VDD_1_0"
+		(symbol "Oscillator 1VC 2GND 3OUT 4VDD_1_1"
 			(polyline
 				(pts
 					(xy 6.35 -4.064) (xy 6.35 -6.096)
@@ -10641,6 +11641,132 @@
 				)
 				(fill
 					(type background)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "VDD"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "VC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 20.32 -2.54 180)
+				(length 5.08)
+				(name "OUT"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 20.32 -7.62 180)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "Oscillator 1VC 2GND 3OUT 4VDD_1_2"
+			(rectangle
+				(start 15.24 0)
+				(end 0 -10.16)
+				(stroke
+					(width 0.0254)
+					(type solid)
+					(color 128 0 0 1)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "U"
+				(at 5.470000000000001 -5.08 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "f"
+				(at 9.77 -5.08 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.5400 -5.0800) (xy 8.7000 -5.0800)
+				)
+				(stroke
+					(width 0.17)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.1000 -4.5600) (xy 8.7000 -5.0800) (xy 8.1000 -5.6000)
+				)
+				(stroke
+					(width 0.17)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
 			(pin power_in line
@@ -36945,6 +38071,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "Oscillator SILICON-LAB_Si571"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 		)
@@ -36976,7 +38103,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.skyworksinc.com/-/media/SkyWorks/SL/documents/public/data-sheets/Si570-71.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -36985,7 +38112,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Any-Rate I2C Programmable XO Oscillator Si571 Serie"
+		(property "Description" "Si571 I2C programmable differential VCXO with analog voltage control"
 			(at 0 0 0)
 			(effects
 				(font
@@ -36994,7 +38121,7 @@
 				(hide yes)
 			)
 		)
-		(symbol "Oscillator SILICON-LAB_Si571_1_0"
+		(symbol "Oscillator SILICON-LAB_Si571_1_1"
 			(polyline
 				(pts
 					(xy 8.89 -5.334) (xy 8.89 -7.366)
@@ -37112,7 +38239,7 @@
 			(pin input line
 				(at -5.08 -10.16 0)
 				(length 5.08)
-				(name "Vc"
+				(name "VC"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -37145,7 +38272,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 25.4 -2.54 180)
 				(length 5.08)
 				(name "CLK+"
@@ -37163,7 +38290,177 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
+				(at 25.4 -5.08 180)
+				(length 5.08)
+				(name "CLK-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 25.4 -12.7 180)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "Oscillator SILICON-LAB_Si571_1_2"
+			(rectangle
+				(start 20.32 0)
+				(end 0 -15.24)
+				(stroke
+					(width 0.0254)
+					(type solid)
+					(color 128 0 0 1)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.7600 -8.4700) (xy 8.5600 -8.4700) (xy 8.5600 -6.7700) (xy 10.1600 -6.7700) (xy 10.1600 -8.4700) (xy 11.7600 -8.4700) (xy 11.7600 -6.7700) (xy 12.5600 -6.7700)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin input line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "OE"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "SDA"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "SCL"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "VC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "VDD"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 25.4 -2.54 180)
+				(length 5.08)
+				(name "CLK+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
 				(at 25.4 -5.08 180)
 				(length 5.08)
 				(name "CLK-"
@@ -37719,6 +39016,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "Oscillator TEXAS_LMK61E07-SIA"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 		)
@@ -37750,7 +39048,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/lmk61e07.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -37759,7 +39057,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "10-1000MHz 3.3V ±25ppm, Ultra-Low Jitter Programmable Oscillator With Internal EEPROM"
+		(property "Description" "LMK61E07 programmable differential oscillator, six pads with I2C and EEPROM"
 			(at 0 0 0)
 			(effects
 				(font
@@ -37768,7 +39066,7 @@
 				(hide yes)
 			)
 		)
-		(symbol "Oscillator TEXAS_LMK61E07-SIA_1_0"
+		(symbol "Oscillator TEXAS_LMK61E07-SIA_1_1"
 			(polyline
 				(pts
 					(xy 8.89 -5.334) (xy 8.89 -7.366)
@@ -37938,9 +39236,144 @@
 				)
 			)
 		)
+		(symbol "Oscillator TEXAS_LMK61E07-SIA_1_2"
+			(rectangle
+				(start 20.32 0)
+				(end 0 -12.7)
+				(stroke
+					(width 0.0254)
+					(type solid)
+					(color 128 0 0 1)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.7600 -7.2000) (xy 8.5600 -7.2000) (xy 8.5600 -5.5000) (xy 10.1600 -5.5000) (xy 10.1600 -7.2000) (xy 11.7600 -7.2000) (xy 11.7600 -5.5000) (xy 12.5600 -5.5000)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin bidirectional line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "SDA"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "SCL"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "VDD"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 25.4 -2.54 180)
+				(length 5.08)
+				(name "OUTP"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 25.4 -5.08 180)
+				(length 5.08)
+				(name "OUTN"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 25.4 -10.16 180)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "Oscillator TEXAS_LMK61E2-SIA"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 		)
@@ -37972,7 +39405,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/lmk61e2.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -37981,7 +39414,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "10-1000MHz 3.3V ±50ppm, Ultra-Low Jitter Programmable Oscillator With Internal EEPROM"
+		(property "Description" "LMK61E2 programmable differential oscillator, eight pads with enable and address selection"
 			(at 0 0 0)
 			(effects
 				(font
@@ -37990,7 +39423,7 @@
 				(hide yes)
 			)
 		)
-		(symbol "Oscillator TEXAS_LMK61E2-SIA_1_0"
+		(symbol "Oscillator TEXAS_LMK61E2-SIA_1_1"
 			(polyline
 				(pts
 					(xy 8.89 -7.874) (xy 8.89 -9.906)
@@ -38123,7 +39556,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 25.4 -2.54 180)
 				(length 5.08)
 				(name "OUTP"
@@ -38141,7 +39574,177 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
+				(at 25.4 -5.08 180)
+				(length 5.08)
+				(name "OUTN"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 25.4 -10.16 180)
+				(length 5.08)
+				(name "ADD"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 25.4 -15.24 180)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "Oscillator TEXAS_LMK61E2-SIA_1_2"
+			(rectangle
+				(start 20.32 0)
+				(end 0 -17.78)
+				(stroke
+					(width 0.0254)
+					(type solid)
+					(color 128 0 0 1)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.7600 -9.7400) (xy 8.5600 -9.7400) (xy 8.5600 -8.0400) (xy 10.1600 -8.0400) (xy 10.1600 -9.7400) (xy 11.7600 -9.7400) (xy 11.7600 -8.0400) (xy 12.5600 -8.0400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin bidirectional line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "SDA"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "SCL"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "OE"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "VDD"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 25.4 -2.54 180)
+				(length 5.08)
+				(name "OUTP"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
 				(at 25.4 -5.08 180)
 				(length 5.08)
 				(name "OUTN"
@@ -38199,6 +39802,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "Oscillator TXC_BJ"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 		)
@@ -38230,7 +39834,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://txccrystal.com/images/pdf/bj.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -38239,7 +39843,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "3.3V LVPECL VCXO"
+		(property "Description" "BJ series 3.3 V LVPECL VCXO with enable on 2 and complementary outputs"
 			(at 0 0 0)
 			(effects
 				(font
@@ -38248,7 +39852,7 @@
 				(hide yes)
 			)
 		)
-		(symbol "Oscillator TXC_BJ_1_0"
+		(symbol "Oscillator TXC_BJ_1_1"
 			(polyline
 				(pts
 					(xy 8.89 -4.064) (xy 8.89 -6.096)
@@ -38363,7 +39967,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 25.4 -2.54 180)
 				(length 5.08)
 				(name "OUT"
@@ -38381,7 +39985,141 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
+				(at 25.4 -5.08 180)
+				(length 5.08)
+				(name "~{OUT}"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 25.4 -7.62 180)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "Oscillator TXC_BJ_1_2"
+			(rectangle
+				(start 20.32 0)
+				(end 0 -10.16)
+				(stroke
+					(width 0.0254)
+					(type solid)
+					(color 128 0 0 1)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.7600 -5.9300) (xy 8.5600 -5.9300) (xy 8.5600 -4.2300) (xy 10.1600 -4.2300) (xy 10.1600 -5.9300) (xy 11.7600 -5.9300) (xy 11.7600 -4.2300) (xy 12.5600 -4.2300)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin input line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "EN"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "VC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "VDD"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 25.4 -2.54 180)
+				(length 5.08)
+				(name "OUT"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
 				(at 25.4 -5.08 180)
 				(length 5.08)
 				(name "~{OUT}"
@@ -38421,6 +40159,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "Oscillator VECTRON_VX-501-0253"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 		)
@@ -38452,7 +40191,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://ww1.microchip.com/downloads/aemDocuments/documents/VOP/ProductDocuments/DataSheets/VX-501.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -38461,7 +40200,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Surface Mount Voltage Controlled Oscillator, VX-501 Series"
+		(property "Description" "VX-501-0253 LVCMOS voltage-controlled crystal oscillator, pin 5 unused"
 			(at 0 0 0)
 			(effects
 				(font
@@ -38470,7 +40209,7 @@
 				(hide yes)
 			)
 		)
-		(symbol "Oscillator VECTRON_VX-501-0253_1_0"
+		(symbol "Oscillator VECTRON_VX-501-0253_1_1"
 			(polyline
 				(pts
 					(xy 8.89 -4.064) (xy 8.89 -6.096)
@@ -38603,10 +40342,144 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 25.4 -5.08 180)
 				(length 5.08)
-				(name "N/C"
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 25.4 -7.62 180)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "Oscillator VECTRON_VX-501-0253_1_2"
+			(rectangle
+				(start 20.32 0)
+				(end 0 -10.16)
+				(stroke
+					(width 0.0254)
+					(type solid)
+					(color 128 0 0 1)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.7600 -5.9300) (xy 8.5600 -5.9300) (xy 8.5600 -4.2300) (xy 10.1600 -4.2300) (xy 10.1600 -5.9300) (xy 11.7600 -5.9300) (xy 11.7600 -4.2300) (xy 12.5600 -4.2300)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin input line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "VC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "E"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "VS"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 25.4 -2.54 180)
+				(length 5.08)
+				(name "OUT"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 25.4 -5.08 180)
+				(length 5.08)
+				(name "NC"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -38643,6 +40516,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "Oscillator WENZEL 501-27514-X4"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 		)
@@ -38674,7 +40548,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://wenzel.com/wp-content/parts/501-27514.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -38683,7 +40557,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Surface Mount Voltage Controlled Oscillator, VX-501 Series"
+		(property "Description" "Wenzel 501-27514 Sprinter 100 MHz SC-cut crystal oscillator, six-pin package B"
 			(at 0 0 0)
 			(effects
 				(font
@@ -38692,7 +40566,16 @@
 				(hide yes)
 			)
 		)
-		(symbol "Oscillator WENZEL 501-27514-X4_1_0"
+		(property "TIARA_Bonds" "4,5,6"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(symbol "Oscillator WENZEL 501-27514-X4_1_1"
 			(polyline
 				(pts
 					(xy 8.89 -5.334) (xy 8.89 -7.366)
@@ -38825,7 +40708,141 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin power_in line
+				(at 25.4 -7.62 180)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 25.4 -10.16 180)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "Oscillator WENZEL 501-27514-X4_1_2"
+			(rectangle
+				(start 20.32 0)
+				(end 0 -12.7)
+				(stroke
+					(width 0.0254)
+					(type solid)
+					(color 128 0 0 1)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.8800 -6.3500) (xy 8.0700 -6.1119) (xy 8.2600 -5.8900) (xy 8.4500 -5.6995) (xy 8.6400 -5.5533) (xy 8.8300 -5.4613) (xy 9.0200 -5.4300) (xy 9.2100 -5.4613) (xy 9.4000 -5.5533) (xy 9.5900 -5.6995) (xy 9.7800 -5.8900) (xy 9.9700 -6.1119) (xy 10.1600 -6.3500) (xy 10.3500 -6.5881) (xy 10.5400 -6.8100) (xy 10.7300 -7.0005) (xy 10.9200 -7.1467) (xy 11.1100 -7.2387) (xy 11.3000 -7.2700) (xy 11.4900 -7.2387) (xy 11.6800 -7.1467) (xy 11.8700 -7.0005) (xy 12.0600 -6.8100) (xy 12.2500 -6.5881) (xy 12.4400 -6.3500)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin input line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "ET"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "VS"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 25.4 -2.54 180)
+				(length 5.08)
+				(name "Output"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 25.4 -5.08 180)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
 				(at 25.4 -7.62 180)
 				(length 5.08)
 				(name "GND"
@@ -38909,7 +40926,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Quartz Crystal"
+		(property "Description" "Two-terminal passive quartz crystal"
 			(at 0 0 0)
 			(effects
 				(font
@@ -39036,7 +41053,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Crystal 4 pins 1=XTAL Control 2 And 3=NC 4=XTAL"
+		(property "Description" "Four-pad quartz crystal, terminals 1 and 4, leave 2 and 3 open"
 			(at 0 0 0)
 			(effects
 				(font
@@ -39118,42 +41135,6 @@
 					(type none)
 				)
 			)
-			(polyline
-				(pts
-					(xy 8.89 -2.54) (xy 10.16 -2.54)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 8.89 -7.62) (xy 8.89 -2.54)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 8.89 -7.62) (xy 10.16 -7.62)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
 			(rectangle
 				(start 10.16 0)
 				(end 0 -10.16)
@@ -39202,10 +41183,10 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin no_connect line
 				(at 15.24 -2.54 180)
 				(length 5.08)
-				(name "GND"
+				(name "NC"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -39220,10 +41201,10 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin no_connect line
 				(at 15.24 -7.62 180)
 				(length 5.08)
-				(name "GND"
+				(name "NC"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -39274,7 +41255,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://atta.szlcsc.com/upload/public/pdf/source/20210703/FCEDB519F7C27805F8168E21B6A1FBB7.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -39283,7 +41264,16 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Crystal 4 pins 1=XTAL Control 2 And 4=NC 3=XTAL"
+		(property "Description" "Four-pad quartz crystal, terminals 1 and 3, unused pads 2 and 4 internally linked"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "TIARA_Bonds" "2,4"
 			(at 0 0 0)
 			(effects
 				(font
@@ -39449,10 +41439,10 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin no_connect line
 				(at 15.24 -2.54 180)
 				(length 5.08)
-				(name "GND"
+				(name "NC"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -39467,10 +41457,10 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin no_connect line
 				(at 15.24 -7.62 180)
 				(length 5.08)
-				(name "GND"
+				(name "NC"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -39521,7 +41511,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.jauch.com/downloadfile/57fde33fcf08a_1e93273696ac089e6d0e/smu5.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -39530,7 +41520,16 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Crystal 4 pins 1=XTAL Control 2=CASE 3=CASE 4=XTAL"
+		(property "Description" "Four-pad quartz crystal, terminals 1 and 4, metal case on 2 and 3"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "TIARA_Bonds" "2,3"
 			(at 0 0 0)
 			(effects
 				(font
@@ -39730,10 +41729,10 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 15.24 -2.54 180)
 				(length 5.08)
-				(name "GND"
+				(name "CASE"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -39748,10 +41747,10 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 15.24 -7.62 180)
 				(length 5.08)
-				(name "GND"
+				(name "CASE"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -40282,7 +42281,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Crystal 4 pins 1=XTAL Control 2=GND3=XTAL 4=GND"
+		(property "Description" "Four-pad quartz crystal, terminals 1 and 3, ground lands 2 and 4"
 			(at 0 0 0)
 			(effects
 				(font
@@ -40420,7 +42419,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 15.24 -2.54 180)
 				(length 5.08)
 				(name "GND"
@@ -40438,7 +42437,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 15.24 -7.62 180)
 				(length 5.08)
 				(name "GND"
@@ -40501,7 +42500,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Crystal 3 pins 1=XTAL 2=XTAL 3=GND"
+		(property "Description" "Three-land quartz crystal, terminals 1 and 2, case land 3"
 			(at 0 0 0)
 			(effects
 				(font
@@ -40639,7 +42638,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 15.24 -5.08 180)
 				(length 5.08)
 				(name "GND"
@@ -41086,6 +43085,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "ROS-XXXXX"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 		)
@@ -41126,7 +43126,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "MINI-CIRCUITS Ultra Low Noise Voltage Controlled Oscillator"
+		(property "Description" "Mini-Circuits ROS voltage-controlled oscillator, tuning on 2, RF output on 10 and supply on 14"
 			(at 0 0 0)
 			(effects
 				(font
@@ -41135,7 +43135,7 @@
 				(hide yes)
 			)
 		)
-		(symbol "ROS-XXXXX_1_0"
+		(symbol "ROS-XXXXX_1_1"
 			(rectangle
 				(start 20.32 0)
 				(end 0 -25.4)
@@ -41146,6 +43146,320 @@
 				)
 				(fill
 					(type background)
+				)
+			)
+			(pin input line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "VTUNE"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -17.78 0)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -20.32 0)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -22.86 0)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 25.4 -2.54 180)
+				(length 5.08)
+				(name "RFOUT"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 25.4 -7.62 180)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 25.4 -10.16 180)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 25.4 -12.7 180)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 25.4 -15.24 180)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 25.4 -17.78 180)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 25.4 -20.32 180)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 25.4 -22.86 180)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "ROS-XXXXX_1_2"
+			(rectangle
+				(start 20.32 0)
+				(end 0 -25.4)
+				(stroke
+					(width 0.0254)
+					(type solid)
+					(color 128 0 0 1)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.8800 -12.7000) (xy 8.0700 -12.4619) (xy 8.2600 -12.2400) (xy 8.4500 -12.0495) (xy 8.6400 -11.9033) (xy 8.8300 -11.8113) (xy 9.0200 -11.7800) (xy 9.2100 -11.8113) (xy 9.4000 -11.9033) (xy 9.5900 -12.0495) (xy 9.7800 -12.2400) (xy 9.9700 -12.4619) (xy 10.1600 -12.7000) (xy 10.3500 -12.9381) (xy 10.5400 -13.1600) (xy 10.7300 -13.3505) (xy 10.9200 -13.4967) (xy 11.1100 -13.5887) (xy 11.3000 -13.6200) (xy 11.4900 -13.5887) (xy 11.6800 -13.4967) (xy 11.8700 -13.3505) (xy 12.0600 -13.1600) (xy 12.2500 -12.9381) (xy 12.4400 -12.7000)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
 			(pin input line

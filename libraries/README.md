@@ -1841,6 +1841,18 @@ In the G230 stack, pads 8, 26 and 55 correspond to IOVDD_0, IOVDD_3 and IOVDD_5.
 - **Confirm PVD_IN on G431 before routing.** TIARA retains PB7 from [DS12589, page 59](https://www.st.com/resource/en/datasheet/stm32g431cb.pdf#page=59). ST's [open pin data](https://github.com/STMicroelectronics/STM32_open_pin_data/tree/45c04599e2e0a788c5ed9b6218dc5a28a36041f7/mcu) specifies PA10. Beads issue TIARA-s10v.212.125 tracks the discrepancy. [G441](https://www.st.com/resource/en/datasheet/stm32g441cb.pdf#page=57) and the other G4 families use PA10.
 - UART4 TX and RX on PC10 and PC11 are available on [G491 UFQFPN48](https://www.st.com/resource/en/datasheet/stm32g491cc.pdf#page=59) and [G4A1 UFQFPN48](https://www.st.com/resource/en/datasheet/stm32g4a1ce.pdf#page=61). Check the package before selecting these pins.
 
+### Display Visions eDIPTFT modules
+
+The eDIPTFT32 variants open with I²C selected. The 43, 57 and 70 open with CMOS UART selected. These defaults preserve existing wire positions. When changing buses, select the corresponding functions on pads 6–12 and 14–15. In SPI mode ground the mode input on 11 and leave 12 open. In I²C mode ground the mode input on 12 and select SDA and SCL on 14 and 15. Use a level converter for a PC serial port.
+
+| Module | Package and wiring |
+| --- | --- |
+| [eDIPTFT32](https://www.lcd-module.com/fileadmin/eng/pdf/grafik/ediptft32-ae.pdf#page=7) | 320 × 240, 3.3–5 V. Connect both supply pairs on 1–2 and 21–22. Leave 3 and 4 open. |
+| [eDIPTFT43](https://www.lcd-module.com/fileadmin/eng/pdf/grafik/ediptft43-ae.pdf#page=32) | 480 × 272, 5 V. Same supply pads as the 32. The capacitive ATS fits the standard footprint. ATC needs the larger 120 × 92 mm outline. |
+| [eDIPTFT57](https://www.lcd-module.com/fileadmin/eng/pdf/grafik/ediptft57-ae.pdf#page=32) and [eDIPTFT70](https://www.lcd-module.com/fileadmin/eng/pdf/grafik/ediptft70-ae.pdf#page=36) | 640 × 480 and 800 × 480, 5 V. Connect both supply pairs on 1–2 and 29–30. An 8 Ω speaker connects across 3 and 4. Leave 21–28 open. The 70 ATC panel needs the 193 × 132 mm outline. |
+
+Leave the internal DNC output on 18 open. Pin 20 samples TEST at startup and signals buffered data through an open-drain output. Matrix keyboard lines count down as GPIO numbers increase. For example, OUT1 doubles as MO8 and IN8 doubles as MI1. Select the corresponding terminal names when allocating the keyboard.
+
 ### Display Visions eDIP graphic LCDs
 
 The eDIP128, 160, 240 and 320 symbols default to a CMOS UART. Use a level converter for a PC serial port. For SPI select the active-low SPI strap on 11 and ground it. For I²C ground the I²C strap on 12 and select SDA and SCL on 14 and 15. Pin 20 samples TEST at power-up and then signals buffered data with an open-drain low. The alternate functions model these two roles separately.

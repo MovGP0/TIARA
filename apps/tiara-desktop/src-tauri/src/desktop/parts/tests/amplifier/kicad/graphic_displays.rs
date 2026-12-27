@@ -1,4 +1,5 @@
 mod edip;
+mod tft;
 
 const LIB: &str = "Display_Graphic";
 const LARGE: &str = "EA_DOGL128X-6";
@@ -9,7 +10,11 @@ const XL: &str = "EA_DOGXL160-7";
 // Display Visions pin tables on page 8 (DOGXL160 on page 2).
 #[test]
 fn kicad_graphic_display_contact_gaps_and_backlights() -> Result<(), String> {
-    super::check_libraries([(LIB, 24)], |part, name, style| {
+    super::check_libraries([(LIB, 35)], |part, name, style| {
+        if name.starts_with("EA_eDIPTFT") {
+            tft::check(part, name, style);
+            return;
+        }
         if name.starts_with("EA_eDIP") {
             edip::check(part, name, style);
             return;

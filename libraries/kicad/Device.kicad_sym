@@ -1800,7 +1800,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "quartz resonator ceramic"
+		(property "ki_keywords" "buzzer sounder polarized"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8258,7 +8258,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "trimmer capacitor"
+		(property "ki_keywords" "differential variable capacitor dual stator"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8892,7 +8892,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "trimmer capacitor"
+		(property "ki_keywords" "variable tuning capacitor"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

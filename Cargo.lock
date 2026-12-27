@@ -9093,6 +9093,7 @@ dependencies = [
 name = "tiara-format-kicad-symbol"
 version = "0.1.0"
 dependencies = [
+ "regex",
  "tiara-format-ports",
  "tiara-formats",
  "tiara-kicad-sexpr",

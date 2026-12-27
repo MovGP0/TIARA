@@ -12,6 +12,7 @@ publish = false
 workspace = true
 
 [dependencies]
+regex.workspace = true
 tiara-format-ports.workspace = true
 tiara-parts.workspace = true
 tiara-formats.workspace = true

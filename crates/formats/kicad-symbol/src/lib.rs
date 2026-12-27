@@ -14,6 +14,8 @@ pub mod dcm;
 mod drawing;
 mod edit;
 mod fields;
+mod footprint_filters;
+pub use footprint_filters::FootprintFilters;
 pub mod legacy;
 pub mod simulation;
 mod stream;

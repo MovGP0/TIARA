@@ -624,14 +624,6 @@ fn configured_placement(
         // Older libraries hid the sole physical pin on a power symbol.
         pin.hidden = false;
     }
-    let mut seen = BTreeSet::new();
-    if terminals
-        .iter()
-        .chain(&supplies)
-        .any(|pin| pin.number.trim().is_empty() || !seen.insert(&pin.number))
-    {
-        return Err("Each physical pin needs a distinct number.".into());
-    }
     let grid_nm = placement_grid_nm(&terminals)?;
     apply_pin_functions(&mut terminals, functions)?;
     let all = terminals.iter().chain(&supplies);
@@ -658,6 +650,14 @@ fn configured_placement(
         power: component.power,
         artwork,
     };
+    let mut seen = BTreeSet::new();
+    let common = body.has_common_pad();
+    if pins
+        .iter()
+        .any(|number| number.trim().is_empty() || (!common && !seen.insert(number)))
+    {
+        return Err("Each physical pin needs a distinct number.".into());
+    }
     if !body.valid_connections() || !body.valid_package(unit) {
         return Err("Invalid power symbol, hidden supply or internal pad connection.".into());
     }

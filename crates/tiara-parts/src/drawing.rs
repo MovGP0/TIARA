@@ -140,6 +140,29 @@ impl Drawing {
             .find(|p| p.number == number)
     }
 
+    /// A one-pad device may expose the same passive contact at several sites.
+    /// No stacked, programmable, supply or otherwise distinct terminals qualify.
+    #[must_use]
+    pub fn has_common_pad(&self) -> bool {
+        let [first, _, ..] = self.pins.as_slice() else {
+            return false;
+        };
+        let mut sites = BTreeSet::new();
+        self.supplies.is_empty()
+            && self.bonds.is_empty()
+            && self.power.is_none()
+            && self.package.is_none()
+            && self.pins.iter().all(|pin| {
+                pin.electrical == "passive"
+                    && pin.number == first.number
+                    && pin.name == first.name
+                    && pin.shape == first.shape
+                    && pin.functions.is_empty()
+                    && !pin.hidden
+                    && sites.insert(pin.position_nm)
+            })
+    }
+
     /// A stack retains every source pad but occupies one physical endpoint.
     #[must_use]
     pub fn has_stacks(&self) -> bool {

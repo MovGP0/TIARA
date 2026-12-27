@@ -212,6 +212,10 @@ fn connected<'a>(document: &Document, parts: impl Iterator<Item = &'a Part> + Cl
             }
             continue;
         }
+        if embedded(part).is_some_and(tiara_parts::drawing::Drawing::has_common_pad) {
+            bonded.common.push(part);
+            continue;
+        }
         let bonded_part = has_bonds(part);
         for (name, at) in part.pin_places() {
             if bonded_part {
@@ -236,7 +240,9 @@ fn connected<'a>(document: &Document, parts: impl Iterator<Item = &'a Part> + Cl
 }
 
 fn has_bonds(part: &Part) -> bool {
-    embedded(part).is_some_and(|body| !body.bonds.is_empty() || body.package.is_some())
+    embedded(part).is_some_and(|body| {
+        !body.bonds.is_empty() || body.package.is_some() || body.has_common_pad()
+    })
 }
 
 type Pad<'a> = (Id, &'a str);
@@ -292,9 +298,44 @@ fn bond_groups<'a>(parts: impl Iterator<Item = &'a Part>) -> Vec<Vec<Pad<'a>>> {
 
 #[derive(Default)]
 struct Contacts<'a> {
+    common: Vec<&'a Part>,
     groups: Vec<Vec<Pad<'a>>>,
     locations: BTreeMap<Pad<'a>, Point>,
     wired: BTreeMap<Pad<'a>, usize>,
+}
+
+// A repeated passive pad has multiple wire sites but a single logical terminal.
+// Attach it after normal pins so an unwired site cannot collect unrelated pins.
+fn join_common_pad(part: &Part, nets: &mut [Net], joined: &mut [usize]) {
+    let mut first: Option<usize> = None;
+    let mut free = Vec::new();
+    for (name, at) in part.pin_places() {
+        let Some(index) = nets
+            .iter()
+            .position(|net| net.holds(at) && !net.is_contact(at))
+        else {
+            free.push(at);
+            continue;
+        };
+        if let Some(other) = first
+            && !nets[index].is_a_bus
+        {
+            merge(joined, other, index);
+            continue;
+        }
+        let net = &mut nets[index];
+        if !net.parts.contains(&part.id) {
+            net.parts.push(part.id);
+            net.pins.push((part.id, name.to_owned()));
+        }
+        if !net.is_a_bus {
+            first = Some(index);
+        }
+    }
+    if let Some(index) = first {
+        nets[index].places.extend_from_slice(&free);
+        nets[index].contacts.extend(free);
+    }
 }
 
 // Add unwired members only after all physical pin assignments have been made.
@@ -419,10 +460,13 @@ fn join_connections(
     bonded: &Contacts<'_>,
 ) -> Vec<Net> {
     let labels = labels(document);
-    if labels.len() < 2 && bonded.groups.is_empty() {
+    if labels.len() < 2 && bonded.groups.is_empty() && bonded.common.is_empty() {
         return physical;
     }
     let mut joined: Vec<_> = (0..physical.len()).collect();
+    for part in &bonded.common {
+        join_common_pad(part, &mut physical, &mut joined);
+    }
     join_bonds(bonded, &mut physical, &mut joined);
     let mut first = BTreeMap::new();
     for (index, net) in physical.iter().enumerate().filter(|(_, net)| !net.is_a_bus) {
@@ -628,6 +672,9 @@ pub fn loose_pins(document: &Document) -> Vec<(Id, String)> {
         for (name, at) in part.pin_places() {
             if !found.iter().any(|net| net.holds_pin(at, part.id, name)) {
                 loose.push((part.id, name.to_owned()));
+                if embedded(part).is_some_and(tiara_parts::drawing::Drawing::has_common_pad) {
+                    break;
+                }
             }
         }
     }

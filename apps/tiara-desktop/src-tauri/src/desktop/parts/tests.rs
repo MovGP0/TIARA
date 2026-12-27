@@ -4,6 +4,7 @@ mod bonds;
 mod bridges;
 mod cern_mechanical;
 mod cern_passives;
+mod common_pad;
 mod controlled;
 mod db_library;
 mod diode_library;

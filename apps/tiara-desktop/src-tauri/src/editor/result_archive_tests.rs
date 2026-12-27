@@ -20,6 +20,64 @@ pub(super) fn write_archive(bytes: &[u8]) -> std::io::Result<TestFile> {
 }
 
 #[test]
+fn shared_sweep_keeps_one_coordinate_id_and_all_native_axis_pairs() -> TestResult {
+    let bytes = diagrams::annotated()?;
+    let source = tdr::decode(&bytes)?;
+    let pages = source.chart_pages()?;
+    let group = &pages[0].coordinates[0];
+    let runs = prepare_pages(PathBuf::from("bindings.tdr"), bytes.clone())?;
+    let archive = runs[0].archive.as_ref().ok_or("Missing saved plots")?;
+    assert_eq!(archive.plots.len(), 3);
+    let pairs: Vec<_> = group.axes[1..]
+        .iter()
+        .map(|axis| [group.axes[0].id, axis.id])
+        .collect();
+    assert_eq!(archive.plots[0].grid_axes, pairs);
+    for (index, plot) in archive.plots.iter().enumerate() {
+        let view = serde_json::to_value(plot)?;
+        assert_eq!(view["nativeGroup"], group.id);
+        if index == 0 {
+            assert_eq!(view["gridAxes"], serde_json::to_value(&pairs)?);
+        }
+        assert_eq!(view["xAxis"], group.axes[0].id);
+        assert_eq!(view["yAxis"], group.axes[index + 1].id);
+        assert_eq!(view["xSuffix"], "s)");
+        assert_eq!(view["ySuffix"], "V)");
+        assert_eq!(view["xRange"], serde_json::json!([0.0, 1.0]));
+        assert_eq!(view["yRange"], serde_json::json!([-3.0, 3.0]));
+        assert!(plot.saved_rows.is_empty());
+        for curve in &plot.curves {
+            let original = &group.curves[curve.native_order];
+            assert_eq!(original.x_axis, plot.axes.x_axis);
+            assert_eq!(Some(original.y_axis), plot.axes.y_axis);
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn coordinate_systems_retain_saved_order_and_frequency_limits() -> TestResult {
+    let bytes = diagrams::sweep(&[CurveView::Amplitude, CurveView::Phase])?;
+    let source = tdr::decode(&bytes)?;
+    let pages = source.chart_pages()?;
+    let runs = prepare_pages(PathBuf::from("response.tdr"), bytes.clone())?;
+    let plots = &runs[0].archive.as_ref().ok_or("Missing saved plots")?.plots;
+    assert_eq!(plots.len(), 2);
+    assert_ne!(plots[0].coordinate_id, plots[1].coordinate_id);
+    for (index, plot) in plots.iter().enumerate() {
+        let group = &pages[0].coordinates[index];
+        assert_eq!(plot.coordinate_id, group.id);
+        assert_eq!(plot.axes.x_axis, group.axes[0].id);
+        assert!(plot.axes.logarithmic);
+        assert_eq!(
+            plot.axes.x_range.map(|r| r.map(f64::to_bits)),
+            Some([100_f64, 6100.0].map(f64::to_bits))
+        );
+    }
+    Ok(())
+}
+
+#[test]
 fn restores_axis_formatting_from_a_transient_archive() -> TestResult {
     let runs = prepare_pages(PathBuf::from("ramp.tdr"), diagrams::transient()?)?;
     let archive = runs[0].archive.as_ref().ok_or("Missing saved plots")?;
@@ -86,22 +144,6 @@ fn opens_clock_with_held_transition_data_and_original_provenance() -> TestResult
 
 #[test]
 fn preserves_bus_order_filter_and_exact_timestamp_states() {
-    let font = || {
-        project_font(ChartFont {
-            family: b"Arial",
-            color: 0,
-            size_points: 10,
-            style_flags: 0,
-        })
-    };
-    let pen = || {
-        ChartPen {
-            color: 0x0012_3456,
-            style: 2,
-            width: 3,
-        }
-        .into()
-    };
     let bus = || DigitalBus {
         name: "Bus".into(),
         selector: b"MSB,".to_vec(),
@@ -121,34 +163,22 @@ fn preserves_bus_order_filter_and_exact_timestamp_states() {
             },
         ],
     };
-    let lane = bus_lane("Bus".into(), Some(b"LSB,MSB,"), bus(), pen(), font());
+    let (members, events) = bus_events(Some(b"LSB,MSB,"), bus());
+    assert_eq!(members, ["MSB", "LSB"]);
     assert_eq!(
-        lane.pen,
-        DisplayPen {
-            color: Some("#563412".into()),
-            line_style: PenStyle::Dot,
-            line_width: 3,
-        }
-    );
-    assert_eq!(lane.members, ["MSB", "LSB"]);
-    assert_eq!(
-        lane.events,
+        events,
         [(0.0, "10"), (0.25, "ZX"), (0.25, "\\?")].map(|(time, value)| DigitalEvent {
             time,
             value: value.into()
         })
     );
-    let selected = bus_lane("Bus".into(), None, bus(), pen(), font());
-    assert_eq!(selected.members, ["MSB"]);
-    assert_eq!(selected.events[1].value, "Z");
-    assert_eq!(
-        bus_lane("Bus".into(), Some(b""), bus(), pen(), font()).members,
-        ["MSB", "LSB"]
-    );
+    let (members, events) = bus_events(None, bus());
+    assert_eq!(members, ["MSB"]);
+    assert_eq!(events[1].value, "Z");
+    assert_eq!(bus_events(Some(b""), bus()).0, ["MSB", "LSB"]);
 }
 
-#[test]
-fn opens_newly_encoded_bus_in_the_tauri_results_workbench() -> TestResult {
+fn bus_archive(page: NewChartPage<'_>) -> std::io::Result<Vec<u8>> {
     let members = ["LSB".into(), "MSB".into()];
     let transitions = [
         DigitalBusTransition {
@@ -176,7 +206,12 @@ fn opens_newly_encoded_bus_in_the_tauri_results_workbench() -> TestResult {
             },
         }],
     )?;
-    let bytes = tdr::encode_charts(&[provider.as_object()], &[bus_page()])?;
+    tdr::encode_charts(&[provider.as_object()], &[page])
+}
+
+#[test]
+fn opens_newly_encoded_bus_in_the_tauri_results_workbench() -> TestResult {
+    let bytes = bus_archive(bus_page())?;
     let file = TestFile::new("tdr");
     std::fs::write(&file.0, bytes)?;
     let mut editor = Editor::default();
@@ -189,6 +224,14 @@ fn opens_newly_encoded_bus_in_the_tauri_results_workbench() -> TestResult {
         .as_ref()
         .ok_or("Missing opened digital lanes")?;
     assert_eq!(lanes[0].name, "Bus output");
+    assert_eq!(
+        lanes[0].pen,
+        DisplayPen {
+            color: Some("#563412".into()),
+            line_style: PenStyle::Dot,
+            line_width: 3,
+        }
+    );
     assert_eq!(lanes[0].members, ["MSB"]);
     assert_eq!(
         lanes[0].events,
@@ -196,6 +239,170 @@ fn opens_newly_encoded_bus_in_the_tauri_results_workbench() -> TestResult {
             time,
             value: value.into()
         })
+    );
+    Ok(())
+}
+
+fn lane_presentation(lane: &DigitalLane) -> serde_json::Result<crate::AxisPresentation> {
+    let fields = serde_json::to_value(lane)?;
+    let mut previous = fields["yFormatting"].clone();
+    previous["lower"] = 0.into();
+    previous["upper"] = 1.into();
+    previous["scale"] = "linear".into();
+    previous["manualScale"] = true.into();
+    previous["title"] = format!("{}{}", lane.caption, lane.unit_suffix).into();
+    serde_json::from_value(previous)
+}
+
+#[test]
+fn digital_lane_axis_saves_only_its_native_axis_and_keeps_raw_bus_states() -> TestResult {
+    let mut page = bus_page();
+    let group = &mut page.coordinates[0];
+    group.axes[1].unit_suffix = b" [bit]";
+    group.axes[1].saved_range = AxisRange::new(-1.0, 2.0);
+    group.axes.push(group.axes[1]);
+    group.curves.push(NewChartCurve {
+        axes: [0, 2],
+        member_selector: Some(b"LSB,"),
+        ..group.curves[0]
+    });
+    let bytes = bus_archive(page)?;
+    let source = write_archive(&bytes)?;
+    let mut workspace = crate::Workspace::default();
+    let editor = workspace.active_mut();
+    let (owner, pages) = editor.prepare_result_archive().read(source.0.clone())?;
+    let run = editor
+        .finish_result_archive(&owner, pages)?
+        .result
+        .ok_or("Missing page")?;
+    let plot = &run.archive.as_ref().ok_or("Missing archive")?.plots[0];
+    let lanes = plot.digital.as_ref().ok_or("Missing lanes")?;
+    assert_eq!(lanes[0].name, lanes[1].name);
+    assert_ne!(lanes[0].y_axis, lanes[1].y_axis);
+    let lane = &lanes[1];
+    let fields = serde_json::to_value(lane)?;
+    assert_eq!(fields["unitSuffix"], " [bit]");
+    assert_eq!(fields["captionFont"], fields["yFormatting"]["axisFont"]);
+    let axis = serde_json::from_value(serde_json::json!({"lane": fields["yAxis"]}))?;
+    let previous = lane_presentation(lane)?;
+    let mut next = previous.clone();
+    next.title = "Data Δ [bit]".into();
+    next.axis_font.bold = true;
+    next.axis_font.size_points = 16;
+    next.number_font.italic = true;
+    next.number_font.color = Some("#123456".into());
+    let mut invalid = next.clone();
+    invalid.upper = 5.0;
+    assert!(
+        editor
+            .stage_result_archive_axis(&run.id, 0, axis, &previous, invalid)
+            .is_err()
+    );
+    let time = ArchiveAxis::Lane(plot.axes.x_axis);
+    assert!(
+        editor
+            .stage_result_archive_axis(&run.id, 0, time, &previous, next.clone())
+            .is_err()
+    );
+    editor.stage_result_archive_axis(&run.id, 0, axis, &previous, next.clone())?;
+    assert!(
+        editor
+            .stage_result_archive_axis(&run.id, 0, axis, &previous, previous.clone())
+            .is_err()
+    );
+    let prepared = editor.prepare_result_archive_save(&run.id)?;
+    let output = TestFile::new("tdr");
+    workspace.finish_result_archive_save(&prepared, &output.0)?;
+
+    let saved = std::fs::read(&output.0)?;
+    let before = tdr::decode(&bytes)?;
+    let after = tdr::decode(&saved)?;
+    assert_eq!(before.objects.len(), after.objects.len());
+    for (old, new) in before.objects.iter().zip(&after.objects) {
+        if !matches!(old.kind, ObjectKind::PageItem { id, .. } if id == lane.y_axis) {
+            assert_eq!(old, new);
+        }
+    }
+    let mut reader = Editor::default();
+    let (owner, pages) = reader.prepare_result_archive().read(output.0.clone())?;
+    let result = reader
+        .finish_result_archive(&owner, pages)?
+        .result
+        .ok_or("Missing page")?;
+    let archive = result.archive.ok_or("Missing archive")?;
+    let reopened = archive.plots[0].digital.as_ref().ok_or("Missing lanes")?;
+    assert_eq!(lane_presentation(&reopened[1])?, next);
+    assert_eq!(reopened[1].caption, "Data Δ");
+    assert_eq!(reopened[1].unit_suffix, " [bit]");
+    assert_eq!(reopened[1].events, lane.events);
+    assert_eq!(reopened[1].members, lane.members);
+    assert_eq!(reopened[1].source_name, lane.source_name);
+    assert_eq!(reopened[0].name, lanes[0].name);
+    Ok(())
+}
+
+#[test]
+fn digital_lane_axis_keeps_empty_caption_distinct_from_the_source_name() -> TestResult {
+    let mut page = bus_page();
+    page.coordinates[0].axes[1].unit_suffix = b" [bit]";
+    let file = write_archive(&bus_archive(page)?)?;
+    let mut workspace = crate::Workspace::default();
+    let editor = workspace.active_mut();
+    let (owner, pages) = editor.prepare_result_archive().read(file.0.clone())?;
+    let run = editor
+        .finish_result_archive(&owner, pages)?
+        .result
+        .ok_or("Missing page")?;
+    let plot = &run.archive.as_ref().ok_or("Missing archive")?.plots[0];
+    let lane = &plot.digital.as_ref().ok_or("Missing lanes")?[0];
+    let axis = ArchiveAxis::Lane(lane.y_axis);
+    let initial = lane_presentation(lane)?;
+    let mut cleared = initial.clone();
+    cleared.title.clear();
+    editor.stage_result_archive_axis(&run.id, 0, axis, &initial, cleared.clone())?;
+    let mut edited = cleared.clone();
+    edited.number_font.underline = true;
+    editor.stage_result_archive_axis(&run.id, 0, axis, &cleared, edited.clone())?;
+    let prepared = editor.prepare_result_archive_save(&run.id)?;
+    let result = workspace
+        .finish_result_archive_save(&prepared, &file.0)?
+        .result
+        .ok_or("Missing saved page")?;
+    let saved = result.archive.ok_or("Missing saved archive")?;
+    let reopened = &saved.plots[0].digital.as_ref().ok_or("Missing lanes")?[0];
+    assert!(reopened.caption.is_empty());
+    assert!(reopened.unit_suffix.is_empty());
+    assert_eq!(reopened.name, "Bus");
+    assert_eq!(lane_presentation(reopened)?, edited);
+    Ok(())
+}
+
+#[test]
+fn digital_lane_axis_rejects_an_ambiguous_shared_axis() -> TestResult {
+    let mut page = bus_page();
+    let group = &mut page.coordinates[0];
+    group.curves.push(NewChartCurve {
+        member_selector: Some(b"LSB,"),
+        ..group.curves[0]
+    });
+    let file = write_archive(&bus_archive(page)?)?;
+    let mut editor = Editor::default();
+    let (owner, pages) = editor.prepare_result_archive().read(file.0.clone())?;
+    let run = editor
+        .finish_result_archive(&owner, pages)?
+        .result
+        .ok_or("Missing page")?;
+    let plot = &run.archive.as_ref().ok_or("Missing archive")?.plots[0];
+    let lanes = plot.digital.as_ref().ok_or("Missing lanes")?;
+    assert!(lanes.iter().all(|lane| lane.shared_axis));
+    let axis = ArchiveAxis::Lane(lanes[0].y_axis);
+    let previous = lane_presentation(&lanes[0])?;
+    let mut next = previous.clone();
+    next.title = "Ambiguous".into();
+    assert!(
+        editor
+            .stage_result_archive_axis(&run.id, 0, axis, &previous, next)
+            .is_err()
     );
     Ok(())
 }

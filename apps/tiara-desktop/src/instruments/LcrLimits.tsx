@@ -6,7 +6,7 @@ export function LcrLimits({ panel, apply, cancel }: {
   panel: LcrPanel; apply: (command: LcrControl) => void; cancel: () => void;
 })
 {
-  const current = panel.comparison?.type === "limits" ? panel.comparison.value : null;
+  const current = panel.comparison?.type === "limits" ? panel.comparison.value : panel.profile.preferredLimit;
   const [slot, choose] = useState((current?.type === "user" ? 16 : 0) + (current?.value ?? 1));
   const [draft, edit] = useState<{ low: string; high: string } | null>(null);
   const number = slot > 16 ? slot - 16 : slot;

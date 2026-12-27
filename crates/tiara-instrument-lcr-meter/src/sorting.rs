@@ -37,11 +37,29 @@ const fn factory() -> [Limits; 16] {
 pub const FACTORY: [Limits; 16] = factory();
 
 /// Set numbers follow the front panel, 1 through 16 in each bank.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize)]
-#[serde(tag = "type", content = "value", rename_all = "camelCase")]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[serde(
+    tag = "type",
+    content = "value",
+    rename_all = "camelCase",
+    deny_unknown_fields
+)]
 pub enum LimitSet {
     Factory(u8),
     User(u8),
+}
+
+impl Default for LimitSet {
+    fn default() -> Self {
+        Self::Factory(1)
+    }
+}
+
+impl LimitSet {
+    pub(super) fn index(self) -> Result<usize, &'static str> {
+        let (Self::Factory(number) | Self::User(number)) = self;
+        index(number)
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize)]
@@ -91,9 +109,10 @@ impl Meter {
     /// # Errors
     /// Refuses nonexistent set numbers.
     pub fn limits(&self, set: LimitSet) -> Result<Limits, &'static str> {
+        let slot = set.index()?;
         Ok(match set {
-            LimitSet::Factory(n) => FACTORY[index(n)?],
-            LimitSet::User(n) => self.limits[index(n)?],
+            LimitSet::Factory(_) => FACTORY[slot],
+            LimitSet::User(_) => self.limits[slot],
         })
     }
 
@@ -115,6 +134,7 @@ impl Meter {
     pub fn start_limits(&mut self, set: LimitSet) -> Result<(), &'static str> {
         self.limits(set)?;
         self.lock_display(self.display().ok_or("No reading for limit comparison")?)?;
+        self.preferred_limit = set;
         self.comparison = Some(Comparison::Limits(set));
         Ok(())
     }

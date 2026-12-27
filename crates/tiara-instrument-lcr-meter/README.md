@@ -19,6 +19,33 @@ rounding. `Meter::update` accepts a settled reading. For streams, use
 A held display stays frozen until released or refreshed with a stable input.
 Use `display` after changing the recording view and `verdict` for component sorting.
 
+TIARA compares consecutive successful passive solves separately for each
+display. Matching raw port values qualify before display rounding. Changes
+stay pending until repeated. A stationary load can qualify on the first solve
+after Next or Rec because the previous reading is retained. Changing
+frequency, function, model, secondary or threshold, starting calibration, or
+resetting clears the baseline. This simulator rule assumes no hardware
+settling time or tolerance.
+
+## Manual function memory
+
+The function key cycles through Z, L, C and R. Each recalls its own equivalent
+model and secondary reading. Factory settings use series mode with phase for Z
+and R, quality for L and dissipation for C. The secondary key cycles through
+phase, dissipation and quality. On a series RL load, Q = X/R and D = R/X.
+An undefined ratio is unavailable. ESR retains phase and DCR has no secondary.
+Automatic identification keeps its own choices, even while locking a reading
+for recording. The frequency is common to the AC functions.
+
+`Profile::defaults` retains each pair when you switch functions or reload the
+instrument. Profiles saved before this field existed retain the active manual
+pair and start other functions at their factory defaults. Reset restores all
+four pairs.
+
+`Profile::preferred_limit` stores the last confirmed sorting bank and slot.
+Older profiles and reset meters start at Factory 1. Restoring a profile never
+starts a comparison. Only a successful `start_limits` changes the preference.
+
 ## How readings are derived
 
 For impedance `Z = R + jX` and admittance `Y = G + jB`, the series model

@@ -1,6 +1,7 @@
 use super::*;
 
 mod calibration;
+mod defaults;
 mod memory;
 mod panel;
 mod profile;

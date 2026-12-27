@@ -75,6 +75,7 @@ function Keys({ panel, supportsDc, send }: { panel: LcrPanel; supportsDc: boolea
 {
   const [sorting, sort] = useState(false);
   const { profile, recording, hold, prompt } = panel;
+  const { defaults } = profile;
   const mode = profile.settings.function;
   const model = !["auto", "esr", "dcr"].includes(mode);
   const limit = () => sort(true);
@@ -100,11 +101,11 @@ function Keys({ panel, supportsDc, send }: { panel: LcrPanel; supportsDc: boolea
         alternate={model ? { label: "series or parallel", press: toggle } : undefined}>ZLCR</PanelKey>
       <PanelKey disabled={mode === "dcr"} onPress={() => send({ type: "frequency" })}>Freq</PanelKey>
       <PanelKey disabled={!model} onPress={toggle}>S/P</PanelKey>
-      <PanelKey disabled={!model || mode === "resistance"} alternate={{ label: "limits", press: limit }}
+      <PanelKey disabled={!model} alternate={{ label: "limits", press: limit }}
         onPress={() => send({ type: "secondary" })}>D/Q/θ</PanelKey>
       <PanelKey onPress={() => send({ type: "esr" })}>ESR</PanelKey>
       <PanelKey disabled={!supportsDc} onPress={() => send({ type: "dcr" })}>DCR</PanelKey>
-      <PanelKey pressed={hold !== "live"} onPress={() => send({ type: "hold" })}>{hold === "live" ? "Hold" : "Next"}</PanelKey>
+      <PanelKey pressed={hold !== "live"} disabled={hold === "waiting"} onPress={() => send({ type: "hold" })}>{hold === "live" ? "Hold" : "Next"}</PanelKey>
       <PanelKey pressed={!!recording} onPress={() => send({ type: "record" })}>Rec</PanelKey>
       <PanelKey pressed={panel.nullReference !== null} onPress={() => send({ type: "null" })}>Null</PanelKey>
       <PanelKey onPress={limit}>Limit</PanelKey>
@@ -115,5 +116,19 @@ function Keys({ panel, supportsDc, send }: { panel: LcrPanel; supportsDc: boolea
     {recording && <PanelKey onPress={() => send({ type: "stopRecord" })}>Stop recording</PanelKey>}
     {panel.comparison && <PanelKey onPress={() => send({ type: "stopComparison" })}>Stop comparison</PanelKey>}
     <AngleThreshold profile={profile} send={send} />
+    {defaults && <details className="lcr-setup">
+      <summary>Function memory</summary>
+      <dl className="lcr-memory">
+        {(["impedance", "inductance", "capacitance", "resistance"] as const).map((key, index) =>
+        {
+          const choice = defaults[key];
+          return <div key={key} aria-current={mode === key}>
+            <dt>{"ZLCR"[index]}</dt><dd>{choice.model}</dd>
+            <dd>{{ phase: "θ", dissipation: "D", quality: "Q" }[choice.secondary]}</dd>
+          </div>;
+        })}
+      </dl>
+      <small>ZLCR selects the function. S/P and D/Q/θ update its saved settings.</small>
+    </details>}
   </>;
 }

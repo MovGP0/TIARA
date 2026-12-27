@@ -511,6 +511,66 @@ fn ipc_multimeter_saves_only_valid_functions() -> Result<(), Box<dyn std::error:
 }
 
 #[test]
+fn ipc_migrates_lcr_function_preferences_on_save_and_resets_only_the_requested_meter()
+-> Result<(), Box<dyn std::error::Error>> {
+    let dir = Scratch::new()?;
+    let send = client(&dir)?;
+    let read = json!({"type":"read", "key":LCR});
+    let second = json!({"type":"read", "key":{"device":"lcr", "slot":2}});
+    let factory = send(read.clone())?["profile"].clone();
+    let mut legacy = factory.clone();
+    let old = legacy["settings"]
+        .as_object_mut()
+        .ok_or("Missing LCR controls")?;
+    old.remove("defaults");
+    old.remove("preferredLimit");
+    legacy["settings"]["settings"] = json!({
+        "function":"inductance", "model":"parallel", "secondary":"phase", "frequency":"khz1"
+    });
+    let file = dir.store().path(LCR);
+    let original = serde_json::to_vec(&json!({
+        "version":1, "slot":1, "revision":7, "profile":legacy
+    }))?;
+    fs::create_dir_all(dir.store().directory)?;
+    fs::write(&file, &original)?;
+    let mut profile = send(read.clone())?["profile"].clone();
+    assert_eq!(fs::read(&file)?, original);
+    let controls = &mut profile["settings"];
+    assert_eq!(
+        controls["preferredLimit"],
+        json!({"type":"factory","value":1})
+    );
+    controls["preferredLimit"] = json!({"type":"user","value":16});
+    assert_eq!(
+        controls["defaults"]["inductance"],
+        json!({"model":"parallel", "secondary":"phase"})
+    );
+    assert_eq!(
+        controls["defaults"]["capacitance"]["secondary"],
+        "dissipation"
+    );
+    assert_eq!(controls["defaults"]["resistance"]["secondary"], "phase");
+    controls["defaults"]["resistance"]["secondary"] = json!("quality");
+    let saved = send(json!({"type":"save","key":LCR,"revision":7,"profile":profile}))?;
+    assert_eq!(saved["revision"], 8);
+    assert_eq!(saved["profile"], profile);
+    drop(send);
+
+    let reopen = client(&dir)?;
+    assert_eq!(reopen(read.clone())?, saved);
+    assert_eq!(reopen(second.clone())?["profile"], factory);
+    reopen(json!({"type":"reset","key":second["key"],"revision":0}))?;
+    assert_eq!(reopen(read)?, saved);
+    let reset = reopen(json!({"type":"reset","key":LCR,"revision":8}))?;
+    assert_eq!(reset["profile"], factory);
+    assert_eq!(
+        reset["profile"]["settings"]["defaults"]["inductance"]["secondary"],
+        "quality"
+    );
+    Ok(())
+}
+
+#[test]
 fn ipc_validates_device_controls_and_slot_before_saving() -> Result<(), Box<dyn std::error::Error>>
 {
     let dir = Scratch::new()?;

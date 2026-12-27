@@ -126,6 +126,26 @@ function archiveTick(number: number, step: number, format: AxisNumberFormat, pre
   return scaled + (suffix ?? (mantissaExponent === 0 ? "" : `E${mantissaExponent}`));
 }
 
+// The saved caption and suffix straddle the multiplier. Keep the title in
+// base units while editing and saving, even when automatic scaling changes.
+function displayFactor(axis: AxisPresentation, low: number, high: number)
+{
+  const automatic = 10 ** engineeringExponent(low || high);
+  return axis.divideByFactor || (Number.isFinite(automatic) && automatic > 0 ? automatic : 1);
+}
+
+export function nativeAxisTitle(axis: AxisPresentation, suffix: string | undefined, min: number, max: number)
+{
+  if (suffix === undefined) { return axis.title; }
+  const factor = displayFactor(axis, inverse(min, axis), inverse(max, axis));
+  if (factor === 1) { return axis.title; }
+  if (!suffix || !axis.title.endsWith(suffix)) { return `${axis.title} × ${factor}`; }
+  const caption = axis.title.slice(0, -suffix.length);
+  const exponent = Math.round(Math.log10(factor));
+  const prefix = Math.abs(factor / 10 ** exponent - 1) < 1e-12 ? engineeringPrefixes.get(exponent) : undefined;
+  return caption + (prefix ?? `${factor} `) + suffix;
+}
+
 export function axisTicks(minimum: number, maximum: number, axis: AxisPresentation, wholeNumbers = false)
 {
   const integers = wholeNumbers && axis.scale === "linear";
@@ -144,8 +164,7 @@ export function axisTicks(minimum: number, maximum: number, axis: AxisPresentati
     : axis.precision;
   // An archived divisor of zero requests the engineering scale of the first
   // nonzero bound (FUN_00F06430).
-  const automatic = 10 ** engineeringExponent(low || high);
-  const factor = axis.divideByFactor || (Number.isFinite(automatic) && automatic > 0 ? automatic : 1);
+  const factor = displayFactor(axis, low, high);
   return Array.from({ length: count }, (_, index) =>
   {
     const coordinate = !integers && index === axis.divisions ? maximum : first + step * index;

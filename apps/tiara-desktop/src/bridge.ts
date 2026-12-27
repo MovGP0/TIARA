@@ -549,7 +549,7 @@ export async function stageResultArchiveLayout(pageId: string, layouts: import("
 {
   return requireNative("stage_result_archive_layout", { pageId, layouts });
 }
-export async function stageResultArchiveAxis(pageId: string, plot: number, axis: "x" | "y" | { rowX: number } | { rowY: number }, previous: AxisPresentation, presentation: AxisPresentation): Promise<void>
+export async function stageResultArchiveAxis(pageId: string, plot: number, axis: "x" | "y" | { rowX: number } | { rowY: number } | { lane: number }, previous: AxisPresentation, presentation: AxisPresentation): Promise<void>
 {
   return requireNative("stage_result_archive_axis", { pageId, plot, axis, previous, presentation });
 }

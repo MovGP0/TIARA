@@ -2,6 +2,8 @@ import { useId, useMemo, useRef, useState } from "react";
 import type { AnalysisPlot, DigitalEvent, DigitalLane } from "../analysis";
 import { ArchiveTable } from "./ArchiveTable";
 import { axisTicks, defaultAxes, digitalDomain, fontStyle, forward, inverse } from "./axes";
+import { digitalAxis } from "./digitalAxis";
+import type { AxisFont } from "./axes";
 import { curveStyle, dashes } from "./presentation";
 import type { CurveStyle } from "./presentation";
 import type { PlotState } from "./resultPlot";
@@ -29,7 +31,9 @@ function eventIndex(events: DigitalEvent[], time: number): number
   return low - 1;
 }
 
-function Waveform({ lane, style, selected, y, lower, upper, x }: { lane: DigitalLane; style: CurveStyle; selected: boolean; y: number; lower: number; upper: number; x: (time: number) => number })
+function Waveform({ lane, style, stateFont, selected, y, lower, upper, x }: {
+  lane: DigitalLane; style: CurveStyle; stateFont?: AxisFont; selected: boolean; y: number; lower: number; upper: number; x: (time: number) => number;
+})
 {
   const commands: string[] = [];
   const labels: { position: number; value: string }[] = [];
@@ -67,11 +71,15 @@ function Waveform({ lane, style, selected, y, lower, upper, x }: { lane: Digital
   return <g className="digital-waveform" aria-label={lane.members.length ? `${style.title} (${lane.members.join(", ")})` : style.title} style={{ color: style.color ?? undefined }}>
     <path d={path} fill="none" stroke={style.lineStyle === "clear" ? "none" : "currentColor"} strokeWidth={width} strokeDasharray={dashes[style.lineStyle]} vectorEffect={style.lineWidth === 0 ? "non-scaling-stroke" : undefined} />
     {selected && style.lineStyle !== "clear" && <path d={path} className="result-selection" strokeWidth={width + 2} />}
-    {labels.map(({ position, value }, index) => <text key={index} x={position} y={bus ? y + 4 : y - 4} textAnchor="middle">{value}</text>)}
+    {labels.map(({ position, value }, index) => <text key={index} x={position} y={bus ? y + 4 : y - 4}
+      textAnchor="middle" style={stateFont && fontStyle(stateFont)}>{value}</text>)}
   </g>;
 }
 
-export function DigitalResults({ plot, mode, state, cursors = false, focusable = false, onEditAxis, text }: { plot: AnalysisPlot; mode: "Curves" | "Table"; state?: PlotState; cursors?: boolean; focusable?: boolean; onEditAxis?: () => void; text?: DiagramText })
+export function DigitalResults({ plot, mode, state, cursors = false, focusable = false, onEditAxis, onEditLane, text }: {
+  plot: AnalysisPlot; mode: "Curves" | "Table"; state?: PlotState; cursors?: boolean; focusable?: boolean;
+  onEditAxis?: () => void; onEditLane?: (index: number) => void; text?: DiagramText;
+})
 {
   const lanes = plot.digital ?? [];
   const axes = state?.showAxes ?? true;
@@ -89,7 +97,10 @@ export function DigitalResults({ plot, mode, state, cursors = false, focusable =
   const timeTicks = useMemo(() => [...new Set(lanes.flatMap((lane) => lane.events.map(({ time }) => time)).filter((time) => time >= lower && time <= upper))].sort((a, b) => a - b), [lanes, lower, upper]);
   const x = (time: number) => left + (forward(time, axis) - first) / span * (right - left);
   const place = (time: number) => setPositions((previous) => ({ ...previous, [cursor]: time }));
-  if (mode === "Table") { return <ArchiveTable plot={plot} />; }
+  if (mode === "Table")
+  {
+    return <ArchiveTable plot={{ ...plot, digital: lanes.map((lane, i) => ({ ...lane, name: styleAt(i).title })) }} />;
+  }
   return <div className="digital-results">
     <svg ref={svg} aria-label="Digital waveforms" role="img" viewBox={`0 0 ${width} ${bottom + 44}`} data-result-canvas={focusable || undefined}
       tabIndex={focusable ? 0 : undefined} onPointerDown={(event) =>
@@ -132,9 +143,22 @@ export function DigitalResults({ plot, mode, state, cursors = false, focusable =
       {
         const y = top + (index + 0.5) * laneHeight;
         const style = styleAt(index);
+        const formatting = digitalAxis(lane, state);
+        const caption = formatting?.axisFont ?? lane.captionFont;
+        const edit = formatting && onEditLane ? () => onEditLane(index) : undefined;
         return <g key={index} className={`color-${index % 8}`}>
-          <text x={left - 8} y={y + 4} textAnchor="end" style={lane.captionFont && fontStyle(lane.captionFont)}><title>{style.title}</title>{style.title.length > 18 ? `${style.title.slice(0, 17)}…` : style.title}</text>
-          {(!state || state.visible.has(index)) && <g clipPath={`url(#${clip})`}><Waveform lane={lane} style={style} selected={state?.selected.has(index) ?? false} y={y} lower={lower} upper={upper} x={x} /></g>}
+          <text x={left - 8} y={y + 4} textAnchor="end" style={caption && fontStyle(caption)}
+            data-lane-axis={lane.yAxis} role={edit && "button"} tabIndex={edit ? 0 : undefined}
+            aria-label={edit && `Axis properties for lane ${index + 1}, ${style.title}`}
+            onDoubleClick={edit} onKeyDown={event =>
+            {
+              if (!edit || (event.key !== "Enter" && event.key !== " ")) { return; }
+              event.preventDefault(); event.stopPropagation(); edit();
+            }}>
+            <title>{style.title}</title>{style.title.length > 18 ? `${style.title.slice(0, 17)}…` : style.title}
+          </text>
+          {(!state || state.visible.has(index)) && <g clipPath={`url(#${clip})`}><Waveform lane={lane} style={style}
+            stateFont={formatting?.numberFont} selected={state?.selected.has(index) ?? false} y={y} lower={lower} upper={upper} x={x} /></g>}
         </g>;
       })}
       {cursors && (["a", "b"] as const).map((kind) =>

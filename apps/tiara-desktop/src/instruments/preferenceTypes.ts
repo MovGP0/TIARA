@@ -16,6 +16,8 @@ export type MultimeterSettings = {
 
 export interface LcrProfile
 {
+  preferredLimit?: { type: "factory" | "user"; value: number };
+  defaults?: Record<"impedance" | "inductance" | "capacitance" | "resistance", Pick<LcrProfile["settings"], "model" | "secondary">>;
   settings: {
     function: "auto" | "impedance" | "inductance" | "capacitance" | "resistance" | "esr" | "dcr";
     frequency: "hz100" | "hz120" | "khz1" | "khz10" | "khz100";

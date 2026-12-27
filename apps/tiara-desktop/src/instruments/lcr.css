@@ -11,3 +11,9 @@
 .lcr-setup summary { color: #a7dbff; font-size: 12px; cursor: pointer; padding: 3px; }
 .lcr-row label, .lcr-options label { display: grid; min-width: 0; gap: 4px; }
 .lcr-setup form { margin-top: 6px; }
+.vi-panel .lcr-screen .lcr-pending { color: #ffda64; }
+.vi-panel .lcr-setup .lcr-memory { display: block; margin: 4px 0; font: 13px Consolas, monospace; }
+.lcr-memory > div { display: grid; grid-template-columns: 2em 1fr auto; gap: 5px; padding: 3px 6px; }
+.vi-panel .lcr-memory dt { color: inherit; }
+.lcr-memory > div[aria-current="true"] { color: #96f2cc; background: #132d35; border-radius: 4px; }
+.lcr-memory dd { margin: 0; }

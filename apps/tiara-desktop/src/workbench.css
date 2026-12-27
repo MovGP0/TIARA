@@ -270,6 +270,15 @@ kbd { font-family: inherit; color: var(--muted); font-size: 11px; white-space: n
 .digital-results { width: 100%; min-width: 0; }
 .digital-results svg { display: block; width: 100%; min-width: 420px; }
 .digital-results svg text { fill: var(--text); font-size: 13px; }
+.digital-results [data-lane-axis][role="button"] { cursor: pointer; }
+.digital-results [data-lane-axis][role="button"]:hover { text-decoration: underline; }
+.digital-lane-fields { border: 0; min-width: 0; margin: 0; padding: 0; }
+.digital-lane-fields .axis-font-fields { border-radius: 5px; }
+.digital-lane-fields input[type="color"] { height: 30px; padding: 2px 4px; }
+.digital-lane-fields input[type="range"] { padding-inline: 0; }
+.digital-lane-fields .axis-font-fields > button { border: 1px solid var(--line); padding: 4px 8px; }
+.digital-lane-fields .dialog-check { margin-block: 4px; font-size: 12px; }
+.results-window-controls select[aria-label="Result axis"] { max-width: 24ch; }
 .digital-grid { stroke: var(--line); vector-effect: non-scaling-stroke; }
 .digital-cursor { stroke: var(--accent-bright); stroke-dasharray: 4 3; vector-effect: non-scaling-stroke; }
 .digital-results .result-readout dl > div { display: contents; }

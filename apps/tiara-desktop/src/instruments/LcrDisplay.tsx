@@ -26,8 +26,9 @@ export function LcrDisplay({ panel }: { panel: LcrPanel })
   const model = display?.model ?? settings.model;
   const limits = comparison?.type === "limits" && comparison.value;
   const bounds = limits && (limits.type === "factory" ? panel.factory : profile.limits)[limits.value - 1];
+  const waiting = panel.hold === "waiting";
   return <div className="vi-screen lcr-screen">
-    <Indicator state={prompt || panel.hold === "waiting" ? "connecting" : panel.hold === "live" ? "live" : "held"} />
+    <Indicator state={prompt ? "connecting" : panel.hold === "live" ? "live" : "held"} />
     <b>{kind === "dcr" ? "DC" : frequencies[settings.frequency]}</b>
     <small>{settings.function === "auto" && "Ai · "}{symbols[kind]}
       {!["auto", "esr", "dcr"].includes(kind) && (model === "series" ? " series" : " parallel")}
@@ -39,7 +40,10 @@ export function LcrDisplay({ panel }: { panel: LcrPanel })
       <small>Component reading · AC coordinates unavailable</small>}
     {z && kind !== "impedance" && <span>{symbols[kind]} {component}</span>}
     {!prompt && secondary && !(z && representation === "polar" && secondary[0] === "phase") && <span>{{ dissipation: "D", quality: "Q", phase: "θ" }[secondary[0]]} {secondaryText}</span>}
-    {recording && <small>REC · {recording} · {panel.samples} samples</small>}
+    {recording && <small>REC · {recording} · {panel.samples} {panel.samples === 1 ? "sample" : "samples"}</small>}
+    {!prompt && (waiting || panel.pending) && <small className="lcr-pending" role="status">
+      {waiting ? "Next" : "REC"} pending · Waiting for a stable reading
+    </small>}
     {nullReference !== null && <small>Null · {format(nullReference)}</small>}
     {limits && bounds && <small>{limits.type === "factory" ? "F" : "U"}{limits.value} · {bounds.low}–{bounds.high} counts</small>}
     {comparison?.type === "tolerance" && resolution !== null &&

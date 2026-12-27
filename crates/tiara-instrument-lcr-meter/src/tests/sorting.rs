@@ -1,6 +1,42 @@
 use super::*;
 
 #[test]
+fn confirmed_limit_survives_reopen_without_starting_comparison() -> Result<(), String> {
+    let mut device = meter(1, "a")?;
+    assert!(device.start_limits(LimitSet::User(16)).is_err());
+    assert_eq!(device.profile().preferred_limit, LimitSet::Factory(1));
+    feed(&mut device, "R1 a 0 100", true)?;
+    let limits = Limits {
+        low: 900,
+        high: 1120,
+    };
+    device.press(Control::User { number: 16, limits })?;
+    device.stop_comparison();
+    let saved = device.profile();
+    assert_eq!(saved.preferred_limit, LimitSet::User(16));
+    let mut restored = meter(1, "a")?;
+    restored.restore_profile(saved)?;
+    assert_eq!(restored.comparison(), None);
+    assert_eq!(restored.profile().preferred_limit, LimitSet::User(16));
+    assert_eq!(restored.limits(restored.profile().preferred_limit)?, limits);
+    let mut other = meter(2, "a")?;
+    for preferred_limit in [LimitSet::Factory(0), LimitSet::User(17)] {
+        assert!(
+            other
+                .restore_profile(Profile {
+                    preferred_limit,
+                    ..saved
+                })
+                .is_err()
+        );
+        assert_eq!(other.profile().preferred_limit, LimitSet::Factory(1));
+    }
+    restored.press(Control::Reset)?;
+    assert_eq!(restored.profile().preferred_limit, LimitSet::Factory(1));
+    Ok(())
+}
+
+#[test]
 fn factory_limits_are_immutable_and_user_limits_are_local_and_inclusive() -> Result<(), String> {
     let mut device = meter(1, "a")?;
     let other = meter(2, "a")?;

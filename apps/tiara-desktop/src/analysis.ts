@@ -36,6 +36,7 @@ export interface PlotAxesData
   xRange?: [number, number] | null; yRange?: [number, number] | null;
   xFormatting?: AxisFormatting; yFormatting?: AxisFormatting;
   xAxis?: number; yAxis?: number;
+  xSuffix?: string; ySuffix?: string;
 }
 export interface DiagramView
 {
@@ -48,6 +49,9 @@ export type SavedFigure = import("./analysis-results/phasorGeometry").PhasorDraw
 };
 export interface AnalysisPlot extends PlotAxesData
 {
+  /** TDR coordinate system. Different axis pairs can share the same graph. */
+  nativeGroup?: number;
+  gridAxes?: [number, number][];
   title: string; harmonicStems?: boolean; transientTime?: boolean; frequencyTicks?: boolean;
   savedView?: DiagramView;
   savedFigures?: SavedFigure[];
@@ -58,7 +62,12 @@ export interface AnalysisPlot extends PlotAxesData
   curves: { name: string; points: ([number, number] | null)[]; pen?: PlotPen; speakerAudio?: { channel: SpeakerChannel; sampleRate: number } }[];
 }
 export interface DigitalEvent { time: number; value: string }
-export interface DigitalLane { name: string; members: string[]; events: DigitalEvent[]; pen?: PlotPen; captionFont?: AxisFont }
+export interface DigitalLane
+{
+  name: string; members: string[]; events: DigitalEvent[]; pen?: PlotPen; captionFont?: AxisFont;
+  yAxis?: number; yFormatting?: AxisFormatting; caption?: string; unitSuffix?: string;
+  sourceName?: string; sharedAxis?: boolean;
+}
 export interface AnalysisSettings
 {
   dcTransfer: DcTransferSettings;

@@ -12,7 +12,7 @@ use tiara_simulation::{
 mod panel;
 pub use panel::{Control, Panel};
 mod profile;
-pub use profile::{Angle, Profile, Representation};
+pub use profile::{Angle, Defaults, Preference, Profile, Representation};
 mod calibration;
 pub use calibration::Standard;
 mod measurement;
@@ -127,6 +127,7 @@ pub struct Settings {
 pub struct Meter {
     connection: Connection,
     settings: Settings,
+    defaults: Defaults,
     representation: Representation,
     angle: Angle,
     threshold: u8,
@@ -137,6 +138,7 @@ pub struct Meter {
     recording: Option<Recording>,
     comparison: Option<Comparison>,
     limits: [Limits; 16],
+    preferred_limit: LimitSet,
     null: Option<f64>,
     calibration: calibration::Calibration,
 }
@@ -151,6 +153,7 @@ impl Meter {
         Ok(Self {
             connection,
             settings: Settings::default(),
+            defaults: Defaults::default(),
             representation: Representation::default(),
             angle: Angle::default(),
             threshold: profile::DEFAULT_THRESHOLD,
@@ -161,6 +164,7 @@ impl Meter {
             recording: None,
             comparison: None,
             limits: sorting::FACTORY,
+            preferred_limit: LimitSet::default(),
             null: None,
             calibration: calibration::Calibration::default(),
         })
@@ -171,7 +175,13 @@ impl Meter {
         self.settings
     }
 
+    /// Apply an explicit setup and remember its manual choices.
     pub const fn configure(&mut self, settings: Settings) {
+        self.defaults.remember(settings);
+        self.apply_settings(settings);
+    }
+
+    const fn apply_settings(&mut self, settings: Settings) {
         self.settings = settings;
         self.resume();
         self.fixed = None;

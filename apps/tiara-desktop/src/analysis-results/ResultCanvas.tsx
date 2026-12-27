@@ -2,8 +2,11 @@ import { useEffect, useId, useRef, useState } from "react";
 import type { PointerEvent } from "react";
 import type { AnalysisPlot } from "../analysis";
 import type { Cursor, PlotState, Range, ResultTool } from "./resultPlot";
-import { curveRow, plotRange } from "./resultPlot";
-import { forward, inverse, validPoint } from "./axes";
+import { curveRow } from "./resultPlot";
+import { bindingColor, projectBinding } from "./plotBindings";
+import type { PlotBinding, ProjectedBinding } from "./plotBindings";
+import { bindingAxes } from "./BindingAxes";
+import { inverse, validPoint } from "./axes";
 import type { AxisKey } from "./axes";
 import { PlotAxes } from "./PlotAxes";
 import { segments } from "./AcPlots";
@@ -21,6 +24,9 @@ interface Props
   plot: AnalysisPlot; state: PlotState; tool: ResultTool; axes: boolean; grid: boolean;
   onPick: (cursor: Cursor | null) => void; onZoom: (range: Range) => void; onCancelZoom: () => void; onProperties: () => void;
   onAxisProperties: (key: AxisKey) => void;
+  bindingIndex?: number;
+  overlays?: readonly PlotBinding[];
+  onActivateBinding?: (index: number, key?: AxisKey) => void;
   drawings?: CurveDrawingTools;
   text?: DiagramText;
   playbackTime?: number;
@@ -52,28 +58,82 @@ function PlaybackMarker({ x }: { x: number })
   return <rect className="result-playback-position" data-result-playback-position x={x - 0.75} y="30" width="1.5" height="310" />;
 }
 
-function PlotCanvas({ plot, state, tool, axes, grid, onPick, onZoom, onCancelZoom, onProperties, onAxisProperties, text, drawings, playbackTime, row = 0 }: Props)
+function BindingCurves({ layer, active, colorOffset, activate }: {
+  layer: ProjectedBinding; active: boolean; colorOffset: number; activate?: () => void;
+})
+{
+  const { plot, state, range, x, y } = layer;
+  const baseline = plot.harmonicStems ? stemBaseline(range, state.axes.y, 340, 310) : undefined;
+  return <g data-result-binding={layer.index} data-binding-active={active}
+    style={activate ? { cursor: "pointer" } : undefined}
+    onPointerDown={activate && (event => event.stopPropagation())} onClick={activate}>
+    {[...state.visible].map((index) =>
+    {
+      const style = state.styles[index] ?? curveStyle(plot.curves[index].name, state.birthWidth);
+      const selected = active && state.selected.has(index);
+      const width = style.lineWidth || 1 / window.devicePixelRatio;
+      return <g key={index} className={`color-${(colorOffset + index) % 8}`} data-result-curve={index} style={{ color: style.color ?? undefined }}>
+        <title>{style.title}</title>
+        {baseline !== undefined
+          ? <HarmonicStems points={plot.curves[index].points} axes={state.axes} x={x} y={y} baseline={baseline}
+            style={style} selected={selected} />
+          : style.lineStyle !== "clear" && segments(plot.curves[index].points.map((point) => validPoint(point, state.axes) ? point : null)).map((segment, part) =>
+        {
+          if (segment.length === 1) { return <circle key={part} cx={x(segment[0][0])} cy={y(segment[0][1])} r={selected ? 5 : 3} fill="currentColor" />; }
+          const points = segment.map((point) => `${x(point[0])},${y(point[1])}`).join(" ");
+          return <g key={part}>
+            {selected && <polyline className="result-selection" style={{ strokeWidth: width + 2 }} points={points} />}
+            {activate && <path className="curve-drawing-interactions" d={`M${points}`} fill="none" stroke="transparent" strokeWidth={Math.max(8, width)} />}
+            <polyline className="curve-line" style={{ strokeWidth: width }} strokeDasharray={dashes[style.lineStyle]} vectorEffect={style.lineWidth === 0 ? "non-scaling-stroke" : undefined} points={points} />
+          </g>;
+        })}
+      </g>;
+    })}
+  </g>;
+}
+
+function PlotCanvas({ plot, state, bindingIndex = -1, overlays = [], onActivateBinding, tool, axes, grid, onPick, onZoom, onCancelZoom, onProperties, onAxisProperties, text, drawings, playbackTime, row = 0 }: Props)
 {
   const clip = useId().replaceAll(":", "");
   const ref = useRef<SVGSVGElement>(null);
   const start = useRef<[number, number] | null>(null);
   const [rectangle, setRectangle] = useState<[[number, number], [number, number]] | null>(null);
   useEffect(() => { start.current = null; setRectangle(null); }, [tool]);
-  const range = plotRange(plot, state);
+  const grouped = overlays.length > 0;
+  const current = { plot, state, index: bindingIndex };
+  const active = projectBinding(current, grouped);
+  const bindings = [...overlays, current];
+  const peers = overlays.map(binding => projectBinding(binding, true)).filter(peer => peer !== null);
+  const layers = active ? [...peers, active] : peers;
+  const layout = grouped ? bindingAxes(layers, bindingIndex, axes, grid, (index, key) =>
+  {
+    if (index === bindingIndex) { onAxisProperties(key); }
+    else { onActivateBinding?.(index, key); }
+  }) : undefined;
+  const bounds = <defs><clipPath id={clip}><rect x="78" y="30" width="740" height="310" /></clipPath></defs>;
+  const curves = layers.map(layer => <BindingCurves key={layer.index} layer={layer} active={layer === active}
+    colorOffset={bindingColor(layer.index, 0, bindings)}
+    activate={onActivateBinding && tool === "select" && layer !== active ? () => onActivateBinding(layer.index) : undefined} />);
+  const peerNotes = peers.map(peer => <g key={peer.index} pointerEvents="none">
+    <SavedFigures figures={peer.state.drawings ?? peer.plot.savedFigures} row={row}
+      projection={{ x: peer.x, y: peer.y, visible: peer.state.visible }} />
+    {peer.annotations?.length ? <ResultTextLayer annotations={peer.annotations} width={880} height={400} projection={peer} /> : null}
+  </g>);
   const figures = state.drawings ?? plot.savedFigures;
-  if (!range)
+  if (!active)
   {
     const freeFigures = row === 0 && figures?.some(figure => figure.anchor === undefined);
-    return text?.annotations.length || freeFigures ? <svg className="result-canvas" data-result-canvas tabIndex={0} viewBox="0 0 880 400" role="img" aria-label={`${plot.title} interactive plot`}>
+    // An empty or undefined active series must not hide valid peers.
+    return peers.length || text?.annotations.length || freeFigures ? <svg className="result-canvas" data-result-canvas tabIndex={0} viewBox={layout?.viewBox ?? "0 0 880 400"} role="img" aria-label={`${plot.title} interactive plot`}>
+      {peers.length > 0 && <>{bounds}{layout?.artwork}<g clipPath={`url(#${clip})`}>{curves}</g>{peerNotes}</>}
       <SavedFigures figures={figures} row={row} />
       {drawings && <CurveDrawings tools={drawings} figures={figures} row={row} visible={new Set()}
         x={v => v} y={v => v} dataAt={(x, y) => [x, y]} />}
       {text && <ResultTextLayer {...text} width={880} height={400} />}
     </svg> : <p className="result-no-data">No visible values are available in the supported plot range. Use the table.</p>;
   }
+  const { range, x, y } = active;
   const [minX, maxX, minY, maxY] = range;
-  const x = (value: number) => 78 + (forward(value, state.axes.x) - minX) / (maxX - minX) * 740;
-  const y = (value: number) => 340 - (forward(value, state.axes.y) - minY) / (maxY - minY) * 310;
   const dataAt = (px: number, py: number): [number, number] => [
     inverse(minX + (px - 78) / 740 * (maxX - minX), state.axes.x),
     inverse(minY + (340 - py) / 310 * (maxY - minY), state.axes.y),
@@ -107,7 +167,7 @@ function PlotCanvas({ plot, state, tool, axes, grid, onPick, onZoom, onCancelZoo
     }
     onPick(tool === "select" && distance > 144 ? null : closest);
   }
-  return <svg ref={ref} className={`result-canvas tool-${tool}`} data-result-canvas tabIndex={0} viewBox="0 0 880 400" role="img" aria-label={`${plot.title} interactive plot`}
+  return <svg ref={ref} className={`result-canvas tool-${tool}`} data-result-canvas tabIndex={0} viewBox={layout?.viewBox ?? "0 0 880 400"} role="img" aria-label={`${plot.title} interactive plot`}
     onDoubleClick={() => { if (tool === "select") { onProperties(); } }}
     onPointerDown={(event) =>
     {
@@ -129,28 +189,10 @@ function PlotCanvas({ plot, state, tool, axes, grid, onPick, onZoom, onCancelZoo
       onZoom([minX + (left - 78) / 740 * (maxX - minX), minX + (right - 78) / 740 * (maxX - minX),
         minY + (340 - bottom) / 310 * (maxY - minY), minY + (340 - top) / 310 * (maxY - minY)]);
     }}>
-    <defs><clipPath id={clip}><rect x="78" y="30" width="740" height="310" /></clipPath></defs>
-    <PlotAxes plot={plot} visible={state.visible} axes={state.axes} range={range} box={[78, 30, 740, 310]} grid={grid} show={axes} wholeX={plot.harmonicStems} onEdit={onAxisProperties} />
-    <g clipPath={`url(#${clip})`}>{[...state.visible].map((index) =>
-    {
-      const style = state.styles[index] ?? curveStyle(plot.curves[index].name, state.birthWidth);
-      const width = style.lineWidth || 1 / window.devicePixelRatio;
-      return <g key={index} className={`color-${index % 8}`} data-result-curve={index} style={{ color: style.color ?? undefined }}>
-        <title>{style.title}</title>
-        {baseline !== undefined
-          ? <HarmonicStems points={plot.curves[index].points} axes={state.axes} x={x} y={y} baseline={baseline}
-            style={style} selected={state.selected.has(index)} />
-          : style.lineStyle !== "clear" && segments(plot.curves[index].points.map((point) => validPoint(point, state.axes) ? point : null)).map((segment, part) =>
-        {
-          if (segment.length === 1) { return <circle key={part} cx={x(segment[0][0])} cy={y(segment[0][1])} r={state.selected.has(index) ? 5 : 3} fill="currentColor" />; }
-          const points = segment.map((point) => `${x(point[0])},${y(point[1])}`).join(" ");
-          return <g key={part}>
-            {state.selected.has(index) && <polyline className="result-selection" style={{ strokeWidth: width + 2 }} points={points} />}
-            <polyline className="curve-line" style={{ strokeWidth: width }} strokeDasharray={dashes[style.lineStyle]} vectorEffect={style.lineWidth === 0 ? "non-scaling-stroke" : undefined} points={points} />
-          </g>;
-        })}
-      </g>;
-    })}
+    {bounds}
+    {layout?.artwork ?? <PlotAxes plot={plot} visible={state.visible} axes={state.axes} range={range} box={[78, 30, 740, 310]} grid={grid} show={axes} wholeX={plot.harmonicStems} onEdit={onAxisProperties} />}
+    <g clipPath={`url(#${clip})`}>
+      {curves}
       {([state.a, state.b] as const).map((cursor, index) =>
       {
         const point = cursor && plot.curves[cursor.curve].points[cursor.sample];
@@ -160,6 +202,7 @@ function PlotCanvas({ plot, state, tool, axes, grid, onPick, onZoom, onCancelZoo
       })}
       {playbackTime !== undefined && <PlaybackMarker x={x(playbackTime)} />}
     </g>
+    {peerNotes}
     <SavedFigures figures={figures} row={row} projection={{ x, y, visible: state.visible }} />
     {drawings && <CurveDrawings tools={drawings} figures={figures} row={row} anchor={anchor} visible={state.visible}
       x={x} y={y} dataAt={dataAt} />}

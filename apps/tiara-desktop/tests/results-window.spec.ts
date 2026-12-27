@@ -145,7 +145,7 @@ test.beforeEach(async ({ page }) =>
       {
         const choice = (window as unknown as { __archiveChoice?: string }).__archiveChoice;
         if (choice === "invalid") { throw new Error("Malformed diagram archive"); }
-        if (choice !== "labels" && choice !== "fixture" && choice !== "speaker" && choice !== "rows") { return null; }
+        if (choice !== "labels" && choice !== "fixture" && choice !== "speaker" && choice !== "rows" && choice !== "bindings") { return null; }
         const buildPage = (title: string, plots: AnalysisRun["plots"]) => ({
           ...result, id: `owned-result-${++generation}`, title, domain: "archive", engine: "TINA diagram archive",
           summary: "Fixture.tdr", plots: undefined, table: { columns: [], rows: [] }, archive: { plots: plots ?? [] },
@@ -208,6 +208,23 @@ test.beforeEach(async ({ page }) =>
         }
         const captionFont = { family: "Verdana", sizePoints: 11, bold: true, italic: false, underline: false, strikeout: false, color: "#802020" };
         const numberFont = { family: "Consolas", sizePoints: 9, bold: false, italic: true, underline: false, strikeout: false, color: "#345678" };
+        if (choice === "bindings")
+        {
+          const time = { nativeGroup: 11, xAxis: 5, xLabel: "Time (s)", xSuffix: "s)", logarithmic: false, xRange: [0, 0.002] as [number, number],
+            xFormatting: { divisions: 4, precision: 1, numberFormat: "decimal" as const, divideByFactor: 0.001,
+              axisFont: { ...captionFont, color: "#b9bfe7" }, numberFont: { ...numberFont, color: "#a9b5c8" } } };
+          const saved = buildPage("Output stage", [
+            { ...time, title: "Voltage", yAxis: 6, gridAxes: [[5, 6]], yLabel: "Voltage (V)", ySuffix: "V)", yRange: [0, 2],
+              curves: [{ name: "V(out)", points: [[0, 0], [0.0005, 0.8], [0.001, 1.2], [0.0015, 1.4], [0.002, 1.5]] }] },
+            { ...time, title: "Current", yAxis: 7, yLabel: "Current (A)", ySuffix: "A)", yRange: [0, 0.02],
+              curves: [{ name: "I(load)", points: [[0, 0.02], [0.0005, 0.012], [0.001, 0.008], [0.0015, 0.006], [0.002, 0.005]] }] },
+            { title: "Input", nativeGroup: 2, xAxis: 8, yAxis: 9, xLabel: "Time", yLabel: "Bias", logarithmic: false,
+              xRange: [1, 5], yRange: [-1, 1], curves: [{ name: "V(in)", points: [[2, 0], [4, 1]] }] },
+          ]);
+          stored.push({ name: saved.title, run: saved });
+          active = saved.id;
+          return structuredClone(status());
+        }
         const analog = buildPage("Saved transfer", [{ title: "Voltage", xLabel: "Input [V]", yLabel: "Output [V]", logarithmic: false,
           xRange: [-1, 5], yRange: [-2, 6], xFormatting: { divisions: 3, precision: 1, numberFormat: "engineering", divideByFactor: 0.001, axisFont: captionFont, numberFont },
           yFormatting: { divisions: 2, precision: 0, numberFormat: "decimal", divideByFactor: 1, axisFont: captionFont, numberFont },
@@ -2297,6 +2314,64 @@ test("a busy clipboard preserves a hidden curve and its selection for retry", as
   expect(meta.text).toContain("I(out)");
   expect(meta.text).not.toContain("V(out)");
   expect(image?.svg).toContain("I(out)");
+});
+
+test("saved coordinate systems share axes across bindings, print and Copy all", async ({ page }) =>
+{
+  const dialog = await open(page);
+  await page.evaluate(() => Reflect.set(window, "__archiveChoice", "bindings"));
+  const tools = dialog.getByRole("toolbar");
+  await tools.getByRole("button", { name: "Open", exact: true }).click();
+  const diagrams = dialog.getByLabel("Result diagram");
+  await expect(diagrams.locator("option")).toHaveText(["Voltage / Current", "Input"]);
+  const binding = dialog.getByLabel("Axis binding");
+  await expect(binding.locator("option")).toHaveCount(2);
+  await expect(dialog.locator("[data-grid-axis]")).toHaveCount(2);
+  await expect(dialog.locator('[data-grid-axis="7"]')).toHaveCount(0);
+  const canvas = dialog.locator("[data-result-canvas]");
+  await expect(canvas).toHaveCount(1);
+  await expect(canvas.locator('[data-axis-title="x"]')).toHaveText("Time (ms)");
+  await expect(canvas.locator('[data-axis-title="y"]')).toHaveText(["Voltage (V)", "Current (A)"]);
+  const voltage = canvas.locator('[data-result-binding="0"] .curve-line');
+  const current = canvas.locator('[data-result-binding="1"] .curve-line');
+  await expect(voltage).toHaveAttribute("points", /^78,340 .*818,107\.5$/);
+  await expect(current).toHaveAttribute("points", /^78,30 .*818,262\.5$/);
+  if (process.env.TIARA_TEXT_SCREENSHOTS)
+  {
+    await dialog.screenshot({ path: process.env.TIARA_TEXT_SCREENSHOTS + "/shared-axis-diagram.png" });
+  }
+  await page.emulateMedia({ media: "print" });
+  await expect(voltage).toBeVisible();
+  await expect(current).toBeVisible();
+  await page.emulateMedia({ media: "screen" });
+  await editCommand(dialog, COPY_ALL);
+  await expect.poll(() => copyCount(page)).toBe(1);
+  const [{ image }] = await copiedSelections(page);
+  expect(image?.svg.match(/<polyline\b/g)).toHaveLength(3);
+  expect(image?.svg.match(/Time \(ms\)/g)).toHaveLength(1);
+  await canvas.locator('[data-axis-id="7"] [data-axis-title]').dblclick();
+  const axis = page.getByRole("dialog", { name: "Y axis properties", exact: true });
+  await expect(axis.getByLabel("Title", { exact: true })).toHaveValue("Current (A)");
+  await axis.getByLabel("Title", { exact: true }).fill("Load (A)");
+  await axis.getByRole("button", { name: "OK", exact: true }).click();
+  await expect(binding).toHaveValue("1");
+  await expect(binding.locator("option:checked")).toContainText("Load (A)");
+  await expect(canvas.locator('[data-axis-title="y"]')).toHaveText(["Voltage (V)", "Load (A)"]);
+  const calls = await page.evaluate(() => (window as unknown as { __calls: { command: string; args: unknown }[] }).__calls);
+  expect(calls.find(c => c.command === "stage_result_archive_axis")?.args).toMatchObject({ plot: 1, axis: "y" });
+  await tools.getByRole("button", { name: "Zoom in", exact: true }).click();
+  const start = await screenPoint(canvas, 263, 107.5); const end = await screenPoint(canvas, 633, 262.5);
+  await page.mouse.move(start.x, start.y); await page.mouse.down(); await page.mouse.move(end.x, end.y); await page.mouse.up();
+  const points = (line: Locator) => line.evaluate(polyline => (polyline as SVGPolylineElement).points[0].x);
+  await expect.poll(() => points(voltage)).toBeLessThan(0);
+  expect(await points(current)).toBeCloseTo(await points(voltage), 3);
+  await binding.selectOption("0");
+  expect(await points(current)).toBeCloseTo(await points(voltage), 3);
+  await tools.getByRole("button", { name: "100%", exact: true }).click();
+  await expect.poll(() => points(current)).toBeCloseTo(78, 3);
+  await diagrams.selectOption("2");
+  await expect(binding).toHaveCount(0);
+  await expect(canvas.locator(".curve-line")).toHaveAttribute("points", "263,185 633,30");
 });
 
 test("Copy all sends every diagram of the page, including hidden curves", async ({ page }) =>

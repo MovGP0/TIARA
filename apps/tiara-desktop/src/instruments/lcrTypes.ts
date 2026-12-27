@@ -22,6 +22,7 @@ export interface LcrPanel {
   } | null;
   resolution: number | null;
   hold: "live" | "frozen" | "waiting";
+  pending?: boolean;
   recording: "maximum" | "minimum" | "average" | "present" | null;
   samples: number;
   nullReference: number | null;

@@ -428,6 +428,57 @@ fn ipc_quick_and_lcr_use_the_same_signed_impedance_and_correct_equivalents() -> 
 }
 
 #[test]
+fn ipc_lcr_manual_resistance_reports_d_and_q_and_recalls_its_defaults() -> Result<(), String> {
+    use tiara_instrument_lcr_meter::{Function, Profile, Settings};
+
+    let (client, start, id) = series_meter("L")?;
+    let profile = Profile {
+        settings: Settings {
+            function: Function::Resistance,
+            ..Settings::default()
+        },
+        ..Profile::default()
+    };
+    let mut status = add_lcr(&client, &start, &json!(id), profile)?;
+    let instance = status["added"].clone();
+    let press = |status: &Value, key: &str| {
+        client.send(&json!({
+            "type": "lcr", "target": target(status), "instance": instance,
+            "channel": 4, "control": { "type": key }
+        }))
+    };
+    let x = std::f64::consts::TAU * 1000.0 * 0.01;
+    for (name, expected) in [("dissipation", 220.0 / x), ("quality", x / 220.0)] {
+        status = press(&status, "secondary")?;
+        let reply = client.send(&json!({"type":"measure","target":target(&status)}))?;
+        let panel = &reply["readings"][0]["panel"];
+        assert_eq!(
+            panel["profile"]["defaults"]["resistance"]["secondary"],
+            name
+        );
+        assert_eq!(panel["display"]["function"], "resistance");
+        let secondary = &panel["display"]["secondary"];
+        assert_eq!(secondary[0], name);
+        let value = secondary[1]["value"]
+            .as_f64()
+            .ok_or("Missing D/Q reading")?;
+        assert!((value - expected).abs() < 1e-10);
+    }
+    for (function, secondary) in [
+        ("impedance", "phase"),
+        ("inductance", "quality"),
+        ("capacitance", "dissipation"),
+        ("resistance", "quality"),
+    ] {
+        status = press(&status, "function")?;
+        let panel = &status["status"]["devices"][0]["channels"][0]["lcr"];
+        assert_eq!(panel["profile"]["settings"]["function"], function);
+        assert_eq!(panel["profile"]["settings"]["secondary"], secondary);
+    }
+    Ok(())
+}
+
+#[test]
 fn ipc_lcr_shares_one_test_with_independent_hold_and_recording() -> Result<(), String> {
     use tiara_instrument_lcr_meter::{Function, Profile, Settings};
     for (kind, function, expected) in [
@@ -466,8 +517,17 @@ fn ipc_lcr_shares_one_test_with_independent_hold_and_recording() -> Result<(), S
         assert!(measure(&both).is_err());
         assert!(press(&held, &both["added"], "frequency").is_err());
         assert!(press(&held, &json!("0"), "hold").is_err());
-        let record = press(&held, &both["added"], "record")?;
+        let waiting = press(&held, &first["added"], "hold")?;
+        let record = press(&waiting, &both["added"], "record")?;
+        let channels = &record["status"]["devices"];
+        assert_eq!(channels[0]["channels"][0]["lcr"]["hold"], "waiting");
+        for index in 0..2 {
+            assert_eq!(channels[index]["channels"][0]["lcr"]["pending"], true);
+        }
         let reply = measure(&record)?;
+        for index in 0..2 {
+            assert_eq!(reply["readings"][index]["panel"]["pending"], false);
+        }
         assert_eq!(reply["readings"][0]["panel"]["hold"], "frozen");
         assert_eq!(reply["readings"][0]["panel"]["samples"], 0);
         assert_eq!(reply["readings"][1]["panel"]["samples"], 1);
@@ -475,6 +535,10 @@ fn ipc_lcr_shares_one_test_with_independent_hold_and_recording() -> Result<(), S
             .send(&json!({"type":"remove","target":target(&record),"instance":first["added"]}))?;
         assert!(press(&one, &both["added"], "dcr").is_err());
         let next = press(&one, &both["added"], "frequency")?;
+        let reset = &next["status"]["devices"][0]["channels"][0]["lcr"];
+        assert_eq!(reset["samples"], 0);
+        assert_eq!(reset["pending"], false);
+        assert!(reset["recording"].is_null());
         assert_eq!(
             next["status"]["devices"][0]["channels"][0]["frequencyHz"],
             10000.0
@@ -499,7 +563,17 @@ fn ipc_schematic_meter_checks_series_networks_and_rejects_bad_updates() -> Resul
             assert!(update(json!({"mode":"resistance"})).is_err());
             assert!(update(json!({"mode":"impedance","frequencyHz":0})).is_err());
             status = update(json!({"mode":"impedance","frequencyHz":hz}))?;
-            let reply = client.send(&json!({"type":"measure","target":target(&status)}))?;
+            let measure = || client.send(&json!({"type":"measure","target":target(&status)}));
+            let first = measure()?;
+            assert_eq!(first["readings"][0]["sample"], 1);
+            assert_eq!(first["readings"][0]["settled"], false);
+            let reply = measure()?;
+            assert_eq!(reply["readings"][0]["sample"], 2);
+            assert_eq!(reply["readings"][0]["settled"], true);
+            assert_eq!(
+                first["readings"][0]["impedance"],
+                reply["readings"][0]["impedance"]
+            );
             let omega = std::f64::consts::TAU * hz;
             let (r, x) = match kind {
                 "L" => (220.0, omega * 0.01),
@@ -524,6 +598,52 @@ fn ipc_schematic_meter_checks_series_networks_and_rejects_bad_updates() -> Resul
 }
 
 #[test]
+fn ipc_compact_impedance_keeps_dc_samples_independent_on_one_meter() -> Result<(), String> {
+    use tiara_circuit::schematic_document::Pin;
+    let (mut editor, _) = super::impedance::network()?;
+    let meter = editor.sheet.place_pinned(
+        "Ohmmeter",
+        Point::new(28, 0),
+        vec![
+            Pin::new("1", Point::default()),
+            Pin::new("2", Point::new(0, 8)),
+        ],
+    );
+    let mut workspace = Workspace::default();
+    *workspace.active_mut() = editor;
+    let owner = workspace.snapshot().interactive_owner;
+    let client = Client::new(workspace, ComponentLibrary::at(None))?;
+    let start = client.start(&owner, &json!({"type":"impedance"}))?;
+    let add = |status: &Value| {
+        client.send(&json!({
+            "type":"add", "target":target(status), "channels":[{"number":0,
+            "port":{"type":"schematicImpedance","meter":meter,"settings":{"mode":"resistance"}}}]
+        }))
+    };
+    let measure = |status: &Value| client.send(&json!({"type":"measure","target":target(status)}));
+    let first = add(&start)?;
+    let initial = measure(&first)?;
+    assert_eq!(initial["readings"][0]["settled"], false);
+    let both = add(&first)?;
+    let reply = measure(&both)?;
+    for (index, sample) in [(0, 2), (1, 1)] {
+        let reading = &reply["readings"][index];
+        assert_eq!(reading["impedance"]["real"], 2000.0);
+        assert_eq!(reading["impedance"]["imaginary"], 0.0);
+        assert_eq!(reading["sample"], sample);
+        assert_eq!(reading["settled"], index == 0);
+    }
+    let stopped =
+        client.send(&json!({"type":"remove","target":target(&both),"instance":first["added"]}))?;
+    assert!(measure(&both).is_err());
+    let reply = measure(&stopped)?;
+    assert_eq!(reply["readings"][0]["instance"], both["added"]);
+    assert_eq!(reply["readings"][0]["sample"], 2);
+    assert_eq!(reply["readings"][0]["settled"], true);
+    Ok(())
+}
+
+#[test]
 fn ipc_impedance_reports_finite_open_and_short_with_explicit_channel_ids() -> Result<(), String> {
     let (editor, [_, _, wire]) = super::impedance::network()?;
     let mut workspace = Workspace::default();
@@ -544,5 +664,10 @@ fn ipc_impedance_reports_finite_open_and_short_with_explicit_channel_ids() -> Re
     assert_eq!(reply["readings"][1]["type"], "open");
     assert_eq!(reply["readings"][2]["type"], "short");
     assert_eq!(reply["readings"][2]["channel"], 3);
+    for index in 0..3 {
+        let reading = &reply["readings"][index];
+        assert!(reading.get("sample").is_none());
+        assert!(reading.get("settled").is_none());
+    }
     Ok(())
 }

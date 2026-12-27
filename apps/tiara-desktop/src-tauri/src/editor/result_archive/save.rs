@@ -29,6 +29,41 @@ pub enum ArchiveAxis {
     Y,
     RowX(usize),
     RowY(usize),
+    /// The native Y-axis ID, independent of lane order and display captions.
+    Lane(u32),
+}
+
+fn check_lane_edit(
+    native: &tdr::ChartAxis<'_>,
+    previous: &AxisPresentation,
+    accepted: &AxisPresentation,
+) -> Result<(), String> {
+    let format = super::SavedAxisFormatting::from(native);
+    // States are symbols, not numbers. The 0..1 UI range is a placeholder
+    // and must never overwrite the native range or scale of a logic lane.
+    let mut expected = AxisPresentation {
+        lower: 0.0,
+        upper: 1.0,
+        scale: crate::result_axis::AxisScale::Linear,
+        divisions: format.divisions,
+        precision: format.precision,
+        number_format: format.number_format,
+        divide_by_factor: format.divide_by_factor,
+        title: super::axis_label(native),
+        axis_font: format.axis_font,
+        number_font: format.number_font,
+        manual_scale: true,
+    };
+    if previous != &expected {
+        return Err("The digital lane properties changed. Reopen its axis properties.".into());
+    }
+    expected.title.clone_from(&accepted.title);
+    expected.axis_font.clone_from(&accepted.axis_font);
+    expected.number_font.clone_from(&accepted.number_font);
+    if accepted != &expected {
+        return Err("Digital lanes support caption and font edits only.".into());
+    }
+    Ok(())
 }
 
 /// A snapshot of one open archive while Save As displays the native picker.
@@ -113,10 +148,22 @@ impl Editor {
                     .ok_or("The saved diagram row no longer exists.")?
                     .axes
             }
+            ArchiveAxis::Lane(id) => {
+                let lane = plot
+                    .digital
+                    .as_ref()
+                    .and_then(|lanes| lanes.iter().find(|lane| lane.y_axis == id))
+                    .ok_or("The selected digital lane does not belong to this diagram.")?;
+                if lane.shared_axis {
+                    return Err("The digital lane shares its axis with another curve.".into());
+                }
+                &plot.axes
+            }
             ArchiveAxis::X | ArchiveAxis::Y if plot.saved_rows.is_empty() => &plot.axes,
             _ => return Err("Select a saved diagram row before editing its axes.".into()),
         };
         let id = match axis {
+            ArchiveAxis::Lane(id) => id,
             ArchiveAxis::X | ArchiveAxis::RowX(_) => binding.x_axis,
             ArchiveAxis::Y | ArchiveAxis::RowY(_) => {
                 binding.y_axis.ok_or("This diagram has no shared Y axis.")?
@@ -133,6 +180,9 @@ impl Editor {
             .flat_map(|group| &group.axes)
             .find(|axis| axis.id == id)
             .ok_or("The axis no longer belongs to this page.")?;
+        if matches!(axis, ArchiveAxis::Lane(_)) {
+            check_lane_edit(native, previous, &accepted)?;
+        }
         let edit = axis_edit(native, previous, &accepted)?;
         self.commit_archive_draft(
             &archive.bytes.clone(),

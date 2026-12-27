@@ -14,6 +14,7 @@ import "./quick-meters.css";
 
 type Device = "impedance" | "lcr" | "voltmeter" | "ammeter";
 type Session = { id: number; slot: number; device: Device };
+type ImpedanceReading = Extract<Reading, { type: "finite" | "open" | "short" }>;
 type Controls = Extract<ReturnType<typeof useInstrumentPreferences<"impedance">>, { settings: ImpedanceSettings }>;
 const devices = {
   impedance: { title: "Impedance meter", model: "Ω", open: "impedance meter" },
@@ -132,7 +133,7 @@ function Panel({ prefs, meter, original }: { prefs: Controls; meter: SchematicMe
 {
   const [settings, configure] = useState<ImpedanceSettings>(() =>
     prefs.revision && (meter.supportsDc || prefs.settings.mode !== "resistance") ? prefs.settings : original);
-  const [held, hold] = useState<Reading | null>(null);
+  const [held, hold] = useState<ImpedanceReading | null>(null);
   const [stopped, stop] = useState(false);
   const [retry, refresh] = useState(0);
   const dc = settings.mode === "resistance";
@@ -195,28 +196,67 @@ function Frequency({ hz, change, disabled }: { hz: number; change: (hz: number) 
   </>;
 }
 
+function validReading(item: Reading | undefined, dc: boolean): item is ImpedanceReading
+{
+  if (item && "sample" in item && item.sample === 0) { return false; }
+  if (item?.type === "open" || item?.type === "short") { return true; }
+  if (item?.type !== "finite") { return false; }
+  const z = item.impedance;
+  return dc ? Number.isFinite(z?.real) :
+    Number.isFinite(z?.magnitude) && z.magnitude >= 0 && Number.isFinite(z.phase);
+}
+
 function Live({ id, settings, held, hold, retry }: {
-  id: number; settings: ImpedanceSettings; held: Reading | null; hold: (reading: Reading | null) => void; retry: () => void;
+  id: number; settings: ImpedanceSettings; held: ImpedanceReading | null;
+  hold: (reading: ImpedanceReading | null) => void; retry: () => void;
 })
 {
-  const view = useInstrument({ mode: { type: "impedance" }, frames: 1, stepPs: 1, paused: !!held,
+  const [waiting, wait] = useState<"armed" | "tracking" | null>(null);
+  const [error, report] = useState("");
+  const dc = settings.mode === "resistance";
+  const view = useInstrument({ mode: { type: "impedance" }, frames: 1, stepPs: 1, paused: !!held && !waiting,
     channels: [{ number: 0, port: { type: "schematicImpedance", meter: id, settings } }] });
-  if (held) { return <Screen state="held" reading={held} dc={settings.mode === "resistance"} onHold={() => hold(null)} />; }
+  const reading = view.state === "live" ? view.measurements.find(item => item.channel === 0) : undefined;
+  useEffect(() =>
+  {
+    if (!waiting || !held || view.state === "connecting" || view.state === "paused") { return; }
+    if (view.state === "error") { report(view.message); }
+    else if (view.state !== "live") { report("Measurement interrupted. Check both terminals."); }
+    else if (!validReading(reading, dc) || !Number.isSafeInteger(reading.sample) || typeof reading.settled !== "boolean")
+    {
+      report("No valid impedance sample. Check both terminals and try Next again.");
+    }
+    else
+    {
+      // Rebinding can restart the counter on the same instance. A new
+      // unsettled sample marks that boundary even if the next ID repeats.
+      if (waiting === "armed" && held.instance === reading.instance && held.sample === reading.sample) { return; }
+      if (!reading.settled) { wait("tracking"); return; }
+      hold(reading);
+    }
+    wait(null);
+  }, [waiting, held, view, reading, dc, hold]);
+  if (held)
+  {
+    return <Screen state="held" reading={held} dc={dc} waiting={!!waiting} error={error}
+      onNext={() => { report(""); wait("armed"); }}
+      onHold={() => { report(""); wait(null); hold(null); }} />;
+  }
   if (view.state === "error")
   {
     return <><Indicator state="error" detail={view.message} /><PanelKey onPress={retry}>Retry</PanelKey></>;
   }
   if (view.state !== "live") { return <Screen state="connecting" />; }
-  const reading = view.measurements.find(item => item.channel === 0);
-  if (!reading || !["finite", "open", "short"].includes(reading.type))
+  if (!validReading(reading, dc))
   {
     return <Indicator state="error" detail="No impedance reading for this channel." />;
   }
-  return <Screen state="live" reading={reading} dc={settings.mode === "resistance"} onHold={() => hold(reading)} />;
+  return <Screen state="live" reading={reading} dc={dc} onHold={() => hold(reading)} />;
 }
 
-function Screen({ state, reading, dc, onHold }: {
-  state: "live" | "held" | "connecting" | "stopped"; reading?: Reading; dc?: boolean; onHold?: () => void;
+function Screen({ state, reading, dc, onHold, waiting, error, onNext }: {
+  state: "live" | "held" | "connecting" | "stopped"; reading?: ImpedanceReading; dc?: boolean;
+  onHold?: () => void; waiting?: boolean; error?: string; onNext?: () => void;
 })
 {
   const z = reading?.type === "finite" ? reading.impedance : null;
@@ -224,8 +264,13 @@ function Screen({ state, reading, dc, onHold }: {
     reading?.type === "open" ? "Open" : reading?.type === "short" ? "Short" : "—";
   return <div className="vi-screen">
     <Indicator state={state} />
-    {onHold && <PanelKey pressed={state === "held"} onPress={onHold}>Hold</PanelKey>}
+    {onHold && <div className="quick-keys">
+      {onNext && <PanelKey disabled={waiting} onPress={onNext}>Next</PanelKey>}
+      <PanelKey onPress={onHold}>{state === "held" ? "Release" : "Hold"}</PanelKey>
+    </div>}
     <output>{primary}</output>
     <span>{dc ? "DC resistance" : z ? "Phase " + Number(z.phase.toFixed(3)) + "°" : "Phase —"}</span>
+    {waiting && <small role="status" className="quick-pending">Waiting for a stable reading…</small>}
+    {error && <small role="alert" className="quick-pending">{error}</small>}
   </div>;
 }

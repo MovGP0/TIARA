@@ -136,6 +136,10 @@ struct ArchivedPlot {
     digital: Option<Vec<DigitalLane>>,
     #[serde(skip)]
     native_group: usize,
+    #[serde(rename = "nativeGroup")]
+    coordinate_id: u32,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    grid_axes: Vec<[u32; 2]>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -150,6 +154,8 @@ struct ArchivedRow {
 struct ArchivedAxes {
     x_label: String,
     y_label: String,
+    x_suffix: String,
+    y_suffix: String,
     logarithmic: bool,
     logarithmic_y: bool,
     x_range: Option<[f64; 2]>,
@@ -163,8 +169,15 @@ struct ArchivedAxes {
 }
 
 #[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
 struct DigitalLane {
     name: String,
+    source_name: String,
+    caption: String,
+    unit_suffix: String,
+    y_axis: u32,
+    y_formatting: SavedAxisFormatting,
+    shared_axis: bool,
     members: Vec<String>,
     events: Vec<DigitalEvent>,
     pen: DisplayPen,
@@ -502,13 +515,10 @@ fn project_archive(
         .collect()
 }
 
-/// Independent grid pairs describe rows in display order. Shared axes and
-/// digital lanes retain their existing diagram and edit semantics.
+/// Independent grid pairs describe rows in display order. For overlays,
+/// keep the native grid pairs once, on the first binding in the group.
 fn stack_rows(mut plots: Vec<ArchivedPlot>, grids: &[[u32; 2]]) -> Vec<ArchivedPlot> {
-    if plots.len() < 2
-        || grids.len() != plots.len()
-        || plots.iter().any(|plot| plot.digital.is_some())
-    {
+    if plots.len() < 2 || plots.iter().any(|plot| plot.digital.is_some()) {
         return plots;
     }
     let positions: BTreeMap<_, _> = grids
@@ -518,8 +528,11 @@ fn stack_rows(mut plots: Vec<ArchivedPlot>, grids: &[[u32; 2]]) -> Vec<ArchivedP
         .collect();
     let axes: std::collections::BTreeSet<_> = grids.iter().flatten().collect();
     let key = |plot: &ArchivedPlot| [plot.axes.x_axis, plot.axes.y_axis.unwrap_or_default()];
-    if axes.len() != 2 * grids.len() || plots.iter().any(|plot| !positions.contains_key(&key(plot)))
+    if grids.len() != plots.len()
+        || axes.len() != 2 * grids.len()
+        || plots.iter().any(|plot| !positions.contains_key(&key(plot)))
     {
+        plots[0].grid_axes = grids.to_vec();
         return plots;
     }
     plots.sort_by_key(|plot| positions[&key(plot)]);
@@ -546,6 +559,13 @@ fn project_group(
     title: &str,
 ) -> Result<Vec<ArchivedPlot>, String> {
     let axes: BTreeMap<_, _> = group.axes.iter().map(|axis| (axis.id, axis)).collect();
+    // A native axis edit affects every curve referencing that record.
+    let mut uses = BTreeMap::new();
+    for curve in &group.curves {
+        for id in [curve.x_axis, curve.y_axis] {
+            *uses.entry(id).or_insert(0_usize) += 1;
+        }
+    }
     let mut keys = Vec::new();
     let mut plots = Vec::new();
     for (order, curve) in group.curves.iter().enumerate() {
@@ -586,6 +606,12 @@ fn project_group(
                 axes: ArchivedAxes {
                     x_label,
                     y_label,
+                    x_suffix: legacy_text(x.unit_suffix),
+                    y_suffix: if digital {
+                        String::new()
+                    } else {
+                        legacy_text(y.unit_suffix)
+                    },
                     logarithmic: x.scale == AxisScale::Logarithmic,
                     logarithmic_y: !digital && y.scale == AxisScale::Logarithmic,
                     x_range: axis_range(x),
@@ -598,11 +624,13 @@ fn project_group(
                 curves: Vec::new(),
                 digital: digital.then(Vec::new),
                 native_group: group_index,
+                coordinate_id: group.id,
+                grid_axes: Vec::new(),
             });
         }
         let plot = &mut plots[index];
         if let Some(lanes) = &mut plot.digital {
-            lanes.push(digital_lane(curve, provider, y)?);
+            lanes.push(digital_lane(curve, provider, y, uses[&y.id] > 1)?);
         } else {
             plot.curves
                 .push(analog_curve(curve, order, provider, y.decibels)?);
@@ -635,50 +663,52 @@ fn digital_lane(
     curve: &ChartCurve<'_>,
     provider: &Object<'_>,
     axis: &ChartAxis<'_>,
+    shared_axis: bool,
 ) -> Result<DigitalLane, String> {
-    let caption = axis_label(axis);
-    let name = if caption.is_empty() {
-        text(&curve.source.name)
+    let source_name = text(&curve.source.name);
+    let caption = text(&axis.caption);
+    let unit_suffix = legacy_text(axis.unit_suffix);
+    let name = if caption.is_empty() && unit_suffix.is_empty() {
+        source_name.clone()
     } else {
-        caption
+        format!("{caption}{unit_suffix}")
     };
     let channel = curve.source.channel;
-    let pen = curve.pen.into();
-    let caption_font = project_font(axis.formatting.caption_font);
-    if curve.source.kind == CurveSourceKind::DigitalBus {
+    let (members, events) = if curve.source.kind == CurveSourceKind::DigitalBus {
         let bus = provider
             .digital_bus(channel)
             .map_err(|error| error.to_string())?;
-        let mut lane = bus_lane(name, curve.member_selector, bus, pen, caption_font);
-        lane.native_curve = curve.id;
-        return Ok(lane);
-    }
-    let events = provider
-        .digital_transitions(channel)
-        .map_err(|error| error.to_string())?
-        .into_iter()
-        .map(|event| DigitalEvent {
-            time: event.time,
-            value: event.state.symbol().to_string(),
-        })
-        .collect();
+        bus_events(curve.member_selector, bus)
+    } else {
+        let events = provider
+            .digital_transitions(channel)
+            .map_err(|error| error.to_string())?
+            .into_iter()
+            .map(|event| DigitalEvent {
+                time: event.time,
+                value: event.state.symbol().to_string(),
+            })
+            .collect();
+        (Vec::new(), events)
+    };
+    let y_formatting = SavedAxisFormatting::from(axis);
     Ok(DigitalLane {
         name,
-        members: Vec::new(),
+        source_name,
+        caption,
+        unit_suffix,
+        y_axis: axis.id,
+        caption_font: y_formatting.axis_font.clone(),
+        y_formatting,
+        shared_axis,
+        members,
         events,
-        pen,
-        caption_font,
+        pen: curve.pen.into(),
         native_curve: curve.id,
     })
 }
 
-fn bus_lane(
-    name: String,
-    selector: Option<&[u8]>,
-    bus: DigitalBus,
-    pen: DisplayPen,
-    caption_font: AxisFont,
-) -> DigitalLane {
+fn bus_events(selector: Option<&[u8]>, bus: DigitalBus) -> (Vec<String>, Vec<DigitalEvent>) {
     let selector = legacy_text(selector.unwrap_or(&bus.selector));
     let selector = selector.strip_suffix(',').unwrap_or(&selector);
     let selected: Vec<_> = bus
@@ -690,14 +720,12 @@ fn bus_lane(
             selector.is_empty() || selector.split(',').any(|name| name == *member)
         })
         .collect();
-    DigitalLane {
-        name,
-        members: selected
+    (
+        selected
             .iter()
             .map(|(_, member)| (*member).clone())
             .collect(),
-        events: bus
-            .transitions
+        bus.transitions
             .into_iter()
             .map(|event| DigitalEvent {
                 time: event.time,
@@ -707,10 +735,7 @@ fn bus_lane(
                     .collect(),
             })
             .collect(),
-        pen,
-        caption_font,
-        native_curve: 0,
-    }
+    )
 }
 
 fn analog_curve(

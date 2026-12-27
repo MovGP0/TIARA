@@ -91,6 +91,8 @@ export interface Status {
   ports: Port["type"][];
 }
 
+/** Compact schematic impedance bindings report freshness and stability together. */
+type Settlement = { sample?: number; settled?: boolean };
 export type Reading = { instance: string; channel: number } & (
   | { type: "voltage"; volts: number }
   | { type: "current"; amperes: number }
@@ -98,8 +100,8 @@ export type Reading = { instance: string; channel: number } & (
   | { type: "drive"; volts: number; amperes: number }
   | { type: "logic"; level: "low" | "high" | "dontCare" | "highImpedance" }
   | { type: "lcr"; panel: LcrPanel }
-  | { type: "open" | "short" }
-  | { type: "finite"; impedance: Quantity; admittance: Quantity }
+  | ({ type: "open" | "short" } & Settlement)
+  | ({ type: "finite"; impedance: Quantity; admittance: Quantity } & Settlement)
 );
 interface Quantity { real: number; imaginary: number; magnitude: number; phase: number }
 export interface Frame { atPs: Tick; readings: Reading[] }

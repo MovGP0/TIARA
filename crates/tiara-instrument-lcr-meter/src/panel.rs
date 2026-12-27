@@ -1,7 +1,7 @@
 //! Front-panel actions and snapshots. Only the profile survives a new session.
 use super::{
     BTreeMap, Comparison, Display, Function, Hold, LimitSet, Limits, Meter, Model, PortImpedance,
-    Profile, Range, RecordView, Recording, Secondary, Standard, Verdict, sorting,
+    Preference, Profile, Range, RecordView, Recording, Secondary, Standard, Verdict, sorting,
 };
 
 #[derive(Debug, Clone, Copy, serde::Deserialize)]
@@ -41,6 +41,8 @@ pub struct Panel {
     pub hold: &'static str,
     pub recording: Option<RecordView>,
     pub samples: u32,
+    /// Waiting for the first qualified recording sample or a Hold refresh.
+    pub pending: bool,
     pub null_reference: Option<f64>,
     pub comparison: Option<Comparison>,
     pub verdict: Option<Verdict>,
@@ -67,6 +69,8 @@ impl Meter {
             },
             recording: self.recording.map(Recording::view),
             samples: self.recording.map_or(0, Recording::samples),
+            pending: matches!(self.hold, Hold::Waiting(_))
+                || self.recording.is_some_and(|r| r.samples() == 0),
             null_reference: self.null,
             comparison: self.comparison,
             verdict: self.verdict(),
@@ -89,6 +93,12 @@ impl Meter {
             &request,
             &BTreeMap::from([(request.connection.channel(), port)]),
         )
+    }
+
+    fn manual_preference(&mut self) -> Result<&mut Preference, &'static str> {
+        self.defaults
+            .slot(self.settings.function)
+            .ok_or("Unavailable for this LCR function")
     }
 
     /// # Errors
@@ -123,30 +133,22 @@ impl Meter {
             Control::Frequency if settings.function != Function::Dcr => {
                 settings.frequency = settings.frequency.next();
             }
-            Control::Model
-                if !matches!(
-                    settings.function,
-                    Function::Auto | Function::Esr | Function::Dcr
-                ) =>
-            {
+            Control::Model => {
                 settings.model = match settings.model {
                     Model::Series => Model::Parallel,
                     Model::Parallel => Model::Series,
                 };
+                self.manual_preference()?.model = settings.model;
             }
-            Control::Secondary
-                if matches!(
-                    settings.function,
-                    Function::Impedance | Function::Capacitance | Function::Inductance
-                ) =>
-            {
+            Control::Secondary => {
                 settings.secondary = match settings.secondary {
                     Secondary::Phase => Secondary::Dissipation,
                     Secondary::Dissipation => Secondary::Quality,
                     Secondary::Quality => Secondary::Phase,
                 };
+                self.manual_preference()?.secondary = settings.secondary;
             }
-            Control::Model | Control::Secondary | Control::Frequency => {
+            Control::Frequency => {
                 return Err("Unavailable for this LCR function");
             }
             Control::Threshold { degrees } => return self.set_threshold(degrees),
@@ -184,7 +186,18 @@ impl Meter {
             }
             Control::Reset => return self.restore_profile(Profile::default()),
         }
-        self.configure(settings);
+        if settings.function != self.settings.function {
+            let recalled = self
+                .defaults
+                .slot(settings.function)
+                .copied()
+                .unwrap_or_default();
+            settings.model = recalled.model;
+            settings.secondary = recalled.secondary;
+        }
+        // Changing frequency during an Ai recording must leave the saved
+        // manual pair intact, even though the current settings are locked.
+        self.apply_settings(settings);
         Ok(())
     }
 }

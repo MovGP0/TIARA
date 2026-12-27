@@ -6,6 +6,23 @@ import { emptyAnalysis } from "../src/analysis";
 import type { Action, Channel } from "../src/instruments/types";
 import type { PreferenceAction, PreferenceRecord } from "../src/instruments/preferenceTypes";
 
+type Sample = { type: "open" | "short" | "finite"; sample: number; settled: boolean;
+  impedance?: { magnitude?: number; phase?: number; real?: number } } | "failed" | "missing";
+type Feed = { sample?: Sample; reads: number };
+
+async function feed(page: Page, sample: Sample)
+{
+  await page.evaluate(value =>
+  {
+    (window as Window & { feed?: Feed }).feed = { sample: value, reads: 0 };
+  }, sample);
+}
+
+async function waitForRead(page: Page)
+{
+  await expect.poll(() => page.evaluate(() => (window as Window & { feed?: Feed }).feed?.reads)).toBeGreaterThan(0);
+}
+
 async function open(page: Page, connected = true)
 {
   await mockTauri(page, ({ empty, analysis, connected }) =>
@@ -53,10 +70,18 @@ async function open(page: Page, connected = true)
         case "remove": devices.delete(action.instance); revision++; break;
         case "update": devices.set(action.instance, action.channels); revision++; break;
         case "measure": return { type: "measurements", target: action.target, readings:
-          [...devices].flatMap(([instance, channels]) => channels.map(({ number, port }) =>
+          [...devices].flatMap(([instance, channels]) => channels.flatMap(({ number, port }) =>
           {
             if (port.type !== "schematicImpedance" || !port.settings) { throw new Error("Expected existing schematic drive"); }
-            const result = { instance, channel: number };
+            const result = { instance, channel: number, sample: 2, settled: true };
+            const feed = (window as Window & { feed?: Feed }).feed;
+            if (port.meter === 1 && feed?.sample)
+            {
+              feed.reads++;
+              if (feed.sample === "failed") { throw new Error("Interference at ZM1"); }
+              if (feed.sample === "missing") { return []; }
+              return { ...result, ...feed.sample };
+            }
             if (port.settings.mode === "resistance") { return { ...result, type: "open" }; }
             const frequency = port.settings.frequencyHz;
             if (frequency === 500) { return { ...result, type: "short" }; }
@@ -106,7 +131,7 @@ test("a schematic meter shows phase, holds, stops, resets and restores its own s
   await expect(panel).toContainText("held");
   await expect(field).toBeDisabled();
   await expect(output).toHaveText("125.664 Ω");
-  await button("Hold").press("Enter");
+  await button("Release").press("Enter");
   await expect(panel).toContainText("live");
   await button("Stop").click();
   await expect(output).toHaveText("—");
@@ -132,7 +157,7 @@ test("impedance units follow the measurement and remain stable on Hold", async (
   await expect(output).toHaveText("62.8319 µΩ");
   await panel.getByRole("button", { name: "Hold" }).click();
   await expect(output).toHaveText("62.8319 µΩ");
-  await panel.getByRole("button", { name: "Hold" }).click();
+  await panel.getByRole("button", { name: "Release" }).click();
   await field.fill("100 kHz");
   await field.press("Enter");
   await expect(output).toHaveText("6.28319 kΩ");
@@ -184,4 +209,104 @@ test("a missing lead gives a disconnected state and clears the display", async (
   const { panel, output } = await open(page, false);
   await expect(panel).toContainText("disconnected");
   await expect(output).toHaveCount(0);
+  await expect(panel.getByRole("button", { name: "Next" })).toHaveCount(0);
+});
+
+test("Next ignores cached and unsettled readings and holds one fresh AC pair independently", async ({ page }) =>
+{
+  const { panel, output, field } = await open(page);
+  const button = (name: string) => panel.getByRole("button", { name, exact: true });
+  await expect(output).toHaveText("7.53982 Ω");
+  await button("Hold").click();
+  await feed(page, { type: "finite", sample: 2, settled: true, impedance: { magnitude: 11, phase: 40 } });
+  await button("Next").press("Space");
+  await waitForRead(page);
+  await expect(button("Next")).toBeDisabled();
+  await feed(page, { type: "finite", sample: 1, settled: false, impedance: { magnitude: 15, phase: -15 } });
+  await waitForRead(page);
+  await expect(panel).toContainText("Waiting for a stable reading");
+  await expect(field).toBeDisabled();
+  await expect(output).toHaveText("7.53982 Ω");
+  await expect(panel).toContainText("Phase 90°");
+  if (process.env.TIARA_TEXT_SCREENSHOTS)
+  {
+    await panel.screenshot({ path: process.env.TIARA_TEXT_SCREENSHOTS + "/compact-next.png" });
+  }
+  await page.locator('[data-part-id="2"] .part-value').click();
+  const other = page.getByRole("region", { name: "Impedance meter ZM2" });
+  await expect(other.locator("output")).toHaveText("62.8319 Ω");
+  await other.getByRole("button", { name: "Freq", exact: true }).click();
+  await expect(other.locator("output")).toHaveText("628.319 Ω");
+  await expect(output).toHaveText("7.53982 Ω");
+  await feed(page, { type: "finite", sample: 2, settled: true, impedance: { magnitude: 15, phase: -15 } });
+  await expect(output).toHaveText("15 Ω");
+  await expect(panel).toContainText("Phase -15°");
+  await expect(button("Next")).toBeEnabled();
+  await expect(panel).toContainText("held");
+  await expect(other).toContainText("live");
+  await feed(page, { type: "short", sample: 3, settled: true });
+  await other.getByRole("button", { name: "Freq", exact: true }).click();
+  await expect(other.locator("output")).toHaveText("6.28319 kΩ");
+  await expect(output).toHaveText("15 Ω");
+  await button("Release").click();
+  await expect(output).toHaveText("Short");
+});
+
+test("DC Next requires no phase and Stop or Release cancels the pending hold", async ({ page }) =>
+{
+  const { panel, output } = await open(page);
+  const button = (name: string) => panel.getByRole("button", { name, exact: true });
+  await button("DC Ω").click();
+  await expect(output).toHaveText("Open");
+  await button("Hold").click();
+  await feed(page, { type: "finite", sample: 3, settled: true, impedance: { real: 470 } });
+  await button("Next").click();
+  await expect(output).toHaveText("470 Ω");
+  await expect(panel).toContainText("DC resistance");
+  await expect(panel).not.toContainText("Phase");
+  await feed(page, { type: "open", sample: 4, settled: false });
+  await button("Next").click();
+  await waitForRead(page);
+  await expect(output).toHaveText("470 Ω");
+  await button("Release").click();
+  await expect(output).toHaveText("Open");
+  await expect(panel).toContainText("live");
+  await button("Hold").click();
+  await feed(page, { type: "short", sample: 5, settled: false });
+  await button("Next").click();
+  await waitForRead(page);
+  await button("Stop").click();
+  await expect(output).toHaveText("—");
+  await expect(panel).not.toContainText("Waiting");
+  await feed(page, { type: "short", sample: 6, settled: true });
+  await button("Run").click();
+  await expect(output).toHaveText("Short");
+  await expect(panel).toContainText("live");
+});
+
+test("invalid AC pairs, missing readings and solve errors leave the last held pair intact", async ({ page }) =>
+{
+  const { panel, output } = await open(page);
+  const next = panel.getByRole("button", { name: "Next", exact: true });
+  await panel.getByRole("button", { name: "Hold" }).click();
+  const invalid: Sample[] = [{ type: "finite", sample: 3, settled: true, impedance: { magnitude: 11 } },
+    { type: "open", sample: 0, settled: false }, "missing", "failed"];
+  for (const sample of invalid)
+  {
+    await feed(page, sample);
+    await next.click();
+    await waitForRead(page);
+    await expect(panel.getByRole("alert")).toContainText(sample === "failed" ? "Interference" : "No valid");
+    await expect(output).toHaveText("7.53982 Ω");
+    await expect(panel).toContainText("Phase 90°");
+    await expect(next).toBeEnabled();
+  }
+  await feed(page, { type: "open", sample: 4, settled: true });
+  await next.click();
+  await expect(output).toHaveText("Open");
+  await expect(panel.getByRole("alert")).toHaveCount(0);
+  await feed(page, { type: "short", sample: 5, settled: true });
+  await next.click();
+  await expect(output).toHaveText("Short");
+  await expect(panel).toContainText("held");
 });

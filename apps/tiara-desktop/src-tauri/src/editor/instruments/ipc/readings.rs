@@ -1,4 +1,7 @@
-use super::super::{Device, InstrumentId, InstrumentMode, analysis, logic, power, quick::Meter};
+use super::super::{
+    Device, InstrumentId, InstrumentMode, analysis, impedance::DisplayReading, logic, power,
+    quick::Meter,
+};
 use super::{ChannelId, Status, Target, Workspace};
 use crate::{ImpedanceJob, ImpedanceReply};
 use serde::Serialize;
@@ -79,6 +82,14 @@ pub struct Reading {
     channel: u16,
     #[serde(flatten)]
     value: Value,
+    #[serde(flatten)]
+    compact: Option<CompactSample>,
+}
+
+#[derive(Serialize)]
+struct CompactSample {
+    sample: u32,
+    settled: bool,
 }
 
 #[derive(Serialize)]
@@ -155,6 +166,7 @@ fn reading<T: Into<Value>>((channel, value): (ChannelId, T)) -> Reading {
         instance: channel.instrument.instance.to_string(),
         channel: channel.channel,
         value: value.into(),
+        compact: None,
     }
 }
 
@@ -314,7 +326,7 @@ pub enum Accepted {
     Impedance(
         Target,
         crate::ImpedanceReadings,
-        std::collections::BTreeMap<ChannelId, Box<tiara_instrument_lcr_meter::Panel>>,
+        std::collections::BTreeMap<ChannelId, DisplayReading>,
     ),
 }
 
@@ -386,7 +398,7 @@ impl Completed {
                     .devices
                     .values()
                     .flat_map(|device| &device.displays)
-                    .filter_map(|display| Some((display.target, display.panel()?)))
+                    .map(|display| (display.target, display.reading()))
                     .collect();
                 Ok(Accepted::Impedance(target, readings, panels))
             }
@@ -413,11 +425,13 @@ impl Accepted {
                 target,
                 readings: readings
                     .into_iter()
-                    .map(|(id, port)| {
-                        let value = panels
-                            .remove(&id)
-                            .map_or_else(|| Value::from(port), |panel| Value::Lcr { panel });
-                        reading((id, value))
+                    .map(|(id, port)| match panels.remove(&id) {
+                        Some(DisplayReading::Lcr(panel)) => reading((id, Value::Lcr { panel })),
+                        Some(DisplayReading::Compact { sample, settled }) => Reading {
+                            compact: Some(CompactSample { sample, settled }),
+                            ..reading((id, port))
+                        },
+                        None => reading((id, port)),
                     })
                     .collect(),
             },

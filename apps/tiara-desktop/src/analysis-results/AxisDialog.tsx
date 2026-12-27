@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import * as bridge from "../bridge";
 import { Dialog } from "../shared/Dialog";
+import type { DigitalLane } from "../analysis";
 import type { AxisFont, AxisKey, AxisPresentation } from "./axes";
 import { fontColor, fontColorChannels } from "./axes";
 
@@ -22,7 +23,10 @@ export function FontFields({ label, font, onChange, onPick }: { label: string; f
   </fieldset>;
 }
 
-export function AxisDialog({ axis, presentation, imported, helpAvailable, onHelp, onCancel, onSubmit }: { axis: AxisKey; presentation: AxisPresentation; imported: boolean; helpAvailable: boolean; onHelp: () => Promise<void>; onCancel: () => void; onSubmit: (value: AxisPresentation) => Promise<void> })
+export function AxisDialog({ axis, lane, presentation, imported, helpAvailable, onHelp, onCancel, onSubmit }: {
+  axis: AxisKey; lane?: DigitalLane; presentation: AxisPresentation; imported: boolean; helpAvailable: boolean;
+  onHelp: () => Promise<void>; onCancel: () => void; onSubmit: (value: AxisPresentation) => Promise<void>;
+})
 {
   const [draft, setDraft] = useState(() => structuredClone(presentation));
   const [lower, setLower] = useState(String(presentation.lower)); const [upper, setUpper] = useState(String(presentation.upper));
@@ -51,7 +55,14 @@ export function AxisDialog({ axis, presentation, imported, helpAvailable, onHelp
     catch (reason) { setError(String(reason)); }
     finally { running.current = false; setBusy(false); }
   }
-  return <Dialog title={`${axis.toUpperCase()} axis properties`} busy={busy} error={error} helpAvailable={helpAvailable} onCancel={onCancel}
+  const fonts = <div className="axis-fonts">
+    <FontFields label={lane ? "Caption" : "Title"} font={draft.axisFont} onChange={(font) => change({ axisFont: font })}
+      onPick={(font, theme, source) => pick(font, theme, source, (selected) => change({ axisFont: selected }))} />
+    <FontFields label={lane ? "State" : "Number"} font={draft.numberFont} onChange={(font) => change({ numberFont: font })}
+      onPick={(font, theme, source) => pick(font, theme, source, (selected) => change({ numberFont: selected }))} />
+  </div>;
+  return <Dialog title={lane ? "Digital lane axis properties" : `${axis.toUpperCase()} axis properties`}
+    busy={busy} error={error} helpAvailable={helpAvailable} onCancel={onCancel} submitDisabled={lane?.sharedAxis}
     onHelp={() => { void onHelp().catch((reason) => setError(String(reason))); }} onSubmit={() =>
     {
       if (running.current) { return; }
@@ -62,6 +73,16 @@ export function AxisDialog({ axis, presentation, imported, helpAvailable, onHelp
       running.current = true; setBusy(true); setError("");
       void onSubmit(candidate).catch((reason) => setError(String(reason))).finally(() => { running.current = false; setBusy(false); });
     }}>
+    {lane ? <>
+      <p className="presentation-hint">Source signal <strong>{lane.sourceName || lane.name}</strong>.
+        {lane.sharedAxis ? " This axis is shared and can only be viewed." : " Leave the caption empty to display the signal name."}</p>
+      <fieldset className="digital-lane-fields" disabled={lane.sharedAxis}>
+        <label className="dialog-field">Caption<input value={draft.title} maxLength={1024}
+          onChange={event => change({ title: event.target.value })} /></label>
+        {fonts}
+      </fieldset>
+      <p className="presentation-hint">The state font applies to bus values and special logic states. Formatting keeps all recorded transitions.</p>
+    </> : <>
     <label className="dialog-field">Title<input value={draft.title} maxLength={1024} onChange={(event) => change({ title: event.target.value })} /></label>
     <label className="dialog-check"><input type="checkbox" checked={draft.manualScale} onChange={(event) => change({ manualScale: event.target.checked })} />Manual scale</label>
     <label className="dialog-field">Lower limit<input value={lower} onChange={(event) => { setLower(event.target.value); setError(""); }} /></label>
@@ -75,6 +96,7 @@ export function AxisDialog({ axis, presentation, imported, helpAvailable, onHelp
     </select></label>
     <label className="dialog-field">Divide labels by<input value={factor} onChange={(event) => { setFactor(event.target.value); setError(""); }} /></label>
     <p className="presentation-hint">{imported && "Use 0 for automatic division. "}Without Manual scale, limits follow the data. The table keeps all source values.</p>
-    <div className="axis-fonts"><FontFields label="Title" font={draft.axisFont} onChange={(font) => change({ axisFont: font })} onPick={(font, theme, source) => pick(font, theme, source, (selected) => change({ axisFont: selected }))} /><FontFields label="Number" font={draft.numberFont} onChange={(font) => change({ numberFont: font })} onPick={(font, theme, source) => pick(font, theme, source, (selected) => change({ numberFont: selected }))} /></div>
+    {fonts}
+    </>}
   </Dialog>;
 }

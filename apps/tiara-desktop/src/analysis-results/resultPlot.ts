@@ -21,6 +21,7 @@ export interface PlotState extends DiagramView
   drawings?: LocalDrawing[];
   birthWidth: number; styles: Record<number, CurveStyle>;
   axes: AxisPair;
+  laneAxes?: Record<number, AxisPresentation>;
   /** An explicit page layout overrides automatic separation, even when collected. */
   groups?: number[][];
   originalRows?: number[][];
@@ -289,7 +290,7 @@ export class ResultSession
     }
     const previous = this._states[index];
     this._states = { ...this._states, [index]: state };
-    if (!previous || previous.drawings !== state.drawings || previous.styles !== state.styles || previous.visible !== state.visible || previous.range !== state.range || previous.birthWidth !== state.birthWidth || previous.axes !== state.axes || previous.rows !== state.rows || previous.showAxes !== state.showAxes || previous.showGrid !== state.showGrid || previous.adjust !== state.adjust)
+    if (!previous || previous.drawings !== state.drawings || previous.styles !== state.styles || previous.visible !== state.visible || previous.range !== state.range || previous.birthWidth !== state.birthWidth || previous.axes !== state.axes || previous.rows !== state.rows || previous.laneAxes !== state.laneAxes || previous.showAxes !== state.showAxes || previous.showGrid !== state.showGrid || previous.adjust !== state.adjust)
     {
       this._presentation = { ...this._presentation, [index]: state };
     }

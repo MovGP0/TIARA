@@ -9,8 +9,11 @@ import type { SeriesSource } from "../fourier-series/types";
 import { FrequencySpectrumDialog } from "../fourier-spectrum/FrequencySpectrumDialog";
 import { handleHelpKey, trapFocus, useModal } from "../shared/modal";
 import { ResultCanvas } from "./ResultCanvas";
+import { bindingColor } from "./plotBindings";
+import { coordinateGroups, linkedViews, sharedRanges } from "./coordinateGroups";
 import { ArchiveTable } from "./ArchiveTable";
 import { DigitalResults } from "./DigitalResults";
+import { digitalAxis, withDigitalAxis } from "./digitalAxis";
 import { RunResults } from "./RunResults";
 import { archivePlot, assertPlotCoordinates, curveRow, extent, initialPlot, navigate, plotRange, resetAxis, resetRanges, resultPlots, scrollX, stagedAxis, zoomOut } from "./resultPlot";
 import type { CurveLayout, PlotState, ResultSession, ResultTool } from "./resultPlot";
@@ -77,6 +80,8 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, session, hel
   const [defaults, setDefaults] = useState<ResultDefaults | null>(null);
   const [propertyDialog, setPropertyDialog] = useState<"width" | "vectorStyle" | "curve" | null>(null);
   const [axisKey, setAxisKey] = useState<AxisKey>("x");
+  const [laneIndex, setLaneIndex] = useState<number>();
+  useEffect(() => { setLaneIndex(undefined); }, [plotIndex, run?.id]);
   const [axisDialog, setAxisDialog] = useState(false);
   const [about, setAbout] = useState(false);
   const [pageDialog, setPageDialog] = useState<"rename" | "clear" | null>(null);
@@ -122,9 +127,28 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, session, hel
   const importedAxis = !!(activeAxis === "x" ? plot?.xFormatting : plot?.yFormatting);
   const traces = plot?.digital ?? plot?.curves ?? [];
   const state = plot ? states[plotIndex] ?? initialPlot(plot, run?.curveWidth ?? 0) : null;
+  const diagrams = useMemo(() => coordinateGroups(plots), [plots]);
+  const members = diagrams.find(group => group.includes(plotIndex)) ?? [];
+  const bindings = members.length > 1 ? members.map(index => ({
+    plot: plots[index], index, state: states[index] ?? initialPlot(plots[index], run?.curveWidth ?? 0), annotations: textPages[index],
+  })) : [];
+  const display = sharedRanges(bindings);
+  const overlays = display.filter(item => item.index !== plotIndex);
+  const canvasState = display.find(item => item.index === plotIndex)?.state ?? state;
+  function activateBinding(index: number, key?: AxisKey)
+  {
+    if (pageBusy) { return; }
+    stopDrawing(); setPlotIndex(index); setLaneIndex(undefined); setTool("select");
+    setPendingText(undefined); setCanvasMenu(null);
+    if (key) { setAxisKey(key); setAxisDialog(true); }
+  }
+  const laneAxesAvailable = !!run?.archive && !!run.id && !comparing;
+  const lane = laneAxesAvailable && laneIndex != null ? plot?.digital?.[laneIndex] : undefined;
+  const laneAxis = lane && state ? digitalAxis(lane, state) : undefined;
   const layout = state?.groups ?? run?.curveGroups;
   const groups = layout && layout.length > 1 ? layout : undefined;
-  const canArrange = !hasComparisons && !pageBusy && mode === "Curves" && plots.some(diagram => !diagram.digital && diagram.curves.length > 1);
+  const canArrange = !hasComparisons && !pageBusy && mode === "Curves" && diagrams.every(group => group.length === 1)
+    && plots.some(diagram => !diagram.digital && diagram.curves.length > 1);
   const canCollect = canArrange && plots.some((diagram, index) => ((states[index]?.groups ?? run?.curveGroups ?? diagram.savedRows)?.length ?? 0) > 1);
   const [arranging, setArranging] = useState(false);
   async function arrangeRows(choice: CurveLayout)
@@ -158,7 +182,7 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, session, hel
     pageFocus.current = false;
   }, [pageBusy, pageDialog, run?.id]);
   const data = plot && active && extent(plot, active.visible, active.axes);
-  const range = plot && active && plotRange(plot, active);
+  const range = plot && active && plotRange(plot, overlays.length ? canvasState! : active);
   const graph = mode === "Curves" && (!!data || (!!groups && !!state?.visible.size));
   const playbackOwner = mode === "Curves" && run?.id ? JSON.stringify([run.id, run.sampleRevision, plotIndex]) : undefined;
   const playback = useResultPlayback(playbackOwner, setError);
@@ -234,6 +258,17 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, session, hel
   {
     if (!state || !active) { return; }
     const { axes, range } = view;
+    if (bindings.length)
+    {
+      try
+      {
+        const changes = linkedViews(bindings, plotIndex, view);
+        for (const change of changes) { session.update(change.index, change.next); }
+        setError("");
+      }
+      catch (reason) { setError(String(reason)); }
+      return;
+    }
     if (!row) { update({ axes, range }); return; }
     try { assertPlotCoordinates(plot, { ...active, axes, range }); }
     catch (reason) { setError(String(reason)); return; }
@@ -243,7 +278,17 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, session, hel
   {
     if (active) { updateView({ axes: active.axes, range: next }); }
   }
-  function normal() { stopDrawing(); if (active) { updateView(resetRanges(active)); setTool("select"); } }
+  function normal()
+  {
+    stopDrawing();
+    if (!active) { return; }
+    if (bindings.length)
+    {
+      for (const binding of bindings) { session.update(binding.index, resetRanges(binding.state)); }
+    }
+    else { updateView(resetRanges(active)); }
+    setTool("select");
+  }
   async function pageAction(action: ResultPageAction)
   {
     await onPageAction(action); setPageDialog(null);
@@ -309,9 +354,26 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, session, hel
   async function acceptAxis(presentation: AxisPresentation)
   {
     const accepted = await bridge.validateAxisPresentation(presentation);
+    if (lane && laneAxis)
+    {
+      const id = lane.yAxis;
+      if (!run?.id || !state || id == null || lane.sharedAxis) { throw new Error("The selected lane is read-only."); }
+      // The next staged edit compares its previous presentation with the native lowercase RGB.
+      if (accepted.axisFont.color) { accepted.axisFont.color = accepted.axisFont.color.toLowerCase(); }
+      if (accepted.numberFont.color) { accepted.numberFont.color = accepted.numberFont.color.toLowerCase(); }
+      await bridge.stageResultArchiveAxis(run.id, plotIndex, { lane: id }, laneAxis, accepted);
+      for (const [index, diagram] of plots.entries())
+      {
+        if (!diagram.digital?.some(item => item.yAxis === id)) { continue; }
+        const current = states[index] ?? initialPlot(diagram, run.curveWidth);
+        session.update(index, withDigitalAxis(diagram.digital, current, id, accepted));
+      }
+      stopDrawing(); setError(""); setAxisDialog(false); setTool("select");
+      return;
+    }
     const current = active!;
     const previous = current.axes[activeAxis];
-    const shown = stagedAxis(plot, current, activeAxis);
+    const shown = stagedAxis(plot, overlays.length ? canvasState! : current, activeAxis);
     const keepsRange = importedAxis && accepted.lower === shown.lower && accepted.upper === shown.upper
       && accepted.scale === shown.scale && accepted.manualScale === shown.manualScale;
     const { lower, upper } = previous;
@@ -630,11 +692,25 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, session, hel
     </div>
     <div className="results-window-controls">
       <div role="tablist" aria-label="Analysis result views">{(["Curves", "Table"] as const).map((name) => <button key={name} role="tab" disabled={name === "Curves" && !curvesAvailable} aria-selected={mode === name} onClick={() => { setMode(name); setTool("select"); setAutoLabel(false); stopDrawing(); setPendingText(undefined); }}>{name}</button>)}</div>
-      {!!plots.length && <label>Diagram<select aria-label="Result diagram" value={plotIndex} onChange={(event) => { stopDrawing(); setPlotIndex(Number(event.target.value)); setTool("select"); setPendingText(undefined); }}>{plots.map((item, index) => <option key={index} value={index}>{item.title}</option>)}</select></label>}
+      {!!plots.length && <label>Diagram<select aria-label="Result diagram" value={members[0]} onChange={event => activateBinding(Number(event.target.value))}>
+        {diagrams.map(group => <option key={group[0]} value={group[0]}>{group.map(i => plots[i].title).join(" / ")}</option>)}
+      </select></label>}
+      {members.length > 1 && <label>Axes<select aria-label="Axis binding" value={plotIndex} onChange={event => activateBinding(Number(event.target.value))}>
+        {bindings.map(item => <option key={item.index} value={item.index}>{item.state.axes.x.title} / {item.state.axes.y.title} · {item.plot.curves.map(c => c.name).join(", ")}</option>)}
+      </select></label>}
       {groups && <label>Row<select aria-label="Result row" value={rowIndex} onChange={event => { stopDrawing(); setRowIndex(Number(event.target.value)); }}>
         {groups.map((_, i) => <option key={i} value={i}>{i + 1}</option>)}</select></label>}
-      {plot && <><label>Axis<select aria-label="Result axis" value={activeAxis} onChange={(event) => setAxisKey(event.target.value as AxisKey)}><option value="x">X</option>{!digital && <option value="y">Y</option>}</select></label>
-        <button onClick={() => setAxisDialog(true)}>Axis properties...</button><button onClick={() => { if (active) { stopDrawing(); updateView(resetAxis(plot, active, activeAxis)); } }}>Automatic axis range</button></>}
+      {plot && <><label>Axis<select aria-label="Result axis" value={laneAxis ? "lane-" + laneIndex : activeAxis} onChange={event =>
+      {
+        const choice = event.target.value;
+        if (choice.startsWith("lane-")) { setLaneIndex(Number(choice.slice(5))); }
+        else { setLaneIndex(undefined); setAxisKey(choice as AxisKey); }
+      }}><option value="x">X</option>{!digital && <option value="y">Y</option>}
+        {laneAxesAvailable && plot.digital?.map((item, index) => digitalAxis(item) &&
+          <option key={index} value={"lane-" + index}>Lane {index + 1} · {style(index).title}</option>)}
+      </select></label>
+        <button disabled={pageBusy} onClick={() => setAxisDialog(true)}>Axis properties...</button>
+        <button disabled={!!laneAxis} onClick={() => { if (active) { stopDrawing(); updateView(resetAxis(plot, active, activeAxis)); } }}>Automatic axis range</button></>}
     </div>
     <div className="result-print-summary">
       <strong>{pageName}</strong>
@@ -645,10 +721,15 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, session, hel
           const members = plot.digital?.[index]?.members;
           if (!state.visible.has(index) || (digital && !members?.length)) { return null; }
           const { title, color } = style(index);
-          return <span key={index} className={`color-${index % 8}`} style={{ color: color ?? undefined }}>
+          return <span key={index} className={`color-${bindingColor(plotIndex, index, overlays)}`} style={{ color: color ?? undefined }}>
             {members?.length ? `${title} (${members.join(", ")})` : title}
           </span>;
         })}
+        {overlays.flatMap(peer => peer.plot.curves.map((curve, i) => {
+          if (!peer.state.visible.has(i)) { return null; }
+          const pen = peer.state.styles[i];
+          return <span key={`${peer.index}-${i}`} className={`color-${bindingColor(peer.index, i, display)}`} style={{ color: pen?.color ?? undefined }}>{pen?.title ?? curve.name}</span>;
+        }))}
       </div>}
     </div>
     <div className="results-window-body">
@@ -669,10 +750,14 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, session, hel
       }}>{!run ? <p className="result-no-data">No result pages.</p>
         : phasor ? <RunResults key={run.id} run={run} mode={mode} session={session} textTools={textTools}
           phasorTools={{ helpAvailable, autoLabel: autoLabel ? labelStyle(defaults?.vectorStyle) : undefined, onLabelled: () => setAutoLabel(false), drawing, armDrawing, finishDrawing: stopDrawing }} />
-        : digital ? <DigitalResults key={`${run.id}-${plotIndex}`} plot={plot} mode={mode} state={state ?? undefined} cursors={cursors} onEditAxis={() => setAxisDialog(true)} text={diagramText} focusable />
+        : digital ? <DigitalResults key={`${run.id}-${plotIndex}`} plot={plot} mode={mode} state={state ?? undefined} cursors={cursors}
+          onEditAxis={() => { setLaneIndex(undefined); setAxisDialog(true); }}
+          onEditLane={laneAxesAvailable && !pageBusy && !pendingText ? index => { setLaneIndex(index); setAxisDialog(true); } : undefined}
+          text={diagramText} focusable />
         : run.archive && !plot ? <p className="result-no-data">No saved curves on this page.</p>
         : mode === "Table" ? run.archive ? <ArchiveTable key={`${run.id}-${plotIndex}`} plot={plot} /> : <RunResults run={run} mode="Table" />
-        : plot && state && <ResultCanvas key={`${run.id}-${plotIndex}`} plot={plot} state={state} tool={tool} axes={axes} grid={grid} text={diagramText} playbackTime={playback.position}
+        : plot && state && <ResultCanvas key={`${run.id}-${plotIndex}`} plot={plot} state={canvasState!} tool={tool} axes={axes} grid={grid} text={diagramText} playbackTime={playback.position}
+        overlays={overlays} bindingIndex={plotIndex} onActivateBinding={activateBinding}
         drawings={tool === "select" && !pendingText && !comparing && !pageBusy ? {
           tool: drawing, helpAvailable, firstPlot: plotIndex === 0, activeRow: drawingRow, start: setDrawingRow,
           host: () => ref.current, commit: action => void commitDrawing(action), cancel: stopDrawing, error: setError,
@@ -685,13 +770,18 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, session, hel
           if (tool === "a" || tool === "b") { update({ [tool]: position }); setTool("select"); }
           else { update({ selected: new Set(position ? [position.curve] : []) }); }
         }} />}</div>
-      {list && plot && state && <aside className="results-curve-list" aria-label="Result curves"><h3>Curves</h3><p>Selection and visibility are independent.</p><button disabled={firstSelected === undefined} onClick={properties}>Properties...</button>{traces.map((_, index) => <div key={index} className={`color-${index % 8}`} style={{ color: style(index).color ?? undefined }}>
+      {list && plot && state && <aside className="results-curve-list" aria-label="Result curves"><h3>Curves</h3><p>Selection and visibility are independent.</p><button disabled={firstSelected === undefined} onClick={properties}>Properties...</button>{traces.map((_, index) => <div key={index} className={`color-${bindingColor(plotIndex, index, overlays)}`} style={{ color: style(index).color ?? undefined }}>
         <label><input type="checkbox" aria-label={`Show ${style(index).title}`} checked={state.visible.has(index)} disabled={pageBusy} onChange={(event) => void showTrace(index, event.target.checked)} />{style(index).title}</label>
         <label><input type="checkbox" aria-label={`Select ${style(index).title}`} checked={state.selected.has(index)} onChange={(event) =>
         {
           const selected = new Set(state.selected); if (event.target.checked) { selected.add(index); } else { selected.delete(index); } update({ selected });
         }} />Select</label>
-      </div>)}</aside>}
+      </div>)}
+      {overlays.map(peer => <section key={peer.index}>
+        <button onClick={() => activateBinding(peer.index)}>{peer.state.axes.y.title || peer.plot.title}</button>
+        {peer.plot.curves.map((curve, i) => <div key={i} className={`color-${bindingColor(peer.index, i, display)}`}
+          style={{ color: peer.state.styles[i]?.color ?? undefined }}>{peer.state.styles[i]?.title ?? curve.name}</div>)}
+      </section>)}</aside>}
     </div>
     {cursors && !digital && <div className="result-cursors" aria-label="Cursor controls">{readout("a")}{readout("b")}{a && b && <section className="result-readout" aria-label="Cursor differences"><strong>B − A</strong><dl><dt>ΔX</dt><dd>{(b[0] - a[0]).toPrecision(10)}</dd><dt>ΔY</dt><dd>{(b[1] - a[1]).toPrecision(10)}</dd></dl></section>}</div>}
     {error && <p role="alert" className="dialog-error">{error}</p>}
@@ -747,7 +837,9 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, session, hel
       }} />}
     {spectrum && <FrequencySpectrumDialog source={spectrum} helpAvailable={helpAvailable} onHelp={onHelp} onClose={() => setSpectrum(null)}
       onResult={(status) => { setSpectrum(null); pageFocus.current = true; onResult(status); }} />}
-    {axisDialog && plot && active && <AxisDialog axis={activeAxis} presentation={stagedAxis(plot, active, activeAxis)} imported={importedAxis} helpAvailable={helpAvailable} onHelp={onHelp} onCancel={() => setAxisDialog(false)} onSubmit={acceptAxis} />}
+    {axisDialog && plot && active && <AxisDialog axis={activeAxis} lane={laneAxis ? lane : undefined}
+      presentation={laneAxis ?? stagedAxis(plot, overlays.length ? canvasState! : active, activeAxis)} imported={!!laneAxis || importedAxis}
+      helpAvailable={helpAvailable} onHelp={onHelp} onCancel={() => setAxisDialog(false)} onSubmit={acceptAxis} />}
     {propertyDialog === "curve" && state && firstSelected !== undefined && <CurvePresentationDialog presentation={{ ...style(firstSelected), visible: state.visible.has(firstSelected) }} imported={!!run?.archive && !comparing} colorIndex={firstSelected} count={state.selected.size} helpAvailable={helpAvailable} onHelp={onHelp} onCancel={() => setPropertyDialog(null)} onSubmit={acceptPresentation} />}
     {propertyDialog && propertyDialog !== "curve" && defaults && <DefaultPresentationDialog kind={propertyDialog}
       defaults={phasor ? { ...defaults, vectorStyle: labelStyle(defaults.vectorStyle) } : defaults}

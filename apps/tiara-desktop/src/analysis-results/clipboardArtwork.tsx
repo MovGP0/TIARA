@@ -4,6 +4,8 @@ import { createRoot } from "react-dom/client";
 import type { AnalysisPlot } from "../analysis";
 import { svgClipboardImage, svgNamespace } from "../svgClipboard";
 import { digitalDomain } from "./axes";
+import { coordinateGroups, sharedRanges } from "./coordinateGroups";
+import { bindingColor } from "./plotBindings";
 import { DigitalResults } from "./DigitalResults";
 import { curveStyle, dashes } from "./presentation";
 import type { CurveStyle } from "./presentation";
@@ -192,7 +194,7 @@ export function resultPicture(dialog: HTMLDialogElement): Promise<Uint8Array>
   return svgClipboardImage(composed, () => ({ x: 0, y: 0, width, height }), "picture");
 }
 
-function prepare(item: ClipboardPlot, palette: (index: number) => string): { diagram: Diagram; drawings: ReactNode[] } | null
+function prepare(item: ClipboardPlot, peers: ClipboardPlot[], palette: (index: number) => string): { diagram: Diagram; drawings: ReactNode[] } | null
 {
   const { plot, state } = item;
   const traces = plot.digital ?? plot.curves;
@@ -232,8 +234,17 @@ function prepare(item: ClipboardPlot, palette: (index: number) => string): { dia
 
   const base: PlotState = { ...state, drawings: undefined, visible: new Set(chosen), selected: new Set(), a: null, b: null };
   const styleOf = (index: number) => state.styles[index] ?? curveStyle(plot.curves[index].name, state.birthWidth);
-  const legend = chosen.map((index) => { const style = styleOf(index); return { style, color: style.color ?? palette(index) }; });
-  const canvas = (view: PlotState, text: readonly ResultTextAnnotation[], row = 0) => <ResultCanvas plot={plot} row={row} state={view} tool="select"
+  const bindings = sharedRanges([{ plot, state: base, index: 0 }, ...peers.map((peer, i) => ({
+    plot: peer.plot, index: i + 1, annotations: peer.annotations,
+    state: { ...peer.state, drawings: undefined, visible: new Set(peer.indexes), selected: new Set<number>(), a: null, b: null },
+  }))]);
+  const legend = bindings.flatMap(binding => [...binding.state.visible].map(index =>
+  {
+    const style = binding.state.styles[index] ?? curveStyle(binding.plot.curves[index].name, binding.state.birthWidth);
+    return { style, color: style.color ?? palette(bindingColor(binding.index, index, bindings)) };
+  }));
+  const canvas = (view: PlotState, text: readonly ResultTextAnnotation[], row = 0) => <ResultCanvas plot={plot} row={row} state={peers.length ? bindings[0].state : view} tool="select"
+    bindingIndex={0} overlays={bindings.slice(1)}
     axes={state.showAxes} grid={state.showGrid} onPick={ignore} onZoom={ignore} onCancelZoom={ignore} onProperties={ignore}
     onAxisProperties={ignore} onRow={ignore} text={text.length ? { annotations: text } : undefined} />;
   const groups = item.groups && item.groups.length > 1 ? item.groups : undefined;
@@ -342,7 +353,9 @@ export async function clipboardArtwork(plots: ClipboardPlot[]): Promise<Uint8Arr
       }
       return color;
     };
-    const prepared = plots.map((item) => prepare(item, palette)).filter((item) => item !== null);
+    const prepared = coordinateGroups(plots.map(item => item.plot))
+      .map(([first, ...rest]) => prepare(plots[first], rest.map(index => plots[index]), palette))
+      .filter(item => item !== null);
     if (!prepared.length) { throw new Error("Select at least one curve to copy."); }
     flushSync(() =>
     {
@@ -401,7 +414,7 @@ export async function clipboardArtwork(plots: ClipboardPlot[]): Promise<Uint8Arr
           copy.style.overflow = "hidden";
           group.append(copy);
         }
-        y += block.height;
+        y += Math.max(block.height, drawing.viewBox.baseVal.height);
       });
     });
     if (!drawn) { throw new Error("The selected curves have no values to draw."); }

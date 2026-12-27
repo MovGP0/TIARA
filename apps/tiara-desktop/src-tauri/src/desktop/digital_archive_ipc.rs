@@ -21,7 +21,7 @@ fn check_half_adder(plot: &Value) -> Result<(), String> {
     let lanes = plot["digital"].as_array().ok_or("Missing timing lanes")?;
     assert_eq!(lanes.len(), expected.len());
     for (lane, (name, times)) in lanes.iter().zip(expected) {
-        assert_eq!(lane["name"], name);
+        assert_eq!(lane["sourceName"], name);
         let events = lane["events"].as_array().ok_or("Missing transitions")?;
         assert_eq!(events.len(), times.len(), "{name}");
         for (index, (event, time)) in events.iter().zip(times).enumerate() {
@@ -55,6 +55,22 @@ fn edit_plot(
     )?;
 
     let sum = &plot["digital"][2];
+    let mut previous = sum["yFormatting"].clone();
+    previous["lower"] = json!(0);
+    previous["upper"] = json!(1);
+    previous["title"] = sum["caption"].clone();
+    previous["scale"] = json!("linear");
+    previous["manualScale"] = json!(true);
+    let mut next = previous.clone();
+    next["title"] = json!("Sum output");
+    next["axisFont"]["italic"] = json!(true);
+    invoke(
+        "stage_result_archive_axis",
+        json!({
+            "pageId": id, "plot": 0, "axis": { "lane": sum["yAxis"] },
+            "previous": previous, "presentation": next
+        }),
+    )?;
     let mut previous = sum["pen"].clone();
     previous["title"] = sum["name"].clone();
     previous["visible"] = json!(true);
@@ -113,6 +129,7 @@ fn digital_archive_ipc_preserves_all_edges_after_zoom_and_hide()
         .ok_or("Missing timing page")?;
     let original = &status["result"]["archive"]["plots"][0];
     check_half_adder(original)?;
+    assert_eq!(original["digital"][2]["name"], "Sum");
     assert_eq!(original["xRange"], json!([0.0, 0.001]));
 
     // Supply the first Save As destination without opening a native file picker.
@@ -141,6 +158,11 @@ fn digital_archive_ipc_preserves_all_edges_after_zoom_and_hide()
     for status in [&saved, &reopened] {
         let plot = &status["result"]["archive"]["plots"][0];
         check_half_adder(plot)?;
+        assert_eq!(plot["digital"][2]["name"], "Sum output");
+        assert_eq!(plot["digital"][2]["captionFont"]["italic"], true);
+        for index in [0, 1, 3] {
+            assert_eq!(plot["digital"][index], original["digital"][index]);
+        }
         assert_eq!(plot["xRange"], json!([100e-6, 500e-6]));
         assert_eq!(plot["savedHidden"], json!([2]));
         assert_eq!(plot["digital"][2]["pen"]["lineWidth"], 5);

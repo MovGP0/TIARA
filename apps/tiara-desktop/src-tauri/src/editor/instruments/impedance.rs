@@ -90,23 +90,154 @@ pub(super) struct Display {
 
 #[derive(Debug, Clone)]
 enum Model {
-    Quick(Meter),
-    Lcr(Box<lcr::Meter>),
+    Quick(Box<Compact>),
+    Lcr(Box<Lcr>),
+}
+
+/// Stability belongs to each display even when two displays share one test
+/// port. An abandoned or failed batch cannot establish the next baseline.
+#[derive(Debug, Clone, Copy, Default)]
+struct Stability {
+    previous: Option<PortImpedance>,
+    settled: bool,
+}
+
+impl Stability {
+    // A stationary passive solve is deterministic. Require the same raw
+    // result on two consecutive successful solves, before display rounding,
+    // with no assumed hardware tolerance or wall-clock settling interval.
+    fn next(self, raw: PortImpedance) -> Self {
+        Self {
+            previous: Some(raw),
+            settled: self.previous == Some(raw),
+        }
+    }
+}
+
+#[derive(Debug, Clone)]
+struct Compact {
+    meter: Meter,
+    stability: Stability,
+    sample: u32,
+}
+
+impl Compact {
+    fn new(meter: Meter) -> Self {
+        Self {
+            meter,
+            stability: Stability::default(),
+            sample: 0,
+        }
+    }
+
+    fn observe(
+        &mut self,
+        request: &ImpedanceTest,
+        readings: &ImpedanceReadings,
+    ) -> Result<(), &'static str> {
+        self.meter.measurement(request, readings)?;
+        // A connected open circuit is a valid result. A missing lead also
+        // solves as Open, but it must never refresh a held measurement.
+        if matches!(
+            request.connection.port(),
+            Port::Terminals([Some(_), Some(_)])
+        ) {
+            self.stability = self.stability.next(readings[&request.connection.channel()]);
+            self.sample = self.sample.wrapping_add(1).max(1);
+        }
+        Ok(())
+    }
+}
+
+#[derive(Debug, Clone)]
+struct Lcr {
+    meter: lcr::Meter,
+    stability: Stability,
+}
+
+impl Lcr {
+    fn new(meter: lcr::Meter) -> Self {
+        Self {
+            meter,
+            stability: Stability::default(),
+        }
+    }
+
+    fn observe(
+        &mut self,
+        request: &ImpedanceTest,
+        readings: &ImpedanceReadings,
+    ) -> Result<(), &'static str> {
+        if self.meter.calibration_prompt().is_some() {
+            return Ok(());
+        }
+        let raw = *readings
+            .get(&request.connection.channel())
+            .ok_or("Missing LCR test result")?;
+        // Live and frozen readings also seed the next Hold or Rec acquisition.
+        let next = self.stability.next(raw);
+        self.meter
+            .update_with_stability(request, readings, next.settled)?;
+        self.stability = next;
+        Ok(())
+    }
+
+    #[cfg(any(feature = "desktop", test))]
+    fn press(&mut self, control: lcr::Control) -> Result<(), &'static str> {
+        let threshold = self.meter.threshold();
+        self.meter.press(control)?;
+        // Changing function, frequency, model or secondary clears the meter
+        // display. Rec locking an already resolved auto range does not.
+        if self.meter.display().is_none()
+            || self.meter.calibration_prompt().is_some()
+            || self.meter.threshold() != threshold
+        {
+            self.stability = Stability::default();
+        }
+        Ok(())
+    }
+
+    #[cfg(any(feature = "desktop", test))]
+    fn panel(&self) -> lcr::Panel {
+        let mut panel = self.meter.panel();
+        panel.pending |= panel.recording.is_some() && !self.stability.settled;
+        panel
+    }
+}
+
+#[cfg(test)]
+mod stability_tests;
+
+#[cfg(feature = "desktop")]
+pub enum DisplayReading {
+    Compact { sample: u32, settled: bool },
+    Lcr(Box<lcr::Panel>),
 }
 
 impl Display {
     pub(super) fn request(&self) -> ImpedanceTest {
         match &self.model {
-            Model::Quick(meter) => meter.request(),
-            Model::Lcr(meter) => meter.request(),
+            Model::Quick(compact) => compact.meter.request(),
+            Model::Lcr(lcr) => lcr.meter.request(),
+        }
+    }
+
+    #[cfg(feature = "desktop")]
+    pub(super) fn reading(&self) -> DisplayReading {
+        match &self.model {
+            Model::Quick(compact) => DisplayReading::Compact {
+                sample: compact.sample,
+                settled: compact.stability.settled,
+            },
+            Model::Lcr(meter) => DisplayReading::Lcr(Box::new(meter.panel())),
         }
     }
 
     #[cfg(feature = "desktop")]
     pub(super) fn panel(&self) -> Option<Box<lcr::Panel>> {
-        match &self.model {
-            Model::Quick(_) => None,
-            Model::Lcr(meter) => Some(Box::new(meter.panel())),
+        match self.reading() {
+            DisplayReading::Compact { .. } => None,
+            DisplayReading::Lcr(panel) => Some(panel),
         }
     }
 }
@@ -214,7 +345,7 @@ impl Bridge {
         meter.configure(selected)?;
         Ok(Display {
             target,
-            model: Model::Quick(meter),
+            model: Model::Quick(Box::new(Compact::new(meter))),
             supports_dc: stock.supports_dc,
         })
     }
@@ -235,7 +366,7 @@ impl Bridge {
         meter.restore_profile(profile)?;
         Ok(Display {
             target,
-            model: Model::Lcr(Box::new(meter)),
+            model: Model::Lcr(Box::new(Lcr::new(meter))),
             supports_dc: stock.supports_dc,
         })
     }
@@ -487,13 +618,8 @@ impl ImpedanceJob {
                 for display in &mut self.displays {
                     let request = display.request();
                     match &mut display.model {
-                        Model::Quick(meter) => {
-                            meter.measurement(&request, &readings)?;
-                        }
-                        Model::Lcr(meter) if meter.calibration_prompt().is_none() => {
-                            meter.update(&request, &readings)?;
-                        }
-                        Model::Lcr(_) => {}
+                        Model::Quick(meter) => meter.observe(&request, &readings)?,
+                        Model::Lcr(meter) => meter.observe(&request, &readings)?,
                     }
                     readings.insert(display.target, readings[&request.connection.channel()]);
                 }

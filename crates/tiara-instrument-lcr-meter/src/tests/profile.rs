@@ -26,7 +26,11 @@ fn profiles_round_trip_without_acquisition_state_or_leads() -> Result<(), String
     feed(&mut source, "R1 a 0 2k", true)?;
     let saved = source.profile();
     let mut json = serde_json::to_value(saved).map_err(|why| why.to_string())?;
-    assert_eq!(json.as_object().map(serde_json::Map::len), Some(5));
+    for transient in ["display", "recording", "hold", "pending", "connection"] {
+        assert!(json.get(transient).is_none());
+    }
+    assert_eq!(json["defaults"]["resistance"]["model"], "parallel");
+    assert_eq!(json["defaults"]["resistance"]["secondary"], "quality");
     assert!(json.get("fixedRange").is_none());
     json["fixedRange"] = serde_json::json!(4);
     assert_eq!(json["settings"]["frequency"], "khz10");
@@ -78,6 +82,8 @@ fn malformed_profiles_cannot_replace_the_last_display() -> Result<(), String> {
         "/settings/model",
         "/settings/function",
         "/settings/secondary",
+        "/defaults/inductance/model",
+        "/defaults/resistance/secondary",
         "/limits",
     ] {
         let mut bad = serde_json::to_value(initial).map_err(|e| e.to_string())?;

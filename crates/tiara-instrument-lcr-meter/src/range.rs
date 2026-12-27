@@ -257,9 +257,7 @@ impl Meter {
             Measurement::Ac(params) => {
                 let (function, kind) = match self.settings.function {
                     Function::Auto => identify(params.phase_degrees, self.threshold),
-                    Function::Resistance | Function::Esr => {
-                        (self.settings.function, Secondary::Phase)
-                    }
+                    Function::Esr => (Function::Esr, Secondary::Phase),
                     _ => (self.settings.function, self.settings.secondary),
                 };
                 let last = self

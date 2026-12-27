@@ -15,6 +15,7 @@ mod cern_mechanical;
 mod cern_oscillators;
 mod cern_passives;
 mod cern_selectors;
+mod cern_timing;
 mod common_pad;
 mod controlled;
 mod db_library;

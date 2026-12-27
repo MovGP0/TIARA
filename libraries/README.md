@@ -97,6 +97,24 @@ On 2026-12-23 TIARA packed the KiCad libraries with the upstream `tools/kicad_li
 
 The [IEC 60617 database](https://webstore.iec.ch/en/publication/2723) is the reference for the symbol review under Beads epic `TIARA-thzb`. The review is in progress. Inclusion in this collection does not imply conformance.
 
+### CERN crystal contacts, oscillator controls and RF switches
+
+**Check crystal case connections before updating existing boards.** The same four-corner layout can mean different things. TIARA keeps each original endpoint and makes the electrical rules follow the declared function.
+
+| Part | External wiring | Internal connection |
+| --- | --- | --- |
+| [Epson MA-506](https://download.epson-europe.com/pub/electronics-de/quartz/ma505_6.pdf) and [Abracon ABS25](https://abracon.com/Resonators/abs25.pdf) | Connect the crystal to 1 and 4. Leave 2 and 3 open. | The generic NC symbol no longer draws a jumper between 2 and 3. |
+| [Murata XRCGB24M000F1H17R0](https://atta.szlcsc.com/upload/public/pdf/source/20210703/FCEDB519F7C27805F8168E21B6A1FBB7.pdf#page=3) | Use 1 and 3. Leave both other corners unwired. | The drawing shows a copper link between 2 and 4. They share one unused terminal. A wire at either corner triggers an error naming that pad. |
+| [Jauch SMU5](https://www.jauch.com/downloadfile/57fde33fcf08a_1e93273696ac089e6d0e/smu5.pdf) | Use 1 and 4 for the crystal. | Contacts 2 and 3 share the metal case. |
+| [Wenzel 501-27514-14](https://wenzel.com/wp-content/parts/501-27514.pdf) | RF output on 1, +15 V on 2 and electrical tuning on 3. | Package B has six leads. Contacts 4, 5 and 6 share the case ground. |
+| [Wenzel Onyx IV 501-22578-01](https://wenzel.com/wp-content/parts/501-22578.pdf) | RF output on 1, ground on 2, tuning on 3, 4 open and +12 V on 5. | The old description put the supply on the unused lead. |
+
+The [SiT5302 33VQ](https://www.yxc.hk/uploadfiles/2021/11/SiT5302.pdf?AspxAutoDetectCookieSupport=1#page=2) needs `Oscillator 1VC 2GND 3CLK 4VDD` in the catalogue. Pin 1 tunes the frequency. Check any existing enable wire. The [Si571](https://www.skyworksinc.com/-/media/SkyWorks/SL/documents/public/data-sheets/Si570-71.pdf#page=30) uses separate VC and OE inputs. The [LMK61E07](https://www.ti.com/lit/ds/symlink/lmk61e07.pdf#page=3) carries SDA and SCL on 1 and 2. On the [LMK61E2](https://www.ti.com/lit/ds/symlink/lmk61e2.pdf#page=3) those positions are enable and address selection, with SDA and SCL on 7 and 8. The [AD2S99](https://www.analog.com/media/en/technical-documentation/data-sheets/ad2s99.pdf#page=2) loss-of-signal output requires a pull-up.
+
+The [ZMSW-1211](https://www.minicircuits.com/pdfs/ZMSW-1211.pdf) drawings represent the PCB side of the assembly. All five JJ77 mounting and case lands carry pad number 1. Its SMA and control connections belong to the external wiring. The second view shows mating connectors and has no separate catalogue row.
+
+The older VX-501-0253 enable code, the third MS3V mounting land, individual case assignments in the generic four-pad ground family and the mixed four-pin voltage-controlled oscillator options remain under review.
+
 ### CERN protection diodes and oscillator options
 
 **Review existing wiring before replacing a symbol.** The updated drawings keep the original wire endpoints. Several functions at those positions were wrong. Recheck the board against the package drawing before routing.

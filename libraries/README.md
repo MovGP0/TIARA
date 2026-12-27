@@ -1836,6 +1836,21 @@ DB7 busy flag and an external clock option on OSC1. Units 2–3 drive
 the commons, units 4–11 drive segments and unit 12 connects to an
 extension driver. The FP-80B footprint applies to the FS package.
 
+### TI Ethernet PHYs
+
+DP83848C and DP83848I use 48-lead PT packages. Pads 8–12 stay
+unconnected on the C variant. On the I variant they carry TCK, TDO,
+TMS, active-low TRST and TDI. When updating a board, check the five
+new JTAG contacts and the two reserved pins 20 and 21. TI calls
+for a separate 2.2 kΩ pull-up to AVDD33 on each reserved pin.
+
+On DP83825I, pad 25 is the grounded thermal pad. Pin 20 samples
+PHYAD1 at reset and outputs CRS_DV or RX_DV in operation. For all
+three PHYs, the MDI pairs can reverse direction during automatic
+crossover. The MDI and MDIX choices describe fixed pair assignments.
+Selecting a pin function changes the schematic. Configure the device
+separately with straps or registers.
+
 ### Fans, motors and servos
 
 Check polarity before changing connectors. Two-wire fans use pin 1

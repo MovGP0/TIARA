@@ -17,6 +17,7 @@ mod drivers;
 mod energy;
 mod esp;
 mod espressif_mcu;
+mod ethernet;
 mod hc11;
 mod hc12;
 mod jumper;
@@ -217,6 +218,11 @@ fn check_placement_pads(lib: &str, name: &str, unit: u16, pads: &[String]) {
     if lib == "CPLD_Xilinx" {
         xilinx::check_placement(name, pads);
     }
+    if matches!(name, "DP83848C" | "DP83848I") {
+        for n in 8..=12 {
+            assert_eq!(pads.contains(&n.to_string()), name == "DP83848I");
+        }
+    }
     if name == "MMC2114CFCPU" {
         assert!(!pads.iter().any(|pad| pad == "59"));
     }
@@ -247,6 +253,8 @@ fn connected_pads(name: &str, unit: u16) -> &'static [&'static [&'static str]] {
         return cypress::fx2lp_stacks(name);
     }
     match name {
+        "DP83825I" => return &[&["9", "21", "25"]],
+        "DP83848C" | "DP83848I" => return &[&["15", "19"], &["35", "47"], &["32", "48"]],
         "NHS3100" => return &[&["8", "17", "18", "21", "22", "23", "24", "25"]],
         "MSP432E401Y" => return &[&["17", "48", "55", "58", "80", "114"]],
         "MSPM0C110xSDSG" => return &[&["3", "9"]],

@@ -29068,7 +29068,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "4.2A Id, 20V Vds, Common-Drain, Dual Half Bridge N-Channel MOSFET, 28mOhm Ron, SOT-23-6"
+		(property "Description" "4.2A Id, 20V Vds, Common-Drain Dual N-Channel MOSFET, 28mOhm Ron at Vgs 4.5V, SOT-23-6"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -29079,7 +29079,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Dual Half Bridge N-Channel MOSFET Logic Level Common Drain"
+		(property "ki_keywords" "Dual N-Channel MOSFET Logic Level Common Drain"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -29436,7 +29436,7 @@
 			(pin passive line
 				(at 0 10.16 270)
 				(length 2.54)
-				(name "D1"
+				(name "S1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -29454,7 +29454,7 @@
 			(pin passive line
 				(at 2.54 0 180)
 				(length 2.54)
-				(name "S1/D2"
+				(name "D1/D2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -29509,7 +29509,7 @@
 				(at 2.54 0 180)
 				(length 2.54)
 				(hide yes)
-				(name "S1/D2"
+				(name "D1/D2"
 					(effects
 						(font
 							(size 1.27 1.27)

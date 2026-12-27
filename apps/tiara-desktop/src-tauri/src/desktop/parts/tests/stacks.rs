@@ -59,7 +59,10 @@ const PARTS: &[(&str, &str)] = &[
     ("Sensor_Pressure", "MS5607-02BA MS5611-01BA"),
     ("Transformer", "ADT1.5-122 Wuerth_760871131"),
     ("Transistor_BJT", "320S14-U"),
-    ("Transistor_FET", "IGO60R070D1 IGOT60R070D1"),
+    (
+        "Transistor_FET",
+        "CSD25402Q3A DMG9926UDM IGO60R070D1 IGOT60R070D1",
+    ),
 ];
 
 #[test]
@@ -102,6 +105,21 @@ fn legacy_stacks_keep_every_pad_and_role_on_reload() -> Result<(), String> {
                     })
                     .collect();
                 assert_eq!(expected, body.pins.iter().collect::<Vec<_>>(), "{name}");
+                let labels: &[&str] = match name {
+                    // NexFET footprint pad 5 covers the shared source.
+                    "CSD25402Q3A" => &["D", "D", "D", "G", "S"],
+                    "DMG9926UDM" => &["S1", "D1/D2", "S2", "G2", "D1/D2", "G1"],
+                    _ => &[],
+                };
+                for (index, label) in labels.iter().enumerate() {
+                    let number = (index + 1).to_string();
+                    let pad = body
+                        .pins
+                        .iter()
+                        .find(|p| p.number == number)
+                        .ok_or("lost FET pad")?;
+                    assert_eq!(pad.name, *label, "{name} pad {number}");
+                }
                 let places = part.pin_places();
                 let mut shared = false;
                 for pad in expected.iter().filter(|p| p.hidden) {

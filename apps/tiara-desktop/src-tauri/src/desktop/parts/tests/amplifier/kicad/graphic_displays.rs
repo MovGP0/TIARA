@@ -1,4 +1,5 @@
 mod edip;
+mod panels;
 mod tft;
 
 const LIB: &str = "Display_Graphic";
@@ -10,7 +11,7 @@ const XL: &str = "EA_DOGXL160-7";
 // Display Visions pin tables on page 8 (DOGXL160 on page 2).
 #[test]
 fn kicad_graphic_display_contact_gaps_and_backlights() -> Result<(), String> {
-    super::check_libraries([(LIB, 35)], |part, name, style| {
+    super::check_libraries([(LIB, 40)], |part, name, style| {
         if name.starts_with("EA_eDIPTFT") {
             tft::check(part, name, style);
             return;
@@ -25,7 +26,7 @@ fn kicad_graphic_display_contact_gaps_and_backlights() -> Result<(), String> {
             MEDIUM => ("EA_DOGM128-6", 3, 18),
             CHARACTER => ("EA_DOGS104X-A", 2, 9),
             XL => ("EA_DOGXL160-7", 3, 14),
-            _ => panic!("missing display expectations for {name}"),
+            _ => return panels::check(part, name, style),
         };
         assert_eq!(part.field("Footprint"), format!("Display:{fp}"));
         let last = 2 * (edge + first_right - 1);

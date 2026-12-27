@@ -274,6 +274,7 @@ fn connected_pads(name: &str, unit: u16) -> &'static [&'static [&'static str]] {
             return ethernet::wiznet::connected_pads(name);
         }
         "EA_DOGL128X-6" | "EA_DOGM128X-6" => return &[&["26", "33"]],
+        "OLED-128O064D" => return &[&["1", "30"]],
         _ if intel::is_embedded(name) => return &[&["26", "60"]],
         "8088" | "8088_Min_Mode" | "8088_Max_Mode" => return &[&["1", "20"]],
         "RTL8211EG-VB-CG" => return &[&["2", "4", "63", "65"]],

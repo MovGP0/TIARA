@@ -1841,6 +1841,18 @@ In the G230 stack, pads 8, 26 and 55 correspond to IOVDD_0, IOVDD_3 and IOVDD_5.
 - **Confirm PVD_IN on G431 before routing.** TIARA retains PB7 from [DS12589, page 59](https://www.st.com/resource/en/datasheet/stm32g431cb.pdf#page=59). ST's [open pin data](https://github.com/STMicroelectronics/STM32_open_pin_data/tree/45c04599e2e0a788c5ed9b6218dc5a28a36041f7/mcu) specifies PA10. Beads issue TIARA-s10v.212.125 tracks the discrepancy. [G441](https://www.st.com/resource/en/datasheet/stm32g441cb.pdf#page=57) and the other G4 families use PA10.
 - UART4 TX and RX on PC10 and PC11 are available on [G491 UFQFPN48](https://www.st.com/resource/en/datasheet/stm32g491cc.pdf#page=59) and [G4A1 UFQFPN48](https://www.st.com/resource/en/datasheet/stm32g4a1ce.pdf#page=61). Check the package before selecting these pins.
 
+### Graphic LCD and OLED modules
+
+| Display | Wiring and variant selection |
+| --- | --- |
+| [Ampire AG12864E](https://www.ampire.com.tw/product-detail.aspx?PKey=20) | VDD on 1, VSS on 2 and the negative bias output on 18. The current listing marks 19 and 20 NC. The [older specification](https://www.kontest.ru/datasheet/AMPIRE/AG12864E.pdf#page=8) also describes LED and EL variants. Select the matching pair of functions. The 3.3 V option requires the AX6108 controller and retains a 5 V LED supply. |
+| [EastRising ERM19264-1](https://www.buydisplay.com/download/manual/ERM19264-1_Series_Datasheet.pdf#page=8) | The 20-pin header reverses the Ampire supply order. VSS is on 1 and VDD on 2. Pad 3 is the variable contrast input V0 and pad 19 is the booster output VOUT. The data sheet gives 4.8–5.2 V for the logic supply. |
+| [EastRising ER-OLEDM0.91-1](https://www.buydisplay.com/download/manual/ER-OLEDM0.91-1_Datasheet.pdf#page=8) | The four-pin I²C module exposes GND, VCC, SCL and SDA. The 3–5 V module supply rating does not establish 5 V tolerance on the bus. |
+| [Newhaven NHD-C12832A1Z-FSRGB](https://newhavendisplay.com/content/specs/NHD-C12832A1Z-FSRGB-FBW-3V.pdf#page=5) | Four-wire SPI uses the serial input SI (also called SDA) on 13 and clock on 14. The common anode is pad 18. Red, green and blue cathodes occupy 19, 20 and 21. |
+| [Vishay OLED-128O064D](https://www.vishay.com/docs/37902/oled128o064dbpp3n00000.pdf#page=8) | The two support pads 1 and 30 share a ground connection. For I²C select SA0 on 15 and SCL on 18. Join SDAin on 19 and SDAout on 20 externally. For SPI select SCLK and SDIN on 18 and 19. |
+
+On the Vishay OLED, read the mode bits in **BS0, BS1, BS2** order, corresponding to pins 10, 11 and 12. Use `010` for I²C, `100` for three-wire SPI, `000` for four-wire SPI, `001` for 6800 parallel and `011` for 8080 parallel. With external panel power, leave 2–5 open, tie VBAT to VDD and feed VCC on 28. With the internal converter, fit the flying capacitors, supply VBAT and select VCC_PUMP on 28.
+
 ### Display Visions eDIPTFT modules
 
 The eDIPTFT32 variants open with I²C selected. The 43, 57 and 70 open with CMOS UART selected. These defaults preserve existing wire positions. When changing buses, select the corresponding functions on pads 6–12 and 14–15. In SPI mode ground the mode input on 11 and leave 12 open. In I²C mode ground the mode input on 12 and select SDA and SCL on 14 and 15. Use a level converter for a PC serial port.

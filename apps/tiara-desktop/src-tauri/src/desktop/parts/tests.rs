@@ -14,6 +14,7 @@ mod cern_isolation;
 mod cern_mechanical;
 mod cern_oscillators;
 mod cern_passives;
+mod cern_rf;
 mod cern_selectors;
 mod cern_timing;
 mod common_pad;

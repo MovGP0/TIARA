@@ -97,6 +97,14 @@ On 2026-12-23 TIARA packed the KiCad libraries with the upstream `tools/kicad_li
 
 The [IEC 60617 database](https://webstore.iec.ch/en/publication/2723) is the reference for the symbol review under Beads epic `TIARA-thzb`. The review is in progress. Inclusion in this collection does not imply conformance.
 
+### CERN reed relays, RF parts and planar cores
+
+Check earlier schematics that use the [Coto 9117](https://www.cotorelay.com/wp-content/uploads/2014/09/9011_series_reed_relay_datasheet.pdf#page=2) or [DLFCN-290](https://www.minicircuits.com/pdfs/DLFCN-290%2B.pdf). On the 9117, coil pin 1 is positive. The diode bar faces pin 1. Pins 3 and 4 form one normally open contact. On the filter, disconnect any ground wire on pad 4 before routing it as the second RF output. Inputs are 1 and 6, outputs are 3 and 4, and both ground pads 2 and 5 need return connections. TIARA keeps those two pads separate so each connection can be checked.
+
+The [BFP720](https://www.infineon.com/assets/row/public/documents/24/49/infineon-bfp720-ds-en.pdf?fileId=5546d46265f064ff01663896583f4e98#page=1) has one base on 1, one collector on 3 and two emitter leads on 2 and 4. TIARA keeps both emitter numbers visible and joins them internally. The mechanical E cores and matching I plates stay in the bill of materials and on the board without adding a simulated winding.
+
+**Do not route from either 27E046 drawing.** [TE](https://www.te.com/en/product-1419106-4.html) specifies a three-pole KUP socket with 11 terminals. The CERN footprint and primary drawing expose only A1 and A2. The independent `[alt]` drawing has ten numbered contacts. Both entries retain their original pin positions pending a verified footprint.
+
 ### CERN crystal contacts, oscillator controls and RF switches
 
 **Check crystal case connections before updating existing boards.** The same four-corner layout can mean different things. TIARA keeps each original endpoint and makes the electrical rules follow the declared function.

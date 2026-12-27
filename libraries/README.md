@@ -97,6 +97,19 @@ On 2026-12-23 TIARA packed the KiCad libraries with the upstream `tools/kicad_li
 
 The [IEC 60617 database](https://webstore.iec.ch/en/publication/2723) is the reference for the symbol review under Beads epic `TIARA-thzb`. The review is in progress. Inclusion in this collection does not imply conformance.
 
+### CERN external contacts and RF terminals
+
+A relay can have PCB coil pins and separately wired switch contacts. When comparing a footprint, TIARA lists the latter under **Wire separately off the PCB**. The optional hidden symbol property `TIARA_ExternalPins` takes a comma-separated list of visible passive pin numbers, for example `4,6`. The contacts remain available for wiring and netlisting. Comparison rejects unknown or duplicate numbers, hidden or selectable contacts, other electrical types and any overlap with copper. Unlisted pins still need matching copper lands. A valid comparison covers the entire package.
+
+The [Pickering 63](https://www.pickeringrelay.com/wp-content/uploads/pdfs/62-63-high-voltage-reed-relays.pdf) uses PCB pins 1 and 2 for the coil. Connect the two top terminals separately. The drawing keeps CERN identifiers 4 and 6 for those contacts, now on unit 2 only. Form A is normally open. Form B is normally closed and requires the positive coil connection at the red mark. Check the physical orientation before assembly. On the Meder MRE05-1A79-BV043, pin 2 connects to the shield. TIARA leaves 4 and 6 flagged as missing until the mounting arrangement of that exact variant is confirmed.
+
+The [Finder 46.52](https://cdn.findernet.com/app/uploads/S46EN.pdf#page=11) uses two changeover contacts. Normally closed pins 12 and 22 conduct to 11 and 21 at rest. The 97.12 socket needs distinct normally open contacts 14 and 24. Check existing boards against the copper-side drawing, including both coil connections. [Coil code 9.024](https://cdn.findernet.com/app/uploads/S46EN.pdf#page=4) specifies **24 V DC**. For all four relay symbols, the standard view remains the default. The alternative uses IEC 60617 operating devices and make, break or changeover contacts.
+
+**Recheck existing RF wiring when updating these parts.**
+
+- [IXYS DE275-102N06A, figure 5](https://datasheet.octopart.com/DE275-102N06A-IXYS-datasheet-180481430.pdf#page=4) shows six leads and an isolated substrate. In CERN footprint order, gate is 2 and drain is 5. TIARA joins the four sources 1, 3, 4 and 6. Remove any old connection to the fictitious EP 7 and check that 6 is on the source net.
+- [Mini-Circuits SYTX1-52HP-15W](https://www.minicircuits.com/pdfs/SYTX1-52HP-15W%2B.pdf#page=2) has a 20 to 520 MHz passband. The dotted terminals are 1 and 8. The other ends of the primary and secondary ports are 4 and 5. [Configuration G](https://blog.minicircuits.com/lexicon-of-balun-and-transformer-configurations/) passes DC. Its drawing shows two transmission paths across the device. Ground 2, 3, 6 and 7 externally. The CERN AH1647-4 footprint assigns the centre copper to 6, so there is no separate pad 9.
+
 ### CERN reed relays, RF parts and planar cores
 
 Check earlier schematics that use the [Coto 9117](https://www.cotorelay.com/wp-content/uploads/2014/09/9011_series_reed_relay_datasheet.pdf#page=2) or [DLFCN-290](https://www.minicircuits.com/pdfs/DLFCN-290%2B.pdf). On the 9117, coil pin 1 is positive. The diode bar faces pin 1. Pins 3 and 4 form one normally open contact. On the filter, disconnect any ground wire on pad 4 before routing it as the second RF output. Inputs are 1 and 6, outputs are 3 and 4, and both ground pads 2 and 5 need return connections. TIARA keeps those two pads separate so each connection can be checked.

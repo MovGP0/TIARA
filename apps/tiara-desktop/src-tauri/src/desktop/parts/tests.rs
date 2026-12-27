@@ -8,6 +8,7 @@ mod cern_bonding;
 mod cern_contacts;
 mod cern_controls;
 mod cern_devices;
+mod cern_external;
 mod cern_fasteners;
 mod cern_graphics;
 mod cern_isolation;

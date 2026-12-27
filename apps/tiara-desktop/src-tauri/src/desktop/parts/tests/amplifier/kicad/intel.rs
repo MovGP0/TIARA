@@ -1,4 +1,5 @@
 mod embedded;
+mod i386ex;
 mod processors;
 
 pub(super) use embedded::is_embedded;
@@ -7,8 +8,10 @@ const LIB: &str = "MCU_Intel";
 
 #[test]
 fn kicad_intel_pinout_and_memory_options() -> Result<(), String> {
-    super::check_libraries([(LIB, 30)], |part, name, style| {
-        if is_embedded(name) {
+    super::check_libraries([(LIB, 31)], |part, name, style| {
+        if name == "I386EX_PQFP" {
+            i386ex::check(part, style);
+        } else if is_embedded(name) {
             embedded::check(part, name, style);
         } else if name.starts_with("808") {
             processors::check(part, name, style);

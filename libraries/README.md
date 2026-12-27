@@ -1510,6 +1510,14 @@ All 50 `MCU_Microchip_AVR_Dx` entries offer Standard and IEC 60617 views. PF6 is
 - The [DA family](https://ww1.microchip.com/downloads/en/DeviceDoc/AVR32DA28-32-48-Data-Sheet-40002228B.pdf#page=2) offers touch sensing. The [DB family](https://ww1.microchip.com/downloads/en/DeviceDoc/AVR32DB28-32-48-DataSheet-DS40002301A.pdf#page=2) has two or three op amps and a separate VDDIO2 supply for PORTC.
 - Pin choices were checked using the [Microchip AVR-Dx device pack](https://packs.download.microchip.com/) version 2.8.343 and the family datasheets. The pack lists TCB4 on PC6 for the AVR32DA48. Its TCBROUTEA register only supports TCB0 through TCB3. The TCB4 output is available on 64-pin devices.
 
+### Intel386 EX
+
+Use the Intel-specific 132-pin PQFP for `I386EX_PQFP`. [Intel’s package table](https://datasheets.chipdb.org/Intel/x86/386/datashts/27242004.PDF#page=5) leaves pad 103 unconnected. The 144-pin TQFP has a different pin map. D16 identifies the external data bus on the 32-bit CPU.
+
+The [signal table](https://datasheets.chipdb.org/Intel/x86/386/datashts/27242004.PDF#page=8) describes pad 113 as an input with an open-drain driver in DMA mode. The shared symbol uses bidirectional for that pad. Select EOP for the open-drain output role or CTS1 for the serial input, which needs an external pull-up. BUSY low at the falling edge of RESET selects self-test on pad 92.
+
+The [HOLD table](https://users.wpi.edu/~rjduck/TS3300/27248502.pdf#page=538) distinguishes outputs that release the bus from strobes that stay driven high. The IEC drawing marks the five Schmitt inputs with hysteresis symbols.
+
 ### Intel and Innovasic 186 and 188 processors
 
 The D16 and D8 marks identify the width of the **external data bus**. Both families have a 16-bit CPU. On the [80186 and 80188](https://datasheets.chipdb.org/Intel/x86/8018x/datashts/27243002.PDF#page=5), pad 64 carries BHE and S7 or S7 alone. On the [CMOS XL devices](https://datasheets.chipdb.org/Intel/x86/8018x/datashts/27243104.PDF#page=19), that pad carries BHE or refresh. Select the function that matches the fitted device and bus mode.

@@ -217,6 +217,10 @@ fn check_placement_pads(lib: &str, name: &str, unit: u16, pads: &[String]) {
     if lib == "Interface_Ethernet" && name.starts_with("LAN951") {
         ethernet::check_hub_placement(name, unit, pads);
     }
+    if name == "I386EX_PQFP" {
+        assert_eq!(pads.len(), 131);
+        assert!(!pads.iter().any(|pad| pad == "103"));
+    }
     if name == "8087" {
         assert_eq!(pads.len(), 36);
         assert!(

@@ -11464,7 +11464,7 @@
 				)
 			)
 		)
-		(property "Description" "1A Low Dropout regulator, positive, 1.0V fixed output, SOT-223"
+		(property "Description" "1A low dropout regulator, fixed output 1V, 2.2V to 6V operating input, SOT-223, ground tab"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11486,7 +11486,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?223*"
+		(property "ki_fp_filters" "SOT?223?3_TabPin2"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11545,7 +11545,7 @@
 				)
 			)
 		)
-		(property "Description" "1A Low Dropout regulator, positive, 1.2V fixed output, SOT-223"
+		(property "Description" "1A low dropout regulator, fixed output 1.2V, 2.2V to 6V operating input, SOT-223, ground tab"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11567,7 +11567,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?223*"
+		(property "ki_fp_filters" "SOT?223?3_TabPin2"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11626,7 +11626,7 @@
 				)
 			)
 		)
-		(property "Description" "1A Low Dropout regulator, positive, 1.5V fixed output, SOT-223"
+		(property "Description" "1A low dropout regulator, fixed output 1.5V, 2.2V to 6V operating input, SOT-223, ground tab"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11648,7 +11648,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?223*"
+		(property "ki_fp_filters" "SOT?223?3_TabPin2"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11707,7 +11707,7 @@
 				)
 			)
 		)
-		(property "Description" "1A Low Dropout regulator, positive, 1.8V fixed output, SOT-223"
+		(property "Description" "1A low dropout regulator, fixed output 1.8V, 2.2V to 6V operating input, SOT-223, ground tab"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11729,7 +11729,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?223*"
+		(property "ki_fp_filters" "SOT?223?3_TabPin2"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11788,7 +11788,7 @@
 				)
 			)
 		)
-		(property "Description" "1A Low Dropout regulator, positive, 2.5V fixed output, SOT-223"
+		(property "Description" "1A low dropout regulator, fixed output 2.5V, 2.2V to 6V operating input, SOT-223, ground tab"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11810,7 +11810,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?223*"
+		(property "ki_fp_filters" "SOT?223?3_TabPin2"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11869,7 +11869,7 @@
 				)
 			)
 		)
-		(property "Description" "1A Low Dropout regulator, positive, 2.8V fixed output, SOT-223"
+		(property "Description" "1A low dropout regulator, fixed output 2.8V, 2.2V to 6V operating input, SOT-223, ground tab"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11891,7 +11891,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?223*"
+		(property "ki_fp_filters" "SOT?223?3_TabPin2"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11950,7 +11950,7 @@
 				)
 			)
 		)
-		(property "Description" "1A Low Dropout regulator, positive, 3.3V fixed output, SOT-223"
+		(property "Description" "1A low dropout regulator, fixed output 3.3V, 2.2V to 6V operating input, SOT-223, ground tab"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11972,7 +11972,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?223*"
+		(property "ki_fp_filters" "SOT?223?3_TabPin2"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -49665,7 +49665,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/lm1084.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/lm1084.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -49676,7 +49676,7 @@
 				)
 			)
 		)
-		(property "Description" "5A 27V Linear Regulator, Fixed Output 3.3V, TO-220/TO-263"
+		(property "Description" "5A low dropout regulator, fixed output 3.3V, absolute maximum VIN - VOUT 27V, TO-220/TO-263, output tab"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -49687,7 +49687,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Voltage Regulator Fixed 5A Positive"
+		(property "ki_keywords" "Voltage Regulator Fixed 5A Positive LDO"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -49698,7 +49698,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220* TO?263*"
+		(property "ki_fp_filters" "TO?220?3_* TO?263?2"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -49815,7 +49815,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/lm1084.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/lm1084.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -49826,7 +49826,7 @@
 				)
 			)
 		)
-		(property "Description" "5A 27V Linear Regulator, Fixed Output 5.0V, TO-220/TO-263"
+		(property "Description" "5A low dropout regulator, fixed output 5V, absolute maximum VIN - VOUT 25V, TO-220/TO-263, output tab"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -49837,7 +49837,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Voltage Regulator 5A Positive"
+		(property "ki_keywords" "Voltage Regulator Fixed 5A Positive LDO"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -49848,7 +49848,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220* TO?263*"
+		(property "ki_fp_filters" "TO?220?3_* TO?263?2"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -50053,7 +50053,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/lm1085.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/lm1085.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -50064,7 +50064,7 @@
 				)
 			)
 		)
-		(property "Description" "3A 18V Linear Regulator, Fixed Output 12.0V, TO-220/TO-263"
+		(property "Description" "3A low dropout regulator, fixed output 12V, absolute maximum VIN - VOUT 18V, TO-220/TO-263, output tab"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -50075,7 +50075,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Voltage Regulator 5A Positive"
+		(property "ki_keywords" "Voltage Regulator Fixed 3A Positive LDO"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -50086,7 +50086,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220* TO?263*"
+		(property "ki_fp_filters" "TO?220?3_* TO?263?2"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -50134,7 +50134,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/lm1085.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/lm1085.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -50145,7 +50145,7 @@
 				)
 			)
 		)
-		(property "Description" "3A 27V Linear Regulator, Fixed Output 3.3V, TO-220/TO-263"
+		(property "Description" "3A low dropout regulator, fixed output 3.3V, absolute maximum VIN - VOUT 27V, TO-220/TO-263, output tab"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -50156,7 +50156,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Voltage Regulator Fixed 5A Positive"
+		(property "ki_keywords" "Voltage Regulator Fixed 3A Positive LDO"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -50167,7 +50167,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220* TO?263*"
+		(property "ki_fp_filters" "TO?220?3_* TO?263?2"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -50215,7 +50215,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/lm1085.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/lm1085.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -50226,7 +50226,7 @@
 				)
 			)
 		)
-		(property "Description" "3A 25V Linear Regulator, Fixed Output 5.0V, TO-220/TO-263"
+		(property "Description" "3A low dropout regulator, fixed output 5V, absolute maximum VIN - VOUT 25V, TO-220/TO-263, output tab"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -50237,7 +50237,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Voltage Regulator 5A Positive"
+		(property "ki_keywords" "Voltage Regulator Fixed 3A Positive LDO"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -50248,7 +50248,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220* TO?263*"
+		(property "ki_fp_filters" "TO?220?3_* TO?263?2"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -53878,7 +53878,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/lm2937.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/lm2937.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -53889,7 +53889,7 @@
 				)
 			)
 		)
-		(property "Description" "500-mA Low Dropout Regulator, SOT-223"
+		(property "Description" "500mA low dropout regulator, fixed output by suffix, maximum operating input 26V, SOT-223, ground tab"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -53900,7 +53900,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Voltage Regulator Low Dropuout Positive LDO"
+		(property "ki_keywords" "Voltage Regulator Low Dropout Positive LDO"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -53911,7 +53911,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?223*"
+		(property "ki_fp_filters" "SOT?223?3_TabPin2"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -74614,7 +74614,7 @@
 				)
 			)
 		)
-		(property "Description" "7.5A 25V LDO Linear Regulator, Fixed Output 12V, TO-220/TO-263"
+		(property "Description" "7.5A low dropout regulator, fixed output 12V, maximum operating input 25V, TO-3P, output tab"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -74636,7 +74636,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220* TO?263*"
+		(property "ki_fp_filters" "TO?3P?3_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -74695,7 +74695,7 @@
 				)
 			)
 		)
-		(property "Description" "7.5A 20V LDO Linear Regulator, Fixed Output 3.3V, TO-220/TO-263"
+		(property "Description" "Unconfirmed 3.3V variant, verify order code and package before use"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -74706,7 +74706,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Voltage Regulator Fixed 7.5A Positive LDO"
+		(property "ki_keywords" "Voltage Regulator Fixed Positive LDO"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -74717,7 +74717,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220* TO?263*"
+		(property "ki_fp_filters" "TO?3P?3_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -74776,7 +74776,7 @@
 				)
 			)
 		)
-		(property "Description" "7.5A 20V LDO Linear Regulator, Fixed Output 3.6V, TO-220/TO-263"
+		(property "Description" "Unconfirmed 3.6V variant, verify order code and package before use"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -74787,7 +74787,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Voltage Regulator Fixed 7.5A Positive LDO"
+		(property "ki_keywords" "Voltage Regulator Fixed Positive LDO"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -74798,7 +74798,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220* TO?263*"
+		(property "ki_fp_filters" "TO?3P?3_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -74857,7 +74857,7 @@
 				)
 			)
 		)
-		(property "Description" "7.5A 20V LDO Linear Regulator, Fixed Output 5.V, TO-220/TO-263"
+		(property "Description" "7.5A low dropout regulator, fixed output 5V, maximum operating input 20V, TO-3P, output tab"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -74879,7 +74879,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220* TO?263*"
+		(property "ki_fp_filters" "TO?3P?3_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -75019,7 +75019,7 @@
 				)
 			)
 		)
-		(property "Description" "5.0A 25V LDO Linear Regulator, Fixed Output 12V, TO-220/TO-263"
+		(property "Description" "5A low dropout regulator, fixed output 12V, maximum operating input 25V, TO-220/TO-3P, output tab"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -75030,7 +75030,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Voltage Regulator Fixed 5.0A Positive LDO"
+		(property "ki_keywords" "Voltage Regulator Fixed 5A Positive LDO"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -75041,7 +75041,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220* TO?263*"
+		(property "ki_fp_filters" "TO?220?3_* TO?3P?3_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -75100,7 +75100,7 @@
 				)
 			)
 		)
-		(property "Description" "5.0A 20V LDO Linear Regulator, Fixed Output 3.3V, TO-220/TO-263"
+		(property "Description" "5A low dropout regulator, fixed output 3.3V, maximum operating input 20V, TO-220, output tab"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -75111,7 +75111,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Voltage Regulator Fixed 5.0A Positive LDO"
+		(property "ki_keywords" "Voltage Regulator Fixed 5A Positive LDO"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -75122,7 +75122,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220* TO?263*"
+		(property "ki_fp_filters" "TO?220?3_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -75181,7 +75181,7 @@
 				)
 			)
 		)
-		(property "Description" "5.0A 20V LDO Linear Regulator, Fixed Output 3.6V, TO-220/TO-263"
+		(property "Description" "Unconfirmed 3.6V variant, verify order code and package before use"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -75192,7 +75192,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Voltage Regulator Fixed 5.0A Positive LDO"
+		(property "ki_keywords" "Voltage Regulator Fixed Positive LDO"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -75203,7 +75203,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220* TO?263*"
+		(property "ki_fp_filters" "TO?220?3_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -75262,7 +75262,7 @@
 				)
 			)
 		)
-		(property "Description" "5.0A 20V LDO Linear Regulator, Fixed Output 5.V, TO-220/TO-263"
+		(property "Description" "5A low dropout regulator, fixed output 5V, maximum operating input 20V, TO-220/TO-3P, output tab"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -75273,7 +75273,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Voltage Regulator Fixed 5.0A Positive LDO"
+		(property "ki_keywords" "Voltage Regulator Fixed 5A Positive LDO"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -75284,7 +75284,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220* TO?263*"
+		(property "ki_fp_filters" "TO?220?3_* TO?3P?3_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -75424,7 +75424,7 @@
 				)
 			)
 		)
-		(property "Description" "3.0A 25V LDO Linear Regulator, Fixed Output 12V, TO-220/TO-263"
+		(property "Description" "3A low dropout regulator, fixed output 12V, maximum operating input 25V, TO-220, output tab"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -75435,7 +75435,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Voltage Regulator Fixed 3.0A Positive LDO"
+		(property "ki_keywords" "Voltage Regulator Fixed 3A Positive LDO"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -75446,7 +75446,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220* TO?263*"
+		(property "ki_fp_filters" "TO?220?3_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -75505,7 +75505,7 @@
 				)
 			)
 		)
-		(property "Description" "3.0A 20V LDO Linear Regulator, Fixed Output 3.3V, TO-220/TO-263"
+		(property "Description" "3A low dropout regulator, fixed output 3.3V, maximum operating input 20V, TO-220/TO-263, output tab"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -75516,7 +75516,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Voltage Regulator Fixed 3.0A Positive LDO"
+		(property "ki_keywords" "Voltage Regulator Fixed 3A Positive LDO"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -75527,7 +75527,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220* TO?263*"
+		(property "ki_fp_filters" "TO?220?3_* TO?263?2"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -75586,7 +75586,7 @@
 				)
 			)
 		)
-		(property "Description" "3.0A 20V LDO Linear Regulator, Fixed Output 3.6V, TO-220/TO-263"
+		(property "Description" "3A low dropout regulator, fixed output 3.6V, maximum operating input 20V, TO-220/TO-263, output tab"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -75597,7 +75597,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Voltage Regulator Fixed 3.0A Positive LDO"
+		(property "ki_keywords" "Voltage Regulator Fixed 3A Positive LDO"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -75608,7 +75608,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220* TO?263*"
+		(property "ki_fp_filters" "TO?220?3_* TO?263?2"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -75667,7 +75667,7 @@
 				)
 			)
 		)
-		(property "Description" "3.0A 20V LDO Linear Regulator, Fixed Output 5.V, TO-220/TO-263"
+		(property "Description" "3A low dropout regulator, fixed output 5V, maximum operating input 20V, TO-220, output tab"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -75678,7 +75678,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Voltage Regulator Fixed 3.0A Positive LDO"
+		(property "ki_keywords" "Voltage Regulator Fixed 3A Positive LDO"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -75689,7 +75689,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220* TO?263*"
+		(property "ki_fp_filters" "TO?220?3_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -75818,7 +75818,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.analog.com/media/en/technical-documentation/data-sheets/1086ffs.pdf"
+		(property "Datasheet" "https://www.analog.com/media/en/technical-documentation/data-sheets/lt1086.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -75829,7 +75829,7 @@
 				)
 			)
 		)
-		(property "Description" "1.5A 25V LDO Linear Regulator, Fixed Output 12V, TO-220/TO-263"
+		(property "Description" "1.5A low dropout regulator, fixed output 12V, maximum operating input 25V, TO-220, output tab"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -75851,7 +75851,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220* TO?263*"
+		(property "ki_fp_filters" "TO?220?3_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -75899,7 +75899,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.analog.com/media/en/technical-documentation/data-sheets/1086ffs.pdf"
+		(property "Datasheet" "https://www.analog.com/media/en/technical-documentation/data-sheets/lt1086.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -75910,7 +75910,7 @@
 				)
 			)
 		)
-		(property "Description" "1.5A 18V LDO Linear Regulator, Fixed Output 2.85V, TO-220/TO-263"
+		(property "Description" "1.5A low dropout regulator, fixed output 2.85V, maximum operating input 18V, TO-220, output tab"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -75932,7 +75932,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220* TO?263*"
+		(property "ki_fp_filters" "TO?220?3_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -75980,7 +75980,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.analog.com/media/en/technical-documentation/data-sheets/1086ffs.pdf"
+		(property "Datasheet" "https://www.analog.com/media/en/technical-documentation/data-sheets/lt1086.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -75991,7 +75991,7 @@
 				)
 			)
 		)
-		(property "Description" "1.5A 20V LDO Linear Regulator, Fixed Output 3.3V, TO-220/TO-263"
+		(property "Description" "1.5A low dropout regulator, fixed output 3.3V, maximum operating input 20V, TO-220/TO-263, output tab"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -76013,7 +76013,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220* TO?263*"
+		(property "ki_fp_filters" "TO?220?3_* TO?263?2"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -76061,7 +76061,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.analog.com/media/en/technical-documentation/data-sheets/1086ffs.pdf"
+		(property "Datasheet" "https://www.analog.com/media/en/technical-documentation/data-sheets/lt1086.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -76072,7 +76072,7 @@
 				)
 			)
 		)
-		(property "Description" "1.5A 20V LDO Linear Regulator, Fixed Output 3.6V, TO-220/TO-263"
+		(property "Description" "1.5A low dropout regulator, fixed output 3.6V, maximum operating input 20V, TO-220/TO-263, output tab"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -76094,7 +76094,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220* TO?263*"
+		(property "ki_fp_filters" "TO?220?3_* TO?263?2"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -76142,7 +76142,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.analog.com/media/en/technical-documentation/data-sheets/1086ffs.pdf"
+		(property "Datasheet" "https://www.analog.com/media/en/technical-documentation/data-sheets/lt1086.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -76153,7 +76153,7 @@
 				)
 			)
 		)
-		(property "Description" "1.5A 20V LDO Linear Regulator, Fixed Output 5.V, TO-220/TO-263"
+		(property "Description" "1.5A low dropout regulator, fixed output 5V, maximum operating input 20V, TO-220, output tab"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -76175,7 +76175,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220* TO?263*"
+		(property "ki_fp_filters" "TO?220?3_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -77036,7 +77036,7 @@
 				)
 			)
 		)
-		(property "Description" "700mA Micropower Low drop-out regulator, Fixed Output 3.3V, SOT-223"
+		(property "Description" "700mA low dropout regulator, fixed output 3.3V, SOT-223, ground tab"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -77058,7 +77058,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?223*"
+		(property "ki_fp_filters" "SOT?223?3_TabPin2"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -77389,7 +77389,7 @@
 				)
 			)
 		)
-		(property "Description" "700mA Micropower Low drop-out regulator, Fixed Output 5.0V, SOT-223"
+		(property "Description" "700mA low dropout regulator, fixed output 5V, SOT-223, ground tab"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -77411,7 +77411,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?223*"
+		(property "ki_fp_filters" "SOT?223?3_TabPin2"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -129939,7 +129939,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.zlgmcu.com/Sipex/LDO/PDF/spx2920.pdf"
+		(property "Datasheet" "https://datasheet.octopart.com/SPX2920T-3.3-Sipex-datasheet-180796530.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -129950,7 +129950,7 @@
 				)
 			)
 		)
-		(property "Description" "400mA Low drop-out regulator, Fixed Output 3.3V, SOT-223"
+		(property "Description" "400mA low dropout regulator, fixed output 3.3V, absolute maximum input 20V, SOT-223, ground tab"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -129972,7 +129972,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?223*"
+		(property "ki_fp_filters" "SOT?223?3_TabPin2"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -130089,7 +130089,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.zlgmcu.com/Sipex/LDO/PDF/spx2920.pdf"
+		(property "Datasheet" "https://datasheet.octopart.com/SPX2920T-3.3-Sipex-datasheet-180796530.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -130100,7 +130100,7 @@
 				)
 			)
 		)
-		(property "Description" "400mA Low drop-out regulator, Fixed Output 5V, SOT-223"
+		(property "Description" "400mA low dropout regulator, fixed output 5V, absolute maximum input 20V, SOT-223, ground tab"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -130122,7 +130122,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?223*"
+		(property "ki_fp_filters" "SOT?223?3_TabPin2"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

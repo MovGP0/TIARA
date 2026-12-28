@@ -1,160 +1,7 @@
+use super::three_pin_regulators::{Layout, check_pins};
 use super::*;
-use crate::{Edit, Editor};
-use std::collections::BTreeSet;
-use tiara_circuit::{
-    library_symbol, netlist,
-    schematic_document::{Part, Point},
-};
-use tiara_core::macro_file;
-
-/// Pad number, short name, full name and electrical role of each 78xx terminal.
-const POS_ROLES: [(&str, &str, &str, &str); 3] = [
-    ("1", "VI", "IN", "power_in"),
-    ("2", "GND", "GND", "power_in"),
-    ("3", "VO", "OUT", "power_out"),
-];
-
-/// VI is left, GND is below and VO is right.
-const POS_ORDER: [&str; 3] = ["1", "2", "3"];
-
-const fn pos_label(full_names: bool, short: &'static str, full: &'static str) -> &'static str {
-    if full_names { full } else { short }
-}
-
-fn pos_pad(part: &Part, number: &str) -> Result<Point, String> {
-    part.pin_places()
-        .into_iter()
-        .find(|(n, _)| *n == number)
-        .map(|(_, at)| at)
-        .ok_or_else(|| format!("missing pad {number}"))
-}
-
-/// Exactly three pads, each with the expected embedded name and role.
-fn pos_terminals(part: &Part, name: &str, full_names: bool) -> Result<(), String> {
-    let pads = part.pin_places().len();
-    if pads != 3 {
-        return Err(format!("{name}: {pads} pads instead of 3"));
-    }
-    let body = library_symbol::embedded(part).ok_or_else(|| format!("{name}: lost symbol"))?;
-    for (pad, short, full, role) in POS_ROLES {
-        let label = pos_label(full_names, short, full);
-        let pin = body
-            .terminal(pad)
-            .ok_or_else(|| format!("{name}: missing terminal {pad}"))?;
-        if (pin.name.as_str(), pin.electrical.as_str()) != (label, role) {
-            return Err(format!(
-                "{name}: pad {pad} is {} {}, expected {label} {role}",
-                pin.name, pin.electrical
-            ));
-        }
-    }
-    Ok(())
-}
-
-/// VI left and VO right on one row, GND below and between them.
-/// Schematic coordinates grow downward. Returns VI, GND, VO.
-fn pos_layout(part: &Part, name: &str) -> Result<[Point; 3], String> {
-    let [input, ground, output] = [
-        pos_pad(part, POS_ORDER[0])?,
-        pos_pad(part, POS_ORDER[1])?,
-        pos_pad(part, POS_ORDER[2])?,
-    ];
-    if input.y != output.y || input.x >= output.x {
-        return Err(format!(
-            "{name}: VI {input:?} is not level with and left of VO {output:?}"
-        ));
-    }
-    if ground.y <= input.y || ground.x <= input.x || ground.x >= output.x {
-        return Err(format!(
-            "{name}: GND {ground:?} is not below and between VI {input:?} and VO {output:?}"
-        ));
-    }
-    Ok([input, ground, output])
-}
-
-/// Short wire stubs leading away from VI (left), GND (down) and VO (right).
-const fn pos_stubs([input, ground, output]: [Point; 3]) -> [(Point, Point); 3] {
-    [
-        (input, Point::new(input.x - 4, input.y)),
-        (ground, Point::new(ground.x, ground.y + 4)),
-        (output, Point::new(output.x + 4, output.y)),
-    ]
-}
-
-fn pos_reopen(
-    editor: &mut Editor,
-    name: &str,
-    full_names: bool,
-    pads: [Point; 3],
-) -> Result<(), String> {
-    let fixture = Fixture::new()?;
-    let path = fixture.0.join("pos78.tsm");
-    editor.save(&path)?;
-    let doc = macro_file::read(&path)
-        .map_err(|why| why.to_string())?
-        .circuit;
-    let parts = doc.parts();
-    assert_eq!(parts.len(), 1, "{name}");
-    let part = parts
-        .first()
-        .ok_or_else(|| format!("{name}: part lost on reopen"))?;
-    pos_terminals(part, name, full_names)?;
-    assert_eq!(
-        pos_layout(part, name)?,
-        pads,
-        "{name}: pads moved on reopen"
-    );
-    for ((pad, end), number) in pos_stubs(pads).into_iter().zip(POS_ORDER) {
-        let net =
-            netlist::net_at(&doc, end).ok_or_else(|| format!("{name}: missing wire at {end:?}"))?;
-        assert!(
-            net.holds(pad),
-            "{name}: wire at {end:?} misses pad {number}"
-        );
-        assert_eq!(
-            net.pins,
-            [(part.id, number.to_owned())],
-            "{name}: wire at {end:?} should reach only pin {number}"
-        );
-    }
-    Ok(())
-}
-
-fn check_pins(item: &Item, full_names: bool) -> Result<(), String> {
-    let name = &item.name;
-    let Asset::Symbol(symbol) = &item.asset else {
-        return Err(format!("{name}: not a symbol"));
-    };
-    assert_eq!(symbol.pins.len(), 3, "{name}");
-    for (number, short, full, role) in POS_ROLES {
-        let label = pos_label(full_names, short, full);
-        let pin = symbol
-            .pins
-            .iter()
-            .find(|pin| pin.number == number)
-            .ok_or_else(|| format!("{name}: missing pin {number}"))?;
-        assert_eq!(
-            (pin.name.as_str(), pin.electrical.as_str(), pin.hidden),
-            (label, role, false),
-            "{name} pin {number}"
-        );
-    }
-    let entry = placement(item, 1, 1)?;
-    let mut editor = Editor::default();
-    let state = editor.place_model(&entry, Point::new(40, 40))?;
-    let part = state
-        .parts
-        .first()
-        .ok_or_else(|| format!("{name}: nothing placed"))?;
-    pos_terminals(part, name, full_names)?;
-    let pads = pos_layout(part, name)?;
-    for (from, to) in pos_stubs(pads) {
-        editor.edit(Edit::Wire { from, to })?;
-    }
-    pos_reopen(&mut editor, name, full_names, pads)
-}
-
 use Package::{Sot223H2, To220, To252, To263};
+use std::collections::BTreeSet;
 
 const THT: &str = "Package_TO_SOT_THT";
 const SMD: &str = "Package_TO_SOT_SMD";
@@ -505,7 +352,14 @@ fn check_item(item: &Item, family: &Family, form: &Form, code: &str) -> Result<(
     };
     assert_eq!(symbol.field("Reference"), "U", "{name}");
     assert_eq!(symbol.field("Value"), name, "{name}");
-    check_pins(item, family.full_names)?;
+    check_pins(
+        item,
+        if family.full_names {
+            Layout::FullNames
+        } else {
+            Layout::InputFirst
+        },
+    )?;
 
     let output = output_text(name, code, family.tenths);
     let packages = packages_for(name, form);

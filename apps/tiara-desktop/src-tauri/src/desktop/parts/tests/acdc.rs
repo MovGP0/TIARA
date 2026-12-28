@@ -176,6 +176,13 @@ pub(super) const fn ac(number: &'static str, name: &'static str, row: i32) -> Le
     }
 }
 
+pub(super) const fn cap(number: &'static str, name: &'static str, row: i32) -> Lead {
+    Lead {
+        pin: (number, name, "passive", false),
+        at: Some([-1, row]),
+    }
+}
+
 pub(super) const fn dc(number: &'static str, name: &'static str, row: i32) -> Lead {
     Lead {
         pin: (number, name, "power_out", false),

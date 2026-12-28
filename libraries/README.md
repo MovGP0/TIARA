@@ -217,6 +217,37 @@ On 2026-12-23 TIARA packed the KiCad libraries with the upstream `tools/kicad_li
 
 The [IEC 60617 database](https://webstore.iec.ch/en/publication/2723) is the reference for the symbol review under Beads epic `TIARA-thzb`. The review is in progress. Inclusion in this collection does not imply conformance.
 
+### Hahn, Murata and CUI AC/DC modules
+
+All 242 entries in `Converter_ACDC` have an optional IEC 60617 drawing.
+Load the TIARA footprint table alongside the symbol table for the two
+revised packages.
+
+**Change the Hahn HS-400xx symbol and footprint together.** The
+[manufacturer photo](https://www.hahn-trafo.com/hubfs/bilder/serienprodukte/schaltnetzteil-technik/erp-eco-design/HS_Erp_mit_oeko.jpg)
+marks 7 negative and 9 positive. The old symbol exchanged those numbers
+and the old footprint exchanged the corresponding pads. Mixing revisions
+can reverse the output. Use `TIARA:Converter_ACDC_Hahn_HS-400xx_THT_Rev2`
+for all seven revised symbols. With the label upright, the AC pads are
+5 on the left and 1 on the right. The DC pads are 7 on the left and 9 on
+the right. Review saved pad swaps, routed nets and markings on the actual
+module before applying power. The [HS series sheet](https://www.hahn-trafo.com/hubfs/pdf/serienprodukte/schaltnetzeil-technik/HS_ErP.pdf)
+gives the ratings and shows the leads from underneath.
+
+For BAC05S05DC, use `TIARA:Converter_ACDC_Murata_BAC05SxxDC_THT_Rev2`.
+Pin 3 remains unconnected. Keep the isolation barrier clear of copper on
+every layer and check the board against [Murata page 9](https://www.murata.com/products/productdata/8809982558238/KAC-BAC05.pdf#page=9).
+
+The six [CUI PBO-3](https://www.belfuse.com/media/datasheets/products/power-supplies/PBO-3.pdf#page=5)
+symbols use the discontinued vertical package. Connect the required C1
+between pins 5 (positive) and 7 (negative). The output is on 12 (positive)
+and 10 (negative).
+
+The two Rev2 footprints adapt [KiCad Libraries contributors' AC/DC footprints](https://gitlab.com/kicad/libraries/kicad-footprints/-/tree/a2aff252521d9e11c0b157b3d99c910e47f3ccfc/Converter_ACDC.pretty)
+under [CC BY-SA 4.0 with the KiCad design exception](kicad/LICENSE.md).
+TIARA changed the Hahn pad numbers and pin 1 markings and enlarged
+the Murata copper keepout. The original model references remain.
+
 ### Hi-Link AC/DC modules
 
 The 45 Hi-Link entries offer an optional IEC drawing. Check existing **HLK-30MxxC** boards before powering them. The [manufacturer's top view](https://www.hlktech.com/en/Goods-331.html) on page 13 puts neutral at KiCad pad 1 and line at pad 2. Earlier symbols inherited the opposite assignment. Review saved symbols, pad numbers and routed nets together. Updating a library alone cannot correct existing wiring.

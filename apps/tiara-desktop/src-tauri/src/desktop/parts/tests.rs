@@ -54,6 +54,7 @@ mod models;
 mod negative_power_regulators;
 mod negative_regulators;
 mod no_connect;
+mod onsemi_ldo;
 mod packages;
 mod passives;
 mod persistent;

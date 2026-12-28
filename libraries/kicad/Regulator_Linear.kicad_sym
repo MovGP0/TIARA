@@ -124132,7 +124132,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pdf/datasheet/ncp163-d.pdf"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/ncp163-d.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -124143,7 +124143,7 @@
 				)
 			)
 		)
-		(property "Description" "250mA low-noise LDO, 2.2V-5.5V input, 1.2V output, WLCSP-4"
+		(property "Description" "250mA low-noise LDO, 2.2V to 5.5V input, 1.2V output, active-high enable, active discharge, WLCSP-4, 567KA recommends 0.15mm pads (library 0.21mm)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -124298,7 +124298,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pdf/datasheet/ncp163-d.pdf"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/ncp163-d.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -124309,7 +124309,7 @@
 				)
 			)
 		)
-		(property "Description" "250mA low-noise LDO, 2.2V-5.5V input, 1.8V output, WLCSP-4"
+		(property "Description" "250mA low-noise LDO, 2.2V to 5.5V input, 1.8V output, active-high enable, active discharge, WLCSP-4, 567KA recommends 0.15mm pads (library 0.21mm)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -124377,7 +124377,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pdf/datasheet/ncp163-d.pdf"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/ncp163-d.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -124388,7 +124388,7 @@
 				)
 			)
 		)
-		(property "Description" "250mA low-noise LDO, 2.2V-5.5V input, 2.5V output, WLCSP-4"
+		(property "Description" "250mA low-noise LDO, 2.2V to 5.5V input, 2.5V output, active-high enable, active discharge, WLCSP-4, 567KA recommends 0.15mm pads (library 0.21mm)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -124456,7 +124456,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pdf/datasheet/ncp163-d.pdf"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/ncp163-d.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -124467,7 +124467,7 @@
 				)
 			)
 		)
-		(property "Description" "250mA low-noise LDO, 2.2V-5.5V input, 2.6V output, WLCSP-4"
+		(property "Description" "250mA low-noise LDO, 2.2V to 5.5V input, 2.6V output, active-high enable, active discharge, WLCSP-4, 567KA recommends 0.15mm pads (library 0.21mm)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -124535,7 +124535,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pdf/datasheet/ncp163-d.pdf"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/ncp163-d.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -124546,7 +124546,7 @@
 				)
 			)
 		)
-		(property "Description" "250mA low-noise LDO, 2.2V-5.5V input, 2.7V output, WLCSP-4"
+		(property "Description" "250mA low-noise LDO, 2.2V to 5.5V input, 2.7V output, active-high enable, active discharge, WLCSP-4, 567KA recommends 0.15mm pads (library 0.21mm)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -124614,7 +124614,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pdf/datasheet/ncp163-d.pdf"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/ncp163-d.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -124625,7 +124625,7 @@
 				)
 			)
 		)
-		(property "Description" "250mA low-noise LDO, 2.2V-5.5V input, 2.8V output, WLCSP-4"
+		(property "Description" "250mA low-noise LDO, 2.2V to 5.5V input, 2.8V output, active-high enable, active discharge, WLCSP-4, 567KA recommends 0.15mm pads (library 0.21mm)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -124693,7 +124693,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pdf/datasheet/ncp163-d.pdf"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/ncp163-d.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -124704,7 +124704,7 @@
 				)
 			)
 		)
-		(property "Description" "250mA low-noise LDO, 2.2V-5.5V input, 2.85V output, WLCSP-4"
+		(property "Description" "250mA low-noise LDO, 2.2V to 5.5V input, 2.85V output, active-high enable, active discharge, WLCSP-4, 567KA recommends 0.15mm pads (library 0.21mm)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -124772,7 +124772,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pdf/datasheet/ncp163-d.pdf"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/ncp163-d.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -124783,7 +124783,7 @@
 				)
 			)
 		)
-		(property "Description" "250mA low-noise LDO, 2.2V-5.5V input, 2.9V output, WLCSP-4"
+		(property "Description" "250mA low-noise LDO, 2.2V to 5.5V input, 2.9V output, active-high enable, active discharge, WLCSP-4, 567KA recommends 0.15mm pads (library 0.21mm)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -124851,7 +124851,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pdf/datasheet/ncp163-d.pdf"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/ncp163-d.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -124862,7 +124862,7 @@
 				)
 			)
 		)
-		(property "Description" "250mA low-noise LDO, 2.2V-5.5V input, 2.925V output, WLCSP-4"
+		(property "Description" "250mA low-noise LDO, 2.2V to 5.5V input, 2.925V output, active-high enable, active discharge, WLCSP-4, 567KA recommends 0.15mm pads (library 0.21mm)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -124930,7 +124930,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pdf/datasheet/ncp163-d.pdf"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/ncp163-d.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -124941,7 +124941,7 @@
 				)
 			)
 		)
-		(property "Description" "250mA low-noise LDO, 2.2V-5.5V input, 5.14V output, WLCSP-4"
+		(property "Description" "Unconfirmed 5.14V variant, verify order code and package before use, check pad diameter"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -125009,7 +125009,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pdf/datasheet/ncp163-d.pdf"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/ncp163-d.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -125020,7 +125020,7 @@
 				)
 			)
 		)
-		(property "Description" "250mA low-noise LDO, 2.2V-5.5V input, 1.2V output, WLCSP-4"
+		(property "Description" "250mA low-noise LDO, 2.2V to 5.5V input, 1.2V output, active-high enable, active discharge, WLCSP-4, 567JZ recommends 0.20mm pads (library 0.21mm)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -125088,7 +125088,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pdf/datasheet/ncp163-d.pdf"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/ncp163-d.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -125099,7 +125099,7 @@
 				)
 			)
 		)
-		(property "Description" "250mA low-noise LDO, 2.2V-5.5V input, 1.8V output, WLCSP-4"
+		(property "Description" "250mA low-noise LDO, 2.2V to 5.5V input, 1.8V output, active-high enable, active discharge, WLCSP-4, 567JZ recommends 0.20mm pads (library 0.21mm)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -125167,7 +125167,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pdf/datasheet/ncp163-d.pdf"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/ncp163-d.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -125178,7 +125178,7 @@
 				)
 			)
 		)
-		(property "Description" "250mA low-noise LDO, 2.2V-5.5V input, 2.5V output, WLCSP-4"
+		(property "Description" "250mA low-noise LDO, 2.2V to 5.5V input, 2.5V output, active-high enable, active discharge, WLCSP-4, 567JZ recommends 0.20mm pads (library 0.21mm)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -125246,7 +125246,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pdf/datasheet/ncp163-d.pdf"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/ncp163-d.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -125257,7 +125257,7 @@
 				)
 			)
 		)
-		(property "Description" "250mA low-noise LDO, 2.2V-5.5V input, 2.6V output, WLCSP-4"
+		(property "Description" "250mA low-noise LDO, 2.2V to 5.5V input, 2.6V output, active-high enable, active discharge, WLCSP-4, 567JZ recommends 0.20mm pads (library 0.21mm)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -125325,7 +125325,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pdf/datasheet/ncp163-d.pdf"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/ncp163-d.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -125336,7 +125336,7 @@
 				)
 			)
 		)
-		(property "Description" "250mA low-noise LDO, 2.2V-5.5V input, 2.7V output, WLCSP-4"
+		(property "Description" "250mA low-noise LDO, 2.2V to 5.5V input, 2.7V output, active-high enable, active discharge, WLCSP-4, 567JZ recommends 0.20mm pads (library 0.21mm)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -125404,7 +125404,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pdf/datasheet/ncp163-d.pdf"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/ncp163-d.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -125415,7 +125415,7 @@
 				)
 			)
 		)
-		(property "Description" "250mA low-noise LDO, 2.2V-5.5V input, 2.8V output, WLCSP-4"
+		(property "Description" "250mA low-noise LDO, 2.2V to 5.5V input, 2.8V output, active-high enable, active discharge, WLCSP-4, 567JZ recommends 0.20mm pads (library 0.21mm)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -125483,7 +125483,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pdf/datasheet/ncp163-d.pdf"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/ncp163-d.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -125494,7 +125494,7 @@
 				)
 			)
 		)
-		(property "Description" "250mA low-noise LDO, 2.2V-5.5V input, 2.85V output, WLCSP-4"
+		(property "Description" "250mA low-noise LDO, 2.2V to 5.5V input, 2.85V output, active-high enable, active discharge, WLCSP-4, 567JZ recommends 0.20mm pads (library 0.21mm)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -125562,7 +125562,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pdf/datasheet/ncp163-d.pdf"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/ncp163-d.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -125573,7 +125573,7 @@
 				)
 			)
 		)
-		(property "Description" "250mA low-noise LDO, 2.2V-5.5V input, 2.9V output, WLCSP-4"
+		(property "Description" "250mA low-noise LDO, 2.2V to 5.5V input, 2.9V output, active-high enable, active discharge, WLCSP-4, 567JZ recommends 0.20mm pads (library 0.21mm)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -125641,7 +125641,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pdf/datasheet/ncp163-d.pdf"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/ncp163-d.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -125652,7 +125652,7 @@
 				)
 			)
 		)
-		(property "Description" "250mA low-noise LDO, 2.2V-5.5V input, 2.925V output, WLCSP-4"
+		(property "Description" "250mA low-noise LDO, 2.2V to 5.5V input, 2.925V output, active-high enable, active discharge, WLCSP-4, 567JZ recommends 0.20mm pads (library 0.21mm)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -125720,7 +125720,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pdf/datasheet/ncp163-d.pdf"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/ncp163-d.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -125731,7 +125731,7 @@
 				)
 			)
 		)
-		(property "Description" "250mA low-noise LDO, 2.2V-5.5V input, 3.0V output, WLCSP-4"
+		(property "Description" "250mA low-noise LDO, 2.2V to 5.5V input, 3V output, active-high enable, active discharge, WLCSP-4, 567JZ recommends 0.20mm pads (library 0.21mm)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -125799,7 +125799,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pdf/datasheet/ncp163-d.pdf"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/ncp163-d.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -125810,7 +125810,7 @@
 				)
 			)
 		)
-		(property "Description" "250mA low-noise LDO, 2.2V-5.5V input, 3.3V output, WLCSP-4"
+		(property "Description" "250mA low-noise LDO, 2.2V to 5.5V input, 3.3V output, active-high enable, active discharge, WLCSP-4, 567JZ recommends 0.20mm pads (library 0.21mm)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -125878,7 +125878,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pdf/datasheet/ncp163-d.pdf"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/ncp163-d.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -125889,7 +125889,7 @@
 				)
 			)
 		)
-		(property "Description" "250mA low-noise LDO, 2.2V-5.5V input, 5.14V output, WLCSP-4"
+		(property "Description" "Unconfirmed 5.14V variant, verify order code and package before use, check pad diameter"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -125961,7 +125961,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pdf/datasheet/ncp163-d.pdf"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/ncp163-d.pdf"
 			(at 0 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -125972,7 +125972,7 @@
 				)
 			)
 		)
-		(property "Description" "250mA low-noise LDO, 2.2V-5.5V input, 1.5V output, SOT-23-5"
+		(property "Description" "250mA low-noise LDO, 2.2V to 5.5V input, 1.5V output, active-high enable, active discharge, SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -125994,7 +125994,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -126146,7 +126146,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pdf/datasheet/ncp163-d.pdf"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/ncp163-d.pdf"
 			(at 0 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -126157,7 +126157,7 @@
 				)
 			)
 		)
-		(property "Description" "250mA low-noise LDO, 2.2V-5.5V input, 1.8V output, SOT-23-5"
+		(property "Description" "250mA low-noise LDO, 2.2V to 5.5V input, 1.8V output, active-high enable, active discharge, SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -126179,7 +126179,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -126225,7 +126225,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pdf/datasheet/ncp163-d.pdf"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/ncp163-d.pdf"
 			(at 0 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -126236,7 +126236,7 @@
 				)
 			)
 		)
-		(property "Description" "250mA low-noise LDO, 2.2V-5.5V input, 2.5V output, SOT-23-5"
+		(property "Description" "250mA low-noise LDO, 2.2V to 5.5V input, 2.5V output, active-high enable, active discharge, SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -126258,7 +126258,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -126304,7 +126304,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pdf/datasheet/ncp163-d.pdf"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/ncp163-d.pdf"
 			(at 0 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -126315,7 +126315,7 @@
 				)
 			)
 		)
-		(property "Description" "250mA low-noise LDO, 2.2V-5.5V input, 2.7V output, SOT-23-5"
+		(property "Description" "250mA low-noise LDO, 2.2V to 5.5V input, 2.7V output, active-high enable, active discharge, SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -126337,7 +126337,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -126383,7 +126383,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pdf/datasheet/ncp163-d.pdf"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/ncp163-d.pdf"
 			(at 0 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -126394,7 +126394,7 @@
 				)
 			)
 		)
-		(property "Description" "250mA low-noise LDO, 2.2V-5.5V input, 2.8V output, SOT-23-5"
+		(property "Description" "250mA low-noise LDO, 2.2V to 5.5V input, 2.8V output, active-high enable, active discharge, SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -126416,7 +126416,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -126462,7 +126462,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pdf/datasheet/ncp163-d.pdf"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/ncp163-d.pdf"
 			(at 0 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -126473,7 +126473,7 @@
 				)
 			)
 		)
-		(property "Description" "250mA low-noise LDO, 2.2V-5.5V input, 3.0V output, SOT-23-5"
+		(property "Description" "250mA low-noise LDO, 2.2V to 5.5V input, 3V output, active-high enable, active discharge, SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -126495,7 +126495,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -126541,7 +126541,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pdf/datasheet/ncp163-d.pdf"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/ncp163-d.pdf"
 			(at 0 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -126552,7 +126552,7 @@
 				)
 			)
 		)
-		(property "Description" "250mA low-noise LDO, 2.2V-5.5V input, 3.3V output, SOT-23-5"
+		(property "Description" "250mA low-noise LDO, 2.2V to 5.5V input, 3.3V output, active-high enable, active discharge, SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -126574,7 +126574,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -126620,7 +126620,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pdf/datasheet/ncp163-d.pdf"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/ncp163-d.pdf"
 			(at 0 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -126631,7 +126631,7 @@
 				)
 			)
 		)
-		(property "Description" "250mA low-noise LDO, 2.2V-5.5V input, 3.5V output, SOT-23-5"
+		(property "Description" "250mA low-noise LDO, 2.2V to 5.5V input, 3.5V output, active-high enable, active discharge, SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -126653,7 +126653,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -126699,7 +126699,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pdf/datasheet/ncp163-d.pdf"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/ncp163-d.pdf"
 			(at 0 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -126710,7 +126710,7 @@
 				)
 			)
 		)
-		(property "Description" "250mA low-noise LDO, 2.2V-5.5V input, 5.0V output, SOT-23-5"
+		(property "Description" "250mA low-noise LDO, 2.2V to 5.5V input, 5V output, active-high enable, active discharge, SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -126732,7 +126732,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -126778,7 +126778,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pdf/datasheet/ncp163-d.pdf"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/ncp163-d.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -126789,7 +126789,7 @@
 				)
 			)
 		)
-		(property "Description" "250mA low-noise LDO, 2.2V-5.5V input, 1.8V output, WLCSP-4"
+		(property "Description" "250mA low-noise LDO, 2.2V to 5.5V input, 1.8V output, active-high enable, no active discharge, WLCSP-4, 567KA recommends 0.15mm pads (library 0.21mm)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -126857,7 +126857,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pdf/datasheet/ncp163-d.pdf"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/ncp163-d.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -126868,7 +126868,7 @@
 				)
 			)
 		)
-		(property "Description" "250mA low-noise LDO, 2.2V-5.5V input, 2.925V output, WLCSP-4"
+		(property "Description" "250mA low-noise LDO, 2.2V to 5.5V input, 2.925V output, active-high enable, no active discharge, WLCSP-4, 567KA recommends 0.15mm pads (library 0.21mm)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -126936,7 +126936,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pdf/datasheet/ncp163-d.pdf"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/ncp163-d.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -126947,7 +126947,7 @@
 				)
 			)
 		)
-		(property "Description" "250mA low-noise LDO, 2.2V-5.5V input, 2.925V output, WLCSP-4"
+		(property "Description" "250mA low-noise LDO, 2.2V to 5.5V input, 1.8V output, active-high enable, no active discharge, WLCSP-4, 567JZ recommends 0.20mm pads (library 0.21mm)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -127015,7 +127015,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pdf/datasheet/ncp163-d.pdf"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/ncp163-d.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -127026,7 +127026,7 @@
 				)
 			)
 		)
-		(property "Description" "250mA low-noise LDO, 2.2V-5.5V input, 2.85V output, WLCSP-4"
+		(property "Description" "250mA low-noise LDO, 2.2V to 5.5V input, 2.85V output, active-high enable, active discharge with slow turn-on, WLCSP-4, 567XW recommends 0.20mm pads (library 0.21mm)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -128063,7 +128063,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://ru.mouser.com/datasheet/2/308/NCV8114-D-1107616.pdf"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/ncv8114-d.pdf"
 			(at 0 -12.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -128074,7 +128074,7 @@
 				)
 			)
 		)
-		(property "Description" "300mA, Low Noise, Linear Regulator with output active discharge function, 1.7-5.5V input voltage range, 1.2V fixed positive output, TSOT-23-5"
+		(property "Description" "300mA low-noise LDO, 1.7V to 5.5V input, 1.2V output, active-high enable, active discharge, TSOP-5 (TSOT-23-5)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -128096,7 +128096,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TSOT?23*"
+		(property "ki_fp_filters" "TSOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -128250,7 +128250,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://ru.mouser.com/datasheet/2/308/NCV8114-D-1107616.pdf"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/ncv8114-d.pdf"
 			(at 0 -12.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -128261,7 +128261,7 @@
 				)
 			)
 		)
-		(property "Description" "300mA, Low Noise, Linear Regulator with output active discharge function, 1.7-5.5V input voltage range, 1.5V fixed positive output, TSOT-23-5"
+		(property "Description" "300mA low-noise LDO, 1.7V to 5.5V input, 1.5V output, active-high enable, active discharge, TSOP-5 (TSOT-23-5), discontinued"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -128283,7 +128283,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TSOT?23*"
+		(property "ki_fp_filters" "TSOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -128331,7 +128331,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://ru.mouser.com/datasheet/2/308/NCV8114-D-1107616.pdf"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/ncv8114-d.pdf"
 			(at 0 -12.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -128342,7 +128342,7 @@
 				)
 			)
 		)
-		(property "Description" "300mA, Low Noise, Linear Regulator with output active discharge function, 1.7-5.5V input voltage range, 1.65V fixed positive output, TSOT-23-5"
+		(property "Description" "300mA low-noise LDO, 1.7V to 5.5V input, 1.65V output, active-high enable, active discharge, TSOP-5 (TSOT-23-5)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -128364,7 +128364,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TSOT?23*"
+		(property "ki_fp_filters" "TSOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -128412,7 +128412,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://ru.mouser.com/datasheet/2/308/NCV8114-D-1107616.pdf"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/ncv8114-d.pdf"
 			(at 0 -12.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -128423,7 +128423,7 @@
 				)
 			)
 		)
-		(property "Description" "300mA, Low Noise, Linear Regulator with output active discharge function, 1.7-5.5V input voltage range, 1.8V fixed positive output, TSOT-23-5"
+		(property "Description" "300mA low-noise LDO, 1.7V to 5.5V input, 1.8V output, active-high enable, active discharge, TSOP-5 (TSOT-23-5)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -128445,7 +128445,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TSOT?23*"
+		(property "ki_fp_filters" "TSOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -128493,7 +128493,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://ru.mouser.com/datasheet/2/308/NCV8114-D-1107616.pdf"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/ncv8114-d.pdf"
 			(at 0 -12.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -128504,7 +128504,7 @@
 				)
 			)
 		)
-		(property "Description" "300mA, Low Noise, Linear Regulator with output active discharge function, 1.7-5.5V input voltage range, 2.5V fixed positive output, TSOT-23-5"
+		(property "Description" "300mA low-noise LDO, 1.7V to 5.5V input, 2.5V output, active-high enable, active discharge, TSOP-5 (TSOT-23-5)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -128526,7 +128526,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TSOT?23*"
+		(property "ki_fp_filters" "TSOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -128574,7 +128574,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://ru.mouser.com/datasheet/2/308/NCV8114-D-1107616.pdf"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/ncv8114-d.pdf"
 			(at 0 -12.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -128585,7 +128585,7 @@
 				)
 			)
 		)
-		(property "Description" "300mA, Low Noise, Linear Regulator with output active discharge function, 1.7-5.5V input voltage range, 2.8V fixed positive output, TSOT-23-5"
+		(property "Description" "300mA low-noise LDO, 1.7V to 5.5V input, 2.8V output, active-high enable, active discharge, TSOP-5 (TSOT-23-5)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -128607,7 +128607,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TSOT?23*"
+		(property "ki_fp_filters" "TSOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -128655,7 +128655,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://ru.mouser.com/datasheet/2/308/NCV8114-D-1107616.pdf"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/ncv8114-d.pdf"
 			(at 0 -12.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -128666,7 +128666,7 @@
 				)
 			)
 		)
-		(property "Description" "300mA, Low Noise, Linear Regulator with output active discharge function, 1.7-5.5V input voltage range, 3.0V fixed positive output, TSOT-23-5"
+		(property "Description" "300mA low-noise LDO, 1.7V to 5.5V input, 3V output, active-high enable, active discharge, TSOP-5 (TSOT-23-5)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -128688,7 +128688,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TSOT?23*"
+		(property "ki_fp_filters" "TSOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -128736,7 +128736,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://ru.mouser.com/datasheet/2/308/NCV8114-D-1107616.pdf"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/ncv8114-d.pdf"
 			(at 0 -12.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -128747,7 +128747,7 @@
 				)
 			)
 		)
-		(property "Description" "300mA, Low Noise, Linear Regulator with output active discharge function, 1.7-5.5V input voltage range, 3.3V fixed positive output, TSOT-23-5"
+		(property "Description" "300mA low-noise LDO, 1.7V to 5.5V input, 3.3V output, active-high enable, active discharge, TSOP-5 (TSOT-23-5)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -128769,7 +128769,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TSOT?23*"
+		(property "ki_fp_filters" "TSOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -128817,7 +128817,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://ru.mouser.com/datasheet/2/308/NCV8114-D-1107616.pdf"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/ncv8114-d.pdf"
 			(at 0 -12.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -128828,7 +128828,7 @@
 				)
 			)
 		)
-		(property "Description" "300mA, Low Noise, Linear Regulator without output active discharge function, 1.7-5.5V input voltage range, 1.2V fixed positive output, TSOT-23-5"
+		(property "Description" "300mA low-noise LDO, 1.7V to 5.5V input, 1.2V output, active-high enable, no active discharge, TSOP-5 (TSOT-23-5)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -128850,7 +128850,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TSOT?23*"
+		(property "ki_fp_filters" "TSOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -128898,7 +128898,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://ru.mouser.com/datasheet/2/308/NCV8114-D-1107616.pdf"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/ncv8114-d.pdf"
 			(at 0 -12.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -128909,7 +128909,7 @@
 				)
 			)
 		)
-		(property "Description" "300mA, Low Noise, Linear Regulator without output active discharge function, 1.7-5.5V input voltage range, 1.5V fixed positive output, TSOT-23-5"
+		(property "Description" "300mA low-noise LDO, 1.7V to 5.5V input, 1.5V output, active-high enable, no active discharge, TSOP-5 (TSOT-23-5), discontinued"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -128931,7 +128931,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TSOT?23*"
+		(property "ki_fp_filters" "TSOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -128979,7 +128979,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://ru.mouser.com/datasheet/2/308/NCV8114-D-1107616.pdf"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/ncv8114-d.pdf"
 			(at 0 -12.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -128990,7 +128990,7 @@
 				)
 			)
 		)
-		(property "Description" "300mA, Low Noise, Linear Regulator without output active discharge function, 1.7-5.5V input voltage range, 1.8V fixed positive output, TSOT-23-5"
+		(property "Description" "300mA low-noise LDO, 1.7V to 5.5V input, 1.8V output, active-high enable, no active discharge, TSOP-5 (TSOT-23-5)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -129012,7 +129012,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TSOT?23*"
+		(property "ki_fp_filters" "TSOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -129060,7 +129060,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://ru.mouser.com/datasheet/2/308/NCV8114-D-1107616.pdf"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/ncv8114-d.pdf"
 			(at 0 -12.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -129071,7 +129071,7 @@
 				)
 			)
 		)
-		(property "Description" "300mA, Low Noise, Linear Regulator without output active discharge function, 1.7-5.5V input voltage range, 2.8V fixed positive output, TSOT-23-5"
+		(property "Description" "300mA low-noise LDO, 1.7V to 5.5V input, 2.8V output, active-high enable, no active discharge, TSOP-5 (TSOT-23-5), discontinued"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -129093,7 +129093,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TSOT?23*"
+		(property "ki_fp_filters" "TSOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -129141,7 +129141,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://ru.mouser.com/datasheet/2/308/NCV8114-D-1107616.pdf"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/ncv8114-d.pdf"
 			(at 0 -12.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -129152,7 +129152,7 @@
 				)
 			)
 		)
-		(property "Description" "300mA, Low Noise, Linear Regulator without output active discharge function, 1.7-5.5V input voltage range, 3.0V fixed positive output, TSOT-23-5"
+		(property "Description" "300mA low-noise LDO, 1.7V to 5.5V input, 3V output, active-high enable, no active discharge, TSOP-5 (TSOT-23-5), discontinued"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -129174,7 +129174,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TSOT?23*"
+		(property "ki_fp_filters" "TSOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -129222,7 +129222,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://ru.mouser.com/datasheet/2/308/NCV8114-D-1107616.pdf"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/ncv8114-d.pdf"
 			(at 0 -12.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -129233,7 +129233,7 @@
 				)
 			)
 		)
-		(property "Description" "300mA, Low Noise, Linear Regulator without output active discharge function, 1.7-5.5V input voltage range, 3.3V fixed positive output, TSOT-23-5"
+		(property "Description" "300mA low-noise LDO, 1.7V to 5.5V input, 3.3V output, active-high enable, no active discharge, TSOP-5 (TSOT-23-5)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -129255,7 +129255,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TSOT?23*"
+		(property "ki_fp_filters" "TSOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

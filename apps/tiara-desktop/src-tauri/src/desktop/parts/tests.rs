@@ -1,5 +1,6 @@
 use super::*;
 mod amplifier;
+mod ap_regulators;
 mod ape8865;
 mod bonds;
 mod bridges;

@@ -11,6 +11,12 @@ These data files retain their upstream licences independently of the TIARA appli
 
 ## Before reimporting Regulator_Linear
 
+**Review the land pattern on existing AP2127N3 boards.** The 1.2 V and
+1.5 V symbols now default to `Package_TO_SOT_SMD:SOT-23-3`. They previously
+selected `TSOT-23`, which has different pad positions. Compare the board and
+stencil against the [manufacturer's suggested layout](https://www.diodes.com/assets/Datasheets/AP2127.pdf#page=21)
+before updating footprints. Pin numbers and schematic positions stay the same.
+
 **Check the enable signal on APE8865U4 regulators.** Pin 1 enables the
 regulator when high. The previous overbar on `EN` indicated the opposite.
 For U5 and Y5, pin 3 still indicates active-low shutdown. Pin 4 is the

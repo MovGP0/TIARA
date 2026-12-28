@@ -45,6 +45,7 @@ impl Layout {
                 reference: reference.to_owned(),
                 value: part.value.clone(),
                 footprint: part.footprint.clone(),
+                fpl: None,
                 at: None,
                 rotation: 0,
                 pads,
@@ -159,9 +160,10 @@ fn lands(
     Ok(pads)
 }
 
-fn land(pad: Pad, net: Option<String>) -> Result<Land, String> {
+pub(super) fn land(pad: Pad, net: Option<String>) -> Result<Land, String> {
     let number = &pad.number;
-    if pad.has_shape_overrides || pad.offset_mm.iter().any(|&v| v != 0.0) {
+    let stack = super::fpl::stack(&pad)?;
+    if pad.has_shape_overrides && stack.is_none() || pad.offset_mm.iter().any(|&v| v != 0.0) {
         return Err(format!(
             "Pad {number:?} has a shape override or copper offset."
         ));
@@ -189,6 +191,7 @@ fn land(pad: Pad, net: Option<String>) -> Result<Land, String> {
         drill: pad.drill_mm,
         radius: pad.corner_radius_mm,
         layers: pad.layers,
+        stack,
         net,
     })
 }

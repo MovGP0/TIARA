@@ -4,6 +4,7 @@ use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 
 mod checks;
+mod fpl;
 mod geometry;
 mod handoff;
 mod kicad;
@@ -11,6 +12,8 @@ mod placement;
 mod routing;
 #[cfg(test)]
 mod tests;
+
+pub use fpl::{Face, FplSource, Stack, fpl_footprint};
 
 pub type Point = [f64; 2];
 pub const TRACK_WIDTH: f64 = 0.25;
@@ -34,6 +37,8 @@ pub struct Package {
     pub reference: String,
     pub value: String,
     pub footprint: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub fpl: Option<FplSource>,
     pub at: Option<Point>,
     pub rotation: u16,
     pub pads: Vec<Land>,
@@ -53,6 +58,10 @@ pub struct Land {
     pub radius: Option<f64>,
     pub net: Option<String>,
     pub layers: Vec<String>,
+    /// Alternate copper around the same plated hole. Front routing uses
+    /// the ordinary dimensions and position above.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub stack: Option<Stack>,
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
@@ -155,9 +164,10 @@ impl Land {
                     && dx <= w
                     && dy <= h
                     && layers.contains("*.Cu")
-                    && layers
-                        .iter()
-                        .all(|&s| matches!(s, "*.Cu" | "*.Mask" | "F.Mask" | "B.Mask"))
+                    && layers.iter().all(|&s| {
+                        matches!(s, "*.Cu" | "*.Mask" | "F.Mask" | "B.Mask")
+                            || self.stack.is_some() && matches!(s, "F.Paste" | "B.Paste")
+                    })
                     && !(layers.contains("*.Mask")
                         && (layers.contains("F.Mask") || layers.contains("B.Mask")))
             }
@@ -168,6 +178,9 @@ impl Land {
                 "Unsupported {} pad layers or drill. Use front SMD or through holes.",
                 self.kind
             ));
+        }
+        if let Some(stack) = &self.stack {
+            stack.validate(self)?;
         }
         Ok(())
     }
@@ -206,6 +219,9 @@ impl Layout {
         let mut nets = BTreeSet::new();
         let mut shapes = 0;
         for package in &self.parts {
+            if let Some(source) = &package.fpl {
+                source.validate()?;
+            }
             if !name(&package.reference)
                 || !refs.insert(package.reference.to_ascii_lowercase())
                 || !name(&package.footprint)
@@ -255,7 +271,7 @@ impl Layout {
         Ok(())
     }
 
-    /// Check actual copper connectivity and the fixed front-layer clearances.
+    /// Check actual copper connectivity and fixed clearances on each face.
     #[must_use]
     pub fn issues(&self) -> Vec<String> {
         match self.validate() {

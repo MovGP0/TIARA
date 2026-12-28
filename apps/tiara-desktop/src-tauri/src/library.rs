@@ -15,6 +15,8 @@ mod digital;
 mod finder;
 mod identity;
 mod last_component;
+#[cfg(test)]
+mod registration_tests;
 #[cfg(any(feature = "desktop", test))]
 pub mod spice_index;
 pub use finder::{FinderInventory, FinderTarget};
@@ -41,12 +43,18 @@ pub struct LibrarySnapshot {
 pub struct ComponentGroup {
     pub id: String,
     pub name: String,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub imported: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub registration: Option<String>,
     pub entries: Vec<ComponentEntry>,
 }
 
 #[derive(Debug, Serialize)]
 pub struct ComponentEntry {
     pub id: String,
+    #[serde(rename = "semanticId", skip_serializing_if = "Option::is_none")]
+    pub semantic_id: Option<String>,
     pub key: String,
     pub name: String,
     pub kind: Option<&'static str>,
@@ -125,10 +133,7 @@ impl ComponentLibrary {
             .map_or((id, None), |(id, code)| (id, code.parse::<i32>().ok()));
         let family = self
             .registry
-            .groups()
-            .iter()
-            .flat_map(|group| &group.entries)
-            .find(|entry| entry.id == family_id)
+            .entry_for_key(family_id)
             .ok_or("This registry component is no longer available.")?;
         if id == family_id {
             return Ok(family.clone());
@@ -188,6 +193,7 @@ impl ComponentLibrary {
 
     fn load(root: Option<&Path>, user_catalogue: Option<PathBuf>) -> Self {
         let mut result = Self {
+            registry: Registry::from_catalogues(root, user_catalogue.as_deref()),
             root: root.map(Path::to_path_buf),
             user_catalogue,
             ..Self::default()
@@ -203,7 +209,6 @@ impl ComponentLibrary {
             })
             .collect();
         if let Some(root) = root {
-            result.registry = Registry::read(&component_registry::file_in(root));
             result.catalogue = Catalogue::read_installation(root);
             for (code, definition) in
                 tiara_circuit::component_catalogue::read(&root.join("clcf.cat")).unwrap_or_default()
@@ -250,39 +255,50 @@ impl ComponentLibrary {
                 .collect(),
             groups: self
                 .registry
-                .tabs()
-                .into_iter()
-                .map(|group| ComponentGroup {
-                    id: group.id.clone(),
+                .groups()
+                .iter()
+                .enumerate()
+                .filter(|(_, group)| group.shown)
+                .map(|(i, group)| ComponentGroup {
+                    id: self.registry.group_key(i),
+                    imported: self.registry.imported(i),
+                    registration: self.registry.registration(i).map(str::to_owned),
                     name: group.caption(),
                     entries: group
                         .entries
                         .iter()
-                        .map(|entry| ComponentEntry {
-                            id: entry.id.clone(),
-                            key: self.identity.component(&entry.id),
-                            name: entry.caption(),
-                            kind: basic_kind(entry),
-                            native_kind: native_registry_kind(entry),
-                            category: match &entry.source {
-                                Source::Category(category) => {
-                                    Some(category.trim_matches(['[', ']']).to_owned())
-                                }
-                                Source::Library(_) => None,
-                            },
-                            variants: tiara_core::registry_variants::codes(entry)
-                                .into_iter()
-                                .filter(|code| self.variant_symbols.contains_key(code))
-                                .map(|code| ComponentEntry {
-                                    id: format!("{}@{code}", entry.id),
-                                    key: self.identity.component(&format!("{}@{code}", entry.id)),
-                                    name: self.component_variant_name(code),
-                                    kind: None,
-                                    native_kind: None,
-                                    category: None,
-                                    variants: Vec::new(),
-                                })
-                                .collect(),
+                        .enumerate()
+                        .map(|(j, entry)| {
+                            let id = self.registry.entry_key(i, j);
+                            ComponentEntry {
+                                semantic_id: (id != entry.id).then(|| entry.id.clone()),
+                                key: self.identity.component(&id),
+                                name: entry.caption(),
+                                kind: basic_kind(entry),
+                                native_kind: native_registry_kind(entry),
+                                category: match &entry.source {
+                                    Source::Category(category) => {
+                                        Some(category.trim_matches(['[', ']']).to_owned())
+                                    }
+                                    Source::Library(_) => None,
+                                },
+                                variants: tiara_core::registry_variants::codes(entry)
+                                    .into_iter()
+                                    .filter(|code| self.variant_symbols.contains_key(code))
+                                    .map(|code| ComponentEntry {
+                                        semantic_id: (id != entry.id)
+                                            .then(|| format!("{}@{code}", entry.id)),
+                                        id: format!("{id}@{code}"),
+                                        key: self.identity.component(&format!("{id}@{code}")),
+                                        name: self.component_variant_name(code),
+                                        kind: None,
+                                        native_kind: None,
+                                        category: None,
+                                        variants: Vec::new(),
+                                    })
+                                    .collect(),
+                                id,
+                            }
                         })
                         .collect(),
                 })

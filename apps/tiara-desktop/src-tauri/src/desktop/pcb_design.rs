@@ -3,6 +3,7 @@
 use super::{ExitPending, Workspace, parts, with_workspace};
 use crate::editor::BoardSource;
 use history::Design;
+use parts::pcb_footprints::{Assignment, Choice};
 use serde::{Deserialize, Serialize};
 use settings::{Setup, Template};
 use std::{
@@ -17,7 +18,6 @@ use tauri::Manager;
 use tiara_circuit::pcb::Board;
 use tiara_core::pcb_design::{Edit, Layout, Point};
 use tiara_format_ports::Import;
-use tiara_parts::Footprint;
 
 mod history;
 mod project;
@@ -46,7 +46,7 @@ pub(super) struct Session {
     source: BoardSource,
     board: Board,
     projects: Vec<project::Candidate>,
-    footprints: BTreeMap<String, Result<Footprint, String>>,
+    footprints: BTreeMap<String, Assignment>,
     setup: Setup,
     template: Option<Template>,
     design: Option<Design>,
@@ -70,6 +70,10 @@ enum Action {
     Footprint {
         name: String,
     },
+    SelectFootprint {
+        name: String,
+        id: usize,
+    },
     OpenProject,
     Start {
         project: Option<usize>,
@@ -91,6 +95,12 @@ enum Action {
 struct PackageStatus {
     name: String,
     ready: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    source: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    issue: Option<String>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    choices: Vec<Choice>,
 }
 
 #[derive(Serialize)]
@@ -132,6 +142,11 @@ impl Request {
             | (Action::Start { .. }, None)
             | (Action::Edit { .. } | Action::Undo | Action::Redo, Some(_)) => None,
             (Action::Browse, None) => Some(Picker::Open("Use rectangular board dimensions", "tpc")),
+            (Action::SelectFootprint { name, .. }, None)
+                if current.footprints.contains_key(name) =>
+            {
+                None
+            }
             (Action::Footprint { name }, None) if current.footprints.contains_key(name) => {
                 Some(Picker::Open("Select assigned KiCad footprint", "kicad_mod"))
             }

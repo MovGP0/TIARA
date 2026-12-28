@@ -26,7 +26,7 @@ function fixture(): Layout
   ] };
 }
 
-async function setup(page: Page, scenario: "ready" | "macro" | "empty" | "stale" = "ready")
+async function setup(page: Page, scenario: "ready" | "macro" | "empty" | "stale" | "catalog" | "many" = "ready")
 {
   const layout = fixture();
   const routes: Track[] = [
@@ -43,6 +43,29 @@ async function setup(page: Page, scenario: "ready" | "macro" | "empty" | "stale"
     projects: [{ name: "Legacy.tpc", matching: false, format: "tpc" }, { name: "Sensor.tiara-pcb", matching: true, format: "tiara" }],
     footprints: [{ name: "Connector:Header_1x02", ready: true }, { name: "Passive:R_1206", ready: false }],
   };
+  if (scenario === "catalog" || scenario === "many")
+  {
+    view.footprints = [
+      { name:"R_0805",ready:true,source:"User catalog · Workshop.fpl · record 0",choices:[
+        {id:8,label:"User catalog · Workshop.fpl · record 0"},
+        {id:21,label:"Installation · PACKAGE.FPL · record 14"},
+      ]},
+      { name:"DIP8",ready:false,issue:"Multiple FPL records match DIP8. Choose a footprint record.",choices:[
+        {id:0,label:"User catalog · IC.fpl · record 9"},
+        {id:14,label:"Installation · IC.FPL · record 21"},
+      ]},
+      { name:"HEADER_2",ready:true,source:"Installation · PACKAGE.FPL · record 38" },
+      { name:"JST_2",ready:false,issue:"No footprint matches JST_2." },
+    ];
+    if (scenario === "many")
+    {
+      view.footprints.push({name:"Broken",ready:false,issue:"The FPL record has a duplicate pad number."});
+      for (let i=0; i<80; i++)
+      {
+        view.footprints.push({name:"Header_"+i,ready:true,source:"Session · Headers.fpl · record "+i});
+      }
+    }
+  }
   await mockTauri(page, ({ empty, scenario, state, analysis, layout, routes }) =>
   {
     const document = { ...empty, name: "Sensor divider.tsm", documentId: "sensor", interactiveOwner: "sensor:[]",
@@ -80,12 +103,31 @@ async function setup(page: Page, scenario: "ready" | "macro" | "empty" | "stale"
         {
           case "openProject":
             state.projects.unshift({ name: "Verified.tiara-pcb", format: "tiara", matching: false }); break;
-          case "footprint": state.footprints.find(item => item.name === action.name)!.ready = true; break;
+          case "footprint": {
+            const item = state.footprints.find(item => item.name === action.name)!;
+            if (item.issue) { item.issue = null; item.source = item.name+".kicad_mod"; }
+            item.ready = true;
+            break;
+          }
+          case "selectFootprint": {
+            const item = state.footprints.find(item => item.name === action.name)!;
+            const record = item.choices?.find(choice => choice.id === action.id);
+            if (!record || action.id===14) { throw new Error("Footprint record changed."); }
+            item.ready = true; item.issue = null; item.source = record.label;
+            break;
+          }
           case "browse": state.template = { name: "Module.tpc", width: 50.8, height: 25.4 }; break;
           case "start":
             if (action.project === 0 && state.projects[0].format === "tpc") { throw new Error("Legacy TPC placement cannot be verified."); }
             if (action.project === null && !state.footprints[1].ready) { throw new Error("Missing footprint Passive:R_1206"); }
             state.layout = structuredClone(layout);
+            if (scenario==="catalog")
+            {
+              const fromCatalog = state.footprints[0].source?.includes("Workshop");
+              Object.assign(state.layout.parts[1], {footprint:"R_0805",fpl:fromCatalog
+                ? {origin:"catalog",library:"Workshop.fpl",record:0}
+                : {origin:"installation",library:"PACKAGE.FPL",record:14}});
+            }
             state.dirty = action.project === null;
             break;
           case "undo": future.push(state.layout!); state.layout = past.pop()!; break;
@@ -137,6 +179,74 @@ async function menu(page: Page)
   await page.locator('[data-command-id="mnPCBTools"]').hover();
   return page.locator('[data-command-id="mnPCBWizard"]');
 }
+
+test("PCB Design shows catalog precedence and selects exact FPL records without losing the setup", async ({ page }) =>
+{
+  const dialog = await setup(page,"catalog");
+  await page.keyboard.press("Control+Shift+p");
+  const button = (name:string) => dialog.getByRole("button",{name,exact:true});
+  const group = (name:string) => dialog.getByRole("group",{name,exact:true});
+  const dip = dialog.getByLabel("FPL record for DIP8");
+  await expect(group("R_0805")).toContainText("User catalog · Workshop.fpl · record 0");
+  await expect(group("HEADER_2")).toContainText("Installation · PACKAGE.FPL · record 38");
+  await expect(group("JST_2")).toContainText("No footprint matches");
+  await expect(group("DIP8")).toContainText("Multiple FPL records match");
+  await expect(button("Use record for DIP8")).toBeDisabled();
+  await dialog.getByLabel("Board width").fill("68");
+  await dip.selectOption("14");
+  await button("Use record for DIP8").click();
+  await expect(dialog.getByRole("alert")).toContainText("Footprint record changed");
+  await expect(dip).toHaveValue("14");
+  await expect(dialog.getByText("2 of 4 ready")).toBeVisible();
+  await button("Choose footprint JST_2").click();
+  await expect(group("JST_2")).toContainText("JST_2.kicad_mod");
+  await dip.selectOption("0");
+  await expect(button("Use record for DIP8")).toBeEnabled();
+  if (process.env.TIARA_TEXT_SCREENSHOTS)
+  {
+    await page.mouse.move(8,8);
+    await dialog.screenshot({path:process.env.TIARA_TEXT_SCREENSHOTS+"/pcb-fpl-picker.png"});
+  }
+  await button("Use record for DIP8").click();
+  await expect(group("DIP8")).toContainText("User catalog · IC.fpl · record 9");
+  expect((await calls(page)).at(-1)).toEqual({kind:"selectFootprint",session:"board-4",revision:2,name:"DIP8",id:0});
+  await expect(dialog.getByText("4 of 4 ready")).toBeVisible();
+  await button("Change record for R_0805").click();
+  await dialog.getByLabel("FPL record for R_0805").selectOption("21");
+  await button("Use record for R_0805").click();
+  await expect(group("R_0805")).toContainText("Installation · PACKAGE.FPL · record 14");
+  await expect(dialog.getByLabel("FPL record for R_0805")).toHaveCount(0);
+  await expect(dialog.getByLabel("Board width")).toHaveValue("68");
+  if (process.env.TIARA_TEXT_SCREENSHOTS)
+  {
+    await page.mouse.move(8,8);
+    await dialog.screenshot({path:process.env.TIARA_TEXT_SCREENSHOTS+"/pcb-fpl-resolved.png"});
+  }
+  await button("OK").click();
+  await dialog.getByLabel("Component",{exact:true}).selectOption("R1");
+  await expect(dialog.getByText("Installation · PACKAGE.FPL · record 14")).toBeVisible();
+  expect((await calls(page)).at(-1)).toMatchObject({kind:"start",width:68,revision:4});
+});
+
+test("large assignment lists filter by record identity and stay confined to the wizard",async ({page})=>{
+  await page.setViewportSize({width:980,height:700});
+  const dialog = await setup(page,"many");
+  await page.keyboard.press("Control+Shift+p");
+  await expect(dialog.getByText("The FPL record has a duplicate pad number.")).toBeVisible();
+  const list = dialog.locator(".pcb-assignments");
+  expect(await list.evaluate(node=>node.scrollHeight>node.clientHeight)).toBe(true);
+  await expect(dialog.getByRole("button",{name:"OK",exact:true})).toBeInViewport();
+  const filter = dialog.getByLabel("Filter footprints");
+  await filter.fill("record 79");
+  await filter.press("Enter");
+  await expect(dialog.getByRole("group",{name:"Header_79"})).toContainText("Session · Headers.fpl · record 79");
+  await expect(list.getByRole("group")).toHaveCount(1);
+  await filter.fill("No match");
+  await expect(list).toHaveText("No matching footprints.");
+  await dialog.getByLabel("Modify existing project").check();
+  await expect(filter).toHaveCount(0);
+  expect((await calls(page)).map(action=>action.kind)).toEqual(["open"]);
+});
 
 test("PCB Design validates a new board, routes actual pads and closes with the latest saved revision", async ({ page }) =>
 {

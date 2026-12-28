@@ -49,6 +49,10 @@ fn through_pad(records: &mut Vec<Record>, number: &str, x: f32) {
 }
 
 pub(in crate::desktop::parts) fn example(path: &Path) -> Result<(), String> {
+    named_pair(path, "Pair")
+}
+
+pub(in crate::desktop) fn named_pair(path: &Path, pair: &str) -> Result<(), String> {
     let mut fields = std::array::from_fn(|_| String::new());
     fields[0] = "TINA FootPrint Library".into();
     fields[1] = "V1.0".into();
@@ -61,7 +65,7 @@ pub(in crate::desktop::parts) fn example(path: &Path) -> Result<(), String> {
         ("Logo", ""),
     ] {
         let header = [
-            text(name),
+            text(if name == "Pair" { pair } else { name }),
             text("Dual row"),
             text("Body"),
             vec![0; 5],

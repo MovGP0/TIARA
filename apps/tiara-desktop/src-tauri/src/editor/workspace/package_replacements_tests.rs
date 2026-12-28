@@ -6,6 +6,9 @@ use tiara_circuit::{
     schematic_file,
 };
 
+#[path = "package_migration_tests.rs"]
+mod migration;
+
 const ORIGINAL: &str = "1/1 2/1 1/2 2/2 NC";
 const REPLACEMENT: &str = "1/1 2/1 2/2 1/2 NC";
 

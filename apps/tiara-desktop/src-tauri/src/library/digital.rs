@@ -40,8 +40,8 @@ impl ComponentLibrary {
                 ));
             }
             let class = if let Some(identity) = &part.registry {
-                let current = self
-                    .component_entry(&identity.id)
+                let (_, current) = self
+                    .saved_registration(identity)
                     .map_err(|why| format!("{}: {why}", part.label))?;
                 verify_identity(part, &current)?;
                 current.handler

@@ -177,16 +177,16 @@ impl Report {
 
 pub(super) type Islands<'a> = BTreeMap<&'a str, BTreeMap<usize, Vec<Point>>>;
 
-/// Sweep by left edge before testing true rotated copper distances. Both
-/// routing and the final design checks use these same electrical islands.
-pub(super) fn analyze<'a>(
+// Sweep a single copper plane by left edge before testing exact rotated
+// shapes. One physical pad keeps the same index on every plane it spans.
+fn sweep(
     layout: &Layout,
-    items: &[Copper<'a>],
+    items: &[Copper<'_>],
     report: &mut Report,
-) -> Result<Islands<'a>, String> {
-    let mut order: Vec<_> = (0..items.len()).collect();
+    parents: &mut [usize],
+    order: &mut [usize],
+) -> Result<(), String> {
     order.sort_by(|&a, &b| items[a].shape.bounds.min[0].total_cmp(&items[b].shape.bounds.min[0]));
-    let mut parents: Vec<_> = (0..items.len()).collect();
     let mut budget = CHECK_BUDGET;
     for (pos, &i) in order.iter().enumerate() {
         let a = items[i];
@@ -208,12 +208,27 @@ pub(super) fn analyze<'a>(
                 continue;
             }
             if report.contact(layout, a, b, a.shape.gap(b.shape)) {
-                let left = root(&mut parents, i);
-                let right = root(&mut parents, j);
+                let left = root(parents, i);
+                let right = root(parents, j);
                 parents[left.max(right)] = left.min(right);
             }
         }
     }
+    Ok(())
+}
+
+/// Routing and the final design checks use the same electrical islands.
+/// An existing inner or rear connection joins the plated holes without
+/// adding any off-front routing destinations.
+pub(super) fn analyze<'a>(
+    layout: &Layout,
+    items: &[Copper<'a>],
+    report: &mut Report,
+) -> Result<Islands<'a>, String> {
+    let mut parents: Vec<_> = (0..items.len()).collect();
+    let mut order = parents.clone();
+    sweep(layout, items, report, &mut parents, &mut order)?;
+    other_faces(layout, items, report, &mut parents)?;
     let mut by_net = Islands::new();
     for (i, item) in items.iter().enumerate() {
         if let Some(net) = item.net {
@@ -234,6 +249,58 @@ pub(super) fn analyze<'a>(
         }
     }
     Ok(by_net)
+}
+
+// Routed tracks and SMD pads belong only to the front. Plated holes and
+// mechanical drills span the other planes too. Check each plane separately
+// so that, for example, an oversized inner ring never blocks a front track.
+fn other_faces(
+    layout: &Layout,
+    front: &[Copper<'_>],
+    report: &mut Report,
+    parents: &mut [usize],
+) -> Result<(), String> {
+    let stacks = || {
+        layout
+            .parts
+            .iter()
+            .flat_map(|p| &p.pads)
+            .filter_map(|p| p.stack.as_ref())
+    };
+    if stacks().next().is_none() {
+        return Ok(());
+    }
+    let inner = stacks().any(|stack| stack.inner.is_some());
+    for inside in [false, true] {
+        if inside && !inner {
+            continue;
+        }
+        let mut plane = front.to_vec();
+        let mut order = Vec::new();
+        for (index, item) in plane.iter_mut().enumerate() {
+            let Owner::Pad(i, j) = item.owner else {
+                continue;
+            };
+            let part = &layout.parts[i];
+            let pad = &part.pads[j];
+            if pad.drill.is_none() {
+                continue;
+            }
+            let face = pad.stack.as_ref().and_then(|stack| {
+                if inside {
+                    stack.inner.as_ref()
+                } else {
+                    Some(&stack.back)
+                }
+            });
+            if let (Some(at), Some(face)) = (part.at, face) {
+                item.shape = Shape::contour(at, part.rotation, pad, Some(face));
+            }
+            order.push(index);
+        }
+        sweep(layout, &plane, report, parents, &mut order)?;
+    }
+    Ok(())
 }
 
 pub(super) fn issues(layout: &Layout) -> Vec<String> {

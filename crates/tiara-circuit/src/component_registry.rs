@@ -24,14 +24,16 @@
 //! reads - which is how a button stands for a whole family of parts rather
 //! than one.
 //!
-//! Nothing here is committed. The registry is read from the installation at
-//! run time, and the tests read files they write themselves.
+//! The live bar reads installation and user catalogue registries at run time.
+//! The tests read files they write themselves.
 
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
 
+mod catalogues;
+mod keys;
 pub mod pcb;
 
 /// A placed registry component. No installation path or library data is stored.
@@ -204,6 +206,7 @@ impl Group {
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Registry {
     groups: Vec<Group>,
+    keys: keys::Index,
 }
 
 impl Registry {
@@ -217,13 +220,14 @@ impl Registry {
         let mut groups = Vec::new();
         let mut seen = BTreeSet::new();
         read_into(path, &mut groups, &mut seen);
-        Self { groups }
+        Self::holding(groups)
     }
 
     /// A registry made of groups already read, which is what a test uses.
     #[must_use]
-    pub const fn holding(groups: Vec<Group>) -> Self {
-        Self { groups }
+    pub fn holding(groups: Vec<Group>) -> Self {
+        let keys = keys::Index::for_groups(&groups);
+        Self { groups, keys }
     }
 
     /// Whether anything was found.
@@ -326,7 +330,7 @@ fn read_entry(line: &str) -> Option<Entry> {
 }
 
 /// Standalone registry conversion. Trusted installation paths are resolved only
-/// by [`Registry::read`], which owns include order and cycle detection.
+/// by [`Registry::read`] and [`Registry::from_catalogues`].
 pub struct Tcr;
 impl ImportMapper<tcr::File, Registry> for Tcr {
     type Error = Error;

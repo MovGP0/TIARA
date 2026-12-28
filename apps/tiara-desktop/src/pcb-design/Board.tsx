@@ -4,6 +4,8 @@ import { Canvas, type Tool } from "./Canvas";
 import { padCenter, xy } from "./geometry";
 import type { DesignProps, Edit, Land, Layout, Package, Point } from "./types";
 
+const origins = { installation: "Installation", catalog: "User catalog", session: "Session" };
+
 function Size({ layout, resize }: { layout: Layout; resize: (width: number, height: number) => void })
 {
   const [width, setWidth] = useState(String(layout.width));
@@ -158,6 +160,7 @@ export function Board({ view, layout, send, close, busy, error }: DesignProps & 
             </select>
             {selected && <>
               <small>{selected.footprint}</small>
+              {selected.fpl && <small>{origins[selected.fpl.origin]} · {selected.fpl.library} · record {selected.fpl.record}</small>}
               <small>{selected.at ? xy(selected.at) : "Unplaced"} · {selected.rotation}°</small>
               <fieldset disabled={routing} className="pcb-row">
                 <button aria-pressed={tool === "place"} onClick={() => mode(tool === "place" ? "select" : "place")}>

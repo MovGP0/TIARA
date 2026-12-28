@@ -7,6 +7,7 @@ export interface Land
 export interface Package
 {
   reference: string; value: string; footprint: string; at: Point | null; rotation: number; pads: Land[];
+  fpl?: { origin: "installation" | "catalog" | "session"; library: string; record: number } | null;
 }
 export interface Track { net: string; width: number; points: Point[] }
 export interface Layout { width: number; height: number; parts: Package[]; tracks: Track[] }
@@ -14,13 +15,20 @@ export interface Setup
 {
   width: number; height: number; unit: "mm" | "inch"; template: boolean; autoPlace: boolean; autoRoute: boolean;
 }
+export interface FootprintAssignment
+{
+  name: string; ready: boolean;
+  source?: string | null;
+  issue?: string | null;
+  choices?: { id: number; label: string }[];
+}
 export interface PcbView
 {
   session: string;
   revision: number;
   name: string;
   projects: { name: string; matching: boolean; format: "tiara" | "tpc" }[];
-  footprints: { name: string; ready: boolean }[];
+  footprints: FootprintAssignment[];
   setup: Setup;
   template: { name: string; width: number; height: number } | null;
   layout: Layout | null;
@@ -41,6 +49,7 @@ export type Edit =
 export type Request =
   | { kind: "openProject" | "browse" | "undo" | "redo" | "save" | "saveAs" | "export" | "close" }
   | { kind: "footprint"; name: string }
+  | { kind: "selectFootprint"; name: string; id: number }
   | ({ kind: "start"; project: number | null } & Setup)
   | { kind: "edit"; edit: Edit };
 

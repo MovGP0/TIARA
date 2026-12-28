@@ -46,7 +46,7 @@ mod enabled_ldo;
 mod fixed_ldo_regulators;
 mod footprint_filters;
 mod footprints;
-pub(super) mod fpl;
+pub(in crate::desktop) mod fpl;
 mod gate_drivers;
 mod hahn_ac;
 mod hilink_ac;

@@ -228,6 +228,11 @@ impl Workspace {
         self.snapshot()
     }
 
+    #[cfg(all(test, feature = "ipc-tests"))]
+    pub(crate) fn test_pcb_roots(&mut self, home: &std::path::Path, catalogue: &std::path::Path) {
+        self.set_packages(packages::Libraries::at("TINA", Some(home), catalogue));
+    }
+
     fn refresh_symbol_caches(&mut self, library: &crate::ComponentLibrary) {
         self.packages.clear();
         for document in &mut self.open {

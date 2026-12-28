@@ -16,12 +16,7 @@ impl Session {
         let board = source.board()?;
         let (setup, template) = settings::load(path)?;
         let projects = project::discover(source.path.as_deref(), &source.stem);
-        let mut footprints = std::collections::BTreeMap::new();
-        for part in &board.parts {
-            footprints
-                .entry(part.footprint.clone())
-                .or_insert_with(|| library.board_footprint(&part.footprint));
-        }
+        let footprints = parts::pcb_footprints::resolve(&board, source.fpl_roots(), library)?;
         Ok(Self {
             id: format!("pcb-{}", NEXT.fetch_add(1, Ordering::Relaxed)),
             revision: 0,
@@ -54,7 +49,10 @@ impl Session {
                 .iter()
                 .map(|(name, item)| PackageStatus {
                     name: name.clone(),
-                    ready: item.is_ok(),
+                    ready: item.footprint().is_ok(),
+                    source: item.source_label(),
+                    issue: item.issue(),
+                    choices: item.choices(),
                 })
                 .collect(),
             setup: self.setup,
@@ -90,10 +88,16 @@ impl Session {
                 if footprint.name != leaf && footprint.name != name {
                     return Err(format!("Expected {name}, selected {}.", footprint.name));
                 }
-                *self
-                    .footprints
+                self.footprints
                     .get_mut(&name)
-                    .ok_or("Unknown PCB footprint.")? = Ok(footprint);
+                    .ok_or("Unknown PCB footprint.")?
+                    .use_module(footprint, file);
+            }
+            Action::SelectFootprint { name, id } => {
+                self.footprints
+                    .get_mut(&name)
+                    .ok_or("Unknown PCB footprint.")?
+                    .select(id)?;
             }
             Action::OpenProject => {
                 let item = project::selected(selected()?, &self.source.stem)?;
@@ -169,9 +173,13 @@ impl Session {
                 self.footprints
                     .get(name)
                     .ok_or("Unknown PCB package.")?
-                    .clone()
+                    .footprint()
+                    .cloned()
                     .map_err(|why| format!("{why} Select the matching .kicad_mod file."))
             })?;
+            for package in &mut layout.parts {
+                package.fpl = self.footprints[&package.footprint].source().cloned();
+            }
             if setup.auto_place {
                 layout.apply(&Edit::AutoPlace)?;
             }
@@ -233,8 +241,13 @@ impl Session {
                 .map_err(|why| format!("{}: {why}", file.display()))
         })?;
         let message = if export {
+            let apertures = if design.layout.parts.iter().any(|part| part.fpl.is_some()) {
+                " FPL mask and paste layers use nominal pad contours. Verify aperture sizes in KiCad."
+            } else {
+                ""
+            };
             format!(
-                "Exported {}. Verify clearances and finish the board in KiCad. Package artwork, models and custom manufacturing rules are omitted.",
+                "Exported {}. Verify clearances and finish the board in KiCad. Package artwork, models and custom manufacturing rules are omitted.{apertures}",
                 file.display()
             )
         } else {

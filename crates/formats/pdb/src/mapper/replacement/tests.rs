@@ -21,6 +21,52 @@ fn row(from: &[u32]) -> PadPermutation {
 }
 
 #[test]
+fn only_absent_aliases_permit_a_second_catalogue() -> io::Result<()> {
+    let old = mapper(SectionKind::Mixed, 1);
+    let missing = Document::parse(b"[Mixed]\nDemo=another (A B)")?;
+    assert!(
+        old.checked(&missing, &[])
+            .is_err_and(|why| why.kind() == io::ErrorKind::NotFound)
+    );
+    for data in [
+        "old (A/2 B/2)",
+        "old",
+        "old (A/1 B/2); OLD (A/1 C/2)",
+        "old (A NC); old (A NC NC)",
+    ] {
+        let contents = format!("[Mixed]\nDemo={data}");
+        let db = Document::parse(contents.as_bytes())?;
+        assert!(
+            old.checked(&db, &[])
+                .is_err_and(|why| why.kind() == io::ErrorKind::InvalidData),
+            "{data}"
+        );
+    }
+    Ok(())
+}
+
+#[test]
+fn complete_replacement_identity_is_checked_across_documents() -> io::Result<()> {
+    let db = Document::parse(b"[Mixed]\nDemo=old (A/1 B/1 C/2 D/2 NC)")?;
+    let second = Document::parse(b"[Mixed]\nDemo=valid (A/1 B/1 D/2 C/2 NC); changed (A/1 B/1 C/2 E/2 NC); moved (B/1 A/1 C/2 D/2 NC)")?;
+    let old = mapper(SectionKind::Mixed, 1);
+    let swaps = [row(&[2, 1, 3, 4, 5])];
+    let initial = old.checked(&db, &swaps)?;
+    let other = |footprint, permutations: &[PadPermutation]| {
+        PackageMapper(Pdb { footprint, ..old.0 }).checked(&second, permutations)
+    };
+    initial.validate_replacement(&other("valid", &swaps)?)?;
+    for bad in [
+        other("changed", &swaps)?,
+        other("moved", &swaps)?,
+        other("valid", &[])?,
+    ] {
+        assert!(initial.validate_replacement(&bad).is_err());
+    }
+    Ok(())
+}
+
+#[test]
 fn allows_explicit_rearrangement_but_preserves_named_pads_and_multiplicity() -> io::Result<()> {
     let doc = Document::parse(b"[Mixed]\nDemo=old (A@G B@D C@D X@NC); new alias (C@G X@D B@D A@NC); fewer (A@G B@D C@NC X@NC); more (A@G B@D C@D X@G); changed (A@G B@D C@D Y@NC); missing (A@G B@D C@D); name (A@g B@D C@D X@NC)")?;
     let old = mapper(SectionKind::Mixed, 1);

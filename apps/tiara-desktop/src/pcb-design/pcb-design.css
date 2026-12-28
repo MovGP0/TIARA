@@ -1,7 +1,9 @@
 .workbench-dialog.pcb-wizard { width: min(558px, calc(100vw - 32px)); }
 .pcb-wizard, .pcb-board { font-size: 12px; }
 .pcb-board fieldset, .pcb-wizard fieldset { min-width: 0; padding: 0; margin: 0; border: 0; }
-.pcb-wizard .dialog-fields { padding: 16px 18px; }
+.pcb-wizard > form { display: flex; flex-direction: column; max-height: calc(100dvh - 42px); }
+.pcb-wizard .dialog-fields { padding: 16px 18px; overflow: auto; min-height: 0; }
+.pcb-wizard > form > :is(header, footer, .dialog-error) { flex-shrink: 0; }
 .pcb-wizard .dialog-fields > * + * { margin-top: 16px; }
 .pcb-wizard .dialog-fields > fieldset { border: 1px solid var(--line); padding: 12px; border-radius: 6px; }
 .pcb-wizard legend { padding: 0 6px; font-size: 12px; font-weight: 600; }
@@ -16,14 +18,28 @@
 .pcb-wizard .pcb-size, .pcb-inspector .pcb-size { display: flex; gap: 10px; align-items: end; flex-wrap: nowrap; }
 .pcb-size label { display: grid; min-width: 0; gap: 5px; flex: 1; }
 .pcb-wizard .pcb-size label:last-child { flex: 0 0 95px; }
-.pcb-wizard input[type=number], .pcb-wizard select, .pcb-inspector input, .pcb-inspector select {
+.pcb-wizard input[type=number], .pcb-wizard input[type=search], .pcb-wizard select, .pcb-inspector input, .pcb-inspector select {
   color: var(--text); border: 1px solid var(--line); background: var(--sheet); padding: 6px; border-radius: 4px;
   min-width: 0; width: 100%; font-size: 12px; font-family: inherit;
 }
 .pcb-wizard .pcb-row > select { flex: 1; }
-.pcb-missing { overflow: auto; max-height: 135px; }
-.pcb-missing .pcb-row { padding: 5px 0; margin: 0; justify-content: space-between; }
-.pcb-missing .pcb-row span { overflow-wrap: anywhere; min-width: 0; }
+.pcb-assignments {
+  margin-top: 9px; overflow: auto; max-height: clamp(125px, 100dvh - 575px, 360px);
+  border: 1px solid var(--line); background: var(--sheet); border-radius: 6px;
+}
+.pcb-wizard input[type=search] { margin-top: 9px; box-sizing: border-box; }
+.pcb-wizard .pcb-assignments > small { margin: 10px 12px; }
+.pcb-assignment, .pcb-record {
+  display: grid; align-items: center; grid-template-columns: minmax(0,1fr) auto; gap: 8px;
+}
+.pcb-assignment { padding: 10px 12px; }
+.pcb-assignment + .pcb-assignment { border-top: 1px solid var(--line); }
+.pcb-assignment-text { overflow-wrap: anywhere; }
+.pcb-wizard .pcb-assignment-text small { margin-top: 3px; }
+.pcb-wizard .pcb-assignment-issue { color: var(--warning); }
+.pcb-assignment-ready { color: var(--accent-bright); font-size: 11px; display: flex; align-items: center; gap: 8px; }
+.pcb-record { grid-column: 1/-1; }
+.pcb-wizard .pcb-record select { background: var(--raised); }
 .pcb-wizard .dialog-fields button, .pcb-board .pcb-controls button {
   border: 1px solid var(--line); padding: 6px 9px; font-size: 12px; white-space: nowrap;
 }

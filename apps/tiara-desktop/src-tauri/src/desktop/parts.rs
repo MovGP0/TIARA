@@ -6,6 +6,7 @@ pub(super) mod http;
 mod models;
 mod native;
 pub(super) mod pcb_component;
+pub(super) mod pcb_footprints;
 mod persistence;
 pub(super) mod resources;
 mod simulation;
@@ -834,7 +835,7 @@ pub async fn add_part_library(
 }
 
 #[cfg(test)]
-mod tests;
+pub(super) mod tests;
 
 #[cfg(test)]
 fn placement(

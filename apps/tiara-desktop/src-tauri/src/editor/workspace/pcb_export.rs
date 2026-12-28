@@ -36,6 +36,10 @@ impl Workspace {
 }
 
 impl Export {
+    pub(crate) fn fpl_roots(&self) -> impl Iterator<Item = (&'static str, &Path)> {
+        self.packages.fpl_roots()
+    }
+
     pub(crate) fn board(&self) -> Result<tiara_circuit::pcb::Board, String> {
         self.packages.project(self.context.document())
     }

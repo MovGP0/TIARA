@@ -11,6 +11,7 @@ use tiara_format_ports::ImportMapper;
 use crate::{Pdb, SectionKind, codec::Document};
 
 mod replacement;
+pub use replacement::CheckedPackage;
 
 /// Resolve a section, component, alias and unit without consulting the UI.
 pub struct PackageMapper<'a>(pub Pdb<'a>);
@@ -34,30 +35,36 @@ impl PackageMapper<'_> {
         document: &Document<'_>,
         permutations: &[PadPermutation],
     ) -> io::Result<Package> {
-        self.select(document, |mut layout| {
-            for permutation in permutations {
-                // Assignment is simultaneous within a row, so cycles are
-                // independent of key order.
-                let targets = targets(&layout.pads, permutation)?;
-                for connection in &mut layout.connections {
-                    connection.pad = targets[&connection.pad].clone();
-                }
+        self.select(document, |layout| self.project(layout, permutations))
+    }
+
+    fn project(
+        &self,
+        mut layout: Layout,
+        permutations: &[PadPermutation],
+    ) -> Result<Package, &'static str> {
+        for permutation in permutations {
+            // Assignment is simultaneous within a row, so cycles are
+            // independent of key order.
+            let targets = targets(&layout.pads, permutation)?;
+            for connection in &mut layout.connections {
+                connection.pad = targets[&connection.pad].clone();
             }
-            let request = self.0;
-            let assignments = layout
-                .connections
-                .into_iter()
-                .filter(|connection| connection.unit.is_none_or(|unit| unit == request.unit))
-                .map(|connection| (connection.terminal, connection.pad));
-            Package::new(
-                PackageId {
-                    component: request.component.to_owned(),
-                    footprint: request.footprint.to_owned(),
-                    unit: request.unit,
-                },
-                assignments,
-            )
-        })
+        }
+        let request = self.0;
+        let assignments = layout
+            .connections
+            .into_iter()
+            .filter(|connection| connection.unit.is_none_or(|unit| unit == request.unit))
+            .map(|connection| (connection.terminal, connection.pad));
+        Package::new(
+            PackageId {
+                component: request.component.to_owned(),
+                footprint: request.footprint.to_owned(),
+                unit: request.unit,
+            },
+            assignments,
+        )
     }
 
     fn select<T: PartialEq>(

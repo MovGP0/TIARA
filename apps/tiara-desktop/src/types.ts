@@ -256,8 +256,26 @@ export type Edit =
   | { type: "undo" | "redo" | "delete" | "rotate" | "rotateLeft" | "mirror" | "selectAll" | "copy" | "cut" | "paste" | "hide" | "clearLocks" | "renumber" }
   | { type: "lock"; locked: boolean }
   | { type: "arrange"; command: "mnBringToFront" | "mnSendToBack" | "mnBringForward" | "mnSendBackward" };
-export interface ComponentEntry { id: string; key?: string; name: string; kind: Kind | null; nativeKind?: string; category: string | null; variants?: ComponentEntry[] }
-export interface ComponentGroup { id: string; name: string; entries: ComponentEntry[] }
+export interface ComponentEntry
+{
+  /** Unique row ID. Only the opaque key is valid for preview and placement. */
+  id: string;
+  key?: string;
+  semanticId?: string;
+  name: string;
+  kind: Kind | null;
+  nativeKind?: string;
+  category: string | null;
+  variants?: ComponentEntry[];
+}
+export interface ComponentGroup
+{
+  id: string;
+  name: string;
+  imported?: boolean;
+  registration?: string;
+  entries: ComponentEntry[];
+}
 export interface LibrarySnapshot { revision: string; installed: boolean; totalModels: number; categories: string[]; groups: ComponentGroup[] }
 export interface CatalogueQuery { text: string; category: string; offset: number }
 export interface ModelEntry { id: number; name: string; maker: string; category: string; kind: string; pins: string[]; reason: string }

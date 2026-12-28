@@ -3,9 +3,9 @@
 
 use std::{
     cell::RefCell,
-    collections::BTreeMap,
+    collections::{BTreeMap, BTreeSet},
     fs,
-    io::Read,
+    io::{self, Read},
     path::{Path, PathBuf},
 };
 
@@ -18,7 +18,7 @@ use tiara_circuit::{
 use tiara_format_pdb::{
     Pdb, SectionKind,
     codec::{Document, MAX_BYTES},
-    mapper::PackageMapper,
+    mapper::{CheckedPackage, PackageMapper},
 };
 use tiara_formats::application_paths::{catalogue_directory, user_data_directory};
 
@@ -31,7 +31,7 @@ pub(in crate::editor) struct Libraries {
     #[cfg(feature = "desktop")]
     name: Option<String>,
     folders: Vec<PathBuf>,
-    cache: RefCell<BTreeMap<Key, Option<Package>>>,
+    cache: RefCell<BTreeMap<Key, Result<Package, String>>>,
 }
 
 impl Workspace {
@@ -110,7 +110,7 @@ impl Libraries {
             let Some(key) = key_for(part, symbol) else {
                 continue;
             };
-            let Some(Some(package)) = cache.get(&key) else {
+            let Some(Ok(package)) = cache.get(&key) else {
                 continue;
             };
             symbol.package_pads = pads_for(&part.pins, symbol.class, key.0, package);
@@ -122,27 +122,57 @@ impl Libraries {
         if cache.len() > 2048 {
             cache.clear();
         }
-        let mut pending = BTreeMap::<String, Vec<Key>>::new();
+        let mut pending = BTreeMap::<String, BTreeSet<Key>>::new();
         for key in keys {
-            if let std::collections::btree_map::Entry::Vacant(slot) = cache.entry(key) {
-                let (stem, _) = library_key(&slot.key().1.id.component);
+            if !cache.contains_key(&key) {
+                let (stem, _) = library_key(&key.1.id.component);
                 pending
                     .entry(stem.to_ascii_uppercase())
                     .or_default()
-                    .push(slot.key().clone());
-                slot.insert(None);
+                    .insert(key);
             }
         }
         // Decode each requested database once on cache misses, including
         // misses for unavailable libraries. Changing or reloading clears both.
         for (stem, keys) in pending {
-            let Some(bytes) = self.read(&stem) else {
-                continue;
+            self.resolve(&stem, keys, |key, result| {
+                cache.insert(key, result.map(CheckedPackage::into_package));
+            });
+        }
+    }
+
+    // Resolve each alias independently, but always from one complete
+    // definition. In particular a missing unit is not a missing package.
+    fn resolve(
+        &self,
+        stem: &str,
+        mut pending: BTreeSet<Key>,
+        mut accept: impl FnMut(Key, Result<CheckedPackage, String>),
+    ) {
+        let mut reason = format!("Cannot find this footprint in {stem}.PDB.");
+        for folder in &self.folders {
+            if pending.is_empty() {
+                break;
+            }
+            let bytes = match read_database(folder, stem) {
+                Ok(None) => continue,
+                Ok(Some(bytes)) => bytes,
+                Err(why) => {
+                    reason = format!(
+                        "Cannot uniquely resolve {stem}.PDB in {}: {why}",
+                        folder.display()
+                    );
+                    break;
+                }
             };
-            let Ok(database) = Document::parse(&bytes) else {
-                continue;
+            let database = match Document::parse(&bytes) {
+                Ok(database) => database,
+                Err(why) => {
+                    reason = format!("Cannot read {stem}.PDB in {}: {why}", folder.display());
+                    break;
+                }
             };
-            for key in keys {
+            pending.retain(|key| {
                 let selected = &key.1;
                 let id = &selected.id;
                 let (_, component) = library_key(&id.component);
@@ -152,17 +182,39 @@ impl Libraries {
                     footprint: &id.footprint,
                     unit: id.unit,
                 };
-                let package = PackageMapper(request)
-                    .with_permutations(&database, &selected.permutations)
-                    .ok();
-                cache.insert(key, package);
-            }
+                match PackageMapper(request).checked(&database, &selected.permutations) {
+                    Err(why) if why.kind() == io::ErrorKind::NotFound => return true,
+                    result => accept(
+                        key.clone(),
+                        result.map_err(|why| format!("{stem}.PDB in {}: {why}", folder.display())),
+                    ),
+                }
+                false
+            });
+        }
+        for key in pending {
+            accept(key, Err(reason.clone()));
         }
     }
 
     #[cfg(feature = "desktop")]
     pub(super) fn name(&self) -> &str {
         self.name.as_deref().unwrap_or("ALTIUM")
+    }
+
+    #[cfg(feature = "desktop")]
+    pub(super) fn fpl_roots(&self) -> impl Iterator<Item = (&'static str, &Path)> {
+        self.folders.iter().filter_map(|path| {
+            if self.name() != "TINA" {
+                return None;
+            }
+            let source = if path.ends_with("DATABASES") {
+                "catalog"
+            } else {
+                "installation"
+            };
+            Some((source, path.parent()?))
+        })
     }
 
     #[cfg(feature = "desktop")]
@@ -201,49 +253,114 @@ impl Libraries {
             let key = class
                 .and_then(|tag| key_for_class(part, tag))
                 .ok_or("Unsupported component class or PCB package selection.")?;
-            let package = cache.get(&key).and_then(Option::as_ref).ok_or_else(|| {
-                format!(
-                    "Cannot verify footprint '{}' in the {} PCB library.",
-                    key.1.id.footprint,
-                    self.name()
-                )
-            })?;
+            let package = cache
+                .get(&key)
+                .ok_or("Missing package lookup")?
+                .as_ref()
+                .map_err(|why| {
+                    format!(
+                        "Cannot verify footprint '{}' in the {} PCB library: {why}",
+                        key.1.id.footprint,
+                        self.name()
+                    )
+                })?;
             Ok(pads_for(&part.pins, class, key.0, package))
         })
     }
+}
 
-    fn read(&self, stem: &str) -> Option<Vec<u8>> {
-        // Match a leaf of an installed catalogue. Never interpret a document
-        // string as a path or follow links to a file outside that catalogue.
-        for folder in &self.folders {
-            let Ok(entries) = fs::read_dir(folder) else {
-                continue;
-            };
-            let mut candidates = entries.flatten().filter(|entry| {
-                let path = entry.path();
-                path.extension()
-                    .is_some_and(|ext| ext.eq_ignore_ascii_case("pdb"))
-                    && path
-                        .file_stem()
-                        .and_then(|s| s.to_str())
-                        .is_some_and(|s| s.eq_ignore_ascii_case(stem))
-            });
-            let Some(entry) = candidates.next() else {
-                continue;
-            };
-            if candidates.next().is_some() || !entry.file_type().ok()?.is_file() {
-                return None;
-            }
-            let mut bytes = Vec::new();
-            fs::File::open(entry.path())
-                .ok()?
-                .take(MAX_BYTES as u64 + 1)
-                .read_to_end(&mut bytes)
-                .ok()?;
-            return (bytes.len() <= MAX_BYTES).then_some(bytes);
+fn regular(info: &fs::Metadata, directory: bool) -> io::Result<()> {
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::MetadataExt;
+        use windows_sys::Win32::Storage::FileSystem::FILE_ATTRIBUTE_REPARSE_POINT;
+        if info.file_attributes() & FILE_ATTRIBUTE_REPARSE_POINT != 0 {
+            return Err(io::Error::other(
+                "Junctions and links are not catalogue entries.",
+            ));
         }
-        None
     }
+    let valid = if directory {
+        info.is_dir()
+    } else {
+        info.is_file()
+    };
+    if !valid {
+        return Err(io::Error::other("Expected a regular catalogue entry."));
+    }
+    Ok(())
+}
+
+// Never join a component-supplied filename onto the catalogue path.
+// Check every matching directory entry, even on case-sensitive systems.
+fn child(parent: &Path, name: &str, directory: bool) -> io::Result<Option<PathBuf>> {
+    match fs::symlink_metadata(parent) {
+        Ok(info) => regular(&info, true)?,
+        Err(why) if why.kind() == io::ErrorKind::NotFound => return Ok(None),
+        Err(why) => return Err(why),
+    }
+    let mut found = None;
+    for candidate in fs::read_dir(parent)? {
+        let entry = candidate?;
+        if !entry.file_name().eq_ignore_ascii_case(name) {
+            continue;
+        }
+        if found.is_some() {
+            return Err(io::Error::other(format!("Duplicate {name} entries.")));
+        }
+        let path = entry.path();
+        regular(&fs::symlink_metadata(&path)?, directory)?;
+        found = Some(path);
+    }
+    Ok(found)
+}
+
+fn read_database(folder: &Path, stem: &str) -> io::Result<Option<Vec<u8>>> {
+    let dir = folder
+        .file_name()
+        .and_then(|n| n.to_str())
+        .ok_or_else(|| io::Error::other("Missing catalogue name."))?;
+    let base = folder
+        .parent()
+        .ok_or_else(|| io::Error::other("Missing catalogue parent."))?;
+    let root = if dir == "DATABASES"
+        && base
+            .file_name()
+            .is_some_and(|n| n.eq_ignore_ascii_case("Catalog"))
+    {
+        let parent = base
+            .parent()
+            .filter(|p| !p.as_os_str().is_empty())
+            .unwrap_or_else(|| Path::new("."));
+        let Some(catalogue) = child(parent, "Catalog", true)? else {
+            return Ok(None);
+        };
+        catalogue
+    } else {
+        base.to_path_buf()
+    };
+    let Some(directory) = child(&root, dir, true)? else {
+        return Ok(None);
+    };
+    let Some(path) = child(&directory, &format!("{stem}.PDB"), false)? else {
+        return Ok(None);
+    };
+    let mut options = fs::OpenOptions::new();
+    options.read(true);
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::OpenOptionsExt;
+        use windows_sys::Win32::Storage::FileSystem::FILE_FLAG_OPEN_REPARSE_POINT;
+        options.custom_flags(FILE_FLAG_OPEN_REPARSE_POINT);
+    }
+    let file = options.open(path)?;
+    regular(&file.metadata()?, false)?;
+    let mut bytes = Vec::new();
+    file.take(MAX_BYTES as u64 + 1).read_to_end(&mut bytes)?;
+    if bytes.len() > MAX_BYTES {
+        return Err(io::Error::other("Package database exceeds 16 MiB."));
+    }
+    Ok(Some(bytes))
 }
 
 fn pads_for(

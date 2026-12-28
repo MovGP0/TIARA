@@ -28,6 +28,27 @@ const fallback: ComponentGroup[] = mainReference.componentGroups.map((name, inde
   id: `reference-${index}`, name, entries: (index === 0 ? palette.filter(item => !item.measurement) : [])
     .map((item) => ({ id: `basic-${item.kind}`, name: item.name, kind: item.kind, category: null })),
 }));
+const captionKey = (name: string) => name.toLowerCase().replace(/^id_group_/, "").replace(/[^a-z0-9]/g, "");
+const captions = new Map(mainReference.componentGroups.map(name => [captionKey(name), name]));
+
+function builtInGroups(groups: ComponentGroup[], nativeDocument: boolean): ComponentGroup[]
+{
+  const installed = groups.filter(group => !group.imported);
+  // Registries can omit, reorder and insert tabs. Group position alone
+  // cannot identify the original tab or determine whether it is installed.
+  const registry = installed.length ? installed.map(group => ({
+    ...group, name: captions.get(captionKey(group.id)) ?? captions.get(captionKey(group.name)) ?? group.name,
+  })) : fallback.filter(group => nativeDocument || group.name !== "Meters").map(group =>
+    nativeDocument && group.name === "Sources" ? { ...group, entries: nativeGenerators }
+      : group.name === "Meters" ? { ...group, entries: nativeMeters } : group);
+  return [registry[0], instruments, ...registry.slice(1)];
+}
+
+function registrationLabel(group: ComponentGroup)
+{
+  return group.registration ? `${group.name} · ${group.registration}` : group.name;
+}
+
 function description(kind: Kind)
 {
   if (kind === "VG" || kind === "IG") { return "Unit step · 1 " + (kind === "VG" ? "V" : "A"); }
@@ -65,7 +86,8 @@ export function ComponentBrowser({ editable, tool, onChoose, onChooseModel, onCh
   const local = groupId.startsWith("library:");
   const models = groupId.startsWith("model:");
   const category = models ? groupId.slice("model:".length) : "";
-  const searchModels = active && bridge.native && library.installed && (models || all);
+  const hasModels = library.installed && (library.totalModels > 0 || library.categories.length > 0);
+  const searchModels = active && bridge.native && hasModels && (models || all);
   const offset = saved.offset;
   useEffect(() =>
   {
@@ -123,23 +145,31 @@ export function ComponentBrowser({ editable, tool, onChoose, onChooseModel, onCh
     return () => { current = false; };
   }, [model, symbolRevision]);
   const preview = previewResult?.id === model?.id ? previewResult?.data : null;
-  const registry = library.groups.length ? library.groups.map((group, index) => ({
-    ...group, name: library.groups.length === mainReference.componentGroups.length ? mainReference.componentGroups[index] : group.name,
-  })) : fallback.filter(group => nativeDocument || group.name !== "Meters").map(group =>
-    nativeDocument && group.name === "Sources" ? { ...group, entries: nativeGenerators }
-      : group.name === "Meters" ? { ...group, entries: nativeMeters } : group);
-  const groups = [registry[0], instruments, ...registry.slice(1)];
+  const builtIn = builtInGroups(library.groups, nativeDocument);
+  const registrations = library.groups.filter(group => group.imported);
+  const hasRegistry = registrations.length < library.groups.length;
+  const groups = [...builtIn, ...registrations];
   const group = groups.find((item) => item.id === groupId) ?? groups[0];
-  const source = all ? groups.flatMap(item => item.entries) : local || models ? [] : group.entries;
-  const entries = source.filter((item) =>
+  const source = all ? groups : local || models ? [] : [group];
+  const terms = text.toLowerCase().split(/\s+/);
+  const entries = source.flatMap(tab =>
   {
-    const measurement = draftMeters.find(meter => meter.kind === item.kind)?.measurement;
-    const description = `${item.name} ${item.id} ${item.kind ?? ""} ${measurement ?? ""}`.toLowerCase();
-    return text.toLowerCase().split(/\s+/).every(term => description.includes(term));
+    const origin = tab.imported ? registrationLabel(tab) : "";
+    return tab.entries.filter(item =>
+    {
+      const measurement = draftMeters.find(meter => meter.kind === item.kind)?.measurement;
+      const search = `${item.name} ${item.semanticId ?? item.id} ${item.kind ?? ""} ${measurement ?? ""} ${origin}`.toLowerCase();
+      return terms.every(term => search.includes(term));
+    }).map(item => ({ item, origin, icon: icons[`../../../glyph/components/${item.semanticId ?? item.id}.svg`] }));
   });
   function clearChoice()
   {
     onChoose("select"); setComponent(null); setFamily(null); setModel(null); saved.select(undefined);
+  }
+  function selected(item: ComponentEntry)
+  {
+    if (!item.kind) { return component?.id === item.id || family?.id === item.id; }
+    return tool === item.kind && (component?.kind !== tool || component.id === item.id);
   }
   function manage(initial?: SymbolSelection)
   {
@@ -174,9 +204,12 @@ export function ComponentBrowser({ editable, tool, onChoose, onChooseModel, onCh
       onChange={(event) => { clearChoice(); saved.reset(); setGroupId(event.target.value); }}>
       <option value={allComponents}>All components</option>
       <optgroup label="Built-in">
-        {groups.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+        {builtIn.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
       </optgroup>
-      {library.installed && <optgroup label="Model categories">
+      {registrations.length > 0 && <optgroup label="Imported registrations">
+        {registrations.map(item => <option key={item.id} value={item.id}>{registrationLabel(item)}</option>)}
+      </optgroup>}
+      {hasModels && <optgroup label="Model categories">
         <option value={modelGroup("")}>All models</option>
         {library.categories.map(item => <option key={item} value={modelGroup(item)}>{item}</option>)}
       </optgroup>}
@@ -185,12 +218,13 @@ export function ComponentBrowser({ editable, tool, onChoose, onChooseModel, onCh
       </optgroup>}
     </select></label>
     <div className="palette model-list" role="group" aria-label="Component results" aria-busy={pending}>
-      {!saved.offset && entries.map((item, index) => <button key={item.id + ":" + index} data-component-id={item.id} aria-pressed={item.kind ? tool === item.kind : component?.id === item.id || family?.id === item.id}
-        disabled={!!item.kind && (!editable || !!draftPlacementReason(item.kind, nativeDocument))}
-        title={item.kind ? draftPlacementReason(item.kind, nativeDocument) : undefined} onClick={() => choose(item)}>
-        {icons[`../../../glyph/components/${item.id}.svg`] ? <img className="component-icon" src={icons[`../../../glyph/components/${item.id}.svg`]} alt="" />
+      {!saved.offset && entries.map(({ item, origin, icon }) => <button key={item.id} data-component-id={item.id} aria-pressed={selected(item)}
+        disabled={!!item.category && !hasModels || !!item.kind && (!editable || !!draftPlacementReason(item.kind, nativeDocument))}
+        title={item.category && !hasModels ? "No catalogue models are available." : item.kind ? draftPlacementReason(item.kind, nativeDocument) : undefined} onClick={() => choose(item)}>
+        {icon ? <img className="component-icon" src={icon} alt="" />
           : item.kind ? <svg className="component-icon" viewBox={paletteViewBox(item.kind)}><SymbolBody kind={item.kind} compact /></svg> : <Icon name="circuit" />}
-        <span><strong>{item.name}</strong>{item.kind && <small>{description(item.kind)}</small>}</span>
+        <span><strong>{item.name}</strong>{item.kind && <small>{description(item.kind)}</small>}
+          {all && origin && <small>{origin}</small>}</span>
         {item.kind && (item.kind.length === 1 || item.kind === "GND") && <kbd>{item.kind === "GND" ? "G" : item.kind}</kbd>}
       </button>)}
       {saved.page && <SavedRows rows={saved.page.rows} selected={saved.selected} onChoose={id => { clearChoice(); saved.select(id); }} />}
@@ -230,8 +264,8 @@ export function ComponentBrowser({ editable, tool, onChoose, onChooseModel, onCh
       <button disabled={!editable || nativeDocument || previewBusy || !preview} onClick={() => onChooseModel(model.id, model.name)}>Place model</button>
     </section>}
     {error && <p className="library-message" role="alert">{error}</p>}
-    {!local && !all && !models && <div className="library-foot"><span className="status-dot" /> {library.installed ? "Installed component library" : "TIARA basic symbols"}
-      <p>{library.installed ? "Choose All components to search every group." : "No installed component library was found."}</p>
+    {!local && !all && !models && <div className="library-foot"><span className="status-dot" /> {group.imported ? "Imported registration" : hasRegistry ? "Installed component library" : "TIARA basic symbols"}
+      <p>{group.imported ? group.registration ?? group.name : library.installed || registrations.length ? "Choose All components to search every group." : "No installed component library was found."}</p>
     </div>}
   </aside>;
 }

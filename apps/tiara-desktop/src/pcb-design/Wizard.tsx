@@ -1,16 +1,56 @@
 import { useState } from "react";
 import { Dialog } from "../shared/Dialog";
-import type { DesignProps, Setup } from "./types";
+import type { DesignProps, FootprintAssignment, Send, Setup } from "./types";
 
 function dimension(value: number)
 {
   return Number.isFinite(value) && value > 0 ? String(Number(value.toPrecision(12))) : "";
 }
 
+function Assignment({ item, send }: { item: FootprintAssignment; send: Send })
+{
+  const [picked, setPicked] = useState<{ id: number; label: string }>();
+  const [expanded, setExpanded] = useState(false);
+  const { name, ready, source, issue, choices = [] } = item;
+  const selected = picked && choices.find(option => option.id === picked.id && option.label === picked.label);
+  async function apply()
+  {
+    if (!selected) { return; }
+    if (await send({ kind: "selectFootprint", name, id: selected.id }))
+    {
+      setExpanded(false);
+      setPicked(undefined);
+    }
+  }
+  return <div className="pcb-assignment" role="group" aria-label={name}>
+    <div className="pcb-assignment-text">
+      <strong>{name}</strong>
+      {source && <small>{source}</small>}
+      {issue && <small className="pcb-assignment-issue">{issue}</small>}
+    </div>
+    {ready ? <div className="pcb-assignment-ready">Ready
+      {choices.length > 0 && <button type="button" aria-expanded={expanded} aria-label={"Change record for " + name}
+        onClick={() => setExpanded(!expanded)}>{expanded ? "Hide" : "Change…"}</button>}
+    </div> :
+      <button type="button" aria-label={"Choose footprint " + name} title="Choose a KiCad .kicad_mod file"
+        onClick={() => void send({ kind: "footprint", name })}>Choose…</button>}
+    {(!ready || expanded) && choices.length > 0 && <div className="pcb-record">
+      <select aria-label={"FPL record for " + name} value={selected?.id ?? ""} title={selected?.label}
+        onChange={event => setPicked(choices.find(option => String(option.id) === event.target.value))}>
+        <option value="">Select an FPL record…</option>
+        {choices.map(option => <option value={option.id} key={option.id}>{option.label}</option>)}
+      </select>
+      <button type="button" aria-label={"Use record for " + name} disabled={!selected}
+        onClick={() => void apply()}>Use record</button>
+    </div>}
+  </div>;
+}
+
 export function Wizard({ view, busy, error, close, send }: DesignProps)
 {
   const [existing, setExisting] = useState(false);
   const [all, setAll] = useState(false);
+  const [filter, setFilter] = useState("");
   const projects = view.projects.map((project, index) => ({ ...project, index })).filter(project => all || project.matching);
   const [selected, setSelected] = useState<number>();
   const project = projects.find(item => item.index === selected) ?? projects[0];
@@ -21,6 +61,13 @@ export function Wizard({ view, busy, error, close, send }: DesignProps)
   const valid = [width, height].every(value => Number(value) * factor >= 1 && Number(value) * factor <= 2000);
   const automationError = setup.autoRoute && !setup.autoPlace;
   const missing = view.footprints.filter(item => !item.ready);
+  const resolved = view.footprints.filter(item => item.ready && (item.source || item.issue || item.choices?.length));
+  const selectable = missing.some(item => item.choices?.length);
+  const canFilter = missing.length + resolved.length > 6;
+  const needle = canFilter ? filter.trim().toLowerCase() : "";
+  const assignments = [...missing, ...resolved].filter(item => !needle ||
+    [item.name, item.source, item.issue].some(value => value?.toLowerCase().includes(needle)) ||
+    item.choices?.some(choice => choice.label.toLowerCase().includes(needle)));
   function setTemplate(template: boolean, source = view.template)
   {
     setSetup({ ...setup, template });
@@ -96,12 +143,15 @@ export function Wizard({ view, busy, error, close, send }: DesignProps)
     </fieldset>
     {!existing && <section>
       <h3>Footprints <span>{view.footprints.length - missing.length} of {view.footprints.length} ready</span></h3>
-      {!!missing.length && <small>Choose the matching KiCad .kicad_mod file for each missing footprint.</small>}
-      <div className="pcb-missing">{missing.map(item => <div key={item.name} className="pcb-row">
-        <span>{item.name}</span>
-        <button type="button" aria-label={"Choose footprint " + item.name}
-          onClick={() => void send({ kind: "footprint", name: item.name })}>Choose…</button>
-      </div>)}</div>
+      {!!missing.length && <small>{selectable ? "Use a matching FPL record or choose a KiCad .kicad_mod file."
+        : "Choose the matching KiCad .kicad_mod file for each missing footprint."}</small>}
+      {canFilter && <input type="search" aria-label="Filter footprints" placeholder="Filter by footprint or source"
+        value={filter} onChange={event => setFilter(event.target.value)}
+        onKeyDown={event => { if (event.key === "Enter") { event.preventDefault(); } }} />}
+      {(!!missing.length || !!resolved.length) && <div className="pcb-assignments">
+        {assignments.map(item => <Assignment key={item.name} item={item} send={send}/>)}
+        {!assignments.length && <small>No matching footprints.</small>}
+      </div>}
     </section>}
     {view.message && <small role="status">{view.message}</small>}
   </Dialog>;

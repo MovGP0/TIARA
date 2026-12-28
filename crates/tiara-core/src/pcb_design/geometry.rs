@@ -1,6 +1,6 @@
 //! Every supported copper primitive is an oriented box expanded by a disk.
 //! A capsule's core has zero height, a circle's has zero width as well.
-use super::{CLEARANCE, EPS, Land, Layout, Package, Point};
+use super::{CLEARANCE, EPS, Face, Land, Layout, Package, Point};
 
 #[derive(Clone, Copy, Debug)]
 pub(super) struct Bounds {
@@ -88,14 +88,25 @@ impl Shape {
     }
 
     pub fn land(origin: Point, rotation: u16, pad: &Land) -> Self {
+        Self::contour(origin, rotation, pad, None)
+    }
+
+    pub fn contour(origin: Point, rotation: u16, pad: &Land, face: Option<&Face>) -> Self {
         let at = center(origin, rotation, pad.at);
-        let [w, h] = pad.size;
-        let radius = match pad.shape.as_str() {
+        let [w, h] = face.map_or(pad.size, |f| f.size);
+        let radius = match face.map_or(pad.shape.as_str(), |f| f.shape.as_str()) {
             "circle" | "oval" => w.min(h) * 0.5,
             _ => pad.radius.unwrap_or(0.0),
         };
         let angle = (pad.angle.rem_euclid(360.0) + f64::from(rotation)).to_radians();
         let (sin, cos) = angle.sin_cos();
+        let at = face.map_or(at, |f| {
+            let [x, y] = f.offset;
+            [
+                cos.mul_add(x, (-sin).mul_add(y, at[0])),
+                sin.mul_add(x, cos.mul_add(y, at[1])),
+            ]
+        });
         Self::new(
             at,
             [cos, sin],
@@ -170,7 +181,15 @@ pub(super) fn envelope(package: &Package, origin: Point, rotation: u16) -> Bound
     package
         .pads
         .iter()
-        .map(|pad| Shape::land(origin, rotation, pad).bounds)
+        .map(|pad| {
+            let mut bounds = Shape::land(origin, rotation, pad).bounds;
+            if let Some(stack) = &pad.stack {
+                for face in stack.inner.iter().chain([&stack.back]) {
+                    bounds = bounds.union(Shape::contour(origin, rotation, pad, Some(face)).bounds);
+                }
+            }
+            bounds
+        })
         .reduce(Bounds::union)
         .unwrap_or(Bounds {
             min: origin,

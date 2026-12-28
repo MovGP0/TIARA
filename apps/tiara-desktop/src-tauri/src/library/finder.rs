@@ -96,16 +96,17 @@ impl ComponentLibrary {
                 pass,
             )?;
         }
-        for group in self.registry.groups() {
-            for family in &group.entries {
-                self.append_finder_component(&mut inventory, &family.id, &group.caption())?;
+        for (i, group) in self.registry.groups().iter().enumerate() {
+            for (j, family) in group.entries.iter().enumerate() {
+                let id = self.registry.entry_key(i, j);
+                self.append_finder_component(&mut inventory, &id, &group.caption())?;
                 for code in tiara_core::registry_variants::codes(family)
                     .into_iter()
                     .filter(|code| self.variant_symbols.contains_key(code))
                 {
                     self.append_finder_component(
                         &mut inventory,
-                        &format!("{}@{code}", family.id),
+                        &format!("{id}@{code}"),
                         &group.caption(),
                     )?;
                 }

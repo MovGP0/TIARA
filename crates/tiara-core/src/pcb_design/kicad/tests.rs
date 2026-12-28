@@ -14,6 +14,7 @@ fn sample() -> Layout {
         drill: Some([1.6, 0.8]),
         radius: None,
         layers: vec!["*.Cu".into(), "*.Mask".into()],
+        stack: None,
         net: Some("OUT".into()),
     };
     let surface = Land {
@@ -26,6 +27,7 @@ fn sample() -> Layout {
         drill: None,
         radius: Some(0.2),
         layers: vec!["F.Cu".into(), "F.Paste".into(), "F.Mask".into()],
+        stack: None,
         net: Some("OUT".into()),
     };
     let hole = Land {
@@ -46,6 +48,7 @@ fn sample() -> Layout {
             reference: "U1".into(),
             value: "10 k".into(),
             footprint: "Bench:Socket".into(),
+            fpl: None,
             at: Some([10.0, 20.0]),
             rotation: 90,
             pads: vec![through, surface, hole],

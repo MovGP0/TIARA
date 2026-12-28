@@ -6,6 +6,7 @@ fn part(reference: &str, at: Point, net: &str) -> Package {
         reference: reference.into(),
         value: "1k".into(),
         footprint: "Fixture:Contact".into(),
+        fpl: None,
         at: Some(at),
         rotation: 0,
         pads: vec![Land {
@@ -19,6 +20,7 @@ fn part(reference: &str, at: Point, net: &str) -> Package {
             radius: None,
             net: Some(net.into()),
             layers: vec!["F.Cu".into()],
+            stack: None,
         }],
     }
 }

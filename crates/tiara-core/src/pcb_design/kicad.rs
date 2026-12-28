@@ -1,8 +1,8 @@
-//! Two-layer, millimetre PCB interchange. This is an editable electrical
+//! Millimetre PCB interchange. This is an editable electrical
 //! layout without library artwork, model links or project-specific rules.
 //! `KiCad` assigns UUIDs to new items when the board is opened.
 
-use super::{Land, Layout, Package, Point, geometry};
+use super::{Land, Layout, Package, Point, fpl::annulus, geometry};
 use std::collections::BTreeMap;
 use std::fmt::{self, Write};
 
@@ -11,10 +11,11 @@ mod tests;
 
 // KiCad 8 syntax uses numeric net ordinals and the pre-9 layer table.
 // https://dev-docs.kicad.org/en/file-formats/sexpr-pcb/
-const HEADER: &str = r#"(kicad_pcb (version 20240108) (generator "tiara")
+const HEADER: &str = r#"
  (general (thickness 1.6))
  (paper "A4")
- (layers (0 "F.Cu" signal) (31 "B.Cu" signal)
+ (layers (0 "F.Cu" signal) "#;
+const OUTER: &str = r#"(31 "B.Cu" signal)
   (32 "B.Adhes" user "B.Adhesive") (33 "F.Adhes" user "F.Adhesive")
   (34 "B.Paste" user) (35 "F.Paste" user)
   (36 "B.SilkS" user "B.Silkscreen") (37 "F.SilkS" user "F.Silkscreen")
@@ -29,8 +30,12 @@ const HEADER: &str = r#"(kicad_pcb (version 20240108) (generator "tiara")
 "#;
 
 impl Layout {
-    /// Write a two-layer `KiCad` board with a rectangular outline, placed
-    /// packages and front copper. Unrouted connections retain their net names.
+    /// Write a `KiCad` board with a rectangular outline, placed packages
+    /// and front tracks. Unrouted connections retain their net names.
+    ///
+    /// A distinct FPL inner profile enables the minimum two inner layers,
+    /// both using that profile. Mask and paste layers use nominal copper
+    /// contours because FPL aperture drawings stay in the original library.
     /// Editor coordinates are rounded to the nearest nanometre.
     ///
     /// # Errors
@@ -50,6 +55,26 @@ fn nm(value: f64) -> f64 {
     (value * 1_000_000.0).round_ties_even()
 }
 
+fn stack_resolution(origin: Point, rotation: u16, pad: &Land) -> bool {
+    let Some(stack) = &pad.stack else {
+        return true;
+    };
+    let Some([dx, _]) = pad.drill else {
+        return false;
+    };
+    annulus(&pad.shape, pad.size.map(nm), [0.; 2], nm(dx))
+        && stack.inner.iter().chain([&stack.back]).all(|face| {
+            let shape = geometry::Shape::contour(origin, rotation, pad, Some(face));
+            let bounds = shape.bounds;
+            bounds
+                .min
+                .into_iter()
+                .chain(bounds.max)
+                .all(|n| n.abs() <= 2_147.483_647)
+                && annulus(&face.shape, face.size.map(nm), face.offset.map(nm), nm(dx))
+        })
+}
+
 fn check_resolution(layout: &Layout) -> Result<(), String> {
     if nm(layout.width) < 1.0 || nm(layout.height) < 1.0 {
         return Err("The board is smaller than KiCad's nanometre resolution.".into());
@@ -62,6 +87,12 @@ fn check_resolution(layout: &Layout) -> Result<(), String> {
             ));
         };
         for pad in &package.pads {
+            if !stack_resolution(origin, package.rotation, pad) {
+                return Err(format!(
+                    "{} pad {} has an out-of-range face or no annulus at KiCad resolution.",
+                    package.reference, pad.number
+                ));
+            }
             let [x, y] = geometry::center(origin, package.rotation, pad.at);
             let max_radius = pad.size[0].hypot(pad.size[1]) / 2.0;
             if x.abs().max(y.abs()) + max_radius > 2_147.483_647 {
@@ -123,7 +154,24 @@ impl Write for BoardFile {
 
 impl BoardFile {
     fn board(&mut self, layout: &Layout) -> fmt::Result {
-        self.write_str(HEADER)?;
+        let pads = || layout.parts.iter().flat_map(|part| &part.pads);
+        let version = if pads().any(|pad| pad.stack.is_some()) {
+            "20260206"
+        } else {
+            "20240108"
+        };
+        write!(
+            self,
+            "(kicad_pcb (version {version}) (generator \"tiara\"){HEADER}"
+        )?;
+        if pads().any(|pad| {
+            pad.stack
+                .as_ref()
+                .is_some_and(|stack| stack.distinct_inner(pad))
+        }) {
+            self.write_str("(1 \"In1.Cu\" signal) (2 \"In2.Cu\" signal) ")?;
+        }
+        self.write_str(OUTER)?;
         let mut nets = Nets::new();
         for pad in layout.parts.iter().flat_map(|part| &part.pads) {
             if let Some(name) = pad.net.as_deref() {
@@ -212,6 +260,22 @@ impl BoardFile {
         if let Some(radius) = pad.radius {
             let ratio = radius / pad.size[0].min(pad.size[1]);
             write!(self, " (roundrect_rratio {ratio})")?;
+        }
+        if let Some(stack) = &pad.stack {
+            self.write_str(" (padstack (mode front_inner_back)")?;
+            for (layer, face) in [("Inner", stack.inner.as_ref()), ("B.Cu", Some(&stack.back))] {
+                let (shape, size, offset) = face
+                    .map_or((pad.shape.as_str(), pad.size, [0.; 2]), |f| {
+                        (f.shape.as_str(), f.size, f.offset)
+                    });
+                write!(
+                    self,
+                    " (layer \"{layer}\" (shape {shape}) (size {}) (offset {}))",
+                    position(size),
+                    position(offset)
+                )?;
+            }
+            self.write_char(')')?;
         }
         if let Some(name) = pad.net.as_deref() {
             write!(self, " (net {} {})", nets[name], quote(name))?;

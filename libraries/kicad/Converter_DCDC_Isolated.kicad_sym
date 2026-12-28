@@ -62209,6 +62209,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "TEN10-11010WIRH"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -62245,7 +62246,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/ten10wirh.pdf"
+		(property "Datasheet" "https://www.tracopower.com/ten10wirh-datasheet"
 			(at 0 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -62256,7 +62257,7 @@
 				)
 			)
 		)
-		(property "Description" "10W DC/DC railway converter regulated, 36-160V input, 3.3V fixed output voltage, 2.5A output, 3.0kVAC isolation, DIP-24"
+		(property "Description" "Traco TEN 10WIRH series regulated DC/DC converter, 36-160VDC input (110V nominal), 3.3V output at 2500mA max, remote on/off, reinforced insulation, 189VAC working, 3000VAC isolation test (60s), DIP-24"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -62267,7 +62268,18 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated single"
+		(property private "KLC_S4.5" "Missing pins 4,5,6,7,8,10,12,13,15,17,18,19,20,21,24 do not physically exist on the product"
+			(at 0 -11.176 0)
+			(show_name yes)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote railway"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -62278,7 +62290,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TEN10*110xxWIRH*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEN10-110xxWIRH_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -62350,6 +62362,67 @@
 				)
 			)
 		)
+		(symbol "TEN10-11010WIRH_0_2"
+			(rectangle
+				(start -7.62 5.08)
+				(end 7.62 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.95 4.55) (xy -1.95 3.75) (xy -1.7 3.5) (xy -1.2 3.5) (xy -0.95 3.75) (xy -0.95 4.55)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.55 3.55) (xy -0.05 4.5)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.05 3.55) (xy 0.55 4.5)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.95 4.55) (xy 0.95 3.75) (xy 1.2 3.5) (xy 1.7 3.5) (xy 1.95 3.75) (xy 1.95 4.55)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
 		(symbol "TEN10-11010WIRH_1_0"
 			(pin input line
 				(at -10.16 0 0)
@@ -62379,29 +62452,10 @@
 						)
 					)
 				)
-				(number "2"
+				(number "[2,3]"
 					(effects
 						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at -10.16 -2.54 0)
-				(length 2.54)
-				(hide yes)
-				(name "-Vin"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
+							(size 0.762 0.762)
 						)
 					)
 				)
@@ -62490,29 +62544,10 @@
 						)
 					)
 				)
-				(number "22"
+				(number "[22,23]"
 					(effects
 						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at -10.16 2.54 0)
-				(length 2.54)
-				(hide yes)
-				(name "+Vin"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "23"
-					(effects
-						(font
-							(size 1.27 1.27)
+							(size 0.762 0.762)
 						)
 					)
 				)
@@ -62553,7 +62588,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/ten10wirh.pdf"
+		(property "Datasheet" "https://www.tracopower.com/ten10wirh-datasheet"
 			(at 0 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -62564,7 +62599,7 @@
 				)
 			)
 		)
-		(property "Description" "10W DC/DC railway converter regulated, 36-160V input, 5.1V fixed output voltage, 2A output, 3.0kVAC isolation, DIP-24"
+		(property "Description" "Traco TEN 10WIRH series regulated DC/DC converter, 36-160VDC input (110V nominal), 5.1V output at 2000mA max, remote on/off, reinforced insulation, 189VAC working, 3000VAC isolation test (60s), DIP-24"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -62575,7 +62610,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated isolation dc-dc DC/DC converter single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote railway"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -62586,7 +62621,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TEN10*110xxWIRH*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEN10-110xxWIRH_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -62632,7 +62667,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/ten10wirh.pdf"
+		(property "Datasheet" "https://www.tracopower.com/ten10wirh-datasheet"
 			(at 0 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -62643,7 +62678,7 @@
 				)
 			)
 		)
-		(property "Description" "10W DC/DC railway converter regulated, 36-160V input, 12V fixed output voltage, 830mA output, 3.0kVAC isolation, DIP-24"
+		(property "Description" "Traco TEN 10WIRH series regulated DC/DC converter, 36-160VDC input (110V nominal), 12V output at 830mA max, remote on/off, reinforced insulation, 189VAC working, 3000VAC isolation test (60s), DIP-24"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -62654,7 +62689,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated isolation dc-dc DC/DC converter single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote railway"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -62665,7 +62700,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TEN10*110xxWIRH*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEN10-110xxWIRH_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -62711,7 +62746,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/ten10wirh.pdf"
+		(property "Datasheet" "https://www.tracopower.com/ten10wirh-datasheet"
 			(at 0 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -62722,7 +62757,7 @@
 				)
 			)
 		)
-		(property "Description" "10W DC/DC railway converter regulated, 36-160V input, 15V fixed output voltage, 670mA output, 3.0kVAC isolation, DIP-24"
+		(property "Description" "Traco TEN 10WIRH series regulated DC/DC converter, 36-160VDC input (110V nominal), 15V output at 670mA max, remote on/off, reinforced insulation, 189VAC working, 3000VAC isolation test (60s), DIP-24"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -62733,7 +62768,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated isolation dc-dc DC/DC converter single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote railway"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -62744,7 +62779,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TEN10*110xxWIRH*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEN10-110xxWIRH_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -62790,7 +62825,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/ten10wirh.pdf"
+		(property "Datasheet" "https://www.tracopower.com/ten10wirh-datasheet"
 			(at 0 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -62801,7 +62836,7 @@
 				)
 			)
 		)
-		(property "Description" "10W DC/DC railway converter regulated, 36-160V input, 24V fixed output voltage, 416mA output, 3.0kVAC isolation, DIP-24"
+		(property "Description" "Traco TEN 10WIRH series regulated DC/DC converter, 36-160VDC input (110V nominal), 24V output at 416mA max, remote on/off, reinforced insulation, 189VAC working, 3000VAC isolation test (60s), DIP-24"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -62812,7 +62847,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated isolation dc-dc DC/DC converter single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote railway"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -62823,7 +62858,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TEN10*110xxWIRH*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEN10-110xxWIRH_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -62837,6 +62872,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "TEN10-11021WIRH"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -62873,7 +62909,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/ten10wirh.pdf"
+		(property "Datasheet" "https://www.tracopower.com/ten10wirh-datasheet"
 			(at 0 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -62884,7 +62920,7 @@
 				)
 			)
 		)
-		(property "Description" "10W DC/DC railway converter regulated, 36-160V input, ±5V fixed output voltage, 1A each output, 3.0kVAC isolation, DIP-24"
+		(property "Description" "Traco TEN 10WIRH series regulated DC/DC converter, 36-160VDC input (110V nominal), ±5V output at 1000mA max per rail, remote on/off, reinforced insulation, 189VAC working, 3000VAC isolation test (60s), DIP-24"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -62895,7 +62931,18 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dual"
+		(property private "KLC_S4.5" "Missing pins 4,5,6,7,8,10,12,13,15,17,18,19,20,21,24 do not physically exist on the product"
+			(at 0 -11.176 0)
+			(show_name yes)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual remote railway"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -62906,7 +62953,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TEN10*110xxWIRH*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEN10-110xxWIRH_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -62978,6 +63025,67 @@
 				)
 			)
 		)
+		(symbol "TEN10-11021WIRH_0_2"
+			(rectangle
+				(start -7.62 5.08)
+				(end 7.62 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.95 4.55) (xy -1.95 3.75) (xy -1.7 3.5) (xy -1.2 3.5) (xy -0.95 3.75) (xy -0.95 4.55)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.55 3.55) (xy -0.05 4.5)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.05 3.55) (xy 0.55 4.5)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.95 4.55) (xy 0.95 3.75) (xy 1.2 3.5) (xy 1.7 3.5) (xy 1.95 3.75) (xy 1.95 4.55)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
 		(symbol "TEN10-11021WIRH_1_0"
 			(pin input line
 				(at -10.16 0 0)
@@ -63007,29 +63115,10 @@
 						)
 					)
 				)
-				(number "2"
+				(number "[2,3]"
 					(effects
 						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at -10.16 -2.54 0)
-				(length 2.54)
-				(hide yes)
-				(name "-Vin"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
+							(size 0.762 0.762)
 						)
 					)
 				)
@@ -63044,10 +63133,10 @@
 						)
 					)
 				)
-				(number "9"
+				(number "[9,16]"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.762 0.762)
 						)
 					)
 				)
@@ -63088,25 +63177,6 @@
 					)
 				)
 			)
-			(pin passive line
-				(at 10.16 0 180)
-				(length 2.54)
-				(hide yes)
-				(name "Com"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "16"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
 			(pin power_in line
 				(at -10.16 2.54 0)
 				(length 2.54)
@@ -63117,29 +63187,10 @@
 						)
 					)
 				)
-				(number "22"
+				(number "[22,23]"
 					(effects
 						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at -10.16 2.54 0)
-				(length 2.54)
-				(hide yes)
-				(name "+Vin"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "23"
-					(effects
-						(font
-							(size 1.27 1.27)
+							(size 0.762 0.762)
 						)
 					)
 				)
@@ -63180,7 +63231,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/ten10wirh.pdf"
+		(property "Datasheet" "https://www.tracopower.com/ten10wirh-datasheet"
 			(at 0 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -63191,7 +63242,7 @@
 				)
 			)
 		)
-		(property "Description" "10W DC/DC railway converter regulated, 36-160V input, ±12V fixed output voltage, 416mA each output, 3.0kVAC isolation, DIP-24"
+		(property "Description" "Traco TEN 10WIRH series regulated DC/DC converter, 36-160VDC input (110V nominal), ±12V output at 416mA max per rail, remote on/off, reinforced insulation, 189VAC working, 3000VAC isolation test (60s), DIP-24"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -63202,7 +63253,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated isolation dc-dc DC/DC converter dual"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual remote railway"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -63213,7 +63264,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TEN10*110xxWIRH*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEN10-110xxWIRH_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -63259,7 +63310,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/ten10wirh.pdf"
+		(property "Datasheet" "https://www.tracopower.com/ten10wirh-datasheet"
 			(at 0 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -63270,7 +63321,7 @@
 				)
 			)
 		)
-		(property "Description" "10W DC/DC railway converter regulated, 36-160V input, ±15V fixed output voltage, 333mA each output, 3.0kVAC isolation, DIP-24"
+		(property "Description" "Traco TEN 10WIRH series regulated DC/DC converter, 36-160VDC input (110V nominal), ±15V output at 333mA max per rail, remote on/off, reinforced insulation, 189VAC working, 3000VAC isolation test (60s), DIP-24"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -63281,7 +63332,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated isolation dc-dc DC/DC converter dual"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual remote railway"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -63292,7 +63343,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TEN10*110xxWIRH*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEN10-110xxWIRH_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -63306,6 +63357,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "TEN20-11011WIRH"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -63342,7 +63394,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/ten20wirh.pdf"
+		(property "Datasheet" "https://www.tracopower.com/ten20wirh-datasheet"
 			(at 0 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -63353,7 +63405,7 @@
 				)
 			)
 		)
-		(property "Description" "20W DC/DC railway converter regulated, 36-160V input, 5.1V fixed output voltage, 4A output, 3.0kVAC isolation, 1”x1.6”"
+		(property "Description" "Traco TEN 20WIRH series regulated DC/DC converter, 36-160VDC input (110V nominal), 5.1V output at 4000mA max, trim, remote on/off, reinforced insulation, 182VAC working, 3000VAC isolation test (60s), 1x1.6 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -63364,7 +63416,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 50155 50121-3-2 62368-1 single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote railway trim"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -63375,7 +63427,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TEN20*110xxWIRH*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEN20-110xxWIRH_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -63440,6 +63492,67 @@
 				)
 				(stroke
 					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "TEN20-11011WIRH_0_2"
+			(rectangle
+				(start -7.62 5.08)
+				(end 7.62 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.95 4.55) (xy -1.95 3.75) (xy -1.7 3.5) (xy -1.2 3.5) (xy -0.95 3.75) (xy -0.95 4.55)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.55 3.55) (xy -0.05 4.5)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.05 3.55) (xy 0.55 4.5)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.95 4.55) (xy 0.95 3.75) (xy 1.2 3.5) (xy 1.7 3.5) (xy 1.95 3.75) (xy 1.95 4.55)
+				)
+				(stroke
+					(width 0.18)
 					(type default)
 				)
 				(fill
@@ -63592,7 +63705,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/ten20wirh.pdf"
+		(property "Datasheet" "https://www.tracopower.com/ten20wirh-datasheet"
 			(at 0 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -63603,7 +63716,7 @@
 				)
 			)
 		)
-		(property "Description" "20W DC/DC railway converter regulated, 36-160V input, 12V fixed output voltage, 1.67A output, 3.0kVAC isolation, 1”x1.6”"
+		(property "Description" "Traco TEN 20WIRH series regulated DC/DC converter, 36-160VDC input (110V nominal), 12V output at 1670mA max, trim, remote on/off, reinforced insulation, 182VAC working, 3000VAC isolation test (60s), 1x1.6 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -63614,7 +63727,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 50155 50121-3-2 62368-1 single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote railway trim"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -63625,7 +63738,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TEN20*110xxWIRH*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEN20-110xxWIRH_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -63671,7 +63784,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/ten20wirh.pdf"
+		(property "Datasheet" "https://www.tracopower.com/ten20wirh-datasheet"
 			(at 0 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -63682,7 +63795,7 @@
 				)
 			)
 		)
-		(property "Description" "20W DC/DC railway converter regulated, 36-160V input, 15V fixed output voltage, 1.33A output, 3.0kVAC isolation, 1”x1.6”"
+		(property "Description" "Traco TEN 20WIRH series regulated DC/DC converter, 36-160VDC input (110V nominal), 15V output at 1330mA max, trim, remote on/off, reinforced insulation, 182VAC working, 3000VAC isolation test (60s), 1x1.6 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -63693,7 +63806,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 50155 50121-3-2 62368-1 single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote railway trim"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -63704,7 +63817,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TEN20*110xxWIRH*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEN20-110xxWIRH_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -63750,7 +63863,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/ten20wirh.pdf"
+		(property "Datasheet" "https://www.tracopower.com/ten20wirh-datasheet"
 			(at 0 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -63761,7 +63874,7 @@
 				)
 			)
 		)
-		(property "Description" "20W DC/DC railway converter regulated, 36-160V input, 24V fixed output voltage, 833mA output, 3.0kVAC isolation, 1”x1.6”"
+		(property "Description" "Traco TEN 20WIRH series regulated DC/DC converter, 36-160VDC input (110V nominal), 24V output at 833mA max, trim, remote on/off, reinforced insulation, 182VAC working, 3000VAC isolation test (60s), 1x1.6 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -63772,7 +63885,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 50155 50121-3-2 62368-1 single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote railway trim"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -63783,7 +63896,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TEN20*110xxWIRH*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEN20-110xxWIRH_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -63797,6 +63910,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "TEN20-11021WIRH"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -63833,7 +63947,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/ten20wirh.pdf"
+		(property "Datasheet" "https://www.tracopower.com/ten20wirh-datasheet"
 			(at 0 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -63844,7 +63958,7 @@
 				)
 			)
 		)
-		(property "Description" "20W DC/DC railway converter regulated, 36-160V input, ±5V fixed output voltage, 2A each output, 3.0kVAC isolation, 1”x1.6”"
+		(property "Description" "Traco TEN 20WIRH series regulated DC/DC converter, 36-160VDC input (110V nominal), ±5V output at 2000mA max per rail, remote on/off, reinforced insulation, 182VAC working, 3000VAC isolation test (60s), 1x1.6 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -63855,7 +63969,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 50155 50121-3-2 62368-1 dual"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual remote railway"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -63866,7 +63980,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TEN20*110xxWIRH*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEN20-110xxWIRH_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -63931,6 +64045,67 @@
 				)
 				(stroke
 					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "TEN20-11021WIRH_0_2"
+			(rectangle
+				(start -7.62 5.08)
+				(end 7.62 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.95 4.55) (xy -1.95 3.75) (xy -1.7 3.5) (xy -1.2 3.5) (xy -0.95 3.75) (xy -0.95 4.55)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.55 3.55) (xy -0.05 4.5)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.05 3.55) (xy 0.55 4.5)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.95 4.55) (xy 0.95 3.75) (xy 1.2 3.5) (xy 1.7 3.5) (xy 1.95 3.75) (xy 1.95 4.55)
+				)
+				(stroke
+					(width 0.18)
 					(type default)
 				)
 				(fill
@@ -64083,7 +64258,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/ten20wirh.pdf"
+		(property "Datasheet" "https://www.tracopower.com/ten20wirh-datasheet"
 			(at 0 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -64094,7 +64269,7 @@
 				)
 			)
 		)
-		(property "Description" "20W DC/DC railway converter regulated, 36-160V input, ±12V fixed output voltage, 833mA each output, 3.0kVAC isolation, 1”x1.6”"
+		(property "Description" "Traco TEN 20WIRH series regulated DC/DC converter, 36-160VDC input (110V nominal), ±12V output at 833mA max per rail, remote on/off, reinforced insulation, 182VAC working, 3000VAC isolation test (60s), 1x1.6 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -64105,7 +64280,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 50155 50121-3-2 62368-1 dual"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual remote railway"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -64116,7 +64291,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TEN20*110xxWIRH*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEN20-110xxWIRH_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -64162,7 +64337,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/ten20wirh.pdf"
+		(property "Datasheet" "https://www.tracopower.com/ten20wirh-datasheet"
 			(at 0 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -64173,7 +64348,7 @@
 				)
 			)
 		)
-		(property "Description" "20W DC/DC railway converter regulated, 36-160V input, ±15V fixed output voltage, 667mA each output, 3.0kVAC isolation, 1”x1.6”"
+		(property "Description" "Traco TEN 20WIRH series regulated DC/DC converter, 36-160VDC input (110V nominal), ±15V output at 667mA max per rail, remote on/off, reinforced insulation, 182VAC working, 3000VAC isolation test (60s), 1x1.6 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -64184,7 +64359,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 50155 50121-3-2 62368-1 dual"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual remote railway"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -64195,7 +64370,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TEN20*110xxWIRH*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEN20-110xxWIRH_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -65931,7 +66106,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/ten3wirh.pdf"
+		(property "Datasheet" "https://www.tracopower.com/ten3wirh-datasheet"
 			(at 0 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -65942,7 +66117,7 @@
 				)
 			)
 		)
-		(property "Description" "3W DC/DC railway converter regulated, 36-160V input, 3.3V fixed output voltage, 1A output, 3.0kVAC isolation, DIP-24"
+		(property "Description" "Traco TEN 3WIRH series regulated DC/DC converter, 36-160VDC input (110V nominal), 3.3V output at 1000mA max, remote on/off, reinforced insulation, 189VAC working, 3000VAC isolation test (60s), DIP-24"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -65953,7 +66128,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote railway"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -65964,7 +66139,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TEN10*110xxWIRH*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEN10-110xxWIRH_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -66010,7 +66185,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/ten3wirh.pdf"
+		(property "Datasheet" "https://www.tracopower.com/ten3wirh-datasheet"
 			(at 0 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -66021,7 +66196,7 @@
 				)
 			)
 		)
-		(property "Description" "3W DC/DC railway converter regulated, 36-160V input, 5V fixed output voltage, 600mA output, 3.0kVAC isolation, DIP-24"
+		(property "Description" "Traco TEN 3WIRH series regulated DC/DC converter, 36-160VDC input (110V nominal), 5V output at 600mA max, remote on/off, reinforced insulation, 189VAC working, 3000VAC isolation test (60s), DIP-24"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -66032,7 +66207,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote railway"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -66043,7 +66218,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TEN10*110xxWIRH*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEN10-110xxWIRH_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -66089,7 +66264,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/ten3wirh.pdf"
+		(property "Datasheet" "https://www.tracopower.com/ten3wirh-datasheet"
 			(at 0 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -66100,7 +66275,7 @@
 				)
 			)
 		)
-		(property "Description" "3W DC/DC railway converter regulated, 36-160V input, 12V fixed output voltage, 250mA output, 3.0kVAC isolation, DIP-24"
+		(property "Description" "Traco TEN 3WIRH series regulated DC/DC converter, 36-160VDC input (110V nominal), 12V output at 250mA max, remote on/off, reinforced insulation, 189VAC working, 3000VAC isolation test (60s), DIP-24"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -66111,7 +66286,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote railway"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -66122,7 +66297,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TEN10*110xxWIRH*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEN10-110xxWIRH_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -66168,7 +66343,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/ten3wirh.pdf"
+		(property "Datasheet" "https://www.tracopower.com/ten3wirh-datasheet"
 			(at 0 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -66179,7 +66354,7 @@
 				)
 			)
 		)
-		(property "Description" "3W DC/DC railway converter regulated, 36-160V input, 15V fixed output voltage, 200mA output, 3.0kVAC isolation, DIP-24"
+		(property "Description" "Traco TEN 3WIRH series regulated DC/DC converter, 36-160VDC input (110V nominal), 15V output at 200mA max, remote on/off, reinforced insulation, 189VAC working, 3000VAC isolation test (60s), DIP-24"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -66190,7 +66365,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote railway"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -66201,7 +66376,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TEN10*110xxWIRH*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEN10-110xxWIRH_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -66247,7 +66422,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/ten3wirh.pdf"
+		(property "Datasheet" "https://www.tracopower.com/ten3wirh-datasheet"
 			(at 0 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -66258,7 +66433,7 @@
 				)
 			)
 		)
-		(property "Description" "3W DC/DC railway converter regulated, 36-160V input, 24V fixed output voltage, 125mA output, 3.0kVAC isolation, DIP-24"
+		(property "Description" "Traco TEN 3WIRH series regulated DC/DC converter, 36-160VDC input (110V nominal), 24V output at 125mA max, remote on/off, reinforced insulation, 189VAC working, 3000VAC isolation test (60s), DIP-24"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -66269,7 +66444,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote railway"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -66280,7 +66455,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TEN10*110xxWIRH*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEN10-110xxWIRH_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -66326,7 +66501,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/ten3wirh.pdf"
+		(property "Datasheet" "https://www.tracopower.com/ten3wirh-datasheet"
 			(at 0 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -66337,7 +66512,7 @@
 				)
 			)
 		)
-		(property "Description" "3W DC/DC railway converter regulated, 36-160V input, ±5V fixed output voltage, 300mA each output, 3.0kVAC isolation, DIP-24"
+		(property "Description" "Traco TEN 3WIRH series regulated DC/DC converter, 36-160VDC input (110V nominal), ±5V output at 300mA max per rail, remote on/off, reinforced insulation, 189VAC working, 3000VAC isolation test (60s), DIP-24"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -66348,7 +66523,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dual"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual remote railway"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -66359,7 +66534,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TEN10*110xxWIRH*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEN10-110xxWIRH_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -66405,7 +66580,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/ten3wirh.pdf"
+		(property "Datasheet" "https://www.tracopower.com/ten3wirh-datasheet"
 			(at 0 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -66416,7 +66591,7 @@
 				)
 			)
 		)
-		(property "Description" "3W DC/DC railway converter regulated, 36-160V input, ±12V fixed output voltage, 125mA each output, 3.0kVAC isolation, DIP-24"
+		(property "Description" "Traco TEN 3WIRH series regulated DC/DC converter, 36-160VDC input (110V nominal), ±12V output at 125mA max per rail, remote on/off, reinforced insulation, 189VAC working, 3000VAC isolation test (60s), DIP-24"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -66427,7 +66602,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dual"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual remote railway"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -66438,7 +66613,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TEN10*110xxWIRH*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEN10-110xxWIRH_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -66484,7 +66659,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/ten3wirh.pdf"
+		(property "Datasheet" "https://www.tracopower.com/ten3wirh-datasheet"
 			(at 0 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -66495,7 +66670,7 @@
 				)
 			)
 		)
-		(property "Description" "3W DC/DC railway converter regulated, 36-160V input, ±15V fixed output voltage, 100mA each output, 3.0kVAC isolation, DIP-24"
+		(property "Description" "Traco TEN 3WIRH series regulated DC/DC converter, 36-160VDC input (110V nominal), ±15V output at 100mA max per rail, remote on/off, reinforced insulation, 189VAC working, 3000VAC isolation test (60s), DIP-24"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -66506,7 +66681,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dual"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual remote railway"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -66517,7 +66692,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TEN10*110xxWIRH*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEN10-110xxWIRH_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -67945,7 +68120,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/ten40wirh.pdf"
+		(property "Datasheet" "https://www.tracopower.com/ten40wirh-datasheet"
 			(at 0 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -67956,7 +68131,7 @@
 				)
 			)
 		)
-		(property "Description" "40W DC/DC railway converter regulated, 36-160V input, 5.1V fixed output voltage, 8A output, 3.0kVAC isolation, 2”x1”"
+		(property "Description" "Traco TEN 40WIRH series regulated DC/DC converter, 36-160VDC input (110V nominal), 5.1V output at 8000mA max, trim, remote on/off, reinforced insulation, 161VAC working, 3000VAC isolation test (60s), 2x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -67967,7 +68142,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 50155 50121-3-2 62368-1 single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote railway trim"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -67978,7 +68153,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TEN40*110xxWIRH*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEN40-110xxWIRH_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -68024,7 +68199,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/ten40wirh.pdf"
+		(property "Datasheet" "https://www.tracopower.com/ten40wirh-datasheet"
 			(at 0 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -68035,7 +68210,7 @@
 				)
 			)
 		)
-		(property "Description" "40W DC/DC railway converter regulated, 36-160V input, 12V fixed output voltage, 3.33A output, 3.0kVAC isolation, 2”x1”"
+		(property "Description" "Traco TEN 40WIRH series regulated DC/DC converter, 36-160VDC input (110V nominal), 12V output at 3330mA max, trim, remote on/off, reinforced insulation, 161VAC working, 3000VAC isolation test (60s), 2x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -68046,7 +68221,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 50155 50121-3-2 62368-1 single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote railway trim"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -68057,7 +68232,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TEN40*110xxWIRH*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEN40-110xxWIRH_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -68103,7 +68278,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/ten40wirh.pdf"
+		(property "Datasheet" "https://www.tracopower.com/ten40wirh-datasheet"
 			(at 0 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -68114,7 +68289,7 @@
 				)
 			)
 		)
-		(property "Description" "40W DC/DC railway converter regulated, 36-160V input, 15V fixed output voltage, 2.666A output, 3.0kVAC isolation, 2”x1”"
+		(property "Description" "Traco TEN 40WIRH series regulated DC/DC converter, 36-160VDC input (110V nominal), 15V output at 2666mA max, trim, remote on/off, reinforced insulation, 161VAC working, 3000VAC isolation test (60s), 2x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -68125,7 +68300,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 50155 50121-3-2 62368-1 single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote railway trim"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -68136,7 +68311,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TEN40*110xxWIRH*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEN40-110xxWIRH_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -68182,7 +68357,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/ten40wirh.pdf"
+		(property "Datasheet" "https://www.tracopower.com/ten40wirh-datasheet"
 			(at 0 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -68193,7 +68368,7 @@
 				)
 			)
 		)
-		(property "Description" "40W DC/DC railway converter regulated, 36-160V input, 24V fixed output voltage, 1.666A output, 3.0kVAC isolation, 2”x1”"
+		(property "Description" "Traco TEN 40WIRH series regulated DC/DC converter, 36-160VDC input (110V nominal), 24V output at 1666mA max, trim, remote on/off, reinforced insulation, 161VAC working, 3000VAC isolation test (60s), 2x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -68204,7 +68379,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 50155 50121-3-2 62368-1 single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote railway trim"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -68215,7 +68390,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TEN40*110xxWIRH*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEN40-110xxWIRH_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -68261,7 +68436,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/ten40wirh.pdf"
+		(property "Datasheet" "https://www.tracopower.com/ten40wirh-datasheet"
 			(at 0 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -68272,7 +68447,7 @@
 				)
 			)
 		)
-		(property "Description" "40W DC/DC railway converter regulated, 36-160V input, ±12V fixed output voltage, 1.666A each output, 3.0kVAC isolation, 2”x1”"
+		(property "Description" "Traco TEN 40WIRH series regulated DC/DC converter, 36-160VDC input (110V nominal), ±12V output at 1666mA max per rail, remote on/off, reinforced insulation, 161VAC working, 3000VAC isolation test (60s), 2x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -68283,7 +68458,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 50155 50121-3-2 62368-1 dual"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual remote railway"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -68294,7 +68469,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TEN40*110xxWIRH*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEN40-110xxWIRH_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -68340,7 +68515,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/ten40wirh.pdf"
+		(property "Datasheet" "https://www.tracopower.com/ten40wirh-datasheet"
 			(at 0 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -68351,7 +68526,7 @@
 				)
 			)
 		)
-		(property "Description" "40W DC/DC railway converter regulated, 36-160V input, ±15V fixed output voltage, 1.333A each output, 3.0kVAC isolation, 2”x1”"
+		(property "Description" "Traco TEN 40WIRH series regulated DC/DC converter, 36-160VDC input (110V nominal), ±15V output at 1333mA max per rail, remote on/off, reinforced insulation, 161VAC working, 3000VAC isolation test (60s), 2x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -68362,7 +68537,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 50155 50121-3-2 62368-1 dual"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual remote railway"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -68373,7 +68548,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TEN40*110xxWIRH*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEN40-110xxWIRH_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -68419,7 +68594,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/ten6wirh.pdf"
+		(property "Datasheet" "https://www.tracopower.com/ten6wirh-datasheet"
 			(at 0 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -68430,7 +68605,7 @@
 				)
 			)
 		)
-		(property "Description" "6W DC/DC railway converter regulated, 36-160V input, 3.3V fixed output voltage, 1.8A output, 3.0kVAC isolation, DIP-24"
+		(property "Description" "Traco TEN 6WIRH series regulated DC/DC converter, 36-160VDC input (110V nominal), 3.3V output at 1800mA max, remote on/off, reinforced insulation, 189VAC working, 3000VAC isolation test (60s), DIP-24"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -68441,7 +68616,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote railway"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -68452,7 +68627,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TEN10*110xxWIRH*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEN10-110xxWIRH_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -68498,7 +68673,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/ten6wirh.pdf"
+		(property "Datasheet" "https://www.tracopower.com/ten6wirh-datasheet"
 			(at 0 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -68509,7 +68684,7 @@
 				)
 			)
 		)
-		(property "Description" "6W DC/DC railway converter regulated, 36-160V input, 5V fixed output voltage, 1.2A output, 3.0kVAC isolation, DIP-24"
+		(property "Description" "Traco TEN 6WIRH series regulated DC/DC converter, 36-160VDC input (110V nominal), 5V output at 1200mA max, remote on/off, reinforced insulation, 189VAC working, 3000VAC isolation test (60s), DIP-24"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -68520,7 +68695,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote railway"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -68531,7 +68706,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TEN10*110xxWIRH*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEN10-110xxWIRH_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -68577,7 +68752,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/ten6wirh.pdf"
+		(property "Datasheet" "https://www.tracopower.com/ten6wirh-datasheet"
 			(at 0 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -68588,7 +68763,7 @@
 				)
 			)
 		)
-		(property "Description" "6W DC/DC railway converter regulated, 36-160V input, 12V fixed output voltage, 500mA output, 3.0kVAC isolation, DIP-24"
+		(property "Description" "Traco TEN 6WIRH series regulated DC/DC converter, 36-160VDC input (110V nominal), 12V output at 500mA max, remote on/off, reinforced insulation, 189VAC working, 3000VAC isolation test (60s), DIP-24"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -68599,7 +68774,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote railway"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -68610,7 +68785,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TEN10*110xxWIRH*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEN10-110xxWIRH_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -68656,7 +68831,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/ten6wirh.pdf"
+		(property "Datasheet" "https://www.tracopower.com/ten6wirh-datasheet"
 			(at 0 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -68667,7 +68842,7 @@
 				)
 			)
 		)
-		(property "Description" "6W DC/DC railway converter regulated, 36-160V input, 15V fixed output voltage, 400mA output, 3.0kVAC isolation, DIP-24"
+		(property "Description" "Traco TEN 6WIRH series regulated DC/DC converter, 36-160VDC input (110V nominal), 15V output at 400mA max, remote on/off, reinforced insulation, 189VAC working, 3000VAC isolation test (60s), DIP-24"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -68678,7 +68853,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote railway"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -68689,7 +68864,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TEN10*110xxWIRH*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEN10-110xxWIRH_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -68735,7 +68910,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/ten6wirh.pdf"
+		(property "Datasheet" "https://www.tracopower.com/ten6wirh-datasheet"
 			(at 0 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -68746,7 +68921,7 @@
 				)
 			)
 		)
-		(property "Description" "6W DC/DC railway converter regulated, 36-160V input, 24V fixed output voltage, 250mA output, 3.0kVAC isolation, DIP-24"
+		(property "Description" "Traco TEN 6WIRH series regulated DC/DC converter, 36-160VDC input (110V nominal), 24V output at 250mA max, remote on/off, reinforced insulation, 189VAC working, 3000VAC isolation test (60s), DIP-24"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -68757,7 +68932,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote railway"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -68768,7 +68943,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TEN10*110xxWIRH*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEN10-110xxWIRH_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -68814,7 +68989,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/ten6wirh.pdf"
+		(property "Datasheet" "https://www.tracopower.com/ten6wirh-datasheet"
 			(at 0 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -68825,7 +69000,7 @@
 				)
 			)
 		)
-		(property "Description" "6W DC/DC railway converter regulated, 36-160V input, ±5V fixed output voltage, 600mA each output, 3.0kVAC isolation, DIP-24"
+		(property "Description" "Traco TEN 6WIRH series regulated DC/DC converter, 36-160VDC input (110V nominal), ±5V output at 600mA max per rail, remote on/off, reinforced insulation, 189VAC working, 3000VAC isolation test (60s), DIP-24"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -68836,7 +69011,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dual"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual remote railway"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -68847,7 +69022,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TEN10*110xxWIRH*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEN10-110xxWIRH_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -68893,7 +69068,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/ten6wirh.pdf"
+		(property "Datasheet" "https://www.tracopower.com/ten6wirh-datasheet"
 			(at 0 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -68904,7 +69079,7 @@
 				)
 			)
 		)
-		(property "Description" "6W DC/DC railway converter regulated, 36-160V input, ±12V fixed output voltage, 250mA each output, 3.0kVAC isolation, DIP-24"
+		(property "Description" "Traco TEN 6WIRH series regulated DC/DC converter, 36-160VDC input (110V nominal), ±12V output at 250mA max per rail, remote on/off, reinforced insulation, 189VAC working, 3000VAC isolation test (60s), DIP-24"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -68915,7 +69090,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dual"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual remote railway"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -68926,7 +69101,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TEN10*110xxWIRH*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEN10-110xxWIRH_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -68972,7 +69147,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/ten6wirh.pdf"
+		(property "Datasheet" "https://www.tracopower.com/ten6wirh-datasheet"
 			(at 0 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -68983,7 +69158,7 @@
 				)
 			)
 		)
-		(property "Description" "6W DC/DC railway converter regulated, 36-160V input, ±15V fixed output voltage, 200mA each output, 3.0kVAC isolation, DIP-24"
+		(property "Description" "Traco TEN 6WIRH series regulated DC/DC converter, 36-160VDC input (110V nominal), ±15V output at 200mA max per rail, remote on/off, reinforced insulation, 189VAC working, 3000VAC isolation test (60s), DIP-24"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -68994,7 +69169,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dual"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual remote railway"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -69005,7 +69180,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TEN10*110xxWIRH*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEN10-110xxWIRH_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -69051,7 +69226,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/ten80wi.pdf"
+		(property "Datasheet" "https://www.tracopower.com/ten80wi-datasheet"
 			(at 0 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -69062,7 +69237,7 @@
 				)
 			)
 		)
-		(property "Description" "80W DC/DC industrial converter regulated, 9-36V input, 12V fixed output voltage, 6.6A output, 1.5kVDC isolation, 2”x1”"
+		(property "Description" "Traco TEN 80WI series regulated DC/DC converter, 9-36VDC input (24V nominal), 12V output at 6600mA max, trim, remote on/off, functional insulation, isolation tests 1500VDC (60s) and 1800VDC (1s), 2x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -69073,7 +69248,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 62368-1 single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote industrial trim"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -69084,7 +69259,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THR40*72xxWI*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THR40-72xxWI_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -69130,7 +69305,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/ten80wi.pdf"
+		(property "Datasheet" "https://www.tracopower.com/ten80wi-datasheet"
 			(at 0 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -69141,7 +69316,7 @@
 				)
 			)
 		)
-		(property "Description" "80W DC/DC industrial converter regulated, 9-36V input, 15V fixed output voltage, 5.3A output, 1.5kVDC isolation, 2”x1”"
+		(property "Description" "Traco TEN 80WI series regulated DC/DC converter, 9-36VDC input (24V nominal), 15V output at 5300mA max, trim, remote on/off, functional insulation, isolation tests 1500VDC (60s) and 1800VDC (1s), 2x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -69152,7 +69327,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 62368-1 single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote industrial trim"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -69163,7 +69338,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THR40*72xxWI*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THR40-72xxWI_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -69209,7 +69384,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/ten80wi.pdf"
+		(property "Datasheet" "https://www.tracopower.com/ten80wi-datasheet"
 			(at 0 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -69220,7 +69395,7 @@
 				)
 			)
 		)
-		(property "Description" "80W DC/DC industrial converter regulated, 9-36V input, 24V fixed output voltage, 3.3A output, 1.5kVDC isolation, 2”x1”"
+		(property "Description" "Traco TEN 80WI series regulated DC/DC converter, 9-36VDC input (24V nominal), 24V output at 3300mA max, trim, remote on/off, functional insulation, isolation tests 1500VDC (60s) and 1800VDC (1s), 2x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -69231,7 +69406,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 62368-1 single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote industrial trim"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -69242,7 +69417,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THR40*72xxWI*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THR40-72xxWI_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -69288,7 +69463,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/ten80wi.pdf"
+		(property "Datasheet" "https://www.tracopower.com/ten80wi-datasheet"
 			(at 0 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -69299,7 +69474,7 @@
 				)
 			)
 		)
-		(property "Description" "80W DC/DC industrial converter regulated, 9-36V input, ±12V fixed output voltage, 3.3A each output, 1.5kVDC isolation, 2”x1”"
+		(property "Description" "Traco TEN 80WI series regulated DC/DC converter, 9-36VDC input (24V nominal), ±12V output at 3300mA max per rail, remote on/off, functional insulation, isolation tests 1500VDC (60s) and 1800VDC (1s), 2x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -69310,7 +69485,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 62368-1 dual"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual remote industrial"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -69321,7 +69496,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THR40*72xxWI*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THR40-72xxWI_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -69367,7 +69542,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/ten80wi.pdf"
+		(property "Datasheet" "https://www.tracopower.com/ten80wi-datasheet"
 			(at 0 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -69378,7 +69553,7 @@
 				)
 			)
 		)
-		(property "Description" "80W DC/DC industrial converter regulated, 9-36V input, ±15V fixed output voltage, 2.66A each output, 1.5kVDC isolation, 2”x1”"
+		(property "Description" "Traco TEN 80WI series regulated DC/DC converter, 9-36VDC input (24V nominal), ±15V output at 2660mA max per rail, remote on/off, functional insulation, isolation tests 1500VDC (60s) and 1800VDC (1s), 2x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -69389,7 +69564,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 62368-1 dual"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual remote industrial"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -69400,7 +69575,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THR40*72xxWI*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THR40-72xxWI_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -69446,7 +69621,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/ten80wi.pdf"
+		(property "Datasheet" "https://www.tracopower.com/ten80wi-datasheet"
 			(at 0 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -69457,7 +69632,7 @@
 				)
 			)
 		)
-		(property "Description" "80W DC/DC industrial converter regulated, 18-75V input, 12V fixed output voltage, 6.6A output, 1.5kVDC isolation, 2”x1”"
+		(property "Description" "Traco TEN 80WI series regulated DC/DC converter, 18-75VDC input (48V nominal), 12V output at 6600mA max, trim, remote on/off, functional insulation, isolation tests 1500VDC (60s) and 1800VDC (1s), 2x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -69468,7 +69643,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 62368-1 single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote industrial trim"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -69479,7 +69654,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THR40*72xxWI*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THR40-72xxWI_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -69525,7 +69700,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/ten80wi.pdf"
+		(property "Datasheet" "https://www.tracopower.com/ten80wi-datasheet"
 			(at 0 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -69536,7 +69711,7 @@
 				)
 			)
 		)
-		(property "Description" "80W DC/DC industrial converter regulated, 18-75V input, 15V fixed output voltage, 5.3A output, 1.5kVDC isolation, 2”x1”"
+		(property "Description" "Traco TEN 80WI series regulated DC/DC converter, 18-75VDC input (48V nominal), 15V output at 5300mA max, trim, remote on/off, functional insulation, isolation tests 1500VDC (60s) and 1800VDC (1s), 2x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -69547,7 +69722,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 62368-1 single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote industrial trim"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -69558,7 +69733,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THR40*72xxWI*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THR40-72xxWI_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -69604,7 +69779,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/ten80wi.pdf"
+		(property "Datasheet" "https://www.tracopower.com/ten80wi-datasheet"
 			(at 0 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -69615,7 +69790,7 @@
 				)
 			)
 		)
-		(property "Description" "80W DC/DC industrial converter regulated, 18-75V input, 24V fixed output voltage, 3.3A output, 1.5kVDC isolation, 2”x1”"
+		(property "Description" "Traco TEN 80WI series regulated DC/DC converter, 18-75VDC input (48V nominal), 24V output at 3300mA max, trim, remote on/off, functional insulation, isolation tests 1500VDC (60s) and 1800VDC (1s), 2x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -69626,7 +69801,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 62368-1 single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote industrial trim"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -69637,7 +69812,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THR40*72xxWI*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THR40-72xxWI_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -69683,7 +69858,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/ten80wi.pdf"
+		(property "Datasheet" "https://www.tracopower.com/ten80wi-datasheet"
 			(at 0 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -69694,7 +69869,7 @@
 				)
 			)
 		)
-		(property "Description" "80W DC/DC industrial converter regulated, 18-75V input, ±12V fixed output voltage, 3.3A each output, 1.5kVDC isolation, 2”x1”"
+		(property "Description" "Traco TEN 80WI series regulated DC/DC converter, 18-75VDC input (48V nominal), ±12V output at 3300mA max per rail, remote on/off, functional insulation, isolation tests 1500VDC (60s) and 1800VDC (1s), 2x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -69705,7 +69880,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 62368-1 dual"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual remote industrial"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -69716,7 +69891,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THR40*72xxWI*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THR40-72xxWI_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -69762,7 +69937,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/ten80wi.pdf"
+		(property "Datasheet" "https://www.tracopower.com/ten80wi-datasheet"
 			(at 0 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -69773,7 +69948,7 @@
 				)
 			)
 		)
-		(property "Description" "80W DC/DC industrial converter regulated, 18-75V input, ±15V fixed output voltage, 2.66A each output, 1.5kVDC isolation, 2”x1”"
+		(property "Description" "Traco TEN 80WI series regulated DC/DC converter, 18-75VDC input (48V nominal), ±15V output at 2660mA max per rail, remote on/off, functional insulation, isolation tests 1500VDC (60s) and 1800VDC (1s), 2x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -69784,7 +69959,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 62368-1 dual"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual remote industrial"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -69795,7 +69970,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THR40*72xxWI*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THR40-72xxWI_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -74576,7 +74751,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/thl30wi.pdf"
+		(property "Datasheet" "https://www.tracopower.com/thl30wi-datasheet"
 			(at 0 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -74587,7 +74762,7 @@
 				)
 			)
 		)
-		(property "Description" "30W DC/DC industrial converter regulated, 9-36V input, 3.3V fixed output voltage, 7A output, 1.5kVDC isolation, 1\"x1\""
+		(property "Description" "Traco THL 30WI series regulated DC/DC converter, 9-36VDC input (24V nominal), 3.3V output at 7000mA max, trim, remote on/off, functional insulation, isolation tests 1500VDC (60s) and 1800VDC (1s), 1x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -74598,7 +74773,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 62368-1 single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote industrial trim"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -74609,7 +74784,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THL30*xxxxWI*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THL30-xxxxWI_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -74655,7 +74830,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/thl30wi.pdf"
+		(property "Datasheet" "https://www.tracopower.com/thl30wi-datasheet"
 			(at 0 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -74666,7 +74841,7 @@
 				)
 			)
 		)
-		(property "Description" "30W DC/DC industrial converter regulated, 9-36V input, 5V fixed output voltage, 6A output, 1.5kVDC isolation, 1\"x1\""
+		(property "Description" "Traco THL 30WI series regulated DC/DC converter, 9-36VDC input (24V nominal), 5V output at 6000mA max, trim, remote on/off, functional insulation, isolation tests 1500VDC (60s) and 1800VDC (1s), 1x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -74677,7 +74852,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 62368-1 single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote industrial trim"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -74688,7 +74863,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THL30*xxxxWI*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THL30-xxxxWI_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -74734,7 +74909,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/thl30wi.pdf"
+		(property "Datasheet" "https://www.tracopower.com/thl30wi-datasheet"
 			(at 0 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -74745,7 +74920,7 @@
 				)
 			)
 		)
-		(property "Description" "30W DC/DC industrial converter regulated, 9-36V input, 12V fixed output voltage, 2.5A output, 1.5kVDC isolation, 1\"x1\""
+		(property "Description" "Traco THL 30WI series regulated DC/DC converter, 9-36VDC input (24V nominal), 12V output at 2500mA max, trim, remote on/off, functional insulation, isolation tests 1500VDC (60s) and 1800VDC (1s), 1x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -74756,7 +74931,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 62368-1 single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote industrial trim"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -74767,7 +74942,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THL30*xxxxWI*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THL30-xxxxWI_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -74813,7 +74988,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/thl30wi.pdf"
+		(property "Datasheet" "https://www.tracopower.com/thl30wi-datasheet"
 			(at 0 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -74824,7 +74999,7 @@
 				)
 			)
 		)
-		(property "Description" "30W DC/DC industrial converter regulated, 9-36V input, 15V fixed output voltage, 2A output, 1.5kVDC isolation, 1\"x1\""
+		(property "Description" "Traco THL 30WI series regulated DC/DC converter, 9-36VDC input (24V nominal), 15V output at 2000mA max, trim, remote on/off, functional insulation, isolation tests 1500VDC (60s) and 1800VDC (1s), 1x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -74835,7 +75010,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 62368-1 single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote industrial trim"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -74846,7 +75021,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THL30*xxxxWI*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THL30-xxxxWI_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -74892,7 +75067,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/thl30wi.pdf"
+		(property "Datasheet" "https://www.tracopower.com/thl30wi-datasheet"
 			(at 0 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -74903,7 +75078,7 @@
 				)
 			)
 		)
-		(property "Description" "30W DC/DC industrial converter regulated, 9-36V input, 24V fixed output voltage, 1.25A output, 1.5kVDC isolation, 1\"x1\""
+		(property "Description" "Traco THL 30WI series regulated DC/DC converter, 9-36VDC input (24V nominal), 24V output at 1250mA max, trim, remote on/off, functional insulation, isolation tests 1500VDC (60s) and 1800VDC (1s), 1x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -74914,7 +75089,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 62368-1 single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote industrial trim"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -74925,7 +75100,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THL30*xxxxWI*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THL30-xxxxWI_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -74971,7 +75146,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/thl30wi.pdf"
+		(property "Datasheet" "https://www.tracopower.com/thl30wi-datasheet"
 			(at 0 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -74982,7 +75157,7 @@
 				)
 			)
 		)
-		(property "Description" "30W DC/DC industrial converter regulated, 9-36V input, ±12V fixed output voltage, 1.25A each output, 1.5kVDC isolation, 1”x1”"
+		(property "Description" "Traco THL 30WI series regulated DC/DC converter, 9-36VDC input (24V nominal), ±12V output at 1250mA max per rail, remote on/off, functional insulation, isolation tests 1500VDC (60s) and 1800VDC (1s), 1x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -74993,7 +75168,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 62368-1 dual"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual remote industrial"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -75004,7 +75179,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THL30*xxxxWI*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THL30-xxxxWI_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -75050,7 +75225,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/thl30wi.pdf"
+		(property "Datasheet" "https://www.tracopower.com/thl30wi-datasheet"
 			(at 0 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -75061,7 +75236,7 @@
 				)
 			)
 		)
-		(property "Description" "30W DC/DC industrial converter regulated, 9-36V input, ±15V fixed output voltage, 1A each output, 1.5kVDC isolation, 1”x1”"
+		(property "Description" "Traco THL 30WI series regulated DC/DC converter, 9-36VDC input (24V nominal), ±15V output at 1000mA max per rail, remote on/off, functional insulation, isolation tests 1500VDC (60s) and 1800VDC (1s), 1x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -75072,7 +75247,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 62368-1 dual"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual remote industrial"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -75083,7 +75258,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THL30*xxxxWI*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THL30-xxxxWI_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -75129,7 +75304,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/thl30wi.pdf"
+		(property "Datasheet" "https://www.tracopower.com/thl30wi-datasheet"
 			(at 0 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -75140,7 +75315,7 @@
 				)
 			)
 		)
-		(property "Description" "30W DC/DC industrial converter regulated, 18-75V input, 3.3V fixed output voltage, 7A output, 1.5kVDC isolation, 1\"x1\""
+		(property "Description" "Traco THL 30WI series regulated DC/DC converter, 18-75VDC input (48V nominal), 3.3V output at 7000mA max, trim, remote on/off, functional insulation, isolation tests 1500VDC (60s) and 1800VDC (1s), 1x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -75151,7 +75326,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 62368-1 single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote industrial trim"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -75162,7 +75337,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THL30*xxxxWI*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THL30-xxxxWI_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -75208,7 +75383,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/thl30wi.pdf"
+		(property "Datasheet" "https://www.tracopower.com/thl30wi-datasheet"
 			(at 0 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -75219,7 +75394,7 @@
 				)
 			)
 		)
-		(property "Description" "30W DC/DC industrial converter regulated, 18-75V input, 5V fixed output voltage, 6A output, 1.5kVDC isolation, 1\"x1\""
+		(property "Description" "Traco THL 30WI series regulated DC/DC converter, 18-75VDC input (48V nominal), 5V output at 6000mA max, trim, remote on/off, functional insulation, isolation tests 1500VDC (60s) and 1800VDC (1s), 1x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -75230,7 +75405,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 62368-1 single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote industrial trim"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -75241,7 +75416,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THL30*xxxxWI*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THL30-xxxxWI_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -75287,7 +75462,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/thl30wi.pdf"
+		(property "Datasheet" "https://www.tracopower.com/thl30wi-datasheet"
 			(at 0 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -75298,7 +75473,7 @@
 				)
 			)
 		)
-		(property "Description" "30W DC/DC industrial converter regulated, 18-75V input, 12V fixed output voltage, 2.5A output, 1.5kVDC isolation, 1\"x1\""
+		(property "Description" "Traco THL 30WI series regulated DC/DC converter, 18-75VDC input (48V nominal), 12V output at 2500mA max, trim, remote on/off, functional insulation, isolation tests 1500VDC (60s) and 1800VDC (1s), 1x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -75309,7 +75484,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 62368-1 single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote industrial trim"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -75320,7 +75495,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THL30*xxxxWI*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THL30-xxxxWI_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -75366,7 +75541,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/thl30wi.pdf"
+		(property "Datasheet" "https://www.tracopower.com/thl30wi-datasheet"
 			(at 0 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -75377,7 +75552,7 @@
 				)
 			)
 		)
-		(property "Description" "30W DC/DC industrial converter regulated, 18-75V input, 15V fixed output voltage, 2A output, 1.5kVDC isolation, 1\"x1\""
+		(property "Description" "Traco THL 30WI series regulated DC/DC converter, 18-75VDC input (48V nominal), 15V output at 2000mA max, trim, remote on/off, functional insulation, isolation tests 1500VDC (60s) and 1800VDC (1s), 1x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -75388,7 +75563,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 62368-1 single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote industrial trim"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -75399,7 +75574,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THL30*xxxxWI*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THL30-xxxxWI_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -75445,7 +75620,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/thl30wi.pdf"
+		(property "Datasheet" "https://www.tracopower.com/thl30wi-datasheet"
 			(at 0 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -75456,7 +75631,7 @@
 				)
 			)
 		)
-		(property "Description" "30W DC/DC industrial converter regulated, 18-75V input, 24V fixed output voltage, 1.25A output, 1.5kVDC isolation, 1\"x1\""
+		(property "Description" "Traco THL 30WI series regulated DC/DC converter, 18-75VDC input (48V nominal), 24V output at 1250mA max, trim, remote on/off, functional insulation, isolation tests 1500VDC (60s) and 1800VDC (1s), 1x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -75467,7 +75642,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 62368-1 single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote industrial trim"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -75478,7 +75653,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THL30*xxxxWI*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THL30-xxxxWI_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -75524,7 +75699,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/thl30wi.pdf"
+		(property "Datasheet" "https://www.tracopower.com/thl30wi-datasheet"
 			(at 0 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -75535,7 +75710,7 @@
 				)
 			)
 		)
-		(property "Description" "30W DC/DC industrial converter regulated, 18-75V input, ±12V fixed output voltage, 1.25A each output, 1.5kVDC isolation, 1”x1”"
+		(property "Description" "Traco THL 30WI series regulated DC/DC converter, 18-75VDC input (48V nominal), ±12V output at 1250mA max per rail, remote on/off, functional insulation, isolation tests 1500VDC (60s) and 1800VDC (1s), 1x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -75546,7 +75721,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 62368-1 dual"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual remote industrial"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -75557,7 +75732,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THL30*xxxxWI*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THL30-xxxxWI_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -75603,7 +75778,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/thl30wi.pdf"
+		(property "Datasheet" "https://www.tracopower.com/thl30wi-datasheet"
 			(at 0 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -75614,7 +75789,7 @@
 				)
 			)
 		)
-		(property "Description" "30W DC/DC industrial converter regulated, 18-75V input, ±15V fixed output voltage, 1A each output, 1.5kVDC isolation, 1”x1”"
+		(property "Description" "Traco THL 30WI series regulated DC/DC converter, 18-75VDC input (48V nominal), ±15V output at 1000mA max per rail, remote on/off, functional insulation, isolation tests 1500VDC (60s) and 1800VDC (1s), 1x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -75625,7 +75800,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 62368-1 dual"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual remote industrial"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -75636,7 +75811,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THL30*xxxxWI*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THL30-xxxxWI_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -75650,6 +75825,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "THL40-2411WI"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -75686,7 +75862,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/thl40wi.pdf"
+		(property "Datasheet" "https://www.tracopower.com/thl40wi-datasheet"
 			(at 0 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -75697,7 +75873,7 @@
 				)
 			)
 		)
-		(property "Description" "40W DC/DC industrial converter regulated, 9-36V input, 5V fixed output voltage, 8A output, 1.5kVDC isolation, 1\"x1\""
+		(property "Description" "Traco THL 40WI series regulated DC/DC converter, 9-36VDC input (24V nominal), 5V output at 8000mA max, trim, remote on/off, functional insulation, isolation tests 1500VDC (60s) and 1800VDC (1s), 1x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -75708,7 +75884,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 62368-1 61000-6-4 single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote industrial trim"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -75719,7 +75895,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THL40*xxxxWI*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THL40-xxxxWI_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -75784,6 +75960,67 @@
 				)
 				(stroke
 					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "THL40-2411WI_0_2"
+			(rectangle
+				(start -7.62 5.08)
+				(end 7.62 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.95 4.55) (xy -1.95 3.75) (xy -1.7 3.5) (xy -1.2 3.5) (xy -0.95 3.75) (xy -0.95 4.55)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.55 3.55) (xy -0.05 4.5)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.05 3.55) (xy 0.55 4.5)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.95 4.55) (xy 0.95 3.75) (xy 1.2 3.5) (xy 1.7 3.5) (xy 1.95 3.75) (xy 1.95 4.55)
+				)
+				(stroke
+					(width 0.18)
 					(type default)
 				)
 				(fill
@@ -75936,7 +76173,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/thl40wi.pdf"
+		(property "Datasheet" "https://www.tracopower.com/thl40wi-datasheet"
 			(at 0 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -75947,7 +76184,7 @@
 				)
 			)
 		)
-		(property "Description" "40W DC/DC industrial converter regulated, 9-36V input, 12V fixed output voltage, 3.35A output, 1.5kVDC isolation, 1\"x1\""
+		(property "Description" "Traco THL 40WI series regulated DC/DC converter, 9-36VDC input (24V nominal), 12V output at 3350mA max, trim, remote on/off, functional insulation, isolation tests 1500VDC (60s) and 1800VDC (1s), 1x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -75958,7 +76195,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 62368-1 61000-6-4 single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote industrial trim"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -75969,7 +76206,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THL40*xxxxWI*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THL40-xxxxWI_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -76015,7 +76252,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/thl40wi.pdf"
+		(property "Datasheet" "https://www.tracopower.com/thl40wi-datasheet"
 			(at 0 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -76026,7 +76263,7 @@
 				)
 			)
 		)
-		(property "Description" "40W DC/DC industrial converter regulated, 9-36V input, 15V fixed output voltage, 2.7A output, 1.5kVDC isolation, 1\"x1\""
+		(property "Description" "Traco THL 40WI series regulated DC/DC converter, 9-36VDC input (24V nominal), 15V output at 2700mA max, trim, remote on/off, functional insulation, isolation tests 1500VDC (60s) and 1800VDC (1s), 1x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -76037,7 +76274,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 62368-1 61000-6-4 single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote industrial trim"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -76048,7 +76285,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THL40*xxxxWI*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THL40-xxxxWI_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -76094,7 +76331,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/thl40wi.pdf"
+		(property "Datasheet" "https://www.tracopower.com/thl40wi-datasheet"
 			(at 0 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -76105,7 +76342,7 @@
 				)
 			)
 		)
-		(property "Description" "40W DC/DC industrial converter regulated, 9-36V input, 24V fixed output voltage, 1.7A output, 1.5kVDC isolation, 1\"x1\""
+		(property "Description" "Traco THL 40WI series regulated DC/DC converter, 9-36VDC input (24V nominal), 24V output at 1700mA max, trim, remote on/off, functional insulation, isolation tests 1500VDC (60s) and 1800VDC (1s), 1x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -76116,7 +76353,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 62368-1 61000-6-4 single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote industrial trim"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -76127,7 +76364,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THL40*xxxxWI*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THL40-xxxxWI_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -76141,6 +76378,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "THL40-2422WI"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -76177,7 +76415,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/thl40wi.pdf"
+		(property "Datasheet" "https://www.tracopower.com/thl40wi-datasheet"
 			(at 0 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -76188,7 +76426,7 @@
 				)
 			)
 		)
-		(property "Description" "40W DC/DC industrial converter regulated, 9-36V input, ±12V fixed output voltage, 1.7A each output, 1.5kVDC isolation, 1”x1”"
+		(property "Description" "Traco THL 40WI series regulated DC/DC converter, 9-36VDC input (24V nominal), ±12V output at 1700mA max per rail, remote on/off, functional insulation, isolation tests 1500VDC (60s) and 1800VDC (1s), 1x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -76199,7 +76437,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 62368-1 61000-6-4 dual"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual remote industrial"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -76210,7 +76448,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THL40*xxxxWI*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THL40-xxxxWI_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -76282,6 +76520,67 @@
 				)
 			)
 		)
+		(symbol "THL40-2422WI_0_2"
+			(rectangle
+				(start -7.62 5.08)
+				(end 7.62 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.95 4.55) (xy -1.95 3.75) (xy -1.7 3.5) (xy -1.2 3.5) (xy -0.95 3.75) (xy -0.95 4.55)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.55 3.55) (xy -0.05 4.5)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.05 3.55) (xy 0.55 4.5)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.95 4.55) (xy 0.95 3.75) (xy 1.2 3.5) (xy 1.7 3.5) (xy 1.95 3.75) (xy 1.95 4.55)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
 		(symbol "THL40-2422WI_1_0"
 			(pin power_in line
 				(at -10.16 2.54 0)
@@ -76337,7 +76636,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin power_out line
 				(at 10.16 0 180)
 				(length 2.54)
 				(name "Com"
@@ -76427,7 +76726,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/thl40wi.pdf"
+		(property "Datasheet" "https://www.tracopower.com/thl40wi-datasheet"
 			(at 0 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -76438,7 +76737,7 @@
 				)
 			)
 		)
-		(property "Description" "40W DC/DC industrial converter regulated, 9-36V input, ±15V fixed output voltage, 1.35A each output, 1.5kVDC isolation, 1”x1”"
+		(property "Description" "Traco THL 40WI series regulated DC/DC converter, 9-36VDC input (24V nominal), ±15V output at 1350mA max per rail, remote on/off, functional insulation, isolation tests 1500VDC (60s) and 1800VDC (1s), 1x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -76449,7 +76748,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 62368-1 61000-6-4 dual"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual remote industrial"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -76460,7 +76759,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THL40*xxxxWI*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THL40-xxxxWI_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -76506,7 +76805,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/thl40wi.pdf"
+		(property "Datasheet" "https://www.tracopower.com/thl40wi-datasheet"
 			(at 0 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -76517,7 +76816,7 @@
 				)
 			)
 		)
-		(property "Description" "40W DC/DC industrial converter regulated, 18-75V input, 5V fixed output voltage, 8A output, 1.5kVDC isolation, 1\"x1\""
+		(property "Description" "Traco THL 40WI series regulated DC/DC converter, 18-75VDC input (48V nominal), 5V output at 8000mA max, trim, remote on/off, functional insulation, isolation tests 1500VDC (60s) and 1800VDC (1s), 1x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -76528,7 +76827,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 62368-1 61000-6-4 single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote industrial trim"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -76539,7 +76838,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THL40*xxxxWI*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THL40-xxxxWI_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -76585,7 +76884,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/thl40wi.pdf"
+		(property "Datasheet" "https://www.tracopower.com/thl40wi-datasheet"
 			(at 0 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -76596,7 +76895,7 @@
 				)
 			)
 		)
-		(property "Description" "40W DC/DC industrial converter regulated, 18-75V input, 12V fixed output voltage, 3.35A output, 1.5kVDC isolation, 1\"x1\""
+		(property "Description" "Traco THL 40WI series regulated DC/DC converter, 18-75VDC input (48V nominal), 12V output at 3350mA max, trim, remote on/off, functional insulation, isolation tests 1500VDC (60s) and 1800VDC (1s), 1x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -76607,7 +76906,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 62368-1 61000-6-4 single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote industrial trim"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -76618,7 +76917,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THL40*xxxxWI*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THL40-xxxxWI_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -76664,7 +76963,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/thl40wi.pdf"
+		(property "Datasheet" "https://www.tracopower.com/thl40wi-datasheet"
 			(at 0 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -76675,7 +76974,7 @@
 				)
 			)
 		)
-		(property "Description" "40W DC/DC industrial converter regulated, 18-75V input, 15V fixed output voltage, 2.7A output, 1.5kVDC isolation, 1\"x1\""
+		(property "Description" "Traco THL 40WI series regulated DC/DC converter, 18-75VDC input (48V nominal), 15V output at 2700mA max, trim, remote on/off, functional insulation, isolation tests 1500VDC (60s) and 1800VDC (1s), 1x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -76686,7 +76985,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 62368-1 61000-6-4 single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote industrial trim"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -76697,7 +76996,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THL40*xxxxWI*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THL40-xxxxWI_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -76743,7 +77042,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/thl40wi.pdf"
+		(property "Datasheet" "https://www.tracopower.com/thl40wi-datasheet"
 			(at 0 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -76754,7 +77053,7 @@
 				)
 			)
 		)
-		(property "Description" "40W DC/DC industrial converter regulated, 18-75V input, 24V fixed output voltage, 1.7A output, 1.5kVDC isolation, 1\"x1\""
+		(property "Description" "Traco THL 40WI series regulated DC/DC converter, 18-75VDC input (48V nominal), 24V output at 1700mA max, trim, remote on/off, functional insulation, isolation tests 1500VDC (60s) and 1800VDC (1s), 1x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -76765,7 +77064,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 62368-1 61000-6-4 single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote industrial trim"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -76776,7 +77075,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THL40*xxxxWI*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THL40-xxxxWI_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -76822,7 +77121,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/thl40wi.pdf"
+		(property "Datasheet" "https://www.tracopower.com/thl40wi-datasheet"
 			(at 0 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -76833,7 +77132,7 @@
 				)
 			)
 		)
-		(property "Description" "40W DC/DC industrial converter regulated, 18-75V input, ±12V fixed output voltage, 1.7A each output, 1.5kVDC isolation, 1”x1”"
+		(property "Description" "Traco THL 40WI series regulated DC/DC converter, 18-75VDC input (48V nominal), ±12V output at 1700mA max per rail, remote on/off, functional insulation, isolation tests 1500VDC (60s) and 1800VDC (1s), 1x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -76844,7 +77143,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 62368-1 61000-6-4 dual"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual remote industrial"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -76855,7 +77154,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THL40*xxxxWI*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THL40-xxxxWI_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -76901,7 +77200,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/thl40wi.pdf"
+		(property "Datasheet" "https://www.tracopower.com/thl40wi-datasheet"
 			(at 0 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -76912,7 +77211,7 @@
 				)
 			)
 		)
-		(property "Description" "40W DC/DC industrial converter regulated, 18-75V input, ±15V fixed output voltage, 1.35A each output, 1.5kVDC isolation, 1”x1”"
+		(property "Description" "Traco THL 40WI series regulated DC/DC converter, 18-75VDC input (48V nominal), ±15V output at 1350mA max per rail, remote on/off, functional insulation, isolation tests 1500VDC (60s) and 1800VDC (1s), 1x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -76923,7 +77222,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 62368-1 61000-6-4 dual"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual remote industrial"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -76934,7 +77233,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THL40*xxxxWI*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THL40-xxxxWI_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -79626,7 +79925,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/thr40wi.pdf"
+		(property "Datasheet" "https://www.tracopower.com/thr40wi-datasheet"
 			(at 0 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -79637,7 +79936,7 @@
 				)
 			)
 		)
-		(property "Description" "40W DC/DC industrial converter regulated, 36-160V input, 5V fixed output voltage, 8A output, 3.0kVAC isolation, 2”x1”"
+		(property "Description" "Traco THR 40WI series regulated DC/DC converter, 36-160VDC input (110V nominal), 5V output at 8000mA max, trim, remote on/off, reinforced insulation, 250VAC working, 3000VAC isolation test (60s), 2x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -79648,7 +79947,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 62368-1 single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote industrial trim"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -79659,7 +79958,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THR40*72xxWI*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THR40-72xxWI_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -79705,7 +80004,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/thr40wi.pdf"
+		(property "Datasheet" "https://www.tracopower.com/thr40wi-datasheet"
 			(at 0 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -79716,7 +80015,7 @@
 				)
 			)
 		)
-		(property "Description" "40W DC/DC industrial converter regulated, 36-160V input, 12V fixed output voltage, 3.33A output, 3.0kVAC isolation, 2”x1”"
+		(property "Description" "Traco THR 40WI series regulated DC/DC converter, 36-160VDC input (110V nominal), 12V output at 3330mA max, trim, remote on/off, reinforced insulation, 250VAC working, 3000VAC isolation test (60s), 2x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -79727,7 +80026,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 62368-1 single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote industrial trim"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -79738,7 +80037,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THR40*72xxWI*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THR40-72xxWI_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -79784,7 +80083,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/thr40wi.pdf"
+		(property "Datasheet" "https://www.tracopower.com/thr40wi-datasheet"
 			(at 0 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -79795,7 +80094,7 @@
 				)
 			)
 		)
-		(property "Description" "40W DC/DC industrial converter regulated, 36-160V input, 15V fixed output voltage, 2.67A output, 3.0kVAC isolation, 2”x1”"
+		(property "Description" "Traco THR 40WI series regulated DC/DC converter, 36-160VDC input (110V nominal), 15V output at 2670mA max, trim, remote on/off, reinforced insulation, 250VAC working, 3000VAC isolation test (60s), 2x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -79806,7 +80105,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 62368-1 single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote industrial trim"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -79817,7 +80116,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THR40*72xxWI*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THR40-72xxWI_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -79863,7 +80162,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/thr40wi.pdf"
+		(property "Datasheet" "https://www.tracopower.com/thr40wi-datasheet"
 			(at 0 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -79874,7 +80173,7 @@
 				)
 			)
 		)
-		(property "Description" "40W DC/DC industrial converter regulated, 36-160V input, 54V fixed output voltage, 741mA output, 3.0kVAC isolation, 2”x1”"
+		(property "Description" "Traco THR 40WI series regulated DC/DC converter, 36-160VDC input (110V nominal), 54V output at 741mA max, trim, remote on/off, reinforced insulation, 250VAC working, 3000VAC isolation test (60s), 2x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -79885,7 +80184,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 62368-1 single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote industrial trim"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -79896,7 +80195,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THR40*72xxWI*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THR40-72xxWI_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -79942,7 +80241,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/thr40wi.pdf"
+		(property "Datasheet" "https://www.tracopower.com/thr40wi-datasheet"
 			(at 0 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -79953,7 +80252,7 @@
 				)
 			)
 		)
-		(property "Description" "40W DC/DC industrial converter regulated, 36-160V input, 24V fixed output voltage, 1.67A output, 3.0kVAC isolation, 2”x1”"
+		(property "Description" "Traco THR 40WI series regulated DC/DC converter, 36-160VDC input (110V nominal), 24V output at 1670mA max, trim, remote on/off, reinforced insulation, 250VAC working, 3000VAC isolation test (60s), 2x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -79964,7 +80263,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 62368-1 single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote industrial trim"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -79975,7 +80274,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THR40*72xxWI*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THR40-72xxWI_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -80021,7 +80320,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/thr40wi.pdf"
+		(property "Datasheet" "https://www.tracopower.com/thr40wi-datasheet"
 			(at 0 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -80032,7 +80331,7 @@
 				)
 			)
 		)
-		(property "Description" "40W DC/DC industrial converter regulated, 36-160V input, ±12V fixed output voltage, 1.67A each output, 3.0kVAC isolation, 2”x1”"
+		(property "Description" "Traco THR 40WI series regulated DC/DC converter, 36-160VDC input (110V nominal), ±12V output at 1670mA max per rail, remote on/off, reinforced insulation, 250VAC working, 3000VAC isolation test (60s), 2x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -80043,7 +80342,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 62368-1 dual"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual remote industrial"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -80054,7 +80353,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THR40*72xxWI*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THR40-72xxWI_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -80100,7 +80399,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/thr40wi.pdf"
+		(property "Datasheet" "https://www.tracopower.com/thr40wi-datasheet"
 			(at 0 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -80111,7 +80410,7 @@
 				)
 			)
 		)
-		(property "Description" "40W DC/DC industrial converter regulated, 36-160V input, ±15V fixed output voltage, 1.33A each output, 3.0kVAC isolation, 2”x1”"
+		(property "Description" "Traco THR 40WI series regulated DC/DC converter, 36-160VDC input (110V nominal), ±15V output at 1330mA max per rail, remote on/off, reinforced insulation, 250VAC working, 3000VAC isolation test (60s), 2x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -80122,7 +80421,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 62368-1 dual"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual remote industrial"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -80133,7 +80432,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THR40*72xxWI*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THR40-72xxWI_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

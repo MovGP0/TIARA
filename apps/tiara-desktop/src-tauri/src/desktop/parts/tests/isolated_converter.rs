@@ -23,7 +23,7 @@ fn slot(frame: Frame, pins: &[Pin], number: &str, name: &str) -> Result<(i32, i3
         Some("OnOff" | "Remote" | "Remote_on/off") => Ok((frame.left, 0)),
         Some("+Vout" | "+VOUT" | "VOUT+") => Ok((frame.right, frame.top)),
         Some("-Vout" | "-VOUT" | "VOUT-") => Ok((frame.right, -frame.top)),
-        Some("0V" | "Common" | "Com" | "COMMON") => Ok((frame.right, 0)),
+        Some("0V" | "Common" | "Com" | "COMMON" | "Trim") => Ok((frame.right, 0)),
         Some(other) => Err(format!("{name} unexpected pin {other} on pad {number}")),
         None => Err(format!("{name} unexpected pad {number}")),
     }

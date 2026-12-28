@@ -217,6 +217,19 @@ On 2026-12-23 TIARA packed the KiCad libraries with the upstream `tools/kicad_li
 
 The [IEC 60617 database](https://webstore.iec.ch/en/publication/2723) is the reference for the symbol review under Beads epic `TIARA-thzb`. The review is in progress. Inclusion in this collection does not imply conformance.
 
+### Traco TEN WIRH, TEN 80WI, THR 40WI and THL WI
+
+The [TEN 10WIRH pin table](https://www.tracopower.com/ten10wirh-datasheet#page=5)
+also applies to the standard TEN 3WIRH and 6WIRH. Connect the positive
+input to pads 22 and 23 and the return to pads 2 and 3. On dual outputs,
+pads 9 and 16 share the output common. On single outputs, pads 9 and 11
+stay disconnected and pad 16 carries the negative output.
+
+On the six-pin TEN and THR parts, pin 3 controls the output. Pin 6
+trims single outputs and carries the negative rail on dual outputs.
+On [THL models](https://www.tracopower.com/thl40wi-datasheet#page=5),
+pin 6 controls the output and pin 4 changes from trim to common.
+
 ### Traco TEL 12, TEL 12WI, TMR 1 and TMR 1SM
 
 On both TEL 12 families, pin 8 is unconnected on single-output models

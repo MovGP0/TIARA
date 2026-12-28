@@ -100,6 +100,8 @@ pub struct Model3d {
 pub struct CopperFace {
     pub layer: String,
     pub shape: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub corner_radius_mm: Option<f64>,
     pub size_mm: [f64; 2],
     pub offset_mm: [f64; 2],
 }

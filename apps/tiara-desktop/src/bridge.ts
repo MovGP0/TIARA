@@ -1013,6 +1013,10 @@ function requireNative<T>(command: string, args?: Record<string, unknown> | Uint
 }
 
 export const partsLibrary = {
+  previewManualFootprint: (spec: import("./parts/manualFootprint").ManualSpec) =>
+    requireNative<import("./parts/types").FootprintDraft>("preview_manual_footprint", { spec }),
+  createManualFootprint: (spec: import("./parts/manualFootprint").ManualSpec) =>
+    requireNative<{ id: number; path: string } | null>("create_manual_footprint", { spec }),
   previewIcFootprint: (spec: import("./parts/icFootprint").IcSpec) =>
     requireNative<import("./parts/types").FootprintDraft>("preview_ic_footprint", { spec }),
   createIcFootprint: (spec: import("./parts/icFootprint").IcSpec) =>
@@ -1029,6 +1033,8 @@ export const partsLibrary = {
     requireNative<import("./parts/types").FootprintDraft>("preview_footprint_edit", { id, revision, changes, origin, attachments }),
   applyFootprint: (id: number, revision: number, changes: import("./parts/types").FootprintChange[], origin?: [number, number], attachments?: number[]) =>
     requireNative<number>("apply_footprint_edit", { id, revision, changes, origin, attachments }),
+  fplOptions: (id: number, revision: number) => requireNative<import("./parts/types").FplOptions>("fpl_options", { id, revision }),
+  exportFpl: (request: import("./parts/types").FplRequest) => requireNative<string | null>("export_fpl", { request }),
   exportFootprint: (id: number, revision: number) => requireNative<string | null>("export_footprint", { id, revision }),
   selectModel: (id: number, unit: number, style: number, name: string) =>
     requireNative<import("./parts/types").LocalModel | null>("select_part_model", { id, unit, style, name }),

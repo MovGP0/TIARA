@@ -253,7 +253,8 @@ export function FootprintPreview({footprint,geometry,defaultNumbers=false,fitSmd
         {faces.map(face => <span key={face} style={{color:colour(face)}}>{face}</span>)}
         <span>Choose a layer to isolate its copper.</span>
       </div>}
-      {!!faces.length && (layer.endsWith(".Mask") || layer.endsWith(".Paste")) &&
+      {!!faces.length && (layer.endsWith(".Paste") || (layer.endsWith(".Mask")
+          && pads.some((p,i) => p.copper_faces?.length && !geometry?.pads[i]))) &&
         <div className="pad-outline-note">Per-layer copper does not specify mask or paste apertures. These pads are omitted.</div>}
       {cursor && <div className="fp-measure" role="status">{padHint(cursor,geometry?.pads[selected],geometry,board,layer)}</div>}
       {geometry && !!geometry.groups.length && <details>

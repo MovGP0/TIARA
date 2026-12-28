@@ -1,0 +1,23 @@
+.workbench-dialog.fpl-export { width:min(940px,calc(100vw - 32px)); }
+.fpl-export .dialog-fields { font-size:13px; padding:16px; }
+.fpl-layout { display:grid; grid-template-columns: minmax(265px,36%) minmax(0,1fr); align-items:start; gap:18px; }
+.fpl-target, .fpl-target > label { display:grid; min-width:0; gap:10px; }
+.fpl-target > label { color:var(--muted); font-size:12px; gap:5px; }
+.fpl-layout h3 { font-size:14px; margin:0; overflow-wrap:anywhere; }
+.fpl-layout p, .fpl-preview figcaption { margin:0; font-size:12px; color:var(--muted); line-height:1.55; }
+.fpl-layout :is(select,input:not([type=checkbox]),button) {
+  min-width:0; border-radius:5px; background:var(--raised); border:1px solid var(--line); padding:7px 9px;
+  color:var(--text); font:inherit; box-sizing:border-box;
+}
+.fpl-target > label > :is(select,input) { width:100%; font-size:13px; }
+.fpl-target .conversion-warnings { font-size:12px; line-height:1.5; }
+.fpl-target .conversion-warnings strong { color:var(--warning); }
+.fpl-target input[type=checkbox] { margin:0; }
+.fpl-preview { padding:14px; background:var(--sheet); border:1px solid var(--line); border-radius:6px; }
+.fpl-preview p { margin:4px 0 12px; }
+.fpl-preview .fp-view > svg { height:clamp(170px,25vh,250px); }
+.fpl-preview .fp-tools :is(button,select) { padding:5px 7px; }
+.fpl-preview .fp-tools button[aria-pressed=true] { border-color:var(--accent); color:var(--accent-bright); background:var(--accent-soft); }
+@media (max-width:780px) {
+  .fpl-layout { grid-template-columns:minmax(0,1fr); }
+}

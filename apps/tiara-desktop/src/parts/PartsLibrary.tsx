@@ -6,6 +6,7 @@ import { schematicPins, visible, SymbolPreview } from "./LibraryDrawing";
 import type { Detail, Page, Pad, LocalModel, LibraryChange, SavedLibrary, Row } from "./types";
 import { LibraryEditor } from "./LibraryEditor";
 import { LibraryExport } from "./LibraryExport";
+import { FplExport } from "./FplExport";
 import { implicitPins, PowerPins, validSupply } from "./PowerPins";
 import type { Part } from "../types";
 import { packages, PackagePads } from "./Package";
@@ -15,6 +16,7 @@ import { FootprintPreview } from "./FootprintPreview";
 import { faceDescription } from "./footprintDrawing";
 import { FootprintEditor } from "./FootprintEditor";
 import { IcFootprintWizard } from "./IcFootprintWizard";
+import { ManualFootprint } from "./ManualFootprintEditor";
 import { EmbeddedFiles } from "./EmbeddedFiles";
 import { AssemblyPreview } from "./AssemblyPreview";
 import { InspectModel } from "./InspectModel";
@@ -164,7 +166,8 @@ export function PartsLibrary({ draft, parts, initial, library: initialLibrary, o
   const [filter, setFilter] = useState(initialLibrary?.name ?? "");
   const [editor, setEditor] = useState<{ library: SavedLibrary; selected?: Row }>();
   const [editingFootprint, setEditingFootprint] = useState(false);
-  const [creatingFootprint, setCreatingFootprint] = useState(false);
+  const [fpl, setFpl] = useState<number>();
+  const [creatingFootprint, setCreatingFootprint] = useState<"ic"|"manual">();
   const [exporting, setExporting] = useState<SavedLibrary>();
   const [exported, setExported] = useState<string | null>(null);
   const latestLibraries = useRef(0);
@@ -322,7 +325,7 @@ export function PartsLibrary({ draft, parts, initial, library: initialLibrary, o
 
   async function appliedFootprint(id: number, path?: string)
   {
-    setEditingFootprint(false); setCreatingFootprint(false); setBusy(true); setError(""); setSelected(undefined);
+    setEditingFootprint(false); setCreatingFootprint(undefined); setBusy(true); setError(""); setSelected(undefined);
     try { await reveal(id); }
     catch (why) { setError(String(why)); }
     finally { setExported(path ?? null); setBusy(false); }
@@ -367,11 +370,9 @@ export function PartsLibrary({ draft, parts, initial, library: initialLibrary, o
       </select></label>
       <button type="button" onClick={() => void add(false)}>Import file…</button>
       <button type="button" onClick={() => void add(true)}>Import folder…</button>
-      <button type="button" onClick={() => setCreatingFootprint(true)}>IC Footprint Wizard…</button>
-      {editable && selected ? <>
-        <button type="button" onClick={() => setEditingFootprint(true)}>Edit footprint…</button>
-        <button type="button" onClick={() => void exportFootprint(selected.id)}>{selected.detail.boardFootprint ? "Export board…" : "Export footprint…"}</button>
-      </> : <>
+      <button type="button" onClick={() => setCreatingFootprint("manual")}>New footprint…</button>
+      <button type="button" onClick={() => setCreatingFootprint("ic")}>IC Footprint Wizard…</button>
+      {!editable && <>
         <button type="button" disabled={!library} onClick={() => {
           if (library) { setExported(null); setEditor({ library, selected: row?.library === library.name ? row : undefined }); }
         }}>{format ? "Remove library…" : "Edit library…"}</button>
@@ -383,6 +384,13 @@ export function PartsLibrary({ draft, parts, initial, library: initialLibrary, o
       <span>{library ? `${library.name} · ${library.count} ${library.count === 1 ? "symbol" : "symbols"}${library.edited ? " · Edited locally" : ""}`
         : editable ? selected?.detail.boardFootprint ? "Board footprint" : "Library footprint"
         : "Select a saved library or symbol to edit or export."}</span>
+      {editable && selected && <>
+        <button type="button" onClick={() => setEditingFootprint(true)}>Edit footprint…</button>
+        <button type="button" onClick={() => void exportFootprint(selected.id)}>{selected.detail.boardFootprint ? "Export board…" : "Export footprint…"}</button>
+        {!selected.detail.boardFootprint && <button type="button" onClick={() => {
+          setError(""); setExported(null); setFpl(selected.id);
+        }}>Add to TINA library…</button>}
+      </>}
     </div>
     {exported && <p className="parts-hint" role="status">Exported to {exported}</p>}
     {editable && <p className="parts-hint">{selected?.detail.boardFootprint
@@ -480,7 +488,10 @@ export function PartsLibrary({ draft, parts, initial, library: initialLibrary, o
           </details></>}</section>
     </div>
   </Dialog>
-  {creatingFootprint && <IcFootprintWizard onCancel={() => setCreatingFootprint(false)}
+  {fpl!==undefined && <FplExport id={fpl} onClose={path=>{ setFpl(undefined); setExported(path??null); }}/>}
+  {creatingFootprint==="manual" && <ManualFootprint onCancel={() => setCreatingFootprint(undefined)}
+    onCreated={({ id, path }) => void appliedFootprint(id, path)} />}
+  {creatingFootprint==="ic" && <IcFootprintWizard onCancel={() => setCreatingFootprint(undefined)}
     onCreated={({ id, path }) => void appliedFootprint(id, path)} />}
   {editingFootprint && editable && selected && <FootprintEditor id={selected.id} footprint={editable} geometry={selected.detail.geometry}
     onCancel={() => setEditingFootprint(false)} onApply={id => void appliedFootprint(id)} />}

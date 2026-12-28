@@ -67,6 +67,7 @@ enum Key {
 
 #[derive(Clone)]
 struct Item {
+    fpl_library: Option<Box<footprint_edit::fpl::Original>>,
     footprint_source: Option<footprint_edit::Source>,
     resources: std::sync::Arc<[tiara_format_kicad_embedded::Resource]>,
     record: Option<usize>,
@@ -100,6 +101,7 @@ impl Item {
         let name = c.name.clone();
         let search = format!("{alias}\n{name}\n{extra}").to_lowercase();
         Self {
+            fpl_library: None,
             footprint_source: None,
             resources: std::sync::Arc::default(),
             record: None,
@@ -151,6 +153,7 @@ impl Item {
         };
         let search = format!("{alias}\n{name}\n{extra}").to_lowercase();
         Ok(Self {
+            fpl_library: None,
             footprint_source: None,
             resources: std::sync::Arc::default(),
             record: None,

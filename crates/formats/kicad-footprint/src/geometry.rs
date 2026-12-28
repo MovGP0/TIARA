@@ -93,7 +93,7 @@ fn land(defaults: &Margins, pad: &Node) -> Result<Land> {
     if !paste.iter().all(|v| v.is_finite()) {
         return Err(invalid("Paste margin overflow"));
     }
-    let stacked = pad.child("padstack").is_some();
+    let stacked = pad.child("padstack").is_some() && crate::stack::faces(pad).is_none();
     let mut primitives = Vec::new();
     let anchor = if pad.at(3) == Some("custom") {
         let name = pad

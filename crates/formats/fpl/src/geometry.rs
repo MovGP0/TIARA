@@ -25,6 +25,7 @@ impl Bounds {
         CopperFace {
             layer: layer.to_owned(),
             shape: self.shape.into(),
+            corner_radius_mm: None,
             size_mm: self.size.map(|v| v * MM_PER_MIL),
             offset_mm: self.offset_mm(at),
         }

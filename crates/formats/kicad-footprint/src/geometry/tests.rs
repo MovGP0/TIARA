@@ -1,8 +1,44 @@
 use super::*;
+use tiara_format_ports::Import;
 use tiara_kicad_sexpr::parse;
 
 fn read(text: &str) -> Result<Geometry> {
     geometry(&parse(text.as_bytes(), "footprint")?)
+}
+
+#[test]
+fn incomplete_or_custom_stacks_still_warn_in_preview() -> Result<()> {
+    let source = r#"(footprint Demo (layer F.Cu)
+      (pad "1" thru_hole circle (at 0 0) (size 2 2) (drill 1) (layers "*.Cu")
+        (padstack (mode front_inner_back)
+          (layer "Inner" (shape rect) (size 3 2) (offset 0.1 0))
+          (layer "B.Cu" (shape circle) (size 2 2)))))"#;
+    let known = read(source)?;
+    assert!(!known.pads[0].stacked);
+    assert!(known.warnings.is_empty());
+    let projected = crate::Footprints.import(source.as_bytes())?;
+    let faces = &projected.pads[0].copper_faces;
+    assert_eq!(faces.len(), 3);
+    assert_eq!(faces[1].shape, "rect");
+    assert_eq!(faces[1].size_mm, [3., 2.]);
+    assert_eq!(faces[1].offset_mm, [0.1, 0.]);
+    assert_eq!(faces[2].offset_mm, [0., 0.]);
+    for unsupported in [
+        source.replace("front_inner_back", "custom"),
+        source.replace("Inner", "B.Cu"),
+        source.replace("shape rect", "shape custom"),
+        source.replace("shape rect", "shape rect) (primitives"),
+        source.replace("size 3 2", "size 3 -2"),
+        source.replace("*.Cu", "F&B.Cu"),
+    ] {
+        let preview = read(&unsupported)?;
+        assert!(preview.pads[0].stacked);
+        assert!(preview.warnings.iter().any(|w| w.contains("padstack")));
+        let footprint = crate::Footprints.import(unsupported.as_bytes())?;
+        assert!(footprint.pads[0].copper_faces.is_empty());
+        assert!(footprint.pads[0].has_shape_overrides);
+    }
+    Ok(())
 }
 
 #[test]

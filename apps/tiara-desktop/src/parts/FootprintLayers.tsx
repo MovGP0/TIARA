@@ -1,5 +1,5 @@
 import { arcPath } from "./arc";
-import { belongs, copperContours, faceDescription, format, padView, placed } from "./footprintDrawing";
+import { belongs, copperContours, faceDescription, faceLayer, format, padView, placed } from "./footprintDrawing";
 import type { Geometry, Drawing, Land } from "./footprintDrawing";
 import type { Pad, Point } from "./types";
 
@@ -59,7 +59,7 @@ export function padHint(pad:Pad,extra:Land|undefined,geometry?:Geometry|null,boa
 {
   const [x,y] = placed(pad.position_mm,board?geometry:null);
   const deg = pad.angle - (board ? 0 : geometry?.rotate ?? 0);
-  const faces = pad.copper_faces?.filter(face => layer === "all" || face.layer === layer);
+  const faces = pad.copper_faces?.filter(face => layer === "all" || face.layer === faceLayer(pad,layer,extra));
   const outline = pad.copper_faces?.length ? faces?.map(faceDescription).join(" · ")
     : pad.shape + " · " + pad.size_mm.map(format).join(" × ") + " mm";
   return ["Pad " + (pad.number || "—"), outline,
@@ -100,11 +100,12 @@ export function PadMark({pad,index,geometry,board,layer,numbers,fitSmdNumbers,se
 })
 {
   const stacked = !!pad.copper_faces?.length;
-  const extra = stacked ? undefined : geometry?.pads[index];
-  const contours = copperContours(pad,layer);
+  const extra = geometry?.pads[index];
+  const face = faceLayer(pad,layer,extra);
+  const contours = copperContours(pad,face);
   const showLand = stacked ? contours.length > 0
     : layer === "all" ? pad.kind !== "np_thru_hole" : belongs(pad.layers,layer);
-  const showHole = pad.drill_mm && (["all","holes"].includes(layer) || (stacked && showLand));
+  const showHole = pad.drill_mm && (["all","holes"].includes(layer) || (stacked && showLand && face === layer));
   if (!showHole && !showLand) { return null; }
   const tone = selected ? "#fff5a0" : colour(layer === "all" ?
     pad.layers.find(s => s.endsWith(".Cu")) ?? "F.Cu" : layer);
@@ -117,7 +118,7 @@ export function PadMark({pad,index,geometry,board,layer,numbers,fitSmdNumbers,se
       data-pad={pad.number} onClick={() => select(index)}>
     <title>{padHint(pad,extra,geometry,board,layer)}</title>
     {showLand && contours.map(contour => <Contour key={contour.layers[0]} pad={contour}
-      extra={extra} layer={layer} stacked={stacked} />)}
+      extra={stacked && face === layer ? undefined : extra} layer={layer} stacked={stacked && face === layer} />)}
     {showHole && pad.drill_mm && <rect data-drill="" x={-pad.drill_mm[0]/2} y={-pad.drill_mm[1]/2}
       width={pad.drill_mm[0]} height={pad.drill_mm[1]} rx={Math.min(...pad.drill_mm)/2}
       fill="#0c1722" stroke={selected ? tone : "#b9ccdf"} vectorEffect="non-scaling-stroke" strokeWidth={selected ? 2 : 0.75} />}

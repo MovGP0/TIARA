@@ -26,6 +26,17 @@ export function belongs(layers: string[], layer: string)
     || (l === "F&B.Cu" && (layer === "F.Cu" || layer === "B.Cu")));
 }
 
+// Only a resolved KiCad stack carries the mask margins. FPL contours
+// describe copper alone, so leave unverified apertures hidden.
+export function faceLayer(pad: Pad, layer: string, extra?: Land)
+{
+  if (extra && !extra.stacked && /^(F|B)\.Mask$/.test(layer) && belongs(pad.layers,layer))
+  {
+    return layer[0] + ".Cu";
+  }
+  return layer;
+}
+
 // Never infer a missing face from the pad's representative size, or apply a
 // face's offset to the common bore. Keep non-stacked KiCad overrides intact.
 export function copperContours(pad: Pad, layer = "all"): Pad[]
@@ -33,7 +44,10 @@ export function copperContours(pad: Pad, layer = "all"): Pad[]
   if (!pad.copper_faces?.length) { return [pad]; }
   return pad.copper_faces.filter(face => layer === "all" || face.layer === layer).map(face => ({
     ...pad, layers: [face.layer], shape: face.shape, size_mm: face.size_mm, offset_mm: face.offset_mm,
-    corner_radius_mm: null, copper_faces: undefined, has_shape_overrides: !["circle", "rect", "oval"].includes(face.shape),
+    corner_radius_mm: face.corner_radius_mm, copper_faces: undefined,
+    has_shape_overrides: !["circle", "rect", "oval"].includes(face.shape)
+      && !(face.shape === "roundrect" && face.corner_radius_mm != null && face.corner_radius_mm >= 0
+        && face.corner_radius_mm <= Math.min(...face.size_mm) / 2),
   }));
 }
 
@@ -41,7 +55,8 @@ export function faceDescription(face: CopperFace)
 {
   const offset = face.offset_mm.some(v => v !== 0) ? " · local offset " + face.offset_mm.map(format).join(", ") + " mm" : "";
   const shape = face.shape === "custom" ? "outline unverified" : face.shape;
-  return face.layer + " " + shape + " " + face.size_mm.map(format).join(" × ") + " mm" + offset;
+  const radius = face.corner_radius_mm == null ? "" : " · R " + format(face.corner_radius_mm) + " mm";
+  return face.layer + " " + shape + " " + face.size_mm.map(format).join(" × ") + " mm" + radius + offset;
 }
 
 export function stackLayers(pads: Pad[])

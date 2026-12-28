@@ -239,13 +239,19 @@ fn footprints(path: &Path) -> Result<Vec<Item>, String> {
         .and_then(|v| v.to_str())
         .ok_or("Missing FPL filename.")?;
     let bytes = read(path, 16 * 1024 * 1024)?;
-    let records = Fpl
+    let library = Fpl
         .import(&bytes)
-        .and_then(|library| library.footprints())
+        .map_err(|why| format!("{filename}: {why}"))?;
+    let records = library
+        .footprints()
         .map_err(|why| format!("{filename}: {why}"))?;
     if records.len() > 50_000 {
         return Err("Library limit of 50,000 entries exceeded.".into());
     }
+    // Keep only a fingerprint and the group names, once per imported file.
+    let mut original = Some(Box::new(super::footprint_edit::fpl::Original::new(
+        &bytes, &records,
+    )));
     records
         .into_iter()
         .map(|record| {
@@ -262,6 +268,7 @@ fn footprints(path: &Path) -> Result<Vec<Item>, String> {
                 }),
             };
             let mut item = Item::new(path, filename, asset)?;
+            item.fpl_library = original.take();
             item.record = Some(record.index);
             item.name = record.entry.name;
             let _ = write!(item.search, " #{}", record.index);

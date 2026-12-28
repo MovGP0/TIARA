@@ -15,6 +15,44 @@ fn step(records: &str) -> String {
     )
 }
 
+// Optional public KiCad 10 libraries. Never bundle the third-party model.
+#[test]
+fn installed_resistor_footprint_resolves_its_matching_step_body() -> Result<(), String> {
+    let Some(share) = std::env::var_os("TIARA_TEST_KICAD10_SHARE") else {
+        return Ok(());
+    };
+    // Match the native directory picker's canonical root on Windows.
+    let share = std::path::PathBuf::from(share)
+        .canonicalize()
+        .map_err(|why| why.to_string())?;
+    let path = share.join("footprints/Resistor_SMD.pretty/R_0603_1608Metric.kicad_mod");
+    let mut db = Catalogue::default();
+    db.variables
+        .insert("KICAD10_3DMODEL_DIR".into(), share.join("3dmodels"));
+    let id = db.add(files::load(&path, None)?)?;
+    let super::Asset::Footprint(part) = &db.item(id)?.asset else {
+        return Err("Missing resistor footprint".into());
+    };
+    let [one, two] = part.pads.as_slice() else {
+        return Err("Expected two terminals.".into());
+    };
+    assert_eq!(one.number, "1");
+    assert_eq!(two.number, "2");
+    assert!(one.position_mm[0] < 0. && two.position_mm[0] > 0.);
+    db.item(id)?
+        .footprint_source
+        .as_ref()
+        .ok_or("Missing drawing")?
+        .geometry()?;
+    let model = db.model_path(id, 0)?;
+    let info = inspect(&model)?;
+    assert_eq!(info.format, "STEP");
+    assert!(count(&info, "Cartesian points").is_some_and(|n| n > 0));
+    let mesh = preview(&model, db.model(id, 0)?)?;
+    assert!(mesh.surfaces.iter().any(|s| !s.triangles.is_empty()));
+    Ok(())
+}
+
 #[test]
 fn inspect_by_footprint_and_model_index_only() -> Result<(), String> {
     let f = Fixture::new()?;

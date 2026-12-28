@@ -14,7 +14,7 @@ export type LibraryEdit =
 export type Point = [number, number];
 export type PinFunction = { name: string; electrical: string; shape: string };
 export type Pin = PinFunction & { number: string; functions?: PinFunction[]; function?: number; show_stack_numbers?: boolean; hidden: boolean; position_nm: Point; angle: number; length_nm: number; name_size_nm: number; number_size_nm: number; unit: number; style: number };
-export type CopperFace = { layer: string; shape: string; size_mm: Point; offset_mm: Point };
+export type CopperFace = { layer: string; corner_radius_mm?: number; shape: string; size_mm: Point; offset_mm: Point };
 export type Pad = {
   number: string; kind: string; shape: string; position_mm: Point; angle: number; size_mm: Point; drill_mm: Point | null;
   offset_mm?: Point; corner_radius_mm?: number | null; has_shape_overrides?: boolean; layers: string[];
@@ -63,6 +63,8 @@ export type EmbeddedFile = { name: string; kind: string; checksum: string };
 export type FootprintRecord = { index: number; tag: string; text: string };
 export type FootprintDefinition = { revision: number; board: boolean; name: string; records: FootprintRecord[] };
 export type FootprintChange = { index: number | null; text: string };
+export type FplOptions = { footprint: Footprint; warnings: string[]; libraries: { id: number; label: string; groups: string[] }[] };
+export type FplRequest = { id: number; revision: number; libraryId: number | null; name: string; group: string; warnings: string[] };
 export type FootprintDraft = { footprint: Footprint; geometry: import("./FootprintPreview").Geometry };
 export type ResourceVerification = { bytes: number; legacy: boolean };
 export type Detail = {

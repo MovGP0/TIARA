@@ -6,10 +6,12 @@ use tiara_kicad_sexpr::{Node, invalid, parse};
 use tiara_parts::{Field, Footprint, Model3d, Pad};
 
 pub struct Footprints;
+pub mod author;
 pub mod codec;
 pub mod edit;
 pub mod generate;
 pub mod legacy;
+mod stack;
 use codec::{FootprintRecord, ModelRecord, PadRecord};
 pub struct FootprintMapper;
 
@@ -104,7 +106,7 @@ fn pad(n: &PadRecord<'_>) -> Result<Pad> {
         offset_mm,
         corner_radius_mm,
         has_shape_overrides: n.raw.child("chamfer").is_some() || n.raw.child("padstack").is_some(),
-        copper_faces: Vec::new(),
+        copper_faces: stack::faces(n.raw).map_or_else(Vec::new, Vec::from),
         drill_mm: n.drill.map(drill).transpose()?,
         layers: (1..layers.items().len())
             .map(|i| layers.require(i).map(str::to_owned))

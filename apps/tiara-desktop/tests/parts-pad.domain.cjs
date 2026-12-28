@@ -1,7 +1,7 @@
 const assert = require("node:assert/strict");
 const { test } = require("node:test");
 const { padGeometry } = require("../src/parts/padGeometry.ts");
-const { copperContours, padView, belongs } = require("../src/parts/footprintDrawing.ts");
+const { copperContours, padView, belongs, faceLayer } = require("../src/parts/footprintDrawing.ts");
 const project = options => padGeometry([pad(options)]);
 
 const pad = (o) => ({ number: '1', kind: 'smd', shape: 'rect', position_mm: [0, 0], angle: 0, size_mm: [1, 1],
@@ -132,6 +132,35 @@ test("one FPL pad keeps its numbered bore and exact per-layer offsets without ch
     assert.ok(triangles.every(t => t.every(v => v[2] === 0)));
   }
   assert.deepEqual(data, stack());
+});
+
+test("a declared mask opening uses the corresponding outer face and margin", () => {
+  const data = stack();
+  const extra = {mask:0.1, stacked:false, chamfer:[]};
+  const width = layer => copperContours(data,faceLayer(data,layer,extra)).map(face => padView(face,extra,layer).w);
+  assert.deepEqual(width("F.Mask"),[4.2]);
+  assert.deepEqual(width("B.Mask"),[]);
+  data.layers = ["*.Cu","*.Mask"];
+  assert.deepEqual(width("B.Mask"),[3.2]);
+  assert.equal(faceLayer(data,"B.Mask"),"B.Mask");
+});
+
+test("KiCad inner roundrect copper uses its own radius in both previews", () => {
+  const data = stack();
+  data.layers = ["*.Cu","*.Mask"];
+  const inner = data.copper_faces[1];
+  Object.assign(inner, { layer: "Inner.Cu", shape: "roundrect", size_mm: [4,2], corner_radius_mm: 0.5 });
+  const [face] = copperContours(data, "Inner.Cu");
+  const view = padView(face, undefined, "Inner.Cu");
+  assert.equal(view.unknown, false);
+  assert.equal(view.radius, 0.5);
+  const g = padGeometry([data]);
+  assert.deepEqual(g.layers, ["F.Cu","Inner.Cu","B.Cu"]);
+  assert.deepEqual(g.warnings, []);
+  const t = tris({surfaces: [g.surfaces[1]]});
+  assert.ok(hit(t,[8.8,-1.3]) && !hit(t,[8.98,-1.02]) && !hit(t,[8,-3]));
+  delete inner.corner_radius_mm;
+  assert.equal(padView(copperContours(data,"Inner.Cu")[0],undefined,"Inner.Cu").unknown, true);
 });
 
 test("an unverified face keeps its envelope and never fabricates copper or hides verified siblings", () => {

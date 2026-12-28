@@ -21,6 +21,7 @@ use tiara_parts::Footprint;
 
 pub(in crate::desktop) mod attachments;
 mod board;
+pub(in crate::desktop) mod fpl;
 pub(in crate::desktop) mod wizard;
 pub(super) use board::board;
 #[cfg(test)]

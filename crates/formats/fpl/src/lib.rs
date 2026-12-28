@@ -19,6 +19,7 @@ pub const FORMAT: Format = Format {
 use std::io::{self, Write};
 use tiara_format_ports::{Export, Import};
 
+pub mod author;
 mod catalogue;
 mod geometry;
 #[cfg(test)]

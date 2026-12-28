@@ -156,7 +156,7 @@ pub fn footprint(spec: &Spec) -> Result<String> {
     encode::encode(&spec, &lands)
 }
 
-fn validate_name(name: &str) -> Result<()> {
+pub(super) fn validate_name(name: &str) -> Result<()> {
     // The same name is a KiCad identifier and the suggested filename.
     let stem = name
         .split('.')

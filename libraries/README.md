@@ -2377,6 +2377,31 @@ The 75 `Sensor_Optical` entries offer Standard and IEC 60617 views. Both use inw
   Keep pad 8 unconnected. The INA106 has gain 10 in the
   standard difference circuit. The other seven models have unity gain.
 
+### CERN gain, feedback and reference pins
+
+On the [INA146](https://www.ti.com/lit/ds/symlink/ina146.pdf#page=3),
+**check pins 5 and 8 before reusing a circuit**. Pad 5 is the gain
+input RG. The previous label duplicated REF on pad 1. Pad 8 is the
+first-stage output VO1. Rerun electrical rules checks after updating.
+
+- The two [INA143](https://www.ti.com/lit/ds/symlink/ina143.pdf)
+  layouts exchange resistor pairs. For gain 10, use inputs 2 (−)
+  and 3 (+), sense 5 and reference 1. For gain 0.1, choose
+  `INA143 [alt]` and use inputs 5 (−) and 1 (+), sense 2 and
+  reference 3. Switching between Standard and IEC keeps the selected
+  gain and all contacts in place.
+- On the [INA2128U](https://www.ti.com/lit/ds/symlink/ina2128.pdf#page=3),
+  sense pins 7 and 10 are inputs. Check the feedback paths from
+  outputs 6 and 11. Both channels share supply pins 8 and 9.
+- Connect [INA327](https://www.ti.com/lit/ds/symlink/ina327.pdf#page=2)
+  pin 5 to V+ as well as pin 9. Pin 6 controls enable. The symbol
+  keeps both supply contacts explicit.
+- For [INA240AxD](https://www.ti.com/lit/ds/symlink/ina240.pdf#page=3)
+  and [INA286](https://www.ti.com/lit/ds/symlink/ina286-q1.pdf#page=3),
+  leave pad 4 floating or connect it to ground. The contact remains
+  passive in both styles. The INA240 uses the SOIC pinout. Verify the
+  suffix before selecting the gain.
+
 ### CERN dual amplifiers and current monitors
 
 **Check the AD8222 package before replacing existing symbols.** The

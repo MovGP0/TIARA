@@ -1387,7 +1387,276 @@ const CERN_INA_RG_SO8: &[CernLead] = &[
     ("5", "REF", "input"),
 ];
 
+const CERN_INA103_LEADS: &[CernLead] = &[
+    ("1", "+IN", "input"),
+    ("16", "-IN", "input"),
+    ("9", "V+", "power_in"),
+    ("8", "V-", "power_in"),
+    ("10", "OUT", "output"),
+    ("11", "SENSE", "input"),
+    ("7", "REF", "input"),
+    ("5", "+GD", "output"),
+    ("12", "-GD", "output"),
+    ("2", "+GS", "input"),
+    ("15", "-GS", "input"),
+    ("6", "+RG", "passive"),
+    ("13", "-RG", "passive"),
+    ("14", "G=100", "passive"),
+    ("3", "+OFFSET", "passive"),
+    ("4", "-OFFSET", "passive"),
+];
+
+const CERN_INA163UA_LEADS: &[CernLead] = &[
+    ("5", "VIN+", "input"),
+    ("4", "VIN-", "input"),
+    ("11", "V+", "power_in"),
+    ("6", "V-", "power_in"),
+    ("9", "VO", "output"),
+    ("8", "SENSE", "input"),
+    ("10", "REF", "input"),
+    ("1", "VO1", "output"),
+    ("14", "VO2", "output"),
+    ("3", "GS1", "passive"),
+    ("12", "GS2", "passive"),
+    ("2", "NC", "no_connect"),
+    ("7", "NC", "no_connect"),
+    ("13", "NC", "no_connect"),
+];
+
+const CERN_INA110_LEADS: &[CernLead] = &[
+    ("2", "VIN+", "input"),
+    ("1", "VIN-", "input"),
+    ("8", "+VCC", "power_in"),
+    ("7", "-VCC", "power_in"),
+    ("9", "OUT", "output"),
+    ("10", "Sense", "input"),
+    ("6", "REF", "input"),
+    ("3", "RG", "passive"),
+    ("13", "x10", "passive"),
+    ("12", "x100", "passive"),
+    ("16", "x200", "passive"),
+    ("11", "x500", "passive"),
+    ("4", "IN_NULL", "passive"),
+    ("5", "IN_NULL", "passive"),
+    ("14", "OUT_NULL", "passive"),
+    ("15", "OUT_NULL", "passive"),
+];
+
+const CERN_INA111BU_LEADS: &[CernLead] = &[
+    ("5", "VIN+", "input"),
+    ("4", "VIN-", "input"),
+    ("13", "V+", "power_in"),
+    ("7", "V-", "power_in"),
+    ("11", "VO", "output"),
+    ("12", "FB", "input"),
+    ("10", "REF", "input"),
+    ("2", "RG", "passive"),
+    ("15", "RG", "passive"),
+    ("1", "NC", "no_connect"),
+    ("3", "NC", "no_connect"),
+    ("6", "NC", "no_connect"),
+    ("8", "NC", "no_connect"),
+    ("9", "NC", "no_connect"),
+    ("14", "NC", "no_connect"),
+    ("16", "NC", "no_connect"),
+];
+
+const CERN_INA114AU_LEADS: &[CernLead] = &[
+    ("5", "+IN", "input"),
+    ("4", "-IN", "input"),
+    ("13", "V+", "power_in"),
+    ("7", "V-", "power_in"),
+    ("11", "VO", "output"),
+    ("12", "FB", "input"),
+    ("10", "REF", "input"),
+    ("2", "RG", "passive"),
+    ("15", "RG", "passive"),
+    ("1", "NC", "no_connect"),
+    ("3", "NC", "no_connect"),
+    ("6", "NC", "no_connect"),
+    ("8", "NC", "no_connect"),
+    ("9", "NC", "no_connect"),
+    ("14", "NC", "no_connect"),
+    ("16", "NC", "no_connect"),
+];
+
+const CERN_INA115_LEADS: &[CernLead] = &[
+    ("5", "+IN", "input"),
+    ("4", "-IN", "input"),
+    ("13", "V+", "power_in"),
+    ("7", "V-", "power_in"),
+    ("11", "Vo", "output"),
+    ("12", "FB", "input"),
+    ("10", "REF", "input"),
+    ("1", "Vo1", "output"),
+    ("8", "Vo2", "output"),
+    ("2", "GS1", "input"),
+    ("15", "GS2", "input"),
+    ("3", "RG", "passive"),
+    ("14", "RG", "passive"),
+    ("6", "NC", "no_connect"),
+    ("9", "NC", "no_connect"),
+    ("16", "NC", "no_connect"),
+];
+
+const CERN_INA141_LEADS: &[CernLead] = &[
+    ("3", "VIN+", "input"),
+    ("2", "VIN-", "input"),
+    ("7", "V+", "power_in"),
+    ("4", "V-", "power_in"),
+    ("6", "Vo", "output"),
+    ("1", "J", "passive"),
+    ("8", "J", "passive"),
+    ("5", "REF", "input"),
+];
+
+const CERN_INA2128_A_LEADS: &[CernLead] = &[
+    ("2", "VINA+", "input"),
+    ("1", "VINA-", "input"),
+    ("9", "V+", "power_in"),
+    ("8", "V-", "power_in"),
+    ("3", "RGA", "passive"),
+    ("4", "RGA", "passive"),
+    ("7", "SENSEA", "input"),
+    ("6", "VOA", "output"),
+    ("5", "REFA", "input"),
+];
+
+const CERN_INA2128_B_LEADS: &[CernLead] = &[
+    ("15", "VINB+", "input"),
+    ("16", "VINB-", "input"),
+    ("9", "V+", "power_in"),
+    ("8", "V-", "power_in"),
+    ("14", "RGB", "passive"),
+    ("13", "RGB", "passive"),
+    ("10", "SENSEB", "input"),
+    ("11", "VOB", "output"),
+    ("12", "REFB", "input"),
+];
+
+const CERN_INA143_LEADS: &[CernLead] = &[
+    ("3", "R4", "passive"),
+    ("2", "R1", "passive"),
+    ("7", "V+", "power_in"),
+    ("4", "V-", "power_in"),
+    ("5", "R2", "passive"),
+    ("6", "OUT", "output"),
+    ("1", "R3", "passive"),
+];
+
+const CERN_INA146_LEADS: &[CernLead] = &[
+    ("3", "VIN+", "input"),
+    ("2", "VIN-", "input"),
+    ("7", "V+", "power_in"),
+    ("4", "V-", "power_in"),
+    ("5", "RG", "input"),
+    ("1", "REF", "input"),
+    ("6", "Vo", "output"),
+    ("8", "VO1", "output"),
+];
+
+const CERN_INA148_LEADS: &[CernLead] = &[
+    ("3", "+IN", "input"),
+    ("2", "-IN", "input"),
+    ("7", "V+", "power_in"),
+    ("4", "V-", "power_in"),
+    ("6", "OUT", "output"),
+    ("1", "REF", "input"),
+];
+
+const CERN_INA149_LEADS: &[CernLead] = &[
+    ("3", "+IN", "input"),
+    ("2", "-IN", "input"),
+    ("1", "REFB", "input"),
+    ("5", "REFA", "input"),
+    ("7", "V+", "power_in"),
+    ("4", "V-", "power_in"),
+    ("6", "VOUT", "output"),
+];
+
+const CERN_INA217_LEADS: &[CernLead] = &[
+    ("5", "+IN", "input"),
+    ("4", "-IN", "input"),
+    ("13", "V+", "power_in"),
+    ("7", "V-", "power_in"),
+    ("11", "VO", "output"),
+    ("10", "REF", "input"),
+    ("2", "RG1", "passive"),
+    ("15", "RG2", "passive"),
+    ("1", "NC", "no_connect"),
+    ("3", "NC", "no_connect"),
+    ("6", "NC", "no_connect"),
+    ("8", "NC", "no_connect"),
+    ("9", "NC", "no_connect"),
+    ("12", "NC", "no_connect"),
+    ("14", "NC", "no_connect"),
+    ("16", "NC", "no_connect"),
+];
+
+const CERN_INA240_LEADS: &[CernLead] = &[
+    ("8", "+IN", "input"),
+    ("1", "-IN", "input"),
+    ("6", "V+", "power_in"),
+    ("2", "GND", "power_in"),
+    ("5", "OUT", "output"),
+    ("7", "REF1", "input"),
+    ("3", "REF2", "input"),
+    ("4", "NC", "passive"),
+];
+
+const CERN_INA286_LEADS: &[CernLead] = &[
+    ("8", "+IN", "input"),
+    ("1", "-IN", "input"),
+    ("6", "V+", "power_in"),
+    ("2", "GND", "power_in"),
+    ("5", "OUT", "output"),
+    ("7", "REF1", "input"),
+    ("3", "REF2", "input"),
+    ("4", "NC", "passive"),
+];
+
+const CERN_INA327_LEADS: &[CernLead] = &[
+    ("3", "VIN+", "input"),
+    ("2", "VIN-", "input"),
+    ("9", "V+", "power_in"),
+    ("5", "V+", "power_in"),
+    ("4", "V-", "power_in"),
+    ("8", "VO", "output"),
+    ("7", "R2", "output"),
+    ("1", "R1", "passive"),
+    ("10", "R1", "passive"),
+    ("6", "Enable", "input"),
+];
+
+const CERN_INA337_LEADS: &[CernLead] = &[
+    ("3", "VIN+", "input"),
+    ("2", "VIN-", "input"),
+    ("7", "V+", "power_in"),
+    ("4", "V-", "power_in"),
+    ("6", "VO", "output"),
+    ("5", "R2", "output"),
+    ("1", "R1", "passive"),
+    ("8", "R1", "passive"),
+];
+
 const CERN_AMPLIFIER_UNITS: &[(&str, &[&[CernLead]])] = &[
+    ("INA103", &[CERN_INA103_LEADS]),
+    ("INA163UA", &[CERN_INA163UA_LEADS]),
+    ("INA110", &[CERN_INA110_LEADS]),
+    ("INA111BU", &[CERN_INA111BU_LEADS]),
+    ("INA114AU", &[CERN_INA114AU_LEADS]),
+    ("INA115", &[CERN_INA115_LEADS]),
+    ("INA141", &[CERN_INA141_LEADS]),
+    ("INA2128U", &[CERN_INA2128_A_LEADS, CERN_INA2128_B_LEADS]),
+    ("INA143", &[CERN_INA143_LEADS]),
+    ("INA146", &[CERN_INA146_LEADS]),
+    ("INA148", &[CERN_INA148_LEADS]),
+    ("INA149", &[CERN_INA149_LEADS]),
+    ("INA217AIDW", &[CERN_INA217_LEADS]),
+    ("INA240AxD", &[CERN_INA240_LEADS]),
+    ("INA286", &[CERN_INA286_LEADS]),
+    ("INA327", &[CERN_INA327_LEADS]),
+    ("INA337", &[CERN_INA337_LEADS]),
     ("INA2132", &[CERN_INA213X_DIFF_A, CERN_INA213X_DIFF_B]),
     ("INA2133", &[CERN_INA213X_DIFF_A, CERN_INA213X_DIFF_B]),
     ("INA2134", &[CERN_INA213X_DIFF_A, CERN_INA213X_DIFF_B]),
@@ -1463,13 +1732,20 @@ fn check_cern_unit_body(
     let &[(plus, ..), (minus, ..), ..] = leads else {
         return Err(format!("{name} unit {unit} lacks inputs"));
     };
+    // The alternate INA143 exchanges the two resistor pairs for a gain of 0.1.
+    // The positive contact stays below the negative one in both layouts.
+    let (plus, minus) = if name == "INA143 [alt]" {
+        ("1", "5")
+    } else {
+        (plus, minus)
+    };
     let positive = body.terminal(plus).ok_or(name)?;
     let negative = body.terminal(minus).ok_or(name)?;
     let positive_first = matches!(name, "ADCMP600" | "ADCMP600 [alt]" | "MAX40070ANA16");
     let plus_above = positive.position_nm[1] > negative.position_nm[1];
     assert_eq!(
         plus_above,
-        name.ends_with(" [alt]") != positive_first,
+        (name.ends_with(" [alt]") && name != "INA143 [alt]") != positive_first,
         "{name} unit {unit}"
     );
     Ok(())
@@ -1504,6 +1780,20 @@ fn cern_amplifier_units_keep_pad_roles_and_contacts_in_both_styles() -> Result<(
                     | "INA849"
                     | "INA333"
                     | "INA188"
+                    | "INA103"
+                    | "INA163UA"
+                    | "INA110"
+                    | "INA111BU"
+                    | "INA114AU"
+                    | "INA115"
+                    | "INA141"
+                    | "INA2128U"
+                    | "INA146"
+                    | "INA148"
+                    | "INA149"
+                    | "INA217AIDW"
+                    | "INA240AxD"
+                    | "INA286"
                     | "MAX40070ANA16"
             ) && !suffix.is_empty()
             {
@@ -1537,7 +1827,8 @@ fn cern_amplifier_units_keep_pad_roles_and_contacts_in_both_styles() -> Result<(
                         "LTC6090CS8E" => &[&["4", "9"]],
                         _ => &[],
                     };
-                    check_amplifier_wires(&fixture, &mut editor, part, bonds, 0)?;
+                    let nc = leads.iter().filter(|lead| lead.2 == "no_connect").count();
+                    check_amplifier_wires(&fixture, &mut editor, part, bonds, nc)?;
                 }
             }
         }

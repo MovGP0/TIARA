@@ -217,6 +217,20 @@ On 2026-12-23 TIARA packed the KiCad libraries with the upstream `tools/kicad_li
 
 The [IEC 60617 database](https://webstore.iec.ch/en/publication/2723) is the reference for the symbol review under Beads epic `TIARA-thzb`. The review is in progress. Inclusion in this collection does not imply conformance.
 
+### Traco TMR 10WIR, TMR 2WI and TDU 1
+
+**Read the input group before comparing isolation tests.** The
+[TMR 10WIR test table](https://www.tracopower.com/products/tmr10wir.pdf#page=4)
+gives 2,250 VDC for the 24 V and 48 V groups. Codes beginning with
+72 designate 110 V nominal input and a 3,000 VDC test. Both tests
+last 60 seconds. The [TMR 10-2410WIR product page](https://www.tracopower.com/model/tmr-10-2410wir)
+lists 3,000 VDC without a duration. The library uses the more specific
+60-second value from the table.
+
+The [TMR 2WI data sheet](https://www.tracopower.com/products/tmr2wi.pdf#page=3)
+specifies a 1,500 VAC test for 60 seconds. Traco marks this series
+as not recommended for new designs.
+
 ### Traco TES 1, TRI 1SM and TRI 10
 
 The same pad can serve different purposes within a series. On

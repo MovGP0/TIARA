@@ -53791,6 +53791,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "TDU1-0511"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -53840,7 +53841,7 @@
 				)
 			)
 		)
-		(property "Description" "1W DC/DC converter unregulated, 4.5-5.5V input, 5V output voltage, 200mA output, 1.5kVDC isolation, DIP-8"
+		(property "Description" "Traco TDU 1 1W series unregulated DC/DC converter, 4.5-5.5V input, 5V output at 200mA max, isolation tests 1500VDC (60s) and 1800VDC (1s), DIP-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -53851,7 +53852,18 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc not-regulated non-regulated single"
+		(property private "KLC_S4.5" "Missing pins 2,3,6,8 do not physically exist on the product"
+			(at 0 -11.176 0)
+			(show_name yes)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "Traco isolated DC/DC unregulated single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -53862,7 +53874,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TDU1*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TDU1-xxxx_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -53934,7 +53946,68 @@
 				)
 			)
 		)
-		(symbol "TDU1-0511_1_1"
+		(symbol "TDU1-0511_0_2"
+			(rectangle
+				(start -7.62 5.08)
+				(end 7.62 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.95 4.55) (xy -1.95 3.75) (xy -1.7 3.5) (xy -1.2 3.5) (xy -0.95 3.75) (xy -0.95 4.55)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.55 3.55) (xy -0.05 4.5)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.05 3.55) (xy 0.55 4.5)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.95 4.55) (xy 0.95 3.75) (xy 1.2 3.5) (xy 1.7 3.5) (xy 1.95 3.75) (xy 1.95 4.55)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "TDU1-0511_1_0"
 			(pin power_in line
 				(at -10.16 -2.54 0)
 				(length 2.54)
@@ -54056,7 +54129,7 @@
 				)
 			)
 		)
-		(property "Description" "1W DC/DC converter unregulated, 4.5-5.5V input, 12V output voltage, 84mA output, 1.5kVDC isolation, DIP-8"
+		(property "Description" "Traco TDU 1 1W series unregulated DC/DC converter, 4.5-5.5V input, 12V output at 84mA max, isolation tests 1500VDC (60s) and 1800VDC (1s), DIP-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -54067,7 +54140,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc not-regulated non-regulated single"
+		(property "ki_keywords" "Traco isolated DC/DC unregulated single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -54078,7 +54151,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TDU1*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TDU1-xxxx_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -54137,7 +54210,7 @@
 				)
 			)
 		)
-		(property "Description" "1W DC/DC converter unregulated, 4.5-5.5V input, 15V output voltage, 67mA output, 1.5kVDC isolation, DIP-8"
+		(property "Description" "Traco TDU 1 1W series unregulated DC/DC converter, 4.5-5.5V input, 15V output at 67mA max, isolation tests 1500VDC (60s) and 1800VDC (1s), DIP-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -54148,7 +54221,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc not-regulated non-regulated single"
+		(property "ki_keywords" "Traco isolated DC/DC unregulated single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -54159,7 +54232,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TDU1*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TDU1-xxxx_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -54218,7 +54291,7 @@
 				)
 			)
 		)
-		(property "Description" "1W DC/DC converter unregulated, 10.8-13.2V input, 5V output voltage, 200mA output, 1.5kVDC isolation, DIP-8"
+		(property "Description" "Traco TDU 1 1W series unregulated DC/DC converter, 10.8-13.2V input, 5V output at 200mA max, isolation tests 1500VDC (60s) and 1800VDC (1s), DIP-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -54229,7 +54302,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc not-regulated non-regulated single"
+		(property "ki_keywords" "Traco isolated DC/DC unregulated single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -54240,7 +54313,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TDU1*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TDU1-xxxx_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -54299,7 +54372,7 @@
 				)
 			)
 		)
-		(property "Description" "1W DC/DC converter unregulated, 10.8-13.2V input, 12V output voltage, 84mA output, 1.5kVDC isolation, DIP-8"
+		(property "Description" "Traco TDU 1 1W series unregulated DC/DC converter, 10.8-13.2V input, 12V output at 84mA max, isolation tests 1500VDC (60s) and 1800VDC (1s), DIP-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -54310,7 +54383,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc not-regulated non-regulated single"
+		(property "ki_keywords" "Traco isolated DC/DC unregulated single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -54321,7 +54394,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TDU1*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TDU1-xxxx_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -54380,7 +54453,7 @@
 				)
 			)
 		)
-		(property "Description" "1W DC/DC converter unregulated, 10.8-13.2V input, 12V output voltage, 84mA output, 1.5kVDC isolation, DIP-8"
+		(property "Description" "Traco TDU 1 1W series unregulated DC/DC converter, 10.8-13.2V input, 15V output at 67mA max, isolation tests 1500VDC (60s) and 1800VDC (1s), DIP-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -54391,7 +54464,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc not-regulated non-regulated single"
+		(property "ki_keywords" "Traco isolated DC/DC unregulated single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -54402,7 +54475,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TDU1*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TDU1-xxxx_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -54461,7 +54534,7 @@
 				)
 			)
 		)
-		(property "Description" "1W DC/DC converter unregulated, 21.6-26.4V input, 5V output voltage, 200mA output, 1.5kVDC isolation, DIP-8"
+		(property "Description" "Traco TDU 1 1W series unregulated DC/DC converter, 21.6-26.4V input, 5V output at 200mA max, isolation tests 1500VDC (60s) and 1800VDC (1s), DIP-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -54472,7 +54545,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc not-regulated non-regulated single"
+		(property "ki_keywords" "Traco isolated DC/DC unregulated single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -54483,7 +54556,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TDU1*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TDU1-xxxx_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -54542,7 +54615,7 @@
 				)
 			)
 		)
-		(property "Description" "1W DC/DC converter unregulated, 21.6-26.4V input, 12V output voltage, 84mA output, 1.5kVDC isolation, DIP-8"
+		(property "Description" "Traco TDU 1 1W series unregulated DC/DC converter, 21.6-26.4V input, 12V output at 84mA max, isolation tests 1500VDC (60s) and 1800VDC (1s), DIP-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -54553,7 +54626,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc not-regulated non-regulated single"
+		(property "ki_keywords" "Traco isolated DC/DC unregulated single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -54564,7 +54637,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TDU1*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TDU1-xxxx_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -54623,7 +54696,7 @@
 				)
 			)
 		)
-		(property "Description" "1W DC/DC converter unregulated, 21.6-26.4V input, 15V output voltage, 67mA output, 1.5kVDC isolation, DIP-8"
+		(property "Description" "Traco TDU 1 1W series unregulated DC/DC converter, 21.6-26.4V input, 15V output at 67mA max, isolation tests 1500VDC (60s) and 1800VDC (1s), DIP-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -54634,7 +54707,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc not-regulated non-regulated single"
+		(property "ki_keywords" "Traco isolated DC/DC unregulated single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -54645,7 +54718,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TDU1*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TDU1-xxxx_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -85799,6 +85872,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "TMR10-2410WIR"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -85846,7 +85920,7 @@
 				)
 			)
 		)
-		(property "Description" "10W DC/DC railway converter regulated, 9-36V input, 3.3V fixed output voltage, 2.5A output, 3.0kVDC isolation, SIP-8"
+		(property "Description" "Traco TMR 10WIR 10W series regulated railway DC/DC converter, 9-36V input, 3.3V output at 2500mA max, remote on/off, 2250VDC I/O isolation test (60s), SIP-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -85857,7 +85931,18 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 50155 50121-3-2 62368-1 single"
+		(property private "KLC_S4.5" "Missing pins 4,5 do not physically exist on the product"
+			(at 0 -11.176 0)
+			(show_name yes)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote railway 50155 50121-3-2 62368-1"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -85868,7 +85953,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMR10*24xxWIR*48xxWIR*72xxWIR*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMR10-24xxWIR_48xxWIR_72xxWIR_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -85933,6 +86018,67 @@
 				)
 				(stroke
 					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "TMR10-2410WIR_0_2"
+			(rectangle
+				(start -7.62 5.08)
+				(end 7.62 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.95 4.55) (xy -1.95 3.75) (xy -1.7 3.5) (xy -1.2 3.5) (xy -0.95 3.75) (xy -0.95 4.55)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.55 3.55) (xy -0.05 4.5)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.05 3.55) (xy 0.55 4.5)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.95 4.55) (xy 0.95 3.75) (xy 1.2 3.5) (xy 1.7 3.5) (xy 1.95 3.75) (xy 1.95 4.55)
+				)
+				(stroke
+					(width 0.18)
 					(type default)
 				)
 				(fill
@@ -86214,7 +86360,7 @@
 				)
 			)
 		)
-		(property "Description" "10W DC/DC railway converter regulated, 9-36V input, 5V fixed output voltage, 2A output, 3.0kVDC isolation, SIP-8"
+		(property "Description" "Traco TMR 10WIR 10W series regulated railway DC/DC converter, 9-36V input, 5V output at 2000mA max, remote on/off, 2250VDC I/O isolation test (60s), SIP-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -86225,7 +86371,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 50155 50121-3-2 62368-1 single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote railway 50155 50121-3-2 62368-1"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -86236,7 +86382,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMR10*24xxWIR*48xxWIR*72xxWIR*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMR10-24xxWIR_48xxWIR_72xxWIR_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -86372,7 +86518,7 @@
 				)
 			)
 		)
-		(property "Description" "10W DC/DC railway converter regulated, 9-36V input, 12V fixed output voltage, 840mA output, 3.0kVDC isolation, SIP-8"
+		(property "Description" "Traco TMR 10WIR 10W series regulated railway DC/DC converter, 9-36V input, 12V output at 840mA max, remote on/off, 2250VDC I/O isolation test (60s), SIP-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -86383,7 +86529,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 50155 50121-3-2 62368-1 single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote railway 50155 50121-3-2 62368-1"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -86394,7 +86540,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMR10*24xxWIR*48xxWIR*72xxWIR*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMR10-24xxWIR_48xxWIR_72xxWIR_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -86530,7 +86676,7 @@
 				)
 			)
 		)
-		(property "Description" "10W DC/DC railway converter regulated, 9-36V input, 15V fixed output voltage, 670mA output, 3.0kVDC isolation, SIP-8"
+		(property "Description" "Traco TMR 10WIR 10W series regulated railway DC/DC converter, 9-36V input, 15V output at 670mA max, remote on/off, 2250VDC I/O isolation test (60s), SIP-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -86541,7 +86687,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 50155 50121-3-2 62368-1 single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote railway 50155 50121-3-2 62368-1"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -86552,7 +86698,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMR10*24xxWIR*48xxWIR*72xxWIR*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMR10-24xxWIR_48xxWIR_72xxWIR_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -86688,7 +86834,7 @@
 				)
 			)
 		)
-		(property "Description" "10W DC/DC railway converter regulated, 9-36V input, 24V fixed output voltage, 420mA output, 3.0kVDC isolation, SIP-8"
+		(property "Description" "Traco TMR 10WIR 10W series regulated railway DC/DC converter, 9-36V input, 24V output at 420mA max, remote on/off, 2250VDC I/O isolation test (60s), SIP-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -86699,7 +86845,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 50155 50121-3-2 62368-1 single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote railway 50155 50121-3-2 62368-1"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -86710,7 +86856,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMR10*24xxWIR*48xxWIR*72xxWIR*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMR10-24xxWIR_48xxWIR_72xxWIR_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -86724,6 +86870,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "TMR10-2421WIR"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -86771,7 +86918,7 @@
 				)
 			)
 		)
-		(property "Description" "10W DC/DC railway converter regulated, 9-36V input, ±5V fixed output voltage, 1A each output, 3.0kVDC isolation, SIP-8"
+		(property "Description" "Traco TMR 10WIR 10W series regulated railway DC/DC converter, 9-36V input, ±5V output at 1000mA max per rail, remote on/off, 2250VDC I/O isolation test (60s), SIP-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -86782,7 +86929,18 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 50155 50121-3-2 62368-1 dual"
+		(property private "KLC_S4.5" "Missing pins 4,5 do not physically exist on the product"
+			(at 0 -11.176 0)
+			(show_name yes)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual remote railway 50155 50121-3-2 62368-1"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -86793,7 +86951,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMR10*24xxWIR*48xxWIR*72xxWIR*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMR10-24xxWIR_48xxWIR_72xxWIR_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -86858,6 +87016,67 @@
 				)
 				(stroke
 					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "TMR10-2421WIR_0_2"
+			(rectangle
+				(start -7.62 5.08)
+				(end 7.62 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.95 4.55) (xy -1.95 3.75) (xy -1.7 3.5) (xy -1.2 3.5) (xy -0.95 3.75) (xy -0.95 4.55)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.55 3.55) (xy -0.05 4.5)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.05 3.55) (xy 0.55 4.5)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.95 4.55) (xy 0.95 3.75) (xy 1.2 3.5) (xy 1.7 3.5) (xy 1.95 3.75) (xy 1.95 4.55)
+				)
+				(stroke
+					(width 0.18)
 					(type default)
 				)
 				(fill
@@ -87138,7 +87357,7 @@
 				)
 			)
 		)
-		(property "Description" "10W DC/DC railway converter regulated, 9-36V input, ±12V fixed output voltage, 420mA each output, 3.0kVDC isolation, SIP-8"
+		(property "Description" "Traco TMR 10WIR 10W series regulated railway DC/DC converter, 9-36V input, ±12V output at 420mA max per rail, remote on/off, 2250VDC I/O isolation test (60s), SIP-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -87149,7 +87368,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 50155 50121-3-2 62368-1 dual"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual remote railway 50155 50121-3-2 62368-1"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -87160,7 +87379,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMR10*24xxWIR*48xxWIR*72xxWIR*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMR10-24xxWIR_48xxWIR_72xxWIR_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -87296,7 +87515,7 @@
 				)
 			)
 		)
-		(property "Description" "10W DC/DC railway converter regulated, 9-36V input, ±15V fixed output voltage, 336mA each output, 3.0kVDC isolation, SIP-8"
+		(property "Description" "Traco TMR 10WIR 10W series regulated railway DC/DC converter, 9-36V input, ±15V output at 336mA max per rail, remote on/off, 2250VDC I/O isolation test (60s), SIP-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -87307,7 +87526,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 50155 50121-3-2 62368-1 dual"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual remote railway 50155 50121-3-2 62368-1"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -87318,7 +87537,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMR10*24xxWIR*48xxWIR*72xxWIR*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMR10-24xxWIR_48xxWIR_72xxWIR_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -87375,7 +87594,7 @@
 				)
 			)
 		)
-		(property "Description" "10W DC/DC railway converter regulated, 18-75V input, 3.3V fixed output voltage, 2.5A output, 3.0kVDC isolation, SIP-8"
+		(property "Description" "Traco TMR 10WIR 10W series regulated railway DC/DC converter, 18-75V input, 3.3V output at 2500mA max, remote on/off, 2250VDC I/O isolation test (60s), SIP-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -87386,7 +87605,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 50155 50121-3-2 62368-1 single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote railway 50155 50121-3-2 62368-1"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -87397,7 +87616,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMR10*24xxWIR*48xxWIR*72xxWIR*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMR10-24xxWIR_48xxWIR_72xxWIR_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -87533,7 +87752,7 @@
 				)
 			)
 		)
-		(property "Description" "10W DC/DC railway converter regulated, 18-75V input, 5V fixed output voltage, 2A output, 3.0kVDC isolation, SIP-8"
+		(property "Description" "Traco TMR 10WIR 10W series regulated railway DC/DC converter, 18-75V input, 5V output at 2000mA max, remote on/off, 2250VDC I/O isolation test (60s), SIP-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -87544,7 +87763,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 50155 50121-3-2 62368-1 single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote railway 50155 50121-3-2 62368-1"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -87555,7 +87774,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMR10*24xxWIR*48xxWIR*72xxWIR*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMR10-24xxWIR_48xxWIR_72xxWIR_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -87691,7 +87910,7 @@
 				)
 			)
 		)
-		(property "Description" "10W DC/DC railway converter regulated, 18-75V input, 12V fixed output voltage, 840mA output, 3.0kVDC isolation, SIP-8"
+		(property "Description" "Traco TMR 10WIR 10W series regulated railway DC/DC converter, 18-75V input, 12V output at 840mA max, remote on/off, 2250VDC I/O isolation test (60s), SIP-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -87702,7 +87921,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 50155 50121-3-2 62368-1 single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote railway 50155 50121-3-2 62368-1"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -87713,7 +87932,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMR10*24xxWIR*48xxWIR*72xxWIR*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMR10-24xxWIR_48xxWIR_72xxWIR_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -87849,7 +88068,7 @@
 				)
 			)
 		)
-		(property "Description" "10W DC/DC railway converter regulated, 18-75V input, 15V fixed output voltage, 670mA output, 3.0kVDC isolation, SIP-8"
+		(property "Description" "Traco TMR 10WIR 10W series regulated railway DC/DC converter, 18-75V input, 15V output at 670mA max, remote on/off, 2250VDC I/O isolation test (60s), SIP-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -87860,7 +88079,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 50155 50121-3-2 62368-1 single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote railway 50155 50121-3-2 62368-1"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -87871,7 +88090,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMR10*24xxWIR*48xxWIR*72xxWIR*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMR10-24xxWIR_48xxWIR_72xxWIR_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -88007,7 +88226,7 @@
 				)
 			)
 		)
-		(property "Description" "10W DC/DC railway converter regulated, 18-75V input, 24V fixed output voltage, 420mA output, 3.0kVDC isolation, SIP-8"
+		(property "Description" "Traco TMR 10WIR 10W series regulated railway DC/DC converter, 18-75V input, 24V output at 420mA max, remote on/off, 2250VDC I/O isolation test (60s), SIP-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -88018,7 +88237,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 50155 50121-3-2 62368-1 single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote railway 50155 50121-3-2 62368-1"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -88029,7 +88248,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMR10*24xxWIR*48xxWIR*72xxWIR*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMR10-24xxWIR_48xxWIR_72xxWIR_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -88086,7 +88305,7 @@
 				)
 			)
 		)
-		(property "Description" "10W DC/DC railway converter regulated, 18-75V input, ±5V fixed output voltage, 1A each output, 3.0kVDC isolation, SIP-8"
+		(property "Description" "Traco TMR 10WIR 10W series regulated railway DC/DC converter, 18-75V input, ±5V output at 1000mA max per rail, remote on/off, 2250VDC I/O isolation test (60s), SIP-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -88097,7 +88316,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 50155 50121-3-2 62368-1 dual"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual remote railway 50155 50121-3-2 62368-1"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -88108,7 +88327,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMR10*24xxWIR*48xxWIR*72xxWIR*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMR10-24xxWIR_48xxWIR_72xxWIR_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -88244,7 +88463,7 @@
 				)
 			)
 		)
-		(property "Description" "10W DC/DC railway converter regulated, 18-75V input, ±12V fixed output voltage, 420mA each output, 3.0kVDC isolation, SIP-8"
+		(property "Description" "Traco TMR 10WIR 10W series regulated railway DC/DC converter, 18-75V input, ±12V output at 420mA max per rail, remote on/off, 2250VDC I/O isolation test (60s), SIP-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -88255,7 +88474,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 50155 50121-3-2 62368-1 dual"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual remote railway 50155 50121-3-2 62368-1"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -88266,7 +88485,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMR10*24xxWIR*48xxWIR*72xxWIR*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMR10-24xxWIR_48xxWIR_72xxWIR_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -88402,7 +88621,7 @@
 				)
 			)
 		)
-		(property "Description" "10W DC/DC railway converter regulated, 18-75V input, ±15V fixed output voltage, 336mA each output, 3.0kVDC isolation, SIP-8"
+		(property "Description" "Traco TMR 10WIR 10W series regulated railway DC/DC converter, 18-75V input, ±15V output at 336mA max per rail, remote on/off, 2250VDC I/O isolation test (60s), SIP-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -88413,7 +88632,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 50155 50121-3-2 62368-1 dual"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual remote railway 50155 50121-3-2 62368-1"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -88424,7 +88643,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMR10*24xxWIR*48xxWIR*72xxWIR*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMR10-24xxWIR_48xxWIR_72xxWIR_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -88481,7 +88700,7 @@
 				)
 			)
 		)
-		(property "Description" "10W DC/DC railway converter regulated, 40-160V input, 3.3V fixed output voltage, 2.5A output, 3.0kVDC isolation, SIP-8"
+		(property "Description" "Traco TMR 10WIR 10W series regulated railway DC/DC converter, 40-160V input, 3.3V output at 2500mA max, remote on/off, 3000VDC I/O isolation test (60s), SIP-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -88492,7 +88711,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 50155 50121-3-2 62368-1 single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote railway 50155 50121-3-2 62368-1"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -88503,7 +88722,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMR10*24xxWIR*48xxWIR*72xxWIR*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMR10-24xxWIR_48xxWIR_72xxWIR_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -88560,7 +88779,7 @@
 				)
 			)
 		)
-		(property "Description" "10W DC/DC railway converter regulated, 40-160V input, 5V fixed output voltage, 2A output, 3.0kVDC isolation, SIP-8"
+		(property "Description" "Traco TMR 10WIR 10W series regulated railway DC/DC converter, 40-160V input, 5V output at 2000mA max, remote on/off, 3000VDC I/O isolation test (60s), SIP-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -88571,7 +88790,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 50155 50121-3-2 62368-1 single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote railway 50155 50121-3-2 62368-1"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -88582,7 +88801,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMR10*24xxWIR*48xxWIR*72xxWIR*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMR10-24xxWIR_48xxWIR_72xxWIR_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -88639,7 +88858,7 @@
 				)
 			)
 		)
-		(property "Description" "10W DC/DC railway converter regulated, 40-160V input, 12V fixed output voltage, 840mA output, 3.0kVDC isolation, SIP-8"
+		(property "Description" "Traco TMR 10WIR 10W series regulated railway DC/DC converter, 40-160V input, 12V output at 840mA max, remote on/off, 3000VDC I/O isolation test (60s), SIP-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -88650,7 +88869,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 50155 50121-3-2 62368-1 single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote railway 50155 50121-3-2 62368-1"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -88661,7 +88880,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMR10*24xxWIR*48xxWIR*72xxWIR*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMR10-24xxWIR_48xxWIR_72xxWIR_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -88718,7 +88937,7 @@
 				)
 			)
 		)
-		(property "Description" "10W DC/DC railway converter regulated, 40-160V input, 15V fixed output voltage, 670mA output, 3.0kVDC isolation, SIP-8"
+		(property "Description" "Traco TMR 10WIR 10W series regulated railway DC/DC converter, 40-160V input, 15V output at 670mA max, remote on/off, 3000VDC I/O isolation test (60s), SIP-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -88729,7 +88948,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 50155 50121-3-2 62368-1 single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote railway 50155 50121-3-2 62368-1"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -88740,7 +88959,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMR10*24xxWIR*48xxWIR*72xxWIR*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMR10-24xxWIR_48xxWIR_72xxWIR_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -88797,7 +89016,7 @@
 				)
 			)
 		)
-		(property "Description" "10W DC/DC railway converter regulated, 40-160V input, 24V fixed output voltage, 420mA output, 3.0kVDC isolation, SIP-8"
+		(property "Description" "Traco TMR 10WIR 10W series regulated railway DC/DC converter, 40-160V input, 24V output at 420mA max, remote on/off, 3000VDC I/O isolation test (60s), SIP-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -88808,7 +89027,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 50155 50121-3-2 62368-1 single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote railway 50155 50121-3-2 62368-1"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -88819,7 +89038,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMR10*24xxWIR*48xxWIR*72xxWIR*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMR10-24xxWIR_48xxWIR_72xxWIR_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -88876,7 +89095,7 @@
 				)
 			)
 		)
-		(property "Description" "10W DC/DC railway converter regulated, 40-160V input, ±5V fixed output voltage, 1A each output, 3.0kVDC isolation, SIP-8"
+		(property "Description" "Traco TMR 10WIR 10W series regulated railway DC/DC converter, 40-160V input, ±5V output at 1000mA max per rail, remote on/off, 3000VDC I/O isolation test (60s), SIP-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -88887,7 +89106,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 50155 50121-3-2 62368-1 dual"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual remote railway 50155 50121-3-2 62368-1"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -88898,7 +89117,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMR10*24xxWIR*48xxWIR*72xxWIR*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMR10-24xxWIR_48xxWIR_72xxWIR_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -88955,7 +89174,7 @@
 				)
 			)
 		)
-		(property "Description" "10W DC/DC railway converter regulated, 40-160V input, ±12V fixed output voltage, 420mA each output, 3.0kVDC isolation, SIP-8"
+		(property "Description" "Traco TMR 10WIR 10W series regulated railway DC/DC converter, 40-160V input, ±12V output at 420mA max per rail, remote on/off, 3000VDC I/O isolation test (60s), SIP-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -88966,7 +89185,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 50155 50121-3-2 62368-1 dual"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual remote railway 50155 50121-3-2 62368-1"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -88977,7 +89196,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMR10*24xxWIR*48xxWIR*72xxWIR*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMR10-24xxWIR_48xxWIR_72xxWIR_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -89034,7 +89253,7 @@
 				)
 			)
 		)
-		(property "Description" "10W DC/DC railway converter regulated, 40-160V input, ±15V fixed output voltage, 336mA each output, 3.0kVDC isolation, SIP-8"
+		(property "Description" "Traco TMR 10WIR 10W series regulated railway DC/DC converter, 40-160V input, ±15V output at 336mA max per rail, remote on/off, 3000VDC I/O isolation test (60s), SIP-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -89045,7 +89264,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 50155 50121-3-2 62368-1 dual"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual remote railway 50155 50121-3-2 62368-1"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -89056,7 +89275,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMR10*24xxWIR*48xxWIR*72xxWIR*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMR10-24xxWIR_48xxWIR_72xxWIR_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -89070,6 +89289,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "TMR2-2410WI"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -89117,7 +89337,7 @@
 				)
 			)
 		)
-		(property "Description" "2W DC/DC converter regulated, 9-36V input, 3.3V fixed output voltage, 500mA output, 1.5kVDC isolation, SIP-9"
+		(property "Description" "Traco TMR 2WI 2W series regulated DC/DC converter, 9-36V input, 3.3V output at 500mA max, remote on/off, 1500VAC isolation test (60s), not recommended for new designs, SIP-9"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -89128,7 +89348,18 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc single"
+		(property private "KLC_S4.5" "Missing pins 4,5 do not physically exist on the product"
+			(at 0 -11.176 0)
+			(show_name yes)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote NRND"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -89139,7 +89370,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMR2*xxxxWI*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMR2-xxxxWI_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -89286,6 +89517,67 @@
 				)
 			)
 		)
+		(symbol "TMR2-2410WI_0_2"
+			(rectangle
+				(start -7.62 5.08)
+				(end 7.62 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.95 4.55) (xy -1.95 3.75) (xy -1.7 3.5) (xy -1.2 3.5) (xy -0.95 3.75) (xy -0.95 4.55)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.55 3.55) (xy -0.05 4.5)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.05 3.55) (xy 0.55 4.5)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.95 4.55) (xy 0.95 3.75) (xy 1.2 3.5) (xy 1.7 3.5) (xy 1.95 3.75) (xy 1.95 4.55)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
 		(symbol "TMR2-2410WI_1_0"
 			(pin input line
 				(at -10.16 0 0)
@@ -89389,7 +89681,7 @@
 				)
 			)
 		)
-		(property "Description" "2W DC/DC converter regulated, 9-36V input, 5V fixed output voltage, 400mA output, 1.5kVDC isolation, SIP-9"
+		(property "Description" "Traco TMR 2WI 2W series regulated DC/DC converter, 9-36V input, 5V output at 400mA max, remote on/off, 1500VAC isolation test (60s), not recommended for new designs, SIP-9"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -89400,7 +89692,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote NRND"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -89411,7 +89703,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMR2*xxxxWI*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMR2-xxxxWI_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -89468,7 +89760,7 @@
 				)
 			)
 		)
-		(property "Description" "2W DC/DC converter regulated, 9-36V input, 12V fixed output voltage, 167mA output, 1.5kVDC isolation, SIP-9"
+		(property "Description" "Traco TMR 2WI 2W series regulated DC/DC converter, 9-36V input, 12V output at 167mA max, remote on/off, 1500VAC isolation test (60s), not recommended for new designs, SIP-9"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -89479,7 +89771,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote NRND"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -89490,7 +89782,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMR2*xxxxWI*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMR2-xxxxWI_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -89547,7 +89839,7 @@
 				)
 			)
 		)
-		(property "Description" "2W DC/DC converter regulated, 9-36V input, 15V fixed output voltage, 134mA output, 1.5kVDC isolation, SIP-9"
+		(property "Description" "Traco TMR 2WI 2W series regulated DC/DC converter, 9-36V input, 15V output at 134mA max, remote on/off, 1500VAC isolation test (60s), not recommended for new designs, SIP-9"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -89558,7 +89850,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote NRND"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -89569,7 +89861,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMR2*xxxxWI*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMR2-xxxxWI_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -89583,6 +89875,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "TMR2-2421WI"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -89630,7 +89923,7 @@
 				)
 			)
 		)
-		(property "Description" "2W DC/DC converter regulated, 9-36V input, ±5V fixed output voltage, 200mA each output, 1.5kVDC isolation, SIP-9"
+		(property "Description" "Traco TMR 2WI 2W series regulated DC/DC converter, 9-36V input, ±5V output at 200mA max per rail, remote on/off, 1500VAC isolation test (60s), not recommended for new designs, SIP-9"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -89641,7 +89934,18 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc dual"
+		(property private "KLC_S4.5" "Missing pins 4,5 do not physically exist on the product"
+			(at 0 -11.176 0)
+			(show_name yes)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual remote NRND"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -89652,7 +89956,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMR2*xxxxWI*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMR2-xxxxWI_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -89773,6 +90077,67 @@
 				)
 				(stroke
 					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "TMR2-2421WI_0_2"
+			(rectangle
+				(start -7.62 5.08)
+				(end 7.62 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.95 4.55) (xy -1.95 3.75) (xy -1.7 3.5) (xy -1.2 3.5) (xy -0.95 3.75) (xy -0.95 4.55)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.55 3.55) (xy -0.05 4.5)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.05 3.55) (xy 0.55 4.5)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.95 4.55) (xy 0.95 3.75) (xy 1.2 3.5) (xy 1.7 3.5) (xy 1.95 3.75) (xy 1.95 4.55)
+				)
+				(stroke
+					(width 0.18)
 					(type default)
 				)
 				(fill
@@ -89901,7 +90266,7 @@
 				)
 			)
 		)
-		(property "Description" "2W DC/DC converter regulated, 9-36V input, ±12V fixed output voltage, 83mA each output, 1.5kVDC isolation, SIP-9"
+		(property "Description" "Traco TMR 2WI 2W series regulated DC/DC converter, 9-36V input, ±12V output at 83mA max per rail, remote on/off, 1500VAC isolation test (60s), not recommended for new designs, SIP-9"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -89912,7 +90277,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc dual"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual remote NRND"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -89923,7 +90288,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMR2*xxxxWI*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMR2-xxxxWI_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -89980,7 +90345,7 @@
 				)
 			)
 		)
-		(property "Description" "2W DC/DC converter regulated, 9-36V input, ±15V fixed output voltage, 67mA each output, 1.5kVDC isolation, SIP-9"
+		(property "Description" "Traco TMR 2WI 2W series regulated DC/DC converter, 9-36V input, ±15V output at 67mA max per rail, remote on/off, 1500VAC isolation test (60s), not recommended for new designs, SIP-9"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -89991,7 +90356,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc dual"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual remote NRND"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -90002,7 +90367,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMR2*xxxxWI*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMR2-xxxxWI_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -90059,7 +90424,7 @@
 				)
 			)
 		)
-		(property "Description" "2W DC/DC converter regulated, 18-75V input, 3.3V fixed output voltage, 500mA output, 1.5kVDC isolation, SIP-9"
+		(property "Description" "Traco TMR 2WI 2W series regulated DC/DC converter, 18-75V input, 3.3V output at 500mA max, remote on/off, 1500VAC isolation test (60s), not recommended for new designs, SIP-9"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -90070,7 +90435,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote NRND"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -90081,7 +90446,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMR2*xxxxWI*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMR2-xxxxWI_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -90138,7 +90503,7 @@
 				)
 			)
 		)
-		(property "Description" "2W DC/DC converter regulated, 18-75V input, 5V fixed output voltage, 400mA output, 1.5kVDC isolation, SIP-9"
+		(property "Description" "Traco TMR 2WI 2W series regulated DC/DC converter, 18-75V input, 5V output at 400mA max, remote on/off, 1500VAC isolation test (60s), not recommended for new designs, SIP-9"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -90149,7 +90514,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote NRND"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -90160,7 +90525,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMR2*xxxxWI*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMR2-xxxxWI_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -90217,7 +90582,7 @@
 				)
 			)
 		)
-		(property "Description" "2W DC/DC converter regulated, 18-75V input, 12V fixed output voltage, 167mA output, 1.5kVDC isolation, SIP-9"
+		(property "Description" "Traco TMR 2WI 2W series regulated DC/DC converter, 18-75V input, 12V output at 167mA max, remote on/off, 1500VAC isolation test (60s), not recommended for new designs, SIP-9"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -90228,7 +90593,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote NRND"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -90239,7 +90604,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMR2*xxxxWI*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMR2-xxxxWI_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -90296,7 +90661,7 @@
 				)
 			)
 		)
-		(property "Description" "2W DC/DC converter regulated, 18-75V input, 15V fixed output voltage, 134mA output, 1.5kVDC isolation, SIP-9"
+		(property "Description" "Traco TMR 2WI 2W series regulated DC/DC converter, 18-75V input, 15V output at 134mA max, remote on/off, 1500VAC isolation test (60s), not recommended for new designs, SIP-9"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -90307,7 +90672,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote NRND"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -90318,7 +90683,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMR2*xxxxWI*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMR2-xxxxWI_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -90375,7 +90740,7 @@
 				)
 			)
 		)
-		(property "Description" "2W DC/DC converter regulated, 18-75V input, ±5V fixed output voltage, 200mA each output, 1.5kVDC isolation, SIP-9"
+		(property "Description" "Traco TMR 2WI 2W series regulated DC/DC converter, 18-75V input, ±5V output at 200mA max per rail, remote on/off, 1500VAC isolation test (60s), not recommended for new designs, SIP-9"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -90386,7 +90751,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc dual"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual remote NRND"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -90397,7 +90762,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMR2*xxxxWI*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMR2-xxxxWI_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -90454,7 +90819,7 @@
 				)
 			)
 		)
-		(property "Description" "2W DC/DC converter regulated, 18-75V input, ±12V fixed output voltage, 83mA each output, 1.5kVDC isolation, SIP-9"
+		(property "Description" "Traco TMR 2WI 2W series regulated DC/DC converter, 18-75V input, ±12V output at 83mA max per rail, remote on/off, 1500VAC isolation test (60s), not recommended for new designs, SIP-9"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -90465,7 +90830,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc dual"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual remote NRND"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -90476,7 +90841,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMR2*xxxxWI*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMR2-xxxxWI_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -90533,7 +90898,7 @@
 				)
 			)
 		)
-		(property "Description" "2W DC/DC converter regulated, 18-75V input, ±15V fixed output voltage, 67mA each output, 1.5kVDC isolation, SIP-9"
+		(property "Description" "Traco TMR 2WI 2W series regulated DC/DC converter, 18-75V input, ±15V output at 67mA max per rail, remote on/off, 1500VAC isolation test (60s), not recommended for new designs, SIP-9"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -90544,7 +90909,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc dual"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual remote NRND"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -90555,7 +90920,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMR2*xxxxWI*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMR2-xxxxWI_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

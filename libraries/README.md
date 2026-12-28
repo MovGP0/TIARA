@@ -2377,6 +2377,25 @@ The 75 `Sensor_Optical` entries offer Standard and IEC 60617 views. Both use inw
   Keep pad 8 unconnected. The INA106 has gain 10 in the
   standard difference circuit. The other seven models have unity gain.
 
+### CERN comparator controls and amplifier feedback
+
+**Connect both MAX912 ground pads.** Pins 3 and 14 still share one
+schematic contact. A single wire reaches both pads in either view.
+The combined label `14,3` identifies the pair.
+The [MAX912](https://www.analog.com/media/en/technical-documentation/data-sheets/MAX912-MAX913.pdf#page=6) pin table covers both channels.
+
+- On [MAX961](https://www.analog.com/media/en/technical-documentation/data-sheets/MAX961-MAX999.pdf#page=11), pin 3 is active-high shutdown. Ground this input
+  for normal operation. Pin 5 is the ground return.
+- On [AD829](https://www.analog.com/media/en/technical-documentation/data-sheets/ad829.pdf#page=1) and [AD844](https://www.analog.com/media/en/technical-documentation/data-sheets/ad844.pdf#page=1), pins 1 and 8 adjust offset.
+  AD829 uses pin 5 for compensation. AD844 exposes the transimpedance
+  node on 5. Check for supply or control nets on those pins.
+- Check the ground plane connection to exposed pad 9 on AD8000,
+  AD8099 and ADA4899-1. For ADA4817-1 and ADA4898-1 see the package
+  instructions in the symbol description.
+- TIARA joins the secondary feedback pad to the output internally on
+  AD8000, AD8099, ADA4817-1 and ADA4899-1. Check the feedback resistor
+  connection after updating a symbol.
+
 ### CERN comparators and exposed pads
 
 **Check the full LTC2057 package code before updating a design.** CERN

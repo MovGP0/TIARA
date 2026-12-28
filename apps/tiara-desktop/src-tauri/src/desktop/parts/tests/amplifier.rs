@@ -315,7 +315,9 @@ fn check_amplifier_wires(
             270 => Point::new(from.x, from.y - 3),
             _ => return Err(format!("unexpected orientation on pad {pad}")),
         };
-        wires.push((*from, to));
+        if !wires.contains(&(*from, to)) {
+            wires.push((*from, to));
+        }
     }
     editor.wire_test_terminals(&wires)?;
     let file = fixture.0.join("amplifier.tsm");
@@ -1837,7 +1839,266 @@ const CERN_LT1223_LT1227_LEADS: &[CernLead] = &[
     ("6", "OUT", "tri_state"),
 ];
 
+const CERN_AD790AQ: &[CernLead] = &[
+    ("2", "+IN", "input"),
+    ("3", "-IN", "input"),
+    ("1", "+VS", "power_in"),
+    ("5", "~{LATCH}", "input"),
+    ("4", "-VS", "power_in"),
+    ("8", "VLOGIC", "power_in"),
+    ("7", "OUT", "output"),
+    ("6", "GND", "power_in"),
+];
+
+const CERN_AD790JRZ: &[CernLead] = &[
+    ("4", "+IN", "input"),
+    ("5", "-IN", "input"),
+    ("3", "+VS", "power_in"),
+    ("7", "~{LATCH}", "input"),
+    ("6", "-VS", "power_in"),
+    ("2", "VLOGIC", "power_in"),
+    ("1", "OUT", "output"),
+    ("8", "GND", "power_in"),
+];
+
+const CERN_AD8561ARZ: &[CernLead] = &[
+    ("2", "IN+", "input"),
+    ("3", "IN-", "input"),
+    ("5", "LE", "input"),
+    ("1", "V+", "power_in"),
+    ("4", "V-", "power_in"),
+    ("6", "GND", "power_in"),
+    ("8", "~{OUT}", "output"),
+    ("7", "OUT", "output"),
+];
+
+const CERN_LM319_A: &[CernLead] = &[
+    ("4", "IN+", "input"),
+    ("5", "IN-", "input"),
+    ("11", "V+", "power_in"),
+    ("6", "V-", "power_in"),
+    ("3", "GND1", "power_in"),
+    ("12", "OUT1", "open_collector"),
+];
+
+const CERN_LM319_B: &[CernLead] = &[
+    ("9", "IN+", "input"),
+    ("10", "IN-", "input"),
+    ("11", "V+", "power_in"),
+    ("6", "V-", "power_in"),
+    ("8", "GND2", "power_in"),
+    ("7", "OUT2", "open_collector"),
+];
+
+const CERN_LM6511: &[CernLead] = &[
+    ("2", "IN+", "input"),
+    ("3", "IN-", "input"),
+    ("6", "BAL/STRB", "passive"),
+    ("5", "BAL", "passive"),
+    ("8", "V+", "power_in"),
+    ("4", "V-", "power_in"),
+    ("1", "GND", "power_in"),
+    ("7", "OUT", "open_collector"),
+];
+
+const CERN_MAX912_A: &[CernLead] = &[
+    ("8", "IN+", "input"),
+    ("7", "IN-", "input"),
+    ("11", "V+", "power_in"),
+    ("6", "V-", "power_in"),
+    ("14", "GND", "power_in"),
+    ("3", "GND", "power_in"),
+    ("4", "LE", "input"),
+    ("2", "~{Q}", "output"),
+    ("1", "Q", "output"),
+];
+
+const CERN_MAX912_B: &[CernLead] = &[
+    ("9", "IN+", "input"),
+    ("10", "IN-", "input"),
+    ("11", "V+", "power_in"),
+    ("6", "V-", "power_in"),
+    ("14", "GND", "power_in"),
+    ("3", "GND", "power_in"),
+    ("13", "LE", "input"),
+    ("15", "~{Q}", "output"),
+    ("16", "Q", "output"),
+];
+
+const CERN_MAX913: &[CernLead] = &[
+    ("2", "IN+", "input"),
+    ("3", "IN-", "input"),
+    ("5", "LE", "input"),
+    ("1", "V+", "power_in"),
+    ("4", "V-", "power_in"),
+    ("6", "GND", "power_in"),
+    ("8", "~{Q}", "output"),
+    ("7", "Q", "output"),
+];
+
+const CERN_MAX921: &[CernLead] = &[
+    ("3", "IN+", "input"),
+    ("4", "IN-", "input"),
+    ("5", "HYST", "input"),
+    ("6", "REF", "output"),
+    ("7", "V+", "power_in"),
+    ("8", "OUT", "output"),
+    ("2", "V-", "power_in"),
+    ("1", "GND", "power_in"),
+];
+
+const CERN_MAX961: &[CernLead] = &[
+    ("1", "IN+", "input"),
+    ("2", "IN-", "input"),
+    ("4", "LE", "input"),
+    ("8", "VCC", "power_in"),
+    ("5", "GND", "power_in"),
+    ("3", "SHDN", "input"),
+    ("7", "~{Q}", "tri_state"),
+    ("6", "Q", "tri_state"),
+];
+
+const CERN_AD8000_LEADS: &[CernLead] = &[
+    ("3", "IN+", "input"),
+    ("2", "IN-", "input"),
+    ("8", "~{PD}", "input"),
+    ("7", "V+", "power_in"),
+    ("4", "V-", "power_in"),
+    // FB (pad 1) is a secondary bond to OUT.
+    ("1", "FB", "bidirectional"),
+    // EP (pad 9): exposed pad, connect to ground.
+    ("9", "EP", "power_in"),
+    ("6", "OUT", "output"),
+];
+
+const CERN_AD8021_LEADS: &[CernLead] = &[
+    ("3", "IN+", "input"),
+    ("2", "IN-", "input"),
+    ("1", "LOGIC_REF", "input"),
+    ("8", "~{DS}", "input"),
+    ("7", "V+", "power_in"),
+    ("4", "V-", "power_in"),
+    ("5", "COMP", "passive"),
+    ("6", "OUT", "tri_state"),
+];
+
+const CERN_AD8099_LEADS: &[CernLead] = &[
+    ("3", "IN+", "input"),
+    ("2", "IN-", "input"),
+    // EP (pad 9): exposed pad, connect to ground.
+    ("9", "EP", "power_in"),
+    ("8", "~{DS}", "input"),
+    ("7", "V+", "power_in"),
+    ("4", "V-", "power_in"),
+    // FB (pad 1) is a secondary bond to OUT.
+    ("1", "FB", "bidirectional"),
+    ("5", "CC", "passive"),
+    ("6", "OUT", "tri_state"),
+];
+
+const CERN_AD829_LEADS: &[CernLead] = &[
+    ("3", "IN+", "input"),
+    ("2", "IN-", "input"),
+    ("1", "NULL", "passive"),
+    ("7", "V+", "power_in"),
+    ("4", "V-", "power_in"),
+    ("5", "CCOMP", "passive"),
+    ("8", "NULL", "passive"),
+    ("6", "OUT", "output"),
+];
+
+const CERN_AD844_LEADS: &[CernLead] = &[
+    ("3", "IN+", "input"),
+    ("2", "IN-", "input"),
+    ("1", "NULL", "passive"),
+    ("7", "V+", "power_in"),
+    ("4", "V-", "power_in"),
+    ("8", "NULL", "passive"),
+    ("5", "TZ", "passive"),
+    ("6", "OUT", "output"),
+];
+
+// ADA4817-1ACPZ LFCSP: EP is optional; connect it to ground or the negative supply, or leave it floating. Drive ~{PD}.
+const CERN_ADA4817_1ACPZ_LEADS: &[CernLead] = &[
+    ("4", "IN+", "input"),
+    ("3", "IN-", "input"),
+    ("8", "+Vs", "power_in"),
+    ("5", "-Vs", "power_in"),
+    ("7", "OUT", "output"),
+    ("2", "FB", "bidirectional"),
+    ("1", "~{PD}", "input"),
+    ("9", "EP", "passive"),
+];
+
+// ADA4817-1ARDZ SOIC: EP is optional; connect it to ground or the negative supply, or leave it floating. Drive ~{PD}.
+const CERN_ADA4817_1ARDZ_LEADS: &[CernLead] = &[
+    ("3", "IN+", "input"),
+    ("2", "IN-", "input"),
+    ("7", "+Vs", "power_in"),
+    ("4", "-Vs", "power_in"),
+    ("6", "OUT", "output"),
+    ("1", "FB", "bidirectional"),
+    ("8", "~{PD}", "input"),
+    ("9", "EP", "passive"),
+];
+
+// ADA4898-1YRDZ SOIC: EP is optional; connect it to V- or leave it floating. ~{PD} does not make the output high impedance.
+const CERN_ADA4898_1YRDZ_LEADS: &[CernLead] = &[
+    ("3", "IN+", "input"),
+    ("2", "IN-", "input"),
+    ("7", "V+", "power_in"),
+    ("4", "V-", "power_in"),
+    ("6", "OUT", "output"),
+    ("8", "~{PD}", "input"),
+    ("9", "EP", "passive"),
+];
+
+// ADA4899-1YCPZ LFCSP: EP must be connected to ground. ~{DIS} makes OUT high impedance.
+const CERN_ADA4899_1YCPZ_LEADS: &[CernLead] = &[
+    ("4", "IN+", "input"),
+    ("3", "IN-", "input"),
+    ("8", "V+", "power_in"),
+    ("5", "V-", "power_in"),
+    ("7", "OUT", "tri_state"),
+    ("2", "FB", "bidirectional"),
+    ("1", "~{DIS}", "input"),
+    ("9", "EP", "power_in"),
+];
+
+// ADA4899-1YRDZ SOIC: EP must be connected to ground. ~{DIS} makes OUT high impedance.
+const CERN_ADA4899_1YRDZ_LEADS: &[CernLead] = &[
+    ("3", "IN+", "input"),
+    ("2", "IN-", "input"),
+    ("7", "V+", "power_in"),
+    ("4", "V-", "power_in"),
+    ("5", "V-", "power_in"),
+    ("6", "OUT", "tri_state"),
+    ("1", "FB", "bidirectional"),
+    ("8", "~{DIS}", "input"),
+    ("9", "EP", "power_in"),
+];
+
 const CERN_AMPLIFIER_UNITS: &[(&str, &[&[CernLead]])] = &[
+    ("AD790AQ", &[CERN_AD790AQ]),
+    ("AD790JRZ", &[CERN_AD790JRZ]),
+    ("AD8561ARZ", &[CERN_AD8561ARZ]),
+    ("LM219", &[CERN_LM319_A, CERN_LM319_B]),
+    ("LM319", &[CERN_LM319_A, CERN_LM319_B]),
+    ("LM6511", &[CERN_LM6511]),
+    ("MAX912", &[CERN_MAX912_A, CERN_MAX912_B]),
+    ("MAX913", &[CERN_MAX913]),
+    ("MAX921", &[CERN_MAX921]),
+    ("MAX961", &[CERN_MAX961]),
+    ("AD8000YRDZ", &[CERN_AD8000_LEADS]),
+    ("AD8021", &[CERN_AD8021_LEADS]),
+    ("AD8099ARD", &[CERN_AD8099_LEADS]),
+    ("AD829JR", &[CERN_AD829_LEADS]),
+    ("AD844xQ", &[CERN_AD844_LEADS]),
+    ("ADA4817-1ACPZ", &[CERN_ADA4817_1ACPZ_LEADS]),
+    ("ADA4817-1ARDZ", &[CERN_ADA4817_1ARDZ_LEADS]),
+    ("ADA4898-1YRDZ", &[CERN_ADA4898_1YRDZ_LEADS]),
+    ("ADA4899-1YCPZ", &[CERN_ADA4899_1YCPZ_LEADS]),
+    ("ADA4899-1YRDZ", &[CERN_ADA4899_1YRDZ_LEADS]),
     ("LT1016", &[CERN_LT1016_LEADS]),
     ("LT1116", &[CERN_LATCHED_Q_COMPARATOR_LEADS]),
     ("LT1711", &[CERN_LATCHED_Q_COMPARATOR_LEADS]),
@@ -1970,6 +2231,13 @@ fn check_cern_unit_body(
             | "LTC1540"
             | "LTC6752IMS8-2"
             | "LT6100"
+            | "AD8561ARZ"
+            | "LM219"
+            | "LM319"
+            | "MAX912"
+            | "MAX913"
+            | "MAX921"
+            | "MAX961"
     );
     let plus_above = positive.position_nm[1] > negative.position_nm[1];
     assert_eq!(
@@ -2054,7 +2322,13 @@ fn cern_amplifier_units_keep_pad_roles_and_contacts_in_both_styles() -> Result<(
                     let bonds: &[&[&str]] = match model {
                         "PA92" => &[&["7", "8"], &["9", "10"], &["11", "12"]],
                         "LTC6090CS8E" => &[&["4", "9"]],
+                        // MAX912 stacks both ground pads on one wire endpoint.
+                        "MAX912" => &[&["14", "3"]],
                         "LT6105xDCB" => &[&["3", "7"]],
+                        "AD8000YRDZ" | "AD8099ARD" | "ADA4817-1ARDZ" | "ADA4899-1YRDZ" => {
+                            &[&["6", "1"]]
+                        }
+                        "ADA4817-1ACPZ" | "ADA4899-1YCPZ" => &[&["7", "2"]],
                         _ => &[],
                     };
                     let nc = leads.iter().filter(|lead| lead.2 == "no_connect").count();

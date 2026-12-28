@@ -3,6 +3,7 @@ import type { AnalysisPlot, DigitalEvent, DigitalLane } from "../analysis";
 import { ArchiveTable } from "./ArchiveTable";
 import { axisTicks, defaultAxes, digitalDomain, fontStyle, forward, inverse } from "./axes";
 import { digitalAxis } from "./digitalAxis";
+import { digitalBus } from "./digitalBus";
 import type { AxisFont } from "./axes";
 import { curveStyle, dashes } from "./presentation";
 import type { CurveStyle } from "./presentation";
@@ -30,7 +31,8 @@ function eventIndex(events: DigitalEvent[], time: number): number
   return low - 1;
 }
 
-function Waveform({ lane, style, stateFont, selected, y, lower, upper, x }: {
+function Waveform({ lane, display, style, stateFont, selected, y, lower, upper, x }: {
+  display: ReturnType<typeof digitalBus>;
   lane: DigitalLane; style: CurveStyle; stateFont?: AxisFont; selected: boolean; y: number; lower: number; upper: number; x: (time: number) => number;
 })
 {
@@ -44,12 +46,13 @@ function Waveform({ lane, style, stateFont, selected, y, lower, upper, x }: {
   while (start > 0 && lane.events[start].time === lower) { start--; }
   for (let index = start; index < lane.events.length; index++)
   {
-    const { time, value } = lane.events[index];
+    const { time, value: raw } = lane.events[index];
     if (time > upper) { break; }
     const next = lane.events[index + 1];
     if (next && next.time < lower) { continue; }
     const from = x(Math.max(time, lower));
     const to = x(Math.min(next?.time ?? upper, upper));
+    const value = display.value(raw);
     if (bus)
     {
       const tip = Math.min(4, (to - from) / 2);
@@ -67,7 +70,7 @@ function Waveform({ lane, style, stateFont, selected, y, lower, upper, x }: {
   }
   const path = commands.join(" ");
   const width = style.lineWidth || 1 / window.devicePixelRatio;
-  return <g className="digital-waveform" aria-label={lane.members.length ? `${style.title} (${lane.members.join(", ")})` : style.title} style={{ color: style.color ?? undefined }}>
+  return <g className="digital-waveform" aria-label={display.members.length ? `${style.title} (${display.members.join(", ")})` : style.title} style={{ color: style.color ?? undefined }}>
     <path d={path} fill="none" stroke={style.lineStyle === "clear" ? "none" : "currentColor"} strokeWidth={width} strokeDasharray={dashes[style.lineStyle]} vectorEffect={style.lineWidth === 0 ? "non-scaling-stroke" : undefined} />
     {selected && style.lineStyle !== "clear" && <path d={path} className="result-selection" strokeWidth={width + 2} />}
     {labels.map(({ position, value }, index) => <text key={index} x={position} y={bus ? y + 4 : y - 4}
@@ -82,6 +85,7 @@ export function DigitalResults({ plot, mode, state, cursors = false, onCursors, 
 })
 {
   const lanes = plot.digital ?? [];
+  const displays = lanes.map((lane, index) => digitalBus(lane, state, index));
   const axes = state?.showAxes ?? true;
   const grid = state?.showGrid ?? true;
   const styleAt = (index: number) => state?.styles[index] ?? curveStyle(lanes[index].name, state?.birthWidth ?? 1, lanes[index].pen);
@@ -99,7 +103,7 @@ export function DigitalResults({ plot, mode, state, cursors = false, onCursors, 
   const place = (time: number) => onCursors?.({ ...positions, [cursor]: time });
   if (mode === "Table")
   {
-    return <ArchiveTable plot={{ ...plot, digital: lanes.map((lane, i) => ({ ...lane, name: styleAt(i).title })) }} />;
+    return <ArchiveTable plot={{ ...plot, digital: lanes.map((lane, i) => ({ ...lane, name: styleAt(i).title })) }} state={state} />;
   }
   return <div className="digital-results">
     <svg ref={svg} aria-label="Digital waveforms" role="img" viewBox={`0 0 ${width} ${bottom + 44}`} data-result-canvas={focusable || undefined}
@@ -157,7 +161,7 @@ export function DigitalResults({ plot, mode, state, cursors = false, onCursors, 
             }}>
             <title>{style.title}</title>{style.title.length > 18 ? `${style.title.slice(0, 17)}…` : style.title}
           </text>
-          {(!state || state.visible.has(index)) && <g clipPath={`url(#${clip})`}><Waveform lane={lane} style={style}
+          {(!state || state.visible.has(index)) && <g clipPath={`url(#${clip})`}><Waveform lane={lane} display={displays[index]} style={style}
             stateFont={formatting?.numberFont} selected={state?.selected.has(index) ?? false} y={y} lower={lower} upper={upper} x={x} /></g>}
         </g>;
       })}
@@ -177,11 +181,11 @@ export function DigitalResults({ plot, mode, state, cursors = false, onCursors, 
       return <section className="result-readout" aria-label={`Cursor ${kind.toUpperCase()} readout`} key={kind}>
         <button aria-pressed={cursor === kind} onClick={() => { onCursors?.({ ...positions, active: kind }); svg.current?.focus(); }}>Cursor {kind.toUpperCase()}</button>
         {time === undefined ? <p>Click the waveform or use the arrow keys to place the cursor.</p> : <dl>
-          <dt>{axis.title || "Time"}</dt><dd>{Number(time.toPrecision(10))}</dd>
+          <dt>{axis.title || "Time"}</dt><dd>{String(time)}</dd>
           {lanes.map((lane, index) =>
           {
             const value = lane.events[eventIndex(lane.events, time)]?.value;
-            return <div key={index}><dt>{styleAt(index).title}</dt><dd>{value && lane.members.length ? lane.members.map((name, bit) => `${name} = ${value[bit]}`).join(", ") : value || "—"}</dd></div>;
+            return <div key={index}><dt>{styleAt(index).title}</dt><dd>{value ? displays[index].readout(value) : "—"}</dd></div>;
           })}
         </dl>}
       </section>;

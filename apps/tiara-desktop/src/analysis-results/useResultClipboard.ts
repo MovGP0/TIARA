@@ -3,6 +3,7 @@ import type { RefObject } from "react";
 import type { AnalysisRun, AnalysisPlot } from "../analysis";
 import * as bridge from "../bridge";
 import { clipboardArtwork } from "./clipboardArtwork";
+import { shiftedPlot } from "./resultPlot";
 import { editableCurves, phasorValues, selectionPlots, selectionText } from "./clipboardData";
 import type { ComparisonCurve } from "./clipboardData";
 import { phasorClipboardImage } from "./phasorImage";
@@ -73,7 +74,7 @@ export function useResultClipboard({ dialog, session, run, pageName, plots, stat
       {
         const entries = selectionPlots(run, plots, states, session, plotIndex, all);
         const text = run.phasorDiagram ? phasorValues(run, session) : selectionText(pageName, entries);
-        const image = mode === "Curves" ? await clipboardArtwork(entries) : undefined;
+        const image = mode === "Curves" ? await clipboardArtwork(entries.map(entry => ({ ...entry, plot: shiftedPlot(entry.plot, entry.state) }))) : undefined;
         if (!current()) { return ""; }
         const token = await bridge.copyResultSelection(id, pageName, run.sampleRevision, text, image);
         clipboard = { token, curves: editableCurves(entries) };

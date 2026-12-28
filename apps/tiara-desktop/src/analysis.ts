@@ -59,7 +59,7 @@ export interface AnalysisPlot extends PlotAxesData
   savedText?: import("./analysis-results/resultText").ResultTextAnnotation[];
   savedRows?: (PlotAxesData & { indexes: number[] })[];
   digital?: DigitalLane[];
-  curves: { name: string; points: ([number, number] | null)[]; pen?: PlotPen;
+  curves: { markers?: import("./analysis-results/presentation").Markers; shiftEnabled?: boolean; displayShift?: number; name: string; points: ([number, number] | null)[]; pen?: PlotPen;
     /** Native AC magnitude samples before the saved Y display mode was applied. */
     amplitudePoints?: ([number, number] | null)[];
     speakerAudio?: { channel: SpeakerChannel; sampleRate: number } }[];
@@ -67,6 +67,7 @@ export interface AnalysisPlot extends PlotAxesData
 export interface DigitalEvent { time: number; value: string }
 export interface DigitalLane
 {
+  bus?: import("./analysis-results/digitalBus").DigitalBus;
   name: string; members: string[]; events: DigitalEvent[]; pen?: PlotPen; captionFont?: AxisFont;
   yAxis?: number; yFormatting?: AxisFormatting; caption?: string; unitSuffix?: string;
   sourceName?: string; sharedAxis?: boolean;

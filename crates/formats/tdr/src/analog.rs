@@ -194,6 +194,7 @@ impl<'a> ChannelDefinition<'a> {
             name,
             count,
             id: signal_id,
+            ..
         } = read_signal_header(record, &mut at)?;
         // FUN_01CC11D0 saves the unit selector after the first signal option.
         let [unit_code] = field_at(record, at + 1)?;

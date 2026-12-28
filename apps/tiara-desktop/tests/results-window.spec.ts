@@ -234,7 +234,7 @@ test.beforeEach(async ({ page }) =>
             { name: "Clock", members: [], events: [{ time: 0, value: "0" }, { time: 0.2, value: "1" }, { time: 0.4, value: "0" }, { time: 0.6, value: "1" }], pen: { color: "#254fcb", lineStyle: "dot", lineWidth: 2 } },
             { name: "Constant", members: [], events: [{ time: 0.3, value: "1" }] },
             { name: "Probe", members: [], events: [{ time: 0, value: "X" }, { time: 0.25, value: "Z" }, { time: 0.25, value: "?" }, { time: 0.5, value: "1" }] },
-            { name: "Bus", members: ["MSB", "LSB"], events: [{ time: 0, value: "10" }, { time: 0.25, value: "ZX" }, { time: 0.25, value: "?1" }] },
+            { name: "Bus", members: ["MSB", "LSB"], bus: { numbers: 0, checked: [true, true] }, events: [{ time: 0, value: "10" }, { time: 0.25, value: "ZX" }, { time: 0.25, value: "?1" }] },
           ] }]);
         if (Reflect.get(window, "__cursorPages"))
         {
@@ -1873,8 +1873,8 @@ test("curve properties stage the first selection and apply actual SVG styling to
   await window.getByLabel("Select V(out)", { exact: true }).check();
   await window.getByRole("button", { name: "Properties...", exact: true }).click();
   await expect(dialog.getByLabel("Title", { exact: true })).toHaveValue("Second");
-  await expect(dialog.getByLabel("Range offset", { exact: true })).toBeDisabled();
-  await expect(dialog.getByLabel("Selected channels", { exact: true })).toBeDisabled();
+  await expect(dialog.getByLabel("Shift", { exact: true })).toBeEnabled();
+  await expect(dialog.getByLabel("Numbers", { exact: true })).toHaveCount(0);
   await dialog.getByLabel("Title", { exact: true }).fill("Shared");
   await dialog.getByLabel("Use theme color", { exact: true }).uncheck();
   await dialog.getByLabel("Color", { exact: true }).fill("#123abc");
@@ -3284,4 +3284,99 @@ test("black results background changes only screen ink and leaves print and pict
   await toggle();
   await expect(content).toHaveCSS("background-color","rgb(247, 248, 252)");
   expect(await stroke()).toBe(original);
+});
+
+test("analog markers and horizontal shift follow selection without changing exported samples", async ({ page }) =>
+{
+  const results = await open(page);
+  await results.getByLabel("Select V(out)", { exact: true }).check();
+  const button = results.getByRole("button", { name: "Properties...", exact: true });
+  const dialog = page.getByRole("dialog", { name: "Curve properties", exact: true });
+  const curve = results.locator('[data-result-curve="0"]');
+  const line = curve.locator(".curve-line");
+  const original = await line.getAttribute("points");
+  const values = (await exportResults(page, results, "As Text...")).text;
+  await button.click();
+  await dialog.getByLabel("Marker type").selectOption("3");
+  await dialog.getByLabel("Shift", { exact: true }).fill("2");
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  await expect(line).toHaveAttribute("points", original!);
+  await expect(curve.locator("[data-curve-marker]")).toHaveCount(0);
+  await button.click();
+  await dialog.getByLabel("Marker type").selectOption("2");
+  await dialog.getByLabel("Marker count").fill("4");
+  await dialog.getByLabel("Marker size").fill("8");
+  await dialog.getByLabel("Shift", { exact: true }).fill("1");
+  if (process.env.TIARA_TEXT_SCREENSHOTS) { await page.screenshot({path: process.env.TIARA_TEXT_SCREENSHOTS + "/marker-settings.png"}); }
+  await dialog.getByRole("button", { name: "OK", exact: true }).click();
+  await expect(curve.locator('[data-curve-marker="2"]')).toHaveCount(4);
+  await expect(results.locator('[data-result-curve="1"] [data-curve-marker]')).toHaveCount(0);
+  await expect(line).not.toHaveAttribute("points", original!);
+  const x = Number((await line.getAttribute("points"))!.split(",")[0]);
+  expect(x).toBeCloseTo(78 + 740 / 5);
+  await expect(curve.locator('[data-curve-marker="2"]').first()).toHaveAttribute("transform", /^translate\(371 /);
+  if (process.env.TIARA_TEXT_SCREENSHOTS) { await results.screenshot({path: process.env.TIARA_TEXT_SCREENSHOTS + "/marker-view.png"}); }
+  expect((await exportResults(page, results, "As Text...")).text).toBe(values);
+  await button.click();
+  await expect(dialog.getByLabel("Marker count")).toHaveValue("4");
+  await expect(dialog.getByLabel("Shift", { exact: true })).toHaveValue("1");
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  await results.getByLabel("Select I(out)", { exact: true }).check();
+  await button.click();
+  await dialog.getByLabel("Marker type").selectOption("6");
+  await dialog.getByRole("button", { name: "OK", exact: true }).click();
+  await expect(results.locator('[data-result-curve="1"] [data-curve-marker="6"]')).toHaveCount(4);
+  await expect(results.locator('[data-result-curve="1"] [data-curve-marker="6"]').first()).toHaveAttribute("transform", /^translate\(371 /);
+  await results.getByRole("button", { name: "Close Analysis results", exact: true }).click();
+  await page.getByRole("tab", { name: "Curves", exact: true }).click();
+  await expect(page.getByRole("img", { name: "Analysis curves" }).locator('[data-curve-marker="6"]')).toHaveCount(8);
+});
+
+test("archived bus settings govern waveform, inspection, selection and coincident events", async ({ page }) =>
+{
+  const results = await open(page);
+  const tools = results.getByRole("toolbar");
+  await page.evaluate(() => Object.assign(window, { __archiveChoice: "fixture" }));
+  await tools.getByRole("button", { name: "Open", exact: true }).click();
+  await results.getByLabel("Select Bus", { exact: true }).check();
+  const button = results.getByRole("button", { name: "Properties...", exact: true });
+  const dialog = page.getByRole("dialog", { name: "Curve properties", exact: true });
+  const canvas = results.getByRole("img", { name: "Digital waveforms" });
+  const lane = canvas.locator(".digital-waveform").last();
+  await button.click();
+  await expect(dialog.getByLabel("Marker type")).toHaveCount(0);
+  await dialog.getByLabel("Numbers").selectOption("3");
+  await dialog.getByLabel("MSB").uncheck();
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  await expect(lane).toHaveAttribute("aria-label", "Bus (MSB, LSB)");
+  await button.click();
+  await expect(dialog.getByLabel("Numbers")).toHaveValue("0");
+  await expect(dialog.getByLabel("MSB")).toBeChecked();
+  await dialog.getByLabel("Numbers").selectOption("3");
+  await dialog.getByLabel("MSB").uncheck();
+  if (process.env.TIARA_TEXT_SCREENSHOTS) { await page.screenshot({path: process.env.TIARA_TEXT_SCREENSHOTS + "/bus-settings.png"}); }
+  await dialog.getByRole("button", { name: "OK", exact: true }).click();
+  await expect(lane).toHaveAttribute("aria-label", "Bus (LSB)");
+  await expect(lane).toContainText("0h");
+  const staged = await page.evaluate(() => (globalThis as unknown as {__calls: {command: string; args: unknown}[]}).__calls
+    .slice().reverse().find(call => call.command === "stage_result_archive_pens")?.args);
+  expect(staged).toMatchObject({ curves: [3], presentation: {bus: {numbers: 3, checked: [false, true]}} });
+  await tools.getByRole("button", { name: "Cursor", exact: true }).click();
+  const at = await screenPoint(canvas, 144 + 714 * 0.1, 35);
+  await page.mouse.click(at.x, at.y);
+  await expect(results.getByRole("region", { name: "Cursor A readout" })).toContainText("0h (LSB = 0)");
+  if (process.env.TIARA_TEXT_SCREENSHOTS) { await results.screenshot({path: process.env.TIARA_TEXT_SCREENSHOTS + "/bus-view.png"}); }
+  await results.getByRole("tab", { name: "Table", exact: true }).click();
+  await results.getByLabel("Curve", { exact: true }).selectOption("3");
+  const table = await exportResults(page, results, "As Text...");
+  const decimal = await exportDecimal(page);
+  expect(table.text).toBe(`Time [s]\tHexadecimal\tLSB\r\n0\t0h\t0\r\n0${decimal}25\t?h\tX\r\n0${decimal}25\t1h\t1\r\n`);
+  await results.getByRole("tab", { name: "Curves", exact: true }).click();
+  await button.click();
+  await expect(dialog.getByLabel("Numbers")).toHaveValue("3");
+  await dialog.getByLabel("LSB").uncheck();
+  await dialog.getByLabel("Numbers").selectOption("2");
+  await dialog.getByRole("button", { name: "OK", exact: true }).click();
+  await expect(lane).toHaveAttribute("aria-label", "Bus (MSB, LSB)");
+  await expect(lane).toContainText("2");
 });

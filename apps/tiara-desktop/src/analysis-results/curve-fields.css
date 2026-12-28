@@ -1,0 +1,9 @@
+.curve-properties .dialog-fields { max-height: calc(100dvh - 190px); overflow: auto; }
+.curve-properties .curve-extra { border: 1px solid var(--line); padding: 4px 12px 10px; min-width: 0; border-radius: 6px; margin: 12px 0 0; }
+.curve-properties .curve-extra legend { color: var(--text); font-size: 12px; font-weight: 600; padding: 0 6px; }
+.curve-properties .marker-dimensions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.curve-properties .marker-dimensions label { margin: 0; }
+.curve-properties .curve-extra .presentation-hint { margin: 6px 0 0; }
+.curve-properties .bus-members { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(130px, 100%), 1fr)); gap: 6px; max-height: 150px; overflow: auto; padding: 4px; }
+.curve-properties .bus-members label { margin: 0; overflow-wrap: anywhere; }
+.curve-properties .bus-members input { flex-shrink: 0; }

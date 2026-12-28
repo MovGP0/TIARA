@@ -3,9 +3,13 @@ export type DefaultChange = { type: "width" | "vectorStyle"; value: number };
 export type PenStyle = "solid" | "dash" | "dot" | "dashDot" | "dashDotDot" | "clear" | "insideFrame";
 export interface PlotPen { color: string | null; lineStyle: PenStyle; lineWidth: number }
 export type DrawingKind = "line" | "circle";
+export interface Markers { marker: number; count: number; size: number }
+export const defaultMarkers: Markers = { marker: 0, count: 7, size: 7 };
 export interface CurvePresentation extends PlotPen
 {
   title: string; visible: boolean;
+  markers?: Markers; shift?: number;
+  bus?: import("./digitalBus").DigitalBus;
   rangeOffset: string | null; selectedChannels: string[];
 }
 export type CurveStyle = Omit<CurvePresentation, "visible">;

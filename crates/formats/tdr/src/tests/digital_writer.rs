@@ -131,7 +131,7 @@ fn reopens_an_archive_with_generated_scalar_and_bus_lanes() -> TestResult {
     Ok(())
 }
 
-fn waveform_page() -> NewChartPage<'static> {
+pub(super) fn waveform_page() -> NewChartPage<'static> {
     let curve = |signal_id, vertical_axis, member_selector| NewChartCurve {
         provider_id: 10,
         signal_id,

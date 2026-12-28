@@ -13,9 +13,10 @@ import { bindingColor } from "./plotBindings";
 import { coordinateGroups, linkedViews, sharedRanges } from "./coordinateGroups";
 import { ArchiveTable } from "./ArchiveTable";
 import { DigitalResults } from "./DigitalResults";
+import { memberNames } from "./digitalBus";
 import { digitalAxis, withDigitalAxis } from "./digitalAxis";
 import { RunResults, SnrLimits } from "./RunResults";
-import { archivePlot, assertPlotCoordinates, curveRow, extent, initialPlot, navigate, plotRange, resetAxis, resetRanges, resultPlots, scrollX, stagedAxis, zoomOut } from "./resultPlot";
+import { archivePlot, assertPlotCoordinates, curveRow, extent, initialPlot, navigate, plotRange, resetAxis, resetRanges, resultPlots, shiftedPlot, scrollX, stagedAxis, zoomOut } from "./resultPlot";
 import type { CurveLayout, PlotState, ResultSession, ResultTool } from "./resultPlot";
 import { curveStyle, widthChoices, vectorChoices } from "./presentation";
 import type { CurvePresentation, DrawingKind, ResultDefaults } from "./presentation";
@@ -63,12 +64,14 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, onProjectCha
   const comparisons = useSyncExternalStore(session.subscribe, session.getComparisons);
   const savedStates = useSyncExternalStore(session.subscribe, session.getSnapshot);
   const original = useMemo(() => run ? resultPlots(run) : [], [run]);
-  const plots = useMemo(() => original.map((plot, index) =>
+  const measured = useMemo(() => original.map((plot, index) =>
   {
     const item = comparisons[index];
     const shown = amplitudePlot(plot, item?.state ?? savedStates[index]);
     return item ? { ...shown, curves: [...shown.curves, ...item.curves] } : shown;
   }), [original, comparisons, savedStates]);
+  const plots = useMemo(() => measured.map((plot, index) => shiftedPlot(plot, comparisons[index]?.state ?? savedStates[index])),
+    [measured, comparisons, savedStates]);
   const phasor = run?.phasorDiagram;
   const curvesAvailable = plots.length > 0 || !!phasor;
   const [plotIndex, setPlotIndex] = useState(0);
@@ -237,7 +240,7 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, onProjectCha
   const canSave = !saveReason && !!run?.id && (!!run.archive || (analogSave && plots.some((diagram) => diagram.curves.length > 0)));
   const canPrint = !!run?.id && !pageBusy && (!!phasor || !!plot || (mode === "Table" && run.table.rows.length > 0));
   const printResult = useResultPrint(ref, session, run, pageName, plotIndex, mode, !canPrint, setError);
-  const clipboard = useResultClipboard({ dialog: ref, session, run, pageName, plots, states, plotIndex, rowIndex, mode, busy: pageBusy || !!drawing, setError });
+  const clipboard = useResultClipboard({ dialog: ref, session, run, pageName, plots: measured, states, plotIndex, rowIndex, mode, busy: pageBusy || !!drawing, setError });
   function update(change: Partial<PlotState>)
   {
     if (!plot) { return; }
@@ -306,6 +309,8 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, onProjectCha
   }
   function style(index: number) { return state!.styles[index] ?? curveStyle(traces[index].name, state!.birthWidth); }
   const firstSelected = state?.selected.values().next().value;
+  const canShift = !!state && !!plot && !run?.noiseAnalysis && run?.domain !== "frequency"
+    && [...state.selected].every(i => plot.curves[i]?.shiftEnabled !== false && !plot.curves[i]?.amplitudePoints);
   const fourierSource = !comparing && run?.id && run.domain === "time" && !run.plots && !run.archive && firstSelected !== undefined ? { pageId: run.id, curve: firstSelected } : undefined;
   const showSpectrumMenu = !!spectrumMenu && spectrumMenu.source.pageId === fourierSource?.pageId && spectrumMenu.source.curve === fourierSource.curve;
   function properties() { if (firstSelected !== undefined) { setPropertyDialog("curve"); } }
@@ -368,7 +373,7 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, onProjectCha
   {
     if (saveReason) { setError(saveReason); return; }
     if (!canSave || !run?.id || pageBusy || pageDialog) { return; }
-    const presentation = run.archive ? undefined : plots.map((diagram, index) => ({
+    const presentation = run.archive ? undefined : measured.map((diagram, index) => ({
       ...archivePlot(diagram, states[index] ?? initialPlot(diagram, run.curveWidth ?? 0), run.curveGroups),
       text: textPages[index]?.map(label => ({
         draft: archiveTextDraft(label), position: label.position, row: label.row ?? 0,
@@ -390,7 +395,7 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, onProjectCha
     {
       const tableIndex = dialog.querySelector<HTMLSelectElement>(".results-window-content .run-results select")?.selectedIndex ?? 0;
       const output = picture ? { target: "picture" as const, image: await resultPicture(dialog) }
-        : resultText(run, session, plot, state, mode === "Table", tableIndex);
+        : resultText(run, session, measured[plotIndex], state, mode === "Table", tableIndex);
       if (dialog.open) { await bridge.exportResult(run.id, pageName, run.sampleRevision, plotIndex, output); }
     }
     catch (reason) { setError(String(reason)); }
@@ -486,6 +491,19 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, onProjectCha
   async function acceptPresentation(presentation: CurvePresentation)
   {
     const accepted = await bridge.validateCurvePresentation(presentation);
+    if (!state || firstSelected === undefined || !plot) { throw new Error("The selected trace no longer exists."); }
+    const shifted = canShift && [...state.selected].some(index =>
+      (accepted.shift ?? 0) !== (style(index).shift ?? 0));
+    if (shifted)
+    {
+      for (const index of state.selected)
+      {
+        const curve = measured[plotIndex].curves[index];
+        const offset = accepted.shift ?? 0;
+        if (!curve || curve.shiftEnabled === false || curve.points.some(p => p && !Number.isFinite(p[0] + offset)))
+        { throw new Error("The selected signal cannot use this shift."); }
+      }
+    }
     const { visible, ...display } = accepted;
     const styles = { ...state!.styles }; const shown = new Set(state!.visible);
     if (!comparing && run?.archive && run.id && firstSelected !== undefined)
@@ -496,14 +514,26 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, onProjectCha
       {
         const current = style(index);
         styles[index] = { ...current,
+          ...(index === firstSelected && accepted.bus && { bus: accepted.bus }),
+          ...(accepted.markers && { markers: accepted.markers }),
+          ...(shifted && { shift: accepted.shift }),
           color: prior.color === accepted.color ? current.color : accepted.color,
           lineStyle: prior.lineStyle === accepted.lineStyle ? current.lineStyle : accepted.lineStyle,
           lineWidth: prior.lineWidth === accepted.lineWidth ? current.lineWidth : accepted.lineWidth };
       }
     }
-    else { for (const index of state!.selected) { styles[index] = { ...display }; } }
+    else
+    {
+      for (const index of state.selected)
+      {
+        const current = style(index);
+        styles[index] = { ...display, bus: index === firstSelected ? display.bus : current.bus,
+          shift: shifted ? accepted.shift : current.shift, markers: accepted.markers ?? current.markers };
+      }
+    }
     for (const index of state!.selected) { if (visible) { shown.add(index); } else { shown.delete(index); } }
-    update({ styles, visible: shown, a: !visible && state!.a && state!.selected.has(state!.a.curve) ? null : state!.a, b: !visible && state!.b && state!.selected.has(state!.b.curve) ? null : state!.b });
+    update({ styles, visible: shown, ...(shifted && { range: null, rows: state.rows &&
+      Object.fromEntries(Object.entries(state.rows).map(([row, data]) => [row, { ...data, range: null }])) }), a: !visible && state!.a && state!.selected.has(state!.a.curve) ? null : state!.a, b: !visible && state!.b && state!.selected.has(state!.b.curve) ? null : state!.b });
     setPropertyDialog(null);
   }
   function stopDrawing() { drawingRequest.current++; setDrawing(undefined); setDrawingRow(undefined); }
@@ -796,7 +826,8 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, onProjectCha
       {mode === "Curves" && plot && state && <div className="result-print-legend">
         {traces.map((_, index) =>
         {
-          const members = plot.digital?.[index]?.members;
+          const lane = plot.digital?.[index];
+          const members = lane && memberNames(lane, state, index);
           if (!state.visible.has(index) || (digital && !members?.length)) { return null; }
           const { title, color } = style(index);
           return <span key={index} className={`color-${bindingColor(plotIndex, index, overlays)}`} style={{ color: color ?? undefined }}>
@@ -835,7 +866,7 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, onProjectCha
           onEditLane={laneAxesAvailable && !pageBusy && !pendingText ? index => { setLaneIndex(index); setAxisDialog(true); } : undefined}
           text={diagramText} focusable />
         : run.archive && !plot ? <p className="result-no-data">No saved curves on this page.</p>
-        : mode === "Table" ? run.archive ? <ArchiveTable key={`${run.id}-${plotIndex}`} plot={plot} state={state ?? undefined} /> : <RunResults run={run} mode="Table" />
+        : mode === "Table" ? run.archive ? <ArchiveTable key={`${run.id}-${plotIndex}`} plot={measured[plotIndex]} state={state ?? undefined} /> : <RunResults run={run} mode="Table" />
         : plot && state && <ResultCanvas key={`${run.id}-${plotIndex}`} plot={plot} state={canvasState!} tool={tool} axes={axes} grid={grid} text={diagramText} playbackTime={playback.position}
         overlays={overlays} bindingIndex={plotIndex} onActivateBinding={activateBinding}
         drawings={tool === "select" && !pendingText && !comparing && !pageBusy ? {
@@ -934,7 +965,11 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, onProjectCha
       amplitudeLimits={amplitude ? amplitudeLimits : undefined}
       presentation={laneAxis ?? stagedAxis(plot, overlays.length ? canvasState! : active, activeAxis)} imported={!!laneAxis || importedAxis}
       helpAvailable={helpAvailable} onHelp={onHelp} onCancel={() => setAxisDialog(false)} onSubmit={acceptAxis} />}
-    {propertyDialog === "curve" && state && firstSelected !== undefined && <CurvePresentationDialog presentation={{ ...style(firstSelected), visible: state.visible.has(firstSelected) }} imported={!!run?.archive && !comparing} colorIndex={firstSelected} count={state.selected.size} helpAvailable={helpAvailable} onHelp={onHelp} onCancel={() => setPropertyDialog(null)} onSubmit={acceptPresentation} />}
+    {propertyDialog === "curve" && state && firstSelected !== undefined && <CurvePresentationDialog
+      analog={!digital && !plot.harmonicStems && (!run?.archive || comparing || !!plot.curves[firstSelected]?.markers)}
+      members={plot.digital?.[firstSelected]?.members}
+      shiftEnabled={canShift}
+      presentation={{ ...style(firstSelected), visible: state.visible.has(firstSelected) }} imported={!!run?.archive && !comparing} colorIndex={firstSelected} count={state.selected.size} helpAvailable={helpAvailable} onHelp={onHelp} onCancel={() => setPropertyDialog(null)} onSubmit={acceptPresentation} />}
     {propertyDialog && propertyDialog !== "curve" && defaults && <DefaultPresentationDialog kind={propertyDialog}
       defaults={phasor ? { ...defaults, vectorStyle: labelStyle(defaults.vectorStyle) } : defaults}
       helpAvailable={helpAvailable} onHelp={onHelp} onCancel={() => setPropertyDialog(null)} onSubmit={async (value) =>

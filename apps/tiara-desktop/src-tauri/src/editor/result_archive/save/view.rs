@@ -137,27 +137,42 @@ impl Editor {
 pub(super) struct ComputedView {
     settings: ArchiveView,
     hidden: Vec<(usize, usize)>,
+    markers: Vec<(usize, usize, tdr::AnalogOptions)>,
 }
 
 impl ComputedView {
     pub(super) fn collect(plots: &[ComputedArchivePlot]) -> Result<Self, String> {
         let settings = plots.first().map_or_default(|p| p.view);
         let mut hidden = Vec::new();
+        let mut markers = Vec::new();
         for (index, plot) in plots.iter().enumerate() {
             if plot.view != settings {
                 return Err("Use the same display and rounding settings across the page.".into());
             }
             for (curve, style) in plot.curves.iter().enumerate() {
+                if style.bus.is_some() {
+                    return Err("An analog plot cannot own a digital bus.".into());
+                }
+                if let Some(options) = style.markers {
+                    markers.push((index, curve, options.into()));
+                }
                 if !style.visible {
                     hidden.push((index, curve));
                 }
             }
         }
-        Ok(Self { settings, hidden })
+        Ok(Self {
+            settings,
+            hidden,
+            markers,
+        })
     }
 
     pub(super) fn apply(self, bytes: Vec<u8>) -> Result<Vec<u8>, String> {
-        if self.settings == ArchiveView::default() && self.hidden.is_empty() {
+        if self.settings == ArchiveView::default()
+            && self.hidden.is_empty()
+            && self.markers.is_empty()
+        {
             return Ok(bytes);
         }
         let archive = tdr::decode(&bytes).map_err(|e| e.to_string())?;
@@ -175,13 +190,27 @@ impl ComputedView {
                 .ok_or("Missing computed curve.")?;
             view.hidden.insert(curve.id);
         }
-        tdr::encode_edited(
+        let mut changes = Vec::new();
+        for (plot, index, options) in self.markers {
+            let curve = page
+                .coordinates
+                .get(plot)
+                .and_then(|g| g.curves.get(index))
+                .ok_or("Missing computed curve.")?;
+            changes.push((curve.id, options));
+        }
+        let output = tdr::encode_edited(
             &archive,
             &[PresentationEdit::PageView {
                 id: page.id,
                 view: &view,
             }],
         )
-        .map_err(|e| e.to_string())
+        .map_err(|e| e.to_string())?;
+        if changes.is_empty() {
+            return Ok(output);
+        }
+        let archive = tdr::decode(&output).map_err(|e| e.to_string())?;
+        tdr::encode_analog_options(&archive, &changes).map_err(|e| e.to_string())
     }
 }

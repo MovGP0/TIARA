@@ -9,8 +9,8 @@ import { bindingAxes } from "./BindingAxes";
 import { inverse, validPoint } from "./axes";
 import type { AxisKey } from "./axes";
 import { PlotAxes } from "./PlotAxes";
-import { segments } from "./AcPlots";
-import { curveStyle, dashes } from "./presentation";
+import { CurvePath } from "./CurvePath";
+import { curveStyle } from "./presentation";
 import { HarmonicStems, stemBaseline } from "./HarmonicStems";
 import { ResultPointer } from "./ResultPointer";
 import { CurveDrawings } from "./CurveDrawings";
@@ -71,22 +71,13 @@ function BindingCurves({ layer, active, colorOffset, activate }: {
     {
       const style = state.styles[index] ?? curveStyle(plot.curves[index].name, state.birthWidth);
       const selected = active && state.selected.has(index);
-      const width = style.lineWidth || 1 / window.devicePixelRatio;
       return <g key={index} className={`color-${(colorOffset + index) % 8}`} data-result-curve={index} style={{ color: style.color ?? undefined }}>
         <title>{style.title}</title>
         {baseline !== undefined
           ? <HarmonicStems points={plot.curves[index].points} axes={state.axes} x={x} y={y} baseline={baseline}
             style={style} selected={selected} />
-          : style.lineStyle !== "clear" && segments(plot.curves[index].points.map((point) => validPoint(point, state.axes) ? point : null)).map((segment, part) =>
-        {
-          if (segment.length === 1) { return <circle key={part} cx={x(segment[0][0])} cy={y(segment[0][1])} r={selected ? 5 : 3} fill="currentColor" />; }
-          const points = segment.map((point) => `${x(point[0])},${y(point[1])}`).join(" ");
-          return <g key={part}>
-            {selected && <polyline className="result-selection" style={{ strokeWidth: width + 2 }} points={points} />}
-            {activate && <path className="curve-drawing-interactions" d={`M${points}`} fill="none" stroke="transparent" strokeWidth={Math.max(8, width)} />}
-            <polyline className="curve-line" style={{ strokeWidth: width }} strokeDasharray={dashes[style.lineStyle]} vectorEffect={style.lineWidth === 0 ? "non-scaling-stroke" : undefined} points={points} />
-          </g>;
-        })}
+          : <CurvePath points={plot.curves[index].points} axes={state.axes} style={style} x={x} y={y}
+            box={[78, 30, 740, 310]} selected={selected} activate={!!activate} />}
       </g>;
     })}
   </g>;

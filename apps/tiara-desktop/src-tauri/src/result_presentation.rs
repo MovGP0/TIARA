@@ -153,6 +153,44 @@ fn validate_pen(color: Option<&str>, width: u8, name: &str) -> Result<(), String
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct BusDisplay {
+    pub numbers: u8,
+    /// MSB-first, matching the displayed names and states.
+    pub checked: Vec<bool>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Markers {
+    pub marker: u8,
+    pub count: i32,
+    pub size: i32,
+}
+
+use tiara_core::diagram_persistence::tdr::AnalogOptions;
+
+impl From<AnalogOptions> for Markers {
+    fn from(options: AnalogOptions) -> Self {
+        Self {
+            marker: options.marker,
+            count: options.count,
+            size: options.size,
+        }
+    }
+}
+
+impl From<Markers> for AnalogOptions {
+    fn from(options: Markers) -> Self {
+        Self {
+            marker: options.marker,
+            count: options.count,
+            size: options.size,
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct CurvePresentation {
     pub title: String,
@@ -162,6 +200,14 @@ pub struct CurvePresentation {
     pub visible: bool,
     pub range_offset: Option<String>,
     pub selected_channels: Vec<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub bus: Option<BusDisplay>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub markers: Option<Markers>,
+    // Horizontal offset is a display transform. The native payload contains
+    // marker parameters and the original samples, never displaced data.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub shift: Option<f64>,
 }
 
 impl CurvePresentation {
@@ -173,6 +219,22 @@ impl CurvePresentation {
             return Err("Curve title must not exceed 1024 bytes".into());
         }
         validate_pen(self.color.as_deref(), self.line_width, "Curve")?;
+        if let Some(bus) = &self.bus {
+            if bus.numbers > 3 || !(1..=100).contains(&bus.checked.len()) {
+                return Err("Invalid digital bus representation or member count.".into());
+            }
+            if self.markers.is_some() || self.shift.is_some() {
+                return Err("Digital buses cannot use analog marker or shift settings.".into());
+            }
+        }
+        if let Some(markers) = self.markers {
+            AnalogOptions::from(markers)
+                .validate()
+                .map_err(|why| why.to_string())?;
+        }
+        if self.shift.is_some_and(|x| !x.is_finite()) {
+            return Err("Curve shift must be finite.".into());
+        }
         if self.range_offset.is_some() {
             return Err("Range-offset geometry is not connected for solver-table curves".into());
         }

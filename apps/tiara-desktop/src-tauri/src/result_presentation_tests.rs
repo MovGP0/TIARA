@@ -52,6 +52,9 @@ fn curve_validation_keeps_all_presentation_values_and_names_unresolved_bindings(
         visible: false,
         range_offset: None,
         selected_channels: Vec::new(),
+        bus: None,
+        markers: None,
+        shift: None,
     };
     assert_eq!(original.clone().validated().unwrap(), original);
     let mut bad = original.clone();

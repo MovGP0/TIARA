@@ -10,6 +10,7 @@ use crate::editor::output_path::same_destination;
 use crate::{AnalysisStatus, AxisPresentation, CurvePresentation, Editor, Workspace};
 
 mod computed;
+mod curves;
 mod drawings;
 pub use drawings::{ArchiveDrawing, ArchiveFigureAction};
 mod view;
@@ -195,7 +196,7 @@ impl Editor {
         )
     }
 
-    /// Applies a pen edit to the selected curves or digital lanes.
+    /// Applies presentation edits atomically to the selected curves or lanes.
     ///
     /// # Errors
     /// Refuses stale selections, invalid pen values or a malformed source archive.
@@ -221,18 +222,39 @@ impl Editor {
                     .ok_or("A selected curve no longer exists.")
             })
             .collect::<Result<BTreeSet<_>, _>>()?;
-        self.stage_archive_view_change(page_id, |view, edits| {
-            for id in ids {
-                if accepted.visible {
-                    view.hidden.remove(&id);
-                } else {
-                    view.hidden.insert(id);
-                }
-                if let Some(edit) = pen {
-                    edits.push(PresentationEdit::CurvePen { id, edit });
-                }
+        let first = curves
+            .first()
+            .and_then(|&i| plot.native_curve(i))
+            .ok_or("Select a curve first.")?;
+        let source = archive.bytes.clone();
+        let current = archive.draft.clone();
+        let page = archive.native_page;
+        let settings = curves::encode_settings(archive, first, &ids, previous, &accepted)?;
+        let draft =
+            tdr::decode(settings.as_deref().unwrap_or(&current)).map_err(|why| why.to_string())?;
+        let mut view = draft
+            .chart_pages()
+            .map_err(|why| why.to_string())?
+            .into_iter()
+            .find(|p| p.id == page)
+            .ok_or("Missing diagram page.")?
+            .view;
+        let mut edits = Vec::new();
+        for id in ids {
+            if accepted.visible {
+                view.hidden.remove(&id);
+            } else {
+                view.hidden.insert(id);
             }
-        })
+            if let Some(edit) = pen {
+                edits.push(PresentationEdit::CurvePen { id, edit });
+            }
+        }
+        edits.push(PresentationEdit::PageView {
+            id: page,
+            view: &view,
+        });
+        self.commit_archive_draft(&source, &current, &draft, &edits)
     }
 
     fn commit_archive_draft(

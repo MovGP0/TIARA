@@ -1,6 +1,7 @@
 import type { AnalysisPlot, AnalysisRun } from "../analysis";
 import type { ClipboardPlot } from "./clipboardArtwork";
 import { amplitudeTitle, curveAxes } from "./amplitude";
+import { digitalBus } from "./digitalBus";
 import { initialPlot } from "./resultPlot";
 import type { PlotState, ResultSession } from "./resultPlot";
 import { curveStyle } from "./presentation";
@@ -64,14 +65,17 @@ export function selectionText(name: string, entries: ClipboardPlot[]): string
     const { plot, indexes } = entry;
     line([label(plot.title)]);
     const lanes = plot.digital;
+    const displays = lanes && indexes.map(index => digitalBus(lanes[index], entry.state, index));
     const series = indexes.map(index => lanes ? lanes[index].events : plot.curves[index].points);
-    line(indexes.flatMap(index =>
+    line(indexes.flatMap((index, column) =>
     {
-      const members = lanes?.[index].members;
+      const display = displays?.[column];
+      const members = display?.members;
       const name = pen(entry, index).title;
       const title = plot.curves[index]?.amplitudePoints && curveAxes(entry.state, index).y.scale === "decibels"
         ? amplitudeTitle(name, "decibels") : name;
-      return [label(plot.xLabel), label(members?.length ? title + " (" + members.join(", ") + ")" : title)];
+      const numeric = display?.format ? [label(title + " (" + display.format + ")")] : [];
+      return [label(plot.xLabel), ...numeric, label(members?.length ? title + " (" + members.join(", ") + ")" : title)];
     }));
     const count = series.reduce((max, items) => Math.max(max, items.length), 0);
     for (let i = 0; i < count; ++i)
@@ -80,8 +84,18 @@ export function selectionText(name: string, entries: ClipboardPlot[]): string
       for (const [column, values] of series.entries())
       {
         const sample = values[i];
-        if (!sample) { cells.push(plot.curves[indexes[column]]?.amplitudePoints?.[i]?.[0] ?? "", ""); }
-        else if ("time" in sample) { cells.push(sample.time, label(sample.value)); }
+        const display = displays?.[column];
+        if (!sample)
+        {
+          cells.push(plot.curves[indexes[column]]?.amplitudePoints?.[i]?.[0] ?? "", "");
+          if (display?.format) { cells.push(""); }
+        }
+        else if ("time" in sample)
+        {
+          cells.push(sample.time);
+          if (display?.format) { cells.push(label(display.value(sample.value))); }
+          cells.push(label(display ? display.select(sample.value) : sample.value));
+        }
         else { cells.push(sample[0], sample[1]); }
       }
       line(cells);

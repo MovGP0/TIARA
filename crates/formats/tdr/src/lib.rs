@@ -22,10 +22,12 @@ use std::io::{self, Cursor};
 use tiara_obss::{self as obss, Container};
 
 mod analog;
+mod analog_options;
 mod analog_writer;
 mod auxiliary;
 mod chart_writer;
 mod digital_bus;
+mod digital_edit;
 mod digital_writer;
 mod encoding;
 mod figure;
@@ -47,6 +49,7 @@ pub use view::PageView;
 pub use analog::{
     AnalogSamples, AnalogSignalName, AnalogTrace, FrequencySample, SavedSpeakerAudio,
 };
+pub use analog_options::{AnalogOptions, encode_analog_options};
 pub use analog_writer::{
     NewAnalogChannel, NewNoiseChannel, new_analog_provider, new_fourier_provider,
     new_noise_provider, new_transient_audio_provider,
@@ -56,6 +59,7 @@ pub use chart_writer::{
     NewChartAxis, NewChartCoordinates, NewChartCurve, NewChartPage, encode_charts,
 };
 pub use digital_bus::{DigitalBus, DigitalBusTransition};
+pub use digital_edit::{encode_bus, encode_bus_with};
 pub use digital_writer::{NewDigitalChannel, NewDigitalSamples, new_digital_provider};
 pub use encoding::{NewSampleProvider, encode};
 pub use fourier::{FourierMetadata, FourierSample, FourierSamples, FourierSource, FourierView};
@@ -441,6 +445,7 @@ fn read_utf16(record: Record<'_>, at: &mut usize) -> io::Result<String> {
 
 struct SignalHeader<'a> {
     name: ArchiveText<'a>,
+    shift_enabled: bool,
     count: usize,
     id: u16,
 }
@@ -466,6 +471,9 @@ fn read_signal_header<'a>(record: Record<'a>, at: &mut usize) -> io::Result<Sign
     } else {
         ArchiveText::Legacy(obss::read_string_bytes(record.payload, at).map_err(invalid)?)
     };
+    // FUN_01CC0730 reads signal byte +0x2b immediately before the sample
+    // count. FUN_01AD5480 enables horizontal shift when this byte is zero.
+    let [shift_flag] = field_at(record, *at + 18)?;
     *at += 19;
     let count = if wide_count {
         let count = usize::try_from(u32_at(record, *at)?).map_err(invalid)?;
@@ -478,7 +486,12 @@ fn read_signal_header<'a>(record: Record<'a>, at: &mut usize) -> io::Result<Sign
     };
     let id = u16::from_le_bytes(field_at(record, *at)?);
     *at += 2;
-    Ok(SignalHeader { name, count, id })
+    Ok(SignalHeader {
+        name,
+        shift_enabled: shift_flag == 0,
+        count,
+        id,
+    })
 }
 
 fn require_record<'a>(

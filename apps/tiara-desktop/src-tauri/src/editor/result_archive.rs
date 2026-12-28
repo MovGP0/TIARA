@@ -14,7 +14,7 @@ use tiara_simulation::analysis_request::{AcDiagram, AcTransferSettings};
 use tiara_simulation::simulator::Table;
 
 use crate::result_axis::{AxisFont, AxisNumberFormat};
-use crate::result_presentation::PenStyle;
+use crate::result_presentation::{BusDisplay, Markers, PenStyle};
 
 use super::analysis::{RunTable, next_result_id};
 use super::context::DocumentContext;
@@ -181,6 +181,8 @@ struct DigitalLane {
     y_formatting: SavedAxisFormatting,
     shared_axis: bool,
     members: Vec<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    bus: Option<BusDisplay>,
     events: Vec<DigitalEvent>,
     pen: DisplayPen,
     caption_font: AxisFont,
@@ -241,6 +243,10 @@ fn project_font(font: ChartFont<'_>) -> AxisFont {
 
 #[derive(Debug, Clone, Serialize)]
 struct ArchivedCurve {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    markers: Option<Markers>,
+    #[serde(rename = "shiftEnabled")]
+    shift_enabled: bool,
     #[serde(flatten)]
     data: ac_response::Curve,
     // Keep the provider values even when the displayed dB trace has gaps at zero.
@@ -703,11 +709,20 @@ fn digital_lane(
         format!("{caption}{unit_suffix}")
     };
     let channel = curve.source.channel;
+    let mut display = None;
     let (members, events) = if curve.source.kind == CurveSourceKind::DigitalBus {
         let bus = provider
             .digital_bus(channel)
             .map_err(|error| error.to_string())?;
-        bus_events(curve.member_selector, bus)
+        // Keep all transition bits in the snapshot so a hidden member can
+        // be restored without reloading or resampling the provider.
+        display = bus_display(curve, &bus).ok();
+        let selector = if display.is_some() {
+            Some(&[][..])
+        } else {
+            curve.member_selector
+        };
+        bus_events(selector, bus)
     } else {
         let events = provider
             .digital_transitions(channel)
@@ -730,11 +745,24 @@ fn digital_lane(
         caption_font: y_formatting.axis_font.clone(),
         y_formatting,
         shared_axis,
+        bus: display,
         members,
         events,
         pen: curve.pen.into(),
         native_curve: curve.id,
     })
+}
+
+fn bus_display(curve: &ChartCurve<'_>, bus: &DigitalBus) -> Result<BusDisplay, String> {
+    let numbers = curve.bus_numbers.unwrap_or_default();
+    if numbers > 3 {
+        return Err("Unknown TDR bus number representation.".into());
+    }
+    let mut checked = curve
+        .checked_members_with(bus, legacy_text)
+        .map_err(|why| why.to_string())?;
+    checked.reverse();
+    Ok(BusDisplay { numbers, checked })
 }
 
 fn bus_events(selector: Option<&[u8]>, bus: DigitalBus) -> (Vec<String>, Vec<DigitalEvent>) {
@@ -823,6 +851,11 @@ fn analog_curve(
         },
     };
     Ok(ArchivedCurve {
+        markers: curve
+            .analog
+            .filter(|v| v.validate().is_ok())
+            .map(Into::into),
+        shift_enabled: curve.shift_enabled,
         amplitude_points,
         #[cfg(feature = "desktop")]
         view: curve.view,

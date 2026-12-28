@@ -373,7 +373,15 @@ export function initialPlot(plot: AnalysisPlot, width = 0): PlotState
 {
   const traces = plot.digital ?? plot.curves;
   const styles: Record<number, CurveStyle> = {};
-  traces.forEach((trace, index) => { if (trace.pen) { styles[index] = curveStyle(trace.name, width, trace.pen); } });
+  traces.forEach((trace, index) =>
+  {
+    const bus = plot.digital?.[index]?.bus;
+    const markers = plot.curves[index]?.markers;
+    if (trace.pen || markers || bus)
+    {
+      styles[index] = { ...curveStyle(trace.name, width, trace.pen), ...(bus && { bus }), ...(markers && { markers }) };
+    }
+  });
   const axes = defaultAxes(plot);
   const saved = plot.savedRows;
   if (saved) { axes.x.manualScale = false; axes.y.manualScale = false; }
@@ -386,6 +394,22 @@ export function initialPlot(plot: AnalysisPlot, width = 0): PlotState
   };
 }
 
+// Project only the plotted series. Tables, TDR providers and copied data keep
+// the measured coordinates, including coincident transitions and gaps.
+export function shiftedPlot(plot: AnalysisPlot, state?: PlotState): AnalysisPlot
+{
+  if (!state || !plot.curves.some((_, index) => state.styles[index]?.shift)) { return plot; }
+  return { ...plot, curves: plot.curves.map((curve, index) =>
+  {
+    const shift = state.styles[index]?.shift;
+    if (!shift) { return curve; }
+    const translate = (points: typeof curve.points) => points.map((point): [number, number] | null =>
+      point && Number.isFinite(point[0] + shift) ? [point[0] + shift, point[1]] : null);
+    return { ...curve, points: translate(curve.points), amplitudePoints: curve.amplitudePoints && translate(curve.amplitudePoints),
+      displayShift: shift };
+  }) };
+}
+
 export function extent(plot: AnalysisPlot, visible: Set<number>, axes = defaultAxes(plot)): Range | null
 {
   if (plot.digital) { return null; }
@@ -396,6 +420,10 @@ export function extent(plot: AnalysisPlot, visible: Set<number>, axes = defaultA
     {
       if (!validPoint(point, axes)) { continue; }
       const x = forward(point[0], axes.x); const y = forward(point[1], axes.y);
+      // Preserve the original span and expand it to include displaced data.
+      const shift = plot.curves[index].displayShift;
+      const source = shift ? forward(point[0] - shift, axes.x) : x;
+      if (Number.isFinite(source)) { minX = Math.min(minX, source); maxX = Math.max(maxX, source); }
       minX = Math.min(minX, x); maxX = Math.max(maxX, x); minY = Math.min(minY, y); maxY = Math.max(maxY, y);
     }
   }
@@ -419,7 +447,13 @@ export function plotRange(plot: AnalysisPlot, state: PlotState): Range | null
   for (const key of ["x", "y"] as const)
   {
     const axis = state.axes[key]; const offset = key === "x" ? 0 : 2;
-    if (axis.manualScale) { range[offset] = forward(axis.lower, axis); range[offset + 1] = forward(axis.upper, axis); }
+    if (axis.manualScale)
+    {
+      const expand = key === "x" && plot.curves.some((c, i) => c.displayShift && state.visible.has(i));
+      const lower = forward(axis.lower, axis); const upper = forward(axis.upper, axis);
+      range[offset] = expand ? Math.min(lower, range[offset]) : lower;
+      range[offset + 1] = expand ? Math.max(upper, range[offset + 1]) : upper;
+    }
     else if (state.adjust[key === "x" ? 0 : 1])
     {
       [range[offset], range[offset + 1]] = roundLimits(range[offset], range[offset + 1], axis);

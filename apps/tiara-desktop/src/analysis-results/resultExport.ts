@@ -1,5 +1,6 @@
 import type { AnalysisRun, AnalysisPlot, DigitalLane, ResultCell } from "../analysis";
 import { label, phasorValues } from "./clipboardData";
+import { digitalBus } from "./digitalBus";
 import type { PlotState, ResultSession } from "./resultPlot";
 import { amplitudeCaption, amplitudeTitle, curveAxes } from "./amplitude";
 
@@ -13,13 +14,12 @@ function number(value: ResultCell)
   return Number.isFinite(value) ? String(value).replace(".", decimal) : "";
 }
 
-function digitalRows(lines: string[], lane: DigitalLane, end?: number)
+function digitalRows(lines: string[], lane: DigitalLane, display: ReturnType<typeof digitalBus>, end?: number)
 {
   function row(time: number, value: string)
   {
-    const bits = lane.members.length ? [...value] : [value];
-    if (lane.members.length && bits.length !== lane.members.length) { throw new Error("Missing digital bus states."); }
-    lines.push([number(time), ...bits.map(label)].join("\t"));
+    if (lane.members.length && value.length !== lane.members.length) { throw new Error("Missing digital bus states."); }
+    lines.push([number(time), ...display.cells(value).map(label)].join("\t"));
   }
   // The table contains original transitions, including coincident events.
   // As Text from a diagram also writes both ends of each held interval.
@@ -83,8 +83,9 @@ export function resultText(run: AnalysisRun, session: ResultSession, plot: Analy
     {
       const lane = plot.digital[i];
       if (lines.length) { lines.push(""); }
-      lines.push([x, ...lane.members.length ? lane.members.map(label) : [name(i)]].join("\t"));
-      digitalRows(lines, lane, end);
+      const display = digitalBus(lane, state, i);
+      lines.push([x, ...display.columns.length ? display.columns.map(label) : [name(i)]].join("\t"));
+      digitalRows(lines, lane, display, end);
     }
     return finish(selected >= 0);
   }

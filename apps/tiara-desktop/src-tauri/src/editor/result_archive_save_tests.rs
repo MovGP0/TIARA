@@ -206,6 +206,9 @@ fn computed_curve(name: &str) -> CurvePresentation {
         visible: true,
         range_offset: None,
         selected_channels: vec![],
+        bus: None,
+        markers: None,
+        shift: None,
     }
 }
 
@@ -812,14 +815,8 @@ fn check_saved_row_edit(reader: &mut Workspace, id: &str) -> TestResult {
     Ok(())
 }
 
-#[test]
-fn computed_transient_and_dc_save_round_trip_through_tauri() -> TestResult {
-    let mut workspace = Workspace::default();
-    let editor = workspace.active_mut();
-    editor.example();
-    let source = editor.sheet.part_called("V1").ok_or("Missing source")?;
-    editor.sheet.set_value(source, "PWL(0 0 0.5u 10 1u 0)");
-    let requests = [
+fn transfer_requests() -> [crate::AnalysisRequest; 3] {
+    [
         crate::AnalysisRequest::Transient {
             settings: TransientSettings::default(),
         },
@@ -841,8 +838,17 @@ fn computed_transient_and_dc_save_round_trip_through_tauri() -> TestResult {
                 ..DcTransferSettings::default()
             },
         },
-    ];
-    for (index, request) in requests.into_iter().enumerate() {
+    ]
+}
+
+#[test]
+fn computed_transient_and_dc_save_round_trip_through_tauri() -> TestResult {
+    let mut workspace = Workspace::default();
+    let editor = workspace.active_mut();
+    editor.example();
+    let source = editor.sheet.part_called("V1").ok_or("Missing source")?;
+    editor.sheet.set_value(source, "PWL(0 0 0.5u 10 1u 0)");
+    for (index, request) in transfer_requests().into_iter().enumerate() {
         let run = solve_computed(&mut workspace, request)?;
         workspace
             .active_mut()
@@ -851,6 +857,13 @@ fn computed_transient_and_dc_save_round_trip_through_tauri() -> TestResult {
             })?;
         let mut plot = computed_table_plot(&run);
         plot.curves[0].title = "Saved output".into();
+        let markers = Markers {
+            marker: 2,
+            count: 11,
+            size: 9,
+        };
+        plot.curves[0].markers = Some(markers);
+        plot.curves[0].shift = Some(0.25);
         plot.text.push(free_label("ΔV"));
         let range = plot.unzoomed_x;
         let prepared =
@@ -878,6 +891,7 @@ fn computed_transient_and_dc_save_round_trip_through_tauri() -> TestResult {
         let plot = &archive.plots[0];
         assert_eq!(plot.axes.x_range, Some(range));
         assert_eq!(plot.curves[0].data.name, "Saved output");
+        assert_eq!(plot.curves[0].markers, Some(markers));
         assert_eq!(plot.saved_text.len(), 1);
         let labels = tdr::decode(&archive.bytes)?.chart_text()?;
         assert_eq!(labels[0].lines[0].text, "ΔV");
@@ -1240,6 +1254,9 @@ fn shown_pen(run: &AnalysisRun) -> Result<CurvePresentation, String> {
         visible: true,
         range_offset: None,
         selected_channels: Vec::new(),
+        bus: None,
+        markers: curve.markers,
+        shift: None,
     })
 }
 
@@ -1504,6 +1521,9 @@ fn saves_digital_pens_and_refuses_an_alias_of_an_open_circuit() -> TestResult {
         visible: true,
         range_offset: None,
         selected_channels: Vec::new(),
+        bus: None,
+        markers: None,
+        shift: None,
     };
     let next = CurvePresentation {
         line_width: 5,
@@ -1969,5 +1989,90 @@ fn figure_edits_rebind_after_text_deletion_and_refuse_stale_revisions() -> TestR
         native.chart_pages()?,
         tdr::decode(&fs::read(&fixture.0)?)?.chart_pages()?
     );
+    Ok(())
+}
+
+#[test]
+fn archived_marker_updates_are_atomic_and_do_not_rewrite_data_or_other_curves() -> TestResult {
+    let source = write_archive(&diagrams::comparison()?)?;
+    let mut workspace = Workspace::default();
+    let run = open(&mut workspace, &source.0)?
+        .result
+        .ok_or("Missing page")?;
+    let prior = shown_pen(&run)?;
+    let markers = Markers {
+        marker: 6,
+        count: 15,
+        size: 12,
+    };
+    let mut next = prior.clone();
+    next.markers = Some(markers);
+    next.line_style = PenStyle::Dash;
+    let editor = workspace.active_mut();
+    let mut invalid = next.clone();
+    invalid.markers.as_mut().ok_or("Missing markers")?.count = 0;
+    assert!(
+        editor
+            .stage_result_archive_pens(&run.id, 0, &[0], &prior, invalid)
+            .is_err()
+    );
+    editor.stage_result_archive_pens(&run.id, 0, &[0], &prior, next.clone())?;
+    assert!(
+        editor
+            .stage_result_archive_pens(&run.id, 0, &[0], &prior, next)
+            .is_err()
+    );
+    let saved = TestFile::new("tdr");
+    let prepared = editor.prepare_result_archive_save(&run.id)?;
+    workspace.finish_result_archive_save(&prepared, &saved.0)?;
+    let reopened = open(&mut Workspace::default(), &saved.0)?
+        .result
+        .ok_or("Missing reopened page")?;
+    let display = shown_pen(&reopened)?;
+    assert_eq!(display.markers, Some(markers));
+    assert_eq!(display.line_style, PenStyle::Dash);
+    let bytes = fs::read(&source.0)?;
+    let saved_bytes = fs::read(&saved.0)?;
+    let before = tdr::decode(&bytes)?;
+    let after = tdr::decode(&saved_bytes)?;
+    let id = run.archive.ok_or("No original archive")?.plots[0].curves[0].native_curve;
+    for (old, new) in before.objects.iter().zip(&after.objects) {
+        if !matches!(old.kind,ObjectKind::PageItem{id:target,..} if target==id) {
+            assert_eq!(old, new);
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn group_marker_edit_copies_the_first_selected_curves_settings() -> TestResult {
+    let source = write_archive(&diagrams::comparison()?)?;
+    let mut workspace = Workspace::default();
+    let run = open(&mut workspace, &source.0)?
+        .result
+        .ok_or("Missing page")?;
+    let prior = shown_pen(&run)?;
+    let markers = Markers {
+        marker: 3,
+        count: 6,
+        size: 8,
+    };
+    let next = CurvePresentation {
+        markers: Some(markers),
+        ..prior.clone()
+    };
+    let editor = workspace.active_mut();
+    editor.stage_result_archive_pens(&run.id, 0, &[1], &prior, next.clone())?;
+    editor.stage_result_archive_pens(&run.id, 0, &[1, 0], &next, next.clone())?;
+    let saved = TestFile::new("tdr");
+    let prepared = editor.prepare_result_archive_save(&run.id)?;
+    workspace.finish_result_archive_save(&prepared, &saved.0)?;
+    let reopened = open(&mut Workspace::default(), &saved.0)?
+        .result
+        .ok_or("Missing reopened page")?;
+    let archive = reopened.archive.ok_or("Missing archive")?;
+    let curves = &archive.plots[0].curves;
+    assert_eq!(curves[0].markers, Some(markers));
+    assert_eq!(curves[1].markers, Some(markers));
     Ok(())
 }

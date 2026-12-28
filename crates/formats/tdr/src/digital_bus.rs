@@ -31,23 +31,8 @@ impl Object<'_> {
     /// Rejects missing or unsupported bus channels, incompatible definitions and
     /// traces, malformed records, and nonfinite or decreasing timestamps.
     pub fn digital_bus(&self, channel: usize) -> io::Result<DigitalBus> {
-        let (definition, signal_count) = self.digital_definition(channel)?;
-        let BusDefinition {
-            name,
-            selector,
-            members,
-            trace_index,
-        } = read_bus_definition(definition)?;
-        let trace = self.digital_trace(channel, trace_index, signal_count)?;
-        let (data, width) = bus_event_bytes(trace)?;
-        if width != members.len() {
-            return Err(invalid(format!(
-                "TDR bus channel {channel} has {} members but its trace width is {width}.",
-                members.len()
-            )));
-        }
-
-        let events = data.chunks_exact(8 + width);
+        let (definition, data) = self.bus_data(channel)?;
+        let events = data.chunks_exact(8 + definition.members.len());
         let mut transitions = Vec::with_capacity(events.len());
         let mut previous = f64::NEG_INFINITY;
         for event in events {
@@ -60,19 +45,34 @@ impl Object<'_> {
             transitions.push(DigitalBusTransition { time, states });
         }
         Ok(DigitalBus {
-            name,
-            selector,
-            members,
+            name: definition.name,
+            selector: definition.selector,
+            members: definition.members,
             transitions,
         })
     }
+
+    pub(super) fn bus_data(&self, channel: usize) -> io::Result<(BusDefinition, &[u8])> {
+        let (definition, signal_count) = self.digital_definition(channel)?;
+        let bus = read_bus_definition(definition)?;
+        let trace = self.digital_trace(channel, bus.trace_index, signal_count)?;
+        let (data, width) = bus_event_bytes(trace)?;
+        if width != bus.members.len() {
+            return Err(invalid(format!(
+                "TDR bus channel {channel} has {} members but its trace width is {width}.",
+                bus.members.len()
+            )));
+        }
+
+        Ok((bus, data))
+    }
 }
 
-struct BusDefinition {
+pub struct BusDefinition {
     name: String,
     trace_index: usize,
-    selector: Vec<u8>,
-    members: Vec<String>,
+    pub(super) selector: Vec<u8>,
+    pub(super) members: Vec<String>,
 }
 
 fn read_bus_definition(record: Record<'_>) -> io::Result<BusDefinition> {

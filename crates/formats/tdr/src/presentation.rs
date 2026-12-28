@@ -142,6 +142,13 @@ pub struct ChartCurve<'a> {
     pub y_axis: u32,
     pub view: CurveView,
     pub pen: ChartPen,
+    /// Only native analog line curves have marker fields.
+    pub analog: Option<super::AnalogOptions>,
+    /// The source permits a horizontal display shift in this session.
+    pub shift_enabled: bool,
+    /// Saved bus number system (0 binary, 1 octal, 2 decimal, 3 hexadecimal).
+    /// Preserve unknown values for display-only access to newer archives.
+    pub bus_numbers: Option<u8>,
     /// Saved bus-member selector in its legacy encoding, when present.
     pub member_selector: Option<&'a [u8]>,
 }
@@ -245,6 +252,7 @@ fn root<'a>(object: &Object<'a>) -> io::Result<Record<'a>> {
 struct BoundChannel<'a> {
     source: CurveSource<'a>,
     mode: Option<u8>,
+    shift_enabled: bool,
 }
 
 fn index_channels<'a>(
@@ -286,6 +294,7 @@ fn index_channels<'a>(
                     kind,
                 },
                 mode,
+                shift_enabled: signal.shift_enabled,
             });
         }
     }
@@ -408,7 +417,11 @@ fn read_curve<'a>(
     let provider = u32_at(record, source_at)?;
     let signal = i32::from_le_bytes(field_at(record, source_at + 4)?);
     let signal_id = u16::from_le_bytes(i16::try_from(signal).map_err(invalid)?.to_le_bytes());
-    let BoundChannel { source, mode } = channels.get(&(provider, signal_id)).ok_or_else(|| {
+    let BoundChannel {
+        source,
+        mode,
+        shift_enabled,
+    } = channels.get(&(provider, signal_id)).ok_or_else(|| {
         invalid(format!(
             "TDR curve {id} references missing signal {signal} in provider {provider}."
         ))
@@ -447,6 +460,12 @@ fn read_curve<'a>(
             "TDR curve {id} has a view incompatible with its sample mode."
         )));
     }
+    let bus_numbers = if source.kind == CurveSourceKind::DigitalBus && record.revision > 0x10 {
+        let [numbers] = field_at(record, 40)?;
+        Some(numbers)
+    } else {
+        None
+    };
     let member_selector = if !analog && record.revision > 0x10 {
         Some(obss::read_string_bytes(record.payload, &mut 41).map_err(invalid)?)
     } else {
@@ -463,6 +482,9 @@ fn read_curve<'a>(
             style: u32_at(record, pen_at + 4)?,
             width: u32_at(record, pen_at + 8)?,
         },
+        analog: super::AnalogOptions::read(record)?,
+        shift_enabled: record.tag == ANALOG_CURVE && *shift_enabled,
+        bus_numbers,
         member_selector,
     })
 }

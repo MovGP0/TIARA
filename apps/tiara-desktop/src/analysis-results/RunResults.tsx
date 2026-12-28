@@ -1,10 +1,11 @@
 import { useMemo, useEffect, useId, useState, useSyncExternalStore } from "react";
 import type { AnalysisRun } from "../analysis";
-import { AcPlots, segments } from "./AcPlots";
-import { ResultSession, initialPlot, plotRange, resultPlots } from "./resultPlot";
-import { forward, validPoint } from "./axes";
+import { CurvePath } from "./CurvePath";
+import { AcPlots } from "./AcPlots";
+import { ResultSession, initialPlot, plotRange, resultPlots, shiftedPlot } from "./resultPlot";
+import { forward } from "./axes";
 import { PlotAxes } from "./PlotAxes";
-import { curveStyle, dashes } from "./presentation";
+import { curveStyle } from "./presentation";
 import { ArchiveTable } from "./ArchiveTable";
 import { amplitudePlot } from "./amplitude";
 import { DigitalResults } from "./DigitalResults";
@@ -76,7 +77,8 @@ export function RunResults({ run, mode, session, phasorTools, textTools, axisLab
       <AcPlots plots={resultPlots(run)} session={store} width={run.curveWidth ?? 0} groups={run.curveGroups} />
     </>;
   }
-  const plot = { ...resultPlots(run)[0], ...axisLabels }; const state = states[0] ?? initialPlot(plot, run.curveWidth ?? 0);
+  const source = { ...resultPlots(run)[0], ...axisLabels }; const state = states[0] ?? initialPlot(source, run.curveWidth ?? 0);
+  const plot = shiftedPlot(source, state);
   const range = plotRange(plot, state);
   const [minX, maxX, minY, maxY] = range ?? [0, 1, 0, 1];
   const style = (index: number) => state.styles[index] ?? curveStyle(plot.curves[index].name, state.birthWidth);
@@ -86,9 +88,7 @@ export function RunResults({ run, mode, session, phasorTools, textTools, axisLab
     {range ? <svg viewBox="0 0 880 212" role="img" aria-label="Analysis curves">
       <defs><clipPath id={clip}><rect x="58" y="18" width="780" height="136" /></clipPath></defs>
       <PlotAxes plot={plot} visible={state.visible} axes={state.axes} range={range} box={[58, 22, 780, 132]} show={state.showAxes} grid={state.showGrid} />
-      <g clipPath={`url(#${clip})`}>{[...state.visible].map((index) => <g key={index} className={`color-${index % 8}`} style={{ color: style(index).color ?? undefined }}><title>{style(index).title}</title>{style(index).lineStyle !== "clear" && segments(plot.curves[index].points.map((point) => validPoint(point, state.axes) ? point : null)).map((segment, part) => segment.length === 1
-        ? <circle key={part} cx={x(segment[0][0])} cy={y(segment[0][1])} r="2" fill="currentColor" />
-        : <polyline key={part} className="curve-line" style={{ strokeWidth: style(index).lineWidth || 1 / window.devicePixelRatio }} strokeDasharray={dashes[style(index).lineStyle]} vectorEffect={style(index).lineWidth === 0 ? "non-scaling-stroke" : undefined} points={segment.map((point) => `${x(point[0])},${y(point[1])}`).join(" ")} />)}</g>)}</g>
+      <g clipPath={`url(#${clip})`}>{[...state.visible].map((index) => <g key={index} className={`color-${index % 8}`} style={{ color: style(index).color ?? undefined }}><title>{style(index).title}</title><CurvePath compact points={plot.curves[index].points} axes={state.axes} style={style(index)} x={x} y={y} box={[58, 22, 780, 132]} /></g>)}</g>
       <ResultTextLayer annotations={annotations[0] ?? []} width={880} height={212} />
     </svg> : annotations[0]?.length ? <svg viewBox="0 0 880 212" role="img" aria-label="Analysis curves">
       <ResultTextLayer annotations={annotations[0]} width={880} height={212} />

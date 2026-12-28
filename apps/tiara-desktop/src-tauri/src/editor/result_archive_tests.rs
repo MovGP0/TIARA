@@ -232,10 +232,17 @@ fn opens_newly_encoded_bus_in_the_tauri_results_workbench() -> TestResult {
             line_width: 3,
         }
     );
-    assert_eq!(lanes[0].members, ["MSB"]);
+    assert_eq!(lanes[0].members, ["MSB", "LSB"]);
+    assert_eq!(
+        lanes[0]
+            .bus
+            .as_ref()
+            .map(|options| options.checked.as_slice()),
+        Some([true, false].as_slice())
+    );
     assert_eq!(
         lanes[0].events,
-        [(0.0, "1"), (0.25, "Z"), (0.25, "\\")].map(|(time, value)| DigitalEvent {
+        [(0.0, "10"), (0.25, "ZX"), (0.25, "\\?")].map(|(time, value)| DigitalEvent {
             time,
             value: value.into()
         })
@@ -600,5 +607,86 @@ fn maps_text_style_colorref_and_curve_positions_before_ipc() -> TestResult {
     assert_eq!(label["curvePosition"], true);
     assert!((label["position"][1].as_f64().ok_or("Missing Y")? - 0.75).abs() < 1e-12);
     assert!((label["pointTo"][1].as_f64().ok_or("Missing target")? - 1.25).abs() < 1e-12);
+    Ok(())
+}
+
+#[test]
+fn bus_settings_stay_on_the_first_selected_lane_and_preserve_every_transition() -> TestResult {
+    let mut page = bus_page();
+    let group = &mut page.coordinates[0];
+    group.axes.push(group.axes[1]);
+    group.curves.push(NewChartCurve {
+        axes: [0, 2],
+        member_selector: Some(b"LSB,"),
+        ..group.curves[0]
+    });
+    let bytes = bus_archive(page)?;
+    let source = write_archive(&bytes)?;
+    let mut workspace = crate::Workspace::default();
+    let editor = workspace.active_mut();
+    let (owner, pages) = editor.prepare_result_archive().read(source.0.clone())?;
+    let run = editor
+        .finish_result_archive(&owner, pages)?
+        .result
+        .ok_or("Missing page")?;
+    let archive = run.archive.as_ref().ok_or("Missing archive")?;
+    let lanes = archive.plots[0].digital.as_ref().ok_or("Missing lanes")?;
+    let lane = &lanes[1];
+    let previous: crate::CurvePresentation = serde_json::from_value(serde_json::json!({
+        "title": lane.name, "color": lane.pen.color, "lineStyle":lane.pen.line_style,
+        "lineWidth":lane.pen.line_width, "visible":true, "selectedChannels":[], "bus":lane.bus
+    }))?;
+    let mut next = previous.clone();
+    next.bus = Some(BusDisplay {
+        numbers: 3,
+        checked: vec![true, true],
+    });
+    let mut invalid = next.clone();
+    invalid.line_width = 5;
+    invalid.visible = false;
+    invalid.bus = Some(BusDisplay {
+        numbers: 1,
+        checked: vec![false],
+    });
+    assert!(
+        editor
+            .stage_result_archive_pens(&run.id, 0, &[1], &previous, invalid)
+            .is_err()
+    );
+    editor.stage_result_archive_pens(&run.id, 0, &[1, 0], &previous, next.clone())?;
+    assert!(
+        editor
+            .stage_result_archive_pens(&run.id, 0, &[1], &previous, next.clone())
+            .is_err()
+    );
+    let mut filtered = next.clone();
+    filtered.bus = Some(BusDisplay {
+        numbers: 2,
+        checked: vec![true, false],
+    });
+    editor.stage_result_archive_pens(&run.id, 0, &[1], &next, filtered.clone())?;
+    let output = TestFile::new("tdr");
+    let prepared = editor.prepare_result_archive_save(&run.id)?;
+    workspace.finish_result_archive_save(&prepared, &output.0)?;
+    let saved = std::fs::read(&output.0)?;
+    let reopened = prepare_pages(output.0.clone(), saved.clone())?;
+    let plot = &reopened[0]
+        .archive
+        .as_ref()
+        .ok_or("Missing reopened page")?
+        .plots[0];
+    assert!(plot.saved_hidden.is_empty());
+    let after = plot.digital.as_ref().ok_or("Missing reopened buses")?;
+    assert_eq!(after[0].bus, lanes[0].bus);
+    assert_eq!(after[1].bus, filtered.bus);
+    assert_eq!(after[1].events, lane.events);
+    assert_eq!(after[1].pen, lane.pen);
+    let original = tdr::decode(&bytes)?;
+    let changed = tdr::decode(&saved)?;
+    for (old, new) in original.objects.iter().zip(&changed.objects) {
+        if matches!(old.kind, ObjectKind::Provider { .. }) {
+            assert_eq!(old, new);
+        }
+    }
     Ok(())
 }

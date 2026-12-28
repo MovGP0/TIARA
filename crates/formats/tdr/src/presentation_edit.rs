@@ -153,6 +153,7 @@ pub enum PresentationEdit<'a> {
     PageTitle { id: u32, title: &'a [u8] },
     Axis { id: u32, edit: AxisEdit<'a> },
     CurvePen { id: u32, edit: PenEdit },
+    Analog { id: u32, edit: super::AnalogOptions },
 }
 
 impl PresentationEdit<'_> {
@@ -161,6 +162,7 @@ impl PresentationEdit<'_> {
             Self::PageView { id, .. }
             | Self::PageTitle { id, .. }
             | Self::Axis { id, .. }
+            | Self::Analog { id, .. }
             | Self::CurvePen { id, .. } => id,
         }
     }
@@ -179,6 +181,7 @@ impl PresentationEdit<'_> {
                 Ok((record.revision, payload))
             }
             Self::Axis { id, edit } if record.tag == AXIS => rewrite_axis(record, id, edit),
+            Self::Analog { edit, .. } if record.tag == ANALOG_CURVE => edit.rewrite(record),
             Self::CurvePen { edit, .. }
                 if matches!(record.tag, ANALOG_CURVE | DIGITAL_CURVE | STEM_CURVE) =>
             {

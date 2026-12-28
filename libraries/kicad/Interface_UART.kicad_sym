@@ -3539,26 +3539,28 @@
 	(symbol "ADM1485xRZ"
 		(extends "LTC2850xS8")
 		(property "Reference" "U"
-			(at -6.985 13.97 0)
+			(at -6.35 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "ADM1485xRZ"
-			(at 7.62 13.97 0)
+			(at 2.54 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm"
 			(at 0 -22.86 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3580,7 +3582,7 @@
 				)
 			)
 		)
-		(property "Description" "5V, Low Power, EIA RS-485 Transceiver, SOIC-8"
+		(property "Description" "5 V, 30 Mbps typical, half-duplex RS-485 transceiver, SOIC-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3591,7 +3593,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "RS485 transceiver"
+		(property "ki_keywords" "RS485 RS-485 transceiver half-duplex 5V 30Mbps"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3602,7 +3604,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOIC*3.9x4.9mm*P1.27mm* MSOP*3x3mm*P0.65mm*"
+		(property "ki_fp_filters" "*SOIC*3.9x4.9mm*P1.27mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17656,23 +17658,25 @@
 	(symbol "ADM3485xR"
 		(extends "LTC2850xS8")
 		(property "Reference" "U"
-			(at -7.62 14.986 0)
+			(at -6.35 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "ADM3485xR"
-			(at 7.62 14.986 0)
+			(at 2.54 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm"
@@ -17697,7 +17701,7 @@
 				)
 			)
 		)
-		(property "Description" "3.3V, Slew Rate Limited, Half- and Full-Duplex, RS-485/RS-422 Transceiver, SOIC-8"
+		(property "Description" "3.3 V, 10 Mbps, half-duplex RS-485/RS-422 transceiver with shutdown, SOIC-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17708,7 +17712,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "RS485 transceiver"
+		(property "ki_keywords" "RS485 RS-485 RS422 RS-422 transceiver half-duplex 3.3V 10Mbps shutdown"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20238,23 +20242,25 @@
 	(symbol "ISL3172E"
 		(extends "LTC2850xS8")
 		(property "Reference" "U"
-			(at -6.985 13.97 0)
+			(at -6.35 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "ISL3172E"
-			(at 7.62 13.97 0)
+			(at 2.54 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm"
@@ -20279,7 +20285,7 @@
 				)
 			)
 		)
-		(property "Description" "250kbps, 3.3V RS-485 transceiver, ±15-kV IEC ESD protection, -7V..+12V common mode voltage, slew-rate limit, SO-8"
+		(property "Description" "Half-duplex RS-485/RS-422 transceiver, 3.0 V to 3.6 V supply, 250 kbps, slew-rate limited driver, full fail-safe receiver, 1/8 unit load, ±15 kV IEC ESD protection, -7 V to +12 V common-mode range, SOIC-8"
 			(at 2.54 -25.4 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20290,7 +20296,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "RS485 RS422 transceiver half-duplex renesas"
+		(property "ki_keywords" "RS485 RS422 transceiver half-duplex 3.3V 250kbps slew-limited fail-safe low-power shutdown ESD SOIC-8 Renesas"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20317,23 +20323,25 @@
 	(symbol "ISL3175E"
 		(extends "LTC2850xS8")
 		(property "Reference" "U"
-			(at -6.985 13.97 0)
+			(at -6.35 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "ISL3175E"
-			(at 7.62 13.97 0)
+			(at 2.54 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm"
@@ -20358,7 +20366,7 @@
 				)
 			)
 		)
-		(property "Description" "500kbps, 3.3V RS-485 transceiver, ±15-kV IEC ESD protection, -7V..+12V common mode voltage, slew-rate limit, SO-8"
+		(property "Description" "Half-duplex RS-485/RS-422 transceiver, 3.0 V to 3.6 V supply, 500 kbps, slew-rate limited driver, full fail-safe receiver, 1/8 unit load, ±15 kV IEC ESD protection, -7 V to +12 V common-mode range, SOIC-8"
 			(at 2.54 -25.4 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20369,7 +20377,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "RS485 RS422 transceiver half-duplex renesas"
+		(property "ki_keywords" "RS485 RS422 transceiver half-duplex 3.3V 500kbps slew-limited fail-safe low-power shutdown ESD SOIC-8 Renesas"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20396,23 +20404,25 @@
 	(symbol "ISL3178E"
 		(extends "LTC2850xS8")
 		(property "Reference" "U"
-			(at -6.985 13.97 0)
+			(at -6.35 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "ISL3178E"
-			(at 7.62 13.97 0)
+			(at 2.54 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm"
@@ -20437,7 +20447,7 @@
 				)
 			)
 		)
-		(property "Description" "20Mbps, 3.3V RS-485 transceiver, ±15-kV IEC ESD protection, -7V..+12V common mode voltage, SO-8"
+		(property "Description" "Half-duplex RS-485/RS-422 transceiver, 3.0 V to 3.6 V supply, 20 Mbps, full fail-safe receiver, 1/8 unit load, ±15 kV IEC ESD protection, -7 V to +12 V common-mode range, SOIC-8"
 			(at 2.54 -25.4 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20448,7 +20458,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "RS485 RS422 transceiver half-duplex renesas"
+		(property "ki_keywords" "RS485 RS422 transceiver half-duplex 3.3V 20Mbps high-speed fail-safe low-power shutdown ESD SOIC-8 Renesas"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -24855,23 +24865,25 @@
 	(symbol "LT1785AxN8"
 		(extends "LT1785xN8")
 		(property "Reference" "U"
-			(at -6.985 13.97 0)
+			(at -6.35 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "LT1785AxN8"
-			(at 6.35 13.97 0)
+			(at 2.54 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Package_DIP:DIP-8_W7.62mm"
@@ -24896,7 +24908,7 @@
 				)
 			)
 		)
-		(property "Description" "RS-485, RS-422 Half duplex 250kbps transceiver, fail-safe receiver, DIP-8"
+		(property "Description" "5 V half-duplex RS-485/RS-422 transceiver, 250 kbps, ±60 V fault protected, fail-safe receiver, DIP-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -24907,7 +24919,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "RS485 RS422 transceiver half duplex"
+		(property "ki_keywords" "RS485 RS422 transceiver half duplex 5V 250kbps fault protected fail-safe DIP-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -24934,23 +24946,25 @@
 	(symbol "LT1785AxS8"
 		(extends "LTC2850xS8")
 		(property "Reference" "U"
-			(at -6.985 13.97 0)
+			(at -6.35 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "LT1785AxS8"
-			(at 7.62 13.97 0)
+			(at 2.54 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm"
@@ -24975,7 +24989,7 @@
 				)
 			)
 		)
-		(property "Description" "RS-485, RS-422 Half duplex 250kbps transceiver, fail-safe receiver, SOIC-8"
+		(property "Description" "5 V half-duplex RS-485/RS-422 transceiver, 250 kbps, ±60 V fault protected, fail-safe receiver, SOIC-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -24986,7 +25000,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "RS485 RS422 transceiver half duplex"
+		(property "ki_keywords" "RS485 RS422 transceiver half duplex 5V 250kbps fault protected fail-safe SOIC-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -25013,23 +25027,25 @@
 	(symbol "LT1785xN8"
 		(extends "LTC2850xS8")
 		(property "Reference" "U"
-			(at -6.985 13.97 0)
+			(at -6.35 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "LT1785xN8"
-			(at 6.35 13.97 0)
+			(at 2.54 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Package_DIP:DIP-8_W7.62mm"
@@ -25054,7 +25070,7 @@
 				)
 			)
 		)
-		(property "Description" "RS-485, RS-422 Half duplex 250kbps transceiver, DIP-8"
+		(property "Description" "5 V half-duplex RS-485/RS-422 transceiver, 250 kbps, ±60 V fault protected, DIP-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -25065,7 +25081,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "RS485 RS422 transceiver half duplex"
+		(property "ki_keywords" "RS485 RS422 transceiver half duplex 5V 250kbps fault protected DIP-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -25092,23 +25108,25 @@
 	(symbol "LT1785xS8"
 		(extends "LTC2850xS8")
 		(property "Reference" "U"
-			(at -6.985 13.97 0)
+			(at -6.35 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "LT1785xS8"
-			(at 7.62 13.97 0)
+			(at 2.54 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm"
@@ -25133,7 +25151,7 @@
 				)
 			)
 		)
-		(property "Description" "RS-485, RS-422 Half duplex 250kbps transceiver, SOIC-8"
+		(property "Description" "5 V half-duplex RS-485/RS-422 transceiver, 250 kbps, ±60 V fault protected, SOIC-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -25144,7 +25162,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "RS485 RS422 transceiver half duplex"
+		(property "ki_keywords" "RS485 RS422 transceiver half duplex 5V 250kbps fault protected SOIC-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -26375,23 +26393,25 @@
 	(symbol "LTC2850xMS8"
 		(extends "LTC2850xS8")
 		(property "Reference" "U"
-			(at -6.985 13.97 0)
+			(at -6.35 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "LTC2850xMS8"
-			(at 8.255 13.97 0)
+			(at 2.54 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Package_SO:MSOP-8_3x3mm_P0.65mm"
@@ -26416,7 +26436,7 @@
 				)
 			)
 		)
-		(property "Description" "RS-485, RS-422 Half duplex 20Mbps transceiver, MSOP-8"
+		(property "Description" "Half-duplex RS-485/RS-422 transceiver, 3.3 V supply, 20 Mbps maximum, failsafe receiver with hysteresis, MSOP-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -26427,7 +26447,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "RS485 RS422 transceiver half duplex"
+		(property "ki_keywords" "RS485 RS422 transceiver half duplex 3.3V 20Mbps failsafe MSOP-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -26452,29 +26472,32 @@
 		(embedded_fonts no)
 	)
 	(symbol "LTC2850xS8"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -6.985 13.97 0)
+			(at -6.35 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "LTC2850xS8"
-			(at 7.62 13.97 0)
+			(at 2.54 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm"
@@ -26499,7 +26522,7 @@
 				)
 			)
 		)
-		(property "Description" "RS-485, RS-422 Half-duplex 20Mbps transceiver, SOIC-8"
+		(property "Description" "Half-duplex RS-485/RS-422 transceiver, 3.3 V supply, 20 Mbps, failsafe receiver with hysteresis, shutdown, SOIC-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -26510,7 +26533,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "RS485 RS422 transceiver half duplex"
+		(property "ki_keywords" "RS485 RS422 transceiver half-duplex 3.3V 20Mbps failsafe hysteresis shutdown SOIC-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -26546,11 +26569,11 @@
 			)
 			(polyline
 				(pts
-					(xy -4.191 2.54) (xy -1.27 2.54)
+					(xy -2.54 5.08) (xy 2.54 8.89) (xy 2.54 1.27) (xy -2.54 5.08)
 				)
 				(stroke
 					(width 0.254)
-					(type default)
+					(type solid)
 				)
 				(fill
 					(type none)
@@ -26558,11 +26581,11 @@
 			)
 			(polyline
 				(pts
-					(xy -4.191 0) (xy -0.889 0) (xy -0.889 -2.286)
+					(xy 2.54 -5.08) (xy -2.54 -1.27) (xy -2.54 -8.89) (xy 2.54 -5.08)
 				)
 				(stroke
 					(width 0.254)
-					(type default)
+					(type solid)
 				)
 				(fill
 					(type none)
@@ -26570,11 +26593,11 @@
 			)
 			(polyline
 				(pts
-					(xy -3.175 5.08) (xy -4.191 5.08) (xy -4.064 5.08)
+					(xy -4.3 5.08) (xy -2.54 5.08)
 				)
 				(stroke
 					(width 0.254)
-					(type default)
+					(type solid)
 				)
 				(fill
 					(type none)
@@ -26582,11 +26605,11 @@
 			)
 			(polyline
 				(pts
-					(xy -2.54 -5.08) (xy -4.191 -5.08)
+					(xy -4.3 2.54) (xy -0.508 2.54)
 				)
 				(stroke
 					(width 0.254)
-					(type default)
+					(type solid)
 				)
 				(fill
 					(type none)
@@ -26594,11 +26617,11 @@
 			)
 			(polyline
 				(pts
-					(xy -2.413 -5.08) (xy -2.413 -1.27) (xy 2.667 -4.826) (xy -2.413 -8.89) (xy -2.413 -5.08)
+					(xy -4.3 0) (xy -1.27 0) (xy -1.27 -2.2225)
 				)
 				(stroke
 					(width 0.254)
-					(type default)
+					(type solid)
 				)
 				(fill
 					(type none)
@@ -26606,18 +26629,66 @@
 			)
 			(polyline
 				(pts
-					(xy -0.635 -7.62) (xy 5.08 -7.62)
+					(xy -4.3 -5.08) (xy -2.54 -5.08)
 				)
 				(stroke
 					(width 0.254)
-					(type default)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 7.62) (xy 5.7 7.62)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.556 2.54) (xy 5.7 2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.508 -2.54) (xy 4.318 -2.54) (xy 4.318 2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.84667 -7.62) (xy 5.08 -7.62) (xy 5.08 7.62)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
 				)
 				(fill
 					(type none)
 				)
 			)
 			(circle
-				(center 0.381 -2.54)
+				(center 0 2.54)
 				(radius 0.508)
 				(stroke
 					(width 0.254)
@@ -26627,34 +26698,9 @@
 					(type none)
 				)
 			)
-			(polyline
-				(pts
-					(xy 0.889 -2.54) (xy 3.81 -2.54)
-				)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 2.032 7.62) (xy 5.715 7.62)
-				)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 3.048 2.54) (xy 5.715 2.54)
-				)
+			(circle
+				(center 3.048 2.54)
+				(radius 0.508)
 				(stroke
 					(width 0.254)
 					(type default)
@@ -26664,79 +26710,30 @@
 				)
 			)
 			(circle
-				(center 3.81 2.54)
-				(radius 0.2794)
+				(center 0 -2.54)
+				(radius 0.508)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 4.318 2.54)
+				(radius 0.253)
 				(stroke
 					(width 0.254)
 					(type default)
 				)
 				(fill
 					(type outline)
-				)
-			)
-			(polyline
-				(pts
-					(xy 3.81 -2.54) (xy 3.81 2.54)
-				)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 5.08 -7.62) (xy 5.08 7.62)
-				)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-		)
-		(symbol "LTC2850xS8_1_1"
-			(circle
-				(center -0.762 2.54)
-				(radius 0.508)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 2.032 4.826) (xy 2.032 8.636) (xy -3.048 5.08) (xy 2.032 1.016) (xy 2.032 4.826)
-				)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 2.54 2.54)
-				(radius 0.508)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
 				)
 			)
 			(circle
 				(center 5.08 7.62)
-				(radius 0.2794)
+				(radius 0.253)
 				(stroke
 					(width 0.254)
 					(type default)
@@ -26745,13 +26742,15 @@
 					(type outline)
 				)
 			)
-			(pin output line
+		)
+		(symbol "LTC2850xS8_1_1"
+			(pin tri_state line
 				(at -10.16 5.08 0)
 				(length 2.54)
 				(name "RO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.88 0.88)
 						)
 					)
 				)
@@ -26769,7 +26768,7 @@
 				(name "~{RE}"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.88 0.88)
 						)
 					)
 				)
@@ -26787,7 +26786,7 @@
 				(name "DE"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.88 0.88)
 						)
 					)
 				)
@@ -26805,7 +26804,7 @@
 				(name "DI"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.88 0.88)
 						)
 					)
 				)
@@ -26823,7 +26822,7 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.88 0.88)
 						)
 					)
 				)
@@ -26841,7 +26840,7 @@
 				(name "A"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.88 0.88)
 						)
 					)
 				)
@@ -26859,7 +26858,7 @@
 				(name "B"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.88 0.88)
 						)
 					)
 				)
@@ -26877,7 +26876,7 @@
 				(name "VCC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.88 0.88)
 						)
 					)
 				)
@@ -26885,6 +26884,363 @@
 					(effects
 						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "LTC2850xS8_1_2"
+			(rectangle
+				(start -7.62 12.7)
+				(end 7.62 -12.7)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "RO"
+				(at -6.09 5.08 0)
+				(effects
+					(font
+						(size 0.88 0.88)
+					)
+				)
+			)
+			(text "RE"
+				(at -6.09 2.54 0)
+				(effects
+					(font
+						(size 0.88 0.88)
+					)
+				)
+			)
+			(text "DE"
+				(at -6.09 0 0)
+				(effects
+					(font
+						(size 0.88 0.88)
+					)
+				)
+			)
+			(text "DI"
+				(at -6.09 -5.08 0)
+				(effects
+					(font
+						(size 0.88 0.88)
+					)
+				)
+			)
+			(text "GND"
+				(at 0 -11.67 0)
+				(effects
+					(font
+						(size 0.85 0.85)
+					)
+				)
+			)
+			(text "A"
+				(at 6.51 7.62 0)
+				(effects
+					(font
+						(size 0.88 0.88)
+					)
+				)
+			)
+			(text "B"
+				(at 6.51 2.54 0)
+				(effects
+					(font
+						(size 0.88 0.88)
+					)
+				)
+			)
+			(text "VCC"
+				(at 0 11.67 0)
+				(effects
+					(font
+						(size 0.85 0.85)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -7.62 1.27) (xy 2 1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2 -9.6) (xy 2 9.6)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.2 5.88) (xy -2.8 5.08) (xy -1.2 4.28) (xy -1.2 5.88)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.73 4.43) (xy 0.71 4.43) (xy 0.71 5.73) (xy 1.43 5.73)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.01 4.43) (xy -0.01 5.73) (xy 0.71 5.73)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -4.86 5.69) (xy -3.42 5.69) (xy -4.14 4.47) (xy -4.86 5.69)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.8 -4.28) (xy -1.2 -5.08) (xy -2.8 -5.88) (xy -2.8 -4.28)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "EN"
+				(at -2 2.54 0)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
+			(text "EN"
+				(at -2 0 0)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.82 7.62) (xy 5.25 7.62) (xy 5.25 2.54) (xy 5.82 2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.83 8.23) (xy 4.27 8.23) (xy 3.55 7.01) (xy 2.83 8.23)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.83 3.15) (xy 4.27 3.15) (xy 3.55 1.93) (xy 2.83 3.15)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin tri_state line
+				(at -10.16 5.08 0)
+				(length 2.54)
+				(name "RO"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.9 0.9)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -10.16 2.54 0)
+				(length 2.54)
+				(name "~{RE}"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.9 0.9)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 0 0)
+				(length 2.54)
+				(name "DE"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.9 0.9)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 -5.08 0)
+				(length 2.54)
+				(name "DI"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.9 0.9)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -15.24 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.9 0.9)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 10.16 7.62 180)
+				(length 2.54)
+				(name "A"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.9 0.9)
+						)
+					)
+				)
+			)
+			(pin bidirectional inverted
+				(at 10.16 2.54 180)
+				(length 2.54)
+				(name "B"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.9 0.9)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 15.24 270)
+				(length 2.54)
+				(name "VCC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.9 0.9)
 						)
 					)
 				)
@@ -29575,23 +29931,25 @@
 	(symbol "LTC2856xMS8-1"
 		(extends "LTC2850xMS8")
 		(property "Reference" "U"
-			(at -6.985 13.97 0)
+			(at -6.35 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "LTC2856xMS8-1"
-			(at 8.255 13.97 0)
+			(at 2.54 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Package_SO:MSOP-8_3x3mm_P0.65mm"
@@ -29616,7 +29974,7 @@
 				)
 			)
 		)
-		(property "Description" "RS-485, RS-422 Half duplex 20Mbps transceiver, MSOP-8"
+		(property "Description" "Half-duplex RS-485/RS-422 transceiver, 20 Mbps, 4.5 V to 5.5 V supply, failsafe receiver, shutdown, MSOP-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -29627,7 +29985,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "RS485 RS422 transceiver half duplex"
+		(property "ki_keywords" "RS485 RS422 transceiver half duplex 20Mbps 5V hysteresis failsafe shutdown MSOP-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -29654,23 +30012,25 @@
 	(symbol "LTC2856xMS8-2"
 		(extends "LTC2850xMS8")
 		(property "Reference" "U"
-			(at -6.985 13.97 0)
+			(at -6.35 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "LTC2856xMS8-2"
-			(at 8.255 13.97 0)
+			(at 2.54 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Package_SO:MSOP-8_3x3mm_P0.65mm"
@@ -29695,7 +30055,7 @@
 				)
 			)
 		)
-		(property "Description" "RS-485, RS-422 Half duplex 250kbps transceiver, MSOP-8"
+		(property "Description" "Half-duplex RS-485/RS-422 transceiver, 250 kbps, slew-rate limited driver, 4.5 V to 5.5 V supply, failsafe receiver, shutdown, MSOP-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -29706,7 +30066,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "RS485 RS422 transceiver half duplex"
+		(property "ki_keywords" "RS485 RS422 transceiver half duplex 250kbps 5V slew-rate-limited low-EMI hysteresis failsafe shutdown MSOP-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -33395,17 +33755,18 @@
 	(symbol "MAX1487E"
 		(extends "MAX481E")
 		(property "Reference" "U"
-			(at -6.985 13.97 0)
+			(at -6.35 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "MAX1487E"
-			(at 1.905 13.97 0)
+			(at 2.54 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -33426,7 +33787,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://datasheets.maximintegrated.com/en/ds/MAX1487E-MAX491E.pdf"
+		(property "Datasheet" "https://www.analog.com/media/en/technical-documentation/data-sheets/MAX1487E-MAX491E.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -33437,7 +33798,7 @@
 				)
 			)
 		)
-		(property "Description" "Half duplex RS-485/RS-422, 2.5 Mbps, ±15kV electro-static discharge (ESD) protection, no slew-rate, no low-power shutdown, with receiver/driver enable, 128 receiver drive capability, DIP-8 and SOIC-8"
+		(property "Description" "Half-duplex RS-485/RS-422 transceiver, 4.75-5.25 V supply, 2.5 Mbps, 1/4 unit load, up to 128 transceivers on bus, ±15 kV HBM ESD protection, no low-power shutdown, DIP-8 and SOIC-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -33448,7 +33809,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "transceiver"
+		(property "ki_keywords" "transceiver RS-485 RS-422 half-duplex 5V 2.5Mbps ESD 128-node DIP-8 SOIC-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -35497,7 +35858,7 @@
 	(symbol "MAX3072E"
 		(extends "LTC2850xS8")
 		(property "Reference" "U"
-			(at -7.62 13.97 0)
+			(at -6.35 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -35530,7 +35891,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://datasheets.maximintegrated.com/en/ds/MAX3070E-MAX3079E.pdf"
+		(property "Datasheet" "https://www.analog.com/media/en/technical-documentation/data-sheets/MAX3070E-MAX3079E.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -35541,7 +35902,7 @@
 				)
 			)
 		)
-		(property "Description" "+3.3V, ±15kV ESD-Protected, Fail-Safe, Hot-Swap, RS-485/RS-422 Transceivers, SOIC-8"
+		(property "Description" "3.3 V half-duplex RS-485 transceiver, 250 kbps, slew-rate-limited driver, fail-safe receiver with hysteresis, hot-swap, shutdown, ±15 kV ESD protection, SOIC-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -35552,7 +35913,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Low Power Half-Duplex RS-485 RS-422 Transceiver"
+		(property "ki_keywords" "RS-485 transceiver half-duplex 3.3V 250kbps slew-rate-limited fail-safe hysteresis hot-swap shutdown ESD low-power SOIC-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -35579,7 +35940,7 @@
 	(symbol "MAX3075E"
 		(extends "SP3481CN")
 		(property "Reference" "U"
-			(at -7.62 13.97 0)
+			(at -6.35 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -35612,7 +35973,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://datasheets.maximintegrated.com/en/ds/MAX3070E-MAX3079E.pdf"
+		(property "Datasheet" "https://www.analog.com/media/en/technical-documentation/data-sheets/MAX3070E-MAX3079E.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -35623,7 +35984,7 @@
 				)
 			)
 		)
-		(property "Description" "+3.3V, ±15kV ESD-Protected, Fail-Safe, Hot-Swap, RS-485/RS-422 Transceivers, SOIC-8"
+		(property "Description" "3.3 V half-duplex RS-485 transceiver, 500 kbps, slew-rate-limited driver, fail-safe receiver with hysteresis, hot-swap, shutdown, ±15 kV ESD protection, SOIC-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -35634,7 +35995,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Low Power Half-Duplex RS-485 RS-422 Transceiver"
+		(property "ki_keywords" "RS-485 transceiver half-duplex 3.3V 500kbps slew-rate-limited fail-safe hysteresis hot-swap shutdown ESD low-power SOIC-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -35661,7 +36022,7 @@
 	(symbol "MAX3078E"
 		(extends "SP3481CN")
 		(property "Reference" "U"
-			(at -7.62 13.97 0)
+			(at -6.35 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -35672,7 +36033,7 @@
 			)
 		)
 		(property "Value" "MAX3078E"
-			(at 1.905 13.97 0)
+			(at 2.54 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -35694,7 +36055,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://datasheets.maximintegrated.com/en/ds/MAX3070E-MAX3079E.pdf"
+		(property "Datasheet" "https://www.analog.com/media/en/technical-documentation/data-sheets/MAX3070E-MAX3079E.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -35705,7 +36066,7 @@
 				)
 			)
 		)
-		(property "Description" "+3.3V, ±15kV ESD-Protected, Fail-Safe, Hot-Swap, RS-485/RS-422 Transceivers, SOIC-8"
+		(property "Description" "3.3 V half-duplex RS-485 transceiver, 16 Mbps, fail-safe receiver with hysteresis, hot-swap, shutdown, ±15 kV ESD protection, SOIC-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -35716,7 +36077,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Low Power Half-Duplex RS-485 RS-422 Transceiver"
+		(property "ki_keywords" "RS-485 transceiver half-duplex 3.3V 16Mbps fail-safe hysteresis hot-swap shutdown ESD low-power SOIC-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37819,17 +38180,18 @@
 	(symbol "MAX3483"
 		(extends "MAX481E")
 		(property "Reference" "U"
-			(at -6.096 11.43 0)
+			(at -6.35 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "MAX3483"
-			(at 0.762 11.43 0)
+			(at 2.54 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -37850,7 +38212,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://datasheets.maximintegrated.com/en/ds/MAX3483-MAX3491.pdf"
+		(property "Datasheet" "https://www.analog.com/media/en/technical-documentation/data-sheets/MAX3483-MAX3491.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37861,7 +38223,7 @@
 				)
 			)
 		)
-		(property "Description" "True RS-485/RS-422, 0.25Mbps, Slew-Rate Limited, with low-power shutdown, with receiver/driver enable, 32 receiver drive capacitity, DIP-8 and SOIC-8"
+		(property "Description" "Half-duplex RS-485/RS-422 transceiver, 3.0-3.6 V supply, 250 kbps, slew-rate limited, low-power shutdown, up to 32 transceivers on bus, DIP-8 and SOIC-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37872,7 +38234,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "RS-485 RS-422 UART line-driver transceiver"
+		(property "ki_keywords" "RS-485 RS-422 UART line-driver transceiver half-duplex 3.3V 250kbps slew-rate-limited shutdown"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37899,17 +38261,18 @@
 	(symbol "MAX3485"
 		(extends "LTC2850xS8")
 		(property "Reference" "U"
-			(at -6.985 13.97 0)
+			(at -6.35 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "MAX3485"
-			(at 1.905 13.97 0)
+			(at 2.54 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -37930,7 +38293,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://datasheets.maximintegrated.com/en/ds/MAX3483-MAX3491.pdf"
+		(property "Datasheet" "https://www.analog.com/media/en/technical-documentation/data-sheets/MAX3483-MAX3491.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37941,7 +38304,7 @@
 				)
 			)
 		)
-		(property "Description" "True RS-485/RS-422, 10Mbps, Slew-Rate Limited, with low-power shutdown, with receiver/driver enable, 32 receiver drive capacitity, DIP-8 and SOIC-8"
+		(property "Description" "Half-duplex RS-485/RS-422 transceiver, 3.0-3.6 V supply, 10 Mbps, low-power shutdown, up to 32 transceivers on bus, DIP-8 and SOIC-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37952,7 +38315,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "RS-485 RS-422 UART line-driver transceiver"
+		(property "ki_keywords" "RS-485 RS-422 UART line-driver transceiver half-duplex 3.3V 10Mbps shutdown"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37979,17 +38342,18 @@
 	(symbol "MAX3486"
 		(extends "MAX481E")
 		(property "Reference" "U"
-			(at -6.096 11.43 0)
+			(at -6.35 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "MAX3486"
-			(at 0.762 11.43 0)
+			(at 2.54 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -38010,7 +38374,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://datasheets.maximintegrated.com/en/ds/MAX3483-MAX3491.pdf"
+		(property "Datasheet" "https://www.analog.com/media/en/technical-documentation/data-sheets/MAX3483-MAX3491.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38021,7 +38385,7 @@
 				)
 			)
 		)
-		(property "Description" "True RS-485/RS-422, 2.5Mbps, Slew-Rate Limited, with low-power shutdown, with receiver/driver enable, 32 receiver drive capacitity, DIP-8 and SOIC-8"
+		(property "Description" "Half-duplex RS-485/RS-422 transceiver, 3.0-3.6 V supply, 2.5 Mbps, low-power shutdown, up to 32 transceivers on bus, DIP-8 and SOIC-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38032,7 +38396,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "RS-485 RS-422 UART line-driver transceiver"
+		(property "ki_keywords" "RS-485 RS-422 UART line-driver transceiver half-duplex 3.3V 2.5Mbps shutdown"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38383,17 +38747,18 @@
 	(symbol "MAX481E"
 		(extends "LTC2850xS8")
 		(property "Reference" "U"
-			(at -6.985 13.97 0)
+			(at -6.35 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "MAX481E"
-			(at 1.905 13.97 0)
+			(at 2.54 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -38414,7 +38779,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://datasheets.maximintegrated.com/en/ds/MAX1487E-MAX491E.pdf"
+		(property "Datasheet" "https://www.analog.com/media/en/technical-documentation/data-sheets/MAX1487E-MAX491E.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38425,7 +38790,7 @@
 				)
 			)
 		)
-		(property "Description" "Half duplex RS-485/RS-422, 2.5 Mbps, ±15kV electro-static discharge (ESD) protection, no slew-rate, with low-power shutdown, with receiver/driver enable, 32 receiver drive capability, DIP-8 and SOIC-8"
+		(property "Description" "Half-duplex RS-485/RS-422 transceiver, 4.75-5.25 V supply, 2.5 Mbps, up to 32 transceivers on bus, ±15 kV HBM ESD protection, low-power shutdown, DIP-8 and SOIC-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38436,7 +38801,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "transceiver"
+		(property "ki_keywords" "transceiver RS-485 RS-422 half-duplex 5V 2.5Mbps ESD shutdown 32-node DIP-8 SOIC-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38463,17 +38828,18 @@
 	(symbol "MAX483E"
 		(extends "MAX481E")
 		(property "Reference" "U"
-			(at -6.985 13.97 0)
+			(at -6.35 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "MAX483E"
-			(at 1.905 13.97 0)
+			(at 2.54 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -38494,7 +38860,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://datasheets.maximintegrated.com/en/ds/MAX1487E-MAX491E.pdf"
+		(property "Datasheet" "https://www.analog.com/media/en/technical-documentation/data-sheets/MAX1487E-MAX491E.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38505,7 +38871,7 @@
 				)
 			)
 		)
-		(property "Description" "Half duplex RS-485/RS-422, 0.25 Mbps, ±15kV electro-static discharge (ESD) protection, with slew-rate, with low-power shutdown, with receiver/driver enable, 32 receiver drive capability, DIP-8 and SOIC-8"
+		(property "Description" "Half-duplex RS-485/RS-422 transceiver, 4.75-5.25 V supply, 250 kbps, slew-rate-limited driver, up to 32 transceivers on bus, ±15 kV HBM ESD protection, low-power shutdown, DIP-8 and SOIC-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38516,7 +38882,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "transceiver"
+		(property "ki_keywords" "transceiver RS-485 RS-422 half-duplex 5V 250kbps slew-rate-limited ESD shutdown 32-node DIP-8 SOIC-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38543,17 +38909,18 @@
 	(symbol "MAX485E"
 		(extends "MAX481E")
 		(property "Reference" "U"
-			(at -6.985 13.97 0)
+			(at -6.35 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "MAX485E"
-			(at 1.905 13.97 0)
+			(at 2.54 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -38574,7 +38941,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://datasheets.maximintegrated.com/en/ds/MAX1487E-MAX491E.pdf"
+		(property "Datasheet" "https://www.analog.com/media/en/technical-documentation/data-sheets/MAX1487E-MAX491E.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38585,7 +38952,7 @@
 				)
 			)
 		)
-		(property "Description" "Half duplex RS-485/RS-422, 2.5 Mbps, ±15kV electro-static discharge (ESD) protection, no slew-rate, no low-power shutdown, with receiver/driver enable, 32 receiver drive capability, DIP-8 and SOIC-8"
+		(property "Description" "Half-duplex RS-485/RS-422 transceiver, 4.75-5.25 V supply, 2.5 Mbps, up to 32 transceivers on bus, ±15 kV HBM ESD protection, no low-power shutdown, DIP-8 and SOIC-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38596,7 +38963,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "transceiver"
+		(property "ki_keywords" "transceiver RS-485 RS-422 half-duplex 5V 2.5Mbps ESD 32-node DIP-8 SOIC-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38623,17 +38990,18 @@
 	(symbol "MAX487E"
 		(extends "MAX481E")
 		(property "Reference" "U"
-			(at -6.985 13.97 0)
+			(at -6.35 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "MAX487E"
-			(at 1.27 13.97 0)
+			(at 2.54 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -38654,7 +39022,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://datasheets.maximintegrated.com/en/ds/MAX1487E-MAX491E.pdf"
+		(property "Datasheet" "https://www.analog.com/media/en/technical-documentation/data-sheets/MAX1487E-MAX491E.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38665,7 +39033,7 @@
 				)
 			)
 		)
-		(property "Description" "Half duplex RS-485/RS-422, 0.25 Mbps, ±15kV electro-static discharge (ESD) protection, with slew-rate, with low-power shutdown, with receiver/driver enable, 128 receiver drive capability, DIP-8 and SOIC-8"
+		(property "Description" "Half-duplex RS-485/RS-422 transceiver, 4.75-5.25 V supply, 250 kbps, slew-rate-limited driver, 1/4 unit load, up to 128 transceivers on bus, ±15 kV HBM ESD protection, low-power shutdown, DIP-8 and SOIC-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38676,7 +39044,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "transceiver"
+		(property "ki_keywords" "transceiver RS-485 RS-422 half-duplex 5V 250kbps slew-rate-limited ESD shutdown 128-node DIP-8 SOIC-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -46035,7 +46403,7 @@
 	(symbol "SP3481CN"
 		(extends "LTC2850xS8")
 		(property "Reference" "U"
-			(at -7.62 8.89 0)
+			(at -6.35 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -46046,7 +46414,7 @@
 			)
 		)
 		(property "Value" "SP3481CN"
-			(at 2.54 8.89 0)
+			(at 2.54 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -46068,7 +46436,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.icbase.com/pdf/SPX/SPX00480106.pdf"
+		(property "Datasheet" "https://www.icbase.com/pdf/SPX/SPX00480106.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -46079,7 +46447,7 @@
 				)
 			)
 		)
-		(property "Description" "3.3V Low Power Half-Duplex RS-485 Transceiver 10Mbps, SOIC-8"
+		(property "Description" "3.3 V low power half-duplex RS-485 transceiver, 10 Mbps, low power shutdown, 0 to +70 °C, SOIC-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -46090,7 +46458,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Low Power Half-Duplex RS-485 Transceiver 10Mbps"
+		(property "ki_keywords" "RS-485 transceiver half-duplex low-power shutdown 3.3V 10Mbps SOIC-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -46117,7 +46485,7 @@
 	(symbol "SP3481CP"
 		(extends "LTC2850xS8")
 		(property "Reference" "U"
-			(at -7.62 13.97 0)
+			(at -6.35 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -46150,7 +46518,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.icbase.com/pdf/SPX/SPX00480106.pdf"
+		(property "Datasheet" "https://www.icbase.com/pdf/SPX/SPX00480106.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -46161,7 +46529,7 @@
 				)
 			)
 		)
-		(property "Description" "3.3V Low Power Half-Duplex RS-485 Transceiver 10Mbps, DIP8"
+		(property "Description" "3.3 V low power half-duplex RS-485 transceiver, 10 Mbps, low power shutdown, 0 to +70 °C, DIP-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -46172,7 +46540,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Low Power Half-Duplex RS-485 Transceiver 10Mbps"
+		(property "ki_keywords" "RS-485 transceiver half-duplex low-power shutdown 3.3V 10Mbps DIP-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -46199,7 +46567,7 @@
 	(symbol "SP3481EN"
 		(extends "SP3481CN")
 		(property "Reference" "U"
-			(at -7.62 13.97 0)
+			(at -6.35 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -46210,7 +46578,7 @@
 			)
 		)
 		(property "Value" "SP3481EN"
-			(at 1.905 13.97 0)
+			(at 2.54 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -46232,7 +46600,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.icbase.com/pdf/SPX/SPX00480106.pdf"
+		(property "Datasheet" "https://www.icbase.com/pdf/SPX/SPX00480106.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -46243,7 +46611,7 @@
 				)
 			)
 		)
-		(property "Description" "Industrial 3.3V Low Power Half-Duplex RS-485 Transceiver 10Mbps, SOIC-8"
+		(property "Description" "Industrial 3.3 V low power half-duplex RS-485 transceiver, 10 Mbps, low power shutdown, -40 to +85 °C, SOIC-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -46254,7 +46622,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Low Power Half-Duplex RS-485 Transceiver 10Mbps"
+		(property "ki_keywords" "RS-485 transceiver half-duplex low-power shutdown industrial 3.3V 10Mbps SOIC-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -46281,7 +46649,7 @@
 	(symbol "SP3481EP"
 		(extends "SP3481CP")
 		(property "Reference" "U"
-			(at -7.62 13.97 0)
+			(at -6.35 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -46314,7 +46682,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.icbase.com/pdf/SPX/SPX00480106.pdf"
+		(property "Datasheet" "https://www.icbase.com/pdf/SPX/SPX00480106.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -46325,7 +46693,7 @@
 				)
 			)
 		)
-		(property "Description" "Industrial 3.3V Low Power Half-Duplex RS-485 Transceiver 10Mbps, DIP8"
+		(property "Description" "Industrial 3.3 V low power half-duplex RS-485 transceiver, 10 Mbps, low power shutdown, -40 to +85 °C, DIP-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -46336,7 +46704,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Low Power Half-Duplex RS-485 Transceiver 10Mbps"
+		(property "ki_keywords" "RS-485 transceiver half-duplex low-power shutdown industrial 3.3V 10Mbps DIP-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -46363,7 +46731,7 @@
 	(symbol "SP3485CN"
 		(extends "LTC2850xS8")
 		(property "Reference" "U"
-			(at -7.62 13.97 0)
+			(at -6.35 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -46374,7 +46742,7 @@
 			)
 		)
 		(property "Value" "SP3485CN"
-			(at 1.905 13.97 0)
+			(at 2.54 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -46396,7 +46764,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.icbase.com/pdf/SPX/SPX00480106.pdf"
+		(property "Datasheet" "https://www.icbase.com/pdf/SPX/SPX00480106.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -46407,7 +46775,7 @@
 				)
 			)
 		)
-		(property "Description" "3.3V Low Power Half-Duplex RS-485 Transceiver 10Mbps, SOIC-8"
+		(property "Description" "3.3 V half-duplex RS-485 transceiver, 10 Mbps, 0 to +70 °C, SOIC-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -46418,7 +46786,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Low Power Half-Duplex RS-485 Transceiver 10Mbps"
+		(property "ki_keywords" "RS-485 transceiver half-duplex 3.3V 10Mbps low-power hysteresis commercial SOIC-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -46445,7 +46813,7 @@
 	(symbol "SP3485CP"
 		(extends "LTC2850xS8")
 		(property "Reference" "U"
-			(at -7.62 13.97 0)
+			(at -6.35 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -46456,7 +46824,7 @@
 			)
 		)
 		(property "Value" "SP3485CP"
-			(at 1.905 13.97 0)
+			(at 2.54 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -46478,7 +46846,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.icbase.com/pdf/SPX/SPX00480106.pdf"
+		(property "Datasheet" "https://www.icbase.com/pdf/SPX/SPX00480106.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -46489,7 +46857,7 @@
 				)
 			)
 		)
-		(property "Description" "3.3V Low Power Half-Duplex RS-485 Transceiver 10Mbps, DIP8"
+		(property "Description" "3.3 V half-duplex RS-485 transceiver, 10 Mbps, 0 to +70 °C, DIP-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -46500,7 +46868,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Low Power Half-Duplex RS-485 Transceiver 10Mbps"
+		(property "ki_keywords" "RS-485 transceiver half-duplex 3.3V 10Mbps low-power hysteresis commercial DIP-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -46527,7 +46895,7 @@
 	(symbol "SP3485EN"
 		(extends "LTC2850xS8")
 		(property "Reference" "U"
-			(at -7.62 13.97 0)
+			(at -6.35 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -46538,7 +46906,7 @@
 			)
 		)
 		(property "Value" "SP3485EN"
-			(at 1.905 13.97 0)
+			(at 2.54 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -46560,7 +46928,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.icbase.com/pdf/SPX/SPX00480106.pdf"
+		(property "Datasheet" "https://www.icbase.com/pdf/SPX/SPX00480106.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -46571,7 +46939,7 @@
 				)
 			)
 		)
-		(property "Description" "Industrial 3.3V Low Power Half-Duplex RS-485 Transceiver 10Mbps, SOIC-8"
+		(property "Description" "Industrial 3.3 V half-duplex RS-485 transceiver, 10 Mbps, -40 to +85 °C, SOIC-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -46582,7 +46950,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Low Power Half-Duplex RS-485 Transceiver 10Mbps"
+		(property "ki_keywords" "RS-485 transceiver half-duplex 3.3V 10Mbps low-power hysteresis industrial SOIC-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -46609,7 +46977,7 @@
 	(symbol "SP3485EP"
 		(extends "LTC2850xS8")
 		(property "Reference" "U"
-			(at -7.62 13.97 0)
+			(at -6.35 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -46620,7 +46988,7 @@
 			)
 		)
 		(property "Value" "SP3485EP"
-			(at 1.905 13.97 0)
+			(at 2.54 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -46642,7 +47010,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.icbase.com/pdf/SPX/SPX00480106.pdf"
+		(property "Datasheet" "https://www.icbase.com/pdf/SPX/SPX00480106.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -46653,7 +47021,7 @@
 				)
 			)
 		)
-		(property "Description" "Industrial 3.3V Low Power Half-Duplex RS-485 Transceiver 10Mbps, DIP8"
+		(property "Description" "Industrial 3.3 V half-duplex RS-485 transceiver, 10 Mbps, -40 to +85 °C, DIP-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -46664,7 +47032,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Low Power Half-Duplex RS-485 Transceiver 10Mbps"
+		(property "ki_keywords" "RS-485 transceiver half-duplex 3.3V 10Mbps low-power hysteresis industrial DIP-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -46691,23 +47059,25 @@
 	(symbol "SSP3085"
 		(extends "LTC2850xS8")
 		(property "Reference" "U"
-			(at -6.985 13.97 0)
+			(at -6.35 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "SSP3085"
-			(at 7.62 13.97 0)
+			(at 2.54 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm"
@@ -46721,7 +47091,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.lcsc.com/datasheet/lcsc_datasheet_2404071515_Shanghai-Siproin-Microelectronics-SSP3085_C410986.pdf"
+		(property "Datasheet" "https://siproin.com/products/ssp3085/"
 			(at -12.7 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -46732,7 +47102,7 @@
 				)
 			)
 		)
-		(property "Description" "RS-485, RS-422 Half duplex 500kbps transceiver, 15kV ESD protected, 5V operating voltage, SOIC-8"
+		(property "Description" "Half-duplex RS-485/RS-422 transceiver, 5 V supply, 500 kbps, slew-rate limited, up to 256 nodes, 15 kV HBM ESD protection on bus pins, SOIC-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -46743,7 +47113,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "RS485 RS422 transceiver half duplex Siproin"
+		(property "ki_keywords" "RS485 RS422 transceiver half-duplex 5V 500kbps slew-limited hysteresis 256-node ESD SOIC-8 Siproin"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -46934,13 +47304,14 @@
 	(symbol "ST485E"
 		(extends "LTC2850xS8")
 		(property "Reference" "U"
-			(at -6.985 13.97 0)
+			(at -6.35 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "ST485E"
@@ -46965,7 +47336,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.st.com/resource/en/datasheet/st485eb.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/st485eb.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -46976,7 +47347,7 @@
 				)
 			)
 		)
-		(property "Description" "Half duplex RS-485/RS-422, 5 Mbps, ±15kV ESD, 5V supply, 256 bus load, SOIC-8"
+		(property "Description" "Half-duplex RS-485/RS-422 transceiver, 5 V supply, 5 Mbps, ±15 kV HBM ESD protection, up to 256 bus nodes, SOIC-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -46987,7 +47358,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "ST-Microelectronics half-duplex"
+		(property "ki_keywords" "STMicroelectronics RS-485 RS-422 transceiver half-duplex 5V 5Mbps hysteresis ESD SOIC-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -47510,17 +47881,18 @@
 	(symbol "THVD1400D"
 		(extends "MAX481E")
 		(property "Reference" "U"
-			(at -6.096 11.43 0)
+			(at -6.35 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "THVD1400D"
-			(at 0.762 11.43 0)
+			(at 2.54 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -47552,7 +47924,7 @@
 				)
 			)
 		)
-		(property "Description" "Half duplex RS-485/RS-422, 500 Kbps, 3V - 5.5V supply, ±12kV electro-static discharge (ESD) protection, with receiver/driver enable, 32 receiver drive capacity, SOIC-8"
+		(property "Description" "Half-duplex RS-485/RS-422 transceiver, 500 kbps, 3 V to 5.5 V supply, 1/8 unit load for up to 256 bus nodes, ±12 kV IEC contact discharge ESD protection, SOIC-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -47563,7 +47935,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Half duplex 3.3V 5V RS-485 RS-422"
+		(property "ki_keywords" "RS-485 RS-422 transceiver half-duplex 500kbps 3.3V 5V 256-node hysteresis ESD SOIC-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -47590,17 +47962,18 @@
 	(symbol "THVD1420D"
 		(extends "MAX481E")
 		(property "Reference" "U"
-			(at -6.096 11.43 0)
+			(at -6.35 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "THVD1420D"
-			(at 0.762 11.43 0)
+			(at 2.54 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -47632,7 +48005,7 @@
 				)
 			)
 		)
-		(property "Description" "Half duplex RS-485/RS-422, 12 Mbps, 3V - 5.5V supply, ±12kV electro-static discharge (ESD) protection, with receiver/driver enable, 32 receiver drive capacity, SOIC-8"
+		(property "Description" "Half-duplex RS-485/RS-422 transceiver, 12 Mbps, 3 V to 5.5 V supply, 1/8 unit load for up to 256 bus nodes, ±12 kV IEC contact discharge ESD protection, SOIC-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -47643,7 +48016,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Half duplex 3.3V 5V RS-485 RS-422"
+		(property "ki_keywords" "RS-485 RS-422 transceiver half-duplex 12Mbps 3.3V 5V 256-node hysteresis ESD SOIC-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -47670,17 +48043,18 @@
 	(symbol "THVD1450D"
 		(extends "MAX481E")
 		(property "Reference" "U"
-			(at -6.985 13.97 0)
+			(at -6.35 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "THVD1450D"
-			(at 1.905 13.97 0)
+			(at 2.54 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -47712,7 +48086,7 @@
 				)
 			)
 		)
-		(property "Description" "3.3-V to 5-V RS-485 transceiver with ±18-kV IEC ESD protection, SOIC-8"
+		(property "Description" "Half-duplex RS-485 transceiver, 3 V to 5.5 V supply, 50 Mbps, ±18 kV IEC ESD protection, SOIC-8"
 			(at 0 -27.94 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -47734,7 +48108,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "tranceiver rs485 esd"
+		(property "ki_keywords" "transceiver RS-485 RS485 half-duplex 50Mbps 3V 3.3V 5V 5.5V hysteresis ESD SOIC-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -47761,17 +48135,7 @@
 	(symbol "THVD1450DR"
 		(extends "THVD1450D")
 		(property "Reference" "U"
-			(at -6.985 13.97 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "THVD1450DR"
-			(at 1.905 13.97 0)
+			(at -6.35 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -47781,7 +48145,18 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_SON:VSON-8-1EP_3x3mm_P0.65mm_EP1.6x2.4mm"
+		(property "Value" "THVD1450DR"
+			(at 2.54 13.97 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm"
 			(at 0 -30.48 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -47803,7 +48178,7 @@
 				)
 			)
 		)
-		(property "Description" "3.3-V to 5-V RS-485 transceiver with ±18-kV IEC ESD protection, VSON-8"
+		(property "Description" "Half-duplex RS-485 transceiver, 3 V to 5.5 V supply, 50 Mbps, ±18 kV IEC ESD protection, SOIC-8, tape and reel"
 			(at 0 -27.94 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -47814,7 +48189,93 @@
 				)
 			)
 		)
-		(property "ki_keywords" "tranceiver rs485 esd"
+		(property "ki_keywords" "transceiver RS-485 RS485 half-duplex 50Mbps 3V 3.3V 5V 5.5V hysteresis ESD SOIC-8 tape reel"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "*SOIC*3.9x4.9mm*P1.27mm*"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+	(symbol "THVD1450DRB"
+		(body_styles "Standard" "IEC 60617")
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "U"
+			(at -6.35 13.97 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "THVD1450DRB"
+			(at 2.54 13.97 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Package_SON:VSON-8-1EP_3x3mm_P0.65mm_EP1.6x2.4mm"
+			(at 0 -22.86 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/thvd1450.pdf"
+			(at -12.7 2.54 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Half-duplex RS-485 transceiver, 3 V to 5.5 V supply, 50 Mbps, ±18 kV IEC ESD protection, VSON-8 with exposed thermal pad"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "RS485 transceiver half duplex ESD 50Mbps VSON DRB"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -47833,6 +48294,741 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "THVD1450DRB_0_1"
+			(rectangle
+				(start -7.62 12.7)
+				(end 7.62 -12.7)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 5.08) (xy 2.54 8.89) (xy 2.54 1.27) (xy -2.54 5.08)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 -5.08) (xy -2.54 -1.27) (xy -2.54 -8.89) (xy 2.54 -5.08)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -4.3 5.08) (xy -2.54 5.08)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -4.3 2.54) (xy -0.508 2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -4.3 0) (xy -1.27 0) (xy -1.27 -2.2225)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -4.3 -5.08) (xy -2.54 -5.08)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 7.62) (xy 5.7 7.62)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.556 2.54) (xy 5.7 2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.508 -2.54) (xy 4.318 -2.54) (xy 4.318 2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.84667 -7.62) (xy 5.08 -7.62) (xy 5.08 7.62)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 0 2.54)
+				(radius 0.508)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 3.048 2.54)
+				(radius 0.508)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 0 -2.54)
+				(radius 0.508)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 4.318 2.54)
+				(radius 0.253)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 5.08 7.62)
+				(radius 0.253)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+		)
+		(symbol "THVD1450DRB_1_1"
+			(pin tri_state line
+				(at -10.16 5.08 0)
+				(length 2.54)
+				(name "RO"
+					(effects
+						(font
+							(size 0.88 0.88)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 2.54 0)
+				(length 2.54)
+				(name "~{RE}"
+					(effects
+						(font
+							(size 0.88 0.88)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 0 0)
+				(length 2.54)
+				(name "DE"
+					(effects
+						(font
+							(size 0.88 0.88)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 -5.08 0)
+				(length 2.54)
+				(name "DI"
+					(effects
+						(font
+							(size 0.88 0.88)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -15.24 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0.88 0.88)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 10.16 7.62 180)
+				(length 2.54)
+				(name "A"
+					(effects
+						(font
+							(size 0.88 0.88)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 10.16 2.54 180)
+				(length 2.54)
+				(name "B"
+					(effects
+						(font
+							(size 0.88 0.88)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 15.24 270)
+				(length 2.54)
+				(name "VCC"
+					(effects
+						(font
+							(size 0.88 0.88)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 3.81 -15.24 90)
+				(length 2.54)
+				(name "EP"
+					(effects
+						(font
+							(size 0.88 0.88)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "THVD1450DRB_1_2"
+			(rectangle
+				(start -7.62 12.7)
+				(end 7.62 -12.7)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "RO"
+				(at -6.09 5.08 0)
+				(effects
+					(font
+						(size 0.88 0.88)
+					)
+				)
+			)
+			(text "RE"
+				(at -6.09 2.54 0)
+				(effects
+					(font
+						(size 0.88 0.88)
+					)
+				)
+			)
+			(text "DE"
+				(at -6.09 0 0)
+				(effects
+					(font
+						(size 0.88 0.88)
+					)
+				)
+			)
+			(text "DI"
+				(at -6.09 -5.08 0)
+				(effects
+					(font
+						(size 0.88 0.88)
+					)
+				)
+			)
+			(text "GND"
+				(at 0 -11.67 0)
+				(effects
+					(font
+						(size 0.85 0.85)
+					)
+				)
+			)
+			(text "A"
+				(at 6.51 7.62 0)
+				(effects
+					(font
+						(size 0.88 0.88)
+					)
+				)
+			)
+			(text "B"
+				(at 6.51 2.54 0)
+				(effects
+					(font
+						(size 0.88 0.88)
+					)
+				)
+			)
+			(text "VCC"
+				(at 0 11.67 0)
+				(effects
+					(font
+						(size 0.85 0.85)
+					)
+				)
+			)
+			(text "EP"
+				(at 3.81 -11.67 0)
+				(effects
+					(font
+						(size 0.85 0.85)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -7.62 1.27) (xy 2 1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2 -9.6) (xy 2 9.6)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.2 5.88) (xy -2.8 5.08) (xy -1.2 4.28) (xy -1.2 5.88)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.73 4.43) (xy 0.71 4.43) (xy 0.71 5.73) (xy 1.43 5.73)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.01 4.43) (xy -0.01 5.73) (xy 0.71 5.73)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -4.86 5.69) (xy -3.42 5.69) (xy -4.14 4.47) (xy -4.86 5.69)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.8 -4.28) (xy -1.2 -5.08) (xy -2.8 -5.88) (xy -2.8 -4.28)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "EN"
+				(at -2 2.54 0)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
+			(text "EN"
+				(at -2 0 0)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.82 7.62) (xy 5.25 7.62) (xy 5.25 2.54) (xy 5.82 2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.83 8.23) (xy 4.27 8.23) (xy 3.55 7.01) (xy 2.83 8.23)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.83 3.15) (xy 4.27 3.15) (xy 3.55 1.93) (xy 2.83 3.15)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin tri_state line
+				(at -10.16 5.08 0)
+				(length 2.54)
+				(name "RO"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.9 0.9)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -10.16 2.54 0)
+				(length 2.54)
+				(name "~{RE}"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.9 0.9)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 0 0)
+				(length 2.54)
+				(name "DE"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.9 0.9)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 -5.08 0)
+				(length 2.54)
+				(name "DI"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.9 0.9)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -15.24 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.9 0.9)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 10.16 7.62 180)
+				(length 2.54)
+				(name "A"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.9 0.9)
+						)
+					)
+				)
+			)
+			(pin bidirectional inverted
+				(at 10.16 2.54 180)
+				(length 2.54)
+				(name "B"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.9 0.9)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 15.24 270)
+				(length 2.54)
+				(name "VCC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.9 0.9)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 3.81 -15.24 90)
+				(length 2.54)
+				(name "EP"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 0.9 0.9)
+						)
+					)
 				)
 			)
 		)
@@ -48534,17 +49730,18 @@
 	(symbol "THVD1500"
 		(extends "MAX481E")
 		(property "Reference" "U"
-			(at -6.096 11.43 0)
+			(at -6.35 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "THVD1500"
-			(at 0.762 11.43 0)
+			(at 2.54 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -48576,7 +49773,7 @@
 				)
 			)
 		)
-		(property "Description" "Half duplex RS-485, 500 Kbps, 4.5V - 5.5V supply, ±8kV electro-static discharge (ESD) protection, with receiver/driver enable, SOIC-8"
+		(property "Description" "Half-duplex RS-485 transceiver, 4.5 V to 5.5 V supply, 500 kbps, ±8 kV IEC contact ESD protection, SOIC-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -48587,7 +49784,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Half duplex 4.5V 5.5V RS-485"
+		(property "ki_keywords" "transceiver RS-485 RS485 half-duplex 500kbps 4.5V 5V 5.5V hysteresis ESD SOIC-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

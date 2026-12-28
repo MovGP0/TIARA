@@ -5,10 +5,18 @@ pub(super) fn is_bus_transceiver(model: &str) -> bool {
     CASES.iter().any(|case| case.model == model)
 }
 
+pub(super) fn check_package(model: &str, symbol: &tiara_parts::Component) {
+    let expected = match model {
+        "THVD1450D" | "THVD1450DR" | "ADM1485xRZ" => "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+        "THVD1450DRB" => "Package_SON:VSON-8-1EP_3x3mm_P0.65mm_EP1.6x2.4mm",
+        _ => return,
+    };
+    assert_eq!(symbol.field("Footprint"), expected, "{model}");
+}
 pub(super) fn check_direction(body: &Drawing, model: &str) {
-    if !is_bus_transceiver(model) {
+    let Some(case) = CASES.iter().find(|case| case.model == model) else {
         return;
-    }
+    };
     let mut arrows = Vec::new();
     let mut enables = Vec::new();
     for g in &body.artwork.graphics {
@@ -26,7 +34,7 @@ pub(super) fn check_direction(body: &Drawing, model: &str) {
             _ => {}
         }
     }
-    let half = model.starts_with("SN");
+    let half = !case.tri_state.is_empty();
     let mut controls = Vec::new();
     let mut expected = Vec::new();
     for pin in &body.pins {
@@ -49,6 +57,21 @@ pub(super) fn check_direction(body: &Drawing, model: &str) {
 const SN65HVD11HD_PINS: &str = "1:R:o 2:~{RE}:i 3:DE:i 4:D:i 5:GND:w 6:A:b 7:B:b 8:VCC:w";
 const THVD1451D_PINS: &str = "1:VCC:w 2:R:o 3:D:i 4:GND:w 5:Y:o 6:Z:o 7:B:i 8:A:i";
 const ADM3488EXR_PINS: &str = "1:VCC:w 2:RO:o 3:DI:i 4:GND:w 5:Y:o 6:Z:o 7:B:i 8:A:i";
+const HALF_DUPLEX_PINS: &str = "1:RO:o 2:~{RE}:i 3:DE:i 4:DI:i 5:GND:w 6:A:b 7:B:b 8:VCC:w";
+const THVD1450DRB_PINS: &str = "1:RO:o 2:~{RE}:i 3:DE:i 4:DI:i 5:GND:w 6:A:b 7:B:b 8:VCC:w 9:EP:p";
+
+/// A half-duplex transceiver in the common eight-pin arrangement.
+const fn half_duplex(model: &'static str) -> Case {
+    Case {
+        model,
+        pins: &[HALF_DUPLEX_PINS],
+        inverted: "2 7",
+        tri_state: "1",
+        nc: "",
+        units: &[],
+    }
+}
+
 const CASES: &[Case] = &[
     Case {
         model: "SN65HVD11HD",
@@ -225,6 +248,49 @@ const CASES: &[Case] = &[
         tri_state: "",
         nc: "",
         units: &[],
+    },
+    half_duplex("ADM1485xRZ"),
+    half_duplex("ADM3485xR"),
+    half_duplex("ISL3172E"),
+    half_duplex("ISL3175E"),
+    half_duplex("ISL3178E"),
+    half_duplex("LT1785AxN8"),
+    half_duplex("LT1785AxS8"),
+    half_duplex("LT1785xN8"),
+    half_duplex("LT1785xS8"),
+    half_duplex("LTC2850xMS8"),
+    half_duplex("LTC2850xS8"),
+    half_duplex("LTC2856xMS8-1"),
+    half_duplex("LTC2856xMS8-2"),
+    half_duplex("MAX1487E"),
+    half_duplex("MAX3072E"),
+    half_duplex("MAX3075E"),
+    half_duplex("MAX3078E"),
+    half_duplex("MAX3483"),
+    half_duplex("MAX3485"),
+    half_duplex("MAX3486"),
+    half_duplex("MAX481E"),
+    half_duplex("MAX483E"),
+    half_duplex("MAX485E"),
+    half_duplex("MAX487E"),
+    half_duplex("SP3481CN"),
+    half_duplex("SP3481CP"),
+    half_duplex("SP3481EN"),
+    half_duplex("SP3481EP"),
+    half_duplex("SP3485CN"),
+    half_duplex("SP3485CP"),
+    half_duplex("SP3485EN"),
+    half_duplex("SP3485EP"),
+    half_duplex("SSP3085"),
+    half_duplex("ST485E"),
+    half_duplex("THVD1400D"),
+    half_duplex("THVD1420D"),
+    half_duplex("THVD1450D"),
+    half_duplex("THVD1450DR"),
+    half_duplex("THVD1500"),
+    Case {
+        pins: &[THVD1450DRB_PINS],
+        ..half_duplex("THVD1450DRB")
     },
 ];
 #[test]

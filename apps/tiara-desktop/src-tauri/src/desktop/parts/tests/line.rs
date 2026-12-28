@@ -354,6 +354,7 @@ fn check_library(
             return Err(model.into());
         };
 
+        uart::check_package(model, symbol);
         let expected = expected_pins(case)?;
         let hidden = expected
             .iter()

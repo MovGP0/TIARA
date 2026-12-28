@@ -21,6 +21,10 @@ When refreshing old schematics, check the [LMH7324](https://www.ti.com/lit/ds/sy
 
 ### KiCad UART line transceivers
 
+**Check the THVD1450 footprint before refreshing a board.** Earlier copies assigned VSON to THVD1450DR. TI lists [THVD1450DR as SOIC-8](https://www.ti.com/product/THVD1450/part-details/THVD1450DR). If the board uses VSON, replace that symbol with **THVD1450DRB** and verify its footprint, the order code in the BOM and the new pad 9 connection. The [thermal pad](https://www.ti.com/lit/ds/symlink/thvd1450.pdf#page=5) has no internal electrical connection. Solder it to the board. TI recommends connecting it to GND for heat transfer.
+
+For the half-duplex parts derived from LTC2850xS8, pin 6 is A and pin 7 is B. Pin 1 (RO) can go high impedance. The [THVD1400 and THVD1420](https://www.ti.com/lit/ds/symlink/thvd1420.pdf) have one-eighth unit load, allowing up to 256 receivers within the bus loading limit. Their data rates differ at 500 kbps and 12 Mbps respectively.
+
 On the half-duplex [SN65HVD178x](https://www.ti.com/lit/ds/symlink/sn65hvd1780.pdf#page=4), A and B share the transmit and receive paths. DE high enables the driver. Pull RE low to enable the receiver. When RE is high the receiver output on pin 1 goes high impedance. The IEC view shows the two enables separately.
 
 For full duplex, the [THVD1451](https://www.ti.com/lit/ds/symlink/thvd1451.pdf#page=6) has always-active paths. Wire A and B to the incoming pair and Y and Z to the outgoing pair. The inversion marks belong on B and Z. Check the part suffix before choosing the data rate. [MAX3488 and MAX3490](https://www.analog.com/media/en/technical-documentation/data-sheets/MAX3483-MAX3491.pdf) share this pinout, with rates of 250 kbps and 10 Mbps respectively.

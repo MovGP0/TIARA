@@ -37703,7 +37703,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.st.com/content/ccc/resource/technical/document/datasheet/c9/16/86/41/c7/2b/45/f2/CD00000450.pdf/files/CD00000450.pdf/jcr:content/translations/en.CD00000450.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/l79.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37714,7 +37714,7 @@
 				)
 			)
 		)
-		(property "Description" "Negative 1.5A 35V Linear Regulator, Fixed Output -5V, TO-220/TO-263"
+		(property "Description" "1.5A negative linear regulator, fixed output -5V, absolute maximum input -35V, TO-220/TO-263"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37736,7 +37736,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220* TO?263*"
+		(property "ki_fp_filters" "TO?220?3_* TO?263?2"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37853,7 +37853,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.st.com/content/ccc/resource/technical/document/datasheet/c9/16/86/41/c7/2b/45/f2/CD00000450.pdf/files/CD00000450.pdf/jcr:content/translations/en.CD00000450.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/l79.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37864,7 +37864,7 @@
 				)
 			)
 		)
-		(property "Description" "Negative 1.5A 35V Linear Regulator, Fixed Output -8V, TO-220/TO-263"
+		(property "Description" "1.5A negative linear regulator, fixed output -8V, absolute maximum input -35V, TO-220"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37886,7 +37886,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220* TO?263*"
+		(property "ki_fp_filters" "TO?220?3_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37934,7 +37934,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.st.com/content/ccc/resource/technical/document/datasheet/c9/16/86/41/c7/2b/45/f2/CD00000450.pdf/files/CD00000450.pdf/jcr:content/translations/en.CD00000450.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/l79.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37945,7 +37945,7 @@
 				)
 			)
 		)
-		(property "Description" "Negative 1.5A 35V Linear Regulator, Fixed Output -12V, TO-220/TO-263"
+		(property "Description" "1.5A negative linear regulator, fixed output -12V, absolute maximum input -35V, TO-220/TO-263"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37967,7 +37967,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220* TO?263*"
+		(property "ki_fp_filters" "TO?220?3_* TO?263?2"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38015,7 +38015,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.st.com/content/ccc/resource/technical/document/datasheet/c9/16/86/41/c7/2b/45/f2/CD00000450.pdf/files/CD00000450.pdf/jcr:content/translations/en.CD00000450.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/l79.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38026,7 +38026,7 @@
 				)
 			)
 		)
-		(property "Description" "Negative 1.5A 35V Linear Regulator, Fixed Output -15V, TO-220/TO-263"
+		(property "Description" "1.5A negative linear regulator, fixed output -15V, absolute maximum input -35V, TO-220"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38048,7 +38048,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220* TO?263*"
+		(property "ki_fp_filters" "TO?220?3_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -60197,7 +60197,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/MC7900-D.PDF"
+		(property "Datasheet" "https://www.microelectronicash.com/downloads/LM7909T.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -60208,7 +60208,7 @@
 				)
 			)
 		)
-		(property "Description" "Negative 1A 35V Linear Regulator, Fixed Output 5V, TO-220"
+		(property "Description" "1A negative linear regulator, fixed output -5V, absolute maximum input -35V (Fairchild) or -25V (TI), TO-220"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -60230,7 +60230,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220*"
+		(property "ki_fp_filters" "TO?220?3_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -60347,7 +60347,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/MC7900-D.PDF"
+		(property "Datasheet" "https://www.microelectronicash.com/downloads/LM7909T.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -60358,7 +60358,7 @@
 				)
 			)
 		)
-		(property "Description" "Negative 1A 35V Linear Regulator, Fixed Output 6V, TO-220"
+		(property "Description" "1A negative linear regulator, fixed output -6V, absolute maximum input -35V, TO-220"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -60380,7 +60380,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220*"
+		(property "ki_fp_filters" "TO?220?3_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -60428,7 +60428,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/MC7900-D.PDF"
+		(property "Datasheet" "https://www.microelectronicash.com/downloads/LM7909T.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -60439,7 +60439,7 @@
 				)
 			)
 		)
-		(property "Description" "Negative 1A 35V Linear Regulator, Fixed Output 8V, TO-220"
+		(property "Description" "1A negative linear regulator, fixed output -8V, absolute maximum input -35V, TO-220"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -60461,7 +60461,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220*"
+		(property "ki_fp_filters" "TO?220?3_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -60509,7 +60509,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/MC7900-D.PDF"
+		(property "Datasheet" "https://www.microelectronicash.com/downloads/LM7909T.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -60520,7 +60520,7 @@
 				)
 			)
 		)
-		(property "Description" "Negative 1A 35V Linear Regulator, Fixed Output 9V, TO-220"
+		(property "Description" "1A negative linear regulator, fixed output -9V, absolute maximum input -35V, TO-220"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -60542,7 +60542,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220*"
+		(property "ki_fp_filters" "TO?220?3_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -60590,7 +60590,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/MC7900-D.PDF"
+		(property "Datasheet" "https://www.microelectronicash.com/downloads/LM7909T.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -60601,7 +60601,7 @@
 				)
 			)
 		)
-		(property "Description" "Negative 1A 35V Linear Regulator, Fixed Output 10V, TO-220"
+		(property "Description" "1A negative linear regulator, fixed output -10V, absolute maximum input -35V, TO-220"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -60623,7 +60623,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220*"
+		(property "ki_fp_filters" "TO?220?3_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -60671,7 +60671,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "hhttps://www.onsemi.com/pub/Collateral/MC7900-D.PDF"
+		(property "Datasheet" "https://www.microelectronicash.com/downloads/LM7909T.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -60682,7 +60682,7 @@
 				)
 			)
 		)
-		(property "Description" "Negative 1A 35V Linear Regulator, Fixed Output 12V, TO-220"
+		(property "Description" "1A negative linear regulator, fixed output -12V, absolute maximum input -35V, TO-220"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -60704,7 +60704,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220*"
+		(property "ki_fp_filters" "TO?220?3_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -60752,7 +60752,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/MC7900-D.PDF"
+		(property "Datasheet" "https://www.microelectronicash.com/downloads/LM7909T.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -60763,7 +60763,7 @@
 				)
 			)
 		)
-		(property "Description" "Negative 1A 35V Linear Regulator, Fixed Output 15V, TO-220"
+		(property "Description" "1A negative linear regulator, fixed output -15V, absolute maximum input -35V, TO-220"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -60785,7 +60785,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220*"
+		(property "ki_fp_filters" "TO?220?3_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -60833,7 +60833,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/MC7900-D.PDF"
+		(property "Datasheet" "https://www.microelectronicash.com/downloads/LM7909T.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -60844,7 +60844,7 @@
 				)
 			)
 		)
-		(property "Description" "Negative 1A 35V Linear Regulator, Fixed Output 18V, TO-220"
+		(property "Description" "1A negative linear regulator, fixed output -18V, absolute maximum input -35V, TO-220"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -60866,7 +60866,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220*"
+		(property "ki_fp_filters" "TO?220?3_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -60914,7 +60914,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/MC7900-D.PDF"
+		(property "Datasheet" "https://www.microelectronicash.com/downloads/LM7909T.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -60925,7 +60925,7 @@
 				)
 			)
 		)
-		(property "Description" "Negative 1A 35V Linear Regulator, Fixed Output 24V, TO-220"
+		(property "Description" "1A negative linear regulator, fixed output -24V, absolute maximum input -35V, TO-220"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -60947,7 +60947,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220*"
+		(property "ki_fp_filters" "TO?220?3_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61314,7 +61314,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/MC79M00-D.PDF"
+		(property "Datasheet" "https://www.mouser.com/datasheet/2/282/snos553c-71195.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61325,7 +61325,7 @@
 				)
 			)
 		)
-		(property "Description" "Negative 500mA 35V Linear Regulator, Fixed Output 5V, TO-220"
+		(property "Description" "500mA negative linear regulator, fixed output -5V, absolute maximum input -25V, TO-220"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61347,7 +61347,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220*"
+		(property "ki_fp_filters" "TO?220?3_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61395,7 +61395,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/MC79M00-D.PDF"
+		(property "Datasheet" "https://www.mouser.com/datasheet/2/282/snos553c-71195.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61406,7 +61406,7 @@
 				)
 			)
 		)
-		(property "Description" "Negative 500mA 35V Linear Regulator, Fixed Output 12V, TO-220"
+		(property "Description" "500mA negative linear regulator, fixed output -12V, absolute maximum input -35V, TO-220"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61428,7 +61428,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220*"
+		(property "ki_fp_filters" "TO?220?3_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61476,7 +61476,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/MC79M00-D.PDF"
+		(property "Datasheet" "https://www.mouser.com/datasheet/2/282/snos553c-71195.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61487,7 +61487,7 @@
 				)
 			)
 		)
-		(property "Description" "Negative 500mA 35V Linear Regulator, Fixed Output 15V, TO-220"
+		(property "Description" "500mA negative linear regulator, fixed output -15V, absolute maximum input -35V, TO-220"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61509,7 +61509,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220*"
+		(property "ki_fp_filters" "TO?220?3_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -97666,7 +97666,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.onsemi.com/pub/Collateral/MC7900-D.PDF"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/mc7900-d.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -97677,7 +97677,7 @@
 				)
 			)
 		)
-		(property "Description" "Negative 1A 35V Linear Regulator, Fixed Output -5V, TO-220/TO-263"
+		(property "Description" "1A negative linear regulator, fixed output -5V, absolute maximum input -35V, TO-220/TO-263"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -97688,7 +97688,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Voltage Regulator 1.5A Negative"
+		(property "ki_keywords" "Voltage Regulator 1A Negative"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -97699,7 +97699,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220* TO?263*"
+		(property "ki_fp_filters" "TO?220?3_* TO?263?2"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -97747,7 +97747,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.onsemi.com/pub/Collateral/MC7900-D.PDF"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/mc7900-d.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -97758,7 +97758,7 @@
 				)
 			)
 		)
-		(property "Description" "Negative 1A 35V Linear Regulator, Fixed Output -5.2V, TO-220/TO-263"
+		(property "Description" "1A negative linear regulator, fixed output -5.2V, absolute maximum input -35V, TO-220, verify order code"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -97769,7 +97769,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Voltage Regulator 1.5A Negative"
+		(property "ki_keywords" "Voltage Regulator 1A Negative"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -97780,7 +97780,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220* TO?263*"
+		(property "ki_fp_filters" "TO?220?3_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -97828,7 +97828,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.onsemi.com/pub/Collateral/MC7900-D.PDF"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/mc7900-d.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -97839,7 +97839,7 @@
 				)
 			)
 		)
-		(property "Description" "Negative 1A 35V Linear Regulator, Fixed Output -6V, TO-220/TO-263"
+		(property "Description" "1A negative linear regulator, fixed output -6V, absolute maximum input -35V, TO-220"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -97850,7 +97850,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Voltage Regulator 1.5A Negative"
+		(property "ki_keywords" "Voltage Regulator 1A Negative"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -97861,7 +97861,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220* TO?263*"
+		(property "ki_fp_filters" "TO?220?3_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -97909,7 +97909,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.onsemi.com/pub/Collateral/MC7900-D.PDF"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/mc7900-d.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -97920,7 +97920,7 @@
 				)
 			)
 		)
-		(property "Description" "Negative 1A 35V Linear Regulator, Fixed Output -8V, TO-220/TO-263"
+		(property "Description" "1A negative linear regulator, fixed output -8V, absolute maximum input -35V, TO-220/TO-263, verify order code"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -97931,7 +97931,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Voltage Regulator 1.5A Negative"
+		(property "ki_keywords" "Voltage Regulator 1A Negative"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -97942,7 +97942,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220* TO?263*"
+		(property "ki_fp_filters" "TO?220?3_* TO?263?2"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -97990,7 +97990,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.onsemi.com/pub/Collateral/MC7900-D.PDF"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/mc7900-d.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -98001,7 +98001,7 @@
 				)
 			)
 		)
-		(property "Description" "Negative 1A 35V Linear Regulator, Fixed Output -12V, TO-220/TO-263"
+		(property "Description" "1A negative linear regulator, fixed output -12V, absolute maximum input -35V, TO-220/TO-263"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -98012,7 +98012,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Voltage Regulator 1.5A Negative"
+		(property "ki_keywords" "Voltage Regulator 1A Negative"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -98023,7 +98023,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220* TO?263*"
+		(property "ki_fp_filters" "TO?220?3_* TO?263?2"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -98071,7 +98071,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.onsemi.com/pub/Collateral/MC7900-D.PDF"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/mc7900-d.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -98082,7 +98082,7 @@
 				)
 			)
 		)
-		(property "Description" "Negative 1A 35V Linear Regulator, Fixed Output -15V, TO-220/TO-263"
+		(property "Description" "1A negative linear regulator, fixed output -15V, absolute maximum input -35V, TO-220/TO-263"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -98093,7 +98093,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Voltage Regulator 1.5A Negative"
+		(property "ki_keywords" "Voltage Regulator 1A Negative"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -98104,7 +98104,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220* TO?263*"
+		(property "ki_fp_filters" "TO?220?3_* TO?263?2"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -98152,7 +98152,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.onsemi.com/pub/Collateral/MC7900-D.PDF"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/mc7900-d.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -98163,7 +98163,7 @@
 				)
 			)
 		)
-		(property "Description" "Negative 1A 35V Linear Regulator, Fixed Output -18V, TO-220/TO-263"
+		(property "Description" "1A negative linear regulator, fixed output -18V, absolute maximum input -35V, TO-220"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -98174,7 +98174,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Voltage Regulator 1.5A Negative"
+		(property "ki_keywords" "Voltage Regulator 1A Negative"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -98185,7 +98185,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220* TO?263*"
+		(property "ki_fp_filters" "TO?220?3_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -98233,7 +98233,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.onsemi.com/pub/Collateral/MC7900-D.PDF"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/mc7900-d.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -98244,7 +98244,7 @@
 				)
 			)
 		)
-		(property "Description" "Negative 1A 40V Linear Regulator, Fixed Output -24V, TO-220/TO-263"
+		(property "Description" "1A negative linear regulator, fixed output -24V, absolute maximum input -40V, TO-220/TO-263, verify order code"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -98255,7 +98255,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Voltage Regulator 1.5A Negative"
+		(property "ki_keywords" "Voltage Regulator 1A Negative"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -98266,7 +98266,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220* TO?263*"
+		(property "ki_fp_filters" "TO?220?3_* TO?263?2"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -98728,7 +98728,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.onsemi.com/pub/Collateral/MC79M00-D.PDF"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/mc79m00-d.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -98739,7 +98739,7 @@
 				)
 			)
 		)
-		(property "Description" "Negative 500mA 35V Linear Regulator, Fixed Output -5V, TO-220"
+		(property "Description" "500mA negative linear regulator, fixed output -5V, absolute maximum input -35V, TO-220, discontinued TO-220 codes"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -98761,7 +98761,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220*"
+		(property "ki_fp_filters" "TO?220?3_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -98966,7 +98966,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.onsemi.com/pub/Collateral/MC79M00-D.PDF"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/mc79m00-d.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -98977,7 +98977,7 @@
 				)
 			)
 		)
-		(property "Description" "Negative 500mA 35V Linear Regulator, Fixed Output -8V, TO-220"
+		(property "Description" "500mA negative linear regulator, fixed output -8V, absolute maximum input -35V, TO-220, discontinued TO-220 codes"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -98999,7 +98999,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220*"
+		(property "ki_fp_filters" "TO?220?3_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -99128,7 +99128,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.onsemi.com/pub/Collateral/MC79M00-D.PDF"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/mc79m00-d.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -99139,7 +99139,7 @@
 				)
 			)
 		)
-		(property "Description" "Negative 500mA 35V Linear Regulator, Fixed Output -12V, TO-220"
+		(property "Description" "500mA negative linear regulator, fixed output -12V, absolute maximum input -35V, TO-220"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -99161,7 +99161,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220*"
+		(property "ki_fp_filters" "TO?220?3_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -99290,7 +99290,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.onsemi.com/pub/Collateral/MC79M00-D.PDF"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/mc79m00-d.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -99301,7 +99301,7 @@
 				)
 			)
 		)
-		(property "Description" "Negative 500mA 35V Linear Regulator, Fixed Output -15V, TO-220"
+		(property "Description" "500mA negative linear regulator, fixed output -15V, absolute maximum input -35V, TO-220"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -99323,7 +99323,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220*"
+		(property "ki_fp_filters" "TO?220?3_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

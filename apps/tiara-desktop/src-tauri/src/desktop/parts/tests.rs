@@ -50,6 +50,7 @@ mod logic;
 mod mechanical;
 mod microchip_regulators;
 mod models;
+mod negative_power_regulators;
 mod negative_regulators;
 mod no_connect;
 mod packages;

@@ -85,6 +85,7 @@ mod to92_so8_regulators;
 mod traco_isolated;
 mod traco_regulated;
 mod traco_sip;
+mod traco_tmv;
 mod visible;
 mod wiring;
 mod xp_dual;

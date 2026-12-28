@@ -217,6 +217,19 @@ On 2026-12-23 TIARA packed the KiCad libraries with the upstream `tools/kicad_li
 
 The [IEC 60617 database](https://webstore.iec.ch/en/publication/2723) is the reference for the symbol review under Beads epic `TIARA-thzb`. The review is in progress. Inclusion in this collection does not imply conformance.
 
+### Traco TRI 1, TMV, TMV-EN and TEA 1HI
+
+**Check the isolation units on TRI 1 parts.** Nine through-hole
+entries previously gave 3,000 VDC. The [TRI 1 electrical table](https://www.tracopower.com/products/tri1.pdf#page=3)
+specifies 3,000 VAC for 60 seconds and 8,000 VDC for one second.
+It lists the working voltage separately at 480 VAC.
+
+The through-hole TRI 1 uses pin 6 for −Vout. The TMV, TMV-EN and
+TEA 1HI families use pin 5 for −Vout. Pin 6 is common on dual-output
+TMV and TMV-EN models. The [TMV](https://www.tracopower.com/products/tmv.pdf#page=3)
+and [TMV-EN](https://www.tracopower.com/products/tmv-en.pdf#page=3)
+60-second isolation tests use DC and AC respectively.
+
 ### Isolated SIP-4 converters
 
 The Murata MEE3, Mean Well SMU02L-24N and Traco TBA 1, TEA 1, TME and

@@ -54821,6 +54821,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "TEA1-0505HI"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -54868,7 +54869,7 @@
 				)
 			)
 		)
-		(property "Description" "1W DC/DC converter unregulated, 4.5-5.5V input, 5V output voltage, 200mA output, 4kVDC isolation, SIP-7"
+		(property "Description" "Traco TEA 1HI 1W unregulated DC/DC converter, 4.5-5.5V input, 5V output at 200mA max, 4000VDC isolation test (60s), SIP-7"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -54890,7 +54891,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc not-regulated non-regulated single"
+		(property "ki_keywords" "Traco isolated DC/DC unregulated single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -54901,7 +54902,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TEA1*xxxxHI*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEA1-xxxxHI_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -54973,7 +54974,68 @@
 				)
 			)
 		)
-		(symbol "TEA1-0505HI_1_1"
+		(symbol "TEA1-0505HI_0_2"
+			(rectangle
+				(start -7.62 5.08)
+				(end 7.62 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.95 4.55) (xy -1.95 3.75) (xy -1.7 3.5) (xy -1.2 3.5) (xy -0.95 3.75) (xy -0.95 4.55)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.55 3.55) (xy -0.05 4.5)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.05 3.55) (xy 0.55 4.5)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.95 4.55) (xy 0.95 3.75) (xy 1.2 3.5) (xy 1.7 3.5) (xy 1.95 3.75) (xy 1.95 4.55)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "TEA1-0505HI_1_0"
 			(pin power_in line
 				(at -10.16 2.54 0)
 				(length 2.54)
@@ -98031,6 +98093,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "TMV0505D"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -98078,7 +98141,7 @@
 				)
 			)
 		)
-		(property "Description" "1W DC/DC converter unregulated, 4.5-5.5V input, ±5V output voltage, 100mA each output, 3.0kVDC isolation, SIP-7"
+		(property "Description" "Traco TMV 1W unregulated DC/DC converter, 4.5-5.5V input, ±5V output at 100mA max per rail, 3000VDC isolation test (60s), SIP-7"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -98100,7 +98163,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc not-regulated non-regulated dual"
+		(property "ki_keywords" "Traco isolated DC/DC unregulated dual"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -98111,7 +98174,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMV*051xD*121xD*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMV-051xD_121xD_Dual_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -98183,7 +98246,68 @@
 				)
 			)
 		)
-		(symbol "TMV0505D_1_1"
+		(symbol "TMV0505D_0_2"
+			(rectangle
+				(start -7.62 5.08)
+				(end 7.62 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.95 4.55) (xy -1.95 3.75) (xy -1.7 3.5) (xy -1.2 3.5) (xy -0.95 3.75) (xy -0.95 4.55)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.55 3.55) (xy -0.05 4.5)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.05 3.55) (xy 0.55 4.5)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.95 4.55) (xy 0.95 3.75) (xy 1.2 3.5) (xy 1.7 3.5) (xy 1.95 3.75) (xy 1.95 4.55)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "TMV0505D_1_0"
 			(pin power_in line
 				(at -10.16 2.54 0)
 				(length 2.54)
@@ -98321,7 +98445,7 @@
 				)
 			)
 		)
-		(property "Description" "1W DC/DC industrial converter unregulated, 4.5-5.5V input, ±5V output voltage, 100mA each output, 3.0kVAC isolation, SIP-7"
+		(property "Description" "Traco TMV-EN 1W unregulated DC/DC converter, 4.5-5.5V input, ±5V output at 100mA max per rail, 300VAC working, 3000VAC isolation test (60s), SIP-7"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -98343,7 +98467,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc not-regulated non-regulated 62368-1 dual"
+		(property "ki_keywords" "Traco isolated DC/DC unregulated dual reinforced"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -98354,7 +98478,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMV*xxxxDEN*Dual*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMV-xxxxDEN_Dual_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -98413,7 +98537,7 @@
 				)
 			)
 		)
-		(property "Description" "1W DC/DC industrial converter unregulated, 4.5-5.5V input, 5V output voltage, 200mA output, 3.0kVAC isolation, SIP-7"
+		(property "Description" "Traco TMV-EN 1W unregulated DC/DC converter, 4.5-5.5V input, 5V output at 200mA max, 300VAC working, 3000VAC isolation test (60s), SIP-7"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -98424,7 +98548,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc not-regulated non-regulated 62368-1 single"
+		(property "ki_keywords" "Traco isolated DC/DC unregulated single reinforced"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -98435,7 +98559,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMV*xxxxEN*Single*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMV-xxxxEN_Single_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -98492,7 +98616,7 @@
 				)
 			)
 		)
-		(property "Description" "1W DC/DC converter unregulated, 4.5-5.5V input, 5V output voltage, 200mA output, 3.0kVDC isolation, SIP-7"
+		(property "Description" "Traco TMV 1W unregulated DC/DC converter, 4.5-5.5V input, 5V output at 200mA max, 3000VDC isolation test (60s), SIP-7"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -98503,7 +98627,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc not-regulated non-regulated single"
+		(property "ki_keywords" "Traco isolated DC/DC unregulated single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -98514,7 +98638,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMV*051xS*121xS*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMV-051xS_121xS_Single_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -98571,7 +98695,7 @@
 				)
 			)
 		)
-		(property "Description" "1W DC/DC converter unregulated, 4.5-5.5V input, 9V output voltage, 110mA output, 3.0kVDC isolation, SIP-7"
+		(property "Description" "Traco TMV 1W unregulated DC/DC converter, 4.5-5.5V input, 9V output at 110mA max, 3000VDC isolation test (60s), SIP-7"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -98582,7 +98706,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc not-regulated non-regulated single"
+		(property "ki_keywords" "Traco isolated DC/DC unregulated single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -98593,7 +98717,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMV*051xS*121xS*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMV-051xS_121xS_Single_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -98650,7 +98774,7 @@
 				)
 			)
 		)
-		(property "Description" "1W DC/DC converter unregulated, 4.5-5.5V input, ±12V output voltage, 42mA each output, 3.0kVDC isolation, SIP-7"
+		(property "Description" "Traco TMV 1W unregulated DC/DC converter, 4.5-5.5V input, ±12V output at 42mA max per rail, 3000VDC isolation test (60s), SIP-7"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -98661,7 +98785,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc not-regulated non-regulated dual"
+		(property "ki_keywords" "Traco isolated DC/DC unregulated dual"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -98672,7 +98796,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMV*051xD*121xD*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMV-051xD_121xD_Dual_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -98729,7 +98853,7 @@
 				)
 			)
 		)
-		(property "Description" "1W DC/DC industrial converter unregulated, 4.5-5.5V input, ±12V output voltage, 40mA each output, 3.0kVAC isolation, SIP-7"
+		(property "Description" "Traco TMV-EN 1W unregulated DC/DC converter, 4.5-5.5V input, ±12V output at 40mA max per rail, 300VAC working, 3000VAC isolation test (60s), SIP-7"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -98751,7 +98875,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc not-regulated non-regulated 62368-1 dual"
+		(property "ki_keywords" "Traco isolated DC/DC unregulated dual reinforced"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -98762,7 +98886,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMV*xxxxDEN*Dual*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMV-xxxxDEN_Dual_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -98821,7 +98945,7 @@
 				)
 			)
 		)
-		(property "Description" "1W DC/DC industrial converter unregulated, 4.5-5.5V input, 12V output voltage, 80mA output, 3.0kVAC isolation, SIP-7"
+		(property "Description" "Traco TMV-EN 1W unregulated DC/DC converter, 4.5-5.5V input, 12V output at 80mA max, 300VAC working, 3000VAC isolation test (60s), SIP-7"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -98832,7 +98956,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc not-regulated non-regulated 62368-1 single"
+		(property "ki_keywords" "Traco isolated DC/DC unregulated single reinforced"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -98843,7 +98967,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMV*xxxxEN*Single*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMV-xxxxEN_Single_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -98900,7 +99024,7 @@
 				)
 			)
 		)
-		(property "Description" "1W DC/DC converter unregulated, 4.5-5.5V input, 12V output voltage, 84mA output, 3.0kVDC isolation, SIP-7"
+		(property "Description" "Traco TMV 1W unregulated DC/DC converter, 4.5-5.5V input, 12V output at 84mA max, 3000VDC isolation test (60s), SIP-7"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -98911,7 +99035,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc not-regulated non-regulated single"
+		(property "ki_keywords" "Traco isolated DC/DC unregulated single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -98922,7 +99046,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMV*051xS*121xS*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMV-051xS_121xS_Single_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -98979,7 +99103,7 @@
 				)
 			)
 		)
-		(property "Description" "1W DC/DC converter unregulated, 4.5-5.5V input, ±15V output voltage, 34mA each output, 3.0kVDC isolation, SIP-7"
+		(property "Description" "Traco TMV 1W unregulated DC/DC converter, 4.5-5.5V input, ±15V output at 34mA max per rail, 3000VDC isolation test (60s), SIP-7"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -98990,7 +99114,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc not-regulated non-regulated dual"
+		(property "ki_keywords" "Traco isolated DC/DC unregulated dual"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -99001,7 +99125,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMV*051xD*121xD*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMV-051xD_121xD_Dual_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -99058,7 +99182,7 @@
 				)
 			)
 		)
-		(property "Description" "1W DC/DC industrial converter unregulated, 4.5-5.5V input, ±15V output voltage, 35mA each output, 3.0kVAC isolation, SIP-7"
+		(property "Description" "Traco TMV-EN 1W unregulated DC/DC converter, 4.5-5.5V input, ±15V output at 35mA max per rail, 300VAC working, 3000VAC isolation test (60s), SIP-7"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -99080,7 +99204,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc not-regulated non-regulated 62368-1 dual"
+		(property "ki_keywords" "Traco isolated DC/DC unregulated dual reinforced"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -99091,7 +99215,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMV*xxxxDEN*Dual*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMV-xxxxDEN_Dual_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -99150,7 +99274,7 @@
 				)
 			)
 		)
-		(property "Description" "1W DC/DC industrial converter unregulated, 4.5-5.5V input, 15V output voltage, 65mA output, 3.0kVAC isolation, SIP-7"
+		(property "Description" "Traco TMV-EN 1W unregulated DC/DC converter, 4.5-5.5V input, 15V output at 65mA max, 300VAC working, 3000VAC isolation test (60s), SIP-7"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -99161,7 +99285,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc not-regulated non-regulated 62368-1 single"
+		(property "ki_keywords" "Traco isolated DC/DC unregulated single reinforced"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -99172,7 +99296,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMV*xxxxEN*Single*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMV-xxxxEN_Single_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -99229,7 +99353,7 @@
 				)
 			)
 		)
-		(property "Description" "1W DC/DC converter unregulated, 4.5-5.5V input, 15V output voltage, 67mA output, 3.0kVDC isolation, SIP-7"
+		(property "Description" "Traco TMV 1W unregulated DC/DC converter, 4.5-5.5V input, 15V output at 67mA max, 3000VDC isolation test (60s), SIP-7"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -99240,7 +99364,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc not-regulated non-regulated single"
+		(property "ki_keywords" "Traco isolated DC/DC unregulated single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -99251,7 +99375,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMV*051xS*121xS*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMV-051xS_121xS_Single_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -99308,7 +99432,7 @@
 				)
 			)
 		)
-		(property "Description" "1W DC/DC converter unregulated, 10.8-13.2V input, ±5V output voltage, 100mA each output, 3.0kVDC isolation, SIP-7"
+		(property "Description" "Traco TMV 1W unregulated DC/DC converter, 10.8-13.2V input, ±5V output at 100mA max per rail, 3000VDC isolation test (60s), SIP-7"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -99319,7 +99443,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc not-regulated non-regulated dual"
+		(property "ki_keywords" "Traco isolated DC/DC unregulated dual"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -99330,7 +99454,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMV*051xD*121xD*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMV-051xD_121xD_Dual_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -99387,7 +99511,7 @@
 				)
 			)
 		)
-		(property "Description" "1W DC/DC industrial converter unregulated, 10.8-13.2V input, ±5V output voltage, 100mA each output, 3.0kVAC isolation, SIP-7"
+		(property "Description" "Traco TMV-EN 1W unregulated DC/DC converter, 10.8-13.2V input, ±5V output at 100mA max per rail, 300VAC working, 3000VAC isolation test (60s), SIP-7"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -99409,7 +99533,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc not-regulated non-regulated 62368-1 dual"
+		(property "ki_keywords" "Traco isolated DC/DC unregulated dual reinforced"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -99420,7 +99544,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMV*xxxxDEN*Dual*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMV-xxxxDEN_Dual_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -99479,7 +99603,7 @@
 				)
 			)
 		)
-		(property "Description" "1W DC/DC industrial converter unregulated, 10.8-13.2V input, 5V output voltage, 200mA output, 3.0kVAC isolation, SIP-7"
+		(property "Description" "Traco TMV-EN 1W unregulated DC/DC converter, 10.8-13.2V input, 5V output at 200mA max, 300VAC working, 3000VAC isolation test (60s), SIP-7"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -99490,7 +99614,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc not-regulated non-regulated 62368-1 single"
+		(property "ki_keywords" "Traco isolated DC/DC unregulated single reinforced"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -99501,7 +99625,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMV*xxxxEN*Single*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMV-xxxxEN_Single_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -99558,7 +99682,7 @@
 				)
 			)
 		)
-		(property "Description" "1W DC/DC converter unregulated, 10.8-13.2V input, 5V output voltage, 200mA output, 3.0kVDC isolation, SIP-7"
+		(property "Description" "Traco TMV 1W unregulated DC/DC converter, 10.8-13.2V input, 5V output at 200mA max, 3000VDC isolation test (60s), SIP-7"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -99569,7 +99693,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc not-regulated non-regulated single"
+		(property "ki_keywords" "Traco isolated DC/DC unregulated single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -99580,7 +99704,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMV*051xS*121xS*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMV-051xS_121xS_Single_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -99637,7 +99761,7 @@
 				)
 			)
 		)
-		(property "Description" "1W DC/DC converter unregulated, 10.8-13.2V input, ±12V output voltage, 42mA each output, 3.0kVDC isolation, SIP-7"
+		(property "Description" "Traco TMV 1W unregulated DC/DC converter, 10.8-13.2V input, ±12V output at 42mA max per rail, 3000VDC isolation test (60s), SIP-7"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -99648,7 +99772,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc not-regulated non-regulated dual"
+		(property "ki_keywords" "Traco isolated DC/DC unregulated dual"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -99659,7 +99783,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMV*051xD*121xD*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMV-051xD_121xD_Dual_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -99716,7 +99840,7 @@
 				)
 			)
 		)
-		(property "Description" "1W DC/DC industrial converter unregulated, 10.8-13.2V input, ±12V output voltage, 40mA each output, 3.0kVAC isolation, SIP-7"
+		(property "Description" "Traco TMV-EN 1W unregulated DC/DC converter, 10.8-13.2V input, ±12V output at 40mA max per rail, 300VAC working, 3000VAC isolation test (60s), SIP-7"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -99738,7 +99862,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc not-regulated non-regulated 62368-1 dual"
+		(property "ki_keywords" "Traco isolated DC/DC unregulated dual reinforced"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -99749,7 +99873,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMV*xxxxDEN*Dual*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMV-xxxxDEN_Dual_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -99808,7 +99932,7 @@
 				)
 			)
 		)
-		(property "Description" "1W DC/DC industrial converter unregulated, 10.8-13.2V input, 12V output voltage, 80mA output, 3.0kVAC isolation, SIP-7"
+		(property "Description" "Traco TMV-EN 1W unregulated DC/DC converter, 10.8-13.2V input, 12V output at 80mA max, 300VAC working, 3000VAC isolation test (60s), SIP-7"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -99819,7 +99943,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc not-regulated non-regulated 62368-1 single"
+		(property "ki_keywords" "Traco isolated DC/DC unregulated single reinforced"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -99830,7 +99954,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMV*xxxxEN*Single*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMV-xxxxEN_Single_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -99887,7 +100011,7 @@
 				)
 			)
 		)
-		(property "Description" "1W DC/DC converter unregulated, 10.8-13.2V input, 12V output voltage, 84mA output, 3.0kVDC isolation, SIP-7"
+		(property "Description" "Traco TMV 1W unregulated DC/DC converter, 10.8-13.2V input, 12V output at 84mA max, 3000VDC isolation test (60s), SIP-7"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -99898,7 +100022,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc not-regulated non-regulated single"
+		(property "ki_keywords" "Traco isolated DC/DC unregulated single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -99909,7 +100033,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMV*051xS*121xS*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMV-051xS_121xS_Single_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -99966,7 +100090,7 @@
 				)
 			)
 		)
-		(property "Description" "1W DC/DC converter unregulated, 10.8-13.2V input, ±15V output voltage, 34mA each output, 3.0kVDC isolation, SIP-7"
+		(property "Description" "Traco TMV 1W unregulated DC/DC converter, 10.8-13.2V input, ±15V output at 34mA max per rail, 3000VDC isolation test (60s), SIP-7"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -99977,7 +100101,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc not-regulated non-regulated dual"
+		(property "ki_keywords" "Traco isolated DC/DC unregulated dual"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -99988,7 +100112,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMV*051xD*121xD*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMV-051xD_121xD_Dual_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -100045,7 +100169,7 @@
 				)
 			)
 		)
-		(property "Description" "1W DC/DC industrial converter unregulated, 10.8-13.2V input, ±15V output voltage, 35mA each output, 3.0kVAC isolation, SIP-7"
+		(property "Description" "Traco TMV-EN 1W unregulated DC/DC converter, 10.8-13.2V input, ±15V output at 35mA max per rail, 300VAC working, 3000VAC isolation test (60s), SIP-7"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -100067,7 +100191,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc not-regulated non-regulated 62368-1 dual"
+		(property "ki_keywords" "Traco isolated DC/DC unregulated dual reinforced"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -100078,7 +100202,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMV*xxxxDEN*Dual*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMV-xxxxDEN_Dual_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -100137,7 +100261,7 @@
 				)
 			)
 		)
-		(property "Description" "1W DC/DC industrial converter unregulated, 10.8-13.2V input, 15V output voltage, 65mA output, 3.0kVAC isolation, SIP-7"
+		(property "Description" "Traco TMV-EN 1W unregulated DC/DC converter, 10.8-13.2V input, 15V output at 65mA max, 300VAC working, 3000VAC isolation test (60s), SIP-7"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -100148,7 +100272,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc not-regulated non-regulated 62368-1 single"
+		(property "ki_keywords" "Traco isolated DC/DC unregulated single reinforced"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -100159,7 +100283,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMV*xxxxEN*Single*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMV-xxxxEN_Single_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -100216,7 +100340,7 @@
 				)
 			)
 		)
-		(property "Description" "1W DC/DC converter unregulated, 10.8-13.2V input, 15V output voltage, 67mA output, 3.0kVDC isolation, SIP-7"
+		(property "Description" "Traco TMV 1W unregulated DC/DC converter, 10.8-13.2V input, 15V output at 67mA max, 3000VDC isolation test (60s), SIP-7"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -100227,7 +100351,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc not-regulated non-regulated single"
+		(property "ki_keywords" "Traco isolated DC/DC unregulated single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -100238,7 +100362,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMV*051xS*121xS*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMV-051xS_121xS_Single_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -100295,7 +100419,7 @@
 				)
 			)
 		)
-		(property "Description" "1W DC/DC converter unregulated, 21.6-26.4V input, ±5V output voltage, 100mA each output, 3.0kVDC isolation, SIP-7"
+		(property "Description" "Traco TMV 1W unregulated DC/DC converter, 21.6-26.4V input, ±5V output at 100mA max per rail, 3000VDC isolation test (60s), SIP-7"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -100306,7 +100430,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc not-regulated non-regulated dual"
+		(property "ki_keywords" "Traco isolated DC/DC unregulated dual"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -100317,7 +100441,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMV*241xD*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMV-241xD_Dual_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -100374,7 +100498,7 @@
 				)
 			)
 		)
-		(property "Description" "1W DC/DC converter unregulated, 21.6-26.4V input, 5V output voltage, 200mA output, 3.0kVDC isolation, SIP-7"
+		(property "Description" "Traco TMV 1W unregulated DC/DC converter, 21.6-26.4V input, 5V output at 200mA max, 3000VDC isolation test (60s), SIP-7"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -100385,7 +100509,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc not-regulated non-regulated single"
+		(property "ki_keywords" "Traco isolated DC/DC unregulated single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -100396,7 +100520,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMV*241xS*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMV-241xS_Single_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -100453,7 +100577,7 @@
 				)
 			)
 		)
-		(property "Description" "1W DC/DC converter unregulated, 21.6-26.4V input, ±12V output voltage, 42mA each output, 3.0kVDC isolation, SIP-7"
+		(property "Description" "Traco TMV 1W unregulated DC/DC converter, 21.6-26.4V input, ±12V output at 42mA max per rail, 3000VDC isolation test (60s), SIP-7"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -100464,7 +100588,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc not-regulated non-regulated dual"
+		(property "ki_keywords" "Traco isolated DC/DC unregulated dual"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -100475,7 +100599,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMV*241xD*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMV-241xD_Dual_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -100532,7 +100656,7 @@
 				)
 			)
 		)
-		(property "Description" "1W DC/DC converter unregulated, 21.6-26.4V input, 12V output voltage, 84mA output, 3.0kVDC isolation, SIP-7"
+		(property "Description" "Traco TMV 1W unregulated DC/DC converter, 21.6-26.4V input, 12V output at 84mA max, 3000VDC isolation test (60s), SIP-7"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -100543,7 +100667,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc not-regulated non-regulated single"
+		(property "ki_keywords" "Traco isolated DC/DC unregulated single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -100554,7 +100678,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMV*241xS*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMV-241xS_Single_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -100611,7 +100735,7 @@
 				)
 			)
 		)
-		(property "Description" "1W DC/DC converter unregulated, 21.6-26.4V input, ±15V output voltage, 34mA each output, 3.0kVDC isolation, SIP-7"
+		(property "Description" "Traco TMV 1W unregulated DC/DC converter, 21.6-26.4V input, ±15V output at 34mA max per rail, 3000VDC isolation test (60s), SIP-7"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -100622,7 +100746,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc not-regulated non-regulated dual"
+		(property "ki_keywords" "Traco isolated DC/DC unregulated dual"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -100633,7 +100757,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMV*241xD*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMV-241xD_Dual_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -100690,7 +100814,7 @@
 				)
 			)
 		)
-		(property "Description" "1W DC/DC converter unregulated, 21.6-26.4V input, 15V output voltage, 67mA output, 3.0kVDC isolation, SIP-7"
+		(property "Description" "Traco TMV 1W unregulated DC/DC converter, 21.6-26.4V input, 15V output at 67mA max, 3000VDC isolation test (60s), SIP-7"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -100701,7 +100825,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc not-regulated non-regulated single"
+		(property "ki_keywords" "Traco isolated DC/DC unregulated single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -100712,7 +100836,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMV*241xS*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMV-241xS_Single_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -101674,6 +101798,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "TRI1-0511"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -101721,7 +101846,7 @@
 				)
 			)
 		)
-		(property "Description" "1W DC/DC industrial converter unregulated, 4.5-5.5V input, 5V output voltage, 200mA output, 3.0kVDC isolation, SIP-7"
+		(property "Description" "Traco TRI 1 1W unregulated DC/DC converter, 4.5-5.5V input, 5V output at 200mA max, 480VAC working, isolation tests 3000VAC (60s) and 8000VDC (1s), SIP-7"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -101732,7 +101857,18 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc not-regulated non-regulated 62368-1 single"
+		(property private "KLC_S4.5" "Missing pins 3,4,5 do not physically exist on the product"
+			(at 0 -11.176 0)
+			(show_name yes)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "Traco isolated DC/DC unregulated single reinforced"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -101743,7 +101879,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TRI1*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TRI1-xxxx_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -101815,7 +101951,68 @@
 				)
 			)
 		)
-		(symbol "TRI1-0511_1_1"
+		(symbol "TRI1-0511_0_2"
+			(rectangle
+				(start -7.62 5.08)
+				(end 7.62 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.95 4.55) (xy -1.95 3.75) (xy -1.7 3.5) (xy -1.2 3.5) (xy -0.95 3.75) (xy -0.95 4.55)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.55 3.55) (xy -0.05 4.5)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.05 3.55) (xy 0.55 4.5)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.95 4.55) (xy 0.95 3.75) (xy 1.2 3.5) (xy 1.7 3.5) (xy 1.95 3.75) (xy 1.95 4.55)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "TRI1-0511_1_0"
 			(pin power_in line
 				(at -10.16 2.54 0)
 				(length 2.54)
@@ -102204,7 +102401,7 @@
 				)
 			)
 		)
-		(property "Description" "1W DC/DC industrial converter unregulated, 4.5-5.5V input, 12V output voltage, 84mA output, 3.0kVDC isolation, SIP-7"
+		(property "Description" "Traco TRI 1 1W unregulated DC/DC converter, 4.5-5.5V input, 12V output at 84mA max, 480VAC working, isolation tests 3000VAC (60s) and 8000VDC (1s), SIP-7"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -102215,7 +102412,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc not-regulated non-regulated 62368-1 single"
+		(property "ki_keywords" "Traco isolated DC/DC unregulated single reinforced"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -102226,7 +102423,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TRI1*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TRI1-xxxx_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -102362,7 +102559,7 @@
 				)
 			)
 		)
-		(property "Description" "1W DC/DC industrial converter unregulated, 4.5-5.5V input, 15V output voltage, 68mA output, 3.0kVDC isolation, SIP-7"
+		(property "Description" "Traco TRI 1 1W unregulated DC/DC converter, 4.5-5.5V input, 15V output at 68mA max, 480VAC working, isolation tests 3000VAC (60s) and 8000VDC (1s), SIP-7"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -102373,7 +102570,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc not-regulated non-regulated 62368-1 single"
+		(property "ki_keywords" "Traco isolated DC/DC unregulated single reinforced"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -102384,7 +102581,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TRI1*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TRI1-xxxx_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -102865,7 +103062,7 @@
 				)
 			)
 		)
-		(property "Description" "1W DC/DC industrial converter unregulated, 10.8-13.2V input, 5V output voltage, 200mA output, 3.0kVDC isolation, SIP-7"
+		(property "Description" "Traco TRI 1 1W unregulated DC/DC converter, 10.8-13.2V input, 5V output at 200mA max, 480VAC working, isolation tests 3000VAC (60s) and 8000VDC (1s), SIP-7"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -102876,7 +103073,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc not-regulated non-regulated 62368-1 single"
+		(property "ki_keywords" "Traco isolated DC/DC unregulated single reinforced"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -102887,7 +103084,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TRI1*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TRI1-xxxx_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -103023,7 +103220,7 @@
 				)
 			)
 		)
-		(property "Description" "1W DC/DC industrial converter unregulated, 10.8-13.2V input, 12V output voltage, 84mA output, 3.0kVDC isolation, SIP-7"
+		(property "Description" "Traco TRI 1 1W unregulated DC/DC converter, 10.8-13.2V input, 12V output at 84mA max, 480VAC working, isolation tests 3000VAC (60s) and 8000VDC (1s), SIP-7"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -103034,7 +103231,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc not-regulated non-regulated 62368-1 single"
+		(property "ki_keywords" "Traco isolated DC/DC unregulated single reinforced"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -103045,7 +103242,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TRI1*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TRI1-xxxx_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -103181,7 +103378,7 @@
 				)
 			)
 		)
-		(property "Description" "1W DC/DC industrial converter unregulated, 10.8-13.2V input, 15V output voltage, 68mA output, 3.0kVDC isolation, SIP-7"
+		(property "Description" "Traco TRI 1 1W unregulated DC/DC converter, 10.8-13.2V input, 15V output at 68mA max, 480VAC working, isolation tests 3000VAC (60s) and 8000VDC (1s), SIP-7"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -103192,7 +103389,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc not-regulated non-regulated 62368-1 single"
+		(property "ki_keywords" "Traco isolated DC/DC unregulated single reinforced"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -103203,7 +103400,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TRI1*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TRI1-xxxx_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -103497,7 +103694,7 @@
 				)
 			)
 		)
-		(property "Description" "1W DC/DC industrial converter unregulated, 21.6-26.4V input, 5V output voltage, 200mA output, 3.0kVDC isolation, SIP-7"
+		(property "Description" "Traco TRI 1 1W unregulated DC/DC converter, 21.6-26.4V input, 5V output at 200mA max, 480VAC working, isolation tests 3000VAC (60s) and 8000VDC (1s), SIP-7"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -103508,7 +103705,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc not-regulated non-regulated 62368-1 single"
+		(property "ki_keywords" "Traco isolated DC/DC unregulated single reinforced"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -103519,7 +103716,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TRI1*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TRI1-xxxx_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -103655,7 +103852,7 @@
 				)
 			)
 		)
-		(property "Description" "1W DC/DC industrial converter unregulated, 21.6-26.4V input, 12V output voltage, 84mA output, 3.0kVDC isolation, SIP-7"
+		(property "Description" "Traco TRI 1 1W unregulated DC/DC converter, 21.6-26.4V input, 12V output at 84mA max, 480VAC working, isolation tests 3000VAC (60s) and 8000VDC (1s), SIP-7"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -103666,7 +103863,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc not-regulated non-regulated 62368-1 single"
+		(property "ki_keywords" "Traco isolated DC/DC unregulated single reinforced"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -103677,7 +103874,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TRI1*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TRI1-xxxx_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -103813,7 +104010,7 @@
 				)
 			)
 		)
-		(property "Description" "1W DC/DC industrial converter unregulated, 21.6-26.4V input, 15V output voltage, 68mA output, 3.0kVDC isolation, SIP-7"
+		(property "Description" "Traco TRI 1 1W unregulated DC/DC converter, 21.6-26.4V input, 15V output at 68mA max, 480VAC working, isolation tests 3000VAC (60s) and 8000VDC (1s), SIP-7"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -103824,7 +104021,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc not-regulated non-regulated 62368-1 single"
+		(property "ki_keywords" "Traco isolated DC/DC unregulated single reinforced"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -103835,7 +104032,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TRI1*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TRI1-xxxx_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

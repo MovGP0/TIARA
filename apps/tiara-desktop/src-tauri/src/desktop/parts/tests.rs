@@ -97,6 +97,7 @@ mod traco_remote;
 mod traco_sip;
 mod traco_tmv;
 mod traco_wide;
+mod vigortronix_ac;
 mod visible;
 mod wiring;
 mod xp_dual;

@@ -29304,6 +29304,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "VTX-214-010-103"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -29340,7 +29341,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.vigortronix.com/10WattACDCPCBPowerModule.aspx"
+		(property "Datasheet" "https://www.vigortronix.com/wp-content/uploads/2022/01/VTX-214-010-1-Series-D0034-1.pdf"
 			(at 27.94 -20.32 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -29351,7 +29352,7 @@
 				)
 			)
 		)
-		(property "Description" "3V Vigortronix 10W ACDC Converters"
+		(property "Description" "Vigortronix 10W AC-DC module, 3.3V 3000mA, 90-264VAC 47-63Hz or 120-370VDC, 4kVrms 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -29362,7 +29363,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "3V 10W AC-DC module power supply"
+		(property "ki_keywords" "Vigortronix VTX-214-010 AC-DC isolated power supply 10W 3.3V 3000mA"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -29530,6 +29531,104 @@
 					(type none)
 				)
 			)
+		)
+		(symbol "VTX-214-010-103_0_2"
+			(rectangle
+				(start -7.62 5.08)
+				(end 7.62 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(rectangle
+				(start -1.44 1.44)
+				(end 1.44 -1.44)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.44 -1.44) (xy 1.44 1.44)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -1.1 0.65)
+				(mid -0.85 0.9)
+				(end -0.6 0.65)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -0.6 0.65)
+				(mid -0.35 0.4)
+				(end -0.1 0.65)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.1 -0.45) (xy 1.1 -0.45)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.1 -0.85) (xy 0.42 -0.85)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.78 -0.85) (xy 1.1 -0.85)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "VTX-214-010-103_1_0"
 			(pin power_in line
 				(at -10.16 2.54 0)
 				(length 2.54)
@@ -29638,7 +29737,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.vigortronix.com/10WattACDCPCBPowerModule.aspx"
+		(property "Datasheet" "https://www.vigortronix.com/wp-content/uploads/2022/01/VTX-214-010-1-Series-D0034-1.pdf"
 			(at 27.94 -20.32 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -29649,7 +29748,7 @@
 				)
 			)
 		)
-		(property "Description" "5V Vigortronix 10W ACDC Converters"
+		(property "Description" "Vigortronix 10W AC-DC module, 5V 2000mA, 90-264VAC 47-63Hz or 120-370VDC, 4kVrms 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -29660,7 +29759,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "5V 10W AC-DC module power supply"
+		(property "ki_keywords" "Vigortronix VTX-214-010 AC-DC isolated power supply 10W 5V 2000mA"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -29717,7 +29816,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.vigortronix.com/10WattACDCPCBPowerModule.aspx"
+		(property "Datasheet" "https://www.vigortronix.com/wp-content/uploads/2022/01/VTX-214-010-1-Series-D0034-1.pdf"
 			(at 27.94 -20.32 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -29728,7 +29827,7 @@
 				)
 			)
 		)
-		(property "Description" "6V Vigortronix 10W ACDC Converters"
+		(property "Description" "Vigortronix 10W AC-DC module, 6V 1670mA, 90-264VAC 47-63Hz or 120-370VDC, 4kVrms 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -29739,7 +29838,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "6V 10W AC-DC module power supply"
+		(property "ki_keywords" "Vigortronix VTX-214-010 AC-DC isolated power supply 10W 6V 1670mA"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -29796,7 +29895,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.vigortronix.com/10WattACDCPCBPowerModule.aspx"
+		(property "Datasheet" "https://www.vigortronix.com/wp-content/uploads/2022/01/VTX-214-010-1-Series-D0034-1.pdf"
 			(at 27.94 -20.32 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -29807,7 +29906,7 @@
 				)
 			)
 		)
-		(property "Description" "7.5V Vigortronix 10W ACDC Converters"
+		(property "Description" "Vigortronix 10W AC-DC module, 7.5V 1330mA, 90-264VAC 47-63Hz or 120-370VDC, 4kVrms 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -29818,7 +29917,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "7.5V 10W AC-DC module power supply"
+		(property "ki_keywords" "Vigortronix VTX-214-010 AC-DC isolated power supply 10W 7.5V 1330mA"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -29875,7 +29974,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.vigortronix.com/10WattACDCPCBPowerModule.aspx"
+		(property "Datasheet" "https://www.vigortronix.com/wp-content/uploads/2022/01/VTX-214-010-1-Series-D0034-1.pdf"
 			(at 27.94 -20.32 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -29886,7 +29985,7 @@
 				)
 			)
 		)
-		(property "Description" "8V Vigortronix 10W ACDC Converters"
+		(property "Description" "Vigortronix 10W AC-DC module, 8V 1250mA, 90-264VAC 47-63Hz or 120-370VDC, 4kVrms 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -29897,7 +29996,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "8V 10W AC-DC module power supply"
+		(property "ki_keywords" "Vigortronix VTX-214-010 AC-DC isolated power supply 10W 8V 1250mA"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -29954,7 +30053,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.vigortronix.com/10WattACDCPCBPowerModule.aspx"
+		(property "Datasheet" "https://www.vigortronix.com/wp-content/uploads/2022/01/VTX-214-010-1-Series-D0034-1.pdf"
 			(at 27.94 -20.32 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -29965,7 +30064,7 @@
 				)
 			)
 		)
-		(property "Description" "9V Vigortronix 10W ACDC Converters"
+		(property "Description" "Vigortronix 10W AC-DC module, 9V 1110mA, 90-264VAC 47-63Hz or 120-370VDC, 4kVrms 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -29976,7 +30075,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "9V 10W AC-DC module power supply"
+		(property "ki_keywords" "Vigortronix VTX-214-010 AC-DC isolated power supply 10W 9V 1110mA"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -30033,7 +30132,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.vigortronix.com/10WattACDCPCBPowerModule.aspx"
+		(property "Datasheet" "https://www.vigortronix.com/wp-content/uploads/2022/01/VTX-214-010-1-Series-D0034-1.pdf"
 			(at 27.94 -20.32 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -30044,7 +30143,7 @@
 				)
 			)
 		)
-		(property "Description" "10V Vigortronix 10W ACDC Converters"
+		(property "Description" "Vigortronix 10W AC-DC module, 10V 1000mA, 90-264VAC 47-63Hz or 120-370VDC, 4kVrms 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -30055,7 +30154,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "10V 10W AC-DC module power supply"
+		(property "ki_keywords" "Vigortronix VTX-214-010 AC-DC isolated power supply 10W 10V 1000mA"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -30112,7 +30211,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.vigortronix.com/10WattACDCPCBPowerModule.aspx"
+		(property "Datasheet" "https://www.vigortronix.com/wp-content/uploads/2022/01/VTX-214-010-1-Series-D0034-1.pdf"
 			(at 27.94 -20.32 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -30123,7 +30222,7 @@
 				)
 			)
 		)
-		(property "Description" "12V Vigortronix 10W ACDC Converters"
+		(property "Description" "Vigortronix 10W AC-DC module, 12V 830mA, 90-264VAC 47-63Hz or 120-370VDC, 4kVrms 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -30134,7 +30233,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "12V 10W AC-DC module power supply"
+		(property "ki_keywords" "Vigortronix VTX-214-010 AC-DC isolated power supply 10W 12V 830mA"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -30191,7 +30290,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.vigortronix.com/10WattACDCPCBPowerModule.aspx"
+		(property "Datasheet" "https://www.vigortronix.com/wp-content/uploads/2022/01/VTX-214-010-1-Series-D0034-1.pdf"
 			(at 27.94 -20.32 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -30202,7 +30301,7 @@
 				)
 			)
 		)
-		(property "Description" "15V Vigortronix 10W ACDC Converters"
+		(property "Description" "Vigortronix 10W AC-DC module, 15V 660mA, 90-264VAC 47-63Hz or 120-370VDC, 4kVrms 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -30213,7 +30312,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "15V 10W AC-DC module power supply"
+		(property "ki_keywords" "Vigortronix VTX-214-010 AC-DC isolated power supply 10W 15V 660mA"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -30270,7 +30369,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.vigortronix.com/10WattACDCPCBPowerModule.aspx"
+		(property "Datasheet" "https://www.vigortronix.com/wp-content/uploads/2022/01/VTX-214-010-1-Series-D0034-1.pdf"
 			(at 27.94 -20.32 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -30281,7 +30380,7 @@
 				)
 			)
 		)
-		(property "Description" "18V Vigortronix 10W ACDC Converters"
+		(property "Description" "Vigortronix 10W AC-DC module, 18V 550mA, 90-264VAC 47-63Hz or 120-370VDC, 4kVrms 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -30292,7 +30391,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "18V 10W AC-DC module power supply"
+		(property "ki_keywords" "Vigortronix VTX-214-010 AC-DC isolated power supply 10W 18V 550mA"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -30349,7 +30448,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.vigortronix.com/10WattACDCPCBPowerModule.aspx"
+		(property "Datasheet" "https://www.vigortronix.com/wp-content/uploads/2022/01/VTX-214-010-1-Series-D0034-1.pdf"
 			(at 27.94 -20.32 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -30360,7 +30459,7 @@
 				)
 			)
 		)
-		(property "Description" "24V Vigortronix 10W ACDC Converters"
+		(property "Description" "Vigortronix 10W AC-DC module, 24V 420mA, 90-264VAC 47-63Hz or 120-370VDC, 4kVrms 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -30371,7 +30470,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "24V 10W AC-DC module power supply"
+		(property "ki_keywords" "Vigortronix VTX-214-010 AC-DC isolated power supply 10W 24V 420mA"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -30428,7 +30527,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.vigortronix.com/10WattACDCPCBPowerModule.aspx"
+		(property "Datasheet" "https://www.vigortronix.com/wp-content/uploads/2022/01/VTX-214-010-1-Series-D0034-1.pdf"
 			(at 27.94 -20.32 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -30439,7 +30538,7 @@
 				)
 			)
 		)
-		(property "Description" "48V Vigortronix 10W ACDC Converters"
+		(property "Description" "Vigortronix 10W AC-DC module, 48V 210mA, 90-264VAC 47-63Hz or 120-370VDC, 4kVrms 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -30450,7 +30549,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "48V 10W AC-DC module power supply"
+		(property "ki_keywords" "Vigortronix VTX-214-010 AC-DC isolated power supply 10W 48V 210mA"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -30475,6 +30574,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "VTX-214-015-103"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -30511,7 +30611,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.vigortronix.com/15WattSMPSPCBModuleAC-DC"
+		(property "Datasheet" "https://www.vigortronix.com/wp-content/uploads/2022/01/VTX-214-015-1-Series-D0035.pdf"
 			(at 27.94 -20.32 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -30522,7 +30622,7 @@
 				)
 			)
 		)
-		(property "Description" "3V Vigortronix 15W ACDC Converters"
+		(property "Description" "Vigortronix 15W AC-DC module, 3.3V 4500mA, 90-265VAC 47-63Hz, 3.6kVrms 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -30533,7 +30633,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "3V 15W AC-DC module power supply"
+		(property "ki_keywords" "Vigortronix VTX-214-015 AC-DC isolated power supply 15W 3.3V 4500mA"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -30701,18 +30801,116 @@
 					(type none)
 				)
 			)
+		)
+		(symbol "VTX-214-015-103_0_2"
+			(rectangle
+				(start -7.62 5.08)
+				(end 7.62 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(rectangle
+				(start -1.44 1.44)
+				(end 1.44 -1.44)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.44 -1.44) (xy 1.44 1.44)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -1.1 0.65)
+				(mid -0.85 0.9)
+				(end -0.6 0.65)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -0.6 0.65)
+				(mid -0.35 0.4)
+				(end -0.1 0.65)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.1 -0.45) (xy 1.1 -0.45)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.1 -0.85) (xy 0.42 -0.85)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.78 -0.85) (xy 1.1 -0.85)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "VTX-214-015-103_1_0"
 			(pin no_connect line
 				(at 0 -5.08 90)
 				(length 2.54)
 				(hide yes)
-				(name "FG"
+				(name "NC"
 					(effects
 						(font
 							(size 1.27 1.27)
 						)
 					)
 				)
-				(number "1"
+				(number "3"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -30748,7 +30946,7 @@
 						)
 					)
 				)
-				(number "3"
+				(number "1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -30766,7 +30964,7 @@
 						)
 					)
 				)
-				(number "4"
+				(number "5"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -30784,7 +30982,7 @@
 						)
 					)
 				)
-				(number "5"
+				(number "4"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -30828,7 +31026,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.vigortronix.com/15WattSMPSPCBModuleAC-DC"
+		(property "Datasheet" "https://www.vigortronix.com/wp-content/uploads/2022/01/VTX-214-015-1-Series-D0035.pdf"
 			(at 27.94 -20.32 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -30839,7 +31037,7 @@
 				)
 			)
 		)
-		(property "Description" "5V Vigortronix 15W ACDC Converters"
+		(property "Description" "Vigortronix 15W AC-DC module, 5V 3000mA, 90-265VAC 47-63Hz, 3.6kVrms 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -30850,7 +31048,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "5V 15W AC-DC module power supply"
+		(property "ki_keywords" "Vigortronix VTX-214-015 AC-DC isolated power supply 15W 5V 3000mA"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -30907,7 +31105,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.vigortronix.com/15WattSMPSPCBModuleAC-DC"
+		(property "Datasheet" "https://www.vigortronix.com/wp-content/uploads/2022/01/VTX-214-015-1-Series-D0035.pdf"
 			(at 27.94 -20.32 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -30918,7 +31116,7 @@
 				)
 			)
 		)
-		(property "Description" "6V Vigortronix 15W ACDC Converters"
+		(property "Description" "Vigortronix 15W AC-DC module, 6V 2500mA, 90-265VAC 47-63Hz, 3.6kVrms 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -30929,7 +31127,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "6V 15W AC-DC module power supply"
+		(property "ki_keywords" "Vigortronix VTX-214-015 AC-DC isolated power supply 15W 6V 2500mA"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -30986,7 +31184,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.vigortronix.com/15WattSMPSPCBModuleAC-DC"
+		(property "Datasheet" "https://www.vigortronix.com/wp-content/uploads/2022/01/VTX-214-015-1-Series-D0035.pdf"
 			(at 27.94 -20.32 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -30997,7 +31195,7 @@
 				)
 			)
 		)
-		(property "Description" "7V Vigortronix 15W ACDC Converters"
+		(property "Description" "Vigortronix 15W AC-DC module, 7.5V 2000mA, 90-265VAC 47-63Hz, 3.6kVrms 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -31008,7 +31206,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "7V 15W AC-DC module power supply"
+		(property "ki_keywords" "Vigortronix VTX-214-015 AC-DC isolated power supply 15W 7.5V 2000mA"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -31065,7 +31263,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.vigortronix.com/15WattSMPSPCBModuleAC-DC"
+		(property "Datasheet" "https://www.vigortronix.com/wp-content/uploads/2022/01/VTX-214-015-1-Series-D0035.pdf"
 			(at 27.94 -20.32 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -31076,7 +31274,7 @@
 				)
 			)
 		)
-		(property "Description" "9V Vigortronix 15W ACDC Converters"
+		(property "Description" "Vigortronix 15W AC-DC module, 9V 1666mA, 90-265VAC 47-63Hz, 3.6kVrms 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -31087,7 +31285,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "9V 15W AC-DC module power supply"
+		(property "ki_keywords" "Vigortronix VTX-214-015 AC-DC isolated power supply 15W 9V 1666mA"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -31144,7 +31342,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.vigortronix.com/15WattSMPSPCBModuleAC-DC"
+		(property "Datasheet" "https://www.vigortronix.com/wp-content/uploads/2022/01/VTX-214-015-1-Series-D0035.pdf"
 			(at 27.94 -20.32 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -31155,7 +31353,7 @@
 				)
 			)
 		)
-		(property "Description" "12V Vigortronix 15W ACDC Converters"
+		(property "Description" "Vigortronix 15W AC-DC module, 12V 1250mA, 90-265VAC 47-63Hz, 3.6kVrms 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -31166,7 +31364,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "12V 15W AC-DC module power supply"
+		(property "ki_keywords" "Vigortronix VTX-214-015 AC-DC isolated power supply 15W 12V 1250mA"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -31223,7 +31421,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.vigortronix.com/15WattSMPSPCBModuleAC-DC"
+		(property "Datasheet" "https://www.vigortronix.com/wp-content/uploads/2022/01/VTX-214-015-1-Series-D0035.pdf"
 			(at 27.94 -20.32 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -31234,7 +31432,7 @@
 				)
 			)
 		)
-		(property "Description" "15V Vigortronix 15W ACDC Converters"
+		(property "Description" "Vigortronix 15W AC-DC module, 15V 1000mA, 90-265VAC 47-63Hz, 3.6kVrms 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -31245,7 +31443,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "15V 15W AC-DC module power supply"
+		(property "ki_keywords" "Vigortronix VTX-214-015 AC-DC isolated power supply 15W 15V 1000mA"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -31302,7 +31500,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.vigortronix.com/15WattSMPSPCBModuleAC-DC"
+		(property "Datasheet" "https://www.vigortronix.com/wp-content/uploads/2022/01/VTX-214-015-1-Series-D0035.pdf"
 			(at 27.94 -20.32 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -31313,7 +31511,7 @@
 				)
 			)
 		)
-		(property "Description" "18V Vigortronix 15W ACDC Converters"
+		(property "Description" "Vigortronix 15W AC-DC module, 18V 833mA, 90-265VAC 47-63Hz, 3.6kVrms 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -31324,7 +31522,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "18V 15W AC-DC module power supply"
+		(property "ki_keywords" "Vigortronix VTX-214-015 AC-DC isolated power supply 15W 18V 833mA"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -31381,7 +31579,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.vigortronix.com/15WattSMPSPCBModuleAC-DC"
+		(property "Datasheet" "https://www.vigortronix.com/wp-content/uploads/2022/01/VTX-214-015-1-Series-D0035.pdf"
 			(at 27.94 -20.32 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -31392,7 +31590,7 @@
 				)
 			)
 		)
-		(property "Description" "24V Vigortronix 15W ACDC Converters"
+		(property "Description" "Vigortronix 15W AC-DC module, 24V 625mA, 90-265VAC 47-63Hz, 3.6kVrms 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -31403,7 +31601,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "24V 15W AC-DC module power supply"
+		(property "ki_keywords" "Vigortronix VTX-214-015 AC-DC isolated power supply 15W 24V 625mA"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -31460,7 +31658,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.vigortronix.com/15WattSMPSPCBModuleAC-DC"
+		(property "Datasheet" "https://www.vigortronix.com/wp-content/uploads/2022/01/VTX-214-015-1-Series-D0035.pdf"
 			(at 27.94 -20.32 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -31471,7 +31669,7 @@
 				)
 			)
 		)
-		(property "Description" "48V Vigortronix 15W ACDC Converters"
+		(property "Description" "Vigortronix 15W AC-DC module, 48V 315mA, 90-265VAC 47-63Hz, 3.6kVrms 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -31482,7 +31680,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "48V 15W AC-DC module power supply"
+		(property "ki_keywords" "Vigortronix VTX-214-015 AC-DC isolated power supply 15W 48V 315mA"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

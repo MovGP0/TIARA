@@ -217,6 +217,29 @@ On 2026-12-23 TIARA packed the KiCad libraries with the upstream `tools/kicad_li
 
 The [IEC 60617 database](https://webstore.iec.ch/en/publication/2723) is the reference for the symbol review under Beads epic `TIARA-thzb`. The review is in progress. Inclusion in this collection does not imply conformance.
 
+### Vigortronix AC/DC modules
+
+**Review existing VTX-214-015-1xx boards before applying power.** The
+previous symbol put line on pad 3 and reversed the DC outputs. The ten
+15 W entries now follow the manufacturer's PCB top view. Updating the
+library alone does not repair an existing schematic or PCB. Check the
+symbol in the schematic, the netlist, footprint orientation and routed
+connections against the module markings and manufacturer drawings.
+
+| Series | Line | Neutral | Unused | DC− | DC+ |
+| --- | --- | --- | --- | --- | --- |
+| [VTX-214-010](https://www.vigortronix.com/wp-content/uploads/2022/01/VTX-214-010-1-Series-D0034-1.pdf#page=3) | 1 | 2 | — | 4 | 3 |
+| [VTX-214-015](https://www.vigortronix.com/wp-content/uploads/2022/01/VTX-214-015-1-Series-D0035.pdf#page=3) | 1 | 2 | 3 | 4 | 5 |
+
+D0035 pages 1 and 3 mark pin 3 as unused. Page 2 calls it FG. The
+[manufacturer's schematic library](https://www.vigortronix.com/product/15-watt-ac-dc-converter-1-series/)
+marks it NC, which is how TIARA represents it. Check the exact module
+revision with Vigortronix if its markings differ.
+
+Both styles keep the same terminal locations. The optional IEC 60617
+view uses the editable rectifier mark. Both `-103` models are 3.3 V.
+Both `-107` models are 7.5 V.
+
 ### RECOM AC/DC modules
 
 The 31 RAC entries in `Converter_ACDC` include 28 order codes and three

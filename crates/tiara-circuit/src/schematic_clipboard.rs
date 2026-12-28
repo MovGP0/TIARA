@@ -326,6 +326,9 @@ impl Sheet {
                     .into(),
             );
         }
+        if !native && source.has_unmapped_module_names() {
+            return Err("Paste custom module names into a native circuit (.tsc).".into());
+        }
         if !native
             && source.parts.iter().any(|part| {
                 part.editable_fault()

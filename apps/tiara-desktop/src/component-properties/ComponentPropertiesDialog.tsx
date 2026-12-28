@@ -1,5 +1,6 @@
 import { useId, useState } from "react";
 import { Dialog } from "../shared/Dialog";
+import { parameterHeadings } from "../bill-of-materials/types";
 import { openPsgFile, savePsgFile } from "../bridge";
 import type { ComponentProperties, GeneratorSignal, PulseDraft, StorageStartup } from "../types";
 import { PulseSequence } from "./PulseSequence";
@@ -12,7 +13,7 @@ interface Props
   properties: ComponentProperties; busy: boolean; helpAvailable: boolean;
   onSubmit: (label: string, value: string, signal?: GeneratorSignal, startup?: StorageStartup, pulse?: PulseDraft,
     switchHigh?: boolean, speakerIo?: ComponentProperties["speaker_io"], fault?: ComponentProperties["fault"],
-    bomParameters?: ComponentProperties["bom_parameters"]) => Promise<string | null>;
+    bomParameters?: ComponentProperties["bom_parameters"], moduleName?: string) => Promise<string | null>;
   onCancel: () => void; onHelp: () => void;
 }
 
@@ -28,6 +29,9 @@ export function ComponentPropertiesDialog({ properties, busy, helpAvailable, onS
   const [startup, setStartup] = useState(properties.storage_startup);
   const [fault, setFault] = useState(properties.fault);
   const [bomParameters, setBomParameters] = useState(properties.bom_parameters);
+  const headings = parameterHeadings(properties.bom_headings);
+  const [moduleName, setModuleName] = useState(properties.module_name);
+  const moduleHint = useId();
   const faultHint = useId();
   const [switchHigh, setSwitchHigh] = useState(properties.switch_high);
   const [speakerIo, setSpeakerIo] = useState(properties.speaker_io);
@@ -85,8 +89,9 @@ export function ComponentPropertiesDialog({ properties, busy, helpAvailable, onS
     const edited = changedTrack ? resistance.trim() + (wiper.trim() ? ` ${wiper.trim()}%` : "") : value;
     const changedFault = fault === properties.fault ? undefined : fault;
     const changedBom = bomParameters?.some((text, index) => text !== properties.bom_parameters?.[index]) ? bomParameters : undefined;
+    const changedModule = moduleName === properties.module_name ? undefined : moduleName;
     const why = await onSubmit(label, edited, changedSignal, changedStartup, changedPulse,
-      switchHigh, speakerIo, changedFault, changedBom);
+      switchHigh, speakerIo, changedFault, changedBom, changedModule);
     if (why) { setError(why); }
   }
 
@@ -180,10 +185,19 @@ export function ComponentPropertiesDialog({ properties, busy, helpAvailable, onS
       {draftUnit && <div className="dialog-field">Signal
         <button className="signal-property" type="button" aria-label="Edit signal" onClick={() => setEditingDraft(true)}>{draftSummary(value)}…</button>
       </div>}
-      {bomParameters && <details className="dialog-options">
+      {moduleName !== undefined && <>
+        <label className="dialog-field">Module Name
+          <input value={moduleName} readOnly={properties.module_name_editable === false} aria-describedby={moduleHint}
+            onChange={event => { setModuleName(event.target.value); setError(""); }} />
+        </label>
+        <small id={moduleHint}>{properties.module_name_editable === false
+          ? "This PCB footprint is read-only."
+          : "Enter the PCB footprint only, for example R_0805. The component name in parentheses is preserved automatically."}</small>
+      </>}
+      {bomParameters && <details className="dialog-options bom-parameters">
         <summary tabIndex={0}>Bill of Materials</summary>
         {bomParameters.map((text, index) => <label key={index} className="dialog-field">
-          Parameter {index + 1}
+          {headings[index]}
           <input value={text} maxLength={252} onChange={event =>
           {
             const next: typeof bomParameters = [...bomParameters];

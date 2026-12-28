@@ -10,18 +10,21 @@ pub struct EditorPreferences {
 }
 
 /// The values accepted together by schematic Editor Options.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct SchematicEditorOptions {
     pub ac_base_function: AcBaseFunction,
     pub renumber_on_paste: bool,
     /// Stores future raster imports and bitmap pastes as GIF.
     pub save_picture_as_gif: bool,
+    /// Omitted by older clients. An empty string explicitly restores a caption.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub bom_headings: Option<[String; 4]>,
 }
 
 #[cfg(any(feature = "desktop", test))]
 impl SchematicEditorOptions {
-    pub(crate) const fn paste_labels(self) -> tiara_circuit::schematic_document::PasteLabels {
+    pub(crate) const fn paste_labels(&self) -> tiara_circuit::schematic_document::PasteLabels {
         use tiara_circuit::schematic_document::PasteLabels;
 
         if self.renumber_on_paste {
@@ -154,12 +157,20 @@ impl EditorPreferences {
     }
 
     #[must_use]
-    pub const fn schematic_options(&self) -> SchematicEditorOptions {
+    pub fn schematic_options(&self) -> SchematicEditorOptions {
         SchematicEditorOptions {
             ac_base_function: self.settings.ac_base_function,
             renumber_on_paste: self.settings.renumber_on_paste,
             save_picture_as_gif: self.settings.save_picture_as_gif,
+            bom_headings: Some(self.settings.bom_headings.clone()),
         }
+    }
+
+    #[must_use]
+    pub fn bom_headings(&self) -> tiara_core::bill_of_materials::ParameterHeadings {
+        tiara_core::bill_of_materials::ParameterHeadings::from_preferences(
+            &self.settings.bom_headings,
+        )
     }
 
     /// Whether newly inserted or pasted bitmap pictures are stored as GIF.
@@ -173,15 +184,24 @@ impl EditorPreferences {
     /// # Errors
     /// A failed save keeps the previously accepted settings active.
     pub fn set_schematic_options(&mut self, options: SchematicEditorOptions) -> Result<(), String> {
-        if self.schematic_options() == options {
-            return Ok(());
+        let headings = options
+            .bom_headings
+            .unwrap_or_else(|| self.settings.bom_headings.clone());
+        if headings.iter().any(|name| name.contains(char::is_control)) {
+            return Err(
+                "Use single-line parameter names without tabs or control characters.".into(),
+            );
         }
         let settings = EditorSettings {
             ac_base_function: options.ac_base_function,
             renumber_on_paste: options.renumber_on_paste,
             save_picture_as_gif: options.save_picture_as_gif,
+            bom_headings: headings,
             ..self.settings.clone()
         };
+        if settings == self.settings {
+            return Ok(());
+        }
         settings
             .write(&self.path)
             .map_err(|why| format!("Could not save Editor Options: {why}"))?;
@@ -341,6 +361,11 @@ impl EditorPreferences {
         let mut settings = EditorSettings::read(path);
         // A 3D request from another editor cannot change the active renderer.
         settings.apply("mn2DView");
+        for heading in &mut settings.bom_headings {
+            if heading.contains(char::is_control) {
+                heading.clear();
+            }
+        }
         // Malformed persisted margins must not enter camera or SVG arithmetic.
         for margin in [
             &mut settings.page.margins.left,

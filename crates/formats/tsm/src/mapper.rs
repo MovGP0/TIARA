@@ -73,9 +73,14 @@ fn validate_native_fields(document: &Document) -> Result<(), Error> {
         let fields = part
             .native_bom_parameters()
             .is_some_and(|values| values.iter().any(|v| !v.is_empty()));
-        if fault || fields {
+        // Structured package selections have their own TSM representation.
+        let unbound_module = part.native_package_selection().is_none()
+            && part
+                .native_module_name()
+                .is_some_and(|name| !name.is_empty());
+        if fault || fields || unbound_module {
             return Err(Error::Io(format!(
-                "{}: save as a native .tsc circuit to preserve faults and Bill of Materials parameters.",
+                "{}: save as a native .tsc circuit to preserve faults, Module Name and Bill of Materials parameters.",
                 part.label
             )));
         }

@@ -136,6 +136,11 @@ impl Sheet {
             self.remember();
             for part in &mut self.document.parts {
                 if let Some(selection) = pending.remove(&part.id) {
+                    if part.native_module.is_some() {
+                        part.native_module = Some(Arc::new(
+                            crate::schematic_file::module_name::Module::assigned(&selection),
+                        ));
+                    }
                     part.native_package = Some(Arc::new(selection));
                 }
             }
@@ -160,6 +165,11 @@ impl Document {
                 return Err("Package does not match the native component.");
             }
             selection.validate()?;
+            if crate::schematic_file::supports_module_name(class) {
+                part.native_module = Some(Arc::new(
+                    crate::schematic_file::module_name::Module::assigned(&selection),
+                ));
+            }
             part.native_package = Some(Arc::new(selection));
             Ok(())
         })

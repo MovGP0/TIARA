@@ -23,9 +23,15 @@ fn passive_faults_cancel_reject_mixed_edits_and_survive_legacy_commands()
     workspace
         .active_mut()
         .edit(crate::Edit::Select { id: Some(id) })?;
+    let temp = tempfile::tempdir()?;
+    let settings = temp.path().join("editor.json");
     let app = test::mock_builder()
+        .manage(Mutex::new(crate::EditorPreferences::read(&settings)))
         .manage(Mutex::new(workspace))
         .invoke_handler(tauri::generate_handler![
+            super::schematic_editor_options,
+            super::set_schematic_editor_options,
+            super::open_materials,
             super::component_properties,
             super::apply_component_properties,
             super::cancel_component_properties
@@ -52,7 +58,12 @@ fn passive_faults_cancel_reject_mixed_edits_and_survive_legacy_commands()
     };
     let get = || invoke("component_properties", json!({"id":id}));
 
+    let mut options = invoke("schematic_editor_options", json!({}))?;
+    assert_eq!(options["bomHeadings"], json!(["", "", "", ""]));
+    options["bomHeadings"] = json!(["Maker", "  ", "Lot", "Bin"]);
+    invoke("set_schematic_editor_options", json!({"options":options}))?;
     let props = get()?;
+    check_material_headings(&props, &invoke("open_materials", json!({}))?, &settings)?;
     assert_eq!(props["fault"], "normal");
     assert_eq!(props["bom_parameters"], json!(["", "", "", ""]));
     let apply = |body| invoke("apply_component_properties", body);
@@ -67,6 +78,7 @@ fn passive_faults_cancel_reject_mixed_edits_and_survive_legacy_commands()
     edit["session"] = reopened["session"].clone();
     for (field, invalid) in [
         ("fault", json!("unknown")),
+        ("moduleName", json!("R1206 (X)")),
         ("bomParameters", json!(["bad"])),
         ("bomParameters", json!(["A", "B", "C", "bad\tfield"])),
         ("switchHigh", json!(false)),
@@ -79,6 +91,7 @@ fn passive_faults_cancel_reject_mixed_edits_and_survive_legacy_commands()
     }
     let parameters = json!(["firm", "", "tolerance", "0.5 W"]);
     edit["bomParameters"] = parameters.clone();
+    edit["moduleName"] = json!("R1206");
     apply(edit)?;
     let changed = get()?;
     assert_eq!(changed["fault"], "open");
@@ -86,5 +99,20 @@ fn passive_faults_cancel_reject_mixed_edits_and_survive_legacy_commands()
     let retained = get()?;
     assert_eq!(retained["fault"], "open");
     assert_eq!(retained["bom_parameters"], parameters);
+    assert_eq!(retained["module_name"], "R1206");
+    Ok(())
+}
+
+fn check_material_headings(
+    props: &Value,
+    report: &Value,
+    file: &std::path::Path,
+) -> Result<(), serde_json::Error> {
+    let resolved = json!(["Maker", "Parameter 2", "Lot", "Bin"]);
+    assert_eq!(props["bom_headings"], resolved);
+    assert_eq!(report["bomHeadings"], resolved);
+    assert_eq!(report["grid"]["headers"][8], "Bin");
+    let reopened = crate::EditorPreferences::read(file);
+    assert_eq!(serde_json::to_value(reopened.bom_headings())?, resolved);
     Ok(())
 }

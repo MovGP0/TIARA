@@ -48,6 +48,12 @@ pub struct ComponentProperties {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub bom_parameters: Option<[String; 4]>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub bom_headings: Option<tiara_core::bill_of_materials::ParameterHeadings>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub module_name: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub module_name_editable: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub digital_pulse: Option<PulseDraft>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub switch_high: Option<bool>,
@@ -300,14 +306,22 @@ impl Editor {
             .native_file
             .then(|| part.native_storage_startup())
             .flatten();
+        let bom_parameters = part
+            .native_bom_parameters()
+            .filter(|_| self.native_file)
+            .cloned();
+        let module_name = part
+            .native_module_name()
+            .filter(|_| self.native_file)
+            .map(str::to_owned);
         Ok(ComponentProperties {
             session: token,
             value_editor: value_editor(self.sheet.document(), &part, self.native_file),
             fault: part.editable_fault().filter(|_| self.native_file),
-            bom_parameters: part
-                .native_bom_parameters()
-                .filter(|_| self.native_file)
-                .cloned(),
+            bom_headings: bom_parameters.as_ref().map(|_| self.bom_headings.clone()),
+            bom_parameters,
+            module_name_editable: module_name.as_ref().map(|_| part.module_name_editable()),
+            module_name,
             switch_high: part.native_switch_high().filter(|_| self.native_file),
             speaker_io: part
                 .native_speaker_channel()
@@ -420,6 +434,7 @@ impl Editor {
                 fault,
             },
             None,
+            None,
         )
     }
 
@@ -430,10 +445,12 @@ impl Editor {
         value: String,
         edit: PropertyEdit<'_>,
         bom_parameters: Option<[String; 4]>,
+        module_name: Option<&str>,
     ) -> Result<Snapshot, String> {
         let current = self.current_properties_part(session)?;
         validate_component_field("label", &label)?;
-        if !matches!(edit, PropertyEdit::Analog { .. }) || bom_parameters.is_some() {
+        let materials = bom_parameters.is_some() || module_name.is_some();
+        if !matches!(edit, PropertyEdit::Analog { .. }) || materials {
             selected_unlocked_component(self.sheet.document(), current.id.number())?;
             if !self.native_file {
                 return Err("Edit native component fields in a .TSC circuit.".into());
@@ -515,10 +532,10 @@ impl Editor {
                 }
             }
         }
-        if let Some(fields) = bom_parameters
-            && !candidate.apply_bom_parameters(&self.sheet, id, fields)?
+        if materials
+            && !candidate.apply_material_properties(&self.sheet, id, bom_parameters, module_name)?
         {
-            return Err("The Bill of Materials parameters cannot be changed.".into());
+            return Err("The component's material fields cannot be changed.".into());
         }
         let accepted = self.accept_sheet(candidate, false)?;
         self.properties = None;
@@ -536,7 +553,7 @@ impl Editor {
         value: String,
         io: SpeakerIo,
     ) -> Result<Snapshot, String> {
-        self.apply_properties(session, label, value, PropertyEdit::Speaker(io), None)
+        self.apply_properties(session, label, value, PropertyEdit::Speaker(io), None, None)
     }
 
     /// Save a native switch level with its caption in a single undo step.
@@ -555,6 +572,7 @@ impl Editor {
             label,
             value.to_owned(),
             PropertyEdit::Switch(high),
+            None,
             None,
         )
     }
@@ -575,6 +593,7 @@ impl Editor {
             label,
             value.to_owned(),
             PropertyEdit::Pulse(draft),
+            None,
             None,
         )
     }

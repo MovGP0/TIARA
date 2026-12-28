@@ -263,14 +263,74 @@ fn cleaned_field(value: &str, eliminate_extra_commas: bool) -> String {
     }
 }
 
+/// Resolved display captions. Parameter keys and sort order remain positional.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(transparent)]
+pub struct ParameterHeadings([String; 4]);
+
+impl ParameterHeadings {
+    #[must_use]
+    pub fn from_preferences(names: &[String; 4]) -> Self {
+        Self(std::array::from_fn(|index| {
+            let name = &names[index];
+            if name.trim().is_empty() || name.contains(char::is_control) {
+                ReportField::ALL[ReportField::Parameter1.index() + index]
+                    .heading()
+                    .to_owned()
+            } else {
+                name.clone()
+            }
+        }))
+    }
+
+    fn caption(&self, field: ReportField) -> &str {
+        match field.index().checked_sub(ReportField::Parameter1.index()) {
+            Some(index) => &self.0[index],
+            None => field.heading(),
+        }
+    }
+}
+
+impl Default for ParameterHeadings {
+    fn default() -> Self {
+        Self::from_preferences(&[const { String::new() }; 4])
+    }
+}
+
 #[must_use]
 pub fn build_report_grid(rows: &[String], settings: &ReportSettings) -> ReportGrid {
+    // The original grid loop (FUN_01983650) stops at CheckBox6.
+    project_grid(
+        rows,
+        settings,
+        &ParameterHeadings::default(),
+        &ReportField::ALL[..6],
+    )
+}
+
+/// The editor and its print view include all four values present in a saved
+/// report. Filter by field identity before projecting the user's captions.
+#[must_use]
+pub fn build_report_grid_with_headings(
+    rows: &[String],
+    settings: &ReportSettings,
+    headings: &ParameterHeadings,
+) -> ReportGrid {
+    project_grid(rows, settings, headings, &ReportField::ALL)
+}
+
+fn project_grid(
+    rows: &[String],
+    settings: &ReportSettings,
+    headings: &ParameterHeadings,
+    visible_fields: &[ReportField],
+) -> ReportGrid {
     let mut headers = vec!["#".to_owned(), "Quantity".to_owned()];
     headers.extend(
         ReportField::ALL
             .into_iter()
             .filter(|field| settings.includes(*field))
-            .map(|field| field.heading().to_owned()),
+            .map(|field| headings.caption(field).to_owned()),
     );
 
     let visible_rows = rows
@@ -282,7 +342,7 @@ pub fn build_report_grid(rows: &[String], settings: &ReportSettings) -> ReportGr
             cells[0] = (row_index + 1).to_string();
             cells[1] = take_first_tab_field(&mut source);
             let mut column_index = 2;
-            for field in ReportField::ALL[..6].iter().copied() {
+            for &field in visible_fields {
                 if settings.includes(field) {
                     cells[column_index] = take_first_tab_field(&mut source);
                     column_index += 1;

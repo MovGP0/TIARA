@@ -108,6 +108,7 @@ pub struct Workspace {
     rules_path: Option<PathBuf>,
     analysis_erc: tiara_core::analysis_options::ErcOptions,
     faults_enabled: bool,
+    bom_headings: tiara_core::bill_of_materials::ParameterHeadings,
     default_integration: Option<tiara_circuit::schematic_file::TransientIntegration>,
     explorer: Option<explorer::Session>,
     ltspice: ltspice::State,
@@ -146,6 +147,7 @@ impl Default for Workspace {
             packages: packages::Libraries::default(),
             started: 1,
             faults_enabled: false,
+            bom_headings: tiara_core::bill_of_materials::ParameterHeadings::default(),
             rules_path: None,
             default_integration: None,
             analysis_erc: tiara_core::electrical_rules::ElectricalRulesSettings::built_in_defaults(
@@ -414,6 +416,21 @@ impl Workspace {
         self.analysis_erc = settings;
     }
 
+    /// The reference editor persists Param1 through Param4 with editor preferences.
+    /// Changing a caption invalidates pending exports without modifying a circuit.
+    pub fn configure_bom_headings(
+        &mut self,
+        headings: tiara_core::bill_of_materials::ParameterHeadings,
+    ) {
+        if self.bom_headings != headings {
+            for entry in &mut self.open {
+                entry.editor.bom_headings.clone_from(&headings);
+                entry.editor.materials = None;
+            }
+            self.bom_headings = headings;
+        }
+    }
+
     /// Apply Error Insertion to every open sheet and future tabs.
     pub fn configure_faults(&mut self, enabled: bool) {
         if enabled != self.faults_enabled {
@@ -438,6 +455,7 @@ impl Workspace {
     fn fresh_editor(&self) -> Editor {
         let mut editor = Editor {
             default_integration: self.default_integration,
+            bom_headings: self.bom_headings.clone(),
             ..Editor::default()
         };
         if let Some(path) = &self.rules_path {

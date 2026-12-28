@@ -39,6 +39,27 @@ pub(super) fn parameter_table(version: u16, body: &[u8]) -> Option<Range<usize>>
     Some(property_header(version, body)?.parameters)
 }
 
+/// Only expose the short string after verifying the complete common header.
+/// Earlier revisions use a fixed-size module field, and macro wrappers have
+/// their own payload before the name tables.
+pub(super) fn module(tag: u16, version: u16, body: &[u8]) -> Option<super::module_name::Module> {
+    if !(0x29..=super::stock::VERSION).contains(&version)
+        || !super::parameters::tag_supported(tag)
+        || super::stock::is_legacy(tag, version, body)
+    {
+        return None;
+    }
+    let layout = property_header(version, body)?;
+    super::module_name::Module::read(
+        tag,
+        version,
+        body,
+        layout.package,
+        layout.unit,
+        !layout.swaps.is_empty(),
+    )
+}
+
 /// `FUN_01cf7770` reads the package field after the optional instance id.
 /// A malformed swap table invalidates the entire selection.
 pub(super) fn package(version: u16, body: &[u8]) -> Option<crate::package::PackageSelection> {
@@ -47,14 +68,22 @@ pub(super) fn package(version: u16, body: &[u8]) -> Option<crate::package::Packa
     }
     let layout = property_header(version, body)?;
     let text = std::str::from_utf8(layout.package).ok()?;
+    selection(text, layout.unit, layout.swaps)
+}
+
+pub(super) fn selection(
+    text: &str,
+    unit: u32,
+    swaps: &[u8],
+) -> Option<crate::package::PackageSelection> {
     let (footprint, component) = text.strip_suffix(')')?.split_once(" (")?;
     let selection = crate::package::PackageSelection {
         id: crate::package::PackageId {
             component: component.to_owned(),
             footprint: footprint.to_owned(),
-            unit: layout.unit,
+            unit,
         },
-        permutations: permutations(layout.swaps)?,
+        permutations: permutations(swaps)?,
     };
     selection.validate().ok()?;
     Some(selection)
@@ -65,6 +94,20 @@ pub(super) fn write_package(
     record: &mut super::NativeRecord,
     part: &super::Part,
 ) -> Result<(), Error> {
+    if let Some(name) = part.native_module_name() {
+        let (_, at) = super::component_label(record.version, &record.data)
+            .ok_or(Error::NativeWriteUnsupported)?;
+        let body = &record.data[at..];
+        let previous =
+            module(record.tag, record.version, body).ok_or(Error::NativeWriteUnsupported)?;
+        if previous.name == name {
+            return Ok(());
+        }
+        let layout = property_header(record.version, body).ok_or(Error::NativeWriteUnsupported)?;
+        let start = at + layout.package_start;
+        let end = start + layout.package.len() + 2;
+        return previous.write(record, start, end, part, name);
+    }
     let Some(selection) = part.native_package_selection() else {
         return Ok(());
     };

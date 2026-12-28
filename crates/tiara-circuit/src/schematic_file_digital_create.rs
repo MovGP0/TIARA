@@ -36,6 +36,7 @@ pub fn place(
     sheet.load_native_identity(id, class, drawing.pins, true);
     if super::parameters::tag_supported(class) {
         sheet.load_bom_parameters(id, <[String; 4]>::default());
+        sheet.load_module(id, super::module_name::Module::stock(class));
     }
     sheet.load_native_digital(id, Ok(device));
     Ok(id)
@@ -43,7 +44,9 @@ pub fn place(
 
 pub(super) fn record(part: &Part, device: &Device) -> Result<NativeRecord, Error> {
     let tag = tag(device)?;
-    if !part.value.is_empty() || part.native_package_selection().is_some() {
+    if !part.value.is_empty()
+        || (part.native_package_selection().is_some() && part.native_module_name().is_none())
+    {
         return Err(Error::NativeWriteUnsupported);
     }
     let version = stock::VERSION;

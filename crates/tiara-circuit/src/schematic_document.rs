@@ -242,6 +242,9 @@ pub struct Part {
     /// of any model-specific parameters or footprint pin swaps.
     #[serde(skip)]
     native_bom: Option<Arc<[String; 4]>>,
+    /// Full native module identity, even when it is not a routable package.
+    #[serde(skip)]
+    native_module: Option<Arc<crate::schematic_file::module_name::Module>>,
     /// Saved capacitor voltage or inductor current from the native property record.
     #[serde(skip)]
     native_startup_field: Option<crate::schematic_file::passives::StartupField>,
@@ -271,6 +274,7 @@ impl PartialEq for Part {
             && self.registry == other.registry
             && self.native_tolerance == other.native_tolerance
             && self.native_package == other.native_package
+            && self.unmapped_module_name() == other.unmapped_module_name()
             // A draft round trip can discard the native editor capability.
             // Only populated values and actual faults are persistent changes.
             && self.populated_bom_parameters() == other.populated_bom_parameters()
@@ -348,6 +352,7 @@ impl Part {
             stock_footprint: None,
             native_package: None,
             native_bom: None,
+            native_module: None,
             native_digital: None,
             native_origin: NativeOrigin::Unverified,
         }
@@ -2472,6 +2477,7 @@ impl Sheet {
             stock_footprint: None,
             native_package: None,
             native_bom: None,
+            native_module: None,
             native_digital: None,
             native_origin: NativeOrigin::Unverified,
         });

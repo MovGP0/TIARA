@@ -63,6 +63,20 @@ fn owned_header_end(tag: u16, body: &[u8]) -> Option<usize> {
     (Some(name.as_str()) == footprint(tag)).then_some(at)
 }
 
+// Changing Module Name (including to NOPCB) replaces the original stock
+// placeholder. Retain the empty nominal convention for a verified TIARA ID
+// without treating that identity alone as proof of a package owner.
+pub(super) fn uses_stock_nominal(tag: u16, version: u16, body: &[u8]) -> bool {
+    is_owned(tag, version, body)
+        || (version == VERSION
+            && footprint(tag).is_some()
+            && body.get(6..32).is_some_and(|id| {
+                id.starts_with(b"\x19T_TIARA_")
+                    && id[9..25].iter().all(u8::is_ascii_hexdigit)
+                    && id[25] == 0
+            }))
+}
+
 pub(super) const fn initial_value(tag: u16, value: &str) -> &str {
     if !value.is_empty() {
         return value;

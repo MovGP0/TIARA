@@ -1782,7 +1782,7 @@ export function Workbench()
   }
   async function acceptProperties(label: string, value: string, signal?: GeneratorSignal, startup?: StorageStartup, pulse?: PulseDraft,
     switchHigh?: boolean, speakerIo?: ComponentProperties["speaker_io"], fault?: ComponentProperties["fault"],
-    bomParameters?: ComponentProperties["bom_parameters"]): Promise<string | null>
+    bomParameters?: ComponentProperties["bom_parameters"], moduleName?: string): Promise<string | null>
   {
     if (running.current || !propertiesDialog) { return "Properties is not ready to apply."; }
     interactiveController.setPaused(true);
@@ -1790,7 +1790,7 @@ export function Workbench()
     try
     {
       setDocument(await bridge.applyComponentProperties(propertiesDialog.session, label, value, signal, startup, pulse,
-        switchHigh, speakerIo, fault, bomParameters));
+        switchHigh, speakerIo, fault, bomParameters, moduleName));
       setNetlist(""); setPropertiesDialog(null); return null;
     }
     catch (reason) { return String(reason); }

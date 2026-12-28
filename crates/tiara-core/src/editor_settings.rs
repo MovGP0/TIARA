@@ -99,6 +99,8 @@ pub struct EditorSettings {
     pub netlist_warnings_visible: bool,
     pub auto_wire: bool,
     pub renumber_on_paste: bool,
+    /// The four editor-wide Param1…Param4 captions. Empty selects the default.
+    pub bom_headings: [String; 4],
     /// Stores newly inserted or pasted bitmap pictures as GIF.
     ///
     /// The original's `SavePictureAsGIF` choice. It applies only to raster
@@ -159,6 +161,7 @@ impl Default for EditorSettings {
             netlist_warnings_visible: true,
             auto_wire: true,
             renumber_on_paste: true,
+            bom_headings: [const { String::new() }; 4],
             save_picture_as_gif: false,
             extended_spice_export: false,
 

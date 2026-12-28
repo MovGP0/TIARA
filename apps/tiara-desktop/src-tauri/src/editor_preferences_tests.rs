@@ -33,6 +33,7 @@ fn schematic_options_default_and_persist_together() -> Result<(), String> {
         ac_base_function: AcBaseFunction::Cosine,
         renumber_on_paste: true,
         save_picture_as_gif: false,
+        bom_headings: Some([const { String::new() }; 4]),
     };
     assert_eq!(preferences.schematic_options(), defaults);
     let original = preferences.settings.clone();
@@ -40,22 +41,59 @@ fn schematic_options_default_and_persist_together() -> Result<(), String> {
         ac_base_function: AcBaseFunction::Sine,
         renumber_on_paste: false,
         save_picture_as_gif: true,
+        bom_headings: Some(["Part", "", "Bin", "Code"].map(str::to_owned)),
     };
-    for options in [changed, defaults] {
-        preferences.set_schematic_options(options)?;
+    for options in [&changed, &defaults] {
+        preferences.set_schematic_options(options.clone())?;
         let expected = EditorSettings {
             ac_base_function: options.ac_base_function,
             renumber_on_paste: options.renumber_on_paste,
             save_picture_as_gif: options.save_picture_as_gif,
+            bom_headings: options.bom_headings.clone().unwrap_or_default(),
             ..original.clone()
         };
         assert_eq!(preferences.settings, expected);
         assert_eq!(EditorPreferences::read(&file.0).settings, expected);
     }
     let mut blocked = EditorPreferences::read(&file.0.join("settings.json"));
-    blocked.set_schematic_options(defaults)?;
+    blocked.set_schematic_options(defaults.clone())?;
     assert!(blocked.set_schematic_options(changed).is_err());
     assert_eq!(blocked.schematic_options(), defaults);
+    Ok(())
+}
+
+#[test]
+fn bom_headings_survive_legacy_commands_and_reject_report_separators() -> Result<(), String> {
+    let file = SettingsFile::new().map_err(|why| why.to_string())?;
+    let mut prefs = EditorPreferences::read(&file.0);
+    let names = ["Supplier", "  ", "Lot", "Bin"].map(str::to_owned);
+    prefs.set_schematic_options(SchematicEditorOptions {
+        bom_headings: Some(names.clone()),
+        ..prefs.schematic_options()
+    })?;
+    prefs.set_schematic_options(SchematicEditorOptions {
+        bom_headings: None,
+        renumber_on_paste: false,
+        ..prefs.schematic_options()
+    })?;
+    let accepted = EditorPreferences::read(&file.0);
+    assert_eq!(accepted.settings.bom_headings, names);
+    assert!(!accepted.settings.renumber_on_paste);
+    for bad in ["Bad\tname", "Bad\r\nfield", "Bad\0heading"] {
+        let mut invalid = names.clone();
+        invalid[2] = bad.to_owned();
+        assert!(
+            prefs
+                .set_schematic_options(SchematicEditorOptions {
+                    bom_headings: Some(invalid),
+                    renumber_on_paste: true,
+                    ..prefs.schematic_options()
+                })
+                .is_err()
+        );
+        assert_eq!(prefs.settings, accepted.settings);
+        assert_eq!(EditorPreferences::read(&file.0).settings, accepted.settings);
+    }
     Ok(())
 }
 
@@ -123,8 +161,9 @@ fn schematic_options_transport_names_save_picture_as_gif_in_camel_case() -> Resu
         ac_base_function: AcBaseFunction::Sine,
         renumber_on_paste: false,
         save_picture_as_gif: true,
+        bom_headings: None,
     };
-    let value = serde_json::to_value(options).map_err(|why| why.to_string())?;
+    let value = serde_json::to_value(&options).map_err(|why| why.to_string())?;
     assert_eq!(
         value,
         serde_json::json!({

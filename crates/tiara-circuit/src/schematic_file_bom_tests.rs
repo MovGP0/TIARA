@@ -51,6 +51,176 @@ fn fixture(mut records: Vec<u8>) -> Vec<u8> {
 }
 
 #[test]
+fn module_name_changes_only_the_counted_prefix_and_preserves_its_owner() {
+    let bytes = fixture(component(0x022d, &ROWS));
+    let mut sheet = Sheet::holding(decode(&bytes).unwrap());
+    let part = &sheet.document().parts()[0];
+    assert_eq!(part.native_module_name(), Some("SOT23"));
+    assert!(part.module_name_editable());
+    let id = part.id;
+    assert!(sheet.set_module_name(id, "SOT23").unwrap());
+    for bad in ["", "R (X)", " SO8", "a\0b", "Ω", &"X".repeat(251)] {
+        assert!(sheet.set_module_name(id, bad).is_err());
+    }
+    assert!(!sheet.can_undo());
+    assert_eq!(checked::encode(sheet.document()).unwrap().0, bytes);
+    assert!(sheet.set_module_name(id, "SOT-223").unwrap());
+    assert!(sheet.is_modified());
+    let saved = checked::encode(sheet.document()).unwrap().0;
+    let mut expected = decode_container(&bytes).unwrap().records;
+    let data = &mut expected.iter_mut().find(|r| r.tag == 0x022d).unwrap().data;
+    let previous = obss_string("SOT23 (Q)");
+    let start = data
+        .windows(previous.len())
+        .position(|s| s == previous)
+        .unwrap();
+    data.splice(start..start + previous.len(), obss_string("SOT-223 (Q)"));
+    assert_eq!(decode_container(&saved).unwrap().records, expected);
+    let opened = decode(&saved).unwrap();
+    let edited = &opened.parts()[0];
+    assert_eq!(edited.native_module_name(), Some("SOT-223"));
+    let assignment = edited.native_package().unwrap();
+    assert_eq!(assignment.component, "Q");
+    assert_eq!(assignment.unit, 1);
+    assert_eq!(assignment.footprint, "SOT-223");
+    assert_eq!(edited.native_bom_parameters(), Some(&original()));
+    sheet.undo();
+    assert!(!sheet.can_undo());
+    assert_eq!(checked::encode(sheet.document()).unwrap().0, bytes);
+    sheet.redo();
+    assert_eq!(
+        sheet.document().parts()[0].native_module_name(),
+        Some("SOT-223")
+    );
+}
+
+#[test]
+fn module_names_without_standard_package_id_preserve_the_exact_suffix() {
+    for (saved, prefix, suffix) in [
+        ("Non Std", "Non Std", ""),
+        ("  SO-8  (Custom Q) ", "SO-8", "  (Custom Q) "),
+        ("NOPCB (Q)", "NOPCB", " (Q)"),
+    ] {
+        let mut data = component(0x0229, &ROWS)[8..].to_vec();
+        let initial = obss_string("SOT23 (Q)");
+        let start = data
+            .windows(initial.len())
+            .position(|s| s == initial)
+            .unwrap();
+        data.splice(start..start + initial.len(), obss_string(saved));
+        let source = fixture(record(0x0229, 0x44, &data));
+        let mut sheet = Sheet::holding(decode(&source).unwrap());
+        let id = sheet.document().parts()[0].id;
+        assert_eq!(
+            sheet.document().parts()[0].native_module_name(),
+            Some(prefix)
+        );
+        assert!(sheet.set_module_name(id, "Müller").unwrap());
+        let encoded = checked::encode(sheet.document()).unwrap().0;
+        let reopened = decode(&encoded).unwrap();
+        assert_eq!(reopened.parts()[0].native_module_name(), Some("Müller"));
+        let mut name = b"M\xfcller".to_vec();
+        name.extend(suffix.as_bytes());
+        name.push(0);
+        let records = decode_container(&encoded).unwrap().records;
+        assert!(
+            records
+                .iter()
+                .any(|r| r.data.windows(name.len()).any(|s| s == name))
+        );
+        sheet.select(id, false);
+        sheet.capture_selection().unwrap();
+        let mut draft = Sheet::default();
+        draft.set_clipboard(sheet.clipboard().clone());
+        assert!(draft.paste_selection_checked(Point::new(1, 1)).is_err());
+        assert!(!draft.can_undo());
+    }
+}
+
+#[test]
+fn module_name_refuses_opaque_records_and_preserves_swaps_through_other_edits() {
+    let mut data = component(0x0229, &[])[8..].to_vec();
+    let swaps = 9
+        + 4
+        + 4
+        + 6
+        + obss_string("sample").len()
+        + obss_string("SOT23 (Q)").len()
+        + 8
+        + 4
+        + 1
+        + 4
+        + 1;
+    let mut rows = 1_u32.to_le_bytes().to_vec();
+    rows.extend(obss_string("1:2,2:1,"));
+    rows.extend([7, 6, 5, 4]);
+    data.splice(swaps..swaps + 4, rows.clone());
+    let mut sheet = Sheet::holding(decode(&fixture(record(0x0229, 0x44, &data))).unwrap());
+    let part = &sheet.document().parts()[0];
+    assert_eq!(part.native_module_name(), Some("SOT23"));
+    assert!(!part.module_name_editable());
+    let id = part.id;
+    assert!(sheet.set_module_name(id, "SOT-223").is_err());
+    assert!(!sheet.can_undo());
+    assert!(sheet.set_bom_parameters(id, replacement()).unwrap());
+    let encoded = checked::encode(sheet.document()).unwrap().0;
+    assert!(
+        decode_container(&encoded)
+            .unwrap()
+            .records
+            .iter()
+            .any(|r| r.data.windows(rows.len()).any(|s| s == rows))
+    );
+    let invalid = fixture(record(0x0229, 0x44, &data[..swaps + 2]));
+    let mut sheet = Sheet::holding(decode(&invalid).unwrap());
+    let part = &sheet.document().parts()[0];
+    assert!(part.native_module_name().is_none());
+    let id = part.id;
+    assert!(sheet.set_module_name(id, "SOIC").is_err());
+    assert_eq!(checked::encode(sheet.document()).unwrap().0, invalid);
+}
+
+#[test]
+fn stock_module_name_and_footprint_list_update_the_same_physical_assignment() {
+    use crate::schematic_document::FootprintChange;
+
+    let mut sheet = Sheet::holding(new_document().unwrap());
+    let id = place_stock(
+        &mut sheet,
+        &mut SymbolLibrary::at(None),
+        "R",
+        Point::new(4, 5),
+        "",
+    )
+    .unwrap();
+    assert_eq!(sheet.document().parts()[0].native_module_name(), Some(""));
+    assert!(sheet.set_module_name(id, "R0805").unwrap());
+    assert_eq!(
+        sheet.document().footprints().next().unwrap().footprint,
+        "R0805"
+    );
+    sheet
+        .set_footprints(&[FootprintChange {
+            id,
+            previous: "R0805".into(),
+            footprint: "R1206".into(),
+        }])
+        .unwrap();
+    let encoded = checked::encode(sheet.document()).unwrap().0;
+    let mut sheet = Sheet::holding(decode(&encoded).unwrap());
+    let part = &sheet.document().parts()[0];
+    assert_eq!(part.native_module_name(), Some("R1206"));
+    let id = part.id;
+    assert!(sheet.set_module_name(id, "NOPCB").unwrap());
+    let encoded = checked::encode(sheet.document()).unwrap().0;
+    let opened = decode(&encoded).unwrap();
+    let part = &opened.parts()[0];
+    assert_eq!(part.native_module_name(), Some("NOPCB"));
+    assert!(part.native_package().is_none());
+    assert!(part.value.is_empty());
+}
+
+#[test]
 fn keyed_fields_are_separate_from_package_model_and_unrelated_keys() {
     for tag in [0x0229, 0x022d] {
         let bytes = fixture(component(tag, &ROWS));
@@ -124,7 +294,11 @@ fn only_the_edited_macro_instance_changes_even_when_saving_from_inside_it() {
             .apply_bom_parameters(&wrong_scope, id, replacement())
             .is_err()
     );
-    assert!(sheet.set_bom_parameters(id, replacement()).unwrap());
+    assert!(
+        sheet
+            .apply_material_properties(&sheet.clone(), id, Some(replacement()), Some("LED_1206"))
+            .unwrap()
+    );
     let saved = checked::encode(&sheet.project_document()).unwrap().0;
     let reopened = decode(&saved).unwrap();
     let inner = reopened
@@ -132,6 +306,7 @@ fn only_the_edited_macro_instance_changes_even_when_saving_from_inside_it() {
         .unwrap()
         .macro_body(child)
         .unwrap();
+    assert_eq!(inner.parts()[0].native_module_name(), Some("LED_1206"));
     assert_eq!(
         inner.parts()[0].native_bom_parameters(),
         Some(&replacement())
@@ -179,7 +354,7 @@ fn combined_passive_properties_share_one_checkpoint_even_at_the_history_limit() 
     );
     assert!(
         sheet
-            .apply_bom_parameters(&before, id, replacement())
+            .apply_material_properties(&before, id, Some(replacement()), Some("C_0603"))
             .unwrap()
     );
     let saved = checked::encode(sheet.document()).unwrap().0;
@@ -190,6 +365,8 @@ fn combined_passive_properties_share_one_checkpoint_even_at_the_history_limit() 
     assert_eq!(capacitor.native_storage_startup(), Some(preset));
     assert_eq!(capacitor.editable_fault(), Some(ComponentFault::Open));
     assert_eq!(capacitor.native_bom_parameters(), Some(&replacement()));
+    assert_eq!(capacitor.native_module_name(), Some("C_0603"));
+    assert_eq!(capacitor.native_package().unwrap().component, "C");
     sheet.undo();
     assert!(sheet.document().same_contents(before.document()));
     for _ in 1..HISTORY_DEPTH {

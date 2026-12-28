@@ -1,7 +1,7 @@
 import { useId, useRef, useState } from "react";
 import * as bridge from "../bridge";
 import { trapFocus, useModal } from "../shared/modal";
-import { materialFields, materialOrder } from "./types";
+import { materialFields, materialOrder, parameterHeadings } from "./types";
 import type { MaterialsReport } from "./types";
 import "./materials.css";
 
@@ -10,6 +10,7 @@ export function MaterialsDialog({ initial, onClose }: { initial: MaterialsReport
   const ref = useModal("[data-materials-create]");
   const title = useId();
   const [report, setReport] = useState(initial);
+  const captions = [...materialFields.slice(0, 3), ...parameterHeadings(report.bomHeadings)];
   const [settings, setSettings] = useState(() => structuredClone(initial.settings));
   const [busy, setBusy] = useState(false);
   const running = useRef(false);
@@ -40,15 +41,15 @@ export function MaterialsDialog({ initial, onClose }: { initial: MaterialsReport
         <label><input type="checkbox" checked={settings.singleComponentPerLine} onChange={(event) => setSettings({ ...settings, singleComponentPerLine: event.target.checked })} />Single component per line</label>
         <label><input type="checkbox" checked={settings.eliminateExtraCommas} onChange={(event) => setSettings({ ...settings, eliminateExtraCommas: event.target.checked })} />Eliminate extra commas</label>
         <fieldset><legend>Include in Report</legend>
-          {materialFields.map((field, index) => <label key={field}><input type="checkbox" checked={settings.includedFields[index]}
-            onChange={(event) => setSettings({ ...settings, includedFields: settings.includedFields.map((included, at) => at === index ? event.target.checked : included) })} />{field}</label>)}
+          {materialOrder.map((field, index) => <label key={field}><input type="checkbox" checked={settings.includedFields[index]}
+            onChange={(event) => setSettings({ ...settings, includedFields: settings.includedFields.map((included, at) => at === index ? event.target.checked : included) })} />{captions[index]}</label>)}
         </fieldset>
         <label>Group and Order By<select value={settings.orderBy} onChange={(event) => setSettings({ ...settings, orderBy: event.target.value as typeof settings.orderBy })}>
-          {materialOrder.map((field, index) => <option key={field} value={field}>{materialFields[index]}</option>)}
+          {materialOrder.map((field, index) => <option key={field} value={field}>{captions[index]}</option>)}
         </select></label>
       </fieldset>
       <section className="bom-report" aria-label="Generated Bill of Materials">
-        <table><thead><tr>{report.grid.headers.map((heading) => <th key={heading} scope="col">{heading}</th>)}</tr></thead>
+        <table><thead><tr>{report.grid.headers.map((heading, index) => <th key={index} scope="col">{heading}</th>)}</tr></thead>
           <tbody>{report.grid.rows.length ? report.grid.rows.map((row, index) => <tr key={`${report.revision}:${index}`}>{row.map((cell, column) => <td key={column}>{cell}</td>)}</tr>)
             : <tr><td colSpan={report.grid.headers.length}>{report.error ? "No report generated." : "No material components in this scope."}</td></tr>}</tbody>
         </table>

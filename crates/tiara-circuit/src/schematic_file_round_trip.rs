@@ -145,6 +145,9 @@ fn same_part(expected: &Part, actual: &Part) -> bool {
         && expected.catalogue == actual.catalogue
         && expected.native_package_selection() == actual.native_package_selection()
         && expected
+            .native_module_name()
+            .is_none_or(|name| actual.native_module_name() == Some(name))
+        && expected
             .native_bom_parameters()
             .is_none_or(|values| actual.native_bom_parameters() == Some(values))
         && expected.native_digital == actual.native_digital

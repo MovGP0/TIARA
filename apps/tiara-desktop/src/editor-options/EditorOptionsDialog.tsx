@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import type { AcBaseFunction } from "../analysis";
+import { parameterDefaults, type BomHeadings } from "../bill-of-materials/types";
 import * as bridge from "../bridge";
 import { Dialog } from "../shared/Dialog";
 
@@ -9,6 +10,7 @@ export interface SchematicEditorOptions
   renumberOnPaste: boolean;
   /** Stores future raster imports and bitmap pastes as GIF (`SavePictureAsGIF`). */
   savePictureAsGif: boolean;
+  bomHeadings?: BomHeadings;
 }
 
 interface Props
@@ -52,5 +54,21 @@ export function EditorOptionsDialog({ initial, helpAvailable, onClose }: Props)
     <label><input type="checkbox" checked={options.savePictureAsGif} disabled={busy} aria-describedby="save-picture-as-gif-note"
       onChange={(event) => { setOptions({ ...options, savePictureAsGif: event.currentTarget.checked }); setError(""); }} />Save new bitmap pictures as GIF</label>
     <p id="save-picture-as-gif-note">Applies to raster pictures imported or bitmaps pasted from now on. Pictures already on the sheet are unchanged. GIF uses a limited palette of 256 colours, so photographs and gradients can lose detail.</p>
+    <fieldset className="dialog-options">
+      <legend>Component Parameter Names</legend>
+      <div>
+        {parameterDefaults.map((fallback, index) => <label className="dialog-field" key={index}>
+          Parameter #{index + 1}
+          <input value={options.bomHeadings?.[index] ?? ""} placeholder={fallback} onChange={event =>
+          {
+            const bomHeadings: BomHeadings = options.bomHeadings ? [...options.bomHeadings] : ["", "", "", ""];
+            bomHeadings[index] = event.target.value;
+            setOptions({ ...options, bomHeadings });
+            setError("");
+          }} />
+        </label>)}
+      </div>
+      <small>These names appear in Properties and the Bill of Materials for all designs. Leave a field blank to use its default name.</small>
+    </fieldset>
   </Dialog>;
 }

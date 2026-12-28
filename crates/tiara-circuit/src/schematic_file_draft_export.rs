@@ -105,6 +105,9 @@ fn stock(source: &Part, symbols: &mut SymbolLibrary) -> Result<(Part, u16), Stri
     if source.catalogue.is_some()
         || source.registry.is_some()
         || source.native_package().is_some()
+        || source
+            .native_module_name()
+            .is_some_and(|name| !name.is_empty())
         || source.native_tolerance_percent().is_some()
         || source.native_storage_startup().is_some()
         || source.native_digital.is_some()

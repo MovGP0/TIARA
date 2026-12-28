@@ -925,12 +925,19 @@ fn schematic_editor_options(
 #[tauri::command]
 fn set_schematic_editor_options(
     state: EditorPreferenceState<'_>,
+    workspace: EditorState<'_>,
     options: SchematicEditorOptions,
 ) -> Result<(), String> {
-    state
-        .lock()
-        .map_err(|_| "The editor preferences lock failed.".to_owned())?
-        .set_schematic_options(options)
+    with_workspace(&workspace, |workspace| {
+        let mut preferences = state
+            .lock()
+            .map_err(|_| "The editor preferences lock failed.".to_owned())?;
+        preferences.set_schematic_options(options)?;
+        let headings = preferences.bom_headings();
+        drop(preferences);
+        workspace.configure_bom_headings(headings);
+        Ok(())
+    })
 }
 
 #[tauri::command]
@@ -1709,6 +1716,7 @@ fn apply_component_properties(
     speaker_io: Option<crate::editor::SpeakerIo>,
     fault: Option<tiara_circuit::schematic_file::ComponentFault>,
     bom_parameters: Option<[String; 4]>,
+    module_name: Option<String>,
 ) -> Result<Snapshot, String> {
     use crate::editor::PropertyEdit;
     with_snapshot(&state, |editor| {
@@ -1748,7 +1756,14 @@ fn apply_component_properties(
                 fault,
             }
         };
-        editor.apply_properties(&session, label, value, edit, bom_parameters)
+        editor.apply_properties(
+            &session,
+            label,
+            value,
+            edit,
+            bom_parameters,
+            module_name.as_deref(),
+        )
     })
 }
 
@@ -3110,6 +3125,7 @@ fn initialize_preferences(app: &tauri::App) -> Result<(), Box<dyn std::error::Er
     let preferences = crate::EditorPreferences::read(&tiara_core::editor_settings::settings_path());
     let pcb_library = preferences.pcb_library().to_owned();
     let faults_enabled = preferences.analysis_switch(crate::AnalysisSwitch::Faults);
+    let bom_headings = preferences.bom_headings();
     app.manage(crate::editor::measurement_options::HardwareState::default());
     app.manage(Mutex::new(preferences));
     let path = app.path().app_config_dir()?.join("result-preferences.json");
@@ -3128,6 +3144,7 @@ fn initialize_preferences(app: &tauri::App) -> Result<(), Box<dyn std::error::Er
     with_workspace(&app.state::<Mutex<Workspace>>(), |workspace| {
         workspace.configure_pcb_library(&pcb_library);
         workspace.configure_faults(faults_enabled);
+        workspace.configure_bom_headings(bom_headings);
         workspace.configure_rules(&rules_path);
         workspace.configure_transient_integration(analysis.transient_integration()?);
         workspace.configure_analysis_erc(analysis.erc_options().clone());

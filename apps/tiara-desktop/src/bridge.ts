@@ -503,12 +503,13 @@ export async function savePwlSignal(session: string, text: string, saveAs: boole
 export async function applyComponentProperties(session: string, label: string, value: string,
   generatorSignal?: GeneratorSignal, storageStartup?: StorageStartup, digitalPulse?: PulseDraft, switchHigh?: boolean,
   speakerIo?: ComponentProperties["speaker_io"], fault?: ComponentProperties["fault"],
-  bomParameters?: ComponentProperties["bom_parameters"]): Promise<Snapshot>
+  bomParameters?: ComponentProperties["bom_parameters"], moduleName?: string): Promise<Snapshot>
 {
   return requireNative("apply_component_properties", { session, label, value,
     ...(generatorSignal && { generatorSignal }), ...(storageStartup && { storageStartup }), ...(digitalPulse && { digitalPulse }),
     ...(switchHigh !== undefined && { switchHigh }), ...(speakerIo !== undefined && { speakerIo }),
-    ...(fault !== undefined && { fault }), ...(bomParameters && { bomParameters }) });
+    ...(fault !== undefined && { fault }), ...(bomParameters && { bomParameters }),
+    ...(moduleName !== undefined && { moduleName }) });
 }
 export async function cancelComponentProperties(session: string): Promise<void> { return requireNative("cancel_component_properties", { session }); }
 

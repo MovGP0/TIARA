@@ -46,6 +46,8 @@ pub use impedance::is_meter as is_impedance_meter_tag;
 pub(crate) mod initial_condition;
 #[path = "schematic_file_markers.rs"]
 mod markers;
+#[path = "schematic_file_module_name.rs"]
+pub(crate) mod module_name;
 #[path = "schematic_file_multiplier.rs"]
 pub(crate) mod multiplier;
 #[path = "schematic_file_operating_point.rs"]
@@ -625,6 +627,7 @@ pub fn place_stock(
     sheet.load_native_identity(id, tag, drawing.pins, true);
     if parameters::tag_supported(tag) {
         sheet.load_bom_parameters(id, <[String; 4]>::default());
+        sheet.load_module(id, module_name::Module::stock(tag));
     }
     if let Some(package) = package {
         sheet.load_native_package(id, package);
@@ -828,6 +831,11 @@ fn load_component_record(
         .and_then(|library| library.native_drawing(record.tag))
         .map_or_else(Vec::new, |drawing| drawing.pins);
     sheet.load_native_identity(id, record.tag, pins, native_point_on_grid(&record.data, 0));
+    if let Some(module) =
+        body.and_then(|bytes| properties::module(record.tag, record.version, bytes))
+    {
+        sheet.load_module(id, module);
+    }
     if let Some(values) =
         body.and_then(|bytes| parameters::parameters(record.tag, record.version, bytes))
     {
@@ -1015,6 +1023,10 @@ fn component_label(version: u16, data: &[u8]) -> Option<(String, usize)> {
 
 pub(crate) use stock::passive_owner;
 
+pub(crate) fn supports_module_name(tag: u16) -> bool {
+    parameters::tag_supported(tag)
+}
+
 /// Ground has no package header. For digital and other label-derived kinds
 /// the class itself is authoritative, even after a caption change.
 pub(crate) fn supports_package(tag: u16, kind: &str) -> bool {
@@ -1113,7 +1125,8 @@ fn component_value(tag: u16, version: u16, data: &[u8], after_label: usize) -> S
         return properties::NominalValue::read(version, &remaining[at..]).map_or_else(
             String::new,
             |value| {
-                if value.has_explicit_empty_expression() && stock::is_owned(tag, version, remaining)
+                if value.has_explicit_empty_expression()
+                    && stock::uses_stock_nominal(tag, version, remaining)
                 {
                     String::new()
                 } else {
@@ -1946,7 +1959,7 @@ fn replace_component_value(
         return Err(Error::NativeWriteUnsupported);
     }
     if let Some(at) = nominal_offset(tag, version, &data[after_label..]) {
-        let owned = stock::is_owned(tag, version, &data[after_label..]);
+        let owned = stock::uses_stock_nominal(tag, version, &data[after_label..]);
         if owned && value.len() > stock::NOMINAL_TEXT_LIMIT {
             return Err(Error::NativeWriteUnsupported);
         }
@@ -1981,6 +1994,7 @@ fn encode_new_component(part: &Part, document: &Document) -> Result<NativeRecord
     validate_part_state(part)?;
     if let Some(Ok(device)) = &part.native_digital {
         let mut record = digital_create::record(part, device)?;
+        properties::write_package(&mut record, part)?;
         encode_bom_parameters(&mut record, part)?;
         return Ok(record);
     }

@@ -485,6 +485,7 @@ pub struct Editor {
     insert_text: Option<insert_text::Session>,
     spice_command_session: Option<spice_command_editor::Session>,
     materials: Option<materials::Session>,
+    bom_headings: tiara_core::bill_of_materials::ParameterHeadings,
     finder: finder::FinderState,
     printing: Option<printing::PrintSession>,
     #[cfg(feature = "desktop")]
@@ -533,6 +534,7 @@ impl Default for Editor {
             insert_text: None,
             spice_command_session: None,
             materials: None,
+            bom_headings: tiara_core::bill_of_materials::ParameterHeadings::default(),
             finder: finder::FinderState::default(),
             printing: None,
             #[cfg(feature = "desktop")]
@@ -1168,11 +1170,13 @@ impl Editor {
         let faults = self.sheet.document().faults_enabled();
         let defaults = self.series.defaults.clone();
         let integration = self.default_integration;
+        let headings = std::mem::take(&mut self.bom_headings);
         let mut rules = std::mem::take(&mut self.rules);
         rules.clear_report();
         *self = Self::default();
         self.sheet.set_faults_enabled(faults);
         self.default_integration = integration;
+        self.bom_headings = headings;
         self.series.defaults = defaults;
         self.rules = rules;
         self.snapshot()

@@ -97,17 +97,50 @@ fn grid_keeps_recovered_parameter_four_limit_without_losing_internal_output() {
 }
 
 #[test]
-fn text_output_retains_accumulated_headers_numbering_tabs_and_crlf() -> io::Result<()> {
+fn headings_are_positional_even_when_repeated_or_filtered() -> io::Result<()> {
+    let names = ["Batch", "   ", " Ω ", "Batch"].map(str::to_owned);
+    let headings = ParameterHeadings::from_preferences(&names);
+    let settings = ReportSettings {
+        included_fields: [false, true, false, true, true, true, true],
+        order_by: OrderBy::Parameter4,
+        ..ReportSettings::default()
+    };
+    let mut second = record("R2", "2k", "1206");
+    second.fields[6] = "A".to_owned();
+    let rows = generate_report_rows(&[record("R1", "1k", "0805"), second], &settings);
+    let grid = build_report_grid_with_headings(&rows, &settings, &headings);
+    assert_eq!(
+        grid.headers,
+        [
+            "#",
+            "Quantity",
+            "Value",
+            "Batch",
+            "Parameter 2",
+            " Ω ",
+            "Batch"
+        ]
+    );
+    assert_eq!(rows, ["1\t2k\tA\tB\tC\tA", "1\t1k\tA\tB\tC\tD"]);
+    let mut text = vec![];
+    write_report_text(&mut text, &grid.headers, &rows)?;
+    let stored = ReportText.import(&text)?;
+    assert_eq!(stored.headers, grid.headers);
+    assert_eq!(stored.rows, grid.rows);
+    assert_eq!(stored.rows[0][6], "A");
+    assert_eq!(stored.rows[1][6], "D");
+    Ok(())
+}
+
+#[test]
+fn text_output_writes_the_full_header_once_with_numbering_tabs_and_crlf() -> io::Result<()> {
     let mut output = Vec::new();
     write_report_text(
         &mut output,
         &["#".into(), "Quantity".into(), "Label".into()],
         &["2\tR1".into()],
     )?;
-    assert_eq!(
-        output,
-        b"#\t\r\n#\tQuantity\t\r\n#\tQuantity\tLabel\t\r\n1.\t2\tR1\r\n"
-    );
+    assert_eq!(output, b"#\tQuantity\tLabel\t\r\n1.\t2\tR1\r\n");
     Ok(())
 }
 
@@ -144,7 +177,7 @@ fn writer_failure_propagates_without_rolling_back_previous_output() {
         &["1\tR1".into()],
     );
     assert!(error.is_err());
-    assert_eq!(writer.output, b"#\t\r\n#\tQ");
+    assert_eq!(writer.output, b"#\tQuant");
 }
 
 #[test]
@@ -154,7 +187,7 @@ fn report_port_checks_grid_identity_and_keeps_blank_cells() -> io::Result<()> {
     assert_eq!(grid.rows[0], ["1", "3", ""]);
     let mut saved = Vec::new();
     ReportText.export(&grid, &mut saved)?;
-    assert_eq!(saved, bytes);
+    assert_eq!(saved, b"#\tQuantity\tLabel\t\r\n1.\t3\t\r\n");
     grid.rows[0][0] = "2".into();
     assert!(ReportText.to_record(&grid).is_err());
     Ok(())

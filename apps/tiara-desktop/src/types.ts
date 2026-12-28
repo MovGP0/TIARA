@@ -91,6 +91,9 @@ export interface ComponentProperties
   storage_startup_can_disable?: boolean;
   fault?: "normal" | "open" | "short";
   bom_parameters?: [string, string, string, string];
+  bom_headings?: import("./bill-of-materials/types").BomHeadings;
+  module_name?: string;
+  module_name_editable?: boolean;
   digital_pulse?: PulseDraft;
   switch_high?: boolean;
   speaker_io?: "none" | "mono" | "left" | "right";

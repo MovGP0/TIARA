@@ -24,6 +24,73 @@ impl Drop for ReportFile {
 }
 
 #[test]
+fn custom_headings_follow_reopened_designs_and_invalidate_old_exports() -> Result<(), String> {
+    let path = ReportFile::new("json")?;
+    let mut prefs = crate::EditorPreferences::read(&path.0);
+    let mut workspace = crate::Workspace::default();
+    workspace.new_document(true);
+    let old = workspace.open_materials();
+    let pending = workspace
+        .active_mut()
+        .prepare_materials_export(&old.session, &old.revision)?;
+    let names = ["Maker", "  ", "Lot", "Bin"].map(str::to_owned);
+    prefs.set_schematic_options(crate::SchematicEditorOptions {
+        bom_headings: Some(names),
+        ..prefs.schematic_options()
+    })?;
+    workspace.configure_bom_headings(prefs.bom_headings());
+    let output = ReportFile::new("txt")?;
+    assert!(
+        workspace
+            .active_mut()
+            .export_materials(&pending, Some(&output.0))
+            .is_err()
+    );
+    assert!(!output.0.exists());
+    let report = workspace.open_materials();
+    assert_eq!(
+        &report.grid.headers[5..],
+        ["Maker", "Parameter 2", "Lot", "Bin"]
+    );
+    let selected = workspace.active_mut().create_materials(
+        &report.session,
+        ReportSettings {
+            included_fields: [true, false, false, false, true, false, true],
+            ..report.settings
+        },
+    )?;
+    let export = workspace
+        .active_mut()
+        .prepare_materials_export(&selected.session, &selected.revision)?;
+    assert!(
+        export
+            .bytes
+            .starts_with(b"#\tQuantity\tLabel\tParameter 2\tBin\t\r\n1.\t")
+    );
+    let fixture = Path::new(env!("TIARA_TEST_FIXTURES")).join("analog/divider.tsc");
+    for mut tab in [workspace, crate::Workspace::default()] {
+        let reopened = crate::EditorPreferences::read(&path.0);
+        tab.configure_bom_headings(reopened.bom_headings());
+        tab.open(&fixture)?;
+        let editor = tab.active_mut();
+        let id = editor
+            .sheet
+            .part_called("R1")
+            .ok_or("Missing resistor")?
+            .number();
+        editor.edit(Edit::Select { id: Some(id) })?;
+        let props = editor.component_properties(id)?;
+        assert_eq!(props.bom_headings, Some(reopened.bom_headings()));
+        assert!(!editor.is_modified());
+        assert_eq!(
+            &tab.open_materials().grid.headers[5..],
+            ["Maker", "Parameter 2", "Lot", "Bin"]
+        );
+    }
+    Ok(())
+}
+
+#[test]
 fn workspace_reports_keep_their_tab_name_across_rebuilds_and_export_suggestions()
 -> Result<(), String> {
     let mut workspace = super::super::Workspace::default();
@@ -70,7 +137,7 @@ fn initial_report_and_grouped_export_use_actual_parts_without_editing_the_circui
     editor.export_materials(&prepared, Some(&path.0))?;
     assert_eq!(
         std::fs::read(&path.0).map_err(|error| error.to_string())?,
-        b"#\t\r\n#\tQuantity\t\r\n#\tQuantity\tValue\t\r\n1.\t2\t1k\r\n"
+        b"#\tQuantity\tValue\t\r\n1.\t2\t1k\r\n"
     );
     assert_eq!(
         serde_json::to_value(editor.snapshot()).map_err(|error| error.to_string())?,

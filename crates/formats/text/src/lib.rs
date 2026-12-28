@@ -11,7 +11,7 @@ pub const FORMAT: Format = Format {
 
 use std::io::{self, Write};
 
-/// The native bill of materials prints a growing header prefix per line.
+/// A bill of materials with one tab-delimited heading row.
 /// Each body string contains the tab-separated fields after the row number.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Report {
@@ -38,25 +38,35 @@ impl Report {
 }
 
 /// # Errors
-/// Checks accumulated headers and consecutive numbered rows.
+/// Checks a complete header (or legacy TIARA prefixes) and consecutive row numbers.
 pub fn decode(bytes: &[u8]) -> io::Result<Report> {
     let text = std::str::from_utf8(bytes).map_err(io::Error::other)?;
+    let mut lines = text.lines().peekable();
+    let mut header = lines
+        .next()
+        .and_then(|line| line.strip_suffix('\t'))
+        .ok_or_else(|| io::Error::other("expected tab-terminated report header"))?;
+    // Older TIARA builds wrote one line for each growing prefix. Accept
+    // that layout only if it starts with one field and grows one at a time.
+    if !header.contains('\t') {
+        while let Some(next) = lines.peek().and_then(|line| line.strip_suffix('\t')) {
+            if next.starts_with("1.\t")
+                || next
+                    .strip_prefix(header)
+                    .and_then(|tail| tail.strip_prefix('\t'))
+                    .is_none_or(|field| field.contains('\t'))
+            {
+                break;
+            }
+            header = next;
+            lines.next();
+        }
+    }
     let mut report = Report {
-        headers: Vec::new(),
+        headers: header.split('\t').map(str::to_owned).collect(),
         rows: Vec::new(),
     };
-    let mut prefix = "";
-    for line in text.lines() {
-        if report.rows.is_empty()
-            && let Some(field) = line
-                .strip_prefix(prefix)
-                .and_then(|tail| tail.strip_suffix('\t'))
-            && !field.contains('\t')
-        {
-            report.headers.push(field.to_owned());
-            prefix = line;
-            continue;
-        }
+    for line in lines {
         let number = report.rows.len() + 1;
         let row = line
             .strip_prefix(&format!("{number}.\t"))
@@ -74,7 +84,7 @@ pub fn encode(report: &Report, mut output: impl Write) -> io::Result<()> {
     write_report_text(&mut output, &report.headers, &report.rows)
 }
 
-/// Writes recovered accumulated header prefixes and numbered internal rows.
+/// The native writer (`FUN_01984650`) appends one line after assembling all headings.
 /// # Errors
 /// Returns the first stream write error; previous writes remain in the stream.
 pub fn write_report_text(
@@ -82,12 +92,11 @@ pub fn write_report_text(
     headers: &[String],
     generated_rows: &[String],
 ) -> io::Result<()> {
-    let mut prefix = String::new();
     for header in headers {
-        prefix.push_str(header);
-        prefix.push('\t');
-        write_line(writer, &prefix)?;
+        writer.write_all(header.as_bytes())?;
+        writer.write_all(b"\t")?;
     }
+    writer.write_all(b"\r\n")?;
     for (index, generated_row) in generated_rows.iter().enumerate() {
         write_line(writer, &format!("{}.\t{generated_row}", index + 1))?;
     }
@@ -110,7 +119,24 @@ mod tests {
         assert_eq!(record.rows, ["2\tΩ", "1\t"]);
         let mut saved = Vec::new();
         encode(&record, &mut saved)?;
-        assert_eq!(saved, text.as_bytes());
+        assert_eq!(
+            saved,
+            "#\tQuantity\tLabel\t\r\n1.\t2\tΩ\r\n2.\t1\t\r\n".as_bytes()
+        );
+        assert_eq!(decode(&saved)?, record);
+        Ok(())
+    }
+
+    #[test]
+    fn renamed_headers_survive_empty_reports_and_trailing_empty_values() -> io::Result<()> {
+        for data in ["", "1.\t1\tA\t\r\n"] {
+            let text = format!("#\tQuantity\tBatch\tBatch\t\r\n{data}");
+            let report = decode(text.as_bytes())?;
+            assert_eq!(report.headers, ["#", "Quantity", "Batch", "Batch"]);
+            let mut out = Vec::new();
+            encode(&report, &mut out)?;
+            assert_eq!(out, text.as_bytes());
+        }
         Ok(())
     }
     #[test]

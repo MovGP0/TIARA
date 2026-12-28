@@ -64419,7 +64419,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tracopower.com/products/ten20win.pdf"
+		(property "Datasheet" "https://www.tracopower.com/ten20win-datasheet"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -64430,7 +64430,7 @@
 				)
 			)
 		)
-		(property "Description" "5.5A Isolated DC/DC Converter Module, fixed 3.3V Output Voltage, 9-36V Input Voltage"
+		(property "Description" "Traco TEN 20WIN series regulated DC/DC converter, 9-36VDC input (24V nominal), 3.3V output at 5500mA max, trim ±10%, remote on/off, functional insulation, 1600VDC isolation test (60s), 2x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -64441,7 +64441,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated DC/DC Converter module"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote industrial trim"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -64452,7 +64452,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*TRACO*TEN20*xxxx*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEN20-xxxx_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -64466,6 +64466,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "TEN20-2411WIN"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -64505,7 +64506,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tracopower.com/products/ten20win.pdf"
+		(property "Datasheet" "https://www.tracopower.com/ten20win-datasheet"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -64516,7 +64517,7 @@
 				)
 			)
 		)
-		(property "Description" "4A Isolated DC/DC Converter Module, fixed 5V Output Voltage, 9-36V Input Voltage"
+		(property "Description" "Traco TEN 20WIN series regulated DC/DC converter, 9-36VDC input (24V nominal), 5V output at 4000mA max, trim ±10%, remote on/off, functional insulation, 1600VDC isolation test (60s), 2x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -64527,7 +64528,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated DC/DC Converter module"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote industrial trim"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -64538,7 +64539,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*TRACO*TEN20*xxxx*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEN20-xxxx_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -64706,7 +64707,68 @@
 				)
 			)
 		)
-		(symbol "TEN20-2411WIN_1_1"
+		(symbol "TEN20-2411WIN_0_2"
+			(rectangle
+				(start -10.16 7.62)
+				(end 10.16 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.95 7.09) (xy -1.95 6.29) (xy -1.7 6.04) (xy -1.2 6.04) (xy -0.95 6.29) (xy -0.95 7.09)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.55 6.09) (xy -0.05 7.04)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.05 6.09) (xy 0.55 7.04)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.95 7.09) (xy 0.95 6.29) (xy 1.2 6.04) (xy 1.7 6.04) (xy 1.95 6.29) (xy 1.95 7.09)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "TEN20-2411WIN_1_0"
 			(pin power_in line
 				(at -12.7 5.08 0)
 				(length 2.54)
@@ -64854,7 +64916,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tracopower.com/products/ten20win.pdf"
+		(property "Datasheet" "https://www.tracopower.com/ten20win-datasheet"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -64865,7 +64927,7 @@
 				)
 			)
 		)
-		(property "Description" "1.67A Isolated DC/DC Converter Module, fixed 12V Output Voltage, 9-36V Input Voltage"
+		(property "Description" "Traco TEN 20WIN series regulated DC/DC converter, 9-36VDC input (24V nominal), 12V output at 1670mA max, trim ±10%, remote on/off, functional insulation, 1600VDC isolation test (60s), 2x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -64876,7 +64938,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated DC/DC Converter module"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote industrial trim"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -64887,7 +64949,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*TRACO*TEN20*xxxx*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEN20-xxxx_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -64936,7 +64998,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tracopower.com/products/ten20win.pdf"
+		(property "Datasheet" "https://www.tracopower.com/ten20win-datasheet"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -64947,7 +65009,7 @@
 				)
 			)
 		)
-		(property "Description" "1.33A Isolated DC/DC Converter Module, fixed 15V Output Voltage, 9-36V Input Voltage"
+		(property "Description" "Traco TEN 20WIN series regulated DC/DC converter, 9-36VDC input (24V nominal), 15V output at 1330mA max, trim ±10%, remote on/off, functional insulation, 1600VDC isolation test (60s), 2x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -64958,7 +65020,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated DC/DC Converter module"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote industrial trim"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -64969,7 +65031,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*TRACO*TEN20*xxxx*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEN20-xxxx_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -64983,6 +65045,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "TEN20-2421WIN"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -65022,7 +65085,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tracopower.com/products/ten20win.pdf"
+		(property "Datasheet" "https://www.tracopower.com/ten20win-datasheet"
 			(at 1.27 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -65033,7 +65096,7 @@
 				)
 			)
 		)
-		(property "Description" "2A Isolated DC/DC Dual Supply Converter Module, fixed ±5V Output Voltage, 9-36V Input Voltage"
+		(property "Description" "Traco TEN 20WIN series regulated DC/DC converter, 9-36VDC input (24V nominal), ±5V output at 2000mA max per rail, remote on/off, functional insulation, 1600VDC isolation test (60s), 2x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -65044,7 +65107,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated DC/DC Converter module"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual remote industrial"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -65055,7 +65118,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*TRACO*TEN20*xxxx*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEN20-xxxx_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -65223,7 +65286,68 @@
 				)
 			)
 		)
-		(symbol "TEN20-2421WIN_1_1"
+		(symbol "TEN20-2421WIN_0_2"
+			(rectangle
+				(start -10.16 7.62)
+				(end 10.16 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.95 7.09) (xy -1.95 6.29) (xy -1.7 6.04) (xy -1.2 6.04) (xy -0.95 6.29) (xy -0.95 7.09)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.55 6.09) (xy -0.05 7.04)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.05 6.09) (xy 0.55 7.04)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.95 7.09) (xy 0.95 6.29) (xy 1.2 6.04) (xy 1.7 6.04) (xy 1.95 6.29) (xy 1.95 7.09)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "TEN20-2421WIN_1_0"
 			(pin power_in line
 				(at -12.7 5.08 0)
 				(length 2.54)
@@ -65371,7 +65495,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tracopower.com/products/ten20win.pdf"
+		(property "Datasheet" "https://www.tracopower.com/ten20win-datasheet"
 			(at 1.27 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -65382,7 +65506,7 @@
 				)
 			)
 		)
-		(property "Description" "835mA Isolated DC/DC Dual Supply Converter Module, fixed ±12V Output Voltage, 9-36V Input Voltage"
+		(property "Description" "Traco TEN 20WIN series regulated DC/DC converter, 9-36VDC input (24V nominal), ±12V output at 833mA max per rail, remote on/off, functional insulation, 1600VDC isolation test (60s), 2x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -65393,7 +65517,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated DC/DC Converter module"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual remote industrial"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -65404,7 +65528,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*TRACO*TEN20*xxxx*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEN20-xxxx_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -65453,7 +65577,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tracopower.com/products/ten20win.pdf"
+		(property "Datasheet" "https://www.tracopower.com/ten20win-datasheet"
 			(at 1.27 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -65464,7 +65588,7 @@
 				)
 			)
 		)
-		(property "Description" "665mA Isolated DC/DC Dual Supply Converter Module, fixed ±15V Output Voltage, 9-36V Input Voltage"
+		(property "Description" "Traco TEN 20WIN series regulated DC/DC converter, 9-36VDC input (24V nominal), ±15V output at 667mA max per rail, remote on/off, functional insulation, 1600VDC isolation test (60s), 2x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -65475,7 +65599,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated DC/DC Converter module"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual remote industrial"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -65486,7 +65610,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*TRACO*TEN20*xxxx*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEN20-xxxx_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -65535,7 +65659,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tracopower.com/products/ten20win.pdf"
+		(property "Datasheet" "https://www.tracopower.com/ten20win-datasheet"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -65546,7 +65670,7 @@
 				)
 			)
 		)
-		(property "Description" "5.5A Isolated DC/DC Converter Module, fixed 3.3V Output Voltage, 18-75V Input Voltage"
+		(property "Description" "Traco TEN 20WIN series regulated DC/DC converter, 18-75VDC input (48V nominal), 3.3V output at 5500mA max, trim ±10%, remote on/off, functional insulation, 1600VDC isolation test (60s), 2x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -65557,7 +65681,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated DC/DC Converter module"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote industrial trim"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -65568,7 +65692,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*TRACO*TEN20*xxxx*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEN20-xxxx_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -65617,7 +65741,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tracopower.com/products/ten20win.pdf"
+		(property "Datasheet" "https://www.tracopower.com/ten20win-datasheet"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -65628,7 +65752,7 @@
 				)
 			)
 		)
-		(property "Description" "4A Isolated DC/DC Converter Module, fixed 5V Output Voltage, 18-75V Input Voltage"
+		(property "Description" "Traco TEN 20WIN series regulated DC/DC converter, 18-75VDC input (48V nominal), 5V output at 4000mA max, trim ±10%, remote on/off, functional insulation, 1600VDC isolation test (60s), 2x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -65639,7 +65763,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated DC/DC Converter module"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote industrial trim"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -65650,7 +65774,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*TRACO*TEN20*xxxx*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEN20-xxxx_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -65699,7 +65823,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tracopower.com/products/ten20win.pdf"
+		(property "Datasheet" "https://www.tracopower.com/ten20win-datasheet"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -65710,7 +65834,7 @@
 				)
 			)
 		)
-		(property "Description" "1.67A Isolated DC/DC Converter Module, fixed 12V Output Voltage, 18-75V Input Voltage"
+		(property "Description" "Traco TEN 20WIN series regulated DC/DC converter, 18-75VDC input (48V nominal), 12V output at 1670mA max, trim ±10%, remote on/off, functional insulation, 1600VDC isolation test (60s), 2x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -65721,7 +65845,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated DC/DC Converter module"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote industrial trim"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -65732,7 +65856,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*TRACO*TEN20*xxxx*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEN20-xxxx_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -65781,7 +65905,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tracopower.com/products/ten20win.pdf"
+		(property "Datasheet" "https://www.tracopower.com/ten20win-datasheet"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -65792,7 +65916,7 @@
 				)
 			)
 		)
-		(property "Description" "1.33A Isolated DC/DC Converter Module, fixed 15V Output Voltage, 18-75V Input Voltage"
+		(property "Description" "Traco TEN 20WIN series regulated DC/DC converter, 18-75VDC input (48V nominal), 15V output at 1330mA max, trim ±10%, remote on/off, functional insulation, 1600VDC isolation test (60s), 2x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -65803,7 +65927,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated DC/DC Converter module"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote industrial trim"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -65814,7 +65938,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*TRACO*TEN20*xxxx*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEN20-xxxx_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -65863,7 +65987,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tracopower.com/products/ten20win.pdf"
+		(property "Datasheet" "https://www.tracopower.com/ten20win-datasheet"
 			(at 1.27 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -65874,7 +65998,7 @@
 				)
 			)
 		)
-		(property "Description" "2A Isolated DC/DC Dual Supply Converter Module, fixed ±5V Output Voltage, 18-75V Input Voltage"
+		(property "Description" "Traco TEN 20WIN series regulated DC/DC converter, 18-75VDC input (48V nominal), ±5V output at 2000mA max per rail, remote on/off, functional insulation, 1600VDC isolation test (60s), 2x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -65885,7 +66009,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated DC/DC Converter module"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual remote industrial"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -65896,7 +66020,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*TRACO*TEN20*xxxx*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEN20-xxxx_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -65945,7 +66069,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tracopower.com/products/ten20win.pdf"
+		(property "Datasheet" "https://www.tracopower.com/ten20win-datasheet"
 			(at 1.27 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -65956,7 +66080,7 @@
 				)
 			)
 		)
-		(property "Description" "835mA Isolated DC/DC Dual Supply Converter Module, fixed ±12V Output Voltage, 18-75V Input Voltage"
+		(property "Description" "Traco TEN 20WIN series regulated DC/DC converter, 18-75VDC input (48V nominal), ±12V output at 833mA max per rail, remote on/off, functional insulation, 1600VDC isolation test (60s), 2x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -65967,7 +66091,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated DC/DC Converter module"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual remote industrial"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -65978,7 +66102,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*TRACO*TEN20*xxxx*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEN20-xxxx_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -66027,7 +66151,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tracopower.com/products/ten20win.pdf"
+		(property "Datasheet" "https://www.tracopower.com/ten20win-datasheet"
 			(at 1.27 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -66038,7 +66162,7 @@
 				)
 			)
 		)
-		(property "Description" "665mA Isolated DC/DC Dual Supply Converter Module, fixed ±15V Output Voltage, 18-75V Input Voltage"
+		(property "Description" "Traco TEN 20WIN series regulated DC/DC converter, 18-75VDC input (48V nominal), ±15V output at 667mA max per rail, remote on/off, functional insulation, 1600VDC isolation test (60s), 2x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -66049,7 +66173,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated DC/DC Converter module"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual remote industrial"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -66060,7 +66184,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*TRACO*TEN20*xxxx*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEN20-xxxx_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -66706,6 +66830,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "TEN30-3611UIR"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -66742,7 +66867,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/ten30uir.pdf"
+		(property "Datasheet" "https://www.tracopower.com/ten30uir-datasheet"
 			(at 0 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -66753,7 +66878,7 @@
 				)
 			)
 		)
-		(property "Description" "30W DC/DC railway converter regulated, 9-75V input, 5.1V fixed output voltage, 6A output, 3.0kVDC isolation, 2”x1”"
+		(property "Description" "Traco TEN 30UIR series regulated DC/DC converter, 9-75VDC input (36V nominal), 5.1V output at 6000mA max, trim ±10%, remote on/off, BUS, functional insulation, 3000VDC isolation test (60s), 2x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -66764,7 +66889,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 50155 50121-3-2 62368-1 single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote railway BUS trim"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -66775,7 +66900,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TEN30*xxxxUIR*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEN30-xxxxUIR_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -66871,6 +66996,67 @@
 				)
 			)
 		)
+		(symbol "TEN30-3611UIR_0_2"
+			(rectangle
+				(start -7.62 7.62)
+				(end 7.62 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.95 7.09) (xy -1.95 6.29) (xy -1.7 6.04) (xy -1.2 6.04) (xy -0.95 6.29) (xy -0.95 7.09)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.55 6.09) (xy -0.05 7.04)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.05 6.09) (xy 0.55 7.04)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.95 7.09) (xy 0.95 6.29) (xy 1.2 6.04) (xy 1.7 6.04) (xy 1.95 6.29) (xy 1.95 7.09)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
 		(symbol "TEN30-3611UIR_1_0"
 			(pin power_in line
 				(at -10.16 5.08 0)
@@ -66908,7 +67094,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at -10.16 2.54 0)
 				(length 2.54)
 				(name "BUS"
@@ -67034,7 +67220,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/ten30uir.pdf"
+		(property "Datasheet" "https://www.tracopower.com/ten30uir-datasheet"
 			(at 0 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -67045,7 +67231,7 @@
 				)
 			)
 		)
-		(property "Description" "30W DC/DC railway converter regulated, 9-75V input, 12V fixed output voltage, 2.5A output, 3.0kVDC isolation, 2”x1”"
+		(property "Description" "Traco TEN 30UIR series regulated DC/DC converter, 9-75VDC input (36V nominal), 12V output at 2500mA max, trim ±10%, remote on/off, BUS, functional insulation, 3000VDC isolation test (60s), 2x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -67056,7 +67242,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 50155 50121-3-2 62368-1 single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote railway BUS trim"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -67067,7 +67253,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TEN30*xxxxUIR*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEN30-xxxxUIR_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -67113,7 +67299,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/ten30uir.pdf"
+		(property "Datasheet" "https://www.tracopower.com/ten30uir-datasheet"
 			(at 0 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -67124,7 +67310,7 @@
 				)
 			)
 		)
-		(property "Description" "30W DC/DC railway converter regulated, 9-75V input, 15V fixed output voltage, 2A output, 3.0kVDC isolation, 2”x1”"
+		(property "Description" "Traco TEN 30UIR series regulated DC/DC converter, 9-75VDC input (36V nominal), 15V output at 2000mA max, trim -10% to +20%, remote on/off, BUS, functional insulation, 3000VDC isolation test (60s), 2x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -67135,7 +67321,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 50155 50121-3-2 62368-1 single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote railway BUS trim"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -67146,7 +67332,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TEN30*xxxxUIR*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEN30-xxxxUIR_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -67192,7 +67378,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/ten30uir.pdf"
+		(property "Datasheet" "https://www.tracopower.com/ten30uir-datasheet"
 			(at 0 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -67203,7 +67389,7 @@
 				)
 			)
 		)
-		(property "Description" "30W DC/DC railway converter regulated, 9-75V input, 24V fixed output voltage, 1.25A output, 3.0kVDC isolation, 2”x1”"
+		(property "Description" "Traco TEN 30UIR series regulated DC/DC converter, 9-75VDC input (36V nominal), 24V output at 1250mA max, trim -10% to +20%, remote on/off, BUS, functional insulation, 3000VDC isolation test (60s), 2x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -67214,7 +67400,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 50155 50121-3-2 62368-1 single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote railway BUS trim"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -67225,7 +67411,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TEN30*xxxxUIR*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEN30-xxxxUIR_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -67239,6 +67425,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "TEN30-3622UIR"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -67275,7 +67462,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/ten30uir.pdf"
+		(property "Datasheet" "https://www.tracopower.com/ten30uir-datasheet"
 			(at 0 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -67286,7 +67473,7 @@
 				)
 			)
 		)
-		(property "Description" "30W DC/DC railway converter regulated, 9-75V input, ±12V fixed output voltage, 1.25A each output, 3.0kVDC isolation, 2”x1”"
+		(property "Description" "Traco TEN 30UIR series regulated DC/DC converter, 9-75VDC input (36V nominal), ±12V output at 1250mA max per rail, remote on/off, BUS, functional insulation, 3000VDC isolation test (60s), 2x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -67297,7 +67484,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 50155 50121-3-2 62368-1 dual"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual remote railway BUS"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -67308,7 +67495,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TEN30*xxxxUIR*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEN30-xxxxUIR_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -67404,6 +67591,67 @@
 				)
 			)
 		)
+		(symbol "TEN30-3622UIR_0_2"
+			(rectangle
+				(start -7.62 7.62)
+				(end 7.62 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.95 7.09) (xy -1.95 6.29) (xy -1.7 6.04) (xy -1.2 6.04) (xy -0.95 6.29) (xy -0.95 7.09)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.55 6.09) (xy -0.05 7.04)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.05 6.09) (xy 0.55 7.04)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.95 7.09) (xy 0.95 6.29) (xy 1.2 6.04) (xy 1.7 6.04) (xy 1.95 6.29) (xy 1.95 7.09)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
 		(symbol "TEN30-3622UIR_1_0"
 			(pin power_in line
 				(at -10.16 5.08 0)
@@ -67441,7 +67689,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at -10.16 2.54 0)
 				(length 2.54)
 				(name "BUS"
@@ -67495,7 +67743,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin power_out line
 				(at 10.16 0 180)
 				(length 2.54)
 				(name "Com"
@@ -67567,7 +67815,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/ten30uir.pdf"
+		(property "Datasheet" "https://www.tracopower.com/ten30uir-datasheet"
 			(at 0 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -67578,7 +67826,7 @@
 				)
 			)
 		)
-		(property "Description" "30W DC/DC railway converter regulated, 9-75V input, ±15V fixed output voltage, 1A each output, 3.0kVDC isolation, 2”x1”"
+		(property "Description" "Traco TEN 30UIR series regulated DC/DC converter, 9-75VDC input (36V nominal), ±15V output at 1000mA max per rail, remote on/off, BUS, functional insulation, 3000VDC isolation test (60s), 2x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -67589,7 +67837,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 50155 50121-3-2 62368-1 dual"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual remote railway BUS"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -67600,7 +67848,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TEN30*xxxxUIR*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEN30-xxxxUIR_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -67646,7 +67894,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/ten30uir.pdf"
+		(property "Datasheet" "https://www.tracopower.com/ten30uir-datasheet"
 			(at 0 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -67657,7 +67905,7 @@
 				)
 			)
 		)
-		(property "Description" "30W DC/DC railway converter regulated, 14-160V input, 5.1V fixed output voltage, 6A output, 3.0kVDC isolation, 2”x1”"
+		(property "Description" "Traco TEN 30UIR series regulated DC/DC converter, 14-160VDC input (72V nominal), 5.1V output at 6000mA max, trim ±10%, remote on/off, BUS, functional insulation, 3000VDC isolation test (60s), 2x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -67668,7 +67916,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 50155 50121-3-2 62368-1 single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote railway BUS trim"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -67679,7 +67927,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TEN30*xxxxUIR*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEN30-xxxxUIR_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -67725,7 +67973,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/ten30uir.pdf"
+		(property "Datasheet" "https://www.tracopower.com/ten30uir-datasheet"
 			(at 0 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -67736,7 +67984,7 @@
 				)
 			)
 		)
-		(property "Description" "30W DC/DC railway converter regulated, 14-160V input, 12V fixed output voltage, 2.5A output, 3.0kVDC isolation, 2”x1”"
+		(property "Description" "Traco TEN 30UIR series regulated DC/DC converter, 14-160VDC input (72V nominal), 12V output at 2500mA max, trim ±10%, remote on/off, BUS, functional insulation, 3000VDC isolation test (60s), 2x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -67747,7 +67995,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 50155 50121-3-2 62368-1 single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote railway BUS trim"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -67758,7 +68006,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TEN30*xxxxUIR*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEN30-xxxxUIR_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -67804,7 +68052,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/ten30uir.pdf"
+		(property "Datasheet" "https://www.tracopower.com/ten30uir-datasheet"
 			(at 0 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -67815,7 +68063,7 @@
 				)
 			)
 		)
-		(property "Description" "30W DC/DC railway converter regulated, 14-160V input, 15V fixed output voltage, 2A output, 3.0kVDC isolation, 2”x1”"
+		(property "Description" "Traco TEN 30UIR series regulated DC/DC converter, 14-160VDC input (72V nominal), 15V output at 2000mA max, trim -10% to +20%, remote on/off, BUS, functional insulation, 3000VDC isolation test (60s), 2x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -67826,7 +68074,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 50155 50121-3-2 62368-1 single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote railway BUS trim"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -67837,7 +68085,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TEN30*xxxxUIR*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEN30-xxxxUIR_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -67883,7 +68131,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/ten30uir.pdf"
+		(property "Datasheet" "https://www.tracopower.com/ten30uir-datasheet"
 			(at 0 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -67894,7 +68142,7 @@
 				)
 			)
 		)
-		(property "Description" "30W DC/DC railway converter regulated, 14-160V input, 24V fixed output voltage, 1.25A output, 3.0kVDC isolation, 2”x1”"
+		(property "Description" "Traco TEN 30UIR series regulated DC/DC converter, 14-160VDC input (72V nominal), 24V output at 1250mA max, trim -10% to +20%, remote on/off, BUS, functional insulation, 3000VDC isolation test (60s), 2x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -67905,7 +68153,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 50155 50121-3-2 62368-1 single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote railway BUS trim"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -67916,7 +68164,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TEN30*xxxxUIR*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEN30-xxxxUIR_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -67962,7 +68210,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/ten30uir.pdf"
+		(property "Datasheet" "https://www.tracopower.com/ten30uir-datasheet"
 			(at 0 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -67973,7 +68221,7 @@
 				)
 			)
 		)
-		(property "Description" "30W DC/DC railway converter regulated, 14-160V input, ±12V fixed output voltage, 1.25A each output, 3.0kVDC isolation, 2”x1”"
+		(property "Description" "Traco TEN 30UIR series regulated DC/DC converter, 14-160VDC input (72V nominal), ±12V output at 1250mA max per rail, remote on/off, BUS, functional insulation, 3000VDC isolation test (60s), 2x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -67984,7 +68232,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 50155 50121-3-2 62368-1 dual"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual remote railway BUS"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -67995,7 +68243,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TEN30*xxxxUIR*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEN30-xxxxUIR_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -68041,7 +68289,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/ten30uir.pdf"
+		(property "Datasheet" "https://www.tracopower.com/ten30uir-datasheet"
 			(at 0 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -68052,7 +68300,7 @@
 				)
 			)
 		)
-		(property "Description" "30W DC/DC railway converter regulated, 14-160V input, ±15V fixed output voltage, 1A each output, 3.0kVDC isolation, 2”x1”"
+		(property "Description" "Traco TEN 30UIR series regulated DC/DC converter, 14-160VDC input (72V nominal), ±15V output at 1000mA max per rail, remote on/off, BUS, functional insulation, 3000VDC isolation test (60s), 2x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -68063,7 +68311,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 50155 50121-3-2 62368-1 dual"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual remote railway BUS"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -68074,7 +68322,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TEN30*xxxxUIR*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEN30-xxxxUIR_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -69984,6 +70232,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "TEP150-7211UIR"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -70020,7 +70269,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/tep150uir.pdf"
+		(property "Datasheet" "https://www.tracopower.com/tep150uir-datasheet"
 			(at 0 -13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -70031,7 +70280,7 @@
 				)
 			)
 		)
-		(property "Description" "150W DC/DC railway converter regulated, 14-160V input, 5V fixed output voltage, 30A output, 3.0kVAC isolation, Half-Brick"
+		(property "Description" "Traco TEP 150UIR series regulated DC/DC converter, 14-160VDC input (72V nominal), 5V output at 30000mA max, trim 4.0-5.5V, remote on/off, sense, UVLO, BUS to -Vin requires 150µF/200V, reinforced insulation, 166VAC working, 3000VAC isolation test (60s), Half-Brick"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -70042,7 +70291,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 50155 50121-3-2 62368-1 single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote railway BUS trim sense UVLO"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -70053,7 +70302,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TEP150*721xUIR*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEP150-721xUIR_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -70190,6 +70439,67 @@
 				)
 				(stroke
 					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "TEP150-7211UIR_0_2"
+			(rectangle
+				(start -10.16 12.7)
+				(end 10.16 -12.7)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.95 12.17) (xy -1.95 11.37) (xy -1.7 11.12) (xy -1.2 11.12) (xy -0.95 11.37) (xy -0.95 12.17)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.55 11.17) (xy -0.05 12.12)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.05 11.17) (xy 0.55 12.12)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.95 12.17) (xy 0.95 11.37) (xy 1.2 11.12) (xy 1.7 11.12) (xy 1.95 11.37) (xy 1.95 12.17)
+				)
+				(stroke
+					(width 0.18)
 					(type default)
 				)
 				(fill
@@ -70420,7 +70730,7 @@
 	(symbol "TEP150-7212UIR"
 		(extends "TEP150-7211UIR")
 		(property "Reference" "U"
-			(at -9.652 11.43 0)
+			(at -9.652 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -70430,7 +70740,7 @@
 			)
 		)
 		(property "Value" "TEP150-7212UIR"
-			(at 1.778 11.43 0)
+			(at 1.778 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -70450,7 +70760,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/tep150uir.pdf"
+		(property "Datasheet" "https://www.tracopower.com/tep150uir-datasheet"
 			(at -0.762 -11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -70461,7 +70771,7 @@
 				)
 			)
 		)
-		(property "Description" "150W DC/DC railway converter regulated, 14-160V input, 12V fixed output voltage, 12.5A output, 3.0kVAC isolation, Half-Brick"
+		(property "Description" "Traco TEP 150UIR series regulated DC/DC converter, 14-160VDC input (72V nominal), 12V output at 12500mA max, trim 9.6-13.2V, remote on/off, sense, UVLO, BUS to -Vin requires 150µF/200V, reinforced insulation, 166VAC working, 3000VAC isolation test (60s), Half-Brick"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -70472,7 +70782,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 50155 50121-3-2 62368-1 single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote railway BUS trim sense UVLO"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -70483,7 +70793,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TEP150*721xUIR*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEP150-721xUIR_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -70499,7 +70809,7 @@
 	(symbol "TEP150-7213UIR"
 		(extends "TEP150-7211UIR")
 		(property "Reference" "U"
-			(at -9.652 11.43 0)
+			(at -9.652 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -70509,7 +70819,7 @@
 			)
 		)
 		(property "Value" "TEP150-7213UIR"
-			(at 1.778 11.43 0)
+			(at 1.778 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -70529,7 +70839,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/tep150uir.pdf"
+		(property "Datasheet" "https://www.tracopower.com/tep150uir-datasheet"
 			(at -0.762 -11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -70540,7 +70850,7 @@
 				)
 			)
 		)
-		(property "Description" "150W DC/DC railway converter regulated, 14-160V input, 15V fixed output voltage, 10A output, 3.0kVAC isolation, Half-Brick"
+		(property "Description" "Traco TEP 150UIR series regulated DC/DC converter, 14-160VDC input (72V nominal), 15V output at 10000mA max, trim 12.0-16.5V, remote on/off, sense, UVLO, BUS to -Vin requires 150µF/200V, reinforced insulation, 166VAC working, 3000VAC isolation test (60s), Half-Brick"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -70551,7 +70861,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 50155 50121-3-2 62368-1 single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote railway BUS trim sense UVLO"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -70562,7 +70872,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TEP150*721xUIR*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEP150-721xUIR_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -70578,7 +70888,7 @@
 	(symbol "TEP150-7215UIR"
 		(extends "TEP150-7211UIR")
 		(property "Reference" "U"
-			(at -9.652 11.43 0)
+			(at -9.652 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -70588,7 +70898,7 @@
 			)
 		)
 		(property "Value" "TEP150-7215UIR"
-			(at 1.778 11.43 0)
+			(at 1.778 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -70608,7 +70918,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/tep150uir.pdf"
+		(property "Datasheet" "https://www.tracopower.com/tep150uir-datasheet"
 			(at -0.762 -11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -70619,7 +70929,7 @@
 				)
 			)
 		)
-		(property "Description" "150W DC/DC railway converter regulated, 14-160V input, 24V fixed output voltage, 6.3A output, 3.0kVAC isolation, Half-Brick"
+		(property "Description" "Traco TEP 150UIR series regulated DC/DC converter, 14-160VDC input (72V nominal), 24V output at 6300mA max, trim 19.2-26.4V, remote on/off, sense, UVLO, BUS to -Vin requires 150µF/200V, reinforced insulation, 166VAC working, 3000VAC isolation test (60s), Half-Brick"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -70630,7 +70940,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 50155 50121-3-2 62368-1 single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote railway BUS trim sense UVLO"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -70641,7 +70951,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TEP150*721xUIR*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEP150-721xUIR_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -70657,7 +70967,7 @@
 	(symbol "TEP150-7218UIR"
 		(extends "TEP150-7211UIR")
 		(property "Reference" "U"
-			(at -9.652 11.43 0)
+			(at -9.652 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -70667,7 +70977,7 @@
 			)
 		)
 		(property "Value" "TEP150-7218UIR"
-			(at 1.778 11.43 0)
+			(at 1.778 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -70687,7 +70997,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/tep150uir.pdf"
+		(property "Datasheet" "https://www.tracopower.com/tep150uir-datasheet"
 			(at -0.762 -11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -70698,7 +71008,7 @@
 				)
 			)
 		)
-		(property "Description" "150W DC/DC railway converter regulated, 14-160V input, 48V fixed output voltage, 3.2A output, 3.0kVAC isolation, Half-Brick"
+		(property "Description" "Traco TEP 150UIR series regulated DC/DC converter, 14-160VDC input (72V nominal), 48V output at 3200mA max, trim 38.4-52.8V, remote on/off, sense, UVLO, BUS to -Vin requires 150µF/200V, reinforced insulation, 166VAC working, 3000VAC isolation test (60s), Half-Brick"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -70709,7 +71019,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 50155 50121-3-2 62368-1 single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote railway BUS trim sense UVLO"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -70720,7 +71030,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TEP150*721xUIR*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEP150-721xUIR_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -70766,7 +71076,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/tep200uir.pdf"
+		(property "Datasheet" "https://www.tracopower.com/tep200uir-datasheet"
 			(at 0 -13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -70777,7 +71087,7 @@
 				)
 			)
 		)
-		(property "Description" "200W DC/DC railway converter regulated, 14-160V input, 5V fixed output voltage, 40A output, 3.0kVAC isolation, Half-Brick"
+		(property "Description" "Traco TEP 200UIR series regulated DC/DC converter, 14-160VDC input (72V nominal), 5V output at 40000mA max, trim 4.0-5.5V, remote on/off, sense, UVLO, BUS to -Vin requires 150µF/200V, reinforced insulation, 166VAC working, 3000VAC isolation test (60s), Half-Brick"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -70788,7 +71098,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 50155 50121-3-2 62368-1 single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote railway BUS trim sense UVLO"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -70799,7 +71109,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TEP150*721xUIR*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEP150-721xUIR_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -70845,7 +71155,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/tep200uir.pdf"
+		(property "Datasheet" "https://www.tracopower.com/tep200uir-datasheet"
 			(at 0 -13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -70856,7 +71166,7 @@
 				)
 			)
 		)
-		(property "Description" "200W DC/DC railway converter regulated, 14-160V input, 12V fixed output voltage, 16.8A output, 3.0kVAC isolation, Half-Brick"
+		(property "Description" "Traco TEP 200UIR series regulated DC/DC converter, 14-160VDC input (72V nominal), 12V output at 16800mA max, trim 9.6-13.2V, remote on/off, sense, UVLO, BUS to -Vin requires 150µF/200V, reinforced insulation, 166VAC working, 3000VAC isolation test (60s), Half-Brick"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -70867,7 +71177,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 50155 50121-3-2 62368-1 single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote railway BUS trim sense UVLO"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -70878,7 +71188,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TEP150*721xUIR*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEP150-721xUIR_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -70924,7 +71234,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/tep200uir.pdf"
+		(property "Datasheet" "https://www.tracopower.com/tep200uir-datasheet"
 			(at 0 -13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -70935,7 +71245,7 @@
 				)
 			)
 		)
-		(property "Description" "200W DC/DC railway converter regulated, 14-160V input, 15V fixed output voltage, 13.4A output, 3.0kVAC isolation, Half-Brick"
+		(property "Description" "Traco TEP 200UIR series regulated DC/DC converter, 14-160VDC input (72V nominal), 15V output at 13400mA max, trim 12.0-16.5V, remote on/off, sense, UVLO, BUS to -Vin requires 150µF/200V, reinforced insulation, 166VAC working, 3000VAC isolation test (60s), Half-Brick"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -70946,7 +71256,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 50155 50121-3-2 62368-1 single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote railway BUS trim sense UVLO"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -70957,7 +71267,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TEP150*721xUIR*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEP150-721xUIR_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -71003,7 +71313,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/tep200uir.pdf"
+		(property "Datasheet" "https://www.tracopower.com/tep200uir-datasheet"
 			(at 0 -13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -71014,7 +71324,7 @@
 				)
 			)
 		)
-		(property "Description" "200W DC/DC railway converter regulated, 14-160V input, 24V fixed output voltage, 8.4A output, 3.0kVAC isolation, Half-Brick"
+		(property "Description" "Traco TEP 200UIR series regulated DC/DC converter, 14-160VDC input (72V nominal), 24V output at 8400mA max, trim 19.2-26.4V, remote on/off, sense, UVLO, BUS to -Vin requires 150µF/200V, reinforced insulation, 166VAC working, 3000VAC isolation test (60s), Half-Brick"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -71025,7 +71335,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 50155 50121-3-2 62368-1 single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote railway BUS trim sense UVLO"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -71036,7 +71346,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TEP150*721xUIR*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEP150-721xUIR_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -71082,7 +71392,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/tep200uir.pdf"
+		(property "Datasheet" "https://www.tracopower.com/tep200uir-datasheet"
 			(at 0 -13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -71093,7 +71403,7 @@
 				)
 			)
 		)
-		(property "Description" "200W DC/DC railway converter regulated, 14-160V input, 48V fixed output voltage, 4.2A output, 3.0kVAC isolation, Half-Brick"
+		(property "Description" "Traco TEP 200UIR series regulated DC/DC converter, 14-160VDC input (72V nominal), 48V output at 4200mA max, trim 38.4-52.8V, remote on/off, sense, UVLO, BUS to -Vin requires 150µF/200V, reinforced insulation, 166VAC working, 3000VAC isolation test (60s), Half-Brick"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -71104,7 +71414,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 50155 50121-3-2 62368-1 single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote railway BUS trim sense UVLO"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -71115,7 +71425,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TEP150*721xUIR*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEP150-721xUIR_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -77247,6 +77557,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "THN10-3610UIR"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -77283,7 +77594,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/thn10uir.pdf"
+		(property "Datasheet" "https://www.tracopower.com/thn10uir-datasheet"
 			(at 0 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -77294,7 +77605,7 @@
 				)
 			)
 		)
-		(property "Description" "10W DC/DC railway converter regulated, 9-75V input, 3.3V fixed output voltage, 3A output, 3.0kVDC isolation, 1\"x1\""
+		(property "Description" "Traco THN 10UIR series regulated DC/DC converter, 9-75VDC input (36V nominal), 3.3V output at 3000mA max, trim ±10%, remote on/off, BUS, functional insulation, 3000VDC isolation test (60s), 1x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -77305,7 +77616,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 50155 50121-3-2 62368-1 single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote railway BUS trim"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -77316,7 +77627,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THN10*xxxxUIR*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THN10-xxxxUIR_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -77412,8 +77723,69 @@
 				)
 			)
 		)
+		(symbol "THN10-3610UIR_0_2"
+			(rectangle
+				(start -7.62 7.62)
+				(end 7.62 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.95 7.09) (xy -1.95 6.29) (xy -1.7 6.04) (xy -1.2 6.04) (xy -0.95 6.29) (xy -0.95 7.09)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.55 6.09) (xy -0.05 7.04)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.05 6.09) (xy 0.55 7.04)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.95 7.09) (xy 0.95 6.29) (xy 1.2 6.04) (xy 1.7 6.04) (xy 1.95 6.29) (xy 1.95 7.09)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
 		(symbol "THN10-3610UIR_1_0"
-			(pin power_in line
+			(pin passive line
 				(at -10.16 2.54 0)
 				(length 2.54)
 				(name "BUS"
@@ -77575,7 +77947,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/thn10uir.pdf"
+		(property "Datasheet" "https://www.tracopower.com/thn10uir-datasheet"
 			(at 0 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -77586,7 +77958,7 @@
 				)
 			)
 		)
-		(property "Description" "10W DC/DC railway converter regulated, 9-75V input, 5.1V fixed output voltage, 2A output, 3.0kVDC isolation, 1\"x1\""
+		(property "Description" "Traco THN 10UIR series regulated DC/DC converter, 9-75VDC input (36V nominal), 5.1V output at 2000mA max, trim -10% to +20%, remote on/off, BUS, functional insulation, 3000VDC isolation test (60s), 1x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -77597,7 +77969,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 50155 50121-3-2 62368-1 single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote railway BUS trim"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -77608,7 +77980,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THN10*xxxxUIR*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THN10-xxxxUIR_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -77654,7 +78026,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/thn10uir.pdf"
+		(property "Datasheet" "https://www.tracopower.com/thn10uir-datasheet"
 			(at 0 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -77665,7 +78037,7 @@
 				)
 			)
 		)
-		(property "Description" "10W DC/DC railway converter regulated, 9-75V input, 12V fixed output voltage, 830mA output, 3.0kVDC isolation, 1\"x1\""
+		(property "Description" "Traco THN 10UIR series regulated DC/DC converter, 9-75VDC input (36V nominal), 12V output at 830mA max, trim ±10%, remote on/off, BUS, functional insulation, 3000VDC isolation test (60s), 1x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -77676,7 +78048,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 50155 50121-3-2 62368-1 single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote railway BUS trim"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -77687,7 +78059,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THN10*xxxxUIR*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THN10-xxxxUIR_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -77733,7 +78105,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/thn10uir.pdf"
+		(property "Datasheet" "https://www.tracopower.com/thn10uir-datasheet"
 			(at 0 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -77744,7 +78116,7 @@
 				)
 			)
 		)
-		(property "Description" "10W DC/DC railway converter regulated, 9-75V input, 15V fixed output voltage, 670mA output, 3.0kVDC isolation, 1\"x1\""
+		(property "Description" "Traco THN 10UIR series regulated DC/DC converter, 9-75VDC input (36V nominal), 15V output at 670mA max, trim -10% to +20%, remote on/off, BUS, functional insulation, 3000VDC isolation test (60s), 1x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -77755,7 +78127,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 50155 50121-3-2 62368-1 single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote railway BUS trim"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -77766,7 +78138,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THN10*xxxxUIR*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THN10-xxxxUIR_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -77812,7 +78184,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/thn10uir.pdf"
+		(property "Datasheet" "https://www.tracopower.com/thn10uir-datasheet"
 			(at 0 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -77823,7 +78195,7 @@
 				)
 			)
 		)
-		(property "Description" "10W DC/DC railway converter regulated, 9-75V input, 24V fixed output voltage, 420mA output, 3.0kVDC isolation, 1\"x1\""
+		(property "Description" "Traco THN 10UIR series regulated DC/DC converter, 9-75VDC input (36V nominal), 24V output at 420mA max, trim -10% to +20%, remote on/off, BUS, functional insulation, 3000VDC isolation test (60s), 1x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -77834,7 +78206,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 50155 50121-3-2 62368-1 single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote railway BUS trim"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -77845,7 +78217,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THN10*xxxxUIR*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THN10-xxxxUIR_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -77859,6 +78231,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "THN10-3621UIR"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -77895,7 +78268,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/thn10uir.pdf"
+		(property "Datasheet" "https://www.tracopower.com/thn10uir-datasheet"
 			(at 0 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -77906,7 +78279,7 @@
 				)
 			)
 		)
-		(property "Description" "10W DC/DC railway converter regulated, 9-75V input, ±5V fixed output voltage, 1A each output, 3.0kVDC isolation, 1\"x1\""
+		(property "Description" "Traco THN 10UIR series regulated DC/DC converter, 9-75VDC input (36V nominal), ±5V output at 1000mA max per rail, remote on/off, BUS, functional insulation, 3000VDC isolation test (60s), 1x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -77917,7 +78290,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 50155 50121-3-2 62368-1 dual"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual remote railway BUS"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -77928,7 +78301,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THN10*xxxxUIR*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THN10-xxxxUIR_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -78024,8 +78397,69 @@
 				)
 			)
 		)
+		(symbol "THN10-3621UIR_0_2"
+			(rectangle
+				(start -7.62 7.62)
+				(end 7.62 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.95 7.09) (xy -1.95 6.29) (xy -1.7 6.04) (xy -1.2 6.04) (xy -0.95 6.29) (xy -0.95 7.09)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.55 6.09) (xy -0.05 7.04)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.05 6.09) (xy 0.55 7.04)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.95 7.09) (xy 0.95 6.29) (xy 1.2 6.04) (xy 1.7 6.04) (xy 1.95 6.29) (xy 1.95 7.09)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
 		(symbol "THN10-3621UIR_1_0"
-			(pin power_in line
+			(pin passive line
 				(at -10.16 2.54 0)
 				(length 2.54)
 				(name "BUS"
@@ -78187,7 +78621,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/thn10uir.pdf"
+		(property "Datasheet" "https://www.tracopower.com/thn10uir-datasheet"
 			(at 0 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -78198,7 +78632,7 @@
 				)
 			)
 		)
-		(property "Description" "10W DC/DC railway converter regulated, 9-75V input, ±12V fixed output voltage, 416mA each output, 3.0kVDC isolation, 1\"x1\""
+		(property "Description" "Traco THN 10UIR series regulated DC/DC converter, 9-75VDC input (36V nominal), ±12V output at 416mA max per rail, remote on/off, BUS, functional insulation, 3000VDC isolation test (60s), 1x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -78209,7 +78643,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 50155 50121-3-2 62368-1 dual"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual remote railway BUS"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -78220,7 +78654,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THN10*xxxxUIR*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THN10-xxxxUIR_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -78266,7 +78700,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/thn10uir.pdf"
+		(property "Datasheet" "https://www.tracopower.com/thn10uir-datasheet"
 			(at 0 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -78277,7 +78711,7 @@
 				)
 			)
 		)
-		(property "Description" "10W DC/DC railway converter regulated, 9-75V input, ±15V fixed output voltage, 333mA each output, 3.0kVDC isolation, 1\"x1\""
+		(property "Description" "Traco THN 10UIR series regulated DC/DC converter, 9-75VDC input (36V nominal), ±15V output at 333mA max per rail, remote on/off, BUS, functional insulation, 3000VDC isolation test (60s), 1x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -78288,7 +78722,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 50155 50121-3-2 62368-1 dual"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual remote railway BUS"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -78299,7 +78733,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THN10*xxxxUIR*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THN10-xxxxUIR_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -78345,7 +78779,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/thn10uir.pdf"
+		(property "Datasheet" "https://www.tracopower.com/thn10uir-datasheet"
 			(at 0 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -78356,7 +78790,7 @@
 				)
 			)
 		)
-		(property "Description" "10W DC/DC railway converter regulated, 14-160V input, 3.3V fixed output voltage, 3A output, 3.0kVDC isolation, 1\"x1\""
+		(property "Description" "Traco THN 10UIR series regulated DC/DC converter, 14-160VDC input (72V nominal), 3.3V output at 3000mA max, trim ±10%, remote on/off, BUS, functional insulation, 3000VDC isolation test (60s), 1x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -78367,7 +78801,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 50155 50121-3-2 62368-1 single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote railway BUS trim"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -78378,7 +78812,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THN10*xxxxUIR*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THN10-xxxxUIR_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -78424,7 +78858,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/thn10uir.pdf"
+		(property "Datasheet" "https://www.tracopower.com/thn10uir-datasheet"
 			(at 0 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -78435,7 +78869,7 @@
 				)
 			)
 		)
-		(property "Description" "10W DC/DC railway converter regulated, 14-160V input, 5.1V fixed output voltage, 2A output, 3.0kVDC isolation, 1\"x1\""
+		(property "Description" "Traco THN 10UIR series regulated DC/DC converter, 14-160VDC input (72V nominal), 5.1V output at 2000mA max, trim -10% to +20%, remote on/off, BUS, functional insulation, 3000VDC isolation test (60s), 1x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -78446,7 +78880,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 50155 50121-3-2 62368-1 single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote railway BUS trim"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -78457,7 +78891,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THN10*xxxxUIR*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THN10-xxxxUIR_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -78503,7 +78937,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/thn10uir.pdf"
+		(property "Datasheet" "https://www.tracopower.com/thn10uir-datasheet"
 			(at 0 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -78514,7 +78948,7 @@
 				)
 			)
 		)
-		(property "Description" "10W DC/DC railway converter regulated, 14-160V input, 12V fixed output voltage, 830mA output, 3.0kVDC isolation, 1\"x1\""
+		(property "Description" "Traco THN 10UIR series regulated DC/DC converter, 14-160VDC input (72V nominal), 12V output at 830mA max, trim ±10%, remote on/off, BUS, functional insulation, 3000VDC isolation test (60s), 1x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -78525,7 +78959,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 50155 50121-3-2 62368-1 single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote railway BUS trim"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -78536,7 +78970,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THN10*xxxxUIR*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THN10-xxxxUIR_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -78582,7 +79016,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/thn10uir.pdf"
+		(property "Datasheet" "https://www.tracopower.com/thn10uir-datasheet"
 			(at 0 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -78593,7 +79027,7 @@
 				)
 			)
 		)
-		(property "Description" "10W DC/DC railway converter regulated, 14-160V input, 15V fixed output voltage, 670mA output, 3.0kVDC isolation, 1\"x1\""
+		(property "Description" "Traco THN 10UIR series regulated DC/DC converter, 14-160VDC input (72V nominal), 15V output at 670mA max, trim -10% to +20%, remote on/off, BUS, functional insulation, 3000VDC isolation test (60s), 1x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -78604,7 +79038,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 50155 50121-3-2 62368-1 single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote railway BUS trim"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -78615,7 +79049,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THN10*xxxxUIR*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THN10-xxxxUIR_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -78661,7 +79095,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/thn10uir.pdf"
+		(property "Datasheet" "https://www.tracopower.com/thn10uir-datasheet"
 			(at 0 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -78672,7 +79106,7 @@
 				)
 			)
 		)
-		(property "Description" "10W DC/DC railway converter regulated, 14-160V input, 24V fixed output voltage, 420mA output, 3.0kVDC isolation, 1\"x1\""
+		(property "Description" "Traco THN 10UIR series regulated DC/DC converter, 14-160VDC input (72V nominal), 24V output at 420mA max, trim -10% to +20%, remote on/off, BUS, functional insulation, 3000VDC isolation test (60s), 1x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -78683,7 +79117,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 50155 50121-3-2 62368-1 single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote railway BUS trim"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -78694,7 +79128,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THN10*xxxxUIR*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THN10-xxxxUIR_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -78740,7 +79174,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/thn10uir.pdf"
+		(property "Datasheet" "https://www.tracopower.com/thn10uir-datasheet"
 			(at 0 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -78751,7 +79185,7 @@
 				)
 			)
 		)
-		(property "Description" "10W DC/DC railway converter regulated, 14-160V input, ±5V fixed output voltage, 1A each output, 3.0kVDC isolation, 1\"x1\""
+		(property "Description" "Traco THN 10UIR series regulated DC/DC converter, 14-160VDC input (72V nominal), ±5V output at 1000mA max per rail, remote on/off, BUS, functional insulation, 3000VDC isolation test (60s), 1x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -78762,7 +79196,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 50155 50121-3-2 62368-1 dual"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual remote railway BUS"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -78773,7 +79207,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THN10*xxxxUIR*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THN10-xxxxUIR_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -78819,7 +79253,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/thn10uir.pdf"
+		(property "Datasheet" "https://www.tracopower.com/thn10uir-datasheet"
 			(at 0 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -78830,7 +79264,7 @@
 				)
 			)
 		)
-		(property "Description" "10W DC/DC railway converter regulated, 14-160V input, ±12V fixed output voltage, 416mA each output, 3.0kVDC isolation, 1\"x1\""
+		(property "Description" "Traco THN 10UIR series regulated DC/DC converter, 14-160VDC input (72V nominal), ±12V output at 416mA max per rail, remote on/off, BUS, functional insulation, 3000VDC isolation test (60s), 1x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -78841,7 +79275,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 50155 50121-3-2 62368-1 dual"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual remote railway BUS"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -78852,7 +79286,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THN10*xxxxUIR*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THN10-xxxxUIR_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -78898,7 +79332,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/thn10uir.pdf"
+		(property "Datasheet" "https://www.tracopower.com/thn10uir-datasheet"
 			(at 0 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -78909,7 +79343,7 @@
 				)
 			)
 		)
-		(property "Description" "10W DC/DC railway converter regulated, 14-160V input, ±15V fixed output voltage, 333mA each output, 3.0kVDC isolation, 1\"x1\""
+		(property "Description" "Traco THN 10UIR series regulated DC/DC converter, 14-160VDC input (72V nominal), ±15V output at 333mA max per rail, remote on/off, BUS, functional insulation, 3000VDC isolation test (60s), 1x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -78920,7 +79354,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 50155 50121-3-2 62368-1 dual"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual remote railway BUS"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -78931,7 +79365,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THN10*xxxxUIR*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THN10-xxxxUIR_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -78977,7 +79411,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/thn15uir.pdf"
+		(property "Datasheet" "https://www.tracopower.com/thn15uir-datasheet"
 			(at 0 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -78988,7 +79422,7 @@
 				)
 			)
 		)
-		(property "Description" "15W DC/DC railway converter regulated, 9-75V input, 5.1V fixed output voltage, 3A output, 3.0kVDC isolation, 1\"x1\""
+		(property "Description" "Traco THN 15UIR series regulated DC/DC converter, 9-75VDC input (36V nominal), 5.1V output at 3000mA max, trim -10% to +20%, remote on/off, BUS, functional insulation, 3000VDC isolation test (60s), 1x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -78999,7 +79433,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 50155 50121-3-2 62368-1 single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote railway BUS trim"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -79010,7 +79444,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THN10*xxxxUIR*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THN10-xxxxUIR_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -79056,7 +79490,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/thn15uir.pdf"
+		(property "Datasheet" "https://www.tracopower.com/thn15uir-datasheet"
 			(at 0 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -79067,7 +79501,7 @@
 				)
 			)
 		)
-		(property "Description" "15W DC/DC railway converter regulated, 9-75V input, 12V fixed output voltage, 1.25A output, 3.0kVDC isolation, 1\"x1\""
+		(property "Description" "Traco THN 15UIR series regulated DC/DC converter, 9-75VDC input (36V nominal), 12V output at 1250mA max, trim ±10%, remote on/off, BUS, functional insulation, 3000VDC isolation test (60s), 1x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -79078,7 +79512,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 50155 50121-3-2 62368-1 single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote railway BUS trim"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -79089,7 +79523,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THN10*xxxxUIR*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THN10-xxxxUIR_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -79135,7 +79569,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/thn15uir.pdf"
+		(property "Datasheet" "https://www.tracopower.com/thn15uir-datasheet"
 			(at 0 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -79146,7 +79580,7 @@
 				)
 			)
 		)
-		(property "Description" "15W DC/DC railway converter regulated, 9-75V input, 15V fixed output voltage, 1A output, 3.0kVDC isolation, 1\"x1\""
+		(property "Description" "Traco THN 15UIR series regulated DC/DC converter, 9-75VDC input (36V nominal), 15V output at 1000mA max, trim -10% to +20%, remote on/off, BUS, functional insulation, 3000VDC isolation test (60s), 1x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -79157,7 +79591,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 50155 50121-3-2 62368-1 single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote railway BUS trim"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -79168,7 +79602,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THN10*xxxxUIR*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THN10-xxxxUIR_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -79214,7 +79648,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/thn15uir.pdf"
+		(property "Datasheet" "https://www.tracopower.com/thn15uir-datasheet"
 			(at 0 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -79225,7 +79659,7 @@
 				)
 			)
 		)
-		(property "Description" "15W DC/DC railway converter regulated, 9-75V input, 24V fixed output voltage, 625mA output, 3.0kVDC isolation, 1\"x1\""
+		(property "Description" "Traco THN 15UIR series regulated DC/DC converter, 9-75VDC input (36V nominal), 24V output at 625mA max, trim -10% to +20%, remote on/off, BUS, functional insulation, 3000VDC isolation test (60s), 1x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -79236,7 +79670,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 50155 50121-3-2 62368-1 single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote railway BUS trim"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -79247,7 +79681,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THN10*xxxxUIR*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THN10-xxxxUIR_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -79293,7 +79727,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/thn15uir.pdf"
+		(property "Datasheet" "https://www.tracopower.com/thn15uir-datasheet"
 			(at 0 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -79304,7 +79738,7 @@
 				)
 			)
 		)
-		(property "Description" "15W DC/DC railway converter regulated, 9-75V input, ±12V fixed output voltage, 625mA each output, 3.0kVDC isolation, 1\"x1\""
+		(property "Description" "Traco THN 15UIR series regulated DC/DC converter, 9-75VDC input (36V nominal), ±12V output at 625mA max per rail, remote on/off, BUS, functional insulation, 3000VDC isolation test (60s), 1x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -79315,7 +79749,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 50155 50121-3-2 62368-1 dual"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual remote railway BUS"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -79326,7 +79760,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THN10*xxxxUIR*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THN10-xxxxUIR_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -79372,7 +79806,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/thn15uir.pdf"
+		(property "Datasheet" "https://www.tracopower.com/thn15uir-datasheet"
 			(at 0 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -79383,7 +79817,7 @@
 				)
 			)
 		)
-		(property "Description" "15W DC/DC railway converter regulated, 9-75V input, ±15V fixed output voltage, 500mA each output, 3.0kVDC isolation, 1\"x1\""
+		(property "Description" "Traco THN 15UIR series regulated DC/DC converter, 9-75VDC input (36V nominal), ±15V output at 500mA max per rail, remote on/off, BUS, functional insulation, 3000VDC isolation test (60s), 1x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -79394,7 +79828,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 50155 50121-3-2 62368-1 dual"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual remote railway BUS"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -79405,7 +79839,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THN10*xxxxUIR*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THN10-xxxxUIR_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -79451,7 +79885,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/thn15uir.pdf"
+		(property "Datasheet" "https://www.tracopower.com/thn15uir-datasheet"
 			(at 0 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -79462,7 +79896,7 @@
 				)
 			)
 		)
-		(property "Description" "15W DC/DC railway converter regulated, 14-160V input, 5.1V fixed output voltage, 3A output, 3.0kVDC isolation, 1\"x1\""
+		(property "Description" "Traco THN 15UIR series regulated DC/DC converter, 14-160VDC input (72V nominal), 5.1V output at 3000mA max, trim -10% to +20%, remote on/off, BUS, functional insulation, 3000VDC isolation test (60s), 1x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -79473,7 +79907,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 50155 50121-3-2 62368-1 single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote railway BUS trim"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -79484,7 +79918,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THN10*xxxxUIR*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THN10-xxxxUIR_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -79530,7 +79964,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/thn15uir.pdf"
+		(property "Datasheet" "https://www.tracopower.com/thn15uir-datasheet"
 			(at 0 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -79541,7 +79975,7 @@
 				)
 			)
 		)
-		(property "Description" "15W DC/DC railway converter regulated, 14-160V input, 12V fixed output voltage, 1.25A output, 3.0kVDC isolation, 1\"x1\""
+		(property "Description" "Traco THN 15UIR series regulated DC/DC converter, 14-160VDC input (72V nominal), 12V output at 1250mA max, trim ±10%, remote on/off, BUS, functional insulation, 3000VDC isolation test (60s), 1x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -79552,7 +79986,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 50155 50121-3-2 62368-1 single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote railway BUS trim"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -79563,7 +79997,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THN10*xxxxUIR*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THN10-xxxxUIR_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -79609,7 +80043,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/thn15uir.pdf"
+		(property "Datasheet" "https://www.tracopower.com/thn15uir-datasheet"
 			(at 0 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -79620,7 +80054,7 @@
 				)
 			)
 		)
-		(property "Description" "15W DC/DC railway converter regulated, 14-160V input, 15V fixed output voltage, 1A output, 3.0kVDC isolation, 1\"x1\""
+		(property "Description" "Traco THN 15UIR series regulated DC/DC converter, 14-160VDC input (72V nominal), 15V output at 1000mA max, trim -10% to +20%, remote on/off, BUS, functional insulation, 3000VDC isolation test (60s), 1x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -79631,7 +80065,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 50155 50121-3-2 62368-1 single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote railway BUS trim"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -79642,7 +80076,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THN10*xxxxUIR*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THN10-xxxxUIR_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -79688,7 +80122,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/thn15uir.pdf"
+		(property "Datasheet" "https://www.tracopower.com/thn15uir-datasheet"
 			(at 0 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -79699,7 +80133,7 @@
 				)
 			)
 		)
-		(property "Description" "15W DC/DC railway converter regulated, 14-160V input, 24V fixed output voltage, 625mA output, 3.0kVDC isolation, 1\"x1\""
+		(property "Description" "Traco THN 15UIR series regulated DC/DC converter, 14-160VDC input (72V nominal), 24V output at 625mA max, trim -10% to +20%, remote on/off, BUS, functional insulation, 3000VDC isolation test (60s), 1x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -79710,7 +80144,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 50155 50121-3-2 62368-1 single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote railway BUS trim"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -79721,7 +80155,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THN10*xxxxUIR*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THN10-xxxxUIR_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -79767,7 +80201,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/thn15uir.pdf"
+		(property "Datasheet" "https://www.tracopower.com/thn15uir-datasheet"
 			(at 0 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -79778,7 +80212,7 @@
 				)
 			)
 		)
-		(property "Description" "15W DC/DC railway converter regulated, 14-160V input, ±12V fixed output voltage, 625mA each output, 3.0kVDC isolation, 1\"x1\""
+		(property "Description" "Traco THN 15UIR series regulated DC/DC converter, 14-160VDC input (72V nominal), ±12V output at 625mA max per rail, remote on/off, BUS, functional insulation, 3000VDC isolation test (60s), 1x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -79789,7 +80223,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 50155 50121-3-2 62368-1 dual"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual remote railway BUS"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -79800,7 +80234,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THN10*xxxxUIR*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THN10-xxxxUIR_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -79846,7 +80280,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/products/thn15uir.pdf"
+		(property "Datasheet" "https://www.tracopower.com/thn15uir-datasheet"
 			(at 0 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -79857,7 +80291,7 @@
 				)
 			)
 		)
-		(property "Description" "15W DC/DC railway converter regulated, 14-160V input, ±15V fixed output voltage, 500mA each output, 3.0kVDC isolation, 1\"x1\""
+		(property "Description" "Traco THN 15UIR series regulated DC/DC converter, 14-160VDC input (72V nominal), ±15V output at 500mA max per rail, remote on/off, BUS, functional insulation, 3000VDC isolation test (60s), 1x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -79868,7 +80302,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dc-dc 50155 50121-3-2 62368-1 dual"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual remote railway BUS"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -79879,7 +80313,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THN10*xxxxUIR*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THN10-xxxxUIR_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

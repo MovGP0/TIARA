@@ -20,10 +20,19 @@ fn slot(frame: Frame, pins: &[Pin], number: &str, name: &str) -> Result<(i32, i3
     match pins.iter().find(|pin| pin.0 == number).map(|pin| pin.1) {
         Some("+Vin" | "+VIN" | "VIN+") => Ok((frame.left, frame.top)),
         Some("-Vin" | "-VIN" | "VIN-") => Ok((frame.left, -frame.top)),
-        Some("OnOff" | "Remote" | "Remote_on/off") => Ok((frame.left, 0)),
+        Some("BUS") => Ok((frame.left, 1)),
+        Some("Remote") if frame.top == 2 && pins.iter().any(|pin| pin.1 == "BUS") => {
+            Ok((frame.left, -1))
+        }
+        Some("OnOff" | "Remote" | "Remote_on/off" | "ON/~{OFF}") => Ok((frame.left, 0)),
+        Some("Pulse_Out") => Ok((frame.left, 2)),
+        Some("UVLO") => Ok((frame.left, -2)),
+        Some("Case") => Ok((frame.left, -3)),
+        Some("+Sense") => Ok((frame.right, 3)),
+        Some("-Sense") => Ok((frame.right, -3)),
         Some("+Vout" | "+VOUT" | "VOUT+") => Ok((frame.right, frame.top)),
         Some("-Vout" | "-VOUT" | "VOUT-") => Ok((frame.right, -frame.top)),
-        Some("0V" | "Common" | "Com" | "COMMON" | "Trim") => Ok((frame.right, 0)),
+        Some("0V" | "Common" | "Com" | "COMMON" | "CM" | "Trim" | "TRIM") => Ok((frame.right, 0)),
         Some(other) => Err(format!("{name} unexpected pin {other} on pad {number}")),
         None => Err(format!("{name} unexpected pad {number}")),
     }

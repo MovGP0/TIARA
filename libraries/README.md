@@ -217,6 +217,24 @@ On 2026-12-23 TIARA packed the KiCad libraries with the upstream `tools/kicad_li
 
 The [IEC 60617 database](https://webstore.iec.ch/en/publication/2723) is the reference for the symbol review under Beads epic `TIARA-thzb`. The review is in progress. Inclusion in this collection does not imply conformance.
 
+### Traco TEN 20WIN and UIR converters
+
+On [TEN 20WIN](https://www.tracopower.com/ten20win-datasheet#page=5),
+pin 4 trims the single output or connects the dual output common.
+The original [TEN 20](https://www.tracopower.com/ten20-datasheet#page=3)
+shares the footprint but omits pin 4 on single-output models.
+
+The standard [TEN 30UIR](https://www.tracopower.com/ten30uir-datasheet#page=5)
+and [THN UIR](https://www.tracopower.com/thn10uir-datasheet#page=5)
+models connect the hold-up capacitor to BUS on pins 3 and 1 respectively.
+These symbols describe the BUS versions. The optional UVLO and missing-pin
+variants have different connections.
+
+On [TEP 150UIR](https://www.tracopower.com/tep150uir-datasheet#page=5)
+and [TEP 200UIR](https://www.tracopower.com/tep200uir-datasheet#page=5),
+the signal table ends at 11. KiCad uses 12 for all four case mounts.
+The manufacturer specifies a 150 µF, 200 V capacitor between BUS and −Vin.
+
 ### Traco TEN WIRH, TEN 80WI, THR 40WI and THL WI
 
 The [TEN 10WIRH pin table](https://www.tracopower.com/ten10wirh-datasheet#page=5)

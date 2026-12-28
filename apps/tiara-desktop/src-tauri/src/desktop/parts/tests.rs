@@ -85,6 +85,7 @@ mod to92_so8_regulators;
 mod traco_industrial;
 mod traco_isolated;
 mod traco_packages;
+mod traco_railway;
 mod traco_regulated;
 mod traco_remote;
 mod traco_sip;

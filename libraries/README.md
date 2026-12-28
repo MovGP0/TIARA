@@ -27,7 +27,13 @@ When refreshing old schematics, check the [LMH7324](https://www.ti.com/lit/ds/sy
 
 The [NE521](https://www.onsemi.com/download/data-sheet/pdf/ne521-d.pdf#page=2) compares A with B when the common strobe S and the corresponding channel strobe are high. Low S forces both outputs high. Low 1G or 2G forces that channel high. On the [TLV3604](https://www.ti.com/lit/ds/symlink/tlv3604.pdf#page=3), X and Y follow pins 3 and 4 even when the layout reverses. Pin 1 is the noninverting output.
 
-For the [THS6042](https://www.ti.com/lit/ds/symlink/ths6042.pdf#page=1), D1 has its positive input on pin 3 and D2 on pin 5. On the [LT1739](https://www.analog.com/media/en/technical-documentation/data-sheets/1739fas.pdf#page=7) and [LT6300](https://www.analog.com/media/en/technical-documentation/data-sheets/6300f.pdf#page=7), place unit 3 for supplies and bias control. Both outputs go high impedance in shutdown. Connect the [LT1739 exposed pad](https://www.analog.com/media/en/technical-documentation/data-sheets/1739fas.pdf#page=2) to V−.
+In CERN’s `Analog & Interface` library, choose **Alternate** for the DIN EN 60617 drawing. The [THS6042](https://www.ti.com/lit/ds/symlink/ths6042.pdf#page=1) here is the eight-pin SOIC (D). Use the separate `Operational Amplifiers` layout for the PowerPAD (DDA) package. D1 has its positive input on pin 3 and D2 on pin 5.
+
+- On the [LM306](https://www.ti.com/lit/ds/symlink/lm306.pdf#page=1), either strobe low drives the output high. X follows pin 2, even in the layout with the inverting input above it. On the [LM361M](https://www.ti.com/lit/ds/symlink/lm361.pdf#page=2), each low strobe forces its own output low.
+- On the [MAX4374 and MAX4375](https://www.analog.com/media/en/technical-documentation/data-sheets/MAX4373-MAX4375.pdf#page=9), COUT1 can latch. COUT2 follows the second comparator continuously. With an external pull-up, COUT2 is high above 600 mV on MAX4374 and below 600 mV on MAX4375.
+- On the [LTC5564](https://www.analog.com/media/en/technical-documentation/data-sheets/5564fc.pdf#page=10), VP is the internal peak detector signal before amplification. LEN high holds VCOMP. VOUT continues to follow the detector.
+
+On the [LT1739](https://www.analog.com/media/en/technical-documentation/data-sheets/1739fas.pdf#page=7) and [LT6300](https://www.analog.com/media/en/technical-documentation/data-sheets/6300f.pdf#page=7), place unit 3 for supplies and bias control. Both outputs go high impedance in shutdown. Connect the [LT1739 exposed pad](https://www.analog.com/media/en/technical-documentation/data-sheets/1739fas.pdf#page=2) to V−.
 
 Twenty additional layouts come from [CERN revision 91d41b8e](https://gitlab.com/ohwr/cern-kicad-libs/-/tree/91d41b8e333f38b67f7a79947e9d53bbd20ddf6b). They are separate from the 8,377 original CERN imports. Check these connections when replacing an older symbol.
 

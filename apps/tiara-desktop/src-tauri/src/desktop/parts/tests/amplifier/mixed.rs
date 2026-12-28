@@ -1,6 +1,8 @@
-//! Power management parts that combine comparators with other functions.
+//! Power management and analogue interface parts.
 //!
 //! Check the embedded pin roles, contacts and graphics after placement.
+mod interface;
+
 use super::{Asset, Fixture, Path, Point, check_amplifier_wires, files, library_symbol, placement};
 use std::collections::{BTreeMap, BTreeSet};
 use tiara_parts::drawing::Geometry;
@@ -107,7 +109,19 @@ const DEVICES: &[(&str, &[Unit])] = &[
     ("TSM102A", TSM102),
 ];
 
-fn check_shape<'a>(shapes: impl Iterator<Item = &'a Geometry>, expected: &Unit, context: &str) {
+fn check_shape<'a>(
+    name: &str,
+    shapes: impl Iterator<Item = &'a Geometry>,
+    expected: &Unit,
+    context: &str,
+) {
+    let input_heights = match name {
+        "TSM102" | "TSM102A" => Some((2_540_000, -2_540_000)),
+        "LM306" => Some((-12_700_000, -17_780_000)),
+        "LM306 [alt]" => Some((-17_780_000, -12_700_000)),
+        "LM361M" => Some((-10_160_000, -12_700_000)),
+        _ => None,
+    };
     let mut labels = Vec::new();
     let mut rectangles = 0;
     let mut diamonds = 0;
@@ -117,10 +131,12 @@ fn check_shape<'a>(shapes: impl Iterator<Item = &'a Geometry>, expected: &Unit, 
         match shape {
             Geometry::Rectangle { .. } => rectangles += 1,
             Geometry::Text { label } => {
-                match label.value.as_str() {
-                    "X" => assert_eq!(label.at[1], 2_540_000, "{context} noninverting input"),
-                    "Y" => assert_eq!(label.at[1], -2_540_000, "{context} inverting input"),
-                    _ => {}
+                if let Some((positive, negative)) = input_heights {
+                    match label.value.as_str() {
+                        "X" => assert_eq!(label.at[1], positive, "{context} noninverting input"),
+                        "Y" => assert_eq!(label.at[1], negative, "{context} inverting input"),
+                        _ => {}
+                    }
                 }
                 labels.push(label.value.as_str());
             }
@@ -173,19 +189,36 @@ fn check_shape<'a>(shapes: impl Iterator<Item = &'a Geometry>, expected: &Unit, 
 
 #[test]
 fn power_management_comparators() -> Result<(), String> {
+    check_devices("kicad/Power_Management", "IEC 60617", DEVICES)
+}
+
+#[test]
+fn cern_interface_comparators_and_drivers() -> Result<(), String> {
+    check_devices(
+        "cern/SchLib/Analog & Interface",
+        "Alternate",
+        interface::DEVICES,
+    )
+}
+
+fn check_devices(
+    library: &str,
+    style_name: &str,
+    devices: &[(&str, &[Unit])],
+) -> Result<(), String> {
     let fixture = Fixture::new()?;
     let path = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../../libraries/kicad/Power_Management.kicad_sym");
+        .join(format!("../../../libraries/{library}.kicad_sym"));
     let mut reviewed = BTreeSet::new();
     for item in files::load(&path, None)? {
-        let Some((name, units)) = DEVICES.iter().find(|entry| entry.0 == item.name.as_str()) else {
+        let Some((name, units)) = devices.iter().find(|entry| entry.0 == item.name.as_str()) else {
             continue;
         };
         let Asset::Symbol(component) = &item.asset else {
             continue;
         };
         assert!(reviewed.insert(*name), "{name} appears twice");
-        assert_eq!(component.body_styles, ["Standard", "IEC 60617"], "{name}");
+        assert_eq!(component.body_styles, ["Standard", style_name], "{name}");
         let found: BTreeSet<_> = component.pins.iter().map(|pin| pin.unit).collect();
         assert_eq!(found.len(), units.len(), "{name} unit count");
         for (unit, expected) in (1..).zip(units.iter()) {
@@ -226,13 +259,14 @@ fn power_management_comparators() -> Result<(), String> {
                         .graphics
                         .iter()
                         .map(|graphic| &graphic.geometry);
-                    check_shape(shapes, expected, &context);
+                    check_shape(name, shapes, expected, &context);
                 }
-                check_amplifier_wires(&fixture, &mut editor, part, &[], 0)?;
+                let nc = wanted.iter().filter(|pin| pin.2 == "no_connect").count();
+                check_amplifier_wires(&fixture, &mut editor, part, &[], nc)?;
             }
         }
     }
-    let devices: BTreeSet<_> = DEVICES.iter().map(|entry| entry.0).collect();
-    assert_eq!(reviewed, devices, "reviewed devices");
+    let wanted_names: BTreeSet<_> = devices.iter().map(|entry| entry.0).collect();
+    assert_eq!(reviewed, wanted_names, "reviewed devices");
     Ok(())
 }

@@ -74,9 +74,11 @@ impl Terminal {
             return false;
         }
         match first.electrical.as_str() {
-            "output" if self.electrical == "passive" && self.number != first.number => {
+            "output" | "tri_state"
+                if self.electrical == "passive" && self.number != first.number =>
+            {
                 (self.name == first.name && !matches!(self.name.trim(), "" | "~"))
-                    || feedback_copy(&first.name, &self.name)
+                    || (first.electrical == "output" && feedback_copy(&first.name, &self.name))
             }
             "output" | "tri_state" if self.number != first.number => {
                 matches!(self.electrical.as_str(), "input" | "bidirectional")

@@ -1,0 +1,247 @@
+use super::{
+    Action, AtomicU64, BoardSource, Design, Edit, Import, Layout, Ordering, PackageStatus, Path,
+    PathBuf, Session, Setup, Template, View, parts, project, settings, with_workspace,
+};
+use crate::desktop::EditorState;
+use tiara_format_kicad_footprint::Footprints;
+
+static NEXT: AtomicU64 = AtomicU64::new(1);
+
+impl Session {
+    pub(super) fn new(
+        source: BoardSource,
+        path: &Path,
+        library: &parts::Store,
+    ) -> Result<Self, String> {
+        let board = source.board()?;
+        let (setup, template) = settings::load(path)?;
+        let projects = project::discover(source.path.as_deref(), &source.stem);
+        let mut footprints = std::collections::BTreeMap::new();
+        for part in &board.parts {
+            footprints
+                .entry(part.footprint.clone())
+                .or_insert_with(|| library.board_footprint(&part.footprint));
+        }
+        Ok(Self {
+            id: format!("pcb-{}", NEXT.fetch_add(1, Ordering::Relaxed)),
+            revision: 0,
+            source,
+            board,
+            projects,
+            footprints,
+            setup,
+            template,
+            design: None,
+        })
+    }
+
+    pub(super) fn view(&self, message: Option<String>) -> View {
+        let design = self.design.as_ref();
+        let name = design
+            .and_then(|d| d.saved.as_ref())
+            .and_then(|s| s.path.file_name())
+            .map_or_else(
+                || self.source.stem.clone(),
+                |file| file.to_string_lossy().into_owned(),
+            );
+        View {
+            session: self.id.clone(),
+            revision: self.revision,
+            name,
+            projects: self.projects.clone(),
+            footprints: self
+                .footprints
+                .iter()
+                .map(|(name, item)| PackageStatus {
+                    name: name.clone(),
+                    ready: item.is_ok(),
+                })
+                .collect(),
+            setup: self.setup,
+            template: self.template.clone(),
+            layout: design.map(|d| d.layout.clone()),
+            issues: design.map_or_else(Vec::new, |d| d.layout.issues()),
+            dirty: design.is_some_and(Design::dirty),
+            can_undo: design.is_some_and(Design::can_undo),
+            can_redo: design.is_some_and(Design::can_redo),
+            message,
+        }
+    }
+
+    pub(super) fn process(
+        &mut self,
+        action: Action,
+        path: Option<PathBuf>,
+        prefs: &Path,
+        state: &EditorState<'_>,
+    ) -> Result<Option<String>, String> {
+        let selected = || path.as_deref().ok_or("Select a PCB file.");
+        match action {
+            Action::Browse => {
+                self.template = Some(Template::load(selected()?)?);
+            }
+            Action::Footprint { name } => {
+                let file = selected()?;
+                project::check_extension(file, "kicad_mod")?;
+                let footprint = Footprints
+                    .import(&project::read(file)?)
+                    .map_err(|why| format!("Invalid footprint: {why}"))?;
+                let leaf = name.rsplit(':').next().unwrap_or_default();
+                if footprint.name != leaf && footprint.name != name {
+                    return Err(format!("Expected {name}, selected {}.", footprint.name));
+                }
+                *self
+                    .footprints
+                    .get_mut(&name)
+                    .ok_or("Unknown PCB footprint.")? = Ok(footprint);
+            }
+            Action::OpenProject => {
+                let item = project::selected(selected()?, &self.source.stem)?;
+                self.projects.retain(|p| p.path != item.path);
+                self.projects.insert(0, item);
+            }
+            Action::Start { project, setup } => self.start(project, setup, prefs, state)?,
+            Action::Edit { edit } => self.design()?.edit(&edit)?,
+            Action::Undo => self.design()?.undo()?,
+            Action::Redo => self.design()?.redo()?,
+            Action::Save | Action::SaveAs | Action::Export => {
+                return self
+                    .save(path, matches!(action, Action::Export), state)
+                    .map(Some);
+            }
+            Action::Open { .. } | Action::Close => {
+                return Err("Invalid PCB session request.".into());
+            }
+        }
+        Ok(None)
+    }
+
+    fn design(&mut self) -> Result<&mut Design, String> {
+        self.design
+            .as_mut()
+            .ok_or_else(|| "Start a PCB project first.".into())
+    }
+
+    fn existing(&self, index: usize) -> Result<Design, String> {
+        let item = self
+            .projects
+            .get(index)
+            .ok_or("Select an existing PCB project.")?;
+        let path = &item.path;
+        if path
+            .extension()
+            .is_some_and(|ext| ext.eq_ignore_ascii_case("tpc"))
+        {
+            return Err("TIARA cannot verify the pad assignments or preserve the copper of an existing TPC layout. Use a TIARA PCB project or start a new project with the TPC outline dimensions.".into());
+        }
+        project::check_extension(path, project::EXTENSION)?;
+        let original = project::read(path)?;
+        let (owner, layout) = project::decode(&original, &self.board)?;
+        let mut design = Design::new(layout);
+        // Show all projects may select a compatible board owned by another
+        // schematic. Require Save As to create the new association.
+        if item.matching && owner.eq_ignore_ascii_case(&self.source.stem) {
+            design.save(path.clone(), original);
+        } else {
+            design.copied_from = Some(path.clone());
+        }
+        Ok(design)
+    }
+
+    fn start(
+        &mut self,
+        project: Option<usize>,
+        setup: Setup,
+        prefs: &Path,
+        state: &EditorState<'_>,
+    ) -> Result<(), String> {
+        let design = if let Some(index) = project {
+            self.existing(index)?
+        } else {
+            let size = setup.size()?;
+            if setup.auto_route && !setup.auto_place {
+                return Err("Place components before routing a new board.".into());
+            }
+            if setup.template && self.template.is_none() {
+                return Err("Select a rectangular TPC template or choose No template.".into());
+            }
+            let mut layout = Layout::from_board(&self.board, size.width, size.height, |name| {
+                self.footprints
+                    .get(name)
+                    .ok_or("Unknown PCB package.")?
+                    .clone()
+                    .map_err(|why| format!("{why} Select the matching .kicad_mod file."))
+            })?;
+            if setup.auto_place {
+                layout.apply(&Edit::AutoPlace)?;
+            }
+            if setup.auto_route {
+                layout.apply(&Edit::AutoRoute)?;
+            }
+            Design::new(layout)
+        };
+        with_workspace(state, |ws| {
+            self.source.check_owner(ws)?;
+            if project.is_none() {
+                settings::write(prefs, setup, self.template.as_ref())?;
+            }
+            Ok(())
+        })?;
+        if project.is_none() {
+            self.setup = setup;
+        }
+        self.design = Some(design);
+        Ok(())
+    }
+
+    fn save(
+        &mut self,
+        path: Option<PathBuf>,
+        export: bool,
+        state: &EditorState<'_>,
+    ) -> Result<String, String> {
+        let design = self.design.as_mut().ok_or("Open a PCB project first.")?;
+        let file = path
+            .or_else(|| design.saved.as_ref().map(|s| s.path.clone()))
+            .ok_or("Select a destination.")?;
+        let (extension, bytes) = if export {
+            ("kicad_pcb", design.layout.kicad()?)
+        } else {
+            (
+                project::EXTENSION,
+                project::encode(&self.source.stem, &design.layout, &self.board)?,
+            )
+        };
+        project::check_extension(&file, extension)?;
+        if let Some(source) = &design.copied_from
+            && crate::editor::same_destination(source, &file)?
+        {
+            return Err("Choose a different file. This board belongs to another schematic.".into());
+        }
+        if let Some(saved) = &design.saved
+            && crate::editor::same_destination(&saved.path, &file)?
+            && project::read(&file)? != saved.original
+        {
+            return Err(
+                "The PCB project changed on disk. Save As a new file to keep both versions.".into(),
+            );
+        }
+        with_workspace(state, |ws| {
+            self.source.check_owner(ws)?;
+            ws.protect_output_path(&file)?;
+            tiara_formats::atomic_file::write(&file, &bytes)
+                .map_err(|why| format!("{}: {why}", file.display()))
+        })?;
+        let message = if export {
+            format!(
+                "Exported {}. Verify clearances and finish the board in KiCad. Package artwork, models and custom manufacturing rules are omitted.",
+                file.display()
+            )
+        } else {
+            let message = format!("Saved {}", file.display());
+            design.save(file, bytes);
+            message
+        };
+        Ok(message)
+    }
+}

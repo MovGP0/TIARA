@@ -850,6 +850,16 @@ export async function exportPcb(owner: string): Promise<string[] | null>
   return requireNative("export_pcb", { owner });
 }
 
+export async function pcbDesign(action: import("./pcb-design/types").Action): Promise<import("./pcb-design/types").PcbView | null>
+{
+  return requireNative("pcb_design", { action });
+}
+
+export async function onPcbExit(close: () => void)
+{
+  return listen("tiara:pcb-close-before-exit", close);
+}
+
 export async function exportSchematicPicture(source: string, image: Uint8Array): Promise<string | null>
 {
   if (!/^[0-9a-f]{16}$/i.test(source)) { throw new Error("Missing schematic picture identity."); }

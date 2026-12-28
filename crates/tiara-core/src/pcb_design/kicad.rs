@@ -1,0 +1,221 @@
+//! Two-layer, millimetre PCB interchange. This is an editable electrical
+//! layout without library artwork, model links or project-specific rules.
+//! `KiCad` assigns UUIDs to new items when the board is opened.
+
+use super::{Land, Layout, Package, Point, geometry};
+use std::collections::BTreeMap;
+use std::fmt::{self, Write};
+
+#[cfg(test)]
+mod tests;
+
+// KiCad 8 syntax uses numeric net ordinals and the pre-9 layer table.
+// https://dev-docs.kicad.org/en/file-formats/sexpr-pcb/
+const HEADER: &str = r#"(kicad_pcb (version 20240108) (generator "tiara")
+ (general (thickness 1.6))
+ (paper "A4")
+ (layers (0 "F.Cu" signal) (31 "B.Cu" signal)
+  (32 "B.Adhes" user "B.Adhesive") (33 "F.Adhes" user "F.Adhesive")
+  (34 "B.Paste" user) (35 "F.Paste" user)
+  (36 "B.SilkS" user "B.Silkscreen") (37 "F.SilkS" user "F.Silkscreen")
+  (38 "B.Mask" user) (39 "F.Mask" user)
+  (40 "Dwgs.User" user "User.Drawings") (41 "Cmts.User" user "User.Comments")
+  (42 "Eco1.User" user "User.Eco1") (43 "Eco2.User" user "User.Eco2")
+  (44 "Edge.Cuts" user) (45 "Margin" user)
+  (46 "B.CrtYd" user "B.Courtyard") (47 "F.CrtYd" user "F.Courtyard")
+  (48 "B.Fab" user) (49 "F.Fab" user))
+ (setup (pad_to_mask_clearance 0))
+ (net 0 "")
+"#;
+
+impl Layout {
+    /// Write a two-layer `KiCad` board with a rectangular outline, placed
+    /// packages and front copper. Unrouted connections retain their net names.
+    /// Editor coordinates are rounded to the nearest nanometre.
+    ///
+    /// # Errors
+    /// Refuses unplaced parts, malformed layouts and features that collapse
+    /// at board resolution. Manufacturing checks remain the caller's choice.
+    pub fn kicad(&self) -> Result<Vec<u8>, String> {
+        self.validate()?;
+        check_resolution(self)?;
+        let mut file = BoardFile(Vec::new());
+        file.board(self)
+            .map_err(|_| "The KiCad board exceeds 64 MiB.")?;
+        Ok(file.0)
+    }
+}
+
+fn nm(value: f64) -> f64 {
+    (value * 1_000_000.0).round_ties_even()
+}
+
+fn check_resolution(layout: &Layout) -> Result<(), String> {
+    if nm(layout.width) < 1.0 || nm(layout.height) < 1.0 {
+        return Err("The board is smaller than KiCad's nanometre resolution.".into());
+    }
+    for package in &layout.parts {
+        let Some(origin) = package.at else {
+            return Err(format!(
+                "Place {} before exporting the KiCad board.",
+                package.reference
+            ));
+        };
+        for pad in &package.pads {
+            let [x, y] = geometry::center(origin, package.rotation, pad.at);
+            let max_radius = pad.size[0].hypot(pad.size[1]) / 2.0;
+            if x.abs().max(y.abs()) + max_radius > 2_147.483_647 {
+                return Err(format!(
+                    "{} pad {} exceeds KiCad's coordinate range.",
+                    package.reference, pad.number
+                ));
+            }
+            if pad
+                .size
+                .into_iter()
+                .chain(pad.drill.into_iter().flatten())
+                .any(|v| nm(v) < 1.0)
+            {
+                return Err(format!(
+                    "{} pad {} has a size or drill below one nanometre.",
+                    package.reference, pad.number
+                ));
+            }
+        }
+    }
+    for track in &layout.tracks {
+        if nm(track.width) < 1.0
+            || track
+                .points
+                .windows(2)
+                .any(|p| geometry::length(p[0].map(nm), p[1].map(nm)) < 1.0)
+        {
+            return Err(format!(
+                "A track on {} collapses at KiCad's nanometre resolution.",
+                track.net
+            ));
+        }
+    }
+    Ok(())
+}
+
+fn quote(value: &str) -> String {
+    format!("\"{}\"", value.replace('\\', "\\\\").replace('"', "\\\""))
+}
+
+fn position([x, y]: Point) -> String {
+    format!("{x:.6} {y:.6}")
+}
+
+type Nets<'a> = BTreeMap<&'a str, usize>;
+
+struct BoardFile(Vec<u8>);
+
+impl Write for BoardFile {
+    fn write_str(&mut self, text: &str) -> fmt::Result {
+        if self.0.len().saturating_add(text.len()) > 64 * 1024 * 1024 {
+            return Err(fmt::Error);
+        }
+        self.0.extend_from_slice(text.as_bytes());
+        Ok(())
+    }
+}
+
+impl BoardFile {
+    fn board(&mut self, layout: &Layout) -> fmt::Result {
+        self.write_str(HEADER)?;
+        let mut nets = Nets::new();
+        for pad in layout.parts.iter().flat_map(|part| &part.pads) {
+            if let Some(name) = pad.net.as_deref() {
+                nets.entry(name).or_default();
+            }
+        }
+        for (index, (name, id)) in nets.iter_mut().enumerate() {
+            *id = index + 1;
+            writeln!(self, "  (net {id} {})", quote(name))?;
+        }
+        for part in &layout.parts {
+            self.footprint(part, &nets)?;
+        }
+        let end = position([layout.width, layout.height]);
+        writeln!(
+            self,
+            "  (gr_rect (start 0 0) (end {end}) (stroke (width 0.05) (type default)) (fill none) (layer \"Edge.Cuts\"))"
+        )?;
+        for track in &layout.tracks {
+            let net = nets[track.net.as_str()];
+            for pair in track.points.windows(2) {
+                writeln!(
+                    self,
+                    "  (segment (start {}) (end {}) (width {:.6}) (layer \"F.Cu\") (net {net}))",
+                    position(pair[0]),
+                    position(pair[1]),
+                    track.width
+                )?;
+            }
+        }
+        self.write_str(")\n")
+    }
+
+    fn footprint(&mut self, part: &Package, nets: &Nets<'_>) -> fmt::Result {
+        let rotation = -i32::from(part.rotation);
+        let at = position(part.at.ok_or(fmt::Error)?);
+        writeln!(
+            self,
+            "  (footprint {} (layer \"F.Cu\") (at {at} {rotation})",
+            quote(&part.footprint)
+        )?;
+        // Hidden fabrication fields keep references editable without inventing silk.
+        for (name, value, y) in [("Reference", &part.reference, 0), ("Value", &part.value, 1)] {
+            writeln!(
+                self,
+                "    (property \"{name}\" {} (at 0 {y} {rotation}) (layer \"F.Fab\") (hide yes) (effects (font (size 1 1) (thickness 0.15))))",
+                quote(value)
+            )?;
+        }
+        if part.pads.iter().any(|pad| pad.kind == "thru_hole") {
+            self.write_str("    (attr through_hole)\n")?;
+        } else if part.pads.iter().any(|pad| pad.kind == "smd") {
+            self.write_str("    (attr smd)\n")?;
+        }
+        for pad in &part.pads {
+            self.pad(pad, rotation, nets)?;
+        }
+        self.write_str("  )\n")
+    }
+
+    fn pad(&mut self, pad: &Land, rotation: i32, nets: &Nets<'_>) -> fmt::Result {
+        // KiCad stores the position in footprint axes but the orientation in
+        // board axes, counterclockwise. The editor stores both locally.
+        let angle = f64::from(rotation) - pad.angle % 360.0;
+        write!(
+            self,
+            "    (pad {} {} {} (at {} {angle}) (size {})",
+            quote(&pad.number),
+            pad.kind,
+            pad.shape,
+            position(pad.at),
+            position(pad.size)
+        )?;
+        if let Some([dx, dy]) = pad.drill {
+            if nm(dx).total_cmp(&nm(dy)).is_eq() {
+                write!(self, " (drill {dx:.6})")?;
+            } else {
+                write!(self, " (drill oval {dx:.6} {dy:.6})")?;
+            }
+        }
+        self.write_str(" (layers")?;
+        for layer in &pad.layers {
+            write!(self, " \"{layer}\"")?;
+        }
+        self.write_char(')')?;
+        if let Some(radius) = pad.radius {
+            let ratio = radius / pad.size[0].min(pad.size[1]);
+            write!(self, " (roundrect_rratio {ratio})")?;
+        }
+        if let Some(name) = pad.net.as_deref() {
+            write!(self, " (net {} {})", nets[name], quote(name))?;
+        }
+        self.write_str(")\n")
+    }
+}

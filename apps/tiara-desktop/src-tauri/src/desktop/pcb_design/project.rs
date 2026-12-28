@@ -1,0 +1,229 @@
+//! Board files retain the physical pad geometry as well as the net names.
+//! A small first-line index allows discovery without parsing every layout.
+use super::{Board, Layout};
+use serde::{Deserialize, Serialize};
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    fs::{self, File},
+    io::{BufRead, BufReader, Read},
+    path::{Path, PathBuf},
+    time::{SystemTime, UNIX_EPOCH},
+};
+
+pub(super) const EXTENSION: &str = "tiara-pcb";
+const LIMIT: usize = 32 * 1024 * 1024;
+const HEADER: u64 = 4096;
+
+#[derive(Clone, Debug, Serialize)]
+pub(super) struct Candidate {
+    name: String,
+    format: &'static str,
+    pub(super) matching: bool,
+    #[serde(skip)]
+    modified: SystemTime,
+    #[serde(skip)]
+    pub path: PathBuf,
+}
+
+#[derive(Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Index {
+    format: String,
+    schematic: String,
+}
+
+fn index(reader: impl Read) -> Result<String, String> {
+    let mut line = Vec::new();
+    BufReader::new(reader.take(HEADER))
+        .read_until(b'\n', &mut line)
+        .map_err(|why| why.to_string())?;
+    if !line.ends_with(b"\n") {
+        return Err("Missing TIARA PCB project header.".into());
+    }
+    let header: Index =
+        serde_json::from_slice(&line).map_err(|why| format!("Invalid PCB project: {why}"))?;
+    if header.format != "TIARA-PCB-1" || header.schematic.trim().is_empty() {
+        return Err("Unsupported TIARA PCB project version or missing schematic name.".into());
+    }
+    Ok(header.schematic)
+}
+
+pub(super) fn check_extension(path: &Path, extension: &str) -> Result<(), String> {
+    if !path
+        .extension()
+        .is_some_and(|ext| ext.eq_ignore_ascii_case(extension))
+    {
+        return Err(format!("Choose a .{extension} file."));
+    }
+    match fs::symlink_metadata(path) {
+        Ok(info) if !info.is_file() => Err(format!("{} is not a regular file.", path.display())),
+        Err(e) if e.kind() != std::io::ErrorKind::NotFound => Err(e.to_string()),
+        _ => Ok(()),
+    }
+}
+
+pub(super) fn read(path: &Path) -> Result<Vec<u8>, String> {
+    let mut data = Vec::new();
+    File::open(path)
+        .and_then(|f| f.take(LIMIT as u64 + 1).read_to_end(&mut data))
+        .map_err(|e| format!("{}: {e}", path.display()))?;
+    if data.len() > LIMIT {
+        return Err(format!(
+            "{} exceeds the 32 MiB PCB input limit.",
+            path.display()
+        ));
+    }
+    Ok(data)
+}
+
+pub(super) fn selected(path: &Path, stem: &str) -> Result<Candidate, String> {
+    check_extension(path, EXTENSION)?;
+    let source = index(File::open(path).map_err(|e| e.to_string())?)?;
+    Ok(Candidate {
+        name: path
+            .file_name()
+            .unwrap_or_default()
+            .to_string_lossy()
+            .into_owned(),
+        format: "tiara",
+        matching: source.eq_ignore_ascii_case(stem),
+        modified: fs::metadata(path)
+            .and_then(|m| m.modified())
+            .unwrap_or(UNIX_EPOCH),
+        path: path.to_owned(),
+    })
+}
+
+pub(super) fn discover(source: Option<&Path>, stem: &str) -> Vec<Candidate> {
+    let Some(directory) = source.and_then(Path::parent) else {
+        return Vec::new();
+    };
+    let Ok(entries) = fs::read_dir(directory) else {
+        return Vec::new();
+    };
+    let mut projects = Vec::new();
+    for entry in entries.flatten() {
+        let path = entry.path();
+        let name = entry.file_name().to_string_lossy().into_owned();
+        if name.to_ascii_lowercase().contains("autosave")
+            || !entry.file_type().is_ok_and(|t| t.is_file())
+        {
+            continue;
+        }
+        if path
+            .extension()
+            .is_some_and(|ext| ext.eq_ignore_ascii_case(EXTENSION))
+        {
+            if let Ok(candidate) = selected(&path, stem) {
+                projects.push(candidate);
+            }
+        } else if path
+            .extension()
+            .is_some_and(|ext| ext.eq_ignore_ascii_case("tpc"))
+            && let Ok(project) = File::open(&path).and_then(tiara_format_tpc::read_name)
+        {
+            projects.push(Candidate {
+                name,
+                format: "tpc",
+                matching: String::from_utf8_lossy(&project).eq_ignore_ascii_case(stem),
+                modified: entry
+                    .metadata()
+                    .and_then(|m| m.modified())
+                    .unwrap_or(UNIX_EPOCH),
+                path,
+            });
+        }
+    }
+    projects.sort_by(|a, b| {
+        b.modified
+            .cmp(&a.modified)
+            .then_with(|| a.name.cmp(&b.name))
+    });
+    projects
+}
+
+/// An external board must prove that every schematic pad is present on the
+/// right package and net. Several lands may share the same numbered pad.
+fn verify(layout: &Layout, board: &Board) -> Result<(), String> {
+    layout.validate()?;
+    let parts: BTreeMap<_, _> = layout.parts.iter().map(|p| (&p.reference, p)).collect();
+    if parts.len() != board.parts.len() || parts.len() != layout.parts.len() {
+        return Err("PCB and schematic have different components.".into());
+    }
+    let nets: BTreeMap<_, _> = board
+        .nets
+        .iter()
+        .flat_map(|net| {
+            net.pads
+                .iter()
+                .map(move |pad| ((&pad.reference, &pad.number), &net.name))
+        })
+        .collect();
+    for part in &board.parts {
+        let package = parts
+            .get(&part.reference)
+            .ok_or_else(|| format!("Missing PCB component {}.", part.reference))?;
+        if package.footprint != part.footprint || package.value != part.value {
+            return Err(format!(
+                "The saved footprint or value for {} differs from the schematic.",
+                part.reference
+            ));
+        }
+        let expected: BTreeSet<_> = part.pads.iter().collect();
+        let mut missing = expected.clone();
+        for land in &package.pads {
+            if land.number.is_empty() != (land.kind == "np_thru_hole")
+                || (!land.number.is_empty() && !expected.contains(&land.number))
+            {
+                return Err(format!(
+                    "Unassigned pad {}.{} on saved board.",
+                    part.reference, land.number
+                ));
+            }
+            if land.kind != "np_thru_hole" {
+                missing.remove(&land.number);
+            }
+            if land.net.as_ref() != nets.get(&(&part.reference, &land.number)).copied() {
+                return Err(format!(
+                    "Net mismatch at {}.{}. Rebuild from the current schematic.",
+                    part.reference, land.number
+                ));
+            }
+        }
+        if let Some(number) = missing.first() {
+            return Err(format!("Missing physical pad {}.{number}.", part.reference));
+        }
+    }
+    Ok(())
+}
+
+pub(super) fn encode(stem: &str, layout: &Layout, board: &Board) -> Result<Vec<u8>, String> {
+    verify(layout, board)?;
+    let header = Index {
+        format: "TIARA-PCB-1".into(),
+        schematic: stem.to_owned(),
+    };
+    let mut bytes = serde_json::to_vec(&header).map_err(|e| e.to_string())?;
+    bytes.push(b'\n');
+    index(bytes.as_slice())?;
+    serde_json::to_writer(&mut bytes, layout).map_err(|e| e.to_string())?;
+    if bytes.len() > LIMIT {
+        return Err("PCB project exceeds 32 MiB.".into());
+    }
+    Ok(bytes)
+}
+
+pub(super) fn decode(bytes: &[u8], board: &Board) -> Result<(String, Layout), String> {
+    let schematic = index(bytes)?;
+    let (_, body) = bytes.split_at(
+        bytes
+            .iter()
+            .position(|b| *b == b'\n')
+            .ok_or("Missing PCB layout.")?
+            + 1,
+    );
+    let layout: Layout =
+        serde_json::from_slice(body).map_err(|e| format!("Invalid board layout: {e}"))?;
+    verify(&layout, board)?;
+    Ok((schematic, layout))
+}

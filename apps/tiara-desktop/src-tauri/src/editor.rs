@@ -76,6 +76,8 @@ pub use instruments::{
     ImpedanceJob, ImpedanceReadings, ImpedanceReply, InstrumentChannel, InstrumentMode,
     InstrumentPort, InstrumentSession, InstrumentSetup, PreparedInstruments, Terminal,
 };
+#[cfg(feature = "desktop")]
+pub use workspace::BoardSource;
 pub use workspace::{
     CompletedInteractive, ConverterAction, ConverterContext, ConverterFilters, ConverterInfo,
     ConverterJob, ConverterReply, ConverterTask, DocumentTab, ExplorerAction, ExplorerInfo,
@@ -100,6 +102,8 @@ mod tina_export;
 pub use materials::{MaterialsReport, PreparedMaterialsExport};
 mod optimization;
 mod output_path;
+#[cfg(feature = "desktop")]
+pub use output_path::same_destination;
 pub mod post_processor;
 #[cfg(feature = "desktop")]
 pub use result_archive::csd::export as export_csd;

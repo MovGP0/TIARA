@@ -30,6 +30,7 @@ mod netlist_clipboard;
 mod netlist_editor;
 mod netlist_print;
 mod parts;
+mod pcb_design;
 mod pcb_export;
 mod picture_export;
 mod printer_setup;
@@ -3078,6 +3079,9 @@ fn operating_point(state: EditorState<'_>) -> Result<String, String> {
 
 fn initialize_preferences(app: &tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     let instruments = app.path().app_config_dir()?.join("instruments");
+    app.manage(pcb_design::Store::new(
+        app.path().app_config_dir()?.join("pcb-setup.json"),
+    ));
     app.manage(std::sync::Arc::new(Mutex::new(
         crate::instrument_preferences::Store::new(instruments),
     )));
@@ -3281,6 +3285,7 @@ const COMMAND_HANDLER: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = tauri::gener
     title_blocks::commit_title_block,
     title_blocks::discard_title_block,
     altium_export::export_altium_schematic,
+    pcb_design::pcb_design,
     pcb_export::export_pcb,
     schematic_xml::export_schematic_xml,
     schematic_xml::import_schematic_xml,
@@ -3462,6 +3467,18 @@ fn guard_window_close(window: &tauri::Window, event: &tauri::WindowEvent) {
         return;
     }
     // Hold the editor lock until ExitPending is set. A concurrent editor Open
+    // also checks this flag before creating a PCB session.
+    let pcb = window.state::<pcb_design::Store>();
+    let Ok(board) = pcb.0.try_lock() else {
+        api.prevent_close();
+        return;
+    };
+    if board.is_some() {
+        api.prevent_close();
+        let _ = window.emit("tiara:pcb-close-before-exit", ());
+        return;
+    }
+    // Hold the editor lock until ExitPending is set. A concurrent editor Open
     // then either belongs to this close request or is rejected by its command.
     let netlist_state = window.state::<Mutex<crate::NetlistEditorState>>();
     let Ok(netlist) = netlist_state.lock() else {
@@ -3478,6 +3495,7 @@ fn guard_window_close(window: &tauri::Window, event: &tauri::WindowEvent) {
         return;
     }
     drop(netlist);
+    drop(board);
     let interpreter = window.state::<interpreter::Session>();
     if interpreter.busy() {
         window

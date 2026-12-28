@@ -9,6 +9,7 @@ pub struct Export {
     context: DocumentContext,
     packages: Libraries,
     pub(crate) stem: String,
+    pub(crate) path: Option<std::path::PathBuf>,
 }
 
 impl Workspace {
@@ -24,6 +25,7 @@ impl Workspace {
         Ok(Export {
             context: DocumentContext::capture(editor),
             packages: self.packages.for_export(),
+            path: editor.path.clone(),
             stem: Path::new(&name)
                 .file_stem()
                 .and_then(|s| s.to_str())
@@ -34,8 +36,23 @@ impl Workspace {
 }
 
 impl Export {
+    pub(crate) fn board(&self) -> Result<tiara_circuit::pcb::Board, String> {
+        self.packages.project(self.context.document())
+    }
+
+    pub(crate) fn check_owner(&self, workspace: &Workspace) -> Result<(), String> {
+        if self.context.is_current(workspace.active())
+            && workspace.packages.name() == self.packages.name()
+            && workspace.active().path == self.path
+        {
+            Ok(())
+        } else {
+            Err("The schematic or PCB library changed. Restart PCB Design.".into())
+        }
+    }
+
     pub(crate) fn encode(&self) -> Result<Output, String> {
-        let board = self.packages.project(self.context.document())?;
+        let board = self.board()?;
         pcb_export::encode(&board, self.packages.name())
     }
 

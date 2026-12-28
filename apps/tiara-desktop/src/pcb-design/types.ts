@@ -1,0 +1,56 @@
+export type Point = [number, number];
+export interface Land
+{
+  number: string; at: Point; size: Point; angle: number; kind: string; shape: string;
+  drill: Point | null; radius: number | null; net: string | null; layers: string[];
+}
+export interface Package
+{
+  reference: string; value: string; footprint: string; at: Point | null; rotation: number; pads: Land[];
+}
+export interface Track { net: string; width: number; points: Point[] }
+export interface Layout { width: number; height: number; parts: Package[]; tracks: Track[] }
+export interface Setup
+{
+  width: number; height: number; unit: "mm" | "inch"; template: boolean; autoPlace: boolean; autoRoute: boolean;
+}
+export interface PcbView
+{
+  session: string;
+  revision: number;
+  name: string;
+  projects: { name: string; matching: boolean; format: "tiara" | "tpc" }[];
+  footprints: { name: string; ready: boolean }[];
+  setup: Setup;
+  template: { name: string; width: number; height: number } | null;
+  layout: Layout | null;
+  issues: string[];
+  dirty: boolean;
+  canUndo: boolean;
+  canRedo: boolean;
+  message: string | null;
+}
+
+export type Edit =
+  | { kind: "place"; reference: string; at: Point | null; rotation: number }
+  | { kind: "autoPlace" | "autoRoute" | "clearTracks" }
+  | { kind: "route"; net: string; points: Point[] }
+  | { kind: "removeTrack"; index: number }
+  | { kind: "resize"; width: number; height: number };
+
+export type Request =
+  | { kind: "openProject" | "browse" | "undo" | "redo" | "save" | "saveAs" | "export" | "close" }
+  | { kind: "footprint"; name: string }
+  | ({ kind: "start"; project: number | null } & Setup)
+  | { kind: "edit"; edit: Edit };
+
+export type Action = { kind: "open"; owner: string } | (Request & Pick<PcbView, "session" | "revision">);
+export type Send = (request: Request) => Promise<PcbView | undefined>;
+export interface DesignProps
+{
+  view: PcbView;
+  send: Send;
+  busy: boolean;
+  error: string;
+  close: () => void;
+}

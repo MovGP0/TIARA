@@ -24,7 +24,7 @@ impl Picker {
     }
 }
 
-fn pcb_project_fixture() -> tiara_circuit::schematic_document::Sheet {
+pub(in crate::desktop) fn pcb_project_fixture() -> tiara_circuit::schematic_document::Sheet {
     use tiara_circuit::{
         device_catalogue::{Identity, Kind, Symbol},
         schematic_document::{Pin, Point, Sheet, WireKind},

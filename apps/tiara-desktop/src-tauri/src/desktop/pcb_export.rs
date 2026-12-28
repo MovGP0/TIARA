@@ -63,4 +63,4 @@ pub async fn export_pcb<R: tauri::Runtime>(
 }
 
 #[cfg(all(test, feature = "ipc-tests"))]
-mod tests;
+pub(super) mod tests;

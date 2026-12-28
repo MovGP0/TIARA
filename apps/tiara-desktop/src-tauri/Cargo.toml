@@ -104,6 +104,7 @@ tiara-format-vhdl.workspace = true
 tiara-format-pdb.workspace = true
 tiara-format-wmf = { workspace = true, optional = true }
 tiara-format-ports.workspace = true
+tiara-format-tpc.workspace = true
 tiara-format-msjs = { workspace = true, optional = true }
 tiara-format-pdsprj = { workspace = true, optional = true }
 tempfile = { workspace = true, optional = true }

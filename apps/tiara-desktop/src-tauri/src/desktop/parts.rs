@@ -15,6 +15,7 @@ use std::{
     path::{Path, PathBuf},
 };
 pub use store::Store;
+
 use tiara_circuit::spice_netlist::{LocalModel, LocalSubcircuit};
 use tiara_format_kicad_symbol::FootprintFilters;
 use tiara_parts::{Component, Footprint, LibrarySource};
@@ -220,6 +221,28 @@ struct Link {
 enum Load {
     File(PathBuf, String, Kind),
     Database(String, std::sync::Arc<database::Database>),
+}
+
+impl Store {
+    /// Snapshot one standalone footprint. Board instances carry absolute pad
+    /// angles, so they cannot be substituted for an unplaced package.
+    pub(super) fn board_footprint(&self, name: &str) -> Result<tiara_parts::Footprint, String> {
+        let catalogue = self.get()?;
+        let item = catalogue.item(catalogue.footprint(name)?)?.clone();
+        drop(catalogue);
+        match item.asset {
+            Asset::Footprint(footprint)
+                if item
+                    .footprint_source
+                    .as_ref()
+                    .is_some_and(|source| !source.board()) =>
+            {
+                Ok(footprint)
+            }
+            Asset::UnavailableFootprint(info) => Err(info.reason),
+            _ => Err(format!("Choose a standalone KiCad footprint for {name}.")),
+        }
+    }
 }
 
 impl Catalogue {

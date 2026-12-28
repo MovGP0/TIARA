@@ -9,7 +9,7 @@ pub(super) fn same_file(source: &Path, destination: &Path) -> bool {
 }
 
 /// Output must stop when an existing destination's identity cannot be read.
-pub(super) fn same_destination(source: &Path, destination: &Path) -> Result<bool, String> {
+pub fn same_destination(source: &Path, destination: &Path) -> Result<bool, String> {
     if source == destination {
         return Ok(true);
     }

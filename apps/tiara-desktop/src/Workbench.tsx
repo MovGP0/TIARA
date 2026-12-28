@@ -102,6 +102,8 @@ import type { MaterialsReport } from "./bill-of-materials/types";
 import { FindComponentDialog } from "./find-component/FindComponentDialog";
 import type { FinderChoice, FinderInfo } from "./find-component/types";
 import { FootprintNameEditor } from "./footprint-name-editor/FootprintNameEditor";
+import { PcbDesign } from "./pcb-design/PcbDesign";
+import type { PcbView } from "./pcb-design/types";
 import { PageSetupDialog } from "./page-setup/PageSetupDialog";
 import type { PageInfo } from "./page-setup/types";
 import { PrintPreviewDialog } from "./print-preview/PrintPreviewDialog";
@@ -278,6 +280,7 @@ export function Workbench()
   const [symbolRevision, setSymbolRevision] = useState(0);
   const [propertiesDialog, setPropertiesDialog] = useState<ComponentProperties | null>(null);
   const [footprintOwner, setFootprintOwner] = useState<string>();
+  const [pcb, setPcb] = useState<PcbView>();
   useEffect(() =>
   {
     if (footprintOwner !== document.interactiveOwner) { setFootprintOwner(undefined); }
@@ -1647,6 +1650,9 @@ export function Workbench()
     selectedParts[0].kind === "Macro" && !selectedParts[0].hidden
     ? document.symbols.find((s) => s.id === selectedParts[0].id && s.available)?.symbolEditor : undefined;
   const componentOwner = document.interactiveOwner;
+  const pcbDesignBlock = document.macroDepth ? "Return to the main sheet to design a PCB."
+    : interactiveActive ? "Stop interactive simulation before designing a PCB."
+      : !componentOwner || !document.parts.some(part => !part.hidden) ? "Open a schematic with components to design a PCB." : undefined;
   const pcbExportBlock = document.macroDepth ? "Return to the main sheet to export a PCB."
     : !componentOwner || !document.parts.some(part => !part.hidden) ? "Open a schematic with components to export a PCB."
       : !pcbLibrary ? "Select a PCB library from the File menu." : undefined;
@@ -2248,6 +2254,16 @@ export function Workbench()
     mnLock: { disabled: !tsmEditable || !selectedParts.some((part) => !part.locked), reason: document.format === "tsc" ? "Native locking is not supported yet." : undefined, run: () => edit({ type: "lock", locked: true }) },
     mnUnlock: { disabled: !editable || !selectedParts.some((part) => part.locked), run: () => edit({ type: "lock", locked: false }) },
     mnClearLock: { disabled: !editable || !document.parts.some((part) => part.locked), run: () => edit({ type: "clearLocks" }) },
+    mnPCBWizard: { disabled: !available || !!pcbDesignBlock || !!pcb, reason: pcbDesignBlock, run: () =>
+    {
+      if (!componentOwner || pcb || pcbDesignBlock) { return; }
+      setError("");
+      void rulesOperation(async () =>
+      {
+        const view = await bridge.pcbDesign({ kind: "open", owner: componentOwner });
+        if (view) { setPcb(view); }
+      }).catch(reason => setError(String(reason)));
+    } },
     mnCompReport: { disabled: !editable || !componentOwner || !document.footprints?.length,
       run: () => setFootprintOwner(componentOwner) },
     mnRenumberComps: { ...renumber, run: () => edit({ type: "renumber" }) },
@@ -2458,7 +2474,7 @@ export function Workbench()
   {
     if (window.document.querySelector("dialog[open]"))
     {
-      if (event.key === "F5" || ((event.ctrlKey || event.metaKey) && ["n", "o", "s"].includes(event.key.toLowerCase()))) { event.preventDefault(); }
+      if (event.key === "F5" || ((event.ctrlKey || event.metaKey) && ["n", "o", "s", "p"].includes(event.key.toLowerCase()))) { event.preventDefault(); }
       return;
     }
     if (event.key === "F5") { event.preventDefault(); if (!busy) { actions.mnRedraw.run?.(); } return; }
@@ -2765,6 +2781,7 @@ export function Workbench()
     {spectrumRequest && spectrumRequest.owner === document.interactiveOwner && <SpectrumPanel sheet={document}
       focusRequest={spectrumRequest} onClose={() => { setSpectrumRequest(undefined); schematic.current?.focus(); }} />}
     {propertiesDialog && <ComponentPropertiesDialog key={propertiesDialog.session} properties={propertiesDialog} busy={busy} helpAvailable={analysis.helpAvailable} onSubmit={acceptProperties} onCancel={cancelProperties} onHelp={help} />}
+    {pcb && <PcbDesign initial={pcb} onClose={() => { setPcb(undefined); schematic.current?.focus(); }} />}
     {footprintOwner && footprintOwner === componentOwner && document.footprints && <FootprintNameEditor
       key={footprintOwner} rows={document.footprints} busy={busy} helpAvailable={analysis.helpAvailable} onHelp={help}
       renumber={renumber}

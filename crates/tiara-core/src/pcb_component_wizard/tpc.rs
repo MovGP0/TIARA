@@ -88,6 +88,18 @@ fn check(size: BoardDimensions) -> io::Result<BoardDimensions> {
     }
 }
 pub struct Dimensions;
+
+impl Dimensions {
+    /// Read the dimensions only if a rectangular outline represents the board.
+    ///
+    /// # Errors
+    /// Rejects missing or multiple outlines, diagonal edges and cutouts.
+    pub fn rectangle(layout: &Layout) -> io::Result<BoardDimensions> {
+        let size = Self.to_model(layout)?;
+        let _ = rectangle(outline(layout)?)?;
+        Ok(size)
+    }
+}
 impl ImportMapper<Layout, BoardDimensions> for Dimensions {
     type Error = io::Error;
     fn to_model(&self, layout: &Layout) -> io::Result<BoardDimensions> {
@@ -130,6 +142,32 @@ fn side(n: f64, lo: f64, hi: f64) -> io::Result<bool> {
         Err(invalid())
     }
 }
+fn rectangle(board: &[Field]) -> io::Result<[(bool, bool); 4]> {
+    let left = number(board, tpc::LEFT)?;
+    let top = number(board, tpc::TOP)?;
+    let right = number(board, tpc::RIGHT)?;
+    let bottom = number(board, tpc::BOTTOM)?;
+    let vertices = rows(board, tpc::VERTICES)?;
+    if vertices.len() != 4 {
+        return Err(invalid());
+    }
+    let mut corners = [(false, false); 4];
+    for (i, vertex) in vertices.iter().enumerate() {
+        let x = side(number(vertex, tpc::X)?, left, right)?;
+        let y = side(number(vertex, tpc::Y)?, top, bottom)?;
+        if corners[..i].contains(&(x, y)) {
+            return Err(invalid());
+        }
+        corners[i] = (x, y);
+    }
+    for (a, b) in corners.iter().zip(corners.iter().cycle().skip(1)) {
+        if a.0 != b.0 && a.1 != b.1 {
+            return Err(invalid());
+        }
+    }
+    Ok(corners)
+}
+
 impl ExportMapper<BoardDimensions, Layout> for Template<'_> {
     type Error = io::Error;
     fn to_record(&self, size: &BoardDimensions) -> io::Result<Layout> {
@@ -141,8 +179,6 @@ impl ExportMapper<BoardDimensions, Layout> for Template<'_> {
         let mut board = outline(self.0)?.to_vec();
         let left = number(&board, tpc::LEFT)?;
         let top = number(&board, tpc::TOP)?;
-        let right = number(&board, tpc::RIGHT)?;
-        let bottom = number(&board, tpc::BOTTOM)?;
         let new_right = left + size.width;
         let new_bottom = top + size.height;
         if !new_right.is_finite()
@@ -153,27 +189,12 @@ impl ExportMapper<BoardDimensions, Layout> for Template<'_> {
             return Err(invalid());
         }
         let mut vertices = rows(&board, tpc::VERTICES)?.to_vec();
-        if vertices.len() != 4 {
-            return Err(invalid());
-        }
-        let mut corners = Vec::new();
-        for vertex in &mut vertices {
-            let x = side(number(vertex, tpc::X)?, left, right)?;
-            let y = side(number(vertex, tpc::Y)?, top, bottom)?;
-            if corners.contains(&(x, y)) {
-                return Err(invalid());
-            }
-            corners.push((x, y));
+        for (vertex, (x, y)) in vertices.iter_mut().zip(rectangle(&board)?) {
             if x {
                 set(vertex, tpc::X, Value::Number(new_right))?;
             }
             if y {
                 set(vertex, tpc::Y, Value::Number(new_bottom))?;
-            }
-        }
-        for (a, b) in corners.iter().zip(corners.iter().cycle().skip(1)) {
-            if a.0 != b.0 && a.1 != b.1 {
-                return Err(invalid());
             }
         }
         set(&mut board, tpc::RIGHT, Value::Number(new_right))?;

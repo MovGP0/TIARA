@@ -79,6 +79,7 @@ mod symbol_roundtrip;
 mod three_pin_regulators;
 mod tlv_regulators;
 mod to92_so8_regulators;
+mod traco_isolated;
 mod visible;
 mod wiring;
 use std::fs;

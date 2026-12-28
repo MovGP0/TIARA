@@ -217,6 +217,19 @@ On 2026-12-23 TIARA packed the KiCad libraries with the upstream `tools/kicad_li
 
 The [IEC 60617 database](https://webstore.iec.ch/en/publication/2723) is the reference for the symbol review under Beads epic `TIARA-thzb`. The review is in progress. Inclusion in this collection does not imply conformance.
 
+### Traco isolated DC/DC converters
+
+**Recheck existing designs using TEC2-1215WI.** The old description said
+3.3 V. [Traco specifies 24 V at 83 mA](https://www.tracopower.com/tec2wi-datasheet#page=1).
+The library update leaves saved circuits untouched.
+
+For the 115 reviewed TEC and TMR converters, select IEC 60617 to show
+the isolation mark. Standard remains the default. Both styles use the
+same connection points. On single-output parts the return is pad 7.
+On dual-output parts pad 7 is common and pad 8 is the negative output.
+Keep the secondary separate from the input return unless the design
+explicitly connects them.
+
 ### CERN power MOSFETs, dual JFET and Darlington pairs
 
 The Standard and IEC 60617 views keep the same wire locations. Both corrected

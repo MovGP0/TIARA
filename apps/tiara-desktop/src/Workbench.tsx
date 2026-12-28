@@ -128,6 +128,8 @@ import { AnalysisOptionsDialog } from "./analysis-options/AnalysisOptionsDialog"
 import { FpgaProjectDialog, FpgaSaved } from "./fpga-project/FpgaProjectDialog";
 import type { FpgaCommand, FpgaProjectInfo, FpgaProjectFiles } from "./fpga-project/types";
 import { TinaImportDialog } from "./tina-import/TinaImportDialog";
+import { ComponentBarEditor } from "./component-bar/ComponentBarEditor";
+import type { View as ComponentBarView, LibraryReload } from "./component-bar/types";
 import type { TinaImportInfo } from "./tina-import/types";
 import { AnalysisOptionsEntry } from "./analysis-options/entry";
 import type { AnalysisOptionsAction, AnalysisOptionsInfo } from "./analysis-options/types";
@@ -252,6 +254,7 @@ export function Workbench()
   const [converters, setConverters] = useState<ConverterInfo | null>(null);
   const [ltspiceImport, setLtspiceImport] = useState<LtspiceImportInfo | null>(null);
   const [tinaImport, setTinaImport] = useState<TinaImportInfo | null>(null);
+  const [componentBar, setComponentBar] = useState<ComponentBarView | null>(null);
   const [componentExplorer, setComponentExplorer] = useState<ExplorerInfo | null>(null);
   const [explorerActivation, setExplorerActivation] = useState(0);
   const [explorerReveal, setExplorerReveal] = useState<{ owner: string; at: Point } | null>(null);
@@ -320,6 +323,8 @@ export function Workbench()
   }
   const [netlistEditor, setNetlistEditor] = useState<NetlistEditorController | null>(null);
   const netlistOpening = useRef(false);
+  const [netlistDocked, setNetlistDocked] = useState(true);
+  const changingDock = useRef(false);
   const netlistCurrent = useRef(netlistEditor);
   netlistCurrent.current = netlistEditor;
   useEffect(() =>
@@ -1187,6 +1192,16 @@ export function Workbench()
     setAnalysisOptions(null);
     if (owner === "schematic") { schematic.current?.focus(); }
   }
+  function toggleNetlistDock()
+  {
+    if (changingDock.current || netlistOpening.current || !document.interactiveOwner) { return; }
+    changingDock.current = true;
+    setError("");
+    const session = netlistCurrent.current?.getSnapshot().info.session ?? null;
+    void bridge.dockNetlistEditor(session, document.interactiveOwner, !netlistDocked)
+      .then(setNetlistDocked).catch(reason => setError(String(reason)))
+      .finally(() => { changingDock.current = false; });
+  }
   async function openNetlistEditor()
   {
     if (netlistOpening.current) { return; }
@@ -1936,11 +1951,14 @@ export function Workbench()
   }
   const steps = useDigitalSteps(document, available && !dialog && !interactiveActive,
     (owner, changes, startPs, ideal) => rulesOperation(() => bridge.digitalSteps(owner, changes, startPs, ideal)), setError);
-  async function refreshComponentLibrary(mode?: bridge.LibraryIndexMode)
+  function applyComponentLibrary(result: LibraryReload)
   {
-    const result = await bridge.reloadLibrary(mode);
     setDocument(result.document); setTool("select"); setModelName(""); setFinderInfo(null);
     setReloadedLibrary(result.library); setLibraryMessage(result.message);
+  }
+  async function refreshComponentLibrary(mode?: bridge.LibraryIndexMode)
+  {
+    applyComponentLibrary(await bridge.reloadLibrary(mode));
   }
   const reloadLibraryAction = (mode: bridge.LibraryIndexMode) => ({ disabled: !available, run: () =>
     {
@@ -2106,6 +2124,14 @@ export function Workbench()
     {
       void rulesOperation(async () => setFaultsEnabled(await bridge.analysisSwitch("faults", true))).catch((reason) => setError(String(reason)));
     } },
+    mnComponentRackEditor: { disabled: !available || componentBar !== null, run: () =>
+    {
+      void rulesOperation(async () =>
+      {
+        const reply = await bridge.componentBar({ kind: "open" });
+        if (reply.type === "dialog") { setComponentBar(reply.view); }
+      }).catch((reason) => setError(String(reason)));
+    } },
     mnComponentExplorer: { disabled: !available, run: () =>
     {
       if (componentExplorer) { setExplorerActivation((current) => current + 1); return; }
@@ -2155,6 +2181,7 @@ export function Workbench()
     mnSymbolicResults: { checked: equationVisible, run: () => { setEquationVisible(true); setEquationActivation((current) => current + 1); } },
     mnInterpreter: { checked: interpreterVisible, disabled: !bridge.native, run: () => showInterpreter() },
     mnSPiceEditor: { checked: !!netlistEditor, disabled: !available, run: () => { void openNetlistEditor(); } },
+    mnDockNetlistEditor: { checked: netlistDocked, disabled: !available || !document.interactiveOwner, run: toggleNetlistDock },
     SymbolicACtrf1: symbolicAcAction,
     SymbolicDCResult1: symbolicResponse("symbolicDc"),
     SemisymbolicDCResult1: symbolicResponse("semiSymbolicDc"),
@@ -2583,11 +2610,11 @@ export function Workbench()
         <ComponentBrowser editable={editable} tool={tool} onChoose={choose} visible={library} nativeDocument={document.format === "tsc"}
           imported={{ available, canPlace: tsmEditable, managerOpen: !!partsDialog || pcbComponentWizard, onManage: manageParts,
             onPlace: ({ id, unit, style }, name) => chooseLibraryPart(id, unit, style, name) }}
-          key={reloadedLibrary?.revision ?? "initial-library"} initial={reloadedLibrary ?? undefined} symbolRevision={symbolRevision}
+          initial={reloadedLibrary ?? undefined} symbolRevision={symbolRevision}
           onChooseModel={(id, name) => { setModelName(name); choose(`model:${id}`); }}
           onChooseComponent={(id, name) => { setModelName(name); choose(`component:${id}`); }} />
         {library && separator("left")}
-        <main className="editor island">
+        <main className="editor island" inert={!!netlistEditor && netlistDocked}>
           <div className="editor-tabs" role="tablist" aria-label="Open circuits">
             {(document.documents ?? [{ id: document.documentId ?? "preview", name: document.name, modified: document.modified }]).map((tab) =>
               <button key={tab.id} role="tab" aria-selected={tab.id === (document.documentId ?? "preview")}
@@ -2663,6 +2690,18 @@ export function Workbench()
             onTextLink={followTextLink}
             onEdit={(action) => editable || action.type === "select" || action.type === "selectMany" || action.type === "selectNet" ? edit(action) : Promise.resolve()} onCursor={setCursor} onEscape={() => setTool("select")} />
         </main>
+        {netlistEditor && <NetlistEditorWindow key={netlistEditor.getSnapshot().info.session} controller={netlistEditor}
+          docked={netlistDocked} onToggleDock={toggleNetlistDock}
+          onOptions={() => openAnalysisOptions("netlist")}
+          onMode={() => openAnalysisMode("netlist")}
+          onPrinterSetup={bridge.netlistPrinterSetup}
+          onPrint={bridge.netlistPrint}
+          onClose={() =>
+          {
+            setNetlistEditor((current) => current === netlistEditor ? null : current);
+            requestAnimationFrame(() => { if (!netlistCurrent.current) { schematic.current?.focus(); } });
+            if (netlistEditor.getSnapshot().exitRequested) { void bridge.closeApplication().catch((reason) => setError(String(reason))); }
+          }} />}
         {properties && separator("right")}
         {properties && <aside className="properties island" aria-label="Properties panel">
           <div className="panel-heading"><strong>Properties</strong><button title="Hide properties" aria-label="Hide properties" onClick={() => changeLayout({ properties: false })}><Icon name="close" /></button></div>
@@ -2752,7 +2791,7 @@ export function Workbench()
       </div>
       {componentExplorer && <ComponentExplorerWindow initial={componentExplorer} activation={explorerActivation}
         revision={JSON.stringify([document.documents, document.documentId, document.macroDepth, document.parts, document.wires, document.virtualLabels, document.notes, document.shapes])}
-        blocked={busy || !!fpgaProject || !!measurementOwner || !!propertiesDialog || !!markerDialog || !!pictureProperties || !!titleDraft || !!wizardOwner || dialog !== null || pageSetupVisible || !!printPreview || !!finderInfo || !!materialsReport || !!spiceExport || !!drawingPreferences || !!analysisParameters || !!analysisOptions || !!globalParameters || !!spiceCommands || !!textInsertion || !!acOptimization || !!steadyState || !!batchSimulation || !!noiseAnalysis || !!ltspiceImport || !!tinaImport || !!converters || aboutVisible}
+        blocked={busy || !!fpgaProject || !!measurementOwner || !!propertiesDialog || !!markerDialog || !!pictureProperties || !!titleDraft || !!wizardOwner || dialog !== null || pageSetupVisible || !!printPreview || !!finderInfo || !!materialsReport || !!spiceExport || !!drawingPreferences || !!analysisParameters || !!analysisOptions || !!globalParameters || !!spiceCommands || !!textInsertion || !!acOptimization || !!steadyState || !!batchSimulation || !!noiseAnalysis || !!ltspiceImport || !!componentBar || !!tinaImport || !!converters || aboutVisible}
         onAction={explorerAction} onFocusSheet={() => schematic.current?.focus()}
         onClose={() => { setComponentExplorer(null); schematic.current?.focus(); }} />}
       <nav className="right-rail" aria-label="Inspector windows"><button title="Properties" aria-label="Properties" aria-pressed={properties} onClick={() => changeLayout({ properties: !properties })}><Icon name="properties" /></button></nav>
@@ -2870,6 +2909,14 @@ export function Workbench()
       onClose={() => { setInteractiveOptions(null); schematic.current?.focus(); }} />}
     {converters && <ConvertersDialog key={converters.context.session} initial={converters} onAction={converterAction} onClose={() => { setConverters(null); schematic.current?.focus(); }} />}
     {ltspiceImport && <LtspiceImportDialog key={ltspiceImport.session} initial={ltspiceImport} onAction={importLtspice} onClose={() => { setLtspiceImport(null); schematic.current?.focus(); }} />}
+    {componentBar && <ComponentBarEditor key={componentBar.session} initial={componentBar}
+      onAction={(action) => rulesOperation(async () =>
+      {
+        const reply = await bridge.componentBar(action);
+        if (reply.type === "saved") { applyComponentLibrary(reply.reload); }
+        return reply;
+      })}
+      onClose={() => { setComponentBar(null); schematic.current?.focus(); }} />}
     {tinaImport && <TinaImportDialog key={tinaImport.session} initial={tinaImport}
       onAction={(action) => rulesOperation(async () =>
       {
@@ -2904,16 +2951,6 @@ export function Workbench()
     {rulesVisible && rulesReport && <ElectricalRulesWindow report={rulesReport} busy={busy} helpAvailable={analysis.helpAvailable}
       onRecheck={recheckRules} onOptions={changeRules} onSelect={selectRules} onFocusSheet={() => schematic.current?.focus()}
       onHelp={bridge.rulesHelp} onClose={closeRules} />}
-    {netlistEditor && <NetlistEditorWindow key={netlistEditor.getSnapshot().info.session} controller={netlistEditor}
-      onOptions={() => openAnalysisOptions("netlist")}
-      onMode={() => openAnalysisMode("netlist")}
-      onPrinterSetup={bridge.netlistPrinterSetup}
-      onPrint={bridge.netlistPrint}
-      onClose={() =>
-      {
-        setNetlistEditor((current) => current === netlistEditor ? null : current); schematic.current?.focus();
-        if (netlistEditor.getSnapshot().exitRequested) { void bridge.closeApplication().catch((reason) => setError(String(reason))); }
-      }} />}
     <InterpreterWindow visible={interpreterVisible} activation={interpreterActivation} document={document} analysis={analysis}
       generated={generatedProgram} onDraw={showAnalysisCurves}
       helpAvailable={analysis.helpAvailable} onClose={() => { setInterpreterVisible(false); schematic.current?.focus(); }} />

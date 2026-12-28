@@ -33,6 +33,7 @@ use std::path::{Path, PathBuf};
 use serde::{Deserialize, Serialize};
 
 mod catalogues;
+pub mod edit;
 mod keys;
 pub mod pcb;
 

@@ -329,7 +329,7 @@ impl Workspace {
 
     #[cfg(any(feature = "desktop", test))]
     #[must_use]
-    pub(super) fn active(&self) -> &Editor {
+    pub(crate) fn active(&self) -> &Editor {
         &self.open[self.active].editor
     }
 

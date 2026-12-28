@@ -65,6 +65,10 @@ export async function netlistPrint(request: import("./netlist-editor/types").Net
   await requireNative<"cancelled" | "submitted">("netlist_print", { request });
 }
 
+export async function dockNetlistEditor(session: string | null, owner: string, docked: boolean): Promise<boolean>
+{
+  return requireNative("dock_netlist_editor", { session, owner, docked });
+}
 export async function netlistEditorDialog(action: NetlistEditorAction): Promise<NetlistEditorInfo | null>
 {
   return requireNative("netlist_editor_dialog", { action });
@@ -167,6 +171,10 @@ export async function tinaLibraryImport(action: import("./tina-import/types").Ti
   return requireNative("tina_library_import", { action });
 }
 
+export async function componentBar(action: import("./component-bar/types").Action): Promise<import("./component-bar/types").Reply>
+{
+  return requireNative("component_bar", { action });
+}
 export async function componentExplorer(action: ExplorerAction): Promise<ExplorerReply> { return requireNative("component_explorer", { action }); }
 
 export async function openAnalysisParameters(): Promise<AnalysisParametersInfo> { return requireNative("open_analysis_parameters"); }

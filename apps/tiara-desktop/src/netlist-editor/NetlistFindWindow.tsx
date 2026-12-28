@@ -14,6 +14,25 @@ export function NetlistFindWindow({ controller, focusRequest, onOpen }: { contro
   const id = useId();
   const blocked = !controller.canSelectAll;
   const focusedRequest = useRef<number | null>(null);
+  useLayoutEffect(() =>
+  {
+    const pane = ref.current;
+    const parent = pane?.offsetParent;
+    if (!pane || !parent) { return; }
+    // The modeless search window shares the editor's coordinate system.
+    // Refit after docking, splitter changes and native window resizes.
+    const fit = () => setPosition(previous =>
+    {
+      const x = Math.max(0, Math.min(previous.x, parent.clientWidth - pane.offsetWidth));
+      const y = Math.max(0, Math.min(previous.y, parent.clientHeight - pane.offsetHeight));
+      return x === previous.x && y === previous.y ? previous : { x, y };
+    });
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(parent);
+    observer.observe(pane);
+    return () => observer.disconnect();
+  }, []);
   const replacing = state.info.search.replaceOpen;
   const title = replacing ? "Replace" : "Find";
   const options = replacing ? state.replaceDraft : state.searchDraft;

@@ -11,6 +11,8 @@ use tiara_formats::application_paths::{
     MIGRATED_SPICE_FOLDER, catalogue_directory, user_data_directory,
 };
 
+#[cfg(any(feature = "desktop", test))]
+pub mod component_bar;
 mod digital;
 mod finder;
 mod identity;

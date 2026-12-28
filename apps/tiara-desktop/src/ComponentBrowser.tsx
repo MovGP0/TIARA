@@ -57,14 +57,23 @@ function description(kind: Kind)
   return item?.measurement || item?.value || (kind === "D" ? "Model required" : "Reference node");
 }
 
-export function ComponentBrowser({ editable, tool, onChoose, onChooseModel, onChooseComponent, nativeDocument, visible, initial, symbolRevision, imported }: {
+type BrowserProps = {
   editable: boolean; tool: Tool; onChoose: (kind: Kind | "select") => void; onChooseModel: (id: number, name: string) => void;
   onChooseComponent: (id: string, name: string) => void; nativeDocument: boolean; visible: boolean;
   initial?: LibrarySnapshot; symbolRevision: number; imported: ImportedProps;
-})
+};
+
+export function ComponentBrowser(props: BrowserProps)
+{
+  // Reload all inventory-bound previews and placement keys, retaining the group.
+  const [groupId, setGroupId] = useState("");
+  return <Inventory key={props.initial?.revision ?? "initial-library"} {...props} groupId={groupId} setGroupId={setGroupId} />;
+}
+
+function Inventory({ editable, tool, onChoose, onChooseModel, onChooseComponent, nativeDocument, visible, initial, symbolRevision, imported, groupId, setGroupId }:
+  BrowserProps & { groupId: string; setGroupId: (value: string) => void })
 {
   const [library, setLibrary] = useState<LibrarySnapshot>(initial ?? bridge.emptyLibrary);
-  const [groupId, setGroupId] = useState("");
   const [text, setText] = useState("");
   const [page, setPage] = useState(emptyPage);
   const [model, setModel] = useState<ModelEntry | null>(null);
@@ -150,6 +159,14 @@ export function ComponentBrowser({ editable, tool, onChoose, onChooseModel, onCh
   const hasRegistry = registrations.length < library.groups.length;
   const groups = [...builtIn, ...registrations];
   const group = groups.find((item) => item.id === groupId) ?? groups[0];
+  useEffect(() =>
+  {
+    if (!initial || !groupId || all || local) { return; }
+    if (models ? !hasModels || (category && !library.categories.includes(category)) : group.id !== groupId)
+    {
+      setGroupId("");
+    }
+  }, [initial, groupId, all, local, models, hasModels, category, library.categories, group.id, setGroupId]);
   const source = all ? groups : local || models ? [] : [group];
   const terms = text.toLowerCase().split(/\s+/);
   const entries = source.flatMap(tab =>

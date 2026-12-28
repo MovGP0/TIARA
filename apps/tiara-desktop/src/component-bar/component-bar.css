@@ -1,0 +1,66 @@
+.workbench-dialog.component-bar-editor { width: min(940px, calc(100vw - 32px)); }
+.component-bar-editor .dialog-fields { padding: 0; }
+.component-bar-editor h3 { margin: 0; font-size: 13px; font-weight: 600; }
+.component-bar-editor .dialog-error { white-space: pre-wrap; overflow-wrap: anywhere; }
+.component-bar-editor .dialog-fields button {
+  display: inline-flex; gap: 6px; align-items: center; justify-content: center;
+  font-size: 12px; border: 1px solid var(--line); padding: 7px 10px;
+}
+.component-bar-editor .dialog-fields .primary { border-color: var(--accent); }
+.component-bar-editor .dialog-fields button .icon { width: 15px; height: 15px; flex: none; }
+.bar-files, .bar-toolbar, .bar-caption, .bar-moves, .bar-apply {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 7px;
+}
+.bar-files, .bar-toolbar { padding: 10px 16px; border-bottom: 1px solid var(--line); }
+.bar-files [role="tablist"] { display: flex; flex: 1; min-width: 90px; gap: 4px; overflow-x: auto; }
+.bar-files [role="tab"] { white-space: nowrap; flex: none; }
+.bar-files [aria-selected="true"], .bar-tree [aria-selected="true"] { background: var(--accent-soft); color: var(--accent-bright); }
+.bar-files [role="tab"] span { color: var(--warning); }
+.bar-layout { display: grid; grid-template-columns: minmax(0, 40%) minmax(0, 1fr); min-height: min(460px, 60vh); }
+.bar-navigation { padding: 15px; display: flex; flex-direction: column; gap: 12px; border-right: 1px solid var(--line); }
+.bar-caption { justify-content: space-between; }
+.bar-caption .dialog-check { margin: 0; color: var(--muted); }
+.bar-tree {
+  background: var(--sheet); border: 1px solid var(--line); border-radius: 6px;
+  overflow: auto; flex: 1 0 0; min-height: 170px; padding: 5px;
+}
+.component-bar-editor .bar-tree [role="treeitem"] {
+  display: flex; width: 100%; justify-content: start; text-align: left; padding: 6px; border: 0;
+}
+.component-bar-editor .bar-tree [aria-level="2"] { padding-left: 31px; }
+.component-bar-editor .bar-tree [aria-expanded] { font-weight: 600; }
+.bar-tree [aria-expanded="true"] .bar-disclosure { transform: rotate(90deg); }
+.bar-tree [aria-selected="true"]:disabled { opacity: 0.85; }
+.bar-tree button:focus-visible { outline-offset: -2px; }
+.bar-tree img { width: 19px; height: 19px; flex: none; }
+.workbench:not([data-theme="light"]) .component-bar-editor img { filter: invert(88%); }
+.bar-preview { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--accent-bright); }
+.bar-preview img { width: 32px; height: 32px; }
+.bar-row-name small { display: block; margin-top: 3px; }
+.bar-tree small { margin-left: auto; color: var(--muted); }
+.bar-row-name { text-overflow: ellipsis; overflow: hidden; white-space: nowrap; }
+.bar-moves { margin-top: auto; }
+.bar-inspector { display: flex; flex-direction: column; gap: 16px; padding: 17px 20px; overflow-wrap: anywhere; }
+.bar-fields { margin: 0; padding: 0; border: none; min-width: 0; display: grid; gap: 13px; }
+.bar-inspector label:not(.dialog-check) {
+  display: grid; gap: 6px; font-size: 12px; min-width: 0; color: var(--text);
+}
+.bar-inspector input:not([type="checkbox"]), .bar-inspector select {
+  font: inherit; background: var(--sheet); color: var(--text); border-radius: 5px;
+  border: 1px solid var(--line); padding: 8px; width: 100%; min-width: 0;
+}
+.bar-inspector :disabled:is(select, input) { color: var(--muted); }
+.bar-field-pair, .bar-source { display: grid; grid-template-columns: minmax(0, 1fr) 116px; gap: 12px; align-items: end; }
+.bar-source:has(> label:only-child) { grid-template-columns: 1fr; }
+.bar-note, .bar-state, .bar-issue { margin: 0; font-size: 12px; line-height: 1.5; color: var(--muted); }
+.bar-issue { color: var(--warning); }
+.bar-state { margin-right: 10px; }
+.bar-apply { justify-content: end; margin-top: auto; }
+.component-bar-confirm .dialog-fields { font-size: 13px; overflow-wrap: anywhere; }
+@media (max-width: 720px) {
+  .bar-layout { grid-template-columns: 100%; }
+  .bar-navigation { border-right: 0; border-bottom: 1px solid var(--line); }
+  .bar-tree { min-height: 130px; }
+  .bar-source, .bar-field-pair { grid-template-columns: 1fr; }
+  .bar-files, .bar-toolbar, .bar-navigation, .bar-inspector { padding: 10px; }
+}

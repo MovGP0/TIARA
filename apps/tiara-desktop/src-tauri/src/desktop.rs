@@ -13,6 +13,7 @@ mod altium_export;
 mod analysis_mode;
 #[cfg(all(test, feature = "ipc-tests"))]
 mod batch_simulation_ipc;
+mod component_bar;
 #[cfg(all(test, feature = "ipc-tests"))]
 mod digital_archive_ipc;
 mod equation_clipboard;
@@ -30,6 +31,7 @@ mod library_files;
 mod macro_wizard;
 mod msjs;
 mod netlist_clipboard;
+mod netlist_dock;
 mod netlist_editor;
 mod netlist_print;
 mod parts;
@@ -3176,6 +3178,7 @@ pub fn run() -> tauri::Result<()> {
         .manage(Mutex::new(crate::NetlistEditorState::default()))
         .manage(interpreter::Session::default())
         .manage(Mutex::new(crate::tina_import::State::default()))
+        .manage(Mutex::new(crate::library::component_bar::Store::default()))
         .manage(Mutex::new(crate::printer_setup::PrinterSetupState::<
             crate::native_printer_setup::PrinterSettings,
         >::default()))
@@ -3216,6 +3219,7 @@ const COMMAND_HANDLER: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = tauri::gener
     interpreter::help_interpreter,
     symbol_font_resource,
     netlist_editor::netlist_editor_dialog,
+    netlist_dock::dock_netlist_editor,
     printer_setup::netlist_printer_setup,
     netlist_print::netlist_print,
     analysis_options_dialog,
@@ -3241,6 +3245,7 @@ const COMMAND_HANDLER: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = tauri::gener
     converter_dialog,
     ltspice_import,
     tina_import::tina_library_import,
+    component_bar::component_bar,
     component_explorer,
     steady_state_dialog,
     interactive_options_dialog,
@@ -3518,6 +3523,18 @@ fn guard_window_close(window: &tauri::Window, event: &tauri::WindowEvent) {
         api.prevent_close();
         return;
     }
+    // Keep unsaved component bar edits open until the user accepts or
+    // cancels them. Open checks ExitPending under the same lock.
+    let bar_state = window.state::<Mutex<crate::library::component_bar::Store>>();
+    let Ok(bar) = bar_state.try_lock() else {
+        api.prevent_close();
+        return;
+    };
+    if bar.is_open() {
+        api.prevent_close();
+        let _ = window.emit("tiara:component-bar-close-before-exit", ());
+        return;
+    }
     // Hold the editor lock until ExitPending is set. A concurrent editor Open
     // also checks this flag before creating a PCB session.
     let pcb = window.state::<pcb_design::Store>();
@@ -3548,6 +3565,7 @@ fn guard_window_close(window: &tauri::Window, event: &tauri::WindowEvent) {
     }
     drop(netlist);
     drop(board);
+    drop(bar);
     let interpreter = window.state::<interpreter::Session>();
     if interpreter.busy() {
         window

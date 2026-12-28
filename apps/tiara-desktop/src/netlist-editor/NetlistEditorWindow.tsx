@@ -31,7 +31,19 @@ import { printShortcut } from "./selection";
 import { closeShortcut, copyShortcut, cutInput, cutShortcut, deleteShortcut, findShortcut, helpShortcut, historyInput, historyShortcut, pasteInput, pasteKeyAction, replaceShortcut, searchAgainShortcut, selectAllShortcut, sourceSelection, textareaSelection, textareaText } from "./selection";
 import "./netlist-editor.css";
 
-export function NetlistEditorWindow({ controller, onClose, onOptions, onMode, onPrinterSetup, onPrint }: { controller: NetlistEditorController; onClose: () => void; onOptions: () => Promise<void>; onMode: () => Promise<void>; onPrinterSetup: (request: import("./types").NetlistPrinterSetupRequest) => Promise<void>; onPrint: (request: import("./types").NetlistPrintRequest) => Promise<void> })
+interface Props
+{
+  controller: NetlistEditorController;
+  docked: boolean;
+  onToggleDock: () => void;
+  onClose: () => void;
+  onOptions: () => Promise<void>;
+  onMode: () => Promise<void>;
+  onPrinterSetup: (request: import("./types").NetlistPrinterSetupRequest) => Promise<void>;
+  onPrint: (request: import("./types").NetlistPrintRequest) => Promise<void>;
+}
+
+export function NetlistEditorWindow({ controller, docked, onToggleDock, onClose, onOptions, onMode, onPrinterSetup, onPrint }: Props)
 {
   const state = useSyncExternalStore(controller.subscribe, controller.getSnapshot);
   const owner = state.transfer;
@@ -99,22 +111,25 @@ export function NetlistEditorWindow({ controller, onClose, onOptions, onMode, on
     setPosition({ x: Math.max(0, Math.min(window.innerWidth - (bounds?.width ?? 760), x)),
       y: Math.max(0, Math.min(window.innerHeight - (bounds?.height ?? 480), y)) });
   }
-  useEffect(() =>
+  useLayoutEffect(() =>
   {
+    // Keep the floating position independent of changes to the docked grid.
+    if (docked) { drag.current = null; return; }
     const fit = () => setPosition((current) =>
     {
       const bounds = ref.current?.getBoundingClientRect();
       return { x: Math.max(0, Math.min(window.innerWidth - (bounds?.width ?? 760), current.x)),
         y: Math.max(0, Math.min(window.innerHeight - (bounds?.height ?? 480), current.y)) };
     });
+    fit();
     const observer = new ResizeObserver(fit);
     if (ref.current) { observer.observe(ref.current); }
     window.addEventListener("resize", fit);
     return () => { observer.disconnect(); window.removeEventListener("resize", fit); };
-  }, []);
+  }, [docked]);
   function startMove(event: PointerEvent<HTMLElement>)
   {
-    if (event.button !== 0 || !event.isPrimary || (event.target as Element).closest("button")) { return; }
+    if (docked || event.button !== 0 || !event.isPrimary || (event.target as Element).closest("button")) { return; }
     event.preventDefault(); event.currentTarget.focus();
     drag.current = { id: event.pointerId, x: event.clientX - position.x, y: event.clientY - position.y };
     event.currentTarget.setPointerCapture(event.pointerId);
@@ -134,7 +149,7 @@ export function NetlistEditorWindow({ controller, onClose, onOptions, onMode, on
   const canUndo = state.info.canUndo || state.pendingEdits > 0 || state.body !== state.info.text;
   return <>
     <section ref={ref} className="netlist-editor-window island" role="dialog" aria-labelledby={titleId} aria-busy={state.busy}
-      style={{ left: position.x, top: position.y }} onKeyDown={(event) =>
+      data-docked={docked} style={docked ? undefined : { left: position.x, top: position.y }} onKeyDown={(event) =>
       {
         event.stopPropagation();
         const target = event.target as HTMLElement;
@@ -204,17 +219,26 @@ export function NetlistEditorWindow({ controller, onClose, onOptions, onMode, on
         }
         if ((event.ctrlKey || event.metaKey) && ["n", "o", "s", "p", "f", "h"].includes(event.key.toLowerCase())) { event.preventDefault(); }
       }}>
-      <header className="netlist-editor-heading" tabIndex={0} aria-label="Move Netlist Editor" onPointerDown={startMove}
+      <header className="netlist-editor-heading" tabIndex={docked ? undefined : 0} aria-label={docked ? undefined : "Move Netlist Editor"} onPointerDown={startMove}
         onPointerMove={(event) => { if (drag.current?.id === event.pointerId) { move(event.clientX - drag.current.x, event.clientY - drag.current.y); } }}
         onPointerUp={() => { drag.current = null; }} onLostPointerCapture={() => { drag.current = null; }}
         onKeyDown={(event) =>
         {
-          if (event.target !== event.currentTarget || !event.key.startsWith("Arrow")) { return; }
+          if (docked || event.target !== event.currentTarget || !event.key.startsWith("Arrow")) { return; }
           event.preventDefault(); const step = event.shiftKey ? 32 : 8;
           move(position.x + (event.key === "ArrowRight" ? step : event.key === "ArrowLeft" ? -step : 0),
             position.y + (event.key === "ArrowDown" ? step : event.key === "ArrowUp" ? -step : 0));
         }}>
-        <h2 id={titleId}>Netlist Editor</h2><button type="button" disabled={!controller.canClose} aria-label="Close Netlist Editor" onClick={() => controller.close()}>×</button>
+        <h2 id={titleId}>Netlist Editor</h2>
+        <button type="button" className="netlist-toggle-dock" disabled={blocked}
+          aria-label={docked ? "Undock Netlist Editor" : "Dock Netlist Editor"}
+          onMouseDown={event => event.preventDefault()} onClick={onToggleDock}>
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.25">
+            <path d={docked ? "M7 3H2v11h11V9 M8 8l6-6 M8 2h6v6" : "M2 2h12v12H2z M2 6h12 M6 6v8"} />
+          </svg>
+          {docked ? "Undock" : "Dock"}
+        </button>
+        <button type="button" disabled={!controller.canClose} aria-label="Close Netlist Editor" onClick={() => controller.close()}>×</button>
       </header>
       <MenuBar menus={menus} label="Netlist Editor menu" />
       <div className="netlist-editor-toolbar" role="toolbar" aria-label="Netlist Editor toolbar">

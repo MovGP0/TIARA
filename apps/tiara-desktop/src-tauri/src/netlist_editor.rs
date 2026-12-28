@@ -311,6 +311,19 @@ pub struct NetlistEditorState {
 }
 
 impl NetlistEditorState {
+    /// Docking can coincide with a queued text edit. Check the window
+    /// identity, without reading the buffer or advancing its revision.
+    #[cfg(feature = "desktop")]
+    pub(crate) fn check_dock_session(&self, session: Option<&str>) -> Result<(), String> {
+        if self.session.as_deref() != session {
+            return Err("The Netlist Editor session changed.".into());
+        }
+        if self.pending_action.is_some() || self.modal_operation.is_some() || self.open_ready {
+            return Err("Finish the current Netlist Editor question first.".into());
+        }
+        Ok(())
+    }
+
     #[cfg(any(feature = "desktop", test))]
     fn validate_operation_session(&self, session: &str, revision: u64) -> Result<(), String> {
         if self.session.as_deref() != Some(session) || self.revision != revision {

@@ -91,7 +91,10 @@ pub fn wire_nets(wires: &[Wire]) -> Vec<Net> {
 }
 
 fn sheet_wires(document: &Document) -> Vec<Net> {
-    joined_wires(document.wires(), document.virtual_edges())
+    // A project label can land directly on a single pin. It needs a site
+    // even if its only peer is a power symbol or an invisible input.
+    let sites = document.project_labels().map(|(at, _)| (at, at));
+    joined_wires(document.wires(), document.virtual_edges().chain(sites))
 }
 
 fn joined_wires(wires: &[Wire], links: impl Iterator<Item = (Point, Point)>) -> Vec<Net> {
@@ -232,7 +235,7 @@ fn connected<'a>(document: &Document, parts: impl Iterator<Item = &'a Part> + Cl
                 bonded.locations.insert((part.id, name), at);
             }
             let Some((index, net)) = found.iter_mut().enumerate().find(|(_, net)| {
-                net.holds(at) && (!net.terminal_only() || part.has_verified_grid_origin())
+                net.holds(at) && (!net.terminal_only() || direct_contact(document, part))
             }) else {
                 continue;
             };
@@ -429,6 +432,21 @@ fn labels(document: &Document) -> BTreeMap<Id, (PowerScope, &str)> {
         .collect()
 }
 
+// Local names in a tiled project use the instance-qualified /sheet/name
+// spelling. Global names retain their spelling, including numeric strings.
+fn project_names(document: &Document) -> BTreeMap<Point, BTreeSet<(PowerScope, &str)>> {
+    let mut names = BTreeMap::<_, BTreeSet<_>>::new();
+    for (point, name) in document.project_labels() {
+        let scope = if name.starts_with('/') {
+            PowerScope::Local
+        } else {
+            PowerScope::Global
+        };
+        names.entry(point).or_default().insert((scope, name));
+    }
+    names
+}
+
 // Resolve logical pads only after physical nets and labels have settled.
 // Never consult the hidden pin's source coordinate or a generated N number.
 fn attach_supplies(document: &Document, nets: &mut Vec<Net>) {
@@ -444,14 +462,14 @@ fn attach_supplies(document: &Document, nets: &mut Vec<Net>) {
         return;
     }
     let labels = labels(document);
+    let names = project_names(document);
     for net in nets.iter_mut().filter(|n| !n.is_a_bus) {
         let rails: BTreeSet<_> = net
             .parts
             .iter()
-            .filter_map(|id| {
-                let &(scope, name) = labels.get(id)?;
-                (scope == PowerScope::Global).then_some(name)
-            })
+            .filter_map(|id| labels.get(id))
+            .chain(net.places.iter().filter_map(|at| names.get(at)).flatten())
+            .filter_map(|&(scope, name)| (scope == PowerScope::Global).then_some(name))
             .collect();
         for name in rails {
             if let Some(members) = pads.remove(name) {
@@ -487,7 +505,9 @@ fn join_connections(
     bonded: &Contacts<'_>,
 ) -> Vec<Net> {
     let labels = labels(document);
-    if labels.len() < 2 && bonded.groups.is_empty() && bonded.common.is_empty() {
+    let names = project_names(document);
+    if names.is_empty() && labels.len() < 2 && bonded.groups.is_empty() && bonded.common.is_empty()
+    {
         return physical;
     }
     let mut joined: Vec<_> = (0..physical.len()).collect();
@@ -497,7 +517,12 @@ fn join_connections(
     join_bonds(bonded, &mut physical, &mut joined);
     let mut first = BTreeMap::new();
     for (index, net) in physical.iter().enumerate().filter(|(_, net)| !net.is_a_bus) {
-        for label in net.parts.iter().filter_map(|id| labels.get(id)) {
+        for label in net
+            .parts
+            .iter()
+            .filter_map(|id| labels.get(id))
+            .chain(net.places.iter().filter_map(|at| names.get(at)).flatten())
+        {
             let other = *first.entry(*label).or_insert(index);
             merge(&mut joined, other, index);
         }
@@ -563,6 +588,10 @@ pub fn validate_jumper(part: &crate::schematic_document::Part, nets: &[Net]) -> 
     Ok(())
 }
 
+fn direct_contact(document: &Document, part: &Part) -> bool {
+    part.has_verified_grid_origin() || (document.is_kicad_project() && embedded(part).is_some())
+}
+
 fn add_native_contacts<'a>(
     document: &Document,
     parts: impl Iterator<Item = &'a Part>,
@@ -576,7 +605,7 @@ fn add_native_contacts<'a>(
         .flatten()
         .collect();
     let mut places: BTreeMap<Point, BTreeSet<Id>> = BTreeMap::new();
-    for part in parts.filter(|part| part.has_verified_grid_origin() && !part.hidden) {
+    for part in parts.filter(|part| direct_contact(document, part) && !part.hidden) {
         for (_, at) in part.pin_places() {
             places.entry(at).or_default().insert(part.id);
         }

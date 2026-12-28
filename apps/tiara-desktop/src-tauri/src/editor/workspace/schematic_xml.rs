@@ -2,22 +2,23 @@ use super::{OpenDocument, Snapshot, Workspace};
 use tiara_circuit::schematic_document::{Document, Sheet};
 
 impl Workspace {
-    pub(crate) fn check_xml_owner(&self, owner: &str) -> Result<(), String> {
+    pub(crate) fn check_import_owner(&self, owner: &str) -> Result<(), String> {
         if self.active().interactive_owner() != owner {
-            return Err("The active schematic changed. Start XML import again.".into());
+            return Err("The active schematic changed. Start import again.".into());
         }
         Ok(())
     }
 
-    pub(crate) fn adopt_xml(
+    pub(crate) fn adopt_import(
         &mut self,
         owner: &str,
         unnamed: String,
         document: Document,
     ) -> Result<Snapshot, String> {
-        self.check_xml_owner(owner)?;
+        self.check_import_owner(owner)?;
         let mut editor = self.fresh_editor();
         editor.sheet = Sheet::imported(document);
+        editor.refresh_symbol_projection();
         editor.refresh_automatic_rules();
         self.stop_interactive();
         self.open.push(OpenDocument { editor, unnamed });
@@ -44,7 +45,7 @@ mod tests {
         assert!(export.write(&workspace, &path, &bytes).is_err());
         assert!(
             workspace
-                .adopt_xml(&owner, "other".into(), Document::default())
+                .adopt_import(&owner, "other".into(), Document::default())
                 .is_err()
         );
         assert_eq!(workspace.snapshot().document_id, next.document_id);

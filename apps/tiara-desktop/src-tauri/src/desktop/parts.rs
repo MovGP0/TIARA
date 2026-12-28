@@ -868,6 +868,16 @@ fn placeable_symbol(item: &Item) -> Result<&Component, String> {
     Ok(component)
 }
 
+pub(super) fn embedded_placement(
+    library: &str,
+    component: Component,
+    unit: u16,
+    style: u16,
+) -> Result<tiara_circuit::device_catalogue::Entry, String> {
+    let item = Item::symbol(Path::new(""), library, component);
+    configured_placement(&item, unit, style, &[])
+}
+
 fn configured_placement(
     item: &Item,
     unit: u16,

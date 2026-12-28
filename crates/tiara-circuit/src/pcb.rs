@@ -88,8 +88,8 @@ impl Projection {
         ports: &BTreeMap<Id, Option<Node>>,
         lookup: &mut impl FnMut(&Document, &Part) -> Result<Vec<Vec<String>>, String>,
     ) -> Result<(), String> {
-        // IDs, part labels, and ordinary named nets belong to this particular
-        // instance. Only explicitly mapped ports and global rails cross scopes.
+        // IDs, labels and imported project rails belong to this instance.
+        // Only explicitly mapped ports and TIARA ground cross scopes.
         let mut packages = Packages::default();
         let terminals = self.wiring.terminals(doc)?;
         for (&id, &external) in ports {

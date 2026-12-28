@@ -92,13 +92,13 @@ export function referenceMenus(actions: MenuActions, extra: Record<string, MenuI
   {
     if (!referenceIds.has(id)) { throw new Error(`Unknown reference menu command: ${id}`); }
   }
-  function items(entries: ReferenceEntry[]): MenuItem[]
+  function items(parent: ReferenceEntry, root = false): MenuItem[]
   {
-    return entries.filter((entry) => entry.visible && !actions[entry.id]?.hidden).map((entry) =>
+    const result = parent.children.filter((entry) => entry.visible && !actions[entry.id]?.hidden).map<MenuItem>((entry) =>
     {
       if (entry.separator) { return { id: entry.id, label: "-", separator: true }; }
       const action = actions[entry.id];
-      const children = items(entry.children);
+      const children = items(entry);
       return {
         id: entry.id, label: entry.label, accelerator: entry.accelerator ?? undefined,
         shortcut: entry.shortcut ?? undefined, children: children.length ? children : undefined,
@@ -107,12 +107,17 @@ export function referenceMenus(actions: MenuActions, extra: Record<string, MenuI
         checked: action?.checked, run: action?.run,
       };
     });
+    const additions = extra[parent.id];
+    if (parent.children.length && additions?.length)
+    {
+      if (root && result.length) { result.push({ id: `${parent.id}:draft-separator`, label: "-", separator: true }); }
+      result.push(...additions);
+    }
+    return result;
   }
   return referenceEntries(state).filter((entry) => entry.visible && !actions[entry.id]?.hidden).map((entry) => ({
     id: entry.id, label: entry.label, accelerator: entry.accelerator ?? undefined,
-    items: [...items(entry.children), ...(extra[entry.id]?.length ? [
-      { id: `${entry.id}:draft-separator`, label: "-", separator: true }, ...extra[entry.id],
-    ] : [])],
+    items: items(entry, true),
   }));
 }
 

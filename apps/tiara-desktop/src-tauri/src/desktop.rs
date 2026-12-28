@@ -23,6 +23,7 @@ mod ibis;
 pub mod instruments;
 mod interactive;
 mod interpreter;
+mod kicad_import;
 mod library_files;
 mod macro_wizard;
 mod msjs;
@@ -3289,6 +3290,7 @@ const COMMAND_HANDLER: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = tauri::gener
     pcb_export::export_pcb,
     schematic_xml::export_schematic_xml,
     schematic_xml::import_schematic_xml,
+    kicad_import::import_kicad_schematic,
     picture_export::export_schematic_picture,
     set_optimization_target,
     set_control_object,

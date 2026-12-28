@@ -4,7 +4,7 @@ use tiara_circuit::schematic_document::Document;
 use tiara_format_ports::{ExportMapper, ImportMapper};
 
 const MAGIC: &str = "TIARA macro";
-const VERSION: u32 = 44;
+const VERSION: u32 = 45;
 
 mod digital;
 
@@ -116,7 +116,9 @@ pub(super) fn document_version(document: &Document) -> u32 {
 }
 
 fn minimum_version(document: &Document, legacy_labels: bool) -> u32 {
-    let minimum = if !legacy_labels && document.has_virtual_labels() {
+    let minimum = if document.is_kicad_project() {
+        45
+    } else if !legacy_labels && document.has_virtual_labels() {
         43
     } else if document
         .notes()

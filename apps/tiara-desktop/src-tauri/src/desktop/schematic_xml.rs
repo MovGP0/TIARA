@@ -61,7 +61,7 @@ pub async fn import_schematic_xml<R: tauri::Runtime>(
     state: EditorState<'_>,
     owner: String,
 ) -> Result<Option<Snapshot>, String> {
-    with_workspace(&state, |workspace| workspace.check_xml_owner(&owner))?;
+    with_workspace(&state, |workspace| workspace.check_import_owner(&owner))?;
     let Some(path) = choose(&window, None).await else {
         return Ok(None);
     };
@@ -76,7 +76,7 @@ pub async fn import_schematic_xml<R: tauri::Runtime>(
     .await
     .map_err(|why| format!("XML import failed: {why}"))??;
     with_workspace(&state, |workspace| {
-        workspace.adopt_xml(&owner, stem, document)
+        workspace.adopt_import(&owner, stem, document)
     })
     .map(Some)
 }

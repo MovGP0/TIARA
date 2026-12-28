@@ -106,6 +106,51 @@ test("reference coverage keeps unconnected commands pending and rejects unknown 
   expect(() => referenceMenus({ wrongCommand: { run: () => {} } })).toThrow("Unknown reference menu command");
 });
 
+test("retired commands stay hidden and unavailable leaves cannot acquire shortcuts", () =>
+{
+  const hidden = [
+    "mnNodeNumbers", "mnChangeBitmap", "mnTransientStatistics", "mnSetCompValueLimits",
+    "mnDetailedDCAll", "mnDetailedDCSingle", "mnACDCAutotest", "mnHBAnalysis",
+    "HelponSchematicEditor1", "CheckforUpdates", "mnGettingStarted",
+    "DCPowerSupply", "ParameterAnalyzer", "mnFilterDesignNew", "mnCreateMacroBox",
+    "mnTIAnalogeLabDesignTools", "mnTinaTIFAQ", "mnRequestTISampleParts",
+  ];
+  const unavailable = [
+    "ImportTINA", "ImportPalmtopCircuit", "ImportPSpice", "ImportDigit", "ImportEDIF",
+    "mnAIAssistant", "mnBreadBoardViewNew", "mnBreadBoardViewContinue",
+  ];
+  const actions = Object.fromEntries([...hidden, ...unavailable].map(id => [id, { run: () => {} }]));
+  type Items = ReturnType<typeof referenceMenus>[number]["items"];
+  const flatten = (items: Items): Items => items.flatMap(item => [item, ...flatten(item.children ?? [])]);
+  for (const insideMacro of [false, true])
+  {
+    for (const interactiveRunning of [false, true])
+    {
+      const state = { insideMacro, interactiveRunning };
+      const coverage = menuCoverage(actions, state);
+      const items = referenceMenus(actions, {}, state).flatMap(menu => flatten(menu.items));
+      for (const id of ["mnInterlinkontheWeb", "wwwilinkcojp", "wwwilinkcojptina"])
+      {
+        expect(coverage.some(row => row.id === id), id).toBe(false);
+      }
+      for (const id of hidden)
+      {
+        expect(coverage.find(row => row.id === id), id).toMatchObject({ visible: false });
+        expect(items.some(item => item.id === id), id).toBe(false);
+      }
+      const disabled = coverage.filter(row => row.state === "referenceUnavailable");
+      expect(disabled.map(row => row.id).sort()).toEqual([...unavailable].sort());
+      for (const row of disabled)
+      {
+        expect(items.find(item => item.id === row.id), row.id).toMatchObject({ disabled: true });
+      }
+      const modifiers = { ctrlKey: true, altKey: false, metaKey: false };
+      expect(referenceShortcut({ ...modifiers, key: "F7", shiftKey: false }, state, actions)).toBeUndefined();
+      expect(referenceShortcut({ ...modifiers, key: "a", shiftKey: true }, state, actions)).toBeUndefined();
+    }
+  }
+});
+
 test("vendor account and remote file commands stay hidden in every editor mode", () =>
 {
   const excluded = [

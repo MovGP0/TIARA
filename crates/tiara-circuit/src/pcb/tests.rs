@@ -357,6 +357,136 @@ fn conflicting_global_supplies_and_wired_no_connect_pins_are_refused() -> Test {
     Ok(())
 }
 
+fn repeated_power_module(tiara_ground: bool) -> Test<Sheet> {
+    let mut inner = Sheet::default();
+    let mut body = drawing();
+    for (number, name) in [("7", "VDD"), ("8", "VCC"), ("9", "GND")] {
+        let mut supply = terminal(number, name, 0);
+        supply.electrical = "power_in".into();
+        supply.hidden = true;
+        body.supplies.push(supply);
+    }
+    place(&mut inner, 2, body, 1, true, "Gate")?;
+    for (x, lead, name) in [(4, 2, "VCC"), (9, 7, "GND")] {
+        let mut power = drawing();
+        power.pins.truncate(1);
+        power.pins[0].electrical = "power_in".into();
+        power.power = Some(PowerScope::Global);
+        place(&mut inner, x, power, 1, false, name)?;
+        inner.draw_wire(Point::new(x, 0), Point::new(lead, 0), WireKind::Wire);
+    }
+    if tiara_ground {
+        inner.place_with_pins(
+            "GND",
+            Point::new(11, 0),
+            Rotation::None,
+            false,
+            "",
+            vec![Pin::new("1", Point::default())],
+        );
+        inner.draw_wire(Point::new(9, 0), Point::new(11, 0), WireKind::Wire);
+    }
+    let pin = Pin::new("P", Point::default());
+    let port = inner.place_with_pins(
+        "BlockPin",
+        Point::default(),
+        Rotation::None,
+        false,
+        "P",
+        vec![pin.clone()],
+    );
+    inner.draw_wire(Point::default(), Point::new(2, 0), WireKind::Wire);
+    let module = inner.project_document().with_macro_interface(Interface {
+        name: "Module".into(),
+        source: Source::Schematic { ports: vec![port] },
+        terminals: vec!["P".into()],
+        pins: vec![PinBinding {
+            name: "P".into(),
+            terminal: 0,
+        }],
+        device: None,
+        layout: None,
+    })?;
+    let mut sheet = Sheet::default();
+    for x in [0, 20] {
+        sheet.place_macro(module.clone(), vec![pin.clone()], Point::new(x, 0))?;
+    }
+    sheet.renumber()?;
+    Ok(sheet)
+}
+
+#[test]
+fn repeated_kicad_rails_and_hidden_inputs_are_private_until_ports_connect() -> Test {
+    let mut sheet = repeated_power_module(false)?;
+    let isolated = embedded(sheet.document())?;
+    assert_eq!(isolated.nets.len(), 6);
+    let names = isolated
+        .nets
+        .iter()
+        .map(|net| net.name.as_str())
+        .collect::<std::collections::BTreeSet<_>>();
+    assert_eq!(names.len(), 6);
+    for name in ["GND", "VCC", "VDD"] {
+        assert!(names.contains(name));
+    }
+    for part in &isolated.parts {
+        for numbers in [&["1", "8"][..], &["2", "9"], &["7"]] {
+            let pads: Vec<_> = numbers.iter().map(|n| pad(&part.reference, n)).collect();
+            assert!(isolated.nets.iter().any(|net| net.pads == pads));
+        }
+    }
+    let reopened = serde_json::from_slice(&serde_json::to_vec(sheet.document())?)?;
+    assert_eq!(embedded(&reopened)?, isolated);
+
+    sheet.draw_wire(Point::default(), Point::new(20, 0), WireKind::Wire);
+    let linked = embedded(sheet.document())?;
+    assert_eq!(linked.nets.len(), 5);
+    let vcc = linked
+        .nets
+        .iter()
+        .find(|net| net.name == "VCC")
+        .ok_or("Missing VCC")?;
+    assert_eq!(vcc.pads.len(), 4);
+    for part in &linked.parts {
+        for pin in ["1", "8"] {
+            assert!(vcc.pads.contains(&pad(&part.reference, pin)));
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn tiara_ground_still_spans_repeated_modules() -> Test {
+    let mut sheet = repeated_power_module(true)?;
+    let board = embedded(sheet.document())?;
+    assert_eq!(board.nets.len(), 5);
+    let ground = board
+        .nets
+        .iter()
+        .find(|net| net.name == "GND")
+        .ok_or("Missing GND")?;
+    assert_eq!(ground.pads.len(), 4);
+    for part in &board.parts {
+        for pin in ["2", "9"] {
+            assert!(ground.pads.contains(&pad(&part.reference, pin)));
+        }
+    }
+    // A short inside the first module only becomes visible once its
+    // external port is connected to the shared TIARA ground.
+    let at = Point::new(-4, 0);
+    sheet.place_with_pins(
+        "GND",
+        at,
+        Rotation::None,
+        false,
+        "",
+        vec![Pin::new("1", Point::default())],
+    );
+    sheet.draw_wire(at, Point::default(), WireKind::Wire);
+    assert!(embedded(sheet.document()).is_err_and(|why| why.contains("shorted")));
+    Ok(())
+}
+
 #[test]
 fn unsupported_buses_and_missing_assignments_never_produce_a_partial_board() -> Test {
     let mut sheet = Sheet::default();

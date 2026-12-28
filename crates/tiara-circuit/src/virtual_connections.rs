@@ -28,7 +28,7 @@ pub(super) struct VirtualLabel {
     pub(super) end: ConnectionEnd,
     #[serde(default)]
     pub(super) offset: Point,
-    label: String,
+    pub(super) label: String,
 }
 
 #[derive(Clone, Debug)]
@@ -266,6 +266,23 @@ impl<'a> Connections<'a> {
 }
 
 impl Document {
+    pub(crate) fn project_labels(&self) -> impl Iterator<Item = (Point, &str)> {
+        self.virtual_labels
+            .iter()
+            .filter(move |_| self.is_kicad_project())
+            .filter_map(|entry| {
+                if entry.end.pin.is_some()
+                    && self.parts.iter().any(|p| p.id == entry.end.id && p.hidden)
+                {
+                    return None;
+                }
+                let Address::Name(name) = parse(&entry.label).ok()? else {
+                    return None;
+                };
+                Some((entry.end.point(self)?, name))
+            })
+    }
+
     /// Resolve a picked label without rebuilding electrical connectivity.
     #[must_use]
     pub fn virtual_label_id(&self, number: u32) -> Option<Id> {

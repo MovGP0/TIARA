@@ -46,6 +46,8 @@ pub use text_appearance::{TextAppearance, TextBorder, TextProperties};
 #[path = "schematic_clipboard.rs"]
 mod clipboard;
 pub use clipboard::{PasteLabels, SchematicClipboard};
+#[path = "kicad_project.rs"]
+pub mod kicad_project;
 pub mod values;
 #[path = "virtual_connections.rs"]
 pub mod virtual_connections;
@@ -922,6 +924,10 @@ pub struct SavedCurve {
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Document {
+    /// One imported `KiCad` hierarchy occupies one draft. Native macro bodies
+    /// are independent documents even when placed on an imported project.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    kicad_project: bool,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     generator_matching: bool,
     #[serde(skip_serializing_if = "crate::global_parameters::GlobalParameters::is_empty")]

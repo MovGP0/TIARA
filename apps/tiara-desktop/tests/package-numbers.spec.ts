@@ -50,7 +50,7 @@ function snapshot(): Snapshot
     symbols: [symbol(1, u1Pads), symbol(2), symbol(3, [[], []])] };
 }
 
-async function open(page: Page)
+async function open(page: Page, data = snapshot())
 {
   await mockTauri(page, ({ snapshot, analysis }) =>
   {
@@ -65,9 +65,9 @@ async function open(page: Page)
       if (command === "layout_print_preview") { return { revision: "layout", left: 10, top: 10, scale: 0.6 }; }
       return structuredClone(snapshot);
     } } });
-  }, { snapshot: snapshot(), analysis: emptyAnalysis });
+  }, { snapshot: data, analysis: emptyAnalysis });
   await page.goto("/");
-  await expect(page.locator(".schematic [data-part-id]")).toHaveCount(3);
+  await expect(page.locator(".schematic [data-part-id]")).toHaveCount(data.parts.length);
 }
 
 async function view(page: Page, command: string)
@@ -161,35 +161,72 @@ test("Print preview shows the same package numbers and follows the preference", 
   await expect(print.locator(".package-number")).toHaveCount(0);
 });
 
-// Covers one orientation only (Quarter + mirrored). It proves each label is
-// attached to its own pin after that transform; it does not test other
-// rotations, label offset direction or text uprightness.
-test("On a rotated, mirrored part each package number sits nearest its own pin", async ({ page }) =>
+test("Package Numbers remains usable when the preference cannot be written", async ({ page }) =>
 {
-  await open(page);
-  const placement = await page.locator('.schematic [data-part-id="1"]').evaluate((element) =>
+  await page.addInitScript(() =>
   {
-    const centre = (item: SVGGraphicsElement) =>
+    const save = Storage.prototype.setItem;
+    Storage.prototype.setItem = function(key, value)
     {
-      const box = item.getBoundingClientRect();
-      return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
-    };
-    return {
-      pins: [...element.querySelectorAll<SVGCircleElement>(".pin")].map((pin) =>
-      {
-        const point = new DOMPoint(pin.cx.baseVal.value, pin.cy.baseVal.value).matrixTransform(pin.getScreenCTM()!);
-        return { x: point.x, y: point.y };
-      }),
-      numbers: [...element.querySelectorAll<SVGTextElement>("text.package-number")].map((text) => ({ text: text.textContent ?? "", ...centre(text) })),
+      if (key === "tiara.schematic-package-numbers.v1") { throw new DOMException("Storage unavailable", "QuotaExceededError"); }
+      save.call(this, key, value);
     };
   });
-  expect(placement.pins).toHaveLength(u1Pins.length);
-  expect(placement.numbers).toHaveLength(3);
-  // Mapped pins are indexes 0..2 of part.pins; NC_X (index 3) has no label.
-  placement.numbers.forEach((number, index) =>
+  await open(page);
+  await (await view(page, "mnPackageNumbers")).click();
+  await expect(page.locator(".schematic .package-number")).toHaveCount(0);
+  await expect(await view(page, "mnPackageNumbers")).toHaveAttribute("aria-checked", "false");
+  await closeMenu(page);
+  await page.reload();
+  await expectNumbers(page.locator(".schematic"));
+});
+
+test("Package numbers stay upright and follow their mapped pin in all eight orientations", async ({ page }) =>
+{
+  const data = snapshot();
+  data.parts = [];
+  data.symbols = [];
+  for (const rotation of ["None", "Quarter", "Half", "ThreeQuarters"] as const)
   {
-    expect(number.text).toMatch(expected[index]);
-    const distances = placement.pins.map((pin) => Math.hypot(pin.x - number.x, pin.y - number.y));
-    expect(distances.indexOf(Math.min(...distances)), `${number.text} nearest pin`).toBe(index);
-  });
+    for (const mirrored of [false, true])
+    {
+      const id = data.parts.length + 1;
+      const at = { x: 10 + Math.floor((id - 1) / 2) * 18, y: mirrored ? 28 : 10 };
+      data.parts.push(part(id, "U" + id, "amp_core", at, u1Pins, { rotation, mirrored }));
+      data.symbols.push(symbol(id, u1Pads));
+    }
+  }
+  await open(page, data);
+  const placements = await page.locator(".schematic [data-part-id]").evaluateAll(elements => elements.map(element =>
+  {
+    const pins = [...element.querySelectorAll<SVGCircleElement>(".pin")].map(pin =>
+    {
+      const point = new DOMPoint(pin.cx.baseVal.value, pin.cy.baseVal.value).matrixTransform(pin.getScreenCTM()!);
+      return { x: point.x, y: point.y };
+    });
+    const value = element.querySelector<SVGTextElement>(".part-value")!.getBoundingClientRect();
+    const numbers = [...element.querySelectorAll<SVGTextElement>("text.package-number")].map(text =>
+    {
+      const { a, b, c, d } = text.getScreenCTM()!;
+      const box = text.getBoundingClientRect();
+      const clear = box.top >= value.bottom || box.left >= value.right || box.right <= value.left;
+      return { text: text.textContent ?? "", clear, upright: a > 0 && b === 0 && c === 0 && d > 0,
+        x: box.x + box.width / 2, y: box.y + box.height / 2 };
+    });
+    return { pins, numbers };
+  }));
+  expect(placements).toHaveLength(8);
+  for (const { pins, numbers } of placements)
+  {
+    expect(pins).toHaveLength(u1Pins.length);
+    expect(numbers).toHaveLength(expected.length);
+    numbers.forEach((number, index) =>
+    {
+      expect(number.text).toMatch(expected[index]);
+      expect(number.upright).toBe(true);
+      expect(number.clear, `${number.text} clear of value`).toBe(true);
+      const distances = pins.map(pin => Math.hypot(pin.x - number.x, pin.y - number.y));
+      expect(distances.indexOf(Math.min(...distances)), `${number.text} nearest pin`).toBe(index);
+    });
+  }
 });

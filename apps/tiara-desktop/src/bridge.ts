@@ -835,6 +835,11 @@ export async function importSchematicXml(owner: string): Promise<Snapshot | null
   return requireNative("import_schematic_xml", { owner });
 }
 
+export async function importKicadSchematic(owner: string): Promise<Snapshot | null>
+{
+  return requireNative("import_kicad_schematic", { owner });
+}
+
 export async function exportSchematicXml(source: string): Promise<string | null>
 {
   return requireNative("export_schematic_xml", { source });

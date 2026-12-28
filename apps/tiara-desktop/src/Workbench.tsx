@@ -677,13 +677,24 @@ export function Workbench()
       previewPicture(owner, staged.pendingPicture);
     });
   }
-  async function importSchematicXml(owner: string)
+  async function importSchematic(owner: string, format: "xml" | "kicad")
   {
     await rulesOperation(async () =>
     {
       setError("");
-      const imported = await bridge.importSchematicXml(owner);
-      if (imported) { setDocument(await fileAction(async () => imported)); }
+      const imported = await (format === "xml" ? bridge.importSchematicXml : bridge.importKicadSchematic)(owner);
+      if (!imported) { return; }
+      const snapshot = await fileAction(async () => imported);
+      if (format === "xml") { setDocument(snapshot); return; }
+      // Keep the hierarchy summary in the banner and longer mapping warnings
+      // in the scrollable Output panel so they cannot crowd out the drawing.
+      const [summary, ...warnings] = snapshot.notices;
+      setDocument({ ...snapshot, notices: summary ? [summary] : [] });
+      setRulesReveal([]);
+      if (warnings.length)
+      {
+        setOutput(warnings.join("\n")); setOutputTab("Output"); setResults(true);
+      }
     });
   }
   async function exportTinaCircuit()
@@ -2155,7 +2166,7 @@ export function Workbench()
       disabled: !available || !document.interactiveOwner,
       run: () =>
       {
-        if (document.interactiveOwner) { void importSchematicXml(document.interactiveOwner).catch((reason) => setError(String(reason))); }
+        if (document.interactiveOwner) { void importSchematic(document.interactiveOwner, "xml").catch((reason) => setError(String(reason))); }
       }
     },
     ExportXML: {
@@ -2379,6 +2390,11 @@ export function Workbench()
   };
   const menuState = { insideMacro: (document.macroDepth ?? 0) > 0, interactiveRunning: interactiveActive };
   const menus: Menu[] = referenceMenus(actions, {
+    Import: [
+      { id: "draft-import-kicad", label: "KiCad schematic…", disabled: !available || !componentOwner,
+        reason: "Choose a root .kicad_sch file. TIARA places all sheet instances side by side in one editable draft.",
+        run: () => { if (componentOwner) { void importSchematic(componentOwner, "kicad").catch(reason => setError(String(reason))); } } },
+    ],
     mnTM: [
       { id: "draft-supply", label: "DC power supply (simulated)", disabled: !available || !document.interactiveOwner || !document.parts.length,
         run: () => { if (document.interactiveOwner) { setTool("select"); setSupplyRequest({ owner: document.interactiveOwner }); } } },
@@ -2494,6 +2510,8 @@ export function Workbench()
     if (control)
     {
       const key = event.key.toLowerCase();
+      // The unavailable AI Assistant shortcut must not fall through to Select All.
+      if (event.shiftKey && key === "a") { event.preventDefault(); return; }
       const command = ({ n: "mnNew", o: "Open", s: event.shiftKey ? "SaveAs" : "Save", z: event.shiftKey ? "mnRedo" : "mnUndo", y: "mnRedo",
         a: "mnSelectAll", c: "Copy", x: "Cut", v: "Paste" } as Record<string, string>)[key];
       if (command)

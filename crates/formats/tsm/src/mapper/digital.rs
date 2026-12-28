@@ -128,7 +128,7 @@ pub(super) fn restore(
             return Err(Error::NotAMacro);
         }
     }
-    if version < super::VERSION {
+    if version < 44 {
         upgrade_scope(&document, &mut Vec::new(), version, &mut bindings);
     }
     document

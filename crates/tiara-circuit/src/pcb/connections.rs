@@ -1,6 +1,7 @@
 //! The ordinary schematic netlist handles wires, virtual paths, contacts,
 //! jumpers, repeated pin sites, hidden supplies and internal package bonds.
-//! The additional equivalences here are ports and project-wide power rails.
+//! Only explicit ports and TIARA ground cross document instances. Global
+//! power rails stay within the document of the imported project.
 use super::{
     Assignments, BTreeMap, BTreeSet, Component, Document, Id, Net, Pad, Part, library_symbol,
 };
@@ -13,11 +14,13 @@ use tiara_parts::drawing::PowerScope;
 
 pub(super) type Node = usize;
 pub(super) type Terminals = BTreeMap<Id, Vec<Option<Node>>>;
+type Rails = BTreeMap<String, Node>;
 
 #[derive(Default)]
 pub(super) struct Wiring {
     parents: Vec<Node>,
-    rails: BTreeMap<String, Node>,
+    rails: Vec<Rails>,
+    ground: Option<Node>,
     labels: Vec<(Node, String)>,
 }
 
@@ -58,16 +61,16 @@ impl Wiring {
         self.parents[a.max(b)] = a.min(b);
     }
 
-    fn rail(&mut self, name: &str, node: Option<Node>) -> Node {
+    fn rail(&mut self, rails: &mut Rails, name: &str, node: Option<Node>) -> Node {
         let key = if name == "0" { "GND" } else { name };
-        if let Some(&known) = self.rails.get(key) {
+        if let Some(&known) = rails.get(key) {
             if let Some(other) = node {
                 self.join(known, other);
             }
             return known;
         }
         let id = node.unwrap_or_else(|| self.new_node());
-        self.rails.insert(key.to_owned(), id);
+        rails.insert(key.to_owned(), id);
         id
     }
 
@@ -105,6 +108,7 @@ impl Wiring {
             }
         }
         let mut terminals = Terminals::new();
+        let mut rails = Rails::new();
         for part in doc.parts().iter().filter(|p| !p.hidden) {
             let mut pins = Vec::new();
             for (name, point) in part.pin_places() {
@@ -123,7 +127,7 @@ impl Wiring {
                     .get(&(part.id, &supply.number))
                     .and_then(|indices| indices.first())
                     .map(|i| i + base);
-                pins.push(Some(self.rail(&supply.name, wired)));
+                pins.push(Some(self.rail(&mut rails, &supply.name, wired)));
             }
             if marker(doc, part) {
                 let node = pins.first().copied().flatten().or_else(|| {
@@ -133,12 +137,13 @@ impl Wiring {
                         None
                     }
                 });
-                self.mark(doc, part, &nets, node)?;
+                self.mark(doc, part, &nets, node, &mut rails)?;
             }
             if terminals.insert(part.id, pins).is_some() {
                 return Err("Duplicate schematic component ID.".into());
             }
         }
+        self.rails.push(rails);
         self.labels(doc, &sites, &terminals);
         Ok(terminals)
     }
@@ -149,10 +154,16 @@ impl Wiring {
         part: &Part,
         nets: &[netlist::Net],
         node: Option<Node>,
+        rails: &mut Rails,
     ) -> Result<(), String> {
         if ground(doc, part) {
             if let Some(wired) = node {
-                self.rail("GND", Some(wired));
+                self.rail(rails, "GND", Some(wired));
+                if let Some(other) = self.ground {
+                    self.join(wired, other);
+                } else {
+                    self.ground = Some(wired);
+                }
             }
             return Ok(());
         }
@@ -165,7 +176,7 @@ impl Wiring {
         } else if let Some((scope, name)) = library_symbol::power_label(part) {
             match scope {
                 PowerScope::Global => {
-                    self.rail(name, Some(wired));
+                    self.rail(rails, name, Some(wired));
                 }
                 PowerScope::Local => self.labels.push((wired, name.to_owned())),
             }
@@ -233,17 +244,31 @@ impl Wiring {
         }
         let mut names = BTreeMap::new();
         let mut used = BTreeSet::new();
-        for (name, &node) in &self.rails {
-            let root = self.root(node);
-            if let Some(previous) = names.insert(root, name.clone()) {
-                return Err(format!(
-                    "Power rails {previous} and {name} are shorted. Check the schematic."
-                ));
-            }
-            if !used.insert(name.to_ascii_lowercase()) {
-                return Err(format!(
-                    "Power rail {name} differs only in case from another PCB net."
-                ));
+        if let Some(node) = self.ground {
+            names.insert(self.root(node), String::from("GND"));
+            used.insert(String::from("gnd"));
+        }
+        // Check for shorts *after* joining ports, but within each instance.
+        // Equal names in unrelated instances are only display collisions.
+        for rails in &self.rails {
+            let mut by_root = BTreeMap::new();
+            let mut local = BTreeSet::new();
+            for (name, &node) in rails {
+                let root = self.root(node);
+                if let Some(previous) = by_root.insert(root, name) {
+                    return Err(format!(
+                        "Power rails {previous} and {name} are shorted. Check the schematic."
+                    ));
+                }
+                let key = name.to_ascii_lowercase();
+                if !local.insert(key.clone()) {
+                    return Err(format!(
+                        "Power rail {name} differs only in case from another PCB net."
+                    ));
+                }
+                if used.insert(key) {
+                    names.entry(root).or_insert_with(|| name.clone());
+                }
             }
         }
         for (node, label) in &self.labels {

@@ -64,7 +64,10 @@ export function PartDrawing({ part, selected, targeted, controlled, symbol, nati
   const { bounds, ref, measure } = useSymbolBounds(part, symbol, onBounds);
   const hit = { x: (bounds.left - 0.75) * GRID, y: (bounds.top - 0.75) * GRID,
     width: (bounds.right - bounds.left + 1.5) * GRID, height: (bounds.bottom - bounds.top + 1.5) * GRID };
-  const labelY = Math.min(-30, bounds.top * GRID - 24);
+  // A pad number can extend above the topmost pin after rotation. Keep
+  // the same clearance when numbers are off so toggling never moves text.
+  const padClearance = symbol?.packagePads?.some(pads => pads.length) ? GRID : 0;
+  const labelY = Math.min(-30, bounds.top * GRID - 24 - padClearance);
   return <g className={`part ${selected ? "selected" : ""} ${part.hidden ? "hidden-part" : ""}`}
     {...(meter && { role: "button", tabIndex: 0, "aria-label": "Open meter " + (part.label || part.id) })}
     data-part-id={part.id} transform={`translate(${part.at.x * 12} ${part.at.y * 12})`}>

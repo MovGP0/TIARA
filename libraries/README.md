@@ -19,6 +19,14 @@ In the KiCad libraries, choose **IEC 60617** to switch from the standard view. I
 
 When refreshing old schematics, check the [LMH7324](https://www.ti.com/lit/ds/symlink/lmh7324.pdf#page=13) exposed pad 33. Its pin is passive and electrically isolated from VEE. The MAX941 ground is pin 6. The LTC6752 and LTC6754 parts with an LE/HYST pin use it for latch enable and hysteresis adjustment. Rerun the electrical rules check after updating symbols.
 
+### CERN differential receivers and line drivers
+
+On the [AD8145](https://www.analog.com/media/en/technical-documentation/data-sheets/ad8145.pdf#page=8), units 1–3 receive the red, green and blue channels. Units 4 and 5 are comparators with hysteresis. In the alternate view, X is the lower, noninverting input. Y is the upper, inverting input. Place unit 6 for power and the active-low disable control.
+
+- Both AD8273 layouts put 12 kΩ at the inputs and 6 kΩ at the sense and reference pins. Check older AD8273_a drawings where the values were reversed.
+- Review no-connect pads after updating AD8494, ADA4312-1 or ADA4004-4ACPZ. On the [ADA4312-1](https://www.analog.com/media/en/technical-documentation/data-sheets/ada4312-1.pdf#page=5), place unit 3 for the supplies, shutdown control, current adjustment and thermal pad. On the [ADA4004-4ACPZ](https://www.analog.com/media/en/technical-documentation/data-sheets/ADA4004-1_4004-2_4004-4.pdf), connect pad 17 to V−.
+- For the [ADA4870ARRZ power SOIC](https://docs.rs-online.com/d7bb/0900766b814c1b06.pdf#page=7), TIARA connects feedback pad 8 and output pads 14–17 internally. The fault signal on pad 2 is an analog output. Bias the [AD8376](https://www.analog.com/media/en/technical-documentation/data-sheets/ad8376.pdf#page=6) open-collector outputs externally.
+
 ### KiCad UART line transceivers
 
 **Check the THVD1450 footprint before refreshing a board.** Earlier copies assigned VSON to THVD1450DR. TI lists [THVD1450DR as SOIC-8](https://www.ti.com/product/THVD1450/part-details/THVD1450DR). If the board uses VSON, replace that symbol with **THVD1450DRB** and verify its footprint, the order code in the BOM and the new pad 9 connection. The [thermal pad](https://www.ti.com/lit/ds/symlink/thvd1450.pdf#page=5) has no internal electrical connection. Solder it to the board. TI recommends connecting it to GND for heat transfer.

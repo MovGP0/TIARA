@@ -6,6 +6,7 @@ mod kicad;
 mod linear_technology;
 mod opa;
 mod packages;
+mod receivers;
 mod texas;
 mod transconductance;
 
@@ -2210,6 +2211,12 @@ fn check_cern_unit_body(
         assert_eq!(pin.electrical, role, "{name} unit {unit} pad {pad}");
         assert!(!pin.hidden, "{name} unit {unit} pad {pad}");
     }
+    if receivers::CHANNELS
+        .iter()
+        .any(|(id, _)| *id == name.trim_end_matches(" [alt]"))
+    {
+        return receivers::check(name, unit, body);
+    }
     if unit == 3 && matches!(name, "ADCMP562BRQZ" | "ADCMP563BCPZ" | "ADCMP563BRQZ") {
         return Ok(());
     }
@@ -2298,6 +2305,21 @@ fn check_cern_shared_pads(name: &str, seen: &mut Vec<(String, Point)>, places: &
     }
 }
 
+fn cern_unit_bonds(model: &str, unit: usize) -> &'static [&'static [&'static str]] {
+    match model {
+        "ADCMP603" | "ADCMP605BCPZ" => &[&["3", "5", "9", "11", "13"]],
+        "ADA4870" => &[&["14", "8", "15", "16", "17"]],
+        "PA92" => &[&["7", "8"], &["9", "10"], &["11", "12"]],
+        "LTC6090CS8E" => &[&["4", "9"]],
+        // MAX912 stacks both ground pads on one wire endpoint.
+        "MAX912" => &[&["14", "3"]],
+        "LT6105xDCB" => &[&["3", "7"]],
+        "AD8000YRDZ" | "AD8099ARD" | "ADA4817-1ARDZ" | "ADA4899-1YRDZ" => &[&["6", "1"]],
+        "ADA4817-1ACPZ" | "ADA4899-1YCPZ" => &[&["7", "2"]],
+        _ => opa::bonds(model).unwrap_or_else(|| drivers::bonds(model, unit)),
+    }
+}
+
 #[test]
 fn cern_amplifier_units_keep_pad_roles_and_contacts_in_both_styles() -> Result<(), String> {
     let fixture = Fixture::new()?;
@@ -2309,20 +2331,23 @@ fn cern_amplifier_units_keep_pad_roles_and_contacts_in_both_styles() -> Result<(
         .chain(adcmp::CHANNELS)
         .chain(drivers::CHANNELS)
         .chain(opa::CHANNELS)
+        .chain(receivers::CHANNELS)
     {
         for suffix in ["", " [alt]"] {
-            if ((opa::CHANNELS.iter().any(|(id, _)| *id == model)
-                && !matches!(
-                    model,
-                    "OPA454"
-                        | "OPA541AM"
-                        | "OPA541AP"
-                        | "OPA547"
-                        | "OPA548"
-                        | "OPA548F"
-                        | "OPA549"
-                        | "OPA818IDRG"
-                ))
+            if ((receivers::CHANNELS.iter().any(|(id, _)| *id == model)
+                && !matches!(model, "AD8494" | "ADA4861" | "ADA4004-4ACPZ"))
+                || (opa::CHANNELS.iter().any(|(id, _)| *id == model)
+                    && !matches!(
+                        model,
+                        "OPA454"
+                            | "OPA541AM"
+                            | "OPA541AP"
+                            | "OPA547"
+                            | "OPA548"
+                            | "OPA548F"
+                            | "OPA549"
+                            | "OPA818IDRG"
+                    ))
                 || (drivers::CHANNELS.iter().any(|(id, _)| *id == model)
                     && !matches!(model, "AD8476ARMZ" | "AD8476BRMZ"))
                 || adcmp::CHANNELS.iter().any(|(id, _)| *id == model)
@@ -2380,19 +2405,7 @@ fn cern_amplifier_units_keep_pad_roles_and_contacts_in_both_styles() -> Result<(
                         "{name} unit {unit}"
                     );
                     check_cern_shared_pads(&name, &mut shared, &places);
-                    let bonds: &[&[&str]] = match model {
-                        "ADCMP603" | "ADCMP605BCPZ" => &[&["3", "5", "9", "11", "13"]],
-                        "PA92" => &[&["7", "8"], &["9", "10"], &["11", "12"]],
-                        "LTC6090CS8E" => &[&["4", "9"]],
-                        // MAX912 stacks both ground pads on one wire endpoint.
-                        "MAX912" => &[&["14", "3"]],
-                        "LT6105xDCB" => &[&["3", "7"]],
-                        "AD8000YRDZ" | "AD8099ARD" | "ADA4817-1ARDZ" | "ADA4899-1YRDZ" => {
-                            &[&["6", "1"]]
-                        }
-                        "ADA4817-1ACPZ" | "ADA4899-1YCPZ" => &[&["7", "2"]],
-                        _ => opa::bonds(model).unwrap_or_else(|| drivers::bonds(model, unit)),
-                    };
+                    let bonds = cern_unit_bonds(model, unit);
                     let nc = leads.iter().filter(|lead| lead.2 == "no_connect").count();
                     check_amplifier_wires(&fixture, &mut editor, part, bonds, nc)?;
                 }

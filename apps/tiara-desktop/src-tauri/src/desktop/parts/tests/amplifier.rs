@@ -3,6 +3,7 @@ mod analog_devices;
 mod comparator;
 mod drivers;
 mod kicad;
+mod line_stages;
 mod linear_technology;
 mod opa;
 mod packages;
@@ -2196,6 +2197,11 @@ const CERN_AMPLIFIER_UNITS: &[(&str, &[&[CernLead]])] = &[
     ("TLV1701", &[TLV1701_LEADS]),
 ];
 
+fn has_layout(channels: &[(&str, &[&[CernLead]])], name: &str) -> bool {
+    let base = name.trim_end_matches(" [alt]");
+    channels.iter().any(|(id, _)| *id == base)
+}
+
 fn check_cern_unit_body(
     name: &str,
     unit: usize,
@@ -2212,16 +2218,13 @@ fn check_cern_unit_body(
         assert_eq!(pin.electrical, role, "{name} unit {unit} pad {pad}");
         assert!(!pin.hidden, "{name} unit {unit} pad {pad}");
     }
-    if supplement::CHANNELS
-        .iter()
-        .any(|(id, _)| *id == name.trim_end_matches(" [alt]"))
-    {
+    if has_layout(line_stages::CHANNELS, name) {
+        return line_stages::check(name, unit, body);
+    }
+    if has_layout(supplement::CHANNELS, name) {
         return supplement::check(name, body);
     }
-    if receivers::CHANNELS
-        .iter()
-        .any(|(id, _)| *id == name.trim_end_matches(" [alt]"))
-    {
+    if has_layout(receivers::CHANNELS, name) {
         return receivers::check(name, unit, body);
     }
     if unit == 3 && matches!(name, "ADCMP562BRQZ" | "ADCMP563BCPZ" | "ADCMP563BRQZ") {
@@ -2317,6 +2320,15 @@ fn cern_unit_bonds(model: &str, unit: usize) -> &'static [&'static [&'static str
         "ADCMP603" | "ADCMP605BCPZ" => &[&["3", "5", "9", "11", "13"]],
         "ADA4870" => &[&["14", "8", "15", "16", "17"]],
         "OPA593" => &[&["6", "13"]],
+        "LT1739CFE" if unit == 3 => &[&["1", "10", "11", "20", "21"]],
+        "LT1739CUE" if unit == 3 => &[&["7", "12", "13"]],
+        "LMH7324SQ" => match unit {
+            1 => &[&["4", "29"]],
+            2 => &[&["5", "12"]],
+            3 => &[&["13", "20"]],
+            4 => &[&["21", "28"]],
+            _ => &[],
+        },
         "PA92" => &[&["7", "8"], &["9", "10"], &["11", "12"]],
         "LTC6090CS8E" => &[&["4", "9"]],
         // MAX912 stacks both ground pads on one wire endpoint.
@@ -2341,13 +2353,15 @@ fn cern_amplifier_units_keep_pad_roles_and_contacts_in_both_styles() -> Result<(
         .chain(opa::CHANNELS)
         .chain(receivers::CHANNELS)
         .chain(supplement::CHANNELS)
+        .chain(line_stages::CHANNELS)
     {
         for suffix in ["", " [alt]"] {
-            if ((supplement::CHANNELS.iter().any(|(id, _)| *id == model)
-                && !matches!(
-                    model,
-                    "TLV7031QDBV" | "TLV9001IDCK" | "LMH6609MF" | "OPA593" | "INA293B"
-                ))
+            if ((line_stages::CHANNELS.iter().any(|(id, _)| *id == model) && model != "TLV3604")
+                || (supplement::CHANNELS.iter().any(|(id, _)| *id == model)
+                    && !matches!(
+                        model,
+                        "TLV7031QDBV" | "TLV9001IDCK" | "LMH6609MF" | "OPA593" | "INA293B"
+                    ))
                 || (receivers::CHANNELS.iter().any(|(id, _)| *id == model)
                     && !matches!(model, "AD8494" | "ADA4861" | "ADA4004-4ACPZ"))
                 || (opa::CHANNELS.iter().any(|(id, _)| *id == model)

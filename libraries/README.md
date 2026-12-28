@@ -21,6 +21,10 @@ When refreshing old schematics, check the [LMH7324](https://www.ti.com/lit/ds/sy
 
 ### CERN differential receivers and line drivers
 
+The [NE521](https://www.onsemi.com/download/data-sheet/pdf/ne521-d.pdf#page=2) compares A with B when the common strobe S and the corresponding channel strobe are high. Low S forces both outputs high. Low 1G or 2G forces that channel high. On the [TLV3604](https://www.ti.com/lit/ds/symlink/tlv3604.pdf#page=3), X and Y follow pins 3 and 4 even when the layout reverses. Pin 1 is the noninverting output.
+
+For the [THS6042](https://www.ti.com/lit/ds/symlink/ths6042.pdf#page=1), D1 has its positive input on pin 3 and D2 on pin 5. On the [LT1739](https://www.analog.com/media/en/technical-documentation/data-sheets/1739fas.pdf#page=7) and [LT6300](https://www.analog.com/media/en/technical-documentation/data-sheets/6300f.pdf#page=7), place unit 3 for supplies and bias control. Both outputs go high impedance in shutdown. Connect the [LT1739 exposed pad](https://www.analog.com/media/en/technical-documentation/data-sheets/1739fas.pdf#page=2) to V−.
+
 Twenty additional layouts come from [CERN revision 91d41b8e](https://gitlab.com/ohwr/cern-kicad-libs/-/tree/91d41b8e333f38b67f7a79947e9d53bbd20ddf6b). They are separate from the 8,377 original CERN imports. Check these connections when replacing an older symbol.
 
 - The [THS6204IPWP](https://www.ti.com/lit/ds/symlink/ths6204.pdf#page=3) has four channels. Outputs 23, 20, 17 and 14 correspond to D1 through D4. Each adjacent pair shares bias controls. The exposed pad is isolated.

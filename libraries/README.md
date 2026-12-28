@@ -35,6 +35,13 @@ Choose **Alternate** for the DIN EN 60617 drawing in `Analog & Interface` and `S
 - Recheck pin 13 of the [DS26C32ATM](https://www.ti.com/lit/ds/symlink/ds26c32at.pdf#page=2) when updating an older drawing. Pin 13 is OUTB. Pin 5 is OUTC.
 - On the [74240](https://assets.nexperia.com/documents/data-sheet/74HC_HCT240.pdf#page=2) and [74244](https://assets.nexperia.com/documents/data-sheet/74HC_HCT244.pdf#page=2), each group of four has its own active-low enable. The 240 inverts the signal. Compare pin numbers when switching to the `_a` layouts. Their second bank starts at pin 11 with A1, while the zero-based layouts start at pin 17 with A0.
 
+### CERN Standard Logic variants
+
+- On the [75LBC179](https://www.ti.com/lit/ds/symlink/sn75lbc179.pdf#page=3), **Y on pin 5 follows D. Z on pin 6 inverts D.** An older standard drawing put the bubble on Y. Check the actual pin numbers before changing a board. B on pin 7 is the inverting receiver input.
+- The [EP16](https://www.onsemi.com/download/data-sheet/pdf/mc10ep16-d.pdf#page=2) and [EP16VA](https://www.onsemi.com/download/data-sheet/pdf/mc100ep16va-d.pdf#page=2) differ in input bias and output gain. Choose `100EP16VA` for the high-gain part. VBB is a reference output. Leave it open when unused.
+- Choose `74HC7541D` for [Schmitt-trigger data inputs](https://fritzler-avr.de/HP/TTL/74HC7541.pdf#page=1) and `74541_a` for the [CD74ACT541E](https://www.ti.com/lit/ds/symlink/cd74act541.pdf#page=3). Each needs both enables low. On the [74162244](https://www.onsemi.com/download/data-sheet/pdf/74lvth162244-d.pdf) and [742244ABQ](https://assets.nexperia.com/documents/data-sheet/74LVC2244A.pdf#page=2), each numbered enable controls four channels. Match EN1 to the outputs marked 1, EN2 to 2 and so on. The resistance shown is internal.
+- Pad 21 is a separate contact on the exposed-pad layouts. Follow the exact package instructions. For instance, [Nexperia’s 74LVC2244ABQ](https://assets.nexperia.com/documents/data-sheet/74LVC2244A.pdf#page=3) allows the land to float or connect to GND.
+
 ## Before reimporting Regulator_Linear
 
 **Check LDK130PU board nets after reimport.** [ST table 1](https://www.st.com/resource/en/datasheet/ldk130.pdf#page=6)

@@ -1,5 +1,6 @@
 //! CERN and `KiCad` line drivers, receivers and bus buffers in both drawing styles.
 
+mod cern;
 mod kicad;
 
 use super::{Fixture, files, placement};
@@ -12,7 +13,7 @@ type Pin = (&'static str, &'static str, &'static str);
 
 struct Case {
     model: &'static str,
-    /// `pad:label:kind`, with i input, o output, w supply and p passive.
+    /// `pad:label:kind`, with i input, o output, w supply, v reference output and p passive.
     pins: &'static [&'static str],
     inverted: &'static str,
     tri_state: &'static str,
@@ -243,7 +244,9 @@ fn check_iec(body: &Drawing, model: &str, unit: u16) {
         }
     }
     let loops = match model {
-        "DS89C21TM" => 1,
+        "DS89C21TM" | "75LBC179" => 1,
+        "74365" => 6,
+        "74HC7541D" => 8,
         "LTC1519" if unit <= 2 => 2,
         "AM26C32" | "AM26LV32" | "DS26C32ATM" | "DS26LV32AT" | "AM26LV32xD" | "AM26LV32xNS"
         | "LTC1518" | "TB5R1D" | "TB5R1DW" => 4,
@@ -274,12 +277,15 @@ fn check_iec(body: &Drawing, model: &str, unit: u16) {
         "{model} receiver threshold"
     );
     let gate = match model {
-        "74140" | "75183" | "DS90LV047A" | "SN65LVDS047" | "SN65LVDS047D" | "SN65LVDS047PW" => {
+        "74140" | "75183" | "DS90LV047A" | "SN65LVDS047" | "SN65LVDS047D" | "SN65LVDS047PW"
+        | "74365" | "74540" | "74540_EP" | "74541" | "74541_EP" | "74541_a" | "74HC7541D" => {
             Some("&")
         }
         "74240" | "74244" | "74240_a" | "74244_a" | "DS89C21TM" | "LTC1519" | "LTC1689"
         | "DS90C402" | "DS90LV011A" | "DS90LV027A" | "FIN1019M" | "FIN1019MTC" | "SN65LVDS1D"
-        | "SN65LVDS1DBV" | "SN65LVDS2D" | "SN65LVDS2DBV" | "SN65LVDT2D" | "SN65LVDT2DBV" => None,
+        | "SN65LVDS1DBV" | "SN65LVDS2D" | "SN65LVDS2DBV" | "SN65LVDT2D" | "SN65LVDT2DBV"
+        | "100EL17" | "100EP16" | "10EP16" | "100EP16VA" | "74162244" | "742244ABQ"
+        | "75LBC179" => None,
         _ => Some("≥1"),
     };
     assert_eq!(
@@ -311,6 +317,7 @@ fn expected_pins(case: &Case) -> Result<Vec<Pin>, String> {
             "o" => "output",
             "w" => "power_in",
             "p" => "passive",
+            "v" => "power_out",
             _ => return Err(entry.into()),
         };
         pins.push((pad, name, role));
@@ -396,6 +403,9 @@ fn check_library(
                 let body = library_symbol::embedded(part).ok_or(model)?;
                 if style == 2 {
                     check_iec(body, model, unit);
+                    cern::check_banks(body, model);
+                } else if model == "75LBC179" {
+                    cern::check_polarity(body);
                 }
                 assert_eq!(body.style, style, "{model} unit {unit}");
                 let supplies = if hidden_rails { 2 } else { 0 };

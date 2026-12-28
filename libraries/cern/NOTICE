@@ -96,4 +96,8 @@ On 2026-12-28 TIARA added DIN EN 60617 alternatives for 12 Analog & Interface
 and six Standard Logic entries. Changes include descriptions, datasheet
 links, three-state output roles, DS26C32ATM pad 13 and 74140 NC pads 3
 and 11. Existing connections retain their positions.
+On 2026-12-28 TIARA added DIN EN 60617 alternatives for 12 more Standard
+Logic entries and both styles for 100EP16VA and 74HC7541D. Changes cover
+VBB and NC pins, EP16 bias, 75LBC179 output polarity, three-state and
+input roles, exposed pads, metadata and bank controls.
 See ../README.md for the source revision and attribution.

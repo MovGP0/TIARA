@@ -464447,7 +464447,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/am26c31.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -464456,7 +464456,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Quadruple Differential Line Driver"
+		(property "Description" "Quadruple differential line driver for TIA/EIA-422-B and ITU V.11, with complementary three-state outputs and common active-high and active-low enables, 5 V supply"
 			(at 0 0 0)
 			(effects
 				(font
@@ -464465,7 +464465,7 @@
 				(hide yes)
 			)
 		)
-		(symbol "AM26C31_1_0"
+		(symbol "AM26C31_1_1"
 			(polyline
 				(pts
 					(xy 5.334 -33.02) (xy 7.112 -33.02)
@@ -465214,7 +465214,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 25.4 -2.54 180)
 				(length 5.08)
 				(name "1Y"
@@ -465232,7 +465232,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 25.4 -5.08 180)
 				(length 5.08)
 				(name "1Z"
@@ -465250,7 +465250,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 25.4 -10.16 180)
 				(length 5.08)
 				(name "2Y"
@@ -465268,7 +465268,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 25.4 -12.7 180)
 				(length 5.08)
 				(name "2Z"
@@ -465286,7 +465286,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 25.4 -17.78 180)
 				(length 5.08)
 				(name "3Y"
@@ -465304,7 +465304,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 25.4 -20.32 180)
 				(length 5.08)
 				(name "3Z"
@@ -465322,7 +465322,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 25.4 -25.4 180)
 				(length 5.08)
 				(name "4Y"
@@ -465340,7 +465340,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 25.4 -27.94 180)
 				(length 5.08)
 				(name "4Z"
@@ -465395,6 +465395,691 @@
 				)
 			)
 		)
+		(symbol "AM26C31_1_2"
+			(rectangle
+				(start 0 0)
+				(end 20.32 -30.48)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 -30.48) (xy 1.27 -31.75) (xy 0 -31.75) (xy 0 -38.1) (xy 20.32 -38.1) (xy 20.32 -31.75) (xy 19.05 -31.75) (xy 19.05 -30.48)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -7.62) (xy 20.32 -7.62)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.29 -2.9) (xy 9.11 -3.81) (xy 7.29 -4.72) (xy 7.29 -2.9)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 14.38 -2.54) (xy 13.81 -2.54) (xy 13.81 -5.08) (xy 14.38 -5.08)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 11.32 -1.93) (xy 12.76 -1.93) (xy 12.04 -3.15) (xy 11.32 -1.93)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 11.32 -4.47) (xy 12.76 -4.47) (xy 12.04 -5.69) (xy 11.32 -4.47)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -15.24) (xy 20.32 -15.24)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.29 -10.52) (xy 9.11 -11.43) (xy 7.29 -12.34) (xy 7.29 -10.52)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 14.38 -10.16) (xy 13.81 -10.16) (xy 13.81 -12.7) (xy 14.38 -12.7)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 11.32 -9.55) (xy 12.76 -9.55) (xy 12.04 -10.77) (xy 11.32 -9.55)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 11.32 -12.09) (xy 12.76 -12.09) (xy 12.04 -13.31) (xy 11.32 -12.09)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -22.86) (xy 20.32 -22.86)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.29 -18.14) (xy 9.11 -19.05) (xy 7.29 -19.96) (xy 7.29 -18.14)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 14.38 -17.78) (xy 13.81 -17.78) (xy 13.81 -20.32) (xy 14.38 -20.32)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 11.32 -17.17) (xy 12.76 -17.17) (xy 12.04 -18.39) (xy 11.32 -17.17)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 11.32 -19.71) (xy 12.76 -19.71) (xy 12.04 -20.93) (xy 11.32 -19.71)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.29 -25.76) (xy 9.11 -26.67) (xy 7.29 -27.58) (xy 7.29 -25.76)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 14.38 -25.4) (xy 13.81 -25.4) (xy 13.81 -27.94) (xy 14.38 -27.94)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 11.32 -24.79) (xy 12.76 -24.79) (xy 12.04 -26.01) (xy 11.32 -24.79)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 11.32 -27.33) (xy 12.76 -27.33) (xy 12.04 -28.55) (xy 11.32 -27.33)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "≥1"
+				(at 6.15 -34.29 0)
+				(effects
+					(font
+						(size 1.22 1.22)
+					)
+				)
+			)
+			(text "EN"
+				(at 10.34 -34.29 0)
+				(effects
+					(font
+						(size 1.15 1.15)
+					)
+				)
+			)
+			(text "1A"
+				(at 2.0388 -3.81 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "2A"
+				(at 2.0388 -11.43 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "3A"
+				(at 2.0388 -19.05 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "4A"
+				(at 2.0388 -26.67 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "G"
+				(at 1.5444 -33.02 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "G"
+				(at 1.4964 -35.56 0)
+				(effects
+					(font
+						(size 0.93 0.93)
+					)
+				)
+			)
+			(text "1Y"
+				(at 18.2812 -2.54 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "1Z"
+				(at 18.2812 -5.08 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "2Y"
+				(at 18.2812 -10.16 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "2Z"
+				(at 18.2812 -12.7 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "3Y"
+				(at 18.2812 -17.78 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "3Z"
+				(at 18.2812 -20.32 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "4Y"
+				(at 18.2812 -25.4 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "4Z"
+				(at 18.2812 -27.94 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "VCC"
+				(at 17.7868 -33.02 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "GND"
+				(at 17.7868 -35.56 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -3.81 0)
+				(length 5.08)
+				(name "1A"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -11.43 0)
+				(length 5.08)
+				(name "2A"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -19.05 0)
+				(length 5.08)
+				(name "3A"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -26.67 0)
+				(length 5.08)
+				(name "4A"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -33.02 0)
+				(length 5.08)
+				(name "G"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -35.56 0)
+				(length 5.08)
+				(name "~{G}"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 25.4 -2.54 180)
+				(length 5.08)
+				(name "1Y"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state inverted
+				(at 25.4 -5.08 180)
+				(length 5.08)
+				(name "1Z"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 25.4 -10.16 180)
+				(length 5.08)
+				(name "2Y"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state inverted
+				(at 25.4 -12.7 180)
+				(length 5.08)
+				(name "2Z"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 25.4 -17.78 180)
+				(length 5.08)
+				(name "3Y"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state inverted
+				(at 25.4 -20.32 180)
+				(length 5.08)
+				(name "3Z"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 25.4 -25.4 180)
+				(length 5.08)
+				(name "4Y"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state inverted
+				(at 25.4 -27.94 180)
+				(length 5.08)
+				(name "4Z"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 25.4 -33.02 180)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 25.4 -35.56 180)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "AM26C32"
@@ -465429,7 +466114,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/am26c32.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -465438,7 +466123,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Quadruple Differential Line Receiver"
+		(property "Description" "Quadruple differential line receiver for TIA/EIA-422-B, TIA/EIA-423-B and ITU V.10 and V.11, with input hysteresis, open-input fail-safe, three-state outputs and common active-high and active-low enables, 5 V supply"
 			(at 0 0 0)
 			(effects
 				(font
@@ -465447,7 +466132,7 @@
 				(hide yes)
 			)
 		)
-		(symbol "AM26C32_1_0"
+		(symbol "AM26C32_1_1"
 			(polyline
 				(pts
 					(xy 5.08 -2.54) (xy 8.89 -2.54)
@@ -466400,7 +467085,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 25.4 -3.81 180)
 				(length 5.08)
 				(name "1Y"
@@ -466418,7 +467103,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 25.4 -11.43 180)
 				(length 5.08)
 				(name "2Y"
@@ -466436,7 +467121,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 25.4 -19.05 180)
 				(length 5.08)
 				(name "3Y"
@@ -466454,7 +467139,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 25.4 -26.67 180)
 				(length 5.08)
 				(name "4Y"
@@ -466509,6 +467194,739 @@
 				)
 			)
 		)
+		(symbol "AM26C32_1_2"
+			(rectangle
+				(start 0 0)
+				(end 20.32 -30.48)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 -30.48) (xy 1.27 -31.75) (xy 0 -31.75) (xy 0 -38.1) (xy 20.32 -38.1) (xy 20.32 -31.75) (xy 19.05 -31.75) (xy 19.05 -30.48)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -7.62) (xy 20.32 -7.62)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.83 -2.54) (xy 6.4 -2.54) (xy 6.4 -5.08) (xy 5.83 -5.08)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.36 -4.46) (xy 8.8 -4.46) (xy 8.8 -3.16) (xy 9.52 -3.16)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.08 -4.46) (xy 8.08 -3.16) (xy 8.8 -3.16)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.27 -2.9) (xy 12.09 -3.81) (xy 10.27 -4.72) (xy 10.27 -2.9)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 12.9 -3.2) (xy 14.34 -3.2) (xy 13.62 -4.42) (xy 12.9 -3.2)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -15.24) (xy 20.32 -15.24)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.83 -10.16) (xy 6.4 -10.16) (xy 6.4 -12.7) (xy 5.83 -12.7)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.36 -12.08) (xy 8.8 -12.08) (xy 8.8 -10.78) (xy 9.52 -10.78)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.08 -12.08) (xy 8.08 -10.78) (xy 8.8 -10.78)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.27 -10.52) (xy 12.09 -11.43) (xy 10.27 -12.34) (xy 10.27 -10.52)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 12.9 -10.82) (xy 14.34 -10.82) (xy 13.62 -12.04) (xy 12.9 -10.82)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -22.86) (xy 20.32 -22.86)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.83 -17.78) (xy 6.4 -17.78) (xy 6.4 -20.32) (xy 5.83 -20.32)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.36 -19.7) (xy 8.8 -19.7) (xy 8.8 -18.4) (xy 9.52 -18.4)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.08 -19.7) (xy 8.08 -18.4) (xy 8.8 -18.4)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.27 -18.14) (xy 12.09 -19.05) (xy 10.27 -19.96) (xy 10.27 -18.14)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 12.9 -18.44) (xy 14.34 -18.44) (xy 13.62 -19.66) (xy 12.9 -18.44)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.83 -25.4) (xy 6.4 -25.4) (xy 6.4 -27.94) (xy 5.83 -27.94)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.36 -27.32) (xy 8.8 -27.32) (xy 8.8 -26.02) (xy 9.52 -26.02)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.08 -27.32) (xy 8.08 -26.02) (xy 8.8 -26.02)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.27 -25.76) (xy 12.09 -26.67) (xy 10.27 -27.58) (xy 10.27 -25.76)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 12.9 -26.06) (xy 14.34 -26.06) (xy 13.62 -27.28) (xy 12.9 -26.06)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "≥1"
+				(at 6.15 -34.29 0)
+				(effects
+					(font
+						(size 1.22 1.22)
+					)
+				)
+			)
+			(text "EN"
+				(at 10.34 -34.29 0)
+				(effects
+					(font
+						(size 1.15 1.15)
+					)
+				)
+			)
+			(text "1A"
+				(at 2.0388 -2.54 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "1B"
+				(at 2.0388 -5.08 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "2A"
+				(at 2.0388 -10.16 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "2B"
+				(at 2.0388 -12.7 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "3A"
+				(at 2.0388 -17.78 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "3B"
+				(at 2.0388 -20.32 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "4A"
+				(at 2.0388 -25.4 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "4B"
+				(at 2.0388 -27.94 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "G"
+				(at 1.5444 -33.02 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "G"
+				(at 1.4964 -35.56 0)
+				(effects
+					(font
+						(size 0.93 0.93)
+					)
+				)
+			)
+			(text "1Y"
+				(at 18.2812 -3.81 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "2Y"
+				(at 18.2812 -11.43 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "3Y"
+				(at 18.2812 -19.05 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "4Y"
+				(at 18.2812 -26.67 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "VCC"
+				(at 17.7868 -33.02 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "GND"
+				(at 17.7868 -35.56 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "1A"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "1B"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "2A"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "2B"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -17.78 0)
+				(length 5.08)
+				(name "3A"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -20.32 0)
+				(length 5.08)
+				(name "3B"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -25.4 0)
+				(length 5.08)
+				(name "4A"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -27.94 0)
+				(length 5.08)
+				(name "4B"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -33.02 0)
+				(length 5.08)
+				(name "G"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -35.56 0)
+				(length 5.08)
+				(name "~{G}"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 25.4 -3.81 180)
+				(length 5.08)
+				(name "1Y"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 25.4 -11.43 180)
+				(length 5.08)
+				(name "2Y"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 25.4 -19.05 180)
+				(length 5.08)
+				(name "3Y"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 25.4 -26.67 180)
+				(length 5.08)
+				(name "4Y"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 25.4 -33.02 180)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 25.4 -35.56 180)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "AM26LV31"
@@ -466543,7 +467961,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/am26lv31.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -466552,7 +467970,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Quadruple Differential Line Driver"
+		(property "Description" "Quadruple differential line driver with 3-state outputs and a common enable, 3.3 V supply, for TIA/EIA-422-B and ITU V.11 type lines"
 			(at 0 0 0)
 			(effects
 				(font
@@ -466561,7 +467979,7 @@
 				(hide yes)
 			)
 		)
-		(symbol "AM26LV31_1_0"
+		(symbol "AM26LV31_1_1"
 			(polyline
 				(pts
 					(xy 5.334 -33.02) (xy 7.112 -33.02)
@@ -467310,7 +468728,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 25.4 -2.54 180)
 				(length 5.08)
 				(name "1Y"
@@ -467328,7 +468746,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 25.4 -5.08 180)
 				(length 5.08)
 				(name "1Z"
@@ -467346,7 +468764,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 25.4 -10.16 180)
 				(length 5.08)
 				(name "2Y"
@@ -467364,7 +468782,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 25.4 -12.7 180)
 				(length 5.08)
 				(name "2Z"
@@ -467382,7 +468800,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 25.4 -17.78 180)
 				(length 5.08)
 				(name "3Y"
@@ -467400,7 +468818,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 25.4 -20.32 180)
 				(length 5.08)
 				(name "3Z"
@@ -467418,7 +468836,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 25.4 -25.4 180)
 				(length 5.08)
 				(name "4Y"
@@ -467436,7 +468854,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 25.4 -27.94 180)
 				(length 5.08)
 				(name "4Z"
@@ -467491,6 +468909,691 @@
 				)
 			)
 		)
+		(symbol "AM26LV31_1_2"
+			(rectangle
+				(start 0 0)
+				(end 20.32 -30.48)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 -30.48) (xy 1.27 -31.75) (xy 0 -31.75) (xy 0 -38.1) (xy 20.32 -38.1) (xy 20.32 -31.75) (xy 19.05 -31.75) (xy 19.05 -30.48)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -7.62) (xy 20.32 -7.62)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.29 -2.9) (xy 9.11 -3.81) (xy 7.29 -4.72) (xy 7.29 -2.9)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 14.38 -2.54) (xy 13.81 -2.54) (xy 13.81 -5.08) (xy 14.38 -5.08)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 11.32 -1.93) (xy 12.76 -1.93) (xy 12.04 -3.15) (xy 11.32 -1.93)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 11.32 -4.47) (xy 12.76 -4.47) (xy 12.04 -5.69) (xy 11.32 -4.47)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -15.24) (xy 20.32 -15.24)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.29 -10.52) (xy 9.11 -11.43) (xy 7.29 -12.34) (xy 7.29 -10.52)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 14.38 -10.16) (xy 13.81 -10.16) (xy 13.81 -12.7) (xy 14.38 -12.7)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 11.32 -9.55) (xy 12.76 -9.55) (xy 12.04 -10.77) (xy 11.32 -9.55)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 11.32 -12.09) (xy 12.76 -12.09) (xy 12.04 -13.31) (xy 11.32 -12.09)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -22.86) (xy 20.32 -22.86)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.29 -18.14) (xy 9.11 -19.05) (xy 7.29 -19.96) (xy 7.29 -18.14)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 14.38 -17.78) (xy 13.81 -17.78) (xy 13.81 -20.32) (xy 14.38 -20.32)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 11.32 -17.17) (xy 12.76 -17.17) (xy 12.04 -18.39) (xy 11.32 -17.17)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 11.32 -19.71) (xy 12.76 -19.71) (xy 12.04 -20.93) (xy 11.32 -19.71)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.29 -25.76) (xy 9.11 -26.67) (xy 7.29 -27.58) (xy 7.29 -25.76)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 14.38 -25.4) (xy 13.81 -25.4) (xy 13.81 -27.94) (xy 14.38 -27.94)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 11.32 -24.79) (xy 12.76 -24.79) (xy 12.04 -26.01) (xy 11.32 -24.79)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 11.32 -27.33) (xy 12.76 -27.33) (xy 12.04 -28.55) (xy 11.32 -27.33)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "≥1"
+				(at 6.15 -34.29 0)
+				(effects
+					(font
+						(size 1.22 1.22)
+					)
+				)
+			)
+			(text "EN"
+				(at 10.34 -34.29 0)
+				(effects
+					(font
+						(size 1.15 1.15)
+					)
+				)
+			)
+			(text "1A"
+				(at 2.0388 -3.81 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "2A"
+				(at 2.0388 -11.43 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "3A"
+				(at 2.0388 -19.05 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "4A"
+				(at 2.0388 -26.67 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "G"
+				(at 1.5444 -33.02 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "G"
+				(at 1.4964 -35.56 0)
+				(effects
+					(font
+						(size 0.93 0.93)
+					)
+				)
+			)
+			(text "1Y"
+				(at 18.2812 -2.54 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "1Z"
+				(at 18.2812 -5.08 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "2Y"
+				(at 18.2812 -10.16 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "2Z"
+				(at 18.2812 -12.7 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "3Y"
+				(at 18.2812 -17.78 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "3Z"
+				(at 18.2812 -20.32 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "4Y"
+				(at 18.2812 -25.4 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "4Z"
+				(at 18.2812 -27.94 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "VCC"
+				(at 17.7868 -33.02 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "GND"
+				(at 17.7868 -35.56 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -3.81 0)
+				(length 5.08)
+				(name "1A"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -11.43 0)
+				(length 5.08)
+				(name "2A"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -19.05 0)
+				(length 5.08)
+				(name "3A"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -26.67 0)
+				(length 5.08)
+				(name "4A"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -33.02 0)
+				(length 5.08)
+				(name "G"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -35.56 0)
+				(length 5.08)
+				(name "~{G}"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 25.4 -2.54 180)
+				(length 5.08)
+				(name "1Y"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state inverted
+				(at 25.4 -5.08 180)
+				(length 5.08)
+				(name "1Z"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 25.4 -10.16 180)
+				(length 5.08)
+				(name "2Y"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state inverted
+				(at 25.4 -12.7 180)
+				(length 5.08)
+				(name "2Z"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 25.4 -17.78 180)
+				(length 5.08)
+				(name "3Y"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state inverted
+				(at 25.4 -20.32 180)
+				(length 5.08)
+				(name "3Z"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 25.4 -25.4 180)
+				(length 5.08)
+				(name "4Y"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state inverted
+				(at 25.4 -27.94 180)
+				(length 5.08)
+				(name "4Z"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 25.4 -33.02 180)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 25.4 -35.56 180)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "AM26LV31EIRGY"
@@ -467525,7 +469628,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/am26lv31e.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -467534,7 +469637,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Quadruple Differential Line Driver"
+		(property "Description" "Quadruple differential line driver with 3-state outputs, a common enable and IEC ESD protection, 3.3 V supply, for TIA/EIA-422-B and ITU V.11 lines"
 			(at 0 0 0)
 			(effects
 				(font
@@ -467543,7 +469646,7 @@
 				(hide yes)
 			)
 		)
-		(symbol "AM26LV31EIRGY_1_0"
+		(symbol "AM26LV31EIRGY_1_1"
 			(polyline
 				(pts
 					(xy 5.334 -33.02) (xy 7.112 -33.02)
@@ -468304,7 +470407,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 25.4 -2.54 180)
 				(length 5.08)
 				(name "1Y"
@@ -468322,7 +470425,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 25.4 -5.08 180)
 				(length 5.08)
 				(name "1Z"
@@ -468340,7 +470443,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 25.4 -10.16 180)
 				(length 5.08)
 				(name "2Y"
@@ -468358,7 +470461,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 25.4 -12.7 180)
 				(length 5.08)
 				(name "2Z"
@@ -468376,7 +470479,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 25.4 -17.78 180)
 				(length 5.08)
 				(name "3Y"
@@ -468394,7 +470497,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 25.4 -20.32 180)
 				(length 5.08)
 				(name "3Z"
@@ -468412,7 +470515,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 25.4 -25.4 180)
 				(length 5.08)
 				(name "4Y"
@@ -468430,7 +470533,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 25.4 -27.94 180)
 				(length 5.08)
 				(name "4Z"
@@ -468503,6 +470606,717 @@
 				)
 			)
 		)
+		(symbol "AM26LV31EIRGY_1_2"
+			(rectangle
+				(start 0 0)
+				(end 20.32 -30.48)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 -30.48) (xy 1.27 -31.75) (xy 0 -31.75) (xy 0 -40.64) (xy 20.32 -40.64) (xy 20.32 -31.75) (xy 19.05 -31.75) (xy 19.05 -30.48)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -7.62) (xy 20.32 -7.62)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.29 -2.9) (xy 9.11 -3.81) (xy 7.29 -4.72) (xy 7.29 -2.9)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 14.38 -2.54) (xy 13.81 -2.54) (xy 13.81 -5.08) (xy 14.38 -5.08)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 11.32 -1.93) (xy 12.76 -1.93) (xy 12.04 -3.15) (xy 11.32 -1.93)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 11.32 -4.47) (xy 12.76 -4.47) (xy 12.04 -5.69) (xy 11.32 -4.47)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -15.24) (xy 20.32 -15.24)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.29 -10.52) (xy 9.11 -11.43) (xy 7.29 -12.34) (xy 7.29 -10.52)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 14.38 -10.16) (xy 13.81 -10.16) (xy 13.81 -12.7) (xy 14.38 -12.7)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 11.32 -9.55) (xy 12.76 -9.55) (xy 12.04 -10.77) (xy 11.32 -9.55)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 11.32 -12.09) (xy 12.76 -12.09) (xy 12.04 -13.31) (xy 11.32 -12.09)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -22.86) (xy 20.32 -22.86)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.29 -18.14) (xy 9.11 -19.05) (xy 7.29 -19.96) (xy 7.29 -18.14)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 14.38 -17.78) (xy 13.81 -17.78) (xy 13.81 -20.32) (xy 14.38 -20.32)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 11.32 -17.17) (xy 12.76 -17.17) (xy 12.04 -18.39) (xy 11.32 -17.17)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 11.32 -19.71) (xy 12.76 -19.71) (xy 12.04 -20.93) (xy 11.32 -19.71)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.29 -25.76) (xy 9.11 -26.67) (xy 7.29 -27.58) (xy 7.29 -25.76)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 14.38 -25.4) (xy 13.81 -25.4) (xy 13.81 -27.94) (xy 14.38 -27.94)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 11.32 -24.79) (xy 12.76 -24.79) (xy 12.04 -26.01) (xy 11.32 -24.79)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 11.32 -27.33) (xy 12.76 -27.33) (xy 12.04 -28.55) (xy 11.32 -27.33)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "≥1"
+				(at 6.15 -34.29 0)
+				(effects
+					(font
+						(size 1.22 1.22)
+					)
+				)
+			)
+			(text "EN"
+				(at 10.34 -34.29 0)
+				(effects
+					(font
+						(size 1.15 1.15)
+					)
+				)
+			)
+			(text "1A"
+				(at 2.0388 -3.81 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "2A"
+				(at 2.0388 -11.43 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "3A"
+				(at 2.0388 -19.05 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "4A"
+				(at 2.0388 -26.67 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "G"
+				(at 1.5444 -33.02 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "G"
+				(at 1.4964 -35.56 0)
+				(effects
+					(font
+						(size 0.93 0.93)
+					)
+				)
+			)
+			(text "1Y"
+				(at 18.2812 -2.54 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "1Z"
+				(at 18.2812 -5.08 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "2Y"
+				(at 18.2812 -10.16 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "2Z"
+				(at 18.2812 -12.7 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "3Y"
+				(at 18.2812 -17.78 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "3Z"
+				(at 18.2812 -20.32 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "4Y"
+				(at 18.2812 -25.4 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "4Z"
+				(at 18.2812 -27.94 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "VCC"
+				(at 17.7868 -33.02 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "GND"
+				(at 17.7868 -35.56 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "EP"
+				(at 18.2812 -38.1 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -3.81 0)
+				(length 5.08)
+				(name "1A"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -11.43 0)
+				(length 5.08)
+				(name "2A"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -19.05 0)
+				(length 5.08)
+				(name "3A"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -26.67 0)
+				(length 5.08)
+				(name "4A"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -33.02 0)
+				(length 5.08)
+				(name "G"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -35.56 0)
+				(length 5.08)
+				(name "~{G}"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 25.4 -2.54 180)
+				(length 5.08)
+				(name "1Y"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state inverted
+				(at 25.4 -5.08 180)
+				(length 5.08)
+				(name "1Z"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 25.4 -10.16 180)
+				(length 5.08)
+				(name "2Y"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state inverted
+				(at 25.4 -12.7 180)
+				(length 5.08)
+				(name "2Z"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 25.4 -17.78 180)
+				(length 5.08)
+				(name "3Y"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state inverted
+				(at 25.4 -20.32 180)
+				(length 5.08)
+				(name "3Z"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 25.4 -25.4 180)
+				(length 5.08)
+				(name "4Y"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state inverted
+				(at 25.4 -27.94 180)
+				(length 5.08)
+				(name "4Z"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 25.4 -33.02 180)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 25.4 -35.56 180)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 25.4 -38.1 180)
+				(length 5.08)
+				(name "EP"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "17"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "AM26LV32"
@@ -468537,7 +471351,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/am26lv32.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -468546,7 +471360,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Low-Voltage, High-Speed Quadruple Differential Line Receiver"
+		(property "Description" "Quad differential line receiver with 3-state outputs and common complementary enables"
 			(at 0 0 0)
 			(effects
 				(font
@@ -468555,7 +471369,7 @@
 				(hide yes)
 			)
 		)
-		(symbol "AM26LV32_1_0"
+		(symbol "AM26LV32_1_1"
 			(polyline
 				(pts
 					(xy 5.08 -2.54) (xy 8.89 -2.54)
@@ -469508,7 +472322,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 25.4 -3.81 180)
 				(length 5.08)
 				(name "1Y"
@@ -469526,7 +472340,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 25.4 -11.43 180)
 				(length 5.08)
 				(name "2Y"
@@ -469544,7 +472358,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 25.4 -19.05 180)
 				(length 5.08)
 				(name "3Y"
@@ -469562,7 +472376,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 25.4 -26.67 180)
 				(length 5.08)
 				(name "4Y"
@@ -469605,6 +472419,739 @@
 					(effects
 						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "AM26LV32_1_2"
+			(rectangle
+				(start 0 0)
+				(end 20.32 -30.48)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 -30.48) (xy 1.27 -31.75) (xy 0 -31.75) (xy 0 -38.1) (xy 20.32 -38.1) (xy 20.32 -31.75) (xy 19.05 -31.75) (xy 19.05 -30.48)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -7.62) (xy 20.32 -7.62)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.83 -2.54) (xy 6.4 -2.54) (xy 6.4 -5.08) (xy 5.83 -5.08)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.36 -4.46) (xy 8.8 -4.46) (xy 8.8 -3.16) (xy 9.52 -3.16)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.08 -4.46) (xy 8.08 -3.16) (xy 8.8 -3.16)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.27 -2.9) (xy 12.09 -3.81) (xy 10.27 -4.72) (xy 10.27 -2.9)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 12.9 -3.2) (xy 14.34 -3.2) (xy 13.62 -4.42) (xy 12.9 -3.2)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -15.24) (xy 20.32 -15.24)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.83 -10.16) (xy 6.4 -10.16) (xy 6.4 -12.7) (xy 5.83 -12.7)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.36 -12.08) (xy 8.8 -12.08) (xy 8.8 -10.78) (xy 9.52 -10.78)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.08 -12.08) (xy 8.08 -10.78) (xy 8.8 -10.78)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.27 -10.52) (xy 12.09 -11.43) (xy 10.27 -12.34) (xy 10.27 -10.52)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 12.9 -10.82) (xy 14.34 -10.82) (xy 13.62 -12.04) (xy 12.9 -10.82)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -22.86) (xy 20.32 -22.86)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.83 -17.78) (xy 6.4 -17.78) (xy 6.4 -20.32) (xy 5.83 -20.32)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.36 -19.7) (xy 8.8 -19.7) (xy 8.8 -18.4) (xy 9.52 -18.4)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.08 -19.7) (xy 8.08 -18.4) (xy 8.8 -18.4)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.27 -18.14) (xy 12.09 -19.05) (xy 10.27 -19.96) (xy 10.27 -18.14)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 12.9 -18.44) (xy 14.34 -18.44) (xy 13.62 -19.66) (xy 12.9 -18.44)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.83 -25.4) (xy 6.4 -25.4) (xy 6.4 -27.94) (xy 5.83 -27.94)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.36 -27.32) (xy 8.8 -27.32) (xy 8.8 -26.02) (xy 9.52 -26.02)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.08 -27.32) (xy 8.08 -26.02) (xy 8.8 -26.02)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.27 -25.76) (xy 12.09 -26.67) (xy 10.27 -27.58) (xy 10.27 -25.76)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 12.9 -26.06) (xy 14.34 -26.06) (xy 13.62 -27.28) (xy 12.9 -26.06)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "≥1"
+				(at 6.15 -34.29 0)
+				(effects
+					(font
+						(size 1.22 1.22)
+					)
+				)
+			)
+			(text "EN"
+				(at 10.34 -34.29 0)
+				(effects
+					(font
+						(size 1.15 1.15)
+					)
+				)
+			)
+			(text "1A"
+				(at 2.0388 -2.54 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "1B"
+				(at 2.0388 -5.08 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "2A"
+				(at 2.0388 -10.16 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "2B"
+				(at 2.0388 -12.7 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "3A"
+				(at 2.0388 -17.78 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "3B"
+				(at 2.0388 -20.32 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "4A"
+				(at 2.0388 -25.4 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "4B"
+				(at 2.0388 -27.94 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "G"
+				(at 1.5444 -33.02 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "G"
+				(at 1.4964 -35.56 0)
+				(effects
+					(font
+						(size 0.93 0.93)
+					)
+				)
+			)
+			(text "1Y"
+				(at 18.2812 -3.81 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "2Y"
+				(at 18.2812 -11.43 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "3Y"
+				(at 18.2812 -19.05 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "4Y"
+				(at 18.2812 -26.67 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "VCC"
+				(at 17.7868 -33.02 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "GND"
+				(at 17.7868 -35.56 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "1A"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "1B"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "2A"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "2B"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -17.78 0)
+				(length 5.08)
+				(name "3A"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -20.32 0)
+				(length 5.08)
+				(name "3B"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -25.4 0)
+				(length 5.08)
+				(name "4A"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -27.94 0)
+				(length 5.08)
+				(name "4B"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -33.02 0)
+				(length 5.08)
+				(name "G"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -35.56 0)
+				(length 5.08)
+				(name "~{G}"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 25.4 -3.81 180)
+				(length 5.08)
+				(name "1Y"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 25.4 -11.43 180)
+				(length 5.08)
+				(name "2Y"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 25.4 -19.05 180)
+				(length 5.08)
+				(name "3Y"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 25.4 -26.67 180)
+				(length 5.08)
+				(name "4Y"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 25.4 -33.02 180)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 25.4 -35.56 180)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
 						)
 					)
 				)
@@ -614086,7 +617633,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/ds26c32at.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -614095,7 +617642,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Quad Differential Line Receiver"
+		(property "Description" "Quad differential line receiver with 3-state outputs and common complementary enables"
 			(at 0 0 0)
 			(effects
 				(font
@@ -614104,7 +617651,7 @@
 				(hide yes)
 			)
 		)
-		(symbol "DS26C32ATM_1_0"
+		(symbol "DS26C32ATM_1_1"
 			(polyline
 				(pts
 					(xy 5.334 -33.02) (xy 7.112 -33.02)
@@ -615093,7 +618640,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 25.4 -3.81 180)
 				(length 5.08)
 				(name "OUTA"
@@ -615111,10 +618658,10 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 25.4 -11.43 180)
 				(length 5.08)
-				(name "OUTC"
+				(name "OUTB"
 					(effects
 						(font
 							(size 0 0)
@@ -615129,7 +618676,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 25.4 -19.05 180)
 				(length 5.08)
 				(name "OUTC"
@@ -615147,7 +618694,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 25.4 -26.67 180)
 				(length 5.08)
 				(name "OUTD"
@@ -615202,6 +618749,739 @@
 				)
 			)
 		)
+		(symbol "DS26C32ATM_1_2"
+			(rectangle
+				(start 0 0)
+				(end 20.32 -30.48)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 -30.48) (xy 1.27 -31.75) (xy 0 -31.75) (xy 0 -38.1) (xy 20.32 -38.1) (xy 20.32 -31.75) (xy 19.05 -31.75) (xy 19.05 -30.48)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -7.62) (xy 20.32 -7.62)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.83 -2.54) (xy 6.4 -2.54) (xy 6.4 -5.08) (xy 5.83 -5.08)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.36 -4.46) (xy 8.8 -4.46) (xy 8.8 -3.16) (xy 9.52 -3.16)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.08 -4.46) (xy 8.08 -3.16) (xy 8.8 -3.16)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.27 -2.9) (xy 12.09 -3.81) (xy 10.27 -4.72) (xy 10.27 -2.9)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 12.9 -3.2) (xy 14.34 -3.2) (xy 13.62 -4.42) (xy 12.9 -3.2)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -15.24) (xy 20.32 -15.24)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.83 -10.16) (xy 6.4 -10.16) (xy 6.4 -12.7) (xy 5.83 -12.7)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.36 -12.08) (xy 8.8 -12.08) (xy 8.8 -10.78) (xy 9.52 -10.78)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.08 -12.08) (xy 8.08 -10.78) (xy 8.8 -10.78)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.27 -10.52) (xy 12.09 -11.43) (xy 10.27 -12.34) (xy 10.27 -10.52)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 12.9 -10.82) (xy 14.34 -10.82) (xy 13.62 -12.04) (xy 12.9 -10.82)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -22.86) (xy 20.32 -22.86)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.83 -17.78) (xy 6.4 -17.78) (xy 6.4 -20.32) (xy 5.83 -20.32)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.36 -19.7) (xy 8.8 -19.7) (xy 8.8 -18.4) (xy 9.52 -18.4)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.08 -19.7) (xy 8.08 -18.4) (xy 8.8 -18.4)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.27 -18.14) (xy 12.09 -19.05) (xy 10.27 -19.96) (xy 10.27 -18.14)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 12.9 -18.44) (xy 14.34 -18.44) (xy 13.62 -19.66) (xy 12.9 -18.44)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.83 -25.4) (xy 6.4 -25.4) (xy 6.4 -27.94) (xy 5.83 -27.94)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.36 -27.32) (xy 8.8 -27.32) (xy 8.8 -26.02) (xy 9.52 -26.02)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.08 -27.32) (xy 8.08 -26.02) (xy 8.8 -26.02)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.27 -25.76) (xy 12.09 -26.67) (xy 10.27 -27.58) (xy 10.27 -25.76)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 12.9 -26.06) (xy 14.34 -26.06) (xy 13.62 -27.28) (xy 12.9 -26.06)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "≥1"
+				(at 6.15 -34.29 0)
+				(effects
+					(font
+						(size 1.22 1.22)
+					)
+				)
+			)
+			(text "EN"
+				(at 10.34 -34.29 0)
+				(effects
+					(font
+						(size 1.15 1.15)
+					)
+				)
+			)
+			(text "+INA"
+				(at 2.8356 -2.54 0)
+				(effects
+					(font
+						(size 0.93 0.93)
+					)
+				)
+			)
+			(text "-INA"
+				(at 2.8356 -5.08 0)
+				(effects
+					(font
+						(size 0.93 0.93)
+					)
+				)
+			)
+			(text "+INB"
+				(at 2.8356 -10.16 0)
+				(effects
+					(font
+						(size 0.93 0.93)
+					)
+				)
+			)
+			(text "-INB"
+				(at 2.8356 -12.7 0)
+				(effects
+					(font
+						(size 0.93 0.93)
+					)
+				)
+			)
+			(text "+INC"
+				(at 2.8356 -17.78 0)
+				(effects
+					(font
+						(size 0.93 0.93)
+					)
+				)
+			)
+			(text "-INC"
+				(at 2.8356 -20.32 0)
+				(effects
+					(font
+						(size 0.93 0.93)
+					)
+				)
+			)
+			(text "+IND"
+				(at 2.8356 -25.4 0)
+				(effects
+					(font
+						(size 0.93 0.93)
+					)
+				)
+			)
+			(text "-IND"
+				(at 2.8356 -27.94 0)
+				(effects
+					(font
+						(size 0.93 0.93)
+					)
+				)
+			)
+			(text "EN"
+				(at 2.0388 -33.02 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "EN"
+				(at 1.9428 -35.56 0)
+				(effects
+					(font
+						(size 0.93 0.93)
+					)
+				)
+			)
+			(text "OUTA"
+				(at 17.4844 -3.81 0)
+				(effects
+					(font
+						(size 0.93 0.93)
+					)
+				)
+			)
+			(text "OUTB"
+				(at 17.4844 -11.43 0)
+				(effects
+					(font
+						(size 0.93 0.93)
+					)
+				)
+			)
+			(text "OUTC"
+				(at 17.4844 -19.05 0)
+				(effects
+					(font
+						(size 0.93 0.93)
+					)
+				)
+			)
+			(text "OUTD"
+				(at 17.4844 -26.67 0)
+				(effects
+					(font
+						(size 0.93 0.93)
+					)
+				)
+			)
+			(text "VCC"
+				(at 17.7868 -33.02 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "GND"
+				(at 17.7868 -35.56 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "+INA"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "-INA"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "+INB"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "-INB"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -17.78 0)
+				(length 5.08)
+				(name "+INC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -20.32 0)
+				(length 5.08)
+				(name "-INC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -25.4 0)
+				(length 5.08)
+				(name "+IND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -27.94 0)
+				(length 5.08)
+				(name "-IND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -33.02 0)
+				(length 5.08)
+				(name "EN"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -35.56 0)
+				(length 5.08)
+				(name "~{EN}"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 25.4 -3.81 180)
+				(length 5.08)
+				(name "OUTA"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 25.4 -11.43 180)
+				(length 5.08)
+				(name "OUTB"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 25.4 -19.05 180)
+				(length 5.08)
+				(name "OUTC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 25.4 -26.67 180)
+				(length 5.08)
+				(name "OUTD"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 25.4 -33.02 180)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 25.4 -35.56 180)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "DS26LS31C"
@@ -615236,7 +619516,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/ds26ls31c.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -615245,7 +619525,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Quad High Speed Differential Line Driver"
+		(property "Description" "Quad high-speed differential line driver for RS-422, with complementary three-state outputs and a common enable function"
 			(at 0 0 0)
 			(effects
 				(font
@@ -615254,7 +619534,7 @@
 				(hide yes)
 			)
 		)
-		(symbol "DS26LS31C_1_0"
+		(symbol "DS26LS31C_1_1"
 			(polyline
 				(pts
 					(xy 5.334 -33.02) (xy 7.112 -33.02)
@@ -615948,7 +620228,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 22.86 -2.54 180)
 				(length 5.08)
 				(name "OA+"
@@ -615966,7 +620246,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 22.86 -5.08 180)
 				(length 5.08)
 				(name "OA-"
@@ -615984,7 +620264,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 22.86 -10.16 180)
 				(length 5.08)
 				(name "OB+"
@@ -616002,7 +620282,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 22.86 -12.7 180)
 				(length 5.08)
 				(name "OB-"
@@ -616020,7 +620300,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 22.86 -17.78 180)
 				(length 5.08)
 				(name "OC+"
@@ -616038,7 +620318,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 22.86 -20.32 180)
 				(length 5.08)
 				(name "OC-"
@@ -616056,7 +620336,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 22.86 -25.4 180)
 				(length 5.08)
 				(name "OD+"
@@ -616074,7 +620354,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 22.86 -27.94 180)
 				(length 5.08)
 				(name "OD-"
@@ -616099,6 +620379,703 @@
 					(effects
 						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "DS26LS31C_1_2"
+			(rectangle
+				(start 0 0)
+				(end 17.78 -30.48)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 -30.48) (xy 1.27 -31.75) (xy 0 -31.75) (xy 0 -45.72) (xy 17.78 -45.72) (xy 17.78 -31.75) (xy 16.51 -31.75) (xy 16.51 -30.48)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -7.62) (xy 17.78 -7.62)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.94 -2.9) (xy 7.76 -3.81) (xy 5.94 -4.72) (xy 5.94 -2.9)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 11.13 -2.54) (xy 10.56 -2.54) (xy 10.56 -5.08) (xy 11.13 -5.08)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.29 -1.93) (xy 9.73 -1.93) (xy 9.01 -3.15) (xy 8.29 -1.93)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.29 -4.47) (xy 9.73 -4.47) (xy 9.01 -5.69) (xy 8.29 -4.47)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -15.24) (xy 17.78 -15.24)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.94 -10.52) (xy 7.76 -11.43) (xy 5.94 -12.34) (xy 5.94 -10.52)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 11.13 -10.16) (xy 10.56 -10.16) (xy 10.56 -12.7) (xy 11.13 -12.7)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.29 -9.55) (xy 9.73 -9.55) (xy 9.01 -10.77) (xy 8.29 -9.55)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.29 -12.09) (xy 9.73 -12.09) (xy 9.01 -13.31) (xy 8.29 -12.09)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -22.86) (xy 17.78 -22.86)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.94 -18.14) (xy 7.76 -19.05) (xy 5.94 -19.96) (xy 5.94 -18.14)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 11.13 -17.78) (xy 10.56 -17.78) (xy 10.56 -20.32) (xy 11.13 -20.32)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.29 -17.17) (xy 9.73 -17.17) (xy 9.01 -18.39) (xy 8.29 -17.17)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.29 -19.71) (xy 9.73 -19.71) (xy 9.01 -20.93) (xy 8.29 -19.71)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.94 -25.76) (xy 7.76 -26.67) (xy 5.94 -27.58) (xy 5.94 -25.76)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 11.13 -25.4) (xy 10.56 -25.4) (xy 10.56 -27.94) (xy 11.13 -27.94)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.29 -24.79) (xy 9.73 -24.79) (xy 9.01 -26.01) (xy 8.29 -24.79)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.29 -27.33) (xy 9.73 -27.33) (xy 9.01 -28.55) (xy 8.29 -27.33)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "≥1"
+				(at 6.15 -34.29 0)
+				(effects
+					(font
+						(size 1.22 1.22)
+					)
+				)
+			)
+			(text "EN"
+				(at 10.34 -34.29 0)
+				(effects
+					(font
+						(size 1.15 1.15)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -38.1) (xy 17.78 -38.1)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "INA"
+				(at 2.5332 -3.81 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "INB"
+				(at 2.5332 -11.43 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "INC"
+				(at 2.5332 -19.05 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "IND"
+				(at 2.5332 -26.67 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "EN"
+				(at 2.0388 -33.02 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "EN"
+				(at 1.9428 -35.56 0)
+				(effects
+					(font
+						(size 0.93 0.93)
+					)
+				)
+			)
+			(text "VCC"
+				(at 2.5332 -43.18 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "OA+"
+				(at 15.2468 -2.54 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "OA-"
+				(at 15.2468 -5.08 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "OB+"
+				(at 15.2468 -10.16 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "OB-"
+				(at 15.2468 -12.7 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "OC+"
+				(at 15.2468 -17.78 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "OC-"
+				(at 15.2468 -20.32 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "OD+"
+				(at 15.2468 -25.4 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "OD-"
+				(at 15.2468 -27.94 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "GND"
+				(at 15.2468 -43.18 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -3.81 0)
+				(length 5.08)
+				(name "INA"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -11.43 0)
+				(length 5.08)
+				(name "INB"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -19.05 0)
+				(length 5.08)
+				(name "INC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -26.67 0)
+				(length 5.08)
+				(name "IND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -33.02 0)
+				(length 5.08)
+				(name "EN"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -35.56 0)
+				(length 5.08)
+				(name "~{EN}"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -43.18 0)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 22.86 -2.54 180)
+				(length 5.08)
+				(name "OA+"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state inverted
+				(at 22.86 -5.08 180)
+				(length 5.08)
+				(name "OA-"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 22.86 -10.16 180)
+				(length 5.08)
+				(name "OB+"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state inverted
+				(at 22.86 -12.7 180)
+				(length 5.08)
+				(name "OB-"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 22.86 -17.78 180)
+				(length 5.08)
+				(name "OC+"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state inverted
+				(at 22.86 -20.32 180)
+				(length 5.08)
+				(name "OC-"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 22.86 -25.4 180)
+				(length 5.08)
+				(name "OD+"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state inverted
+				(at 22.86 -27.94 180)
+				(length 5.08)
+				(name "OD-"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 22.86 -43.18 180)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
 						)
 					)
 				)
@@ -616145,7 +621122,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/ds26lv32at.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -616154,7 +621131,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "3V Enhanced CMOS Quad Differential Line Receiver"
+		(property "Description" "Quad 3.3 V CMOS differential line receiver for RS-422, with input hysteresis, three-state outputs and a common enable function"
 			(at 0 0 0)
 			(effects
 				(font
@@ -616163,7 +621140,7 @@
 				(hide yes)
 			)
 		)
-		(symbol "DS26LV32AT_1_0"
+		(symbol "DS26LV32AT_1_1"
 			(polyline
 				(pts
 					(xy 5.334 -33.02) (xy 7.112 -33.02)
@@ -616972,7 +621949,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 25.4 -3.81 180)
 				(length 5.08)
 				(name "RO1"
@@ -616990,7 +621967,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 25.4 -11.43 180)
 				(length 5.08)
 				(name "RO2"
@@ -617008,7 +621985,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 25.4 -19.05 180)
 				(length 5.08)
 				(name "RO3"
@@ -617026,7 +622003,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 25.4 -26.67 180)
 				(length 5.08)
 				(name "RO4"
@@ -617069,6 +622046,739 @@
 					(effects
 						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "DS26LV32AT_1_2"
+			(rectangle
+				(start 0 0)
+				(end 20.32 -30.48)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 -30.48) (xy 1.27 -31.75) (xy 0 -31.75) (xy 0 -38.1) (xy 20.32 -38.1) (xy 20.32 -31.75) (xy 19.05 -31.75) (xy 19.05 -30.48)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -7.62) (xy 20.32 -7.62)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.83 -2.54) (xy 6.4 -2.54) (xy 6.4 -5.08) (xy 5.83 -5.08)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.36 -4.46) (xy 8.8 -4.46) (xy 8.8 -3.16) (xy 9.52 -3.16)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.08 -4.46) (xy 8.08 -3.16) (xy 8.8 -3.16)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.27 -2.9) (xy 12.09 -3.81) (xy 10.27 -4.72) (xy 10.27 -2.9)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 12.9 -3.2) (xy 14.34 -3.2) (xy 13.62 -4.42) (xy 12.9 -3.2)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -15.24) (xy 20.32 -15.24)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.83 -10.16) (xy 6.4 -10.16) (xy 6.4 -12.7) (xy 5.83 -12.7)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.36 -12.08) (xy 8.8 -12.08) (xy 8.8 -10.78) (xy 9.52 -10.78)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.08 -12.08) (xy 8.08 -10.78) (xy 8.8 -10.78)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.27 -10.52) (xy 12.09 -11.43) (xy 10.27 -12.34) (xy 10.27 -10.52)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 12.9 -10.82) (xy 14.34 -10.82) (xy 13.62 -12.04) (xy 12.9 -10.82)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -22.86) (xy 20.32 -22.86)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.83 -17.78) (xy 6.4 -17.78) (xy 6.4 -20.32) (xy 5.83 -20.32)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.36 -19.7) (xy 8.8 -19.7) (xy 8.8 -18.4) (xy 9.52 -18.4)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.08 -19.7) (xy 8.08 -18.4) (xy 8.8 -18.4)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.27 -18.14) (xy 12.09 -19.05) (xy 10.27 -19.96) (xy 10.27 -18.14)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 12.9 -18.44) (xy 14.34 -18.44) (xy 13.62 -19.66) (xy 12.9 -18.44)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.83 -25.4) (xy 6.4 -25.4) (xy 6.4 -27.94) (xy 5.83 -27.94)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.36 -27.32) (xy 8.8 -27.32) (xy 8.8 -26.02) (xy 9.52 -26.02)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.08 -27.32) (xy 8.08 -26.02) (xy 8.8 -26.02)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.27 -25.76) (xy 12.09 -26.67) (xy 10.27 -27.58) (xy 10.27 -25.76)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 12.9 -26.06) (xy 14.34 -26.06) (xy 13.62 -27.28) (xy 12.9 -26.06)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "≥1"
+				(at 6.15 -34.29 0)
+				(effects
+					(font
+						(size 1.22 1.22)
+					)
+				)
+			)
+			(text "EN"
+				(at 10.34 -34.29 0)
+				(effects
+					(font
+						(size 1.15 1.15)
+					)
+				)
+			)
+			(text "RI1+"
+				(at 2.8356 -2.54 0)
+				(effects
+					(font
+						(size 0.93 0.93)
+					)
+				)
+			)
+			(text "RI1-"
+				(at 2.8356 -5.08 0)
+				(effects
+					(font
+						(size 0.93 0.93)
+					)
+				)
+			)
+			(text "RI2+"
+				(at 2.8356 -10.16 0)
+				(effects
+					(font
+						(size 0.93 0.93)
+					)
+				)
+			)
+			(text "RI2-"
+				(at 2.8356 -12.7 0)
+				(effects
+					(font
+						(size 0.93 0.93)
+					)
+				)
+			)
+			(text "RI3+"
+				(at 2.8356 -17.78 0)
+				(effects
+					(font
+						(size 0.93 0.93)
+					)
+				)
+			)
+			(text "RI3-"
+				(at 2.8356 -20.32 0)
+				(effects
+					(font
+						(size 0.93 0.93)
+					)
+				)
+			)
+			(text "RI4+"
+				(at 2.8356 -25.4 0)
+				(effects
+					(font
+						(size 0.93 0.93)
+					)
+				)
+			)
+			(text "RI4-"
+				(at 2.8356 -27.94 0)
+				(effects
+					(font
+						(size 0.93 0.93)
+					)
+				)
+			)
+			(text "EN"
+				(at 2.0388 -33.02 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "EN"
+				(at 1.9428 -35.56 0)
+				(effects
+					(font
+						(size 0.93 0.93)
+					)
+				)
+			)
+			(text "RO1"
+				(at 17.7868 -3.81 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "RO2"
+				(at 17.7868 -11.43 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "RO3"
+				(at 17.7868 -19.05 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "RO4"
+				(at 17.7868 -26.67 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "VCC"
+				(at 17.7868 -33.02 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "GND"
+				(at 17.7868 -35.56 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "RI1+"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "RI1-"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "RI2+"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "RI2-"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -17.78 0)
+				(length 5.08)
+				(name "RI3+"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -20.32 0)
+				(length 5.08)
+				(name "RI3-"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -25.4 0)
+				(length 5.08)
+				(name "RI4+"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -27.94 0)
+				(length 5.08)
+				(name "RI4-"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -33.02 0)
+				(length 5.08)
+				(name "EN"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -35.56 0)
+				(length 5.08)
+				(name "~{EN}"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 25.4 -3.81 180)
+				(length 5.08)
+				(name "RO1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 25.4 -11.43 180)
+				(length 5.08)
+				(name "RO2"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 25.4 -19.05 180)
+				(length 5.08)
+				(name "RO3"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 25.4 -26.67 180)
+				(length 5.08)
+				(name "RO4"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 25.4 -33.02 180)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 25.4 -35.56 180)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
 						)
 					)
 				)
@@ -617469,7 +623179,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/ds89c21.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -617478,7 +623188,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Differential CMOS Line Driver and Receiver Pair"
+		(property "Description" "Differential CMOS line driver and receiver pair, RS-422, 5 V supply"
 			(at 0 0 0)
 			(effects
 				(font
@@ -617487,7 +623197,7 @@
 				(hide yes)
 			)
 		)
-		(symbol "DS89C21TM_1_0"
+		(symbol "DS89C21TM_1_1"
 			(polyline
 				(pts
 					(xy 4.064 -10.16) (xy 5.08 -10.16)
@@ -617839,6 +623549,323 @@
 					(effects
 						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "DS89C21TM_1_2"
+			(rectangle
+				(start 0 0)
+				(end 15.24 -17.78)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -7.62) (xy 15.24 -7.62)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -12.7) (xy 15.24 -12.7)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.06 -4.17) (xy 4.24 -5.08) (xy 6.06 -5.99) (xy 6.06 -4.17)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.19 -5.73) (xy 8.63 -5.73) (xy 8.63 -4.43) (xy 9.35 -4.43)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.91 -5.73) (xy 7.91 -4.43) (xy 8.63 -4.43)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 11.02 -3.81) (xy 10.45 -3.81) (xy 10.45 -6.35) (xy 11.02 -6.35)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.19 -9.25) (xy 8.01 -10.16) (xy 6.19 -11.07) (xy 6.19 -9.25)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 11.02 -8.89) (xy 10.45 -8.89) (xy 10.45 -11.43) (xy 11.02 -11.43)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "RO"
+				(at 2.0388 -5.08 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "DI"
+				(at 2.0388 -10.16 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "VCC"
+				(at 2.5332 -15.24 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "RI"
+				(at 13.2012 -3.81 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "RI"
+				(at 13.2972 -6.35 0)
+				(effects
+					(font
+						(size 0.93 0.93)
+					)
+				)
+			)
+			(text "DO"
+				(at 13.2012 -8.89 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "DO"
+				(at 13.2972 -11.43 0)
+				(effects
+					(font
+						(size 0.93 0.93)
+					)
+				)
+			)
+			(text "GND"
+				(at 12.7068 -15.24 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(pin output line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "RO"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "DI"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 20.32 -3.81 180)
+				(length 5.08)
+				(name "RI"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at 20.32 -6.35 180)
+				(length 5.08)
+				(name "~{RI}"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 20.32 -8.89 180)
+				(length 5.08)
+				(name "DO"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output inverted
+				(at 20.32 -11.43 180)
+				(length 5.08)
+				(name "~{DO}"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 20.32 -15.24 180)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
 						)
 					)
 				)
@@ -621118,7 +627145,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/ds90lv047a.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -621127,7 +627154,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "3V LVDS Quad CMOS Differential Line Driver"
+		(property "Description" "Quad LVDS differential line driver with three-state outputs, EN high and active-low EN low or open to enable"
 			(at 0 0 0)
 			(effects
 				(font
@@ -621136,7 +627163,7 @@
 				(hide yes)
 			)
 		)
-		(symbol "DS90LV047A_1_0"
+		(symbol "DS90LV047A_1_1"
 			(polyline
 				(pts
 					(xy 5.334 -33.02) (xy 7.112 -33.02)
@@ -621830,7 +627857,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 22.86 -2.54 180)
 				(length 5.08)
 				(name "DOUT1+"
@@ -621848,7 +627875,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 22.86 -5.08 180)
 				(length 5.08)
 				(name "DOUT1-"
@@ -621866,7 +627893,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 22.86 -10.16 180)
 				(length 5.08)
 				(name "DOUT2+"
@@ -621884,7 +627911,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 22.86 -12.7 180)
 				(length 5.08)
 				(name "DOUT2-"
@@ -621902,7 +627929,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 22.86 -17.78 180)
 				(length 5.08)
 				(name "DOUT3+"
@@ -621920,7 +627947,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 22.86 -20.32 180)
 				(length 5.08)
 				(name "DOUT3-"
@@ -621938,7 +627965,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 22.86 -25.4 180)
 				(length 5.08)
 				(name "DOUT4+"
@@ -621956,7 +627983,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 22.86 -27.94 180)
 				(length 5.08)
 				(name "DOUT4-"
@@ -621981,6 +628008,703 @@
 					(effects
 						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "DS90LV047A_1_2"
+			(rectangle
+				(start 0 0)
+				(end 17.78 -30.48)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 -30.48) (xy 1.27 -31.75) (xy 0 -31.75) (xy 0 -45.72) (xy 17.78 -45.72) (xy 17.78 -31.75) (xy 16.51 -31.75) (xy 16.51 -30.48)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -7.62) (xy 17.78 -7.62)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.94 -2.9) (xy 7.76 -3.81) (xy 5.94 -4.72) (xy 5.94 -2.9)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 11.13 -2.54) (xy 10.56 -2.54) (xy 10.56 -5.08) (xy 11.13 -5.08)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.29 -1.93) (xy 9.73 -1.93) (xy 9.01 -3.15) (xy 8.29 -1.93)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.29 -4.47) (xy 9.73 -4.47) (xy 9.01 -5.69) (xy 8.29 -4.47)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -15.24) (xy 17.78 -15.24)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.94 -10.52) (xy 7.76 -11.43) (xy 5.94 -12.34) (xy 5.94 -10.52)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 11.13 -10.16) (xy 10.56 -10.16) (xy 10.56 -12.7) (xy 11.13 -12.7)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.29 -9.55) (xy 9.73 -9.55) (xy 9.01 -10.77) (xy 8.29 -9.55)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.29 -12.09) (xy 9.73 -12.09) (xy 9.01 -13.31) (xy 8.29 -12.09)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -22.86) (xy 17.78 -22.86)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.94 -18.14) (xy 7.76 -19.05) (xy 5.94 -19.96) (xy 5.94 -18.14)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 11.13 -17.78) (xy 10.56 -17.78) (xy 10.56 -20.32) (xy 11.13 -20.32)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.29 -17.17) (xy 9.73 -17.17) (xy 9.01 -18.39) (xy 8.29 -17.17)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.29 -19.71) (xy 9.73 -19.71) (xy 9.01 -20.93) (xy 8.29 -19.71)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.94 -25.76) (xy 7.76 -26.67) (xy 5.94 -27.58) (xy 5.94 -25.76)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 11.13 -25.4) (xy 10.56 -25.4) (xy 10.56 -27.94) (xy 11.13 -27.94)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.29 -24.79) (xy 9.73 -24.79) (xy 9.01 -26.01) (xy 8.29 -24.79)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.29 -27.33) (xy 9.73 -27.33) (xy 9.01 -28.55) (xy 8.29 -27.33)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "&"
+				(at 6.15 -34.29 0)
+				(effects
+					(font
+						(size 1.22 1.22)
+					)
+				)
+			)
+			(text "EN"
+				(at 10.34 -34.29 0)
+				(effects
+					(font
+						(size 1.15 1.15)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -38.1) (xy 17.78 -38.1)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "DIN1"
+				(at 2.8356 -3.81 0)
+				(effects
+					(font
+						(size 0.93 0.93)
+					)
+				)
+			)
+			(text "DIN2"
+				(at 2.8356 -11.43 0)
+				(effects
+					(font
+						(size 0.93 0.93)
+					)
+				)
+			)
+			(text "DIN3"
+				(at 2.8356 -19.05 0)
+				(effects
+					(font
+						(size 0.93 0.93)
+					)
+				)
+			)
+			(text "DIN4"
+				(at 2.8356 -26.67 0)
+				(effects
+					(font
+						(size 0.93 0.93)
+					)
+				)
+			)
+			(text "EN"
+				(at 2.0388 -33.02 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "EN"
+				(at 1.9428 -35.56 0)
+				(effects
+					(font
+						(size 0.93 0.93)
+					)
+				)
+			)
+			(text "VCC"
+				(at 2.5332 -43.18 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "DOUT1+"
+				(at 14.4836 -2.54 0)
+				(effects
+					(font
+						(size 0.78 0.78)
+					)
+				)
+			)
+			(text "DOUT1-"
+				(at 14.4836 -5.08 0)
+				(effects
+					(font
+						(size 0.78 0.78)
+					)
+				)
+			)
+			(text "DOUT2+"
+				(at 14.4836 -10.16 0)
+				(effects
+					(font
+						(size 0.78 0.78)
+					)
+				)
+			)
+			(text "DOUT2-"
+				(at 14.4836 -12.7 0)
+				(effects
+					(font
+						(size 0.78 0.78)
+					)
+				)
+			)
+			(text "DOUT3+"
+				(at 14.4836 -17.78 0)
+				(effects
+					(font
+						(size 0.78 0.78)
+					)
+				)
+			)
+			(text "DOUT3-"
+				(at 14.4836 -20.32 0)
+				(effects
+					(font
+						(size 0.78 0.78)
+					)
+				)
+			)
+			(text "DOUT4+"
+				(at 14.4836 -25.4 0)
+				(effects
+					(font
+						(size 0.78 0.78)
+					)
+				)
+			)
+			(text "DOUT4-"
+				(at 14.4836 -27.94 0)
+				(effects
+					(font
+						(size 0.78 0.78)
+					)
+				)
+			)
+			(text "GND"
+				(at 15.2468 -43.18 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -3.81 0)
+				(length 5.08)
+				(name "DIN1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -11.43 0)
+				(length 5.08)
+				(name "DIN2"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -19.05 0)
+				(length 5.08)
+				(name "DIN3"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -26.67 0)
+				(length 5.08)
+				(name "DIN4"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -33.02 0)
+				(length 5.08)
+				(name "EN"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -35.56 0)
+				(length 5.08)
+				(name "~{EN}"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -43.18 0)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 22.86 -2.54 180)
+				(length 5.08)
+				(name "DOUT1+"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state inverted
+				(at 22.86 -5.08 180)
+				(length 5.08)
+				(name "DOUT1-"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 22.86 -10.16 180)
+				(length 5.08)
+				(name "DOUT2+"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state inverted
+				(at 22.86 -12.7 180)
+				(length 5.08)
+				(name "DOUT2-"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 22.86 -17.78 180)
+				(length 5.08)
+				(name "DOUT3+"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state inverted
+				(at 22.86 -20.32 180)
+				(length 5.08)
+				(name "DOUT3-"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 22.86 -25.4 180)
+				(length 5.08)
+				(name "DOUT4+"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state inverted
+				(at 22.86 -27.94 180)
+				(length 5.08)
+				(name "DOUT4-"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 22.86 -43.18 180)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
 						)
 					)
 				)
@@ -1217351,7 +1224075,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn65lvdm31.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -1217360,7 +1224084,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Quad High Speed Differential Line Driver"
+		(property "Description" "Quad high-speed LVDM differential line driver with a common enable and high-impedance outputs, 3.3 V supply"
 			(at 0 0 0)
 			(effects
 				(font
@@ -1217369,7 +1224093,7 @@
 				(hide yes)
 			)
 		)
-		(symbol "SN65LVDM31_1_0"
+		(symbol "SN65LVDM31_1_1"
 			(polyline
 				(pts
 					(xy 5.334 -33.02) (xy 7.112 -33.02)
@@ -1218063,7 +1224787,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 22.86 -2.54 180)
 				(length 5.08)
 				(name "1Y"
@@ -1218081,7 +1224805,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 22.86 -5.08 180)
 				(length 5.08)
 				(name "1Z"
@@ -1218099,7 +1224823,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 22.86 -10.16 180)
 				(length 5.08)
 				(name "2Y"
@@ -1218117,7 +1224841,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 22.86 -12.7 180)
 				(length 5.08)
 				(name "2Z"
@@ -1218135,7 +1224859,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 22.86 -17.78 180)
 				(length 5.08)
 				(name "3Y"
@@ -1218153,7 +1224877,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 22.86 -20.32 180)
 				(length 5.08)
 				(name "3Z"
@@ -1218171,7 +1224895,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 22.86 -25.4 180)
 				(length 5.08)
 				(name "4Y"
@@ -1218189,7 +1224913,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 22.86 -27.94 180)
 				(length 5.08)
 				(name "4Z"
@@ -1218214,6 +1224938,703 @@
 					(effects
 						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "SN65LVDM31_1_2"
+			(rectangle
+				(start 0 0)
+				(end 17.78 -30.48)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 -30.48) (xy 1.27 -31.75) (xy 0 -31.75) (xy 0 -45.72) (xy 17.78 -45.72) (xy 17.78 -31.75) (xy 16.51 -31.75) (xy 16.51 -30.48)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -7.62) (xy 17.78 -7.62)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.94 -2.9) (xy 7.76 -3.81) (xy 5.94 -4.72) (xy 5.94 -2.9)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 11.13 -2.54) (xy 10.56 -2.54) (xy 10.56 -5.08) (xy 11.13 -5.08)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.29 -1.93) (xy 9.73 -1.93) (xy 9.01 -3.15) (xy 8.29 -1.93)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.29 -4.47) (xy 9.73 -4.47) (xy 9.01 -5.69) (xy 8.29 -4.47)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -15.24) (xy 17.78 -15.24)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.94 -10.52) (xy 7.76 -11.43) (xy 5.94 -12.34) (xy 5.94 -10.52)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 11.13 -10.16) (xy 10.56 -10.16) (xy 10.56 -12.7) (xy 11.13 -12.7)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.29 -9.55) (xy 9.73 -9.55) (xy 9.01 -10.77) (xy 8.29 -9.55)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.29 -12.09) (xy 9.73 -12.09) (xy 9.01 -13.31) (xy 8.29 -12.09)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -22.86) (xy 17.78 -22.86)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.94 -18.14) (xy 7.76 -19.05) (xy 5.94 -19.96) (xy 5.94 -18.14)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 11.13 -17.78) (xy 10.56 -17.78) (xy 10.56 -20.32) (xy 11.13 -20.32)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.29 -17.17) (xy 9.73 -17.17) (xy 9.01 -18.39) (xy 8.29 -17.17)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.29 -19.71) (xy 9.73 -19.71) (xy 9.01 -20.93) (xy 8.29 -19.71)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.94 -25.76) (xy 7.76 -26.67) (xy 5.94 -27.58) (xy 5.94 -25.76)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 11.13 -25.4) (xy 10.56 -25.4) (xy 10.56 -27.94) (xy 11.13 -27.94)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.29 -24.79) (xy 9.73 -24.79) (xy 9.01 -26.01) (xy 8.29 -24.79)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.29 -27.33) (xy 9.73 -27.33) (xy 9.01 -28.55) (xy 8.29 -27.33)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "≥1"
+				(at 6.15 -34.29 0)
+				(effects
+					(font
+						(size 1.22 1.22)
+					)
+				)
+			)
+			(text "EN"
+				(at 10.34 -34.29 0)
+				(effects
+					(font
+						(size 1.15 1.15)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -38.1) (xy 17.78 -38.1)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "1A"
+				(at 2.0388 -3.81 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "2A"
+				(at 2.0388 -11.43 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "3A"
+				(at 2.0388 -19.05 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "4A"
+				(at 2.0388 -26.67 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "G"
+				(at 1.5444 -33.02 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "G"
+				(at 1.4964 -35.56 0)
+				(effects
+					(font
+						(size 0.93 0.93)
+					)
+				)
+			)
+			(text "VCC"
+				(at 2.5332 -43.18 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "1Y"
+				(at 15.7412 -2.54 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "1Z"
+				(at 15.7412 -5.08 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "2Y"
+				(at 15.7412 -10.16 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "2Z"
+				(at 15.7412 -12.7 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "3Y"
+				(at 15.7412 -17.78 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "3Z"
+				(at 15.7412 -20.32 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "4Y"
+				(at 15.7412 -25.4 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "4Z"
+				(at 15.7412 -27.94 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "GND"
+				(at 15.2468 -43.18 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -3.81 0)
+				(length 5.08)
+				(name "1A"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -11.43 0)
+				(length 5.08)
+				(name "2A"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -19.05 0)
+				(length 5.08)
+				(name "3A"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -26.67 0)
+				(length 5.08)
+				(name "4A"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -33.02 0)
+				(length 5.08)
+				(name "G"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -35.56 0)
+				(length 5.08)
+				(name "~{G}"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -43.18 0)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 22.86 -2.54 180)
+				(length 5.08)
+				(name "1Y"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state inverted
+				(at 22.86 -5.08 180)
+				(length 5.08)
+				(name "1Z"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 22.86 -10.16 180)
+				(length 5.08)
+				(name "2Y"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state inverted
+				(at 22.86 -12.7 180)
+				(length 5.08)
+				(name "2Z"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 22.86 -17.78 180)
+				(length 5.08)
+				(name "3Y"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state inverted
+				(at 22.86 -20.32 180)
+				(length 5.08)
+				(name "3Z"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 22.86 -25.4 180)
+				(length 5.08)
+				(name "4Y"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state inverted
+				(at 22.86 -27.94 180)
+				(length 5.08)
+				(name "4Z"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 22.86 -43.18 180)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
 						)
 					)
 				)
@@ -1218260,7 +1225681,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn65lvds047.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -1218269,7 +1225690,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "LVDS Quad Differential Line Driver"
+		(property "Description" "Quad LVDS differential line driver with three-state outputs, EN high and active-low EN low or open to enable"
 			(at 0 0 0)
 			(effects
 				(font
@@ -1218278,7 +1225699,7 @@
 				(hide yes)
 			)
 		)
-		(symbol "SN65LVDS047_1_0"
+		(symbol "SN65LVDS047_1_1"
 			(polyline
 				(pts
 					(xy 5.334 -33.02) (xy 7.112 -33.02)
@@ -1218972,7 +1226393,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 22.86 -2.54 180)
 				(length 5.08)
 				(name "DOUT1+"
@@ -1218990,7 +1226411,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 22.86 -5.08 180)
 				(length 5.08)
 				(name "DOUT1-"
@@ -1219008,7 +1226429,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 22.86 -10.16 180)
 				(length 5.08)
 				(name "DOUT2+"
@@ -1219026,7 +1226447,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 22.86 -12.7 180)
 				(length 5.08)
 				(name "DOUT2-"
@@ -1219044,7 +1226465,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 22.86 -17.78 180)
 				(length 5.08)
 				(name "DOUT3+"
@@ -1219062,7 +1226483,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 22.86 -20.32 180)
 				(length 5.08)
 				(name "DOUT3-"
@@ -1219080,7 +1226501,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 22.86 -25.4 180)
 				(length 5.08)
 				(name "DOUT4+"
@@ -1219098,7 +1226519,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 22.86 -27.94 180)
 				(length 5.08)
 				(name "DOUT4-"
@@ -1219123,6 +1226544,703 @@
 					(effects
 						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "SN65LVDS047_1_2"
+			(rectangle
+				(start 0 0)
+				(end 17.78 -30.48)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 -30.48) (xy 1.27 -31.75) (xy 0 -31.75) (xy 0 -45.72) (xy 17.78 -45.72) (xy 17.78 -31.75) (xy 16.51 -31.75) (xy 16.51 -30.48)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -7.62) (xy 17.78 -7.62)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.94 -2.9) (xy 7.76 -3.81) (xy 5.94 -4.72) (xy 5.94 -2.9)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 11.13 -2.54) (xy 10.56 -2.54) (xy 10.56 -5.08) (xy 11.13 -5.08)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.29 -1.93) (xy 9.73 -1.93) (xy 9.01 -3.15) (xy 8.29 -1.93)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.29 -4.47) (xy 9.73 -4.47) (xy 9.01 -5.69) (xy 8.29 -4.47)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -15.24) (xy 17.78 -15.24)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.94 -10.52) (xy 7.76 -11.43) (xy 5.94 -12.34) (xy 5.94 -10.52)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 11.13 -10.16) (xy 10.56 -10.16) (xy 10.56 -12.7) (xy 11.13 -12.7)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.29 -9.55) (xy 9.73 -9.55) (xy 9.01 -10.77) (xy 8.29 -9.55)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.29 -12.09) (xy 9.73 -12.09) (xy 9.01 -13.31) (xy 8.29 -12.09)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -22.86) (xy 17.78 -22.86)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.94 -18.14) (xy 7.76 -19.05) (xy 5.94 -19.96) (xy 5.94 -18.14)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 11.13 -17.78) (xy 10.56 -17.78) (xy 10.56 -20.32) (xy 11.13 -20.32)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.29 -17.17) (xy 9.73 -17.17) (xy 9.01 -18.39) (xy 8.29 -17.17)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.29 -19.71) (xy 9.73 -19.71) (xy 9.01 -20.93) (xy 8.29 -19.71)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.94 -25.76) (xy 7.76 -26.67) (xy 5.94 -27.58) (xy 5.94 -25.76)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 11.13 -25.4) (xy 10.56 -25.4) (xy 10.56 -27.94) (xy 11.13 -27.94)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.29 -24.79) (xy 9.73 -24.79) (xy 9.01 -26.01) (xy 8.29 -24.79)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.29 -27.33) (xy 9.73 -27.33) (xy 9.01 -28.55) (xy 8.29 -27.33)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "&"
+				(at 6.15 -34.29 0)
+				(effects
+					(font
+						(size 1.22 1.22)
+					)
+				)
+			)
+			(text "EN"
+				(at 10.34 -34.29 0)
+				(effects
+					(font
+						(size 1.15 1.15)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -38.1) (xy 17.78 -38.1)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "DIN1"
+				(at 2.8356 -3.81 0)
+				(effects
+					(font
+						(size 0.93 0.93)
+					)
+				)
+			)
+			(text "DIN2"
+				(at 2.8356 -11.43 0)
+				(effects
+					(font
+						(size 0.93 0.93)
+					)
+				)
+			)
+			(text "DIN3"
+				(at 2.8356 -19.05 0)
+				(effects
+					(font
+						(size 0.93 0.93)
+					)
+				)
+			)
+			(text "DIN4"
+				(at 2.8356 -26.67 0)
+				(effects
+					(font
+						(size 0.93 0.93)
+					)
+				)
+			)
+			(text "EN"
+				(at 2.0388 -33.02 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "EN"
+				(at 1.9428 -35.56 0)
+				(effects
+					(font
+						(size 0.93 0.93)
+					)
+				)
+			)
+			(text "VCC"
+				(at 2.5332 -43.18 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "DOUT1+"
+				(at 14.4836 -2.54 0)
+				(effects
+					(font
+						(size 0.78 0.78)
+					)
+				)
+			)
+			(text "DOUT1-"
+				(at 14.4836 -5.08 0)
+				(effects
+					(font
+						(size 0.78 0.78)
+					)
+				)
+			)
+			(text "DOUT2+"
+				(at 14.4836 -10.16 0)
+				(effects
+					(font
+						(size 0.78 0.78)
+					)
+				)
+			)
+			(text "DOUT2-"
+				(at 14.4836 -12.7 0)
+				(effects
+					(font
+						(size 0.78 0.78)
+					)
+				)
+			)
+			(text "DOUT3+"
+				(at 14.4836 -17.78 0)
+				(effects
+					(font
+						(size 0.78 0.78)
+					)
+				)
+			)
+			(text "DOUT3-"
+				(at 14.4836 -20.32 0)
+				(effects
+					(font
+						(size 0.78 0.78)
+					)
+				)
+			)
+			(text "DOUT4+"
+				(at 14.4836 -25.4 0)
+				(effects
+					(font
+						(size 0.78 0.78)
+					)
+				)
+			)
+			(text "DOUT4-"
+				(at 14.4836 -27.94 0)
+				(effects
+					(font
+						(size 0.78 0.78)
+					)
+				)
+			)
+			(text "GND"
+				(at 15.2468 -43.18 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -3.81 0)
+				(length 5.08)
+				(name "DIN1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -11.43 0)
+				(length 5.08)
+				(name "DIN2"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -19.05 0)
+				(length 5.08)
+				(name "DIN3"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -26.67 0)
+				(length 5.08)
+				(name "DIN4"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -33.02 0)
+				(length 5.08)
+				(name "EN"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -35.56 0)
+				(length 5.08)
+				(name "~{EN}"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -43.18 0)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 22.86 -2.54 180)
+				(length 5.08)
+				(name "DOUT1+"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state inverted
+				(at 22.86 -5.08 180)
+				(length 5.08)
+				(name "DOUT1-"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 22.86 -10.16 180)
+				(length 5.08)
+				(name "DOUT2+"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state inverted
+				(at 22.86 -12.7 180)
+				(length 5.08)
+				(name "DOUT2-"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 22.86 -17.78 180)
+				(length 5.08)
+				(name "DOUT3+"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state inverted
+				(at 22.86 -20.32 180)
+				(length 5.08)
+				(name "DOUT3-"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 22.86 -25.4 180)
+				(length 5.08)
+				(name "DOUT4+"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state inverted
+				(at 22.86 -27.94 180)
+				(length 5.08)
+				(name "DOUT4-"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 22.86 -43.18 180)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
 						)
 					)
 				)

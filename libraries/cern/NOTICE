@@ -92,4 +92,8 @@ On 2026-12-25 TIARA added IEC alternatives to 33 Standard Logic entries
 and added SN74HCS05D and SN74LVC07ARGY variants with both styles.
 Changes include output types and labels, switch controls and contacts,
 package pads, descriptions and the 7486ABQ output connection.
+On 2026-12-28 TIARA added DIN EN 60617 alternatives for 12 Analog & Interface
+and six Standard Logic entries. Changes include descriptions, datasheet
+links, three-state output roles, DS26C32ATM pad 13 and 74140 NC pads 3
+and 11. Existing connections retain their positions.
 See ../README.md for the source revision and attribution.

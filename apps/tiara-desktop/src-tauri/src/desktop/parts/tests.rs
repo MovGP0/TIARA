@@ -22,6 +22,7 @@ mod cern_fasteners;
 mod cern_finder;
 mod cern_graphics;
 mod cern_isolation;
+mod cern_line;
 mod cern_mechanical;
 mod cern_omron;
 mod cern_oscillators;

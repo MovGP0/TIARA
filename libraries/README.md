@@ -19,6 +19,14 @@ In the KiCad libraries, choose **IEC 60617** to switch from the standard view. I
 
 When refreshing old schematics, check the [LMH7324](https://www.ti.com/lit/ds/symlink/lmh7324.pdf#page=13) exposed pad 33. Its pin is passive and electrically isolated from VEE. The MAX941 ground is pin 6. The LTC6752 and LTC6754 parts with an LE/HYST pin use it for latch enable and hysteresis adjustment. Rerun the electrical rules check after updating symbols.
 
+### CERN line drivers and receivers
+
+Choose **Alternate** for the DIN EN 60617 drawing in `Analog & Interface` and `Standard Logic`. The two styles use the same connection points.
+
+- Check **EN** before sharing a bus. Either asserted enable turns on an [AM26C31](https://www.ti.com/lit/ds/symlink/am26c31.pdf#page=12). The [DS90LV047A](https://www.ti.com/lit/ds/symlink/ds90lv047a.pdf#page=13) and [SN65LVDS047](https://www.ti.com/lit/ds/symlink/sn65lvds047.pdf#page=1) require EN high and the active-low enable low or open.
+- Recheck pin 13 of the [DS26C32ATM](https://www.ti.com/lit/ds/symlink/ds26c32at.pdf#page=2) when updating an older drawing. Pin 13 is OUTB. Pin 5 is OUTC.
+- On the [74240](https://assets.nexperia.com/documents/data-sheet/74HC_HCT240.pdf#page=2) and [74244](https://assets.nexperia.com/documents/data-sheet/74HC_HCT244.pdf#page=2), each group of four has its own active-low enable. The 240 inverts the signal. Compare pin numbers when switching to the `_a` layouts. Their second bank starts at pin 11 with A1, while the zero-based layouts start at pin 17 with A0.
+
 ## Before reimporting Regulator_Linear
 
 **Check LDK130PU board nets after reimport.** [ST table 1](https://www.st.com/resource/en/datasheet/ldk130.pdf#page=6)

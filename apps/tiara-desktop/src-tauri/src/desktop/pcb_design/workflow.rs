@@ -1,6 +1,6 @@
 use super::{
     Action, AtomicU64, BoardSource, Design, Edit, Import, Layout, Ordering, PackageStatus, Path,
-    PathBuf, Session, Setup, Template, View, parts, project, settings, with_workspace,
+    PathBuf, Session, Setup, Source, Template, View, parts, project, settings, with_workspace,
 };
 use crate::desktop::EditorState;
 use tiara_format_kicad_footprint::Footprints;
@@ -8,6 +8,10 @@ use tiara_format_kicad_footprint::Footprints;
 static NEXT: AtomicU64 = AtomicU64::new(1);
 
 impl Session {
+    pub(super) fn next_id() -> String {
+        format!("pcb-{}", NEXT.fetch_add(1, Ordering::Relaxed))
+    }
+
     pub(super) fn new(
         source: BoardSource,
         path: &Path,
@@ -18,10 +22,12 @@ impl Session {
         let projects = project::discover(source.path.as_deref(), &source.stem);
         let footprints = parts::pcb_footprints::resolve(&board, source.fpl_roots(), library)?;
         Ok(Self {
-            id: format!("pcb-{}", NEXT.fetch_add(1, Ordering::Relaxed)),
+            id: Self::next_id(),
             revision: 0,
-            source,
-            board,
+            source: Source::Linked {
+                source: Box::new(source),
+                board,
+            },
             projects,
             footprints,
             setup,
@@ -36,7 +42,7 @@ impl Session {
             .and_then(|d| d.saved.as_ref())
             .and_then(|s| s.path.file_name())
             .map_or_else(
-                || self.source.stem.clone(),
+                || self.source.suggested_name(),
                 |file| file.to_string_lossy().into_owned(),
             );
         View {
@@ -100,7 +106,7 @@ impl Session {
                     .select(id)?;
             }
             Action::OpenProject => {
-                let item = project::selected(selected()?, &self.source.stem)?;
+                let item = project::selected(selected()?, &self.source.suggested_name())?;
                 self.projects.retain(|p| p.path != item.path);
                 self.projects.insert(0, item);
             }
@@ -140,11 +146,11 @@ impl Session {
         }
         project::check_extension(path, project::EXTENSION)?;
         let original = project::read(path)?;
-        let (owner, layout) = project::decode(&original, &self.board)?;
+        let (owner, layout) = project::decode(&original, self.source.board()?)?;
         let mut design = Design::new(layout);
         // Show all projects may select a compatible board owned by another
         // schematic. Require Save As to create the new association.
-        if item.matching && owner.eq_ignore_ascii_case(&self.source.stem) {
+        if item.matching && owner.eq_ignore_ascii_case(&self.source.suggested_name()) {
             design.save(path.clone(), original);
         } else {
             design.copied_from = Some(path.clone());
@@ -169,14 +175,15 @@ impl Session {
             if setup.template && self.template.is_none() {
                 return Err("Select a rectangular TPC template or choose No template.".into());
             }
-            let mut layout = Layout::from_board(&self.board, size.width, size.height, |name| {
-                self.footprints
-                    .get(name)
-                    .ok_or("Unknown PCB package.")?
-                    .footprint()
-                    .cloned()
-                    .map_err(|why| format!("{why} Select the matching .kicad_mod file."))
-            })?;
+            let mut layout =
+                Layout::from_board(self.source.board()?, size.width, size.height, |name| {
+                    self.footprints
+                        .get(name)
+                        .ok_or("Unknown PCB package.")?
+                        .footprint()
+                        .cloned()
+                        .map_err(|why| format!("{why} Select the matching .kicad_mod file."))
+                })?;
             for package in &mut layout.parts {
                 package.fpl = self.footprints[&package.footprint].source().cloned();
             }
@@ -215,12 +222,10 @@ impl Session {
         let (extension, bytes) = if export {
             ("kicad_pcb", design.layout.kicad()?)
         } else {
-            (
-                project::EXTENSION,
-                project::encode(&self.source.stem, &design.layout, &self.board)?,
-            )
+            (project::EXTENSION, self.source.encode(&design.layout)?)
         };
         project::check_extension(&file, extension)?;
+        self.source.check_destination(&file)?;
         if let Some(source) = &design.copied_from
             && crate::editor::same_destination(source, &file)?
         {
@@ -237,8 +242,8 @@ impl Session {
         with_workspace(state, |ws| {
             self.source.check_owner(ws)?;
             ws.protect_output_path(&file)?;
-            tiara_formats::atomic_file::write(&file, &bytes)
-                .map_err(|why| format!("{}: {why}", file.display()))
+            self.source
+                .write(&file, &bytes, design.saved.is_none() && !export)
         })?;
         let message = if export {
             let apertures = if design.layout.parts.iter().any(|part| part.fpl.is_some()) {

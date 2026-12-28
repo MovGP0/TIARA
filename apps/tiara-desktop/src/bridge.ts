@@ -866,6 +866,22 @@ export async function exportPcb(owner: string): Promise<string[] | null>
   return requireNative("export_pcb", { owner });
 }
 
+export function autosaveHistory(): Promise<import("./autosave/RecoveryDialog").RecoveryEntry[]>
+{
+  return requireNative("autosave_history");
+}
+
+export function recoverAutosave(id: string, owner: string): Promise<
+  { type: "schematic"; document: Snapshot } | { type: "board"; board: import("./pcb-design/types").PcbView }>
+{
+  return requireNative("recover_autosave", { id, owner });
+}
+
+export function onAutosaveError(callback: (message: string) => void)
+{
+  return listen<string>("tiara:autosave-error", event => callback(event.payload));
+}
+
 export async function pcbDesign(action: import("./pcb-design/types").Action): Promise<import("./pcb-design/types").PcbView | null>
 {
   return requireNative("pcb_design", { action });

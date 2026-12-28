@@ -462,6 +462,8 @@ pub struct Editor {
     #[cfg(any(feature = "desktop", test))]
     schematic_paste: schematic_paste::PicturePlacement,
     path: Option<PathBuf>,
+    /// An original checkpoint is never the destination of its recovered copy.
+    recovered_from: Option<PathBuf>,
     native_file: bool,
     macro_metadata: macro_file::Macro,
     symbols: tiara_circuit::symbol_library::SymbolLibrary,
@@ -509,6 +511,7 @@ impl Default for Editor {
             #[cfg(any(feature = "desktop", test))]
             schematic_paste: schematic_paste::PicturePlacement::default(),
             path: None,
+            recovered_from: None,
             native_file: false,
             macro_metadata: macro_file::Macro::default(),
             symbols: tiara_circuit::symbol_library::SymbolLibrary::with_migrated_catalogue(
@@ -1260,6 +1263,7 @@ impl Editor {
         self.result_pages = pages::ResultPages::default();
         self.projected_symbols = projected;
         self.path = Some(path.to_path_buf());
+        self.recovered_from = None;
         self.native_file = native_file;
         self.macro_metadata = metadata;
         Ok(self.snapshot())
@@ -1317,17 +1321,20 @@ impl Editor {
     /// # Errors
     /// Unsupported native edits and file-system errors leave the sheet dirty.
     pub fn save(&mut self, path: &Path) -> Result<Snapshot, String> {
+        if self.native_file && !has_extension(path, "tsc") {
+            return Err("Keep the native circuit as .tsc to retain its original records".into());
+        }
+        if !self.native_file && !has_extension(path, "tsm") {
+            return Err("Save this draft as a TIARA macro (.tsm) to retain its explicit pins. Native TSC export needs library integration.".into());
+        }
+        self.protect_recovery_source(path)?;
+        #[cfg(any(feature = "desktop", test))]
+        if self.path.is_none() && self.recovered_from.is_some() {
+            return self.save_new_recovery(path);
+        }
         if self.native_file {
-            if !has_extension(path, "tsc") {
-                return Err(
-                    "Keep the native circuit as .tsc to retain its original records".into(),
-                );
-            }
             schematic_file::write(path, &mut self.sheet).map_err(|error| error.to_string())?;
         } else {
-            if !has_extension(path, "tsm") {
-                return Err("Save this draft as a TIARA macro (.tsm) to retain its explicit pins. Native TSC export needs library integration.".into());
-            }
             let what = macro_file::Macro {
                 circuit: self.sheet.project_document(),
                 ..self.macro_metadata.clone()

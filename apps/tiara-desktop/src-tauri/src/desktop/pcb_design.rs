@@ -4,6 +4,7 @@ use super::{ExitPending, Workspace, parts, with_workspace};
 use crate::editor::BoardSource;
 use history::Design;
 use parts::pcb_footprints::{Assignment, Choice};
+use recovery::Source;
 use serde::{Deserialize, Serialize};
 use settings::{Setup, Template};
 use std::{
@@ -21,6 +22,7 @@ use tiara_format_ports::Import;
 
 mod history;
 mod project;
+mod recovery;
 mod settings;
 #[cfg(all(test, feature = "ipc-tests"))]
 mod tests;
@@ -38,13 +40,46 @@ impl Store {
             .lock()
             .map_err(|_| "The PCB design lock failed.".into())
     }
+
+    pub(super) fn autosave_board(&self) -> Result<Option<(PathBuf, Vec<u8>)>, String> {
+        let session = self.lock()?;
+        session.as_ref().map_or(Ok(None), Session::autosave)
+    }
+
+    pub(super) fn recover_board(
+        &self,
+        source: &Path,
+        bytes: &[u8],
+        workspace: &Mutex<Workspace>,
+        owner: &str,
+    ) -> Result<View, String> {
+        let mut slot = self.lock()?;
+        if slot.is_some() {
+            return Err("Close PCB Design before recovering a board.".into());
+        }
+        let session = Session::recovered(source, bytes)?;
+        let view = session.view(Some(
+            "Recovered a separate board copy. Use Save As to keep it. Reopen it from the original schematic to check assignments.".into(),
+        ));
+        let mut ws = workspace.lock().map_err(|_| "The document lock failed.")?;
+        if ws.active().interactive_owner() != owner {
+            return Err("The active schematic changed. Restart PCB recovery.".into());
+        }
+        if ws.interactive_status().busy {
+            return Err("Finish the current analysis before recovering a PCB.".into());
+        }
+        ws.stop_interactive();
+        *slot = Some(session);
+        drop(ws);
+        drop(slot);
+        Ok(view)
+    }
 }
 
 pub(super) struct Session {
     id: String,
     revision: u32,
-    source: BoardSource,
-    board: Board,
+    source: Source,
     projects: Vec<project::Candidate>,
     footprints: BTreeMap<String, Assignment>,
     setup: Setup,
@@ -136,7 +171,7 @@ impl Request {
         }
         let mut slot = store.lock()?;
         let current = self.current(&mut slot)?;
-        let stem = &current.source.stem;
+        let stem = || current.source.suggested_name();
         let picker = match (&self.action, &current.design) {
             (Action::Close, _)
             | (Action::Start { .. }, None)
@@ -157,12 +192,12 @@ impl Request {
             (Action::Save | Action::SaveAs, Some(_)) => Some(Picker::Save(
                 "Save TIARA PCB project",
                 project::EXTENSION,
-                stem.clone(),
+                stem(),
             )),
             (Action::Export, Some(_)) => Some(Picker::Save(
                 "Export KiCad electrical layout",
                 "kicad_pcb",
-                stem.clone(),
+                stem(),
             )),
             _ => return Err("This command is unavailable at the current PCB design step.".into()),
         };

@@ -25,8 +25,10 @@ fn passive_faults_cancel_reject_mixed_edits_and_survive_legacy_commands()
         .edit(crate::Edit::Select { id: Some(id) })?;
     let temp = tempfile::tempdir()?;
     let settings = temp.path().join("editor.json");
+    let prefs = crate::EditorPreferences::read(&settings);
     let app = test::mock_builder()
-        .manage(Mutex::new(crate::EditorPreferences::read(&settings)))
+        .manage(super::autosave::Store::for_test(temp.path(), &prefs)?)
+        .manage(Mutex::new(prefs))
         .manage(Mutex::new(workspace))
         .invoke_handler(tauri::generate_handler![
             super::schematic_editor_options,

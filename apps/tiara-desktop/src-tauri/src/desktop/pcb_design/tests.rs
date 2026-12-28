@@ -10,6 +10,7 @@ use tauri::{
 use tiara_core::macro_file;
 use tiara_format_ports::Export;
 
+mod autosave;
 mod migration;
 
 type Test<T = ()> = Result<T, Box<dyn std::error::Error>>;

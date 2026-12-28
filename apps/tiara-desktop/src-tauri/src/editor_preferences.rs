@@ -2,7 +2,9 @@ use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
 use tiara_circuit::page_setup::{Orientation, PageSetup, Paper};
-use tiara_core::editor_settings::{AcBaseFunction, EditorSettings};
+use tiara_core::editor_settings::{
+    AUTOSAVE_HISTORY_MAX, AUTOSAVE_MINUTES_MAX, AcBaseFunction, EditorSettings,
+};
 
 pub struct EditorPreferences {
     settings: EditorSettings,
@@ -15,6 +17,8 @@ pub struct EditorPreferences {
 pub struct SchematicEditorOptions {
     pub ac_base_function: AcBaseFunction,
     pub renumber_on_paste: bool,
+    pub autosave_minutes: u32,
+    pub autosave_history: u32,
     /// Stores future raster imports and bitmap pastes as GIF.
     pub save_picture_as_gif: bool,
     /// Omitted by older clients. An empty string explicitly restores a caption.
@@ -161,6 +165,8 @@ impl EditorPreferences {
         SchematicEditorOptions {
             ac_base_function: self.settings.ac_base_function,
             renumber_on_paste: self.settings.renumber_on_paste,
+            autosave_minutes: self.settings.autosave_minutes,
+            autosave_history: self.settings.autosave_history,
             save_picture_as_gif: self.settings.save_picture_as_gif,
             bom_headings: Some(self.settings.bom_headings.clone()),
         }
@@ -184,6 +190,16 @@ impl EditorPreferences {
     /// # Errors
     /// A failed save keeps the previously accepted settings active.
     pub fn set_schematic_options(&mut self, options: SchematicEditorOptions) -> Result<(), String> {
+        if options.autosave_minutes > AUTOSAVE_MINUTES_MAX {
+            return Err(format!(
+                "Use an autosave interval of 0 to {AUTOSAVE_MINUTES_MAX} minutes."
+            ));
+        }
+        if !(1..=AUTOSAVE_HISTORY_MAX).contains(&options.autosave_history) {
+            return Err(format!(
+                "Keep between 1 and {AUTOSAVE_HISTORY_MAX} autosave copies per document."
+            ));
+        }
         let headings = options
             .bom_headings
             .unwrap_or_else(|| self.settings.bom_headings.clone());
@@ -195,6 +211,8 @@ impl EditorPreferences {
         let settings = EditorSettings {
             ac_base_function: options.ac_base_function,
             renumber_on_paste: options.renumber_on_paste,
+            autosave_minutes: options.autosave_minutes,
+            autosave_history: options.autosave_history,
             save_picture_as_gif: options.save_picture_as_gif,
             bom_headings: headings,
             ..self.settings.clone()

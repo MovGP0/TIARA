@@ -32,6 +32,8 @@ fn schematic_options_default_and_persist_together() -> Result<(), String> {
     let defaults = SchematicEditorOptions {
         ac_base_function: AcBaseFunction::Cosine,
         renumber_on_paste: true,
+        autosave_minutes: 5,
+        autosave_history: 5,
         save_picture_as_gif: false,
         bom_headings: Some([const { String::new() }; 4]),
     };
@@ -40,6 +42,8 @@ fn schematic_options_default_and_persist_together() -> Result<(), String> {
     let changed = SchematicEditorOptions {
         ac_base_function: AcBaseFunction::Sine,
         renumber_on_paste: false,
+        autosave_minutes: 0,
+        autosave_history: 18,
         save_picture_as_gif: true,
         bom_headings: Some(["Part", "", "Bin", "Code"].map(str::to_owned)),
     };
@@ -48,6 +52,8 @@ fn schematic_options_default_and_persist_together() -> Result<(), String> {
         let expected = EditorSettings {
             ac_base_function: options.ac_base_function,
             renumber_on_paste: options.renumber_on_paste,
+            autosave_minutes: options.autosave_minutes,
+            autosave_history: options.autosave_history,
             save_picture_as_gif: options.save_picture_as_gif,
             bom_headings: options.bom_headings.clone().unwrap_or_default(),
             ..original.clone()
@@ -156,10 +162,69 @@ fn save_picture_as_gif_defaults_off_loads_old_files_and_persists_alone() -> Resu
 }
 
 #[test]
+fn autosave_options_validate_before_writing_and_handle_legacy_settings() -> Result<(), String> {
+    let file = SettingsFile::new().map_err(|why| why.to_string())?;
+    std::fs::write(
+        &file.0,
+        r#"{"AutoSaveInterval":0,"AutoSaveHistoryDepth":2,"auto_wire":false}"#,
+    )
+    .map_err(|why| why.to_string())?;
+    let mut prefs = EditorPreferences::read(&file.0);
+    let original = prefs.schematic_options();
+    assert_eq!(
+        (original.autosave_minutes, original.autosave_history),
+        (0, 2)
+    );
+    for (autosave_minutes, autosave_history) in [(1441, 3), (0, 0), (10, 101)] {
+        assert!(
+            prefs
+                .set_schematic_options(SchematicEditorOptions {
+                    autosave_minutes,
+                    autosave_history,
+                    renumber_on_paste: false,
+                    ..original.clone()
+                })
+                .is_err()
+        );
+        assert_eq!(prefs.schematic_options(), original);
+        assert_eq!(
+            EditorPreferences::read(&file.0).schematic_options(),
+            original
+        );
+    }
+    for (autosave_minutes, autosave_history) in [(1440, 100), (1, 1)] {
+        let changed = SchematicEditorOptions {
+            autosave_minutes,
+            autosave_history,
+            ..original.clone()
+        };
+        prefs.set_schematic_options(changed.clone())?;
+        assert_eq!(
+            EditorPreferences::read(&file.0).schematic_options(),
+            changed
+        );
+    }
+    std::fs::write(
+        &file.0,
+        r#"{"autosave_minutes":-1,"autosave_history":0,"auto_wire":false}"#,
+    )
+    .map_err(|why| why.to_string())?;
+    let repaired = EditorSettings::read(&file.0);
+    assert_eq!(
+        (repaired.autosave_minutes, repaired.autosave_history),
+        (5, 5)
+    );
+    assert!(!repaired.auto_wire);
+    Ok(())
+}
+
+#[test]
 fn schematic_options_transport_names_save_picture_as_gif_in_camel_case() -> Result<(), String> {
     let options = SchematicEditorOptions {
         ac_base_function: AcBaseFunction::Sine,
         renumber_on_paste: false,
+        autosave_minutes: 15,
+        autosave_history: 7,
         save_picture_as_gif: true,
         bom_headings: None,
     };
@@ -169,6 +234,8 @@ fn schematic_options_transport_names_save_picture_as_gif_in_camel_case() -> Resu
         serde_json::json!({
             "acBaseFunction": "sine",
             "renumberOnPaste": false,
+            "autosaveMinutes": 15,
+            "autosaveHistory": 7,
             "savePictureAsGif": true,
         })
     );

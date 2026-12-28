@@ -11,6 +11,7 @@ use tauri::{Emitter, Manager, State};
 use tauri_plugin_clipboard_manager::ClipboardExt;
 mod altium_export;
 mod analysis_mode;
+mod autosave;
 #[cfg(all(test, feature = "ipc-tests"))]
 mod batch_simulation_ipc;
 mod component_bar;
@@ -928,6 +929,7 @@ fn schematic_editor_options(
 fn set_schematic_editor_options(
     state: EditorPreferenceState<'_>,
     workspace: EditorState<'_>,
+    autosave: State<'_, autosave::Store>,
     options: SchematicEditorOptions,
 ) -> Result<(), String> {
     with_workspace(&workspace, |workspace| {
@@ -935,6 +937,7 @@ fn set_schematic_editor_options(
             .lock()
             .map_err(|_| "The editor preferences lock failed.".to_owned())?;
         preferences.set_schematic_options(options)?;
+        autosave.reset(&preferences.schematic_options());
         let headings = preferences.bom_headings();
         drop(preferences);
         workspace.configure_bom_headings(headings);
@@ -3125,6 +3128,7 @@ fn initialize_preferences(app: &tauri::App) -> Result<(), Box<dyn std::error::Er
         crate::instrument_preferences::Store::new(instruments),
     )));
     let preferences = crate::EditorPreferences::read(&tiara_core::editor_settings::settings_path());
+    autosave::initialize(app, &preferences.schematic_options())?;
     let pcb_library = preferences.pcb_library().to_owned();
     let faults_enabled = preferences.analysis_switch(crate::AnalysisSwitch::Faults);
     let bom_headings = preferences.bom_headings();
@@ -3270,6 +3274,8 @@ const COMMAND_HANDLER: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = tauri::gener
     ac_base_function,
     set_ac_base_function,
     schematic_editor_options,
+    autosave::autosave_history,
+    autosave::recover_autosave,
     set_schematic_editor_options,
     help_editor_options,
     select_editor_language,
@@ -3512,6 +3518,10 @@ const COMMAND_HANDLER: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = tauri::gener
 ];
 
 fn guard_window_close(window: &tauri::Window, event: &tauri::WindowEvent) {
+    if matches!(event, tauri::WindowEvent::Destroyed) && window.label() == "main" {
+        window.state::<autosave::Store>().finish();
+        return;
+    }
     #[cfg(windows)]
     if matches!(event, tauri::WindowEvent::Focused(true)) && window.label() == "main" {
         let _ = window.emit("tiara:schematic-clipboard", ());

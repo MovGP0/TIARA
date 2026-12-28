@@ -16,6 +16,7 @@ async function start(page: Page, legacy = false, moduleMode: "assigned" | "readO
         mirrored: false, hidden: false, locked: false, pins: [] }] };
     let options: SchematicEditorOptions = JSON.parse(localStorage.getItem("mock-editor") ?? "null") ??
       { acBaseFunction: "cosine", renumberOnPaste: true, savePictureAsGif: false,
+        autosaveMinutes: 5, autosaveHistory: 5,
         ...(!legacy && { bomHeadings: ["", "", "", ""] }) };
     let moduleName = legacy ? undefined : moduleMode === "blank" ? "" : "R0805";
     let fields = ["Arbor", "MF47", "1%", "A12"];
@@ -118,6 +119,7 @@ test("editor-wide parameter names survive reopening and keep field and ordering 
   await expect(options).toHaveCount(0);
   expect(await calls(page, "set_schematic_editor_options")).toEqual([{ options: {
     acBaseFunction: "cosine", renumberOnPaste: true, savePictureAsGif: false, bomHeadings: names,
+    autosaveMinutes: 5, autosaveHistory: 5,
   } }]);
 
   await page.reload();
@@ -168,6 +170,7 @@ test("blank and legacy headings retain numbered defaults and duplicate names rem
   await expect(options).toHaveCount(0);
   expect(await calls(page, "set_schematic_editor_options")).toEqual([{ options: {
     acBaseFunction: "cosine", renumberOnPaste: true, savePictureAsGif: false,
+    autosaveMinutes: 5, autosaveHistory: 5,
   } }]);
   await editorOptions(page);
   await options.getByLabel("Parameter #1").fill("   ");

@@ -199,6 +199,10 @@ fn verify(layout: &Layout, board: &Board) -> Result<(), String> {
 
 pub(super) fn encode(stem: &str, layout: &Layout, board: &Board) -> Result<Vec<u8>, String> {
     verify(layout, board)?;
+    serialize(stem, layout)
+}
+
+fn serialize(stem: &str, layout: &Layout) -> Result<Vec<u8>, String> {
     let header = Index {
         format: "TIARA-PCB-1".into(),
         schematic: stem.to_owned(),
@@ -214,6 +218,15 @@ pub(super) fn encode(stem: &str, layout: &Layout, board: &Board) -> Result<Vec<u
 }
 
 pub(super) fn decode(bytes: &[u8], board: &Board) -> Result<(String, Layout), String> {
+    let (schematic, layout) = parse(bytes)?;
+    verify(&layout, board)?;
+    Ok((schematic, layout))
+}
+
+fn parse(bytes: &[u8]) -> Result<(String, Layout), String> {
+    if bytes.len() > LIMIT {
+        return Err("PCB project exceeds 32 MiB.".into());
+    }
     let schematic = index(bytes)?;
     let (_, body) = bytes.split_at(
         bytes
@@ -224,6 +237,45 @@ pub(super) fn decode(bytes: &[u8], board: &Board) -> Result<(String, Layout), St
     );
     let layout: Layout =
         serde_json::from_slice(body).map_err(|e| format!("Invalid board layout: {e}"))?;
-    verify(&layout, board)?;
     Ok((schematic, layout))
+}
+
+// Autosaves are complete layouts. A detached session may not claim to
+// have verified them against a schematic that has not been opened yet.
+fn check_detached(layout: &Layout) -> Result<(), String> {
+    layout.validate()?;
+    if layout.parts.is_empty() {
+        return Err("Cannot recover an empty PCB project.".into());
+    }
+    for package in &layout.parts {
+        if package.pads.iter().all(|pad| pad.number.is_empty())
+            || package
+                .pads
+                .iter()
+                .any(|pad| pad.number.is_empty() != (pad.kind == "np_thru_hole"))
+        {
+            return Err(format!(
+                "Invalid physical pad assignment on {}.",
+                package.reference
+            ));
+        }
+    }
+    Ok(())
+}
+
+pub(super) fn recover(bytes: &[u8]) -> Result<(String, Layout), String> {
+    let (stem, layout) = parse(bytes)?;
+    if stem.contains(['/', '\\'])
+        || stem.chars().any(char::is_control)
+        || matches!(stem.as_str(), "." | "..")
+    {
+        return Err("Invalid schematic name in PCB recovery data.".into());
+    }
+    check_detached(&layout)?;
+    Ok((stem, layout))
+}
+
+pub(super) fn encode_detached(stem: &str, layout: &Layout) -> Result<Vec<u8>, String> {
+    check_detached(layout)?;
+    serialize(stem, layout)
 }

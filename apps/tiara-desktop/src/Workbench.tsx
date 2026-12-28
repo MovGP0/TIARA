@@ -103,6 +103,7 @@ import { FindComponentDialog } from "./find-component/FindComponentDialog";
 import type { FinderChoice, FinderInfo } from "./find-component/types";
 import { FootprintNameEditor } from "./footprint-name-editor/FootprintNameEditor";
 import { PcbDesign } from "./pcb-design/PcbDesign";
+import { RecoveryDialog, type RecoveryEntry } from "./autosave/RecoveryDialog";
 import { PcbComponentWizard } from "./pcb-component-wizard/PcbComponentWizard";
 import type { PcbView } from "./pcb-design/types";
 import { PageSetupDialog } from "./page-setup/PageSetupDialog";
@@ -285,6 +286,7 @@ export function Workbench()
   const [propertiesDialog, setPropertiesDialog] = useState<ComponentProperties | null>(null);
   const [footprintOwner, setFootprintOwner] = useState<string>();
   const [pcb, setPcb] = useState<PcbView>();
+  const [recovery, setRecovery] = useState<RecoveryEntry[] | null>(null);
   const [pcbComponentWizard, setPcbComponentWizard] = useState(false);
   useEffect(() =>
   {
@@ -915,6 +917,19 @@ export function Workbench()
   const [transientSettings, setTransientSettings] = useState(() => structuredClone(defaultTransient));
   const [temperatureSettings, setTemperatureSettings] = useState(() => structuredClone(defaultTemperature));
   useEffect(() => { void bridge.readSnapshot().then(setDocument).catch((reason) => setError(String(reason))); }, []);
+  useEffect(() =>
+  {
+    if (!bridge.native) { return; }
+    let active = true;
+    let stop = () => {};
+    void bridge.onAutosaveError(setError).then(unlisten => { if (active) { stop = unlisten; } else { unlisten(); } })
+      .catch(reason => { if (active) { setError(String(reason)); } });
+    void bridge.autosaveHistory().then(entries =>
+    {
+      if (active && Array.isArray(entries) && entries.some(entry => entry.interrupted)) { setRecovery(entries); }
+    }).catch(reason => { if (active) { setError(String(reason)); } });
+    return () => { active = false; stop(); };
+  }, []);
   useEffect(() =>
   {
     if (bridge.native) { void bridge.readAutoWire().then(setAutoWire).catch((reason) => setError(String(reason))); }
@@ -2440,6 +2455,8 @@ export function Workbench()
         run: () => { if (document.interactiveOwner) { setTool("select"); setRfRequest({ owner: document.interactiveOwner }); } } },
     ],
     mnFile: [
+      { id: "recover-autosave", label: "Recover autosave…", disabled: !available || !!pcb || !!recovery || !componentOwner,
+        run: () => { void rulesOperation(async () => setRecovery(await bridge.autosaveHistory())).catch(reason => setError(String(reason))); } },
       { id: "draft-export-tina-circuit", label: "Export TINA circuit…", disabled: !available || !!tinaExport,
         run: () => { setError(""); setTinaExport({ error: "" }); } },
       { id: "draft-import-proteus", label: "Import Proteus project (.pdsprj)…", disabled: !available || !!proteus || !document.interactiveOwner, run: () =>
@@ -2847,6 +2864,22 @@ export function Workbench()
     {spectrumRequest && spectrumRequest.owner === document.interactiveOwner && <SpectrumPanel sheet={document}
       focusRequest={spectrumRequest} onClose={() => { setSpectrumRequest(undefined); schematic.current?.focus(); }} />}
     {propertiesDialog && <ComponentPropertiesDialog key={propertiesDialog.session} properties={propertiesDialog} busy={busy} helpAvailable={analysis.helpAvailable} onSubmit={acceptProperties} onCancel={cancelProperties} onHelp={help} />}
+    {recovery && !pcb && document.interactiveOwner && <RecoveryDialog entries={recovery} onClose={() => setRecovery(null)}
+      onRecover={entry => rulesOperation(async () =>
+      {
+        const owner = document.interactiveOwner;
+        if (!owner) { throw new Error("Wait for the schematic to open."); }
+        const result = await bridge.recoverAutosave(entry.id, owner);
+        setRecovery(null);
+        if (result.type === "board") { setPcb(result.board); }
+        else
+        {
+          // Recovery has already opened a new native tab. Keep it visible
+          // even if refreshing the analysis pane fails.
+          try { setDocument(await fileAction(async () => result.document)); }
+          catch (reason) { setDocument(result.document); setError(String(reason)); }
+        }
+      })} />}
     {pcb && <PcbDesign initial={pcb} onClose={() => { setPcb(undefined); schematic.current?.focus(); }} />}
     {pcbComponentWizard && <PcbComponentWizard onChanged={() =>
     {

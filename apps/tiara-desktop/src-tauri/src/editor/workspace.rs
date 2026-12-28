@@ -13,6 +13,8 @@ pub struct LibraryReload {
 }
 
 #[cfg(any(feature = "desktop", test))]
+mod autosave;
+#[cfg(any(feature = "desktop", test))]
 mod clipboard;
 mod close;
 pub(super) mod packages;
@@ -244,9 +246,11 @@ impl Workspace {
 
     pub(crate) fn protect_output_path(&self, destination: &Path) -> Result<(), String> {
         for document in &self.open {
-            document.editor.protect_output_path(destination)?;
+            document.editor.protect_open_path(destination)?;
         }
-        Ok(())
+        self.open[self.active]
+            .editor
+            .protect_recovery_source(destination)
     }
 
     /// # Errors

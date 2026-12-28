@@ -19,6 +19,29 @@ use serde::{Deserialize, Serialize};
 
 pub use tiara_formats::application_paths::{SETTINGS_FILE, SETTINGS_VARIABLE, settings_path};
 
+/// Autosave is disabled at zero minutes. Keep at most a day's interval.
+pub const AUTOSAVE_MINUTES_MAX: u32 = 1440;
+pub const AUTOSAVE_HISTORY_MAX: u32 = 100;
+const DEFAULT_MINUTES: u32 = 5;
+const DEFAULT_HISTORY: u32 = 5;
+
+// A damaged interval or depth should not discard unrelated preferences.
+fn read_minutes<'de, D: serde::Deserializer<'de>>(input: D) -> Result<u32, D::Error> {
+    Ok(serde_json::Value::deserialize(input)?
+        .as_u64()
+        .and_then(|n| u32::try_from(n).ok())
+        .filter(|&n| n <= AUTOSAVE_MINUTES_MAX)
+        .unwrap_or(DEFAULT_MINUTES))
+}
+
+fn read_history<'de, D: serde::Deserializer<'de>>(input: D) -> Result<u32, D::Error> {
+    Ok(serde_json::Value::deserialize(input)?
+        .as_u64()
+        .and_then(|n| u32::try_from(n).ok())
+        .filter(|n| (1..=AUTOSAVE_HISTORY_MAX).contains(n))
+        .unwrap_or(DEFAULT_HISTORY))
+}
+
 /// Reference waveform used to present AC voltage and current phasors.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -99,6 +122,11 @@ pub struct EditorSettings {
     pub netlist_warnings_visible: bool,
     pub auto_wire: bool,
     pub renumber_on_paste: bool,
+    #[serde(alias = "AutoSaveInterval", deserialize_with = "read_minutes")]
+    pub autosave_minutes: u32,
+    /// Number of recovery copies retained per saved document.
+    #[serde(alias = "AutoSaveHistoryDepth", deserialize_with = "read_history")]
+    pub autosave_history: u32,
     /// The four editor-wide Param1…Param4 captions. Empty selects the default.
     pub bom_headings: [String; 4],
     /// Stores newly inserted or pasted bitmap pictures as GIF.
@@ -161,6 +189,8 @@ impl Default for EditorSettings {
             netlist_warnings_visible: true,
             auto_wire: true,
             renumber_on_paste: true,
+            autosave_minutes: DEFAULT_MINUTES,
+            autosave_history: DEFAULT_HISTORY,
             bom_headings: [const { String::new() }; 4],
             save_picture_as_gif: false,
             extended_spice_export: false,

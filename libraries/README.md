@@ -23,6 +23,14 @@ For the [MAX9611 and MAX9612](https://www.analog.com/media/en/technical-document
 
 When refreshing old schematics, check the [LMH7324](https://www.ti.com/lit/ds/symlink/lmh7324.pdf#page=13) exposed pad 33. Its pin is passive and electrically isolated from VEE. The MAX941 ground is pin 6. The LTC6752 and LTC6754 parts with an LE/HYST pin use it for latch enable and hysteresis adjustment. Rerun the electrical rules check after updating symbols.
 
+### CERN LVDS channels
+
+Choose **Alternate** in the CERN `Analog & Interface` library. Each horizontal triangle indicates the direction of signal flow. The + and − signs identify the two legs of a differential pair. A downward triangle marks an output that can go high impedance.
+
+- On the [SN65LVDS1DBV](https://www.ti.com/lit/ds/symlink/sn65lvds1.pdf#page=3), drive D on pad 5. Y on 4 follows D and Z on 3 is its complement. On the [SN65LVDT2D](https://www.ti.com/lit/ds/symlink/sn65lvdt2.pdf#page=4), leave 3, 4 and 6 open. The LVDT2 and [LVDT388A](https://www.ti.com/lit/ds/symlink/sn65lvdt388a.pdf#page=18) drawings include a 110 Ω resistor across each input pair.
+- The [SN65LVDS348](https://www.ti.com/lit/ds/symlink/sn65lvds348.pdf#page=3) requires EN high and the inverted enable low or open. On the [SN65LVDS391](https://www.ti.com/lit/ds/symlink/sn65lvds391.pdf#page=4), pin 1 enables channels 1 and 2, and pin 8 enables 3 and 4. EN1 and EN2 refer to the numbered groups within each unit.
+- On the [SN65LVDS1050](https://www.ti.com/lit/ds/symlink/sn65lvds1050.pdf#page=1), drivers point right and receivers point left. Pin 12 high enables both transmitters. Pin 4 low enables both receivers.
+
 ### CERN differential receivers and line drivers
 
 The [NE521](https://www.onsemi.com/download/data-sheet/pdf/ne521-d.pdf#page=2) compares A with B when the common strobe S and the corresponding channel strobe are high. Low S forces both outputs high. Low 1G or 2G forces that channel high. On the [TLV3604](https://www.ti.com/lit/ds/symlink/tlv3604.pdf#page=3), X and Y follow pins 3 and 4 even when the layout reverses. Pin 1 is the noninverting output.

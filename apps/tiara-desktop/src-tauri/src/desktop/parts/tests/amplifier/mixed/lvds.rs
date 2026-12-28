@@ -1,0 +1,450 @@
+//! Differential line drivers, receivers and transceivers.
+//!
+//! Check every channel's pins, contacts and direction marks after placement.
+use super::{Drawing, ExpectedUnit, Geometry, Pin, check_devices};
+
+const TERMINATION: &str = "110 Ω";
+
+/// One symbol unit and the marks expected in its alternate drawing.
+struct Bank {
+    /// Each whitespace-separated entry gives the pad, name and electrical role.
+    pins: &'static str,
+    /// Direction marks pointing right.
+    right: usize,
+    /// Direction marks pointing left.
+    left: usize,
+    /// Channels with an internal termination resistor.
+    terminated: usize,
+}
+
+fn read_pin(entry: &str) -> Result<Pin<'_>, String> {
+    let (number, rest) = entry
+        .split_once(':')
+        .ok_or_else(|| format!("{entry} lacks a pin name"))?;
+    let (name, code) = rest
+        .rsplit_once(':')
+        .ok_or_else(|| format!("{entry} lacks a pin role"))?;
+    let role = match code {
+        "i" => "input",
+        "t" => "tri_state",
+        "o" => "output",
+        "n" => "no_connect",
+        "w" => "power_in",
+        _ => return Err(format!("{entry} has an unknown pin role")),
+    };
+    Ok((number, name, role))
+}
+
+impl ExpectedUnit for Bank {
+    fn pins(&self) -> Result<Vec<Pin<'_>>, String> {
+        self.pins.split_whitespace().map(read_pin).collect()
+    }
+
+    fn check_iec(&self, name: &str, body: &Drawing, context: &str) {
+        let mut markers = Vec::new();
+        let mut channels = Vec::new();
+        let mut loads = Vec::new();
+
+        let mut gate_count = 0;
+        let mut rectangles = 0;
+        let mut terminations = 0;
+        let mut right = 0;
+        let mut left = 0;
+        for graphic in &body.artwork.graphics {
+            let points = match &graphic.geometry {
+                Geometry::Rectangle { .. } => {
+                    rectangles += 1;
+                    continue;
+                }
+                Geometry::Text { label } => {
+                    terminations += usize::from(label.value == TERMINATION);
+                    gate_count += usize::from(label.value == "&");
+                    continue;
+                }
+                Geometry::Polyline { points } => points.as_slice(),
+                _ => panic!("{context} unexpected graphic"),
+            };
+            if let [a, b, c, d, end] = points
+                && a == end
+                && a[0] != c[0]
+                && a[1] != c[1]
+                && ((a[1] == b[1] && b[0] == c[0] && c[1] == d[1] && d[0] == a[0])
+                    || (a[0] == b[0] && b[1] == c[1] && c[0] == d[0] && d[1] == a[1]))
+            {
+                loads.push(i32::midpoint(a[1], c[1]));
+            }
+            let [a, b, c, end] = points else {
+                continue;
+            };
+            if a != end {
+                continue;
+            }
+            // Try each corner as the tip. Library coordinates increase upwards.
+            for [first, tip, last] in [[a, b, c], [b, c, a], [c, a, b]] {
+                if first[0] == last[0] && tip[1] == i32::midpoint(first[1], last[1]) {
+                    channels.push((tip[1], tip[0] > first[0]));
+                    right += usize::from(tip[0] > first[0]);
+                    left += usize::from(tip[0] < first[0]);
+                }
+                let level = first[1] == last[1] && first[0] != last[0];
+                if level && tip[1] < first[1] {
+                    assert_eq!(
+                        tip[0],
+                        i32::midpoint(first[0], last[0]),
+                        "{context} marker symmetry"
+                    );
+                    markers.push((tip[0], i32::midpoint(first[1], tip[1])));
+                }
+            }
+        }
+
+        assert_eq!(rectangles, 1, "{context} rectangular body");
+        assert_eq!(right, self.right, "{context} right direction marks");
+        assert_eq!(left, self.left, "{context} left direction marks");
+
+        let mut outputs: Vec<(i32, i32)> = body
+            .pins
+            .iter()
+            .filter(|pin| pin.electrical == "tri_state")
+            .map(|pin| pin.position_nm.into())
+            .collect();
+        // Compare the side and row of every marker relative to the body, even when its origin is a corner.
+        let (min_x, max_x) = body
+            .pins
+            .iter()
+            .map(|p| p.position_nm[0])
+            .fold((i32::MAX, i32::MIN), |(l, h), x| (l.min(x), h.max(x)));
+        let center = i32::midpoint(min_x, max_x);
+        let rows = |points: &mut [(i32, i32)]| {
+            for (x, _) in points.iter_mut() {
+                *x = (*x - center).signum();
+            }
+            points.sort_unstable();
+        };
+        rows(&mut markers);
+        rows(&mut outputs);
+        assert_eq!(markers, outputs, "{context} high impedance outputs");
+        assert_eq!(
+            terminations, self.terminated,
+            "{context} termination values"
+        );
+        assert_eq!(
+            loads.len(),
+            self.terminated,
+            "{context} termination resistors"
+        );
+        check_channels(name, body, &mut channels, &mut loads, context);
+        assert_eq!(
+            gate_count,
+            usize::from(name == "SN65LVDS348"),
+            "{context} enable gate"
+        );
+    }
+}
+
+// Pair A with B at receiver inputs and Y with Z at driver outputs.
+// The dual transceiver puts receivers on the right, facing left.
+fn check_channels(
+    name: &str,
+    body: &Drawing,
+    channels: &mut [(i32, bool)],
+    loads: &mut [i32],
+    context: &str,
+) {
+    let mut wanted = Vec::new();
+    let mut terminated = Vec::new();
+    for pin in &body.pins {
+        let label = &pin.name;
+        if label.starts_with("EN") {
+            continue;
+        }
+        let Some((suffix, prefix)) = label
+            .strip_suffix('A')
+            .map(|s| ('B', s))
+            .or_else(|| label.strip_suffix('Y').map(|s| ('Z', s)))
+            .or_else(|| label.strip_suffix('+').map(|s| ('-', s)))
+        else {
+            continue;
+        };
+        let complement = format!("{prefix}{suffix}");
+        let Some(other) = body.pins.iter().find(|p| p.name == complement) else {
+            continue;
+        };
+        let mid = i32::midpoint(pin.position_nm[1], other.position_nm[1]);
+        let right = name != "SN65LVDS1050" || suffix == 'Z';
+        wanted.push((mid, right));
+        if name.starts_with("SN65LVDT") {
+            terminated.push(mid);
+        }
+    }
+    wanted.sort_unstable();
+    channels.sort_unstable();
+    assert_eq!(channels, wanted.as_slice(), "{context} signal directions");
+    loads.sort_unstable();
+    terminated.sort_unstable();
+    assert_eq!(loads, terminated.as_slice(), "{context} termination rows");
+}
+
+#[test]
+fn cern_lvds_channels() -> Result<(), String> {
+    check_devices("cern/SchLib/Analog & Interface", "Alternate", DEVICES)
+}
+
+const DEVICES: &[(&str, &[Bank])] = &[
+    (
+        "SN65LVDS1050",
+        &[Bank {
+            pins: "15:1D:i 12:DE:i 9:2D:i 3:1R:t 4:~{RE}:i 5:2R:t 16:VCC:w 14:1Y:t 13:1Z:t 10:2Y:t 11:2Z:t 2:1A:i 1:1B:i 6:2A:i 7:2B:i 8:GND:w",
+            right: 2,
+            left: 2,
+            terminated: 0,
+        }],
+    ),
+    (
+        "SN65LVDS1D",
+        &[Bank {
+            pins: "2:D:i 1:VCC:w 3:NC:n 7:Y:o 8:Z:o 4:GND:w 5:NC:n 6:NC:n",
+            right: 1,
+            left: 0,
+            terminated: 0,
+        }],
+    ),
+    (
+        "SN65LVDS1DBV",
+        &[Bank {
+            pins: "5:D:i 1:VCC:w 4:Y:o 3:Z:o 2:GND:w",
+            right: 1,
+            left: 0,
+            terminated: 0,
+        }],
+    ),
+    (
+        "SN65LVDS2D",
+        &[Bank {
+            pins: "2:A:i 1:B:i 8:VCC:w 3:NC:n 7:R:o 5:GND:w 4:NC:n 6:NC:n",
+            right: 1,
+            left: 0,
+            terminated: 0,
+        }],
+    ),
+    (
+        "SN65LVDS2DBV",
+        &[Bank {
+            pins: "3:A:i 4:B:i 1:VCC:w 5:R:o 2:GND:w",
+            right: 1,
+            left: 0,
+            terminated: 0,
+        }],
+    ),
+    (
+        "SN65LVDS34",
+        &[Bank {
+            pins: "8:1A:i 7:1B:i 6:2A:i 5:2B:i 1:VCC:w 2:1Y:o 3:2Y:o 4:GND:w",
+            right: 2,
+            left: 0,
+            terminated: 0,
+        }],
+    ),
+    (
+        "SN65LVDS348",
+        &[Bank {
+            pins: "2:RIN1+:i 1:RIN1-:i 3:RIN2+:i 4:RIN2-:i 6:RIN3+:i 5:RIN3-:i 7:RIN4+:i 8:RIN4-:i 16:EN:i 9:~{EN}:i 13:VCC:w 15:ROUT1:t 14:ROUT2:t 11:ROUT3:t 10:ROUT4:t 12:GND:w",
+            right: 4,
+            left: 0,
+            terminated: 0,
+        }],
+    ),
+    (
+        "SN65LVDS386",
+        &[
+            Bank {
+                pins: "1:A1A:i 2:A1B:i 3:A2A:i 4:A2B:i 5:A3A:i 6:A3B:i 7:A4A:i 8:A4B:i 60:ENA:i 59:A1Y:t 58:A2Y:t 57:A3Y:t 56:A4Y:t",
+                right: 4,
+                left: 0,
+                terminated: 0,
+            },
+            Bank {
+                pins: "9:B1A:i 10:B1B:i 11:B2A:i 12:B2B:i 13:B3A:i 14:B3B:i 15:B4A:i 16:B4B:i 55:ENB:i 54:B1Y:t 53:B2Y:t 52:B3Y:t 51:B4Y:t",
+                right: 4,
+                left: 0,
+                terminated: 0,
+            },
+            Bank {
+                pins: "17:C1A:i 18:C1B:i 19:C2A:i 20:C2B:i 21:C3A:i 22:C3B:i 23:C4A:i 24:C4B:i 42:ENC:i 46:C1Y:t 45:C2Y:t 44:C3Y:t 43:C4Y:t",
+                right: 4,
+                left: 0,
+                terminated: 0,
+            },
+            Bank {
+                pins: "25:D1A:i 26:D1B:i 27:D2A:i 28:D2B:i 29:D3A:i 30:D3B:i 31:D4A:i 32:D4B:i 37:END:i 41:D1Y:t 40:D2Y:t 39:D3Y:t 38:D4Y:t",
+                right: 4,
+                left: 0,
+                terminated: 0,
+            },
+            Bank {
+                pins: "34:VCC:w 35:VCC:w 48:VCC:w 49:VCC:w 62:VCC:w 63:VCC:w 33:GND:w 36:GND:w 47:GND:w 50:GND:w 61:GND:w 64:GND:w",
+                right: 0,
+                left: 0,
+                terminated: 0,
+            },
+        ],
+    ),
+    (
+        "SN65LVDS387",
+        &[
+            Bank {
+                pins: "6:A1A:i 7:A2A:i 8:A3A:i 9:A4A:i 5:ENA:i 64:A1Y:t 63:A1Z:t 62:A2Y:t 61:A2Z:t 60:A3Y:t 59:A3Z:t 58:A4Y:t 57:A4Z:t",
+                right: 4,
+                left: 0,
+                terminated: 0,
+            },
+            Bank {
+                pins: "11:B1A:i 12:B2A:i 13:B3A:i 14:B4A:i 10:ENB:i 56:B1Y:t 55:B1Z:t 54:B2Y:t 53:B2Z:t 52:B3Y:t 51:B3Z:t 50:B4Y:t 49:B4Z:t",
+                right: 4,
+                left: 0,
+                terminated: 0,
+            },
+            Bank {
+                pins: "19:C1A:i 20:C2A:i 21:C3A:i 22:C4A:i 23:ENC:i 48:C1Y:t 47:C1Z:t 46:C2Y:t 45:C2Z:t 44:C3Y:t 43:C3Z:t 42:C4Y:t 41:C4Z:t",
+                right: 4,
+                left: 0,
+                terminated: 0,
+            },
+            Bank {
+                pins: "24:D1A:i 25:D2A:i 26:D3A:i 27:D4A:i 28:END:i 40:D1Y:t 39:D1Z:t 38:D2Y:t 37:D2Z:t 36:D3Y:t 35:D3Z:t 34:D4Y:t 33:D4Z:t",
+                right: 4,
+                left: 0,
+                terminated: 0,
+            },
+            Bank {
+                pins: "2:VCC:w 3:VCC:w 16:VCC:w 17:VCC:w 30:VCC:w 31:VCC:w 1:GND:w 4:GND:w 15:GND:w 18:GND:w 29:GND:w 32:GND:w",
+                right: 0,
+                left: 0,
+                terminated: 0,
+            },
+        ],
+    ),
+    (
+        "SN65LVDS388A",
+        &[
+            Bank {
+                pins: "1:A1A:i 2:A1B:i 3:A2A:i 4:A2B:i 6:B1A:i 7:B1B:i 8:B2A:i 9:B2B:i 36:ENA:i 33:ENB:i 35:A1Y:t 34:A2Y:t 32:B1Y:t 31:B2Y:t",
+                right: 4,
+                left: 0,
+                terminated: 0,
+            },
+            Bank {
+                pins: "11:C1A:i 12:C1B:i 13:C2A:i 14:C2B:i 16:D1A:i 17:D1B:i 18:D2A:i 19:D2B:i 25:ENC:i 22:END:i 27:C1Y:t 26:C2Y:t 24:D1Y:t 23:D2Y:t",
+                right: 4,
+                left: 0,
+                terminated: 0,
+            },
+            Bank {
+                pins: "21:VCC:w 37:VCC:w 29:DVCC:w 5:AGND:w 10:AGND:w 15:AGND:w 20:GND:w 38:GND:w 28:DGND:w 30:DGND:w",
+                right: 0,
+                left: 0,
+                terminated: 0,
+            },
+        ],
+    ),
+    (
+        "SN65LVDS389",
+        &[
+            Bank {
+                pins: "5:A1A:i 6:A2A:i 7:A3A:i 8:A4A:i 4:ENA:i 38:A1Y:t 37:A1Z:t 36:A2Y:t 35:A2Z:t 34:A3Y:t 33:A3Z:t 32:A4Y:t 31:A4Z:t",
+                right: 4,
+                left: 0,
+                terminated: 0,
+            },
+            Bank {
+                pins: "12:B1A:i 13:B2A:i 14:B3A:i 15:B4A:i 16:ENB:i 27:B1Y:t 26:B1Z:t 25:B2Y:t 24:B2Z:t 23:B3Y:t 22:B3Z:t 21:B4Y:t 20:B4Z:t",
+                right: 4,
+                left: 0,
+                terminated: 0,
+            },
+            Bank {
+                pins: "28:NC:n 29:NC:n 30:NC:n 2:VCC:w 10:VCC:w 18:VCC:w 1:GND:w 3:GND:w 9:GND:w 11:GND:w 17:GND:w 19:GND:w",
+                right: 0,
+                left: 0,
+                terminated: 0,
+            },
+        ],
+    ),
+    (
+        "SN65LVDS390",
+        &[Bank {
+            pins: "1:1A:i 2:1B:i 3:2A:i 4:2B:i 5:3A:i 6:3B:i 7:4A:i 8:4B:i 16:EN1,2:i 9:EN3,4:i 15:1Y:t 14:2Y:t 11:3Y:t 10:4Y:t 13:VCC:w 12:GND:w",
+            right: 4,
+            left: 0,
+            terminated: 0,
+        }],
+    ),
+    (
+        "SN65LVDS391",
+        &[Bank {
+            pins: "2:1A:i 3:2A:i 6:3A:i 7:4A:i 1:EN1,2:i 8:EN3,4:i 16:1Y:t 15:1Z:t 14:2Y:t 13:2Z:t 12:3Y:t 11:3Z:t 10:4Y:t 9:4Z:t 4:VCC:w 5:GND:w",
+            right: 4,
+            left: 0,
+            terminated: 0,
+        }],
+    ),
+    (
+        "SN65LVDS4",
+        &[Bank {
+            pins: "2:A:i 3:B:i 4:NC:n 5:VCC:w 10:VDD:w 8:R:o 6:NC:n 9:NC:n 1:GND:w 7:GND:w",
+            right: 1,
+            left: 0,
+            terminated: 0,
+        }],
+    ),
+    (
+        "SN65LVDT2D",
+        &[Bank {
+            pins: "2:A:i 1:B:i 8:VCC:w 7:R:o 5:GND:w 3:NC:n 4:NC:n 6:NC:n",
+            right: 1,
+            left: 0,
+            terminated: 1,
+        }],
+    ),
+    (
+        "SN65LVDT2DBV",
+        &[Bank {
+            pins: "3:A:i 4:B:i 1:VCC:w 5:R:o 2:GND:w",
+            right: 1,
+            left: 0,
+            terminated: 1,
+        }],
+    ),
+    (
+        "SN65LVDT388A",
+        &[
+            Bank {
+                pins: "1:A1A:i 2:A1B:i 3:A2A:i 4:A2B:i 6:B1A:i 7:B1B:i 8:B2A:i 9:B2B:i 36:ENA:i 33:ENB:i 35:A1Y:t 34:A2Y:t 32:B1Y:t 31:B2Y:t",
+                right: 4,
+                left: 0,
+                terminated: 4,
+            },
+            Bank {
+                pins: "11:C1A:i 12:C1B:i 13:C2A:i 14:C2B:i 16:D1A:i 17:D1B:i 18:D2A:i 19:D2B:i 25:ENC:i 22:END:i 27:C1Y:t 26:C2Y:t 24:D1Y:t 23:D2Y:t",
+                right: 4,
+                left: 0,
+                terminated: 4,
+            },
+            Bank {
+                pins: "21:VCC:w 37:VCC:w 29:DVCC:w 5:AGND:w 10:AGND:w 15:AGND:w 20:GND:w 38:GND:w 28:DGND:w 30:DGND:w",
+                right: 0,
+                left: 0,
+                terminated: 0,
+            },
+        ],
+    ),
+    (
+        "SN75LVDS391",
+        &[Bank {
+            pins: "2:1A:i 3:2A:i 6:3A:i 7:4A:i 1:EN1,2:i 8:EN3,4:i 16:1Y:t 15:1Z:t 14:2Y:t 13:2Z:t 12:3Y:t 11:3Z:t 10:4Y:t 9:4Z:t 4:VCC:w 5:GND:w",
+            right: 4,
+            left: 0,
+            terminated: 0,
+        }],
+    ),
+];

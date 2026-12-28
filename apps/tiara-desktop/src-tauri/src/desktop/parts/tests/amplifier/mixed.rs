@@ -2,10 +2,11 @@
 //!
 //! Check the embedded pin roles, contacts and graphics after placement.
 mod interface;
+mod lvds;
 
 use super::{Asset, Fixture, Path, Point, check_amplifier_wires, files, library_symbol, placement};
 use std::collections::{BTreeMap, BTreeSet};
-use tiara_parts::drawing::Geometry;
+use tiara_parts::drawing::{Drawing, Geometry};
 
 const STANDARD: u16 = 1;
 const IEC: u16 = 2;
@@ -201,10 +202,29 @@ fn cern_interface_comparators_and_drivers() -> Result<(), String> {
     )
 }
 
-fn check_devices(
+trait ExpectedUnit {
+    fn pins(&self) -> Result<Vec<Pin<'_>>, String>;
+    fn check_iec(&self, name: &str, body: &Drawing, context: &str);
+}
+
+impl ExpectedUnit for Unit {
+    fn pins(&self) -> Result<Vec<Pin<'_>>, String> {
+        Ok(self.pins.to_vec())
+    }
+    fn check_iec(&self, name: &str, body: &Drawing, context: &str) {
+        let shapes = body
+            .artwork
+            .graphics
+            .iter()
+            .map(|graphic| &graphic.geometry);
+        check_shape(name, shapes, self, context);
+    }
+}
+
+fn check_devices<U: ExpectedUnit>(
     library: &str,
     style_name: &str,
-    devices: &[(&str, &[Unit])],
+    devices: &[(&str, &[U])],
 ) -> Result<(), String> {
     let fixture = Fixture::new()?;
     let path = Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -222,9 +242,14 @@ fn check_devices(
         let found: BTreeSet<_> = component.pins.iter().map(|pin| pin.unit).collect();
         assert_eq!(found.len(), units.len(), "{name} unit count");
         for (unit, expected) in (1..).zip(units.iter()) {
-            let mut wanted = expected.pins.to_vec();
+            let mut wanted = expected.pins()?;
             wanted.sort_unstable();
             let numbers: BTreeSet<_> = wanted.iter().map(|pin| pin.0).collect();
+            assert_eq!(
+                numbers.len(),
+                wanted.len(),
+                "{name} unit {unit} duplicate pad"
+            );
             let mut endpoints = None;
             for style in [STANDARD, IEC] {
                 let context = format!("{name} unit {unit} style {style}");
@@ -246,6 +271,7 @@ fn check_devices(
                     .into_iter()
                     .map(|(number, at)| (number.to_owned(), at))
                     .collect();
+                assert_eq!(places.len(), wanted.len(), "{context} pad count");
                 let connected: BTreeSet<_> = places.keys().map(String::as_str).collect();
                 assert_eq!(connected, numbers, "{context} placed pins");
                 assert_eq!(
@@ -254,12 +280,7 @@ fn check_devices(
                     "{context} positions"
                 );
                 if style == IEC {
-                    let shapes = body
-                        .artwork
-                        .graphics
-                        .iter()
-                        .map(|graphic| &graphic.geometry);
-                    check_shape(name, shapes, expected, &context);
+                    expected.check_iec(name, body, &context);
                 }
                 let nc = wanted.iter().filter(|pin| pin.2 == "no_connect").count();
                 check_amplifier_wires(&fixture, &mut editor, part, &[], nc)?;

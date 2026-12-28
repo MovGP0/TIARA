@@ -901,54 +901,14 @@ fn check_cern_amplifier_lead(
     Ok(())
 }
 
-// CERN uses a 100 mil grid. OP37EP omits NC 5 and exposes both offset trims.
-// TLV2760, OPA836 and MAX4238/MAX4239 AUT share one SOT23-6 pinout. MAX4238/MAX4239
-// ASA omits SO-8 NC pads 5 and 8. Neither MAX package has an exposed pad.
-#[test]
-fn cern_op_amps_keep_input_order_and_wiring_in_both_styles() -> Result<(), String> {
+type AmplifierPin = (&'static str, &'static str, &'static str, [i32; 2], [i32; 2]);
+
+fn check_cern_amplifier_layouts(models: &[(&str, &[AmplifierPin])]) -> Result<(), String> {
     let fixture = Fixture::new()?;
     let path = Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../../../libraries/cern/SchLib/Operational Amplifiers.kicad_sym");
     let items = files::load(&path, None)?;
-    let op37 = &[
-        ("input", "IN-", "2", [-2, -1], [-2, -3]),
-        ("input", "IN+", "3", [-2, -3], [-2, -1]),
-        ("power_in", "V+", "7", [1, 2], [2, 2]),
-        ("power_in", "V-", "4", [1, -6], [2, -6]),
-        ("passive", "OFFSET", "8", [2, -6], [3, -6]),
-        ("passive", "OFFSET", "1", [3, -6], [1, -6]),
-        ("output", "OUT", "6", [6, -2], [6, -2]),
-    ][..];
-    let sot23 = |supply: &'static str, negative: &'static str, control: &'static str| {
-        [
-            ("input", "IN-", "4", [-2, -1], [-2, -3]),
-            ("input", "IN+", "3", [-2, -3], [-2, -1]),
-            ("power_in", supply, "6", [2, 2], [2, 2]),
-            ("power_in", negative, "2", [2, -6], [2, -6]),
-            ("input", control, "5", [3, -6], [3, -6]),
-            ("output", "OUT", "1", [6, -2], [6, -2]),
-        ]
-    };
-    let tlv2760 = sot23("VDD", "GND", "~{SHDN}");
-    let opa836 = sot23("V+", "V-", "~{PD}");
-    let max_sot23 = sot23("VCC", "GND", "~{SHDN}");
-    let max_so8 = &[
-        ("input", "IN-", "2", [-2, -1], [-2, -3]),
-        ("input", "IN+", "3", [-2, -3], [-2, -1]),
-        ("power_in", "VCC", "7", [2, 2], [2, 2]),
-        ("power_in", "GND", "4", [2, -6], [2, -6]),
-        ("input", "~{SHDN}", "1", [3, -6], [3, -6]),
-        ("output", "OUT", "6", [6, -2], [6, -2]),
-    ][..];
-    for (model, pinout) in [
-        ("OP37", op37),
-        ("TLV2760xDBV", &tlv2760[..]),
-        ("OPA836IDBV", &opa836[..]),
-        ("MAX4238ASA", max_so8),
-        ("MAX4239ASA", max_so8),
-        ("MAX4238AUT", &max_sot23[..]),
-        ("MAX4239AUT", &max_sot23[..]),
-    ] {
+    for &(model, pinout) in models {
         for suffix in ["", " [alt]"] {
             let name = format!("{model}{suffix}");
             let item = items.iter().find(|i| i.name == name).ok_or(&name)?;
@@ -993,4 +953,76 @@ fn cern_op_amps_keep_input_order_and_wiring_in_both_styles() -> Result<(), Strin
         }
     }
     Ok(())
+}
+
+// Inputs, supplies, control or reference, and output on the CERN 100 mil grid.
+fn six_lead_amplifier(labels: [&'static str; 6], pads: [&'static str; 6]) -> [AmplifierPin; 6] {
+    let roles = ["input", "input", "power_in", "power_in", "input", "output"];
+    let normal = [[-2, -1], [-2, -3], [2, 2], [2, -6], [3, -6], [6, -2]];
+    let swapped = [[-2, -3], [-2, -1], [2, 2], [2, -6], [3, -6], [6, -2]];
+    std::array::from_fn::<_, 6, _>(|i| (roles[i], labels[i], pads[i], normal[i], swapped[i]))
+}
+
+// CERN uses a 100 mil grid. OP37EP omits NC 5 and exposes both offset trims.
+// TLV2760, OPA836 and MAX4238/MAX4239 AUT share one SOT23-6 pinout. MAX4238/MAX4239
+// ASA omits SO-8 NC pads 5 and 8. Neither MAX package has an exposed pad.
+#[test]
+fn cern_op_amps_keep_input_order_and_wiring_in_both_styles() -> Result<(), String> {
+    let op37 = &[
+        ("input", "IN-", "2", [-2, -1], [-2, -3]),
+        ("input", "IN+", "3", [-2, -3], [-2, -1]),
+        ("power_in", "V+", "7", [1, 2], [2, 2]),
+        ("power_in", "V-", "4", [1, -6], [2, -6]),
+        ("passive", "OFFSET", "8", [2, -6], [3, -6]),
+        ("passive", "OFFSET", "1", [3, -6], [1, -6]),
+        ("output", "OUT", "6", [6, -2], [6, -2]),
+    ][..];
+    let sot23 = ["4", "3", "6", "2", "5", "1"];
+    let so8 = ["2", "3", "7", "4", "1", "6"];
+    let tlv2760 = six_lead_amplifier(["IN-", "IN+", "VDD", "GND", "~{SHDN}", "OUT"], sot23);
+    let opa836 = six_lead_amplifier(["IN-", "IN+", "V+", "V-", "~{PD}", "OUT"], sot23);
+    let maxim = ["IN-", "IN+", "VCC", "GND", "~{SHDN}", "OUT"];
+    let max_so8 = six_lead_amplifier(maxim, so8);
+    let max_sot23 = six_lead_amplifier(maxim, sot23);
+    let max4475 = six_lead_amplifier(["IN-", "IN+", "VDD", "VSS", "~{SHDN}", "OUT"], sot23);
+    let lt = ["IN-", "IN+", "V+", "V-", "~{SHDN}", "OUT"];
+    let lt1806 = six_lead_amplifier(lt, so8);
+    let ltc6268 = six_lead_amplifier(lt, ["2", "3", "7", "5", "8", "6"]);
+    let linear = ["-IN", "+IN", "V+", "V-", "~{SHDN}", "OUT"];
+    let lt6200 = six_lead_amplifier(linear, so8);
+    let ltc_sot23 = six_lead_amplifier(linear, sot23);
+    let ada4841 = six_lead_amplifier(["-IN", "+IN", "+VS", "-VS", "~{POWER_DOWN}", "VOUT"], sot23);
+    check_cern_amplifier_layouts(&[
+        ("OP37", op37),
+        ("TLV2760xDBV", &tlv2760[..]),
+        ("OPA836IDBV", &opa836[..]),
+        ("MAX4238ASA", &max_so8[..]),
+        ("MAX4239ASA", &max_so8[..]),
+        ("MAX4238AUT", &max_sot23[..]),
+        ("MAX4239AUT", &max_sot23[..]),
+        ("MAX4475AUT", &max4475[..]),
+        ("LT1806CS8", &lt1806[..]),
+        ("LT6200CS8", &lt6200[..]),
+        ("LTC6226IS6", &ltc_sot23[..]),
+        ("LTC6255CS6", &ltc_sot23[..]),
+        ("LTC6268IS8", &ltc6268[..]),
+        ("ADA4841-1YRJZ", &ada4841[..]),
+    ])
+}
+
+// REF offsets the two INA outputs. Only MAX44284H has a shutdown input here.
+#[test]
+fn cern_current_sense_amplifiers_keep_wiring_in_both_styles() -> Result<(), String> {
+    let ina = ["5", "4", "3", "2", "1", "6"];
+    let ina190 = six_lead_amplifier(["IN-", "IN+", "VS", "GND", "REF", "OUT"], ina);
+    let ina199 = six_lead_amplifier(["IN-", "IN+", "V+", "GND", "REF", "OUT"], ina);
+    let max44284 = six_lead_amplifier(
+        ["RS-", "RS+", "VDD", "GND", "~{SHDN}", "OUT"],
+        ["4", "3", "1", "2", "6", "5"],
+    );
+    check_cern_amplifier_layouts(&[
+        ("INA190AxIDCK", &ina190),
+        ("INA199AXDCK", &ina199),
+        ("MAX44284HAUT", &max44284),
+    ])
 }

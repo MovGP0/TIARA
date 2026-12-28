@@ -997,6 +997,19 @@ gain of 10 and has a 6.5 MHz gain-bandwidth product.
 All ten entries keep the original triangle as the default. The optional
 IEC view shares the same contacts, including the control lead.
 
+The [LT1806CS8](https://www.analog.com/media/en/technical-documentation/data-sheets/18067fc.pdf#page=2) now names its
+supply pins V+ and V− in the electrical data as well as on the drawing.
+The earlier GND label on pad 4 could be misleading on a split supply.
+The [LTC6268IS8](https://www.analog.com/media/en/technical-documentation/data-sheets/62689f.pdf#page=2)
+uses V− on pad 5 and shutdown on pad 8. Its positive supply now uses
+V+ consistently. The [LT6200 family](https://www.analog.com/media/en/technical-documentation/data-sheets/62001ff.pdf#page=1)
+description no longer assigns one bandwidth to every gain variant.
+
+Both input layouts of these three devices and the LTC6226, LTC6255,
+MAX4475 and ADA4841-1 retain the original triangle. The IEC drawing
+uses the same six electrical contacts. The control bar denotes active-low
+shutdown or power down.
+
 On 2026-12-25 TIARA added S01782 alternatives for both input orders of four CERN amplifiers with exposed pads. The default drawings, pad numbers and coordinates are preserved. The reference and value moved right for clearance.
 
 | Part | Thermal connection in both drawings |
@@ -2349,6 +2362,24 @@ The 75 `Sensor_Optical` entries offer Standard and IEC 60617 views. Both use inw
 - The two generic photomultiplier tubes have logical terminal names only. Check the socket wiring and the eight dynode connections against your tube before assigning a footprint.
 
 ### Current-sense amplifiers
+
+**Check existing boards using `MAX44284HAUT [alt]` before applying power.**
+The old alternate symbol assigned VDD to 6, OUT to 1 and active-low SHDN
+to 5. The [manufacturer pin table](https://www.analog.com/media/en/technical-documentation/data-sheets/MAX44284.pdf#page=10)
+and the standard symbol agree on VDD 1, OUT 5 and SHDN 6. Check the
+saved symbol, update the board from the corrected schematic and compare
+the routed nets at all three pads. Refreshing a library cannot repair a
+board that was routed using the old numbers.
+
+For the six-lead [INA190 DCK](https://www.ti.com/lit/ds/symlink/ina190.pdf#page=3)
+and [INA199 DCK](https://www.ti.com/lit/ds/symlink/ina199.pdf#page=3),
+pin 1 sets the output reference. The INA190 enable input exists only
+on the DDF and RSW packages. Check the package when selecting a device
+from a catalogue that lists the whole family.
+
+Each default triangle and its optional IEC drawing use the same contacts.
+The IEC view uses the general amplifier symbol without the infinite-gain
+qualifier because each part has a fixed gain.
 
 The 152 entries in `Amplifier_Current` offer Standard and IEC 60617 views. Switching views keeps the same external wire positions. For AD8213 the supply pins are on the first channel. Place the separate supply unit for INA2180 and INA4180.
 

@@ -523,7 +523,7 @@ export function InterpreterWindow({ visible, activation, document, analysis, gen
       <span className="toolbar-spacer" /><span>{dirty ? "Modified" : ""}</span><span>Line {row}, column {column}</span>
     </footer>
   </section>
-  {visible && drawing && <DrawingPreferencesDialog initial={drawing} changePreferences={bridge.changeInterpreterDrawing}
+  {visible && drawing && <DrawingPreferencesDialog interpreter initial={drawing} changePreferences={bridge.changeInterpreterDrawing}
     onClose={accepted =>
     {
       setDrawing(undefined);

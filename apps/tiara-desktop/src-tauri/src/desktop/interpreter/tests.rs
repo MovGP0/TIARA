@@ -2,6 +2,9 @@ use super::*;
 use tiara_core::interpreter::run_with_options;
 type Check = Result<(), Box<dyn std::error::Error>>;
 
+#[cfg(feature = "ipc-tests")]
+mod frequency;
+
 #[test]
 fn edit_keeps_line_endings_bom_and_original_configuration_but_never_overwrites_a_newer_file()
 -> Check {
@@ -76,6 +79,7 @@ fn editor_translates_the_whole_equation_then_the_interpreter_runs_it_only_on_req
             super::change_interpreter_drawing,
             super::translate_equation,
             super::run_interpreter,
+            super::super::change_result_page,
             super::interpreter_symbols,
             super::test_interpreter_signal,
             super::stop_interpreter,
@@ -130,6 +134,7 @@ fn editor_translates_the_whole_equation_then_the_interpreter_runs_it_only_on_req
     assert_eq!(bad["output"], "");
     assert!(!session.busy() && session.dirty());
     verify_drawing(&invoke)?;
+    frequency::verify(&invoke)?;
     verify_bound_commands(&invoke, app.state::<Mutex<crate::Workspace>>())
 }
 
@@ -344,16 +349,24 @@ fn drawing_settings_round_trip_without_changing_math_or_the_other_editor() -> Ch
 }
 
 #[test]
-fn draw_cannot_publish_to_another_circuit() {
+fn draw_cannot_publish_to_another_circuit() -> Check {
     let mut workspace = crate::Workspace::default();
     let owner = workspace.active_mut().interactive_owner();
     let _snapshot = workspace.new_document(false);
     let target = workspace.active_mut();
-    let cfg = DrawingPreferencesState::default().configuration(None);
+    let doc = Document::default();
+    let cfg = doc.drawing.configuration(None);
+    let drawing = doc.options().drawing.ok_or("Missing drawing settings")?;
     let traces = vec![tiara_core::interpreter::Trace {
         label: "Error".into(),
         points: vec![[0.0, 1.0], [1.0, 2.0]],
+        phase_degrees: None,
     }];
-    assert!(target.publish_interpreter(&owner, &cfg, traces).is_err());
+    assert!(
+        target
+            .publish_interpreter(&owner, &cfg, &drawing, traces)
+            .is_err()
+    );
     assert!(target.analysis_status().pages.is_empty());
+    Ok(())
 }

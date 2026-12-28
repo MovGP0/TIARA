@@ -18,7 +18,7 @@ mod drawing;
 mod parser;
 mod system;
 
-pub use drawing::{Drawing, Options, Report, Trace};
+pub use drawing::{Drawing, Options, Projection, Report, Trace};
 #[cfg(test)]
 mod tests;
 

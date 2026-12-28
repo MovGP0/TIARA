@@ -337,10 +337,14 @@ pub async fn run_interpreter(
     let (owner, bindings) = super::with_editor(&state, |editor| {
         Ok((editor.interactive_owner(), editor.interpreter_bindings()))
     })?;
-    let options = session.lock()?.options();
+    let (options, config) = {
+        let doc = session.lock()?;
+        (doc.options(), doc.program.configuration.clone())
+    };
     let cancel = Arc::clone(&session.cancelled);
-    let response = tauri::async_runtime::spawn_blocking(move || {
-        run_bound(&source, evaluate, &cancel, &options, &bindings)
+    let (response, drawing) = tauri::async_runtime::spawn_blocking(move || {
+        let response = run_bound(&source, evaluate, &cancel, &options, &bindings);
+        (response, options.drawing)
     })
     .await
     .map_err(|why| format!("Interpreter worker failed: {why}"))?;
@@ -356,17 +360,14 @@ pub async fn run_interpreter(
             Ok(None)
         })?
     } else {
-        let config = session
-            .lock()?
-            .program
-            .configuration
-            .clone()
-            .unwrap_or_else(|| DrawingPreferencesState::default().configuration(None));
+        let config =
+            config.unwrap_or_else(|| DrawingPreferencesState::default().configuration(None));
+        let drawing = drawing.ok_or("Missing Interpreter drawing settings.")?;
         Some(super::with_editor(&state, |editor| {
             if exiting.0.load(Ordering::Acquire) || session.cancelled.load(Ordering::Acquire) {
                 return Err("Execution stopped.".into());
             }
-            editor.publish_interpreter(&owner, &config, traces)
+            editor.publish_interpreter(&owner, &config, &drawing, traces)
         })?)
     };
     Ok(Execution {

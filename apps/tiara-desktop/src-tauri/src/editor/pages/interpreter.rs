@@ -127,7 +127,12 @@ impl Snapshot<'_> {
 
 fn projection(run: &AnalysisRun, plot: &Plot) -> Option<(&'static str, &'static str)> {
     if run.engine == "Interpreter" {
-        return Some(("IP_result", if run.domain == "time" { "t" } else { "x" }));
+        let parameter = match run.domain {
+            "time" => "t",
+            "frequency" => "f",
+            _ => "x",
+        };
+        return Some(("IP_result", parameter));
     }
     if run.fourier_series.is_some() || run.title == "Fourier Spectrum" {
         return Some(("FT_result", "f"));

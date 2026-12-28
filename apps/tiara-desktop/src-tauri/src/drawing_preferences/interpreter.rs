@@ -3,7 +3,7 @@ use super::{
     DrawingPreferencesAction, DrawingPreferencesReply, DrawingPreferencesState, DrawingType, Owner,
     Preferences,
 };
-use tiara_core::interpreter::{Drawing, Options};
+use tiara_core::interpreter::{Drawing, Options, Projection};
 use tiara_format_ipr::Configuration;
 
 impl DrawingPreferencesState {
@@ -108,19 +108,35 @@ impl DrawingPreferencesState {
             options.integration_subdivisions =
                 u32::try_from(cfg.integration_subdivisions).unwrap_or_default();
         }
-        // Never reinterpret a complex-frequency or Fourier plot as a real sweep.
-        if matches!(
-            prefs.drawing_type,
-            DrawingType::LinearLinear | DrawingType::LogarithmicLinear
-        ) {
-            options.drawing = Some(Drawing {
-                parameter: prefs.parameter_name.clone(),
-                left: prefs.left_limit,
-                right: prefs.right_limit,
-                subdivisions: u32::try_from(prefs.subdivisions).unwrap_or_default(),
-                logarithmic: prefs.drawing_type == DrawingType::LogarithmicLinear,
-            });
-        }
+        // The impedance example uses "s" for the Laplace variable and "f"
+        // for its frequency unit. An ordinary x [Hz] sweep is still real.
+        let laplace = prefs.parameter_name.eq_ignore_ascii_case("s")
+            && ["f", "Hz"]
+                .iter()
+                .any(|unit| prefs.parameter_unit.trim().eq_ignore_ascii_case(unit));
+        let projection = match prefs.drawing_type {
+            DrawingType::Fourier => return options,
+            DrawingType::Bode => Projection::Bode,
+            DrawingType::AmplitudeAndPhase => Projection::Magnitude,
+            DrawingType::LinearLinear | DrawingType::LogarithmicLinear => {
+                if laplace {
+                    Projection::Magnitude
+                } else {
+                    Projection::Real
+                }
+            }
+        };
+        options.drawing = Some(Drawing {
+            parameter: prefs.parameter_name.clone(),
+            left: prefs.left_limit,
+            right: prefs.right_limit,
+            subdivisions: u32::try_from(prefs.subdivisions).unwrap_or_default(),
+            logarithmic: matches!(
+                prefs.drawing_type,
+                DrawingType::LogarithmicLinear | DrawingType::Bode
+            ),
+            projection,
+        });
         options
     }
 }

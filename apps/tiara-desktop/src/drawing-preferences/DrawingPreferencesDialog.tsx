@@ -6,6 +6,7 @@ import type { DrawingControls, DrawingPreferencesAction, DrawingPreferencesInfo,
 interface Props
 {
   initial: DrawingPreferencesInfo;
+  interpreter?: boolean;
   changePreferences?: typeof bridge.changeDrawingPreferences;
   onClose: (accepted: boolean) => void;
 }
@@ -16,7 +17,20 @@ const fields = [
   ["leftLimit", "Left limit"], ["rightLimit", "Right limit"], ["subdivisions", "Interval subdivision"],
 ] as const;
 
-export function DrawingPreferencesDialog({ initial, changePreferences = bridge.changeDrawingPreferences, onClose }: Props)
+function drawingHint({ drawingType, parameterName, parameterUnit }: DrawingControls)
+{
+  if (drawingType === "fourier") { return "Interpreter Draw does not support Fourier plots."; }
+  const log = drawingType === "bode" || drawingType === "logarithmicLinear";
+  const laplace = parameterName.toLowerCase() === "s" && /^(f|hz)$/i.test(parameterUnit.trim());
+  if (drawingType === "bode" || drawingType === "amplitudeAndPhase" || laplace)
+  {
+    const magnitude = drawingType === "bode" ? "Gain in dB" : "Linear magnitude";
+    return `${magnitude} and phase in degrees. ${parameterName} = j·2πf. ${log ? "Use positive limits in Hz." : "Use nonnegative limits in Hz."}`;
+  }
+  return `${log ? "Logarithmic sweep with positive limits." : "Linear sweep."} For impedance, use parameter s and unit Hz.`;
+}
+
+export function DrawingPreferencesDialog({ initial, interpreter, changePreferences = bridge.changeDrawingPreferences, onClose }: Props)
 {
   const [info, setInfo] = useState(initial);
   const [controls, setControls] = useState<DrawingControls>(initial.controls);
@@ -46,6 +60,6 @@ export function DrawingPreferencesDialog({ initial, changePreferences = bridge.c
     <label className="dialog-field">Type<select value={controls.drawingType} onChange={(event) => { void change({ type: "mode", value: event.target.value as DrawingType }); }}>
       {info.choices.map((choice) => <option key={choice.value} value={choice.value}>{choice.label}</option>)}
     </select></label>
-    <small role="status" style={{ color: "var(--muted)" }}>Drawing settings</small>
+    <small role="status" style={{ color: "var(--muted)", overflowWrap: "anywhere" }}>{interpreter ? drawingHint(controls) : "Drawing settings"}</small>
   </Dialog>;
 }

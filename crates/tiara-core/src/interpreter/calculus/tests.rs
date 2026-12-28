@@ -1,4 +1,4 @@
-use crate::interpreter::{Diagnostic, Drawing, Options, run, run_with_options};
+use crate::interpreter::{Diagnostic, Drawing, Options, Projection, run, run_with_options};
 use std::f64::consts::PI;
 use std::sync::atomic::AtomicBool;
 
@@ -115,6 +115,7 @@ fn plots_rl_step_response_and_its_slope_on_the_same_time_grid() -> Result<(), Di
             right: 1.0,
             subdivisions: 100,
             logarithmic: false,
+            projection: Projection::Real,
         }),
         ..Options::default()
     };

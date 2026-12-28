@@ -1,13 +1,22 @@
 import { test, expect, type Page, type Locator } from "@playwright/test";
 import { join } from "node:path";
 import { emptySnapshot } from "../src/types";
-import type { AnalysisStatus } from "../src/analysis";
+import type { AnalysisRun, AnalysisStatus } from "../src/analysis";
 import type { InterpreterSymbol } from "../src/bridge";
 import type { DrawingPreferencesAction, DrawingPreferencesInfo } from "../src/drawing-preferences/types";
 import { mockTauri } from "./fixtures/tauri";
 
 const divider = "Vin := 12;\nR1 := 1k;\nR2 := 2k;\nVout := Vin*R2/(R1+R2);\nVout =";
 const draw = "R := 1k; C := 2n;\nDraw(1-exp(-t/(R*C)), Rise);\nDraw(exp(-t/(R*C)), Decay)";
+const bode = "R := 1k; C := 1u;\nDraw(1/(1+s*R*C), LowPass)";
+const impedance = `R := 100; L := 1m;
+Function Z(u);
+Begin
+  Z := u*L + Replus(R, R+u*L);
+End;
+Draw(Z(s), Impedance);
+Draw(Re(Z(s)), Resistance);
+Draw(Im(Z(s)), Reactance)`;
 const power = "t := 0.25m;\nP := Sqr(TR_result1(t))/R;\nP =";
 
 const examples = [
@@ -55,9 +64,10 @@ async function capture(window: Locator, name: string)
 
 async function setup(page: Page, shortcut = false)
 {
-  await mockTauri(page, ({ snapshot, divider, draw, power, examples }) =>
+  await mockTauri(page, ({ snapshot, divider, draw, power, examples, bode, impedance }) =>
   {
     const analysis: AnalysisStatus = { sources: [], result: null, canRepeat: false, helpAvailable: true, pages: [] };
+    const stored = new Map<string, AnalysisRun>();
     const drawing: DrawingPreferencesInfo = {
       session: "interpreter-drawing", limitsEnabled: true,
       choices: [{ value: "linearLinear", label: "Lin-Lin" }, { value: "logarithmicLinear", label: "Log-Lin" },
@@ -78,7 +88,7 @@ async function setup(page: Page, shortcut = false)
     } });
     Object.assign(window, { isTauri: true, interpreterFixture: session, __TAURI_INTERNALS__: {
       invoke: async (command: string, args: { source: string; evaluate: boolean; saveAs: boolean; dirty: boolean;
-        draft?: { body: string }; session: string; action: DrawingPreferencesAction }) =>
+        draft?: { body: string }; session: string; action: DrawingPreferencesAction | { type: "activate"; id: string } }) =>
       {
         switch (command)
         {
@@ -97,6 +107,13 @@ async function setup(page: Page, shortcut = false)
             return symbols;
           }
           case "analysis_status": return structuredClone(analysis);
+          case "change_result_page": {
+            if (args.action.type !== "activate") { throw new Error("Expected page activation."); }
+            const result = stored.get(args.action.id);
+            if (!result) { throw new Error("Missing Interpreter page."); }
+            analysis.result = result;
+            return structuredClone(analysis);
+          }
           case "result_defaults": return { curveWidth: 0, vectorStyle: 0 };
           case "interactive_status": return { owner: snapshot.interactiveOwner, epoch: "1", mode: "dc",
             page: null, running: false, busy: false, session: null, notice: null, analysis: structuredClone(analysis) };
@@ -115,6 +132,17 @@ async function setup(page: Page, shortcut = false)
           case "open_interpreter_drawing": return structuredClone(drawing);
           case "change_interpreter_drawing":
             if (args.session !== drawing.session) { throw new Error("Wrong drawing owner."); }
+            if (args.action.type === "mode")
+            {
+              const drawingType = args.action.value;
+              const controls = { ...drawing.controls, drawingType };
+              if (drawingType === "bode")
+              {
+                Object.assign(controls, { parameterName: "s", parameterUnit: "Hz", resultUnit: "dB|deg",
+                  leftLimit: "10000", rightLimit: "1000000" });
+              }
+              return { info: { ...drawing, controls }, error: null };
+            }
             if (args.action.type === "accept")
             {
               const { controls } = args.action;
@@ -137,6 +165,54 @@ async function setup(page: Page, shortcut = false)
             if (!args.evaluate && args.source === power) { return { output: "P = [0.1]" }; }
             const example = examples.find(([, source]) => source === args.source);
             if (!args.evaluate && example) { return { output: example[2] }; }
+            if (!args.evaluate && (args.source === bode || args.source === impedance))
+            {
+              const rc = args.source === bode;
+              const settings = drawing.controls;
+              if (settings.drawingType !== (rc ? "bode" : "logarithmicLinear") || settings.parameterName !== "s"
+                || settings.parameterUnit !== (rc ? "Hz" : "f") || settings.resultUnit !== (rc ? "dB|deg" : "Ohm"))
+              {
+                throw new Error("The accepted frequency sweep settings were not sent.");
+              }
+              const count = Number(settings.subdivisions);
+              const left = Number(settings.leftLimit);
+              const labels = rc ? ["LowPass"] : ["Impedance", "Resistance", "Reactance"];
+              const samples = Array.from({ length: count + 1 }, (_, index) =>
+              {
+                const f = left * (Number(settings.rightLimit) / left) ** (index / count);
+                const x = 2 * Math.PI * f * 0.001;
+                if (rc)
+                {
+                  const real = 1 / (1 + x * x);
+                  const imaginary = -x * real;
+                  return { f, amplitude: [20 * Math.log10(Math.hypot(real, imaginary))],
+                    phase: [Math.atan2(imaginary, real) * 180 / Math.PI] };
+                }
+                // Z = jX + R - R²/(2R+jX), with R = 100 Ω and X = 2πfL.
+                const ratio = 100 ** 2 / (200 ** 2 + x * x);
+                const real = 100 - 200 * ratio;
+                const imaginary = x * (1 + ratio);
+                return { f, amplitude: [Math.hypot(real, imaginary), real, imaginary],
+                  phase: [Math.atan2(imaginary, real) * 180 / Math.PI, 0, 0] };
+              });
+              function addPage(kind: "amplitude" | "phase", title: string, yLabel: string): AnalysisRun
+              {
+                const id = "ipr-frequency-" + stored.size;
+                const summary = labels.length + (labels.length === 1 ? " curve · " : " curves · ") + samples.length + " samples";
+                const xLabel = "Frequency [Hz]";
+                const run: AnalysisRun = { id, title, summary, engine: "Interpreter", domain: "frequency",
+                  table: { columns: [xLabel, ...labels], rows: samples.map(sample => [sample.f, ...sample[kind]]) },
+                  plots: [{ title, xLabel, yLabel, logarithmic: true, logarithmicY: false,
+                    curves: labels.map((name, i) => ({ name, points: samples.map(sample => [sample.f, sample[kind][i]]) })) }] };
+                stored.set(id, run);
+                analysis.pages!.push({ id, name: title, title, summary });
+                return run;
+              }
+              analysis.result = addPage("amplitude", rc ? "Interpreter Bode amplitude" : "Interpreter amplitude",
+                rc ? "Amplitude [dB]" : settings.resultName + " [" + settings.resultUnit + "]");
+              addPage("phase", "Interpreter phase", "Phase [deg]");
+              return { output: "", analysis: structuredClone(analysis) };
+            }
             if (!args.evaluate && args.source === draw)
             {
               const count = Number(drawing.controls.subdivisions);
@@ -168,7 +244,7 @@ async function setup(page: Page, shortcut = false)
         }
       },
     } });
-  }, { snapshot: { ...emptySnapshot, name: "Signal.tsm", interactiveOwner: "interpreter-owner" }, divider, draw, power, examples });
+  }, { snapshot: { ...emptySnapshot, name: "Signal.tsm", interactiveOwner: "interpreter-owner" }, divider, draw, power, examples, bode, impedance });
   await page.goto("/");
   const tools = page.getByRole("menuitem", { name: "Tools", exact: true });
   await expect(tools).toBeVisible();
@@ -379,6 +455,121 @@ test("Draw shows both RC curves and the sample table and keeps the accepted resu
   await expect(results).toHaveCount(0);
   await expect(source).toBeFocused();
   await expect(docked.locator("polyline.curve-line")).toHaveCount(2);
+});
+
+async function captureFrequency(panel: Locator, name: string)
+{
+  const path = process.env.TIARA_IPR_SCREENSHOTS;
+  if (path)
+  {
+    await panel.page().mouse.move(8, 8);
+    await panel.screenshot({ path: join(path, name + ".png") });
+  }
+}
+
+async function frequencySweep(page: Page, mode: "bode" | "logarithmicLinear")
+{
+  const { panel, source, button, state } = await setup(page);
+  const rc = mode === "bode";
+  const program = rc ? bode : impedance;
+  await source.fill(program);
+  await panel.getByRole("menuitem", { name: "Settings", exact: true }).click();
+  await panel.locator('[data-command-id="miDrawing"]').click();
+  const dialog = page.getByRole("dialog", { name: "Drawing Preferences" });
+  const type = dialog.getByRole("combobox");
+  await type.selectOption(mode);
+  await expect(type).toHaveValue(mode);
+  if (rc)
+  {
+    await expect(dialog.getByLabel("Name of parameter")).toHaveValue("s");
+    await expect(dialog.getByLabel("Unit of parameter")).toHaveValue("Hz");
+    await expect(dialog.getByLabel("Unit of result")).toHaveValue("dB|deg");
+  }
+  else
+  {
+    await dialog.getByLabel("Name of parameter").fill("s");
+    await dialog.getByLabel("Unit of parameter").fill("f");
+    await dialog.getByLabel("Unit of result").fill("Ohm");
+  }
+  await dialog.getByLabel("Name of result").fill(rc ? "Amplitude" : "ZAbs");
+  await dialog.getByLabel("Left limit").fill(rc ? "5" : "10000");
+  await dialog.getByLabel("Right limit").fill(rc ? "50000" : "10000000");
+  await dialog.getByLabel("Interval subdivision").fill(rc ? "80" : "60");
+  await captureFrequency(dialog, rc ? "interpreter-bode-settings" : "interpreter-impedance-settings");
+  await dialog.getByRole("button", { name: "OK", exact: true }).click();
+  await expect(source).toBeFocused();
+  await button("Run").click();
+  const results = page.getByRole("dialog", { name: "Analysis results", exact: true });
+  const tabs = results.getByRole("tablist", { name: "Result pages" });
+  const amplitude = rc ? "Interpreter Bode amplitude" : "Interpreter amplitude";
+  const phase = "Interpreter phase";
+  await expect(tabs.getByRole("tab")).toHaveText([amplitude, phase]);
+  await expect(tabs.getByRole("tab", { selected: true })).toHaveText(amplitude);
+  const graph = results.locator("svg[data-result-canvas]");
+  await expect(graph.locator('[data-axis-title="x"]')).toHaveText("Frequency [Hz] · logarithmic");
+  await expect(graph.locator('[data-axis-title="y"]')).toHaveText(rc ? "Amplitude [dB]" : "ZAbs [Ohm]");
+  const labels = rc ? ["LowPass"] : ["Impedance", "Resistance", "Reactance"];
+  await expect(graph.locator("[data-result-curve] polyline.curve-line")).toHaveCount(labels.length);
+  for (const label of labels) { await expect(results.getByLabel("Show " + label, { exact: true })).toBeChecked(); }
+  await captureFrequency(results, rc ? "interpreter-bode-amplitude" : "interpreter-impedance");
+  expect((await state()).runs).toEqual([{ source: program, evaluate: false }]);
+  async function sample(index: number)
+  {
+    await results.getByRole("tab", { name: "Table", exact: true }).click();
+    const table = results.getByRole("table", { name: "Analysis values" });
+    await expect(table.getByRole("columnheader")).toHaveText(["Frequency [Hz]", ...labels]);
+    await expect(table.locator("tbody tr")).toHaveCount(rc ? 81 : 61);
+    const cells = table.locator("tbody tr").nth(index).getByRole("cell");
+    return cells.evaluateAll(items => items.map(item => Number(item.getAttribute("title"))));
+  }
+  async function showPhase()
+  {
+    await tabs.getByRole("tab", { name: phase }).click();
+    await expect(tabs.getByRole("tab", { selected: true })).toHaveText(phase);
+    await expect(graph.locator('[data-axis-title="x"]')).toHaveText("Frequency [Hz] · logarithmic");
+    await expect(graph.locator('[data-axis-title="y"]')).toHaveText("Phase [deg]");
+    await captureFrequency(results, rc ? "interpreter-bode-phase" : "interpreter-impedance-phase");
+  }
+  return { sample, showPhase, amplitudeTab: tabs.getByRole("tab", { name: amplitude }) };
+}
+
+test("Bode shows the RC low-pass gain and phase at 5 kHz on two selectable pages", async ({ page }) =>
+{
+  const { sample, showPhase, amplitudeTab } = await frequencySweep(page, "bode");
+  const x = 2 * Math.PI * 5000 * 1000 * 1e-6;
+  const gain = await sample(60);
+  expect(gain[0]).toBeCloseTo(5000, 9);
+  expect(gain[1]).toBeCloseTo(-10 * Math.log10(1 + x * x), 10);
+  await showPhase();
+  const phase = await sample(60);
+  expect(phase[0]).toBe(gain[0]);
+  expect(phase[1]).toBeCloseTo(-Math.atan(x) * 180 / Math.PI, 10);
+  await amplitudeTab.click();
+  await expect(amplitudeTab).toHaveAttribute("aria-selected", "true");
+  expect(await sample(60)).toEqual(gain);
+});
+
+test("Log-Lin impedance overlays Z, resistance and reactance with the corresponding phase grid", async ({ page }) =>
+{
+  const { sample, showPhase } = await frequencySweep(page, "logarithmicLinear");
+  const x = 2 * Math.PI * 10000 * 0.001;
+  const r = 100;
+  // Combine the parallel branch as an admittance, then add the series inductor.
+  const g = 1 / r + r / (r * r + x * x);
+  const b = -x / (r * r + x * x);
+  const real = g / (g * g + b * b);
+  const imaginary = x - b / (g * g + b * b);
+  const values = await sample(0);
+  expect(values[0]).toBe(10000);
+  expect(values[1]).toBeCloseTo(Math.hypot(real, imaginary), 10);
+  expect(values[2]).toBeCloseTo(real, 10);
+  expect(values[3]).toBeCloseTo(imaginary, 10);
+  expect((await sample(20))[0]).toBeCloseTo(100000, 8);
+  expect((await sample(60))[0]).toBe(10000000);
+  await showPhase();
+  const phase = await sample(0);
+  expect(phase[1]).toBeCloseTo(Math.atan(imaginary / real) * 180 / Math.PI, 10);
+  expect(phase.slice(2)).toEqual([0, 0]);
 });
 
 test("Interpreter IPR commands preserve dirty edits on cancellation, hide and save failure", async ({ page }) =>

@@ -1,5 +1,5 @@
 use super::Bindings;
-use crate::interpreter::{AtomicBool, Drawing, Options, Result, run_bound};
+use crate::interpreter::{AtomicBool, Drawing, Options, Projection, Result, run_bound};
 
 fn eval(data: &Bindings, source: &str) -> Result<String> {
     run_bound(
@@ -59,6 +59,7 @@ fn draw_uses_snapshot_then_discards_assignments() -> Result<()> {
             right: 2.,
             subdivisions: 2,
             logarithmic: false,
+            projection: Projection::Real,
         }),
         ..Options::default()
     };

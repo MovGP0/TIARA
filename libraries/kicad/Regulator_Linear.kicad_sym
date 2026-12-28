@@ -38096,7 +38096,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.farnell.com/datasheets/1827870.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/l79l.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38107,7 +38107,7 @@
 				)
 			)
 		)
-		(property "Description" "Negative 100mA -30V Linear Regulator, Fixed Output -5V, SO-8"
+		(property "Description" "100mA negative linear regulator, fixed output -5V, absolute maximum input -30V, SO-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38129,7 +38129,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOIC?8*3.9x4.9mm*P1.27mm*"
+		(property "ki_fp_filters" "SOIC?8_3.9x4.9mm_P1.27mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38184,7 +38184,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.farnell.com/datasheets/1827870.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/l79l.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38195,7 +38195,7 @@
 				)
 			)
 		)
-		(property "Description" "Negative 100mA -30V Linear Regulator, Fixed Output -5V, SOT-89"
+		(property "Description" "100mA negative linear regulator, fixed output -5V, absolute maximum input -30V, SOT-89"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38217,7 +38217,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?89*"
+		(property "ki_fp_filters" "SOT?89?3*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38334,7 +38334,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.farnell.com/datasheets/1827870.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/l79l.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38345,7 +38345,7 @@
 				)
 			)
 		)
-		(property "Description" "Negative 100mA -30V Linear Regulator, Fixed Output -5V, TO-92"
+		(property "Description" "100mA negative linear regulator, fixed output -5V, absolute maximum input -30V, TO-92"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38367,7 +38367,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?92*"
+		(property "ki_fp_filters" "TO?92_Inline TO?92_Inline_Wide"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38415,7 +38415,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.farnell.com/datasheets/1827870.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/l79l.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38426,7 +38426,7 @@
 				)
 			)
 		)
-		(property "Description" "Negative 100mA -30V Linear Regulator, Fixed Output -5V, SO-8"
+		(property "Description" "100mA negative linear regulator, fixed output -8V, absolute maximum input -30V, SO-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38448,7 +38448,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOIC?8*3.9x4.9mm*P1.27mm*"
+		(property "ki_fp_filters" "SOIC?8_3.9x4.9mm_P1.27mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38496,7 +38496,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.farnell.com/datasheets/1827870.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/l79l.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38507,7 +38507,7 @@
 				)
 			)
 		)
-		(property "Description" "Negative 100mA -30V Linear Regulator, Fixed Output -5V, SOT-89"
+		(property "Description" "100mA negative linear regulator, fixed output -8V, absolute maximum input -30V, SOT-89"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38529,7 +38529,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?89*"
+		(property "ki_fp_filters" "SOT?89?3*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38577,7 +38577,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.farnell.com/datasheets/1827870.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/l79l.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38588,7 +38588,7 @@
 				)
 			)
 		)
-		(property "Description" "Negative 100mA -30V Linear Regulator, Fixed Output -5V, TO-92"
+		(property "Description" "100mA negative linear regulator, fixed output -8V, absolute maximum input -30V, TO-92"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38610,7 +38610,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?92*"
+		(property "ki_fp_filters" "TO?92_Inline TO?92_Inline_Wide"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38658,7 +38658,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.farnell.com/datasheets/1827870.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/l79l.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38669,7 +38669,7 @@
 				)
 			)
 		)
-		(property "Description" "Negative 100mA -30V Linear Regulator, Fixed Output -5V, SO-8"
+		(property "Description" "100mA negative linear regulator, fixed output -12V, absolute maximum input -35V, SO-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38691,7 +38691,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOIC?8*3.9x4.9mm*P1.27mm*"
+		(property "ki_fp_filters" "SOIC?8_3.9x4.9mm_P1.27mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38739,7 +38739,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.farnell.com/datasheets/1827870.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/l79l.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38750,7 +38750,7 @@
 				)
 			)
 		)
-		(property "Description" "Negative 100mA -30V Linear Regulator, Fixed Output -5V, SOT-89"
+		(property "Description" "100mA negative linear regulator, fixed output -12V, absolute maximum input -35V, SOT-89"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38772,7 +38772,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?89*"
+		(property "ki_fp_filters" "SOT?89?3*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38820,7 +38820,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.farnell.com/datasheets/1827870.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/l79l.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38831,7 +38831,7 @@
 				)
 			)
 		)
-		(property "Description" "Negative 100mA -30V Linear Regulator, Fixed Output -5V, TO-92"
+		(property "Description" "100mA negative linear regulator, fixed output -12V, absolute maximum input -35V, TO-92"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38853,7 +38853,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?92*"
+		(property "ki_fp_filters" "TO?92_Inline TO?92_Inline_Wide"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38901,7 +38901,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.farnell.com/datasheets/1827870.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/l79l.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38912,7 +38912,7 @@
 				)
 			)
 		)
-		(property "Description" "Negative 100mA -30V Linear Regulator, Fixed Output -5V, SO-8"
+		(property "Description" "100mA negative linear regulator, fixed output -15V, absolute maximum input -35V, SO-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38934,7 +38934,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOIC?8*3.9x4.9mm*P1.27mm*"
+		(property "ki_fp_filters" "SOIC?8_3.9x4.9mm_P1.27mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38982,7 +38982,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.farnell.com/datasheets/1827870.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/l79l.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38993,7 +38993,7 @@
 				)
 			)
 		)
-		(property "Description" "Negative 100mA -30V Linear Regulator, Fixed Output -5V, SOT-89"
+		(property "Description" "100mA negative linear regulator, fixed output -15V, absolute maximum input -35V, SOT-89"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -39015,7 +39015,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?89*"
+		(property "ki_fp_filters" "SOT?89?3*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -39063,7 +39063,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.farnell.com/datasheets/1827870.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/l79l.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -39074,7 +39074,7 @@
 				)
 			)
 		)
-		(property "Description" "Negative 100mA -30V Linear Regulator, Fixed Output -5V, TO-92"
+		(property "Description" "100mA negative linear regulator, fixed output -15V, absolute maximum input -35V, TO-92"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -39096,7 +39096,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?92*"
+		(property "ki_fp_filters" "TO?92_Inline TO?92_Inline_Wide"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61002,7 +61002,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/lm79l.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/lm79l.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61013,7 +61013,7 @@
 				)
 			)
 		)
-		(property "Description" "3-Terminal Negative Regulator, -5V, TO-92"
+		(property "Description" "100mA negative linear regulator, fixed output -5V, absolute maximum input -35V, TO-92"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61024,7 +61024,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "negative regulatpr"
+		(property "ki_keywords" "negative regulator"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61035,7 +61035,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?92*"
+		(property "ki_fp_filters" "TO?92_Inline TO?92_Inline_Wide"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61152,7 +61152,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/lm79l.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/lm79l.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61163,7 +61163,7 @@
 				)
 			)
 		)
-		(property "Description" "3-Terminal Negative Regulator, -12V, TO-92"
+		(property "Description" "100mA negative linear regulator, fixed output -12V, absolute maximum input -35V, TO-92"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61174,7 +61174,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "negative regulatpr"
+		(property "ki_keywords" "negative regulator"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61185,7 +61185,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?92*"
+		(property "ki_fp_filters" "TO?92_Inline TO?92_Inline_Wide"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61233,7 +61233,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/lm79l.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/lm79l.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61244,7 +61244,7 @@
 				)
 			)
 		)
-		(property "Description" "3-Terminal Negative Regulator, -15V, TO-92"
+		(property "Description" "100mA negative linear regulator, fixed output -15V, absolute maximum input -35V, TO-92"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61255,7 +61255,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "negative regulatpr"
+		(property "ki_keywords" "negative regulator"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61266,7 +61266,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?92*"
+		(property "ki_fp_filters" "TO?92_Inline TO?92_Inline_Wide"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -98321,7 +98321,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/lm79l.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/mc79l.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -98332,7 +98332,7 @@
 				)
 			)
 		)
-		(property "Description" "Negative 100mA -30V Linear Regulator, Fixed Output -5V, SO-8"
+		(property "Description" "100mA negative linear regulator, fixed output -5V, absolute maximum input -30V, SO-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -98354,7 +98354,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOIC?8*3.9x4.9mm*P1.27mm*"
+		(property "ki_fp_filters" "SOIC?8_3.9x4.9mm_P1.27mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -98566,7 +98566,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/lm79l.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/mc79l.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -98577,7 +98577,7 @@
 				)
 			)
 		)
-		(property "Description" "Negative 100mA -35V Linear Regulator, Fixed Output -12V, SO-8"
+		(property "Description" "100mA negative linear regulator, fixed output -12V, absolute maximum input -35V, SO-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -98599,7 +98599,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOIC?8*3.9x4.9mm*P1.27mm*"
+		(property "ki_fp_filters" "SOIC?8_3.9x4.9mm_P1.27mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -98647,7 +98647,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/lm79l.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/mc79l.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -98658,7 +98658,7 @@
 				)
 			)
 		)
-		(property "Description" "Negative 100mA -35V Linear Regulator, Fixed Output -15V, SO-8"
+		(property "Description" "100mA negative linear regulator, fixed output -15V, absolute maximum input -35V, SO-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -98680,7 +98680,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOIC?8*3.9x4.9mm*P1.27mm*"
+		(property "ki_fp_filters" "SOIC?8_3.9x4.9mm_P1.27mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -99532,7 +99532,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/20001826D.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/MCP1700-Data-Sheet-20001826F.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -99543,7 +99543,7 @@
 				)
 			)
 		)
-		(property "Description" "250mA Low Quiscent Current LDO, 1.2V output, TO-92"
+		(property "Description" "200mA Low Quiescent Current LDO, 1.2V output, 2.3V to 6V input (allow for dropout), TO-92"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -99565,7 +99565,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?92*"
+		(property "ki_fp_filters" "TO?92_Inline"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -99773,7 +99773,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/20001826D.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/MCP1700-Data-Sheet-20001826F.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -99784,7 +99784,7 @@
 				)
 			)
 		)
-		(property "Description" "250mA Low Quiscent Current LDO, 1.8V output, TO-92"
+		(property "Description" "200mA Low Quiescent Current LDO, 1.8V output, 2.3V to 6V input (allow for dropout), TO-92"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -99806,7 +99806,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?92*"
+		(property "ki_fp_filters" "TO?92_Inline"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -100014,7 +100014,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/20001826D.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/MCP1700-Data-Sheet-20001826F.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -100025,7 +100025,7 @@
 				)
 			)
 		)
-		(property "Description" "250mA Low Quiscent Current LDO, 2.5V output, TO-92"
+		(property "Description" "250mA Low Quiescent Current LDO, 2.5V output, 2.3V to 6V input (allow for dropout), TO-92"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -100047,7 +100047,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?92*"
+		(property "ki_fp_filters" "TO?92_Inline"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -100255,7 +100255,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/20001826D.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/MCP1700-Data-Sheet-20001826F.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -100266,7 +100266,7 @@
 				)
 			)
 		)
-		(property "Description" "250mA Low Quiscent Current LDO, 2.8V output, TO-92"
+		(property "Description" "250mA Low Quiescent Current LDO, 2.8V output, 2.3V to 6V input (allow for dropout), TO-92"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -100288,7 +100288,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?92*"
+		(property "ki_fp_filters" "TO?92_Inline"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -100496,7 +100496,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/20001826D.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/MCP1700-Data-Sheet-20001826F.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -100507,7 +100507,7 @@
 				)
 			)
 		)
-		(property "Description" "250mA Low Quiscent Current LDO, 3.0V output, TO-92"
+		(property "Description" "250mA Low Quiescent Current LDO, 3.0V output, 2.3V to 6V input (allow for dropout), TO-92"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -100529,7 +100529,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?92*"
+		(property "ki_fp_filters" "TO?92_Inline"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -100813,7 +100813,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/20001826D.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/MCP1700-Data-Sheet-20001826F.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -100824,7 +100824,7 @@
 				)
 			)
 		)
-		(property "Description" "250mA Low Quiscent Current LDO, 3.3V output, TO-92"
+		(property "Description" "250mA Low Quiescent Current LDO, 3.3V output, 2.3V to 6V input (allow for dropout), TO-92"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -100846,7 +100846,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?92*"
+		(property "ki_fp_filters" "TO?92_Inline"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -101054,7 +101054,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/20001826D.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/MCP1700-Data-Sheet-20001826F.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -101065,7 +101065,7 @@
 				)
 			)
 		)
-		(property "Description" "250mA Low Quiscent Current LDO, 5.0V output, TO-92"
+		(property "Description" "250mA Low Quiescent Current LDO, 5.0V output, 2.3V to 6V input (allow for dropout), TO-92"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -101087,7 +101087,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?92*"
+		(property "ki_fp_filters" "TO?92_Inline"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

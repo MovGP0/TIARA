@@ -11,6 +11,14 @@ These data files retain their upstream licences independently of the TIARA appli
 
 ## Before reimporting Regulator_Linear
 
+**Check L79L output voltages before ordering.** Older descriptions listed
+−5 V for every ST package. L79L08, L79L12 and L79L15 specify −8 V, −12 V
+and −15 V respectively. Match the design to the full part code and check
+the [ST electrical characteristics](https://www.st.com/resource/en/datasheet/l79l.pdf#page=6).
+For TO-92 parts, measure the lead spacing before choosing a footprint.
+The default inline footprint has 1.27 mm pitch. The wide version has
+2.54 mm pitch for formed leads.
+
 **Use the CB suffix for new MCP1703A SOT-23A designs.** TIARA adds
 nine CB entries to the 22,937 original KiCad symbols. For example, choose
 `MCP1703Ax-330xxCB` for the 3.3 V variant. Old MCP1703A TT references still

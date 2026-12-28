@@ -1,6 +1,7 @@
 //! Power management and analogue interface parts.
 //!
 //! Check the embedded pin roles, contacts and graphics after placement.
+mod drivers;
 mod interface;
 mod lvds;
 

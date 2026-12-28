@@ -23,6 +23,12 @@ For the [MAX9611 and MAX9612](https://www.analog.com/media/en/technical-document
 
 When refreshing old schematics, check the [LMH7324](https://www.ti.com/lit/ds/symlink/lmh7324.pdf#page=13) exposed pad 33. Its pin is passive and electrically isolated from VEE. The MAX941 ground is pin 6. The LTC6752 and LTC6754 parts with an LE/HYST pin use it for latch enable and hysteresis adjustment. Rerun the electrical rules check after updating symbols.
 
+### CERN industrial, serial and audio drivers
+
+- The [L6374FP](https://www.st.com/resource/en/datasheet/l6374.pdf#page=12) compares all four inputs with REF on pad 11. The internal reference is 1.25 V. A high or open input on 12 puts the outputs into high impedance. The underlined diamond on DIAG denotes an open-drain output.
+- Both [MC3488A](https://www.kondik.cz/user/related_files/mc3488a-d.pdf#page=2) channels invert. The conventional view uses a bubble and the rectangular view uses a wedge at each output. Check the package before placement. P1 and P1G use PDIP-8, while the D version uses SOIC-8.
+- The [DRV135UA](https://www.ti.com/lit/ds/symlink/drv135.pdf#page=3) has a single input on 4 and balanced outputs on 8 and 1. The sense inputs on 7 and 2 correspond to those outputs in that order.
+
 ### CERN RS-422 and RS-485 interfaces
 
 - The [MAX3030E](https://www.analog.com/media/en/technical-documentation/data-sheets/max3030e-max3033e.pdf#page=10) enables all four drivers when pad 4 is high or pad 12 is low. On the [MAX3094E](https://www.analog.com/media/en/technical-documentation/data-sheets/max3093e-max3094e.pdf#page=8), pad 4 enables A and C and pad 12 enables B and D. Read the alternating group numbers beside the receive arrows.

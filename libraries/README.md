@@ -217,6 +217,23 @@ On 2026-12-23 TIARA packed the KiCad libraries with the upstream `tools/kicad_li
 
 The [IEC 60617 database](https://webstore.iec.ch/en/publication/2723) is the reference for the symbol review under Beads epic `TIARA-thzb`. The review is in progress. Inclusion in this collection does not imply conformance.
 
+### XP Power ISU02, JTD15, JTD20 and JTE06 converters
+
+The [ISU02 remote input](https://www.xppower.com/storage/portals/0/pdfs/SF_ISU02.pdf#page=2)
+leaves the converter on when open. Current into pin 2 turns the converter off.
+On single outputs pin 9 is the return and pins 6 and 7 stay disconnected.
+On dual outputs pins 9 and 6 share the common.
+
+The [JTD15](https://www.xppower.com/storage/portals/0/pdfs/SF_JTD15.pdf#page=5)
+and [JTD20 pin tables](https://www.xppower.com/storage/portals/0/pdfs/SF_JTD20.pdf#page=5)
+assign remote control to pin 6 and positive output to pin 3. This resolves
+a conflicting reference to pin 3 in the JTD20 remote control paragraph.
+Pin 4 trims the single output or connects the dual output common.
+
+The [JTE06](https://www.xppower.com/storage/portals/0/pdfs/SF_JTE06.pdf)
+dual models pair pads 3 and 2 for the input return, 22 and 23 for the
+positive input, and 16 and 9 for the output common.
+
 ### Traco TEN 20WIN and UIR converters
 
 On [TEN 20WIN](https://www.tracopower.com/ten20win-datasheet#page=5),

@@ -17783,6 +17783,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "ISU0205D12"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -17820,7 +17821,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.xppower.com/Portals/0/pdfs/SF_ISU02.pdf"
+		(property "Datasheet" "https://www.xppower.com/storage/portals/0/pdfs/SF_ISU02.pdf"
 			(at 0 -11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17831,7 +17832,7 @@
 				)
 			)
 		)
-		(property "Description" "XP Power 2W Isolated DC/DC Dual Supply Converter Module, ±12V Output Voltage, 4.5-12V Input Voltage"
+		(property "Description" "XP Power ISU02 series regulated DC/DC converter, 4.5-12VDC input (5V nominal), ±12V output at 83mA max per rail, remote off by current into pin 2, functional insulation, isolation tests 1500VDC (60s) and 1800VDC (1s), SMD-14"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17842,7 +17843,18 @@
 				)
 			)
 		)
-		(property "ki_keywords" "DC/DC Converter dual"
+		(property private "KLC_S4.5" "Missing pins 3,4,5,10,11,12,13 do not physically exist on the product"
+			(at 0 -11.176 0)
+			(show_name yes)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "XP Power isolated DC/DC regulated dual remote"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17853,7 +17865,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*XP?POWER*ISU02*SMD*"
+		(property "ki_fp_filters" "Converter_DCDC_XP_POWER-ISU02_SMD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17949,7 +17961,68 @@
 				)
 			)
 		)
-		(symbol "ISU0205D12_1_1"
+		(symbol "ISU0205D12_0_2"
+			(rectangle
+				(start -10.16 7.62)
+				(end 10.16 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.95 7.09) (xy -1.95 6.29) (xy -1.7 6.04) (xy -1.2 6.04) (xy -0.95 6.29) (xy -0.95 7.09)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.55 6.09) (xy -0.05 7.04)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.05 6.09) (xy 0.55 7.04)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.95 7.09) (xy 0.95 6.29) (xy 1.2 6.04) (xy 1.7 6.04) (xy 1.95 6.29) (xy 1.95 7.09)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "ISU0205D12_1_0"
 			(pin power_in line
 				(at -12.7 -5.08 0)
 				(length 2.54)
@@ -17971,7 +18044,7 @@
 			(pin input line
 				(at -12.7 0 0)
 				(length 2.54)
-				(name "ON/~{OFF}"
+				(name "~{ON}/OFF"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -17979,25 +18052,6 @@
 					)
 				)
 				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at 12.7 0 180)
-				(length 2.54)
-				(hide yes)
-				(name "COM"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "6"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -18051,7 +18105,7 @@
 						)
 					)
 				)
-				(number "9"
+				(number "[9,6]"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -18114,7 +18168,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.xppower.com/Portals/0/pdfs/SF_ISU02.pdf"
+		(property "Datasheet" "https://www.xppower.com/storage/portals/0/pdfs/SF_ISU02.pdf"
 			(at 0 -11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18125,7 +18179,7 @@
 				)
 			)
 		)
-		(property "Description" "XP Power 2W Isolated DC/DC Dual Supply Converter Module, ±15V Output Voltage, 4.5-12V Input Voltage"
+		(property "Description" "XP Power ISU02 series regulated DC/DC converter, 4.5-12VDC input (5V nominal), ±15V output at 67mA max per rail, remote off by current into pin 2, functional insulation, isolation tests 1500VDC (60s) and 1800VDC (1s), SMD-14"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18136,7 +18190,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "DC/DC Converter dual"
+		(property "ki_keywords" "XP Power isolated DC/DC regulated dual remote"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18147,7 +18201,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*XP?POWER*ISU02*SMD*"
+		(property "ki_fp_filters" "Converter_DCDC_XP_POWER-ISU02_SMD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18161,6 +18215,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "ISU0205S05"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -18198,7 +18253,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.xppower.com/Portals/0/pdfs/SF_ISU02.pdf"
+		(property "Datasheet" "https://www.xppower.com/storage/portals/0/pdfs/SF_ISU02.pdf"
 			(at 0 -11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18209,7 +18264,7 @@
 				)
 			)
 		)
-		(property "Description" "XP Power 2W Isolated DC/DC Converter Module, 5V Output Voltage, 4.5-12V Input Voltage"
+		(property "Description" "XP Power ISU02 series regulated DC/DC converter, 4.5-12VDC input (5V nominal), 5V output at 400mA max, remote off by current into pin 2, functional insulation, isolation tests 1500VDC (60s) and 1800VDC (1s), SMD-14"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18220,7 +18275,18 @@
 				)
 			)
 		)
-		(property "ki_keywords" "DC/DC Converter"
+		(property private "KLC_S4.5" "Missing pins 3,4,5,10,11,12,13 do not physically exist on the product"
+			(at 0 -11.176 0)
+			(show_name yes)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "XP Power isolated DC/DC regulated single remote"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18231,7 +18297,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*XP?POWER*ISU02*SMD*"
+		(property "ki_fp_filters" "Converter_DCDC_XP_POWER-ISU02_SMD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18327,7 +18393,68 @@
 				)
 			)
 		)
-		(symbol "ISU0205S05_1_1"
+		(symbol "ISU0205S05_0_2"
+			(rectangle
+				(start -10.16 7.62)
+				(end 10.16 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.95 7.09) (xy -1.95 6.29) (xy -1.7 6.04) (xy -1.2 6.04) (xy -0.95 6.29) (xy -0.95 7.09)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.55 6.09) (xy -0.05 7.04)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.05 6.09) (xy 0.55 7.04)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.95 7.09) (xy 0.95 6.29) (xy 1.2 6.04) (xy 1.7 6.04) (xy 1.95 6.29) (xy 1.95 7.09)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "ISU0205S05_1_0"
 			(pin power_in line
 				(at -12.7 -5.08 0)
 				(length 2.54)
@@ -18349,7 +18476,7 @@
 			(pin input line
 				(at -12.7 0 0)
 				(length 2.54)
-				(name "ON/~{OFF}"
+				(name "~{ON}/OFF"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -18493,7 +18620,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.xppower.com/Portals/0/pdfs/SF_ISU02.pdf"
+		(property "Datasheet" "https://www.xppower.com/storage/portals/0/pdfs/SF_ISU02.pdf"
 			(at 0 -11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18504,7 +18631,7 @@
 				)
 			)
 		)
-		(property "Description" "XP Power 2W Isolated DC/DC Converter Module, 12V Output Voltage, 4.5-12V Input Voltage"
+		(property "Description" "XP Power ISU02 series regulated DC/DC converter, 4.5-12VDC input (5V nominal), 12V output at 167mA max, remote off by current into pin 2, functional insulation, isolation tests 1500VDC (60s) and 1800VDC (1s), SMD-14"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18515,7 +18642,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "DC/DC Converter"
+		(property "ki_keywords" "XP Power isolated DC/DC regulated single remote"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18526,7 +18653,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*XP?POWER*ISU02*SMD*"
+		(property "ki_fp_filters" "Converter_DCDC_XP_POWER-ISU02_SMD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18573,7 +18700,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.xppower.com/Portals/0/pdfs/SF_ISU02.pdf"
+		(property "Datasheet" "https://www.xppower.com/storage/portals/0/pdfs/SF_ISU02.pdf"
 			(at 0 -11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18584,7 +18711,7 @@
 				)
 			)
 		)
-		(property "Description" "XP Power 2W Isolated DC/DC Converter Module, 15V Output Voltage, 4.5-12V Input Voltage"
+		(property "Description" "XP Power ISU02 series regulated DC/DC converter, 4.5-12VDC input (5V nominal), 15V output at 134mA max, remote off by current into pin 2, functional insulation, isolation tests 1500VDC (60s) and 1800VDC (1s), SMD-14"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18595,7 +18722,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "DC/DC Converter"
+		(property "ki_keywords" "XP Power isolated DC/DC regulated single remote"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18606,7 +18733,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*XP?POWER*ISU02*SMD*"
+		(property "ki_fp_filters" "Converter_DCDC_XP_POWER-ISU02_SMD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18653,7 +18780,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.xppower.com/Portals/0/pdfs/SF_ISU02.pdf"
+		(property "Datasheet" "https://www.xppower.com/storage/portals/0/pdfs/SF_ISU02.pdf"
 			(at 0 -11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18664,7 +18791,7 @@
 				)
 			)
 		)
-		(property "Description" "XP Power 2W Isolated DC/DC Converter Module, 24V Output Voltage, 4.5-12V Input Voltage"
+		(property "Description" "XP Power ISU02 series regulated DC/DC converter, 4.5-12VDC input (5V nominal), 24V output at 83mA max, remote off by current into pin 2, functional insulation, isolation tests 1500VDC (60s) and 1800VDC (1s), SMD-14"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18675,7 +18802,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "DC/DC Converter"
+		(property "ki_keywords" "XP Power isolated DC/DC regulated single remote"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18686,7 +18813,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*XP?POWER*ISU02*SMD*"
+		(property "ki_fp_filters" "Converter_DCDC_XP_POWER-ISU02_SMD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18733,7 +18860,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.xppower.com/Portals/0/pdfs/SF_ISU02.pdf"
+		(property "Datasheet" "https://www.xppower.com/storage/portals/0/pdfs/SF_ISU02.pdf"
 			(at 0 -11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18744,7 +18871,7 @@
 				)
 			)
 		)
-		(property "Description" "XP Power 2W Isolated DC/DC Dual Supply Converter Module, ±12V Output Voltage, 9-36V Input Voltage"
+		(property "Description" "XP Power ISU02 series regulated DC/DC converter, 9-36VDC input (24V nominal), ±12V output at 83mA max per rail, remote off by current into pin 2, functional insulation, isolation tests 1500VDC (60s) and 1800VDC (1s), SMD-14"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18755,7 +18882,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "DC/DC Converter dual"
+		(property "ki_keywords" "XP Power isolated DC/DC regulated dual remote"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18766,7 +18893,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*XP?POWER*ISU02*SMD*"
+		(property "ki_fp_filters" "Converter_DCDC_XP_POWER-ISU02_SMD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18813,7 +18940,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.xppower.com/Portals/0/pdfs/SF_ISU02.pdf"
+		(property "Datasheet" "https://www.xppower.com/storage/portals/0/pdfs/SF_ISU02.pdf"
 			(at 0 -11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18824,7 +18951,7 @@
 				)
 			)
 		)
-		(property "Description" "XP Power 2W Isolated DC/DC Dual Supply Converter Module, ±15V Output Voltage, 9-36V Input Voltage"
+		(property "Description" "XP Power ISU02 series regulated DC/DC converter, 9-36VDC input (24V nominal), ±15V output at 67mA max per rail, remote off by current into pin 2, functional insulation, isolation tests 1500VDC (60s) and 1800VDC (1s), SMD-14"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18835,7 +18962,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "DC/DC Converter dual"
+		(property "ki_keywords" "XP Power isolated DC/DC regulated dual remote"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18846,7 +18973,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*XP?POWER*ISU02*SMD*"
+		(property "ki_fp_filters" "Converter_DCDC_XP_POWER-ISU02_SMD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18893,7 +19020,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.xppower.com/Portals/0/pdfs/SF_ISU02.pdf"
+		(property "Datasheet" "https://www.xppower.com/storage/portals/0/pdfs/SF_ISU02.pdf"
 			(at 0 -11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18904,7 +19031,7 @@
 				)
 			)
 		)
-		(property "Description" "XP Power 2W Isolated DC/DC Converter Module, 5V Output Voltage, 9-36V Input Voltage"
+		(property "Description" "XP Power ISU02 series regulated DC/DC converter, 9-36VDC input (24V nominal), 5V output at 400mA max, remote off by current into pin 2, functional insulation, isolation tests 1500VDC (60s) and 1800VDC (1s), SMD-14"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18915,7 +19042,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "DC/DC Converter"
+		(property "ki_keywords" "XP Power isolated DC/DC regulated single remote"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18926,7 +19053,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*XP?POWER*ISU02*SMD*"
+		(property "ki_fp_filters" "Converter_DCDC_XP_POWER-ISU02_SMD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18973,7 +19100,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.xppower.com/Portals/0/pdfs/SF_ISU02.pdf"
+		(property "Datasheet" "https://www.xppower.com/storage/portals/0/pdfs/SF_ISU02.pdf"
 			(at 0 -11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18984,7 +19111,7 @@
 				)
 			)
 		)
-		(property "Description" "XP Power 2W Isolated DC/DC Converter Module, 12V Output Voltage, 9-36V Input Voltage"
+		(property "Description" "XP Power ISU02 series regulated DC/DC converter, 9-36VDC input (24V nominal), 12V output at 167mA max, remote off by current into pin 2, functional insulation, isolation tests 1500VDC (60s) and 1800VDC (1s), SMD-14"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18995,7 +19122,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "DC/DC Converter"
+		(property "ki_keywords" "XP Power isolated DC/DC regulated single remote"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19006,7 +19133,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*XP?POWER*ISU02*SMD*"
+		(property "ki_fp_filters" "Converter_DCDC_XP_POWER-ISU02_SMD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19053,7 +19180,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.xppower.com/Portals/0/pdfs/SF_ISU02.pdf"
+		(property "Datasheet" "https://www.xppower.com/storage/portals/0/pdfs/SF_ISU02.pdf"
 			(at 0 -11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19064,7 +19191,7 @@
 				)
 			)
 		)
-		(property "Description" "XP Power 2W Isolated DC/DC Converter Module, 15V Output Voltage, 9-36V Input Voltage"
+		(property "Description" "XP Power ISU02 series regulated DC/DC converter, 9-36VDC input (24V nominal), 15V output at 134mA max, remote off by current into pin 2, functional insulation, isolation tests 1500VDC (60s) and 1800VDC (1s), SMD-14"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19075,7 +19202,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "DC/DC Converter"
+		(property "ki_keywords" "XP Power isolated DC/DC regulated single remote"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19086,7 +19213,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*XP?POWER*ISU02*SMD*"
+		(property "ki_fp_filters" "Converter_DCDC_XP_POWER-ISU02_SMD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19133,7 +19260,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.xppower.com/Portals/0/pdfs/SF_ISU02.pdf"
+		(property "Datasheet" "https://www.xppower.com/storage/portals/0/pdfs/SF_ISU02.pdf"
 			(at 0 -11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19144,7 +19271,7 @@
 				)
 			)
 		)
-		(property "Description" "XP Power 2W Isolated DC/DC Converter Module, 24V Output Voltage, 9-36V Input Voltage"
+		(property "Description" "XP Power ISU02 series regulated DC/DC converter, 9-36VDC input (24V nominal), 24V output at 83mA max, remote off by current into pin 2, functional insulation, isolation tests 1500VDC (60s) and 1800VDC (1s), SMD-14"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19155,7 +19282,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "DC/DC Converter"
+		(property "ki_keywords" "XP Power isolated DC/DC regulated single remote"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19166,7 +19293,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*XP?POWER*ISU02*SMD*"
+		(property "ki_fp_filters" "Converter_DCDC_XP_POWER-ISU02_SMD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19213,7 +19340,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.xppower.com/Portals/0/pdfs/SF_ISU02.pdf"
+		(property "Datasheet" "https://www.xppower.com/storage/portals/0/pdfs/SF_ISU02.pdf"
 			(at 0 -11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19224,7 +19351,7 @@
 				)
 			)
 		)
-		(property "Description" "XP Power 2W Isolated DC/DC Dual Supply Converter Module, ±12V Output Voltage, 18-75V Input Voltage"
+		(property "Description" "XP Power ISU02 series regulated DC/DC converter, 18-75VDC input (48V nominal), ±12V output at 83mA max per rail, remote off by current into pin 2, functional insulation, isolation tests 1500VDC (60s) and 1800VDC (1s), SMD-14"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19235,7 +19362,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "DC/DC Converter dual"
+		(property "ki_keywords" "XP Power isolated DC/DC regulated dual remote"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19246,7 +19373,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*XP?POWER*ISU02*SMD*"
+		(property "ki_fp_filters" "Converter_DCDC_XP_POWER-ISU02_SMD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19293,7 +19420,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.xppower.com/Portals/0/pdfs/SF_ISU02.pdf"
+		(property "Datasheet" "https://www.xppower.com/storage/portals/0/pdfs/SF_ISU02.pdf"
 			(at 0 -11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19304,7 +19431,7 @@
 				)
 			)
 		)
-		(property "Description" "XP Power 2W Isolated DC/DC Dual Supply Converter Module, ±15V Output Voltage, 18-75V Input Voltage"
+		(property "Description" "XP Power ISU02 series regulated DC/DC converter, 18-75VDC input (48V nominal), ±15V output at 67mA max per rail, remote off by current into pin 2, functional insulation, isolation tests 1500VDC (60s) and 1800VDC (1s), SMD-14"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19315,7 +19442,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "DC/DC Converter dual"
+		(property "ki_keywords" "XP Power isolated DC/DC regulated dual remote"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19326,7 +19453,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*XP?POWER*ISU02*SMD*"
+		(property "ki_fp_filters" "Converter_DCDC_XP_POWER-ISU02_SMD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19373,7 +19500,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.xppower.com/Portals/0/pdfs/SF_ISU02.pdf"
+		(property "Datasheet" "https://www.xppower.com/storage/portals/0/pdfs/SF_ISU02.pdf"
 			(at 0 -11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19384,7 +19511,7 @@
 				)
 			)
 		)
-		(property "Description" "XP Power 2W Isolated DC/DC Converter Module, 5V Output Voltage, 18-75V Input Voltage"
+		(property "Description" "XP Power ISU02 series regulated DC/DC converter, 18-75VDC input (48V nominal), 5V output at 400mA max, remote off by current into pin 2, functional insulation, isolation tests 1500VDC (60s) and 1800VDC (1s), SMD-14"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19395,7 +19522,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "DC/DC Converter"
+		(property "ki_keywords" "XP Power isolated DC/DC regulated single remote"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19406,7 +19533,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*XP?POWER*ISU02*SMD*"
+		(property "ki_fp_filters" "Converter_DCDC_XP_POWER-ISU02_SMD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19453,7 +19580,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.xppower.com/Portals/0/pdfs/SF_ISU02.pdf"
+		(property "Datasheet" "https://www.xppower.com/storage/portals/0/pdfs/SF_ISU02.pdf"
 			(at 0 -11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19464,7 +19591,7 @@
 				)
 			)
 		)
-		(property "Description" "XP Power 2W Isolated DC/DC Converter Module, 12V Output Voltage, 18-75V Input Voltage"
+		(property "Description" "XP Power ISU02 series regulated DC/DC converter, 18-75VDC input (48V nominal), 12V output at 167mA max, remote off by current into pin 2, functional insulation, isolation tests 1500VDC (60s) and 1800VDC (1s), SMD-14"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19475,7 +19602,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "DC/DC Converter"
+		(property "ki_keywords" "XP Power isolated DC/DC regulated single remote"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19486,7 +19613,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*XP?POWER*ISU02*SMD*"
+		(property "ki_fp_filters" "Converter_DCDC_XP_POWER-ISU02_SMD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19533,7 +19660,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.xppower.com/Portals/0/pdfs/SF_ISU02.pdf"
+		(property "Datasheet" "https://www.xppower.com/storage/portals/0/pdfs/SF_ISU02.pdf"
 			(at 0 -11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19544,7 +19671,7 @@
 				)
 			)
 		)
-		(property "Description" "XP Power 2W Isolated DC/DC Converter Module, 15V Output Voltage, 18-75V Input Voltage"
+		(property "Description" "XP Power ISU02 series regulated DC/DC converter, 18-75VDC input (48V nominal), 15V output at 134mA max, remote off by current into pin 2, functional insulation, isolation tests 1500VDC (60s) and 1800VDC (1s), SMD-14"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19555,7 +19682,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "DC/DC Converter"
+		(property "ki_keywords" "XP Power isolated DC/DC regulated single remote"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19566,7 +19693,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*XP?POWER*ISU02*SMD*"
+		(property "ki_fp_filters" "Converter_DCDC_XP_POWER-ISU02_SMD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19613,7 +19740,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.xppower.com/Portals/0/pdfs/SF_ISU02.pdf"
+		(property "Datasheet" "https://www.xppower.com/storage/portals/0/pdfs/SF_ISU02.pdf"
 			(at 0 -11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19624,7 +19751,7 @@
 				)
 			)
 		)
-		(property "Description" "XP Power 2W Isolated DC/DC Converter Module, 24V Output Voltage, 18-75V Input Voltage"
+		(property "Description" "XP Power ISU02 series regulated DC/DC converter, 18-75VDC input (48V nominal), 24V output at 83mA max, remote off by current into pin 2, functional insulation, isolation tests 1500VDC (60s) and 1800VDC (1s), SMD-14"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19635,7 +19762,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "DC/DC Converter"
+		(property "ki_keywords" "XP Power isolated DC/DC regulated single remote"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19646,7 +19773,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*XP?POWER*ISU02*SMD*"
+		(property "ki_fp_filters" "Converter_DCDC_XP_POWER-ISU02_SMD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36097,7 +36224,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.xppower.com/portals/0/pdfs/SF_JTD15.pdf"
+		(property "Datasheet" "https://www.xppower.com/storage/portals/0/pdfs/SF_JTD15.pdf"
 			(at -0.635 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36108,7 +36235,7 @@
 				)
 			)
 		)
-		(property "Description" "Isolated 15W 4:1 input DC/DC converter module, 9-36V input voltage, ±5V output voltage, DIP"
+		(property "Description" "XP Power JTD15 series regulated DC/DC converter, 9-36VDC input (24V nominal), ±5V output at 1500mA max per rail, remote on/off, functional insulation, 3000VDC isolation test (60s), 1.6x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36119,7 +36246,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "isolated isolation dc-dc converter step-down dual"
+		(property "ki_keywords" "XP Power isolated DC/DC regulated dual remote"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36130,7 +36257,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*XP?POWER*JTDxxxxxxx*"
+		(property "ki_fp_filters" "Converter_DCDC_XP_POWER_JTDxxxxxxx_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36176,7 +36303,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.xppower.com/portals/0/pdfs/SF_JTD15.pdf"
+		(property "Datasheet" "https://www.xppower.com/storage/portals/0/pdfs/SF_JTD15.pdf"
 			(at -0.635 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36187,7 +36314,7 @@
 				)
 			)
 		)
-		(property "Description" "Isolated 15W 4:1 input DC/DC converter module, 9-36V input voltage, ±12V output voltage, DIP"
+		(property "Description" "XP Power JTD15 series regulated DC/DC converter, 9-36VDC input (24V nominal), ±12V output at 625mA max per rail, remote on/off, functional insulation, 3000VDC isolation test (60s), 1.6x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36198,7 +36325,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "isolated isolation dc-dc converter step-down dual"
+		(property "ki_keywords" "XP Power isolated DC/DC regulated dual remote"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36209,7 +36336,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*XP?POWER*JTDxxxxxxx*"
+		(property "ki_fp_filters" "Converter_DCDC_XP_POWER_JTDxxxxxxx_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36255,7 +36382,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.xppower.com/portals/0/pdfs/SF_JTD15.pdf"
+		(property "Datasheet" "https://www.xppower.com/storage/portals/0/pdfs/SF_JTD15.pdf"
 			(at -0.635 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36266,7 +36393,7 @@
 				)
 			)
 		)
-		(property "Description" "Isolated 15W 4:1 input DC/DC converter module, 9-36V input voltage, ±15V output voltage, DIP"
+		(property "Description" "XP Power JTD15 series regulated DC/DC converter, 9-36VDC input (24V nominal), ±15V output at 500mA max per rail, remote on/off, functional insulation, 3000VDC isolation test (60s), 1.6x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36277,7 +36404,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "isolated isolation dc-dc converter step-down dual"
+		(property "ki_keywords" "XP Power isolated DC/DC regulated dual remote"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36288,7 +36415,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*XP?POWER*JTDxxxxxxx*"
+		(property "ki_fp_filters" "Converter_DCDC_XP_POWER_JTDxxxxxxx_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36334,7 +36461,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.xppower.com/portals/0/pdfs/SF_JTD15.pdf"
+		(property "Datasheet" "https://www.xppower.com/storage/portals/0/pdfs/SF_JTD15.pdf"
 			(at -0.635 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36345,7 +36472,7 @@
 				)
 			)
 		)
-		(property "Description" "Isolated 15W 4:1 input DC/DC converter module, 9-36V input voltage, 5V output voltage, DIP"
+		(property "Description" "XP Power JTD15 series regulated DC/DC converter, 9-36VDC input (24V nominal), 5V output at 3000mA max, trim ±10%, remote on/off, functional insulation, 3000VDC isolation test (60s), 1.6x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36356,7 +36483,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "isolated isolation dc-dc converter step-down"
+		(property "ki_keywords" "XP Power isolated DC/DC regulated single remote trim"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36367,7 +36494,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*XP?POWER*JTDxxxxxxx*"
+		(property "ki_fp_filters" "Converter_DCDC_XP_POWER_JTDxxxxxxx_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36413,7 +36540,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.xppower.com/portals/0/pdfs/SF_JTD15.pdf"
+		(property "Datasheet" "https://www.xppower.com/storage/portals/0/pdfs/SF_JTD15.pdf"
 			(at -0.635 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36424,7 +36551,7 @@
 				)
 			)
 		)
-		(property "Description" "Isolated 15W 4:1 input DC/DC converter module, 9-36V input voltage, 12V output voltage, DIP"
+		(property "Description" "XP Power JTD15 series regulated DC/DC converter, 9-36VDC input (24V nominal), 12V output at 1250mA max, trim ±10%, remote on/off, functional insulation, 3000VDC isolation test (60s), 1.6x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36435,7 +36562,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "isolated isolation dc-dc converter step-down"
+		(property "ki_keywords" "XP Power isolated DC/DC regulated single remote trim"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36446,7 +36573,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*XP?POWER*JTDxxxxxxx*"
+		(property "ki_fp_filters" "Converter_DCDC_XP_POWER_JTDxxxxxxx_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36492,7 +36619,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.xppower.com/portals/0/pdfs/SF_JTD15.pdf"
+		(property "Datasheet" "https://www.xppower.com/storage/portals/0/pdfs/SF_JTD15.pdf"
 			(at -0.635 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36503,7 +36630,7 @@
 				)
 			)
 		)
-		(property "Description" "Isolated 15W 4:1 input DC/DC converter module, 9-36V input voltage, 15V output voltage, DIP"
+		(property "Description" "XP Power JTD15 series regulated DC/DC converter, 9-36VDC input (24V nominal), 15V output at 1000mA max, trim ±10%, remote on/off, functional insulation, 3000VDC isolation test (60s), 1.6x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36514,7 +36641,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "isolated isolation dc-dc converter step-down"
+		(property "ki_keywords" "XP Power isolated DC/DC regulated single remote trim"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36525,7 +36652,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*XP?POWER*JTDxxxxxxx*"
+		(property "ki_fp_filters" "Converter_DCDC_XP_POWER_JTDxxxxxxx_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36571,7 +36698,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.xppower.com/portals/0/pdfs/SF_JTD15.pdf"
+		(property "Datasheet" "https://www.xppower.com/storage/portals/0/pdfs/SF_JTD15.pdf"
 			(at -0.635 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36582,7 +36709,7 @@
 				)
 			)
 		)
-		(property "Description" "Isolated 15W 4:1 input DC/DC converter module, 9-36V input voltage, 3.3V output voltage, DIP"
+		(property "Description" "XP Power JTD15 series regulated DC/DC converter, 9-36VDC input (24V nominal), 3.3V output at 3000mA max, trim ±10%, remote on/off, functional insulation, 3000VDC isolation test (60s), 1.6x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36593,7 +36720,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "isolated isolation dc-dc converter step-down"
+		(property "ki_keywords" "XP Power isolated DC/DC regulated single remote trim"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36604,7 +36731,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*XP?POWER*JTDxxxxxxx*"
+		(property "ki_fp_filters" "Converter_DCDC_XP_POWER_JTDxxxxxxx_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36650,7 +36777,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.xppower.com/portals/0/pdfs/SF_JTD15.pdf"
+		(property "Datasheet" "https://www.xppower.com/storage/portals/0/pdfs/SF_JTD15.pdf"
 			(at -0.635 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36661,7 +36788,7 @@
 				)
 			)
 		)
-		(property "Description" "Isolated 15W 4:1 input DC/DC converter module, 18-75V input voltage, ±5V output voltage, DIP"
+		(property "Description" "XP Power JTD15 series regulated DC/DC converter, 18-75VDC input (48V nominal), ±5V output at 1500mA max per rail, remote on/off, functional insulation, 3000VDC isolation test (60s), 1.6x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36672,7 +36799,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "isolated isolation dc-dc converter step-down dual"
+		(property "ki_keywords" "XP Power isolated DC/DC regulated dual remote"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36683,7 +36810,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*XP?POWER*JTDxxxxxxx*"
+		(property "ki_fp_filters" "Converter_DCDC_XP_POWER_JTDxxxxxxx_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36729,7 +36856,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.xppower.com/portals/0/pdfs/SF_JTD15.pdf"
+		(property "Datasheet" "https://www.xppower.com/storage/portals/0/pdfs/SF_JTD15.pdf"
 			(at -0.635 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36740,7 +36867,7 @@
 				)
 			)
 		)
-		(property "Description" "Isolated 15W 4:1 input DC/DC converter module, 18-75V input voltage, ±12V output voltage, DIP"
+		(property "Description" "XP Power JTD15 series regulated DC/DC converter, 18-75VDC input (48V nominal), ±12V output at 625mA max per rail, remote on/off, functional insulation, 3000VDC isolation test (60s), 1.6x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36751,7 +36878,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "isolated isolation dc-dc converter step-down dual"
+		(property "ki_keywords" "XP Power isolated DC/DC regulated dual remote"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36762,7 +36889,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*XP?POWER*JTDxxxxxxx*"
+		(property "ki_fp_filters" "Converter_DCDC_XP_POWER_JTDxxxxxxx_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36808,7 +36935,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.xppower.com/portals/0/pdfs/SF_JTD15.pdf"
+		(property "Datasheet" "https://www.xppower.com/storage/portals/0/pdfs/SF_JTD15.pdf"
 			(at -0.635 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36819,7 +36946,7 @@
 				)
 			)
 		)
-		(property "Description" "Isolated 15W 4:1 input DC/DC converter module, 18-75V input voltage, ±15V output voltage, DIP"
+		(property "Description" "XP Power JTD15 series regulated DC/DC converter, 18-75VDC input (48V nominal), ±15V output at 500mA max per rail, remote on/off, functional insulation, 3000VDC isolation test (60s), 1.6x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36830,7 +36957,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "isolated isolation dc-dc converter step-down dual"
+		(property "ki_keywords" "XP Power isolated DC/DC regulated dual remote"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36841,7 +36968,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*XP?POWER*JTDxxxxxxx*"
+		(property "ki_fp_filters" "Converter_DCDC_XP_POWER_JTDxxxxxxx_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36887,7 +37014,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.xppower.com/portals/0/pdfs/SF_JTD15.pdf"
+		(property "Datasheet" "https://www.xppower.com/storage/portals/0/pdfs/SF_JTD15.pdf"
 			(at -0.635 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36898,7 +37025,7 @@
 				)
 			)
 		)
-		(property "Description" "Isolated 15W 4:1 input DC/DC converter module, 18-75V input voltage, 5V output voltage, DIP"
+		(property "Description" "XP Power JTD15 series regulated DC/DC converter, 18-75VDC input (48V nominal), 5V output at 3000mA max, trim ±10%, remote on/off, functional insulation, 3000VDC isolation test (60s), 1.6x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36909,7 +37036,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "isolated isolation dc-dc converter step-down"
+		(property "ki_keywords" "XP Power isolated DC/DC regulated single remote trim"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36920,7 +37047,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*XP?POWER*JTDxxxxxxx*"
+		(property "ki_fp_filters" "Converter_DCDC_XP_POWER_JTDxxxxxxx_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36966,7 +37093,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.xppower.com/portals/0/pdfs/SF_JTD15.pdf"
+		(property "Datasheet" "https://www.xppower.com/storage/portals/0/pdfs/SF_JTD15.pdf"
 			(at -0.635 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36977,7 +37104,7 @@
 				)
 			)
 		)
-		(property "Description" "Isolated 15W 4:1 input DC/DC converter module, 18-75V input voltage, 12V output voltage, DIP"
+		(property "Description" "XP Power JTD15 series regulated DC/DC converter, 18-75VDC input (48V nominal), 12V output at 1250mA max, trim ±10%, remote on/off, functional insulation, 3000VDC isolation test (60s), 1.6x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36988,7 +37115,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "isolated isolation dc-dc converter step-down"
+		(property "ki_keywords" "XP Power isolated DC/DC regulated single remote trim"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36999,7 +37126,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*XP?POWER*JTDxxxxxxx*"
+		(property "ki_fp_filters" "Converter_DCDC_XP_POWER_JTDxxxxxxx_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37045,7 +37172,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.xppower.com/portals/0/pdfs/SF_JTD15.pdf"
+		(property "Datasheet" "https://www.xppower.com/storage/portals/0/pdfs/SF_JTD15.pdf"
 			(at -0.635 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37056,7 +37183,7 @@
 				)
 			)
 		)
-		(property "Description" "Isolated 15W 4:1 input DC/DC converter module, 18-75V input voltage, 15V output voltage, DIP"
+		(property "Description" "XP Power JTD15 series regulated DC/DC converter, 18-75VDC input (48V nominal), 15V output at 1000mA max, trim ±10%, remote on/off, functional insulation, 3000VDC isolation test (60s), 1.6x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37067,7 +37194,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "isolated isolation dc-dc converter step-down"
+		(property "ki_keywords" "XP Power isolated DC/DC regulated single remote trim"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37078,7 +37205,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*XP?POWER*JTDxxxxxxx*"
+		(property "ki_fp_filters" "Converter_DCDC_XP_POWER_JTDxxxxxxx_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37124,7 +37251,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.xppower.com/portals/0/pdfs/SF_JTD15.pdf"
+		(property "Datasheet" "https://www.xppower.com/storage/portals/0/pdfs/SF_JTD15.pdf"
 			(at -0.635 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37135,7 +37262,7 @@
 				)
 			)
 		)
-		(property "Description" "Isolated 15W 4:1 input DC/DC converter module, 18-75V input voltage, 3.3V output voltage, DIP"
+		(property "Description" "XP Power JTD15 series regulated DC/DC converter, 18-75VDC input (48V nominal), 3.3V output at 3000mA max, trim ±10%, remote on/off, functional insulation, 3000VDC isolation test (60s), 1.6x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37146,7 +37273,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "isolated isolation dc-dc converter step-down"
+		(property "ki_keywords" "XP Power isolated DC/DC regulated single remote trim"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37157,7 +37284,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*XP?POWER*JTDxxxxxxx*"
+		(property "ki_fp_filters" "Converter_DCDC_XP_POWER_JTDxxxxxxx_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37171,6 +37298,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "JTD2024D05"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -37207,7 +37335,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.xppower.com/portals/0/pdfs/SF_JTD20.pdf"
+		(property "Datasheet" "https://www.xppower.com/storage/portals/0/pdfs/SF_JTD20.pdf"
 			(at -0.635 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37218,7 +37346,7 @@
 				)
 			)
 		)
-		(property "Description" "Isolated 20W 4:1 input DC/DC converter module, 9-36V input voltage, ±5V output voltage, DIP"
+		(property "Description" "XP Power JTD20 series regulated DC/DC converter, 9-36VDC input (24V nominal), ±5V output at 2000mA max per rail, remote on/off, functional insulation, 3000VDC isolation test (60s), 1.6x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37229,7 +37357,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "isolated isolation dc-dc converter step-down dual"
+		(property "ki_keywords" "XP Power isolated DC/DC regulated dual remote"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37240,7 +37368,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*XP?POWER*JTDxxxxxxx*"
+		(property "ki_fp_filters" "Converter_DCDC_XP_POWER_JTDxxxxxxx_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37336,7 +37464,68 @@
 				)
 			)
 		)
-		(symbol "JTD2024D05_1_1"
+		(symbol "JTD2024D05_0_2"
+			(rectangle
+				(start -10.16 7.62)
+				(end 10.16 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.95 7.09) (xy -1.95 6.29) (xy -1.7 6.04) (xy -1.2 6.04) (xy -0.95 6.29) (xy -0.95 7.09)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.55 6.09) (xy -0.05 7.04)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.05 6.09) (xy 0.55 7.04)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.95 7.09) (xy 0.95 6.29) (xy 1.2 6.04) (xy 1.7 6.04) (xy 1.95 6.29) (xy 1.95 7.09)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "JTD2024D05_1_0"
 			(pin power_in line
 				(at -12.7 5.08 0)
 				(length 2.54)
@@ -37481,7 +37670,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.xppower.com/portals/0/pdfs/SF_JTD20.pdf"
+		(property "Datasheet" "https://www.xppower.com/storage/portals/0/pdfs/SF_JTD20.pdf"
 			(at -0.635 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37492,7 +37681,7 @@
 				)
 			)
 		)
-		(property "Description" "Isolated 20W 4:1 input DC/DC converter module, 9-36V input voltage, ±12V output voltage, DIP"
+		(property "Description" "XP Power JTD20 series regulated DC/DC converter, 9-36VDC input (24V nominal), ±12V output at 835mA max per rail, remote on/off, functional insulation, 3000VDC isolation test (60s), 1.6x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37503,7 +37692,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "isolated isolation dc-dc converter step-down dual"
+		(property "ki_keywords" "XP Power isolated DC/DC regulated dual remote"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37514,7 +37703,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*XP?POWER*JTDxxxxxxx*"
+		(property "ki_fp_filters" "Converter_DCDC_XP_POWER_JTDxxxxxxx_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37560,7 +37749,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.xppower.com/portals/0/pdfs/SF_JTD20.pdf"
+		(property "Datasheet" "https://www.xppower.com/storage/portals/0/pdfs/SF_JTD20.pdf"
 			(at -0.635 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37571,7 +37760,7 @@
 				)
 			)
 		)
-		(property "Description" "Isolated 20W 4:1 input DC/DC converter module, 9-36V input voltage, ±15V output voltage, DIP"
+		(property "Description" "XP Power JTD20 series regulated DC/DC converter, 9-36VDC input (24V nominal), ±15V output at 665mA max per rail, remote on/off, functional insulation, 3000VDC isolation test (60s), 1.6x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37582,7 +37771,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "isolated isolation dc-dc converter step-down dual"
+		(property "ki_keywords" "XP Power isolated DC/DC regulated dual remote"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37593,7 +37782,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*XP?POWER*JTDxxxxxxx*"
+		(property "ki_fp_filters" "Converter_DCDC_XP_POWER_JTDxxxxxxx_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37639,7 +37828,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.xppower.com/portals/0/pdfs/SF_JTD20.pdf"
+		(property "Datasheet" "https://www.xppower.com/storage/portals/0/pdfs/SF_JTD20.pdf"
 			(at -0.635 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37650,7 +37839,7 @@
 				)
 			)
 		)
-		(property "Description" "Isolated 20W 4:1 input DC/DC converter module, 9-36V input voltage, 5V output voltage, DIP"
+		(property "Description" "XP Power JTD20 series regulated DC/DC converter, 9-36VDC input (24V nominal), 5V output at 4000mA max, trim ±10%, remote on/off, functional insulation, 3000VDC isolation test (60s), 1.6x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37661,7 +37850,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "isolated isolation dc-dc converter step-down"
+		(property "ki_keywords" "XP Power isolated DC/DC regulated single remote trim"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37672,7 +37861,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*XP?POWER*JTDxxxxxxx*"
+		(property "ki_fp_filters" "Converter_DCDC_XP_POWER_JTDxxxxxxx_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37718,7 +37907,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.xppower.com/portals/0/pdfs/SF_JTD20.pdf"
+		(property "Datasheet" "https://www.xppower.com/storage/portals/0/pdfs/SF_JTD20.pdf"
 			(at -0.635 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37729,7 +37918,7 @@
 				)
 			)
 		)
-		(property "Description" "Isolated 20W 4:1 input DC/DC converter module, 9-36V input voltage, 12V output voltage, DIP"
+		(property "Description" "XP Power JTD20 series regulated DC/DC converter, 9-36VDC input (24V nominal), 12V output at 1670mA max, trim ±10%, remote on/off, functional insulation, 3000VDC isolation test (60s), 1.6x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37740,7 +37929,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "isolated isolation dc-dc converter step-down"
+		(property "ki_keywords" "XP Power isolated DC/DC regulated single remote trim"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37751,7 +37940,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*XP?POWER*JTDxxxxxxx*"
+		(property "ki_fp_filters" "Converter_DCDC_XP_POWER_JTDxxxxxxx_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37797,7 +37986,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.xppower.com/portals/0/pdfs/SF_JTD20.pdf"
+		(property "Datasheet" "https://www.xppower.com/storage/portals/0/pdfs/SF_JTD20.pdf"
 			(at -0.635 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37808,7 +37997,7 @@
 				)
 			)
 		)
-		(property "Description" "Isolated 20W 4:1 input DC/DC converter module, 9-36V input voltage, 15V output voltage, DIP"
+		(property "Description" "XP Power JTD20 series regulated DC/DC converter, 9-36VDC input (24V nominal), 15V output at 1330mA max, trim ±10%, remote on/off, functional insulation, 3000VDC isolation test (60s), 1.6x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37819,7 +38008,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "isolated isolation dc-dc converter step-down"
+		(property "ki_keywords" "XP Power isolated DC/DC regulated single remote trim"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37830,7 +38019,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*XP?POWER*JTDxxxxxxx*"
+		(property "ki_fp_filters" "Converter_DCDC_XP_POWER_JTDxxxxxxx_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37844,6 +38033,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "JTD2024S3V3"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -37880,7 +38070,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.xppower.com/portals/0/pdfs/SF_JTD20.pdf"
+		(property "Datasheet" "https://www.xppower.com/storage/portals/0/pdfs/SF_JTD20.pdf"
 			(at -0.635 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37891,7 +38081,7 @@
 				)
 			)
 		)
-		(property "Description" "Isolated 20W 4:1 input DC/DC converter module, 9-36V input voltage, 3.3V output voltage, DIP"
+		(property "Description" "XP Power JTD20 series regulated DC/DC converter, 9-36VDC input (24V nominal), 3.3V output at 5500mA max, trim ±10%, remote on/off, functional insulation, 3000VDC isolation test (60s), 1.6x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37902,7 +38092,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "isolated isolation dc-dc converter step-down"
+		(property "ki_keywords" "XP Power isolated DC/DC regulated single remote trim"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37913,7 +38103,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*XP?POWER*JTDxxxxxxx*"
+		(property "ki_fp_filters" "Converter_DCDC_XP_POWER_JTDxxxxxxx_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38009,7 +38199,68 @@
 				)
 			)
 		)
-		(symbol "JTD2024S3V3_1_1"
+		(symbol "JTD2024S3V3_0_2"
+			(rectangle
+				(start -10.16 7.62)
+				(end 10.16 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.95 7.09) (xy -1.95 6.29) (xy -1.7 6.04) (xy -1.2 6.04) (xy -0.95 6.29) (xy -0.95 7.09)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.55 6.09) (xy -0.05 7.04)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.05 6.09) (xy 0.55 7.04)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.95 7.09) (xy 0.95 6.29) (xy 1.2 6.04) (xy 1.7 6.04) (xy 1.95 6.29) (xy 1.95 7.09)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "JTD2024S3V3_1_0"
 			(pin power_in line
 				(at -12.7 5.08 0)
 				(length 2.54)
@@ -38154,7 +38405,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.xppower.com/portals/0/pdfs/SF_JTD20.pdf"
+		(property "Datasheet" "https://www.xppower.com/storage/portals/0/pdfs/SF_JTD20.pdf"
 			(at -0.635 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38165,7 +38416,7 @@
 				)
 			)
 		)
-		(property "Description" "Isolated 20W 4:1 input DC/DC converter module, 18-75V input voltage, ±5V output voltage, DIP"
+		(property "Description" "XP Power JTD20 series regulated DC/DC converter, 18-75VDC input (48V nominal), ±5V output at 2000mA max per rail, remote on/off, functional insulation, 3000VDC isolation test (60s), 1.6x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38176,7 +38427,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "isolated isolation dc-dc converter step-down dual"
+		(property "ki_keywords" "XP Power isolated DC/DC regulated dual remote"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38187,7 +38438,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*XP?POWER*JTDxxxxxxx*"
+		(property "ki_fp_filters" "Converter_DCDC_XP_POWER_JTDxxxxxxx_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38233,7 +38484,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.xppower.com/portals/0/pdfs/SF_JTD20.pdf"
+		(property "Datasheet" "https://www.xppower.com/storage/portals/0/pdfs/SF_JTD20.pdf"
 			(at -0.635 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38244,7 +38495,7 @@
 				)
 			)
 		)
-		(property "Description" "Isolated 20W 4:1 input DC/DC converter module, 18-75V input voltage, ±12V output voltage, DIP"
+		(property "Description" "XP Power JTD20 series regulated DC/DC converter, 18-75VDC input (48V nominal), ±12V output at 835mA max per rail, remote on/off, functional insulation, 3000VDC isolation test (60s), 1.6x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38255,7 +38506,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "isolated isolation dc-dc converter step-down dual"
+		(property "ki_keywords" "XP Power isolated DC/DC regulated dual remote"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38266,7 +38517,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*XP?POWER*JTDxxxxxxx*"
+		(property "ki_fp_filters" "Converter_DCDC_XP_POWER_JTDxxxxxxx_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38312,7 +38563,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.xppower.com/portals/0/pdfs/SF_JTD20.pdf"
+		(property "Datasheet" "https://www.xppower.com/storage/portals/0/pdfs/SF_JTD20.pdf"
 			(at -0.635 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38323,7 +38574,7 @@
 				)
 			)
 		)
-		(property "Description" "Isolated 20W 4:1 input DC/DC converter module, 18-75V input voltage, ±15V output voltage, DIP"
+		(property "Description" "XP Power JTD20 series regulated DC/DC converter, 18-75VDC input (48V nominal), ±15V output at 665mA max per rail, remote on/off, functional insulation, 3000VDC isolation test (60s), 1.6x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38334,7 +38585,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "isolated isolation dc-dc converter step-down dual"
+		(property "ki_keywords" "XP Power isolated DC/DC regulated dual remote"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38345,7 +38596,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*XP?POWER*JTDxxxxxxx*"
+		(property "ki_fp_filters" "Converter_DCDC_XP_POWER_JTDxxxxxxx_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38391,7 +38642,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.xppower.com/portals/0/pdfs/SF_JTD20.pdf"
+		(property "Datasheet" "https://www.xppower.com/storage/portals/0/pdfs/SF_JTD20.pdf"
 			(at -0.635 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38402,7 +38653,7 @@
 				)
 			)
 		)
-		(property "Description" "Isolated 20W 4:1 input DC/DC converter module, 18-75V input voltage, 5V output voltage, DIP"
+		(property "Description" "XP Power JTD20 series regulated DC/DC converter, 18-75VDC input (48V nominal), 5V output at 4000mA max, trim ±10%, remote on/off, functional insulation, 3000VDC isolation test (60s), 1.6x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38413,7 +38664,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "isolated isolation dc-dc converter step-down"
+		(property "ki_keywords" "XP Power isolated DC/DC regulated single remote trim"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38424,7 +38675,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*XP?POWER*JTDxxxxxxx*"
+		(property "ki_fp_filters" "Converter_DCDC_XP_POWER_JTDxxxxxxx_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38470,7 +38721,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.xppower.com/portals/0/pdfs/SF_JTD20.pdf"
+		(property "Datasheet" "https://www.xppower.com/storage/portals/0/pdfs/SF_JTD20.pdf"
 			(at -0.635 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38481,7 +38732,7 @@
 				)
 			)
 		)
-		(property "Description" "Isolated 20W 4:1 input DC/DC converter module, 18-75V input voltage, 12V output voltage, DIP"
+		(property "Description" "XP Power JTD20 series regulated DC/DC converter, 18-75VDC input (48V nominal), 12V output at 1670mA max, trim ±10%, remote on/off, functional insulation, 3000VDC isolation test (60s), 1.6x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38492,7 +38743,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "isolated isolation dc-dc converter step-down"
+		(property "ki_keywords" "XP Power isolated DC/DC regulated single remote trim"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38503,7 +38754,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*XP?POWER*JTDxxxxxxx*"
+		(property "ki_fp_filters" "Converter_DCDC_XP_POWER_JTDxxxxxxx_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38549,7 +38800,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.xppower.com/portals/0/pdfs/SF_JTD20.pdf"
+		(property "Datasheet" "https://www.xppower.com/storage/portals/0/pdfs/SF_JTD20.pdf"
 			(at -0.635 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38560,7 +38811,7 @@
 				)
 			)
 		)
-		(property "Description" "Isolated 20W 4:1 input DC/DC converter module, 18-75V input voltage, 15V output voltage, DIP"
+		(property "Description" "XP Power JTD20 series regulated DC/DC converter, 18-75VDC input (48V nominal), 15V output at 1330mA max, trim ±10%, remote on/off, functional insulation, 3000VDC isolation test (60s), 1.6x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38571,7 +38822,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "isolated isolation dc-dc converter step-down"
+		(property "ki_keywords" "XP Power isolated DC/DC regulated single remote trim"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38582,7 +38833,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*XP?POWER*JTDxxxxxxx*"
+		(property "ki_fp_filters" "Converter_DCDC_XP_POWER_JTDxxxxxxx_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38628,7 +38879,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.xppower.com/portals/0/pdfs/SF_JTD20.pdf"
+		(property "Datasheet" "https://www.xppower.com/storage/portals/0/pdfs/SF_JTD20.pdf"
 			(at -0.635 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38639,7 +38890,7 @@
 				)
 			)
 		)
-		(property "Description" "Isolated 20W 4:1 input DC/DC converter module, 18-75V input voltage, 3.3V output voltage, DIP"
+		(property "Description" "XP Power JTD20 series regulated DC/DC converter, 18-75VDC input (48V nominal), 3.3V output at 5500mA max, trim ±10%, remote on/off, functional insulation, 3000VDC isolation test (60s), 1.6x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38650,7 +38901,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "isolated isolation dc-dc converter step-down"
+		(property "ki_keywords" "XP Power isolated DC/DC regulated single remote trim"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38661,7 +38912,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*XP?POWER*JTDxxxxxxx*"
+		(property "ki_fp_filters" "Converter_DCDC_XP_POWER_JTDxxxxxxx_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38675,6 +38926,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "JTE0624D03"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -38714,7 +38966,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.xppower.com/Portals/0/pdfs/SF_JTE06.pdf"
+		(property "Datasheet" "https://www.xppower.com/storage/portals/0/pdfs/SF_JTE06.pdf"
 			(at 0 -12.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38725,7 +38977,7 @@
 				)
 			)
 		)
-		(property "Description" "XP Power 6W Isolated DC/DC Converter Module, Dual Output Voltage ±3.3V, 9-36V Input Voltage"
+		(property "Description" "XP Power JTE06 series regulated DC/DC converter, 9-36VDC input (24V nominal), ±3.3V output at 909mA max per rail, 1500VDC isolation, DIP-24"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38736,7 +38988,18 @@
 				)
 			)
 		)
-		(property "ki_keywords" "XP_POWER isolated DC/DC Converter module"
+		(property private "KLC_S4.5" "Missing pins 1,4,5,6,7,8,10,12,13,15,17,18,19,20,21,24 do not physically exist on the product"
+			(at 0 -11.176 0)
+			(show_name yes)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "XP Power isolated DC/DC regulated dual"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38747,7 +39010,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*XP?POWER*JTExxxxDxx*"
+		(property "ki_fp_filters" "Converter_DCDC_XP_POWER_JTExxxxDxx_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38915,26 +39178,68 @@
 				)
 			)
 		)
-		(symbol "JTE0624D03_1_1"
-			(pin passive line
-				(at -12.7 -5.08 0)
-				(length 2.54)
-				(hide yes)
-				(name "VIN-"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		(symbol "JTE0624D03_0_2"
+			(rectangle
+				(start -10.16 7.62)
+				(end 10.16 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(fill
+					(type background)
 				)
 			)
+			(polyline
+				(pts
+					(xy -1.95 7.09) (xy -1.95 6.29) (xy -1.7 6.04) (xy -1.2 6.04) (xy -0.95 6.29) (xy -0.95 7.09)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.55 6.09) (xy -0.05 7.04)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.05 6.09) (xy 0.55 7.04)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.95 7.09) (xy 0.95 6.29) (xy 1.2 6.04) (xy 1.7 6.04) (xy 1.95 6.29) (xy 1.95 7.09)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "JTE0624D03_1_0"
 			(pin power_in line
 				(at -12.7 -5.08 0)
 				(length 2.54)
@@ -38945,26 +39250,7 @@
 						)
 					)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at 12.7 0 180)
-				(length 2.54)
-				(hide yes)
-				(name "COM"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "9"
+				(number "[3,2]"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -39018,7 +39304,7 @@
 						)
 					)
 				)
-				(number "16"
+				(number "[16,9]"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -39036,26 +39322,7 @@
 						)
 					)
 				)
-				(number "22"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at -12.7 5.08 0)
-				(length 2.54)
-				(hide yes)
-				(name "VIN+"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "23"
+				(number "[22,23]"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -39102,7 +39369,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.xppower.com/Portals/0/pdfs/SF_JTE06.pdf"
+		(property "Datasheet" "https://www.xppower.com/storage/portals/0/pdfs/SF_JTE06.pdf"
 			(at 0 -12.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -39113,7 +39380,7 @@
 				)
 			)
 		)
-		(property "Description" "XP Power 6W Isolated DC/DC Converter Module, Dual Output Voltage ±5V, 9-36V Input Voltage"
+		(property "Description" "XP Power JTE06 series regulated DC/DC converter, 9-36VDC input (24V nominal), ±5V output at 600mA max per rail, 1500VDC isolation, DIP-24"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -39124,7 +39391,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "XP_POWER isolated DC/DC Converter module"
+		(property "ki_keywords" "XP Power isolated DC/DC regulated dual"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -39135,7 +39402,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*XP?POWER*JTExxxxDxx*"
+		(property "ki_fp_filters" "Converter_DCDC_XP_POWER_JTExxxxDxx_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -39184,7 +39451,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.xppower.com/Portals/0/pdfs/SF_JTE06.pdf"
+		(property "Datasheet" "https://www.xppower.com/storage/portals/0/pdfs/SF_JTE06.pdf"
 			(at 0 -12.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -39195,7 +39462,7 @@
 				)
 			)
 		)
-		(property "Description" "XP Power 6W Isolated DC/DC Converter Module, Dual Output Voltage ±12V, 9-36V Input Voltage"
+		(property "Description" "XP Power JTE06 series regulated DC/DC converter, 9-36VDC input (24V nominal), ±12V output at 250mA max per rail, 1500VDC isolation, DIP-24"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -39206,7 +39473,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "XP_POWER isolated DC/DC Converter module"
+		(property "ki_keywords" "XP Power isolated DC/DC regulated dual"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -39217,7 +39484,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*XP?POWER*JTExxxxDxx*"
+		(property "ki_fp_filters" "Converter_DCDC_XP_POWER_JTExxxxDxx_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -39266,7 +39533,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.xppower.com/Portals/0/pdfs/SF_JTE06.pdf"
+		(property "Datasheet" "https://www.xppower.com/storage/portals/0/pdfs/SF_JTE06.pdf"
 			(at 0 -12.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -39277,7 +39544,7 @@
 				)
 			)
 		)
-		(property "Description" "XP Power 6W Isolated DC/DC Converter Module, Dual Output Voltage ±15V, 9-36V Input Voltage"
+		(property "Description" "XP Power JTE06 series regulated DC/DC converter, 9-36VDC input (24V nominal), ±15V output at 200mA max per rail, 1500VDC isolation, DIP-24"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -39288,7 +39555,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "XP_POWER isolated DC/DC Converter module"
+		(property "ki_keywords" "XP Power isolated DC/DC regulated dual"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -39299,7 +39566,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*XP?POWER*JTExxxxDxx*"
+		(property "ki_fp_filters" "Converter_DCDC_XP_POWER_JTExxxxDxx_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -39348,7 +39615,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.xppower.com/Portals/0/pdfs/SF_JTE06.pdf"
+		(property "Datasheet" "https://www.xppower.com/storage/portals/0/pdfs/SF_JTE06.pdf"
 			(at 0 -12.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -39359,7 +39626,7 @@
 				)
 			)
 		)
-		(property "Description" "XP Power 6W Isolated DC/DC Converter Module, Dual Output Voltage ±24V, 9-36V Input Voltage"
+		(property "Description" "XP Power JTE06 series regulated DC/DC converter, 9-36VDC input (24V nominal), ±24V output at 125mA max per rail, 1500VDC isolation, DIP-24"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -39370,7 +39637,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "XP_POWER isolated DC/DC Converter module"
+		(property "ki_keywords" "XP Power isolated DC/DC regulated dual"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -39381,7 +39648,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*XP?POWER*JTExxxxDxx*"
+		(property "ki_fp_filters" "Converter_DCDC_XP_POWER_JTExxxxDxx_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

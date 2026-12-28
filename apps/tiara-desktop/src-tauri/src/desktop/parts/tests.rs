@@ -95,6 +95,7 @@ mod visible;
 mod wiring;
 mod xp_dual;
 mod xp_isolated;
+mod xp_regulated;
 use std::fs;
 use wiring::verify_wired_styles;
 

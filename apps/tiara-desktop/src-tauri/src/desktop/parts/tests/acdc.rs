@@ -1,5 +1,9 @@
 //! Shared IEC 60617 rectifier marker checks for AC-DC converter symbols.
 
+use super::enabled_ldo::{Pin, import};
+use super::wiring::verify_wired_styles;
+use super::{Asset, Item};
+use std::{collections::BTreeSet, path::Path};
 use tiara_parts::drawing::{Drawing, Fill, Geometry, Graphic};
 
 const PITCH: i32 = 2_540_000;
@@ -143,5 +147,113 @@ pub(super) fn check_marker(name: &str, drawing: &Drawing, half_width: i32) -> Re
     let mut arcs = MARK_ARCS.map(|arc| shifted(arc, dx));
     arcs.sort_unstable();
     assert_eq!(found.arcs, arcs, "{name} marker arcs");
+    Ok(())
+}
+
+pub(super) const UP: i32 = 1;
+pub(super) const MID: i32 = 0;
+pub(super) const DOWN: i32 = -1;
+/// Side and row of a visible endpoint in pitches.
+type Grid = [i32; 2];
+
+/// A raw pin record with its visible endpoint, absent for hidden pads.
+pub(super) struct Lead {
+    pin: Pin,
+    at: Option<Grid>,
+}
+
+impl Lead {
+    const fn number(&self) -> &'static str {
+        let (number, ..) = self.pin;
+        number
+    }
+}
+
+pub(super) const fn ac(number: &'static str, name: &'static str, row: i32) -> Lead {
+    Lead {
+        pin: (number, name, "power_in", false),
+        at: Some([-1, row]),
+    }
+}
+
+pub(super) const fn dc(number: &'static str, name: &'static str, row: i32) -> Lead {
+    Lead {
+        pin: (number, name, "power_out", false),
+        at: Some([1, row]),
+    }
+}
+
+pub(super) const fn trim(number: &'static str) -> Lead {
+    Lead {
+        pin: (number, "Trim", "passive", false),
+        at: Some([1, MID]),
+    }
+}
+
+pub(super) const fn nc(number: &'static str) -> Lead {
+    Lead {
+        pin: (number, "NC", "no_connect", true),
+        at: None,
+    }
+}
+
+fn find<'a>(items: &'a [Item], name: &str) -> Result<&'a Item, String> {
+    let mut matches = items.iter().filter(|item| item.name == name);
+    let item = matches.next().ok_or_else(|| format!("{name} is missing"))?;
+    if matches.next().is_some() {
+        return Err(format!("{name} appears twice"));
+    }
+    Ok(item)
+}
+
+pub(super) fn check_module<const N: usize>(
+    items: &[Item],
+    name: &str,
+    saved: &Path,
+    leads: &[Lead],
+    reach: i32,
+    expected: [(&str, String); N],
+) -> Result<(), String> {
+    let item = find(items, name)?;
+    let Asset::Symbol(symbol) = &item.asset else {
+        return Err(format!("{name} is not a symbol"));
+    };
+    assert_eq!(symbol.field("Reference"), "U", "{name} Reference");
+    for (field, value) in expected {
+        assert_eq!(symbol.field(field), value.as_str(), "{name} {field}");
+    }
+    let pins: Vec<Pin> = leads.iter().map(|lead| lead.pin).collect();
+    import(item, &pins)?;
+    let drawing = verify_wired_styles(item, 1, saved)?;
+    check_leads(name, leads, reach, &drawing)?;
+    check_marker(name, &drawing, (reach - 1) * PITCH)
+}
+
+// Visible leads keep their original endpoints, angles and a single pitch length.
+fn check_leads(name: &str, leads: &[Lead], reach: i32, drawing: &Drawing) -> Result<(), String> {
+    let visible: BTreeSet<&str> = leads
+        .iter()
+        .filter(|lead| lead.at.is_some())
+        .map(Lead::number)
+        .collect();
+    let drawn: BTreeSet<&str> = drawing.pins.iter().map(|pin| pin.number.as_str()).collect();
+    assert_eq!(drawing.pins.len(), visible.len(), "{name} visible pins");
+    assert_eq!(drawn, visible, "{name} visible pads");
+    for terminal in &drawing.pins {
+        let number = terminal.number.as_str();
+        let [side, row] = leads
+            .iter()
+            .find(|lead| lead.number() == number)
+            .and_then(|lead| lead.at)
+            .ok_or_else(|| format!("{name} unexpected pad {number}"))?;
+        let angle = if side < 0 { 0 } else { 180 };
+        assert_eq!(
+            terminal.position_nm,
+            [side * reach * PITCH, row * PITCH],
+            "{name} pad {number} endpoint"
+        );
+        assert_eq!(terminal.angle, angle, "{name} pad {number} angle");
+        assert_eq!(terminal.length_nm, PITCH, "{name} pad {number} length");
+    }
     Ok(())
 }

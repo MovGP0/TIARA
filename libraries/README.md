@@ -217,6 +217,23 @@ On 2026-12-23 TIARA packed the KiCad libraries with the upstream `tools/kicad_li
 
 The [IEC 60617 database](https://webstore.iec.ch/en/publication/2723) is the reference for the symbol review under Beads epic `TIARA-thzb`. The review is in progress. Inclusion in this collection does not imply conformance.
 
+### RECOM AC/DC modules
+
+The 31 RAC entries in `Converter_ACDC` include 28 order codes and three
+generic `xx` templates. The optional IEC 60617 view uses editable strokes
+and arcs. Both views share the same terminals.
+
+The [RAC20-K](https://recom-power.com/pdf/Powerline_AC-DC/RAC20-K.pdf#page=1) selection table lists 830 mA for the 24 V
+single-output model and 410 mA for the 48 V model. Check designs that
+used the former 840 mA or 420 mA values. On single-output boards pad 3
+is absent. Dual-output boards use it for the negative rail and pad 4 for
+common. The dual models require 10% minimum load for regulation.
+
+For [RAC04-GA](https://recom-power.com/pdf/Powerline_AC-DC/RAC04-GA.pdf#page=6) and [RAC04-GB](https://recom-power.com/pdf/Powerline_AC-DC/RAC04-GB.pdf#page=6), review the keepout
+around unused pad 3. The current KiCad footprint restricts front copper
+only and permits vias. The drawings do not specify which layers to use.
+Check the layout separately.
+
 ### Traco AC/DC modules
 
 The 76 Traco entries in `Converter_ACDC` have an optional IEC 60617

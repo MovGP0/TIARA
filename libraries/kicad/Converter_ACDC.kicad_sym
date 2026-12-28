@@ -14026,7 +14026,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.recom-power.com/pdf/Powerline-AC-DC/RAC01-GB.pdf"
+		(property "Datasheet" "https://recom-power.com/pdf/Powerline_AC-DC/RAC01-GB.pdf"
 			(at -3.81 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14037,7 +14037,7 @@
 				)
 			)
 		)
-		(property "Description" "1 Watt Single Output EMC Class B AC/DC 5V 200mA power supply with regulated and short-circuit-proof isolated DC outputs and low standby power consumption."
+		(property "Description" "RECOM 1W single output AC-DC module, 5V 200mA, 85-264VAC 47-63Hz only, EMC Class B, 3kVAC 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14048,7 +14048,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "ac dc power supply"
+		(property "ki_keywords" "RECOM RAC01-GB AC-DC isolated power supply single 1W 5V 200mA Class B"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14105,7 +14105,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.recom-power.com/pdf/Powerline-AC-DC/RAC01-GB.pdf"
+		(property "Datasheet" "https://recom-power.com/pdf/Powerline_AC-DC/RAC01-GB.pdf"
 			(at -3.81 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14116,7 +14116,7 @@
 				)
 			)
 		)
-		(property "Description" "1 Watt Single Output EMC Class B AC/DC 12V 83mA power supply with regulated and short-circuit-proof isolated DC outputs and low standby power consumption."
+		(property "Description" "RECOM 1W single output AC-DC module, 12V 83mA, 85-264VAC 47-63Hz only, EMC Class B, 3kVAC 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14127,7 +14127,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "ac dc power supply"
+		(property "ki_keywords" "RECOM RAC01-GB AC-DC isolated power supply single 1W 12V 83mA Class B"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14184,7 +14184,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.recom-power.com/pdf/Powerline-AC-DC/RAC01-GB.pdf"
+		(property "Datasheet" "https://recom-power.com/pdf/Powerline_AC-DC/RAC01-GB.pdf"
 			(at -3.81 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14195,7 +14195,7 @@
 				)
 			)
 		)
-		(property "Description" "1 Watt Single Output EMC Class B AC/DC 24V 42mA power supply with regulated and short-circuit-proof isolated DC outputs and low standby power consumption."
+		(property "Description" "RECOM 1W single output AC-DC module, 24V 42mA, 85-264VAC 47-63Hz only, EMC Class B, 3kVAC 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14206,7 +14206,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "ac dc power supply"
+		(property "ki_keywords" "RECOM RAC01-GB AC-DC isolated power supply single 1W 24V 42mA Class B"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14263,7 +14263,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.recom-power.com/pdf/Powerline-AC-DC/RAC01-GB.pdf"
+		(property "Datasheet" "https://recom-power.com/pdf/Powerline_AC-DC/RAC01-GB.pdf"
 			(at -3.81 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14274,7 +14274,7 @@
 				)
 			)
 		)
-		(property "Description" "1 Watt Single Output EMC Class B AC/DC 3.3V 303mA power supply with regulated and short-circuit-proof isolated DC outputs and low standby power consumption."
+		(property "Description" "RECOM 1W single output AC-DC module, 3.3V 303mA, 85-264VAC 47-63Hz only, EMC Class B, 3kVAC 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14285,7 +14285,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "ac dc power supply"
+		(property "ki_keywords" "RECOM RAC01-GB AC-DC isolated power supply single 1W 3.3V 303mA Class B"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14310,6 +14310,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "RAC01-xxSGB"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -14346,7 +14347,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.recom-power.com/pdf/Powerline-AC-DC/RAC01-GB.pdf"
+		(property "Datasheet" "https://recom-power.com/pdf/Powerline_AC-DC/RAC01-GB.pdf"
 			(at -3.81 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14357,7 +14358,7 @@
 				)
 			)
 		)
-		(property "Description" "1 Watt Single Output EMC Class B AC/DC power supply with regulated and short-circuit-proof isolated DC outputs and low standby power consumption."
+		(property "Description" "RECOM 1W single output AC-DC module, generic template, 85-264VAC 47-63Hz only, EMC Class B, 3kVAC 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14368,7 +14369,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "ac dc power supply"
+		(property "ki_keywords" "RECOM RAC01-GB AC-DC isolated power supply single 1W generic Class B"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14534,6 +14535,104 @@
 					(type none)
 				)
 			)
+		)
+		(symbol "RAC01-xxSGB_0_2"
+			(rectangle
+				(start -7.62 5.08)
+				(end 7.62 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(rectangle
+				(start -1.44 1.44)
+				(end 1.44 -1.44)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.44 -1.44) (xy 1.44 1.44)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -1.1 0.65)
+				(mid -0.85 0.9)
+				(end -0.6 0.65)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -0.6 0.65)
+				(mid -0.35 0.4)
+				(end -0.1 0.65)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.1 -0.45) (xy 1.1 -0.45)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.1 -0.85) (xy 0.42 -0.85)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.78 -0.85) (xy 1.1 -0.85)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "RAC01-xxSGB_1_0"
 			(pin power_in line
 				(at -10.16 -2.54 0)
 				(length 2.54)
@@ -14642,7 +14741,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.recom-power.com/pdf/Powerline-AC-DC/RAC04-GA.pdf"
+		(property "Datasheet" "https://recom-power.com/pdf/Powerline_AC-DC/RAC04-GA.pdf"
 			(at -2.54 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14653,7 +14752,7 @@
 				)
 			)
 		)
-		(property "Description" "4 Watt Single Output EMC Class A - 5V 800mA"
+		(property "Description" "RECOM 4W single output AC-DC module, 5V 800mA, 85-305VAC 45-65Hz or 120-430VDC, safety filings for AC, EMC Class A, 3kVAC 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14664,7 +14763,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "ac dc power supply"
+		(property "ki_keywords" "RECOM RAC04-GA AC-DC isolated power supply single 4W 5V 800mA Class A"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14721,7 +14820,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.recom-power.com/pdf/Powerline-AC-DC/RAC04-GB.pdf"
+		(property "Datasheet" "https://recom-power.com/pdf/Powerline_AC-DC/RAC04-GB.pdf"
 			(at -2.54 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14732,7 +14831,7 @@
 				)
 			)
 		)
-		(property "Description" "4 Watt Single Output EMC Class B - 5V 800mA"
+		(property "Description" "RECOM 4W single output AC-DC module, 5V 800mA, 85-305VAC 45-65Hz or 120-430VDC, safety filings for AC, EMC Class B, 3kVAC 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14743,7 +14842,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "ac dc power supply"
+		(property "ki_keywords" "RECOM RAC04-GB AC-DC isolated power supply single 4W 5V 800mA Class B"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14800,7 +14899,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.recom-power.com/pdf/Powerline-AC-DC/RAC04-GA.pdf"
+		(property "Datasheet" "https://recom-power.com/pdf/Powerline_AC-DC/RAC04-GA.pdf"
 			(at -2.54 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14811,7 +14910,7 @@
 				)
 			)
 		)
-		(property "Description" "4 Watt Single Output EMC Class A - 9V 440mA"
+		(property "Description" "RECOM 4W single output AC-DC module, 9V 440mA, 85-305VAC 45-65Hz or 120-430VDC, safety filings for AC, EMC Class A, 3kVAC 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14822,7 +14921,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "ac dc power supply"
+		(property "ki_keywords" "RECOM RAC04-GA AC-DC isolated power supply single 4W 9V 440mA Class A"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14879,7 +14978,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.recom-power.com/pdf/Powerline-AC-DC/RAC04-GB.pdf"
+		(property "Datasheet" "https://recom-power.com/pdf/Powerline_AC-DC/RAC04-GB.pdf"
 			(at -2.54 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14890,7 +14989,7 @@
 				)
 			)
 		)
-		(property "Description" "4 Watt Single Output EMC Class B - 9V 440mA"
+		(property "Description" "RECOM 4W single output AC-DC module, 9V 440mA, 85-305VAC 45-65Hz or 120-430VDC, safety filings for AC, EMC Class B, 3kVAC 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14901,7 +15000,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "ac dc power supply"
+		(property "ki_keywords" "RECOM RAC04-GB AC-DC isolated power supply single 4W 9V 440mA Class B"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14958,7 +15057,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.recom-power.com/pdf/Powerline-AC-DC/RAC04-GA.pdf"
+		(property "Datasheet" "https://recom-power.com/pdf/Powerline_AC-DC/RAC04-GA.pdf"
 			(at -2.54 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14969,7 +15068,7 @@
 				)
 			)
 		)
-		(property "Description" "4 Watt Single Output EMC Class A - 12V 330mA"
+		(property "Description" "RECOM 4W single output AC-DC module, 12V 330mA, 85-305VAC 45-65Hz or 120-430VDC, safety filings for AC, EMC Class A, 3kVAC 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14980,7 +15079,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "ac dc power supply"
+		(property "ki_keywords" "RECOM RAC04-GA AC-DC isolated power supply single 4W 12V 330mA Class A"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15037,7 +15136,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.recom-power.com/pdf/Powerline-AC-DC/RAC04-GB.pdf"
+		(property "Datasheet" "https://recom-power.com/pdf/Powerline_AC-DC/RAC04-GB.pdf"
 			(at -2.54 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15048,7 +15147,7 @@
 				)
 			)
 		)
-		(property "Description" "4 Watt Single Output EMC Class B - 12V 330mA"
+		(property "Description" "RECOM 4W single output AC-DC module, 12V 330mA, 85-305VAC 45-65Hz or 120-430VDC, safety filings for AC, EMC Class B, 3kVAC 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15059,7 +15158,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "ac dc power supply"
+		(property "ki_keywords" "RECOM RAC04-GB AC-DC isolated power supply single 4W 12V 330mA Class B"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15116,7 +15215,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.recom-power.com/pdf/Powerline-AC-DC/RAC04-GA.pdf"
+		(property "Datasheet" "https://recom-power.com/pdf/Powerline_AC-DC/RAC04-GA.pdf"
 			(at -2.54 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15127,7 +15226,7 @@
 				)
 			)
 		)
-		(property "Description" "4 Watt Single Output EMC Class A - 15V 270mA"
+		(property "Description" "RECOM 4W single output AC-DC module, 15V 270mA, 85-305VAC 45-65Hz or 120-430VDC, safety filings for AC, EMC Class A, 3kVAC 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15138,7 +15237,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "ac dc power supply"
+		(property "ki_keywords" "RECOM RAC04-GA AC-DC isolated power supply single 4W 15V 270mA Class A"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15195,7 +15294,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.recom-power.com/pdf/Powerline-AC-DC/RAC04-GB.pdf"
+		(property "Datasheet" "https://recom-power.com/pdf/Powerline_AC-DC/RAC04-GB.pdf"
 			(at -2.54 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15206,7 +15305,7 @@
 				)
 			)
 		)
-		(property "Description" "4 Watt Single Output EMC Class B - 15V 270mA"
+		(property "Description" "RECOM 4W single output AC-DC module, 15V 270mA, 85-305VAC 45-65Hz or 120-430VDC, safety filings for AC, EMC Class B, 3kVAC 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15217,7 +15316,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "ac dc power supply"
+		(property "ki_keywords" "RECOM RAC04-GB AC-DC isolated power supply single 4W 15V 270mA Class B"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15274,7 +15373,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.recom-power.com/pdf/Powerline-AC-DC/RAC04-GA.pdf"
+		(property "Datasheet" "https://recom-power.com/pdf/Powerline_AC-DC/RAC04-GA.pdf"
 			(at -2.54 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15285,7 +15384,7 @@
 				)
 			)
 		)
-		(property "Description" "4 Watt Single Output EMC Class A - 24V 170mA"
+		(property "Description" "RECOM 4W single output AC-DC module, 24V 170mA, 85-305VAC 45-65Hz or 120-430VDC, safety filings for AC, EMC Class A, 3kVAC 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15296,7 +15395,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "ac dc power supply"
+		(property "ki_keywords" "RECOM RAC04-GA AC-DC isolated power supply single 4W 24V 170mA Class A"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15353,7 +15452,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.recom-power.com/pdf/Powerline-AC-DC/RAC04-GB.pdf"
+		(property "Datasheet" "https://recom-power.com/pdf/Powerline_AC-DC/RAC04-GB.pdf"
 			(at -2.54 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15364,7 +15463,7 @@
 				)
 			)
 		)
-		(property "Description" "4 Watt Single Output EMC Class B - 24V 170mA"
+		(property "Description" "RECOM 4W single output AC-DC module, 24V 170mA, 85-305VAC 45-65Hz or 120-430VDC, safety filings for AC, EMC Class B, 3kVAC 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15375,7 +15474,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "ac dc power supply"
+		(property "ki_keywords" "RECOM RAC04-GB AC-DC isolated power supply single 4W 24V 170mA Class B"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15432,7 +15531,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.recom-power.com/pdf/Powerline-AC-DC/RAC04-GA.pdf"
+		(property "Datasheet" "https://recom-power.com/pdf/Powerline_AC-DC/RAC04-GA.pdf"
 			(at -2.54 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15443,7 +15542,7 @@
 				)
 			)
 		)
-		(property "Description" "4 Watt Single Output EMC Class A - 3.3V 1210mA"
+		(property "Description" "RECOM 4W single output AC-DC module, 3.3V 1210mA, 85-305VAC 45-65Hz or 120-430VDC, safety filings for AC, EMC Class A, 3kVAC 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15454,7 +15553,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "ac dc power supply"
+		(property "ki_keywords" "RECOM RAC04-GA AC-DC isolated power supply single 4W 3.3V 1210mA Class A"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15511,7 +15610,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.recom-power.com/pdf/Powerline-AC-DC/RAC04-GB.pdf"
+		(property "Datasheet" "https://recom-power.com/pdf/Powerline_AC-DC/RAC04-GB.pdf"
 			(at -2.54 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15522,7 +15621,7 @@
 				)
 			)
 		)
-		(property "Description" "4 Watt Single Output EMC Class B - 3.3V 1210mA"
+		(property "Description" "RECOM 4W single output AC-DC module, 3.3V 1210mA, 85-305VAC 45-65Hz or 120-430VDC, safety filings for AC, EMC Class B, 3kVAC 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15533,7 +15632,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "ac dc power supply"
+		(property "ki_keywords" "RECOM RAC04-GB AC-DC isolated power supply single 4W 3.3V 1210mA Class B"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15558,6 +15657,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "RAC04-xxSGA"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -15594,7 +15694,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.recom-power.com/pdf/Powerline-AC-DC/RAC04-GA.pdf"
+		(property "Datasheet" "https://recom-power.com/pdf/Powerline_AC-DC/RAC04-GA.pdf"
 			(at -2.54 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15605,7 +15705,7 @@
 				)
 			)
 		)
-		(property "Description" "4 Watt Single Output EMC Class A"
+		(property "Description" "RECOM 4W single output AC-DC module, generic template, 85-305VAC 45-65Hz or 120-430VDC, safety filings for AC, EMC Class A, 3kVAC 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15616,7 +15716,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "ac dc power supply"
+		(property "ki_keywords" "RECOM RAC04-GA AC-DC isolated power supply single 4W generic Class A"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15782,6 +15882,104 @@
 					(type none)
 				)
 			)
+		)
+		(symbol "RAC04-xxSGA_0_2"
+			(rectangle
+				(start -7.62 5.08)
+				(end 7.62 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(rectangle
+				(start -1.44 1.44)
+				(end 1.44 -1.44)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.44 -1.44) (xy 1.44 1.44)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -1.1 0.65)
+				(mid -0.85 0.9)
+				(end -0.6 0.65)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -0.6 0.65)
+				(mid -0.35 0.4)
+				(end -0.1 0.65)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.1 -0.45) (xy 1.1 -0.45)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.1 -0.85) (xy 0.42 -0.85)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.78 -0.85) (xy 1.1 -0.85)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "RAC04-xxSGA_1_0"
 			(pin power_in line
 				(at -10.16 2.54 0)
 				(length 2.54)
@@ -15877,6 +16075,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "RAC04-xxSGB"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -15913,7 +16112,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.recom-power.com/pdf/Powerline-AC-DC/RAC04-GB.pdf"
+		(property "Datasheet" "https://recom-power.com/pdf/Powerline_AC-DC/RAC04-GB.pdf"
 			(at -2.54 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15924,7 +16123,7 @@
 				)
 			)
 		)
-		(property "Description" "4 Watt Single Output EMC Class B"
+		(property "Description" "RECOM 4W single output AC-DC module, generic template, 85-305VAC 45-65Hz or 120-430VDC, safety filings for AC, EMC Class B, 3kVAC 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15935,7 +16134,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "ac dc power supply"
+		(property "ki_keywords" "RECOM RAC04-GB AC-DC isolated power supply single 4W generic Class B"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16101,6 +16300,104 @@
 					(type none)
 				)
 			)
+		)
+		(symbol "RAC04-xxSGB_0_2"
+			(rectangle
+				(start -7.62 5.08)
+				(end 7.62 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(rectangle
+				(start -1.44 1.44)
+				(end 1.44 -1.44)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.44 -1.44) (xy 1.44 1.44)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -1.1 0.65)
+				(mid -0.85 0.9)
+				(end -0.6 0.65)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -0.6 0.65)
+				(mid -0.35 0.4)
+				(end -0.1 0.65)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.1 -0.45) (xy 1.1 -0.45)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.1 -0.85) (xy 0.42 -0.85)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.78 -0.85) (xy 1.1 -0.85)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "RAC04-xxSGB_1_0"
 			(pin power_in line
 				(at -10.16 2.54 0)
 				(length 2.54)
@@ -16228,7 +16525,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.recom-power.com/pdf/Powerline-AC-DC/RAC05-K.pdf"
+		(property "Datasheet" "https://recom-power.com/pdf/Powerline_AC-DC/RAC05-K.pdf"
 			(at -2.54 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16239,7 +16536,7 @@
 				)
 			)
 		)
-		(property "Description" "5W Single Output EMC Class B 5V 1000mA"
+		(property "Description" "RECOM 5W single output AC-DC module, 5V 1000mA, 85-264VAC 47-63Hz or 120-370VDC, safety filings for AC, EMC Class B, 3kVAC 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16250,7 +16547,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "ac dc power supply"
+		(property "ki_keywords" "RECOM RAC05-K AC-DC isolated power supply single 5W 5V 1000mA Class B"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16307,7 +16604,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.recom-power.com/pdf/Powerline-AC-DC/RAC05-K.pdf"
+		(property "Datasheet" "https://recom-power.com/pdf/Powerline_AC-DC/RAC05-K.pdf"
 			(at -2.54 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16318,7 +16615,7 @@
 				)
 			)
 		)
-		(property "Description" "5W Single Output EMC Class B 12V 416mA"
+		(property "Description" "RECOM 5W single output AC-DC module, 12V 416mA, 85-264VAC 47-63Hz or 120-370VDC, safety filings for AC, EMC Class B, 3kVAC 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16329,7 +16626,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "ac dc power supply"
+		(property "ki_keywords" "RECOM RAC05-K AC-DC isolated power supply single 5W 12V 416mA Class B"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16386,7 +16683,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.recom-power.com/pdf/Powerline-AC-DC/RAC05-K.pdf"
+		(property "Datasheet" "https://recom-power.com/pdf/Powerline_AC-DC/RAC05-K.pdf"
 			(at -2.54 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16397,7 +16694,7 @@
 				)
 			)
 		)
-		(property "Description" "5W Single Output EMC Class B 15V 333mA"
+		(property "Description" "RECOM 5W single output AC-DC module, 15V 333mA, 85-264VAC 47-63Hz or 120-370VDC, safety filings for AC, EMC Class B, 3kVAC 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16408,7 +16705,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "ac dc power supply"
+		(property "ki_keywords" "RECOM RAC05-K AC-DC isolated power supply single 5W 15V 333mA Class B"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16465,7 +16762,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.recom-power.com/pdf/Powerline-AC-DC/RAC05-K.pdf"
+		(property "Datasheet" "https://recom-power.com/pdf/Powerline_AC-DC/RAC05-K.pdf"
 			(at -2.54 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16476,7 +16773,7 @@
 				)
 			)
 		)
-		(property "Description" "5W Single Output EMC Class B 24V 210mA"
+		(property "Description" "RECOM 5W single output AC-DC module, 24V 210mA, 85-264VAC 47-63Hz or 120-370VDC, safety filings for AC, EMC Class B, 3kVAC 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16487,7 +16784,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "ac dc power supply"
+		(property "ki_keywords" "RECOM RAC05-K AC-DC isolated power supply single 5W 24V 210mA Class B"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16512,6 +16809,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "RAC05-3.3SK"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -16548,7 +16846,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.recom-power.com/pdf/Powerline-AC-DC/RAC05-K.pdf"
+		(property "Datasheet" "https://recom-power.com/pdf/Powerline_AC-DC/RAC05-K.pdf"
 			(at -2.54 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16559,7 +16857,7 @@
 				)
 			)
 		)
-		(property "Description" "5W Single Output EMC Class B 3.3V 1515mA"
+		(property "Description" "RECOM 5W single output AC-DC module, 3.3V 1515mA, 85-264VAC 47-63Hz or 120-370VDC, safety filings for AC, EMC Class B, 3kVAC 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16570,7 +16868,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "ac dc power supply"
+		(property "ki_keywords" "RECOM RAC05-K AC-DC isolated power supply single 5W 3.3V 1515mA Class B"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16736,6 +17034,104 @@
 					(type none)
 				)
 			)
+		)
+		(symbol "RAC05-3.3SK_0_2"
+			(rectangle
+				(start -7.62 5.08)
+				(end 7.62 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(rectangle
+				(start -1.44 1.44)
+				(end 1.44 -1.44)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.44 -1.44) (xy 1.44 1.44)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -1.1 0.65)
+				(mid -0.85 0.9)
+				(end -0.6 0.65)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -0.6 0.65)
+				(mid -0.35 0.4)
+				(end -0.1 0.65)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.1 -0.45) (xy 1.1 -0.45)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.1 -0.85) (xy 0.42 -0.85)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.78 -0.85) (xy 1.1 -0.85)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "RAC05-3.3SK_1_0"
 			(pin power_in line
 				(at -10.16 2.54 0)
 				(length 2.54)
@@ -16831,6 +17227,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "RAC20-05SK"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -16878,7 +17275,7 @@
 				)
 			)
 		)
-		(property "Description" "20 Watt Single Output AC/DC power supply 5V 4000mA"
+		(property "Description" "RECOM 20W single output AC-DC module, 5V 4000mA, 85-264VAC 47-63Hz or 120-370VDC, safety filings for AC, EMC Class B, 3kVAC 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16889,7 +17286,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "ac dc power supply"
+		(property "ki_keywords" "RECOM RAC20-K AC-DC isolated power supply single 20W 5V 4000mA Class B"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17055,6 +17452,104 @@
 					(type none)
 				)
 			)
+		)
+		(symbol "RAC20-05SK_0_2"
+			(rectangle
+				(start -7.62 5.08)
+				(end 7.62 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(rectangle
+				(start -1.44 1.44)
+				(end 1.44 -1.44)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.44 -1.44) (xy 1.44 1.44)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -1.1 0.65)
+				(mid -0.85 0.9)
+				(end -0.6 0.65)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -0.6 0.65)
+				(mid -0.35 0.4)
+				(end -0.1 0.65)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.1 -0.45) (xy 1.1 -0.45)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.1 -0.85) (xy 0.42 -0.85)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.78 -0.85) (xy 1.1 -0.85)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "RAC20-05SK_1_0"
 			(pin power_in line
 				(at -10.16 -2.54 0)
 				(length 2.54)
@@ -17131,6 +17626,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "RAC20-12DK"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -17178,7 +17674,7 @@
 				)
 			)
 		)
-		(property "Description" "20 Watt Dual Output AC/DC power supply ±12V ±833mA"
+		(property "Description" "RECOM 20W dual output AC-DC module, ±12V ±833mA, 10% minimum load for regulation, 85-264VAC 47-63Hz or 120-370VDC, safety filings for AC, EMC Class B, 3kVAC 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17189,7 +17685,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "ac dc power supply"
+		(property "ki_keywords" "RECOM RAC20-K AC-DC isolated power supply dual 20W ±12V ±833mA Class B"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17308,7 +17804,103 @@
 				)
 			)
 		)
-		(symbol "RAC20-12DK_1_1"
+		(symbol "RAC20-12DK_0_2"
+			(rectangle
+				(start -7.62 5.08)
+				(end 7.62 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(rectangle
+				(start -1.44 1.44)
+				(end 1.44 -1.44)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.44 -1.44) (xy 1.44 1.44)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -1.1 0.65)
+				(mid -0.85 0.9)
+				(end -0.6 0.65)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -0.6 0.65)
+				(mid -0.35 0.4)
+				(end -0.1 0.65)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.1 -0.45) (xy 1.1 -0.45)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.1 -0.85) (xy 0.42 -0.85)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.78 -0.85) (xy 1.1 -0.85)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "RAC20-12DK_1_0"
 			(pin power_in line
 				(at -10.16 -2.54 0)
 				(length 2.54)
@@ -17446,7 +18038,7 @@
 				)
 			)
 		)
-		(property "Description" "20 Watt Single Output AC/DC power supply 12V 1670mA"
+		(property "Description" "RECOM 20W single output AC-DC module, 12V 1670mA, 85-264VAC 47-63Hz or 120-370VDC, safety filings for AC, EMC Class B, 3kVAC 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17457,7 +18049,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "ac dc power supply"
+		(property "ki_keywords" "RECOM RAC20-K AC-DC isolated power supply single 20W 12V 1670mA Class B"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17525,7 +18117,7 @@
 				)
 			)
 		)
-		(property "Description" "20 Watt Dual Output AC/DC power supply ±15V ±670mA"
+		(property "Description" "RECOM 20W dual output AC-DC module, ±15V ±670mA, 10% minimum load for regulation, 85-264VAC 47-63Hz or 120-370VDC, safety filings for AC, EMC Class B, 3kVAC 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17536,7 +18128,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "ac dc power supply"
+		(property "ki_keywords" "RECOM RAC20-K AC-DC isolated power supply dual 20W ±15V ±670mA Class B"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17604,7 +18196,7 @@
 				)
 			)
 		)
-		(property "Description" "20 Watt Single Output AC/DC power supply 15V 1333mA"
+		(property "Description" "RECOM 20W single output AC-DC module, 15V 1333mA, 85-264VAC 47-63Hz or 120-370VDC, safety filings for AC, EMC Class B, 3kVAC 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17615,7 +18207,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "ac dc power supply"
+		(property "ki_keywords" "RECOM RAC20-K AC-DC isolated power supply single 20W 15V 1333mA Class B"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17683,7 +18275,7 @@
 				)
 			)
 		)
-		(property "Description" "20 Watt Single Output AC/DC power supply 24V 840mA"
+		(property "Description" "RECOM 20W single output AC-DC module, 24V 830mA, 85-264VAC 47-63Hz or 120-370VDC, safety filings for AC, EMC Class B, 3kVAC 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17694,7 +18286,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "ac dc power supply"
+		(property "ki_keywords" "RECOM RAC20-K AC-DC isolated power supply single 20W 24V 830mA Class B"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17762,7 +18354,7 @@
 				)
 			)
 		)
-		(property "Description" "20 Watt Single Output AC/DC power supply 48V 420mA"
+		(property "Description" "RECOM 20W single output AC-DC module, 48V 410mA, 85-264VAC 47-63Hz or 120-370VDC, safety filings for AC, EMC Class B, 3kVAC 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17773,7 +18365,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "ac dc power supply"
+		(property "ki_keywords" "RECOM RAC20-K AC-DC isolated power supply single 20W 48V 410mA Class B"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

@@ -71,6 +71,7 @@ mod passives;
 mod persistent;
 mod positive_power_regulators;
 mod power;
+mod recom_ac;
 mod rohm_ldo;
 mod semiconductor;
 mod simulation_binding;

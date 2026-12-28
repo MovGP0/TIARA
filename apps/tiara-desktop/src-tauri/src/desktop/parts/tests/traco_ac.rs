@@ -3,19 +3,11 @@
 
 use std::collections::BTreeSet;
 
-use tiara_parts::drawing::Drawing;
-
-use super::acdc::check_marker;
-use super::enabled_ldo::{Pin, import};
-use super::wiring::verify_wired_styles;
+use super::acdc::{DOWN, Lead, MID, UP, ac, check_module, dc, nc, trim};
 use super::*;
 
 const LIBRARY: &str = "Converter_ACDC";
 const COUNT: usize = 76;
-const PITCH: i32 = 2_540_000;
-const UP: i32 = 1;
-const MID: i32 = 0;
-const DOWN: i32 = -1;
 const MEDICAL: &str = "medical ";
 const INDUSTRIAL: &str = "industrial ";
 
@@ -31,50 +23,6 @@ const SCOPE: &[(&str, usize)] = &[
 
 /// Order code suffix and the output rating as printed in the selection table.
 type Out = (&'static str, &'static str);
-
-/// Side and row of a visible endpoint in pitches.
-type Grid = [i32; 2];
-
-/// A raw pin record with its visible endpoint, absent for hidden pads.
-struct Lead {
-    pin: Pin,
-    at: Option<Grid>,
-}
-
-impl Lead {
-    const fn number(&self) -> &'static str {
-        let (number, ..) = self.pin;
-        number
-    }
-}
-
-const fn ac(number: &'static str, name: &'static str, row: i32) -> Lead {
-    Lead {
-        pin: (number, name, "power_in", false),
-        at: Some([-1, row]),
-    }
-}
-
-const fn dc(number: &'static str, name: &'static str, row: i32) -> Lead {
-    Lead {
-        pin: (number, name, "power_out", false),
-        at: Some([1, row]),
-    }
-}
-
-const fn trim(number: &'static str) -> Lead {
-    Lead {
-        pin: (number, "Trim", "passive", false),
-        at: Some([1, MID]),
-    }
-}
-
-const fn nc(number: &'static str) -> Lead {
-    Lead {
-        pin: (number, "NC", "no_connect", true),
-        at: None,
-    }
-}
 
 /// Line on pad 1 as in TMF05 and TMG15.
 const TMF05_LEADS: &[Lead] = &[
@@ -655,15 +603,6 @@ fn check_matrix(specs: &[Spec], names: &BTreeSet<&str>) -> Result<(), String> {
     Ok(())
 }
 
-fn find<'a>(items: &'a [Item], name: &str) -> Result<&'a Item, String> {
-    let mut matches = items.iter().filter(|item| item.name == name);
-    let item = matches.next().ok_or_else(|| format!("{name} is missing"))?;
-    if matches.next().is_some() {
-        return Err(format!("{name} appears twice"));
-    }
-    Ok(item)
-}
-
 fn expected(spec: &Spec) -> [(&'static str, String); 6] {
     let Spec {
         name,
@@ -698,53 +637,6 @@ fn expected(spec: &Spec) -> [(&'static str, String); 6] {
     ]
 }
 
-fn check_spec(items: &[Item], spec: &Spec, saved: &Path) -> Result<(), String> {
-    let name = spec.name.as_str();
-    let item = find(items, name)?;
-    let Asset::Symbol(symbol) = &item.asset else {
-        return Err(format!("{name} is not a symbol"));
-    };
-    for (field, value) in expected(spec) {
-        assert_eq!(symbol.field(field), value.as_str(), "{name} {field}");
-    }
-    let series = spec.series;
-    let pins: Vec<Pin> = series.leads.iter().map(|lead| lead.pin).collect();
-    import(item, &pins)?;
-    let drawing = verify_wired_styles(item, 1, saved)?;
-    let reach = series.reach();
-    check_leads(name, series.leads, reach, &drawing)?;
-    check_marker(name, &drawing, (reach - 1) * PITCH)
-}
-
-// Visible leads keep their original endpoints, angles and a single pitch length.
-fn check_leads(name: &str, leads: &[Lead], reach: i32, drawing: &Drawing) -> Result<(), String> {
-    let visible: BTreeSet<&str> = leads
-        .iter()
-        .filter(|lead| lead.at.is_some())
-        .map(Lead::number)
-        .collect();
-    let drawn: BTreeSet<&str> = drawing.pins.iter().map(|pin| pin.number.as_str()).collect();
-    assert_eq!(drawing.pins.len(), visible.len(), "{name} visible pins");
-    assert_eq!(drawn, visible, "{name} visible pads");
-    for terminal in &drawing.pins {
-        let number = terminal.number.as_str();
-        let [side, row] = leads
-            .iter()
-            .find(|lead| lead.number() == number)
-            .and_then(|lead| lead.at)
-            .ok_or_else(|| format!("{name} unexpected pad {number}"))?;
-        let angle = if side < 0 { 0 } else { 180 };
-        assert_eq!(
-            terminal.position_nm,
-            [side * reach * PITCH, row * PITCH],
-            "{name} pad {number} endpoint"
-        );
-        assert_eq!(terminal.angle, angle, "{name} pad {number} angle");
-        assert_eq!(terminal.length_nm, PITCH, "{name} pad {number} length");
-    }
-    Ok(())
-}
-
 fn check_owned(items: &[Item], names: &BTreeSet<&str>) {
     let mut owned = 0;
     for item in items {
@@ -768,7 +660,14 @@ fn traco_ac_matrix_is_complete() -> Result<(), String> {
     let fixture = Fixture::new()?;
     let saved = fixture.0.join("traco_ac.tsm");
     for spec in &specs {
-        check_spec(&items, spec, &saved)?;
+        check_module(
+            &items,
+            &spec.name,
+            &saved,
+            spec.series.leads,
+            spec.series.reach(),
+            expected(spec),
+        )?;
     }
     check_owned(&items, &names);
     Ok(())

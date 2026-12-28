@@ -1,12 +1,33 @@
+use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
 use tauri::State;
 use tiara_core::tina_migration::{
-    ImportDestination, MigrationHost, StandardMigrationHost, import_missing_files,
-    installation_from_folder, standard_installations,
+    ImportDestination, Installation, InstallationPick, MigrationHost, StandardMigrationHost,
+    check_installation_folder, import_missing_files, standard_installations,
 };
 
 use crate::tina_import::{self, Action, Reply};
+
+async fn browse_installation(
+    current: &Path,
+    mut pick: impl AsyncFnMut() -> Option<PathBuf>,
+) -> Result<Option<Installation>, String> {
+    while let Some(folder) = pick().await {
+        let current = current.to_owned();
+        let choice = tauri::async_runtime::spawn_blocking(move || {
+            check_installation_folder(&folder, &current)
+        })
+        .await
+        .map_err(|error| error.to_string())?;
+        match choice {
+            InstallationPick::Retry => {}
+            InstallationPick::AlreadyCurrent => break,
+            InstallationPick::Chosen(installation) => return Ok(Some(installation)),
+        }
+    }
+    Ok(None)
+}
 
 #[tauri::command]
 pub(super) async fn tina_library_import(
@@ -28,18 +49,21 @@ pub(super) async fn tina_library_import(
         }
         Action::Browse { session } => {
             let current = lock()?.start_browse(session)?;
-            let mut installation = None;
-            while let Some(selected) = rfd::AsyncFileDialog::new()
-                .set_title("Select an earlier TINA installation")
-                .pick_folder()
-                .await
-            {
-                installation = installation_from_folder(selected.path(), &current);
-                if installation.is_some() {
-                    break;
+            let result = browse_installation(&current, async || {
+                rfd::AsyncFileDialog::new()
+                    .set_title("Select an earlier TINA installation")
+                    .pick_folder()
+                    .await
+                    .map(|selected| selected.path().to_owned())
+            })
+            .await;
+            match result {
+                Ok(installation) => lock()?.finish_browse(session, installation),
+                Err(error) => {
+                    lock()?.finish_browse(session, None)?;
+                    Err(error)
                 }
             }
-            lock()?.finish_browse(session, installation)
         }
         Action::Import {
             session,
@@ -67,3 +91,6 @@ pub(super) async fn tina_library_import(
         }
     }
 }
+
+#[cfg(test)]
+mod tests;

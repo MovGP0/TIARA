@@ -945,15 +945,26 @@ fn setup_value(contents: &str, key: &str) -> Option<String> {
     None
 }
 
-fn tina_version(text: &str) -> Option<i32> {
-    let lower = text.to_ascii_lowercase();
-    let after_tina = lower.split_once("tina")?.1;
-    let digits = after_tina
-        .chars()
-        .skip_while(|character| !character.is_ascii_digit())
-        .take_while(char::is_ascii_digit)
-        .collect::<String>();
-    digits.parse().ok()
+/// `FUN_01c46f50` checks the executable's fixed file version. Read the PE
+/// resources as data, including when browsing a Windows installation on Unix.
+fn executable_major_version(path: &Path) -> Option<i32> {
+    use std::io::Read;
+
+    const MAX_IMAGE_BYTES: u64 = 256 * 1024 * 1024;
+    const FIXED_FILE_SIGNATURE: u32 = 0xfeef_04bd;
+    let file = fs::File::open(path).ok()?;
+    let metadata = file.metadata().ok()?;
+    if !metadata.is_file() || metadata.len() > MAX_IMAGE_BYTES {
+        return None;
+    }
+    let mut image = Vec::new();
+    image
+        .try_reserve_exact(usize::try_from(metadata.len()).ok()?)
+        .ok()?;
+    file.take(metadata.len()).read_to_end(&mut image).ok()?;
+    let pe = pelite::PeFile::from_bytes(&image).ok()?;
+    let fixed = pe.resources().ok()?.version_info().ok()?.fixed()?;
+    (fixed.dwSignature == FIXED_FILE_SIGNATURE).then_some(i32::from(fixed.dwFileVersion.Major))
 }
 
 fn same_folder(left: &Path, right: &Path) -> bool {
@@ -968,21 +979,30 @@ fn same_folder(left: &Path, right: &Path) -> bool {
         )
 }
 
+#[derive(Debug, PartialEq, Eq)]
+pub enum InstallationPick {
+    Retry,
+    AlreadyCurrent,
+    Chosen(Installation),
+}
+
+/// A current-folder pick ends the dialog loop without changing the browse row.
 #[must_use]
-pub fn installation_from_folder(folder: &Path, current: &Path) -> Option<Installation> {
-    if same_folder(folder, current) || !folder.join(TINA_EXECUTABLE).is_file() {
-        return None;
+pub fn check_installation_folder(folder: &Path, current: &Path) -> InstallationPick {
+    if same_folder(folder, current) || same_file::is_same_file(folder, current).unwrap_or(false) {
+        return InstallationPick::AlreadyCurrent;
     }
-    let details = setup_details(folder)?;
+    let executable = folder.join(TINA_EXECUTABLE);
+    if !executable.is_file()
+        || executable_major_version(&executable)
+            .is_none_or(|major| major < MINIMUM_INSTALLATION_VERSION)
+    {
+        return InstallationPick::Retry;
+    }
+    let details = setup_details(folder).unwrap_or_default();
     let display_name = details
         .display_name
-        .clone()
         .unwrap_or_else(|| folder.to_string_lossy().into_owned());
-    let version =
-        tina_version(&display_name).or_else(|| tina_version(&folder.to_string_lossy()))?;
-    if version < MINIMUM_INSTALLATION_VERSION {
-        return None;
-    }
     let mut installation = Installation {
         display_name,
         install_location: folder.to_string_lossy().into_owned(),
@@ -999,7 +1019,15 @@ pub fn installation_from_folder(folder: &Path, current: &Path) -> Option<Install
             .user_value(&installation.program_folder, CATALOG_DIR_VALUE)
             .or(installation.catalog_dir);
     }
-    Some(installation)
+    InstallationPick::Chosen(installation)
+}
+
+#[must_use]
+pub fn installation_from_folder(folder: &Path, current: &Path) -> Option<Installation> {
+    match check_installation_folder(folder, current) {
+        InstallationPick::Chosen(installation) => Some(installation),
+        InstallationPick::AlreadyCurrent | InstallationPick::Retry => None,
+    }
 }
 
 #[must_use]

@@ -117,7 +117,7 @@ test("imported registrations coexist with offline symbols and survive a restart"
   await groups.selectOption({ label: "Sources" });
   await expect(page.locator('.palette [data-component-id="id_component_voltage_generator"]')).toBeVisible();
   await groups.selectOption("tcr:Workshop");
-  await expect(page.locator(".palette img")).toHaveAttribute("src", /id_component_voltage_generator\.svg/);
+  await expect(page.locator(".palette img")).toHaveAttribute("src", /\/id_component_voltage_generator(?:-[\w-]+)?\.svg(?:\?.*)?$/);
   await expect(page.locator(".palette img")).toHaveCSS("filter", /invert/);
   const theme = page.getByRole("button", { name: "Toggle theme", exact: true });
   await theme.click();

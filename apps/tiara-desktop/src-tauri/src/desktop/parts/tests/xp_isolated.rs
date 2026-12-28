@@ -41,7 +41,7 @@ fn check_wiring(
         terminals.push(XP_PIN5_NC);
     }
     terminals.extend_from_slice(if dual { XP_DUAL_OUT } else { XP_SINGLE_OUT });
-    super::isolated_sip::check_sip(item, &terminals, saved)
+    super::isolated_converter::check_isolated(item, &terminals, saved)
 }
 
 const STEM: &str = "XP_POWER_ITX_ITQ_SIP-8_21.85x9.2mm_P2.54mm";

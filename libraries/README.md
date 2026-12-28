@@ -217,6 +217,24 @@ On 2026-12-23 TIARA packed the KiCad libraries with the upstream `tools/kicad_li
 
 The [IEC 60617 database](https://webstore.iec.ch/en/publication/2723) is the reference for the symbol review under Beads epic `TIARA-thzb`. The review is in progress. Inclusion in this collection does not imply conformance.
 
+### XP Power IA and IH dual-output converters
+
+**Check IH isolation by the complete part number.** The [IH order
+codes](https://www.xppower.com/storage/portals/0/pdfs/SF_IH.pdf#page=3)
+specify 3000 VDC for a plain H suffix. Higher ratings require distinct
+H4, H5 or H6 options. The IH D and DH packages have different output
+positions. Use the footprint assigned to the exact variant.
+
+The [IH series](https://www.xppower.com/storage/portals/0/pdfs/SF_IH.pdf#page=1)
+includes 16 models with ±3.3 V outputs rated at 200 mA per rail.
+That gives 1.32 W total at nominal voltage, below the 2 W family rating.
+
+On [IA DIP packages](https://www.xppower.com/storage/portals/0/pdfs/SF_IA.pdf#page=4),
+KiCad pads 1, 2, 3, 4, 5 and 6 correspond to DIP positions 1, 7, 14,
+11, 9 and 8 respectively. Pad 2 is NC. The two drawing styles use
+the same numbers and wire locations. The 48 V input parts link to
+the historical selection tables and are marked as legacy.
+
 ### XP Power ITX and ITQ converters
 
 **Recheck 114 PCB footprints before fabrication.** The old IT series

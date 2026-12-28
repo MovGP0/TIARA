@@ -25,7 +25,7 @@ const TRACO_DUAL: &[Pin] = &[
 
 fn check_wiring(item: &Item, dual: bool, saved: &Path) -> Result<(), String> {
     let pins = if dual { TRACO_DUAL } else { TRACO_SINGLE };
-    super::isolated_sip::check_sip(item, pins, saved)
+    super::isolated_converter::check_isolated(item, pins, saved)
 }
 
 const LIBRARY: &str = "Converter_DCDC";

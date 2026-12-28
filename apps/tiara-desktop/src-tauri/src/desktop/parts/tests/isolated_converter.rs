@@ -1,11 +1,25 @@
-//! Isolated SIP-8 converters with a floating secondary and an optional remote pin.
+//! Isolated converters with a floating secondary and an optional remote pin.
 
 use super::enabled_ldo::{Pin, import};
 use super::{Item, verify_wired_styles};
 use std::path::Path;
 use tiara_parts::drawing::Geometry;
 
-pub(super) fn check_sip(item: &Item, pins: &[Pin], saved: &Path) -> Result<(), String> {
+/// Grid column and row for the pad, chosen by its expected pin name.
+fn slot(pins: &[Pin], number: &str, name: &str) -> Result<(i32, i32), String> {
+    match pins.iter().find(|pin| pin.0 == number).map(|pin| pin.1) {
+        Some("+Vin") => Ok((-4, 1)),
+        Some("-Vin") => Ok((-4, -1)),
+        Some("OnOff" | "Remote") => Ok((-4, 0)),
+        Some("+Vout") => Ok((4, 1)),
+        Some("-Vout") => Ok((4, -1)),
+        Some("0V" | "Common" | "Com") => Ok((4, 0)),
+        Some(other) => Err(format!("{name} unexpected pin {other} on pad {number}")),
+        None => Err(format!("{name} unexpected pad {number}")),
+    }
+}
+
+pub(super) fn check_isolated(item: &Item, pins: &[Pin], saved: &Path) -> Result<(), String> {
     import(item, pins)?;
     let name = &item.name;
     let drawing = verify_wired_styles(item, 1, saved)?;
@@ -14,18 +28,9 @@ pub(super) fn check_sip(item: &Item, pins: &[Pin], saved: &Path) -> Result<(), S
     let mut drawn: Vec<_> = drawing.pins.iter().map(|pin| pin.number.as_str()).collect();
     drawn.sort_unstable();
     assert_eq!(drawn, visible, "{name}");
-    let dual = visible.contains(&"8");
     let pitch = 2_540_000;
     for pin in &drawing.pins {
-        let (col, row) = match pin.number.as_str() {
-            "1" => (-4, -1),
-            "2" => (-4, 1),
-            "3" => (-4, 0),
-            "6" => (4, 1),
-            "7" if dual => (4, 0),
-            "7" | "8" => (4, -1),
-            n => return Err(format!("{name} unexpected pad {n}")),
-        };
+        let (col, row) = slot(pins, pin.number.as_str(), name)?;
         assert_eq!(
             pin.position_nm,
             [col * pitch, row * pitch],

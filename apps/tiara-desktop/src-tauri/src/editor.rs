@@ -708,6 +708,7 @@ impl Editor {
                 self.native_file,
                 Edit::Wire { from, to },
                 false,
+                &workspace::packages::Libraries::default(),
             )?;
         }
         self.accept_sheet(candidate, false)?;
@@ -722,6 +723,15 @@ impl Editor {
         &mut self,
         edit: Edit,
         automatic: bool,
+    ) -> Result<Snapshot, String> {
+        self.edit_in_library(edit, automatic, &workspace::packages::Libraries::default())
+    }
+
+    fn edit_in_library(
+        &mut self,
+        edit: Edit,
+        automatic: bool,
+        library: &workspace::packages::Libraries,
     ) -> Result<Snapshot, String> {
         let owner = match &edit {
             Edit::ComponentPlacement(placement) => Some(placement.owner.as_str()),
@@ -755,6 +765,7 @@ impl Editor {
             self.native_file,
             edit,
             automatic,
+            library,
         )?;
         let renamed = renumber && !candidate.document().same_contents(self.sheet.document());
         let snapshot = self.accept_sheet(candidate, selection_only)?;
@@ -1014,6 +1025,7 @@ impl Editor {
         native: bool,
         edit: Edit,
         automatic: bool,
+        library: &workspace::packages::Libraries,
     ) -> Result<(), String> {
         match edit {
             Edit::Place { kind, at } => Self::place_fallback(sheet, symbols, native, &kind, at)?,
@@ -1046,7 +1058,8 @@ impl Editor {
             Edit::VirtualLabel { end, label, .. } => sheet.set_virtual_label(end, &label)?,
             Edit::NetLabel(change) => Self::edit_net_label(sheet, &change)?,
             Edit::MarkerLabel(change) => change.apply(sheet)?,
-            Edit::Footprints { changes, .. } => sheet.set_footprints(&changes)?,
+            Edit::Footprints { changes, .. } => sheet
+                .set_footprints_checked(&changes, |checks| library.validate_replacements(checks))?,
             Edit::PinFunction {
                 id,
                 number,

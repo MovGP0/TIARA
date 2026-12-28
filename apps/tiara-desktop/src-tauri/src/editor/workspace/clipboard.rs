@@ -131,7 +131,15 @@ impl Workspace {
         let sequence = captured
             .then(crate::result_image::schematic_sequence)
             .flatten();
-        let snapshot = self.active_mut().edit_with_wire_routing(edit, automatic)?;
+        let footprints = matches!(edit, Edit::Footprints { .. });
+        let snapshot =
+            self.open[self.active]
+                .editor
+                .edit_in_library(edit, automatic, &self.packages)?;
+        if footprints {
+            // A successful replacement may have read newer catalogue data.
+            self.packages.clear();
+        }
         if captured {
             self.clipboard.selection = self.active().sheet.clipboard().clone();
             #[cfg(all(windows, feature = "desktop"))]

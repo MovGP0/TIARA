@@ -15,7 +15,7 @@ pub struct LibraryReload {
 #[cfg(any(feature = "desktop", test))]
 mod clipboard;
 mod close;
-mod packages;
+pub(super) mod packages;
 #[cfg(feature = "desktop")]
 mod pcb_export;
 #[cfg(feature = "desktop")]

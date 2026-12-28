@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import { Dialog } from "../shared/Dialog";
 import type { FootprintChange, FootprintRow } from "../types";
 import "./footprint-name-editor.css";
@@ -26,6 +26,29 @@ export function FootprintNameEditor({ rows, busy, renumber, helpAvailable, onHel
   const [draft, setDraft] = useState(new Map<number, FootprintChange>());
   const [error, setError] = useState("");
   const hint = useId();
+  const swapHint = useId();
+  const cues = useMemo(() =>
+  {
+    const key = (row: FootprintRow) => JSON.stringify([row.class, row.component, row.label || row.id]);
+    const groups = new Map<string, { first: number; linked: boolean; swapped: boolean }>();
+    for (const row of rows)
+    {
+      const id = key(row);
+      const group = groups.get(id) ?? { first: row.unit, linked: false, swapped: false };
+      group.linked ||= row.unit !== group.first;
+      group.swapped ||= !!row.swapped;
+      groups.set(id, group);
+    }
+    const result = new Map<number, string>();
+    for (const row of rows)
+    {
+      const group = groups.get(key(row));
+      if (row.swapped) { result.set(row.id, "Saved pad swaps"); }
+      else if (group?.swapped && group.linked) { result.set(row.id, "Linked to swapped unit"); }
+      else if (group?.linked || row.unit > 1) { result.set(row.id, "Multi-unit package"); }
+    }
+    return result;
+  }, [rows]);
   const scope = draft.size ? "Apply or discard footprint changes before renumbering." : renumber.reason;
 
   function change(row: FootprintRow, footprint: string)
@@ -66,7 +89,9 @@ export function FootprintNameEditor({ rows, busy, renumber, helpAvailable, onHel
     actions={<button type="button" disabled={busy || !!draft.size || renumber.disabled}
       title={scope} aria-describedby={hint}
       onClick={() => void submit(true)}>Renumber</button>}>
-    <p>Enter footprint names for this sheet. Pad connections depend on the selected PCB library.</p>
+    {cues.size > 0
+      ? <p id={swapHint}>For marked rows, the active PCB library must map both the current and replacement footprints. TIARA checks all units and saved pad swaps together.</p>
+      : <p>Enter footprint names for this sheet. Pad connections depend on the selected PCB library.</p>}
     <div className="footprint-list">
       <table>
         <thead><tr><th>Label</th><th>Footprint name</th><th aria-label="Actions" /></tr></thead>
@@ -74,12 +99,15 @@ export function FootprintNameEditor({ rows, busy, renumber, helpAvailable, onHel
         {
           const label = row.label || row.component + " #" + row.id;
           const name = label + (row.unit > 1 ? " unit " + row.unit : "");
+          const cue = cues.get(row.id);
           return <tr key={row.id}>
             <th scope="row">{label}<small>{row.component} · Unit {row.unit}</small></th>
             <td><input aria-label={"Footprint for " + name} disabled={!!row.restriction}
+              aria-describedby={cue ? swapHint + "-" + row.id + " " + swapHint : undefined}
               placeholder="Unassigned" spellCheck={false} autoComplete="off"
               title={"Up to " + (251 - row.component.length) + " ASCII characters. Leave out the component suffix."}
               value={draft.get(row.id)?.footprint ?? row.footprint} onChange={event => change(row, event.target.value)} />
+              {cue && <small id={swapHint + "-" + row.id} className="swap-cue">{cue}</small>}
               {row.restriction && <small>{row.restriction}</small>}</td>
             <td><button type="button" aria-label={"Locate " + name}
               onClick={() => onLocate(rows.filter(other => related(row, other)).map(other => other.id))}>Locate</button></td>

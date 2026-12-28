@@ -320,7 +320,9 @@ impl Editor {
             fault: part.editable_fault().filter(|_| self.native_file),
             bom_headings: bom_parameters.as_ref().map(|_| self.bom_headings.clone()),
             bom_parameters,
-            module_name_editable: module_name.as_ref().map(|_| part.module_name_editable()),
+            module_name_editable: module_name.as_ref().map(|_| {
+                part.module_name_editable() && !self.sheet.document().has_package_units(&part)
+            }),
             module_name,
             switch_high: part.native_switch_high().filter(|_| self.native_file),
             speaker_io: part

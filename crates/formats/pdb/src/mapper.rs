@@ -1,11 +1,16 @@
 //! Select a PDB footprint and map its ordered tokens to electrical terminals.
 
-use std::{collections::BTreeSet, io};
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    io,
+};
 
 use tiara_circuit::package::{Package, PackageId, PadPermutation, Terminal};
 use tiara_format_ports::ImportMapper;
 
 use crate::{Pdb, SectionKind, codec::Document};
+
+mod replacement;
 
 /// Resolve a section, component, alias and unit without consulting the UI.
 pub struct PackageMapper<'a>(pub Pdb<'a>);
@@ -29,6 +34,37 @@ impl PackageMapper<'_> {
         document: &Document<'_>,
         permutations: &[PadPermutation],
     ) -> io::Result<Package> {
+        self.select(document, |mut layout| {
+            for permutation in permutations {
+                // Assignment is simultaneous within a row, so cycles are
+                // independent of key order.
+                let targets = targets(&layout.pads, permutation)?;
+                for connection in &mut layout.connections {
+                    connection.pad = targets[&connection.pad].clone();
+                }
+            }
+            let request = self.0;
+            let assignments = layout
+                .connections
+                .into_iter()
+                .filter(|connection| connection.unit.is_none_or(|unit| unit == request.unit))
+                .map(|connection| (connection.terminal, connection.pad));
+            Package::new(
+                PackageId {
+                    component: request.component.to_owned(),
+                    footprint: request.footprint.to_owned(),
+                    unit: request.unit,
+                },
+                assignments,
+            )
+        })
+    }
+
+    fn select<T: PartialEq>(
+        &self,
+        document: &Document<'_>,
+        project: impl Fn(Layout) -> Result<T, &'static str>,
+    ) -> io::Result<T> {
         let request = self.0;
         // A schematic-only entry can still carry a nominal terminal list.
         if request.footprint.eq_ignore_ascii_case("NOPCB") {
@@ -52,7 +88,8 @@ impl PackageMapper<'_> {
                         continue;
                     }
                     let pins = alternative.pins.ok_or_else(|| fail("missing pin list"))?;
-                    let package = resolve(request, &pins, permutations).map_err(fail)?;
+                    let layout = parse_layout(request, &pins).map_err(fail)?;
+                    let package = project(layout).map_err(fail)?;
                     if selected.as_ref().is_some_and(|prior| prior != &package) {
                         return Err(fail("conflicting package definitions"));
                     }
@@ -79,15 +116,28 @@ struct Connection {
     pad: String,
 }
 
-fn resolve(
-    request: Pdb<'_>,
-    pins: &[&[u8]],
-    permutations: &[PadPermutation],
-) -> Result<Package, &'static str> {
+struct Layout {
+    pads: BTreeSet<String>,
+    connections: Vec<Connection>,
+}
+
+fn targets<'a>(
+    pads: &BTreeSet<String>,
+    permutation: &'a PadPermutation,
+) -> Result<BTreeMap<&'a String, &'a String>, &'static str> {
+    let sources = &permutation.sources;
+    let targets: BTreeMap<_, _> = sources.iter().map(|(to, from)| (from, to)).collect();
+    if !sources.keys().eq(pads.iter()) || !targets.keys().copied().eq(pads.iter()) {
+        return Err("pin swaps must cover every pad exactly once");
+    }
+    Ok(targets)
+}
+
+fn parse_layout(request: Pdb<'_>, pins: &[&[u8]]) -> Result<Layout, &'static str> {
     let mut connections = Vec::new();
     let mut used = BTreeSet::new();
     let mut qualified = BTreeSet::new();
-    let mut unit_present = false;
+    let mut units = BTreeSet::new();
     for (index, token) in pins.iter().enumerate() {
         let text = std::str::from_utf8(token)
             .ok()
@@ -121,6 +171,9 @@ fn resolve(
             (Terminal::Number(number), unit)
         } else {
             let (name, unit) = split_unit(suffix)?;
+            if name.chars().any(char::is_control) {
+                return Err("invalid terminal name");
+            }
             if name.eq_ignore_ascii_case("NC") {
                 continue;
             }
@@ -128,7 +181,7 @@ fn resolve(
         };
         if let Some(unit) = unit {
             qualified.insert(terminal.clone());
-            unit_present |= unit == request.unit;
+            units.insert(unit);
         }
         connections.push(Connection {
             terminal,
@@ -136,48 +189,33 @@ fn resolve(
             pad,
         });
     }
-    for permutation in permutations {
-        // Retain every original token, including its unit qualifier. Assignment
-        // is simultaneous within a row, so cycles are independent of key order.
-        let sources = &permutation.sources;
-        let targets: std::collections::BTreeMap<_, _> =
-            sources.iter().map(|(to, from)| (from, to)).collect();
-        if !sources.keys().eq(used.iter()) || !targets.keys().copied().eq(used.iter()) {
-            return Err("pin swaps must cover every pad exactly once");
-        }
-        for connection in &mut connections {
-            connection.pad = targets[&connection.pad].clone();
+    if connections.is_empty() {
+        return Err("The selected unit has no connected pads.");
+    }
+    // A terminal may omit /1 when other copies use /2, /3, etc.
+    // Leave unqualified shared supplies unexpanded, even with sparse units.
+    for connection in &mut connections {
+        if connection.unit.is_none()
+            && (qualified.is_empty() || qualified.contains(&connection.terminal))
+        {
+            connection.unit = Some(1);
+            units.insert(1);
         }
     }
-    if request.unit == 1 {
-        unit_present |= qualified.is_empty()
-            || connections
-                .iter()
-                .any(|c| c.unit.is_none() && qualified.contains(&c.terminal));
-    }
-    if !unit_present {
+    if !units.contains(&request.unit) {
         return Err("package does not declare the selected unit");
     }
-    // A named pin may omit /1 when other copies use /2, /3, etc.
-    // Unqualified terminals with no unit-specific copies are shared supplies
-    // or common signals and belong to every declared unit.
-    let assignments = connections
-        .into_iter()
-        .filter(|connection| {
-            connection.unit.map_or_else(
-                || request.unit == 1 || !qualified.contains(&connection.terminal),
-                |unit| unit == request.unit,
-            )
-        })
-        .map(|connection| (connection.terminal, connection.pad));
-    Package::new(
-        PackageId {
-            component: request.component.to_owned(),
-            footprint: request.footprint.to_owned(),
-            unit: request.unit,
-        },
-        assignments,
-    )
+    if units.len() == 1 {
+        // A shared signal on a single-unit package and its explicitly
+        // qualified form have identical membership.
+        for connection in &mut connections {
+            connection.unit = Some(request.unit);
+        }
+    }
+    Ok(Layout {
+        pads: used,
+        connections,
+    })
 }
 
 /// A slash also occurs inside signal names. Only a final decimal suffix

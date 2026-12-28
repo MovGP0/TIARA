@@ -2,7 +2,7 @@ use super::{
     Point, Sheet, checked, circuit, decode, decode_container, embedded_circuit, macro_component,
     obss_string, record,
 };
-use crate::schematic_document::{HISTORY_DEPTH, Id};
+use crate::schematic_document::{FootprintChange, HISTORY_DEPTH, Id};
 use crate::schematic_file::{
     ComponentFault, StorageStartup, decode_clipboard, encode_clipboard, new_document, place_stock,
 };
@@ -21,12 +21,22 @@ fn replacement() -> [String; 4] {
 // An independently authored revision 0x44 common header. Values are keyed
 // inside the strings, not by their order or their companion integers.
 fn component(tag: u16, rows: &[&str]) -> Vec<u8> {
+    package_record(tag, rows, "SOT23", 1, &[])
+}
+
+fn package_record(
+    tag: u16,
+    rows: &[&str],
+    footprint: &str,
+    unit: u32,
+    swaps: &[(&str, u32)],
+) -> Vec<u8> {
     let mut data = vec![0; 9];
     data.extend(2_u32.to_le_bytes());
     data.extend([b'Q', 0, b'1', 0]);
     data.extend([0; 6]);
     data.extend(obss_string("sample"));
-    data.extend(obss_string("SOT23 (Q)"));
+    data.extend(obss_string(&format!("{footprint} (Q)")));
     data.extend([0; 8]); // Flags and empty first index list.
     data.extend(u32::try_from(rows.len()).unwrap().to_le_bytes());
     for row in rows {
@@ -34,8 +44,13 @@ fn component(tag: u16, rows: &[&str]) -> Vec<u8> {
         data.extend([0; 4]);
     }
     data.push(0);
-    data.extend(1_u32.to_le_bytes());
-    data.extend([0; 5]); // Footprint index and empty pin swaps.
+    data.extend(unit.to_le_bytes());
+    data.push(0); // Footprint index.
+    data.extend(u32::try_from(swaps.len()).unwrap().to_le_bytes());
+    for (pairs, trailer) in swaps {
+        data.extend(obss_string(pairs));
+        data.extend(trailer.to_le_bytes());
+    }
     data.extend([0; 21]);
     data.extend(obss_string(""));
     data.extend([0; 6]);
@@ -48,6 +63,138 @@ fn component(tag: u16, rows: &[&str]) -> Vec<u8> {
 fn fixture(mut records: Vec<u8>) -> Vec<u8> {
     records.extend(record(0xff, 0, &[]));
     circuit(&records, true)
+}
+
+// Deliberately non-canonical order inside each row. Neither the order nor
+// the independent four-byte trailer can be recovered from a logical map.
+const SWAPS: [(&str, u32); 2] = [("3:3,2:1,1:2,", 0x7654_3210), ("2:2,3:1,1:3,", 0xaaff_0042)];
+
+fn paired_units(footprint: &str) -> Vec<u8> {
+    let mut records = package_record(0x0229, &ROWS, footprint, 1, &SWAPS);
+    records.extend(package_record(0x0229, &[], footprint, 2, &SWAPS[..1]));
+    fixture(records)
+}
+
+#[test]
+fn module_name_cannot_bypass_unit_and_owner_checks() {
+    let source = fixture(package_record(0x0229, &[], "SOT23", 2, &[]));
+    let mut sheet = Sheet::holding(decode(&source).unwrap());
+    let part = &sheet.document().parts()[0];
+    let id = part.id;
+    assert!(sheet.document().has_package_units(part));
+    assert!(sheet.set_module_name(id, "SOIC").is_err());
+    let change = FootprintChange {
+        id,
+        previous: "SOT23".into(),
+        footprint: "SOIC".into(),
+    };
+    assert!(sheet.set_footprints(&[change]).is_err());
+    assert!(!sheet.can_undo());
+    assert_eq!(checked::encode(sheet.document()).unwrap().0, source);
+}
+
+#[test]
+fn checked_replacement_preserves_units_swap_order_and_trailers() {
+    let source = paired_units("SOT23");
+    let mut sheet = Sheet::holding(decode(&source).unwrap());
+    let id = sheet.document().parts()[0].id;
+    let edits = [FootprintChange {
+        id,
+        previous: "SOT23".into(),
+        footprint: "Larger housing".into(),
+    }];
+    assert!(sheet.set_module_name(id, "Larger housing").is_err());
+    assert!(sheet.set_footprints(&edits).is_err());
+    assert_eq!(
+        sheet.set_footprints_checked(&edits, |checks| {
+            assert_eq!(checks.len(), 2);
+            assert_eq!(checks[1].previous.id.unit, 2);
+            Err("Missing second unit")
+        }),
+        Err("Missing second unit")
+    );
+    assert!(!sheet.can_undo());
+    assert_eq!(checked::encode(sheet.document()).unwrap().0, source);
+
+    sheet
+        .set_footprints_checked(&edits, |checks| -> Result<(), &'static str> {
+            for check in checks {
+                let mut expected = check.previous.clone();
+                "Larger housing".clone_into(&mut expected.id.footprint);
+                assert_eq!(check.replacement, expected);
+            }
+            Ok(())
+        })
+        .unwrap();
+    let saved = checked::encode(sheet.document()).unwrap().0;
+    let expected = paired_units("Larger housing");
+    assert_eq!(
+        decode_container(&saved).unwrap().records,
+        decode_container(&expected).unwrap().records
+    );
+    let opened = decode(&saved).unwrap();
+    for (part, (unit, count)) in opened.parts().iter().zip([(1, 2), (2, 1)]) {
+        assert_eq!(part.native_module_name(), Some("Larger housing"));
+        assert!(!part.module_name_editable());
+        let package = part.native_package_selection().unwrap();
+        assert_eq!(package.id.unit, unit);
+        assert_eq!(package.permutations.len(), count);
+    }
+    sheet.undo();
+    assert!(!sheet.can_undo());
+    assert_eq!(checked::encode(sheet.document()).unwrap().0, source);
+    sheet.redo();
+    assert_eq!(checked::encode(sheet.document()).unwrap().0, saved);
+}
+
+#[test]
+fn malformed_swap_stays_opaque_while_bom_changes() {
+    let malformed = [("1:2,2:2,", 0x9988_7766)];
+    let source = fixture(package_record(0x0229, &ROWS, "SOT23", 1, &malformed));
+    let mut sheet = Sheet::holding(decode(&source).unwrap());
+    let part = &sheet.document().parts()[0];
+    let id = part.id;
+    assert!(part.native_package_selection().is_none());
+    assert!(!part.module_name_editable());
+    assert!(sheet.document().footprints().next().is_none());
+    assert!(sheet.set_bom_parameters(id, replacement()).unwrap());
+    let saved = checked::encode(sheet.document()).unwrap().0;
+    let opened = decode(&saved).unwrap();
+    assert_eq!(
+        opened.parts()[0].native_bom_parameters(),
+        Some(&replacement())
+    );
+    let mut row = obss_string(malformed[0].0);
+    row.extend(malformed[0].1.to_le_bytes());
+    let data = &decode_container(&saved).unwrap().records[0].data;
+    assert!(data.windows(row.len()).any(|bytes| bytes == row));
+}
+
+#[test]
+fn package_writer_rejects_rebinding_an_existing_swap_table() {
+    use crate::schematic_file::properties;
+
+    let source = paired_units("SOT23");
+    let mut sheet = Sheet::holding(decode(&source).unwrap());
+    let part = &sheet.document().parts()[0];
+    let id = part.id;
+    let original = part.native_package_selection().unwrap().clone();
+    let mut owner = original.clone();
+    owner.id.component.push('X');
+    let mut unit = original.clone();
+    unit.id.unit = 3;
+    let mut reversed = original.clone();
+    reversed.permutations.reverse();
+    let mut dropped = original;
+    dropped.permutations.clear();
+    let before = decode_container(&source).unwrap().records.remove(0);
+    assert_eq!(before.tag, 0x0229);
+    for invalid in [owner, unit, reversed, dropped] {
+        sheet.load_native_package(id, invalid);
+        let mut record = before.clone();
+        assert!(properties::write_package(&mut record, &sheet.document().parts()[0]).is_err());
+        assert_eq!(record, before);
+    }
 }
 
 #[test]
@@ -182,8 +329,6 @@ fn module_name_refuses_opaque_records_and_preserves_swaps_through_other_edits() 
 
 #[test]
 fn stock_module_name_and_footprint_list_update_the_same_physical_assignment() {
-    use crate::schematic_document::FootprintChange;
-
     let mut sheet = Sheet::holding(new_document().unwrap());
     let id = place_stock(
         &mut sheet,

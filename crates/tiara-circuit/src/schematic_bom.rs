@@ -53,6 +53,25 @@ impl Part {
 }
 
 impl Document {
+    /// Multi-unit assignments need a catalogue check in the Footprint Name
+    /// Editor even if the other units are absent from this sheet.
+    #[must_use]
+    pub fn has_package_units(&self, part: &Part) -> bool {
+        part.native_package().is_some_and(|package| {
+            package.unit != 1
+                || (!part.label.is_empty()
+                    && self.parts.iter().any(|other| {
+                        other.id != part.id
+                            && other.label == part.label
+                            && self.native_component_class(other.id)
+                                == self.native_component_class(part.id)
+                            && other
+                                .native_package()
+                                .is_some_and(|p| p.component == package.component)
+                    }))
+        })
+    }
+
     pub(super) fn has_unmapped_module_names(&self) -> bool {
         self.parts
             .iter()
@@ -200,17 +219,7 @@ impl Sheet {
                 .native_module
                 .as_ref()
                 .ok_or_else(|| format!("{} has no editable native Module Name.", part.label))?;
-            if !part.label.is_empty()
-                && let Some(package) = part.native_package()
-                && self.document.parts.iter().any(|other| {
-                    other.label == part.label
-                        && self.document.native_component_class(other.id)
-                            == self.document.native_component_class(id)
-                        && other.native_package().is_some_and(|p| {
-                            p.component == package.component && p.unit != package.unit
-                        })
-                })
-            {
+            if self.document.has_package_units(part) {
                 return Err(
                     "Use the footprint list to change all units of this component together.".into(),
                 );

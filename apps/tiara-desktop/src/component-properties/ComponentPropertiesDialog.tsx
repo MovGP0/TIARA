@@ -191,7 +191,7 @@ export function ComponentPropertiesDialog({ properties, busy, helpAvailable, onS
             onChange={event => { setModuleName(event.target.value); setError(""); }} />
         </label>
         <small id={moduleHint}>{properties.module_name_editable === false
-          ? "This PCB footprint is read-only."
+          ? "This PCB footprint is read-only here. Use Tools → PCB Tools → Footprint Name Editor to check the pad mapping."
           : "Enter the PCB footprint only, for example R_0805. The component name in parentheses is preserved automatically."}</small>
       </>}
       {bomParameters && <details className="dialog-options bom-parameters">

@@ -10,6 +10,7 @@
 .footprint-list thead th:last-child { width: 75px; }
 .footprint-list tbody tr:focus-within { background: var(--accent-soft); }
 .footprint-list small { display: block; font-size: 11px; color: var(--muted); font-weight: normal; margin-top: 3px; }
+.footprint-list .swap-cue { color: var(--accent-bright); font-weight: 600; }
 .footprint-list input, .footprint-list button {
   padding: 6px 8px; border: 1px solid var(--line); border-radius: 4px; background: var(--sheet); color: var(--text); font: inherit;
 }

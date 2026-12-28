@@ -13,7 +13,17 @@ pub struct FootprintRow {
     pub component: String,
     pub unit: u32,
     pub footprint: String,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub swapped: bool,
     pub restriction: Option<&'static str>,
+}
+
+/// One physical unit requiring catalogue validation before a batch can be saved.
+pub struct FootprintReplacement<'a> {
+    pub part: &'a super::Part,
+    pub class: u16,
+    pub previous: &'a PackageSelection,
+    pub replacement: PackageSelection,
 }
 
 /// Identify the exact selection the user saw when opening the editor.
@@ -60,10 +70,9 @@ impl Document {
                 component: component.to_owned(),
                 unit,
                 footprint: footprint.to_owned(),
+                swapped,
                 restriction: if part.locked {
                     Some("Unlock the component before changing its footprint.")
-                } else if swapped {
-                    Some("Cannot change a footprint with saved pad swaps.")
                 } else {
                     None
                 },
@@ -85,6 +94,22 @@ impl Sheet {
     /// # Errors
     /// Rejects stale, conflicting, restricted or unrepresentable assignments.
     pub fn set_footprints(&mut self, changes: &[FootprintChange]) -> Result<(), &'static str> {
+        self.set_footprints_checked(changes, |_| {
+            Err("Changing saved swaps or package units requires a PCB library.")
+        })
+    }
+
+    /// Validate every swapped or multi-unit package against the same catalogue
+    /// snapshot before touching history. Unassigned and simple single-unit
+    /// names remain editable without a library.
+    ///
+    /// # Errors
+    /// Rejects stale edits, ambiguous unit groups and failed mapping checks.
+    pub fn set_footprints_checked<E: From<&'static str>>(
+        &mut self,
+        changes: &[FootprintChange],
+        validate: impl FnOnce(&[FootprintReplacement<'_>]) -> Result<(), E>,
+    ) -> Result<(), E> {
         let doc = self.document();
         let rows: BTreeMap<_, _> = doc.footprints().map(|row| (row.id, row)).collect();
         let mut units = BTreeMap::new();
@@ -101,41 +126,75 @@ impl Sheet {
                 .get(&change.id)
                 .ok_or("Missing or unsupported footprint owner.")?;
             if !seen.insert(change.id) || row.footprint != change.previous {
-                return Err("Duplicate or stale footprint assignment.");
+                return Err("Duplicate or stale footprint assignment.".into());
             }
             if row.footprint == change.footprint {
                 continue;
             }
-            for target in units[&(row.class, &row.label, &row.component)]
-                .iter()
-                .filter(|other| {
-                    other.id == row.id || (!row.label.is_empty() && row.unit != other.unit)
-                })
-            {
+            let group = &units[&(row.class, &row.label, &row.component)];
+            let linked = !row.label.is_empty() && group.len() > 1;
+            let mut numbers = BTreeSet::new();
+            for target in group.iter().filter(|other| linked || other.id == row.id) {
                 if let Some(reason) = target.restriction {
-                    return Err(reason);
+                    return Err(reason.into());
                 }
-                let selection = PackageSelection {
-                    id: PackageId {
-                        component: target.component.clone(),
-                        unit: target.unit,
-                        footprint: change.footprint.clone(),
-                    },
-                    permutations: Vec::new(),
-                };
-                selection.validate()?;
+                if !numbers.insert(target.unit) || target.footprint != row.footprint {
+                    return Err(
+                        "Ambiguous units or inconsistent footprints for this reference.".into(),
+                    );
+                }
                 if pending
-                    .insert(target.id, selection)
-                    .is_some_and(|prior: PackageSelection| prior.id.footprint != change.footprint)
+                    .insert(target.id, (&change.footprint, linked))
+                    .is_some_and(|(prior, _)| prior != &change.footprint)
                 {
-                    return Err("Units of the same component require one footprint.");
+                    return Err("Units of the same component require one footprint.".into());
                 }
             }
         }
-        if !pending.is_empty() {
+        let mut assignments = BTreeMap::new();
+        let mut checks = Vec::new();
+        for part in &doc.parts {
+            let Some(&(name, linked)) = pending.get(&part.id) else {
+                continue;
+            };
+            let row = &rows[&part.id];
+            let mut replacement = PackageSelection {
+                id: PackageId {
+                    component: row.component.clone(),
+                    unit: row.unit,
+                    footprint: name.clone(),
+                },
+                permutations: Vec::new(),
+            };
+            if row.swapped || row.unit != 1 || linked {
+                let previous = part
+                    .native_package_selection()
+                    .ok_or("Missing package selection.")?;
+                replacement.permutations.clone_from(&previous.permutations);
+                replacement.validate()?;
+                checks.push(FootprintReplacement {
+                    part,
+                    class: row.class,
+                    previous,
+                    replacement,
+                });
+            } else {
+                replacement.validate()?;
+                assignments.insert(part.id, replacement);
+            }
+        }
+        if !checks.is_empty() {
+            validate(&checks)?;
+            assignments.extend(
+                checks
+                    .into_iter()
+                    .map(|check| (check.part.id, check.replacement)),
+            );
+        }
+        if !assignments.is_empty() {
             self.remember();
             for part in &mut self.document.parts {
-                if let Some(selection) = pending.remove(&part.id) {
+                if let Some(selection) = assignments.remove(&part.id) {
                     if part.native_module.is_some() {
                         part.native_module = Some(Arc::new(
                             crate::schematic_file::module_name::Module::assigned(&selection),
@@ -303,8 +362,18 @@ mod tests {
             footprint: name.into(),
         };
         let edits = [change(0, "B"), change(1, "C")];
-        assert!(sheet.set_footprints(&edits).is_err());
-        sheet.set_footprints(&edits[..1])?;
+        assert!(
+            sheet
+                .set_footprints_checked(&edits, |_| Ok::<_, &'static str>(()))
+                .is_err()
+        );
+        assert!(sheet.set_footprints(&edits[..1]).is_err());
+        sheet.set_footprints_checked(&edits[..1], |checks| -> Result<(), &'static str> {
+            assert_eq!(checks.len(), 2);
+            assert_eq!(checks[0].previous.id.unit, 1);
+            assert_eq!(checks[1].replacement.id.unit, 2);
+            Ok(())
+        })?;
         assert!(
             sheet
                 .document()

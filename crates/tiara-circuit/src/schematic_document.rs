@@ -35,7 +35,7 @@ mod packages;
 #[path = "schematic_renumber.rs"]
 mod renumber;
 pub use digital_bindings::{DigitalBinding, DigitalModel};
-pub use packages::{FootprintChange, FootprintRow};
+pub use packages::{FootprintChange, FootprintReplacement, FootprintRow};
 
 #[path = "schematic_block.rs"]
 pub mod block;

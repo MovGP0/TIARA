@@ -94,49 +94,59 @@ pub(super) fn write_package(
     record: &mut super::NativeRecord,
     part: &super::Part,
 ) -> Result<(), Error> {
-    if let Some(name) = part.native_module_name() {
-        let (_, at) = super::component_label(record.version, &record.data)
-            .ok_or(Error::NativeWriteUnsupported)?;
-        let body = &record.data[at..];
-        let previous =
-            module(record.tag, record.version, body).ok_or(Error::NativeWriteUnsupported)?;
-        if previous.name == name {
-            return Ok(());
-        }
-        let layout = property_header(record.version, body).ok_or(Error::NativeWriteUnsupported)?;
-        let start = at + layout.package_start;
-        let end = start + layout.package.len() + 2;
-        return previous.write(record, start, end, part, name);
-    }
-    let Some(selection) = part.native_package_selection() else {
+    let selected = part.native_package_selection();
+    if part.native_module_name().is_none() && selected.is_none() {
         return Ok(());
-    };
+    }
     let (_, at) = super::component_label(record.version, &record.data)
         .ok_or(Error::NativeWriteUnsupported)?;
     let body = &record.data[at..];
+    if let Some(name) = part.native_module_name() {
+        let previous =
+            module(record.tag, record.version, body).ok_or(Error::NativeWriteUnsupported)?;
+        if !previous.swapped && selected.is_none_or(|s| s.permutations.is_empty()) {
+            if previous.name == name {
+                return Ok(());
+            }
+            let layout =
+                property_header(record.version, body).ok_or(Error::NativeWriteUnsupported)?;
+            let start = at + layout.package_start;
+            let end = start + layout.package.len() + 2;
+            return previous.write(record, start, end, part, name);
+        }
+        // A malformed swap table can be retained verbatim during unrelated edits.
+        // Only a checked package assignment may replace a swapped module name.
+        if previous.name == name && selected.is_none() && package(record.version, body).is_none() {
+            return Ok(());
+        }
+        if selected.is_none_or(|s| s.id.footprint != name) {
+            return Err(Error::NativeWriteUnsupported);
+        }
+    }
+    let selection = selected.ok_or(Error::NativeWriteUnsupported)?;
     let old = package(record.version, body);
     if old.as_ref() == Some(selection) {
         return Ok(());
     }
     let layout = property_header(record.version, body).ok_or(Error::NativeWriteUnsupported)?;
     let owner = if let Some(ref previous) = old {
+        if previous.permutations != selection.permutations {
+            return Err(Error::NativeWriteUnsupported);
+        }
         &previous.id.component
     } else {
         if record.version != super::stock::VERSION
             || !super::stock::is_owned(record.tag, record.version, body)
             || layout.unit != 1
+            || !layout.swaps.is_empty()
+            || !selection.permutations.is_empty()
         {
             return Err(Error::NativeWriteUnsupported);
         }
         super::stock::passive_owner(record.tag).ok_or(Error::NativeWriteUnsupported)?
     };
     let id = &selection.id;
-    if owner != id.component
-        || layout.unit != id.unit
-        || !layout.swaps.is_empty()
-        || !selection.permutations.is_empty()
-        || selection.validate().is_err()
-    {
+    if owner != id.component || layout.unit != id.unit || selection.validate().is_err() {
         return Err(Error::NativeWriteUnsupported);
     }
     let start = at + layout.package_start;

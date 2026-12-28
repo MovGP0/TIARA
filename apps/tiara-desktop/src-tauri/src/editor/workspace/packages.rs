@@ -27,7 +27,7 @@ use super::{Snapshot, Workspace};
 type Key = (SectionKind, PackageSelection);
 
 #[derive(Default, Debug)]
-pub(super) struct Libraries {
+pub(in crate::editor) struct Libraries {
     #[cfg(feature = "desktop")]
     name: Option<String>,
     folders: Vec<PathBuf>,
@@ -354,3 +354,6 @@ fn key_for_class(part: &Part, tag: u16) -> Option<Key> {
 #[cfg(test)]
 #[path = "package_tests.rs"]
 mod tests;
+
+#[path = "package_replacements.rs"]
+mod replacements;

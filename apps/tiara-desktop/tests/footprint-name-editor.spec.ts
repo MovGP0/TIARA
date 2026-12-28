@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { join } from "node:path";
 import { emptySnapshot, type Edit, type Snapshot } from "../src/types";
 import { emptyAnalysis } from "../src/analysis";
 import { mockTauri } from "./fixtures/tauri";
@@ -11,12 +12,22 @@ async function start(page: Page, mode = "edit")
     const state: Snapshot = { ...empty, format: "tsc", interactiveOwner: "document-1:[]",
       access: mode === "inspect" ? "inspect" : "edit",
       footprints: mode === "empty" ? undefined : [row, { ...row, id: 2, label: "R2", footprint: "SMALL",
-        restriction: "Cannot change a footprint with saved pad swaps." }],
+        restriction: "Unlock the component before changing its footprint." }],
       parts: [{ id: 1, kind: "R", label: row.label, value: "1k", at: { x: 10, y: 10 }, rotation: "None",
         mirrored: false, hidden: false, locked: false, pins: [] }] };
     if (mode === "units")
     {
       state.footprints = [row, { ...row, id: 2, unit: 2 }, { ...row, id: 3, label: "R8", unit: 2 }];
+    }
+    if (mode === "tsc" || mode === "tsm")
+    {
+      state.format = mode;
+      const pack = { ...row, label: "U1", component: "R", footprint: "DIP8" };
+      state.footprints = [
+        { ...pack, swapped: true }, { ...pack, id: 2, unit: 2 },
+        { ...pack, id: 3, label: "U2" },
+        { ...row, id: 4, footprint: "R0805", restriction: "Unlock the component before changing its footprint." },
+      ];
     }
     const edits: Edit[] = [];
     Object.assign(window, { isTauri: true, footprintEdits: edits, __TAURI_INTERNALS__: {
@@ -32,7 +43,15 @@ async function start(page: Page, mode = "edit")
         if (edit.type === "footprints")
         {
           if (!edit.changes[0].footprint) { throw new Error("Invalid native package identity."); }
-          row.footprint = edit.changes[0].footprint;
+          if (edit.changes.some(change => change.footprint === "SOT23"))
+          {
+            throw "U1: The replacement footprint does not support the saved pad swaps.";
+          }
+          for (const change of edit.changes)
+          {
+            const target = state.footprints?.find(item => item.id === change.id);
+            if (target) { target.footprint = change.footprint; }
+          }
         }
         return structuredClone(state);
       },
@@ -94,6 +113,7 @@ test("linked units preview and submit together without changing another referenc
 {
   await start(page, "units");
   await (await command(page)).click();
+  await expect(page.getByLabel("Footprint for R9", { exact: true })).toHaveAccessibleDescription(/Multi-unit package.*active PCB library/);
   await page.getByLabel("Footprint for R9", { exact: true }).fill("PAIR");
   await expect(page.getByLabel("Footprint for R9 unit 2")).toHaveValue("PAIR");
   await expect(page.getByLabel("Footprint for R8 unit 2")).toHaveValue("AXIAL");
@@ -103,6 +123,45 @@ test("linked units preview and submit together without changing another referenc
     { id: 1, previous: "AXIAL", footprint: "PAIR" }, { id: 2, previous: "AXIAL", footprint: "PAIR" },
   ] }]);
 });
+
+for (const format of ["tsc", "tsm"])
+{
+  test(format + " preserves pad swaps across linked units and allows correction after validation", async ({ page }) =>
+  {
+    await start(page, format);
+    await (await command(page)).click();
+    const dialog = page.getByRole("dialog", { name: "Footprint Name Editor" });
+    const first = dialog.getByLabel("Footprint for U1", { exact: true });
+    const linked = dialog.getByLabel("Footprint for U1 unit 2");
+    const other = dialog.getByLabel("Footprint for U2");
+    const ok = dialog.getByRole("button", { name: "OK", exact: true });
+    await expect(first).toHaveAccessibleDescription(/Saved pad swaps.*active PCB library.*current and replacement/);
+    await expect(linked).toHaveAccessibleDescription(/Linked to swapped unit.*current and replacement/);
+    await expect(other).toHaveAccessibleDescription(/^Up to \d+ ASCII characters/);
+    await expect(dialog.getByLabel("Footprint for R9")).toBeDisabled();
+    await linked.fill("SOT23");
+    await expect(first).toHaveValue("SOT23");
+    await ok.click();
+    await expect(dialog.getByRole("alert")).toContainText("does not support the saved pad swaps");
+    await expect(linked).toHaveValue("SOT23");
+    await expect(first).toHaveValue("SOT23");
+    await first.fill("SOIC8");
+    await expect(dialog.getByRole("alert")).toHaveCount(0);
+    await expect(linked).toHaveValue("SOIC8");
+    await expect(other).toHaveValue("DIP8");
+    const screenshots = process.env.TIARA_TEXT_SCREENSHOTS;
+    if (screenshots && format === "tsc") { await dialog.screenshot({path:join(screenshots,"footprint-swaps.png")}); }
+    await ok.click();
+    await expect(dialog).toHaveCount(0);
+    expect(await edits(page)).toEqual(["SOT23", "SOIC8"].map(footprint => ({
+      type: "footprints", owner: "document-1:[]", changes: [1,2].map(id => ({ id, previous: "DIP8", footprint })),
+    })));
+    await (await command(page)).click();
+    await expect(first).toHaveValue("SOIC8");
+    await expect(linked).toHaveValue("SOIC8");
+    await expect(dialog.getByText("Saved pad swaps", { exact: true })).toBeVisible();
+  });
+}
 
 for (const mode of ["inspect", "empty"])
 {

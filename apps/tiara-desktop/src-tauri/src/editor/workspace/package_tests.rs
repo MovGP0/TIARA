@@ -6,6 +6,9 @@ use tiara_circuit::{
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 
+#[path = "package_replacements_tests.rs"]
+mod replacements;
+
 fn resistor(snapshot: &Snapshot) -> &[Vec<String>] {
     snapshot
         .symbols

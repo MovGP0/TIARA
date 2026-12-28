@@ -142,6 +142,7 @@ export interface FootprintRow
   label: string;
   unit: number;
   footprint: string;
+  swapped?: boolean;
   restriction: string | null;
 }
 export interface FootprintChange { id: number; previous: string; footprint: string }

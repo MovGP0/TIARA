@@ -217,6 +217,20 @@ On 2026-12-23 TIARA packed the KiCad libraries with the upstream `tools/kicad_li
 
 The [IEC 60617 database](https://webstore.iec.ch/en/publication/2723) is the reference for the symbol review under Beads epic `TIARA-thzb`. The review is in progress. Inclusion in this collection does not imply conformance.
 
+### Mean Well AC/DC modules
+
+The 54 IRM and MFM entries in `Converter_ACDC` share their active pins
+between the default drawing and the IEC 60617 rectifier view. The optional
+view uses an editable square, diagonal, two arcs and three DC strokes.
+The SMD versions of [IRM-02](https://www.meanwell.com/Upload/PDF/IRM-02/IRM-02-SPEC.PDF#page=4) and [IRM-03](https://www.meanwell.com/Upload/PDF/IRM-03/IRM-03-SPEC.PDF#page=4) now
+include the ten unused pads as hidden no-connect pins. The through-hole
+IRM-03 keeps its single unused pin.
+
+Use the output rating for the selected voltage. For example, the 3.3 V
+[MFM-10](https://www.meanwell.com/Upload/PDF/MFM-10/MFM-10-SPEC.PDF#page=2) and [MFM-15](https://www.meanwell.com/Upload/PDF/MFM-15/MFM-15-SPEC.PDF#page=2) modules are rated at
+8.3 W and 11.6 W respectively. The descriptions give the input-to-output
+withstand test voltage. Refer to the manufacturer's curves for derating.
+
 ### Isolated DC/DC library coverage
 
 All 1,174 models in `Converter_DCDC_Isolated` offer Standard and IEC 60617

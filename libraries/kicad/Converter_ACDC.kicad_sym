@@ -5427,7 +5427,7 @@
 				)
 			)
 		)
-		(property "Description" "12V, 167mA, 2W, Isolated, AC-DC, IRM02"
+		(property "Description" "Mean Well isolated AC-DC module, 85-305VAC 47-63Hz or 120-430VDC input, 12V 167mA 2W output, 4.2kVAC input-output withstand, THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5438,7 +5438,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Miniature Module-type Power Supply MeanWell"
+		(property "ki_keywords" "MeanWell IRM-02 AC-DC isolated power supply module 12V 167mA 2W THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5506,7 +5506,7 @@
 				)
 			)
 		)
-		(property "Description" "12V, 167mA, 2W, Isolated, AC-DC, IRM02-SMD"
+		(property "Description" "Mean Well isolated AC-DC module, 85-305VAC 47-63Hz or 120-430VDC input, 12V 167mA 2W output, 4.2kVAC input-output withstand, SMD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5517,7 +5517,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Miniature Module-type Power Supply MeanWell"
+		(property "ki_keywords" "MeanWell IRM-02 AC-DC isolated power supply module 12V 167mA 2W SMD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5585,7 +5585,7 @@
 				)
 			)
 		)
-		(property "Description" "15V, 133mA, 2W, Isolated, AC-DC, IRM02"
+		(property "Description" "Mean Well isolated AC-DC module, 85-305VAC 47-63Hz or 120-430VDC input, 15V 133mA 2W output, 4.2kVAC input-output withstand, THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5596,7 +5596,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Miniature Module-type Power Supply MeanWell"
+		(property "ki_keywords" "MeanWell IRM-02 AC-DC isolated power supply module 15V 133mA 2W THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5664,7 +5664,7 @@
 				)
 			)
 		)
-		(property "Description" "15V, 133mA, 2W, Isolated, AC-DC, IRM02-SMD"
+		(property "Description" "Mean Well isolated AC-DC module, 85-305VAC 47-63Hz or 120-430VDC input, 15V 133mA 2W output, 4.2kVAC input-output withstand, SMD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5675,7 +5675,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Miniature Module-type Power Supply MeanWell"
+		(property "ki_keywords" "MeanWell IRM-02 AC-DC isolated power supply module 15V 133mA 2W SMD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5743,7 +5743,7 @@
 				)
 			)
 		)
-		(property "Description" "24V, 83mA, 2W, Isolated, AC-DC, IRM02"
+		(property "Description" "Mean Well isolated AC-DC module, 85-305VAC 47-63Hz or 120-430VDC input, 24V 83mA 2W output, 4.2kVAC input-output withstand, THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5754,7 +5754,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Miniature Module-type Power Supply MeanWell"
+		(property "ki_keywords" "MeanWell IRM-02 AC-DC isolated power supply module 24V 83mA 2W THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5822,7 +5822,7 @@
 				)
 			)
 		)
-		(property "Description" "24V, 83mA, 2W, Isolated, AC-DC, IRM02-SMD"
+		(property "Description" "Mean Well isolated AC-DC module, 85-305VAC 47-63Hz or 120-430VDC input, 24V 83mA 2W output, 4.2kVAC input-output withstand, SMD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5833,7 +5833,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Miniature Module-type Power Supply MeanWell"
+		(property "ki_keywords" "MeanWell IRM-02 AC-DC isolated power supply module 24V 83mA 2W SMD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5858,6 +5858,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "IRM-02-3.3"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -5905,7 +5906,7 @@
 				)
 			)
 		)
-		(property "Description" "3.3V, 600mA, 2W, Isolated, AC-DC, IRM02"
+		(property "Description" "Mean Well isolated AC-DC module, 85-305VAC 47-63Hz or 120-430VDC input, 3.3V 600mA 2W output, 4.2kVAC input-output withstand, THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5916,7 +5917,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Miniature Module-type Power Supply MeanWell"
+		(property "ki_keywords" "MeanWell IRM-02 AC-DC isolated power supply module 3.3V 600mA 2W THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6072,6 +6073,104 @@
 					(type none)
 				)
 			)
+		)
+		(symbol "IRM-02-3.3_0_2"
+			(rectangle
+				(start -7.62 3.81)
+				(end 7.62 -3.81)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(rectangle
+				(start -1.44 1.44)
+				(end 1.44 -1.44)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.44 -1.44) (xy 1.44 1.44)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -1.1 0.65)
+				(mid -0.85 0.9)
+				(end -0.6 0.65)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -0.6 0.65)
+				(mid -0.35 0.4)
+				(end -0.1 0.65)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.1 -0.45) (xy 1.1 -0.45)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.1 -0.85) (xy 0.42 -0.85)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.78 -0.85) (xy 1.1 -0.85)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "IRM-02-3.3_1_0"
 			(pin power_in line
 				(at -10.16 -2.54 0)
 				(length 2.54)
@@ -6148,6 +6247,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "IRM-02-3.3S"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -6195,7 +6295,7 @@
 				)
 			)
 		)
-		(property "Description" "3.3V, 600mA, 2W, Isolated, AC-DC, IRM02-SMD"
+		(property "Description" "Mean Well isolated AC-DC module, 85-305VAC 47-63Hz or 120-430VDC input, 3.3V 600mA 2W output, 4.2kVAC input-output withstand, SMD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6206,7 +6306,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Miniature Module-type Power Supply MeanWell"
+		(property "ki_keywords" "MeanWell IRM-02 AC-DC isolated power supply module 3.3V 600mA 2W SMD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6228,7 +6328,7 @@
 				)
 			)
 		)
-		(symbol "IRM-02-3.3S_1_1"
+		(symbol "IRM-02-3.3S_0_1"
 			(rectangle
 				(start -7.62 3.81)
 				(end 7.62 -3.81)
@@ -6360,6 +6460,104 @@
 					(type none)
 				)
 			)
+		)
+		(symbol "IRM-02-3.3S_0_2"
+			(rectangle
+				(start -7.62 3.81)
+				(end 7.62 -3.81)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(rectangle
+				(start -1.44 1.44)
+				(end 1.44 -1.44)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.44 -1.44) (xy 1.44 1.44)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -1.1 0.65)
+				(mid -0.85 0.9)
+				(end -0.6 0.65)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -0.6 0.65)
+				(mid -0.35 0.4)
+				(end -0.1 0.65)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.1 -0.45) (xy 1.1 -0.45)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.1 -0.85) (xy 0.42 -0.85)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.78 -0.85) (xy 1.1 -0.85)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "IRM-02-3.3S_1_0"
 			(pin power_in line
 				(at -10.16 2.54 0)
 				(length 2.54)
@@ -6432,6 +6630,196 @@
 					)
 				)
 			)
+			(pin no_connect line
+				(at -2.54 1.27 0)
+				(length 0)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -1.27 1.27 0)
+				(length 0)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 0 1.27 0)
+				(length 0)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 1.27 1.27 0)
+				(length 0)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 2.54 1.27 0)
+				(length 0)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -2.54 -1.27 0)
+				(length 0)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -1.27 -1.27 0)
+				(length 0)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 0 -1.27 0)
+				(length 0)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 1.27 -1.27 0)
+				(length 0)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "20"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 2.54 -1.27 0)
+				(length 0)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "22"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
 		)
 		(embedded_fonts no)
 	)
@@ -6479,7 +6867,7 @@
 				)
 			)
 		)
-		(property "Description" "5V, 400mA, 2W, Isolated, AC-DC, IRM02"
+		(property "Description" "Mean Well isolated AC-DC module, 85-305VAC 47-63Hz or 120-430VDC input, 5V 400mA 2W output, 4.2kVAC input-output withstand, THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6490,7 +6878,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Miniature Module-type Power Supply MeanWell"
+		(property "ki_keywords" "MeanWell IRM-02 AC-DC isolated power supply module 5V 400mA 2W THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6558,7 +6946,7 @@
 				)
 			)
 		)
-		(property "Description" "5V, 400mA, 2W, Isolated, AC-DC, IRM02-SMD"
+		(property "Description" "Mean Well isolated AC-DC module, 85-305VAC 47-63Hz or 120-430VDC input, 5V 400mA 2W output, 4.2kVAC input-output withstand, SMD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6569,7 +6957,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Miniature Module-type Power Supply MeanWell"
+		(property "ki_keywords" "MeanWell IRM-02 AC-DC isolated power supply module 5V 400mA 2W SMD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6637,7 +7025,7 @@
 				)
 			)
 		)
-		(property "Description" "9V, 222mA, 2W, Isolated, AC-DC, IRM02"
+		(property "Description" "Mean Well isolated AC-DC module, 85-305VAC 47-63Hz or 120-430VDC input, 9V 222mA 2W output, 4.2kVAC input-output withstand, THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6648,7 +7036,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Miniature Module-type Power Supply MeanWell"
+		(property "ki_keywords" "MeanWell IRM-02 AC-DC isolated power supply module 9V 222mA 2W THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6716,7 +7104,7 @@
 				)
 			)
 		)
-		(property "Description" "9V, 222mA, 2W, Isolated, AC-DC, IRM02-SMD"
+		(property "Description" "Mean Well isolated AC-DC module, 85-305VAC 47-63Hz or 120-430VDC input, 9V 222mA 2W output, 4.2kVAC input-output withstand, SMD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6727,7 +7115,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Miniature Module-type Power Supply MeanWell"
+		(property "ki_keywords" "MeanWell IRM-02 AC-DC isolated power supply module 9V 222mA 2W SMD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6795,7 +7183,7 @@
 				)
 			)
 		)
-		(property "Description" "12V, 250mA, 3W, Isolated, AC-DC, IRM03"
+		(property "Description" "Mean Well isolated AC-DC module, 85-305VAC 47-63Hz or 120-430VDC input, 12V 250mA 3W output, 4.2kVAC input-output withstand, THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6806,7 +7194,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Miniature Module-type Power Supply MeanWell"
+		(property "ki_keywords" "MeanWell IRM-03 AC-DC isolated power supply module 12V 250mA 3W THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6874,7 +7262,7 @@
 				)
 			)
 		)
-		(property "Description" "12V, 250mA, 3W, Isolated, AC-DC, IRM03-SMD"
+		(property "Description" "Mean Well isolated AC-DC module, 85-305VAC 47-63Hz or 120-430VDC input, 12V 250mA 3W output, 4.2kVAC input-output withstand, SMD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6885,7 +7273,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Miniature Module-type Power Supply MeanWell"
+		(property "ki_keywords" "MeanWell IRM-03 AC-DC isolated power supply module 12V 250mA 3W SMD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6953,7 +7341,7 @@
 				)
 			)
 		)
-		(property "Description" "15V, 200mA, 3W, Isolated, AC-DC, IRM03"
+		(property "Description" "Mean Well isolated AC-DC module, 85-305VAC 47-63Hz or 120-430VDC input, 15V 200mA 3W output, 4.2kVAC input-output withstand, THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6964,7 +7352,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Miniature Module-type Power Supply MeanWell"
+		(property "ki_keywords" "MeanWell IRM-03 AC-DC isolated power supply module 15V 200mA 3W THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7032,7 +7420,7 @@
 				)
 			)
 		)
-		(property "Description" "15V, 200mA, 3W, Isolated, AC-DC, IRM03-SMD"
+		(property "Description" "Mean Well isolated AC-DC module, 85-305VAC 47-63Hz or 120-430VDC input, 15V 200mA 3W output, 4.2kVAC input-output withstand, SMD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7043,7 +7431,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Miniature Module-type Power Supply MeanWell"
+		(property "ki_keywords" "MeanWell IRM-03 AC-DC isolated power supply module 15V 200mA 3W SMD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7111,7 +7499,7 @@
 				)
 			)
 		)
-		(property "Description" "24V, 125mA, 3W, Isolated, AC-DC, IRM03"
+		(property "Description" "Mean Well isolated AC-DC module, 85-305VAC 47-63Hz or 120-430VDC input, 24V 125mA 3W output, 4.2kVAC input-output withstand, THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7122,7 +7510,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Miniature Module-type Power Supply MeanWell"
+		(property "ki_keywords" "MeanWell IRM-03 AC-DC isolated power supply module 24V 125mA 3W THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7190,7 +7578,7 @@
 				)
 			)
 		)
-		(property "Description" "24V, 125mA, 3W, Isolated, AC-DC, IRM03-SMD"
+		(property "Description" "Mean Well isolated AC-DC module, 85-305VAC 47-63Hz or 120-430VDC input, 24V 125mA 3W output, 4.2kVAC input-output withstand, SMD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7201,7 +7589,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Miniature Module-type Power Supply MeanWell"
+		(property "ki_keywords" "MeanWell IRM-03 AC-DC isolated power supply module 24V 125mA 3W SMD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7226,6 +7614,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "IRM-03-3.3"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -7273,7 +7662,7 @@
 				)
 			)
 		)
-		(property "Description" "3.3V, 900mA, 3W, Isolated, AC-DC, IRM03"
+		(property "Description" "Mean Well isolated AC-DC module, 85-305VAC 47-63Hz or 120-430VDC input, 3.3V 900mA 3W output, 4.2kVAC input-output withstand, THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7284,7 +7673,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Miniature Module-type Power Supply MeanWell"
+		(property "ki_keywords" "MeanWell IRM-03 AC-DC isolated power supply module 3.3V 900mA 3W THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7451,7 +7840,103 @@
 				)
 			)
 		)
-		(symbol "IRM-03-3.3_1_1"
+		(symbol "IRM-03-3.3_0_2"
+			(rectangle
+				(start -7.62 5.08)
+				(end 7.62 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(rectangle
+				(start -1.44 1.44)
+				(end 1.44 -1.44)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.44 -1.44) (xy 1.44 1.44)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -1.1 0.65)
+				(mid -0.85 0.9)
+				(end -0.6 0.65)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -0.6 0.65)
+				(mid -0.35 0.4)
+				(end -0.1 0.65)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.1 -0.45) (xy 1.1 -0.45)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.1 -0.85) (xy 0.42 -0.85)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.78 -0.85) (xy 1.1 -0.85)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "IRM-03-3.3_1_0"
 			(pin power_in line
 				(at -10.16 2.54 0)
 				(length 2.54)
@@ -7547,6 +8032,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "IRM-03-3.3S"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -7594,7 +8080,7 @@
 				)
 			)
 		)
-		(property "Description" "3.3V, 900mA, 3W, Isolated, AC-DC, IRM03-SMD"
+		(property "Description" "Mean Well isolated AC-DC module, 85-305VAC 47-63Hz or 120-430VDC input, 3.3V 900mA 3W output, 4.2kVAC input-output withstand, SMD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7605,7 +8091,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Miniature Module-type Power Supply MeanWell"
+		(property "ki_keywords" "MeanWell IRM-03 AC-DC isolated power supply module 3.3V 900mA 3W SMD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7772,7 +8258,103 @@
 				)
 			)
 		)
-		(symbol "IRM-03-3.3S_1_1"
+		(symbol "IRM-03-3.3S_0_2"
+			(rectangle
+				(start -7.62 5.08)
+				(end 7.62 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(rectangle
+				(start -1.44 1.44)
+				(end 1.44 -1.44)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.44 -1.44) (xy 1.44 1.44)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -1.1 0.65)
+				(mid -0.85 0.9)
+				(end -0.6 0.65)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -0.6 0.65)
+				(mid -0.35 0.4)
+				(end -0.1 0.65)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.1 -0.45) (xy 1.1 -0.45)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.1 -0.85) (xy 0.42 -0.85)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.78 -0.85) (xy 1.1 -0.85)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "IRM-03-3.3S_1_0"
 			(pin power_in line
 				(at -10.16 2.54 0)
 				(length 2.54)
@@ -7845,6 +8427,196 @@
 					)
 				)
 			)
+			(pin no_connect line
+				(at -2.54 1.27 0)
+				(length 0)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -1.27 1.27 0)
+				(length 0)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 0 1.27 0)
+				(length 0)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 1.27 1.27 0)
+				(length 0)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 2.54 1.27 0)
+				(length 0)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -2.54 -1.27 0)
+				(length 0)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -1.27 -1.27 0)
+				(length 0)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "17"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 0 -1.27 0)
+				(length 0)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "22"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 1.27 -1.27 0)
+				(length 0)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "24"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 2.54 -1.27 0)
+				(length 0)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "26"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
 		)
 		(embedded_fonts no)
 	)
@@ -7892,7 +8664,7 @@
 				)
 			)
 		)
-		(property "Description" "5V, 600mA, 3W, Isolated, AC-DC, IRM03"
+		(property "Description" "Mean Well isolated AC-DC module, 85-305VAC 47-63Hz or 120-430VDC input, 5V 600mA 3W output, 4.2kVAC input-output withstand, THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7903,7 +8675,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Miniature Module-type Power Supply MeanWell"
+		(property "ki_keywords" "MeanWell IRM-03 AC-DC isolated power supply module 5V 600mA 3W THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7971,7 +8743,7 @@
 				)
 			)
 		)
-		(property "Description" "5V, 600mA, 3W, Isolated, AC-DC, IRM03-SMD"
+		(property "Description" "Mean Well isolated AC-DC module, 85-305VAC 47-63Hz or 120-430VDC input, 5V 600mA 3W output, 4.2kVAC input-output withstand, SMD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7982,7 +8754,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Miniature Module-type Power Supply MeanWell"
+		(property "ki_keywords" "MeanWell IRM-03 AC-DC isolated power supply module 5V 600mA 3W SMD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8050,7 +8822,7 @@
 				)
 			)
 		)
-		(property "Description" "9V, 333mA, 3W, Isolated, AC-DC, IRM03"
+		(property "Description" "Mean Well isolated AC-DC module, 85-305VAC 47-63Hz or 120-430VDC input, 9V 333mA 3W output, 4.2kVAC input-output withstand, THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8061,7 +8833,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Miniature Module-type Power Supply MeanWell"
+		(property "ki_keywords" "MeanWell IRM-03 AC-DC isolated power supply module 9V 333mA 3W THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8129,7 +8901,7 @@
 				)
 			)
 		)
-		(property "Description" "9V, 333mA, 3W, Isolated, AC-DC, IRM03-SMD"
+		(property "Description" "Mean Well isolated AC-DC module, 85-305VAC 47-63Hz or 120-430VDC input, 9V 333mA 3W output, 4.2kVAC input-output withstand, SMD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8140,7 +8912,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Miniature Module-type Power Supply MeanWell"
+		(property "ki_keywords" "MeanWell IRM-03 AC-DC isolated power supply module 9V 333mA 3W SMD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8208,7 +8980,7 @@
 				)
 			)
 		)
-		(property "Description" "12V, 420mA, 5.04W, Isolated, AC-DC, 222A(IRM05)"
+		(property "Description" "Mean Well isolated AC-DC module, 85-305VAC 47-440Hz or 120-430VDC input, 12V 420mA 5.04W output, 4.2kVAC input-output withstand, THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8219,7 +8991,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Miniature Module-type Power Supply MeanWell"
+		(property "ki_keywords" "MeanWell IRM-05 AC-DC isolated power supply module 12V 420mA 5.04W THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8287,7 +9059,7 @@
 				)
 			)
 		)
-		(property "Description" "15V, 330mA, 4.95W, Isolated, AC-DC, 222A(IRM05)"
+		(property "Description" "Mean Well isolated AC-DC module, 85-305VAC 47-440Hz or 120-430VDC input, 15V 330mA 4.95W output, 4.2kVAC input-output withstand, THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8298,7 +9070,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Miniature Module-type Power Supply MeanWell"
+		(property "ki_keywords" "MeanWell IRM-05 AC-DC isolated power supply module 15V 330mA 4.95W THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8366,7 +9138,7 @@
 				)
 			)
 		)
-		(property "Description" "24V, 230mA, 5.52W, Isolated, AC-DC, 222A(IRM05)"
+		(property "Description" "Mean Well isolated AC-DC module, 85-305VAC 47-440Hz or 120-430VDC input, 24V 230mA 5.52W output, 4.2kVAC input-output withstand, THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8377,7 +9149,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Miniature Module-type Power Supply MeanWell"
+		(property "ki_keywords" "MeanWell IRM-05 AC-DC isolated power supply module 24V 230mA 5.52W THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8402,6 +9174,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "IRM-05-3.3"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -8449,7 +9222,7 @@
 				)
 			)
 		)
-		(property "Description" "3.3V, 1.25A, 4.125W, Isolated, AC-DC, 222A(IRM05)"
+		(property "Description" "Mean Well isolated AC-DC module, 85-305VAC 47-440Hz or 120-430VDC input, 3.3V 1.25A 4.125W output, 4.2kVAC input-output withstand, THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8460,7 +9233,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Miniature Module-type Power Supply MeanWell"
+		(property "ki_keywords" "MeanWell IRM-05 AC-DC isolated power supply module 3.3V 1.25A 4.125W THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8627,7 +9400,103 @@
 				)
 			)
 		)
-		(symbol "IRM-05-3.3_1_1"
+		(symbol "IRM-05-3.3_0_2"
+			(rectangle
+				(start -7.62 5.08)
+				(end 7.62 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(rectangle
+				(start -1.44 1.44)
+				(end 1.44 -1.44)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.44 -1.44) (xy 1.44 1.44)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -1.1 0.65)
+				(mid -0.85 0.9)
+				(end -0.6 0.65)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -0.6 0.65)
+				(mid -0.35 0.4)
+				(end -0.1 0.65)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.1 -0.45) (xy 1.1 -0.45)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.1 -0.85) (xy 0.42 -0.85)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.78 -0.85) (xy 1.1 -0.85)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "IRM-05-3.3_1_0"
 			(pin power_in line
 				(at -10.16 -2.54 0)
 				(length 2.54)
@@ -8747,7 +9616,7 @@
 				)
 			)
 		)
-		(property "Description" "5V, 1A, 5W, Isolated, AC-DC, 222A(IRM05)"
+		(property "Description" "Mean Well isolated AC-DC module, 85-305VAC 47-440Hz or 120-430VDC input, 5V 1A 5W output, 4.2kVAC input-output withstand, THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8758,7 +9627,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Miniature Module-type Power Supply MeanWell"
+		(property "ki_keywords" "MeanWell IRM-05 AC-DC isolated power supply module 5V 1A 5W THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8826,7 +9695,7 @@
 				)
 			)
 		)
-		(property "Description" "12V, 850mA, 10.2W, Isolated, AC-DC, 222A(IRM10)"
+		(property "Description" "Mean Well isolated AC-DC module, 85-305VAC 47-440Hz or 120-430VDC input, 12V 850mA 10.2W output, 4.2kVAC input-output withstand, THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8837,7 +9706,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Miniature Module-type Power Supply MeanWell"
+		(property "ki_keywords" "MeanWell IRM-10 AC-DC isolated power supply module 12V 850mA 10.2W THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8905,7 +9774,7 @@
 				)
 			)
 		)
-		(property "Description" "15V, 670mA, 10.05W, Isolated, AC-DC, 222A(IRM10)"
+		(property "Description" "Mean Well isolated AC-DC module, 85-305VAC 47-440Hz or 120-430VDC input, 15V 670mA 10.05W output, 4.2kVAC input-output withstand, THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8916,7 +9785,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Miniature Module-type Power Supply MeanWell"
+		(property "ki_keywords" "MeanWell IRM-10 AC-DC isolated power supply module 15V 670mA 10.05W THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8984,7 +9853,7 @@
 				)
 			)
 		)
-		(property "Description" "24V, 420mA, 10.08W, Isolated, AC-DC, 222A(IRM10)"
+		(property "Description" "Mean Well isolated AC-DC module, 85-305VAC 47-440Hz or 120-430VDC input, 24V 420mA 10.08W output, 4.2kVAC input-output withstand, THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8995,7 +9864,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Miniature Module-type Power Supply MeanWell"
+		(property "ki_keywords" "MeanWell IRM-10 AC-DC isolated power supply module 24V 420mA 10.08W THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9020,6 +9889,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "IRM-10-3.3"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -9067,7 +9937,7 @@
 				)
 			)
 		)
-		(property "Description" "3.3V, 2.5A, 8.25W, Isolated, AC-DC, 222A(IRM10)"
+		(property "Description" "Mean Well isolated AC-DC module, 85-305VAC 47-440Hz or 120-430VDC input, 3.3V 2.5A 8.25W output, 4.2kVAC input-output withstand, THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9078,7 +9948,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Miniature Module-type Power Supply MeanWell"
+		(property "ki_keywords" "MeanWell IRM-10 AC-DC isolated power supply module 3.3V 2.5A 8.25W THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9245,7 +10115,103 @@
 				)
 			)
 		)
-		(symbol "IRM-10-3.3_1_1"
+		(symbol "IRM-10-3.3_0_2"
+			(rectangle
+				(start -7.62 5.08)
+				(end 7.62 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(rectangle
+				(start -1.44 1.44)
+				(end 1.44 -1.44)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.44 -1.44) (xy 1.44 1.44)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -1.1 0.65)
+				(mid -0.85 0.9)
+				(end -0.6 0.65)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -0.6 0.65)
+				(mid -0.35 0.4)
+				(end -0.1 0.65)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.1 -0.45) (xy 1.1 -0.45)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.1 -0.85) (xy 0.42 -0.85)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.78 -0.85) (xy 1.1 -0.85)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "IRM-10-3.3_1_0"
 			(pin power_in line
 				(at -10.16 -2.54 0)
 				(length 2.54)
@@ -9365,7 +10331,7 @@
 				)
 			)
 		)
-		(property "Description" "5V, 2A, 10W, Isolated, AC-DC, 222A(IRM10)"
+		(property "Description" "Mean Well isolated AC-DC module, 85-305VAC 47-440Hz or 120-430VDC input, 5V 2A 10W output, 4.2kVAC input-output withstand, THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9376,7 +10342,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Miniature Module-type Power Supply MeanWell"
+		(property "ki_keywords" "MeanWell IRM-10 AC-DC isolated power supply module 5V 2A 10W THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9433,7 +10399,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.meanwell.com/Upload/PDF/IRM-20/IRM-20-SPEC.PDF"
+		(property "Datasheet" "https://www.meanwell.com/Upload/PDF/IRM-20/IRM-20-SPEC.PDF"
 			(at 10.16 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9444,7 +10410,7 @@
 				)
 			)
 		)
-		(property "Description" "12V, 1.8A, 21.6W, Isolated, AC-DC, 219A(IRM20)"
+		(property "Description" "Mean Well isolated AC-DC module, 85-305VAC 47-440Hz or 120-430VDC input, 12V 1.8A 21.6W output, 4.2kVAC input-output withstand, THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9455,7 +10421,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Miniature Module-type Power Supply MeanWell"
+		(property "ki_keywords" "MeanWell IRM-20 AC-DC isolated power supply module 12V 1.8A 21.6W THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9512,7 +10478,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.meanwell.com/Upload/PDF/IRM-20/IRM-20-SPEC.PDF"
+		(property "Datasheet" "https://www.meanwell.com/Upload/PDF/IRM-20/IRM-20-SPEC.PDF"
 			(at 10.16 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9523,7 +10489,7 @@
 				)
 			)
 		)
-		(property "Description" "15V, 1.4A, 21W, Isolated, AC-DC, 219A(IRM20)"
+		(property "Description" "Mean Well isolated AC-DC module, 85-305VAC 47-440Hz or 120-430VDC input, 15V 1.4A 21W output, 4.2kVAC input-output withstand, THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9534,7 +10500,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Miniature Module-type Power Supply MeanWell"
+		(property "ki_keywords" "MeanWell IRM-20 AC-DC isolated power supply module 15V 1.4A 21W THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9591,7 +10557,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.meanwell.com/Upload/PDF/IRM-20/IRM-20-SPEC.PDF"
+		(property "Datasheet" "https://www.meanwell.com/Upload/PDF/IRM-20/IRM-20-SPEC.PDF"
 			(at 10.16 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9602,7 +10568,7 @@
 				)
 			)
 		)
-		(property "Description" "24V, 900mA, 21.6W, Isolated, AC-DC, 219A(IRM20)"
+		(property "Description" "Mean Well isolated AC-DC module, 85-305VAC 47-440Hz or 120-430VDC input, 24V 900mA 21.6W output, 4.2kVAC input-output withstand, THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9613,7 +10579,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Miniature Module-type Power Supply MeanWell"
+		(property "ki_keywords" "MeanWell IRM-20 AC-DC isolated power supply module 24V 900mA 21.6W THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9638,6 +10604,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "IRM-20-3.3"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -9674,7 +10641,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.meanwell.com/Upload/PDF/IRM-20/IRM-20-SPEC.PDF"
+		(property "Datasheet" "https://www.meanwell.com/Upload/PDF/IRM-20/IRM-20-SPEC.PDF"
 			(at 10.16 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9685,7 +10652,7 @@
 				)
 			)
 		)
-		(property "Description" "3.3V, 4.5A, 14.85W, Isolated, AC-DC, 219A(IRM20)"
+		(property "Description" "Mean Well isolated AC-DC module, 85-305VAC 47-440Hz or 120-430VDC input, 3.3V 4.5A 14.85W output, 4.2kVAC input-output withstand, THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9696,7 +10663,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Miniature Module-type Power Supply MeanWell"
+		(property "ki_keywords" "MeanWell IRM-20 AC-DC isolated power supply module 3.3V 4.5A 14.85W THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9851,7 +10818,103 @@
 				)
 			)
 		)
-		(symbol "IRM-20-3.3_1_1"
+		(symbol "IRM-20-3.3_0_2"
+			(rectangle
+				(start -7.62 3.81)
+				(end 7.62 -3.81)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(rectangle
+				(start -1.44 1.44)
+				(end 1.44 -1.44)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.44 -1.44) (xy 1.44 1.44)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -1.1 0.65)
+				(mid -0.85 0.9)
+				(end -0.6 0.65)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -0.6 0.65)
+				(mid -0.35 0.4)
+				(end -0.1 0.65)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.1 -0.45) (xy 1.1 -0.45)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.1 -0.85) (xy 0.42 -0.85)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.78 -0.85) (xy 1.1 -0.85)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "IRM-20-3.3_1_0"
 			(pin power_in line
 				(at -10.16 2.54 0)
 				(length 2.54)
@@ -9960,7 +11023,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.meanwell.com/Upload/PDF/IRM-20/IRM-20-SPEC.PDF"
+		(property "Datasheet" "https://www.meanwell.com/Upload/PDF/IRM-20/IRM-20-SPEC.PDF"
 			(at 10.16 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9971,7 +11034,7 @@
 				)
 			)
 		)
-		(property "Description" "5V, 4A, 20W, Isolated, AC-DC, 219A(IRM20)"
+		(property "Description" "Mean Well isolated AC-DC module, 85-305VAC 47-440Hz or 120-430VDC input, 5V 4A 20W output, 4.2kVAC input-output withstand, THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9982,7 +11045,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Miniature Module-type Power Supply MeanWell"
+		(property "ki_keywords" "MeanWell IRM-20 AC-DC isolated power supply module 5V 4A 20W THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10039,7 +11102,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.meanwellusa.com/productPdf.aspx?i=687"
+		(property "Datasheet" "https://www.meanwell.com/Upload/PDF/IRM-60/IRM-60-SPEC.PDF"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10050,7 +11113,7 @@
 				)
 			)
 		)
-		(property "Description" "12V, 5A, 60W, Isolated, AC-DC, IRM60"
+		(property "Description" "Mean Well isolated AC-DC module, 85-305VAC 47-440Hz input, 12V 5A 60W output, 4.2kVAC input-output withstand, THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10061,7 +11124,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Miniature Module-type Power Supply MeanWell"
+		(property "ki_keywords" "MeanWell IRM-60 AC-DC isolated power supply module 12V 5A 60W THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10118,7 +11181,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.meanwellusa.com/productPdf.aspx?i=687"
+		(property "Datasheet" "https://www.meanwell.com/Upload/PDF/IRM-60/IRM-60-SPEC.PDF"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10129,7 +11192,7 @@
 				)
 			)
 		)
-		(property "Description" "15V, 4A, 60W, Isolated, AC-DC, IRM60"
+		(property "Description" "Mean Well isolated AC-DC module, 85-305VAC 47-440Hz input, 15V 4A 60W output, 4.2kVAC input-output withstand, THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10140,7 +11203,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Miniature Module-type Power Supply MeanWell"
+		(property "ki_keywords" "MeanWell IRM-60 AC-DC isolated power supply module 15V 4A 60W THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10197,7 +11260,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.meanwellusa.com/productPdf.aspx?i=687"
+		(property "Datasheet" "https://www.meanwell.com/Upload/PDF/IRM-60/IRM-60-SPEC.PDF"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10208,7 +11271,7 @@
 				)
 			)
 		)
-		(property "Description" "24V, 2.5A, 60W, Isolated, AC-DC, IRM60"
+		(property "Description" "Mean Well isolated AC-DC module, 85-305VAC 47-440Hz input, 24V 2.5A 60W output, 4.2kVAC input-output withstand, THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10219,7 +11282,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Miniature Module-type Power Supply MeanWell"
+		(property "ki_keywords" "MeanWell IRM-60 AC-DC isolated power supply module 24V 2.5A 60W THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10276,7 +11339,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.meanwellusa.com/productPdf.aspx?i=687"
+		(property "Datasheet" "https://www.meanwell.com/Upload/PDF/IRM-60/IRM-60-SPEC.PDF"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10287,7 +11350,7 @@
 				)
 			)
 		)
-		(property "Description" "48V, 1.25A, 50W, Isolated, AC-DC, IRM60"
+		(property "Description" "Mean Well isolated AC-DC module, 85-305VAC 47-440Hz input, 48V 1.25A 60W output, 4.2kVAC input-output withstand, THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10298,7 +11361,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Miniature Module-type Power Supply MeanWell"
+		(property "ki_keywords" "MeanWell IRM-60 AC-DC isolated power supply module 48V 1.25A 60W THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10323,6 +11386,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "IRM-60-5"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -10359,7 +11423,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.meanwellusa.com/productPdf.aspx?i=687"
+		(property "Datasheet" "https://www.meanwell.com/Upload/PDF/IRM-60/IRM-60-SPEC.PDF"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10370,7 +11434,7 @@
 				)
 			)
 		)
-		(property "Description" "5V, 10A, 50W, Isolated, AC-DC, IRM60"
+		(property "Description" "Mean Well isolated AC-DC module, 85-305VAC 47-440Hz input, 5V 10A 50W output, 4.2kVAC input-output withstand, THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10381,7 +11445,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Miniature Module-type Power Supply MeanWell"
+		(property "ki_keywords" "MeanWell IRM-60 AC-DC isolated power supply module 5V 10A 50W THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10403,7 +11467,7 @@
 				)
 			)
 		)
-		(symbol "IRM-60-5_1_1"
+		(symbol "IRM-60-5_0_1"
 			(rectangle
 				(start -7.62 5.08)
 				(end 7.62 -5.08)
@@ -10547,6 +11611,104 @@
 					(type none)
 				)
 			)
+		)
+		(symbol "IRM-60-5_0_2"
+			(rectangle
+				(start -7.62 5.08)
+				(end 7.62 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(rectangle
+				(start -1.44 1.44)
+				(end 1.44 -1.44)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.44 -1.44) (xy 1.44 1.44)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -1.1 0.65)
+				(mid -0.85 0.9)
+				(end -0.6 0.65)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -0.6 0.65)
+				(mid -0.35 0.4)
+				(end -0.1 0.65)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.1 -0.45) (xy 1.1 -0.45)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.1 -0.85) (xy 0.42 -0.85)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.78 -0.85) (xy 1.1 -0.85)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "IRM-60-5_1_0"
 			(pin power_in line
 				(at -10.16 2.54 0)
 				(length 2.54)
@@ -10655,7 +11817,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.meanwell-web.com/content/files/pdfs/productPdfs/MW/MFM-10/MFM-10-spec.pdf"
+		(property "Datasheet" "https://www.meanwell.com/Upload/PDF/MFM-10/MFM-10-SPEC.PDF"
 			(at 0 -10.16 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10666,7 +11828,7 @@
 				)
 			)
 		)
-		(property "Description" "Meanwell AC/DC converter, 80-264VAC, output 12V, 10 watts"
+		(property "Description" "Mean Well isolated medical AC-DC module, 80-264VAC 47-440Hz or 113-370VDC input, 12V 850mA 10.2W output, 4kVAC input-output withstand, THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10677,7 +11839,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Miniature Module-type Power Supply MeanWell"
+		(property "ki_keywords" "MeanWell MFM-10 AC-DC isolated medical 2xMOPP power supply module 12V 850mA 10.2W THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10734,7 +11896,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.meanwell-web.com/content/files/pdfs/productPdfs/MW/MFM-10/MFM-10-spec.pdf"
+		(property "Datasheet" "https://www.meanwell.com/Upload/PDF/MFM-10/MFM-10-SPEC.PDF"
 			(at 0 -10.16 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10745,7 +11907,7 @@
 				)
 			)
 		)
-		(property "Description" "Meanwell AC/DC converter, 80-264VAC, output 15V, 10 watts"
+		(property "Description" "Mean Well isolated medical AC-DC module, 80-264VAC 47-440Hz or 113-370VDC input, 15V 670mA 10W output, 4kVAC input-output withstand, THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10756,7 +11918,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Miniature Module-type Power Supply MeanWell"
+		(property "ki_keywords" "MeanWell MFM-10 AC-DC isolated medical 2xMOPP power supply module 15V 670mA 10W THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10813,7 +11975,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.meanwell-web.com/content/files/pdfs/productPdfs/MW/MFM-10/MFM-10-spec.pdf"
+		(property "Datasheet" "https://www.meanwell.com/Upload/PDF/MFM-10/MFM-10-SPEC.PDF"
 			(at 0 -10.16 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10824,7 +11986,7 @@
 				)
 			)
 		)
-		(property "Description" "Meanwell AC/DC converter, 80-264VAC, output 24V, 10 watts"
+		(property "Description" "Mean Well isolated medical AC-DC module, 80-264VAC 47-440Hz or 113-370VDC input, 24V 420mA 10W output, 4kVAC input-output withstand, THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10835,7 +11997,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Miniature Module-type Power Supply MeanWell"
+		(property "ki_keywords" "MeanWell MFM-10 AC-DC isolated medical 2xMOPP power supply module 24V 420mA 10W THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10860,6 +12022,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "MFM-10-3.3"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -10896,7 +12059,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.meanwell-web.com/content/files/pdfs/productPdfs/MW/MFM-10/MFM-10-spec.pdf"
+		(property "Datasheet" "https://www.meanwell.com/Upload/PDF/MFM-10/MFM-10-SPEC.PDF"
 			(at 0 -10.16 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10907,7 +12070,7 @@
 				)
 			)
 		)
-		(property "Description" "Meanwell AC/DC converter, 80-264VAC, output 3.3V, 10 watts"
+		(property "Description" "Mean Well isolated medical AC-DC module, 80-264VAC 47-440Hz or 113-370VDC input, 3.3V 2.5A 8.3W output, 4kVAC input-output withstand, THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10918,7 +12081,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Miniature Module-type Power Supply MeanWell"
+		(property "ki_keywords" "MeanWell MFM-10 AC-DC isolated medical 2xMOPP power supply module 3.3V 2.5A 8.3W THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11085,7 +12248,103 @@
 				)
 			)
 		)
-		(symbol "MFM-10-3.3_1_1"
+		(symbol "MFM-10-3.3_0_2"
+			(rectangle
+				(start -7.62 5.08)
+				(end 7.62 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(rectangle
+				(start -1.44 1.44)
+				(end 1.44 -1.44)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.44 -1.44) (xy 1.44 1.44)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -1.1 0.65)
+				(mid -0.85 0.9)
+				(end -0.6 0.65)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -0.6 0.65)
+				(mid -0.35 0.4)
+				(end -0.1 0.65)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.1 -0.45) (xy 1.1 -0.45)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.1 -0.85) (xy 0.42 -0.85)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.78 -0.85) (xy 1.1 -0.85)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "MFM-10-3.3_1_0"
 			(pin power_in line
 				(at -10.16 -2.54 0)
 				(length 2.54)
@@ -11194,7 +12453,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.meanwell-web.com/content/files/pdfs/productPdfs/MW/MFM-10/MFM-10-spec.pdf"
+		(property "Datasheet" "https://www.meanwell.com/Upload/PDF/MFM-10/MFM-10-SPEC.PDF"
 			(at 0 -10.16 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11205,7 +12464,7 @@
 				)
 			)
 		)
-		(property "Description" "Meanwell AC/DC converter, 80-264VAC, output 5V, 10 watts"
+		(property "Description" "Mean Well isolated medical AC-DC module, 80-264VAC 47-440Hz or 113-370VDC input, 5V 2A 10W output, 4kVAC input-output withstand, THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11216,7 +12475,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Miniature Module-type Power Supply MeanWell"
+		(property "ki_keywords" "MeanWell MFM-10 AC-DC isolated medical 2xMOPP power supply module 5V 2A 10W THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11284,7 +12543,7 @@
 				)
 			)
 		)
-		(property "Description" "Meanwell AC/DC converter, 80-264VAC, output 12V, 15 watts"
+		(property "Description" "Mean Well isolated medical AC-DC module, 80-264VAC 47-440Hz or 113-370VDC input, 12V 1.25A 15W output, 4kVAC input-output withstand, THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11295,7 +12554,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Miniature Module-type Power Supply MeanWell"
+		(property "ki_keywords" "MeanWell MFM-15 AC-DC isolated medical 2xMOPP power supply module 12V 1.25A 15W THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11363,7 +12622,7 @@
 				)
 			)
 		)
-		(property "Description" "Meanwell AC/DC converter, 80-264VAC, output 15V, 15 watts"
+		(property "Description" "Mean Well isolated medical AC-DC module, 80-264VAC 47-440Hz or 113-370VDC input, 15V 1A 15W output, 4kVAC input-output withstand, THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11374,7 +12633,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Miniature Module-type Power Supply MeanWell"
+		(property "ki_keywords" "MeanWell MFM-15 AC-DC isolated medical 2xMOPP power supply module 15V 1A 15W THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11442,7 +12701,7 @@
 				)
 			)
 		)
-		(property "Description" "Meanwell AC/DC converter, 80-264VAC, output 24V, 15 watts"
+		(property "Description" "Mean Well isolated medical AC-DC module, 80-264VAC 47-440Hz or 113-370VDC input, 24V 630mA 15.1W output, 4kVAC input-output withstand, THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11453,7 +12712,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Miniature Module-type Power Supply MeanWell"
+		(property "ki_keywords" "MeanWell MFM-15 AC-DC isolated medical 2xMOPP power supply module 24V 630mA 15.1W THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11478,6 +12737,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "MFM-15-3.3"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -11525,7 +12785,7 @@
 				)
 			)
 		)
-		(property "Description" "Meanwell AC/DC converter, 80-264VAC, output 3.3V, 15 watts"
+		(property "Description" "Mean Well isolated medical AC-DC module, 80-264VAC 47-440Hz or 113-370VDC input, 3.3V 3.5A 11.6W output, 4kVAC input-output withstand, THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11536,7 +12796,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Miniature Module-type Power Supply MeanWell"
+		(property "ki_keywords" "MeanWell MFM-15 AC-DC isolated medical 2xMOPP power supply module 3.3V 3.5A 11.6W THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11703,7 +12963,103 @@
 				)
 			)
 		)
-		(symbol "MFM-15-3.3_1_1"
+		(symbol "MFM-15-3.3_0_2"
+			(rectangle
+				(start -7.62 5.08)
+				(end 7.62 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(rectangle
+				(start -1.44 1.44)
+				(end 1.44 -1.44)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.44 -1.44) (xy 1.44 1.44)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -1.1 0.65)
+				(mid -0.85 0.9)
+				(end -0.6 0.65)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -0.6 0.65)
+				(mid -0.35 0.4)
+				(end -0.1 0.65)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.1 -0.45) (xy 1.1 -0.45)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.1 -0.85) (xy 0.42 -0.85)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.78 -0.85) (xy 1.1 -0.85)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "MFM-15-3.3_1_0"
 			(pin power_in line
 				(at -10.16 2.54 0)
 				(length 2.54)
@@ -11823,7 +13179,7 @@
 				)
 			)
 		)
-		(property "Description" "Meanwell AC/DC converter, 80-264VAC, output 5V, 15 watts"
+		(property "Description" "Mean Well isolated medical AC-DC module, 80-264VAC 47-440Hz or 113-370VDC input, 5V 3A 15W output, 4kVAC input-output withstand, THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11834,7 +13190,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Miniature Module-type Power Supply MeanWell"
+		(property "ki_keywords" "MeanWell MFM-15 AC-DC isolated medical 2xMOPP power supply module 5V 3A 15W THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

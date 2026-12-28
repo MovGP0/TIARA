@@ -55,6 +55,7 @@ mod legacy_kicad;
 mod logic;
 mod lt_micropower;
 mod mcp1804;
+mod meanwell_ac;
 mod mechanical;
 mod mee1;
 mod microchip_regulators;

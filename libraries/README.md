@@ -11,6 +11,13 @@ These data files retain their upstream licences independently of the TIARA appli
 
 ## Before reimporting Regulator_Linear
 
+**Check the enable signal on APE8865U4 regulators.** Pin 1 enables the
+regulator when high. The previous overbar on `EN` indicated the opposite.
+For U5 and Y5, pin 3 still indicates active-low shutdown. Pin 4 is the
+`BP` reference bypass connection, previously labeled `BYP`. Refresh cached
+symbols and review any mappings by pin name. Pin numbers and positions
+are unchanged. [Package diagrams](https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf#page=3)
+
 **Review pin 1 on existing `LD1117V` designs.** The previous symbol called
 this pin ground. ST identifies it as the [adjustment input](https://www.st.com/resource/en/datasheet/ld1117.pdf#page=6).
 Refresh the symbol and verify the feedback network against the intended

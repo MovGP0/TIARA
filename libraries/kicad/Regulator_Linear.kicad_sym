@@ -14181,7 +14181,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14214,7 +14214,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23 SOT?23_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14331,7 +14331,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14364,7 +14364,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23 SOT?23_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14412,7 +14412,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14445,7 +14445,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23 SOT?23_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14493,7 +14493,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14526,7 +14526,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23 SOT?23_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14574,7 +14574,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14607,7 +14607,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23 SOT?23_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14655,7 +14655,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14688,7 +14688,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23 SOT?23_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14736,7 +14736,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14769,7 +14769,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23 SOT?23_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14817,7 +14817,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14850,7 +14850,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23 SOT?23_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14898,7 +14898,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14931,7 +14931,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23 SOT?23_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14979,7 +14979,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15012,7 +15012,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23 SOT?23_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15060,7 +15060,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15093,7 +15093,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23 SOT?23_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15141,7 +15141,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15174,7 +15174,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23 SOT?23_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15222,7 +15222,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15255,7 +15255,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23 SOT?23_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15303,7 +15303,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15336,7 +15336,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23 SOT?23_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15384,7 +15384,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15417,7 +15417,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23 SOT?23_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15465,7 +15465,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15498,7 +15498,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23 SOT?23_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15546,7 +15546,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15579,7 +15579,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23 SOT?23_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15627,7 +15627,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15660,7 +15660,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23 SOT?23_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15708,7 +15708,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15741,7 +15741,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23 SOT?23_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15789,7 +15789,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15822,7 +15822,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23 SOT?23_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15877,7 +15877,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15910,7 +15910,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23 SOT?23_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16027,7 +16027,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16060,7 +16060,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23 SOT?23_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16108,7 +16108,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16141,7 +16141,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23 SOT?23_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16189,7 +16189,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16222,7 +16222,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23 SOT?23_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16270,7 +16270,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16303,7 +16303,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23 SOT?23_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16351,7 +16351,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16384,7 +16384,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23 SOT?23_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16432,7 +16432,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16465,7 +16465,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23 SOT?23_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16513,7 +16513,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16546,7 +16546,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23 SOT?23_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16594,7 +16594,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16627,7 +16627,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23 SOT?23_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16675,7 +16675,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16708,7 +16708,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23 SOT?23_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16756,7 +16756,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16789,7 +16789,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23 SOT?23_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16837,7 +16837,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16870,7 +16870,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23 SOT?23_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16918,7 +16918,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16951,7 +16951,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23 SOT?23_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16999,7 +16999,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17032,7 +17032,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23 SOT?23_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17080,7 +17080,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17113,7 +17113,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23 SOT?23_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17161,7 +17161,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17194,7 +17194,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23 SOT?23_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17242,7 +17242,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17275,7 +17275,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23 SOT?23_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17323,7 +17323,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17356,7 +17356,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23 SOT?23_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17404,7 +17404,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17437,7 +17437,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23 SOT?23_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17485,7 +17485,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17518,7 +17518,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23 SOT?23_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17573,7 +17573,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17606,7 +17606,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23 SOT?23_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17723,7 +17723,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17756,7 +17756,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23 SOT?23_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17804,7 +17804,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17837,7 +17837,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23 SOT?23_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17885,7 +17885,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17918,7 +17918,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23 SOT?23_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17966,7 +17966,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17999,7 +17999,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23 SOT?23_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18047,7 +18047,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18080,7 +18080,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23 SOT?23_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18128,7 +18128,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18161,7 +18161,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23 SOT?23_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18209,7 +18209,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18242,7 +18242,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23 SOT?23_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18290,7 +18290,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18323,7 +18323,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23 SOT?23_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18371,7 +18371,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18404,7 +18404,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23 SOT?23_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18452,7 +18452,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18485,7 +18485,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23 SOT?23_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18533,7 +18533,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18566,7 +18566,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23 SOT?23_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18614,7 +18614,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18647,7 +18647,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23 SOT?23_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18695,7 +18695,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18728,7 +18728,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23 SOT?23_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18776,7 +18776,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18809,7 +18809,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23 SOT?23_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18857,7 +18857,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18890,7 +18890,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23 SOT?23_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18938,7 +18938,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18971,7 +18971,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23 SOT?23_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19019,7 +19019,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19052,7 +19052,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23 SOT?23_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19100,7 +19100,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19133,7 +19133,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23 SOT?23_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19181,7 +19181,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19214,7 +19214,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23 SOT?23_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19269,7 +19269,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19302,7 +19302,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*SC?70*"
+		(property "ki_fp_filters" "*SC?70?4*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19330,7 +19330,7 @@
 			(pin input line
 				(at -7.62 0 0)
 				(length 2.54)
-				(name "~{EN}"
+				(name "EN"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -19437,7 +19437,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19470,7 +19470,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*SC?70*"
+		(property "ki_fp_filters" "*SC?70?4*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19518,7 +19518,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19551,7 +19551,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*SC?70*"
+		(property "ki_fp_filters" "*SC?70?4*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19599,7 +19599,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19632,7 +19632,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*SC?70*"
+		(property "ki_fp_filters" "*SC?70?4*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19680,7 +19680,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19713,7 +19713,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*SC?70*"
+		(property "ki_fp_filters" "*SC?70?4*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19761,7 +19761,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19794,7 +19794,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*SC?70*"
+		(property "ki_fp_filters" "*SC?70?4*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19842,7 +19842,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19875,7 +19875,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*SC?70*"
+		(property "ki_fp_filters" "*SC?70?4*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19923,7 +19923,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19956,7 +19956,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*SC?70*"
+		(property "ki_fp_filters" "*SC?70?4*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20004,7 +20004,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20037,7 +20037,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*SC?70*"
+		(property "ki_fp_filters" "*SC?70?4*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20085,7 +20085,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20118,7 +20118,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*SC?70*"
+		(property "ki_fp_filters" "*SC?70?4*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20166,7 +20166,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20199,7 +20199,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*SC?70*"
+		(property "ki_fp_filters" "*SC?70?4*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20247,7 +20247,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20280,7 +20280,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*SC?70*"
+		(property "ki_fp_filters" "*SC?70?4*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20328,7 +20328,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20361,7 +20361,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*SC?70*"
+		(property "ki_fp_filters" "*SC?70?4*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20409,7 +20409,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20442,7 +20442,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*SC?70*"
+		(property "ki_fp_filters" "*SC?70?4*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20490,7 +20490,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20523,7 +20523,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*SC?70*"
+		(property "ki_fp_filters" "*SC?70?4*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20571,7 +20571,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20604,7 +20604,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*SC?70*"
+		(property "ki_fp_filters" "*SC?70?4*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20652,7 +20652,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20685,7 +20685,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*SC?70*"
+		(property "ki_fp_filters" "*SC?70?4*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20733,7 +20733,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20766,7 +20766,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*SC?70*"
+		(property "ki_fp_filters" "*SC?70?4*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20814,7 +20814,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20847,7 +20847,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*SC?70*"
+		(property "ki_fp_filters" "*SC?70?4*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20895,7 +20895,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20928,7 +20928,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*SC?70*"
+		(property "ki_fp_filters" "*SC?70?4*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20983,7 +20983,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21016,7 +21016,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*SC?70*"
+		(property "ki_fp_filters" "*SC?70?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21095,10 +21095,10 @@
 					)
 				)
 			)
-			(pin input line
+			(pin passive line
 				(at 10.16 0 180)
 				(length 2.54)
-				(name "BYP"
+				(name "BP"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -21169,7 +21169,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21202,7 +21202,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*SC?70*"
+		(property "ki_fp_filters" "*SC?70?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21250,7 +21250,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21283,7 +21283,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*SC?70*"
+		(property "ki_fp_filters" "*SC?70?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21331,7 +21331,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21364,7 +21364,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*SC?70*"
+		(property "ki_fp_filters" "*SC?70?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21412,7 +21412,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21445,7 +21445,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*SC?70*"
+		(property "ki_fp_filters" "*SC?70?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21493,7 +21493,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21526,7 +21526,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*SC?70*"
+		(property "ki_fp_filters" "*SC?70?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21574,7 +21574,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21607,7 +21607,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*SC?70*"
+		(property "ki_fp_filters" "*SC?70?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21655,7 +21655,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21688,7 +21688,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*SC?70*"
+		(property "ki_fp_filters" "*SC?70?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21736,7 +21736,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21769,7 +21769,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*SC?70*"
+		(property "ki_fp_filters" "*SC?70?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21817,7 +21817,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21850,7 +21850,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*SC?70*"
+		(property "ki_fp_filters" "*SC?70?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21898,7 +21898,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21931,7 +21931,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*SC?70*"
+		(property "ki_fp_filters" "*SC?70?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21979,7 +21979,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22012,7 +22012,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*SC?70*"
+		(property "ki_fp_filters" "*SC?70?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22060,7 +22060,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22093,7 +22093,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*SC?70*"
+		(property "ki_fp_filters" "*SC?70?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22141,7 +22141,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22174,7 +22174,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*SC?70*"
+		(property "ki_fp_filters" "*SC?70?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22222,7 +22222,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22255,7 +22255,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*SC?70*"
+		(property "ki_fp_filters" "*SC?70?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22303,7 +22303,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22336,7 +22336,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*SC?70*"
+		(property "ki_fp_filters" "*SC?70?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22384,7 +22384,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22417,7 +22417,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*SC?70*"
+		(property "ki_fp_filters" "*SC?70?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22465,7 +22465,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22498,7 +22498,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*SC?70*"
+		(property "ki_fp_filters" "*SC?70?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22546,7 +22546,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22579,7 +22579,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*SC?70*"
+		(property "ki_fp_filters" "*SC?70?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22627,7 +22627,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22660,7 +22660,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*SC?70*"
+		(property "ki_fp_filters" "*SC?70?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22715,7 +22715,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22748,7 +22748,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22827,10 +22827,10 @@
 					)
 				)
 			)
-			(pin input line
+			(pin passive line
 				(at 10.16 0 180)
 				(length 2.54)
-				(name "BYP"
+				(name "BP"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -22901,7 +22901,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22934,7 +22934,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22982,7 +22982,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23015,7 +23015,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23063,7 +23063,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23096,7 +23096,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23144,7 +23144,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23177,7 +23177,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23225,7 +23225,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23258,7 +23258,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23306,7 +23306,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23339,7 +23339,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23387,7 +23387,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23420,7 +23420,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23468,7 +23468,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23501,7 +23501,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23549,7 +23549,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23582,7 +23582,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23630,7 +23630,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23663,7 +23663,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23711,7 +23711,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23744,7 +23744,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23792,7 +23792,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23825,7 +23825,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23873,7 +23873,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23906,7 +23906,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23954,7 +23954,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23987,7 +23987,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -24035,7 +24035,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -24068,7 +24068,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -24116,7 +24116,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -24149,7 +24149,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -24197,7 +24197,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -24230,7 +24230,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -24278,7 +24278,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -24311,7 +24311,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -24359,7 +24359,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.tme.eu/fr/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/ced3461ed31ea70a3c416fb648e0cde7/APE8865-3.pdf"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -24392,7 +24392,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

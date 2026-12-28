@@ -2377,6 +2377,24 @@ The 75 `Sensor_Optical` entries offer Standard and IEC 60617 views. Both use inw
   Keep pad 8 unconnected. The INA106 has gain 10 in the
   standard difference circuit. The other seven models have unity gain.
 
+### CERN high-speed comparators
+
+**Check ADCMP582BCPZ pins 9 and 12 before powering an existing board.**
+The old symbol marked them DGND. Both supply the output stage from
+positive VCCO. Pin 15 is analog ground and pin 13 is VEE.
+See [ADCMP582 figure 4 and table 5](https://www.analog.com/media/en/technical-documentation/data-sheets/ADCMP580_581_582.pdf#page=8).
+
+- Check pin 8 on ADCMP573 and ADCMP582. It returns the latch
+  terminations to VTT, normally VCCO minus 2 V. On
+  [ADCMP573](https://www.analog.com/media/en/technical-documentation/data-sheets/adcmp572_573.pdf#page=6) the datasheet calls this pin
+  VCCO/VTT because ADCMP572 uses the same package differently.
+- The [ADCMP563 LFCSP](https://www.analog.com/media/en/technical-documentation/data-sheets/adcmp563_564.pdf#page=6)
+  power unit now exposes pad 17. Connect it to VEE or leave it
+  floating. The QSOP still has 16 pads.
+- On [ADCMP603](https://www.analog.com/media/en/technical-documentation/data-sheets/adcmp603.pdf#page=7) and [ADCMP605](https://www.analog.com/media/en/technical-documentation/data-sheets/adcmp604_605.pdf#page=7) drive SDN low to shut down.
+  Drive LE/HYS low to latch. TIARA groups exposed pad 13 with VEE
+  on pins 3, 5, 9 and 11. Leave the pad floating or connect it to VEE.
+
 ### CERN comparator controls and amplifier feedback
 
 **Connect both MAX912 ground pads.** Pins 3 and 14 still share one

@@ -1,3 +1,4 @@
+mod adcmp;
 mod analog_devices;
 mod kicad;
 mod linear_technology;
@@ -2206,6 +2207,14 @@ fn check_cern_unit_body(
         assert_eq!(pin.electrical, role, "{name} unit {unit} pad {pad}");
         assert!(!pin.hidden, "{name} unit {unit} pad {pad}");
     }
+    if unit == 3 && matches!(name, "ADCMP562BRQZ" | "ADCMP563BCPZ" | "ADCMP563BRQZ") {
+        return Ok(());
+    }
+    if name == "ADCMP551" {
+        let positive_b = body.terminal("9").ok_or(name)?;
+        let negative_b = body.terminal("10").ok_or(name)?;
+        assert!(positive_b.position_nm[1] < negative_b.position_nm[1]);
+    }
     let &[(plus, ..), (minus, ..), ..] = leads else {
         return Err(format!("{name} unit {unit} lacks inputs"));
     };
@@ -2221,6 +2230,14 @@ fn check_cern_unit_body(
     let positive_first = matches!(
         name.trim_end_matches(" [alt]"),
         "ADCMP600"
+            | "ADCMP562BRQZ"
+            | "ADCMP563BCPZ"
+            | "ADCMP563BRQZ"
+            | "ADCMP573BCPZ"
+            | "ADCMP582BCPZ"
+            | "ADCMP603"
+            | "ADCMP604"
+            | "ADCMP605BCPZ"
             | "MAX40070ANA16"
             | "LT1016"
             | "LT1116"
@@ -2264,35 +2281,37 @@ fn cern_amplifier_units_keep_pad_roles_and_contacts_in_both_styles() -> Result<(
     let path = Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../../../libraries/cern/SchLib/Operational Amplifiers.kicad_sym");
     let items = files::load(&path, None)?;
-    for &(model, units) in CERN_AMPLIFIER_UNITS {
+    for &(model, units) in CERN_AMPLIFIER_UNITS.iter().chain(adcmp::CHANNELS) {
         for suffix in ["", " [alt]"] {
-            if matches!(
-                model,
-                "INA111BP"
-                    | "INA114BP"
-                    | "INA121"
-                    | "INA128"
-                    | "INA821"
-                    | "INA828"
-                    | "INA849"
-                    | "INA333"
-                    | "INA188"
-                    | "INA103"
-                    | "INA163UA"
-                    | "INA110"
-                    | "INA111BU"
-                    | "INA114AU"
-                    | "INA115"
-                    | "INA141"
-                    | "INA2128U"
-                    | "INA146"
-                    | "INA148"
-                    | "INA149"
-                    | "INA217AIDW"
-                    | "INA240AxD"
-                    | "INA286"
-                    | "MAX40070ANA16"
-            ) && !suffix.is_empty()
+            if (adcmp::CHANNELS.iter().any(|(id, _)| *id == model)
+                || matches!(
+                    model,
+                    "INA111BP"
+                        | "INA114BP"
+                        | "INA121"
+                        | "INA128"
+                        | "INA821"
+                        | "INA828"
+                        | "INA849"
+                        | "INA333"
+                        | "INA188"
+                        | "INA103"
+                        | "INA163UA"
+                        | "INA110"
+                        | "INA111BU"
+                        | "INA114AU"
+                        | "INA115"
+                        | "INA141"
+                        | "INA2128U"
+                        | "INA146"
+                        | "INA148"
+                        | "INA149"
+                        | "INA217AIDW"
+                        | "INA240AxD"
+                        | "INA286"
+                        | "MAX40070ANA16"
+                ))
+                && !suffix.is_empty()
             {
                 continue;
             }
@@ -2320,6 +2339,7 @@ fn cern_amplifier_units_keep_pad_roles_and_contacts_in_both_styles() -> Result<(
                     );
                     check_cern_shared_pads(&name, &mut shared, &places);
                     let bonds: &[&[&str]] = match model {
+                        "ADCMP603" | "ADCMP605BCPZ" => &[&["3", "5", "9", "11", "13"]],
                         "PA92" => &[&["7", "8"], &["9", "10"], &["11", "12"]],
                         "LTC6090CS8E" => &[&["4", "9"]],
                         // MAX912 stacks both ground pads on one wire endpoint.

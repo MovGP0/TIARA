@@ -227,3 +227,83 @@ pub(super) fn check_pins(item: &Item, layout: &Layout) -> Result<(), String> {
     }
     reopen(&mut editor, name, layout, &pads)
 }
+
+pub(super) const SOT: &str = "Package_TO_SOT_SMD";
+pub(super) type Candidates = &'static [(&'static str, &'static str, bool)];
+
+pub(super) const SOT23: Candidates = &[
+    (SOT, "SOT-23-5", true),
+    (SOT, "SOT-23-5_HandSoldering", true),
+    (SOT, "TSOT-23-5", false),
+    (SOT, "SOT-23-6", false),
+    (SOT, "SOT-23-3", false),
+    (SOT, "SOT-353_SC-70-5", false),
+    (SOT, "SOT-553", false),
+];
+pub(super) struct Case {
+    pub(super) name: String,
+    pub(super) sheet: &'static str,
+    pub(super) footprint: &'static str,
+    pub(super) description: String,
+    pub(super) keywords: &'static str,
+    pub(super) filter: &'static str,
+    pub(super) candidates: Candidates,
+    pub(super) layout: &'static Layout,
+}
+
+fn check_metadata(item: &Item, want: &Case) -> Result<(), String> {
+    let name = want.name.as_str();
+    let Asset::Symbol(symbol) = &item.asset else {
+        return Err(format!("{name} is not a symbol"));
+    };
+    let fields = [
+        ("Reference", "U"),
+        ("Value", name),
+        ("Footprint", want.footprint),
+        ("Datasheet", want.sheet),
+        ("Description", want.description.as_str()),
+        ("ki_keywords", want.keywords),
+        ("ki_fp_filters", want.filter),
+    ];
+    for (field, value) in fields {
+        let actual = symbol.field(field);
+        if actual != value {
+            return Err(format!("{name} {field}: {actual:?} != {value:?}"));
+        }
+    }
+    let filters = FootprintFilters::parse(symbol.field("ki_fp_filters"))
+        .map_err(|why| format!("{name}: {why}"))?;
+    for &(library, candidate, accepted) in want.candidates {
+        if filters.matches(library, candidate) != accepted {
+            return Err(format!(
+                "{name}: {library}:{candidate} should be accepted={accepted}"
+            ));
+        }
+    }
+    Ok(())
+}
+
+pub(super) fn check_cases(expected: &[Case], count: usize) -> Result<(), String> {
+    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../libraries/kicad/Regulator_Linear.kicad_sym");
+    let items = files::load(&path, None)?;
+    if expected.len() != count {
+        return Err(format!("expected {count} cases, built {}", expected.len()));
+    }
+    let mut seen = std::collections::HashSet::new();
+    for want in expected {
+        if !seen.insert(want.name.as_str()) {
+            return Err(format!("{} is expected twice", want.name));
+        }
+        let mut matches = items.iter().filter(|item| item.name == want.name);
+        let item = matches
+            .next()
+            .ok_or_else(|| format!("{} is missing", want.name))?;
+        if matches.next().is_some() {
+            return Err(format!("{} appears twice", want.name));
+        }
+        check_metadata(item, want)?;
+        check_pins(item, want.layout)?;
+    }
+    Ok(())
+}

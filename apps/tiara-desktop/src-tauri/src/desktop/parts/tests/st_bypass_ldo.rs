@@ -1,7 +1,6 @@
 //! ST LD3985 and LDK130 regulators with reference bypass.
 
-use super::enabled_ldo::{Layout, check_pins};
-use super::*;
+use super::enabled_ldo::{Candidates, Case, Layout, SOT, SOT23, check_cases};
 
 /// LD3985 SOT-23-5 and TSOT-23-5: BYP is a passive capacitor pin.
 static LD_PINS: Layout = Layout {
@@ -55,39 +54,15 @@ static DFN_PINS: Layout = Layout {
     auxiliary: Some("3"),
 };
 
-fn pin_layout(name: &str) -> Result<&'static Layout, String> {
-    if name.starts_with("LD3985") {
-        Ok(&LD_PINS)
-    } else if name.starts_with("LDK130PU") {
-        Ok(&DFN_PINS)
-    } else if name.starts_with("LDK130") {
-        Ok(&SOT_PINS)
-    } else {
-        Err(format!("{name}: no LD3985, LDK130 or LDK130PU layout"))
-    }
-}
-
 const ST_LD3985: &str = "https://www.st.com/resource/en/datasheet/ld3985.pdf";
 const ARCHIVE: &str = "https://docs.rs-online.com/00f1/0900766b80dbdaf5.pdf";
 const ST_LDK130: &str = "https://www.st.com/resource/en/datasheet/ldk130.pdf";
 const LD_KEYS: &str = "150mA LDO regulator fixed positive low noise bypass";
 const LDK_KEYS: &str =
     "300mA LDO regulator fixed positive low noise low quiescent current enable bypass";
-const SOT: &str = "Package_TO_SOT_SMD";
 const DFN: &str = "Package_DFN_QFN";
 const SOT23_FILTER: &str = "SOT?23?5*";
 
-type Candidates = &'static [(&'static str, &'static str, bool)];
-
-const SOT23: Candidates = &[
-    (SOT, "SOT-23-5", true),
-    (SOT, "SOT-23-5_HandSoldering", true),
-    (SOT, "TSOT-23-5", false),
-    (SOT, "SOT-23-6", false),
-    (SOT, "SOT-23-3", false),
-    (SOT, "SOT-353_SC-70-5", false),
-    (SOT, "SOT-553", false),
-];
 const TSOT23: Candidates = &[
     (SOT, "TSOT-23-5", true),
     (SOT, "TSOT-23-5_HandSoldering", true),
@@ -136,16 +111,6 @@ const LDK130: [(&str, &str); 10] = [
     ("33", "3.3"),
 ];
 
-struct Case {
-    name: String,
-    footprint: &'static str,
-    sheet: &'static str,
-    description: String,
-    keywords: &'static str,
-    filter: &'static str,
-    candidates: Candidates,
-}
-
 fn ld3985(tsot: bool, code: &str, volts: &str) -> Case {
     let legacy = tsot || code == "26";
     let tail = if legacy {
@@ -169,6 +134,7 @@ fn ld3985(tsot: bool, code: &str, volts: &str) -> Case {
         description: format!(
             "150mA low-noise LDO, {volts}V fixed output, 2.5V to 6V input, drive INH high to enable, {package}{tail}"
         ),
+        layout: &LD_PINS,
         keywords: LD_KEYS,
         filter,
         candidates,
@@ -190,6 +156,11 @@ fn ldk130(
         description: format!(
             "300mA low-noise LDO, {volts}V fixed output, 1.9V to 5.5V input, active-high enable, {package}"
         ),
+        layout: if footprint.is_empty() {
+            &SOT_PINS
+        } else {
+            &DFN_PINS
+        },
         keywords: LDK_KEYS,
         filter,
         candidates,
@@ -230,61 +201,7 @@ fn cases() -> Vec<Case> {
     out
 }
 
-fn check_metadata(item: &Item, want: &Case) -> Result<(), String> {
-    let name = want.name.as_str();
-    let Asset::Symbol(symbol) = &item.asset else {
-        return Err(format!("{name} is not a symbol"));
-    };
-    let fields = [
-        ("Reference", "U"),
-        ("Value", name),
-        ("Footprint", want.footprint),
-        ("Datasheet", want.sheet),
-        ("Description", want.description.as_str()),
-        ("ki_keywords", want.keywords),
-        ("ki_fp_filters", want.filter),
-    ];
-    for (field, value) in fields {
-        let actual = symbol.field(field);
-        if actual != value {
-            return Err(format!("{name} {field}: {actual:?} != {value:?}"));
-        }
-    }
-    let filters = FootprintFilters::parse(symbol.field("ki_fp_filters"))
-        .map_err(|why| format!("{name}: {why}"))?;
-    for &(library, candidate, accepted) in want.candidates {
-        if filters.matches(library, candidate) != accepted {
-            return Err(format!(
-                "{name}: {library}:{candidate} should be accepted={accepted}"
-            ));
-        }
-    }
-    Ok(())
-}
-
 #[test]
 fn st_bypass_ldos_keep_ratings_volts_inputs_and_package_filters() -> Result<(), String> {
-    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../../libraries/kicad/Regulator_Linear.kicad_sym");
-    let items = files::load(&path, None)?;
-    let expected = cases();
-    if expected.len() != 39 {
-        return Err(format!("expected 39 cases, built {}", expected.len()));
-    }
-    let mut seen = std::collections::HashSet::new();
-    for want in &expected {
-        if !seen.insert(want.name.as_str()) {
-            return Err(format!("{} is expected twice", want.name));
-        }
-        let mut matches = items.iter().filter(|item| item.name == want.name);
-        let item = matches
-            .next()
-            .ok_or_else(|| format!("{} is missing", want.name))?;
-        if matches.next().is_some() {
-            return Err(format!("{} appears twice", want.name));
-        }
-        check_metadata(item, want)?;
-        check_pins(item, pin_layout(&item.name)?)?;
-    }
-    Ok(())
+    check_cases(&cases(), 39)
 }

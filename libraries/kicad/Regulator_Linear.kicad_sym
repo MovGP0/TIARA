@@ -110494,7 +110494,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.lcsc.com/datasheet/lcsc_datasheet_2304140030_MICRONE-Nanjing-Micro-One-Elec-ME6211C33R5G_C235316.pdf"
+		(property "Datasheet" "https://pdf.voron.ua/files/pdf/MicrOne/ME6211C33M5G.pdf"
 			(at 0.254 -17.018 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -110505,7 +110505,7 @@
 				)
 			)
 		)
-		(property "Description" "300mA low dropout linear regulator, shutdown pin, 6.5V max input voltage, 1.0V fixed positive output, SOT-23-5"
+		(property "Description" "LDO, 1V fixed output, active-high enable, SOT-23-5"
 			(at 1.778 -15.24 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -110516,7 +110516,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "linear regulator ldo fixed positive"
+		(property "ki_keywords" "MicrOne LDO regulator fixed positive enable"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -110573,7 +110573,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.lcsc.com/datasheet/lcsc_datasheet_2304140030_MICRONE-Nanjing-Micro-One-Elec-ME6211C33R5G_C235316.pdf"
+		(property "Datasheet" "https://pdf.voron.ua/files/pdf/MicrOne/ME6211C33M5G.pdf"
 			(at 0.254 -17.018 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -110584,7 +110584,7 @@
 				)
 			)
 		)
-		(property "Description" "300mA low dropout linear regulator, shutdown pin, 6.5V max input voltage, 1.2V fixed positive output, SOT-23-5"
+		(property "Description" "300mA LDO, 1.2V fixed output, active-high enable, SOT-23-5"
 			(at 1.778 -15.24 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -110595,7 +110595,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "linear regulator ldo fixed positive"
+		(property "ki_keywords" "MicrOne LDO regulator fixed positive enable"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -110652,7 +110652,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.lcsc.com/datasheet/lcsc_datasheet_2304140030_MICRONE-Nanjing-Micro-One-Elec-ME6211C33R5G_C235316.pdf"
+		(property "Datasheet" "https://pdf.voron.ua/files/pdf/MicrOne/ME6211C33M5G.pdf"
 			(at 0.254 -17.018 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -110663,7 +110663,7 @@
 				)
 			)
 		)
-		(property "Description" "300mA low dropout linear regulator, shutdown pin, 6.5V max input voltage, 1.5V fixed positive output, SOT-23-5"
+		(property "Description" "LDO, 1.5V fixed output, active-high enable, SOT-23-5"
 			(at 1.778 -15.24 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -110674,7 +110674,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "linear regulator ldo fixed positive"
+		(property "ki_keywords" "MicrOne LDO regulator fixed positive enable"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -110731,7 +110731,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.lcsc.com/datasheet/lcsc_datasheet_2304140030_MICRONE-Nanjing-Micro-One-Elec-ME6211C33R5G_C235316.pdf"
+		(property "Datasheet" "https://pdf.voron.ua/files/pdf/MicrOne/ME6211C33M5G.pdf"
 			(at 0.254 -17.018 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -110742,7 +110742,7 @@
 				)
 			)
 		)
-		(property "Description" "300mA low dropout linear regulator, shutdown pin, 6.5V max input voltage, 1.8V fixed positive output, SOT-23-5"
+		(property "Description" "300mA LDO, 1.8V fixed output, active-high enable, SOT-23-5"
 			(at 1.778 -15.24 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -110753,7 +110753,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "linear regulator ldo fixed positive"
+		(property "ki_keywords" "MicrOne LDO regulator fixed positive enable"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -110810,7 +110810,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.lcsc.com/datasheet/lcsc_datasheet_2304140030_MICRONE-Nanjing-Micro-One-Elec-ME6211C33R5G_C235316.pdf"
+		(property "Datasheet" "https://pdf.voron.ua/files/pdf/MicrOne/ME6211C33M5G.pdf"
 			(at 0.254 -17.018 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -110821,7 +110821,7 @@
 				)
 			)
 		)
-		(property "Description" "300mA low dropout linear regulator, shutdown pin, 6.5V max input voltage, 2.1V fixed positive output, SOT-23-5"
+		(property "Description" "LDO, 2.1V fixed output, active-high enable, SOT-23-5"
 			(at 1.778 -15.24 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -110832,7 +110832,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "linear regulator ldo fixed positive"
+		(property "ki_keywords" "MicrOne LDO regulator fixed positive enable"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -110889,7 +110889,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.lcsc.com/datasheet/lcsc_datasheet_2304140030_MICRONE-Nanjing-Micro-One-Elec-ME6211C33R5G_C235316.pdf"
+		(property "Datasheet" "https://pdf.voron.ua/files/pdf/MicrOne/ME6211C33M5G.pdf"
 			(at 0.254 -17.018 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -110900,7 +110900,7 @@
 				)
 			)
 		)
-		(property "Description" "400mA low dropout linear regulator, shutdown pin, 6.5V max input voltage, 2.5V fixed positive output, SOT-23-5"
+		(property "Description" "400mA LDO, 2.5V fixed output, active-high enable, SOT-23-5"
 			(at 1.778 -15.24 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -110911,7 +110911,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "linear regulator ldo fixed positive"
+		(property "ki_keywords" "MicrOne LDO regulator fixed positive enable"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -110968,7 +110968,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.lcsc.com/datasheet/lcsc_datasheet_2304140030_MICRONE-Nanjing-Micro-One-Elec-ME6211C33R5G_C235316.pdf"
+		(property "Datasheet" "https://pdf.voron.ua/files/pdf/MicrOne/ME6211C33M5G.pdf"
 			(at 0.254 -17.018 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -110979,7 +110979,7 @@
 				)
 			)
 		)
-		(property "Description" "400mA low dropout linear regulator, shutdown pin, 6.5V max input voltage, 2.7V fixed positive output, SOT-23-5"
+		(property "Description" "LDO, 2.7V fixed output, active-high enable, SOT-23-5"
 			(at 1.778 -15.24 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -110990,7 +110990,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "linear regulator ldo fixed positive"
+		(property "ki_keywords" "MicrOne LDO regulator fixed positive enable"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -111047,7 +111047,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.lcsc.com/datasheet/lcsc_datasheet_2304140030_MICRONE-Nanjing-Micro-One-Elec-ME6211C33R5G_C235316.pdf"
+		(property "Datasheet" "https://pdf.voron.ua/files/pdf/MicrOne/ME6211C33M5G.pdf"
 			(at 0.254 -17.018 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -111058,7 +111058,7 @@
 				)
 			)
 		)
-		(property "Description" "450mA low dropout linear regulator, shutdown pin, 6.5V max input voltage, 2.8V fixed positive output, SOT-23-5"
+		(property "Description" "450mA LDO, 2.8V fixed output, active-high enable, SOT-23-5"
 			(at 1.778 -15.24 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -111069,7 +111069,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "linear regulator ldo fixed positive"
+		(property "ki_keywords" "MicrOne LDO regulator fixed positive enable"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -111126,7 +111126,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.lcsc.com/datasheet/lcsc_datasheet_2304140030_MICRONE-Nanjing-Micro-One-Elec-ME6211C33R5G_C235316.pdf"
+		(property "Datasheet" "https://pdf.voron.ua/files/pdf/MicrOne/ME6211C33M5G.pdf"
 			(at 0.254 -17.018 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -111137,7 +111137,7 @@
 				)
 			)
 		)
-		(property "Description" "450mA low dropout linear regulator, shutdown pin, 6.5V max input voltage, 2.9V fixed positive output, SOT-23-5"
+		(property "Description" "LDO, 2.9V fixed output, active-high enable, SOT-23-5"
 			(at 1.778 -15.24 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -111148,7 +111148,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "linear regulator ldo fixed positive"
+		(property "ki_keywords" "MicrOne LDO regulator fixed positive enable"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -111205,7 +111205,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.lcsc.com/datasheet/lcsc_datasheet_2304140030_MICRONE-Nanjing-Micro-One-Elec-ME6211C33R5G_C235316.pdf"
+		(property "Datasheet" "https://pdf.voron.ua/files/pdf/MicrOne/ME6211C33M5G.pdf"
 			(at 0.254 -17.018 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -111216,7 +111216,7 @@
 				)
 			)
 		)
-		(property "Description" "500mA low dropout linear regulator, shutdown pin, 6.5V max input voltage, 3.0V fixed positive output, SOT-23-5"
+		(property "Description" "500mA LDO, 3V fixed output, active-high enable, SOT-23-5"
 			(at 1.778 -15.24 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -111227,7 +111227,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "linear regulator ldo fixed positive"
+		(property "ki_keywords" "MicrOne LDO regulator fixed positive enable"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -111288,7 +111288,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.lcsc.com/datasheet/lcsc_datasheet_2304140030_MICRONE-Nanjing-Micro-One-Elec-ME6211C33R5G_C235316.pdf"
+		(property "Datasheet" "https://pdf.voron.ua/files/pdf/MicrOne/ME6211C33M5G.pdf"
 			(at 0.254 -17.018 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -111299,7 +111299,7 @@
 				)
 			)
 		)
-		(property "Description" "500mA low dropout linear regulator, shutdown pin, 6.5V max input voltage, 3.3V fixed positive output, SOT-23-5"
+		(property "Description" "500mA LDO, 3.3V fixed output, active-high enable, SOT-23-5"
 			(at 1.778 -15.24 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -111310,7 +111310,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "linear regulator ldo fixed positive"
+		(property "ki_keywords" "MicrOne LDO regulator fixed positive enable"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -111471,7 +111471,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.lcsc.com/datasheet/lcsc_datasheet_2304140030_MICRONE-Nanjing-Micro-One-Elec-ME6211C33R5G_C235316.pdf"
+		(property "Datasheet" "https://pdf.voron.ua/files/pdf/MicrOne/ME6211C33M5G.pdf"
 			(at 0.254 -17.018 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -111482,7 +111482,7 @@
 				)
 			)
 		)
-		(property "Description" "500mA low dropout linear regulator, shutdown pin, 6.5V max input voltage, 5.0V fixed positive output, SOT-23-5"
+		(property "Description" "500mA LDO, 5V fixed output, active-high enable, SOT-23-5"
 			(at 1.778 -15.24 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -111493,7 +111493,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "linear regulator ldo fixed positive"
+		(property "ki_keywords" "MicrOne LDO regulator fixed positive enable"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -119556,7 +119556,7 @@
 				)
 			)
 		)
-		(property "Description" "150mA Low-dropout Voltage Regulator, Vout 1.0V, Vin up to 5.5V, SC-70-5"
+		(property "Description" "150mA LDO, 1V fixed output, 2.5V to 5.5V input, active-high enable, SC-70-5"
 			(at 0 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -119567,7 +119567,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Micrel LDO voltage regulator"
+		(property "ki_keywords" "Microchip Micrel LDO regulator fixed positive enable"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -119578,7 +119578,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT*353*SC*70*"
+		(property "ki_fp_filters" "SOT-353_SC-70-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -119636,7 +119636,7 @@
 				)
 			)
 		)
-		(property "Description" "150mA Low-dropout Voltage Regulator, Vout 1.2V, Vin up to 5.5V, SC-70-5"
+		(property "Description" "150mA LDO, 1.2V fixed output, 2.5V to 5.5V input, active-high enable, SC-70-5"
 			(at 0 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -119647,7 +119647,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Micrel LDO voltage regulator"
+		(property "ki_keywords" "Microchip Micrel LDO regulator fixed positive enable"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -119658,7 +119658,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT*353*SC*70*"
+		(property "ki_fp_filters" "SOT-353_SC-70-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -119797,7 +119797,7 @@
 				)
 			)
 		)
-		(property "Description" "150mA Low-dropout Voltage Regulator, Vout 1.3V, Vin up to 5.5V, SC-70-5"
+		(property "Description" "150mA LDO, 1.3V fixed output, 2.5V to 5.5V input, active-high enable, SC-70-5"
 			(at 0 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -119808,7 +119808,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Micrel LDO voltage regulator"
+		(property "ki_keywords" "Microchip Micrel LDO regulator fixed positive enable"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -119819,7 +119819,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT*353*SC*70*"
+		(property "ki_fp_filters" "SOT-353_SC-70-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -119877,7 +119877,7 @@
 				)
 			)
 		)
-		(property "Description" "150mA Low-dropout Voltage Regulator, Vout 1.5V, Vin up to 5.5V, SC-70-5"
+		(property "Description" "150mA LDO, 1.5V fixed output, 2.5V to 5.5V input, active-high enable, SC-70-5"
 			(at 0 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -119888,7 +119888,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Micrel LDO voltage regulator"
+		(property "ki_keywords" "Microchip Micrel LDO regulator fixed positive enable"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -119899,7 +119899,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT*353*SC*70*"
+		(property "ki_fp_filters" "SOT-353_SC-70-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -119957,7 +119957,7 @@
 				)
 			)
 		)
-		(property "Description" "150mA Low-dropout Voltage Regulator, Vout 1.8V, Vin up to 5.5V, SC-70-5"
+		(property "Description" "150mA LDO, 1.8V fixed output, 2.5V to 5.5V input, active-high enable, SC-70-5"
 			(at 0 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -119968,7 +119968,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Micrel LDO voltage regulator"
+		(property "ki_keywords" "Microchip Micrel LDO regulator fixed positive enable"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -119979,7 +119979,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT*353*SC*70*"
+		(property "ki_fp_filters" "SOT-353_SC-70-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -120118,7 +120118,7 @@
 				)
 			)
 		)
-		(property "Description" "150mA Low-dropout Voltage Regulator, Vout 2.0V, Vin up to 5.5V, SC-70-5"
+		(property "Description" "150mA LDO, 2V fixed output, 2.5V to 5.5V input, active-high enable, SC-70-5"
 			(at 0 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -120129,7 +120129,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Micrel LDO voltage regulator"
+		(property "ki_keywords" "Microchip Micrel LDO regulator fixed positive enable"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -120140,7 +120140,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT*353*SC*70*"
+		(property "ki_fp_filters" "SOT-353_SC-70-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -120198,7 +120198,7 @@
 				)
 			)
 		)
-		(property "Description" "150mA Low-dropout Voltage Regulator, Vout 2.5V, Vin up to 5.5V, SC-70-5"
+		(property "Description" "150mA LDO, 2.5V fixed output, 2.5V to 5.5V input, active-high enable, SC-70-5"
 			(at 0 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -120209,7 +120209,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Micrel LDO voltage regulator"
+		(property "ki_keywords" "Microchip Micrel LDO regulator fixed positive enable"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -120220,7 +120220,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT*353*SC*70*"
+		(property "ki_fp_filters" "SOT-353_SC-70-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -120278,7 +120278,7 @@
 				)
 			)
 		)
-		(property "Description" "150mA Low-dropout Voltage Regulator, Vout 2.6V, Vin up to 5.5V, SC-70-5"
+		(property "Description" "150mA LDO, 2.6V fixed output, 2.5V to 5.5V input, active-high enable, SC-70-5"
 			(at 0 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -120289,7 +120289,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Micrel LDO voltage regulator"
+		(property "ki_keywords" "Microchip Micrel LDO regulator fixed positive enable"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -120300,7 +120300,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT*353*SC*70*"
+		(property "ki_fp_filters" "SOT-353_SC-70-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -120358,7 +120358,7 @@
 				)
 			)
 		)
-		(property "Description" "150mA Low-dropout Voltage Regulator, Vout 2.7V, Vin up to 5.5V, SC-70-5"
+		(property "Description" "150mA LDO, 2.7V fixed output, 2.5V to 5.5V input, active-high enable, SC-70-5"
 			(at 0 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -120369,7 +120369,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Micrel LDO voltage regulator"
+		(property "ki_keywords" "Microchip Micrel LDO regulator fixed positive enable"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -120380,7 +120380,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT*353*SC*70*"
+		(property "ki_fp_filters" "SOT-353_SC-70-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -120438,7 +120438,7 @@
 				)
 			)
 		)
-		(property "Description" "150mA Low-dropout Voltage Regulator, Vout 2.85V, Vin up to 5.5V, SC-70-5"
+		(property "Description" "150mA LDO, 2.85V fixed output, 2.5V to 5.5V input, active-high enable, SC-70-5"
 			(at 0 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -120449,7 +120449,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Micrel LDO voltage regulator"
+		(property "ki_keywords" "Microchip Micrel LDO regulator fixed positive enable"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -120460,7 +120460,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT*353*SC*70*"
+		(property "ki_fp_filters" "SOT-353_SC-70-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -120599,7 +120599,7 @@
 				)
 			)
 		)
-		(property "Description" "150mA Low-dropout Voltage Regulator, Vout 2.8V, Vin up to 5.5V, SC-70-5"
+		(property "Description" "150mA LDO, 2.8V fixed output, 2.5V to 5.5V input, active-high enable, SC-70-5"
 			(at 0 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -120610,7 +120610,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Micrel LDO voltage regulator"
+		(property "ki_keywords" "Microchip Micrel LDO regulator fixed positive enable"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -120621,7 +120621,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT*353*SC*70*"
+		(property "ki_fp_filters" "SOT-353_SC-70-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -120760,7 +120760,7 @@
 				)
 			)
 		)
-		(property "Description" "150mA Low-dropout Voltage Regulator, Vout 2.9V, Vin up to 5.5V, SC-70-5"
+		(property "Description" "150mA LDO, 2.9V fixed output, 2.5V to 5.5V input, active-high enable, SC-70-5"
 			(at 0 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -120771,7 +120771,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Micrel LDO voltage regulator"
+		(property "ki_keywords" "Microchip Micrel LDO regulator fixed positive enable"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -120782,7 +120782,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT*353*SC*70*"
+		(property "ki_fp_filters" "SOT-353_SC-70-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -120840,7 +120840,7 @@
 				)
 			)
 		)
-		(property "Description" "150mA Low-dropout Voltage Regulator, Vout 3.0V, Vin up to 5.5V, SC-70-5"
+		(property "Description" "150mA LDO, 3V fixed output, 2.5V to 5.5V input, active-high enable, SC-70-5"
 			(at 0 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -120851,7 +120851,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Micrel LDO voltage regulator"
+		(property "ki_keywords" "Microchip Micrel LDO regulator fixed positive enable"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -120862,7 +120862,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT*353*SC*70*"
+		(property "ki_fp_filters" "SOT-353_SC-70-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -120924,7 +120924,7 @@
 				)
 			)
 		)
-		(property "Description" "150mA Low-dropout Voltage Regulator, Vout 3.3V, Vin up to 5.5V, SC-70-5"
+		(property "Description" "150mA LDO, 3.3V fixed output, 2.5V to 5.5V input, active-high enable, SC-70-5"
 			(at 0 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -120935,7 +120935,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Micrel LDO voltage regulator"
+		(property "ki_keywords" "Microchip Micrel LDO regulator fixed positive enable"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -120946,7 +120946,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT*353*SC*70*"
+		(property "ki_fp_filters" "SOT-353_SC-70-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -121301,7 +121301,7 @@
 				)
 			)
 		)
-		(property "Description" "150mA Low-dropout Voltage Regulator, Vout 3.3V, Output discharge circuit, Vin up to 5.5V, SC-70-5"
+		(property "Description" "150mA LDO, 3.3V fixed output, 2.5V to 5.5V input, active-high enable, auto-discharge, SC-70-5"
 			(at 0 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -121312,7 +121312,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Micrel LDO voltage regulator"
+		(property "ki_keywords" "Microchip Micrel LDO regulator fixed positive enable auto-discharge"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -121323,7 +121323,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT*353*SC*70*"
+		(property "ki_fp_filters" "SOT-353_SC-70-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

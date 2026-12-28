@@ -58,6 +58,7 @@ mod persistent;
 mod power;
 mod semiconductor;
 mod simulation_binding;
+mod sot_regulators;
 mod stacks;
 mod styled_text;
 mod subcircuit;

@@ -11,6 +11,19 @@ These data files retain their upstream licences independently of the TIARA appli
 
 ## Before reimporting Regulator_Linear
 
+**Check the device revision before connecting pin 4 on TPS730.** On
+the [fixed-output five-pin version](https://www.ti.com/lit/ds/symlink/tps730.pdf#page=3),
+older chips use a noise reduction capacitor on pin 4. New chips have
+no internal connection there. The library keeps the passive `NR` pin
+for existing designs. The TPS793-EP bypass pin now has the passive
+type as well. Adjustable feedback pins keep their input type.
+
+**Allow sufficient headroom for AP2112.** Its recommended supply range
+is 2.5–6 V. The minimum voltage used to measure line regulation varies
+with output voltage. The descriptions now give both ranges. Check the
+[dropout specifications](https://www.diodes.com/datasheet/download/AP2112.pdf#page=4)
+for your load current.
+
 **Distinguish the two TLV713 outputs.** `TLV713185PDBV` supplies 1.85 V.
 Its previous description showed 1.8 V, the rating of `TLV71318PDBV`.
 Check the [TI output options](https://www.ti.com/product/TLV713P)

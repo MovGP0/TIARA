@@ -6514,7 +6514,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.diodes.com/assets/Datasheets/AP2112.pdf"
+		(property "Datasheet" "https://www.diodes.com/datasheet/download/AP2112.pdf"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6525,7 +6525,7 @@
 				)
 			)
 		)
-		(property "Description" "600mA low dropout linear regulator, with enable pin, 2.5V-6V input voltage range, 1.2V fixed positive output, SOT-23-5"
+		(property "Description" "600mA low dropout linear regulator, active-high enable, 1.2V fixed positive output, 2.5V-6V supply, line regulation specified from 2.5V to 6V at 30mA, SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6536,7 +6536,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "linear regulator ldo fixed positive"
+		(property "ki_keywords" "600mA linear regulator ldo fixed positive enable"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6595,7 +6595,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.diodes.com/assets/Datasheets/AP2112.pdf"
+		(property "Datasheet" "https://www.diodes.com/datasheet/download/AP2112.pdf"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6606,7 +6606,7 @@
 				)
 			)
 		)
-		(property "Description" "600mA low dropout linear regulator, with enable pin, 2.5V-6V input voltage range, 1.8V fixed positive output, SOT-23-5"
+		(property "Description" "600mA low dropout linear regulator, active-high enable, 1.8V fixed positive output, 2.5V-6V supply, line regulation specified from 2.8V to 6V at 30mA, SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6617,7 +6617,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "linear regulator ldo fixed positive"
+		(property "ki_keywords" "600mA linear regulator ldo fixed positive enable"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6676,7 +6676,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.diodes.com/assets/Datasheets/AP2112.pdf"
+		(property "Datasheet" "https://www.diodes.com/datasheet/download/AP2112.pdf"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6687,7 +6687,7 @@
 				)
 			)
 		)
-		(property "Description" "600mA low dropout linear regulator, with enable pin, 3V-6V input voltage range, 2.5V fixed positive output, SOT-23-5"
+		(property "Description" "600mA low dropout linear regulator, active-high enable, 2.5V fixed positive output, 2.5V-6V supply, line regulation specified from 3.5V to 6V at 30mA, SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6698,7 +6698,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "linear regulator ldo fixed positive"
+		(property "ki_keywords" "600mA linear regulator ldo fixed positive enable"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6757,7 +6757,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.diodes.com/assets/Datasheets/AP2112.pdf"
+		(property "Datasheet" "https://www.diodes.com/datasheet/download/AP2112.pdf"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6768,7 +6768,7 @@
 				)
 			)
 		)
-		(property "Description" "600mA low dropout linear regulator, with enable pin, 3.1V-6V input voltage range, 2.6V fixed positive output, SOT-23-5"
+		(property "Description" "600mA low dropout linear regulator, active-high enable, 2.6V fixed positive output, 2.5V-6V supply, line regulation specified from 3.6V to 6V at 30mA, SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6779,7 +6779,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "linear regulator ldo fixed positive"
+		(property "ki_keywords" "600mA linear regulator ldo fixed positive enable"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6838,7 +6838,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.diodes.com/assets/Datasheets/AP2112.pdf"
+		(property "Datasheet" "https://www.diodes.com/datasheet/download/AP2112.pdf"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6849,7 +6849,7 @@
 				)
 			)
 		)
-		(property "Description" "600mA low dropout linear regulator, with enable pin, 3.8V-6V input voltage range, 3.3V fixed positive output, SOT-23-5"
+		(property "Description" "600mA low dropout linear regulator, active-high enable, 3.3V fixed positive output, 2.5V-6V supply, line regulation specified from 4.3V to 6V at 30mA, SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6860,7 +6860,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "linear regulator ldo fixed positive"
+		(property "ki_keywords" "600mA linear regulator ldo fixed positive enable"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6919,7 +6919,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.diodes.com/assets/Datasheets/AP2127.pdf"
+		(property "Datasheet" "https://www.diodes.com/datasheet/download/AP2127.pdf"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6930,7 +6930,7 @@
 				)
 			)
 		)
-		(property "Description" "300mA low dropout linear regulator, shutdown pin, 2.5V-6V input voltage, 1.0V fixed positive output, SOT-23-5"
+		(property "Description" "300mA low dropout linear regulator, active-high enable, 2.5V-6V supply, 1.0V fixed positive output, SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6941,7 +6941,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "linear regulator ldo fixed positive"
+		(property "ki_keywords" "300mA linear regulator ldo fixed positive enable"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7000,7 +7000,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.diodes.com/assets/Datasheets/AP2127.pdf"
+		(property "Datasheet" "https://www.diodes.com/datasheet/download/AP2127.pdf"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7011,7 +7011,7 @@
 				)
 			)
 		)
-		(property "Description" "300mA low dropout linear regulator, shutdown pin, 2.5V-6V input voltage, 1.2V fixed positive output, SOT-23-5"
+		(property "Description" "300mA low dropout linear regulator, active-high enable, 2.5V-6V supply, 1.2V fixed positive output, SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7022,7 +7022,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "linear regulator ldo fixed positive"
+		(property "ki_keywords" "300mA linear regulator ldo fixed positive enable"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7081,7 +7081,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.diodes.com/assets/Datasheets/AP2127.pdf"
+		(property "Datasheet" "https://www.diodes.com/datasheet/download/AP2127.pdf"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7092,7 +7092,7 @@
 				)
 			)
 		)
-		(property "Description" "300mA low dropout linear regulator, shutdown pin, 2.5V-6V input voltage, 1.5V fixed positive output, SOT-23-5"
+		(property "Description" "300mA low dropout linear regulator, active-high enable, 2.5V-6V supply, 1.5V fixed positive output, SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7103,7 +7103,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "linear regulator ldo fixed positive"
+		(property "ki_keywords" "300mA linear regulator ldo fixed positive enable"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7162,7 +7162,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.diodes.com/assets/Datasheets/AP2127.pdf"
+		(property "Datasheet" "https://www.diodes.com/datasheet/download/AP2127.pdf"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7173,7 +7173,7 @@
 				)
 			)
 		)
-		(property "Description" "300mA low dropout linear regulator, shutdown pin, 2.5V-6V input voltage, 1.8V fixed positive output, SOT-23-5"
+		(property "Description" "300mA low dropout linear regulator, active-high enable, 2.5V-6V supply, 1.8V fixed positive output, SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7184,7 +7184,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "linear regulator ldo fixed positive"
+		(property "ki_keywords" "300mA linear regulator ldo fixed positive enable"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7243,7 +7243,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.diodes.com/assets/Datasheets/AP2127.pdf"
+		(property "Datasheet" "https://www.diodes.com/datasheet/download/AP2127.pdf"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7254,7 +7254,7 @@
 				)
 			)
 		)
-		(property "Description" "300mA low dropout linear regulator, shutdown pin, 2.5V-6V input voltage, 2.5V fixed positive output, SOT-23-5"
+		(property "Description" "300mA low dropout linear regulator, active-high enable, 2.5V-6V supply, 2.5V fixed positive output, SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7265,7 +7265,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "linear regulator ldo fixed positive"
+		(property "ki_keywords" "300mA linear regulator ldo fixed positive enable"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7324,7 +7324,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.diodes.com/assets/Datasheets/AP2127.pdf"
+		(property "Datasheet" "https://www.diodes.com/datasheet/download/AP2127.pdf"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7335,7 +7335,7 @@
 				)
 			)
 		)
-		(property "Description" "300mA low dropout linear regulator, shutdown pin, 2.5V-6V input voltage, 2.8V fixed positive output, SOT-23-5"
+		(property "Description" "300mA low dropout linear regulator, active-high enable, 2.5V-6V supply, 2.8V fixed positive output, SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7346,7 +7346,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "linear regulator ldo fixed positive"
+		(property "ki_keywords" "300mA linear regulator ldo fixed positive enable"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7405,7 +7405,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.diodes.com/assets/Datasheets/AP2127.pdf"
+		(property "Datasheet" "https://www.diodes.com/datasheet/download/AP2127.pdf"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7416,7 +7416,7 @@
 				)
 			)
 		)
-		(property "Description" "300mA low dropout linear regulator, shutdown pin, 2.5V-6V input voltage, 3.0V fixed positive output, SOT-23-5"
+		(property "Description" "300mA low dropout linear regulator, active-high enable, 2.5V-6V supply, 3.0V fixed positive output, SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7427,7 +7427,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "linear regulator ldo fixed positive"
+		(property "ki_keywords" "300mA linear regulator ldo fixed positive enable"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7486,7 +7486,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.diodes.com/assets/Datasheets/AP2127.pdf"
+		(property "Datasheet" "https://www.diodes.com/datasheet/download/AP2127.pdf"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7497,7 +7497,7 @@
 				)
 			)
 		)
-		(property "Description" "300mA low dropout linear regulator, shutdown pin, 2.5V-6V input voltage, 3.3V fixed positive output, SOT-23-5"
+		(property "Description" "300mA low dropout linear regulator, active-high enable, 2.5V-6V supply, 3.3V fixed positive output, SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7508,7 +7508,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "linear regulator ldo fixed positive"
+		(property "ki_keywords" "300mA linear regulator ldo fixed positive enable"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7567,7 +7567,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.diodes.com/assets/Datasheets/AP2127.pdf"
+		(property "Datasheet" "https://www.diodes.com/datasheet/download/AP2127.pdf"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7578,7 +7578,7 @@
 				)
 			)
 		)
-		(property "Description" "300mA low dropout linear regulator, shutdown pin, 2.5V-6V input voltage, 4.2V fixed positive output, SOT-23-5"
+		(property "Description" "300mA low dropout linear regulator, active-high enable, 2.5V-6V supply, 4.2V fixed positive output, SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7589,7 +7589,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "linear regulator ldo fixed positive"
+		(property "ki_keywords" "300mA linear regulator ldo fixed positive enable"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7648,7 +7648,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.diodes.com/assets/Datasheets/AP2127.pdf"
+		(property "Datasheet" "https://www.diodes.com/datasheet/download/AP2127.pdf"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7659,7 +7659,7 @@
 				)
 			)
 		)
-		(property "Description" "300mA low dropout linear regulator, shutdown pin, 2.5V-6V input voltage, 4.75V fixed positive output, SOT-23-5"
+		(property "Description" "300mA low dropout linear regulator, active-high enable, 2.5V-6V supply, 4.75V fixed positive output, SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7670,7 +7670,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "linear regulator ldo fixed positive"
+		(property "ki_keywords" "300mA linear regulator ldo fixed positive enable"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7729,7 +7729,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.diodes.com/assets/Datasheets/AP2127.pdf"
+		(property "Datasheet" "https://www.diodes.com/datasheet/download/AP2127.pdf"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7740,7 +7740,7 @@
 				)
 			)
 		)
-		(property "Description" "300mA low dropout adjustable linear regulator, shutdown pin, 2.5V-6V input voltage, SOT-23-5 package"
+		(property "Description" "300mA low dropout adjustable linear regulator, active-high enable, 2.5V-6V supply, SOT-23-5 package"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7751,7 +7751,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "linear regulator ldo adjustable positive"
+		(property "ki_keywords" "300mA linear regulator ldo adjustable positive enable"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8783,7 +8783,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.diodes.com/assets/Datasheets/AP2204.pdf"
+		(property "Datasheet" "https://www.diodes.com/datasheet/download/AP2204.pdf"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8794,7 +8794,7 @@
 				)
 			)
 		)
-		(property "Description" "150mA low dropout linear regulator, wide input voltage range, 1.5V fixed positive output, SOT-23-5"
+		(property "Description" "150mA low dropout linear regulator, 2.6V-24V input, 1.5V fixed positive output, SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8805,7 +8805,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "linear regulator ldo fixed positive"
+		(property "ki_keywords" "150mA linear regulator ldo fixed positive"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8970,7 +8970,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.diodes.com/assets/Datasheets/AP2204.pdf"
+		(property "Datasheet" "https://www.diodes.com/datasheet/download/AP2204.pdf"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8981,7 +8981,7 @@
 				)
 			)
 		)
-		(property "Description" "150mA low dropout linear regulator, wide input voltage range, 1.8V fixed positive output, SOT-23-5"
+		(property "Description" "150mA low dropout linear regulator, 2.6V-24V input, 1.8V fixed positive output, SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8992,7 +8992,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "linear regulator ldo fixed positive"
+		(property "ki_keywords" "150mA linear regulator ldo fixed positive"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9051,7 +9051,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.diodes.com/assets/Datasheets/AP2204.pdf"
+		(property "Datasheet" "https://www.diodes.com/datasheet/download/AP2204.pdf"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9062,7 +9062,7 @@
 				)
 			)
 		)
-		(property "Description" "150mA low dropout linear regulator, wide input voltage range, 2.5V fixed positive output, SOT-23-5"
+		(property "Description" "150mA low dropout linear regulator, 2.6V-24V input, 2.5V fixed positive output, SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9073,7 +9073,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "linear regulator ldo fixed positive"
+		(property "ki_keywords" "150mA linear regulator ldo fixed positive"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9132,7 +9132,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.diodes.com/assets/Datasheets/AP2204.pdf"
+		(property "Datasheet" "https://www.diodes.com/datasheet/download/AP2204.pdf"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9143,7 +9143,7 @@
 				)
 			)
 		)
-		(property "Description" "150mA low dropout linear regulator, wide input voltage range, 2.8V fixed positive output, SOT-23-5"
+		(property "Description" "150mA low dropout linear regulator, 2.6V-24V input, 2.8V fixed positive output, SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9154,7 +9154,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "linear regulator ldo fixed positive"
+		(property "ki_keywords" "150mA linear regulator ldo fixed positive"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9213,7 +9213,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.diodes.com/assets/Datasheets/AP2204.pdf"
+		(property "Datasheet" "https://www.diodes.com/datasheet/download/AP2204.pdf"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9224,7 +9224,7 @@
 				)
 			)
 		)
-		(property "Description" "150mA low dropout linear regulator, wide input voltage range, 3.0V fixed positive output, SOT-23-5"
+		(property "Description" "150mA low dropout linear regulator, 2.6V-24V input, 3.0V fixed positive output, SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9235,7 +9235,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "linear regulator ldo fixed positive"
+		(property "ki_keywords" "150mA linear regulator ldo fixed positive"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9294,7 +9294,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.diodes.com/assets/Datasheets/AP2204.pdf"
+		(property "Datasheet" "https://www.diodes.com/datasheet/download/AP2204.pdf"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9305,7 +9305,7 @@
 				)
 			)
 		)
-		(property "Description" "150mA low dropout linear regulator, wide input voltage range, 3.3V fixed positive output, SOT-23-5"
+		(property "Description" "150mA low dropout linear regulator, 2.6V-24V input, 3.3V fixed positive output, SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9316,7 +9316,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "linear regulator ldo fixed positive"
+		(property "ki_keywords" "150mA linear regulator ldo fixed positive"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9375,7 +9375,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.diodes.com/assets/Datasheets/AP2204.pdf"
+		(property "Datasheet" "https://www.diodes.com/datasheet/download/AP2204.pdf"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9386,7 +9386,7 @@
 				)
 			)
 		)
-		(property "Description" "150mA low dropout linear regulator, wide input voltage range, 5.0V fixed positive output, SOT-23-5"
+		(property "Description" "150mA low dropout linear regulator, 2.6V-24V input, 5.0V fixed positive output, SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9397,7 +9397,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "linear regulator ldo fixed positive"
+		(property "ki_keywords" "150mA linear regulator ldo fixed positive"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9463,7 +9463,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.diodes.com/assets/Datasheets/products_inactive_data/AP2204.pdf"
+		(property "Datasheet" "https://www.diodes.com/datasheet/download/AP2204.pdf"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9474,7 +9474,7 @@
 				)
 			)
 		)
-		(property "Description" "150mA low dropout adjustable linear regulator, wide input voltage range, SOT-23-5 package"
+		(property "Description" "150mA low dropout adjustable linear regulator, 2.6V-24V input, SOT-23-5 package"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9485,7 +9485,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "linear regulator ldo adjustable positive"
+		(property "ki_keywords" "150mA linear regulator ldo adjustable positive"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -41511,7 +41511,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.st.com/resource/en/datasheet/ld39015.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/ld39015.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -41544,7 +41544,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -41698,7 +41698,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.st.com/resource/en/datasheet/ld39015.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/ld39015.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -41731,7 +41731,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -41779,7 +41779,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.st.com/resource/en/datasheet/ld39015.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/ld39015.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -41812,7 +41812,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -41860,7 +41860,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.st.com/resource/en/datasheet/ld39015.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/ld39015.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -41893,7 +41893,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -41941,7 +41941,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.st.com/resource/en/datasheet/ld39015.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/ld39015.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -41974,7 +41974,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -42022,7 +42022,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.st.com/resource/en/datasheet/ld39015.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/ld39015.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -42055,7 +42055,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -42103,7 +42103,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.st.com/resource/en/datasheet/ld39015.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/ld39015.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -42136,7 +42136,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -42184,7 +42184,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.st.com/resource/en/datasheet/ld39015.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/ld39015.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -42217,7 +42217,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -71820,7 +71820,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://datasheet.lcsc.com/lcsc/2004271836_LOWPOWER-LP3987H-33B5F_C517256.pdf"
+		(property "Datasheet" "https://datasheet.lcsc.com/datasheet/pdf/868b4358ddc7488ebc1a37e6e380920e.pdf?productCode=C517256"
 			(at 0 12.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -71831,7 +71831,7 @@
 				)
 			)
 		)
-		(property "Description" "LowPowerSemi, 600-mA Ultra-Low-Noise Low-IQ LDO, 3.3V, SOT-23"
+		(property "Description" "LowPowerSemi, 600-mA Ultra-Low-Noise Low-IQ LDO, 3.3V, SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -71842,7 +71842,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Single Output Low-dropout LDO Low-Noise"
+		(property "ki_keywords" "600mA Single Output Low-dropout LDO Low-Noise"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -71853,7 +71853,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -71899,7 +71899,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://datasheet.lcsc.com/lcsc/2304140030_LOWPOWER-LP3992-18B5F_C324569.pdf"
+		(property "Datasheet" "https://semic-boutique.com/wp-content/uploads/2021/01/LP3992.pdf"
 			(at 0 12.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -71910,7 +71910,7 @@
 				)
 			)
 		)
-		(property "Description" "LowPowerSemi, 300-mA Ultra-Low-Noise Low-IQ LDO, 1.8V, SOT-23"
+		(property "Description" "LowPowerSemi, 300-mA Ultra-Low-Noise Low-IQ LDO, 1.8V, SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -71921,7 +71921,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Single Output Low-dropout  LDO Low-Noise"
+		(property "ki_keywords" "300mA Single Output Low-dropout LDO Low-Noise"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -71932,7 +71932,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -71982,7 +71982,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/lp5907.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/lp5907.pdf"
 			(at 0 12.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -71993,7 +71993,7 @@
 				)
 			)
 		)
-		(property "Description" "250-mA Ultra-Low-Noise Low-IQ LDO, 1.2V, SOT-23"
+		(property "Description" "250-mA Ultra-Low-Noise Low-IQ LDO, 1.2V, SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -72004,7 +72004,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Single Output LDO Low-Noise"
+		(property "ki_keywords" "250mA Single Output LDO Low-Noise"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -72015,7 +72015,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -72165,7 +72165,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/lp5907.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/lp5907.pdf"
 			(at 0 12.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -72176,7 +72176,7 @@
 				)
 			)
 		)
-		(property "Description" "250-mA Ultra-Low-Noise Low-IQ LDO, 1.5V, SOT-23"
+		(property "Description" "250-mA Ultra-Low-Noise Low-IQ LDO, 1.5V, SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -72187,7 +72187,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Single Output LDO Low-Noise"
+		(property "ki_keywords" "250mA Single Output LDO Low-Noise"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -72198,7 +72198,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -72244,7 +72244,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/lp5907.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/lp5907.pdf"
 			(at 0 12.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -72255,7 +72255,7 @@
 				)
 			)
 		)
-		(property "Description" "250-mA Ultra-Low-Noise Low-IQ LDO, 1.8V, SOT-23"
+		(property "Description" "250-mA Ultra-Low-Noise Low-IQ LDO, 1.8V, SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -72266,7 +72266,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Single Output LDO Low-Noise"
+		(property "ki_keywords" "250mA Single Output LDO Low-Noise"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -72277,7 +72277,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -72323,7 +72323,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/lp5907.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/lp5907.pdf"
 			(at 0 12.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -72334,7 +72334,7 @@
 				)
 			)
 		)
-		(property "Description" "250-mA Ultra-Low-Noise Low-IQ LDO, 2.5V, SOT-23"
+		(property "Description" "250-mA Ultra-Low-Noise Low-IQ LDO, 2.5V, SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -72345,7 +72345,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Single Output LDO Low-Noise"
+		(property "ki_keywords" "250mA Single Output LDO Low-Noise"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -72356,7 +72356,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -72402,7 +72402,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/lp5907.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/lp5907.pdf"
 			(at 0 12.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -72413,7 +72413,7 @@
 				)
 			)
 		)
-		(property "Description" "250-mA Ultra-Low-Noise Low-IQ LDO, 2.8V, SOT-23"
+		(property "Description" "250-mA Ultra-Low-Noise Low-IQ LDO, 2.8V, SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -72424,7 +72424,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Single Output LDO Low-Noise"
+		(property "ki_keywords" "250mA Single Output LDO Low-Noise"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -72435,7 +72435,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -72481,7 +72481,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/lp5907.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/lp5907.pdf"
 			(at 0 12.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -72492,7 +72492,7 @@
 				)
 			)
 		)
-		(property "Description" "250-mA Ultra-Low-Noise Low-IQ LDO, 2.85V, SOT-23"
+		(property "Description" "250-mA Ultra-Low-Noise Low-IQ LDO, 2.85V, SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -72503,7 +72503,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Single Output LDO Low-Noise"
+		(property "ki_keywords" "250mA Single Output LDO Low-Noise"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -72514,7 +72514,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -72560,7 +72560,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/lp5907.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/lp5907.pdf"
 			(at 0 12.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -72571,7 +72571,7 @@
 				)
 			)
 		)
-		(property "Description" "250-mA Ultra-Low-Noise Low-IQ LDO, 2.9V, SOT-23"
+		(property "Description" "250-mA Ultra-Low-Noise Low-IQ LDO, 2.9V, SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -72582,7 +72582,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Single Output LDO Low-Noise"
+		(property "ki_keywords" "250mA Single Output LDO Low-Noise"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -72593,7 +72593,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -72639,7 +72639,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/lp5907.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/lp5907.pdf"
 			(at 0 12.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -72650,7 +72650,7 @@
 				)
 			)
 		)
-		(property "Description" "250-mA Ultra-Low-Noise Low-IQ LDO, 3.0V, SOT-23"
+		(property "Description" "250-mA Ultra-Low-Noise Low-IQ LDO, 3.0V, SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -72661,7 +72661,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Single Output LDO Low-Noise"
+		(property "ki_keywords" "250mA Single Output LDO Low-Noise"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -72672,7 +72672,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -72718,7 +72718,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/lp5907.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/lp5907.pdf"
 			(at 0 12.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -72729,7 +72729,7 @@
 				)
 			)
 		)
-		(property "Description" "250-mA Ultra-Low-Noise Low-IQ LDO, 3.1V, SOT-23"
+		(property "Description" "250-mA Ultra-Low-Noise Low-IQ LDO, 3.1V, SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -72740,7 +72740,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Single Output LDO Low-Noise"
+		(property "ki_keywords" "250mA Single Output LDO Low-Noise"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -72751,7 +72751,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -72797,7 +72797,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/lp5907.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/lp5907.pdf"
 			(at 0 12.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -72808,7 +72808,7 @@
 				)
 			)
 		)
-		(property "Description" "250-mA Ultra-Low-Noise Low-IQ LDO, 3.2V, SOT-23"
+		(property "Description" "250-mA Ultra-Low-Noise Low-IQ LDO, 3.2V, SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -72819,7 +72819,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Single Output LDO Low-Noise"
+		(property "ki_keywords" "250mA Single Output LDO Low-Noise"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -72830,7 +72830,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -72876,7 +72876,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/lp5907.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/lp5907.pdf"
 			(at 0 12.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -72887,7 +72887,7 @@
 				)
 			)
 		)
-		(property "Description" "250-mA Ultra-Low-Noise Low-IQ LDO, 3.3V, SOT-23"
+		(property "Description" "250-mA Ultra-Low-Noise Low-IQ LDO, 3.3V, SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -72898,7 +72898,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Single Output LDO Low-Noise"
+		(property "ki_keywords" "250mA Single Output LDO Low-Noise"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -72909,7 +72909,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -72955,7 +72955,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/lp5907.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/lp5907.pdf"
 			(at 0 12.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -72966,7 +72966,7 @@
 				)
 			)
 		)
-		(property "Description" "250-mA Ultra-Low-Noise Low-IQ LDO, 4.5V, SOT-23"
+		(property "Description" "250-mA Ultra-Low-Noise Low-IQ LDO, 4.5V, SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -72977,7 +72977,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Single Output LDO Low-Noise"
+		(property "ki_keywords" "250mA Single Output LDO Low-Noise"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -72988,7 +72988,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -116494,7 +116494,7 @@
 				)
 			)
 		)
-		(property "Description" "150mA Low-dropout Voltage Regulator, Vout 1.0V, Vin up to 6V, SOT23-5"
+		(property "Description" "150mA Low-dropout Voltage Regulator, Vout 1.0V, Vin up to 6V, SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -116505,7 +116505,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "LDO voltage regulator"
+		(property "ki_keywords" "150mA LDO voltage regulator"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -116516,7 +116516,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -116574,7 +116574,7 @@
 				)
 			)
 		)
-		(property "Description" "150mA Low-dropout Voltage Regulator, Vout 1.2V, Vin up to 6V, SOT23-5"
+		(property "Description" "150mA Low-dropout Voltage Regulator, Vout 1.2V, Vin up to 6V, SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -116585,7 +116585,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "LDO voltage regulator"
+		(property "ki_keywords" "150mA LDO voltage regulator"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -116596,7 +116596,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -116654,7 +116654,7 @@
 				)
 			)
 		)
-		(property "Description" "150mA Low-dropout Voltage Regulator, Vout 1.5V, Vin up to 6V, SOT23-5"
+		(property "Description" "150mA Low-dropout Voltage Regulator, Vout 1.5V, Vin up to 6V, SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -116665,7 +116665,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "LDO voltage regulator"
+		(property "ki_keywords" "150mA LDO voltage regulator"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -116676,7 +116676,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -116734,7 +116734,7 @@
 				)
 			)
 		)
-		(property "Description" "150mA Low-dropout Voltage Regulator, Vout 1.8V, Vin up to 6V, SOT23-5"
+		(property "Description" "150mA Low-dropout Voltage Regulator, Vout 1.8V, Vin up to 6V, SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -116745,7 +116745,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "LDO voltage regulator"
+		(property "ki_keywords" "150mA LDO voltage regulator"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -116756,7 +116756,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -116814,7 +116814,7 @@
 				)
 			)
 		)
-		(property "Description" "150mA Low-dropout Voltage Regulator, Vout 2.5V, Vin up to 6V, SOT23-5"
+		(property "Description" "150mA Low-dropout Voltage Regulator, Vout 2.5V, Vin up to 6V, SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -116825,7 +116825,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "LDO voltage regulator"
+		(property "ki_keywords" "150mA LDO voltage regulator"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -116836,7 +116836,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -116894,7 +116894,7 @@
 				)
 			)
 		)
-		(property "Description" "150mA Low-dropout Voltage Regulator, Vout 2.8V, Vin up to 6V, SOT23-5"
+		(property "Description" "150mA Low-dropout Voltage Regulator, Vout 2.8V, Vin up to 6V, SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -116905,7 +116905,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "LDO voltage regulator"
+		(property "ki_keywords" "150mA LDO voltage regulator"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -116916,7 +116916,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -116974,7 +116974,7 @@
 				)
 			)
 		)
-		(property "Description" "150mA Low-dropout Voltage Regulator, Vout 3.0V, Vin up to 6V, SOT23-5"
+		(property "Description" "150mA Low-dropout Voltage Regulator, Vout 3.0V, Vin up to 6V, SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -116985,7 +116985,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "LDO voltage regulator"
+		(property "ki_keywords" "150mA LDO voltage regulator"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -116996,7 +116996,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -117054,7 +117054,7 @@
 				)
 			)
 		)
-		(property "Description" "150mA Low-dropout Voltage Regulator, Vout 3.3V, Vin up to 6V, SOT23-5"
+		(property "Description" "150mA Low-dropout Voltage Regulator, Vout 3.3V, Vin up to 6V, SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -117065,7 +117065,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "LDO voltage regulator"
+		(property "ki_keywords" "150mA LDO voltage regulator"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -117076,7 +117076,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -121371,7 +121371,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/MIC550X.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/MIC550X.pdf"
 			(at -6.35 6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -121382,7 +121382,7 @@
 				)
 			)
 		)
-		(property "Description" "300mA Low-dropout Voltage Regulator, Vout 3.0V, Vin up to 5.5V, SOT-23"
+		(property "Description" "300mA Low-dropout Voltage Regulator, Vout 3.0V, Vin up to 5.5V, SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -121393,7 +121393,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Micrel LDO voltage regulator"
+		(property "ki_keywords" "300mA Micrel LDO voltage regulator"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -121452,7 +121452,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/MIC550X.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/MIC550X.pdf"
 			(at -6.35 6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -121463,7 +121463,7 @@
 				)
 			)
 		)
-		(property "Description" "300mA Low-dropout Voltage Regulator, Vout 1.2V, Vin up to 5.5V, SOT-23"
+		(property "Description" "300mA Low-dropout Voltage Regulator, Vout 1.2V, Vin up to 5.5V, SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -121474,7 +121474,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Micrel LDO voltage regulator"
+		(property "ki_keywords" "300mA Micrel LDO voltage regulator"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -121533,7 +121533,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/MIC550X.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/MIC550X.pdf"
 			(at -6.35 6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -121544,7 +121544,7 @@
 				)
 			)
 		)
-		(property "Description" "300mA Low-dropout Voltage Regulator, Vout 1.8V, Vin up to 5.5V, SOT-23"
+		(property "Description" "300mA Low-dropout Voltage Regulator, Vout 1.8V, Vin up to 5.5V, SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -121555,7 +121555,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Micrel LDO voltage regulator"
+		(property "ki_keywords" "300mA Micrel LDO voltage regulator"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -121614,7 +121614,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/MIC550X.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/MIC550X.pdf"
 			(at -6.35 6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -121625,7 +121625,7 @@
 				)
 			)
 		)
-		(property "Description" "300mA Low-dropout Voltage Regulator, Vout 2.5V, Vin up to 5.5V, SOT-23"
+		(property "Description" "300mA Low-dropout Voltage Regulator, Vout 2.5V, Vin up to 5.5V, SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -121636,7 +121636,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Micrel LDO voltage regulator"
+		(property "ki_keywords" "300mA Micrel LDO voltage regulator"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -121695,7 +121695,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/MIC550X.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/MIC550X.pdf"
 			(at -6.35 6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -121706,7 +121706,7 @@
 				)
 			)
 		)
-		(property "Description" "300mA Low-dropout Voltage Regulator, Vout 2.8V, Vin up to 5.5V, SOT-23"
+		(property "Description" "300mA Low-dropout Voltage Regulator, Vout 2.8V, Vin up to 5.5V, SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -121717,7 +121717,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Micrel LDO voltage regulator"
+		(property "ki_keywords" "300mA Micrel LDO voltage regulator"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -121780,7 +121780,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/MIC550X.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/MIC550X.pdf"
 			(at -6.35 6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -121791,7 +121791,7 @@
 				)
 			)
 		)
-		(property "Description" "300mA Low-dropout Voltage Regulator, Vout 3.3V, Vin up to 5.5V, SOT-23"
+		(property "Description" "300mA Low-dropout Voltage Regulator, Vout 3.3V, Vin up to 5.5V, SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -121802,7 +121802,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Micrel LDO voltage regulator"
+		(property "ki_keywords" "300mA Micrel LDO voltage regulator"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -127504,7 +127504,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/NCP718-D.PDF"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/ncp718-d.pdf"
 			(at 0 12.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -127515,7 +127515,7 @@
 				)
 			)
 		)
-		(property "Description" "300-mA, Wide Input Voltage, Low-IQ LDO, 1.2V, SOT-23"
+		(property "Description" "300-mA, 2.5V-24V input, Low-IQ LDO, 1.2V, SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -127526,7 +127526,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Single Output LDO Wide Input"
+		(property "ki_keywords" "300mA Single Output LDO Wide Input"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -127537,7 +127537,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -127583,7 +127583,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/NCP718-D.PDF"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/ncp718-d.pdf"
 			(at 0 12.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -127594,7 +127594,7 @@
 				)
 			)
 		)
-		(property "Description" "300-mA, Wide Input Voltage, Low-IQ LDO, 1.5V, SOT-23"
+		(property "Description" "300-mA, 2.5V-24V input, Low-IQ LDO, 1.5V, SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -127605,7 +127605,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Single Output LDO Wide Input"
+		(property "ki_keywords" "300mA Single Output LDO Wide Input"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -127616,7 +127616,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -127662,7 +127662,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/NCP718-D.PDF"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/ncp718-d.pdf"
 			(at 0 12.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -127673,7 +127673,7 @@
 				)
 			)
 		)
-		(property "Description" "300-mA, Wide Input Voltage, Low-IQ LDO, 1.8V, SOT-23"
+		(property "Description" "300-mA, 2.5V-24V input, Low-IQ LDO, 1.8V, SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -127684,7 +127684,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Single Output LDO Wide Input"
+		(property "ki_keywords" "300mA Single Output LDO Wide Input"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -127695,7 +127695,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -127741,7 +127741,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/NCP718-D.PDF"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/ncp718-d.pdf"
 			(at 0 12.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -127752,7 +127752,7 @@
 				)
 			)
 		)
-		(property "Description" "300-mA, Wide Input Voltage, Low-IQ LDO, 2.5V, SOT-23"
+		(property "Description" "300-mA, 2.5V-24V input, Low-IQ LDO, 2.5V, SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -127763,7 +127763,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Single Output LDO Wide Input"
+		(property "ki_keywords" "300mA Single Output LDO Wide Input"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -127774,7 +127774,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -127820,7 +127820,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/NCP718-D.PDF"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/ncp718-d.pdf"
 			(at 0 12.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -127831,7 +127831,7 @@
 				)
 			)
 		)
-		(property "Description" "300-mA, Wide Input Voltage, Low-IQ LDO, 3.0V, SOT-23"
+		(property "Description" "300-mA, 2.5V-24V input, Low-IQ LDO, 3.0V, SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -127842,7 +127842,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Single Output LDO Wide Input"
+		(property "ki_keywords" "300mA Single Output LDO Wide Input"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -127853,7 +127853,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -127899,7 +127899,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/NCP718-D.PDF"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/ncp718-d.pdf"
 			(at 0 12.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -127910,7 +127910,7 @@
 				)
 			)
 		)
-		(property "Description" "300-mA, Wide Input Voltage, Low-IQ LDO, 3.3V, SOT-23"
+		(property "Description" "300-mA, 2.5V-24V input, Low-IQ LDO, 3.3V, SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -127921,7 +127921,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Single Output LDO Wide Input"
+		(property "ki_keywords" "300mA Single Output LDO Wide Input"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -127932,7 +127932,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -127978,7 +127978,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/NCP718-D.PDF"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/ncp718-d.pdf"
 			(at 0 12.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -127989,7 +127989,7 @@
 				)
 			)
 		)
-		(property "Description" "300-mA, Wide Input Voltage, Low-IQ LDO, 5.0V, SOT-23"
+		(property "Description" "300-mA, 2.5V-24V input, Low-IQ LDO, 5.0V, SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -128000,7 +128000,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Single Output LDO Wide Input"
+		(property "ki_keywords" "300mA Single Output LDO Wide Input"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -128011,7 +128011,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -143149,7 +143149,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlv733p.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv733p.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -143182,7 +143182,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -143230,7 +143230,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlv733p.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv733p.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -143263,7 +143263,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -143311,7 +143311,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlv733p.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv733p.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -143344,7 +143344,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -143392,7 +143392,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlv733p.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv733p.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -143425,7 +143425,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -143473,7 +143473,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlv733p.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv733p.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -143506,7 +143506,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -143554,7 +143554,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlv733p.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv733p.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -143587,7 +143587,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -143635,7 +143635,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlv733p.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv733p.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -143668,7 +143668,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -143716,7 +143716,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlv733p.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv733p.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -143749,7 +143749,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -143797,7 +143797,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlv733p.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv733p.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -143830,7 +143830,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -143878,7 +143878,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlv733p.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv733p.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -143911,7 +143911,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -147996,7 +147996,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "ldo positive"
+		(property "ki_keywords" "500mA ldo positive"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -148007,7 +148007,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -150180,7 +150180,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "ldo positive"
+		(property "ki_keywords" "600mA ldo positive"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -150191,7 +150191,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -155930,7 +155930,7 @@
 				)
 			)
 		)
-		(property "Description" "Low Noise, High PSRR, 200mA Low Drop 1.8V Regulator, SOT-23-5"
+		(property "Description" "Low Noise, High PSRR, 200mA Low Drop 1.8V Regulator, SOT-23-5, pin 4 NR on legacy silicon or NC on new silicon"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -155952,7 +155952,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -156011,7 +156011,7 @@
 				)
 			)
 		)
-		(property "Description" "Low Noise, High PSRR, 200mA Low Drop 2.85V Regulator, SOT-23-5"
+		(property "Description" "Low Noise, High PSRR, 200mA Low Drop 2.85V Regulator, SOT-23-5, pin 4 NR on legacy silicon or NC on new silicon"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -156033,7 +156033,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -156081,7 +156081,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tps731.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tps731.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -156114,7 +156114,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -156162,7 +156162,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tps731.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tps731.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -156195,7 +156195,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -156243,7 +156243,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tps731.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tps731.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -156276,7 +156276,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -156324,7 +156324,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tps731.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tps731.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -156357,7 +156357,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -156405,7 +156405,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tps731.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tps731.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -156438,7 +156438,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -156486,7 +156486,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tps731.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tps731.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -156519,7 +156519,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -156567,7 +156567,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tps731.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tps731.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -156600,7 +156600,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -156648,7 +156648,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tps731.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tps731.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -156681,7 +156681,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -156729,7 +156729,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tps731.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tps731.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -156762,7 +156762,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -156810,7 +156810,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tps731.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tps731.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -156843,7 +156843,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -156895,7 +156895,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tps736.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tps736.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -156928,7 +156928,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -157081,7 +157081,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tps736.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tps736.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -157114,7 +157114,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -157162,7 +157162,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tps736.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tps736.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -157195,7 +157195,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -157243,7 +157243,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tps736.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tps736.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -157276,7 +157276,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -157324,7 +157324,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tps736.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tps736.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -157357,7 +157357,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -157405,7 +157405,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tps736.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tps736.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -157438,7 +157438,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -157490,7 +157490,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tps736.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tps736.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -157523,7 +157523,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -157676,7 +157676,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tps736.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tps736.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -157709,7 +157709,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -157757,7 +157757,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tps736.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tps736.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -157790,7 +157790,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -157838,7 +157838,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tps736.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tps736.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -157871,7 +157871,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -157919,7 +157919,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tps736.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tps736.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -157952,7 +157952,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -165872,7 +165872,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/gpn/tps782"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tps782.pdf"
 			(at 0 12.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -165894,7 +165894,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Single Output LDO Low-Iq"
+		(property "ki_keywords" "150mA Single Output LDO Low-Iq"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -165905,7 +165905,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -165951,7 +165951,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/gpn/tps782"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tps782.pdf"
 			(at 0 12.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -165973,7 +165973,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Single Output LDO Low-Iq"
+		(property "ki_keywords" "150mA Single Output LDO Low-Iq"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -165984,7 +165984,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -166030,7 +166030,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/gpn/tps782"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tps782.pdf"
 			(at 0 12.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -166052,7 +166052,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Single Output LDO Low-Iq"
+		(property "ki_keywords" "150mA Single Output LDO Low-Iq"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -166063,7 +166063,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -166109,7 +166109,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/gpn/tps782"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tps782.pdf"
 			(at 0 12.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -166131,7 +166131,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Single Output LDO Low-Iq"
+		(property "ki_keywords" "150mA Single Output LDO Low-Iq"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -166142,7 +166142,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -166188,7 +166188,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/gpn/tps782"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tps782.pdf"
 			(at 0 12.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -166210,7 +166210,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Single Output LDO Low-Iq"
+		(property "ki_keywords" "150mA Single Output LDO Low-Iq"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -166221,7 +166221,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -166267,7 +166267,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/gpn/tps782"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tps782.pdf"
 			(at 0 12.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -166289,7 +166289,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Single Output LDO Low-Iq"
+		(property "ki_keywords" "150mA Single Output LDO Low-Iq"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -166300,7 +166300,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -166350,7 +166350,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/gpn/tps782"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tps782.pdf"
 			(at 0 12.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -166372,7 +166372,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Single Output LDO Low-Iq"
+		(property "ki_keywords" "150mA Single Output LDO Low-Iq"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -166383,7 +166383,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -166535,7 +166535,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/gpn/tps782"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tps782.pdf"
 			(at 0 12.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -166557,7 +166557,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Single Output LDO Low-Iq"
+		(property "ki_keywords" "150mA Single Output LDO Low-Iq"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -166568,7 +166568,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -166832,7 +166832,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tps79333-ep.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tps79333-ep.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -166843,7 +166843,7 @@
 				)
 			)
 		)
-		(property "Description" "200mA UltraLow-Noise, High-Precision, Fast RF, Low Drop-out Voltage Regulator, Fixed Output 1.8V, SOT-23"
+		(property "Description" "200mA UltraLow-Noise, High-Precision, Fast RF, Low Drop-out Voltage Regulator, Fixed Output 1.8V, SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -166865,7 +166865,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -166942,7 +166942,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 7.62 0 180)
 				(length 2.54)
 				(name "BP"
@@ -167016,7 +167016,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tps79333-ep.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tps79333-ep.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -167027,7 +167027,7 @@
 				)
 			)
 		)
-		(property "Description" "200mA UltraLow-Noise, High-Precision, Fast RF, Low Drop-out Voltage Regulator, Fixed Output 2.5V, SOT-23"
+		(property "Description" "200mA UltraLow-Noise, High-Precision, Fast RF, Low Drop-out Voltage Regulator, Fixed Output 2.5V, SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -167049,7 +167049,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -167097,7 +167097,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tps79333-ep.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tps79333-ep.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -167108,7 +167108,7 @@
 				)
 			)
 		)
-		(property "Description" "200mA UltraLow-Noise, High-Precision, Fast RF, Low Drop-out Voltage Regulator, Fixed Output 2.8V, SOT-23"
+		(property "Description" "200mA UltraLow-Noise, High-Precision, Fast RF, Low Drop-out Voltage Regulator, Fixed Output 2.8V, SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -167130,7 +167130,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -167178,7 +167178,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tps79333-ep.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tps79333-ep.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -167189,7 +167189,7 @@
 				)
 			)
 		)
-		(property "Description" "200mA UltraLow-Noise, High-Precision, Fast RF, Low Drop-out Voltage Regulator, Fixed Output 2.85V, SOT-23"
+		(property "Description" "200mA UltraLow-Noise, High-Precision, Fast RF, Low Drop-out Voltage Regulator, Fixed Output 2.85V, SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -167211,7 +167211,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -167259,7 +167259,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tps79333-ep.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tps79333-ep.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -167270,7 +167270,7 @@
 				)
 			)
 		)
-		(property "Description" "200mA UltraLow-Noise, High-Precision, Fast RF, Low Drop-out Voltage Regulator, Fixed Output 3.0V, SOT-23"
+		(property "Description" "200mA UltraLow-Noise, High-Precision, Fast RF, Low Drop-out Voltage Regulator, Fixed Output 3.0V, SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -167292,7 +167292,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -167340,7 +167340,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tps79333-ep.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tps79333-ep.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -167351,7 +167351,7 @@
 				)
 			)
 		)
-		(property "Description" "200mA UltraLow-Noise, High-Precision, Fast RF, Low Drop-out Voltage Regulator, Fixed Output 3.3V, SOT-23"
+		(property "Description" "200mA UltraLow-Noise, High-Precision, Fast RF, Low Drop-out Voltage Regulator, Fixed Output 3.3V, SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -167373,7 +167373,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -167421,7 +167421,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tps79333-ep.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tps79333-ep.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -167432,7 +167432,7 @@
 				)
 			)
 		)
-		(property "Description" "200mA UltraLow-Noise, High-Precision, Fast RF, Low Drop-out Voltage Regulator, Fixed Output 4.75V, SOT-23"
+		(property "Description" "200mA UltraLow-Noise, High-Precision, Fast RF, Low Drop-out Voltage Regulator, Fixed Output 4.75V, SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -167454,7 +167454,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -167522,7 +167522,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Single Output LDO Low-Iq"
+		(property "ki_keywords" "200mA Single Output LDO Low-Iq"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -167533,7 +167533,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -167681,7 +167681,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Single Output LDO Low-Iq"
+		(property "ki_keywords" "200mA Single Output LDO Low-Iq"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -167692,7 +167692,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -167760,7 +167760,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Single Output LDO Low-Iq"
+		(property "ki_keywords" "200mA Single Output LDO Low-Iq"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -167771,7 +167771,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -167919,7 +167919,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Single Output LDO Low-Iq"
+		(property "ki_keywords" "200mA Single Output LDO Low-Iq"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -167930,7 +167930,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -167998,7 +167998,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Single Output LDO Low-Iq"
+		(property "ki_keywords" "200mA Single Output LDO Low-Iq"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -168009,7 +168009,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -168237,7 +168237,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Single Output LDO Low-Iq"
+		(property "ki_keywords" "200mA Single Output LDO Low-Iq"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -168248,7 +168248,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -168396,7 +168396,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Single Output LDO Low-Iq"
+		(property "ki_keywords" "200mA Single Output LDO Low-Iq"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -168407,7 +168407,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -168555,7 +168555,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Single Output LDO Low-Iq"
+		(property "ki_keywords" "200mA Single Output LDO Low-Iq"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -168566,7 +168566,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -168714,7 +168714,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Single Output LDO Low-Iq"
+		(property "ki_keywords" "200mA Single Output LDO Low-Iq"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -168725,7 +168725,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -168873,7 +168873,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Single Output LDO Low-Iq"
+		(property "ki_keywords" "200mA Single Output LDO Low-Iq"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -168884,7 +168884,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -168952,7 +168952,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Single Output LDO Low-Iq"
+		(property "ki_keywords" "200mA Single Output LDO Low-Iq"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -168963,7 +168963,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -169100,7 +169100,7 @@
 				)
 			)
 		)
-		(property "Description" "300 mA Low Dropout Voltage Regulator, Fixed Output, 1.6..6.0Vin, Low-Noise (7μV RMS), 6.5μA IQ LDO, SOT-23"
+		(property "Description" "300 mA Low Dropout Voltage Regulator, Fixed Output, 1.6V-6V input, Low-Noise (7μV RMS), 6.5μA IQ LDO, SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -169111,7 +169111,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Single Output LDO Low-Iq Texas-Instruments"
+		(property "ki_keywords" "300mA Single Output LDO Low-Iq Texas-Instruments Low-Noise"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -169122,7 +169122,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -172407,7 +172407,7 @@
 				)
 			)
 		)
-		(property "Description" "150mA, 40Vin, 2.8μA low IQ low-dropout regulator, adjustable voltage, SOT-23-5"
+		(property "Description" "150mA, 3V-40V input, 2.8μA low IQ low-dropout regulator, adjustable voltage, SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -172418,7 +172418,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Single Output low-dropout LDO regulator Low-Noise TPS7E81"
+		(property "ki_keywords" "150mA Single Output low-dropout LDO regulator Low-IQ TPS7E81"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -172429,7 +172429,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -172486,7 +172486,7 @@
 				)
 			)
 		)
-		(property "Description" "150mA, 40Vin, 2.5Vout, 2.8μA low IQ low-dropout regulator, fixed voltage, SOT-23-5"
+		(property "Description" "150mA, 3V-40V input, 2.5Vout, 2.8μA low IQ low-dropout regulator, fixed voltage, SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -172497,7 +172497,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Single Output low-dropout LDO regulator Low-Noise TPS7E81"
+		(property "ki_keywords" "150mA Single Output low-dropout LDO regulator Low-IQ TPS7E81"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -172508,7 +172508,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -172565,7 +172565,7 @@
 				)
 			)
 		)
-		(property "Description" "150mA, 40Vin, 3.3Vout, 2.8μA low IQ low-dropout regulator, fixed voltage, SOT-23-5"
+		(property "Description" "150mA, 3V-40V input, 3.3Vout, 2.8μA low IQ low-dropout regulator, fixed voltage, SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -172576,7 +172576,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Single Output low-dropout LDO regulator Low-Noise TPS7E81"
+		(property "ki_keywords" "150mA Single Output low-dropout LDO regulator Low-IQ TPS7E81"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -172587,7 +172587,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -172644,7 +172644,7 @@
 				)
 			)
 		)
-		(property "Description" "150mA, 40Vin, 5.0Vout, 2.8μA low IQ low-dropout regulator, fixed voltage, SOT-23-5"
+		(property "Description" "150mA, 3V-40V input, 5.0Vout, 2.8μA low IQ low-dropout regulator, fixed voltage, SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -172655,7 +172655,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Single Output low-dropout LDO regulator Low-Noise TPS7E81"
+		(property "ki_keywords" "150mA Single Output low-dropout LDO regulator Low-IQ TPS7E81"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -172666,7 +172666,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

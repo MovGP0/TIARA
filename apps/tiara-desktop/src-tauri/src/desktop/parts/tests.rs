@@ -56,6 +56,7 @@ mod no_connect;
 mod packages;
 mod passives;
 mod persistent;
+mod positive_power_regulators;
 mod power;
 mod semiconductor;
 mod simulation_binding;

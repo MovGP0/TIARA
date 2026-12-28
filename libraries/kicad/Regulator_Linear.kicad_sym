@@ -25895,7 +25895,7 @@
 				)
 			)
 		)
-		(property "Description" "1A Fixed 1.2V LDO Linear Regulator, 15V Max Input, SOT-223"
+		(property "Description" "Low dropout regulator, fixed output 1.2V, maximum operating input 15V, SOT-223 H2, ground tab"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -25917,7 +25917,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?223*TabPin2*"
+		(property "ki_fp_filters" "SOT?223?3_TabPin2"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -25976,7 +25976,7 @@
 				)
 			)
 		)
-		(property "Description" "1A Fixed 1.5V LDO Linear Regulator, 15V Max Input, SOT-223"
+		(property "Description" "Low dropout regulator, fixed output 1.5V, maximum operating input 15V, SOT-223 H2, ground tab"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -25998,7 +25998,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?223*"
+		(property "ki_fp_filters" "SOT?223?3_TabPin2"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -26057,7 +26057,7 @@
 				)
 			)
 		)
-		(property "Description" "1A Fixed 1.8V LDO Linear Regulator, 15V Max Input, SOT-223"
+		(property "Description" "Low dropout regulator, fixed output 1.8V, maximum operating input 15V, SOT-223 H2, ground tab"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -26079,7 +26079,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?223*"
+		(property "ki_fp_filters" "SOT?223?3_TabPin2"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -26138,7 +26138,7 @@
 				)
 			)
 		)
-		(property "Description" "1A Fixed 2.5V LDO Linear Regulator, 15V Max Input, SOT-223"
+		(property "Description" "Low dropout regulator, fixed output 2.5V, maximum operating input 15V, SOT-223 H2, ground tab"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -26160,7 +26160,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?223*"
+		(property "ki_fp_filters" "SOT?223?3_TabPin2"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -26219,7 +26219,7 @@
 				)
 			)
 		)
-		(property "Description" "1A Fixed 3.3V LDO Linear Regulator, 15V Max Input, SOT-223"
+		(property "Description" "Low dropout regulator, fixed output 3.3V, maximum operating input 15V, SOT-223 H2, ground tab"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -26241,7 +26241,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?223*"
+		(property "ki_fp_filters" "SOT?223?3_TabPin2"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -26300,7 +26300,7 @@
 				)
 			)
 		)
-		(property "Description" "1A Fixed 5.0V LDO Linear Regulator, 15V Max Input, SOT-223"
+		(property "Description" "Low dropout regulator, fixed output 5V, maximum operating input 15V, SOT-223 H2, ground tab"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -26322,7 +26322,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?223*"
+		(property "ki_fp_filters" "SOT?223?3_TabPin2"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -33856,7 +33856,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/MC78M00-D.PDF"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/mc78m05-d.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -33867,7 +33867,7 @@
 				)
 			)
 		)
-		(property "Description" "Positive 500mA 35V Linear Regulator, Fixed Output 5V, TO-252 (D-PAK)"
+		(property "Description" "500mA positive linear regulator, fixed output 5V, absolute maximum input 35V, TO-252"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -33889,7 +33889,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?252*"
+		(property "ki_fp_filters" "TO?252?2"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -33948,7 +33948,7 @@
 				)
 			)
 		)
-		(property "Description" "Positive 500mA 20V Linear Regulator, Fixed Output 2.5V, TO-252 (D-PAK)"
+		(property "Description" "500mA low dropout regulator, fixed output 2.5V, maximum operating input 20V, TO-252"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -33970,7 +33970,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?252*"
+		(property "ki_fp_filters" "TO?252?2"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -34029,7 +34029,7 @@
 				)
 			)
 		)
-		(property "Description" "Positive 500mA 20V Linear Regulator, Fixed Output 3.3V, TO-252 (D-PAK)"
+		(property "Description" "500mA low dropout regulator, fixed output 3.3V, maximum operating input 20V, TO-252"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -34051,7 +34051,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?252*"
+		(property "ki_fp_filters" "TO?252?2"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -34110,7 +34110,7 @@
 				)
 			)
 		)
-		(property "Description" "Positive 500mA 20V Linear Regulator, Fixed Output 5V, TO-252 (D-PAK)"
+		(property "Description" "500mA low dropout regulator, fixed output 5V, maximum operating input 20V, TO-252"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -34132,7 +34132,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?252*"
+		(property "ki_fp_filters" "TO?252?2"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -34191,7 +34191,7 @@
 				)
 			)
 		)
-		(property "Description" "Positive 500mA 20V Linear Regulator, Fixed Output 8V, TO-252 (D-PAK)"
+		(property "Description" "500mA low dropout regulator, fixed output 8V, maximum operating input 20V, TO-252"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -34213,7 +34213,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?252*"
+		(property "ki_fp_filters" "TO?252?2"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -34460,7 +34460,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.st.com/content/ccc/resource/technical/document/datasheet/41/4f/b3/b0/12/d4/47/88/CD00000444.pdf/files/CD00000444.pdf/jcr:content/translations/en.CD00000444.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/l78.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -34471,7 +34471,7 @@
 				)
 			)
 		)
-		(property "Description" "Positive 1.5A 35V Linear Regulator, Fixed Output 5V, TO-220/TO-263/TO-252"
+		(property "Description" "1.5A positive linear regulator, fixed output 5V, absolute maximum input 35V, TO-220/TO-263/TO-252"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -34493,7 +34493,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?252* TO?263* TO?220*"
+		(property "ki_fp_filters" "TO?220?3_* TO?263?2 TO?252?2"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -34611,7 +34611,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.st.com/content/ccc/resource/technical/document/datasheet/41/4f/b3/b0/12/d4/47/88/CD00000444.pdf/files/CD00000444.pdf/jcr:content/translations/en.CD00000444.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/l78.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -34622,7 +34622,7 @@
 				)
 			)
 		)
-		(property "Description" "Positive 1.5A 35V Linear Regulator, Fixed Output 6V, TO-220/TO-263/TO-252"
+		(property "Description" "1.5A positive linear regulator, fixed output 6V, absolute maximum input 35V, TO-220/TO-263"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -34644,7 +34644,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?252* TO?263* TO?220*"
+		(property "ki_fp_filters" "TO?220?3_* TO?263?2"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -34693,7 +34693,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.st.com/content/ccc/resource/technical/document/datasheet/41/4f/b3/b0/12/d4/47/88/CD00000444.pdf/files/CD00000444.pdf/jcr:content/translations/en.CD00000444.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/l78.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -34704,7 +34704,7 @@
 				)
 			)
 		)
-		(property "Description" "Positive 1.5A 35V Linear Regulator, Fixed Output 8V, TO-220/TO-263/TO-252"
+		(property "Description" "1.5A positive linear regulator, fixed output 8V, absolute maximum input 35V, TO-220/TO-263"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -34726,7 +34726,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?252* TO?263* TO?220*"
+		(property "ki_fp_filters" "TO?220?3_* TO?263?2"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -34775,7 +34775,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.st.com/content/ccc/resource/technical/document/datasheet/41/4f/b3/b0/12/d4/47/88/CD00000444.pdf/files/CD00000444.pdf/jcr:content/translations/en.CD00000444.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/l78.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -34786,7 +34786,7 @@
 				)
 			)
 		)
-		(property "Description" "Positive 1.5A 35V Linear Regulator, Fixed Output 9V, TO-220/TO-263/TO-252"
+		(property "Description" "1.5A positive linear regulator, fixed output 9V, absolute maximum input 35V, TO-220/TO-263"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -34808,7 +34808,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?252* TO?263* TO?220*"
+		(property "ki_fp_filters" "TO?220?3_* TO?263?2"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -34857,7 +34857,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.st.com/content/ccc/resource/technical/document/datasheet/41/4f/b3/b0/12/d4/47/88/CD00000444.pdf/files/CD00000444.pdf/jcr:content/translations/en.CD00000444.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/l78.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -34868,7 +34868,7 @@
 				)
 			)
 		)
-		(property "Description" "Positive 1.5A 35V Linear Regulator, Fixed Output 12V, TO-220/TO-263/TO-252"
+		(property "Description" "1.5A positive linear regulator, fixed output 12V, absolute maximum input 35V, TO-220/TO-263"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -34890,7 +34890,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?252* TO?263* TO?220*"
+		(property "ki_fp_filters" "TO?220?3_* TO?263?2"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -34939,7 +34939,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.st.com/content/ccc/resource/technical/document/datasheet/41/4f/b3/b0/12/d4/47/88/CD00000444.pdf/files/CD00000444.pdf/jcr:content/translations/en.CD00000444.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/l78.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -34950,7 +34950,7 @@
 				)
 			)
 		)
-		(property "Description" "Positive 1.5A 35V Linear Regulator, Fixed Output 15V, TO-220/TO-263/TO-252"
+		(property "Description" "1.5A positive linear regulator, fixed output 15V, absolute maximum input 35V, TO-220/TO-263"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -34972,7 +34972,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?252* TO?263* TO?220*"
+		(property "ki_fp_filters" "TO?220?3_* TO?263?2"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -35021,7 +35021,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.st.com/content/ccc/resource/technical/document/datasheet/41/4f/b3/b0/12/d4/47/88/CD00000444.pdf/files/CD00000444.pdf/jcr:content/translations/en.CD00000444.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/l78.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -35032,7 +35032,7 @@
 				)
 			)
 		)
-		(property "Description" "Positive 1.5A 35V Linear Regulator, Fixed Output 18V, TO-220/TO-263/TO-252"
+		(property "Description" "1.5A positive linear regulator, fixed output 18V, absolute maximum input 35V, TO-220"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -35054,7 +35054,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?252* TO?263* TO?220*"
+		(property "ki_fp_filters" "TO?220?3_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -35103,7 +35103,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.st.com/content/ccc/resource/technical/document/datasheet/41/4f/b3/b0/12/d4/47/88/CD00000444.pdf/files/CD00000444.pdf/jcr:content/translations/en.CD00000444.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/l78.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -35114,7 +35114,7 @@
 				)
 			)
 		)
-		(property "Description" "Positive 1.5A 40V Linear Regulator, Fixed Output 24V, TO-220/TO-263/TO-252"
+		(property "Description" "1.5A positive linear regulator, fixed output 24V, absolute maximum input 40V, TO-220/TO-263"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -35136,7 +35136,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?252* TO?263* TO?220*"
+		(property "ki_fp_filters" "TO?220?3_* TO?263?2"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -35185,7 +35185,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.st.com/content/ccc/resource/technical/document/datasheet/41/4f/b3/b0/12/d4/47/88/CD00000444.pdf/files/CD00000444.pdf/jcr:content/translations/en.CD00000444.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/l78.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -35196,7 +35196,7 @@
 				)
 			)
 		)
-		(property "Description" "Positive 1.5A 35V Linear Regulator, Fixed Output 8.5V, TO-220/TO-263/TO-252"
+		(property "Description" "1.5A positive linear regulator, fixed output 8.5V, absolute maximum input 35V, TO-220"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -35218,7 +35218,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?252* TO?263* TO?220*"
+		(property "ki_fp_filters" "TO?220?3_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -47116,7 +47116,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.st.com/content/ccc/resource/technical/document/datasheet/c4/0e/7e/2a/be/bc/4c/bd/CD00000546.pdf/files/CD00000546.pdf/jcr:content/translations/en.CD00000546.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/lfxx.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -47127,7 +47127,7 @@
 				)
 			)
 		)
-		(property "Description" "Low-drop Voltage Regulator, Io up to 500mA, Fixed Vo 12.0V, TO-220"
+		(property "Description" "500mA low dropout regulator, fixed output 12V, TO-220, verify order code"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -47149,7 +47149,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220*"
+		(property "ki_fp_filters" "TO?220?3_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -47197,7 +47197,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.st.com/content/ccc/resource/technical/document/datasheet/c4/0e/7e/2a/be/bc/4c/bd/CD00000546.pdf/files/CD00000546.pdf/jcr:content/translations/en.CD00000546.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/lfxx.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -47208,7 +47208,7 @@
 				)
 			)
 		)
-		(property "Description" "Low-drop Voltage Regulator, Io up to 500mA, Fixed Vo 12.0V, TO-252 (DPAK)"
+		(property "Description" "500mA low dropout regulator, fixed output 12V, TO-252"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -47230,7 +47230,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?252*"
+		(property "ki_fp_filters" "TO?252?2"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -47278,7 +47278,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.st.com/content/ccc/resource/technical/document/datasheet/c4/0e/7e/2a/be/bc/4c/bd/CD00000546.pdf/files/CD00000546.pdf/jcr:content/translations/en.CD00000546.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/lfxx.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -47289,7 +47289,7 @@
 				)
 			)
 		)
-		(property "Description" "Low-drop Voltage Regulator, Io up to 500mA, Fixed Vo 1.5V, TO-220"
+		(property "Description" "500mA low dropout regulator, fixed output 1.5V, TO-220, verify order code"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -47311,7 +47311,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220*"
+		(property "ki_fp_filters" "TO?220?3_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -47359,7 +47359,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.st.com/content/ccc/resource/technical/document/datasheet/c4/0e/7e/2a/be/bc/4c/bd/CD00000546.pdf/files/CD00000546.pdf/jcr:content/translations/en.CD00000546.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/lfxx.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -47370,7 +47370,7 @@
 				)
 			)
 		)
-		(property "Description" "Low-drop Voltage Regulator, Io up to 500mA, Fixed Vo 1.5V, TO-252 (DPAK)"
+		(property "Description" "500mA low dropout regulator, fixed output 1.5V, TO-252"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -47392,7 +47392,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?252*"
+		(property "ki_fp_filters" "TO?252?2"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -47440,7 +47440,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.st.com/content/ccc/resource/technical/document/datasheet/c4/0e/7e/2a/be/bc/4c/bd/CD00000546.pdf/files/CD00000546.pdf/jcr:content/translations/en.CD00000546.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/lfxx.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -47451,7 +47451,7 @@
 				)
 			)
 		)
-		(property "Description" "Low-drop Voltage Regulator, Io up to 500mA, Fixed Vo 1.8V, TO-220"
+		(property "Description" "500mA low dropout regulator, fixed output 1.8V, TO-220, verify order code"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -47473,7 +47473,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220*"
+		(property "ki_fp_filters" "TO?220?3_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -47521,7 +47521,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.st.com/content/ccc/resource/technical/document/datasheet/c4/0e/7e/2a/be/bc/4c/bd/CD00000546.pdf/files/CD00000546.pdf/jcr:content/translations/en.CD00000546.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/lfxx.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -47532,7 +47532,7 @@
 				)
 			)
 		)
-		(property "Description" "Low-drop Voltage Regulator, Io up to 500mA, Fixed Vo 1.8V, TO-252 (DPAK)"
+		(property "Description" "500mA low dropout regulator, fixed output 1.8V, TO-252"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -47554,7 +47554,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?252*"
+		(property "ki_fp_filters" "TO?252?2"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -47602,7 +47602,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.st.com/content/ccc/resource/technical/document/datasheet/c4/0e/7e/2a/be/bc/4c/bd/CD00000546.pdf/files/CD00000546.pdf/jcr:content/translations/en.CD00000546.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/lfxx.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -47613,7 +47613,7 @@
 				)
 			)
 		)
-		(property "Description" "Low-drop Voltage Regulator, Io up to 500mA, Fixed Vo 2.5V, TO-220"
+		(property "Description" "500mA low dropout regulator, fixed output 2.5V, TO-220, verify order code"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -47635,7 +47635,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220*"
+		(property "ki_fp_filters" "TO?220?3_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -47683,7 +47683,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.st.com/content/ccc/resource/technical/document/datasheet/c4/0e/7e/2a/be/bc/4c/bd/CD00000546.pdf/files/CD00000546.pdf/jcr:content/translations/en.CD00000546.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/lfxx.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -47694,7 +47694,7 @@
 				)
 			)
 		)
-		(property "Description" "Low-drop Voltage Regulator, Io up to 500mA, Fixed Vo 2.5V, TO-252 (DPAK)"
+		(property "Description" "500mA low dropout regulator, fixed output 2.5V, TO-252"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -47716,7 +47716,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?252*"
+		(property "ki_fp_filters" "TO?252?2"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -47764,7 +47764,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.st.com/content/ccc/resource/technical/document/datasheet/c4/0e/7e/2a/be/bc/4c/bd/CD00000546.pdf/files/CD00000546.pdf/jcr:content/translations/en.CD00000546.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/lfxx.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -47775,7 +47775,7 @@
 				)
 			)
 		)
-		(property "Description" "Low-drop Voltage Regulator, Io up to 500mA, Fixed Vo 3.3V, TO-220"
+		(property "Description" "500mA low dropout regulator, fixed output 3.3V, TO-220"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -47797,7 +47797,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220*"
+		(property "ki_fp_filters" "TO?220?3_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -47845,7 +47845,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.st.com/content/ccc/resource/technical/document/datasheet/c4/0e/7e/2a/be/bc/4c/bd/CD00000546.pdf/files/CD00000546.pdf/jcr:content/translations/en.CD00000546.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/lfxx.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -47856,7 +47856,7 @@
 				)
 			)
 		)
-		(property "Description" "Low-drop Voltage Regulator, Io up to 500mA, Fixed Vo 3.3V, TO-252 (DPAK)"
+		(property "Description" "500mA low dropout regulator, fixed output 3.3V, TO-252"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -47878,7 +47878,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?252*"
+		(property "ki_fp_filters" "TO?252?2"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -47926,7 +47926,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.st.com/content/ccc/resource/technical/document/datasheet/c4/0e/7e/2a/be/bc/4c/bd/CD00000546.pdf/files/CD00000546.pdf/jcr:content/translations/en.CD00000546.pdf"
+		(property "Datasheet" "https://cdn.soselectronic.com/productdata/52/e9/ef09be00/lf-33-cpt.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -47937,7 +47937,7 @@
 				)
 			)
 		)
-		(property "Description" "Low-drop Voltage Regulator, Io up to 500mA, Fixed Vo 4.7V, TO-220"
+		(property "Description" "500mA low dropout regulator, fixed output 4.75V, TO-220, verify order code"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -47959,7 +47959,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220*"
+		(property "ki_fp_filters" "TO?220?3_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -48007,7 +48007,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.st.com/content/ccc/resource/technical/document/datasheet/c4/0e/7e/2a/be/bc/4c/bd/CD00000546.pdf/files/CD00000546.pdf/jcr:content/translations/en.CD00000546.pdf"
+		(property "Datasheet" "https://cdn.soselectronic.com/productdata/52/e9/ef09be00/lf-33-cpt.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -48018,7 +48018,7 @@
 				)
 			)
 		)
-		(property "Description" "Low-drop Voltage Regulator, Io up to 500mA, Fixed Vo 4.7V, TO-252 (DPAK)"
+		(property "Description" "500mA low dropout regulator, fixed output 4.75V, TO-252, verify order code"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -48040,7 +48040,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?252*"
+		(property "ki_fp_filters" "TO?252?2"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -48088,7 +48088,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.st.com/content/ccc/resource/technical/document/datasheet/c4/0e/7e/2a/be/bc/4c/bd/CD00000546.pdf/files/CD00000546.pdf/jcr:content/translations/en.CD00000546.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/lfxx.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -48099,7 +48099,7 @@
 				)
 			)
 		)
-		(property "Description" "Low-drop Voltage Regulator, Io up to 500mA, Fixed Vo 5.0V, TO-220"
+		(property "Description" "500mA low dropout regulator, fixed output 5V, TO-220"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -48121,7 +48121,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220*"
+		(property "ki_fp_filters" "TO?220?3_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -48169,7 +48169,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.st.com/content/ccc/resource/technical/document/datasheet/c4/0e/7e/2a/be/bc/4c/bd/CD00000546.pdf/files/CD00000546.pdf/jcr:content/translations/en.CD00000546.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/lfxx.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -48180,7 +48180,7 @@
 				)
 			)
 		)
-		(property "Description" "Low-drop Voltage Regulator, Io up to 500mA, Fixed Vo 5.0V, TO-252 (DPAK)"
+		(property "Description" "500mA low dropout regulator, fixed output 5V, TO-252"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -48202,7 +48202,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?252*"
+		(property "ki_fp_filters" "TO?252?2"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -48250,7 +48250,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.st.com/content/ccc/resource/technical/document/datasheet/c4/0e/7e/2a/be/bc/4c/bd/CD00000546.pdf/files/CD00000546.pdf/jcr:content/translations/en.CD00000546.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/lfxx.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -48261,7 +48261,7 @@
 				)
 			)
 		)
-		(property "Description" "Low-drop Voltage Regulator, Io up to 500mA, Fixed Vo 6.0V, TO-220"
+		(property "Description" "500mA low dropout regulator, fixed output 6V, TO-220"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -48283,7 +48283,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220*"
+		(property "ki_fp_filters" "TO?220?3_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -48331,7 +48331,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.st.com/content/ccc/resource/technical/document/datasheet/c4/0e/7e/2a/be/bc/4c/bd/CD00000546.pdf/files/CD00000546.pdf/jcr:content/translations/en.CD00000546.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/lfxx.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -48342,7 +48342,7 @@
 				)
 			)
 		)
-		(property "Description" "Low-drop Voltage Regulator, Io up to 500mA, Fixed Vo 6.0V, TO-252 (DPAK)"
+		(property "Description" "500mA low dropout regulator, fixed output 6V, TO-252"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -48364,7 +48364,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?252*"
+		(property "ki_fp_filters" "TO?252?2"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -48412,7 +48412,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.st.com/content/ccc/resource/technical/document/datasheet/c4/0e/7e/2a/be/bc/4c/bd/CD00000546.pdf/files/CD00000546.pdf/jcr:content/translations/en.CD00000546.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/lfxx.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -48423,7 +48423,7 @@
 				)
 			)
 		)
-		(property "Description" "Low-drop Voltage Regulator, Io up to 500mA, Fixed Vo 8.0V, TO-220"
+		(property "Description" "500mA low dropout regulator, fixed output 8V, TO-220, verify order code"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -48445,7 +48445,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220*"
+		(property "ki_fp_filters" "TO?220?3_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -48493,7 +48493,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.st.com/content/ccc/resource/technical/document/datasheet/c4/0e/7e/2a/be/bc/4c/bd/CD00000546.pdf/files/CD00000546.pdf/jcr:content/translations/en.CD00000546.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/lfxx.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -48504,7 +48504,7 @@
 				)
 			)
 		)
-		(property "Description" "Low-drop Voltage Regulator, Io up to 500mA, Fixed Vo 8.0V, TO-252 (DPAK)"
+		(property "Description" "500mA low dropout regulator, fixed output 8V, TO-252"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -48526,7 +48526,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?252*"
+		(property "ki_fp_filters" "TO?252?2"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -48574,7 +48574,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.st.com/content/ccc/resource/technical/document/datasheet/c4/0e/7e/2a/be/bc/4c/bd/CD00000546.pdf/files/CD00000546.pdf/jcr:content/translations/en.CD00000546.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/lfxx.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -48585,7 +48585,7 @@
 				)
 			)
 		)
-		(property "Description" "Low-drop Voltage Regulator, Io up to 500mA, Fixed Vo 8.5V, TO-220"
+		(property "Description" "500mA low dropout regulator, fixed output 8.5V, TO-220, verify order code"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -48607,7 +48607,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220*"
+		(property "ki_fp_filters" "TO?220?3_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -48655,7 +48655,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.st.com/content/ccc/resource/technical/document/datasheet/c4/0e/7e/2a/be/bc/4c/bd/CD00000546.pdf/files/CD00000546.pdf/jcr:content/translations/en.CD00000546.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/lfxx.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -48666,7 +48666,7 @@
 				)
 			)
 		)
-		(property "Description" "Low-drop Voltage Regulator, Io up to 500mA, Fixed Vo 8.5V, TO-252 (DPAK)"
+		(property "Description" "500mA low dropout regulator, fixed output 8.5V, TO-252"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -48688,7 +48688,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?252*"
+		(property "ki_fp_filters" "TO?252?2"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -48736,7 +48736,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.st.com/content/ccc/resource/technical/document/datasheet/c4/0e/7e/2a/be/bc/4c/bd/CD00000546.pdf/files/CD00000546.pdf/jcr:content/translations/en.CD00000546.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/lfxx.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -48747,7 +48747,7 @@
 				)
 			)
 		)
-		(property "Description" "Low-drop Voltage Regulator, Io up to 500mA, Fixed Vo 9.0V, TO-220"
+		(property "Description" "500mA low dropout regulator, fixed output 9V, TO-220"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -48769,7 +48769,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220*"
+		(property "ki_fp_filters" "TO?220?3_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -48817,7 +48817,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.st.com/content/ccc/resource/technical/document/datasheet/c4/0e/7e/2a/be/bc/4c/bd/CD00000546.pdf/files/CD00000546.pdf/jcr:content/translations/en.CD00000546.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/lfxx.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -48828,7 +48828,7 @@
 				)
 			)
 		)
-		(property "Description" "Low-drop Voltage Regulator, Io up to 500mA, Fixed Vo 9.0V, TO-252 (DPAK)"
+		(property "Description" "500mA low dropout regulator, fixed output 9V, TO-252, verify order code"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -48850,7 +48850,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?252*"
+		(property "ki_fp_filters" "TO?252?2"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -52846,7 +52846,7 @@
 				)
 			)
 		)
-		(property "Description" "Positive 100 mA 60V Linear Low Dropout Regulator, Fixed Output 3.3V, TO-220"
+		(property "Description" "100mA low dropout regulator, fixed output 3.3V, maximum operating input 26V, TO-220, verify order code"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -52868,7 +52868,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220*"
+		(property "ki_fp_filters" "TO?220?3_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -53008,7 +53008,7 @@
 				)
 			)
 		)
-		(property "Description" "Positive 100 mA 60V Linear Low Dropout Regulator, Fixed Output 5V, TO-220"
+		(property "Description" "100mA low dropout regulator, fixed output 5V, maximum operating input 26V, TO-220"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -53030,7 +53030,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220*"
+		(property "ki_fp_filters" "TO?220?3_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -54040,7 +54040,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/lm2937.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/lm2937.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -54051,7 +54051,7 @@
 				)
 			)
 		)
-		(property "Description" "500-mA Low Dropout Regulator, TO-220"
+		(property "Description" "500mA low dropout regulator, fixed output by suffix, maximum operating input 26V, TO-220"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -54062,7 +54062,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Voltage Regulator Low Dropuout Positive LDO"
+		(property "ki_keywords" "Voltage Regulator Low Dropout Positive LDO"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -54073,7 +54073,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220*"
+		(property "ki_fp_filters" "TO?220?3_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -57310,7 +57310,7 @@
 				)
 			)
 		)
-		(property "Description" "Positive 500mA 35V Linear Regulator, Fixed Output 5V, TO-220"
+		(property "Description" "500mA positive linear regulator, fixed output 5V, absolute maximum input 35V, TO-220"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -57332,7 +57332,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220*"
+		(property "ki_fp_filters" "TO?220?3_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -57391,7 +57391,7 @@
 				)
 			)
 		)
-		(property "Description" "Positive 500mA 35V Linear Regulator, Fixed Output 12V, TO-220"
+		(property "Description" "500mA positive linear regulator, fixed output 12V, absolute maximum input 35V, TO-220, verify order code"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -57413,7 +57413,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220*"
+		(property "ki_fp_filters" "TO?220?3_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -57472,7 +57472,7 @@
 				)
 			)
 		)
-		(property "Description" "Positive 500mA 35V Linear Regulator, Fixed Output 15V, TO-220"
+		(property "Description" "500mA positive linear regulator, fixed output 15V, absolute maximum input 35V, TO-220"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -57494,7 +57494,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220*"
+		(property "ki_fp_filters" "TO?220?3_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -58830,7 +58830,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.cn/PowerSolutions/document/MC7800-D.PDF"
+		(property "Datasheet" "https://www.farnell.com/datasheets/94418.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -58841,7 +58841,7 @@
 				)
 			)
 		)
-		(property "Description" "Positive 1A 35V Linear Regulator, Fixed Output 5V, TO-220"
+		(property "Description" "1A positive linear regulator, fixed output 5V, absolute maximum input 35V, TO-220"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -58863,7 +58863,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220*"
+		(property "ki_fp_filters" "TO?220?3_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -58980,7 +58980,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.cn/PowerSolutions/document/MC7800-D.PDF"
+		(property "Datasheet" "https://www.farnell.com/datasheets/94418.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -58991,7 +58991,7 @@
 				)
 			)
 		)
-		(property "Description" "Positive 1A 35V Linear Regulator, Fixed Output 6V, TO-220"
+		(property "Description" "1A positive linear regulator, fixed output 6V, absolute maximum input 35V, TO-220"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -59013,7 +59013,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220*"
+		(property "ki_fp_filters" "TO?220?3_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -59061,7 +59061,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.cn/PowerSolutions/document/MC7800-D.PDF"
+		(property "Datasheet" "https://www.farnell.com/datasheets/94418.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -59072,7 +59072,7 @@
 				)
 			)
 		)
-		(property "Description" "Positive 1A 35V Linear Regulator, Fixed Output 8V, TO-220"
+		(property "Description" "1A positive linear regulator, fixed output 8V, absolute maximum input 35V, TO-220"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -59094,7 +59094,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220*"
+		(property "ki_fp_filters" "TO?220?3_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -59142,7 +59142,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.cn/PowerSolutions/document/MC7800-D.PDF"
+		(property "Datasheet" "https://www.farnell.com/datasheets/94418.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -59153,7 +59153,7 @@
 				)
 			)
 		)
-		(property "Description" "Positive 1A 35V Linear Regulator, Fixed Output 9V, TO-220"
+		(property "Description" "1A positive linear regulator, fixed output 9V, absolute maximum input 35V, TO-220"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -59175,7 +59175,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220*"
+		(property "ki_fp_filters" "TO?220?3_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -59223,7 +59223,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.cn/PowerSolutions/document/MC7800-D.PDF"
+		(property "Datasheet" "https://www.farnell.com/datasheets/94418.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -59234,7 +59234,7 @@
 				)
 			)
 		)
-		(property "Description" "Positive 1A 35V Linear Regulator, Fixed Output 10V, TO-220"
+		(property "Description" "1A positive linear regulator, fixed output 10V, absolute maximum input 35V, TO-220"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -59256,7 +59256,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220*"
+		(property "ki_fp_filters" "TO?220?3_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -59304,7 +59304,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.cn/PowerSolutions/document/MC7800-D.PDF"
+		(property "Datasheet" "https://www.farnell.com/datasheets/94418.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -59315,7 +59315,7 @@
 				)
 			)
 		)
-		(property "Description" "Positive 1A 35V Linear Regulator, Fixed Output 12V, TO-220"
+		(property "Description" "1A positive linear regulator, fixed output 12V, absolute maximum input 35V, TO-220"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -59337,7 +59337,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220*"
+		(property "ki_fp_filters" "TO?220?3_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -59385,7 +59385,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.cn/PowerSolutions/document/MC7800-D.PDF"
+		(property "Datasheet" "https://www.farnell.com/datasheets/94418.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -59396,7 +59396,7 @@
 				)
 			)
 		)
-		(property "Description" "Positive 1A 35V Linear Regulator, Fixed Output 15V, TO-220"
+		(property "Description" "1A positive linear regulator, fixed output 15V, absolute maximum input 35V, TO-220"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -59418,7 +59418,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220*"
+		(property "ki_fp_filters" "TO?220?3_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -59466,7 +59466,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.cn/PowerSolutions/document/MC7800-D.PDF"
+		(property "Datasheet" "https://www.farnell.com/datasheets/94418.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -59477,7 +59477,7 @@
 				)
 			)
 		)
-		(property "Description" "Positive 1A 35V Linear Regulator, Fixed Output 18V, TO-220"
+		(property "Description" "1A positive linear regulator, fixed output 18V, absolute maximum input 35V, TO-220"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -59499,7 +59499,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220*"
+		(property "ki_fp_filters" "TO?220?3_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -59547,7 +59547,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.cn/PowerSolutions/document/MC7800-D.PDF"
+		(property "Datasheet" "https://www.farnell.com/datasheets/94418.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -59558,7 +59558,7 @@
 				)
 			)
 		)
-		(property "Description" "Positive 1A 35V Linear Regulator, Fixed Output 24V, TO-220"
+		(property "Description" "1A positive linear regulator, fixed output 24V, absolute maximum input 40V, TO-220"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -59580,7 +59580,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220*"
+		(property "ki_fp_filters" "TO?220?3_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -59952,7 +59952,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/MC78M00-D.PDF"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/lm78m.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -59963,7 +59963,7 @@
 				)
 			)
 		)
-		(property "Description" "Positive 500mA 35V Linear Regulator, Fixed Output 5V, TO-220"
+		(property "Description" "500mA positive linear regulator, fixed output 5V, absolute maximum input 35V, TO-220"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -59985,7 +59985,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220*"
+		(property "ki_fp_filters" "TO?220?3_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -60040,7 +60040,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/MC78M00-D.PDF"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/lm78m.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -60051,7 +60051,7 @@
 				)
 			)
 		)
-		(property "Description" "Positive 500mA 35V Linear Regulator, Fixed Output 5V, TO-252 (D-PAK)"
+		(property "Description" "500mA positive linear regulator, fixed output 5V, absolute maximum input 35V, TO-252"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -60073,7 +60073,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?252*"
+		(property "ki_fp_filters" "TO?252?2"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61557,7 +61557,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/lp2950.pdf"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/lp2950-d.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61568,7 +61568,7 @@
 				)
 			)
 		)
-		(property "Description" "Positive 100mA 30V Linear Micropower Voltage Regulator, Fixed Output 3.0V, TO-252"
+		(property "Description" "100mA micropower regulator, fixed output 3V, absolute maximum input 30V, TO-252"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61590,7 +61590,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?252*"
+		(property "ki_fp_filters" "TO?252?2"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61719,7 +61719,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/lp2950.pdf"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/lp2950-d.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61730,7 +61730,7 @@
 				)
 			)
 		)
-		(property "Description" "Positive 100mA 30V Linear Micropower Voltage Regulator, Fixed Output 3.3V, TO-252"
+		(property "Description" "100mA micropower regulator, fixed output 3.3V, absolute maximum input 30V, TO-252"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61752,7 +61752,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?252*"
+		(property "ki_fp_filters" "TO?252?2"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61881,7 +61881,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/lp2950.pdf"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/lp2950-d.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61892,7 +61892,7 @@
 				)
 			)
 		)
-		(property "Description" "Positive 100mA 30V Linear Micropower Voltage Regulator, Fixed Output 5.0V, TO-252"
+		(property "Description" "100mA micropower regulator, fixed output 5V, absolute maximum input 30V, TO-252"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61914,7 +61914,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?252*"
+		(property "ki_fp_filters" "TO?252?2"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -97585,7 +97585,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/MC78M00-D.PDF"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/mc78m00-d.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -97596,7 +97596,7 @@
 				)
 			)
 		)
-		(property "Description" "Positive 500mA 35V Linear Regulator, Fixed Output 5V, TO-252 (D-PAK)"
+		(property "Description" "500mA positive linear regulator, fixed output 5V, absolute maximum input 35V, TO-252"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -97618,7 +97618,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?252*"
+		(property "ki_fp_filters" "TO?252?2"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -130736,7 +130736,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.zlgmcu.com/Sipex/LDO/PDF/spx2920.pdf"
+		(property "Datasheet" "https://datasheet.octopart.com/SPX2920T-3.3-Sipex-datasheet-180796530.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -130747,7 +130747,7 @@
 				)
 			)
 		)
-		(property "Description" "400mA Low drop-out regulator, Fixed Output 3.3V, TO-220"
+		(property "Description" "400mA low dropout regulator, fixed output 3.3V, absolute maximum input 20V, TO-220"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -130769,7 +130769,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220*"
+		(property "ki_fp_filters" "TO?220?3_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -130817,7 +130817,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.zlgmcu.com/Sipex/LDO/PDF/spx2920.pdf"
+		(property "Datasheet" "https://datasheet.octopart.com/SPX2920T-3.3-Sipex-datasheet-180796530.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -130828,7 +130828,7 @@
 				)
 			)
 		)
-		(property "Description" "400mA Low drop-out regulator, Fixed Output 5V, TO-220"
+		(property "Description" "400mA low dropout regulator, fixed output 5V, absolute maximum input 20V, TO-220"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -130850,7 +130850,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220*"
+		(property "ki_fp_filters" "TO?220?3_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

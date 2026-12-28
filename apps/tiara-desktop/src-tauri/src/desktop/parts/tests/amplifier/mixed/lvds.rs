@@ -30,6 +30,17 @@ fn check_enable_groups(name: &str, body: &Drawing, context: &str) {
             ("EN1", row("EN1,2")),
             ("EN2", row("EN3,4")),
         ],
+        "MAX3030E" => common(["DI1", "DI2", "DI3", "DI4"], "EN", "~{EN}"),
+        "MAX3094E" => vec![
+            ("1", row("YA")),
+            ("1", row("YC")),
+            ("2", row("YB")),
+            ("2", row("YD")),
+            ("EN1", row("ENAC")),
+            ("EN2", row("ENBD")),
+        ],
+        // Always active: no enable labels and no active-low marks.
+        "MAX3097E" | "MAX3280E" => Vec::new(),
         _ => return,
     };
     expected.sort_unstable();
@@ -71,7 +82,8 @@ fn check_controls(name: &str, gates: &[&str], loads: &[&str], terminated: usize,
         "DS90LV048A" | "SN65LVDS348" | "ADN4668ARUZ" | "MAX9122" | "MAX9173" | "MAX9173ETE" => {
             &["&"]
         }
-        "SN75172DW" | "SN75172N" | "NB3N4666C" => &["≥1"],
+        "SN75172DW" | "SN75172N" | "NB3N4666C" | "MAX3030E" | "MAX3097E" => &["≥1"],
+
         _ => &[],
     };
     assert_eq!(gates, expected, "{context} enable gate");
@@ -86,6 +98,37 @@ fn check_controls(name: &str, gates: &[&str], loads: &[&str], terminated: usize,
         vec![resistance; terminated],
         "{context} termination values"
     );
+}
+
+/// Match the delay symbol, a horizontal stroke between two vertical bars, to the ALARMD row.
+fn check_delay(name: &str, body: &Drawing, context: &str) {
+    if name != "MAX3097E" {
+        return;
+    }
+    let Some(alarm) = body.pins.iter().find(|pin| pin.name == "ALARMD") else {
+        panic!("{context} missing ALARMD")
+    };
+    let mut bars = Vec::new();
+    let mut strokes = Vec::new();
+    for graphic in &body.artwork.graphics {
+        let Geometry::Polyline { points } = &graphic.geometry else {
+            continue;
+        };
+        let [a, b] = points.as_slice() else {
+            continue;
+        };
+        if a[0] == b[0] && a[1] != b[1] {
+            bars.push((a[0], i32::midpoint(a[1], b[1])));
+        } else if a[1] == b[1] && a[0] != b[0] {
+            strokes.push((a[0], b[0], a[1]));
+        }
+    }
+    let delays: Vec<i32> = strokes
+        .into_iter()
+        .filter(|&(left, right, y)| bars.contains(&(left, y)) && bars.contains(&(right, y)))
+        .map(|(_, _, y)| y)
+        .collect();
+    assert_eq!(delays, [alarm.position_nm[1]], "{context} delay marker");
 }
 
 /// One symbol unit and the marks expected in its alternate drawing.
@@ -113,6 +156,8 @@ fn read_pin(entry: &str) -> Result<Pin<'_>, String> {
         "o" => "output",
         "n" => "no_connect",
         "w" => "power_in",
+        "p" => "passive",
+
         _ => return Err(format!("{entry} has an unknown pin role")),
     };
     Ok((number, name, role))
@@ -216,6 +261,7 @@ impl ExpectedUnit for Bank {
         rows(&mut outputs);
         assert_eq!(markers, outputs, "{context} high impedance outputs");
         check_enable_groups(name, body, context);
+        check_delay(name, body, context);
         check_controls(name, &gates, &terminations, self.terminated, context);
         assert_eq!(
             loads.len(),
@@ -271,7 +317,8 @@ fn check_polarity(name: &str, body: &Drawing, context: &str) {
         .fold((i32::MAX, i32::MIN), |(l, h), x| (l.min(x), h.max(x)));
     let center = i32::midpoint(min_x, max_x);
 
-    let driver = name == "ADN4661";
+    let driver = matches!(name, "ADN4661" | "MAX3030E");
+
     let mut wanted = Vec::new();
     for pin in &body.pins {
         let input = pin.electrical == "input";
@@ -377,6 +424,10 @@ fn check_channels(
             | "MAX9173ETE"
             | "NB3N4666C"
             | "NBA3N012CSN"
+            | "MAX3030E"
+            | "MAX3094E"
+            | "MAX3097E"
+            | "MAX3280E"
     ) {
         check_polarity(name, body, context);
     }
@@ -388,6 +439,45 @@ fn cern_lvds_channels() -> Result<(), String> {
 }
 
 const DEVICES: &[(&str, &[Bank])] = &[
+    (
+        "MAX3030E",
+        &[Bank {
+            pins: "4:EN:i 12:~{EN}:i 1:DI1:i 7:DI2:i 9:DI3:i 15:DI4:i 16:VCC:w 2:DO1+:t \
+                   3:DO1-:t 6:DO2+:t 5:DO2-:t 10:DO3+:t 11:DO3-:t 14:DO4+:t 13:DO4-:t 8:GND:w",
+            right: 4,
+            left: 0,
+            terminated: 0,
+        }],
+    ),
+    (
+        "MAX3094E",
+        &[Bank {
+            pins: "4:ENAC:i 12:ENBD:i 2:A+:i 1:A-:i 14:B+:i 15:B-:i 6:C+:i 7:C-:i \
+                   10:D+:i 9:D-:i 16:VCC:w 3:YA:t 13:YB:t 5:YC:t 11:YD:t 8:GND:w",
+            right: 4,
+            left: 0,
+            terminated: 0,
+        }],
+    ),
+    (
+        "MAX3097E",
+        &[Bank {
+            pins: "1:A+:i 2:A-:i 3:B+:i 4:B-:i 5:Z+:i 6:Z-:i 16:VCC:w 15:ALARMA:o \
+                   14:OUTA:o 13:ALARMB:o 12:OUTB:o 11:ALARMZ:o 10:OUTZ:o 9:ALARMD:o 8:DELAY:p 7:GND:w",
+            right: 3,
+            left: 0,
+            terminated: 0,
+        }],
+    ),
+    (
+        "MAX3280E",
+        &[Bank {
+            pins: "5:A:i 4:B:i 1:VCC:w 3:RO:o 2:GND:w",
+            right: 1,
+            left: 0,
+            terminated: 0,
+        }],
+    ),
     (
         "ADN4661",
         &[Bank {

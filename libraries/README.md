@@ -23,6 +23,12 @@ For the [MAX9611 and MAX9612](https://www.analog.com/media/en/technical-document
 
 When refreshing old schematics, check the [LMH7324](https://www.ti.com/lit/ds/symlink/lmh7324.pdf#page=13) exposed pad 33. Its pin is passive and electrically isolated from VEE. The MAX941 ground is pin 6. The LTC6752 and LTC6754 parts with an LE/HYST pin use it for latch enable and hysteresis adjustment. Rerun the electrical rules check after updating symbols.
 
+### CERN RS-422 and RS-485 interfaces
+
+- The [MAX3030E](https://www.analog.com/media/en/technical-documentation/data-sheets/max3030e-max3033e.pdf#page=10) enables all four drivers when pad 4 is high or pad 12 is low. On the [MAX3094E](https://www.analog.com/media/en/technical-documentation/data-sheets/max3093e-max3094e.pdf#page=8), pad 4 enables A and C and pad 12 enables B and D. Read the alternating group numbers beside the receive arrows.
+- On the [MAX3097E](https://www.analog.com/media/en/technical-documentation/data-sheets/max3097e-max3098e.pdf#page=6), pin 9 combines the three alarms. The bar with vertical end caps indicates a delay. A capacitor between pin 8 and ground sets the delay. Leave pin 8 open for the minimum delay.
+- On the [MAX3280E](https://www.analog.com/media/en/technical-documentation/data-sheets/max3280e-max3284e.pdf#page=6), the positive input is A on pad 5. The receiver is always enabled.
+
 ### Selecting an LVDS receiver in CERN Analog & Interface
 
 Choose **Alternate** to see the differential polarity, control groups and internal termination.

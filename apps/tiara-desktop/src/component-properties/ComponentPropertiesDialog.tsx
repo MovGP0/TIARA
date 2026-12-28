@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { Dialog } from "../shared/Dialog";
 import { openPsgFile, savePsgFile } from "../bridge";
 import type { ComponentProperties, GeneratorSignal, PulseDraft, StorageStartup } from "../types";
@@ -11,7 +11,8 @@ interface Props
 {
   properties: ComponentProperties; busy: boolean; helpAvailable: boolean;
   onSubmit: (label: string, value: string, signal?: GeneratorSignal, startup?: StorageStartup, pulse?: PulseDraft,
-    switchHigh?: boolean, speakerIo?: ComponentProperties["speaker_io"]) => Promise<string | null>;
+    switchHigh?: boolean, speakerIo?: ComponentProperties["speaker_io"], fault?: ComponentProperties["fault"],
+    bomParameters?: ComponentProperties["bom_parameters"]) => Promise<string | null>;
   onCancel: () => void; onHelp: () => void;
 }
 
@@ -25,6 +26,9 @@ export function ComponentPropertiesDialog({ properties, busy, helpAvailable, onS
   const [wiper, setWiper] = useState(track?.wiper ?? "");
   const [signal, setSignal] = useState(properties.generator_signal);
   const [startup, setStartup] = useState(properties.storage_startup);
+  const [fault, setFault] = useState(properties.fault);
+  const [bomParameters, setBomParameters] = useState(properties.bom_parameters);
+  const faultHint = useId();
   const [switchHigh, setSwitchHigh] = useState(properties.switch_high);
   const [speakerIo, setSpeakerIo] = useState(properties.speaker_io);
   const original = properties.digital_pulse;
@@ -79,7 +83,10 @@ export function ComponentPropertiesDialog({ properties, busy, helpAvailable, onS
       return;
     }
     const edited = changedTrack ? resistance.trim() + (wiper.trim() ? ` ${wiper.trim()}%` : "") : value;
-    const why = await onSubmit(label, edited, changedSignal, changedStartup, changedPulse, switchHigh, speakerIo);
+    const changedFault = fault === properties.fault ? undefined : fault;
+    const changedBom = bomParameters?.some((text, index) => text !== properties.bom_parameters?.[index]) ? bomParameters : undefined;
+    const why = await onSubmit(label, edited, changedSignal, changedStartup, changedPulse,
+      switchHigh, speakerIo, changedFault, changedBom);
     if (why) { setError(why); }
   }
 
@@ -156,12 +163,36 @@ export function ComponentPropertiesDialog({ properties, busy, helpAvailable, onS
           <input value={startup.value} maxLength={256} disabled={!startup.enabled}
             onChange={(event) => { setStartup({ ...startup, value: event.target.value }); setError(""); }} /></label>
       </>}
+      {fault !== undefined && <>
+        <label className="dialog-field">Fault
+          <select value={fault} aria-describedby={faultHint}
+            onChange={event => { setFault(event.target.value as ComponentProperties["fault"]); setError(""); }}>
+            <option value="normal">Normal</option>
+            <option value="open">Open circuit</option>
+            <option value="short">Short circuit</option>
+          </select>
+        </label>
+        <small id={faultHint}>Turn on Analysis → Faults enabled to simulate the saved fault.</small>
+      </>}
       {signal && <div className="dialog-field">Signal
         <button className="signal-property" type="button" aria-label="Edit signal" onClick={() => setEditingSignal(true)}>{signalShapes[signal.kind].label}…</button>
       </div>}
       {draftUnit && <div className="dialog-field">Signal
         <button className="signal-property" type="button" aria-label="Edit signal" onClick={() => setEditingDraft(true)}>{draftSummary(value)}…</button>
       </div>}
+      {bomParameters && <details className="dialog-options">
+        <summary tabIndex={0}>Bill of Materials</summary>
+        {bomParameters.map((text, index) => <label key={index} className="dialog-field">
+          Parameter {index + 1}
+          <input value={text} maxLength={252} onChange={event =>
+          {
+            const next: typeof bomParameters = [...bomParameters];
+            next[index] = event.target.value;
+            setBomParameters(next);
+            setError("");
+          }} />
+        </label>)}
+      </details>}
     </Dialog>
     {editingDraft && draftUnit && <DraftSourceEditor session={properties.session} value={value} unit={draftUnit}
       helpAvailable={helpAvailable} onHelp={onHelp} onCancel={() => setEditingDraft(false)}

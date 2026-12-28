@@ -1,8 +1,11 @@
 use super::{Error, Path, Sheet, decode, decode_container};
 use crate::schematic_file::{
-    GROUND_RECORD_TAG, NativeLinearModel, checked, component_label, passives, properties, stock,
-    validate_write,
+    ComponentFault, GROUND_RECORD_TAG, NativeLinearModel, checked, component_label,
+    encode_container, passives, properties, stock, validate_write,
 };
+
+#[path = "schematic_file_fault_tests.rs"]
+mod fault_edits;
 
 fn example(relative: &str) -> Vec<u8> {
     let path = Path::new(env!("TIARA_TEST_FIXTURES")).to_path_buf();
@@ -270,6 +273,7 @@ fn native_passive_startup_round_trips_with_secondary_properties() {
         ("analog/secondary.tsc", "L1", 0x020c, None),
         ("analog/temperature.tsc", "C18", 0x020b, None),
         ("analog/temperature.tsc", "Linj", 0x020c, None),
+        ("analog/fault.tsc", "C1", 0x020b, None),
         (
             "analog/fault.tsc",
             "C1",
@@ -277,8 +281,12 @@ fn native_passive_startup_round_trips_with_secondary_properties() {
             Some("component fault state"),
         ),
     ] {
-        let source = example(path);
-        let original = decode_container(&source).unwrap();
+        let mut original = decode_container(&example(path)).unwrap();
+        if unsupported.is_some() {
+            let record = original.records.iter_mut().find(|r| r.tag == tag).unwrap();
+            *record.data.last_mut().unwrap() = 0xff;
+        }
+        let source = encode_container(&original).unwrap();
         let mut sheet = Sheet::holding(decode(&source).unwrap());
         let part = sheet
             .document()
@@ -637,7 +645,7 @@ fn native_nondefault_model_fields_report_the_parameter() {
     let container = decode_container(&source).unwrap();
     for (tag, offset, field, patch, message) in [
         (0x020a, 104, 35, vec![2], "component temperature mode"),
-        (0x020a, 104, 102, vec![1], "component fault state"),
+        (0x020a, 104, 102, vec![0xff], "component fault state"),
         // Only options 0 (finite) and 1 (infinite) select an RPar mode.
         (0x020b, 110, 27, vec![2], "native passive model layout"),
     ] {
@@ -654,6 +662,112 @@ fn native_nondefault_model_fields_report_the_parameter() {
                 .0
                 .unwrap_err()
                 .contains(message)
+        );
+    }
+}
+
+#[test]
+fn all_passive_classes_decode_only_verified_terminal_faults() {
+    use crate::stock_components::{CHARGED_CAPACITOR_TAG, ENERGY_STORING_INDUCTOR_TAG};
+
+    for tag in [
+        0x020a,
+        0x020b,
+        0x020c,
+        CHARGED_CAPACITOR_TAG,
+        ENERGY_STORING_INDUCTOR_TAG,
+    ] {
+        let mut body = stock::body(tag, "test", 0, false, "1m", |_| Ok(1e-3), None).unwrap();
+        let (_, original) = passives::read(tag, stock::VERSION, &body);
+        assert_eq!(original.startup.is_some(), tag != 0x020a);
+        let last = body.len() - 1;
+        // The property state preceding the fault is independent of the mode.
+        for state in [0, 1] {
+            body[last - 1] = state;
+            for (byte, expected) in [
+                (0, ComponentFault::Normal),
+                (1, ComponentFault::Open),
+                (2, ComponentFault::Short),
+            ] {
+                body[last] = byte;
+                let (model, fields) = passives::read(tag, stock::VERSION, &body);
+                assert_eq!(model.unwrap().fault(), expected);
+                assert_eq!(fields, original);
+            }
+        }
+        for unknown in [3, 0xff] {
+            body[last] = unknown;
+            let (model, fields) = passives::read(tag, stock::VERSION, &body);
+            assert_eq!(model, Err("its component fault state is unsupported"));
+            assert_eq!(fields, original);
+        }
+        assert!(
+            passives::read(tag, stock::VERSION, &body[..last])
+                .0
+                .is_err()
+        );
+        body[last] = 1;
+        body.push(2);
+        assert!(passives::read(tag, stock::VERSION, &body).0.is_err());
+    }
+}
+
+#[test]
+fn nominal_edits_preserve_the_original_fault_byte() {
+    for (byte, expected) in [(1, ComponentFault::Open), (2, ComponentFault::Short)] {
+        let mut container = decode_container(&example("analog/rlc.tsc")).unwrap();
+        for record in &mut container.records {
+            if passives::is_passive(record.tag) {
+                *record.data.last_mut().unwrap() = byte;
+            }
+        }
+        let source = encode_container(&container).unwrap();
+        let mut sheet = Sheet::holding(decode(&source).unwrap());
+        for kind in ["R", "C", "L"] {
+            let id = sheet
+                .document()
+                .parts()
+                .iter()
+                .find(|p| p.kind == kind)
+                .unwrap()
+                .id;
+            sheet.set_value(id, "2");
+        }
+        let (encoded, _) = checked::encode(sheet.document()).unwrap();
+        let reopened = decode(&encoded).unwrap();
+        for kind in ["R", "C", "L"] {
+            let part = reopened.parts().iter().find(|p| p.kind == kind).unwrap();
+            let Some(Ok(NativeLinearModel::Passive(model))) = &part.native_linear_model else {
+                panic!("Missing passive after editing {kind}");
+            };
+            assert_eq!(part.value, "2");
+            assert_eq!(model.fault(), expected);
+        }
+    }
+}
+
+#[test]
+fn fault_resistance_noise_uses_device_temperature_without_nominal_coefficients() {
+    use crate::global_parameters::Bindings;
+
+    let tag = 0x020a;
+    for (absolute, expected) in [(false, 34_f64), (true, 7_f64)] {
+        let mut body = stock::body(tag, "test", 0, false, "1m", |_| Ok(1e-3), None).unwrap();
+        // Skip the nominal, tolerance and maximum power. Replace the mode,
+        // degrees and first coefficient with a deliberately unbound TC.
+        let at = passives::nominal_offset(tag, stock::VERSION, &body).unwrap() + 13 + 5 + 13;
+        let mut fields = vec![0, u8::from(absolute), 0];
+        fields.extend(saved_field(7., None, b"7\0"));
+        fields.push(0);
+        fields.extend(saved_field(0., None, b"MISSING_TC\0"));
+        body.splice(at..at + 2 + 2 * 13, fields);
+        *body.last_mut().unwrap() = 1;
+        let model = passives::read(tag, stock::VERSION, &body).0.unwrap();
+        let bindings = Bindings::default();
+        assert!(model.at_temperature(1., 27., &bindings).is_err());
+        assert_eq!(
+            model.celsius(27., &bindings).unwrap().to_bits(),
+            expected.to_bits()
         );
     }
 }

@@ -19,7 +19,9 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
 use crate::equation_text::{self, TextError, TextFormat};
-use crate::schematic_file::{Error as SchematicError, NativeLinearModel, digital, speaker, texts};
+use crate::schematic_file::{
+    ComponentFault, Error as SchematicError, NativeLinearModel, digital, speaker, texts,
+};
 use serde::{Deserialize, Serialize};
 
 #[cfg(test)]
@@ -37,6 +39,8 @@ pub use packages::{FootprintChange, FootprintRow};
 
 #[path = "schematic_block.rs"]
 pub mod block;
+#[path = "schematic_bom.rs"]
+mod bom;
 #[path = "schematic_symbol_edit.rs"]
 mod symbol_edit;
 #[path = "schematic_text_appearance.rs"]
@@ -234,6 +238,10 @@ pub struct Part {
     /// User-selected or source-derived package. Physical assignments come from the user's library.
     #[serde(skip)]
     native_package: Option<Arc<crate::package::PackageSelection>>,
+    /// Four keyed values from the native common property table, independent
+    /// of any model-specific parameters or footprint pin swaps.
+    #[serde(skip)]
+    native_bom: Option<Arc<[String; 4]>>,
     /// Saved capacitor voltage or inductor current from the native property record.
     #[serde(skip)]
     native_startup_field: Option<crate::schematic_file::passives::StartupField>,
@@ -263,8 +271,13 @@ impl PartialEq for Part {
             && self.registry == other.registry
             && self.native_tolerance == other.native_tolerance
             && self.native_package == other.native_package
+            // A draft round trip can discard the native editor capability.
+            // Only populated values and actual faults are persistent changes.
+            && self.populated_bom_parameters() == other.populated_bom_parameters()
             && self.native_generator_signal_bytes() == other.native_generator_signal_bytes()
             && self.native_storage_startup_bytes() == other.native_storage_startup_bytes()
+            && self.editable_fault().unwrap_or(ComponentFault::Normal)
+                == other.editable_fault().unwrap_or(ComponentFault::Normal)
             && self.native_speaker_channel() == other.native_speaker_channel()
             && self.native_digital == other.native_digital
     }
@@ -334,6 +347,7 @@ impl Part {
             native_tolerance: None,
             stock_footprint: None,
             native_package: None,
+            native_bom: None,
             native_digital: None,
             native_origin: NativeOrigin::Unverified,
         }
@@ -384,6 +398,30 @@ impl Part {
         self.native_generator()
             .ok_or("Select an editable native generator to play a WAV file.")?
             .wav_audio(path, absolute, directory)
+    }
+
+    /// Fault property of a decoded passive, independent source or generator.
+    /// Unknown or unsupported records retain their original model error.
+    #[must_use]
+    pub const fn component_fault(&self) -> Option<crate::schematic_file::ComponentFault> {
+        use crate::schematic_file::NativeLinearModel;
+        match &self.native_linear_model {
+            Some(Ok(NativeLinearModel::Passive(model))) => Some(model.fault()),
+            Some(Ok(NativeLinearModel::DcSource(model) | NativeLinearModel::Generator(model))) => {
+                Some(model.fault())
+            }
+            _ => None,
+        }
+    }
+
+    /// Only a fully decoded native passive has a writable fault property.
+    /// Sources may have a known fault for simulation without an editable one.
+    #[must_use]
+    pub const fn editable_fault(&self) -> Option<ComponentFault> {
+        match &self.native_linear_model {
+            Some(Ok(NativeLinearModel::Passive(model))) => Some(model.fault()),
+            _ => None,
+        }
     }
 
     fn native_generator(&self) -> Option<&crate::schematic_file::sources::Model> {
@@ -918,12 +956,23 @@ pub struct SavedCurve {
     pub inputs: Vec<String>,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+enum FaultPolicy {
+    #[default]
+    Nominal,
+    ApplySaved,
+}
+
 /// The sheet, and everything the editor can do to it.
 /// Every field stands on its own, so a file written before one of them
 /// existed still reads back - it simply has none of that thing.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Document {
+    /// Analysis preference captured with this circuit. Excluded from file
+    /// formats and `same_contents`, just like selection and save state.
+    #[serde(skip)]
+    fault_policy: FaultPolicy,
     /// One imported `KiCad` hierarchy occupies one draft. Native macro bodies
     /// are independent documents even when placed on an imported project.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
@@ -1056,6 +1105,14 @@ struct Frame {
     instance: Option<Id>,
 }
 
+#[derive(Default)]
+struct NativeProperties<'a> {
+    signal: Option<&'a crate::schematic_file::GeneratorSignal>,
+    source_directory: Option<&'a std::path::Path>,
+    startup: Option<&'a crate::schematic_file::StorageStartup>,
+    fault: Option<ComponentFault>,
+}
+
 /// The sheet the editor is working on, with where it has been.
 #[derive(Debug, Clone, Default)]
 pub struct Sheet {
@@ -1077,6 +1134,20 @@ pub struct Sheet {
 }
 
 impl Document {
+    /// Enables the saved electrical faults for simulation only.
+    pub const fn set_faults_enabled(&mut self, enabled: bool) {
+        self.fault_policy = if enabled {
+            FaultPolicy::ApplySaved
+        } else {
+            FaultPolicy::Nominal
+        };
+    }
+
+    #[must_use]
+    pub const fn faults_enabled(&self) -> bool {
+        matches!(self.fault_policy, FaultPolicy::ApplySaved)
+    }
+
     fn editing_scope(&self) -> Option<Self> {
         let parts: Vec<_> = self.selected_parts().into_iter().cloned().collect();
         if parts.is_empty() {
@@ -1531,6 +1602,14 @@ impl Sheet {
         &self.document
     }
 
+    /// Change the runtime switch without recording a schematic edit.
+    pub fn set_faults_enabled(&mut self, enabled: bool) {
+        self.document.set_faults_enabled(enabled);
+        for frame in &mut self.outer {
+            frame.document.set_faults_enabled(enabled);
+        }
+    }
+
     /// The project owns Generator matching, even while editing a macro body.
     #[must_use]
     pub fn generator_matching(&self) -> bool {
@@ -1738,13 +1817,14 @@ impl Sheet {
         {
             return false;
         }
-        let Some(scope) = instance
+        let Some(mut scope) = instance
             .and_then(|id| self.document.macro_body(id).cloned())
             .or_else(|| self.document.editing_scope())
         else {
             return false;
         };
 
+        scope.set_faults_enabled(self.document.faults_enabled());
         self.outer.push(Frame {
             document: std::mem::take(&mut self.document),
             behind: std::mem::take(&mut self.behind),
@@ -2086,12 +2166,70 @@ impl Sheet {
         startup: Option<&crate::schematic_file::StorageStartup>,
         source_directory: Option<&std::path::Path>,
     ) -> Result<bool, String> {
+        self.apply_native_properties(
+            id,
+            label,
+            value,
+            NativeProperties {
+                signal,
+                startup,
+                source_directory,
+                fault: None,
+            },
+        )
+    }
+
+    /// Change a native passive's label, nominal, startup and fault in one undo step.
+    /// Missing and locked components return false. Omit startup to preserve it.
+    ///
+    /// # Errors
+    /// Refuses unverified passive fault fields and invalid startup settings.
+    pub fn set_passive_properties(
+        &mut self,
+        id: Id,
+        label: String,
+        value: String,
+        startup: Option<&crate::schematic_file::StorageStartup>,
+        fault: ComponentFault,
+    ) -> Result<bool, String> {
+        self.apply_native_properties(
+            id,
+            label,
+            value,
+            NativeProperties {
+                startup,
+                fault: Some(fault),
+                ..NativeProperties::default()
+            },
+        )
+    }
+
+    fn apply_native_properties(
+        &mut self,
+        id: Id,
+        label: String,
+        value: String,
+        NativeProperties {
+            signal,
+            startup,
+            source_directory,
+            fault,
+        }: NativeProperties<'_>,
+    ) -> Result<bool, String> {
         let Some(part) = self.document.parts.iter().find(|part| part.id == id) else {
             return Ok(false);
         };
         if part.locked {
             return Ok(false);
         }
+        let fault_changed = if let Some(fault) = fault {
+            let previous = part.editable_fault().ok_or_else(|| {
+                format!("{} has no editable native passive fault state.", part.label)
+            })?;
+            previous != fault
+        } else {
+            false
+        };
         if signal.is_none()
             && startup.is_none()
             && self.document.native_component_class(id) == Some(speaker::TAG)
@@ -2142,7 +2280,12 @@ impl Sheet {
         let startup_changed = edited_startup
             .as_ref()
             .is_some_and(|field| Some(field.bytes()) != part.native_storage_startup_bytes());
-        if part.label == label && part.value == value && !signal_changed && !startup_changed {
+        if part.label == label
+            && part.value == value
+            && !signal_changed
+            && !startup_changed
+            && !fault_changed
+        {
             return Ok(true);
         }
         self.remember();
@@ -2156,6 +2299,11 @@ impl Sheet {
             }
             if let Some(field) = edited_startup {
                 part.native_startup_field = Some(field);
+            }
+            if let Some(fault) = fault
+                && let Some(Ok(NativeLinearModel::Passive(model))) = &mut part.native_linear_model
+            {
+                model.set_fault(fault);
             }
         }
         self.refresh_virtual_paths();
@@ -2323,6 +2471,7 @@ impl Sheet {
             native_tolerance: None,
             stock_footprint: None,
             native_package: None,
+            native_bom: None,
             native_digital: None,
             native_origin: NativeOrigin::Unverified,
         });
@@ -3067,7 +3216,8 @@ impl Sheet {
 
     /// Goes back one state.
     pub fn undo(&mut self) {
-        if let Some(previous) = self.behind.pop() {
+        if let Some(mut previous) = self.behind.pop() {
+            previous.set_faults_enabled(self.document.faults_enabled());
             self.ahead.push(self.document.clone());
             self.document = previous;
         }
@@ -3075,7 +3225,8 @@ impl Sheet {
 
     /// Goes forward one state.
     pub fn redo(&mut self) {
-        if let Some(next) = self.ahead.pop() {
+        if let Some(mut next) = self.ahead.pop() {
+            next.set_faults_enabled(self.document.faults_enabled());
             self.behind.push(self.document.clone());
             self.document = next;
         }

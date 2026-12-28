@@ -107,6 +107,7 @@ pub struct Workspace {
     started: u64,
     rules_path: Option<PathBuf>,
     analysis_erc: tiara_core::analysis_options::ErcOptions,
+    faults_enabled: bool,
     default_integration: Option<tiara_circuit::schematic_file::TransientIntegration>,
     explorer: Option<explorer::Session>,
     ltspice: ltspice::State,
@@ -144,6 +145,7 @@ impl Default for Workspace {
             active: 0,
             packages: packages::Libraries::default(),
             started: 1,
+            faults_enabled: false,
             rules_path: None,
             default_integration: None,
             analysis_erc: tiara_core::electrical_rules::ElectricalRulesSettings::built_in_defaults(
@@ -412,6 +414,17 @@ impl Workspace {
         self.analysis_erc = settings;
     }
 
+    /// Apply Error Insertion to every open sheet and future tabs.
+    pub fn configure_faults(&mut self, enabled: bool) {
+        if enabled != self.faults_enabled {
+            self.stop_interactive();
+            for entry in &mut self.open {
+                entry.editor.sheet.set_faults_enabled(enabled);
+            }
+            self.faults_enabled = enabled;
+        }
+    }
+
     pub fn configure_transient_integration(
         &mut self,
         choice: tiara_circuit::schematic_file::TransientIntegration,
@@ -431,6 +444,7 @@ impl Workspace {
             editor.configure_rules(UserSettings::read(path));
         }
         editor.configure_analysis_erc(self.analysis_erc.clone());
+        editor.sheet.set_faults_enabled(self.faults_enabled);
         editor
     }
 
@@ -481,7 +495,8 @@ impl Workspace {
         Ok(self.append_new_document(editor))
     }
 
-    fn append_new_document(&mut self, editor: Editor) -> Snapshot {
+    fn append_new_document(&mut self, mut editor: Editor) -> Snapshot {
+        editor.sheet.set_faults_enabled(self.faults_enabled);
         self.stop_interactive();
         let unnamed = format!("Noname{}", self.started);
         self.started = self.started.saturating_add(1);

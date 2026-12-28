@@ -32,6 +32,9 @@ struct CommandSweep {
 #[derive(Debug)]
 enum SweepTarget {
     Source,
+    /// Sweep the saved nominal setting. The fault keeps the actual
+    /// terminal constraint fixed, even when the axis is nested.
+    Faulted(String),
     Temperature,
     Parameter(String),
     Resistive(ResistiveTarget),
@@ -70,12 +73,14 @@ impl CommandRequest {
             } else {
                 (SweepTarget::Source, linear)
             };
-            Ok(CommandSweep {
+            let mut sweep = CommandSweep {
                 label: axis.name,
                 values: axis.values,
                 target,
                 linear,
-            })
+            };
+            sweep.bind_fault(document)?;
+            Ok(sweep)
         };
         let mut captured = Self {
             main: axis(grid.main, Some(request.main))?,
@@ -148,6 +153,7 @@ impl CommandRequest {
             .then(|| ModelParameters::from_netlist(netlist))
             .transpose()?;
         for sweep in std::iter::once(&mut self.main).chain(self.nested.as_mut()) {
+            sweep.bind_fault(document)?;
             // Detect unresolved sources before the editor stops an interactive
             // run. Parameter cases can repair an incomplete baseline deck, so
             // keep the per-case check in run_family as well.
@@ -336,8 +342,18 @@ impl CommandRequest {
         // A PARAM case may have changed the total resistance. Bind the
         // requested wiper position or resistor to that case's actual cards.
         for (axis, value) in points.into_iter().flatten() {
-            if let SweepTarget::Resistive(target) = &axis.target {
-                target.apply(deck.to_mut(), value)?;
+            match &axis.target {
+                SweepTarget::Resistive(target) => target.apply(deck.to_mut(), value)?,
+                SweepTarget::Faulted(branch)
+                    if !deck.lines.iter().any(|line| {
+                        line.split_whitespace()
+                            .next()
+                            .is_some_and(|card| card.eq_ignore_ascii_case(branch))
+                    }) =>
+                {
+                    return Err(format!("{}: the fault branch is missing.", axis.label));
+                }
+                _ => {}
             }
         }
         Ok(deck)
@@ -345,6 +361,34 @@ impl CommandRequest {
 }
 
 impl CommandSweep {
+    fn bind_fault(&mut self, document: &Document) -> Result<(), String> {
+        use crate::spice_netlist::{element_references, fault_model};
+        if !document.faults_enabled()
+            || !matches!(self.target, SweepTarget::Source | SweepTarget::Resistive(_))
+        {
+            return Ok(());
+        }
+        let references = element_references(document);
+        for part in document.parts() {
+            let (Some(model), Some(name)) = (fault_model(document, part), references.get(&part.id))
+            else {
+                continue;
+            };
+            let branch = model.branch(name);
+            if self.label.eq_ignore_ascii_case(name) {
+                self.target = SweepTarget::Faulted(branch);
+                self.linear = None;
+                break;
+            }
+            if self.label.eq_ignore_ascii_case(&branch) {
+                return Err(format!(
+                    "{name}: select the original component to sweep its nominal value."
+                ));
+            }
+        }
+        Ok(())
+    }
+
     fn new(sweep: Sweep, position: Position) -> Result<Self, String> {
         let (label, target) = match sweep.target {
             Target::Named(name) => (name, SweepTarget::Source),
@@ -419,7 +463,10 @@ impl CommandSweep {
     const fn changes_deck(&self) -> bool {
         matches!(
             self.target,
-            SweepTarget::Parameter(_) | SweepTarget::Model { .. } | SweepTarget::Resistive(_)
+            SweepTarget::Parameter(_)
+                | SweepTarget::Model { .. }
+                | SweepTarget::Resistive(_)
+                | SweepTarget::Faulted(_)
         )
     }
 

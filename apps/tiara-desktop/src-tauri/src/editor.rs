@@ -142,6 +142,8 @@ pub use optimization::{
     TemperatureOptimizationDraft, TemperatureOptimizationInfo,
 };
 pub use optimization::{CompletedOptimization, OptimizationReport, PreparedOptimization};
+#[cfg(feature = "desktop")]
+pub use properties::PropertyEdit;
 #[cfg(any(feature = "desktop", test))]
 pub use properties::SpeakerIo;
 pub use properties::{ComponentProperties, PulseDraft, PulseRow};
@@ -1163,11 +1165,13 @@ impl Editor {
     }
 
     pub fn new_document(&mut self) -> Snapshot {
+        let faults = self.sheet.document().faults_enabled();
         let defaults = self.series.defaults.clone();
         let integration = self.default_integration;
         let mut rules = std::mem::take(&mut self.rules);
         rules.clear_report();
         *self = Self::default();
+        self.sheet.set_faults_enabled(faults);
         self.default_integration = integration;
         self.series.defaults = defaults;
         self.rules = rules;
@@ -1180,7 +1184,7 @@ impl Editor {
     /// Returns the core native-file error; the current sheet stays available.
     pub fn open(&mut self, path: &Path) -> Result<Snapshot, String> {
         let native_file = has_extension(path, "tsc");
-        let (document, metadata) = if native_file {
+        let (mut document, metadata) = if native_file {
             (
                 schematic_file::read_with_symbols(path, &mut self.symbols)
                     .map_err(|error| error.to_string())?,
@@ -1198,6 +1202,7 @@ impl Editor {
             symbols::warm_catalogue(&document, &mut self.symbols);
             symbols::project_catalogue(&document, &self.symbols)
         };
+        document.set_faults_enabled(self.sheet.document().faults_enabled());
         self.sheet = Sheet::holding(document);
         #[cfg(any(feature = "desktop", test))]
         {

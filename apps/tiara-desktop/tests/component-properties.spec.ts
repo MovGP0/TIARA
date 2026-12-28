@@ -5,7 +5,7 @@ import type { Page } from "@playwright/test";
 import tauriConfig from "../src-tauri/tauri.conf.json" with { type: "json" };
 import { emptyAnalysis } from "../src/analysis";
 import { emptySnapshot } from "../src/types";
-import type { Edit, GeneratorSignal, PulseDraft, PulseRow, Snapshot, StorageStartup } from "../src/types";
+import type { ComponentProperties, Edit, GeneratorSignal, PulseDraft, PulseRow, Snapshot, StorageStartup } from "../src/types";
 
 async function start(page: Page, mode = "single")
 {
@@ -48,6 +48,14 @@ async function start(page: Page, mode = "single")
     let beforeEdit: Snapshot["parts"][number] | undefined;
     let generatorSignal: GeneratorSignal | undefined;
     let storageStartup: StorageStartup | undefined;
+    let fault: ComponentProperties["fault"] = mode === "storage" ? "normal" : undefined;
+    let bomParameters: ComponentProperties["bom_parameters"];
+    if (mode === "bom")
+    {
+      state.format = "tsc";
+      fault = "normal";
+      bomParameters = ["Northwind Components", "RN-1K-0603", "1%", "0603"];
+    }
     let digitalPulse: PulseDraft | undefined;
     if (mode === "digital-pulse" || mode === "unsupported-pulse")
     {
@@ -101,7 +109,7 @@ async function start(page: Page, mode = "single")
           : mode === "legacy-passive" ? { kind: "numericPassive" }
           : mode === "unsupported-native" ? { kind: "readOnly" } : { kind: "plain" };
         return { session: "owned-session", part: structuredClone(state.parts[0]), generator_signal: generatorSignal,
-          value_editor,
+          value_editor, fault, bom_parameters: structuredClone(bomParameters),
           impedance_frequency_editable: mode === "impedance" ? true : mode === "unsupported-meter" ? false : undefined,
           storage_startup: storageStartup, storage_startup_can_disable: mode === "legacy-storage" ? false : undefined,
           switch_high: mode === "digital-switch" ? true : undefined,
@@ -242,6 +250,8 @@ async function start(page: Page, mode = "single")
         state.parts[0].label = args.label as string; state.parts[0].value = args.value as string;
         generatorSignal = args.generatorSignal as GeneratorSignal | undefined ?? generatorSignal;
         storageStartup = args.storageStartup as StorageStartup | undefined ?? storageStartup;
+        if (args.fault !== undefined) { fault = args.fault as ComponentProperties["fault"]; }
+        if (args.bomParameters !== undefined) { bomParameters = args.bomParameters as ComponentProperties["bom_parameters"]; }
         state.modified = true; state.canUndo = true;
       }
       return structuredClone(state);
@@ -653,11 +663,69 @@ test("legacy passive Properties sends the engineering entry to the native normal
   await page.getByRole("button", { name: "Edit component properties" }).click();
   const dialog = page.getByRole("dialog", { name: "Properties of R" });
   await expect(dialog).toContainText("2.2k is saved as 2200");
+  await expect(dialog.getByText("Bill of Materials", { exact: true })).toHaveCount(0);
+  await expect(dialog.getByRole("combobox", { name: "Fault" })).toHaveCount(0);
   await dialog.getByLabel("Value", { exact: true }).fill("2.2k");
   await dialog.getByRole("button", { name: "OK", exact: true }).click();
   await expect(dialog).toHaveCount(0);
   expect(await calls(page)).toContainEqual({ command: "apply_component_properties",
     args: { session: "owned-session", label: "R1", value: "2.2k" } });
+});
+
+test("Bill of Materials parameters cancel, apply with Properties, reopen and clear independently", async ({ page }) =>
+{
+  await start(page, "bom");
+  const command = page.getByRole("button", { name: "Edit component properties" });
+  const dialog = page.getByRole("dialog", { name: "Properties of R", exact: true });
+  const summary = dialog.locator("summary", { hasText: "Bill of Materials" });
+  const field = (number: number) => dialog.getByLabel("Parameter " + number, { exact: true });
+  const ok = dialog.getByRole("button", { name: "OK", exact: true });
+  const applies = async () => (await calls(page)).filter(({ command }) => command === "apply_component_properties").map(call => call.args);
+  await command.click();
+  await expect(summary).toBeVisible();
+  await expect(field(2)).toBeHidden();
+  await summary.press("Enter");
+  await expect(field(2)).toHaveValue("RN-1K-0603");
+  await expect(field(2)).toHaveAttribute("maxlength", "252");
+  await field(2).fill("Discarded");
+  await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
+  await expect(dialog).toHaveCount(0);
+  expect(await applies()).toEqual([]);
+
+  await command.click();
+  await summary.click();
+  await expect(field(2)).toHaveValue("RN-1K-0603");
+  await dialog.getByLabel("Label", { exact: true }).fill("R7");
+  await dialog.getByLabel("Value", { exact: true }).fill("4.7k");
+  await field(2).fill("RN-4K7-0603");
+  await field(3).fill("0.5%");
+  await summary.click();
+  await ok.click();
+  await expect(dialog).toHaveCount(0);
+  const base = { session: "owned-session", label: "R7", value: "4.7k" };
+  const parameters = ["Northwind Components", "RN-4K7-0603", "0.5%", "0603"];
+  expect(await applies()).toEqual([{ ...base, bomParameters: parameters }]);
+
+  await command.click();
+  await summary.click();
+  for (const [index, value] of parameters.entries()) { await expect(field(index + 1)).toHaveValue(value); }
+  const screenshots = process.env.TIARA_TEXT_SCREENSHOTS;
+  if (screenshots) { await dialog.screenshot({ path: join(screenshots, "bom-parameters.png") }); }
+  await field(1).clear();
+  await dialog.getByRole("combobox", { name: "Fault", exact: true }).selectOption("open");
+  await ok.click();
+  await expect(dialog).toHaveCount(0);
+  expect((await applies()).at(-1)).toEqual({ ...base, fault: "open", bomParameters: ["", ...parameters.slice(1)] });
+
+  await command.click();
+  await summary.click();
+  await expect(field(1)).toHaveValue("");
+  await expect(field(4)).toHaveValue("0603");
+  await field(4).fill("0805");
+  await field(4).fill("0603");
+  await ok.click();
+  await expect(dialog).toHaveCount(0);
+  expect((await applies()).at(-1)).toEqual(base);
 });
 
 test("Properties only exposes a label for native components without a writable value", async ({ page }) =>
@@ -707,12 +775,67 @@ test("native storage Properties stages the preset until OK and can disable it", 
   } });
 });
 
+test("native passive Properties stages faults with the value and initial condition and reopens the saved mode", async ({ page }) =>
+{
+  await start(page, "storage");
+  const command = page.getByRole("button", { name: "Edit component properties" });
+  const dialog = page.getByRole("dialog", { name: "Properties of ChargedCapacitor", exact: true });
+  const fault = dialog.getByRole("combobox", { name: "Fault", exact: true });
+  const voltage = dialog.getByLabel("Initial voltage (V)", { exact: true });
+  const ok = dialog.getByRole("button", { name: "OK", exact: true });
+  const applies = async () => (await calls(page)).filter(({ command }) => command === "apply_component_properties");
+  await command.click();
+  await expect(fault).toHaveValue("normal");
+  await expect(fault.getByRole("option")).toHaveText(["Normal", "Open circuit", "Short circuit"]);
+  await expect(fault).toHaveAccessibleDescription(/Analysis → Faults enabled/);
+  await fault.selectOption("short");
+  await voltage.fill("9");
+  await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
+  await expect(dialog).toHaveCount(0);
+  expect(await applies()).toEqual([]);
+  expect(await calls(page)).toContainEqual({ command: "cancel_component_properties", args: { session: "owned-session" } });
+
+  await command.click();
+  await expect(fault).toHaveValue("normal");
+  await expect(voltage).toHaveValue("6");
+  await dialog.getByLabel("Label", { exact: true }).fill("C2");
+  await dialog.getByLabel("Capacitance (F)", { exact: true }).fill("47u");
+  await voltage.fill("5");
+  await fault.selectOption("open");
+  await ok.click();
+  await expect(dialog).toHaveCount(0);
+  const base = { session: "owned-session", label: "C2", value: "47u" };
+  expect((await applies()).map(call => call.args)).toEqual([
+    { ...base, fault: "open", storageStartup: { enabled: true, value: "5" } }
+  ]);
+  await command.click();
+  await expect(fault).toHaveValue("open");
+  await expect(voltage).toHaveValue("5");
+  const screenshots = process.env.TIARA_TEXT_SCREENSHOTS;
+  if (screenshots) { await dialog.screenshot({ path: join(screenshots, "fault-properties.png") }); }
+  for (const mode of ["short", "normal"])
+  {
+    await fault.selectOption(mode);
+    await ok.click();
+    await expect(dialog).toHaveCount(0);
+    expect((await applies()).at(-1)?.args).toEqual({ ...base, fault: mode });
+    await command.click();
+    await expect(fault).toHaveValue(mode);
+  }
+  await fault.selectOption("open");
+  await fault.selectOption("normal");
+  await ok.click();
+  await expect(dialog).toHaveCount(0);
+  expect((await applies()).at(-1)?.args).toEqual(base);
+});
+
 test("legacy storage Properties clears a numeric-only preset by entering zero", async ({ page }) =>
 {
   await start(page, "legacy-storage");
   await page.getByRole("button", { name: "Edit component properties" }).click();
   const dialog = page.getByRole("dialog", { name: "Properties of L", exact: true });
   const current = dialog.getByLabel("Initial current (A)", { exact: true });
+  await expect(dialog.getByRole("combobox", { name: "Fault" })).toHaveCount(0);
   await expect(dialog.getByRole("checkbox", { name: "Use saved initial condition" })).toHaveCount(0);
   await expect(current).toHaveValue("0.005");
   await current.fill("0");

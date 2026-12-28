@@ -19,7 +19,17 @@ pub(super) enum Excitation<'a> {
     Transfer(Id),
 }
 
+impl<'a> Excitation<'a> {
+    pub(super) const fn new(analysis: Option<&'a Analysis>, input: Option<Id>) -> Self {
+        match input {
+            Some(id) => Self::Transfer(id),
+            None => Self::Saved(analysis),
+        }
+    }
+}
+
 pub(super) struct Environment<'a> {
+    pub(super) document: &'a Document,
     pub(super) references: BTreeMap<Id, String>,
     pub(super) ambient: f64,
     pub(super) excitation: Excitation<'a>,
@@ -163,40 +173,16 @@ pub(super) fn append(
         return Err(fail("the SPICE component name is already in use"));
     }
     let stepped = environment.nominal(part.id);
+    if let Some(fault) = super::fault_model(environment.document, part) {
+        let card = environment
+            .fault_card(fault, part, (kind, name), (first, second), names)
+            .map_err(|why| fail(&why))?;
+        lines.push(card);
+        return Ok(());
+    }
     match (kind, model) {
         ('R' | 'C' | 'L', NativeLinearModel::Passive(model)) => {
-            let (value, celsius) = environment
-                .passive_value(part, model)
-                .map_err(|reason| fail(&reason))?;
-            let losses =
-                Losses::new(part, model, environment.bindings).map_err(|why| fail(&why))?;
-            losses.reserve(&key, names).map_err(|why| fail(&why))?;
-            // A series loss moves the storage element behind an internal node
-            // so the saved startup value keeps the terminal orientation.
-            let start = losses.start(first);
-            let mut line = format!("{name} {start} {second} {value:e}");
-            // R, L and C already include their value corrections. TEMP without
-            // TC fields preserves the physical temperature for Johnson noise.
-            if kind == 'R' {
-                line.push_str(&temperature_clause(celsius));
-            }
-            if matches!(
-                environment.excitation,
-                Excitation::Saved(Some(Analysis::TransientConfigured {
-                    initial_state: TransientInitialState::Saved,
-                    ..
-                }))
-            ) && let Some(initial) = part
-                .saved_storage_initial_value(environment.bindings)
-                .map_err(|why| fail(&why))?
-                .filter(|value| *value != 0.0)
-            {
-                // FUN_016f6940 applies the saved value in terminal order.
-                use std::fmt::Write as _;
-                write!(line, " IC={initial:e}").map_err(|why| fail(&why.to_string()))?;
-            }
-            lines.push(line);
-            losses.append(first, second, celsius, names, lines);
+            environment.append_passive((kind, name), part, model, (first, second), names, lines)?;
         }
         ('R', NativeLinearModel::Speaker(model)) => {
             let resistance = model
@@ -227,6 +213,94 @@ pub(super) fn append(
     }
     names.insert(key);
     Ok(())
+}
+
+impl Environment<'_> {
+    fn append_passive(
+        &self,
+        (kind, name): (char, &str),
+        part: &Part,
+        model: &crate::schematic_file::passives::Model,
+        (first, second): (&str, &str),
+        names: &mut BTreeSet<String>,
+        lines: &mut Vec<String>,
+    ) -> Result<(), String> {
+        let fail = |reason: &str| format!("{name}: {reason}");
+        let (value, celsius) = self
+            .passive_value(part, model)
+            .map_err(|reason| fail(&reason))?;
+        let losses = Losses::new(part, model, self.bindings).map_err(|why| fail(&why))?;
+        losses
+            .reserve(&name.to_ascii_uppercase(), names)
+            .map_err(|why| fail(&why))?;
+        // A series loss moves the storage element behind an internal node
+        // so the saved startup value keeps the terminal orientation.
+        let start = losses.start(first);
+        let mut line = format!("{name} {start} {second} {value:e}");
+        // R, L and C already include their value corrections. TEMP without
+        // TC fields preserves the physical temperature for Johnson noise.
+        if kind == 'R' {
+            line.push_str(&temperature_clause(celsius));
+        }
+        if matches!(
+            self.excitation,
+            Excitation::Saved(Some(Analysis::TransientConfigured {
+                initial_state: TransientInitialState::Saved,
+                ..
+            }))
+        ) && let Some(initial) = part
+            .saved_storage_initial_value(self.bindings)
+            .map_err(|why| fail(&why))?
+            .filter(|value| *value != 0.0)
+        {
+            // FUN_016f6940 applies the saved value in terminal order.
+            use std::fmt::Write as _;
+            write!(line, " IC={initial:e}").map_err(|why| fail(&why.to_string()))?;
+        }
+        lines.push(line);
+        losses.append(first, second, celsius, names, lines);
+        Ok(())
+    }
+
+    fn fault_card(
+        &self,
+        fault: super::FaultModel,
+        part: &Part,
+        (kind, name): (char, &str),
+        (first, second): (&str, &str),
+        names: &mut BTreeSet<String>,
+    ) -> Result<String, String> {
+        if matches!(self.excitation, Excitation::Transfer(id) if id == part.id) {
+            return Err("a faulted source cannot supply the reference excitation".into());
+        }
+        let (from, to) = if matches!(kind, 'I' | 'V') {
+            source_terminals(kind, part, first, second)
+                .ok_or("its native source terminal polarity is unresolved")?
+        } else {
+            (first, second)
+        };
+        let branch = fault.branch(name);
+        let card = match fault {
+            super::FaultModel::Resistance(ohms) => {
+                let Some(Ok(NativeLinearModel::Passive(resistor))) = &part.native_linear_model
+                else {
+                    return Err("its fault is missing a resistor model".into());
+                };
+                let temp = temperature_clause(resistor.celsius(self.ambient, self.bindings)?);
+                format!("{branch} {from} {to} {ohms:e}{temp}")
+            }
+            // Both the stored energy and the losses (or source impedance)
+            // are bypassed. The card's designator selects the constraint.
+            super::FaultModel::Open | super::FaultModel::Short => {
+                format!("{branch} {from} {to} DC 0 AC 0")
+            }
+        };
+        if !names.insert(branch.to_ascii_uppercase()) {
+            return Err("its fault branch name is already in use".into());
+        }
+        names.insert(name.to_ascii_uppercase());
+        Ok(card)
+    }
 }
 
 /// The internal resistor that models a passive's saved loss.

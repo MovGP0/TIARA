@@ -4,6 +4,7 @@ use std::ops::Range;
 
 use serde::{Deserialize, Serialize};
 
+use super::ComponentFault;
 use super::properties::{
     EXPRESSION_VERSION, NominalValue, SavedScalar, numeric_value, scalar_offset,
 };
@@ -36,6 +37,7 @@ pub(super) fn nominal_offset(tag: u16, version: u16, header: &[u8]) -> Option<us
 /// losses are `None`: an infinite `RPar` or a zero `RSer`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Model {
+    fault: ComponentFault,
     nominal: SavedScalar,
     parallel: Option<SavedScalar>,
     series: Option<SavedScalar>,
@@ -52,21 +54,12 @@ struct Temperature {
 }
 
 impl Temperature {
-    fn resolve(&self, ambient: f64, bindings: &Bindings) -> Result<(f64, f64), String> {
+    fn factor(&self, celsius: f64, bindings: &Bindings) -> Result<f64, String> {
         let value = |field: &SavedScalar, name| {
             field
                 .resolve(bindings)
                 .map_err(|why| format!("its {name}: {why}"))
         };
-        let degrees = value(&self.degrees, "component temperature")?;
-        let celsius = if self.absolute {
-            degrees
-        } else {
-            ambient + degrees
-        };
-        if !celsius.is_finite() || celsius <= -273.15 {
-            return Err("its component temperature must be finite and above absolute zero".into());
-        }
         let tc1 = value(&self.linear, "linear temperature coefficient")?;
         let tc2 = value(&self.quadratic, "quadratic temperature coefficient")?;
         let tce = self.exponential.as_ref().map_or(Ok(0.), |field| {
@@ -80,7 +73,7 @@ impl Temperature {
             tc2,
             (tce != 0.).then_some(tce),
         );
-        Ok((celsius, factor))
+        Ok(factor)
     }
 }
 
@@ -105,6 +98,36 @@ pub struct StorageStartup {
 }
 
 impl Model {
+    pub(crate) const fn fault(&self) -> ComponentFault {
+        self.fault
+    }
+
+    pub(crate) const fn set_fault(&mut self, fault: ComponentFault) {
+        self.fault = fault;
+    }
+
+    /// Fault resistance is fixed, but its thermal noise still depends on
+    /// component temperature. No nominal value or coefficients are needed.
+    pub(crate) fn celsius(&self, ambient: f64, bindings: &Bindings) -> Result<f64, String> {
+        let celsius = if let Some(temperature) = &self.temperature {
+            let degrees = temperature
+                .degrees
+                .resolve(bindings)
+                .map_err(|why| format!("its component temperature: {why}"))?;
+            if temperature.absolute {
+                degrees
+            } else {
+                ambient + degrees
+            }
+        } else {
+            ambient
+        };
+        if !celsius.is_finite() || celsius <= -273.15 {
+            return Err("its component temperature must be finite and above absolute zero".into());
+        }
+        Ok(celsius)
+    }
+
     /// Scale the current nominal value once, after any parameter step. Keep
     /// the device temperature for both the resistor and any loss branches.
     pub(crate) fn at_temperature(
@@ -113,12 +136,11 @@ impl Model {
         ambient: f64,
         bindings: &Bindings,
     ) -> Result<(f64, f64), String> {
-        let (celsius, factor) = self
+        let celsius = self.celsius(ambient, bindings)?;
+        let factor = self
             .temperature
             .as_ref()
-            .map_or(Ok((ambient, 1.)), |temperature| {
-                temperature.resolve(ambient, bindings)
-            })?;
+            .map_or(Ok(1.), |temperature| temperature.factor(celsius, bindings))?;
         let effective = nominal * factor;
         if !effective.is_finite() || effective <= 0. {
             return Err(format!(
@@ -322,7 +344,8 @@ const MODEL_LAYOUT: &str = "its native passive model layout is incomplete or uns
 pub(super) fn read(tag: u16, version: u16, header: &[u8]) -> (Result<Model, &'static str>, Fields) {
     match read_layout(tag, version, header) {
         Ok(layout) => (
-            layout.simulation.map(|()| Model {
+            layout.simulation.map(|fault| Model {
+                fault,
                 nominal: SavedScalar::from_property(&layout.nominal),
                 parallel: layout.parallel,
                 series: layout.series,
@@ -345,6 +368,26 @@ pub(super) fn startup_range(tag: u16, version: u16, header: &[u8]) -> Option<Ran
     read_layout(tag, version, header).ok()?.startup
 }
 
+pub(super) fn write_fault(
+    record: &mut super::NativeRecord,
+    part: &super::Part,
+) -> Result<(), super::Error> {
+    use super::Error::NativeWriteUnsupported;
+
+    let Some(fault) = part.editable_fault() else {
+        return Ok(());
+    };
+    // Both nominal and startup edits can move the field. Only a complete
+    // property walk proves the last byte is the fault enum (not its state).
+    let (_, body) =
+        super::component_label(record.version, &record.data).ok_or(NativeWriteUnsupported)?;
+    read_layout(record.tag, record.version, &record.data[body..])
+        .and_then(|layout| layout.simulation)
+        .map_err(|_| NativeWriteUnsupported)?;
+    *record.data.last_mut().ok_or(NativeWriteUnsupported)? = fault as u8;
+    Ok(())
+}
+
 struct Layout<'a> {
     nominal: NominalValue<'a>,
     startup: Option<Range<usize>>,
@@ -352,7 +395,7 @@ struct Layout<'a> {
     parallel: Option<SavedScalar>,
     series: Option<SavedScalar>,
     temperature: Option<Box<Temperature>>,
-    simulation: Result<(), &'static str>,
+    simulation: Result<ComponentFault, &'static str>,
 }
 
 fn read_layout(tag: u16, version: u16, header: &[u8]) -> Result<Layout<'_>, &'static str> {
@@ -393,9 +436,10 @@ fn read_layout(tag: u16, version: u16, header: &[u8]) -> Result<Layout<'_>, &'st
         }
         _ => fields.stock_properties(tag, header.len())?,
     };
-    if fields.mode()? != 0 {
-        fields.refuse("its component fault state is unsupported");
-    }
+    // The final enum is property 9 on R, 10 on C/L and 3 on the two
+    // energy-storage classes. Decode only after consuming every preceding
+    // property, including the optional state bytes and variable-length text.
+    let fault = ComponentFault::try_from(fields.mode()?);
     if !fields.tail.is_empty() {
         return Err(MODEL_LAYOUT);
     }
@@ -406,7 +450,7 @@ fn read_layout(tag: u16, version: u16, header: &[u8]) -> Result<Layout<'_>, &'st
         parallel: fields.parallel,
         series: fields.series,
         temperature: fields.temperature,
-        simulation: fields.simulation,
+        simulation: fields.simulation.and(fault),
     })
 }
 

@@ -233,7 +233,7 @@ fn placed_and_legacy_stock_generators_have_editable_signal_properties() {
 
 #[test]
 fn legacy_owned_capacitor_rewrites_its_record_when_only_startup_changes() {
-    use crate::schematic_file::StorageStartup;
+    use crate::schematic_file::{ComponentFault, StorageStartup};
 
     let mut body = vec![0, 0, 2, 0, 0, 0];
     let identity = super::obss_string("T_TIARA_00000000000002A7");
@@ -253,6 +253,28 @@ fn legacy_owned_capacitor_rewrites_its_record_when_only_startup_changes() {
     assert_eq!(part.value, "1u");
     assert_eq!(part.native_storage_startup().unwrap().value, "0");
     assert_eq!(checked::encode(sheet.document()).unwrap().0, source);
+    // The old padded stock template has no property array. A fault edit
+    // alone must trigger the same safe upgrade as a startup change.
+    let mut faulted = sheet.clone();
+    assert!(
+        faulted
+            .set_passive_properties(
+                part.id,
+                part.label.clone(),
+                part.value.clone(),
+                None,
+                ComponentFault::Open
+            )
+            .unwrap()
+    );
+    let upgraded = decode(&checked::encode(faulted.document()).unwrap().0).unwrap();
+    let upgraded = &upgraded.parts()[0];
+    assert_eq!(upgraded.editable_fault(), Some(ComponentFault::Open));
+    assert_eq!(
+        upgraded.native_storage_startup(),
+        part.native_storage_startup()
+    );
+    assert_eq!(upgraded.value, part.value);
     let preset = StorageStartup {
         enabled: true,
         value: "250m".into(),

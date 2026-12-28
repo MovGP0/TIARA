@@ -10,6 +10,10 @@ mod digital;
 
 mod packages;
 
+#[cfg(test)]
+#[path = "native_fields_tests.rs"]
+mod native_fields_tests;
+
 pub struct Mapper;
 
 impl ImportMapper<Record, Macro> for Mapper {
@@ -60,6 +64,28 @@ impl ImportMapper<Record, Macro> for Mapper {
     }
 }
 
+fn validate_native_fields(document: &Document) -> Result<(), Error> {
+    use tiara_circuit::schematic_file::ComponentFault;
+    for part in document.parts() {
+        let fault = part
+            .component_fault()
+            .is_some_and(|mode| mode != ComponentFault::Normal);
+        let fields = part
+            .native_bom_parameters()
+            .is_some_and(|values| values.iter().any(|v| !v.is_empty()));
+        if fault || fields {
+            return Err(Error::Io(format!(
+                "{}: save as a native .tsc circuit to preserve faults and Bill of Materials parameters.",
+                part.label
+            )));
+        }
+        if let Some(body) = document.macro_body(part.id) {
+            validate_native_fields(body)?;
+        }
+    }
+    Ok(())
+}
+
 impl ExportMapper<Macro, Record> for Mapper {
     type Error = Error;
 
@@ -79,6 +105,7 @@ impl ExportMapper<Macro, Record> for Mapper {
                 "Saved library symbol does not match its terminals".into(),
             ));
         }
+        validate_native_fields(&model.circuit)?;
         let digital_models = digital::capture(&model.circuit)?;
         Ok(Record {
             format: MAGIC.into(),

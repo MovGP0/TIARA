@@ -144,8 +144,14 @@ fn same_part(expected: &Part, actual: &Part) -> bool {
         && expected.locked == actual.locked
         && expected.catalogue == actual.catalogue
         && expected.native_package_selection() == actual.native_package_selection()
+        && expected
+            .native_bom_parameters()
+            .is_none_or(|values| actual.native_bom_parameters() == Some(values))
         && expected.native_digital == actual.native_digital
         && expected.native_speaker_channel() == actual.native_speaker_channel()
+        && expected
+            .editable_fault()
+            .is_none_or(|fault| actual.editable_fault() == Some(fault))
         && expected
             .native_generator_signal_bytes()
             .is_none_or(|bytes| actual.native_generator_signal_bytes() == Some(bytes))

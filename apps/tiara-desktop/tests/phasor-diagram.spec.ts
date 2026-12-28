@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { join } from "node:path";
 import type { Locator, Page } from "@playwright/test";
 import { emptySnapshot } from "../src/types";
 import type { AnalysisRun } from "../src/analysis";
@@ -429,13 +430,14 @@ test("phasor annotations follow each drawing tool and preserve page geometry and
   await expect(circles).toHaveCount(2);
 });
 
-test("phasor text can be staged from the context menu and reopened on its owning page", async ({ page }) =>
+test("phasor text can be staged, moved, edited and printed on its owning page", async ({ page }) =>
 {
   await openPhasorWorkbench(page);
   const results = page.getByRole("dialog", { name: "Analysis results" });
   const svg = results.getByLabel("Complex phasor vectors", { exact: true });
-  const location = await svg.evaluate((node) =>
-    new DOMPoint(110, 125).matrixTransform((node as unknown as SVGSVGElement).getScreenCTM()!).toJSON());
+  const point = (x: number, y: number) => svg.evaluate((node, at) =>
+    new DOMPoint(at.x, at.y).matrixTransform((node as unknown as SVGSVGElement).getScreenCTM()!).toJSON(), { x, y });
+  const location = await point(110, 125);
   await page.mouse.click(location.x, location.y, { button: "right" });
   await page.getByRole("menu", { name: "Diagram drawing tools" }).getByRole("menuitem", { name: "Text...", exact: true }).click();
   const editor = page.getByRole("dialog", { name: "Diagram text", exact: true });
@@ -455,6 +457,29 @@ test("phasor text can be staged from the context menu and reopened on its owning
   await page.mouse.click(location.x, location.y);
   await expect(figures.getByText("Reference source", { exact: true })).toBeVisible();
   await expect(figures.getByText("50 Hz", { exact: true })).toBeVisible();
+  const before = await point(116, 131);
+  const after = await point(46, 66);
+  await page.mouse.move(before.x, before.y);
+  await page.mouse.down();
+  await page.mouse.move(after.x, after.y, { steps: 4 });
+  await page.mouse.up();
+  const position = () => figures.evaluate(node =>
+  {
+    const { e, f } = (node as SVGGElement).transform.baseVal.getItem(0).matrix;
+    return [e, f];
+  });
+  const moved = await position();
+  expect(Math.abs(moved[0] - 40)).toBeLessThan(2);
+  expect(Math.abs(moved[1] - 60)).toBeLessThan(2);
+  await figures.press("Enter");
+  const properties = page.getByRole("dialog", { name: "Text properties" });
+  const revised = properties.getByRole("textbox", { name: "Text", exact: true });
+  await expect(revised).toHaveValue("Reference source\n50 Hz");
+  await revised.fill("RC divider at 50 Hz\nCout lags Vgen by 45°");
+  await properties.getByRole("checkbox", { name: "Border", exact: true }).check();
+  await properties.getByRole("button", { name: "OK", exact: true }).click();
+  const caption = figures.getByText("Cout lags Vgen by 45°", { exact: true });
+  await expect(caption).toBeVisible();
   await results.getByRole("button", { name: "Close Analysis results" }).click();
   await expect(page.getByRole("figure", { name: "Phasor Diagram" }).locator('[aria-label="Text annotation"]')).toHaveCount(1);
   await page.getByRole("menuitem", { name: "Analysis", exact: true }).click();
@@ -462,7 +487,24 @@ test("phasor text can be staged from the context menu and reopened on its owning
   await expect(results.getByRole("tablist", { name: "Result pages" }).getByRole("tab").nth(1)).toHaveAttribute("aria-selected", "true");
   await expect(figures).toHaveCount(0);
   await results.getByRole("tablist", { name: "Result pages" }).getByRole("tab").first().click();
-  await expect(figures.getByText("Reference source", { exact: true })).toBeVisible();
+  await expect(caption).toBeVisible();
+  expect(await position()).toEqual(moved);
+  await expect(figures.getByText("Reference source", { exact: true })).toHaveCount(0);
+  const screenshots = process.env.TIARA_TEXT_SCREENSHOTS;
+  if (screenshots) { await results.screenshot({ path: join(screenshots, "phasor-text.png") }); }
+  await page.evaluate(() =>
+  {
+    window.print = () => Object.assign(window, { __printedPage: (window as unknown as { __requestedPage: unknown }).__requestedPage });
+  });
+  await svg.focus();
+  await page.keyboard.press("Control+p");
+  await expect.poll(() => page.evaluate(() => (window as unknown as { __printedPage?: unknown }).__printedPage))
+    .toEqual({ id: "1", name: "Phasor 1" });
+  await page.emulateMedia({ media: "print" });
+  await expect(results.locator(".result-print-summary")).toContainText("Phasor 1");
+  await expect(caption).toBeVisible();
+  expect(await position()).toEqual(moved);
+  await expect(svg.locator("[data-result-text-preview], [data-result-text-placement]")).toHaveCount(0);
 });
 
 test("phasor Copy sends the edited bitmap and vector artwork and can retry a busy clipboard", async ({ page }) =>

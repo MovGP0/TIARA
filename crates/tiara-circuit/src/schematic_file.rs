@@ -52,6 +52,8 @@ pub(crate) mod multiplier;
 mod operating_point;
 #[path = "schematic_file_parameter_steps.rs"]
 pub(crate) mod parameter_steps;
+#[path = "schematic_file_parameters.rs"]
+pub(crate) mod parameters;
 #[path = "schematic_file_passives.rs"]
 pub(crate) mod passives;
 #[path = "schematic_file_pictures.rs"]
@@ -95,6 +97,31 @@ pub use transient::{
     SavedTransientInitialState, TransientIntegration, TransientIntegrationMethod, TransientSetup,
     TransientSetupEdit, prepare_transient_setup, transient_setup,
 };
+
+/// Saved electrical state of a two-terminal native part. The property
+/// belongs to the component, independently of its nominal value or signal.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+#[repr(u8)]
+pub enum ComponentFault {
+    #[default]
+    Normal = 0,
+    Open = 1,
+    Short = 2,
+}
+
+impl TryFrom<u8> for ComponentFault {
+    type Error = &'static str;
+
+    fn try_from(mode: u8) -> Result<Self, Self::Error> {
+        match mode {
+            0 => Ok(Self::Normal),
+            1 => Ok(Self::Open),
+            2 => Ok(Self::Short),
+            _ => Err("its component fault state is unsupported"),
+        }
+    }
+}
 
 #[derive(Debug, Clone)]
 pub(crate) enum NativeLinearModel {
@@ -596,6 +623,9 @@ pub fn place_stock(
         sheet.place_pinned_with_designator(kind, at, drawing.pins.clone(), value, designator)
     };
     sheet.load_native_identity(id, tag, drawing.pins, true);
+    if parameters::tag_supported(tag) {
+        sheet.load_bom_parameters(id, <[String; 4]>::default());
+    }
     if let Some(package) = package {
         sheet.load_native_package(id, package);
     } else {
@@ -798,6 +828,11 @@ fn load_component_record(
         .and_then(|library| library.native_drawing(record.tag))
         .map_or_else(Vec::new, |drawing| drawing.pins);
     sheet.load_native_identity(id, record.tag, pins, native_point_on_grid(&record.data, 0));
+    if let Some(values) =
+        body.and_then(|bytes| parameters::parameters(record.tag, record.version, bytes))
+    {
+        sheet.load_bom_parameters(id, values);
+    }
     if let Some(package) = body.and_then(|bytes| properties::package(record.version, bytes)) {
         sheet.load_native_package(id, package);
     } else if record.version == stock::VERSION
@@ -1641,7 +1676,10 @@ fn encode_preserved_component(
         let changed_startup = part
             .native_storage_startup()
             .is_some_and(|startup| !startup.enabled || startup.value != "0");
-        return if unchanged && !changed_signal && !changed_startup {
+        let changed_fault = part
+            .editable_fault()
+            .is_some_and(|fault| fault != ComponentFault::Normal);
+        return if unchanged && !changed_signal && !changed_startup && !changed_fault {
             Ok(record.clone())
         } else {
             // The upgraded body owns the pose. Preserve the native anchor,
@@ -1673,6 +1711,7 @@ fn encode_preserved_component(
         }
     }
     encode_storage_startup(&mut changed, part)?;
+    passives::write_fault(&mut changed, part)?;
     speaker::write_channel(&mut changed, part)?;
     if let Some(high) = part.native_switch_high() {
         digital::write_switch(&mut changed, high)?;
@@ -1694,7 +1733,16 @@ fn encode_preserved_component(
         changed.data.splice(range, source);
     }
     properties::write_package(&mut changed, part)?;
+    encode_bom_parameters(&mut changed, part)?;
     Ok(changed)
+}
+
+fn encode_bom_parameters(record: &mut NativeRecord, part: &Part) -> Result<(), Error> {
+    let Some(values) = part.native_bom_parameters() else {
+        return Ok(());
+    };
+    // Locate the table again after any label, package or component edits.
+    parameters::write_parameters(record, values)
 }
 
 fn encode_storage_startup(record: &mut NativeRecord, part: &Part) -> Result<(), Error> {
@@ -1932,7 +1980,9 @@ fn replace_component_value(
 fn encode_new_component(part: &Part, document: &Document) -> Result<NativeRecord, Error> {
     validate_part_state(part)?;
     if let Some(Ok(device)) = &part.native_digital {
-        return digital_create::record(part, device);
+        let mut record = digital_create::record(part, device)?;
+        encode_bom_parameters(&mut record, part)?;
+        return Ok(record);
     }
     let tag = crate::stock_components::code_for_name(&part.kind)
         .and_then(|code| code.checked_add(0x201))
@@ -1979,8 +2029,10 @@ fn encode_new_component(part: &Part, document: &Document) -> Result<NativeRecord
         data,
     };
     encode_storage_startup(&mut record, part)?;
+    passives::write_fault(&mut record, part)?;
     speaker::write_channel(&mut record, part)?;
     properties::write_package(&mut record, part)?;
+    encode_bom_parameters(&mut record, part)?;
     Ok(record)
 }
 

@@ -6,8 +6,8 @@ use super::ComponentRecord;
 ///
 /// The class exclusions follow `FUN_0198a580`, `FUN_0199c7c0` and `FUN_019a5aa0`.
 /// `FUN_01cf1bc0` proves that a native tag is the runtime class plus 0x201.
-/// Native footprint/instance metadata is not yet decoded, so accepted native
-/// classes are refused rather than mixed into an incomplete parts list.
+/// Native package-instance grouping and PCB exclusions still have to be
+/// qualified before a complete native report can be generated.
 ///
 /// # Errors
 /// Names unsupported class identities, native metadata, excessive macro depth,
@@ -37,37 +37,49 @@ fn collect(
                 part.label
             ));
         }
-        // Editable TIARA documents currently have no footprint, sub-instance,
-        // PCB exclusion, or user-parameter fields. These values are unset;
         // model names and symbol identities must not stand in for them.
         if let Some(body) = document.macro_body(part.id)
             && has_components_beyond_ports(body)?
         {
             collect(body, depth + 1, records)?;
         } else {
-            for text in [&part.label, &part.value] {
-                if text.contains(['\t', '\r', '\n', '\0']) {
-                    return Err(format!(
-                        "{}: use material fields without tabs, line breaks, or NUL characters.",
-                        part.label
-                    ));
-                }
-            }
-            records.push(ComponentRecord {
-                eligible: true,
-                fields: [
-                    part.label.clone(),
-                    part.value.clone(),
-                    String::new(),
-                    String::new(),
-                    String::new(),
-                    String::new(),
-                    String::new(),
-                ],
-            });
+            records.push(ComponentRecord::from_eligible_part(part, "")?);
         }
     }
     Ok(())
+}
+
+impl ComponentRecord {
+    /// Collect all seven report fields after eligibility and package grouping
+    /// have been resolved. User parameters belong to the component itself.
+    ///
+    /// # Errors
+    /// A separator or line break would corrupt the tab-separated report.
+    pub fn from_eligible_part(part: &Part, footprint: &str) -> Result<Self, String> {
+        let [one, two, three, four] = part.native_bom_parameters().cloned().unwrap_or_default();
+        let fields = [
+            part.label.clone(),
+            part.value.clone(),
+            footprint.to_owned(),
+            one,
+            two,
+            three,
+            four,
+        ];
+        if fields
+            .iter()
+            .any(|text| text.contains(['\t', '\r', '\n', '\0']))
+        {
+            return Err(format!(
+                "{}: use material fields without tabs, line breaks, or NUL characters.",
+                part.label
+            ));
+        }
+        Ok(Self {
+            eligible: true,
+            fields,
+        })
+    }
 }
 
 fn component_class(document: &Document, part: &Part) -> Result<u16, String> {

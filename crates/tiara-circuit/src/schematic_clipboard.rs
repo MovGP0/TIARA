@@ -320,6 +320,22 @@ impl Sheet {
         if native && self.clipboard.has_virtual_labels() {
             return Err("Paste virtual connections into a TIARA draft (.tsm).".into());
         }
+        if !native && source.has_bom_values() {
+            return Err(
+                "Paste components with bill of materials parameters into a native circuit (.tsc)."
+                    .into(),
+            );
+        }
+        if !native
+            && source.parts.iter().any(|part| {
+                part.editable_fault()
+                    .is_some_and(|fault| fault != schematic_file::ComponentFault::Normal)
+            })
+        {
+            return Err(
+                "Paste components with saved passive faults into a native circuit (.tsc).".into(),
+            );
+        }
         let independent = self.reattach_labels(&self.clipboard.1, offset)?;
         Self::offset_selection(&mut source, notes, offset, native)?;
         self.remember();
@@ -416,7 +432,14 @@ impl Sheet {
         if assign_new_label && (class.is_none() || !part.label.is_empty()) {
             part.label = self.next_label(part.reference_prefix());
         }
-        if source.native_paste_record(part.id).is_none() {
+        if !native {
+            part.native_bom = None;
+        }
+        // A newly placed stock part has a verified model but no source
+        // record until first save. Its native writer rebuilds the template.
+        let new_stock =
+            native && (part.native_bom_parameters().is_some() || part.editable_fault().is_some());
+        if !new_stock && source.native_paste_record(part.id).is_none() {
             // TSM timing data survives a draft-to-draft move. Only an actual
             // native template can transfer that evidence to a TSC sheet.
             if native || !class.is_some_and(|tag| part.retains_timing(tag)) {

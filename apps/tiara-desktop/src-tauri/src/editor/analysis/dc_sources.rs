@@ -3,6 +3,10 @@ use super::{
     dc_nodal_currents, spice_netlist,
 };
 
+#[cfg(test)]
+mod fault_tests;
+mod faults;
+
 fn display_name(label: &str, fallback: &str) -> String {
     let name = label.trim();
     if name.is_empty() || name.contains(['(', ')']) || name.chars().any(char::is_control) {
@@ -24,7 +28,7 @@ impl NodalSamples {
         // The shared solver's sweep and transient tables retain their convention.
         self.currents = dc_nodal_currents(deck, table, external)?;
         let mut sources = spice_netlist::element_references(document);
-        sources.retain(|_, name| name.starts_with(['V', 'v']));
+        let additional = faults::resolve(document, deck, table, &mut sources)?;
         if !document.parts().iter().any(|part| {
             sources.get(&part.id).is_some_and(|name| {
                 document.native_component_class(part.id).is_some() || name != &part.label
@@ -69,8 +73,15 @@ impl NodalSamples {
             .collect();
         spice_netlist::unique_references(&mut names, &reserved);
         let mut captions = BTreeMap::new();
+        let solver_columns = table.columns.len();
         for (id, name) in names {
             let branch = &sources[&id];
+            if let Some(&current) = additional.get(&id) {
+                self.currents
+                    .insert(branch.to_ascii_uppercase(), (current, 0.0));
+                table.columns.push(format!("I({name})"));
+                table.rows[0].push(current);
+            }
             captions.insert(branch.as_str(), format!("I({name})"));
             self.dc_sources.insert(
                 id,
@@ -80,7 +91,7 @@ impl NodalSamples {
                 },
             );
         }
-        for column in &mut table.columns {
+        for column in &mut table.columns[..solver_columns] {
             if let Some(&branch) = branches.get(&column.to_ascii_uppercase()) {
                 *column = captions
                     .get(branch)

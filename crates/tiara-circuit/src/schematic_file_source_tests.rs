@@ -2,8 +2,8 @@ use crate::global_parameters::Bindings;
 use crate::schematic_document::{Part, Point, Rotation};
 use crate::schematic_file::properties::NominalValue;
 use crate::schematic_file::{
-    GeneratorSignal, GeneratorSignalKind, GeneratorWaveform, NativeLinearModel, checked,
-    component_label, encode_container, sources,
+    ComponentFault, GeneratorSignal, GeneratorSignalKind, GeneratorWaveform, NativeLinearModel,
+    checked, component_label, encode_container, sources,
 };
 
 use super::{Error, Path, Sheet, decode, decode_container};
@@ -659,7 +659,9 @@ fn native_generator_invalid_signal_and_fault_are_reported_separately() {
             1,
             "extended generator setting is unsupported",
         ),
-        (body.len() - 1, 1, "component fault state is unsupported"),
+        (body.len() - 2, 2, "fault parameter state is unsupported"),
+        (body.len() - 1, 3, "component fault state is unsupported"),
+        (body.len() - 1, 0x10, "component fault state is unsupported"),
     ] {
         let mut changed = body.to_vec();
         changed[at] = value;
@@ -668,6 +670,101 @@ fn native_generator_invalid_signal_and_fault_are_reported_separately() {
     }
     let error = sources::read_model(record.tag, record.version, &body[..=signal_at]).unwrap_err();
     assert!(error.contains("signal payload is incomplete"), "{error}");
+}
+
+#[test]
+fn source_fault_modes_are_independent_of_input_selection_and_revision() {
+    for (name, tag, version) in [
+        (POWER, 0x020e, 0x42),
+        (DIVIDER, 0x020f, 0x44),
+        ("analog/legacy.tsc", 0x0211, 0x32),
+        (POWER, 0x0210, 0x42),
+        ("analog/filter.tsc", 0x0211, 0x44),
+        ("analog/dual-noise.tsc", 0x0210, 0x47),
+        ("analog/step.tsc", 0x0211, 0x47),
+    ] {
+        let container = decode_container(&example(name)).unwrap();
+        let record = container.records.iter().find(|r| r.tag == tag).unwrap();
+        assert_eq!(record.version, version);
+        let (_, start) = component_label(version, &record.data).unwrap();
+        let mut body = record.data[start..].to_vec();
+        let mode = body.len() - 1;
+        let io = mode
+            - 1
+            - usize::from(version >= 0x35)
+            - if sources::is_generator(tag) && version >= 0x45 {
+                2
+            } else {
+                0
+            };
+        for (byte, expected) in [
+            (0, ComponentFault::Normal),
+            (1, ComponentFault::Open),
+            (2, ComponentFault::Short),
+        ] {
+            body[mode] = byte;
+            for input in [true, false] {
+                body[io] = u8::from(!input);
+                let model = sources::read_model(tag, version, &body).unwrap();
+                assert_eq!(model.fault(), expected);
+                assert_eq!(model.analysis_input(), input);
+            }
+        }
+        assert!(sources::read_model(tag, version, &body[..mode]).is_err());
+        body.push(0);
+        assert!(sources::read_model(tag, version, &body).is_err());
+    }
+}
+
+#[test]
+fn revision_45_generator_signal_and_bias_edits_preserve_the_final_fault() {
+    let mut container = decode_container(&example("analog/filter.tsc")).unwrap();
+    let (index, record) = container
+        .records
+        .iter_mut()
+        .enumerate()
+        .find(|(_, r)| r.tag == 0x0211)
+        .unwrap();
+    assert_eq!(record.version, 0x44);
+    // Revision 0x45 inserts an extra state and value just before the fault.
+    record.version = 0x45;
+    let at = record.data.len() - 2;
+    record.data.splice(at.., [0, 0, 1, 2]);
+    let original = encode_container(&container).unwrap();
+    let mut sheet = Sheet::holding(decode(&original).unwrap());
+    assert_eq!(checked::encode(sheet.document()).unwrap().0, original);
+    let id = sheet
+        .document()
+        .parts()
+        .iter()
+        .find(|p| p.label == "Vin")
+        .unwrap()
+        .id;
+    let signal = GeneratorSignal {
+        kind: GeneratorSignalKind::UnitStep,
+        values: vec!["4".into(), "0.001".into()],
+    };
+    assert!(
+        sheet
+            .set_properties_with_signal(id, "Vin".into(), "12".into(), Some(&signal))
+            .unwrap()
+    );
+    let edited = checked::encode(sheet.document()).unwrap().0;
+    let saved = decode_container(&edited).unwrap();
+    let before = &container.records[index];
+    let after = &saved.records[index];
+    assert_eq!(
+        &after.data[generator_record_signal_range(after).end..],
+        &before.data[generator_record_signal_range(before).end..]
+    );
+    let document = decode(&edited).unwrap();
+    let part = document.parts().iter().find(|p| p.label == "Vin").unwrap();
+    assert_eq!(part.value, "12");
+    assert_eq!(part.native_generator_signal(), Some(signal));
+    let Some(Ok(NativeLinearModel::Generator(model))) = &part.native_linear_model else {
+        panic!("expected voltage generator model");
+    };
+    assert_eq!(model.fault(), ComponentFault::Short);
 }
 
 #[test]
@@ -1022,6 +1119,10 @@ fn native_internal_resistance_and_fault_are_recognized_from_separate_fields() {
     let model = sources::read_model(voltage.tag, voltage.version, &changed).unwrap();
     assert_eq!(model.resistance(), Some(1.0));
     *changed.last_mut().unwrap() = 1;
+    let open = sources::read_model(voltage.tag, voltage.version, &changed).unwrap();
+    assert_eq!(open.fault(), ComponentFault::Open);
+    assert_eq!(open.resistance(), Some(1.0));
+    *changed.last_mut().unwrap() = 0xff;
     assert!(
         sources::read_model(voltage.tag, voltage.version, &changed)
             .unwrap_err()

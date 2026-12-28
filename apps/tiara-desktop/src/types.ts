@@ -89,6 +89,8 @@ export interface ComponentProperties
   generator_signal?: GeneratorSignal;
   storage_startup?: StorageStartup;
   storage_startup_can_disable?: boolean;
+  fault?: "normal" | "open" | "short";
+  bom_parameters?: [string, string, string, string];
   digital_pulse?: PulseDraft;
   switch_high?: boolean;
   speaker_io?: "none" | "mono" | "left" | "right";

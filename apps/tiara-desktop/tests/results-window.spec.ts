@@ -1078,6 +1078,7 @@ test("cleans up after completion, backend errors, and closing with audio still l
 
 test("diagram text previews equations, stages placement, and keeps edits scoped to its curve or digital diagram", async ({ page }) =>
 {
+  const prints = await observePrint(page);
   const results = await open(page, "ac");
   const editor = page.getByRole("dialog", { name: "Diagram text", exact: true });
   const toolbar = results.getByRole("toolbar", { name: "Results tools" });
@@ -1160,7 +1161,24 @@ test("diagram text previews equations, stages placement, and keeps edits scoped 
   await expect(figures.locator("[data-equation-text]").getByText("Clock edges", { exact: true })).toBeVisible();
   const tabs = results.getByRole("tablist", { name: "Result pages" });
   await tabs.getByRole("tab", { name: "AC Transfer Characteristic", exact: true }).click();
-  await expect(figures.locator("[data-equation-text]").getByText("AC response", { exact: true })).toBeVisible();
+  const response = figures.locator("[data-equation-text]").getByText("AC response", { exact: true });
+  await expect(response).toBeVisible();
+  await expect(figures).toHaveCount(1);
+  if (process.env.TIARA_TEXT_SCREENSHOTS)
+  {
+    await results.screenshot({ path: process.env.TIARA_TEXT_SCREENSHOTS + "/diagram-text.png" });
+  }
+  await printFromMenu(results);
+  await expect.poll(prints).toEqual([1]);
+  await expectPrintedSurface(page, results, "AC Transfer Characteristic", response);
+  await results.press("Control+s");
+  await expect.poll(saves).toHaveLength(2);
+  const updated = (await saves())[1] as { plots: { text?: unknown[] }[] };
+  expect(updated).toMatchObject({ plots: [
+    { text: [{ draft: { body: "AC response" }, position: [expect.closeTo(310 / 880, 2), expect.closeTo(165 / 400, 2)] }] },
+    expect.anything(),
+  ] });
+  expect(updated.plots[1].text ?? []).toHaveLength(0);
   await figures.press("Delete");
   await expect(figures).toHaveCount(0);
   await expect(save).toBeEnabled();
@@ -1170,9 +1188,12 @@ test("diagram text previews equations, stages placement, and keeps edits scoped 
   await body.fill("Clock edges revised");
   await properties.getByRole("button", { name: "OK", exact: true }).click();
   await expect(figures.locator("[data-equation-text]").getByText("Clock edges revised")).toBeVisible();
+  await printFromMenu(results);
+  await expect.poll(prints).toEqual([1, 2]);
+  await expectPrintedSurface(page, results, "Saved digital", figures.locator("[data-equation-text]").getByText("Clock edges revised"));
   await results.press("Control+Shift+s");
-  await expect.poll(saves).toHaveLength(2);
-  expect((await saves())[1]).toMatchObject({ saveAs: true });
+  await expect.poll(saves).toHaveLength(3);
+  expect((await saves())[2]).toMatchObject({ saveAs: true });
   const actions = await page.evaluate(() => (window as unknown as { __calls: { command: string; args: unknown }[] })
     .__calls.filter(call => call.command === "stage_result_archive_text").map(call => call.args));
   expect(actions).toMatchObject([

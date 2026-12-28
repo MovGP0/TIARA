@@ -7,7 +7,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 
 use serde::{Deserialize, Serialize};
 use tiara_circuit::schematic_file::digital::{PulseLevel, PulseSequence};
-use tiara_circuit::schematic_file::{GeneratorSignal, StorageStartup};
+use tiara_circuit::schematic_file::{ComponentFault, GeneratorSignal, StorageStartup};
 use tiara_circuit::spice_netlist::SpeakerChannel;
 use tiara_circuit::{schematic_document::Document, schematic_file, spice_netlist};
 use tiara_formats::numeric_format::{format_display_value, parse_engineering_number};
@@ -43,6 +43,10 @@ pub struct ComponentProperties {
     pub storage_startup: Option<StorageStartup>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub storage_startup_can_disable: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub fault: Option<ComponentFault>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub bom_parameters: Option<[String; 4]>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub digital_pulse: Option<PulseDraft>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -254,6 +258,19 @@ pub struct WavSourceFile {
     pub absolute: bool,
 }
 
+/// Mutually exclusive controls share the same label, material fields and undo step.
+#[derive(Clone, Copy)]
+pub enum PropertyEdit<'a> {
+    Analog {
+        signal: Option<&'a GeneratorSignal>,
+        startup: Option<&'a StorageStartup>,
+        fault: Option<ComponentFault>,
+    },
+    Speaker(SpeakerIo),
+    Switch(bool),
+    Pulse(&'a PulseDraft),
+}
+
 #[derive(Debug)]
 pub(super) struct Session {
     token: String,
@@ -286,6 +303,11 @@ impl Editor {
         Ok(ComponentProperties {
             session: token,
             value_editor: value_editor(self.sheet.document(), &part, self.native_file),
+            fault: part.editable_fault().filter(|_| self.native_file),
+            bom_parameters: part
+                .native_bom_parameters()
+                .filter(|_| self.native_file)
+                .cloned(),
             switch_high: part.native_switch_high().filter(|_| self.native_file),
             speaker_io: part
                 .native_speaker_channel()
@@ -365,28 +387,138 @@ impl Editor {
         generator_signal: Option<&GeneratorSignal>,
         storage_startup: Option<&StorageStartup>,
     ) -> Result<Snapshot, String> {
-        let current = self.current_properties_part(session)?;
-        for (field, text) in [("label", &label), ("value", &value)] {
-            validate_component_field(field, text)?;
-        }
-        if generator_signal.is_some() && !self.native_file {
-            return Err("Edit native generator signals in a .TSC circuit.".into());
-        }
-        if storage_startup.is_some() && !self.native_file {
-            return Err("Edit native startup values in a .TSC circuit.".into());
-        }
-        let value = edited_value(self.sheet.document(), current, self.native_file, value)?;
-        let mut candidate = self.sheet.clone();
-        let directory = self.path.as_deref().and_then(Path::parent);
-        if !candidate.set_properties_with_parameters_in(
-            current.id,
+        self.apply_component_properties_with_fault(
+            session,
             label,
             value,
             generator_signal,
             storage_startup,
-            directory,
-        )? {
-            return Err("The component properties cannot be changed.".into());
+            None,
+        )
+    }
+
+    /// Commits the optional passive fault alongside the other fields in one undo step.
+    ///
+    /// # Errors
+    /// Rejects stale sessions, incompatible controls and invalid native values.
+    pub fn apply_component_properties_with_fault(
+        &mut self,
+        session: &str,
+        label: String,
+        value: String,
+        generator_signal: Option<&GeneratorSignal>,
+        storage_startup: Option<&StorageStartup>,
+        fault: Option<ComponentFault>,
+    ) -> Result<Snapshot, String> {
+        self.apply_properties(
+            session,
+            label,
+            value,
+            PropertyEdit::Analog {
+                signal: generator_signal,
+                startup: storage_startup,
+                fault,
+            },
+            None,
+        )
+    }
+
+    pub(crate) fn apply_properties(
+        &mut self,
+        session: &str,
+        label: String,
+        value: String,
+        edit: PropertyEdit<'_>,
+        bom_parameters: Option<[String; 4]>,
+    ) -> Result<Snapshot, String> {
+        let current = self.current_properties_part(session)?;
+        validate_component_field("label", &label)?;
+        if !matches!(edit, PropertyEdit::Analog { .. }) || bom_parameters.is_some() {
+            selected_unlocked_component(self.sheet.document(), current.id.number())?;
+            if !self.native_file {
+                return Err("Edit native component fields in a .TSC circuit.".into());
+            }
+        }
+        let mut candidate = self.sheet.clone();
+        let id = current.id;
+        match edit {
+            PropertyEdit::Speaker(io) => {
+                if current.native_speaker_channel().is_none() {
+                    return Err("Select an editable native speaker.".into());
+                }
+                validate_component_field("value", &value)?;
+                if !candidate.set_speaker_properties(id, label, value, io.channel())? {
+                    return Err("The speaker properties cannot be changed.".into());
+                }
+            }
+            PropertyEdit::Switch(high) => {
+                if current.native_switch_high().is_none() || value != current.value {
+                    return Err("Select an editable native high/low switch.".into());
+                }
+                candidate.set_switch_state(id, label, high)?;
+            }
+            PropertyEdit::Pulse(draft) => {
+                if current.native_pulse().is_none() || value != current.value {
+                    return Err("Select an editable native digital pulse generator.".into());
+                }
+                candidate.set_pulse_sequence(
+                    id,
+                    label,
+                    PulseSequence {
+                        rows: parse_pulse(&draft.rows)?,
+                        repeat_from: draft.repeat_from,
+                    },
+                )?;
+            }
+            PropertyEdit::Analog {
+                signal: generator_signal,
+                startup: storage_startup,
+                fault,
+            } => {
+                validate_component_field("value", &value)?;
+                if generator_signal.is_some() && !self.native_file {
+                    return Err("Edit native generator signals in a .TSC circuit.".into());
+                }
+                if storage_startup.is_some() && !self.native_file {
+                    return Err("Edit native startup values in a .TSC circuit.".into());
+                }
+                let value = edited_value(self.sheet.document(), current, self.native_file, value)?;
+                let applied = if let Some(mode) = fault {
+                    if !self.native_file
+                        || generator_signal.is_some()
+                        || current.editable_fault().is_none()
+                    {
+                        return Err(
+                            "Select an editable resistor, capacitor or inductor in a .TSC circuit."
+                                .into(),
+                        );
+                    }
+                    candidate.set_passive_properties(
+                        current.id,
+                        label,
+                        value,
+                        storage_startup,
+                        mode,
+                    )?
+                } else {
+                    candidate.set_properties_with_parameters_in(
+                        current.id,
+                        label,
+                        value,
+                        generator_signal,
+                        storage_startup,
+                        self.path.as_deref().and_then(Path::parent),
+                    )?
+                };
+                if !applied {
+                    return Err("The component properties cannot be changed.".into());
+                }
+            }
+        }
+        if let Some(fields) = bom_parameters
+            && !candidate.apply_bom_parameters(&self.sheet, id, fields)?
+        {
+            return Err("The Bill of Materials parameters cannot be changed.".into());
         }
         let accepted = self.accept_sheet(candidate, false)?;
         self.properties = None;
@@ -404,20 +536,7 @@ impl Editor {
         value: String,
         io: SpeakerIo,
     ) -> Result<Snapshot, String> {
-        let part = self.current_properties_part(session)?;
-        selected_unlocked_component(self.sheet.document(), part.id.number())?;
-        if !self.native_file || part.native_speaker_channel().is_none() {
-            return Err("Select an editable native speaker.".into());
-        }
-        validate_component_field("label", &label)?;
-        validate_component_field("value", &value)?;
-        let mut candidate = self.sheet.clone();
-        if !candidate.set_speaker_properties(part.id, label, value, io.channel())? {
-            return Err("The speaker properties cannot be changed.".into());
-        }
-        let accepted = self.accept_sheet(candidate, false)?;
-        self.properties = None;
-        Ok(accepted)
+        self.apply_properties(session, label, value, PropertyEdit::Speaker(io), None)
     }
 
     /// Save a native switch level with its caption in a single undo step.
@@ -431,17 +550,13 @@ impl Editor {
         value: &str,
         high: bool,
     ) -> Result<Snapshot, String> {
-        let part = self.current_properties_part(session)?;
-        selected_unlocked_component(self.sheet.document(), part.id.number())?;
-        if !self.native_file || part.native_switch_high().is_none() || value != part.value {
-            return Err("Select an editable native high/low switch.".into());
-        }
-        validate_component_field("label", &label)?;
-        let mut candidate = self.sheet.clone();
-        candidate.set_switch_state(part.id, label, high)?;
-        let accepted = self.accept_sheet(candidate, false)?;
-        self.properties = None;
-        Ok(accepted)
+        self.apply_properties(
+            session,
+            label,
+            value.to_owned(),
+            PropertyEdit::Switch(high),
+            None,
+        )
     }
 
     /// Accept an edited digital stimulus and caption as one undoable change.
@@ -455,25 +570,13 @@ impl Editor {
         value: &str,
         draft: &PulseDraft,
     ) -> Result<Snapshot, String> {
-        let part = self.current_properties_part(session)?;
-        selected_unlocked_component(self.sheet.document(), part.id.number())?;
-        if !self.native_file || part.native_pulse().is_none() || value != part.value {
-            return Err("Select an editable native digital pulse generator.".into());
-        }
-        validate_component_field("label", &label)?;
-        let rows = parse_pulse(&draft.rows)?;
-        let mut candidate = self.sheet.clone();
-        candidate.set_pulse_sequence(
-            part.id,
+        self.apply_properties(
+            session,
             label,
-            PulseSequence {
-                rows,
-                repeat_from: draft.repeat_from,
-            },
-        )?;
-        let accepted = self.accept_sheet(candidate, false)?;
-        self.properties = None;
-        Ok(accepted)
+            value.to_owned(),
+            PropertyEdit::Pulse(draft),
+            None,
+        )
     }
 
     fn draft_source_unit(&self, part: &Part) -> Option<&'static str> {

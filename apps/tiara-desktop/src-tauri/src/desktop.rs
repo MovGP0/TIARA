@@ -17,6 +17,8 @@ mod batch_simulation_ipc;
 mod digital_archive_ipc;
 mod equation_clipboard;
 mod equation_export;
+#[cfg(all(test, feature = "ipc-tests"))]
+mod fault_ipc;
 mod gerber;
 mod graphics;
 mod ibis;
@@ -849,9 +851,20 @@ fn wire_ids(state: EditorPreferenceState<'_>) -> Result<bool, String> {
 #[tauri::command]
 fn analysis_switch(
     state: EditorPreferenceState<'_>,
+    workspace: EditorState<'_>,
     switch: crate::AnalysisSwitch,
     toggle: bool,
 ) -> Result<bool, String> {
+    if toggle && matches!(switch, crate::AnalysisSwitch::Faults) {
+        return with_workspace(&workspace, |workspace| {
+            let enabled = state
+                .lock()
+                .map_err(|_| "The editor preferences lock failed.".to_owned())?
+                .toggle_analysis_switch(switch);
+            workspace.configure_faults(enabled);
+            Ok(enabled)
+        });
+    }
     let mut preferences = state
         .lock()
         .map_err(|_| "The editor preferences lock failed.".to_owned())?;
@@ -1694,9 +1707,19 @@ fn apply_component_properties(
     digital_pulse: Option<crate::editor::PulseDraft>,
     switch_high: Option<bool>,
     speaker_io: Option<crate::editor::SpeakerIo>,
+    fault: Option<tiara_circuit::schematic_file::ComponentFault>,
+    bom_parameters: Option<[String; 4]>,
 ) -> Result<Snapshot, String> {
+    use crate::editor::PropertyEdit;
     with_snapshot(&state, |editor| {
-        if let Some(io) = speaker_io {
+        if fault.is_some()
+            && (digital_pulse.is_some() || switch_high.is_some() || speaker_io.is_some())
+        {
+            return Err(
+                "A passive fault cannot be combined with settings for another device.".into(),
+            );
+        }
+        let edit = if let Some(io) = speaker_io {
             if generator_signal.is_some()
                 || storage_startup.is_some()
                 || digital_pulse.is_some()
@@ -1704,30 +1727,28 @@ fn apply_component_properties(
             {
                 return Err("A speaker cannot apply settings for another device.".into());
             }
-            return editor.apply_speaker_properties(&session, label, value, io);
-        }
-        if let Some(high) = switch_high {
+            PropertyEdit::Speaker(io)
+        } else if let Some(high) = switch_high {
             if generator_signal.is_some() || storage_startup.is_some() || digital_pulse.is_some() {
                 return Err("A switch cannot apply generator, storage or pulse fields.".into());
             }
-            return editor.apply_switch_properties(&session, label, &value, high);
-        }
-        if let Some(pulse) = digital_pulse {
+            PropertyEdit::Switch(high)
+        } else if let Some(pulse) = &digital_pulse {
             if generator_signal.is_some() || storage_startup.is_some() {
                 return Err(
                     "A digital pulse generator cannot apply analog signal or storage settings."
                         .into(),
                 );
             }
-            return editor.apply_pulse_properties(&session, label, &value, &pulse);
-        }
-        editor.apply_component_properties_with_parameters(
-            &session,
-            label,
-            value,
-            generator_signal.as_ref(),
-            storage_startup.as_ref(),
-        )
+            PropertyEdit::Pulse(pulse)
+        } else {
+            PropertyEdit::Analog {
+                signal: generator_signal.as_ref(),
+                startup: storage_startup.as_ref(),
+                fault,
+            }
+        };
+        editor.apply_properties(&session, label, value, edit, bom_parameters)
     })
 }
 
@@ -3088,6 +3109,7 @@ fn initialize_preferences(app: &tauri::App) -> Result<(), Box<dyn std::error::Er
     )));
     let preferences = crate::EditorPreferences::read(&tiara_core::editor_settings::settings_path());
     let pcb_library = preferences.pcb_library().to_owned();
+    let faults_enabled = preferences.analysis_switch(crate::AnalysisSwitch::Faults);
     app.manage(crate::editor::measurement_options::HardwareState::default());
     app.manage(Mutex::new(preferences));
     let path = app.path().app_config_dir()?.join("result-preferences.json");
@@ -3105,6 +3127,7 @@ fn initialize_preferences(app: &tauri::App) -> Result<(), Box<dyn std::error::Er
         .join(tiara_core::user_settings::FILE);
     with_workspace(&app.state::<Mutex<Workspace>>(), |workspace| {
         workspace.configure_pcb_library(&pcb_library);
+        workspace.configure_faults(faults_enabled);
         workspace.configure_rules(&rules_path);
         workspace.configure_transient_integration(analysis.transient_integration()?);
         workspace.configure_analysis_erc(analysis.erc_options().clone());

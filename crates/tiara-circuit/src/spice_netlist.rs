@@ -64,6 +64,9 @@ pub use resistive::{
     draft_potentiometer_fields, is_potentiometer, potentiometer_legs, resistive_sweep_targets,
     validate_draft_potentiometer,
 };
+#[path = "spice_netlist_faults.rs"]
+mod faults;
+pub use faults::{FaultModel, fault_model};
 #[path = "spice_netlist_native.rs"]
 mod native;
 pub(crate) use native::waveform_clause;
@@ -447,9 +450,10 @@ fn case_parameters(
 pub fn require_discharged(document: &Document) -> Result<(), String> {
     let bindings = bindings_for_case(document, None)?;
     for part in document.parts() {
-        if part
-            .saved_storage_initial_value(&bindings)?
-            .is_some_and(|value| value != 0.0)
+        if fault_model(document, part).is_none()
+            && part
+                .saved_storage_initial_value(&bindings)?
+                .is_some_and(|value| value != 0.0)
         {
             return Err(format!(
                 "Clear the saved initial condition on {} before testing",
@@ -495,13 +499,12 @@ fn compile(
 
     let mut lines = Vec::new();
     let mut wanting = connection_errors(document, &nets, options.editor_supplies_directives);
+    let excitation = native::Excitation::new(analysis.as_ref(), transfer_input);
     let environment = native::Environment {
+        document,
         references: element_references(document),
         ambient,
-        excitation: transfer_input.map_or(
-            native::Excitation::Saved(analysis.as_ref()),
-            native::Excitation::Transfer,
-        ),
+        excitation,
         bindings: &bindings,
         stepped: case.map(|case| &case.components),
         source_directory: options.source_directory,
@@ -989,7 +992,7 @@ pub fn native_phasor_frequency(document: &Document) -> Result<f64, String> {
         let Some(Ok(NativeLinearModel::Generator(model))) = &part.native_linear_model else {
             continue;
         };
-        if !model.is_harmonic() {
+        if !model.is_harmonic() || fault_model(document, part).is_some() {
             continue;
         }
         let GeneratorWaveform::Sinusoidal {

@@ -34,6 +34,9 @@ pub fn place(
         .ok_or_else(|| Error::NativeSymbolUnavailable(kind.clone()))?;
     let id = sheet.place_with_pins(kind, at, Rotation::None, false, label, drawing.pins.clone());
     sheet.load_native_identity(id, class, drawing.pins, true);
+    if super::parameters::tag_supported(class) {
+        sheet.load_bom_parameters(id, <[String; 4]>::default());
+    }
     sheet.load_native_digital(id, Ok(device));
     Ok(id)
 }

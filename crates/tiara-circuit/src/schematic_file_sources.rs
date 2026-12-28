@@ -5,6 +5,7 @@ use std::ops::Range;
 use std::path::Path;
 use std::sync::Arc;
 
+use super::ComponentFault;
 use super::properties::{NominalValue, SavedScalar, numeric_value, scalar_offset};
 use crate::global_parameters::{Bindings, GlobalParameterRow};
 
@@ -56,6 +57,7 @@ pub struct Model {
     resistance: Option<[u8; 8]>,
     signal: Option<Arc<SignalEnvelope>>,
     analysis_input: bool,
+    fault: ComponentFault,
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -134,6 +136,10 @@ impl Model {
 
     pub fn resistance(&self) -> Option<f64> {
         self.resistance.map(f64::from_le_bytes)
+    }
+
+    pub const fn fault(&self) -> ComponentFault {
+        self.fault
     }
 
     pub(crate) const fn analysis_input(&self) -> bool {
@@ -342,17 +348,17 @@ pub(super) fn read_model(tag: u16, version: u16, header: &[u8]) -> Result<Model,
         tail,
         "its source fault parameter state is unsupported",
     )?;
-    match fault {
-        [0] => Ok(Model {
-            dc: SavedScalar::from_property(&dc),
-            resistance,
-            signal,
-            // The component's Input property is zero in FUN_017c5f00.
-            analysis_input: io == 0,
-        }),
-        [_] => Err("its component fault state is unsupported"),
-        _ => Err(layout),
-    }
+    // The final property is #4 on DC sources and #6 on generators, even
+    // when an earlier revision supplies a default for generator property #5.
+    let &[mode] = fault else { return Err(layout) };
+    Ok(Model {
+        dc: SavedScalar::from_property(&dc),
+        resistance,
+        signal,
+        // The component's Input property is zero in FUN_017c5f00.
+        analysis_input: io == 0,
+        fault: ComponentFault::try_from(mode)?,
+    })
 }
 
 pub(super) fn editable_signal_range(tag: u16, version: u16, body: &[u8]) -> Option<Range<usize>> {

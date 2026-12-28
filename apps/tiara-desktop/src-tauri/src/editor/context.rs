@@ -45,6 +45,7 @@ impl DocumentContext {
 
     pub(super) fn is_current(&self, editor: &Editor) -> bool {
         editor.document_generation == self.generation
+            && editor.sheet.document().faults_enabled() == self.scope.faults_enabled()
             && editor.sheet.scope_path() == self.path
             && editor.sheet.document().same_contents(&self.scope)
             && editor.sheet.project_document().same_contents(&self.project)

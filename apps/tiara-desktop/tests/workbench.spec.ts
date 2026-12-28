@@ -292,6 +292,33 @@ test("the reference DC command invokes the native solver through its nested menu
   expect(await page.evaluate(() => (window as unknown as { __testCalls: { command: string; args: unknown }[] }).__testCalls.filter((call) => call.command === "analysis_run"))).toEqual([{ command: "analysis_run", args: { request: { type: "operatingPoint" } } }]);
 });
 
+test("Faults enabled toggles the analysis preference without editing the native sheet", async ({ page }) =>
+{
+  await mockNative(page, { nativeDc: "ready" });
+  const analysis = page.getByRole("menuitem", { name: "Analysis", exact: true });
+  const faults = page.getByRole("menuitemcheckbox", { name: "Faults enabled", exact: true });
+  for (const enabled of [false, true])
+  {
+    await analysis.click();
+    await expect(faults).toHaveAttribute("aria-checked", String(enabled));
+    await expect(faults).toBeEnabled();
+    if (enabled && process.env.TIARA_TEXT_SCREENSHOTS)
+    {
+      await faults.hover();
+      await page.screenshot({path: process.env.TIARA_TEXT_SCREENSHOTS + "/faults-enabled.png"});
+    }
+    await faults.click();
+    await expect(page.getByLabel("Unsaved changes")).toHaveCount(0);
+  }
+  await analysis.click();
+  await expect(faults).toHaveAttribute("aria-checked", "false");
+  await page.keyboard.press("Escape");
+  const changes = await page.evaluate(() => (window as unknown as {
+    __testCalls: { command: string; args: { switch?: string; toggle?: boolean } }[]
+  }).__testCalls.filter(call => call.command === "analysis_switch" && call.args.toggle));
+  expect(changes.map(call => call.args.switch)).toEqual(["faults", "faults"]);
+});
+
 test("a TSC can run DC from the toolbar, the Analysis menu, and the repeat shortcut", async ({ page }) =>
 {
   await mockNative(page, { nativeDc: "ready" });

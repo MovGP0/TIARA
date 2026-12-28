@@ -25,8 +25,18 @@ struct Header<'a> {
     inactive: bool,
     package_start: usize,
     package: &'a [u8],
+    parameters: Range<usize>,
     unit: u32,
     swaps: &'a [u8],
+}
+
+/// First name-index table (including count), relative to the body after the caption.
+/// Check the rest of the envelope too, so a truncated header is never editable.
+pub(super) fn parameter_table(version: u16, body: &[u8]) -> Option<Range<usize>> {
+    if !(0x24..=super::stock::VERSION).contains(&version) {
+        return None;
+    }
+    Some(property_header(version, body)?.parameters)
 }
 
 /// `FUN_01cf7770` reads the package field after the optional instance id.
@@ -138,8 +148,11 @@ fn property_header(version: u16, mut remaining: &[u8]) -> Option<Header<'_>> {
     } else {
         after_counted_entries(remaining, 2)?
     };
+    let start = length - remaining.len();
+    let mut parameters = start..start;
     if version >= 0x24 {
         remaining = after_name_index_table(remaining)?;
+        parameters.end = length - remaining.len();
         if version >= 0x35 {
             remaining = remaining.get(1..)?;
         }
@@ -188,6 +201,7 @@ fn property_header(version: u16, mut remaining: &[u8]) -> Option<Header<'_>> {
         inactive,
         package_start,
         package,
+        parameters,
         unit,
         swaps,
     })
@@ -197,7 +211,7 @@ fn after_short_string(data: &[u8]) -> Option<&[u8]> {
     short_string(data).map(|(_, rest)| rest)
 }
 
-fn short_string(data: &[u8]) -> Option<(&[u8], &[u8])> {
+pub(super) fn short_string(data: &[u8]) -> Option<(&[u8], &[u8])> {
     let (length, rest) = data.split_first()?;
     let (text, rest) = rest.split_at_checked(usize::from(*length))?;
     Some((text.strip_suffix(&[0])?, rest))

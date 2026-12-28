@@ -16,7 +16,11 @@ fn check_enable_groups(name: &str, body: &Drawing, context: &str) {
         marks
     };
     let mut expected = match name {
-        "DS90LV048A" => common(["RO1", "RO2", "RO3", "RO4"], "EN", "~{EN}"),
+        "DS90LV048A" | "ADN4668ARUZ" => common(["RO1", "RO2", "RO3", "RO4"], "EN", "~{EN}"),
+        "MAX9122" | "MAX9173" | "MAX9173ETE" | "NB3N4666C" => {
+            common(["OUT1", "OUT2", "OUT3", "OUT4"], "EN", "~{EN}")
+        }
+
         "SN75172DW" | "SN75172N" => common(["1A", "2A", "3A", "4A"], "G", "~{G}"),
         "SNx5LVDx390" | "SNx5LVDT390" => vec![
             ("1", row("1Y")),
@@ -64,15 +68,18 @@ fn check_enable_groups(name: &str, body: &Drawing, context: &str) {
 
 fn check_controls(name: &str, gates: &[&str], loads: &[&str], terminated: usize, context: &str) {
     let expected: &[&str] = match name {
-        "DS90LV048A" | "SN65LVDS348" => &["&"],
-        "SN75172DW" | "SN75172N" => &["≥1"],
+        "DS90LV048A" | "SN65LVDS348" | "ADN4668ARUZ" | "MAX9122" | "MAX9173" | "MAX9173ETE" => {
+            &["&"]
+        }
+        "SN75172DW" | "SN75172N" | "NB3N4666C" => &["≥1"],
         _ => &[],
     };
     assert_eq!(gates, expected, "{context} enable gate");
-    let resistance = if name == "DS90LT012A" {
-        "102 Ω"
-    } else {
-        "110 Ω"
+    let resistance = match name {
+        "DS90LT012A" => "102 Ω",
+        "MAX9122" => "107 Ω",
+        "NBA3N012CSN" => "100 Ω",
+        _ => "110 Ω",
     };
     assert_eq!(
         loads,
@@ -118,7 +125,7 @@ impl ExpectedUnit for Bank {
 
     fn check_standard(&self, name: &str, body: &Drawing, context: &str) {
         if matches!(name, "DS90LV012A" | "DS90LT012A") {
-            check_polarity(body, context);
+            check_polarity(name, body, context);
         }
     }
     fn check_iec(&self, name: &str, body: &Drawing, context: &str) {
@@ -220,7 +227,11 @@ impl ExpectedUnit for Bank {
 }
 
 /// Name of the inverting partner of a noninverting pin. Signs take priority over letters.
-fn complement(label: &str, input: bool) -> Option<String> {
+/// NB3N4666C instead marks its inverting inputs with an overbar.
+fn complement(name: &str, label: &str, input: bool) -> Option<String> {
+    if name == "NB3N4666C" {
+        return (input && label.starts_with("IN")).then(|| format!("~{{{label}}}"));
+    }
     if let Some(base) = label.strip_prefix('+') {
         return Some(format!("-{base}"));
     }
@@ -242,12 +253,15 @@ fn complement(label: &str, input: bool) -> Option<String> {
 
 /// Receivers with an internal resistor across each input pair.
 fn has_termination(name: &str) -> bool {
-    name.starts_with("SN65LVDT") || matches!(name, "SNx5LVDT390" | "DS90LT012A")
+    name.starts_with("SN65LVDT")
+        || matches!(
+            name,
+            "SNx5LVDT390" | "DS90LT012A" | "MAX9122" | "NBA3N012CSN"
+        )
 }
 
-/// Check the plus and minus drawn on the rows of the left inputs.
-/// The device table ties pin 3 to the noninverting name and pin 4 to the inverting name.
-fn check_polarity(body: &Drawing, context: &str) {
+/// Match each polarity mark to its pin row on the differential side.
+fn check_polarity(name: &str, body: &Drawing, context: &str) {
     const LONGEST_MARK_NM: u32 = 1_270_000;
 
     let (min_x, max_x) = body
@@ -257,17 +271,29 @@ fn check_polarity(body: &Drawing, context: &str) {
         .fold((i32::MAX, i32::MIN), |(l, h), x| (l.min(x), h.max(x)));
     let center = i32::midpoint(min_x, max_x);
 
+    let driver = name == "ADN4661";
     let mut wanted = Vec::new();
-    for pin in body.pins.iter().filter(|pin| pin.electrical == "input") {
-        let plus = pin.name.starts_with('+') || pin.name.ends_with('+');
-        let minus = pin.name.starts_with('-') || pin.name.ends_with('-');
-        if plus || minus {
-            assert!(pin.position_nm[0] < center, "{context} input side");
-            wanted.push((pin.position_nm[1], plus));
+    for pin in &body.pins {
+        let input = pin.electrical == "input";
+        if input == driver || pin.name.starts_with("EN") {
+            continue;
+        }
+        let Some(other) = complement(name, &pin.name, input) else {
+            continue;
+        };
+        let Some(pair) = body.pins.iter().find(|p| p.name == other) else {
+            panic!("{context} missing {other}")
+        };
+        for (member, positive) in [(pin, true), (pair, false)] {
+            assert_eq!(
+                member.position_nm[0] > center,
+                driver,
+                "{context} differential side"
+            );
+            wanted.push((member.position_nm[1], positive));
         }
     }
-    assert_eq!(wanted.len(), 2, "{context} differential inputs");
-
+    assert!(!wanted.is_empty(), "{context} missing differential pins");
     let mut horizontal = Vec::new();
     let mut vertical = Vec::new();
     for graphic in &body.artwork.graphics {
@@ -279,7 +305,7 @@ fn check_polarity(body: &Drawing, context: &str) {
         };
         let middle = [i32::midpoint(a[0], b[0]), i32::midpoint(a[1], b[1])];
         let length = a[0].abs_diff(b[0]).max(a[1].abs_diff(b[1]));
-        if middle[0] >= center || length == 0 || length > LONGEST_MARK_NM {
+        if (middle[0] > center) != driver || length == 0 || length > LONGEST_MARK_NM {
             continue;
         }
         if a[1] == b[1] {
@@ -314,7 +340,7 @@ fn check_channels(
             continue;
         }
         let input = pin.electrical == "input";
-        let Some(partner) = complement(&pin.name, input) else {
+        let Some(partner) = complement(name, &pin.name, input) else {
             continue;
         };
         let Some(other) = body
@@ -337,8 +363,22 @@ fn check_channels(
     loads.sort_unstable();
     terminated.sort_unstable();
     assert_eq!(loads, terminated.as_slice(), "{context} termination rows");
-    if matches!(name, "DS90LV012A" | "DS90LT012A") {
-        check_polarity(body, context);
+    if matches!(
+        name,
+        "DS90LV012A"
+            | "DS90LT012A"
+            | "ADN4661"
+            | "ADN4662"
+            | "ADN4668ARUZ"
+            | "MAX9111EKA+"
+            | "MAX9122"
+            | "MAX9130"
+            | "MAX9173"
+            | "MAX9173ETE"
+            | "NB3N4666C"
+            | "NBA3N012CSN"
+    ) {
+        check_polarity(name, body, context);
     }
 }
 
@@ -348,6 +388,96 @@ fn cern_lvds_channels() -> Result<(), String> {
 }
 
 const DEVICES: &[(&str, &[Bank])] = &[
+    (
+        "ADN4661",
+        &[Bank {
+            pins: "2:DIN:i 1:VCC:w 3:NC:n 7:DOUT+:o 8:DOUT-:o 4:GND:w 5:NC:n 6:NC:n",
+            right: 1,
+            left: 0,
+            terminated: 0,
+        }],
+    ),
+    (
+        "ADN4662",
+        &[Bank {
+            pins: "2:RIN+:i 1:RIN-:i 8:VCC:w 3:NC:n 4:NC:n 7:ROUT:o 5:GND:w 6:NC:n",
+            right: 1,
+            left: 0,
+            terminated: 0,
+        }],
+    ),
+    (
+        "ADN4668ARUZ",
+        &[Bank {
+            pins: "2:RI1+:i 1:RI1-:i 3:RI2+:i 4:RI2-:i 6:RI3+:i 5:RI3-:i 7:RI4+:i 8:RI4-:i 16:EN:i 9:~{EN}:i 15:RO1:t 14:RO2:t 11:RO3:t 10:RO4:t 13:VCC:w 12:GND:w",
+            right: 4,
+            left: 0,
+            terminated: 0,
+        }],
+    ),
+    (
+        "MAX9111EKA+",
+        &[Bank {
+            pins: "7:IN+:i 8:IN-:i 4:NC:n 1:VCC:w 3:OUT:o 5:NC:n 6:NC:n 2:GND:w",
+            right: 1,
+            left: 0,
+            terminated: 0,
+        }],
+    ),
+    (
+        "MAX9122",
+        &[Bank {
+            pins: "2:IN1+:i 1:IN1-:i 3:IN2+:i 4:IN2-:i 6:IN3+:i 5:IN3-:i 7:IN4+:i 8:IN4-:i 16:EN:i 9:~{EN}:i 15:OUT1:t 14:OUT2:t 11:OUT3:t 10:OUT4:t 13:VCC:w 12:GND:w",
+            right: 4,
+            left: 0,
+            terminated: 4,
+        }],
+    ),
+    (
+        "MAX9130",
+        &[Bank {
+            pins: "4:IN+:i 3:IN-:i 1:VCC:w 6:OUT:o 5:GND:w 2:GND:w",
+            right: 1,
+            left: 0,
+            terminated: 0,
+        }],
+    ),
+    (
+        "MAX9173",
+        &[Bank {
+            pins: "2:IN1+:i 1:IN1-:i 3:IN2+:i 4:IN2-:i 6:IN3+:i 5:IN3-:i 7:IN4+:i 8:IN4-:i 16:EN:i 9:~{EN}:i 15:OUT1:t 14:OUT2:t 11:OUT3:t 10:OUT4:t 13:VCC:w 12:GND:w",
+            right: 4,
+            left: 0,
+            terminated: 0,
+        }],
+    ),
+    (
+        "MAX9173ETE",
+        &[Bank {
+            pins: "16:IN1+:i 15:IN1-:i 1:IN2+:i 2:IN2-:i 4:IN3+:i 3:IN3-:i 5:IN4+:i 6:IN4-:i 14:EN:i 7:~{EN}:i 13:OUT1:t 12:OUT2:t 9:OUT3:t 8:OUT4:t 11:VCC:w 10:GND:w 17:EP:w",
+            right: 4,
+            left: 0,
+            terminated: 0,
+        }],
+    ),
+    (
+        "NB3N4666C",
+        &[Bank {
+            pins: "2:IN1:i 1:~{IN1}:i 6:IN2:i 7:~{IN2}:i 10:IN3:i 9:~{IN3}:i 14:IN4:i 15:~{IN4}:i 4:EN:i 12:~{EN}:i 3:OUT1:t 5:OUT2:t 11:OUT3:t 13:OUT4:t 16:VCC:w 8:GND:w",
+            right: 4,
+            left: 0,
+            terminated: 0,
+        }],
+    ),
+    (
+        "NBA3N012CSN",
+        &[Bank {
+            pins: "3:IN+:i 4:IN-:i 1:VDD:w 5:Q:o 2:GND:w",
+            right: 1,
+            left: 0,
+            terminated: 1,
+        }],
+    ),
     (
         "DS90LT012A",
         &[Bank {

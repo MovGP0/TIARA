@@ -23,6 +23,14 @@ For the [MAX9611 and MAX9612](https://www.analog.com/media/en/technical-document
 
 When refreshing old schematics, check the [LMH7324](https://www.ti.com/lit/ds/symlink/lmh7324.pdf#page=13) exposed pad 33. Its pin is passive and electrically isolated from VEE. The MAX941 ground is pin 6. The LTC6752 and LTC6754 parts with an LE/HYST pin use it for latch enable and hysteresis adjustment. Rerun the electrical rules check after updating symbols.
 
+### Selecting an LVDS receiver in CERN Analog & Interface
+
+Choose **Alternate** to see the differential polarity, control groups and internal termination.
+
+- The [MAX9122](https://www.analog.com/media/en/technical-documentation/data-sheets/max9121-max9122.pdf#page=1) has a nominal 107 Ω resistor across each input pair. The [MAX9173](https://www.analog.com/media/en/technical-documentation/data-sheets/max9173.pdf#page=6) needs external termination. Use `MAX9173ETE` for the exposed-pad QFN. Its pin numbers differ from those of the TSSOP.
+- On the [NB3N4666C](https://www.onsemi.com/pdf/datasheet/nb3n4666c-d.pdf#page=3), either enable can turn the outputs on. On the [ADN4668](https://www.analog.com/media/en/technical-documentation/data-sheets/adn4668.pdf#page=11), both enable conditions must hold. The number 1 next to each signal arrow links it to EN1.
+- The [NBA3N012C](https://www.onsemi.com/pdf/datasheet/nba3n012c-d.pdf#page=2) has a 100 Ω resistor between pads 3 and 4.
+
 ### CERN differential line interfaces
 
 In `Analog & Interface`, choose **Alternate** for the DIN EN 60617 drawing. The numbers next to the signal arrows refer to the matching EN control.

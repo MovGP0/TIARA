@@ -47,6 +47,7 @@ mod gate_drivers;
 mod http_library;
 mod isolated_converter;
 mod isolated_sip4;
+mod isolated_special;
 mod kicad_isolators;
 mod kicad_logic;
 mod kicad_valves;

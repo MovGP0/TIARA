@@ -3,6 +3,7 @@
 	(generator "kicad_symbol_editor")
 	(generator_version "10.0")
 	(symbol "ADuM6000"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -41,7 +42,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.analog.com/media/en/technical-documentation/data-sheets/ADuM6000.PDF"
+		(property "Datasheet" "https://www.analog.com/media/en/technical-documentation/data-sheets/adum6000.pdf"
 			(at -12.7 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -52,7 +53,7 @@
 				)
 			)
 		)
-		(property "Description" "Isolated 5 kV DC-to-DC Converter"
+		(property "Description" "Analog Devices ADuM6000 isolated DC/DC converter, 3.0-5.5V input, selectable 3.3V or 5V output, up to 400mW at 5V in and out, 5000Vrms isolation test (60s), SOIC-16 RW or RI"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -63,7 +64,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Isolated DC-to-DC Converter 5kV"
+		(property "ki_keywords" "Analog Devices isoPower isolated DC/DC master slave"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -109,7 +110,68 @@
 				)
 			)
 		)
-		(symbol "ADuM6000_1_1"
+		(symbol "ADuM6000_0_2"
+			(rectangle
+				(start -10.16 11.43)
+				(end 10.16 -13.97)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.95 10.9) (xy -1.95 10.1) (xy -1.7 9.85) (xy -1.2 9.85) (xy -0.95 10.1) (xy -0.95 10.9)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.55 9.9) (xy -0.05 10.85)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.05 9.9) (xy 0.55 10.85)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.95 10.9) (xy 0.95 10.1) (xy 1.2 9.85) (xy 1.7 9.85) (xy 1.95 10.1) (xy 1.95 10.9)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "ADuM6000_1_0"
 			(pin power_in line
 				(at -12.7 7.62 0)
 				(length 2.54)
@@ -435,7 +497,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.artesyn.com/power/assets/ata_series_ds_01apr2015_79c25814fd.pdf"
+		(property "Datasheet" "https://www.advancedenergy.com/getmedia/71c6c5cd-5033-4d43-8e3d-8b5b18c40fde/ENG-ATA3W-235-01-11-29-24.pdf"
 			(at 0 -11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -446,7 +508,7 @@
 				)
 			)
 		)
-		(property "Description" "Artesyn 3W Isolated DC/DC Converter Module, 5V Output Voltage, 9-36V Input Voltage"
+		(property "Description" "Advanced Energy Artesyn ATA isolated 3W DC/DC converter, 9-36VDC input, 5V output at 600mA, remote on/off, 1500VDC isolation, SMD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -457,7 +519,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "DC/DC converter single"
+		(property "ki_keywords" "Artesyn ATA isolated DC/DC remote single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -468,7 +530,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*Artesyn*ATA*SMD*"
+		(property "ki_fp_filters" "Converter_DCDC_Artesyn_ATA_SMD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -515,7 +577,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.artesyn.com/power/assets/ata_series_ds_01apr2015_79c25814fd.pdf"
+		(property "Datasheet" "https://www.advancedenergy.com/getmedia/71c6c5cd-5033-4d43-8e3d-8b5b18c40fde/ENG-ATA3W-235-01-11-29-24.pdf"
 			(at 0 -11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -526,7 +588,7 @@
 				)
 			)
 		)
-		(property "Description" "Artesyn 3W Isolated DC/DC Converter Module, 5V Output Voltage, 18-75V Input Voltage"
+		(property "Description" "Advanced Energy Artesyn ATA isolated 3W DC/DC converter, 18-75VDC input, 5V output at 600mA, remote on/off, 1500VDC isolation, SMD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -537,7 +599,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "DC/DC converter single"
+		(property "ki_keywords" "Artesyn ATA isolated DC/DC remote single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -548,7 +610,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*Artesyn*ATA*SMD*"
+		(property "ki_fp_filters" "Converter_DCDC_Artesyn_ATA_SMD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -562,6 +624,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "ATA00AA18S-L"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -599,7 +662,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.artesyn.com/power/assets/ata_series_ds_01apr2015_79c25814fd.pdf"
+		(property "Datasheet" "https://www.advancedenergy.com/getmedia/71c6c5cd-5033-4d43-8e3d-8b5b18c40fde/ENG-ATA3W-235-01-11-29-24.pdf"
 			(at 0 -11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -610,7 +673,7 @@
 				)
 			)
 		)
-		(property "Description" "Artesyn 3W Isolated DC/DC Converter Module, ±5V Output Voltage, 9-36V Input Voltage"
+		(property "Description" "Advanced Energy Artesyn ATA isolated 3W DC/DC converter, 9-36VDC input, ±5V output at 300mA per rail, remote on/off, 1500VDC isolation, SMD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -621,7 +684,18 @@
 				)
 			)
 		)
-		(property "ki_keywords" "DC/DC converter dual"
+		(property private "KLC_S4.5" "Missing pins 3,4,5,6,11,12,13,14,15 do not physically exist on the product"
+			(at 0 -11.176 0)
+			(show_name yes)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "Artesyn ATA isolated DC/DC remote dual"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -632,7 +706,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*Artesyn*ATA*SMD*"
+		(property "ki_fp_filters" "Converter_DCDC_Artesyn_ATA_SMD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -728,7 +802,68 @@
 				)
 			)
 		)
-		(symbol "ATA00AA18S-L_1_1"
+		(symbol "ATA00AA18S-L_0_2"
+			(rectangle
+				(start -10.16 7.62)
+				(end 10.16 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.95 7.09) (xy -1.95 6.29) (xy -1.7 6.04) (xy -1.2 6.04) (xy -0.95 6.29) (xy -0.95 7.09)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.55 6.09) (xy -0.05 7.04)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.05 6.09) (xy 0.55 7.04)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.95 7.09) (xy 0.95 6.29) (xy 1.2 6.04) (xy 1.7 6.04) (xy 1.95 6.29) (xy 1.95 7.09)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "ATA00AA18S-L_1_0"
 			(pin power_in line
 				(at -12.7 -5.08 0)
 				(length 2.54)
@@ -750,7 +885,7 @@
 			(pin input line
 				(at -12.7 0 0)
 				(length 2.54)
-				(name "ON/~{OFF}"
+				(name "ON/OFF"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -893,7 +1028,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.artesyn.com/power/assets/ata_series_ds_01apr2015_79c25814fd.pdf"
+		(property "Datasheet" "https://www.advancedenergy.com/getmedia/71c6c5cd-5033-4d43-8e3d-8b5b18c40fde/ENG-ATA3W-235-01-11-29-24.pdf"
 			(at 0 -11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -904,7 +1039,7 @@
 				)
 			)
 		)
-		(property "Description" "Artesyn 3W Isolated DC/DC Converter Module, ±5V Output Voltage, 18-75V Input Voltage"
+		(property "Description" "Advanced Energy Artesyn ATA isolated 3W DC/DC converter, 18-75VDC input, ±5V output at 300mA per rail, remote on/off, 1500VDC isolation, SMD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -915,7 +1050,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "DC/DC converter dual"
+		(property "ki_keywords" "Artesyn ATA isolated DC/DC remote dual"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -926,7 +1061,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*Artesyn*ATA*SMD*"
+		(property "ki_fp_filters" "Converter_DCDC_Artesyn_ATA_SMD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -973,7 +1108,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.artesyn.com/power/assets/ata_series_ds_01apr2015_79c25814fd.pdf"
+		(property "Datasheet" "https://www.advancedenergy.com/getmedia/71c6c5cd-5033-4d43-8e3d-8b5b18c40fde/ENG-ATA3W-235-01-11-29-24.pdf"
 			(at 0 -11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -984,7 +1119,7 @@
 				)
 			)
 		)
-		(property "Description" "Artesyn 3W Isolated DC/DC Converter Module, 12V Output Voltage, 9-36V Input Voltage"
+		(property "Description" "Advanced Energy Artesyn ATA isolated 3W DC/DC converter, 9-36VDC input, 12V output at 250mA, remote on/off, 1500VDC isolation, SMD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -995,7 +1130,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "DC/DC converter single"
+		(property "ki_keywords" "Artesyn ATA isolated DC/DC remote single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1006,7 +1141,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*Artesyn*ATA*SMD*"
+		(property "ki_fp_filters" "Converter_DCDC_Artesyn_ATA_SMD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1053,7 +1188,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.artesyn.com/power/assets/ata_series_ds_01apr2015_79c25814fd.pdf"
+		(property "Datasheet" "https://www.advancedenergy.com/getmedia/71c6c5cd-5033-4d43-8e3d-8b5b18c40fde/ENG-ATA3W-235-01-11-29-24.pdf"
 			(at 0 -11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1064,7 +1199,7 @@
 				)
 			)
 		)
-		(property "Description" "Artesyn 3W Isolated DC/DC Converter Module, 12V Output Voltage, 18-75V Input Voltage"
+		(property "Description" "Advanced Energy Artesyn ATA isolated 3W DC/DC converter, 18-75VDC input, 12V output at 250mA, remote on/off, 1500VDC isolation, SMD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1075,7 +1210,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "DC/DC converter single"
+		(property "ki_keywords" "Artesyn ATA isolated DC/DC remote single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1086,7 +1221,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*Artesyn*ATA*SMD*"
+		(property "ki_fp_filters" "Converter_DCDC_Artesyn_ATA_SMD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1133,7 +1268,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.artesyn.com/power/assets/ata_series_ds_01apr2015_79c25814fd.pdf"
+		(property "Datasheet" "https://www.advancedenergy.com/getmedia/71c6c5cd-5033-4d43-8e3d-8b5b18c40fde/ENG-ATA3W-235-01-11-29-24.pdf"
 			(at 0 -11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1144,7 +1279,7 @@
 				)
 			)
 		)
-		(property "Description" "Artesyn 3W Isolated DC/DC Converter Module, ±12V Output Voltage, 9-36V Input Voltage"
+		(property "Description" "Advanced Energy Artesyn ATA isolated 3W DC/DC converter, 9-36VDC input, ±12V output at 125mA per rail, remote on/off, 1500VDC isolation, SMD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1155,7 +1290,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "DC/DC converter dual"
+		(property "ki_keywords" "Artesyn ATA isolated DC/DC remote dual"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1166,7 +1301,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*Artesyn*ATA*SMD*"
+		(property "ki_fp_filters" "Converter_DCDC_Artesyn_ATA_SMD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1213,7 +1348,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.artesyn.com/power/assets/ata_series_ds_01apr2015_79c25814fd.pdf"
+		(property "Datasheet" "https://www.advancedenergy.com/getmedia/71c6c5cd-5033-4d43-8e3d-8b5b18c40fde/ENG-ATA3W-235-01-11-29-24.pdf"
 			(at 0 -11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1224,7 +1359,7 @@
 				)
 			)
 		)
-		(property "Description" "Artesyn 3W Isolated DC/DC Converter Module, ±12V Output Voltage, 18-75V Input Voltage"
+		(property "Description" "Advanced Energy Artesyn ATA isolated 3W DC/DC converter, 18-75VDC input, ±12V output at 125mA per rail, remote on/off, 1500VDC isolation, SMD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1235,7 +1370,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "DC/DC converter dual"
+		(property "ki_keywords" "Artesyn ATA isolated DC/DC remote dual"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1246,7 +1381,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*Artesyn*ATA*SMD*"
+		(property "ki_fp_filters" "Converter_DCDC_Artesyn_ATA_SMD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1293,7 +1428,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.artesyn.com/power/assets/ata_series_ds_01apr2015_79c25814fd.pdf"
+		(property "Datasheet" "https://www.advancedenergy.com/getmedia/71c6c5cd-5033-4d43-8e3d-8b5b18c40fde/ENG-ATA3W-235-01-11-29-24.pdf"
 			(at 0 -11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1304,7 +1439,7 @@
 				)
 			)
 		)
-		(property "Description" "Artesyn 3W Isolated DC/DC Converter Module, 15V Output Voltage, 9-36V Input Voltage"
+		(property "Description" "Advanced Energy Artesyn ATA isolated 3W DC/DC converter, 9-36VDC input, 15V output at 200mA, remote on/off, 1500VDC isolation, SMD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1315,7 +1450,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "DC/DC converter single"
+		(property "ki_keywords" "Artesyn ATA isolated DC/DC remote single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1326,7 +1461,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*Artesyn*ATA*SMD*"
+		(property "ki_fp_filters" "Converter_DCDC_Artesyn_ATA_SMD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1373,7 +1508,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.artesyn.com/power/assets/ata_series_ds_01apr2015_79c25814fd.pdf"
+		(property "Datasheet" "https://www.advancedenergy.com/getmedia/71c6c5cd-5033-4d43-8e3d-8b5b18c40fde/ENG-ATA3W-235-01-11-29-24.pdf"
 			(at 0 -11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1384,7 +1519,7 @@
 				)
 			)
 		)
-		(property "Description" "Artesyn 3W Isolated DC/DC Converter Module, 15V Output Voltage, 18-75V Input Voltage"
+		(property "Description" "Advanced Energy Artesyn ATA isolated 3W DC/DC converter, 18-75VDC input, 15V output at 200mA, remote on/off, 1500VDC isolation, SMD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1395,7 +1530,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "DC/DC converter single"
+		(property "ki_keywords" "Artesyn ATA isolated DC/DC remote single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1406,7 +1541,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*Artesyn*ATA*SMD*"
+		(property "ki_fp_filters" "Converter_DCDC_Artesyn_ATA_SMD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1453,7 +1588,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.artesyn.com/power/assets/ata_series_ds_01apr2015_79c25814fd.pdf"
+		(property "Datasheet" "https://www.advancedenergy.com/getmedia/71c6c5cd-5033-4d43-8e3d-8b5b18c40fde/ENG-ATA3W-235-01-11-29-24.pdf"
 			(at 0 -11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1464,7 +1599,7 @@
 				)
 			)
 		)
-		(property "Description" "Artesyn 3W Isolated DC/DC Converter Module, ±15V Output Voltage, 9-36V Input Voltage"
+		(property "Description" "Advanced Energy Artesyn ATA isolated 3W DC/DC converter, 9-36VDC input, ±15V output at 100mA per rail, remote on/off, 1500VDC isolation, SMD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1475,7 +1610,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "DC/DC converter dual"
+		(property "ki_keywords" "Artesyn ATA isolated DC/DC remote dual"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1486,7 +1621,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*Artesyn*ATA*SMD*"
+		(property "ki_fp_filters" "Converter_DCDC_Artesyn_ATA_SMD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1533,7 +1668,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.artesyn.com/power/assets/ata_series_ds_01apr2015_79c25814fd.pdf"
+		(property "Datasheet" "https://www.advancedenergy.com/getmedia/71c6c5cd-5033-4d43-8e3d-8b5b18c40fde/ENG-ATA3W-235-01-11-29-24.pdf"
 			(at 0 -11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1544,7 +1679,7 @@
 				)
 			)
 		)
-		(property "Description" "Artesyn 3W Isolated DC/DC Converter Module, ±15V Output Voltage, 18-75V Input Voltage"
+		(property "Description" "Advanced Energy Artesyn ATA isolated 3W DC/DC converter, 18-75VDC input, ±15V output at 100mA per rail, remote on/off, 1500VDC isolation, SMD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1555,7 +1690,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "DC/DC converter dual"
+		(property "ki_keywords" "Artesyn ATA isolated DC/DC remote dual"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1566,7 +1701,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*Artesyn*ATA*SMD*"
+		(property "ki_fp_filters" "Converter_DCDC_Artesyn_ATA_SMD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1580,6 +1715,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "ATA00F18S-L"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -1617,7 +1753,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.artesyn.com/power/assets/ata_series_ds_01apr2015_79c25814fd.pdf"
+		(property "Datasheet" "https://www.advancedenergy.com/getmedia/71c6c5cd-5033-4d43-8e3d-8b5b18c40fde/ENG-ATA3W-235-01-11-29-24.pdf"
 			(at 0 -11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1628,7 +1764,7 @@
 				)
 			)
 		)
-		(property "Description" "Artesyn 2W Isolated DC/DC Converter Module, 3.3V Output Voltage, 9-36V Input Voltage"
+		(property "Description" "Advanced Energy Artesyn ATA isolated 2W DC/DC converter, 9-36VDC input, 3.3V output at 600mA, remote on/off, 1500VDC isolation, SMD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1639,7 +1775,18 @@
 				)
 			)
 		)
-		(property "ki_keywords" "DC/DC converter single"
+		(property private "KLC_S4.5" "Missing pins 3,4,5,6,11,12,13,14,15 do not physically exist on the product"
+			(at 0 -11.176 0)
+			(show_name yes)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "Artesyn ATA isolated DC/DC remote single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1650,7 +1797,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*Artesyn*ATA*SMD*"
+		(property "ki_fp_filters" "Converter_DCDC_Artesyn_ATA_SMD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1746,7 +1893,68 @@
 				)
 			)
 		)
-		(symbol "ATA00F18S-L_1_1"
+		(symbol "ATA00F18S-L_0_2"
+			(rectangle
+				(start -10.16 7.62)
+				(end 10.16 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.95 7.09) (xy -1.95 6.29) (xy -1.7 6.04) (xy -1.2 6.04) (xy -0.95 6.29) (xy -0.95 7.09)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.55 6.09) (xy -0.05 7.04)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.05 6.09) (xy 0.55 7.04)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.95 7.09) (xy 0.95 6.29) (xy 1.2 6.04) (xy 1.7 6.04) (xy 1.95 6.29) (xy 1.95 7.09)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "ATA00F18S-L_1_0"
 			(pin power_in line
 				(at -12.7 -5.08 0)
 				(length 2.54)
@@ -1768,7 +1976,7 @@
 			(pin input line
 				(at -12.7 0 0)
 				(length 2.54)
-				(name "ON/~{OFF}"
+				(name "ON/OFF"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -1912,7 +2120,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.artesyn.com/power/assets/ata_series_ds_01apr2015_79c25814fd.pdf"
+		(property "Datasheet" "https://www.advancedenergy.com/getmedia/71c6c5cd-5033-4d43-8e3d-8b5b18c40fde/ENG-ATA3W-235-01-11-29-24.pdf"
 			(at 0 -11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1923,7 +2131,7 @@
 				)
 			)
 		)
-		(property "Description" "Artesyn 2W Isolated DC/DC Converter Module, 3.3V Output Voltage, 18-75V Input Voltage"
+		(property "Description" "Advanced Energy Artesyn ATA isolated 2W DC/DC converter, 18-75VDC input, 3.3V output at 600mA, remote on/off, 1500VDC isolation, SMD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1934,7 +2142,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "DC/DC converter single"
+		(property "ki_keywords" "Artesyn ATA isolated DC/DC remote single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1945,7 +2153,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*Artesyn*ATA*SMD*"
+		(property "ki_fp_filters" "Converter_DCDC_Artesyn_ATA_SMD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1992,7 +2200,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.artesyn.com/power/assets/ata_series_ds_01apr2015_79c25814fd.pdf"
+		(property "Datasheet" "https://www.advancedenergy.com/getmedia/71c6c5cd-5033-4d43-8e3d-8b5b18c40fde/ENG-ATA3W-235-01-11-29-24.pdf"
 			(at 0 -11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2003,7 +2211,7 @@
 				)
 			)
 		)
-		(property "Description" "Artesyn 3W Isolated DC/DC Converter Module, 24V Output Voltage, 9-36V Input Voltage"
+		(property "Description" "Advanced Energy Artesyn ATA isolated 3W DC/DC converter, 9-36VDC input, 24V output at 125mA, remote on/off, 1500VDC isolation, SMD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2014,7 +2222,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "DC/DC converter single"
+		(property "ki_keywords" "Artesyn ATA isolated DC/DC remote single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2025,7 +2233,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*Artesyn*ATA*SMD*"
+		(property "ki_fp_filters" "Converter_DCDC_Artesyn_ATA_SMD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2072,7 +2280,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.artesyn.com/power/assets/ata_series_ds_01apr2015_79c25814fd.pdf"
+		(property "Datasheet" "https://www.advancedenergy.com/getmedia/71c6c5cd-5033-4d43-8e3d-8b5b18c40fde/ENG-ATA3W-235-01-11-29-24.pdf"
 			(at 0 -11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2083,7 +2291,7 @@
 				)
 			)
 		)
-		(property "Description" "Artesyn 3W Isolated DC/DC Converter Module, 24V Output Voltage, 18-75V Input Voltage"
+		(property "Description" "Advanced Energy Artesyn ATA isolated 3W DC/DC converter, 18-75VDC input, 24V output at 125mA, remote on/off, 1500VDC isolation, SMD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2094,7 +2302,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "DC/DC converter single"
+		(property "ki_keywords" "Artesyn ATA isolated DC/DC remote single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2105,7 +2313,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*Artesyn*ATA*SMD*"
+		(property "ki_fp_filters" "Converter_DCDC_Artesyn_ATA_SMD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2119,6 +2327,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "Ag9905LP"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -2167,7 +2376,7 @@
 				)
 			)
 		)
-		(property "Description" "Regulated 7W DC/DC PoE converter IEEE 802.3af, 36V-57V input, +5V Output Voltage, LP-DIL-8"
+		(property "Description" "Silvertel Ag9905-LP isolated IEEE 802.3af PoE module, 36-57VDC input, 5V output at 1.4A, 7W at 70°C and 4.5W at 85°C, 1500VDC impulse test, low-profile DIL-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2178,7 +2387,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Silvertel isolated isolation dc-dc converter transformer power-over-ethernet over temperature protection short-circuit protection"
+		(property "ki_keywords" "Silvertel Ag9905-LP isolated PoE DC/DC IEEE 802.3af"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2189,7 +2398,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*Silvertel*Ag99xxLP*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_Silvertel_Ag99xxLP_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2261,7 +2470,68 @@
 				)
 			)
 		)
-		(symbol "Ag9905LP_1_1"
+		(symbol "Ag9905LP_0_2"
+			(rectangle
+				(start -7.62 5.08)
+				(end 7.62 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.95 4.55) (xy -1.95 3.75) (xy -1.7 3.5) (xy -1.2 3.5) (xy -0.95 3.75) (xy -0.95 4.55)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.55 3.55) (xy -0.05 4.5)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.05 3.55) (xy 0.55 4.5)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.95 4.55) (xy 0.95 3.75) (xy 1.2 3.5) (xy 1.7 3.5) (xy 1.95 3.75) (xy 1.95 4.55)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "Ag9905LP_1_0"
 			(pin power_out line
 				(at 10.16 2.54 180)
 				(length 2.54)
@@ -2272,29 +2542,10 @@
 						)
 					)
 				)
-				(number "1"
+				(number "[1,2]"
 					(effects
 						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at 10.16 2.54 180)
-				(length 2.54)
-				(hide yes)
-				(name "+VDC"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
+							(size 0.762 0.762)
 						)
 					)
 				)
@@ -2345,29 +2596,10 @@
 						)
 					)
 				)
-				(number "5"
+				(number "[5,6]"
 					(effects
 						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at -10.16 2.54 0)
-				(length 2.54)
-				(hide yes)
-				(name "VIN+"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "6"
-					(effects
-						(font
-							(size 1.27 1.27)
+							(size 0.762 0.762)
 						)
 					)
 				)
@@ -2382,29 +2614,10 @@
 						)
 					)
 				)
-				(number "7"
+				(number "[7,8]"
 					(effects
 						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at -10.16 -2.54 0)
-				(length 2.54)
-				(hide yes)
-				(name "VIN-"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "8"
-					(effects
-						(font
-							(size 1.27 1.27)
+							(size 0.762 0.762)
 						)
 					)
 				)
@@ -48677,6 +48890,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "NSD10-xxDyy"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -48713,7 +48927,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.meanwell.com/webapp/product/search.aspx?prod=NSD10-D"
+		(property "Datasheet" "https://www.meanwell.com/Upload/PDF/NSD10-D/NSD10-D-SPEC.PDF"
 			(at 0 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -48724,7 +48938,7 @@
 				)
 			)
 		)
-		(property "Description" "MeanWell 10W DC/DC converter, dual fixed output, 1kVDC isolation"
+		(property "Description" "MEAN WELL NSD10-D series isolated regulated DC/DC converter, 9.8-36VDC (12) or 22-72VDC (48) input, dual ±5/±12/±15V outputs, pin 4 common, remote on/off, 1000VDC isolation"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -48735,7 +48949,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "meanwell isolated isolation dc-dc DC/DC converter regulated dual 10W"
+		(property "ki_keywords" "MEAN WELL isolated DC/DC regulated dual remote"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -48746,7 +48960,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*MeanWell*NSD10*"
+		(property "ki_fp_filters" "Converter_DCDC_MeanWell_NSD10_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -48811,6 +49025,67 @@
 				)
 				(stroke
 					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "NSD10-xxDyy_0_2"
+			(rectangle
+				(start -10.16 5.08)
+				(end 10.16 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.95 4.55) (xy -1.95 3.75) (xy -1.7 3.5) (xy -1.2 3.5) (xy -0.95 3.75) (xy -0.95 4.55)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.55 3.55) (xy -0.05 4.5)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.05 3.55) (xy 0.55 4.5)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.95 4.55) (xy 0.95 3.75) (xy 1.2 3.5) (xy 1.7 3.5) (xy 1.95 3.75) (xy 1.95 4.55)
+				)
+				(stroke
+					(width 0.18)
 					(type default)
 				)
 				(fill
@@ -48931,6 +49206,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "NSD10-xxSyy"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -48967,7 +49243,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.meanwell.com/webapp/product/search.aspx?prod=NSD10-S"
+		(property "Datasheet" "https://www.meanwell.com/Upload/PDF/NSD10-S/NSD10-S-SPEC.PDF"
 			(at 0 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -48978,7 +49254,7 @@
 				)
 			)
 		)
-		(property "Description" "MeanWell 10W DC/DC converter, fixed output, 1kVDC isolation"
+		(property "Description" "MEAN WELL NSD10-S series isolated regulated DC/DC converter, 9.8-36VDC (12) or 22-72VDC (48) input, single 3.3/5/9/12/15V output (8.25W at 3.3V), pin 4 NC, remote on/off, 1000VDC isolation"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -48989,7 +49265,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "meanwell isolated isolation dc-dc DC/DC converter regulated single 10W"
+		(property "ki_keywords" "MEAN WELL isolated DC/DC regulated single remote"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -49000,7 +49276,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*MeanWell*NSD10*"
+		(property "ki_fp_filters" "Converter_DCDC_MeanWell_NSD10_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -49065,6 +49341,67 @@
 				)
 				(stroke
 					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "NSD10-xxSyy_0_2"
+			(rectangle
+				(start -7.62 5.08)
+				(end 7.62 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.95 4.55) (xy -1.95 3.75) (xy -1.7 3.5) (xy -1.2 3.5) (xy -0.95 3.75) (xy -0.95 4.55)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.55 3.55) (xy -0.05 4.5)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.05 3.55) (xy 0.55 4.5)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.95 4.55) (xy 0.95 3.75) (xy 1.2 3.5) (xy 1.7 3.5) (xy 1.95 3.75) (xy 1.95 4.55)
+				)
+				(stroke
+					(width 0.18)
 					(type default)
 				)
 				(fill
@@ -50066,6 +50403,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "RPA60-2405SFW"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -50113,7 +50451,7 @@
 				)
 			)
 		)
-		(property "Description" "Isolated 60W 4:1 input DC/DC converter module, 9-36V input voltage, 5V output voltage, DIP"
+		(property "Description" "RECOM RPA60-FW isolated 60W DC/DC converter, 9-36VDC input, 5V output at 12000mA, trim ±10%, no CTRL pin, 1500VDC isolation test (60s), 2x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -50124,7 +50462,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "isolated isolation dc-dc converter step-down"
+		(property "ki_keywords" "RECOM isolated DC/DC single trim"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -50135,7 +50473,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*RECOM*RPA60?xxxxSFW*"
+		(property "ki_fp_filters" "Converter_DCDC_RECOM_RPA60-xxxxSFW"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -50231,7 +50569,68 @@
 				)
 			)
 		)
-		(symbol "RPA60-2405SFW_1_1"
+		(symbol "RPA60-2405SFW_0_2"
+			(rectangle
+				(start -10.16 7.62)
+				(end 10.16 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.95 7.09) (xy -1.95 6.29) (xy -1.7 6.04) (xy -1.2 6.04) (xy -0.95 6.29) (xy -0.95 7.09)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.55 6.09) (xy -0.05 7.04)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.05 6.09) (xy 0.55 7.04)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.95 7.09) (xy 0.95 6.29) (xy 1.2 6.04) (xy 1.7 6.04) (xy 1.95 6.29) (xy 1.95 7.09)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "RPA60-2405SFW_1_0"
 			(pin power_in line
 				(at -12.7 5.08 0)
 				(length 2.54)
@@ -50268,10 +50667,11 @@
 					)
 				)
 			)
-			(pin input line
-				(at -12.7 0 0)
+			(pin no_connect line
+				(at -10.16 0 0)
 				(length 2.54)
-				(name "CTRL"
+				(hide yes)
+				(name "NC"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -50387,7 +50787,7 @@
 				)
 			)
 		)
-		(property "Description" "Isolated 60W 4:1 input DC/DC converter module, 9-36V input voltage, 12V output voltage, DIP"
+		(property "Description" "RECOM RPA60-FW isolated 60W DC/DC converter, 9-36VDC input, 12V output at 5000mA, trim ±10%, no CTRL pin, 1500VDC isolation test (60s), 2x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -50398,7 +50798,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "isolated isolation dc-dc converter step-down"
+		(property "ki_keywords" "RECOM isolated DC/DC single trim"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -50409,7 +50809,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*RECOM*RPA60?xxxxSFW*"
+		(property "ki_fp_filters" "Converter_DCDC_RECOM_RPA60-xxxxSFW"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -50466,7 +50866,7 @@
 				)
 			)
 		)
-		(property "Description" "Isolated 60W 4:1 input DC/DC converter module, 9-36V input voltage, 15V output voltage, DIP"
+		(property "Description" "RECOM RPA60-FW isolated 60W DC/DC converter, 9-36VDC input, 15V output at 4000mA, trim ±10%, no CTRL pin, 1500VDC isolation test (60s), 2x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -50477,7 +50877,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "isolated isolation dc-dc converter step-down"
+		(property "ki_keywords" "RECOM isolated DC/DC single trim"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -50488,7 +50888,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*RECOM*RPA60?xxxxSFW*"
+		(property "ki_fp_filters" "Converter_DCDC_RECOM_RPA60-xxxxSFW"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -50545,7 +50945,7 @@
 				)
 			)
 		)
-		(property "Description" "Isolated 60W 4:1 input DC/DC converter module, 9-36V input voltage, 24V output voltage, DIP"
+		(property "Description" "RECOM RPA60-FW isolated 60W DC/DC converter, 9-36VDC input, 24V output at 2500mA, trim ±10%, no CTRL pin, 1500VDC isolation test (60s), 2x1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -50556,7 +50956,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "isolated isolation dc-dc converter step-down"
+		(property "ki_keywords" "RECOM isolated DC/DC single trim"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -50567,7 +50967,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*RECOM*RPA60?xxxxSFW*"
+		(property "ki_fp_filters" "Converter_DCDC_RECOM_RPA60-xxxxSFW"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

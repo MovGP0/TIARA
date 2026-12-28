@@ -217,6 +217,25 @@ On 2026-12-23 TIARA packed the KiCad libraries with the upstream `tools/kicad_li
 
 The [IEC 60617 database](https://webstore.iec.ch/en/publication/2723) is the reference for the symbol review under Beads epic `TIARA-thzb`. The review is in progress. Inclusion in this collection does not imply conformance.
 
+### Isolated DC/DC library coverage
+
+All 1,174 models in `Converter_DCDC_Isolated` offer Standard and IEC 60617
+views. Standard remains the default. The IEC drawing uses four open
+strokes for the isolated converter mark. Both views use the same terminals.
+
+- The [RPA60](https://recom-power.com/pdf/Powerline_DC-DC/RPA60-FW.pdf#page=1) part numbers without a suffix omit the control
+  lead. The shared footprint reserves pad 3 for the /P and /N variants.
+  In existing designs, check wires that previously reached CTRL.
+- The [ATA](https://www.advancedenergy.com/getmedia/71c6c5cd-5033-4d43-8e3d-8b5b18c40fde/ENG-ATA3W-235-01-11-29-24.pdf#page=4) control input is labelled ON/OFF. Pin 8 is common
+  on dual outputs and unconnected on single outputs.
+- The [NSD10-S](https://www.meanwell.com/Upload/PDF/NSD10-S/NSD10-S-SPEC.PDF#page=2) and [NSD10-D](https://www.meanwell.com/Upload/PDF/NSD10-D/NSD10-D-SPEC.PDF#page=2) entries are family
+  templates. Pin 4 is unused on the single version and common on the dual.
+- The [Ag9900M](https://silvertel.com/images/datasheets/Ag9900M-datasheet-ultra-miniature-isolated-Power-over-Ethernet-POE-module.pdf#page=23) low-profile DIL diagram applies to Ag9905LP.
+  The current order code is Ag9905-LP. Pads 1 and 2, 5 and 6, and 7 and 8
+  form three shared terminals.
+- The [ADuM6000](https://www.analog.com/media/en/technical-documentation/data-sheets/adum6000.pdf#page=9) symbol retains its four visible NC pins. Select
+  the footprint for the ordered RW or RI package before laying out a board.
+
 ### Murata CRE1, MGJ2, MGJ3, NCS1, NMA and NXE converters
 
 The [MGJ2](https://pim.murata.com/asset/pim4/isolatedGateDrivePower/KDC_MGJ2_PDF_ISOLATEDGATEDRIVEPOWER#page=1) selection table gives separate limits for the positive

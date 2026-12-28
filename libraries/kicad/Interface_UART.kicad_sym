@@ -17735,23 +17735,25 @@
 	(symbol "ADM3488ExR"
 		(extends "ADM3490ExR")
 		(property "Reference" "U"
-			(at -7.62 13.97 0)
+			(at -6.35 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "ADM3488ExR"
-			(at 7.62 13.97 0)
+			(at 2.54 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm"
@@ -17776,7 +17778,7 @@
 				)
 			)
 		)
-		(property "Description" "RS-485, RS-422 full duplex 250 kbps transceiver, SOIC-8"
+		(property "Description" "3.3 V full-duplex RS-485/RS-422 transceiver, 250 kbps, 15 kV ESD, no enables, SOIC-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17787,7 +17789,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "RS485 RS422 transceiver full duplex"
+		(property "ki_keywords" "RS485 RS422 transceiver full duplex 3.3V 250kbps ESD SOIC-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17812,29 +17814,32 @@
 		(embedded_fonts no)
 	)
 	(symbol "ADM3490ExR"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -7.62 13.97 0)
+			(at -6.35 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "ADM3490ExR"
-			(at 7.62 13.97 0)
+			(at 2.54 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm"
@@ -17859,7 +17864,7 @@
 				)
 			)
 		)
-		(property "Description" "RS-485, RS-422 full duplex 12 Mbps transceiver, SOIC-8"
+		(property "Description" "3.3 V full-duplex RS-485/RS-422 transceiver, 12 Mbps, 15 kV ESD, no enables, SOIC-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17870,7 +17875,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "RS485 RS422 transceiver full duplex"
+		(property "ki_keywords" "RS485 RS422 transceiver full duplex 3.3V 12Mbps ESD SOIC-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18030,7 +18035,7 @@
 				(name "VCC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.83 0.83)
 						)
 					)
 				)
@@ -18084,7 +18089,7 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.83 0.83)
 						)
 					)
 				)
@@ -18157,6 +18162,311 @@
 					(effects
 						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "ADM3490ExR_1_2"
+			(rectangle
+				(start -7.62 12.7)
+				(end 7.62 -12.7)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "VCC"
+				(at 0 11.73 0)
+				(effects
+					(font
+						(size 0.85 0.85)
+					)
+				)
+			)
+			(text "RO"
+				(at -6.09 5.08 0)
+				(effects
+					(font
+						(size 0.88 0.88)
+					)
+				)
+			)
+			(text "DI"
+				(at -6.09 -5.08 0)
+				(effects
+					(font
+						(size 0.88 0.88)
+					)
+				)
+			)
+			(text "GND"
+				(at 0 -11.73 0)
+				(effects
+					(font
+						(size 0.85 0.85)
+					)
+				)
+			)
+			(text "Y"
+				(at 6.51 -7.62 0)
+				(effects
+					(font
+						(size 0.88 0.88)
+					)
+				)
+			)
+			(text "Z"
+				(at 6.51 -2.54 0)
+				(effects
+					(font
+						(size 0.88 0.88)
+					)
+				)
+			)
+			(text "B"
+				(at 6.51 2.54 0)
+				(effects
+					(font
+						(size 0.88 0.88)
+					)
+				)
+			)
+			(text "A"
+				(at 6.51 7.62 0)
+				(effects
+					(font
+						(size 0.88 0.88)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -7.62 0) (xy 7.62 0)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.54 5.99) (xy -2.36 5.08) (xy -0.54 4.17) (xy -0.54 5.99)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.51 4.43) (xy 1.95 4.43) (xy 1.95 5.73) (xy 2.67 5.73)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.23 4.43) (xy 1.23 5.73) (xy 1.95 5.73)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.78 7.62) (xy 4.21 7.62) (xy 4.21 2.54) (xy 4.78 2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.59 -4.17) (xy 1.23 -5.08) (xy -0.59 -5.99) (xy -0.59 -4.17)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.78 -2.54) (xy 4.21 -2.54) (xy 4.21 -7.62) (xy 4.78 -7.62)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin power_in line
+				(at 0 15.24 270)
+				(length 2.54)
+				(name "VCC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at -10.16 5.08 0)
+				(length 2.54)
+				(name "RO"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 -5.08 0)
+				(length 2.54)
+				(name "DI"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -15.24 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 10.16 -7.62 180)
+				(length 2.54)
+				(name "Y"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output inverted
+				(at 10.16 -2.54 180)
+				(length 2.54)
+				(name "Z"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at 10.16 2.54 180)
+				(length 2.54)
+				(name "B"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 10.16 7.62 180)
+				(length 2.54)
+				(name "A"
+					(effects
+						(font
+							(size 0 0)
 						)
 					)
 				)
@@ -37749,13 +38059,14 @@
 	(symbol "MAX3488xPA"
 		(extends "ADM3490ExR")
 		(property "Reference" "U"
-			(at -7.62 13.97 0)
+			(at -6.35 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "MAX3488xPA"
@@ -37791,7 +38102,7 @@
 				)
 			)
 		)
-		(property "Description" "Full duplex RS-485/RS-422, 0.25 Mbps, slew-rate limited, no low-power shutdown, no with receiver/driver enable, 32 receiver drive capability, DIP-8"
+		(property "Description" "3.3 V full-duplex RS-485/RS-422 transceiver, 250 kbps, slew-rate limited, no receiver/driver enable, up to 32 transceivers on bus, DIP-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37802,7 +38113,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "transceiver"
+		(property "ki_keywords" "RS-485 RS-422 transceiver full-duplex 3.3V 250kbps slew-rate-limited hysteresis DIP-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37829,17 +38140,18 @@
 	(symbol "MAX3488xSA"
 		(extends "ADM3490ExR")
 		(property "Reference" "U"
-			(at -7.62 13.97 0)
+			(at -6.35 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "MAX3488xSA"
-			(at 0.762 13.97 0)
+			(at 2.54 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -37871,7 +38183,7 @@
 				)
 			)
 		)
-		(property "Description" "Full duplex RS-485/RS-422, 0.25 Mbps, slew-rate limited, no low-power shutdown, no with receiver/driver enable, 32 receiver drive capability, SOIC-8"
+		(property "Description" "3.3 V full-duplex RS-485/RS-422 transceiver, 250 kbps, slew-rate limited, no receiver/driver enable, up to 32 transceivers on bus, SOIC-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37882,7 +38194,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "transceiver"
+		(property "ki_keywords" "RS-485 RS-422 transceiver full-duplex 3.3V 250kbps slew-rate-limited hysteresis SOIC-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37909,17 +38221,18 @@
 	(symbol "MAX3490xPA"
 		(extends "ADM3490ExR")
 		(property "Reference" "U"
-			(at -7.62 13.97 0)
+			(at -6.35 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "MAX3490xPA"
-			(at 0.762 13.97 0)
+			(at 2.54 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -37951,7 +38264,7 @@
 				)
 			)
 		)
-		(property "Description" "Full duplex RS-485/RS-422, 10 Mbps, slew-rate limited, no low-power shutdown, no with receiver/driver enable, 32 receiver drive capability, DIP-8"
+		(property "Description" "3.3 V full-duplex RS-485/RS-422 transceiver, 10 Mbps, no receiver/driver enable, up to 32 transceivers on bus, DIP-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37962,7 +38275,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "transceiver"
+		(property "ki_keywords" "RS-485 RS-422 transceiver full-duplex 3.3V 10Mbps hysteresis DIP-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37989,17 +38302,18 @@
 	(symbol "MAX3490xSA"
 		(extends "ADM3490ExR")
 		(property "Reference" "U"
-			(at -7.62 13.97 0)
+			(at -6.35 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "MAX3490xSA"
-			(at 0.762 13.97 0)
+			(at 2.54 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -38031,7 +38345,7 @@
 				)
 			)
 		)
-		(property "Description" "Full duplex RS-485/RS-422, 10Mbps, slew-rate limited, no low-power shutdown, no with receiver/driver enable, 32 receiver drive capability, SOIC-8"
+		(property "Description" "3.3 V full-duplex RS-485/RS-422 transceiver, 10 Mbps, no receiver/driver enable, up to 32 transceivers on bus, SOIC-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38042,7 +38356,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "transceiver"
+		(property "ki_keywords" "RS-485 RS-422 transceiver full-duplex 3.3V 10Mbps hysteresis SOIC-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38389,17 +38703,18 @@
 	(symbol "MAX488E"
 		(extends "ADM3490ExR")
 		(property "Reference" "U"
-			(at -7.62 13.97 0)
+			(at -6.35 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "MAX488E"
-			(at 0.762 13.97 0)
+			(at 2.54 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -38420,7 +38735,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://datasheets.maximintegrated.com/en/ds/MAX1487E-MAX491E.pdf"
+		(property "Datasheet" "https://www.analog.com/media/en/technical-documentation/data-sheets/MAX1487E-MAX491E.pdf"
 			(at -6.096 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38431,7 +38746,7 @@
 				)
 			)
 		)
-		(property "Description" "Full duplex RS-485/RS-422, 0.25 Mbps, ±15kV electro-static discharge (ESD) protection, slew-rate limited, no low-power shutdown, no with receiver/driver enable, 32 receiver drive capability, 0 to +70 degree Celsius, DIP-8 and SOIC-8"
+		(property "Description" "Full-duplex RS-485/RS-422 transceiver, 5 V supply, 250 kbps, slew-rate limited, ±15 kV ESD protection, no driver/receiver enable, DIP-8/SOIC-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38442,7 +38757,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "transceiver"
+		(property "ki_keywords" "RS-485 RS-422 transceiver full-duplex 5V 250kbps slew-rate-limited ESD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38989,17 +39304,18 @@
 	(symbol "MAX490E"
 		(extends "ADM3490ExR")
 		(property "Reference" "U"
-			(at -7.62 13.97 0)
+			(at -6.35 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "MAX490E"
-			(at 0.762 13.97 0)
+			(at 2.54 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -39020,7 +39336,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://datasheets.maximintegrated.com/en/ds/MAX1487E-MAX491E.pdf"
+		(property "Datasheet" "https://www.analog.com/media/en/technical-documentation/data-sheets/MAX1487E-MAX491E.pdf"
 			(at -6.096 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -39031,7 +39347,7 @@
 				)
 			)
 		)
-		(property "Description" "Full duplex RS-485/RS-422, 2.5 Mbps, ±15kV electro-static discharge (ESD) protection, no slew-rate limited, no low-power shutdown, no with receiver/driver enable, 32 receiver drive capability, -40 to +85 degree Celsius, DIP-8 and SOIC-8"
+		(property "Description" "Full-duplex RS-485/RS-422 transceiver, 5 V supply, 2.5 Mbps, not slew-rate limited, ±15 kV ESD protection, no driver/receiver enable, DIP-8/SOIC-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -39042,7 +39358,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "transceiver"
+		(property "ki_keywords" "RS-485 RS-422 transceiver full-duplex 5V 2.5Mbps ESD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -42925,23 +43241,25 @@
 		(embedded_fonts no)
 	)
 	(symbol "SN65HVD11HD"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -7.62 12.7 0)
+			(at -6.35 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "SN65HVD11HD"
-			(at 2.54 12.7 0)
+			(at 2.54 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -42962,7 +43280,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/sn65hvd11-ht.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn65hvd11-ht.pdf"
 			(at 0 25.4 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -42973,7 +43291,7 @@
 				)
 			)
 		)
-		(property "Description" "3.3V, RS-485 Transceiver, SOIC-8"
+		(property "Description" "3.3 V half-duplex RS-485 transceiver, 10 Mbps, DE and active-low RE, SOIC-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -42984,7 +43302,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "rs485 transceiver"
+		(property "ki_keywords" "rs485 transceiver half-duplex 3.3V 10Mbps 3-state receiver-hysteresis"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -43011,7 +43329,7 @@
 				(start -7.62 10.16)
 				(end 7.62 -10.16)
 				(stroke
-					(width 0.254)
+					(width 0.16)
 					(type default)
 				)
 				(fill
@@ -43023,7 +43341,7 @@
 					(xy -4.064 5.08) (xy -1.27 5.08)
 				)
 				(stroke
-					(width 0.254)
+					(width 0.16)
 					(type default)
 				)
 				(fill
@@ -43035,7 +43353,7 @@
 					(xy -4.064 -2.54) (xy -1.27 -2.54) (xy -1.27 -3.175)
 				)
 				(stroke
-					(width 0.254)
+					(width 0.16)
 					(type default)
 				)
 				(fill
@@ -43047,7 +43365,7 @@
 					(xy -4.064 -5.08) (xy -1.905 -5.08)
 				)
 				(stroke
-					(width 0.254)
+					(width 0.16)
 					(type default)
 				)
 				(fill
@@ -43059,7 +43377,7 @@
 					(xy -1.905 -3.175) (xy -1.905 -5.715) (xy 0.635 -4.445) (xy -1.905 -3.175)
 				)
 				(stroke
-					(width 0.254)
+					(width 0.16)
 					(type default)
 				)
 				(fill
@@ -43071,7 +43389,7 @@
 					(xy -1.27 5.08) (xy 1.27 6.35) (xy 1.27 3.81) (xy -1.27 5.08)
 				)
 				(stroke
-					(width 0.254)
+					(width 0.16)
 					(type default)
 				)
 				(fill
@@ -43083,7 +43401,7 @@
 					(xy -1.27 -3.2004) (xy -1.27 -3.4544)
 				)
 				(stroke
-					(width 0.254)
+					(width 0.16)
 					(type default)
 				)
 				(fill
@@ -43095,7 +43413,7 @@
 					(xy -0.508 -5.08) (xy 3.81 -5.08) (xy 3.81 -2.54) (xy 5.588 -2.54)
 				)
 				(stroke
-					(width 0.254)
+					(width 0.16)
 					(type default)
 				)
 				(fill
@@ -43106,22 +43424,22 @@
 				(center -0.3048 -3.683)
 				(radius 0.3556)
 				(stroke
-					(width 0.254)
+					(width 0.16)
 					(type default)
 				)
 				(fill
-					(type outline)
+					(type none)
 				)
 			)
 			(circle
 				(center -0.0254 4.0386)
 				(radius 0.3556)
 				(stroke
-					(width 0.254)
+					(width 0.16)
 					(type default)
 				)
 				(fill
-					(type outline)
+					(type none)
 				)
 			)
 			(polyline
@@ -43129,7 +43447,7 @@
 					(xy 0 3.81) (xy 0 2.54) (xy -4.064 2.54)
 				)
 				(stroke
-					(width 0.254)
+					(width 0.16)
 					(type default)
 				)
 				(fill
@@ -43141,7 +43459,7 @@
 					(xy 1.27 5.715) (xy 3.81 5.715) (xy 3.81 -2.54)
 				)
 				(stroke
-					(width 0.254)
+					(width 0.16)
 					(type default)
 				)
 				(fill
@@ -43163,11 +43481,11 @@
 				(center 1.778 4.318)
 				(radius 0.3556)
 				(stroke
-					(width 0.254)
+					(width 0.16)
 					(type default)
 				)
 				(fill
-					(type outline)
+					(type none)
 				)
 			)
 			(polyline
@@ -43175,7 +43493,7 @@
 					(xy 2.032 4.318) (xy 4.572 4.318) (xy 4.572 2.54) (xy 5.588 2.54)
 				)
 				(stroke
-					(width 0.254)
+					(width 0.16)
 					(type default)
 				)
 				(fill
@@ -43187,7 +43505,7 @@
 					(xy 2.54 4.318) (xy 2.54 -3.556) (xy -0.254 -3.556)
 				)
 				(stroke
-					(width 0.254)
+					(width 0.16)
 					(type default)
 				)
 				(fill
@@ -43196,7 +43514,7 @@
 			)
 		)
 		(symbol "SN65HVD11HD_1_1"
-			(pin output line
+			(pin tri_state line
 				(at -10.16 5.08 0)
 				(length 2.54)
 				(name "R"
@@ -43274,7 +43592,7 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.83 0.83)
 						)
 					)
 				)
@@ -43328,7 +43646,364 @@
 				(name "VCC"
 					(effects
 						(font
+							(size 0.83 0.83)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "SN65HVD11HD_1_2"
+			(rectangle
+				(start -7.62 10.16)
+				(end 7.62 -10.16)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "R"
+				(at -6.51 5.08 0)
+				(effects
+					(font
+						(size 0.88 0.88)
+					)
+				)
+			)
+			(text "RE"
+				(at -6.09 2.54 0)
+				(effects
+					(font
+						(size 0.88 0.88)
+					)
+				)
+			)
+			(text "DE"
+				(at -6.09 -2.54 0)
+				(effects
+					(font
+						(size 0.88 0.88)
+					)
+				)
+			)
+			(text "D"
+				(at -6.51 -5.08 0)
+				(effects
+					(font
+						(size 0.88 0.88)
+					)
+				)
+			)
+			(text "GND"
+				(at 0 -9.19 0)
+				(effects
+					(font
+						(size 0.85 0.85)
+					)
+				)
+			)
+			(text "A"
+				(at 6.51 -2.54 0)
+				(effects
+					(font
+						(size 0.88 0.88)
+					)
+				)
+			)
+			(text "B"
+				(at 6.51 2.54 0)
+				(effects
+					(font
+						(size 0.88 0.88)
+					)
+				)
+			)
+			(text "VCC"
+				(at 0 9.19 0)
+				(effects
+					(font
+						(size 0.85 0.85)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -7.62 0) (xy 1.72 0)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.72 -7.62) (xy 1.72 7.62)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.68 5.84) (xy -3.2 5.08) (xy -1.68 4.32) (xy -1.68 5.84)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 4.43) (xy 0.17 4.43) (xy 0.17 5.73) (xy 0.89 5.73)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.55 4.43) (xy -0.55 5.73) (xy 0.17 5.73)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.53 5.69) (xy -4.09 5.69) (xy -4.81 4.47) (xy -5.53 5.69)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -3.2 -4.32) (xy -1.68 -5.08) (xy -3.2 -5.84) (xy -3.2 -4.32)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "EN"
+				(at -2.44 2.54 0)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
+			(text "EN"
+				(at -2.44 -2.54 0)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.62 2.54) (xy 5.05 2.54) (xy 5.05 -2.54) (xy 5.62 -2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.71 3.15) (xy 4.15 3.15) (xy 3.43 1.93) (xy 2.71 3.15)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.71 -1.93) (xy 4.15 -1.93) (xy 3.43 -3.15) (xy 2.71 -1.93)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin tri_state line
+				(at -10.16 5.08 0)
+				(length 2.54)
+				(name "R"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -10.16 2.54 0)
+				(length 2.54)
+				(name "~{RE}"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 -2.54 0)
+				(length 2.54)
+				(name "DE"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 -5.08 0)
+				(length 2.54)
+				(name "D"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -12.7 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 10.16 -2.54 180)
+				(length 2.54)
+				(name "A"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional inverted
+				(at 10.16 2.54 180)
+				(length 2.54)
+				(name "B"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 12.7 270)
+				(length 2.54)
+				(name "VCC"
+					(effects
+						(font
+							(size 0 0)
 						)
 					)
 				)
@@ -43346,17 +44021,18 @@
 	(symbol "SN65HVD1780"
 		(extends "SN65HVD11HD")
 		(property "Reference" "U"
-			(at -7.62 11.43 0)
+			(at -6.35 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "SN65HVD1780"
-			(at 1.27 11.43 0)
+			(at 2.54 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -43388,7 +44064,7 @@
 				)
 			)
 		)
-		(property "Description" "Fault-Protected RS-485 Transceivers With 3.3-V to 5-V Operation, up to 115 kbps, up to 320, SOIC-8"
+		(property "Description" "Half-duplex RS-485 transceiver, 115 kbps, 3.15 V to 5.5 V supply with reduced drive at 3.3 V, ±70 V bus fault protection, up to 320 nodes, SOIC-8"
 			(at 0 25.4 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -43399,7 +44075,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "rs485 transceiver"
+		(property "ki_keywords" "rs485 transceiver half-duplex fault-protected 115kbps"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -43426,17 +44102,18 @@
 	(symbol "SN65HVD1781"
 		(extends "SN65HVD11HD")
 		(property "Reference" "U"
-			(at -7.62 11.43 0)
+			(at -6.35 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "SN65HVD1781"
-			(at 1.27 11.43 0)
+			(at 2.54 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -43457,7 +44134,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn65hvd1781.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn65hvd1780.pdf"
 			(at 0 25.4 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -43468,7 +44145,7 @@
 				)
 			)
 		)
-		(property "Description" "Fault-Protected RS-485 Transceivers With 3.3-V to 5-V Operation, up to 1 Mbps, up to 320, SOIC-8"
+		(property "Description" "Half-duplex RS-485 transceiver, 1 Mbps, 3.15 V to 5.5 V supply with reduced drive at 3.3 V, ±70 V bus fault protection, up to 320 nodes, SOIC-8"
 			(at 0 27.94 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -43479,7 +44156,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "rs485 transceiver"
+		(property "ki_keywords" "rs485 transceiver half-duplex fault-protected 1Mbps"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -43506,17 +44183,18 @@
 	(symbol "SN65HVD1782"
 		(extends "SN65HVD11HD")
 		(property "Reference" "U"
-			(at -7.62 11.43 0)
+			(at -6.35 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "SN65HVD1782"
-			(at 1.27 11.43 0)
+			(at 2.54 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -43537,7 +44215,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn65hvd1782.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn65hvd1780.pdf"
 			(at 0 25.4 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -43548,7 +44226,7 @@
 				)
 			)
 		)
-		(property "Description" "Fault-Protected RS-485 Transceivers With 3.3-V to 5-V Operation, up to 10 Mbps, up to 320, SOIC-8"
+		(property "Description" "Half-duplex RS-485 transceiver, 10 Mbps, 3.15 V to 5.5 V supply with reduced drive at 3.3 V, ±30 V bus fault protection, up to 64 nodes, SOIC-8"
 			(at 0 27.94 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -43559,7 +44237,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "rs485 transceiver"
+		(property "ki_keywords" "rs485 transceiver half-duplex fault-protected 10Mbps"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -43586,17 +44264,18 @@
 	(symbol "SN65LBC176D"
 		(extends "SN75LBC176D")
 		(property "Reference" "U"
-			(at -4.318 8.89 0)
+			(at -6.35 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "SN65LBC176D"
-			(at 1.016 8.89 0)
+			(at 2.54 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -43617,7 +44296,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/sn75lbc176.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn75lbc176.pdf"
 			(at 40.64 -5.08 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -43628,7 +44307,7 @@
 				)
 			)
 		)
-		(property "Description" "Differential bus transceiver, SOIC-8"
+		(property "Description" "Half-duplex RS-485 transceiver, 5 V, 3-state receiver output, -40 to 85°C, SOIC-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -43639,7 +44318,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Differential bus transceiver"
+		(property "ki_keywords" "RS-485 half-duplex differential bus transceiver 5V 3-state"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -43666,17 +44345,18 @@
 	(symbol "SN65LBC176P"
 		(extends "SN75LBC176P")
 		(property "Reference" "U"
-			(at -4.318 8.89 0)
+			(at -6.35 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "SN65LBC176P"
-			(at 1.016 8.89 0)
+			(at 2.54 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -43697,7 +44377,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/sn75lbc176.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn75lbc176.pdf"
 			(at 40.64 -5.08 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -43708,7 +44388,7 @@
 				)
 			)
 		)
-		(property "Description" "Differential bus transceiver, DIP-8"
+		(property "Description" "Half-duplex RS-485 transceiver, 5 V, 3-state receiver output, -40 to 85°C, DIP-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -43719,7 +44399,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Differential bus transceiver"
+		(property "ki_keywords" "RS-485 half-duplex differential bus transceiver 5V 3-state"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -43746,17 +44426,18 @@
 	(symbol "SN65LBC176QD"
 		(extends "SN75LBC176D")
 		(property "Reference" "U"
-			(at -4.318 8.89 0)
+			(at -6.35 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "SN65LBC176QD"
-			(at 1.016 8.89 0)
+			(at 2.54 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -43777,7 +44458,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/sn75lbc176.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn75lbc176.pdf"
 			(at 40.64 -5.08 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -43788,7 +44469,7 @@
 				)
 			)
 		)
-		(property "Description" "Differential bus transceiver, SOIC-8"
+		(property "Description" "Half-duplex RS-485 transceiver, 5 V, 3-state receiver output, -40 to 125°C, SOIC-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -43799,7 +44480,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Differential bus transceiver"
+		(property "ki_keywords" "RS-485 half-duplex differential bus transceiver 5V 3-state"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -43826,17 +44507,18 @@
 	(symbol "SN65LBC176QDR"
 		(extends "SN75LBC176D")
 		(property "Reference" "U"
-			(at -4.318 8.89 0)
+			(at -6.35 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "SN65LBC176QDR"
-			(at 1.016 8.89 0)
+			(at 2.54 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -43857,7 +44539,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/sn75lbc176.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn75lbc176.pdf"
 			(at 40.64 -5.08 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -43868,7 +44550,7 @@
 				)
 			)
 		)
-		(property "Description" "Differential bus transceiver, SOIC-8"
+		(property "Description" "Half-duplex RS-485 transceiver, 5 V, 3-state receiver output, -40 to 125°C, SOIC-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -43879,7 +44561,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Differential bus transceiver"
+		(property "ki_keywords" "RS-485 half-duplex differential bus transceiver 5V 3-state"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -43906,17 +44588,18 @@
 	(symbol "SN75176AD"
 		(extends "SN75LBC176D")
 		(property "Reference" "U"
-			(at -4.318 8.89 0)
+			(at -6.35 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "SN75176AD"
-			(at 1.016 8.89 0)
+			(at 2.54 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -43937,7 +44620,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/sn75176a.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn75176a.pdf"
 			(at 40.64 -5.08 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -43948,7 +44631,7 @@
 				)
 			)
 		)
-		(property "Description" "Differential RS-422/RS-485 bus transceiver, SOIC-8"
+		(property "Description" "Half-duplex RS-422/RS-485 transceiver, 5 V, up to 5 Mbps, 3-state driver and receiver, SOIC-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -43959,7 +44642,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Differential bus transceiver"
+		(property "ki_keywords" "RS-485 RS-422 half-duplex differential bus transceiver 5V 5Mbps 3-state"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -43986,17 +44669,18 @@
 	(symbol "SN75176AP"
 		(extends "SN75LBC176P")
 		(property "Reference" "U"
-			(at -4.318 8.89 0)
+			(at -6.35 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "SN75176AP"
-			(at 1.016 8.89 0)
+			(at 2.54 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -44017,7 +44701,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/sn75176a.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn75176a.pdf"
 			(at 40.64 -5.08 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -44028,7 +44712,7 @@
 				)
 			)
 		)
-		(property "Description" "Differential RS-422/RS-485 bus transceiver, DIP-8"
+		(property "Description" "Half-duplex RS-422/RS-485 transceiver, 5 V, up to 5 Mbps, 3-state driver and receiver, DIP-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -44039,7 +44723,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Differential bus transceiver"
+		(property "ki_keywords" "RS-485 RS-422 half-duplex differential bus transceiver 5V 5Mbps 3-state"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -44064,23 +44748,25 @@
 		(embedded_fonts no)
 	)
 	(symbol "SN75LBC176D"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -4.318 8.89 0)
+			(at -6.35 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "SN75LBC176D"
-			(at 1.016 8.89 0)
+			(at 2.54 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -44101,7 +44787,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/sn75lbc176.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn75lbc176.pdf"
 			(at 40.64 -5.08 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -44112,7 +44798,7 @@
 				)
 			)
 		)
-		(property "Description" "Differential bus transceiver, SOIC-8"
+		(property "Description" "Half-duplex RS-485 transceiver, 5 V, 3-state receiver output, 0 to 70°C, SOIC-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -44123,7 +44809,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Differential bus transceiver"
+		(property "ki_keywords" "RS-485 half-duplex differential bus transceiver 5V 3-state"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -44159,7 +44845,7 @@
 			)
 		)
 		(symbol "SN75LBC176D_1_1"
-			(pin output line
+			(pin tri_state line
 				(at -7.62 -5.08 0)
 				(length 2.54)
 				(name "R"
@@ -44237,7 +44923,7 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.83 0.83)
 						)
 					)
 				)
@@ -44291,7 +44977,364 @@
 				(name "VCC"
 					(effects
 						(font
+							(size 0.83 0.83)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "SN75LBC176D_1_2"
+			(rectangle
+				(start -6.1 7.62)
+				(end 6.1 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "R"
+				(at -4.99 -5.08 0)
+				(effects
+					(font
+						(size 0.88 0.88)
+					)
+				)
+			)
+			(text "RE"
+				(at -4.57 -2.54 0)
+				(effects
+					(font
+						(size 0.88 0.88)
+					)
+				)
+			)
+			(text "DE"
+				(at -4.57 5.08 0)
+				(effects
+					(font
+						(size 0.88 0.88)
+					)
+				)
+			)
+			(text "D"
+				(at -4.99 2.54 0)
+				(effects
+					(font
+						(size 0.88 0.88)
+					)
+				)
+			)
+			(text "GND"
+				(at 0 -6.65 0)
+				(effects
+					(font
+						(size 0.85 0.85)
+					)
+				)
+			)
+			(text "A"
+				(at 5.2 -5.08 0)
+				(effects
+					(font
+						(size 0.88 0.88)
+					)
+				)
+			)
+			(text "B"
+				(at 5.2 -2.54 0)
+				(effects
+					(font
+						(size 0.88 0.88)
+					)
+				)
+			)
+			(text "VCC"
+				(at 0 6.65 0)
+				(effects
+					(font
+						(size 0.85 0.85)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -6.1 0) (xy 1.97 0)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.97 -5.69) (xy 1.97 5.69)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.95 -4.46) (xy -2.19 -5.08) (xy -0.95 -5.7) (xy -0.95 -4.46)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.56 -5.73) (xy 0.88 -5.73) (xy 0.88 -4.43) (xy 1.6 -4.43)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.16 -5.73) (xy 0.16 -4.43) (xy 0.88 -4.43)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -4.14 -4.47) (xy -2.7 -4.47) (xy -3.42 -5.69) (xy -4.14 -4.47)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.93 3.24) (xy -0.53 2.54) (xy -1.93 1.84) (xy -1.93 3.24)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "EN"
+				(at -1.57 -2.54 0)
+				(effects
+					(font
+						(size 0.75 0.75)
+					)
+				)
+			)
+			(text "EN"
+				(at -1.57 5.08 0)
+				(effects
+					(font
+						(size 0.85 0.85)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.36 -2.54) (xy 4 -2.54) (xy 4 -5.08) (xy 4.36 -5.08)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.29 -1.93) (xy 3.73 -1.93) (xy 3.01 -3.15) (xy 2.29 -1.93)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.29 -4.47) (xy 3.73 -4.47) (xy 3.01 -5.69) (xy 2.29 -4.47)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin tri_state line
+				(at -7.62 -5.08 0)
+				(length 1.52)
+				(name "R"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -7.62 -2.54 0)
+				(length 1.52)
+				(name "~{RE}"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 5.08 0)
+				(length 1.52)
+				(name "DE"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 2.54 0)
+				(length 1.52)
+				(name "D"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -10.16 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 7.62 -5.08 180)
+				(length 1.52)
+				(name "A"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional inverted
+				(at 7.62 -2.54 180)
+				(length 1.52)
+				(name "B"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 10.16 270)
+				(length 2.54)
+				(name "VCC"
+					(effects
+						(font
+							(size 0 0)
 						)
 					)
 				)
@@ -44307,23 +45350,25 @@
 		(embedded_fonts no)
 	)
 	(symbol "SN75LBC176P"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -4.318 8.89 0)
+			(at -6.35 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "SN75LBC176P"
-			(at 1.016 8.89 0)
+			(at 2.54 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -44344,7 +45389,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/sn75lbc176.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn75lbc176.pdf"
 			(at 40.64 -5.08 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -44355,7 +45400,7 @@
 				)
 			)
 		)
-		(property "Description" "Differential bus transceiver, DIP-8"
+		(property "Description" "Half-duplex RS-485 transceiver, 5 V, 3-state receiver output, 0 to 70°C, DIP-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -44366,7 +45411,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Differential bus transceiver"
+		(property "ki_keywords" "RS-485 half-duplex differential bus transceiver 5V 3-state"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -44402,7 +45447,7 @@
 			)
 		)
 		(symbol "SN75LBC176P_1_1"
-			(pin output line
+			(pin tri_state line
 				(at -7.62 -5.08 0)
 				(length 2.54)
 				(name "R"
@@ -44480,7 +45525,7 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.83 0.83)
 						)
 					)
 				)
@@ -44534,7 +45579,364 @@
 				(name "VCC"
 					(effects
 						(font
+							(size 0.83 0.83)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "SN75LBC176P_1_2"
+			(rectangle
+				(start -6.1 7.62)
+				(end 6.1 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "R"
+				(at -4.99 -5.08 0)
+				(effects
+					(font
+						(size 0.88 0.88)
+					)
+				)
+			)
+			(text "RE"
+				(at -4.57 -2.54 0)
+				(effects
+					(font
+						(size 0.88 0.88)
+					)
+				)
+			)
+			(text "DE"
+				(at -4.57 5.08 0)
+				(effects
+					(font
+						(size 0.88 0.88)
+					)
+				)
+			)
+			(text "D"
+				(at -4.99 2.54 0)
+				(effects
+					(font
+						(size 0.88 0.88)
+					)
+				)
+			)
+			(text "GND"
+				(at 0 -6.65 0)
+				(effects
+					(font
+						(size 0.85 0.85)
+					)
+				)
+			)
+			(text "A"
+				(at 5.2 -5.08 0)
+				(effects
+					(font
+						(size 0.88 0.88)
+					)
+				)
+			)
+			(text "B"
+				(at 5.2 -2.54 0)
+				(effects
+					(font
+						(size 0.88 0.88)
+					)
+				)
+			)
+			(text "VCC"
+				(at 0 6.65 0)
+				(effects
+					(font
+						(size 0.85 0.85)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -6.1 0) (xy 1.97 0)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.97 -5.69) (xy 1.97 5.69)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.95 -4.46) (xy -2.19 -5.08) (xy -0.95 -5.7) (xy -0.95 -4.46)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.56 -5.73) (xy 0.88 -5.73) (xy 0.88 -4.43) (xy 1.6 -4.43)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.16 -5.73) (xy 0.16 -4.43) (xy 0.88 -4.43)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -4.14 -4.47) (xy -2.7 -4.47) (xy -3.42 -5.69) (xy -4.14 -4.47)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.93 3.24) (xy -0.53 2.54) (xy -1.93 1.84) (xy -1.93 3.24)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "EN"
+				(at -1.57 -2.54 0)
+				(effects
+					(font
+						(size 0.75 0.75)
+					)
+				)
+			)
+			(text "EN"
+				(at -1.57 5.08 0)
+				(effects
+					(font
+						(size 0.85 0.85)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.36 -2.54) (xy 4 -2.54) (xy 4 -5.08) (xy 4.36 -5.08)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.29 -1.93) (xy 3.73 -1.93) (xy 3.01 -3.15) (xy 2.29 -1.93)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.29 -4.47) (xy 3.73 -4.47) (xy 3.01 -5.69) (xy 2.29 -4.47)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin tri_state line
+				(at -7.62 -5.08 0)
+				(length 1.52)
+				(name "R"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -7.62 -2.54 0)
+				(length 1.52)
+				(name "~{RE}"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 5.08 0)
+				(length 1.52)
+				(name "DE"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 2.54 0)
+				(length 1.52)
+				(name "D"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -10.16 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 7.62 -5.08 180)
+				(length 1.52)
+				(name "A"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional inverted
+				(at 7.62 -2.54 180)
+				(length 1.52)
+				(name "B"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 10.16 270)
+				(length 2.54)
+				(name "VCC"
+					(effects
+						(font
+							(size 0 0)
 						)
 					)
 				)
@@ -44552,17 +45954,18 @@
 	(symbol "SNJ55LBC176JG"
 		(extends "SN75LBC176P")
 		(property "Reference" "U"
-			(at -4.318 8.89 0)
+			(at -6.35 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "SNJ55LBC176JG"
-			(at 1.016 8.89 0)
+			(at 2.54 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -44583,7 +45986,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/sn75lbc176.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn75lbc176.pdf"
 			(at 40.64 -5.08 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -44594,7 +45997,7 @@
 				)
 			)
 		)
-		(property "Description" "Differential bus transceiver, ceramic DIP-8"
+		(property "Description" "Half-duplex RS-485 transceiver, 5 V, 3-state receiver output, -55 to 125°C, ceramic DIP-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -44605,7 +46008,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Differential bus transceiver"
+		(property "ki_keywords" "RS-485 half-duplex differential bus transceiver 5V 3-state ceramic"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -46436,13 +47839,14 @@
 		(embedded_fonts no)
 	)
 	(symbol "THVD1451D"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -7.62 13.97 0)
+			(at -6.35 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -46453,7 +47857,7 @@
 			)
 		)
 		(property "Value" "THVD1451D"
-			(at 1.27 13.97 0)
+			(at 2.54 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -46475,7 +47879,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/thvd1451.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/thvd1451.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -46486,7 +47890,7 @@
 				)
 			)
 		)
-		(property "Description" "RS485 transceiver, 3.3-V to 5-V, 18-kV IEC ESD Protection, SOIC-8"
+		(property "Description" "Full-duplex RS-485/RS-422 transceiver, always-enabled driver and receiver, 50 Mbps, 3 V to 5.5 V supply, SOIC-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -46497,7 +47901,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "rs485 transceiver line driver"
+		(property "ki_keywords" "RS485 RS422 full-duplex transceiver line driver receiver"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -46681,7 +48085,7 @@
 				(name "VCC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.83 0.83)
 						)
 					)
 				)
@@ -46735,7 +48139,7 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.83 0.83)
 						)
 					)
 				)
@@ -46808,6 +48212,311 @@
 					(effects
 						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "THVD1451D_1_2"
+			(rectangle
+				(start -7.62 12.7)
+				(end 7.62 -12.7)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "VCC"
+				(at 0 11.73 0)
+				(effects
+					(font
+						(size 0.85 0.85)
+					)
+				)
+			)
+			(text "R"
+				(at -6.51 5.08 0)
+				(effects
+					(font
+						(size 0.88 0.88)
+					)
+				)
+			)
+			(text "D"
+				(at -6.51 -5.08 0)
+				(effects
+					(font
+						(size 0.88 0.88)
+					)
+				)
+			)
+			(text "GND"
+				(at 0 -11.73 0)
+				(effects
+					(font
+						(size 0.85 0.85)
+					)
+				)
+			)
+			(text "Y"
+				(at 6.51 -7.62 0)
+				(effects
+					(font
+						(size 0.88 0.88)
+					)
+				)
+			)
+			(text "Z"
+				(at 6.51 -2.54 0)
+				(effects
+					(font
+						(size 0.88 0.88)
+					)
+				)
+			)
+			(text "B"
+				(at 6.51 2.54 0)
+				(effects
+					(font
+						(size 0.88 0.88)
+					)
+				)
+			)
+			(text "A"
+				(at 6.51 7.62 0)
+				(effects
+					(font
+						(size 0.88 0.88)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -7.62 0) (xy 7.62 0)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.54 5.99) (xy -2.36 5.08) (xy -0.54 4.17) (xy -0.54 5.99)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.51 4.43) (xy 1.95 4.43) (xy 1.95 5.73) (xy 2.67 5.73)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.23 4.43) (xy 1.23 5.73) (xy 1.95 5.73)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.78 7.62) (xy 4.21 7.62) (xy 4.21 2.54) (xy 4.78 2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.59 -4.17) (xy 1.23 -5.08) (xy -0.59 -5.99) (xy -0.59 -4.17)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.78 -2.54) (xy 4.21 -2.54) (xy 4.21 -7.62) (xy 4.78 -7.62)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin power_in line
+				(at 0 15.24 270)
+				(length 2.54)
+				(name "VCC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at -10.16 5.08 0)
+				(length 2.54)
+				(name "R"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 -5.08 0)
+				(length 2.54)
+				(name "D"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -15.24 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 10.16 -7.62 180)
+				(length 2.54)
+				(name "Y"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output inverted
+				(at 10.16 -2.54 180)
+				(length 2.54)
+				(name "Z"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at 10.16 2.54 180)
+				(length 2.54)
+				(name "B"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 10.16 7.62 180)
+				(length 2.54)
+				(name "A"
+					(effects
+						(font
+							(size 0 0)
 						)
 					)
 				)

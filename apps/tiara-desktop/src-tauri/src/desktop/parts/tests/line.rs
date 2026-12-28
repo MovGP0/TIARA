@@ -2,6 +2,7 @@
 
 mod cern;
 mod kicad;
+mod uart;
 
 use super::{Fixture, files, placement};
 use std::path::Path;
@@ -13,7 +14,7 @@ type Pin = (&'static str, &'static str, &'static str);
 
 struct Case {
     model: &'static str,
-    /// `pad:label:kind`, with i input, o output, w supply, v reference output and p passive.
+    /// `pad:label:kind`, with i input, o output, b bidirectional, w supply, v reference output and p passive.
     pins: &'static [&'static str],
     inverted: &'static str,
     tri_state: &'static str,
@@ -244,6 +245,7 @@ fn check_iec(body: &Drawing, model: &str, unit: u16) {
         }
     }
     let loops = match model {
+        _ if uart::is_bus_transceiver(model) => 1,
         "DS89C21TM" | "75LBC179" => 1,
         "74365" => 6,
         "74HC7541D" => 8,
@@ -257,7 +259,7 @@ fn check_iec(body: &Drawing, model: &str, unit: u16) {
     let mut outputs: Vec<_> = body
         .pins
         .iter()
-        .filter(|p| p.electrical == "tri_state")
+        .filter(|p| matches!(p.electrical.as_str(), "tri_state" | "bidirectional"))
         .map(|p| (p.position_nm[0].signum(), p.position_nm[1]))
         .collect();
     markers.sort_unstable();
@@ -277,6 +279,7 @@ fn check_iec(body: &Drawing, model: &str, unit: u16) {
         "{model} receiver threshold"
     );
     let gate = match model {
+        _ if uart::is_bus_transceiver(model) => None,
         "74140" | "75183" | "DS90LV047A" | "SN65LVDS047" | "SN65LVDS047D" | "SN65LVDS047PW"
         | "74365" | "74540" | "74540_EP" | "74541" | "74541_EP" | "74541_a" | "74HC7541D" => {
             Some("&")
@@ -316,6 +319,7 @@ fn expected_pins(case: &Case) -> Result<Vec<Pin>, String> {
             "o" if has(case.tri_state, pad) => "tri_state",
             "o" => "output",
             "w" => "power_in",
+            "b" => "bidirectional",
             "p" => "passive",
             "v" => "power_out",
             _ => return Err(entry.into()),
@@ -404,6 +408,7 @@ fn check_library(
                 if style == 2 {
                     check_iec(body, model, unit);
                     cern::check_banks(body, model);
+                    uart::check_direction(body, model);
                 } else if model == "75LBC179" {
                     cern::check_polarity(body);
                 }

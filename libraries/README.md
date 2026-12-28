@@ -19,6 +19,12 @@ In the KiCad libraries, choose **IEC 60617** to switch from the standard view. I
 
 When refreshing old schematics, check the [LMH7324](https://www.ti.com/lit/ds/symlink/lmh7324.pdf#page=13) exposed pad 33. Its pin is passive and electrically isolated from VEE. The MAX941 ground is pin 6. The LTC6752 and LTC6754 parts with an LE/HYST pin use it for latch enable and hysteresis adjustment. Rerun the electrical rules check after updating symbols.
 
+### KiCad UART line transceivers
+
+On the half-duplex [SN65HVD178x](https://www.ti.com/lit/ds/symlink/sn65hvd1780.pdf#page=4), A and B share the transmit and receive paths. DE high enables the driver. Pull RE low to enable the receiver. When RE is high the receiver output on pin 1 goes high impedance. The IEC view shows the two enables separately.
+
+For full duplex, the [THVD1451](https://www.ti.com/lit/ds/symlink/thvd1451.pdf#page=6) has always-active paths. Wire A and B to the incoming pair and Y and Z to the outgoing pair. The inversion marks belong on B and Z. Check the part suffix before choosing the data rate. [MAX3488 and MAX3490](https://www.analog.com/media/en/technical-documentation/data-sheets/MAX3483-MAX3491.pdf) share this pinout, with rates of 250 kbps and 10 Mbps respectively.
+
 ### KiCad Interface drivers and receivers
 
 **Check the supply before using an older AM26LS31 schematic.** All five [AM26LS31](https://www.ti.com/lit/ds/symlink/am26ls31.pdf) packages use **5 V** on VCC, pad 16. The old description incorrectly specified 3.3 V. The [AM26LV32](https://www.ti.com/lit/ds/symlink/am26lv32.pdf) receiver uses 3.3 V and has a reduced common-mode range.

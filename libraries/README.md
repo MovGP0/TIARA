@@ -217,6 +217,20 @@ On 2026-12-23 TIARA packed the KiCad libraries with the upstream `tools/kicad_li
 
 The [IEC 60617 database](https://webstore.iec.ch/en/publication/2723) is the reference for the symbol review under Beads epic `TIARA-thzb`. The review is in progress. Inclusion in this collection does not imply conformance.
 
+### Isolated SIP-4 converters
+
+The Murata MEE3, Mean Well SMU02L-24N and Traco TBA 1, TEA 1, TME and
+TMU 3 symbols share a pin layout. Pins 1–4 are −Vin, +Vin, −Vout and
++Vout. The body dimensions vary across eight footprints. The 24 V
+input versions of [TME](https://www.tracopower.com/products/tme.pdf#page=4)
+and [TMU 3](https://www.tracopower.com/products/tmu3.pdf#page=5)
+each need an extra millimetre of body width compared with their
+lower input voltage versions.
+
+**Check the suffix when selecting a Traco part.** TBA1-0511 and
+TEA1-0505 use the four-pin layout. The corresponding E versions use
+the SIP-7 layout with the opposite input polarity on pins 1 and 2.
+
 ### Traco THB 10, TRI 15, TRI 20 and TRN 3 converters
 
 **Check input polarity by family.** Pin 1 is +Vin on the

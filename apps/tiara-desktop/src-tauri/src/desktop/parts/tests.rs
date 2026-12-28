@@ -67,6 +67,7 @@ mod suppressors;
 mod switches;
 mod symbol_roundtrip;
 mod tlv_regulators;
+mod to92_so8_regulators;
 mod visible;
 mod wiring;
 use std::fs;

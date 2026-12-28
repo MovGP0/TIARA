@@ -35266,7 +35266,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.st.com/content/ccc/resource/technical/document/datasheet/15/55/e5/aa/23/5b/43/fd/CD00000446.pdf/files/CD00000446.pdf/jcr:content/translations/en.CD00000446.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/l78l.pdf"
 			(at 5.08 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -35277,7 +35277,7 @@
 				)
 			)
 		)
-		(property "Description" "Positive 100mA 30V Linear Regulator, Fixed Output 5V, SO-8"
+		(property "Description" "100mA positive linear regulator, fixed output 5V, absolute maximum input 30V, SO-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -35299,7 +35299,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOIC*3.9x4.9mm*P1.27mm*"
+		(property "ki_fp_filters" "SOIC?8_3.9x4.9mm_P1.27mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -35428,7 +35428,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.st.com/content/ccc/resource/technical/document/datasheet/15/55/e5/aa/23/5b/43/fd/CD00000446.pdf/files/CD00000446.pdf/jcr:content/translations/en.CD00000446.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/l78l.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -35439,7 +35439,7 @@
 				)
 			)
 		)
-		(property "Description" "Positive 100mA 30V Linear Regulator, Fixed Output 5V, TO-92"
+		(property "Description" "100mA positive linear regulator, fixed output 5V, absolute maximum input 30V, TO-92"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -35461,7 +35461,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?92*"
+		(property "ki_fp_filters" "TO?92_Inline TO?92_Inline_Wide"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -35509,7 +35509,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.st.com/content/ccc/resource/technical/document/datasheet/15/55/e5/aa/23/5b/43/fd/CD00000446.pdf/files/CD00000446.pdf/jcr:content/translations/en.CD00000446.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/l78l.pdf"
 			(at 5.08 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -35520,7 +35520,7 @@
 				)
 			)
 		)
-		(property "Description" "Positive 100mA 30V Linear Regulator, Fixed Output 6V, SO-8"
+		(property "Description" "100mA positive linear regulator, fixed output 6V, absolute maximum input 30V, SO-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -35542,7 +35542,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOIC*3.9x4.9mm*P1.27mm*"
+		(property "ki_fp_filters" "SOIC?8_3.9x4.9mm_P1.27mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -35671,7 +35671,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.st.com/content/ccc/resource/technical/document/datasheet/15/55/e5/aa/23/5b/43/fd/CD00000446.pdf/files/CD00000446.pdf/jcr:content/translations/en.CD00000446.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/l78l.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -35682,7 +35682,7 @@
 				)
 			)
 		)
-		(property "Description" "Positive 100mA 30V Linear Regulator, Fixed Output 6V, TO-92"
+		(property "Description" "100mA positive linear regulator, fixed output 6V, absolute maximum input 30V, TO-92"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -35704,7 +35704,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?92*"
+		(property "ki_fp_filters" "TO?92_Inline TO?92_Inline_Wide"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -35752,7 +35752,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.st.com/content/ccc/resource/technical/document/datasheet/15/55/e5/aa/23/5b/43/fd/CD00000446.pdf/files/CD00000446.pdf/jcr:content/translations/en.CD00000446.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/l78l.pdf"
 			(at 5.08 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -35763,7 +35763,7 @@
 				)
 			)
 		)
-		(property "Description" "Positive 100mA 30V Linear Regulator, Fixed Output 8V, SO-8"
+		(property "Description" "100mA positive linear regulator, fixed output 8V, absolute maximum input 30V, SO-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -35785,7 +35785,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOIC*3.9x4.9mm*P1.27mm*"
+		(property "ki_fp_filters" "SOIC?8_3.9x4.9mm_P1.27mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -35914,7 +35914,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.st.com/content/ccc/resource/technical/document/datasheet/15/55/e5/aa/23/5b/43/fd/CD00000446.pdf/files/CD00000446.pdf/jcr:content/translations/en.CD00000446.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/l78l.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -35925,7 +35925,7 @@
 				)
 			)
 		)
-		(property "Description" "Positive 100mA 30V Linear Regulator, Fixed Output 8V, TO-92"
+		(property "Description" "100mA positive linear regulator, fixed output 8V, absolute maximum input 30V, TO-92"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -35947,7 +35947,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?92*"
+		(property "ki_fp_filters" "TO?92_Inline TO?92_Inline_Wide"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -35995,7 +35995,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.st.com/content/ccc/resource/technical/document/datasheet/15/55/e5/aa/23/5b/43/fd/CD00000446.pdf/files/CD00000446.pdf/jcr:content/translations/en.CD00000446.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/l78l.pdf"
 			(at 5.08 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36006,7 +36006,7 @@
 				)
 			)
 		)
-		(property "Description" "Positive 100mA 30V Linear Regulator, Fixed Output 9V, SO-8"
+		(property "Description" "100mA positive linear regulator, fixed output 9V, absolute maximum input 30V, SO-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36028,7 +36028,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOIC*3.9x4.9mm*P1.27mm*"
+		(property "ki_fp_filters" "SOIC?8_3.9x4.9mm_P1.27mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36157,7 +36157,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.st.com/content/ccc/resource/technical/document/datasheet/15/55/e5/aa/23/5b/43/fd/CD00000446.pdf/files/CD00000446.pdf/jcr:content/translations/en.CD00000446.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/l78l.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36168,7 +36168,7 @@
 				)
 			)
 		)
-		(property "Description" "Positive 100mA 30V Linear Regulator, Fixed Output 9V, TO-92"
+		(property "Description" "100mA positive linear regulator, fixed output 9V, absolute maximum input 30V, TO-92"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36190,7 +36190,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?92*"
+		(property "ki_fp_filters" "TO?92_Inline TO?92_Inline_Wide"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36238,7 +36238,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.st.com/content/ccc/resource/technical/document/datasheet/15/55/e5/aa/23/5b/43/fd/CD00000446.pdf/files/CD00000446.pdf/jcr:content/translations/en.CD00000446.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/l78l.pdf"
 			(at 5.08 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36249,7 +36249,7 @@
 				)
 			)
 		)
-		(property "Description" "Positive 100mA 30V Linear Regulator, Fixed Output 10V, SO-8"
+		(property "Description" "100mA positive linear regulator, fixed output 10V, SO-8, verify order code"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36271,7 +36271,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOIC*3.9x4.9mm*P1.27mm*"
+		(property "ki_fp_filters" "SOIC?8_3.9x4.9mm_P1.27mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36400,7 +36400,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.st.com/content/ccc/resource/technical/document/datasheet/15/55/e5/aa/23/5b/43/fd/CD00000446.pdf/files/CD00000446.pdf/jcr:content/translations/en.CD00000446.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/l78l.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36411,7 +36411,7 @@
 				)
 			)
 		)
-		(property "Description" "Positive 100mA 30V Linear Regulator, Fixed Output 10V, TO-92"
+		(property "Description" "100mA positive linear regulator, fixed output 10V, TO-92, verify order code"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36433,7 +36433,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?92*"
+		(property "ki_fp_filters" "TO?92_Inline TO?92_Inline_Wide"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36481,7 +36481,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.st.com/content/ccc/resource/technical/document/datasheet/15/55/e5/aa/23/5b/43/fd/CD00000446.pdf/files/CD00000446.pdf/jcr:content/translations/en.CD00000446.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/l78l.pdf"
 			(at 5.08 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36492,7 +36492,7 @@
 				)
 			)
 		)
-		(property "Description" "Positive 100mA 30V Linear Regulator, Fixed Output 12V, SO-8"
+		(property "Description" "100mA positive linear regulator, fixed output 12V, absolute maximum input 35V, SO-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36514,7 +36514,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOIC*3.9x4.9mm*P1.27mm*"
+		(property "ki_fp_filters" "SOIC?8_3.9x4.9mm_P1.27mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36643,7 +36643,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.st.com/content/ccc/resource/technical/document/datasheet/15/55/e5/aa/23/5b/43/fd/CD00000446.pdf/files/CD00000446.pdf/jcr:content/translations/en.CD00000446.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/l78l.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36654,7 +36654,7 @@
 				)
 			)
 		)
-		(property "Description" "Positive 100mA 30V Linear Regulator, Fixed Output 12V, TO-92"
+		(property "Description" "100mA positive linear regulator, fixed output 12V, absolute maximum input 35V, TO-92"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36676,7 +36676,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?92*"
+		(property "ki_fp_filters" "TO?92_Inline TO?92_Inline_Wide"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36724,7 +36724,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.st.com/content/ccc/resource/technical/document/datasheet/15/55/e5/aa/23/5b/43/fd/CD00000446.pdf/files/CD00000446.pdf/jcr:content/translations/en.CD00000446.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/l78l.pdf"
 			(at 5.08 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36735,7 +36735,7 @@
 				)
 			)
 		)
-		(property "Description" "Positive 100mA 30V Linear Regulator, Fixed Output 15V, SO-8"
+		(property "Description" "100mA positive linear regulator, fixed output 15V, absolute maximum input 35V, SO-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36757,7 +36757,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOIC*3.9x4.9mm*P1.27mm*"
+		(property "ki_fp_filters" "SOIC?8_3.9x4.9mm_P1.27mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36886,7 +36886,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.st.com/content/ccc/resource/technical/document/datasheet/15/55/e5/aa/23/5b/43/fd/CD00000446.pdf/files/CD00000446.pdf/jcr:content/translations/en.CD00000446.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/l78l.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36897,7 +36897,7 @@
 				)
 			)
 		)
-		(property "Description" "Positive 100mA 30V Linear Regulator, Fixed Output 15V, TO-92"
+		(property "Description" "100mA positive linear regulator, fixed output 15V, absolute maximum input 35V, TO-92"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36919,7 +36919,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?92*"
+		(property "ki_fp_filters" "TO?92_Inline TO?92_Inline_Wide"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36967,7 +36967,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.st.com/content/ccc/resource/technical/document/datasheet/15/55/e5/aa/23/5b/43/fd/CD00000446.pdf/files/CD00000446.pdf/jcr:content/translations/en.CD00000446.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/l78l.pdf"
 			(at 5.08 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36978,7 +36978,7 @@
 				)
 			)
 		)
-		(property "Description" "Positive 100mA 30V Linear Regulator, Fixed Output 18V, SO-8"
+		(property "Description" "100mA positive linear regulator, fixed output 18V, absolute maximum input 40V, SO-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37000,7 +37000,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOIC*3.9x4.9mm*P1.27mm*"
+		(property "ki_fp_filters" "SOIC?8_3.9x4.9mm_P1.27mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37129,7 +37129,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.st.com/content/ccc/resource/technical/document/datasheet/15/55/e5/aa/23/5b/43/fd/CD00000446.pdf/files/CD00000446.pdf/jcr:content/translations/en.CD00000446.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/l78l.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37140,7 +37140,7 @@
 				)
 			)
 		)
-		(property "Description" "Positive 100mA 30V Linear Regulator, Fixed Output 18V, TO-92"
+		(property "Description" "100mA positive linear regulator, fixed output 18V, TO-92, verify order code"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37162,7 +37162,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?92*"
+		(property "ki_fp_filters" "TO?92_Inline TO?92_Inline_Wide"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37210,7 +37210,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.st.com/content/ccc/resource/technical/document/datasheet/15/55/e5/aa/23/5b/43/fd/CD00000446.pdf/files/CD00000446.pdf/jcr:content/translations/en.CD00000446.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/l78l.pdf"
 			(at 5.08 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37221,7 +37221,7 @@
 				)
 			)
 		)
-		(property "Description" "Positive 100mA 30V Linear Regulator, Fixed Output 24V, SO-8"
+		(property "Description" "100mA positive linear regulator, fixed output 24V, absolute maximum input 40V, SO-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37243,7 +37243,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOIC*3.9x4.9mm*P1.27mm*"
+		(property "ki_fp_filters" "SOIC?8_3.9x4.9mm_P1.27mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37372,7 +37372,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.st.com/content/ccc/resource/technical/document/datasheet/15/55/e5/aa/23/5b/43/fd/CD00000446.pdf/files/CD00000446.pdf/jcr:content/translations/en.CD00000446.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/l78l.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37383,7 +37383,7 @@
 				)
 			)
 		)
-		(property "Description" "Positive 100mA 30V Linear Regulator, Fixed Output 24V, TO-92"
+		(property "Description" "100mA positive linear regulator, fixed output 24V, absolute maximum input 40V, TO-92"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37405,7 +37405,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?92*"
+		(property "ki_fp_filters" "TO?92_Inline TO?92_Inline_Wide"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37453,7 +37453,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.st.com/content/ccc/resource/technical/document/datasheet/15/55/e5/aa/23/5b/43/fd/CD00000446.pdf/files/CD00000446.pdf/jcr:content/translations/en.CD00000446.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/l78l.pdf"
 			(at 5.08 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37464,7 +37464,7 @@
 				)
 			)
 		)
-		(property "Description" "Positive 100mA 30V Linear Regulator, Fixed Output 3.3V, SO-8"
+		(property "Description" "100mA positive linear regulator, fixed output 3.3V, absolute maximum input 30V, SO-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37486,7 +37486,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOIC*3.9x4.9mm*P1.27mm*"
+		(property "ki_fp_filters" "SOIC?8_3.9x4.9mm_P1.27mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37615,7 +37615,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.st.com/content/ccc/resource/technical/document/datasheet/15/55/e5/aa/23/5b/43/fd/CD00000446.pdf/files/CD00000446.pdf/jcr:content/translations/en.CD00000446.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/l78l.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37626,7 +37626,7 @@
 				)
 			)
 		)
-		(property "Description" "Positive 100mA 30V Linear Regulator, Fixed Output 3.3V, TO-92"
+		(property "Description" "100mA positive linear regulator, fixed output 3.3V, absolute maximum input 30V, TO-92"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37648,7 +37648,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?92*"
+		(property "ki_fp_filters" "TO?92_Inline TO?92_Inline_Wide"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -52916,7 +52916,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/lm2931-n.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/lm2931-n.pdf"
 			(at 5.08 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -52927,7 +52927,7 @@
 				)
 			)
 		)
-		(property "Description" "Positive 100mA 30V Linear Regulator, Fixed Output 5V, SO-8"
+		(property "Description" "100mA low dropout regulator, fixed output 5V, maximum operating input 26V, SO-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -52949,7 +52949,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOIC*3.9x4.9mm*P1.27mm*"
+		(property "ki_fp_filters" "SOIC?8_3.9x4.9mm_P1.27mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -53235,7 +53235,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/lm2931-n.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/lm2931-n.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -53246,7 +53246,7 @@
 				)
 			)
 		)
-		(property "Description" "100mA Low drop-out regulator, Fixed Output 5V, TO-92"
+		(property "Description" "100mA low dropout regulator, fixed output 5V, maximum operating input 26V, TO-92, obsolete /NOPB"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -53268,7 +53268,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?92*"
+		(property "ki_fp_filters" "TO?92_Inline TO?92_Inline_Wide"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -53473,7 +53473,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/lm2936.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/lm2936.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -53484,7 +53484,7 @@
 				)
 			)
 		)
-		(property "Description" "50mA Ultra-Low Quiescent Current LDO Voltage Regulator, 3.0V fixed output, TO-92"
+		(property "Description" "50mA ultra-low quiescent current LDO, fixed output 3.0V, TO-92, verify order code"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -53506,7 +53506,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?92*"
+		(property "ki_fp_filters" "TO?92_Inline TO?92_Inline_Wide"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -53635,7 +53635,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/lm2936.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/lm2936.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -53646,7 +53646,7 @@
 				)
 			)
 		)
-		(property "Description" "50mA Ultra-Low Quiescent Current LDO Voltage Regulator, 3.3V fixed output, TO-92"
+		(property "Description" "50mA ultra-low quiescent current LDO, fixed output 3.3V, maximum operating input 40V, TO-92"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -53668,7 +53668,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?92*"
+		(property "ki_fp_filters" "TO?92_Inline TO?92_Inline_Wide"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -53797,7 +53797,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/lm2936.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/lm2936.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -53808,7 +53808,7 @@
 				)
 			)
 		)
-		(property "Description" "50mA Ultra-Low Quiescent Current LDO Voltage Regulator, 5.0V fixed output, TO-92"
+		(property "Description" "50mA ultra-low quiescent current LDO, fixed output 5.0V, maximum operating input 40V, TO-92"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -53830,7 +53830,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?92*"
+		(property "ki_fp_filters" "TO?92_Inline TO?92_Inline_Wide"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -59628,7 +59628,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/MC78L06A-D.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/lm78l.pdf"
 			(at 5.08 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -59639,7 +59639,7 @@
 				)
 			)
 		)
-		(property "Description" "Positive 100mA 30V Linear Regulator, Fixed Output 5V, SO-8"
+		(property "Description" "100mA positive linear regulator, fixed output 5V, maximum operating input 30V, SO-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -59661,7 +59661,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOIC*3.9x4.9mm*P1.27mm*"
+		(property "ki_fp_filters" "SOIC?8_3.9x4.9mm_P1.27mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -59709,7 +59709,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/MC78L06A-D.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/lm78l.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -59720,7 +59720,7 @@
 				)
 			)
 		)
-		(property "Description" "Positive 100mA 30V Linear Regulator, Fixed Output 5V, TO-92"
+		(property "Description" "100mA positive linear regulator, fixed output 5V, maximum operating input 30V, TO-92"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -59742,7 +59742,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?92*"
+		(property "ki_fp_filters" "TO?92_Inline TO?92_Inline_Wide"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -59790,7 +59790,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/MC78L06A-D.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/lm78l.pdf"
 			(at 5.08 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -59801,7 +59801,7 @@
 				)
 			)
 		)
-		(property "Description" "Positive 100mA 30V Linear Regulator, Fixed Output 12V, SO-8"
+		(property "Description" "100mA positive linear regulator, fixed output 12V, maximum operating input 30V, SO-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -59823,7 +59823,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOIC*3.9x4.9mm*P1.27mm*"
+		(property "ki_fp_filters" "SOIC?8_3.9x4.9mm_P1.27mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -59871,7 +59871,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/MC78L06A-D.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/lm78l.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -59882,7 +59882,7 @@
 				)
 			)
 		)
-		(property "Description" "Positive 100mA 30V Linear Regulator, Fixed Output 12V, TO-92"
+		(property "Description" "100mA positive linear regulator, fixed output 12V, maximum operating input 30V, TO-92"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -59904,7 +59904,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?92*"
+		(property "ki_fp_filters" "TO?92_Inline TO?92_Inline_Wide"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61638,7 +61638,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/lp2950.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/lp2950.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61649,7 +61649,7 @@
 				)
 			)
 		)
-		(property "Description" "Positive 100mA 30V Linear Micropower Voltage Regulator, Fixed Output 3.0V, TO-92"
+		(property "Description" "100mA micropower regulator, fixed output 3.0V, maximum operating input 30V, TO-92"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61671,7 +61671,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?92*"
+		(property "ki_fp_filters" "TO?92_Inline TO?92_Inline_Wide"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61800,7 +61800,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/lp2950.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/lp2950.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61811,7 +61811,7 @@
 				)
 			)
 		)
-		(property "Description" "Positive 100mA 30V Linear Micropower Voltage Regulator, Fixed Output 3.3V, TO-92"
+		(property "Description" "100mA micropower regulator, fixed output 3.3V, maximum operating input 30V, TO-92"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61833,7 +61833,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?92*"
+		(property "ki_fp_filters" "TO?92_Inline TO?92_Inline_Wide"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61962,7 +61962,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/lp2951.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/lp2950.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61973,7 +61973,7 @@
 				)
 			)
 		)
-		(property "Description" "Micropower Voltage Regulators with Shutdown, 100mA, Fixed Output 5.0V, TO-92"
+		(property "Description" "100mA micropower regulator, fixed output 5.0V, maximum operating input 30V, TO-92"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61995,7 +61995,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?92*"
+		(property "ki_fp_filters" "TO?92_Inline TO?92_Inline_Wide"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -95376,7 +95376,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/MC78L00A-D.PDF"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/mc78l00a-d.pdf"
 			(at 5.08 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -95387,7 +95387,7 @@
 				)
 			)
 		)
-		(property "Description" "Positive 100mA 30V Linear Regulator, Fixed Output 5V, SO-8"
+		(property "Description" "100mA positive linear regulator, fixed output 5V, absolute maximum input 30V, SO-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -95409,7 +95409,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOIC*3.9x4.9mm*P1.27mm*"
+		(property "ki_fp_filters" "SOIC?8_3.9x4.9mm_P1.27mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -95785,7 +95785,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/MC78L00A-D.PDF"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/mc78l00a-d.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -95796,7 +95796,7 @@
 				)
 			)
 		)
-		(property "Description" "Positive 100mA 30V Linear Regulator, Fixed Output 5V, TO-92"
+		(property "Description" "100mA positive linear regulator, fixed output 5V, absolute maximum input 30V, TO-92"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -95818,7 +95818,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?92*"
+		(property "ki_fp_filters" "TO?92_Inline TO?92_Inline_Wide"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -95935,7 +95935,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/MC78L00A-D.PDF"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/mc78l00a-d.pdf"
 			(at 5.08 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -95946,7 +95946,7 @@
 				)
 			)
 		)
-		(property "Description" "Positive 100mA 30V Linear Regulator, Fixed Output 6V, SO-8"
+		(property "Description" "100mA positive linear regulator, fixed output 6V, SO-8, verify order code"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -95968,7 +95968,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOIC*3.9x4.9mm*P1.27mm*"
+		(property "ki_fp_filters" "SOIC?8_3.9x4.9mm_P1.27mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -96016,7 +96016,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/MC78L00A-D.PDF"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/mc78l00a-d.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -96027,7 +96027,7 @@
 				)
 			)
 		)
-		(property "Description" "Positive 100mA 30V Linear Regulator, Fixed Output 6V, TO-92"
+		(property "Description" "100mA positive linear regulator, fixed output 6V, TO-92, verify order code"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -96049,7 +96049,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?92*"
+		(property "ki_fp_filters" "TO?92_Inline TO?92_Inline_Wide"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -96097,7 +96097,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/MC78L00A-D.PDF"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/mc78l00a-d.pdf"
 			(at 5.08 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -96108,7 +96108,7 @@
 				)
 			)
 		)
-		(property "Description" "Positive 100mA 30V Linear Regulator, Fixed Output 8V, SO-8"
+		(property "Description" "100mA positive linear regulator, fixed output 8V, absolute maximum input 30V, SO-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -96130,7 +96130,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOIC*3.9x4.9mm*P1.27mm*"
+		(property "ki_fp_filters" "SOIC?8_3.9x4.9mm_P1.27mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -96259,7 +96259,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/MC78L00A-D.PDF"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/mc78l00a-d.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -96270,7 +96270,7 @@
 				)
 			)
 		)
-		(property "Description" "Positive 100mA 30V Linear Regulator, Fixed Output 8V, TO-92"
+		(property "Description" "100mA positive linear regulator, fixed output 8V, absolute maximum input 30V, TO-92"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -96292,7 +96292,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?92*"
+		(property "ki_fp_filters" "TO?92_Inline TO?92_Inline_Wide"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -96340,7 +96340,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/MC78L00A-D.PDF"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/mc78l00a-d.pdf"
 			(at 5.08 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -96351,7 +96351,7 @@
 				)
 			)
 		)
-		(property "Description" "Positive 100mA 30V Linear Regulator, Fixed Output 12V, SO-8"
+		(property "Description" "100mA positive linear regulator, fixed output 12V, absolute maximum input 35V, SO-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -96373,7 +96373,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOIC*3.9x4.9mm*P1.27mm*"
+		(property "ki_fp_filters" "SOIC?8_3.9x4.9mm_P1.27mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -96502,7 +96502,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/MC78L00A-D.PDF"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/mc78l00a-d.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -96513,7 +96513,7 @@
 				)
 			)
 		)
-		(property "Description" "Positive 100mA 30V Linear Regulator, Fixed Output 12V, TO-92"
+		(property "Description" "100mA positive linear regulator, fixed output 12V, absolute maximum input 35V, TO-92"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -96535,7 +96535,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?92*"
+		(property "ki_fp_filters" "TO?92_Inline TO?92_Inline_Wide"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -96583,7 +96583,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/MC78L00A-D.PDF"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/mc78l00a-d.pdf"
 			(at 5.08 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -96594,7 +96594,7 @@
 				)
 			)
 		)
-		(property "Description" "Positive 100mA 30V Linear Regulator, Fixed Output 15V, SO-8"
+		(property "Description" "100mA positive linear regulator, fixed output 15V, absolute maximum input 35V, SO-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -96616,7 +96616,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOIC*3.9x4.9mm*P1.27mm*"
+		(property "ki_fp_filters" "SOIC?8_3.9x4.9mm_P1.27mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -96664,7 +96664,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/MC78L00A-D.PDF"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/mc78l00a-d.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -96675,7 +96675,7 @@
 				)
 			)
 		)
-		(property "Description" "Positive 100mA 30V Linear Regulator, Fixed Output 15V, TO-92"
+		(property "Description" "100mA positive linear regulator, fixed output 15V, absolute maximum input 35V, TO-92"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -96697,7 +96697,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?92*"
+		(property "ki_fp_filters" "TO?92_Inline TO?92_Inline_Wide"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -96745,7 +96745,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://pdf.datasheetcatalog.com/datasheet/vishay/mc78l00.pdf"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/mc78l00a-d.pdf"
 			(at 5.08 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -96756,7 +96756,7 @@
 				)
 			)
 		)
-		(property "Description" "Positive 100mA 30V Linear Regulator, Fixed Output 18V, SO-8"
+		(property "Description" "100mA positive linear regulator, fixed output 18V, SO-8, verify order code"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -96778,7 +96778,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOIC*3.9x4.9mm*P1.27mm*"
+		(property "ki_fp_filters" "SOIC?8_3.9x4.9mm_P1.27mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -96826,7 +96826,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://pdf.datasheetcatalog.com/datasheet/vishay/mc78l00.pdf"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/mc78l00a-d.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -96837,7 +96837,7 @@
 				)
 			)
 		)
-		(property "Description" "Positive 100mA 30V Linear Regulator, Fixed Output 18V, TO-92"
+		(property "Description" "100mA positive linear regulator, fixed output 18V, absolute maximum input 35V, TO-92"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -96859,7 +96859,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?92*"
+		(property "ki_fp_filters" "TO?92_Inline TO?92_Inline_Wide"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -96907,7 +96907,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://pdf.datasheetcatalog.com/datasheet/vishay/mc78l00.pdf"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/mc78l00a-d.pdf"
 			(at 5.08 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -96918,7 +96918,7 @@
 				)
 			)
 		)
-		(property "Description" "Positive 100mA 30V Linear Regulator, Fixed Output 24V, SO-8"
+		(property "Description" "100mA positive linear regulator, fixed output 24V, SO-8, verify order code"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -96940,7 +96940,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOIC*3.9x4.9mm*P1.27mm*"
+		(property "ki_fp_filters" "SOIC?8_3.9x4.9mm_P1.27mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -96988,7 +96988,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://pdf.datasheetcatalog.com/datasheet/vishay/mc78l00.pdf"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/mc78l00a-d.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -96999,7 +96999,7 @@
 				)
 			)
 		)
-		(property "Description" "Positive 100mA 30V Linear Regulator, Fixed Output 24V, TO-92"
+		(property "Description" "100mA positive linear regulator, fixed output 24V, absolute maximum input 40V, TO-92"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -97021,7 +97021,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?92*"
+		(property "ki_fp_filters" "TO?92_Inline TO?92_Inline_Wide"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

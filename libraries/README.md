@@ -11,6 +11,11 @@ These data files retain their upstream licences independently of the TIARA appli
 
 ## Before reimporting Regulator_Linear
 
+**Distinguish the two TLV713 outputs.** `TLV713185PDBV` supplies 1.85 V.
+Its previous description showed 1.8 V, the rating of `TLV71318PDBV`.
+Check the [TI output options](https://www.ti.com/product/TLV713P)
+before ordering. The symbol identifiers, footprints and wiring are unchanged.
+
 **Check current ratings and ordering codes on LP2985 and TC designs.**
 The TC2185 3.0 V description previously said 50 mA. The correct rating is
 150 mA. KiCad's `VxCTTR` suffix is part of the library name. Use the

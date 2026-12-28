@@ -137570,7 +137570,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlv700.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv700.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -137603,7 +137603,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -137958,7 +137958,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlv700.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv700.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -137991,7 +137991,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "WSON*"
+		(property "ki_fp_filters" "WSON?6_1.5x1.5mm_P0.5mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -138164,7 +138164,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlv700.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv700.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -138197,7 +138197,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -138245,7 +138245,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlv700.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv700.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -138278,7 +138278,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -138407,7 +138407,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlv700.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv700.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -138440,7 +138440,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "WSON*"
+		(property "ki_fp_filters" "WSON?6_1.5x1.5mm_P0.5mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -138488,7 +138488,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlv700.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv700.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -138521,7 +138521,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -138650,7 +138650,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlv700.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv700.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -138683,7 +138683,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "WSON*"
+		(property "ki_fp_filters" "WSON?6_1.5x1.5mm_P0.5mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -138731,7 +138731,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlv700.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv700.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -138764,7 +138764,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -138812,7 +138812,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlv700.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv700.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -138845,7 +138845,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -138974,7 +138974,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlv700.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv700.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -139007,7 +139007,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "WSON*"
+		(property "ki_fp_filters" "WSON?6_1.5x1.5mm_P0.5mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -139136,7 +139136,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlv700.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv700.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -139169,7 +139169,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "WSON*"
+		(property "ki_fp_filters" "WSON?6_1.5x1.5mm_P0.5mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -139217,7 +139217,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlv700.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv700.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -139250,7 +139250,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "WSON*"
+		(property "ki_fp_filters" "WSON?6_1.5x1.5mm_P0.5mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -139298,7 +139298,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlv700.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv700.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -139331,7 +139331,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -139460,7 +139460,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlv700.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv700.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -139493,7 +139493,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "WSON*"
+		(property "ki_fp_filters" "WSON?6_1.5x1.5mm_P0.5mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -139541,7 +139541,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlv700.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv700.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -139574,7 +139574,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "WSON*"
+		(property "ki_fp_filters" "WSON?6_1.5x1.5mm_P0.5mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -139622,7 +139622,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlv700.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv700.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -139655,7 +139655,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -139703,7 +139703,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlv700.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv700.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -139736,7 +139736,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -139865,7 +139865,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlv700.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv700.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -139898,7 +139898,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "WSON*"
+		(property "ki_fp_filters" "WSON?6_1.5x1.5mm_P0.5mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -139946,7 +139946,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlv700.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv700.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -139979,7 +139979,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -140027,7 +140027,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlv700.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv700.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -140060,7 +140060,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "WSON*"
+		(property "ki_fp_filters" "WSON?6_1.5x1.5mm_P0.5mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -140108,7 +140108,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlv702.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv702.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -140141,7 +140141,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -140189,7 +140189,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlv702.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv702.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -140222,7 +140222,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -140270,7 +140270,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlv702.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv702.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -140303,7 +140303,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -140351,7 +140351,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlv702.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv702.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -140384,7 +140384,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -140432,7 +140432,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlv702.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv702.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -140465,7 +140465,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "WSON*"
+		(property "ki_fp_filters" "WSON?6_1.5x1.5mm_P0.5mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -140513,7 +140513,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlv702.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv702.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -140546,7 +140546,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -140594,7 +140594,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlv702.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv702.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -140627,7 +140627,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "WSON*"
+		(property "ki_fp_filters" "WSON?6_1.5x1.5mm_P0.5mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -140675,7 +140675,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlv702.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv702.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -140708,7 +140708,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "WSON*"
+		(property "ki_fp_filters" "WSON?6_1.5x1.5mm_P0.5mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -140756,7 +140756,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlv702.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv702.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -140789,7 +140789,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -140837,7 +140837,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlv702.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv702.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -140870,7 +140870,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -140918,7 +140918,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlv702.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv702.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -140951,7 +140951,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -140999,7 +140999,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlv702.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv702.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -141032,7 +141032,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "WSON*"
+		(property "ki_fp_filters" "WSON?6_1.5x1.5mm_P0.5mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -141080,7 +141080,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlv702.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv702.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -141113,7 +141113,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -141161,7 +141161,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlv702.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv702.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -141194,7 +141194,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "WSON*"
+		(property "ki_fp_filters" "WSON?6_1.5x1.5mm_P0.5mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -141242,7 +141242,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlv702.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv702.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -141275,7 +141275,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -141323,7 +141323,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlv702.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv702.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -141356,7 +141356,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "WSON*"
+		(property "ki_fp_filters" "WSON?6_1.5x1.5mm_P0.5mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -141404,7 +141404,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlv702.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv702.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -141437,7 +141437,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "WSON*"
+		(property "ki_fp_filters" "WSON?6_1.5x1.5mm_P0.5mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -141485,7 +141485,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlv702.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv702.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -141518,7 +141518,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -141566,7 +141566,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlv702.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv702.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -141599,7 +141599,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -141809,7 +141809,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlv712.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv712.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -141831,7 +141831,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "LDO Regulator Fixed Positive"
+		(property "ki_keywords" "300mA LDO Regulator Fixed Positive"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -141842,7 +141842,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -141890,7 +141890,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlv712.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv712.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -141923,7 +141923,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -141971,7 +141971,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlv712.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv712.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -142004,7 +142004,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -142052,7 +142052,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlv713p.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv713p.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -142074,7 +142074,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "LDO Regulator Fixed Positive"
+		(property "ki_keywords" "150mA LDO Regulator Fixed Positive"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -142085,7 +142085,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -142133,7 +142133,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlv713p.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv713p.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -142155,7 +142155,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "LDO Regulator Fixed Positive"
+		(property "ki_keywords" "150mA LDO Regulator Fixed Positive"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -142166,7 +142166,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -142214,7 +142214,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlv713p.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv713p.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -142236,7 +142236,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "LDO Regulator Fixed Positive"
+		(property "ki_keywords" "150mA LDO Regulator Fixed Positive"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -142247,7 +142247,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -142295,7 +142295,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlv713p.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv713p.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -142317,7 +142317,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "LDO Regulator Fixed Positive"
+		(property "ki_keywords" "150mA LDO Regulator Fixed Positive"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -142328,7 +142328,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -142376,7 +142376,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlv713p.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv713p.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -142387,7 +142387,7 @@
 				)
 			)
 		)
-		(property "Description" "150mA Low Dropout Voltage Regulator, Fixed Output 1.8V, SOT-23-5"
+		(property "Description" "150mA Low Dropout Voltage Regulator, Fixed Output 1.85V, SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -142398,7 +142398,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "LDO Regulator Fixed Positive"
+		(property "ki_keywords" "150mA LDO Regulator Fixed Positive"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -142409,7 +142409,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -142457,7 +142457,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlv713p.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv713p.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -142479,7 +142479,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "LDO Regulator Fixed Positive"
+		(property "ki_keywords" "150mA LDO Regulator Fixed Positive"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -142490,7 +142490,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -142538,7 +142538,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlv713p.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv713p.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -142560,7 +142560,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "LDO Regulator Fixed Positive"
+		(property "ki_keywords" "150mA LDO Regulator Fixed Positive"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -142571,7 +142571,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -142619,7 +142619,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlv713p.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv713p.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -142641,7 +142641,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "LDO Regulator Fixed Positive"
+		(property "ki_keywords" "150mA LDO Regulator Fixed Positive"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -142652,7 +142652,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -142700,7 +142700,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlv713p.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv713p.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -142722,7 +142722,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "LDO Regulator Fixed Positive"
+		(property "ki_keywords" "150mA LDO Regulator Fixed Positive"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -142733,7 +142733,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -142781,7 +142781,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlv713p.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv713p.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -142803,7 +142803,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "LDO Regulator Fixed Positive"
+		(property "ki_keywords" "150mA LDO Regulator Fixed Positive"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -142814,7 +142814,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -142862,7 +142862,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlv713p.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv713p.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -142884,7 +142884,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "LDO Regulator Fixed Positive"
+		(property "ki_keywords" "150mA LDO Regulator Fixed Positive"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -142895,7 +142895,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -144255,7 +144255,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlv755p.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv755p.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -144277,7 +144277,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "LDO Regulator Fixed Positive"
+		(property "ki_keywords" "500mA LDO Regulator Fixed Positive"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -144288,7 +144288,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -144343,7 +144343,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlv755p.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv755p.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -144365,7 +144365,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "LDO Regulator Fixed Positive"
+		(property "ki_keywords" "500mA LDO Regulator Fixed Positive"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -144376,7 +144376,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "WSON*1EP*2x2mm*P0.65mm*"
+		(property "ki_fp_filters" "WSON?6?1EP_2x2mm_P0.65mm_EP1x1.6mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -144568,7 +144568,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlv755p.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv755p.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -144590,7 +144590,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "LDO Regulator Fixed Positive"
+		(property "ki_keywords" "500mA LDO Regulator Fixed Positive"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -144601,7 +144601,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -144649,7 +144649,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlv755p.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv755p.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -144671,7 +144671,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "LDO Regulator Fixed Positive"
+		(property "ki_keywords" "500mA LDO Regulator Fixed Positive"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -144682,7 +144682,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "WSON*1EP*2x2mm*P0.65mm*"
+		(property "ki_fp_filters" "WSON?6?1EP_2x2mm_P0.65mm_EP1x1.6mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -144730,7 +144730,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlv755p.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv755p.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -144752,7 +144752,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "LDO Regulator Fixed Positive"
+		(property "ki_keywords" "500mA LDO Regulator Fixed Positive"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -144763,7 +144763,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -144811,7 +144811,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlv755p.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv755p.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -144833,7 +144833,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "LDO Regulator Fixed Positive"
+		(property "ki_keywords" "500mA LDO Regulator Fixed Positive"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -144844,7 +144844,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "WSON*1EP*2x2mm*P0.65mm*"
+		(property "ki_fp_filters" "WSON?6?1EP_2x2mm_P0.65mm_EP1x1.6mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -144892,7 +144892,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlv755p.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv755p.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -144914,7 +144914,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "LDO Regulator Fixed Positive"
+		(property "ki_keywords" "500mA LDO Regulator Fixed Positive"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -144925,7 +144925,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -144973,7 +144973,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlv755p.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv755p.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -144995,7 +144995,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "LDO Regulator Fixed Positive"
+		(property "ki_keywords" "500mA LDO Regulator Fixed Positive"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -145006,7 +145006,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "WSON*1EP*2x2mm*P0.65mm*"
+		(property "ki_fp_filters" "WSON?6?1EP_2x2mm_P0.65mm_EP1x1.6mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -145054,7 +145054,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlv755p.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv755p.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -145076,7 +145076,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "LDO Regulator Fixed Positive"
+		(property "ki_keywords" "500mA LDO Regulator Fixed Positive"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -145087,7 +145087,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -145135,7 +145135,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlv755p.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv755p.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -145157,7 +145157,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "LDO Regulator Fixed Positive"
+		(property "ki_keywords" "500mA LDO Regulator Fixed Positive"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -145168,7 +145168,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "WSON*1EP*2x2mm*P0.65mm*"
+		(property "ki_fp_filters" "WSON?6?1EP_2x2mm_P0.65mm_EP1x1.6mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -145216,7 +145216,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlv755p.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv755p.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -145238,7 +145238,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "LDO Regulator Fixed Positive"
+		(property "ki_keywords" "500mA LDO Regulator Fixed Positive"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -145249,7 +145249,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -145297,7 +145297,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlv755p.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv755p.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -145319,7 +145319,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "LDO Regulator Fixed Positive"
+		(property "ki_keywords" "500mA LDO Regulator Fixed Positive"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -145330,7 +145330,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "WSON*1EP*2x2mm*P0.65mm*"
+		(property "ki_fp_filters" "WSON?6?1EP_2x2mm_P0.65mm_EP1x1.6mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -145378,7 +145378,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlv755p.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv755p.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -145400,7 +145400,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "LDO Regulator Fixed Positive"
+		(property "ki_keywords" "500mA LDO Regulator Fixed Positive"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -145411,7 +145411,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -145459,7 +145459,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlv755p.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv755p.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -145481,7 +145481,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "LDO Regulator Fixed Positive"
+		(property "ki_keywords" "500mA LDO Regulator Fixed Positive"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -145492,7 +145492,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "WSON*1EP*2x2mm*P0.65mm*"
+		(property "ki_fp_filters" "WSON?6?1EP_2x2mm_P0.65mm_EP1x1.6mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -145540,7 +145540,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlv755p.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv755p.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -145562,7 +145562,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "LDO Regulator Fixed Positive"
+		(property "ki_keywords" "500mA LDO Regulator Fixed Positive"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -145573,7 +145573,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -145621,7 +145621,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlv755p.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv755p.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -145643,7 +145643,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "LDO Regulator Fixed Positive"
+		(property "ki_keywords" "500mA LDO Regulator Fixed Positive"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -145654,7 +145654,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "WSON*1EP*2x2mm*P0.65mm*"
+		(property "ki_fp_filters" "WSON?6?1EP_2x2mm_P0.65mm_EP1x1.6mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -145702,7 +145702,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlv755p.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv755p.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -145724,7 +145724,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "LDO Regulator Fixed Positive"
+		(property "ki_keywords" "500mA LDO Regulator Fixed Positive"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -145735,7 +145735,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -145783,7 +145783,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlv755p.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv755p.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -145805,7 +145805,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "LDO Regulator Fixed Positive"
+		(property "ki_keywords" "500mA LDO Regulator Fixed Positive"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -145816,7 +145816,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "WSON*1EP*2x2mm*P0.65mm*"
+		(property "ki_fp_filters" "WSON?6?1EP_2x2mm_P0.65mm_EP1x1.6mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -145864,7 +145864,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlv755p.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv755p.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -145886,7 +145886,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "LDO Regulator Fixed Positive"
+		(property "ki_keywords" "500mA LDO Regulator Fixed Positive"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -145897,7 +145897,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -145945,7 +145945,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlv755p.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv755p.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -145967,7 +145967,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "LDO Regulator Fixed Positive"
+		(property "ki_keywords" "500mA LDO Regulator Fixed Positive"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -145978,7 +145978,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "WSON*1EP*2x2mm*P0.65mm*"
+		(property "ki_fp_filters" "WSON?6?1EP_2x2mm_P0.65mm_EP1x1.6mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -146026,7 +146026,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlv755p.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv755p.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -146048,7 +146048,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "LDO Regulator Fixed Positive"
+		(property "ki_keywords" "500mA LDO Regulator Fixed Positive"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -146059,7 +146059,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -146107,7 +146107,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlv755p.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv755p.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -146129,7 +146129,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "LDO Regulator Fixed Positive"
+		(property "ki_keywords" "500mA LDO Regulator Fixed Positive"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -146140,7 +146140,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "WSON*1EP*2x2mm*P0.65mm*"
+		(property "ki_fp_filters" "WSON?6?1EP_2x2mm_P0.65mm_EP1x1.6mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -146210,7 +146210,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "LDO Regulator Fixed Positive"
+		(property "ki_keywords" "1A LDO Regulator Fixed Positive"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -146221,7 +146221,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -146291,7 +146291,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "LDO Regulator Fixed Positive"
+		(property "ki_keywords" "1A LDO Regulator Fixed Positive"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -146302,7 +146302,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "WSON*1EP*2x2mm*P0.65mm*"
+		(property "ki_fp_filters" "WSON?6?1EP_2x2mm_P0.65mm_EP1x1.6mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -146372,7 +146372,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "LDO Regulator Fixed Positive"
+		(property "ki_keywords" "1A LDO Regulator Fixed Positive"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -146383,7 +146383,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -146453,7 +146453,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "LDO Regulator Fixed Positive"
+		(property "ki_keywords" "1A LDO Regulator Fixed Positive"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -146464,7 +146464,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "WSON*1EP*2x2mm*P0.65mm*"
+		(property "ki_fp_filters" "WSON?6?1EP_2x2mm_P0.65mm_EP1x1.6mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -146534,7 +146534,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "LDO Regulator Fixed Positive"
+		(property "ki_keywords" "1A LDO Regulator Fixed Positive"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -146545,7 +146545,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -146615,7 +146615,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "LDO Regulator Fixed Positive"
+		(property "ki_keywords" "1A LDO Regulator Fixed Positive"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -146626,7 +146626,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "WSON*1EP*2x2mm*P0.65mm*"
+		(property "ki_fp_filters" "WSON?6?1EP_2x2mm_P0.65mm_EP1x1.6mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -146696,7 +146696,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "LDO Regulator Fixed Positive"
+		(property "ki_keywords" "1A LDO Regulator Fixed Positive"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -146707,7 +146707,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -146777,7 +146777,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "LDO Regulator Fixed Positive"
+		(property "ki_keywords" "1A LDO Regulator Fixed Positive"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -146788,7 +146788,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "WSON*1EP*2x2mm*P0.65mm*"
+		(property "ki_fp_filters" "WSON?6?1EP_2x2mm_P0.65mm_EP1x1.6mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -146858,7 +146858,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "LDO Regulator Fixed Positive"
+		(property "ki_keywords" "1A LDO Regulator Fixed Positive"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -146869,7 +146869,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -146939,7 +146939,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "LDO Regulator Fixed Positive"
+		(property "ki_keywords" "1A LDO Regulator Fixed Positive"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -146950,7 +146950,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "WSON*1EP*2x2mm*P0.65mm*"
+		(property "ki_fp_filters" "WSON?6?1EP_2x2mm_P0.65mm_EP1x1.6mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -147020,7 +147020,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "LDO Regulator Fixed Positive"
+		(property "ki_keywords" "1A LDO Regulator Fixed Positive"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -147031,7 +147031,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -147101,7 +147101,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "LDO Regulator Fixed Positive"
+		(property "ki_keywords" "1A LDO Regulator Fixed Positive"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -147112,7 +147112,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "WSON*1EP*2x2mm*P0.65mm*"
+		(property "ki_fp_filters" "WSON?6?1EP_2x2mm_P0.65mm_EP1x1.6mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -147182,7 +147182,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "LDO Regulator Fixed Positive"
+		(property "ki_keywords" "1A LDO Regulator Fixed Positive"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -147193,7 +147193,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -147263,7 +147263,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "LDO Regulator Fixed Positive"
+		(property "ki_keywords" "1A LDO Regulator Fixed Positive"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -147274,7 +147274,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "WSON*1EP*2x2mm*P0.65mm*"
+		(property "ki_fp_filters" "WSON?6?1EP_2x2mm_P0.65mm_EP1x1.6mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -147344,7 +147344,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "LDO Regulator Fixed Positive"
+		(property "ki_keywords" "1A LDO Regulator Fixed Positive"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -147355,7 +147355,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -147425,7 +147425,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "LDO Regulator Fixed Positive"
+		(property "ki_keywords" "1A LDO Regulator Fixed Positive"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -147436,7 +147436,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "WSON*1EP*2x2mm*P0.65mm*"
+		(property "ki_fp_filters" "WSON?6?1EP_2x2mm_P0.65mm_EP1x1.6mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -147506,7 +147506,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "LDO Regulator Fixed Positive"
+		(property "ki_keywords" "1A LDO Regulator Fixed Positive"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -147517,7 +147517,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -147587,7 +147587,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "LDO Regulator Fixed Positive"
+		(property "ki_keywords" "1A LDO Regulator Fixed Positive"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -147598,7 +147598,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -147668,7 +147668,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "LDO Regulator Fixed Positive"
+		(property "ki_keywords" "1A LDO Regulator Fixed Positive"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -147679,7 +147679,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "WSON*1EP*2x2mm*P0.65mm*"
+		(property "ki_fp_filters" "WSON?6?1EP_2x2mm_P0.65mm_EP1x1.6mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -147749,7 +147749,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "LDO Regulator Fixed Positive"
+		(property "ki_keywords" "1A LDO Regulator Fixed Positive"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -147760,7 +147760,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -147830,7 +147830,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "LDO Regulator Fixed Positive"
+		(property "ki_keywords" "1A LDO Regulator Fixed Positive"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -147841,7 +147841,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "WSON*1EP*2x2mm*P0.65mm*"
+		(property "ki_fp_filters" "WSON?6?1EP_2x2mm_P0.65mm_EP1x1.6mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -147911,7 +147911,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "LDO Regulator Fixed Positive"
+		(property "ki_keywords" "1A LDO Regulator Fixed Positive"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -147922,7 +147922,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "WSON*1EP*2x2mm*P0.65mm*"
+		(property "ki_fp_filters" "WSON?6?1EP_2x2mm_P0.65mm_EP1x1.6mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

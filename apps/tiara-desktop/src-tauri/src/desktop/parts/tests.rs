@@ -64,6 +64,7 @@ mod subcircuit;
 mod suppressors;
 mod switches;
 mod symbol_roundtrip;
+mod tlv_regulators;
 mod visible;
 mod wiring;
 use std::fs;

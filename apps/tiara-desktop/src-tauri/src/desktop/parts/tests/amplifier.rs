@@ -874,3 +874,83 @@ fn instrument_role(model: &str, label: &str) -> &'static str {
         _ => "input",
     }
 }
+
+// CERN uses a 100 mil grid. OP37EP omits NC 5 and exposes both offset trims.
+#[test]
+fn op37_and_tlv2760_keep_input_order_and_wiring_in_both_styles() -> Result<(), String> {
+    let fixture = Fixture::new()?;
+    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../libraries/cern/SchLib/Operational Amplifiers.kicad_sym");
+    let items = files::load(&path, None)?;
+    for (model, pinout) in [
+        (
+            "OP37",
+            &[
+                ("input", "IN-", "2", [-2, -1], [-2, -3]),
+                ("input", "IN+", "3", [-2, -3], [-2, -1]),
+                ("power_in", "V+", "7", [1, 2], [2, 2]),
+                ("power_in", "V-", "4", [1, -6], [2, -6]),
+                ("passive", "OFFSET", "8", [2, -6], [3, -6]),
+                ("passive", "OFFSET", "1", [3, -6], [1, -6]),
+                ("output", "OUT", "6", [6, -2], [6, -2]),
+            ][..],
+        ),
+        (
+            "TLV2760xDBV",
+            &[
+                ("input", "IN-", "4", [-2, -1], [-2, -3]),
+                ("input", "IN+", "3", [-2, -3], [-2, -1]),
+                ("power_in", "VDD", "6", [2, 2], [2, 2]),
+                ("power_in", "GND", "2", [2, -6], [2, -6]),
+                ("input", "~{SHDN}", "5", [3, -6], [3, -6]),
+                ("output", "OUT", "1", [6, -2], [6, -2]),
+            ][..],
+        ),
+    ] {
+        for suffix in ["", " [alt]"] {
+            let name = format!("{model}{suffix}");
+            let item = items.iter().find(|i| i.name == name).ok_or(&name)?;
+            let Asset::Symbol(symbol) = &item.asset else {
+                return Err(name);
+            };
+            let mut first = None;
+            for style in [1, 2] {
+                let pins = symbol
+                    .pins
+                    .iter()
+                    .filter(|p| p.style == 0 || p.style == style)
+                    .collect::<Vec<_>>();
+                assert_eq!(pins.len(), pinout.len(), "{name}");
+                for &(role, label, pad, normal, swapped) in pinout {
+                    let p = pins.iter().find(|p| p.number == pad).ok_or(&name)?;
+                    assert_eq!(p.name, label, "{name} pad {pad}");
+                    assert_eq!(p.electrical, role, "{name} pad {pad}");
+                    assert!(!p.hidden, "{name} pad {pad}");
+                    let grid = if suffix.is_empty() { normal } else { swapped };
+                    assert_eq!(
+                        p.position_nm,
+                        grid.map(|step| step * 2_540_000),
+                        "{name} pad {pad}"
+                    );
+                }
+                let entry = placement(item, 1, style)?;
+                let mut editor = crate::Editor::default();
+                let state = editor.place_model(&entry, Point::new(100, 100))?;
+                let part = &state.parts[0];
+                let places = part
+                    .pin_places()
+                    .into_iter()
+                    .map(|(pad, at)| (pad.to_owned(), at))
+                    .collect::<Vec<_>>();
+                assert_eq!(places.len(), pinout.len(), "{name}");
+                assert_eq!(
+                    first.get_or_insert_with(|| places.clone()),
+                    &places,
+                    "{name}"
+                );
+                check_amplifier_wires(&fixture, &mut editor, part, &[], 0)?;
+            }
+        }
+    }
+    Ok(())
+}

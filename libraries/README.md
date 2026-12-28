@@ -966,6 +966,22 @@ The alternative represents the op amp function. It also applies to the current-f
 
 TIARA also added S01782 alternatives to both input orders of the CERN [TLV271IDBV](https://www.ti.com/lit/ds/symlink/tlv271.pdf) and [TLV2761xDBV](https://www.ti.com/lit/ds/symlink/tlv2761.pdf#page=3). Each original triangle remains the default. The plus sign follows pad 3 in each layout. The five pads are shared by both drawings. The TLV2761 description now identifies the 500 kHz part with a five-pin DBV package. The shutdown pin belongs to the six-pin TLV2760.
 
+Check any existing OP37 wiring labelled DIS before refreshing the symbol.
+The [OP37EP pin diagram](https://www.analog.com/media/en/technical-documentation/data-sheets/op37.pdf#page=1)
+shows two offset trims on pins 1 and 8. The amplifier has no shutdown input.
+Both layouts now label those pins OFFSET. The `[alt]` layout gains the
+missing pin 1. Pin 5 has no internal connection and stays omitted, as in
+the CERN Type3 symbol. The minimum stable closed-loop gain is five.
+
+The [TLV2760 DBV pinout](https://www.ti.com/lit/ds/symlink/tlv2760.pdf#page=3)
+has an active-low shutdown input on pin 5. The six-pin part has a
+500 kHz bandwidth and draws 20 µA typically. The previous description
+gave 3 MHz and 500 µA.
+
+All four entries retain the triangle as the default. The optional IEC
+drawing shares its pins with the triangle. Existing wire endpoints stay
+in place when switching styles.
+
 On 2026-12-25 TIARA added S01782 alternatives for both input orders of four CERN amplifiers with exposed pads. The default drawings, pad numbers and coordinates are preserved. The reference and value moved right for clearance.
 
 | Part | Thermal connection in both drawings |

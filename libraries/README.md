@@ -2377,6 +2377,29 @@ The 75 `Sensor_Optical` entries offer Standard and IEC 60617 views. Both use inw
   Keep pad 8 unconnected. The INA106 has gain 10 in the
   standard difference circuit. The other seven models have unity gain.
 
+### CERN dual amplifiers and current monitors
+
+**Check the AD8222 package before replacing existing symbols.** The
+[CERN catalogue](https://gitlab.com/ohwr/cern-kicad-libs/-/blob/91d41b8e333f38b67f7a79947e9d53bbd20ddf6b/CERN.sqlite)
+uses the same symbol for two different footprints. The
+[ordering guide](https://www.analog.com/media/en/technical-documentation/data-sheets/ad8222.pdf#page=23)
+distinguishes the two packages.
+
+- For AD8222BCPZ (CP-16-26), select `AD8222BCPZ` or `AD8222BCPZ [alt]`.
+  **Wire EP on unit A to the negative supply.** The CERN footprint
+  `QFN65P400X400X80-17N-S260` numbers that pad 17. The
+  [pin table](https://www.analog.com/media/en/technical-documentation/data-sheets/ad8222.pdf#page=7)
+  calls it 0. Check the footprint, routed copper and netlist. The
+  symbol makes no implicit connection.
+- For AD8222HACPZ (CP-16-19), keep the 16-terminal symbol. The
+  `AD8222-` layouts also have 16 terminals and retain their taller
+  drawings. Channel A uses RG1 on 2 and 3. REF1 and REF2 are inputs
+  on 6 and 7. Check the drive on both reference nets.
+- The [INA213](https://www.ti.com/lit/ds/symlink/ina213.pdf#page=15)
+  `INA213xIDCK [alt]` drawing showed 10 kΩ input resistors. Both are
+  now 20 kΩ, consistent with 1 MΩ feedback and gain 50 V/V. The DCK
+  reference on pad 1 is an input on INA210, INA213 and INA214.
+
 ### CERN instrumentation amplifier reference pins
 
 On both input orders of the

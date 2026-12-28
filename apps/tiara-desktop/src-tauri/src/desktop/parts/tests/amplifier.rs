@@ -1280,7 +1280,130 @@ const INA105_LEADS: &[CernLead] = &[
     ("1", "REF", "input"),
 ];
 
+const CERN_INA213X_DIFF_A: &[CernLead] = &[
+    ("3", "IN+", "input"),
+    ("2", "IN-", "input"),
+    ("11", "V+", "power_in"),
+    ("4", "V-", "power_in"),
+    ("13", "OUT", "output"),
+    ("12", "SENS", "input"),
+    ("14", "REF", "input"),
+];
+
+const CERN_INA213X_DIFF_B: &[CernLead] = &[
+    ("5", "IN+", "input"),
+    ("6", "IN-", "input"),
+    ("11", "V+", "power_in"),
+    ("4", "V-", "power_in"),
+    ("9", "OUT", "output"),
+    ("10", "SENS", "input"),
+    ("8", "REF", "input"),
+];
+
+const CERN_INA21X_DCK: &[CernLead] = &[
+    ("4", "IN+", "input"),
+    ("5", "IN-", "input"),
+    ("3", "V+", "power_in"),
+    ("2", "GND", "power_in"),
+    ("6", "OUT", "output"),
+    ("1", "REF", "input"),
+];
+
+const CERN_AD825X_MSOP: &[CernLead] = &[
+    ("10", "+IN", "input"),
+    ("1", "-IN", "input"),
+    ("8", "+VS", "power_in"),
+    ("3", "-VS", "power_in"),
+    ("2", "DGND", "power_in"),
+    ("7", "OUT", "output"),
+    ("9", "REF", "input"),
+    ("4", "A0", "input"),
+    ("5", "A1", "input"),
+    ("6", "~{WR}", "input"),
+];
+
+const CERN_AD8222_A: &[CernLead] = &[
+    ("4", "+IN", "input"),
+    ("1", "-IN", "input"),
+    ("5", "+Vs", "power_in"),
+    ("8", "-Vs", "power_in"),
+    ("15", "Vout", "output"),
+    ("2", "RG1", "passive"),
+    ("3", "RG1", "passive"),
+    ("6", "REF1", "input"),
+];
+
+const CERN_AD8222_B: &[CernLead] = &[
+    ("9", "+IN", "input"),
+    ("12", "-IN", "input"),
+    ("16", "+Vs", "power_in"),
+    ("13", "-Vs", "power_in"),
+    ("14", "Vout", "output"),
+    ("11", "RG2", "passive"),
+    ("10", "RG2", "passive"),
+    ("7", "REF2", "input"),
+];
+
+const CERN_AD8222BCPZ_A: &[CernLead] = &[
+    ("4", "+IN", "input"),
+    ("1", "-IN", "input"),
+    ("5", "+Vs", "power_in"),
+    ("8", "-Vs", "power_in"),
+    ("15", "Vout", "output"),
+    ("2", "RG1", "passive"),
+    ("3", "RG1", "passive"),
+    ("6", "REF1", "input"),
+    ("17", "EP", "power_in"),
+];
+
+const CERN_AD8428_LEADS: &[CernLead] = &[
+    ("4", "+IN", "input"),
+    ("1", "-IN", "input"),
+    ("8", "+Vs", "power_in"),
+    ("5", "-Vs", "power_in"),
+    ("7", "Vout", "output"),
+    ("2", "-FIL", "passive"),
+    ("3", "+FIL", "passive"),
+    ("6", "REF", "input"),
+];
+
+const CERN_AD8225_LEADS: &[CernLead] = &[
+    ("3", "IN+", "input"),
+    ("2", "IN-", "input"),
+    ("7", "V+", "power_in"),
+    ("4", "V-", "power_in"),
+    ("6", "OUT", "output"),
+    ("5", "REF", "input"),
+];
+
+const CERN_INA_RG_SO8: &[CernLead] = &[
+    ("3", "+IN", "input"),
+    ("2", "-IN", "input"),
+    ("7", "V+", "power_in"),
+    ("4", "V-", "power_in"),
+    ("6", "VOUT", "output"),
+    ("1", "RG", "passive"),
+    ("8", "RG", "passive"),
+    ("5", "REF", "input"),
+];
+
 const CERN_AMPLIFIER_UNITS: &[(&str, &[&[CernLead]])] = &[
+    ("INA2132", &[CERN_INA213X_DIFF_A, CERN_INA213X_DIFF_B]),
+    ("INA2133", &[CERN_INA213X_DIFF_A, CERN_INA213X_DIFF_B]),
+    ("INA2134", &[CERN_INA213X_DIFF_A, CERN_INA213X_DIFF_B]),
+    ("INA210xIDCK", &[CERN_INA21X_DCK]),
+    ("INA213xIDCK", &[CERN_INA21X_DCK]),
+    ("INA214xIDCK", &[CERN_INA21X_DCK]),
+    ("AD8250", &[CERN_AD825X_MSOP]),
+    ("AD8251", &[CERN_AD825X_MSOP]),
+    ("AD8253", &[CERN_AD825X_MSOP]),
+    ("AD8222", &[CERN_AD8222_A, CERN_AD8222_B]),
+    ("AD8222-", &[CERN_AD8222_A, CERN_AD8222_B]),
+    ("AD8428", &[CERN_AD8428_LEADS]),
+    ("AD8225", &[CERN_AD8225_LEADS]),
+    ("INA188", &[CERN_INA_RG_SO8]),
+    ("INA333", &[CERN_INA_RG_SO8]),
+    ("AD8222BCPZ", &[CERN_AD8222BCPZ_A, CERN_AD8222_B]),
     ("INA111BP", &[INA128_LEADS]),
     ("INA114BP", &[INA128_LEADS]),
     ("INA121", &[INA128_LEADS]),
@@ -1379,6 +1502,8 @@ fn cern_amplifier_units_keep_pad_roles_and_contacts_in_both_styles() -> Result<(
                     | "INA821"
                     | "INA828"
                     | "INA849"
+                    | "INA333"
+                    | "INA188"
                     | "MAX40070ANA16"
             ) && !suffix.is_empty()
             {
@@ -1466,5 +1591,45 @@ fn cern_amplifier_units_have_unique_pad_numbers() -> Result<(), String> {
         path.display(),
         conflicts.join("\n"),
     );
+    Ok(())
+}
+
+#[test]
+fn cern_amplifier_units_check_current_sense_gain() -> Result<(), String> {
+    let fixture = Fixture::new()?;
+    let saved = fixture.0.join("shunt.tsm");
+    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../libraries/cern/SchLib/Operational Amplifiers.kicad_sym");
+    let items = files::load(&path, None)?;
+    for (model, rated_gain) in [
+        ("INA210xIDCK", 200_u32),
+        ("INA213xIDCK", 50),
+        ("INA214xIDCK", 100),
+    ] {
+        let input = format!("{}k", 1000 / rated_gain);
+        let mut expected = ["1M", "1M", input.as_str(), input.as_str()];
+        expected.sort_unstable();
+        for suffix in ["", " [alt]"] {
+            let name = format!("{model}{suffix}");
+            let item = items.iter().find(|i| i.name == name).ok_or(&name)?;
+            let (_, body) = super::wiring::probe_unit(item, 1, 1, &[], &saved)?;
+            let mut values: Vec<_> = body
+                .artwork
+                .graphics
+                .iter()
+                .filter_map(|g| match &g.geometry {
+                    tiara_parts::drawing::Geometry::Text { label } => Some(label.value.trim()),
+                    _ => None,
+                })
+                .filter(|value| value.ends_with(['k', 'M']))
+                .collect();
+            values.sort_unstable();
+            if values != expected {
+                return Err(format!(
+                    "{name}: resistor labels {values:?}, expected {expected:?} for {rated_gain} V/V"
+                ));
+            }
+        }
+    }
     Ok(())
 }

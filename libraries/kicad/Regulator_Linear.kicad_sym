@@ -99451,7 +99451,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/20001826D.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/MCP1700-Data-Sheet-20001826F.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -99462,7 +99462,7 @@
 				)
 			)
 		)
-		(property "Description" "250mA Low Quiscent Current LDO, 1.2V output, SOT-89"
+		(property "Description" "200mA Low Quiescent Current LDO, 1.2V output, SOT-89"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -99484,7 +99484,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?89*"
+		(property "ki_fp_filters" "SOT?89?3*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -99612,7 +99612,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/20001826D.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/MCP1700-Data-Sheet-20001826F.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -99623,7 +99623,7 @@
 				)
 			)
 		)
-		(property "Description" "250mA Low Quiscent Current LDO, 1.2V output, SOT-23"
+		(property "Description" "200mA Low Quiescent Current LDO, 1.2V output, SOT-23"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -99645,7 +99645,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23 SOT?23_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -99692,7 +99692,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/20001826D.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/MCP1700-Data-Sheet-20001826F.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -99703,7 +99703,7 @@
 				)
 			)
 		)
-		(property "Description" "250mA Low Quiscent Current LDO, 1.8V output, SOT-89"
+		(property "Description" "200mA Low Quiescent Current LDO, 1.8V output, SOT-89"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -99725,7 +99725,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?89*"
+		(property "ki_fp_filters" "SOT?89?3*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -99853,7 +99853,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/20001826D.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/MCP1700-Data-Sheet-20001826F.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -99864,7 +99864,7 @@
 				)
 			)
 		)
-		(property "Description" "250mA Low Quiscent Current LDO, 1.8V output, SOT-23"
+		(property "Description" "200mA Low Quiescent Current LDO, 1.8V output, SOT-23"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -99886,7 +99886,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23 SOT?23_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -99933,7 +99933,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/20001826D.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/MCP1700-Data-Sheet-20001826F.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -99944,7 +99944,7 @@
 				)
 			)
 		)
-		(property "Description" "250mA Low Quiscent Current LDO, 2.5V output, SOT-89"
+		(property "Description" "250mA Low Quiescent Current LDO, 2.5V output, SOT-89"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -99966,7 +99966,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?89*"
+		(property "ki_fp_filters" "SOT?89?3*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -100094,7 +100094,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/20001826D.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/MCP1700-Data-Sheet-20001826F.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -100105,7 +100105,7 @@
 				)
 			)
 		)
-		(property "Description" "250mA Low Quiscent Current LDO, 2.5V output, SOT-23"
+		(property "Description" "250mA Low Quiescent Current LDO, 2.5V output, SOT-23"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -100127,7 +100127,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23 SOT?23_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -100174,7 +100174,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/20001826D.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/MCP1700-Data-Sheet-20001826F.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -100185,7 +100185,7 @@
 				)
 			)
 		)
-		(property "Description" "250mA Low Quiscent Current LDO, 2.8V output, SOT-89"
+		(property "Description" "250mA Low Quiescent Current LDO, 2.8V output, SOT-89"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -100207,7 +100207,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?89*"
+		(property "ki_fp_filters" "SOT?89?3*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -100335,7 +100335,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/20001826D.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/MCP1700-Data-Sheet-20001826F.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -100346,7 +100346,7 @@
 				)
 			)
 		)
-		(property "Description" "250mA Low Quiscent Current LDO, 2.8V output, SOT-23"
+		(property "Description" "250mA Low Quiescent Current LDO, 2.8V output, SOT-23"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -100368,7 +100368,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23 SOT?23_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -100415,7 +100415,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/20001826D.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/MCP1700-Data-Sheet-20001826F.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -100426,7 +100426,7 @@
 				)
 			)
 		)
-		(property "Description" "250mA Low Quiscent Current LDO, 3.0V output, SOT-89"
+		(property "Description" "250mA Low Quiescent Current LDO, 3.0V output, SOT-89"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -100448,7 +100448,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?89*"
+		(property "ki_fp_filters" "SOT?89?3*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -100583,7 +100583,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/20001826D.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/MCP1700-Data-Sheet-20001826F.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -100594,7 +100594,7 @@
 				)
 			)
 		)
-		(property "Description" "250mA Low Quiscent Current LDO, 3.0V output, SOT-23"
+		(property "Description" "250mA Low Quiescent Current LDO, 3.0V output, SOT-23"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -100616,7 +100616,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23 SOT?23_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -100732,7 +100732,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/20001826D.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/MCP1700-Data-Sheet-20001826F.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -100743,7 +100743,7 @@
 				)
 			)
 		)
-		(property "Description" "250mA Low Quiscent Current LDO, 3.3V output, SOT-89"
+		(property "Description" "250mA Low Quiescent Current LDO, 3.3V output, SOT-89"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -100765,7 +100765,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?89*"
+		(property "ki_fp_filters" "SOT?89?3*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -100893,7 +100893,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/20001826D.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/MCP1700-Data-Sheet-20001826F.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -100904,7 +100904,7 @@
 				)
 			)
 		)
-		(property "Description" "250mA Low Quiscent Current LDO, 3.3V output, SOT-23"
+		(property "Description" "250mA Low Quiescent Current LDO, 3.3V output, SOT-23"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -100926,7 +100926,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23 SOT?23_*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -100973,7 +100973,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/20001826D.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/MCP1700-Data-Sheet-20001826F.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -100984,7 +100984,7 @@
 				)
 			)
 		)
-		(property "Description" "250mA Low Quiscent Current LDO, 5.0V output, SOT-89"
+		(property "Description" "250mA Low Quiescent Current LDO, 5.0V output, SOT-89"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -101006,7 +101006,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?89*"
+		(property "ki_fp_filters" "SOT?89?3*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -101134,7 +101134,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/20001826D.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/MCP1700-Data-Sheet-20001826F.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -101145,7 +101145,7 @@
 				)
 			)
 		)
-		(property "Description" "250mA Low Quiscent Current LDO, 5.0V output, SOT-23"
+		(property "Description" "250mA Low Quiescent Current LDO, 5.0V output, SOT-23"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -101167,7 +101167,87 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23 SOT?23_*"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+	(symbol "MCP1703Ax-120xxCB"
+		(extends "MCP1703Ax-330xxTT")
+		(property "Reference" "U"
+			(at -3.81 3.175 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "MCP1703Ax-120xxCB"
+			(at 0 3.175 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-23-3"
+			(at 0 5.08 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/20005122B.pdf"
+			(at 0 -1.27 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Low Quiescent Current LDO Regulator, 1.2V, up to 200mA at Vin>=3.45V, Vin<=16V, SOT-23A"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "REGULATOR LDO"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "SOT?23?3*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -101214,7 +101294,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/20005122B.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/20005122B.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -101225,7 +101305,7 @@
 				)
 			)
 		)
-		(property "Description" "Low Quiescent Current LDO Regulator, 1.2V, 250mA, Vin<=16V, SOT-223"
+		(property "Description" "Low Quiescent Current LDO Regulator, 1.2V, up to 200mA at Vin>=3.45V, Vin<=16V, SOT-223"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -101294,7 +101374,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/20005122B.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/20005122B.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -101305,7 +101385,7 @@
 				)
 			)
 		)
-		(property "Description" "Low Quiescent Current LDO Regulator, 1.2V, 250mA, Vin<=16V, SOT-89"
+		(property "Description" "Low Quiescent Current LDO Regulator, 1.2V, up to 200mA at Vin>=3.45V, Vin<=16V, SOT-89"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -101327,7 +101407,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?89*"
+		(property "ki_fp_filters" "SOT?89?3*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -101363,7 +101443,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-23-3"
 			(at 0 5.08 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -101374,7 +101454,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/20005122B.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/20005122B.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -101385,7 +101465,7 @@
 				)
 			)
 		)
-		(property "Description" "Low Quiescent Current LDO Regulator, 1.2V, 250mA, Vin<=16V, SOT-23"
+		(property "Description" "Low Quiescent Current LDO Regulator, 1.2V, up to 200mA at Vin>=3.45V, Vin<=16V, SOT-23A, legacy ID for MCP1703Ax-120xxCB"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -101407,7 +101487,87 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?3*"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+	(symbol "MCP1703Ax-150xxCB"
+		(extends "MCP1703Ax-330xxTT")
+		(property "Reference" "U"
+			(at -3.81 3.175 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "MCP1703Ax-150xxCB"
+			(at 0 3.175 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-23-3"
+			(at 0 5.08 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/20005122B.pdf"
+			(at 0 -1.27 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Low Quiescent Current LDO Regulator, 1.5V, up to 200mA at Vin>=3.45V, Vin<=16V, SOT-23A"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "REGULATOR LDO"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "SOT?23?3*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -101454,7 +101614,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/20005122B.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/20005122B.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -101465,7 +101625,7 @@
 				)
 			)
 		)
-		(property "Description" "Low Quiescent Current LDO Regulator, 1.5V, 250mA, Vin<=16V, SOT-223"
+		(property "Description" "Low Quiescent Current LDO Regulator, 1.5V, up to 200mA at Vin>=3.45V, Vin<=16V, SOT-223"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -101534,7 +101694,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/20005122B.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/20005122B.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -101545,7 +101705,7 @@
 				)
 			)
 		)
-		(property "Description" "Low Quiescent Current LDO Regulator, 1.5V, 250mA, Vin<=16V, SOT-89"
+		(property "Description" "Low Quiescent Current LDO Regulator, 1.5V, up to 200mA at Vin>=3.45V, Vin<=16V, SOT-89"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -101567,7 +101727,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?89*"
+		(property "ki_fp_filters" "SOT?89?3*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -101603,7 +101763,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-23-3"
 			(at 0 5.08 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -101614,7 +101774,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/20005122B.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/20005122B.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -101625,7 +101785,7 @@
 				)
 			)
 		)
-		(property "Description" "Low Quiescent Current LDO Regulator, 1.5V, 250mA, Vin<=16V, SOT-23"
+		(property "Description" "Low Quiescent Current LDO Regulator, 1.5V, up to 200mA at Vin>=3.45V, Vin<=16V, SOT-23A, legacy ID for MCP1703Ax-150xxCB"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -101647,7 +101807,87 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?3*"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+	(symbol "MCP1703Ax-180xxCB"
+		(extends "MCP1703Ax-330xxTT")
+		(property "Reference" "U"
+			(at -3.81 3.175 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "MCP1703Ax-180xxCB"
+			(at 0 3.175 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-23-3"
+			(at 0 5.08 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/20005122B.pdf"
+			(at 0 -1.27 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Low Quiescent Current LDO Regulator, 1.8V, up to 200mA at Vin>=3.45V, Vin<=16V, SOT-23A"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "REGULATOR LDO"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "SOT?23?3*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -101694,7 +101934,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/20005122B.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/20005122B.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -101705,7 +101945,7 @@
 				)
 			)
 		)
-		(property "Description" "Low Quiescent Current LDO Regulator, 1.8V, 250mA, Vin<=16V, SOT-223"
+		(property "Description" "Low Quiescent Current LDO Regulator, 1.8V, up to 200mA at Vin>=3.45V, Vin<=16V, SOT-223"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -101774,7 +102014,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/20005122B.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/20005122B.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -101785,7 +102025,7 @@
 				)
 			)
 		)
-		(property "Description" "Low Quiescent Current LDO Regulator, 1.8V, 250mA, Vin<=16V, SOT-89"
+		(property "Description" "Low Quiescent Current LDO Regulator, 1.8V, up to 200mA at Vin>=3.45V, Vin<=16V, SOT-89"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -101807,7 +102047,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?89*"
+		(property "ki_fp_filters" "SOT?89?3*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -101843,7 +102083,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-23-3"
 			(at 0 5.08 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -101854,7 +102094,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/20005122B.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/20005122B.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -101865,7 +102105,7 @@
 				)
 			)
 		)
-		(property "Description" "Low Quiescent Current LDO Regulator, 1.8V, 250mA, Vin<=16V, SOT-23"
+		(property "Description" "Low Quiescent Current LDO Regulator, 1.8V, up to 200mA at Vin>=3.45V, Vin<=16V, SOT-23A, legacy ID for MCP1703Ax-180xxCB"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -101887,7 +102127,87 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?3*"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+	(symbol "MCP1703Ax-250xxCB"
+		(extends "MCP1703Ax-330xxTT")
+		(property "Reference" "U"
+			(at -3.81 3.175 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "MCP1703Ax-250xxCB"
+			(at 0 3.175 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-23-3"
+			(at 0 5.08 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/20005122B.pdf"
+			(at 0 -1.27 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Low Quiescent Current LDO Regulator, 2.5V, 250mA, Vin<=16V, SOT-23A"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "REGULATOR LDO"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "SOT?23?3*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -101934,7 +102254,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/20005122B.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/20005122B.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -102014,7 +102334,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/20005122B.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/20005122B.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -102047,7 +102367,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?89*"
+		(property "ki_fp_filters" "SOT?89?3*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -102083,7 +102403,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-23-3"
 			(at 0 5.08 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -102094,7 +102414,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/20005122B.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/20005122B.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -102105,7 +102425,7 @@
 				)
 			)
 		)
-		(property "Description" "Low Quiescent Current LDO Regulator, 2.5V, 250mA, Vin<=16V, SOT-23"
+		(property "Description" "Low Quiescent Current LDO Regulator, 2.5V, 250mA, Vin<=16V, SOT-23A, legacy ID for MCP1703Ax-250xxCB"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -102127,7 +102447,87 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?3*"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+	(symbol "MCP1703Ax-280xxCB"
+		(extends "MCP1703Ax-330xxTT")
+		(property "Reference" "U"
+			(at -3.81 3.175 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "MCP1703Ax-280xxCB"
+			(at 0 3.175 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-23-3"
+			(at 0 5.08 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/20005122B.pdf"
+			(at 0 -1.27 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Low Quiescent Current LDO Regulator, 2.8V, 250mA, Vin<=16V, SOT-23A"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "REGULATOR LDO"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "SOT?23?3*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -102174,7 +102574,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/20005122B.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/20005122B.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -102254,7 +102654,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/20005122B.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/20005122B.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -102287,7 +102687,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?89*"
+		(property "ki_fp_filters" "SOT?89?3*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -102323,7 +102723,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-23-3"
 			(at 0 5.08 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -102334,7 +102734,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/20005122B.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/20005122B.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -102345,7 +102745,7 @@
 				)
 			)
 		)
-		(property "Description" "Low Quiescent Current LDO Regulator, 2.8V, 250mA, Vin<=16V, SOT-23"
+		(property "Description" "Low Quiescent Current LDO Regulator, 2.8V, 250mA, Vin<=16V, SOT-23A, legacy ID for MCP1703Ax-280xxCB"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -102367,7 +102767,87 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?3*"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+	(symbol "MCP1703Ax-300xxCB"
+		(extends "MCP1703Ax-330xxTT")
+		(property "Reference" "U"
+			(at -3.81 3.175 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "MCP1703Ax-300xxCB"
+			(at 0 3.175 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-23-3"
+			(at 0 5.08 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/20005122B.pdf"
+			(at 0 -1.27 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Low Quiescent Current LDO Regulator, 3.0V, 250mA, Vin<=16V, SOT-23A"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "REGULATOR LDO"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "SOT?23?3*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -102414,7 +102894,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/20005122B.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/20005122B.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -102494,7 +102974,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/20005122B.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/20005122B.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -102527,7 +103007,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?89*"
+		(property "ki_fp_filters" "SOT?89?3*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -102563,7 +103043,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-23-3"
 			(at 0 5.08 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -102574,7 +103054,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/20005122B.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/20005122B.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -102585,7 +103065,7 @@
 				)
 			)
 		)
-		(property "Description" "Low Quiescent Current LDO Regulator, 3.0V, 250mA, Vin<=16V, SOT-23"
+		(property "Description" "Low Quiescent Current LDO Regulator, 3.0V, 250mA, Vin<=16V, SOT-23A, legacy ID for MCP1703Ax-300xxCB"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -102607,7 +103087,87 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?3*"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+	(symbol "MCP1703Ax-330xxCB"
+		(extends "MCP1703Ax-330xxTT")
+		(property "Reference" "U"
+			(at -3.81 3.175 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "MCP1703Ax-330xxCB"
+			(at 0 3.175 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-23-3"
+			(at 0 5.08 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/20005122B.pdf"
+			(at 0 -1.27 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Low Quiescent Current LDO Regulator, 3.3V, 250mA, Vin<=16V, SOT-23A"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "REGULATOR LDO"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "SOT?23?3*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -102661,7 +103221,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/20005122B.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/20005122B.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -102962,7 +103522,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-23-3"
 			(at 0 5.08 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -102973,7 +103533,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/20005122B.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/20005122B.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -102984,7 +103544,7 @@
 				)
 			)
 		)
-		(property "Description" "Low Quiescent Current LDO Regulator, 3.3V, 250mA, Vin<=16V, SOT-23"
+		(property "Description" "Low Quiescent Current LDO Regulator, 3.3V, 250mA, Vin<=16V, SOT-23A, legacy ID for MCP1703Ax-330xxCB"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -103006,7 +103566,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?3*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -103088,6 +103648,86 @@
 		)
 		(embedded_fonts no)
 	)
+	(symbol "MCP1703Ax-400xxCB"
+		(extends "MCP1703Ax-330xxTT")
+		(property "Reference" "U"
+			(at -3.81 3.175 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "MCP1703Ax-400xxCB"
+			(at 0 3.175 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-23-3"
+			(at 0 5.08 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/20005122B.pdf"
+			(at 0 -1.27 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Low Quiescent Current LDO Regulator, 4.0V, 250mA, Vin<=16V, SOT-23A"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "REGULATOR LDO"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "SOT?23?3*"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
 	(symbol "MCP1703Ax-400xxDB"
 		(extends "MCP1703Ax-330xxDB")
 		(property "Reference" "U"
@@ -103122,7 +103762,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/20005122B.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/20005122B.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -103202,7 +103842,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/20005122B.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/20005122B.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -103235,7 +103875,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?89*"
+		(property "ki_fp_filters" "SOT?89?3*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -103271,7 +103911,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-23-3"
 			(at 0 5.08 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -103282,7 +103922,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/20005122B.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/20005122B.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -103293,7 +103933,7 @@
 				)
 			)
 		)
-		(property "Description" "Low Quiescent Current LDO Regulator, 4.0V, 250mA, Vin<=16V, SOT-23"
+		(property "Description" "Low Quiescent Current LDO Regulator, 4.0V, 250mA, Vin<=16V, SOT-23A, legacy ID for MCP1703Ax-400xxCB"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -103315,7 +103955,87 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?3*"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+	(symbol "MCP1703Ax-500xxCB"
+		(extends "MCP1703Ax-330xxTT")
+		(property "Reference" "U"
+			(at -3.81 3.175 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "MCP1703Ax-500xxCB"
+			(at 0 3.175 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-23-3"
+			(at 0 5.08 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/20005122B.pdf"
+			(at 0 -1.27 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Low Quiescent Current LDO Regulator, 5.0V, 250mA, Vin<=16V, SOT-23A"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "REGULATOR LDO"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "SOT?23?3*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -103362,7 +104082,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/20005122B.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/20005122B.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -103442,7 +104162,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/20005122B.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/20005122B.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -103475,7 +104195,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?89*"
+		(property "ki_fp_filters" "SOT?89?3*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -103511,7 +104231,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-23-3"
 			(at 0 5.08 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -103522,7 +104242,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/20005122B.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/20005122B.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -103533,7 +104253,7 @@
 				)
 			)
 		)
-		(property "Description" "Low Quiescent Current LDO Regulator, 5.0V, 250mA, Vin<=16V, SOT-23"
+		(property "Description" "Low Quiescent Current LDO Regulator, 5.0V, 250mA, Vin<=16V, SOT-23A, legacy ID for MCP1703Ax-500xxCB"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -103555,7 +104275,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?3*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

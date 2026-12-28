@@ -11,6 +11,17 @@ These data files retain their upstream licences independently of the TIARA appli
 
 ## Before reimporting Regulator_Linear
 
+**Use the CB suffix for new MCP1703A SOT-23A designs.** TIARA adds
+nine CB entries to the 22,937 original KiCad symbols. For example, choose
+`MCP1703Ax-330xxCB` for the 3.3 V variant. Old MCP1703A TT references still
+resolve. Check the [ordering table](https://ww1.microchip.com/downloads/en/DeviceDoc/20005122B.pdf#page=29)
+against your bill of materials before switching to the same voltage in CB.
+
+Both names now select `Package_TO_SOT_SMD:SOT-23-3` for the
+[1.63 mm nominal body](https://ww1.microchip.com/downloads/en/DeviceDoc/20005122B.pdf#page=18).
+Check the land pattern before updating an existing board. The MCP1700 TT
+uses the narrower `SOT-23`. Its package code stays TT.
+
 **Review the land pattern on existing AP2127N3 boards.** The 1.2 V and
 1.5 V symbols now default to `Package_TO_SOT_SMD:SOT-23-3`. They previously
 selected `TSOT-23`, which has different pad positions. Compare the board and

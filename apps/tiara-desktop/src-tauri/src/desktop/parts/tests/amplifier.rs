@@ -1059,3 +1059,179 @@ fn cern_controlled_devices_keep_wiring_in_both_styles() -> Result<(), String> {
         ("MAX998EUT", &max998),
     ])
 }
+
+// Physical pad, name and ERC role. Each unit starts with the positive and negative inputs.
+type CernLead = (&'static str, &'static str, &'static str);
+
+const AD8422_LEADS: &[CernLead] = &[
+    ("4", "+IN", "input"),
+    ("1", "-IN", "input"),
+    ("8", "+Vs", "power_in"),
+    ("5", "-Vs", "power_in"),
+    ("7", "Vout", "output"),
+    ("2", "RG", "passive"),
+    ("3", "RG", "passive"),
+    ("6", "REF", "input"),
+    ("9", "EP", "passive"),
+];
+
+const ADA4817_A_LEADS: &[CernLead] = &[
+    ("2", "IN+", "input"),
+    ("1", "IN-", "input"),
+    ("14", "+Vs", "power_in"),
+    ("12", "-Vs", "power_in"),
+    ("13", "OUT", "output"),
+    ("16", "FB", "output"),
+    ("15", "~{PD}", "input"),
+    ("17", "EP", "passive"),
+];
+
+const ADA4817_B_LEADS: &[CernLead] = &[
+    ("10", "IN+", "input"),
+    ("9", "IN-", "input"),
+    ("6", "+Vs", "power_in"),
+    ("4", "-Vs", "power_in"),
+    ("5", "OUT", "output"),
+    ("8", "FB", "output"),
+    ("7", "~{PD}", "input"),
+    ("17", "EP", "passive"),
+];
+
+const LT6105_LEADS: &[CernLead] = &[
+    ("8", "IN+", "input"),
+    ("1", "IN-", "input"),
+    ("2", "V+", "power_in"),
+    ("4", "V-", "power_in"),
+    ("5", "OUT", "output"),
+];
+
+const LTC6256_A_LEADS: &[CernLead] = &[
+    ("3", "+IN", "input"),
+    ("2", "-IN", "input"),
+    ("10", "V+", "power_in"),
+    ("4", "V-", "power_in"),
+    ("1", "OUT", "output"),
+    ("5", "~{SHDN}", "input"),
+];
+
+const LTC6256_B_LEADS: &[CernLead] = &[
+    ("7", "+IN", "input"),
+    ("8", "-IN", "input"),
+    ("10", "V+", "power_in"),
+    ("4", "V-", "power_in"),
+    ("9", "OUT", "output"),
+    ("6", "~{SHDN}", "input"),
+];
+
+const PA92_LEADS: &[CernLead] = &[
+    ("2", "IN+", "input"),
+    ("1", "IN-", "input"),
+    ("11", "+Vs", "power_in"),
+    ("7", "-Vs", "power_in"),
+    ("6", "OUT", "output"),
+    ("12", "+Vs", "power_in"),
+    ("8", "-Vs", "power_in"),
+    ("9", "CL", "passive"),
+    ("10", "CL", "passive"),
+    ("4", "Cc1", "passive"),
+    ("5", "Cc2", "passive"),
+    ("3", "IQ", "passive"),
+];
+
+const TLV1701_LEADS: &[CernLead] = &[
+    ("1", "IN+", "input"),
+    ("3", "IN-", "input"),
+    ("5", "V+", "power_in"),
+    ("2", "V-", "power_in"),
+    ("4", "OUT", "open_collector"),
+];
+
+const CERN_AMPLIFIER_UNITS: &[(&str, &[&[CernLead]])] = &[
+    ("AD8422ACP", &[AD8422_LEADS]),
+    ("ADA4817-2ACPZ", &[ADA4817_A_LEADS, ADA4817_B_LEADS]),
+    ("LT6105xMS8", &[LT6105_LEADS]),
+    ("LTC6256CMS", &[LTC6256_A_LEADS, LTC6256_B_LEADS]),
+    ("PA92", &[PA92_LEADS]),
+    ("TLV1701", &[TLV1701_LEADS]),
+];
+
+fn check_cern_unit_body(
+    name: &str,
+    unit: usize,
+    part: &tiara_circuit::schematic_document::Part,
+    leads: &[CernLead],
+) -> Result<(), String> {
+    let body = library_symbol::embedded(part).ok_or(name)?;
+    assert_eq!(body.pins.len(), leads.len(), "{name} unit {unit}");
+    for &(pad, label, role) in leads {
+        let pin = body
+            .terminal(pad)
+            .ok_or_else(|| format!("{name} missing {pad}"))?;
+        assert_eq!(pin.name, label, "{name} unit {unit} pad {pad}");
+        assert_eq!(pin.electrical, role, "{name} unit {unit} pad {pad}");
+        assert!(!pin.hidden, "{name} unit {unit} pad {pad}");
+    }
+    let &[(plus, ..), (minus, ..), ..] = leads else {
+        return Err(format!("{name} unit {unit} lacks inputs"));
+    };
+    let positive = body.terminal(plus).ok_or(name)?;
+    let negative = body.terminal(minus).ok_or(name)?;
+    assert!(positive.name.contains('+') && negative.name.contains('-'));
+    let plus_above = positive.position_nm[1] > negative.position_nm[1];
+    assert_eq!(plus_above, name.ends_with(" [alt]"), "{name} unit {unit}");
+    Ok(())
+}
+
+fn check_cern_shared_pads(name: &str, seen: &mut Vec<(String, Point)>, places: &[(String, Point)]) {
+    for (pad, at) in places {
+        if let Some((_, first)) = seen.iter().find(|(known, _)| known == pad) {
+            assert_eq!(first, at, "{name} pad {pad}");
+            continue;
+        }
+        seen.push((pad.clone(), *at));
+    }
+}
+
+#[test]
+fn cern_amplifier_units_keep_pad_roles_and_contacts_in_both_styles() -> Result<(), String> {
+    let fixture = Fixture::new()?;
+    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../libraries/cern/SchLib/Operational Amplifiers.kicad_sym");
+    let items = files::load(&path, None)?;
+    for &(model, units) in CERN_AMPLIFIER_UNITS {
+        for suffix in ["", " [alt]"] {
+            let name = format!("{model}{suffix}");
+            let item = items.iter().find(|i| i.name == name).ok_or(&name)?;
+            let mut shared = Vec::new();
+            for (index, leads) in units.iter().enumerate() {
+                let unit = index + 1;
+                let mut first = None;
+                for style in [1, 2] {
+                    let entry = placement(item, unit.try_into().map_err(|_| "unit")?, style)?;
+                    let mut editor = crate::Editor::default();
+                    let state = editor.place_model(&entry, Point::new(100, 100))?;
+                    let part = &state.parts[0];
+                    check_cern_unit_body(&name, unit, part, leads)?;
+                    let places = part
+                        .pin_places()
+                        .into_iter()
+                        .map(|(pad, at)| (pad.to_owned(), at))
+                        .collect::<Vec<_>>();
+                    assert_eq!(
+                        first.get_or_insert_with(|| places.clone()),
+                        &places,
+                        "{name} unit {unit}"
+                    );
+                    check_cern_shared_pads(&name, &mut shared, &places);
+                    let bonds: &[&[&str]] = if model == "PA92" {
+                        &[&["7", "8"], &["9", "10"], &["11", "12"]]
+                    } else {
+                        &[]
+                    };
+                    check_amplifier_wires(&fixture, &mut editor, part, bonds, 0)?;
+                }
+            }
+        }
+    }
+    Ok(())
+}

@@ -2361,6 +2361,24 @@ The 75 `Sensor_Optical` entries offer Standard and IEC 60617 views. Both use inw
 - [AS7262](https://look.ams-osram.com/m/663487deeb7089a7/original/AS7262-DS000486.pdf#page=4) and its AS7261 and AS7263 relatives drive the flash clock and chip selects. Select RX and TX on 11 and 12 for UART. For [AS72651](https://look.ams-osram.com/m/76ce4c0d80cd1565/original/AS7265x-DS000612.pdf#page=5), the pinout assumes firmware 11 or later.
 - The two generic photomultiplier tubes have logical terminal names only. Check the socket wiring and the eight dynode connections against your tube before assigning a footprint.
 
+### CERN alternate input orders and package wiring
+
+**Recheck boards that use `LT6105xMS8 [alt]` or `TLV1701 [alt]`.**
+Compare the routed nets with the manufacturer pin table before applying
+power. Updating schematic symbols cannot reroute the board.
+
+- The [LT6105 MS8](https://www.analog.com/media/en/technical-documentation/data-sheets/6105fa.pdf#page=2)
+  alternate used the six-lead DFN pinout. For MSOP-8, move IN+ from
+  6 to 8, V− from 3 to 4, and OUT from 4 to 5. Remove the old EP
+  connection on 7. Check for dangling wires. Pads 3, 6 and 7 are NC.
+  If the fitted part is the DFN, select the DCB symbol and footprint.
+- The [TLV1701 DBV](https://www.ti.com/lit/ds/symlink/tlv1701.pdf#page=5)
+  alternate assigned IN+ to 3, IN− to 4 and OUT to 1. Both orders now
+  use IN+ 1, IN− 3 and open-collector OUT 4. Check the pull-up network.
+- On channel B of `ADA4817-2ACPZ [alt]` and `LTC6256CMS [alt]`, the
+  original numbers agreed with the drawn polarity. TIARA corrected
+  the names and left the connections in place.
+
 ### CERN amplifier and comparator control pins
 
 **Check existing boards using `MAX40108ATA [alt]` before applying power.**

@@ -7,7 +7,8 @@ import type { Footprint, Point } from "./types";
 import "./footprintPreview.css";
 
 export type { Geometry } from "./footprintDrawing";
-type Props = { footprint: Footprint; geometry?: Geometry | null; defaultNumbers?: boolean; fitSmdNumbers?: boolean };
+type Origin = { point: Point; base: Point; move:(point:Point)=>void; disabled:boolean };
+type Props = { footprint: Footprint; geometry?: Geometry | null; defaultNumbers?: boolean; fitSmdNumbers?: boolean; origin?:Origin };
 type View = { x:number; y:number; width:number; height:number };
 
 function zoom(view:View, factor:number, focus?:Point)
@@ -25,6 +26,75 @@ function local(canvas:SVGSVGElement, {clientX,clientY}:{clientX:number;clientY:n
   return [point.x,point.y];
 }
 
+function OriginMarker({origin,box,readout}:{
+  origin:Origin; box:string; readout:{current:HTMLSpanElement|null};
+})
+{
+  const marker = useRef<SVGGElement>(null);
+  const drag = useRef<{id:number; x:number; y:number; inverse:DOMMatrix; point:Point} | null>(null);
+  const [scale,setScale] = useState(1);
+  const [moving,setMoving] = useState<Point>();
+  const [x,y] = moving ?? origin.point;
+  useLayoutEffect(() =>
+  {
+    const svg = marker.current?.ownerSVGElement;
+    if (!svg) { return; }
+    const resize = () =>
+    {
+      const pixels = svg.getScreenCTM()?.a;
+      if (pixels) { setScale(1/pixels); }
+    };
+    resize();
+    const observer = new ResizeObserver(resize);
+    observer.observe(svg);
+    return () => observer.disconnect();
+  },[box]);
+
+  function cancel()
+  {
+    drag.current = null;
+    setMoving(undefined);
+    if (readout.current) { readout.current.textContent = "Drag to pan · Ctrl + wheel to zoom"; }
+  }
+  function move(event:PointerEvent<SVGGElement>, commit:boolean)
+  {
+    const start = drag.current;
+    if (!start || start.id !== event.pointerId) { return; }
+    event.stopPropagation();
+    // Keep the pointer-down scale even if a pending preview refits the view.
+    // Map a displacement (w=0) so translation cannot shift the origin.
+    const delta = new DOMPoint(event.clientX-start.x,event.clientY-start.y,0,0).matrixTransform(start.inverse);
+    const mm = (value:number) => Math.round(value*1e6)/1e6;
+    const point:Point = [mm(start.point[0]+delta.x),mm(start.point[1]+delta.y)];
+    if (commit)
+    {
+      cancel();
+      if (!origin.disabled && point.some((n,i) => n !== start.point[i])) { origin.move(point); }
+      return;
+    }
+    setMoving(point);
+    if (readout.current) { readout.current.textContent = "Origin X "+point[0]+"  Y "+point[1]+" mm"; }
+  }
+  return <g className="fp-origin" ref={marker} transform={"translate("+(x-origin.base[0])+" "+(y-origin.base[1])+") scale("+scale+")"}
+    onPointerDown={event => {
+      const screen = event.currentTarget.ownerSVGElement?.getScreenCTM();
+      if (origin.disabled || !screen || !event.isPrimary || event.button !== 0) { return; }
+      event.stopPropagation();
+      event.preventDefault();
+      drag.current = {id:event.pointerId,x:event.clientX,y:event.clientY,inverse:screen.inverse(),point:origin.point};
+      event.currentTarget.setPointerCapture(event.pointerId);
+    }}
+    onPointerMove={event => move(event,false)} onPointerUp={event => move(event,true)}
+    onPointerCancel={cancel} onLostPointerCapture={cancel}>
+    <title>Drag to set the local origin</title>
+    <circle r={12} fill="transparent" />
+    {["#0c1722","#ff8098"].map((stroke,i) => <g key={stroke} stroke={stroke} strokeWidth={i?2:4} fill="none">
+      <circle r={7} />
+      <path d="M-14 0 H-3 M3 0 H14 M0 -14 V-3 M0 3 V14" />
+    </g>)}
+  </g>;
+}
+
 function useWindow(footprint:Footprint, geometry:Geometry|null|undefined, board:boolean)
 {
   const canvas = useRef<SVGSVGElement>(null);
@@ -38,10 +108,15 @@ function useWindow(footprint:Footprint, geometry:Geometry|null|undefined, board:
   }
   useLayoutEffect(() =>
   {
-    const box = canvas.current?.getBBox();
+    // Keep the zero point in view, but exclude the zoom-invariant marker.
+    const scene = canvas.current?.querySelector<SVGGElement>("[data-origin-scene]");
+    const box = (scene ?? canvas.current)?.getBBox();
     if (!box || (!box.width && !box.height)) { return; }
-    const margin = Math.max(box.width,box.height,1)*0.1;
-    initial.current = {x:box.x-margin, y:box.y-margin,width:box.width+2*margin,height:box.height+2*margin};
+    const x = scene ? Math.min(box.x,0) : box.x, y = scene ? Math.min(box.y,0) : box.y;
+    const width = scene ? Math.max(box.x+box.width,0)-x : box.width;
+    const height = scene ? Math.max(box.y+box.height,0)-y : box.height;
+    const margin = Math.max(width,height,1)*0.1;
+    initial.current = {x:x-margin, y:y-margin,width:width+2*margin,height:height+2*margin};
     fit();
   }, [footprint,geometry,board]);
 
@@ -105,7 +180,7 @@ function useWindow(footprint:Footprint, geometry:Geometry|null|undefined, board:
   return {canvas,readout,pointer,fit,magnify,factor,box:[view.x,view.y,view.width,view.height].join(" ")};
 }
 
-export function FootprintPreview({footprint,geometry,defaultNumbers=false,fitSmdNumbers=false}:Props)
+export function FootprintPreview({footprint,geometry,defaultNumbers=false,fitSmdNumbers=false,origin}:Props)
 {
   const [layer,setLayer] = useState("all");
   const [numbers,setNumbers] = useState(defaultNumbers);
@@ -161,11 +236,12 @@ export function FootprintPreview({footprint,geometry,defaultNumbers=false,fitSmd
       <button type="button" aria-label="Zoom in footprint" disabled={factor>=128} onClick={() => magnify(2)}>+</button>
       <button type="button" aria-pressed={numbers} onClick={() => setNumbers(!numbers)}>Numbers</button>
       {!!geometry?.texts.length && <button type="button" aria-pressed={labels} onClick={() => setLabels(!labels)}>Text</button>}
-      {geometry && <button type="button" aria-pressed={board} onClick={() => setBoard(!board)}>Board</button>}
+      {geometry && !origin && <button type="button" aria-pressed={board} onClick={() => setBoard(!board)}>Board</button>}
     </div>
     <svg ref={canvas} role="img" aria-label="Pad locations" tabIndex={0} viewBox={box} {...pointer}>
       <title>Click a pad for dimensions. Drag to pan, Ctrl + wheel to zoom. Arrow keys pan and Home fits.</title>
-      {transformed ? <g transform={"translate("+geometry.translate+") rotate("+(-geometry.rotate)+") scale("+geometry.scale+")"}>{scene}</g> : scene}
+      {origin ? <><g data-origin-scene="">{scene}</g><OriginMarker origin={origin} box={box} readout={readout}/></>
+        : transformed ? <g transform={"translate("+geometry.translate+") rotate("+(-geometry.rotate)+") scale("+geometry.scale+")"}>{scene}</g> : scene}
     </svg>
     <figcaption>
       <div className="fp-readout">

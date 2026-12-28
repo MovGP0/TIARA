@@ -1018,10 +1018,10 @@ export const partsLibrary = {
   createIcFootprint: (spec: import("./parts/icFootprint").IcSpec) =>
     requireNative<{ id: number; path: string } | null>("create_ic_footprint", { spec }),
   footprintDefinition: (id: number) => requireNative<import("./parts/types").FootprintDefinition>("footprint_definition", { id }),
-  previewFootprint: (id: number, revision: number, changes: import("./parts/types").FootprintChange[]) =>
-    requireNative<import("./parts/types").FootprintDraft>("preview_footprint_edit", { id, revision, changes }),
-  applyFootprint: (id: number, revision: number, changes: import("./parts/types").FootprintChange[]) =>
-    requireNative<number>("apply_footprint_edit", { id, revision, changes }),
+  previewFootprint: (id: number, revision: number, changes: import("./parts/types").FootprintChange[], origin?: [number, number]) =>
+    requireNative<import("./parts/types").FootprintDraft>("preview_footprint_edit", { id, revision, changes, origin }),
+  applyFootprint: (id: number, revision: number, changes: import("./parts/types").FootprintChange[], origin?: [number, number]) =>
+    requireNative<number>("apply_footprint_edit", { id, revision, changes, origin }),
   exportFootprint: (id: number, revision: number) => requireNative<string | null>("export_footprint", { id, revision }),
   selectModel: (id: number, unit: number, style: number, name: string) =>
     requireNative<import("./parts/types").LocalModel | null>("select_part_model", { id, unit, style, name }),

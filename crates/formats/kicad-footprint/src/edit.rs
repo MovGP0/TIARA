@@ -9,10 +9,13 @@ use std::ops::Range;
 use tiara_kicad_sexpr::{Node, parse_document, parse_record};
 
 mod geometry;
+mod origin;
 mod protect;
 #[cfg(test)]
 mod tests;
 mod validate;
+
+pub use origin::recenter;
 
 #[derive(Debug, Serialize, PartialEq, Eq)]
 pub struct Record {

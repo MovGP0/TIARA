@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { emptyAnalysis } from "../src/analysis";
-import type { Footprint, FootprintChange } from "../src/parts/types";
+import type { Footprint, FootprintChange, Point } from "../src/parts/types";
 import type { Geometry } from "../src/parts/FootprintPreview";
 import { emptySnapshot } from "../src/types";
 import { mockTauri } from "./fixtures/tauri";
@@ -46,6 +46,9 @@ async function open(page: Page, board = false)
           case "apply_footprint_edit": {
             if (args.id !== 0 || args.revision !== revision) { throw new Error("Stale edit."); }
             const changes = args.changes as FootprintChange[];
+            const origin = args.origin as Point | undefined;
+            if (board && origin) { throw new Error("Cannot recenter a board footprint."); }
+            if (origin?.[0] === 999) { throw new Error("Cannot move an unsupported graphic."); }
             if (changes.some(c => c.text.includes("invalid"))) { throw new Error("Invalid KiCad record"); }
             if (board && !changes.some(c => c.text === "(locked no)")) { throw new Error("Unlock the footprint"); }
             const draft = structuredClone(footprint);
@@ -53,9 +56,16 @@ async function open(page: Page, board = false)
             if (first?.text.includes("(size 2.2 ")) { draft.pads[0].size_mm[0] = 2.2; }
             if (first?.text.includes("(offset 0.1 0)")) { draft.pads[0].offset_mm = [0.1, 0]; }
             if (first?.text.includes("(drill oval 0.8 0.95")) { draft.pads[0].drill_mm = [0.8, 0.95]; }
+            const translate = ([x,y]: Point): Point => [x - (origin?.[0] ?? 0),y - (origin?.[1] ?? 0)];
+            for (const pad of draft.pads) { pad.position_mm = translate(pad.position_mm); }
             if (command === "preview_footprint_edit")
             {
+              if (Reflect.get(window, "holdPreview")) {
+                await new Promise<void>(resolve => Reflect.set(window, "releasePreview", resolve));
+              }
               const next = structuredClone(geometry);
+              for (const graphic of next.graphics) { graphic.drawing.points = graphic.drawing.points.map(translate); }
+              for (const text of next.texts) { text.at = translate(text.at); }
               if (changes.some(c => c.text === "(at 12 20 90)")) { next.translate = [12, 20]; next.rotate = 90; }
               for (const pad of draft.pads) { pad.angle += next.rotate; }
               next.texts[0].angle = next.rotate + (changes.some(c => c.text.includes("15 unlocked")) ? 15 : 0);
@@ -65,6 +75,7 @@ async function open(page: Page, board = false)
             revision++;
             Object.assign(footprint, draft);
             Reflect.set(window, "appliedFootprint", changes);
+            Reflect.set(window, "appliedOrigin", origin);
             return 0;
           }
           case "export_footprint":
@@ -110,6 +121,8 @@ test("edit one pad, keeping drill offset, unknown attributes and IDs, then expor
 
 test("board movement requires unlocking, leaves pad angle adjustments to native and exports a board", async ({ page }) => {
   const { manager, editor, button, applied } = await open(page, true);
+  await expect(editor.getByLabel("Origin X")).toHaveCount(0);
+  await expect(editor.locator(".fp-origin")).toHaveCount(0);
   await expect(editor.getByText(/Tracks are not rerouted/)).toBeVisible();
   await editor.getByLabel("Board X").fill("12");
   await editor.getByLabel("Rotation (°)").fill("90");
@@ -135,6 +148,117 @@ test("board movement requires unlocking, leaves pad angle adjustments to native 
     { index: 3, text: '(property "Reference" "J1" (at 3.8 -2.35 15 unlocked) (layer "F.SilkS"))' },
     { index: 14, text: "(at 12 20 90)" }, { index: 15, text: "(locked no)" },
   ]);
+});
+
+test("local origin uses original coordinates after dragging, preserves field edits and applies once", async ({ page }) => {
+  const { manager, editor, button, applied } = await open(page);
+  const x = editor.getByLabel("Origin X");
+  const y = editor.getByLabel("Origin Y");
+  const marker = editor.locator(".fp-origin");
+  const pad = editor.locator('[data-pad="1"]');
+  const width = editor.getByLabel("Width", { exact: true });
+  const apply = button("Apply changes");
+  await expect(marker).toBeVisible();
+  await expect(button("Reset origin")).toBeDisabled();
+  await width.fill("2.2");
+  await x.fill("1.27");
+  await y.fill("0.635");
+  await expect(apply).toBeEnabled();
+  await expect(pad).toHaveAttribute("transform", /translate\(-1.27 -0.635\)/);
+  await expect(marker).toHaveAttribute("transform", /translate\(0 0\)/);
+  const start = await marker.evaluate(node =>
+  {
+    const box = node.getBoundingClientRect();
+    const scale = (node as SVGGraphicsElement).ownerSVGElement!.getScreenCTM()!.a;
+    return { x:box.x + box.width/2, y:box.y + box.height/2, scale };
+  });
+  await page.mouse.move(start.x,start.y);
+  await page.mouse.down();
+  await page.mouse.move(start.x + start.scale*2.54,start.y + start.scale*0.635,{steps:5});
+  await page.mouse.up();
+  await expect(apply).toBeEnabled();
+  expect(Number(await x.inputValue())).toBeCloseTo(3.81,1);
+  expect(Number(await y.inputValue())).toBeCloseTo(1.27,1);
+  await button("Reset origin").click();
+  await expect(x).toHaveValue("0");
+  await expect(y).toHaveValue("0");
+  await expect(width).toHaveValue("2.2");
+  await expect(apply).toBeEnabled();
+  await expect(pad).toHaveAttribute("transform", /translate\(0 0\)/);
+  await x.fill("3.81");
+  await y.fill("1.27");
+  await expect(apply).toBeEnabled();
+  await expect(pad).toHaveAttribute("transform", /translate\(-3.81 -1.27\)/);
+  await button("Numbers").click();
+  if (process.env.TIARA_TEXT_SCREENSHOTS)
+  {
+    await editor.screenshot({path:process.env.TIARA_TEXT_SCREENSHOTS + "/move-origin.png"});
+  }
+  await apply.click();
+  await expect(editor).toHaveCount(0);
+  expect(await page.evaluate(() => Reflect.get(window,"appliedOrigin"))).toEqual([3.81,1.27]);
+  expect(await applied()).toEqual([{index:5,text:expect.stringContaining("(size 2.2 1.8)")}]);
+  await expect(manager.locator("dd").filter({hasText:"X -3.81 mm, Y -1.27 mm"})).toContainText("2.2 × 1.8 mm");
+});
+
+test("origin drag survives an in-flight refit, cancels cleanly and fits distant positions", async ({ page }) => {
+  const { editor, button } = await open(page);
+  const x = editor.getByLabel("Origin X");
+  const marker = editor.locator(".fp-origin");
+  const apply = button("Apply changes");
+  await page.evaluate(() => Reflect.set(window, "holdPreview", true));
+  await x.fill("3.81");
+  await page.waitForFunction(() => !!Reflect.get(window, "releasePreview"));
+  await expect(apply).toBeDisabled();
+  await marker.hover();
+  await page.mouse.down();
+  await page.evaluate(() => {
+    Reflect.set(window, "holdPreview", false);
+    Reflect.get(window, "releasePreview")();
+  });
+  await expect(apply).toBeEnabled();
+  await expect(marker).toHaveAttribute("transform", /translate\(0 0\)/);
+  await page.mouse.up();
+  await expect(x).toHaveValue("3.81");
+  await marker.hover();
+  await page.mouse.down();
+  const box = await marker.boundingBox();
+  await page.mouse.move(box!.x + 50,box!.y + 20);
+  await expect(marker).not.toHaveAttribute("transform", /translate\(0 0\)/);
+  await marker.dispatchEvent("pointercancel");
+  await page.mouse.up();
+  await expect(x).toHaveValue("3.81");
+  await expect(marker).toHaveAttribute("transform", /translate\(0 0\)/);
+  await x.fill("-200");
+  await expect(apply).toBeEnabled();
+  await expect(marker).toBeInViewport({ratio:1});
+  await expect(editor.locator('[data-pad="8"]')).toBeInViewport({ratio:1});
+});
+
+test("origin-only preview rejects invalid or unsupported moves and supports discard", async ({ page }) => {
+  const { editor, button, applied } = await open(page);
+  const x = editor.getByLabel("Origin X");
+  const apply = button("Apply changes");
+  await x.fill("");
+  await expect(editor.getByRole("alert")).toContainText("both origin coordinates");
+  await expect(apply).toBeDisabled();
+  await x.fill("0.1234567");
+  await expect(editor.getByRole("alert")).toContainText("six decimal places");
+  await x.fill("999");
+  await expect(editor.getByRole("alert")).toContainText("unsupported graphic");
+  await expect(apply).toBeDisabled();
+  await button("Reset origin").click();
+  await expect(editor.getByRole("alert")).toHaveCount(0);
+  await expect(apply).toBeDisabled();
+  await x.fill("-0.123456");
+  await expect(apply).toBeEnabled();
+  await page.keyboard.press("Escape");
+  await page.getByText("Keep editing").click();
+  await expect(x).toHaveValue("-0.123456");
+  await button("Cancel").click();
+  await page.getByRole("button",{name:"Discard",exact:true}).click();
+  await expect(editor).toHaveCount(0);
+  expect(await applied()).toBeUndefined();
 });
 
 test("custom primitives, layers, model vectors, zone and group records use sparse changes", async ({ page }) => {

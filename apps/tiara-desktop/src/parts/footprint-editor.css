@@ -46,6 +46,13 @@
 .fe-preview .fp-tools select { width: auto; }
 .fe-preview .fp-tools :is(button, select) { padding: 5px 8px; }
 .fe-preview figcaption { color: var(--muted); font-size: 12px; line-height: 1.5; }
+.fe-origin { margin: 14px 0 0; min-width: 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 6px; }
+.fe-origin legend { font-weight: 600; padding: 0 5px; }
+.fe-origin label { display: grid; min-width: 0; gap: 5px; color: var(--muted); }
+.fe-origin button { flex-shrink: 0; }
+.fe-origin p { margin-top: 8px; }
+.footprint-editor .fp-origin { cursor: grab; }
+.footprint-editor .fp-origin:active { cursor: grabbing; }
 @media (max-width: 860px) {
   .fe-grid { grid-template-columns: 35% 1fr; height: auto; grid-template-rows: max(370px, 49vh) auto; }
   .fe-preview { grid-column: 1 / -1; }

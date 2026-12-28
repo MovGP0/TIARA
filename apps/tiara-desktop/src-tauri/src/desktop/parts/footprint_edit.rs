@@ -76,8 +76,12 @@ impl Source {
         mut self,
         revision: usize,
         changes: &[Change],
+        origin: Option<[f64; 2]>,
     ) -> Result<(Self, Parsed, Geometry)> {
         self.check(revision)?;
+        if origin.is_some() && self.board() {
+            return Err("Only library footprints have an editable local origin.".into());
+        }
         if self.group_locked && !changes.is_empty() {
             return Err("This footprint belongs to a locked board group.".into());
         }
@@ -86,6 +90,12 @@ impl Source {
             return Err("Footprint edits exceed the size limit.".into());
         }
         let text = edit::apply(self.text(), self.board(), changes)?;
+        // All field edits use the original frame until Apply. Every preview
+        // starts from the same revision, so dragging cannot compound offsets.
+        let text = match origin {
+            Some([x, y]) => edit::recenter(&text, x, y)?,
+            None => text,
+        };
         if text.len() > MAX_PART {
             return Err("Footprint exceeds 16 MiB.".into());
         }
@@ -302,11 +312,12 @@ pub async fn preview_footprint_edit(
     id: usize,
     revision: usize,
     changes: Vec<Change>,
+    origin: Option<[f64; 2]>,
 ) -> Result<Preview> {
     store
         .blocking(move |store| {
             let source = store.get()?.source_for_edit(id)?.clone();
-            let (_, parsed, geometry) = source.replacement(revision, &changes)?;
+            let (_, parsed, geometry) = source.replacement(revision, &changes, origin)?;
             Ok(Preview {
                 footprint: parsed.footprint,
                 geometry,
@@ -321,11 +332,12 @@ pub async fn apply_footprint_edit(
     id: usize,
     revision: usize,
     changes: Vec<Change>,
+    origin: Option<[f64; 2]>,
 ) -> Result<usize> {
     store
         .blocking(move |store| {
             let source = store.get()?.source_for_edit(id)?.clone();
-            let (source, parsed, _) = source.replacement(revision, &changes)?;
+            let (source, parsed, _) = source.replacement(revision, &changes, origin)?;
             store.get()?.apply_footprint(id, source, parsed)
         })
         .await

@@ -2,6 +2,8 @@ use super::*;
 use std::fs;
 use std::process::Command;
 
+mod origin;
+
 const BOARD: &str = include_str!(concat!(
     env!("TIARA_TEST_FIXTURES"),
     "/KiCadEdit/Placement.kicad_pcb"
@@ -26,7 +28,7 @@ fn change(source: &Source, start: &str, before: &str, after: &str) -> Test<Chang
 
 fn revise(store: &Store, id: usize, revision: usize, changes: &[Change]) -> Test {
     let original = store.get()?.source_for_edit(id)?.clone();
-    let (source, parsed, _) = original.replacement(revision, changes)?;
+    let (source, parsed, _) = original.replacement(revision, changes, None)?;
     assert_eq!(store.get()?.apply_footprint(id, source, parsed)?, id);
     Ok(())
 }
@@ -58,7 +60,7 @@ fn edits_custom_pads_drills_text_keepouts_and_groups_without_replacing_source() 
         change(&source, "(zone", "(xy 4 1.75)", "(xy 5 1.75)")?,
         change(&source, "(descr", "Two-terminal sensor", "Thermocouple")?,
     ];
-    let (snapshot, _, geometry) = source.replacement(0, &changes)?;
+    let (snapshot, _, geometry) = source.replacement(0, &changes, None)?;
     let preview = serde_json::to_value(geometry)?;
     assert_eq!(preview["groups"][0]["name"], "Front legend");
     assert_eq!(preview["pads"][0]["mask"], 0.1);
@@ -136,7 +138,7 @@ fn board_instances_share_revision_and_only_the_selected_board_changes() -> Test 
     let bad = change(&one, "(pad \"1\"", "(net 1 \"OUT\")", "(net 2 \"0\")")?;
     assert!(revise(&store, first, 0, &[bad]).is_err());
     let back = change(&two, "(at ", "62 30 -90", "63 31 -90")?;
-    let (stale, stale_parsed, _) = two.replacement(0, std::slice::from_ref(&back))?;
+    let (stale, stale_parsed, _) = two.replacement(0, std::slice::from_ref(&back), None)?;
     let front = change(&one, "(at ", "42 21 90", "44 25 180")?;
     revise(&store, first, 0, &[front])?;
     assert!(

@@ -3,7 +3,8 @@
 
 use std::collections::BTreeSet;
 
-use tiara_parts::drawing::{Drawing, Fill, Geometry, Graphic};
+use super::acdc::check_marker;
+use tiara_parts::drawing::Drawing;
 
 use super::enabled_ldo::{Pin, import};
 use super::wiring::verify_wired_styles;
@@ -13,11 +14,6 @@ const LIBRARY: &str = "Converter_ACDC";
 const COUNT: usize = 54;
 const SMD_COUNT: usize = 12;
 const PITCH: i32 = 2_540_000;
-const MARK: i32 = 1_440_000;
-const STROKE: i32 = 152_400;
-
-type Nm = [i32; 2];
-
 /// Output volts, current and watts as printed in the selection table.
 type Out = (&'static str, &'static str, &'static str);
 
@@ -258,29 +254,6 @@ const COUNTS: &[(&str, usize)] = &[
     ("MFM-15-", 5),
 ];
 
-/// IEC 60617 rectifier marker with a diagonal, two AC arcs and DC strokes.
-const MARK_BOX: [Nm; 2] = [[-MARK, MARK], [MARK, -MARK]];
-
-static MARK_LINES: [[Nm; 2]; 4] = [
-    [[-MARK, -MARK], [MARK, MARK]],
-    [[100_000, -450_000], [1_100_000, -450_000]],
-    [[100_000, -850_000], [420_000, -850_000]],
-    [[780_000, -850_000], [1_100_000, -850_000]],
-];
-
-const MARK_ARCS: [[Nm; 3]; 2] = [
-    [
-        [-1_100_000, 650_000],
-        [-850_000, 900_000],
-        [-600_000, 650_000],
-    ],
-    [
-        [-600_000, 650_000],
-        [-350_000, 400_000],
-        [-100_000, 650_000],
-    ],
-];
-
 struct Spec {
     name: String,
     code: &'static str,
@@ -420,7 +393,7 @@ fn check_spec(items: &[Item], spec: &Spec, saved: &Path) -> Result<(), String> {
     import(item, spec.pins)?;
     let drawing = verify_wired_styles(item, 1, saved)?;
     check_pins(name, spec.pins, &drawing)?;
-    check_marker(name, &drawing)
+    check_marker(name, &drawing, 3 * PITCH)
 }
 
 fn slot(name: &str) -> Option<(i32, i32)> {
@@ -458,72 +431,6 @@ fn check_pins(name: &str, pins: &[Pin], drawing: &Drawing) -> Result<(), String>
         );
         assert_eq!(terminal.length_nm, PITCH, "{name} pad {number}");
     }
-    Ok(())
-}
-
-#[derive(Default)]
-struct Shapes<'a> {
-    boxes: Vec<[Nm; 2]>,
-    lines: Vec<&'a [Nm]>,
-    arcs: Vec<[Nm; 3]>,
-}
-
-// Every marker primitive is a thin open stroke without fill.
-fn shapes<'a>(name: &str, graphics: &'a [Graphic]) -> Result<Shapes<'a>, String> {
-    let mut found = Shapes::default();
-    for graphic in graphics {
-        let marked = match &graphic.geometry {
-            Geometry::Rectangle { start, end } => {
-                found.boxes.push([*start, *end]);
-                [*start, *end] == MARK_BOX
-            }
-            Geometry::Polyline { points } => {
-                found.lines.push(points.as_slice());
-                true
-            }
-            Geometry::Arc { start, mid, end } => {
-                found.arcs.push([*start, *mid, *end]);
-                true
-            }
-            _ => return Err(format!("{name} unexpected graphic")),
-        };
-        if marked {
-            assert_eq!(graphic.stroke.width_nm, STROKE, "{name} marker stroke");
-            assert_eq!(graphic.fill, Fill::None, "{name} marker fill");
-        }
-    }
-    Ok(found)
-}
-
-// The body lies between the pin columns and surrounds the marker.
-fn encloses(rect: [Nm; 2]) -> bool {
-    let [[x0, y0], [x1, y1]] = rect;
-    let (left, right) = (x0.min(x1), x0.max(x1));
-    let (bottom, top) = (y0.min(y1), y0.max(y1));
-    let inside = left >= -3 * PITCH && right <= 3 * PITCH;
-    inside && left < -MARK && right > MARK && bottom < -MARK && top > MARK
-}
-
-fn check_marker(name: &str, drawing: &Drawing) -> Result<(), String> {
-    let graphics = &drawing.artwork.graphics;
-    assert_eq!(graphics.len(), 8, "{name} graphics");
-    let mut found = shapes(name, graphics)?;
-    assert_eq!(found.boxes.len(), 2, "{name} rectangles");
-    assert!(found.boxes.contains(&MARK_BOX), "{name} marker frame");
-    let body = found
-        .boxes
-        .iter()
-        .find(|rect| **rect != MARK_BOX)
-        .ok_or_else(|| format!("{name} has no body"))?;
-    assert!(encloses(*body), "{name} body {body:?}");
-    found.lines.sort_unstable();
-    let mut lines: Vec<&[Nm]> = MARK_LINES.iter().map(<[Nm; 2]>::as_slice).collect();
-    lines.sort_unstable();
-    assert_eq!(found.lines, lines, "{name} marker strokes");
-    found.arcs.sort_unstable();
-    let mut arcs = MARK_ARCS;
-    arcs.sort_unstable();
-    assert_eq!(found.arcs, arcs, "{name} marker arcs");
     Ok(())
 }
 

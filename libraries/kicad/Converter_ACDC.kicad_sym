@@ -17798,6 +17798,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "TMF05105"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -17845,7 +17846,7 @@
 				)
 			)
 		)
-		(property "Description" "5W AC/DC medical power supply, 5V fixed output voltage, 1A output, 4.0kVAC isolation"
+		(property "Description" "Traco Power medical AC-DC module, 5V 1000mA 5W max, 90-264VAC 47-440Hz or 120-370VDC (+ on L), DC uncertified, 4kVAC 60s isolation test"
 			(at 0 -8.636 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17856,7 +17857,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated ac-dc acdc power-supply 60601-1"
+		(property "ki_keywords" "Traco TMF05 medical AC-DC isolated power supply 5V 1000mA 5W"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18022,6 +18023,104 @@
 					(type none)
 				)
 			)
+		)
+		(symbol "TMF05105_0_2"
+			(rectangle
+				(start -7.62 5.08)
+				(end 7.62 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(rectangle
+				(start -1.44 1.44)
+				(end 1.44 -1.44)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.44 -1.44) (xy 1.44 1.44)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -1.1 0.65)
+				(mid -0.85 0.9)
+				(end -0.6 0.65)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -0.6 0.65)
+				(mid -0.35 0.4)
+				(end -0.1 0.65)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.1 -0.45) (xy 1.1 -0.45)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.1 -0.85) (xy 0.42 -0.85)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.78 -0.85) (xy 1.1 -0.85)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "TMF05105_1_0"
 			(pin power_in line
 				(at -10.16 2.54 0)
 				(length 2.54)
@@ -18141,7 +18240,7 @@
 				)
 			)
 		)
-		(property "Description" "5W AC/DC medical power supply, 12V fixed output voltage, 417mA output, 4.0kVAC isolation"
+		(property "Description" "Traco Power medical AC-DC module, 12V 417mA 5W max, 90-264VAC 47-440Hz or 120-370VDC (+ on L), DC uncertified, 4kVAC 60s isolation test"
 			(at 0 -8.636 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18152,7 +18251,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated ac-dc acdc power-supply 60601-1"
+		(property "ki_keywords" "Traco TMF05 medical AC-DC isolated power supply 12V 417mA 5W"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18220,7 +18319,7 @@
 				)
 			)
 		)
-		(property "Description" "5W AC/DC medical power supply, 15V fixed output voltage, 333mA output, 4.0kVAC isolation"
+		(property "Description" "Traco Power medical AC-DC module, 15V 333mA 5W max, 90-264VAC 47-440Hz or 120-370VDC (+ on L), DC uncertified, 4kVAC 60s isolation test"
 			(at 0 -8.636 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18231,7 +18330,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated ac-dc acdc power-supply 60601-1"
+		(property "ki_keywords" "Traco TMF05 medical AC-DC isolated power supply 15V 333mA 5W"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18299,7 +18398,7 @@
 				)
 			)
 		)
-		(property "Description" "5W AC/DC medical power supply, 24V fixed output voltage, 208mA output, 4.0kVAC isolation"
+		(property "Description" "Traco Power medical AC-DC module, 24V 208mA 5W max, 90-264VAC 47-440Hz or 120-370VDC (+ on L), DC uncertified, 4kVAC 60s isolation test"
 			(at 0 -8.636 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18310,7 +18409,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated ac-dc acdc power-supply 60601-1"
+		(property "ki_keywords" "Traco TMF05 medical AC-DC isolated power supply 24V 208mA 5W"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18335,6 +18434,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "TMF10105"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -18382,7 +18482,7 @@
 				)
 			)
 		)
-		(property "Description" "10W AC/DC medical power supply, 5V fixed output voltage, 2A output, 4.0kVAC isolation"
+		(property "Description" "Traco Power medical AC-DC module, 5V 2000mA 10W max, 90-264VAC 47-440Hz or 120-370VDC (+ on L), DC uncertified, 4kVAC 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18393,7 +18493,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated ac-dc acdc power-supply 60601-1"
+		(property "ki_keywords" "Traco TMF10 medical AC-DC isolated power supply 5V 2000mA 10W"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18559,6 +18659,104 @@
 					(type none)
 				)
 			)
+		)
+		(symbol "TMF10105_0_2"
+			(rectangle
+				(start -7.62 5.08)
+				(end 7.62 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(rectangle
+				(start -1.44 1.44)
+				(end 1.44 -1.44)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.44 -1.44) (xy 1.44 1.44)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -1.1 0.65)
+				(mid -0.85 0.9)
+				(end -0.6 0.65)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -0.6 0.65)
+				(mid -0.35 0.4)
+				(end -0.1 0.65)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.1 -0.45) (xy 1.1 -0.45)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.1 -0.85) (xy 0.42 -0.85)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.78 -0.85) (xy 1.1 -0.85)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "TMF10105_1_0"
 			(pin power_in line
 				(at -10.16 -2.54 0)
 				(length 2.54)
@@ -18678,7 +18876,7 @@
 				)
 			)
 		)
-		(property "Description" "10W AC/DC medical power supply, 12V fixed output voltage, 833mA output, 4.0kVAC isolation"
+		(property "Description" "Traco Power medical AC-DC module, 12V 833mA 10W max, 90-264VAC 47-440Hz or 120-370VDC (+ on L), DC uncertified, 4kVAC 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18689,7 +18887,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated ac-dc acdc power-supply 60601-1"
+		(property "ki_keywords" "Traco TMF10 medical AC-DC isolated power supply 12V 833mA 10W"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18757,7 +18955,7 @@
 				)
 			)
 		)
-		(property "Description" "10W AC/DC medical power supply, 15V fixed output voltage, 666mA output, 4.0kVAC isolation"
+		(property "Description" "Traco Power medical AC-DC module, 15V 666mA 10W max, 90-264VAC 47-440Hz or 120-370VDC (+ on L), DC uncertified, 4kVAC 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18768,7 +18966,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated ac-dc acdc power-supply 60601-1"
+		(property "ki_keywords" "Traco TMF10 medical AC-DC isolated power supply 15V 666mA 10W"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18836,7 +19034,7 @@
 				)
 			)
 		)
-		(property "Description" "10W AC/DC medical power supply, 24V fixed output voltage, 417mA output, 4.0kVAC isolation"
+		(property "Description" "Traco Power medical AC-DC module, 24V 417mA 10W max, 90-264VAC 47-440Hz or 120-370VDC (+ on L), DC uncertified, 4kVAC 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18847,7 +19045,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated ac-dc acdc power-supply 60601-1"
+		(property "ki_keywords" "Traco TMF10 medical AC-DC isolated power supply 24V 417mA 10W"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18872,6 +19070,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "TMF20105"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -18919,7 +19118,7 @@
 				)
 			)
 		)
-		(property "Description" "18W AC/DC medical power supply, 5V fixed output voltage, 3.6A output, 4.0kVAC isolation"
+		(property "Description" "Traco Power medical AC-DC module, 5V 3600mA 18W max, 90-264VAC 47-440Hz or 120-370VDC, DC uncertified, 4kVAC 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18930,7 +19129,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated ac-dc acdc power-supply 60601-1"
+		(property "ki_keywords" "Traco TMF20 medical AC-DC isolated power supply 5V 3600mA 18W"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19096,6 +19295,104 @@
 					(type none)
 				)
 			)
+		)
+		(symbol "TMF20105_0_2"
+			(rectangle
+				(start -7.62 5.08)
+				(end 7.62 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(rectangle
+				(start -1.44 1.44)
+				(end 1.44 -1.44)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.44 -1.44) (xy 1.44 1.44)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -1.1 0.65)
+				(mid -0.85 0.9)
+				(end -0.6 0.65)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -0.6 0.65)
+				(mid -0.35 0.4)
+				(end -0.1 0.65)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.1 -0.45) (xy 1.1 -0.45)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.1 -0.85) (xy 0.42 -0.85)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.78 -0.85) (xy 1.1 -0.85)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "TMF20105_1_0"
 			(pin power_in line
 				(at -10.16 -2.54 0)
 				(length 2.54)
@@ -19215,7 +19512,7 @@
 				)
 			)
 		)
-		(property "Description" "20W AC/DC medical power supply, 12V fixed output voltage, 1.667A output, 4.0kVAC isolation"
+		(property "Description" "Traco Power medical AC-DC module, 12V 1667mA 20W max, 90-264VAC 47-440Hz or 120-370VDC, DC uncertified, 4kVAC 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19226,7 +19523,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated ac-dc acdc power-supply 60601-1"
+		(property "ki_keywords" "Traco TMF20 medical AC-DC isolated power supply 12V 1667mA 20W"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19294,7 +19591,7 @@
 				)
 			)
 		)
-		(property "Description" "20W AC/DC medical power supply, 15V fixed output voltage, 1.333A output, 4.0kVAC isolation"
+		(property "Description" "Traco Power medical AC-DC module, 15V 1333mA 20W max, 90-264VAC 47-440Hz or 120-370VDC, DC uncertified, 4kVAC 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19305,7 +19602,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated ac-dc acdc power-supply 60601-1"
+		(property "ki_keywords" "Traco TMF20 medical AC-DC isolated power supply 15V 1333mA 20W"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19373,7 +19670,7 @@
 				)
 			)
 		)
-		(property "Description" "20W AC/DC medical power supply, 24V fixed output voltage, 833mA output, 4.0kVAC isolation"
+		(property "Description" "Traco Power medical AC-DC module, 24V 833mA 20W max, 90-264VAC 47-440Hz or 120-370VDC, DC uncertified, 4kVAC 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19384,7 +19681,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated ac-dc acdc power-supply 60601-1"
+		(property "ki_keywords" "Traco TMF20 medical AC-DC isolated power supply 24V 833mA 20W"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19409,6 +19706,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "TMF30105"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -19456,7 +19754,7 @@
 				)
 			)
 		)
-		(property "Description" "25W AC/DC medical power supply, 5V fixed output voltage, 5A output, 4.0kVAC isolation"
+		(property "Description" "Traco Power medical AC-DC module, 5V 5000mA 25W max, 90-264VAC 47-440Hz or 120-370VDC, DC uncertified, 4kVAC 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19467,7 +19765,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated ac-dc acdc power-supply 60601-1"
+		(property "ki_keywords" "Traco TMF30 medical AC-DC isolated power supply 5V 5000mA 25W"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19633,6 +19931,104 @@
 					(type none)
 				)
 			)
+		)
+		(symbol "TMF30105_0_2"
+			(rectangle
+				(start -7.62 5.08)
+				(end 7.62 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(rectangle
+				(start -1.44 1.44)
+				(end 1.44 -1.44)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.44 -1.44) (xy 1.44 1.44)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -1.1 0.65)
+				(mid -0.85 0.9)
+				(end -0.6 0.65)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -0.6 0.65)
+				(mid -0.35 0.4)
+				(end -0.1 0.65)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.1 -0.45) (xy 1.1 -0.45)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.1 -0.85) (xy 0.42 -0.85)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.78 -0.85) (xy 1.1 -0.85)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "TMF30105_1_0"
 			(pin power_in line
 				(at -10.16 -2.54 0)
 				(length 2.54)
@@ -19752,7 +20148,7 @@
 				)
 			)
 		)
-		(property "Description" "30W AC/DC medical power supply, 12V fixed output voltage, 2.5A output, 4.0kVAC isolation"
+		(property "Description" "Traco Power medical AC-DC module, 12V 2500mA 30W max, 90-264VAC 47-440Hz or 120-370VDC, DC uncertified, 4kVAC 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19763,7 +20159,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated ac-dc acdc power-supply 60601-1"
+		(property "ki_keywords" "Traco TMF30 medical AC-DC isolated power supply 12V 2500mA 30W"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19831,7 +20227,7 @@
 				)
 			)
 		)
-		(property "Description" "30W AC/DC medical power supply, 15V fixed output voltage, 2A output, 4.0kVAC isolation"
+		(property "Description" "Traco Power medical AC-DC module, 15V 2000mA 30W max, 90-264VAC 47-440Hz or 120-370VDC, DC uncertified, 4kVAC 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19842,7 +20238,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated ac-dc acdc power-supply 60601-1"
+		(property "ki_keywords" "Traco TMF30 medical AC-DC isolated power supply 15V 2000mA 30W"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19910,7 +20306,7 @@
 				)
 			)
 		)
-		(property "Description" "30W AC/DC medical power supply, 24V fixed output voltage, 1.25A output, 4.0kVAC isolation"
+		(property "Description" "Traco Power medical AC-DC module, 24V 1250mA 30W max, 90-264VAC 47-440Hz or 120-370VDC, DC uncertified, 4kVAC 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19921,7 +20317,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated ac-dc acdc power-supply 60601-1"
+		(property "ki_keywords" "Traco TMF30 medical AC-DC isolated power supply 24V 1250mA 30W"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19989,7 +20385,7 @@
 				)
 			)
 		)
-		(property "Description" "6.3W AC/DC industrial power supply, 5V fixed output voltage, 1.26A output, 3.0kVAC isolation"
+		(property "Description" "Traco Power industrial AC-DC module, 5V 1260mA 6.3W max, 90-264VAC 47-440Hz or 120-370VDC (+ on N), DC uncertified, 3kVAC 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20000,7 +20396,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated ac-dc power-supply 62368-1 single"
+		(property "ki_keywords" "Traco TMG07 industrial AC-DC isolated power supply 5V 1260mA 6.3W"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20068,7 +20464,7 @@
 				)
 			)
 		)
-		(property "Description" "7W AC/DC industrial power supply, 12V fixed output voltage, 583mA output, 3.0kVAC isolation"
+		(property "Description" "Traco Power industrial AC-DC module, 12V 583mA 7W max, 90-264VAC 47-440Hz or 120-370VDC (+ on N), DC uncertified, 3kVAC 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20079,7 +20475,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated ac-dc power-supply 62368-1 single"
+		(property "ki_keywords" "Traco TMG07 industrial AC-DC isolated power supply 12V 583mA 7W"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20147,7 +20543,7 @@
 				)
 			)
 		)
-		(property "Description" "7W AC/DC industrial power supply, 15V fixed output voltage, 466mA output, 3.0kVAC isolation"
+		(property "Description" "Traco Power industrial AC-DC module, 15V 466mA 7W max, 90-264VAC 47-440Hz or 120-370VDC (+ on N), DC uncertified, 3kVAC 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20158,7 +20554,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated ac-dc power-supply 62368-1 single"
+		(property "ki_keywords" "Traco TMG07 industrial AC-DC isolated power supply 15V 466mA 7W"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20226,7 +20622,7 @@
 				)
 			)
 		)
-		(property "Description" "7W AC/DC industrial power supply, 24V fixed output voltage, 292mA output, 3.0kVAC isolation"
+		(property "Description" "Traco Power industrial AC-DC module, 24V 292mA 7W max, 90-264VAC 47-440Hz or 120-370VDC (+ on N), DC uncertified, 3kVAC 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20237,7 +20633,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated ac-dc power-supply 62368-1 single"
+		(property "ki_keywords" "Traco TMG07 industrial AC-DC isolated power supply 24V 292mA 7W"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20305,7 +20701,7 @@
 				)
 			)
 		)
-		(property "Description" "13.5W AC/DC industrial power supply, 5V fixed output voltage, 2.7A output, 4.0kVAC isolation"
+		(property "Description" "Traco Power industrial AC-DC module, 5V 2700mA 13.5W max, 90-264VAC 47-440Hz or 120-370VDC (+ on N), DC uncertified, 4kVAC 60s isolation test"
 			(at 0 -8.636 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20316,7 +20712,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated ac-dc power-supply 62368-1 single"
+		(property "ki_keywords" "Traco TMG15 industrial AC-DC isolated power supply 5V 2700mA 13.5W"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20384,7 +20780,7 @@
 				)
 			)
 		)
-		(property "Description" "15W AC/DC industrial power supply, 12V fixed output voltage, 1.25A output, 4.0kVAC isolation"
+		(property "Description" "Traco Power industrial AC-DC module, 12V 1250mA 15W max, 90-264VAC 47-440Hz or 120-370VDC (+ on N), DC uncertified, 4kVAC 60s isolation test"
 			(at 0 -8.636 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20395,7 +20791,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated ac-dc power-supply 62368-1 single"
+		(property "ki_keywords" "Traco TMG15 industrial AC-DC isolated power supply 12V 1250mA 15W"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20463,7 +20859,7 @@
 				)
 			)
 		)
-		(property "Description" "15W AC/DC industrial power supply, 15V fixed output voltage, 1A output, 4.0kVAC isolation"
+		(property "Description" "Traco Power industrial AC-DC module, 15V 1000mA 15W max, 90-264VAC 47-440Hz or 120-370VDC (+ on N), DC uncertified, 4kVAC 60s isolation test"
 			(at 0 -8.636 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20474,7 +20870,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated ac-dc power-supply 62368-1 single"
+		(property "ki_keywords" "Traco TMG15 industrial AC-DC isolated power supply 15V 1000mA 15W"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20542,7 +20938,7 @@
 				)
 			)
 		)
-		(property "Description" "15W AC/DC industrial power supply, 24V fixed output voltage, 625mA output, 4.0kVAC isolation"
+		(property "Description" "Traco Power industrial AC-DC module, 24V 625mA 15W max, 90-264VAC 47-440Hz or 120-370VDC (+ on N), DC uncertified, 4kVAC 60s isolation test"
 			(at 0 -8.636 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20553,7 +20949,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated ac-dc power-supply 62368-1 single"
+		(property "ki_keywords" "Traco TMG15 industrial AC-DC isolated power supply 24V 625mA 15W"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20578,6 +20974,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "TMLM04103"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -20625,7 +21022,7 @@
 				)
 			)
 		)
-		(property "Description" "3.3V 1200mA AC/DC low noise power module"
+		(property "Description" "Traco Power AC-DC module, 3.3V 1200mA 4W max, 90-264VAC 47-440Hz or 120-370VDC, external fuse required, 3kVAC 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20636,7 +21033,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco Power 4W AC-DC module power supply"
+		(property "ki_keywords" "Traco TMLM04 AC-DC isolated power supply 3.3V 1200mA 4W"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20803,7 +21200,103 @@
 				)
 			)
 		)
-		(symbol "TMLM04103_1_1"
+		(symbol "TMLM04103_0_2"
+			(rectangle
+				(start -7.62 5.08)
+				(end 7.62 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(rectangle
+				(start -1.44 1.44)
+				(end 1.44 -1.44)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.44 -1.44) (xy 1.44 1.44)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -1.1 0.65)
+				(mid -0.85 0.9)
+				(end -0.6 0.65)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -0.6 0.65)
+				(mid -0.35 0.4)
+				(end -0.1 0.65)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.1 -0.45) (xy 1.1 -0.45)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.1 -0.85) (xy 0.42 -0.85)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.78 -0.85) (xy 1.1 -0.85)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "TMLM04103_1_0"
 			(pin power_out line
 				(at 10.16 2.54 180)
 				(length 2.54)
@@ -20876,6 +21369,63 @@
 					)
 				)
 			)
+			(pin no_connect line
+				(at -2.54 0 0)
+				(length 0)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 0 0 0)
+				(length 0)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 2.54 0 0)
+				(length 0)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
 		)
 		(embedded_fonts no)
 	)
@@ -20923,7 +21473,7 @@
 				)
 			)
 		)
-		(property "Description" "5V 800mA AC/DC low noise power module"
+		(property "Description" "Traco Power AC-DC module, 5V 800mA 4W max, 90-264VAC 47-440Hz or 120-370VDC, external fuse required, 3kVAC 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20934,7 +21484,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco Power 4W AC-DC module power supply"
+		(property "ki_keywords" "Traco TMLM04 AC-DC isolated power supply 5V 800mA 4W"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21002,7 +21552,7 @@
 				)
 			)
 		)
-		(property "Description" "9V 444mA AC/DC low noise power module"
+		(property "Description" "Traco Power AC-DC module, 9V 444mA 4W max, 90-264VAC 47-440Hz or 120-370VDC, external fuse required, 3kVAC 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21013,7 +21563,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco Power 4W AC-DC module power supply"
+		(property "ki_keywords" "Traco TMLM04 AC-DC isolated power supply 9V 444mA 4W"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21081,7 +21631,7 @@
 				)
 			)
 		)
-		(property "Description" "12V 333mA AC/DC low noise power module"
+		(property "Description" "Traco Power AC-DC module, 12V 333mA 4W max, 90-264VAC 47-440Hz or 120-370VDC, external fuse required, 3kVAC 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21092,7 +21642,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco Power 4W AC-DC module power supply"
+		(property "ki_keywords" "Traco TMLM04 AC-DC isolated power supply 12V 333mA 4W"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21160,7 +21710,7 @@
 				)
 			)
 		)
-		(property "Description" "15V 267mA AC/DC low noise power module"
+		(property "Description" "Traco Power AC-DC module, 15V 267mA 4W max, 90-264VAC 47-440Hz or 120-370VDC, external fuse required, 3kVAC 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21171,7 +21721,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco Power 4W AC-DC module power supply"
+		(property "ki_keywords" "Traco TMLM04 AC-DC isolated power supply 15V 267mA 4W"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21239,7 +21789,7 @@
 				)
 			)
 		)
-		(property "Description" "24V 167mA AC/DC low noise power module"
+		(property "Description" "Traco Power AC-DC module, 24V 167mA 4W max, 90-264VAC 47-440Hz or 120-370VDC, external fuse required, 3kVAC 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21250,7 +21800,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco Power 4W AC-DC module power supply"
+		(property "ki_keywords" "Traco TMLM04 AC-DC isolated power supply 24V 167mA 4W"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21275,6 +21825,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "TMLM04225"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -21322,7 +21873,7 @@
 				)
 			)
 		)
-		(property "Description" "12V 250mA / 5V 120mA AC/DC dual output, low noise power module"
+		(property "Description" "Traco Power AC-DC module, 12V 250mA + 5V 120mA 3.6W max, 25% minimum load, 90-264VAC 47-440Hz or 120-370VDC, external fuse required, 3kVAC 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21333,7 +21884,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco Power 4W AC-DC module power supply"
+		(property "ki_keywords" "Traco TMLM04 AC-DC isolated power supply 12V 250mA + 5V 120mA 3.6W dual"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21452,7 +22003,103 @@
 				)
 			)
 		)
-		(symbol "TMLM04225_1_1"
+		(symbol "TMLM04225_0_2"
+			(rectangle
+				(start -10.16 5.08)
+				(end 10.16 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(rectangle
+				(start -2.71 1.44)
+				(end 0.17 -1.44)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.71 -1.44) (xy 0.17 1.44)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -2.37 0.65)
+				(mid -2.12 0.9)
+				(end -1.87 0.65)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -1.87 0.65)
+				(mid -1.62 0.4)
+				(end -1.37 0.65)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.17 -0.45) (xy -0.17 -0.45)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.17 -0.85) (xy -0.85 -0.85)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.49 -0.85) (xy -0.17 -0.85)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "TMLM04225_1_0"
 			(pin power_out line
 				(at 12.7 2.54 180)
 				(length 2.54)
@@ -21543,6 +22190,44 @@
 					)
 				)
 			)
+			(pin no_connect line
+				(at -2.54 0 0)
+				(length 0)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 2.54 0 0)
+				(length 0)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
 		)
 		(embedded_fonts no)
 	)
@@ -21590,7 +22275,7 @@
 				)
 			)
 		)
-		(property "Description" "5V 600mA / 3.3V 150mA AC/DC dual output, low noise power module"
+		(property "Description" "Traco Power AC-DC module, 5V 600mA + 3.3V 150mA 3.5W max, 25% minimum load, 90-264VAC 47-440Hz or 120-370VDC, external fuse required, 3kVAC 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21601,7 +22286,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco Power 4W AC-DC module power supply"
+		(property "ki_keywords" "Traco TMLM04 AC-DC isolated power supply 5V 600mA + 3.3V 150mA 3.5W dual"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21626,6 +22311,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "TMLM05103"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -21673,7 +22359,7 @@
 				)
 			)
 		)
-		(property "Description" "3.3V 1250mA AC/DC low noise power module"
+		(property "Description" "Traco Power AC-DC module, 3.3V 1250mA 4.1W max, 90-264VAC 47-440Hz or 120-370VDC, external fuse required, 3kVAC 60s isolation test, end of life"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21684,7 +22370,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco Power 5W AC-DC module power supply"
+		(property "ki_keywords" "Traco TMLM05 AC-DC isolated power supply 3.3V 1250mA 4.1W EOL"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21851,7 +22537,103 @@
 				)
 			)
 		)
-		(symbol "TMLM05103_1_1"
+		(symbol "TMLM05103_0_2"
+			(rectangle
+				(start -7.62 5.08)
+				(end 7.62 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(rectangle
+				(start -1.44 1.44)
+				(end 1.44 -1.44)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.44 -1.44) (xy 1.44 1.44)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -1.1 0.65)
+				(mid -0.85 0.9)
+				(end -0.6 0.65)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -0.6 0.65)
+				(mid -0.35 0.4)
+				(end -0.1 0.65)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.1 -0.45) (xy 1.1 -0.45)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.1 -0.85) (xy 0.42 -0.85)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.78 -0.85) (xy 1.1 -0.85)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "TMLM05103_1_0"
 			(pin power_out line
 				(at 10.16 -2.54 180)
 				(length 2.54)
@@ -21891,7 +22673,7 @@
 			(pin power_in line
 				(at -10.16 2.54 0)
 				(length 2.54)
-				(name "AC"
+				(name "AC(N)"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -21909,7 +22691,7 @@
 			(pin power_in line
 				(at -10.16 -2.54 0)
 				(length 2.54)
-				(name "AC"
+				(name "AC(L)"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -21971,7 +22753,7 @@
 				)
 			)
 		)
-		(property "Description" "5V 1000mA AC/DC low noise power module"
+		(property "Description" "Traco Power AC-DC module, 5V 1000mA 5W max, 90-264VAC 47-440Hz or 120-370VDC, external fuse required, 3kVAC 60s isolation test, end of life"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21982,7 +22764,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco Power 5W AC-DC module power supply"
+		(property "ki_keywords" "Traco TMLM05 AC-DC isolated power supply 5V 1000mA 5W EOL"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22050,7 +22832,7 @@
 				)
 			)
 		)
-		(property "Description" "12V 420mA AC/DC low noise power module"
+		(property "Description" "Traco Power AC-DC module, 12V 420mA 5W max, 90-264VAC 47-440Hz or 120-370VDC, external fuse required, 3kVAC 60s isolation test, end of life"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22061,7 +22843,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco Power 5W AC-DC module power supply"
+		(property "ki_keywords" "Traco TMLM05 AC-DC isolated power supply 12V 420mA 5W EOL"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22129,7 +22911,7 @@
 				)
 			)
 		)
-		(property "Description" "15V 333mA AC/DC low noise power module"
+		(property "Description" "Traco Power AC-DC module, 15V 333mA 5W max, 90-264VAC 47-440Hz or 120-370VDC, external fuse required, 3kVAC 60s isolation test, end of life"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22140,7 +22922,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco Power 5W AC-DC module power supply"
+		(property "ki_keywords" "Traco TMLM05 AC-DC isolated power supply 15V 333mA 5W EOL"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22208,7 +22990,7 @@
 				)
 			)
 		)
-		(property "Description" "24V 230mA AC/DC low noise power module"
+		(property "Description" "Traco Power AC-DC module, 24V 230mA 5.5W max, 90-264VAC 47-440Hz or 120-370VDC, external fuse required, 3kVAC 60s isolation test, end of life"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22219,7 +23001,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco Power 5W AC-DC module power supply"
+		(property "ki_keywords" "Traco TMLM05 AC-DC isolated power supply 24V 230mA 5.5W EOL"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22244,6 +23026,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "TMLM10103"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -22291,7 +23074,7 @@
 				)
 			)
 		)
-		(property "Description" "3.3V 2500mA AC/DC low noise power module"
+		(property "Description" "Traco Power AC-DC module, 3.3V 2500mA 8.2W max, 90-264VAC 47-440Hz or 120-370VDC, external fuse required, 3kVAC 60s isolation test, end of life"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22302,7 +23085,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco Power 10W AC-DC module power supply"
+		(property "ki_keywords" "Traco TMLM10 AC-DC isolated power supply 3.3V 2500mA 8.2W EOL"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22458,6 +23241,104 @@
 					(type none)
 				)
 			)
+		)
+		(symbol "TMLM10103_0_2"
+			(rectangle
+				(start -7.62 3.81)
+				(end 7.62 -3.81)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(rectangle
+				(start -1.44 1.44)
+				(end 1.44 -1.44)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.44 -1.44) (xy 1.44 1.44)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -1.1 0.65)
+				(mid -0.85 0.9)
+				(end -0.6 0.65)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -0.6 0.65)
+				(mid -0.35 0.4)
+				(end -0.1 0.65)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.1 -0.45) (xy 1.1 -0.45)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.1 -0.85) (xy 0.42 -0.85)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.78 -0.85) (xy 1.1 -0.85)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "TMLM10103_1_0"
 			(pin power_out line
 				(at 10.16 -2.54 180)
 				(length 2.54)
@@ -22497,7 +23378,7 @@
 			(pin power_in line
 				(at -10.16 2.54 0)
 				(length 2.54)
-				(name "AC"
+				(name "AC(N)"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -22515,7 +23396,7 @@
 			(pin power_in line
 				(at -10.16 -2.54 0)
 				(length 2.54)
-				(name "AC"
+				(name "AC(L)"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -22577,7 +23458,7 @@
 				)
 			)
 		)
-		(property "Description" "5V 2000mA AC/DC low noise power module"
+		(property "Description" "Traco Power AC-DC module, 5V 2000mA 10W max, 90-264VAC 47-440Hz or 120-370VDC, external fuse required, 3kVAC 60s isolation test, end of life"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22588,7 +23469,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco Power 10W AC-DC module power supply"
+		(property "ki_keywords" "Traco TMLM10 AC-DC isolated power supply 5V 2000mA 10W EOL"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22656,7 +23537,7 @@
 				)
 			)
 		)
-		(property "Description" "12V 833mA AC/DC low noise power module"
+		(property "Description" "Traco Power AC-DC module, 12V 833mA 10W max, 90-264VAC 47-440Hz or 120-370VDC, external fuse required, 3kVAC 60s isolation test, end of life"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22667,7 +23548,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco Power 10W AC-DC module power supply"
+		(property "ki_keywords" "Traco TMLM10 AC-DC isolated power supply 12V 833mA 10W EOL"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22735,7 +23616,7 @@
 				)
 			)
 		)
-		(property "Description" "15V 667mA AC/DC low noise power module"
+		(property "Description" "Traco Power AC-DC module, 15V 667mA 10W max, 90-264VAC 47-440Hz or 120-370VDC, external fuse required, 3kVAC 60s isolation test, end of life"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22746,7 +23627,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco Power 10W AC-DC module power supply"
+		(property "ki_keywords" "Traco TMLM10 AC-DC isolated power supply 15V 667mA 10W EOL"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22814,7 +23695,7 @@
 				)
 			)
 		)
-		(property "Description" "24V 417mA AC/DC low noise power module"
+		(property "Description" "Traco Power AC-DC module, 24V 417mA 10W max, 90-264VAC 47-440Hz or 120-370VDC, external fuse required, 3kVAC 60s isolation test, end of life"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22825,7 +23706,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco Power 10W AC-DC module power supply"
+		(property "ki_keywords" "Traco TMLM10 AC-DC isolated power supply 24V 417mA 10W EOL"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22850,7 +23731,12 @@
 		(embedded_fonts no)
 	)
 	(symbol "TMLM20103"
-		(extends "TMLM10103")
+		(body_styles "Standard" "IEC 60617")
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
 			(at 0 5.08 0)
 			(show_name no)
@@ -22893,7 +23779,7 @@
 				)
 			)
 		)
-		(property "Description" "3.3V 3600mA AC/DC low noise power module"
+		(property "Description" "Traco Power AC-DC module, 3.3V 3600mA 12W max, 90-264VAC 47-440Hz or 120-370VDC, external fuse required, 3kVAC 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22904,7 +23790,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco Power 20W AC-DC module power supply"
+		(property "ki_keywords" "Traco TMLM20 AC-DC isolated power supply 3.3V 3600mA 12W"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22915,7 +23801,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*ACDC*TRACO*TMLM*10*"
+		(property "ki_fp_filters" "Converter*ACDC*TRACO*TMLM*10-20*THT*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22923,13 +23809,318 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "TMLM20103_0_1"
+			(rectangle
+				(start -7.62 3.81)
+				(end 7.62 -3.81)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.334 -0.635) (xy -2.794 -0.635)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -4.064 0.635)
+				(mid -4.699 0.2495)
+				(end -5.334 0.635)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -4.064 0.635)
+				(mid -3.429 1.0072)
+				(end -2.794 0.635)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 0.635) (xy 3.302 0.635)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 -0.635) (xy 5.334 -0.635)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 0.635) (xy 4.318 0.635)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.826 0.635) (xy 5.334 0.635)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "TMLM20103_1_1"
+			(polyline
+				(pts
+					(xy 0 3.81) (xy 0 2.54)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 1.27) (xy 0 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -1.27) (xy 0 -2.54)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "TMLM20103_0_2"
+			(rectangle
+				(start -7.62 3.81)
+				(end 7.62 -3.81)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(rectangle
+				(start -1.44 1.44)
+				(end 1.44 -1.44)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.44 -1.44) (xy 1.44 1.44)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -1.1 0.65)
+				(mid -0.85 0.9)
+				(end -0.6 0.65)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -0.6 0.65)
+				(mid -0.35 0.4)
+				(end -0.1 0.65)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.1 -0.45) (xy 1.1 -0.45)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.1 -0.85) (xy 0.42 -0.85)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.78 -0.85) (xy 1.1 -0.85)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "TMLM20103_1_0"
+			(pin power_out line
+				(at 10.16 -2.54 180)
+				(length 2.54)
+				(name "Vout-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_out line
+				(at 10.16 2.54 180)
+				(length 2.54)
+				(name "Vout+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -10.16 2.54 0)
+				(length 2.54)
+				(name "AC(L)"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -10.16 -2.54 0)
+				(length 2.54)
+				(name "AC(N)"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "TMLM20105"
-		(extends "TMLM10103")
+		(extends "TMLM20103")
 		(property "Reference" "U"
 			(at 0 5.08 0)
 			(show_name no)
@@ -22972,7 +24163,7 @@
 				)
 			)
 		)
-		(property "Description" "5V 3600mA AC/DC low noise power module"
+		(property "Description" "Traco Power AC-DC module, 5V 3600mA 18W max, 90-264VAC 47-440Hz or 120-370VDC, external fuse required, 3kVAC 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22983,7 +24174,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco Power 20W AC-DC module power supply"
+		(property "ki_keywords" "Traco TMLM20 AC-DC isolated power supply 5V 3600mA 18W"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22994,7 +24185,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*ACDC*TRACO*TMLM*10*"
+		(property "ki_fp_filters" "Converter*ACDC*TRACO*TMLM*10-20*THT*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23008,7 +24199,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "TMLM20112"
-		(extends "TMLM10103")
+		(extends "TMLM20103")
 		(property "Reference" "U"
 			(at 0 5.08 0)
 			(show_name no)
@@ -23051,7 +24242,7 @@
 				)
 			)
 		)
-		(property "Description" "12V 1660mA AC/DC low noise power module"
+		(property "Description" "Traco Power AC-DC module, 12V 1660mA 20W max, 90-264VAC 47-440Hz or 120-370VDC, external fuse required, 3kVAC 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23062,7 +24253,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco Power 20W AC-DC module power supply"
+		(property "ki_keywords" "Traco TMLM20 AC-DC isolated power supply 12V 1660mA 20W"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23073,7 +24264,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*ACDC*TRACO*TMLM*10*"
+		(property "ki_fp_filters" "Converter*ACDC*TRACO*TMLM*10-20*THT*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23087,7 +24278,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "TMLM20115"
-		(extends "TMLM10103")
+		(extends "TMLM20103")
 		(property "Reference" "U"
 			(at 0 5.08 0)
 			(show_name no)
@@ -23130,7 +24321,7 @@
 				)
 			)
 		)
-		(property "Description" "12V 1330mA AC/DC low noise power module"
+		(property "Description" "Traco Power AC-DC module, 15V 1330mA 20W max, 90-264VAC 47-440Hz or 120-370VDC, external fuse required, 3kVAC 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23141,7 +24332,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco Power 20W AC-DC module power supply"
+		(property "ki_keywords" "Traco TMLM20 AC-DC isolated power supply 15V 1330mA 20W"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23152,7 +24343,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*ACDC*TRACO*TMLM*10*"
+		(property "ki_fp_filters" "Converter*ACDC*TRACO*TMLM*10-20*THT*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23166,7 +24357,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "TMLM20124"
-		(extends "TMLM10103")
+		(extends "TMLM20103")
 		(property "Reference" "U"
 			(at 0 5.08 0)
 			(show_name no)
@@ -23209,7 +24400,7 @@
 				)
 			)
 		)
-		(property "Description" "24V 833mA AC/DC low noise power module"
+		(property "Description" "Traco Power AC-DC module, 24V 833mA 20W max, 90-264VAC 47-440Hz or 120-370VDC, external fuse required, 3kVAC 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23220,7 +24411,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco Power 20W AC-DC module power supply"
+		(property "ki_keywords" "Traco TMLM20 AC-DC isolated power supply 24V 833mA 20W"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23231,7 +24422,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*ACDC*TRACO*TMLM*10*"
+		(property "ki_fp_filters" "Converter*ACDC*TRACO*TMLM*10-20*THT*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23245,6 +24436,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "TMPS03-103"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -23292,7 +24484,7 @@
 				)
 			)
 		)
-		(property "Description" "3W AC/DC power supply, 3.3V fixed output voltage, 900mA output, 3.0kVAC isolation, 1”x1”"
+		(property "Description" "Traco Power AC-DC module, 3.3V 900mA 3W max, 85-264VAC 47-63Hz or 120-370VDC, DC uncertified, 3kVAC 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23303,7 +24495,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated ac-dc 60335-1 62368-1 single"
+		(property "ki_keywords" "Traco TMPS03 AC-DC isolated power supply 3.3V 900mA 3W"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23469,6 +24661,104 @@
 					(type none)
 				)
 			)
+		)
+		(symbol "TMPS03-103_0_2"
+			(rectangle
+				(start -7.62 5.08)
+				(end 7.62 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(rectangle
+				(start -1.44 1.44)
+				(end 1.44 -1.44)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.44 -1.44) (xy 1.44 1.44)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -1.1 0.65)
+				(mid -0.85 0.9)
+				(end -0.6 0.65)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -0.6 0.65)
+				(mid -0.35 0.4)
+				(end -0.1 0.65)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.1 -0.45) (xy 1.1 -0.45)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.1 -0.85) (xy 0.42 -0.85)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.78 -0.85) (xy 1.1 -0.85)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "TMPS03-103_1_0"
 			(pin power_in line
 				(at -10.16 -2.54 0)
 				(length 2.54)
@@ -23607,7 +24897,7 @@
 				)
 			)
 		)
-		(property "Description" "3W AC/DC power supply, 5V fixed output voltage, 600mA output, 3.0kVAC isolation, 1”x1”"
+		(property "Description" "Traco Power AC-DC module, 5V 600mA 3W max, 85-264VAC 47-63Hz or 120-370VDC, DC uncertified, 3kVAC 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23618,7 +24908,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated ac-dc 60335-1 62368-1 single"
+		(property "ki_keywords" "Traco TMPS03 AC-DC isolated power supply 5V 600mA 3W"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23686,7 +24976,7 @@
 				)
 			)
 		)
-		(property "Description" "3W AC/DC power supply, 9V fixed output voltage, 333mA output, 3.0kVAC isolation, 1”x1”"
+		(property "Description" "Traco Power AC-DC module, 9V 333mA 3W max, 85-264VAC 47-63Hz or 120-370VDC, DC uncertified, 3kVAC 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23697,7 +24987,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated ac-dc 60335-1 62368-1 single"
+		(property "ki_keywords" "Traco TMPS03 AC-DC isolated power supply 9V 333mA 3W"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23765,7 +25055,7 @@
 				)
 			)
 		)
-		(property "Description" "3W AC/DC power supply, 12V fixed output voltage, 250mA output, 3.0kVAC isolation, 1”x1”"
+		(property "Description" "Traco Power AC-DC module, 12V 250mA 3W max, 85-264VAC 47-63Hz or 120-370VDC, DC uncertified, 3kVAC 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23776,7 +25066,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated ac-dc 60335-1 62368-1 single"
+		(property "ki_keywords" "Traco TMPS03 AC-DC isolated power supply 12V 250mA 3W"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23844,7 +25134,7 @@
 				)
 			)
 		)
-		(property "Description" "3W AC/DC power supply, 15V fixed output voltage, 200mA output, 3.0kVAC isolation, 1”x1”"
+		(property "Description" "Traco Power AC-DC module, 15V 200mA 3W max, 85-264VAC 47-63Hz or 120-370VDC, DC uncertified, 3kVAC 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23855,7 +25145,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated ac-dc 60335-1 62368-1 single"
+		(property "ki_keywords" "Traco TMPS03 AC-DC isolated power supply 15V 200mA 3W"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23923,7 +25213,7 @@
 				)
 			)
 		)
-		(property "Description" "3W AC/DC power supply, 24V fixed output voltage, 125mA output, 3.0kVAC isolation, 1”x1”"
+		(property "Description" "Traco Power AC-DC module, 24V 125mA 3W max, 85-264VAC 47-63Hz or 120-370VDC, DC uncertified, 3kVAC 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23934,7 +25224,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated ac-dc 60335-1 62368-1 single"
+		(property "ki_keywords" "Traco TMPS03 AC-DC isolated power supply 24V 125mA 3W"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23959,6 +25249,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "TMPW10-105"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -24006,7 +25297,7 @@
 				)
 			)
 		)
-		(property "Description" "10W AC/DC power supply, 5V fixed output voltage, 2A output, 4.0kVAC isolation"
+		(property "Description" "Traco Power AC-DC module, 5V 2000mA 10W max, 90-305VAC 47-440Hz or 100-430VDC (+ on N), no DC under 60335-1, 4kVAC 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -24017,7 +25308,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated ac-dc power-supply 60335-1 62368-1 61558-1 61558-2-16 single"
+		(property "ki_keywords" "Traco TMPW10 AC-DC isolated power supply 5V 2000mA 10W"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -24183,6 +25474,104 @@
 					(type none)
 				)
 			)
+		)
+		(symbol "TMPW10-105_0_2"
+			(rectangle
+				(start -7.62 5.08)
+				(end 7.62 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(rectangle
+				(start -1.44 1.44)
+				(end 1.44 -1.44)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.44 -1.44) (xy 1.44 1.44)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -1.1 0.65)
+				(mid -0.85 0.9)
+				(end -0.6 0.65)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -0.6 0.65)
+				(mid -0.35 0.4)
+				(end -0.1 0.65)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.1 -0.45) (xy 1.1 -0.45)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.1 -0.85) (xy 0.42 -0.85)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.78 -0.85) (xy 1.1 -0.85)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "TMPW10-105_1_0"
 			(pin power_out line
 				(at 10.16 2.54 180)
 				(length 2.54)
@@ -24321,7 +25710,7 @@
 				)
 			)
 		)
-		(property "Description" "10W AC/DC power supply, 12V fixed output voltage, 833mA output, 4.0kVAC isolation"
+		(property "Description" "Traco Power AC-DC module, 12V 833mA 10W max, 90-305VAC 47-440Hz or 100-430VDC (+ on N), no DC under 60335-1, 4kVAC 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -24332,7 +25721,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated ac-dc power-supply 60335-1 62368-1 61558-1 61558-2-16 single"
+		(property "ki_keywords" "Traco TMPW10 AC-DC isolated power supply 12V 833mA 10W"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -24400,7 +25789,7 @@
 				)
 			)
 		)
-		(property "Description" "10W AC/DC power supply, 15V fixed output voltage, 667mA output, 4.0kVAC isolation"
+		(property "Description" "Traco Power AC-DC module, 15V 667mA 10W max, 90-305VAC 47-440Hz or 100-430VDC (+ on N), no DC under 60335-1, 4kVAC 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -24411,7 +25800,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated ac-dc power-supply 60335-1 62368-1 61558-1 61558-2-16 single"
+		(property "ki_keywords" "Traco TMPW10 AC-DC isolated power supply 15V 667mA 10W"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -24479,7 +25868,7 @@
 				)
 			)
 		)
-		(property "Description" "10W AC/DC power supply, 24V fixed output voltage, 417mA output, 4.0kVAC isolation"
+		(property "Description" "Traco Power AC-DC module, 24V 417mA 10W max, 90-305VAC 47-440Hz or 100-430VDC (+ on N), no DC under 60335-1, 4kVAC 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -24490,7 +25879,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated ac-dc power-supply 60335-1 62368-1 61558-1 61558-2-16 single"
+		(property "ki_keywords" "Traco TMPW10 AC-DC isolated power supply 24V 417mA 10W"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -24515,6 +25904,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "TMPW25-105"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -24562,7 +25952,7 @@
 				)
 			)
 		)
-		(property "Description" "20W AC/DC power supply, 5.1V fixed output voltage, 3922mA output, 4.0kVAC isolation"
+		(property "Description" "Traco Power AC-DC module, 5.1V 3922mA 20W max, 90-305VAC 47-440Hz or 100-430VDC, no DC under 60335-1, 4kVAC 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -24573,7 +25963,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated ac-dc power-supply 60335-1 62368-1 61558-1 61558-2-16 single"
+		(property "ki_keywords" "Traco TMPW25 AC-DC isolated power supply 5.1V 3922mA 20W"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -24740,7 +26130,103 @@
 				)
 			)
 		)
-		(symbol "TMPW25-105_1_1"
+		(symbol "TMPW25-105_0_2"
+			(rectangle
+				(start -7.62 5.08)
+				(end 7.62 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(rectangle
+				(start -1.44 1.44)
+				(end 1.44 -1.44)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.44 -1.44) (xy 1.44 1.44)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -1.1 0.65)
+				(mid -0.85 0.9)
+				(end -0.6 0.65)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -0.6 0.65)
+				(mid -0.35 0.4)
+				(end -0.1 0.65)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.1 -0.45) (xy 1.1 -0.45)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.1 -0.85) (xy 0.42 -0.85)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.78 -0.85) (xy 1.1 -0.85)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "TMPW25-105_1_0"
 			(pin power_in line
 				(at -10.16 2.54 0)
 				(length 2.54)
@@ -24860,7 +26346,7 @@
 				)
 			)
 		)
-		(property "Description" "25W AC/DC power supply, 12V fixed output voltage, 2083mA output, 4.0kVAC isolation"
+		(property "Description" "Traco Power AC-DC module, 12V 2083mA 25W max, 90-305VAC 47-440Hz or 100-430VDC, no DC under 60335-1, 4kVAC 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -24871,7 +26357,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated ac-dc power-supply 60335-1 62368-1 61558-1 61558-2-16 single"
+		(property "ki_keywords" "Traco TMPW25 AC-DC isolated power supply 12V 2083mA 25W"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -24939,7 +26425,7 @@
 				)
 			)
 		)
-		(property "Description" "25W AC/DC power supply, 15V fixed output voltage, 1666mA output, 4.0kVAC isolation"
+		(property "Description" "Traco Power AC-DC module, 15V 1666mA 25W max, 90-305VAC 47-440Hz or 100-430VDC, no DC under 60335-1, 4kVAC 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -24950,7 +26436,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated ac-dc power-supply 60335-1 62368-1 61558-1 61558-2-16 single"
+		(property "ki_keywords" "Traco TMPW25 AC-DC isolated power supply 15V 1666mA 25W"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -25018,7 +26504,7 @@
 				)
 			)
 		)
-		(property "Description" "25W AC/DC power supply, 24V fixed output voltage, 1042mA output, 4.0kVAC isolation"
+		(property "Description" "Traco Power AC-DC module, 24V 1042mA 25W max, 90-305VAC 47-440Hz or 100-430VDC, no DC under 60335-1, 4kVAC 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -25029,7 +26515,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated ac-dc power-supply 60335-1 62368-1 61558-1 61558-2-16 single"
+		(property "ki_keywords" "Traco TMPW25 AC-DC isolated power supply 24V 1042mA 25W"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -25054,6 +26540,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "TMPW5-103"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -25101,7 +26588,7 @@
 				)
 			)
 		)
-		(property "Description" "5W AC/DC power supply, 3.3V fixed output voltage, 1515mA output, 4.0kVAC isolation"
+		(property "Description" "Traco Power AC-DC module, 3.3V 1515mA 5W max, 90-305VAC 47-440Hz or 100-430VDC, no DC under 60335-1, 4kVAC 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -25112,7 +26599,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated ac-dc power-supply 60335-1 62368-1 61558-1 61558-2-16 single"
+		(property "ki_keywords" "Traco TMPW5 AC-DC isolated power supply 3.3V 1515mA 5W"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -25123,7 +26610,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*ACDC*TRACO*TMPW5*THT*"
+		(property "ki_fp_filters" "Converter*ACDC*TRACO*TMPW5-1xx*THT*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -25279,7 +26766,103 @@
 				)
 			)
 		)
-		(symbol "TMPW5-103_1_1"
+		(symbol "TMPW5-103_0_2"
+			(rectangle
+				(start -7.62 5.08)
+				(end 7.62 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(rectangle
+				(start -1.44 1.44)
+				(end 1.44 -1.44)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.44 -1.44) (xy 1.44 1.44)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -1.1 0.65)
+				(mid -0.85 0.9)
+				(end -0.6 0.65)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -0.6 0.65)
+				(mid -0.35 0.4)
+				(end -0.1 0.65)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.1 -0.45) (xy 1.1 -0.45)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.1 -0.85) (xy 0.42 -0.85)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.78 -0.85) (xy 1.1 -0.85)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "TMPW5-103_1_0"
 			(pin no_connect line
 				(at 0 -5.08 90)
 				(length 2.54)
@@ -25418,7 +27001,7 @@
 				)
 			)
 		)
-		(property "Description" "5W AC/DC power supply, 5V fixed output voltage, 1000mA output, 4.0kVAC isolation"
+		(property "Description" "Traco Power AC-DC module, 5V 1000mA 5W max, 90-305VAC 47-440Hz or 100-430VDC, no DC under 60335-1, 4kVAC 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -25429,7 +27012,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated ac-dc power-supply 60335-1 62368-1 61558-1 61558-2-16 single"
+		(property "ki_keywords" "Traco TMPW5 AC-DC isolated power supply 5V 1000mA 5W"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -25440,7 +27023,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*ACDC*TRACO*TMPW5*THT*"
+		(property "ki_fp_filters" "Converter*ACDC*TRACO*TMPW5-1xx*THT*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -25497,7 +27080,7 @@
 				)
 			)
 		)
-		(property "Description" "5W AC/DC power supply, 12V fixed output voltage, 420mA output, 4.0kVAC isolation"
+		(property "Description" "Traco Power AC-DC module, 12V 420mA 5W max, 90-305VAC 47-440Hz or 100-430VDC, no DC under 60335-1, 4kVAC 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -25508,7 +27091,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated ac-dc power-supply 60335-1 62368-1 61558-1 61558-2-16 single"
+		(property "ki_keywords" "Traco TMPW5 AC-DC isolated power supply 12V 420mA 5W"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -25519,7 +27102,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*ACDC*TRACO*TMPW5*THT*"
+		(property "ki_fp_filters" "Converter*ACDC*TRACO*TMPW5-1xx*THT*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -25576,7 +27159,7 @@
 				)
 			)
 		)
-		(property "Description" "5W AC/DC power supply, 24V fixed output voltage, 210mA output, 4.0kVAC isolation"
+		(property "Description" "Traco Power AC-DC module, 24V 210mA 5W max, 90-305VAC 47-440Hz or 100-430VDC, no DC under 60335-1, 4kVAC 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -25587,7 +27170,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated ac-dc power-supply 60335-1 62368-1 61558-1 61558-2-16 single"
+		(property "ki_keywords" "Traco TMPW5 AC-DC isolated power supply 24V 210mA 5W"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -25598,7 +27181,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*ACDC*TRACO*TMPW5*THT*"
+		(property "ki_fp_filters" "Converter*ACDC*TRACO*TMPW5-1xx*THT*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -25612,6 +27195,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "TMPW50-112"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -25659,7 +27243,7 @@
 				)
 			)
 		)
-		(property "Description" "50W AC/DC power supply, 12V fixed output voltage, 4167mA output, 4.0kVAC isolation"
+		(property "Description" "Traco Power AC-DC module, 12V 4167mA 50W max, 90-305VAC 47-440Hz or 100-430VDC, no DC under 60335-1, 4kVAC 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -25670,7 +27254,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated ac-dc power-supply 60335-1 62368-1 61558-1 61558-2-16 single"
+		(property "ki_keywords" "Traco TMPW50 AC-DC isolated power supply 12V 4167mA 50W"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -25837,7 +27421,103 @@
 				)
 			)
 		)
-		(symbol "TMPW50-112_1_1"
+		(symbol "TMPW50-112_0_2"
+			(rectangle
+				(start -7.62 5.08)
+				(end 7.62 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(rectangle
+				(start -1.44 1.44)
+				(end 1.44 -1.44)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.44 -1.44) (xy 1.44 1.44)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -1.1 0.65)
+				(mid -0.85 0.9)
+				(end -0.6 0.65)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -0.6 0.65)
+				(mid -0.35 0.4)
+				(end -0.1 0.65)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.1 -0.45) (xy 1.1 -0.45)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.1 -0.85) (xy 0.42 -0.85)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.78 -0.85) (xy 1.1 -0.85)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "TMPW50-112_1_0"
 			(pin power_in line
 				(at -10.16 -2.54 0)
 				(length 2.54)
@@ -25957,7 +27637,7 @@
 				)
 			)
 		)
-		(property "Description" "50W AC/DC power supply, 15V fixed output voltage, 3333mA output, 4.0kVAC isolation"
+		(property "Description" "Traco Power AC-DC module, 15V 3333mA 50W max, 90-305VAC 47-440Hz or 100-430VDC, no DC under 60335-1, 4kVAC 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -25968,7 +27648,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated ac-dc power-supply 60335-1 62368-1 61558-1 61558-2-16 single"
+		(property "ki_keywords" "Traco TMPW50 AC-DC isolated power supply 15V 3333mA 50W"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -26036,7 +27716,7 @@
 				)
 			)
 		)
-		(property "Description" "50W AC/DC power supply, 24V fixed output voltage, 2083mA output, 4.0kVAC isolation"
+		(property "Description" "Traco Power AC-DC module, 24V 2083mA 50W max, 90-305VAC 47-440Hz or 100-430VDC, no DC under 60335-1, 4kVAC 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -26047,7 +27727,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated ac-dc power-supply 60335-1 62368-1 61558-1 61558-2-16 single"
+		(property "ki_keywords" "Traco TMPW50 AC-DC isolated power supply 24V 2083mA 50W"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -26072,6 +27752,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "TPP-15-103-D"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -26119,7 +27800,7 @@
 				)
 			)
 		)
-		(property "Description" "3.3V, 4000mA, 15W, Isolated, AC-DC, Traco"
+		(property "Description" "Traco Power medical AC-DC module, 3.3V 4000mA 13.2W max, adjustable, 85-264VAC 47-440Hz or 120-370VDC (+ on L), external DC fuse required, 4kVAC 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -26130,7 +27811,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Medical Power Supply Traco"
+		(property "ki_keywords" "Traco TPP medical AC-DC isolated power supply 3.3V 4000mA 13.2W trim"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -26286,6 +27967,104 @@
 					(type none)
 				)
 			)
+		)
+		(symbol "TPP-15-103-D_0_2"
+			(rectangle
+				(start -7.62 3.81)
+				(end 7.62 -3.81)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(rectangle
+				(start -1.44 1.44)
+				(end 1.44 -1.44)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.44 -1.44) (xy 1.44 1.44)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -1.1 0.65)
+				(mid -0.85 0.9)
+				(end -0.6 0.65)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -0.6 0.65)
+				(mid -0.35 0.4)
+				(end -0.1 0.65)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.1 -0.45) (xy 1.1 -0.45)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.1 -0.85) (xy 0.42 -0.85)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.78 -0.85) (xy 1.1 -0.85)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "TPP-15-103-D_1_0"
 			(pin power_in line
 				(at -10.16 -2.54 0)
 				(length 2.54)
@@ -26423,7 +28202,7 @@
 				)
 			)
 		)
-		(property "Description" "5V, 3000mA, 15W, Isolated, AC-DC, Traco"
+		(property "Description" "Traco Power medical AC-DC module, 5V 3000mA 15W max, adjustable, 85-264VAC 47-440Hz or 120-370VDC (+ on L), external DC fuse required, 4kVAC 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -26434,7 +28213,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Medical Power Supply Traco"
+		(property "ki_keywords" "Traco TPP medical AC-DC isolated power supply 5V 3000mA 15W trim"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -26502,7 +28281,7 @@
 				)
 			)
 		)
-		(property "Description" "9V, 1670mA, 15W, Isolated, AC-DC, Traco"
+		(property "Description" "Traco Power medical AC-DC module, 9V 1670mA 15W max, adjustable, 85-264VAC 47-440Hz or 120-370VDC (+ on L), external DC fuse required, 4kVAC 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -26513,7 +28292,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Medical Power Supply Traco"
+		(property "ki_keywords" "Traco TPP medical AC-DC isolated power supply 9V 1670mA 15W trim"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -26581,7 +28360,7 @@
 				)
 			)
 		)
-		(property "Description" "12V, 1250mA, 15W, Isolated, AC-DC, Traco"
+		(property "Description" "Traco Power medical AC-DC module, 12V 1250mA 15W max, adjustable, 85-264VAC 47-440Hz or 120-370VDC (+ on L), external DC fuse required, 4kVAC 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -26592,7 +28371,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Medical Power Supply Traco"
+		(property "ki_keywords" "Traco TPP medical AC-DC isolated power supply 12V 1250mA 15W trim"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -26660,7 +28439,7 @@
 				)
 			)
 		)
-		(property "Description" "15V, 1000mA, 15W, Isolated, AC-DC, Traco"
+		(property "Description" "Traco Power medical AC-DC module, 15V 1000mA 15W max, adjustable, 85-264VAC 47-440Hz or 120-370VDC (+ on L), external DC fuse required, 4kVAC 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -26671,7 +28450,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Medical Power Supply Traco"
+		(property "ki_keywords" "Traco TPP medical AC-DC isolated power supply 15V 1000mA 15W trim"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -26739,7 +28518,7 @@
 				)
 			)
 		)
-		(property "Description" "24V, 625mA, 15W, Isolated, AC-DC, Traco"
+		(property "Description" "Traco Power medical AC-DC module, 24V 625mA 15W max, adjustable, 85-264VAC 47-440Hz or 120-370VDC (+ on L), external DC fuse required, 4kVAC 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -26750,7 +28529,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Medical Power Supply Traco"
+		(property "ki_keywords" "Traco TPP medical AC-DC isolated power supply 24V 625mA 15W trim"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -26818,7 +28597,7 @@
 				)
 			)
 		)
-		(property "Description" "36V, 417mA, 15W, Isolated, AC-DC, Traco"
+		(property "Description" "Traco Power medical AC-DC module, 36V 417mA 15W max, adjustable, 85-264VAC 47-440Hz or 120-370VDC (+ on L), external DC fuse required, 4kVAC 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -26829,7 +28608,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Medical Power Supply Traco"
+		(property "ki_keywords" "Traco TPP medical AC-DC isolated power supply 36V 417mA 15W trim"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -26897,7 +28676,7 @@
 				)
 			)
 		)
-		(property "Description" "48V, 313mA, 15W, Isolated, AC-DC, Traco"
+		(property "Description" "Traco Power medical AC-DC module, 48V 313mA 15W max, adjustable, 85-264VAC 47-440Hz or 120-370VDC (+ on L), external DC fuse required, 4kVAC 60s isolation test"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -26908,7 +28687,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Medical Power Supply Traco"
+		(property "ki_keywords" "Traco TPP medical AC-DC isolated power supply 48V 313mA 15W trim"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

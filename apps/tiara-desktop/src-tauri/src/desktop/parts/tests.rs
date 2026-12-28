@@ -1,4 +1,5 @@
 use super::*;
+mod acdc;
 mod amplifier;
 mod ap_regulators;
 mod ape8865;
@@ -85,6 +86,7 @@ mod symbol_roundtrip;
 mod three_pin_regulators;
 mod tlv_regulators;
 mod to92_so8_regulators;
+mod traco_ac;
 mod traco_industrial;
 mod traco_isolated;
 mod traco_packages;

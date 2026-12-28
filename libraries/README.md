@@ -217,6 +217,28 @@ On 2026-12-23 TIARA packed the KiCad libraries with the upstream `tools/kicad_li
 
 The [IEC 60617 database](https://webstore.iec.ch/en/publication/2723) is the reference for the symbol review under Beads epic `TIARA-thzb`. The review is in progress. Inclusion in this collection does not imply conformance.
 
+### Traco AC/DC modules
+
+The 76 Traco entries in `Converter_ACDC` have an optional IEC 60617
+rectifier view. Both views share the same active terminals. The selectable
+mark uses a square, a diagonal, two arcs and three DC strokes. On the
+dual-output TMLM 04 parts it sits 1.27 mm left of centre to clear `Common`.
+
+**Check existing input wiring.** The bottom views on pages 4 and 5 of the
+[tmlm](https://www.tracopower.com/products/tmlm.pdf#page=4) datasheet show different input assignments. The pad
+numbers below refer to the assigned KiCad footprints. Older symbols
+labelled both contacts `AC`.
+
+| Models | Line | Neutral |
+| --- | --- | --- |
+| TMLM 05 and 10 | 4 | 3 |
+| TMLM 20 | 3 | 4 |
+
+TMLM 04 includes all seven contacts. Pins 1 and 7 are unused, as is pin
+4 on single-output models. The symbol does not enforce the manufacturer's
+PCB keepout. Check the layout against page 4. For [tpp15_d](https://www.tracopower.com/sites/default/files/products/datasheets/tpp15_d_datasheet.pdf#page=5)
+also check the routing restriction under the module.
+
 ### Mean Well AC/DC modules
 
 The 54 IRM and MFM entries in `Converter_ACDC` share their active pins

@@ -11,6 +11,15 @@ These data files retain their upstream licences independently of the TIARA appli
 
 ## Before reimporting Regulator_Linear
 
+**Recheck ROHM BDxxFC0WFP boards.** The previous TO-252-4 footprint
+has 1.14 mm pitch. The [ROHM drawing](https://fscdn.rohm.com/en/techdata_basic/ic/package/Jisso_TO252-5-1-2_Rev004s_E2%28MSL1%29.pdf#page=6)
+specifies 1.27 mm. Load the [TIARA footprint table](kicad/fp-lib-table)
+and verify the [new land pattern](kicad/TIARA.pretty/ROHM_TO252-5_TabPin3_P1.27mm.kicad_mod)
+on existing boards. Pad 3 is the ground fin only. The trimmed centre
+lead has no land. Review paste coverage with your assembler. The GA3,
+GA5 and FC0 regulators specify overcurrent protection and thermal
+shutdown. Do not rely on the previous overvoltage protection claim.
+
 **Check NDP6802SF boards before fabrication or power-up.** The previous
 symbols for `NDP6802SF-33`, `NDP6802SF-50` and `NDP6802SF-A2` reversed
 the input and output pad numbers. The [SF three-lead diagram and table](https://datasheet.lcsc.com/datasheet/pdf/408289d9de72ed18b68ae60283d7f306.pdf?productCode=C20415513#page=3)

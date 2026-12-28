@@ -15626,111 +15626,86 @@
 			)
 		)
 		(symbol "AD790AQ_1_2"
-			(polyline
-				(pts
-					(xy 0 0) (xy 20.32 0) (xy 20.32 -25.4) (xy 0 -25.4) (xy 0 0)
-				)
+			(rectangle
+				(start 0 0)
+				(end 20.32 -25.4)
 				(stroke
-					(width 0)
-					(type solid)
+					(width 0.254)
+					(type default)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(polyline
-				(pts
-					(xy 8.16 -10.7) (xy 12.16 -12.7) (xy 8.16 -14.7) (xy 8.16 -10.7)
+			(text "UCOMP"
+				(at 10.16 -10.3 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
 				)
-				(stroke
-					(width 0)
-					(type solid)
+			)
+			(text "X"
+				(at 1.65 -17.78 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
 				)
-				(fill
-					(type none)
+			)
+			(text "Y"
+				(at 1.65 -12.7 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
+				)
+			)
+			(text "X > Y"
+				(at 17.068 -15.24 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
 				)
 			)
 			(text "+VS"
-				(at 3.65 -2.54 0)
+				(at 2.4 -2.54 0)
 				(effects
 					(font
-						(size 0.96 0.96)
+						(size 0.9 0.9)
 					)
 				)
 			)
 			(text "~{LATCH}"
-				(at 3.65 -7.62 0)
+				(at 4.5 -7.62 0)
 				(effects
 					(font
-						(size 0.96 0.96)
+						(size 0.9 0.9)
 					)
 				)
 			)
-			(polyline
-				(pts
-					(xy 1.01 -12.7) (xy 2.25 -12.7)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.01 -17.78) (xy 2.25 -17.78)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.63 -18.4) (xy 1.63 -17.16)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
 			(text "-VS"
-				(at 3.65 -22.86 0)
+				(at 2.4 -22.86 0)
 				(effects
 					(font
-						(size 0.96 0.96)
+						(size 0.9 0.9)
 					)
 				)
 			)
 			(text "VLOGIC"
-				(at 16.67 -2.54 0)
+				(at 16.42 -2.54 0)
 				(effects
 					(font
-						(size 0.96 0.96)
-					)
-				)
-			)
-			(text "OUT"
-				(at 16.67 -15.24 0)
-				(effects
-					(font
-						(size 0.96 0.96)
+						(size 0.9 0.9)
 					)
 				)
 			)
 			(text "GND"
-				(at 16.67 -22.86 0)
+				(at 17.92 -22.86 0)
 				(effects
 					(font
-						(size 0.96 0.96)
+						(size 0.9 0.9)
 					)
 				)
 			)
@@ -16089,111 +16064,86 @@
 			)
 		)
 		(symbol "AD790AQ [alt]_1_2"
-			(polyline
-				(pts
-					(xy 0 0) (xy 20.32 0) (xy 20.32 -25.4) (xy 0 -25.4) (xy 0 0)
-				)
+			(rectangle
+				(start 0 0)
+				(end 20.32 -25.4)
 				(stroke
-					(width 0)
-					(type solid)
+					(width 0.254)
+					(type default)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(polyline
-				(pts
-					(xy 8.16 -10.7) (xy 12.16 -12.7) (xy 8.16 -14.7) (xy 8.16 -10.7)
+			(text "UCOMP"
+				(at 10.16 -10.3 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
 				)
-				(stroke
-					(width 0)
-					(type solid)
+			)
+			(text "X"
+				(at 1.65 -12.7 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
 				)
-				(fill
-					(type none)
+			)
+			(text "Y"
+				(at 1.65 -17.78 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
+				)
+			)
+			(text "X > Y"
+				(at 17.068 -15.24 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
 				)
 			)
 			(text "+VS"
-				(at 3.65 -2.54 0)
+				(at 2.4 -2.54 0)
 				(effects
 					(font
-						(size 0.96 0.96)
+						(size 0.9 0.9)
 					)
 				)
 			)
 			(text "~{LATCH}"
-				(at 3.65 -7.62 0)
+				(at 4.5 -7.62 0)
 				(effects
 					(font
-						(size 0.96 0.96)
+						(size 0.9 0.9)
 					)
 				)
 			)
-			(polyline
-				(pts
-					(xy 1.01 -12.7) (xy 2.25 -12.7)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.63 -13.32) (xy 1.63 -12.08)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.01 -17.78) (xy 2.25 -17.78)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
 			(text "-VS"
-				(at 3.65 -22.86 0)
+				(at 2.4 -22.86 0)
 				(effects
 					(font
-						(size 0.96 0.96)
+						(size 0.9 0.9)
 					)
 				)
 			)
 			(text "VLOGIC"
-				(at 16.67 -2.54 0)
+				(at 16.42 -2.54 0)
 				(effects
 					(font
-						(size 0.96 0.96)
-					)
-				)
-			)
-			(text "OUT"
-				(at 16.67 -15.24 0)
-				(effects
-					(font
-						(size 0.96 0.96)
+						(size 0.9 0.9)
 					)
 				)
 			)
 			(text "GND"
-				(at 16.67 -22.86 0)
+				(at 17.92 -22.86 0)
 				(effects
 					(font
-						(size 0.96 0.96)
+						(size 0.9 0.9)
 					)
 				)
 			)
@@ -16552,111 +16502,86 @@
 			)
 		)
 		(symbol "AD790JRZ_1_2"
-			(polyline
-				(pts
-					(xy 0 0) (xy 20.32 0) (xy 20.32 -25.4) (xy 0 -25.4) (xy 0 0)
-				)
+			(rectangle
+				(start 0 0)
+				(end 20.32 -25.4)
 				(stroke
-					(width 0)
-					(type solid)
+					(width 0.254)
+					(type default)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(polyline
-				(pts
-					(xy 8.16 -10.7) (xy 12.16 -12.7) (xy 8.16 -14.7) (xy 8.16 -10.7)
+			(text "UCOMP"
+				(at 10.16 -10.3 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
 				)
-				(stroke
-					(width 0)
-					(type solid)
+			)
+			(text "X"
+				(at 1.65 -17.78 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
 				)
-				(fill
-					(type none)
+			)
+			(text "Y"
+				(at 1.65 -12.7 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
+				)
+			)
+			(text "X > Y"
+				(at 17.068 -15.24 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
 				)
 			)
 			(text "+VS"
-				(at 3.65 -2.54 0)
+				(at 2.4 -2.54 0)
 				(effects
 					(font
-						(size 0.96 0.96)
+						(size 0.9 0.9)
 					)
 				)
 			)
 			(text "~{LATCH}"
-				(at 3.65 -7.62 0)
+				(at 4.5 -7.62 0)
 				(effects
 					(font
-						(size 0.96 0.96)
+						(size 0.9 0.9)
 					)
 				)
 			)
-			(polyline
-				(pts
-					(xy 1.01 -12.7) (xy 2.25 -12.7)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.01 -17.78) (xy 2.25 -17.78)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.63 -18.4) (xy 1.63 -17.16)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
 			(text "-VS"
-				(at 3.65 -22.86 0)
+				(at 2.4 -22.86 0)
 				(effects
 					(font
-						(size 0.96 0.96)
+						(size 0.9 0.9)
 					)
 				)
 			)
 			(text "VLOGIC"
-				(at 16.67 -2.54 0)
+				(at 16.42 -2.54 0)
 				(effects
 					(font
-						(size 0.96 0.96)
-					)
-				)
-			)
-			(text "OUT"
-				(at 16.67 -15.24 0)
-				(effects
-					(font
-						(size 0.96 0.96)
+						(size 0.9 0.9)
 					)
 				)
 			)
 			(text "GND"
-				(at 16.67 -22.86 0)
+				(at 17.92 -22.86 0)
 				(effects
 					(font
-						(size 0.96 0.96)
+						(size 0.9 0.9)
 					)
 				)
 			)
@@ -17015,111 +16940,86 @@
 			)
 		)
 		(symbol "AD790JRZ [alt]_1_2"
-			(polyline
-				(pts
-					(xy 0 0) (xy 20.32 0) (xy 20.32 -25.4) (xy 0 -25.4) (xy 0 0)
-				)
+			(rectangle
+				(start 0 0)
+				(end 20.32 -25.4)
 				(stroke
-					(width 0)
-					(type solid)
+					(width 0.254)
+					(type default)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(polyline
-				(pts
-					(xy 8.16 -10.7) (xy 12.16 -12.7) (xy 8.16 -14.7) (xy 8.16 -10.7)
+			(text "UCOMP"
+				(at 10.16 -10.3 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
 				)
-				(stroke
-					(width 0)
-					(type solid)
+			)
+			(text "X"
+				(at 1.65 -12.7 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
 				)
-				(fill
-					(type none)
+			)
+			(text "Y"
+				(at 1.65 -17.78 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
+				)
+			)
+			(text "X > Y"
+				(at 17.068 -15.24 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
 				)
 			)
 			(text "+VS"
-				(at 3.65 -2.54 0)
+				(at 2.4 -2.54 0)
 				(effects
 					(font
-						(size 0.96 0.96)
+						(size 0.9 0.9)
 					)
 				)
 			)
 			(text "~{LATCH}"
-				(at 3.65 -7.62 0)
+				(at 4.5 -7.62 0)
 				(effects
 					(font
-						(size 0.96 0.96)
+						(size 0.9 0.9)
 					)
 				)
 			)
-			(polyline
-				(pts
-					(xy 1.01 -12.7) (xy 2.25 -12.7)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.63 -13.32) (xy 1.63 -12.08)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.01 -17.78) (xy 2.25 -17.78)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
 			(text "-VS"
-				(at 3.65 -22.86 0)
+				(at 2.4 -22.86 0)
 				(effects
 					(font
-						(size 0.96 0.96)
+						(size 0.9 0.9)
 					)
 				)
 			)
 			(text "VLOGIC"
-				(at 16.67 -2.54 0)
+				(at 16.42 -2.54 0)
 				(effects
 					(font
-						(size 0.96 0.96)
-					)
-				)
-			)
-			(text "OUT"
-				(at 16.67 -15.24 0)
-				(effects
-					(font
-						(size 0.96 0.96)
+						(size 0.9 0.9)
 					)
 				)
 			)
 			(text "GND"
-				(at 16.67 -22.86 0)
+				(at 17.92 -22.86 0)
 				(effects
 					(font
-						(size 0.96 0.96)
+						(size 0.9 0.9)
 					)
 				)
 			)
@@ -59018,111 +58918,86 @@
 			)
 		)
 		(symbol "AD8561ARZ_1_2"
-			(polyline
-				(pts
-					(xy 0 0) (xy 10.16 0) (xy 10.16 -10.16) (xy 0 -10.16) (xy 0 0)
-				)
+			(rectangle
+				(start 0 0)
+				(end 10.16 -10.16)
 				(stroke
-					(width 0)
-					(type solid)
+					(width 0.254)
+					(type default)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(polyline
-				(pts
-					(xy 3.94 -3.94) (xy 6.22 -5.08) (xy 3.94 -6.22) (xy 3.94 -3.94)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
+			(text "UCOMP"
+				(at 5.08 -5.08 0)
+				(effects
+					(font
+						(size 0.82 0.82)
+					)
 				)
 			)
-			(polyline
-				(pts
-					(xy 1.01 -2.69) (xy 2.25 -2.69)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
+			(text "X"
+				(at 1.15 -2.54 0)
+				(effects
+					(font
+						(size 0.91 0.91)
+					)
 				)
 			)
-			(polyline
-				(pts
-					(xy 1.63 -3.31) (xy 1.63 -2.07)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
+			(text "Y"
+				(at 1.15 -7.62 0)
+				(effects
+					(font
+						(size 0.91 0.91)
+					)
 				)
 			)
-			(polyline
-				(pts
-					(xy 1.01 -7.47) (xy 2.25 -7.47)
+			(text "X > Y"
+				(at 7.484 -7.62 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
 				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
+			)
+			(text "X < Y"
+				(at 7.484 -2.54 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
 				)
 			)
 			(text "LE"
-				(at 2.06 -9.19 0)
+				(at 1.88 -9.2 0)
 				(effects
 					(font
-						(size 0.75 0.75)
+						(size 0.68 0.68)
 					)
 				)
 			)
 			(text "V+"
-				(at 5.08 -0.97 0)
+				(at 4.89 -0.96 0)
 				(effects
 					(font
-						(size 0.75 0.75)
+						(size 0.68 0.68)
 					)
 				)
 			)
 			(text "V-"
-				(at 5.08 -9.19 0)
+				(at 4.89 -9.2 0)
 				(effects
 					(font
-						(size 0.75 0.75)
+						(size 0.68 0.68)
 					)
 				)
 			)
 			(text "GND"
-				(at 8.1 -9.19 0)
+				(at 8.03 -9.2 0)
 				(effects
 					(font
-						(size 0.69 0.69)
-					)
-				)
-			)
-			(text "~{Q}"
-				(at 8.44 -2.54 0)
-				(effects
-					(font
-						(size 0.8 0.8)
-					)
-				)
-			)
-			(text "Q"
-				(at 8.44 -7.62 0)
-				(effects
-					(font
-						(size 0.8 0.8)
+						(size 0.68 0.68)
 					)
 				)
 			)
@@ -59494,111 +59369,86 @@
 			)
 		)
 		(symbol "AD8561ARZ [alt]_1_2"
-			(polyline
-				(pts
-					(xy 0 0) (xy 10.16 0) (xy 10.16 -10.16) (xy 0 -10.16) (xy 0 0)
-				)
+			(rectangle
+				(start 0 0)
+				(end 10.16 -10.16)
 				(stroke
-					(width 0)
-					(type solid)
+					(width 0.254)
+					(type default)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(polyline
-				(pts
-					(xy 3.94 -3.94) (xy 6.22 -5.08) (xy 3.94 -6.22) (xy 3.94 -3.94)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
+			(text "UCOMP"
+				(at 5.08 -5.08 0)
+				(effects
+					(font
+						(size 0.82 0.82)
+					)
 				)
 			)
-			(polyline
-				(pts
-					(xy 1.01 -2.69) (xy 2.25 -2.69)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
+			(text "X"
+				(at 1.15 -7.62 0)
+				(effects
+					(font
+						(size 0.91 0.91)
+					)
 				)
 			)
-			(polyline
-				(pts
-					(xy 1.01 -7.47) (xy 2.25 -7.47)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
+			(text "Y"
+				(at 1.15 -2.54 0)
+				(effects
+					(font
+						(size 0.91 0.91)
+					)
 				)
 			)
-			(polyline
-				(pts
-					(xy 1.63 -8.09) (xy 1.63 -6.85)
+			(text "X > Y"
+				(at 7.484 -2.54 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
 				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
+			)
+			(text "X < Y"
+				(at 7.484 -7.62 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
 				)
 			)
 			(text "LE"
-				(at 2.06 -9.19 0)
+				(at 1.88 -9.2 0)
 				(effects
 					(font
-						(size 0.75 0.75)
+						(size 0.68 0.68)
 					)
 				)
 			)
 			(text "V+"
-				(at 5.08 -0.97 0)
+				(at 4.89 -0.96 0)
 				(effects
 					(font
-						(size 0.75 0.75)
+						(size 0.68 0.68)
 					)
 				)
 			)
 			(text "V-"
-				(at 5.08 -9.19 0)
+				(at 4.89 -9.2 0)
 				(effects
 					(font
-						(size 0.75 0.75)
+						(size 0.68 0.68)
 					)
 				)
 			)
 			(text "GND"
-				(at 8.1 -9.19 0)
+				(at 8.03 -9.2 0)
 				(effects
 					(font
-						(size 0.69 0.69)
-					)
-				)
-			)
-			(text "Q"
-				(at 8.44 -2.54 0)
-				(effects
-					(font
-						(size 0.8 0.8)
-					)
-				)
-			)
-			(text "~{Q}"
-				(at 8.44 -7.62 0)
-				(effects
-					(font
-						(size 0.8 0.8)
+						(size 0.68 0.68)
 					)
 				)
 			)
@@ -81795,9 +81645,184 @@
 			)
 		)
 		(symbol "ADCMP551_1_2"
+			(rectangle
+				(start 0 0)
+				(end 20.32 -48.26)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "UCOMP A"
+				(at 10.16 -2.68 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(text "X"
+				(at 1.65 -10.16 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
+				)
+			)
+			(text "Y"
+				(at 1.65 -5.08 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
+				)
+			)
+			(text "X > Y"
+				(at 14.928 -5.08 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
 			(polyline
 				(pts
-					(xy 0 0) (xy 20.32 0) (xy 20.32 -48.26) (xy 0 -48.26) (xy 0 0)
+					(xy 18.41333 -5.08) (xy 19.1 -4.39333) (xy 19.78667 -5.08) (xy 19.1 -5.76667) (xy 18.41333 -5.08)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 18.29333 -4.39333) (xy 19.90667 -4.39333)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "X < Y"
+				(at 14.928 -10.16 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 18.41333 -10.16) (xy 19.1 -9.47333) (xy 19.78667 -10.16) (xy 19.1 -10.84667) (xy 18.41333 -10.16)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 18.29333 -9.47333) (xy 19.90667 -9.47333)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "UCOMP B"
+				(at 10.16 -23 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(text "X"
+				(at 1.65 -30.48 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
+				)
+			)
+			(text "Y"
+				(at 1.65 -25.4 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
+				)
+			)
+			(text "X > Y"
+				(at 14.928 -25.4 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 18.41333 -25.4) (xy 19.1 -24.71333) (xy 19.78667 -25.4) (xy 19.1 -26.08667) (xy 18.41333 -25.4)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 18.29333 -24.71333) (xy 19.90667 -24.71333)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "X < Y"
+				(at 14.928 -30.48 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 18.41333 -30.48) (xy 19.1 -29.79333) (xy 19.78667 -30.48) (xy 19.1 -31.16667) (xy 18.41333 -30.48)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 18.29333 -29.79333) (xy 19.90667 -29.79333)
 				)
 				(stroke
 					(width 0)
@@ -81808,207 +81833,63 @@
 				)
 			)
 			(text "LEA"
-				(at 2.92 -17.78 0)
-				(effects
-					(font
-						(size 0.95 0.95)
-					)
-				)
-			)
-			(text "~{LEA}"
-				(at 2.92 -20.32 0)
-				(effects
-					(font
-						(size 0.95 0.95)
-					)
-				)
-			)
-			(text "LEB"
-				(at 2.92 -38.1 0)
-				(effects
-					(font
-						(size 0.95 0.95)
-					)
-				)
-			)
-			(text "~{LEB}"
-				(at 2.92 -40.64 0)
-				(effects
-					(font
-						(size 0.95 0.95)
-					)
-				)
-			)
-			(text "VCCI"
-				(at 2.92 -45.72 0)
-				(effects
-					(font
-						(size 0.95 0.95)
-					)
-				)
-			)
-			(text "VCCO"
-				(at 17.4 -38.1 0)
-				(effects
-					(font
-						(size 0.95 0.95)
-					)
-				)
-			)
-			(text "VCCO"
-				(at 17.4 -40.64 0)
-				(effects
-					(font
-						(size 0.95 0.95)
-					)
-				)
-			)
-			(text "AGND"
-				(at 17.4 -45.72 0)
-				(effects
-					(font
-						(size 0.95 0.95)
-					)
-				)
-			)
-			(polyline
-				(pts
-					(xy 8.56 -6.02) (xy 11.76 -7.62) (xy 8.56 -9.22) (xy 8.56 -6.02)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.5 -5.08) (xy 2.8 -5.08)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.5 -10.16) (xy 2.8 -10.16)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 2.15 -10.81) (xy 2.15 -9.51)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(text "QA"
-				(at 18.22 -5.08 0)
-				(effects
-					(font
-						(size 0.98 0.98)
-					)
-				)
-			)
-			(text "~{QA}"
-				(at 18.22 -10.16 0)
-				(effects
-					(font
-						(size 0.98 0.98)
-					)
-				)
-			)
-			(text "PECL/LVPECL"
-				(at 10.16 -11.12 0)
+				(at 2.4 -17.78 0)
 				(effects
 					(font
 						(size 0.9 0.9)
 					)
 				)
 			)
-			(polyline
-				(pts
-					(xy 8.56 -26.34) (xy 11.76 -27.94) (xy 8.56 -29.54) (xy 8.56 -26.34)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.5 -25.4) (xy 2.8 -25.4)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.5 -30.48) (xy 2.8 -30.48)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 2.15 -31.13) (xy 2.15 -29.83)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(text "QB"
-				(at 18.22 -25.4 0)
+			(text "~{LEA}"
+				(at 3.9 -20.32 0)
 				(effects
 					(font
-						(size 0.98 0.98)
+						(size 0.9 0.9)
 					)
 				)
 			)
-			(text "~{QB}"
-				(at 18.22 -30.48 0)
+			(text "LEB"
+				(at 2.4 -38.1 0)
 				(effects
 					(font
-						(size 0.98 0.98)
+						(size 0.9 0.9)
 					)
 				)
 			)
-			(text "PECL/LVPECL"
-				(at 10.16 -31.44 0)
+			(text "~{LEB}"
+				(at 3.9 -40.64 0)
+				(effects
+					(font
+						(size 0.9 0.9)
+					)
+				)
+			)
+			(text "VCCI"
+				(at 2.88 -45.72 0)
+				(effects
+					(font
+						(size 0.9 0.9)
+					)
+				)
+			)
+			(text "VCCO"
+				(at 17.44 -38.1 0)
+				(effects
+					(font
+						(size 0.9 0.9)
+					)
+				)
+			)
+			(text "VCCO"
+				(at 17.44 -40.64 0)
+				(effects
+					(font
+						(size 0.9 0.9)
+					)
+				)
+			)
+			(text "AGND"
+				(at 17.44 -45.72 0)
 				(effects
 					(font
 						(size 0.9 0.9)
@@ -82382,9 +82263,96 @@
 			)
 		)
 		(symbol "ADCMP553BRM_1_2"
+			(rectangle
+				(start 0 0)
+				(end 20.32 -25.4)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "UCOMP"
+				(at 10.16 -2.68 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(text "X"
+				(at 1.65 -10.16 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
+				)
+			)
+			(text "Y"
+				(at 1.65 -5.08 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
+				)
+			)
+			(text "X > Y"
+				(at 14.928 -5.08 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
 			(polyline
 				(pts
-					(xy 0 0) (xy 20.32 0) (xy 20.32 -25.4) (xy 0 -25.4) (xy 0 0)
+					(xy 18.41333 -5.08) (xy 19.1 -4.39333) (xy 19.78667 -5.08) (xy 19.1 -5.76667) (xy 18.41333 -5.08)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 18.29333 -4.39333) (xy 19.90667 -4.39333)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "X < Y"
+				(at 14.928 -10.16 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 18.41333 -10.16) (xy 19.1 -9.47333) (xy 19.78667 -10.16) (xy 19.1 -10.84667) (xy 18.41333 -10.16)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 18.29333 -9.47333) (xy 19.90667 -9.47333)
 				)
 				(stroke
 					(width 0)
@@ -82395,103 +82363,31 @@
 				)
 			)
 			(text "LEA"
-				(at 2.92 -15.24 0)
+				(at 2.4 -15.24 0)
 				(effects
 					(font
-						(size 0.95 0.95)
+						(size 0.9 0.9)
 					)
 				)
 			)
 			(text "~{LEA}"
-				(at 2.92 -17.78 0)
+				(at 3.9 -17.78 0)
 				(effects
 					(font
-						(size 0.95 0.95)
+						(size 0.9 0.9)
 					)
 				)
 			)
 			(text "VCC"
-				(at 2.92 -22.86 0)
+				(at 2.4 -22.86 0)
 				(effects
 					(font
-						(size 0.95 0.95)
+						(size 0.9 0.9)
 					)
 				)
 			)
 			(text "AGND"
-				(at 17.4 -22.86 0)
-				(effects
-					(font
-						(size 0.95 0.95)
-					)
-				)
-			)
-			(polyline
-				(pts
-					(xy 8.56 -6.02) (xy 11.76 -7.62) (xy 8.56 -9.22) (xy 8.56 -6.02)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.5 -5.08) (xy 2.8 -5.08)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.5 -10.16) (xy 2.8 -10.16)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 2.15 -10.81) (xy 2.15 -9.51)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(text "QA"
-				(at 18.22 -5.08 0)
-				(effects
-					(font
-						(size 0.98 0.98)
-					)
-				)
-			)
-			(text "~{QA}"
-				(at 18.22 -10.16 0)
-				(effects
-					(font
-						(size 0.98 0.98)
-					)
-				)
-			)
-			(text "PECL/LVPECL"
-				(at 10.16 -11.12 0)
+				(at 17.44 -22.86 0)
 				(effects
 					(font
 						(size 0.9 0.9)
@@ -82839,69 +82735,52 @@
 			)
 		)
 		(symbol "ADCMP562BRQZ_1_2"
-			(polyline
-				(pts
-					(xy 0 0) (xy 15.24 0) (xy 15.24 -22.86) (xy 0 -22.86) (xy 0 0)
-				)
+			(rectangle
+				(start 0 0)
+				(end 15.24 -22.86)
 				(stroke
-					(width 0)
-					(type solid)
+					(width 0.254)
+					(type default)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(text "LE"
-				(at 2.92 -15.24 0)
+			(text "UCOMP"
+				(at 7.62 -2.68 0)
 				(effects
 					(font
-						(size 0.95 0.95)
+						(size 1.08 1.08)
 					)
 				)
 			)
-			(text "~{LE}"
-				(at 2.92 -17.78 0)
+			(text "X"
+				(at 1.65 -5.08 0)
 				(effects
 					(font
-						(size 0.95 0.95)
+						(size 1.12 1.12)
 					)
 				)
 			)
-			(text "HYS"
-				(at 2.92 -20.32 0)
+			(text "Y"
+				(at 1.65 -10.16 0)
 				(effects
 					(font
-						(size 0.95 0.95)
+						(size 1.12 1.12)
+					)
+				)
+			)
+			(text "X > Y"
+				(at 9.848 -5.08 0)
+				(effects
+					(font
+						(size 1.03 1.03)
 					)
 				)
 			)
 			(polyline
 				(pts
-					(xy 6.02 -6.02) (xy 9.22 -7.62) (xy 6.02 -9.22) (xy 6.02 -6.02)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.5 -5.08) (xy 2.8 -5.08)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 2.15 -5.73) (xy 2.15 -4.43)
+					(xy 13.33333 -5.08) (xy 14.02 -4.39333) (xy 14.70667 -5.08) (xy 14.02 -5.76667) (xy 13.33333 -5.08)
 				)
 				(stroke
 					(width 0)
@@ -82913,7 +82792,7 @@
 			)
 			(polyline
 				(pts
-					(xy 1.5 -10.16) (xy 2.8 -10.16)
+					(xy 13.21333 -4.39333) (xy 14.82667 -4.39333)
 				)
 				(stroke
 					(width 0)
@@ -82923,24 +82802,56 @@
 					(type none)
 				)
 			)
-			(text "Q"
-				(at 13.14 -5.08 0)
+			(text "X < Y"
+				(at 9.848 -10.16 0)
 				(effects
 					(font
-						(size 0.98 0.98)
+						(size 1.03 1.03)
 					)
 				)
 			)
-			(text "~{Q}"
-				(at 13.14 -10.16 0)
+			(polyline
+				(pts
+					(xy 13.33333 -10.16) (xy 14.02 -9.47333) (xy 14.70667 -10.16) (xy 14.02 -10.84667) (xy 13.33333 -10.16)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 13.21333 -9.47333) (xy 14.82667 -9.47333)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "LEA"
+				(at 2.4 -15.24 0)
 				(effects
 					(font
-						(size 0.98 0.98)
+						(size 0.9 0.9)
 					)
 				)
 			)
-			(text "PECL"
-				(at 7.62 -11.12 0)
+			(text "~{LEA}"
+				(at 3.9 -17.78 0)
+				(effects
+					(font
+						(size 0.9 0.9)
+					)
+				)
+			)
+			(text "HYSA"
+				(at 2.88 -20.32 0)
 				(effects
 					(font
 						(size 0.9 0.9)
@@ -83235,69 +83146,52 @@
 			)
 		)
 		(symbol "ADCMP562BRQZ_2_2"
-			(polyline
-				(pts
-					(xy 0 0) (xy 15.24 0) (xy 15.24 -22.86) (xy 0 -22.86) (xy 0 0)
-				)
+			(rectangle
+				(start 0 0)
+				(end 15.24 -22.86)
 				(stroke
-					(width 0)
-					(type solid)
+					(width 0.254)
+					(type default)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(text "LE"
-				(at 2.92 -15.24 0)
+			(text "UCOMP"
+				(at 7.62 -2.68 0)
 				(effects
 					(font
-						(size 0.95 0.95)
+						(size 1.08 1.08)
 					)
 				)
 			)
-			(text "~{LE}"
-				(at 2.92 -17.78 0)
+			(text "X"
+				(at 1.65 -5.08 0)
 				(effects
 					(font
-						(size 0.95 0.95)
+						(size 1.12 1.12)
 					)
 				)
 			)
-			(text "HYS"
-				(at 2.92 -20.32 0)
+			(text "Y"
+				(at 1.65 -10.16 0)
 				(effects
 					(font
-						(size 0.95 0.95)
+						(size 1.12 1.12)
+					)
+				)
+			)
+			(text "X > Y"
+				(at 9.848 -5.08 0)
+				(effects
+					(font
+						(size 1.03 1.03)
 					)
 				)
 			)
 			(polyline
 				(pts
-					(xy 6.02 -6.02) (xy 9.22 -7.62) (xy 6.02 -9.22) (xy 6.02 -6.02)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.5 -5.08) (xy 2.8 -5.08)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 2.15 -5.73) (xy 2.15 -4.43)
+					(xy 13.33333 -5.08) (xy 14.02 -4.39333) (xy 14.70667 -5.08) (xy 14.02 -5.76667) (xy 13.33333 -5.08)
 				)
 				(stroke
 					(width 0)
@@ -83309,7 +83203,7 @@
 			)
 			(polyline
 				(pts
-					(xy 1.5 -10.16) (xy 2.8 -10.16)
+					(xy 13.21333 -4.39333) (xy 14.82667 -4.39333)
 				)
 				(stroke
 					(width 0)
@@ -83319,24 +83213,56 @@
 					(type none)
 				)
 			)
-			(text "Q"
-				(at 13.14 -5.08 0)
+			(text "X < Y"
+				(at 9.848 -10.16 0)
 				(effects
 					(font
-						(size 0.98 0.98)
+						(size 1.03 1.03)
 					)
 				)
 			)
-			(text "~{Q}"
-				(at 13.14 -10.16 0)
+			(polyline
+				(pts
+					(xy 13.33333 -10.16) (xy 14.02 -9.47333) (xy 14.70667 -10.16) (xy 14.02 -10.84667) (xy 13.33333 -10.16)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 13.21333 -9.47333) (xy 14.82667 -9.47333)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "LEB"
+				(at 2.4 -15.24 0)
 				(effects
 					(font
-						(size 0.98 0.98)
+						(size 0.9 0.9)
 					)
 				)
 			)
-			(text "PECL"
-				(at 7.62 -11.12 0)
+			(text "~{LEB}"
+				(at 3.9 -17.78 0)
+				(effects
+					(font
+						(size 0.9 0.9)
+					)
+				)
+			)
+			(text "HYSB"
+				(at 2.88 -20.32 0)
 				(effects
 					(font
 						(size 0.9 0.9)
@@ -83908,37 +83834,52 @@
 			)
 		)
 		(symbol "ADCMP563BCPZ_1_2"
-			(polyline
-				(pts
-					(xy 0 0) (xy 15.24 0) (xy 15.24 -20.32) (xy 0 -20.32) (xy 0 0)
-				)
+			(rectangle
+				(start 0 0)
+				(end 15.24 -20.32)
 				(stroke
-					(width 0)
-					(type solid)
+					(width 0.254)
+					(type default)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(text "LE"
-				(at 2.92 -15.24 0)
+			(text "UCOMP"
+				(at 7.62 -2.68 0)
 				(effects
 					(font
-						(size 0.95 0.95)
+						(size 1.08 1.08)
 					)
 				)
 			)
-			(text "~{LE}"
-				(at 2.92 -17.78 0)
+			(text "X"
+				(at 1.65 -5.08 0)
 				(effects
 					(font
-						(size 0.95 0.95)
+						(size 1.12 1.12)
+					)
+				)
+			)
+			(text "Y"
+				(at 1.65 -10.16 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
+				)
+			)
+			(text "X > Y"
+				(at 9.848 -5.08 0)
+				(effects
+					(font
+						(size 1.03 1.03)
 					)
 				)
 			)
 			(polyline
 				(pts
-					(xy 6.02 -6.02) (xy 9.22 -7.62) (xy 6.02 -9.22) (xy 6.02 -6.02)
+					(xy 13.33333 -5.08) (xy 14.02 -4.39333) (xy 14.70667 -5.08) (xy 14.02 -5.76667) (xy 13.33333 -5.08)
 				)
 				(stroke
 					(width 0)
@@ -83950,7 +83891,7 @@
 			)
 			(polyline
 				(pts
-					(xy 1.5 -5.08) (xy 2.8 -5.08)
+					(xy 13.21333 -4.39333) (xy 14.82667 -4.39333)
 				)
 				(stroke
 					(width 0)
@@ -83960,48 +83901,48 @@
 					(type none)
 				)
 			)
-			(polyline
-				(pts
-					(xy 2.15 -5.73) (xy 2.15 -4.43)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.5 -10.16) (xy 2.8 -10.16)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(text "Q"
-				(at 13.14 -5.08 0)
+			(text "X < Y"
+				(at 9.848 -10.16 0)
 				(effects
 					(font
-						(size 0.98 0.98)
+						(size 1.03 1.03)
 					)
 				)
 			)
-			(text "~{Q}"
-				(at 13.14 -10.16 0)
+			(polyline
+				(pts
+					(xy 13.33333 -10.16) (xy 14.02 -9.47333) (xy 14.70667 -10.16) (xy 14.02 -10.84667) (xy 13.33333 -10.16)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 13.21333 -9.47333) (xy 14.82667 -9.47333)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "LEA"
+				(at 2.4 -15.24 0)
 				(effects
 					(font
-						(size 0.98 0.98)
+						(size 0.9 0.9)
 					)
 				)
 			)
-			(text "ECL"
-				(at 7.62 -11.12 0)
+			(text "~{LEA}"
+				(at 3.9 -17.78 0)
 				(effects
 					(font
 						(size 0.9 0.9)
@@ -84270,37 +84211,52 @@
 			)
 		)
 		(symbol "ADCMP563BCPZ_2_2"
-			(polyline
-				(pts
-					(xy 0 0) (xy 15.24 0) (xy 15.24 -20.32) (xy 0 -20.32) (xy 0 0)
-				)
+			(rectangle
+				(start 0 0)
+				(end 15.24 -20.32)
 				(stroke
-					(width 0)
-					(type solid)
+					(width 0.254)
+					(type default)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(text "LE"
-				(at 2.92 -15.24 0)
+			(text "UCOMP"
+				(at 7.62 -2.68 0)
 				(effects
 					(font
-						(size 0.95 0.95)
+						(size 1.08 1.08)
 					)
 				)
 			)
-			(text "~{LE}"
-				(at 2.92 -17.78 0)
+			(text "X"
+				(at 1.65 -5.08 0)
 				(effects
 					(font
-						(size 0.95 0.95)
+						(size 1.12 1.12)
+					)
+				)
+			)
+			(text "Y"
+				(at 1.65 -10.16 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
+				)
+			)
+			(text "X > Y"
+				(at 9.848 -5.08 0)
+				(effects
+					(font
+						(size 1.03 1.03)
 					)
 				)
 			)
 			(polyline
 				(pts
-					(xy 6.02 -6.02) (xy 9.22 -7.62) (xy 6.02 -9.22) (xy 6.02 -6.02)
+					(xy 13.33333 -5.08) (xy 14.02 -4.39333) (xy 14.70667 -5.08) (xy 14.02 -5.76667) (xy 13.33333 -5.08)
 				)
 				(stroke
 					(width 0)
@@ -84312,7 +84268,7 @@
 			)
 			(polyline
 				(pts
-					(xy 1.5 -5.08) (xy 2.8 -5.08)
+					(xy 13.21333 -4.39333) (xy 14.82667 -4.39333)
 				)
 				(stroke
 					(width 0)
@@ -84322,48 +84278,48 @@
 					(type none)
 				)
 			)
-			(polyline
-				(pts
-					(xy 2.15 -5.73) (xy 2.15 -4.43)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.5 -10.16) (xy 2.8 -10.16)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(text "Q"
-				(at 13.14 -5.08 0)
+			(text "X < Y"
+				(at 9.848 -10.16 0)
 				(effects
 					(font
-						(size 0.98 0.98)
+						(size 1.03 1.03)
 					)
 				)
 			)
-			(text "~{Q}"
-				(at 13.14 -10.16 0)
+			(polyline
+				(pts
+					(xy 13.33333 -10.16) (xy 14.02 -9.47333) (xy 14.70667 -10.16) (xy 14.02 -10.84667) (xy 13.33333 -10.16)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 13.21333 -9.47333) (xy 14.82667 -9.47333)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "LEB"
+				(at 2.4 -15.24 0)
 				(effects
 					(font
-						(size 0.98 0.98)
+						(size 0.9 0.9)
 					)
 				)
 			)
-			(text "ECL"
-				(at 7.62 -11.12 0)
+			(text "~{LEB}"
+				(at 3.9 -17.78 0)
 				(effects
 					(font
 						(size 0.9 0.9)
@@ -84901,37 +84857,52 @@
 			)
 		)
 		(symbol "ADCMP563BRQZ_1_2"
-			(polyline
-				(pts
-					(xy 0 0) (xy 15.24 0) (xy 15.24 -20.32) (xy 0 -20.32) (xy 0 0)
-				)
+			(rectangle
+				(start 0 0)
+				(end 15.24 -20.32)
 				(stroke
-					(width 0)
-					(type solid)
+					(width 0.254)
+					(type default)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(text "LE"
-				(at 2.92 -15.24 0)
+			(text "UCOMP"
+				(at 7.62 -2.68 0)
 				(effects
 					(font
-						(size 0.95 0.95)
+						(size 1.08 1.08)
 					)
 				)
 			)
-			(text "~{LE}"
-				(at 2.92 -17.78 0)
+			(text "X"
+				(at 1.65 -5.08 0)
 				(effects
 					(font
-						(size 0.95 0.95)
+						(size 1.12 1.12)
+					)
+				)
+			)
+			(text "Y"
+				(at 1.65 -10.16 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
+				)
+			)
+			(text "X > Y"
+				(at 9.848 -5.08 0)
+				(effects
+					(font
+						(size 1.03 1.03)
 					)
 				)
 			)
 			(polyline
 				(pts
-					(xy 6.02 -6.02) (xy 9.22 -7.62) (xy 6.02 -9.22) (xy 6.02 -6.02)
+					(xy 13.33333 -5.08) (xy 14.02 -4.39333) (xy 14.70667 -5.08) (xy 14.02 -5.76667) (xy 13.33333 -5.08)
 				)
 				(stroke
 					(width 0)
@@ -84943,7 +84914,7 @@
 			)
 			(polyline
 				(pts
-					(xy 1.5 -5.08) (xy 2.8 -5.08)
+					(xy 13.21333 -4.39333) (xy 14.82667 -4.39333)
 				)
 				(stroke
 					(width 0)
@@ -84953,48 +84924,48 @@
 					(type none)
 				)
 			)
-			(polyline
-				(pts
-					(xy 2.15 -5.73) (xy 2.15 -4.43)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.5 -10.16) (xy 2.8 -10.16)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(text "Q"
-				(at 13.14 -5.08 0)
+			(text "X < Y"
+				(at 9.848 -10.16 0)
 				(effects
 					(font
-						(size 0.98 0.98)
+						(size 1.03 1.03)
 					)
 				)
 			)
-			(text "~{Q}"
-				(at 13.14 -10.16 0)
+			(polyline
+				(pts
+					(xy 13.33333 -10.16) (xy 14.02 -9.47333) (xy 14.70667 -10.16) (xy 14.02 -10.84667) (xy 13.33333 -10.16)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 13.21333 -9.47333) (xy 14.82667 -9.47333)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "LEA"
+				(at 2.4 -15.24 0)
 				(effects
 					(font
-						(size 0.98 0.98)
+						(size 0.9 0.9)
 					)
 				)
 			)
-			(text "ECL"
-				(at 7.62 -11.12 0)
+			(text "~{LEA}"
+				(at 3.9 -17.78 0)
 				(effects
 					(font
 						(size 0.9 0.9)
@@ -85263,37 +85234,52 @@
 			)
 		)
 		(symbol "ADCMP563BRQZ_2_2"
-			(polyline
-				(pts
-					(xy 0 0) (xy 15.24 0) (xy 15.24 -20.32) (xy 0 -20.32) (xy 0 0)
-				)
+			(rectangle
+				(start 0 0)
+				(end 15.24 -20.32)
 				(stroke
-					(width 0)
-					(type solid)
+					(width 0.254)
+					(type default)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(text "LE"
-				(at 2.92 -15.24 0)
+			(text "UCOMP"
+				(at 7.62 -2.68 0)
 				(effects
 					(font
-						(size 0.95 0.95)
+						(size 1.08 1.08)
 					)
 				)
 			)
-			(text "~{LE}"
-				(at 2.92 -17.78 0)
+			(text "X"
+				(at 1.65 -5.08 0)
 				(effects
 					(font
-						(size 0.95 0.95)
+						(size 1.12 1.12)
+					)
+				)
+			)
+			(text "Y"
+				(at 1.65 -10.16 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
+				)
+			)
+			(text "X > Y"
+				(at 9.848 -5.08 0)
+				(effects
+					(font
+						(size 1.03 1.03)
 					)
 				)
 			)
 			(polyline
 				(pts
-					(xy 6.02 -6.02) (xy 9.22 -7.62) (xy 6.02 -9.22) (xy 6.02 -6.02)
+					(xy 13.33333 -5.08) (xy 14.02 -4.39333) (xy 14.70667 -5.08) (xy 14.02 -5.76667) (xy 13.33333 -5.08)
 				)
 				(stroke
 					(width 0)
@@ -85305,7 +85291,7 @@
 			)
 			(polyline
 				(pts
-					(xy 1.5 -5.08) (xy 2.8 -5.08)
+					(xy 13.21333 -4.39333) (xy 14.82667 -4.39333)
 				)
 				(stroke
 					(width 0)
@@ -85315,48 +85301,48 @@
 					(type none)
 				)
 			)
-			(polyline
-				(pts
-					(xy 2.15 -5.73) (xy 2.15 -4.43)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.5 -10.16) (xy 2.8 -10.16)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(text "Q"
-				(at 13.14 -5.08 0)
+			(text "X < Y"
+				(at 9.848 -10.16 0)
 				(effects
 					(font
-						(size 0.98 0.98)
+						(size 1.03 1.03)
 					)
 				)
 			)
-			(text "~{Q}"
-				(at 13.14 -10.16 0)
+			(polyline
+				(pts
+					(xy 13.33333 -10.16) (xy 14.02 -9.47333) (xy 14.70667 -10.16) (xy 14.02 -10.84667) (xy 13.33333 -10.16)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 13.21333 -9.47333) (xy 14.82667 -9.47333)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "LEB"
+				(at 2.4 -15.24 0)
 				(effects
 					(font
-						(size 0.98 0.98)
+						(size 0.9 0.9)
 					)
 				)
 			)
-			(text "ECL"
-				(at 7.62 -11.12 0)
+			(text "~{LEB}"
+				(at 3.9 -17.78 0)
 				(effects
 					(font
 						(size 0.9 0.9)
@@ -86146,9 +86132,96 @@
 			)
 		)
 		(symbol "ADCMP573BCPZ_1_2"
+			(rectangle
+				(start 0 0)
+				(end 30.48 -38.1)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "UCOMP"
+				(at 15.24 -2.68 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(text "X"
+				(at 1.65 -5.08 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
+				)
+			)
+			(text "Y"
+				(at 1.65 -15.24 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
+				)
+			)
+			(text "X > Y"
+				(at 25.088 -7.62 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
 			(polyline
 				(pts
-					(xy 0 0) (xy 30.48 0) (xy 30.48 -38.1) (xy 0 -38.1) (xy 0 0)
+					(xy 28.57333 -7.62) (xy 29.26 -6.93333) (xy 29.94667 -7.62) (xy 29.26 -8.30667) (xy 28.57333 -7.62)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 28.45333 -6.93333) (xy 30.06667 -6.93333)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "X < Y"
+				(at 25.088 -12.7 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 28.57333 -12.7) (xy 29.26 -12.01333) (xy 29.94667 -12.7) (xy 29.26 -13.38667) (xy 28.57333 -12.7)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 28.45333 -12.01333) (xy 30.06667 -12.01333)
 				)
 				(stroke
 					(width 0)
@@ -86159,175 +86232,103 @@
 				)
 			)
 			(text "VTP"
-				(at 2.92 -7.62 0)
+				(at 2.4 -7.62 0)
 				(effects
 					(font
-						(size 0.95 0.95)
+						(size 0.9 0.9)
 					)
 				)
 			)
 			(text "VTN"
-				(at 2.92 -12.7 0)
+				(at 2.4 -12.7 0)
 				(effects
 					(font
-						(size 0.95 0.95)
+						(size 0.9 0.9)
 					)
 				)
 			)
 			(text "HYS"
-				(at 2.92 -20.32 0)
+				(at 2.4 -20.32 0)
 				(effects
 					(font
-						(size 0.95 0.95)
+						(size 0.9 0.9)
 					)
 				)
 			)
 			(text "LE"
-				(at 2.92 -22.86 0)
+				(at 2.4 -22.86 0)
 				(effects
 					(font
-						(size 0.95 0.95)
+						(size 0.9 0.9)
 					)
 				)
 			)
 			(text "~{LE}"
-				(at 2.92 -25.4 0)
+				(at 3.39 -25.4 0)
 				(effects
 					(font
-						(size 0.95 0.95)
+						(size 0.9 0.9)
 					)
 				)
 			)
 			(text "VCCI"
-				(at 2.92 -30.48 0)
+				(at 2.88 -30.48 0)
 				(effects
 					(font
-						(size 0.95 0.95)
+						(size 0.9 0.9)
 					)
 				)
 			)
 			(text "VCCI"
-				(at 2.92 -33.02 0)
+				(at 2.88 -33.02 0)
 				(effects
 					(font
-						(size 0.95 0.95)
+						(size 0.9 0.9)
 					)
 				)
 			)
 			(text "GND"
-				(at 2.92 -35.56 0)
+				(at 2.4 -35.56 0)
 				(effects
 					(font
-						(size 0.95 0.95)
+						(size 0.9 0.9)
 					)
 				)
 			)
 			(text "VTT"
-				(at 27.56 -22.86 0)
+				(at 28.08 -22.86 0)
 				(effects
 					(font
-						(size 0.95 0.95)
+						(size 0.9 0.9)
 					)
 				)
 			)
 			(text "VCCO"
-				(at 27.56 -27.94 0)
+				(at 27.6 -27.94 0)
 				(effects
 					(font
-						(size 0.95 0.95)
+						(size 0.9 0.9)
 					)
 				)
 			)
 			(text "VCCO"
-				(at 27.56 -30.48 0)
+				(at 27.6 -30.48 0)
 				(effects
 					(font
-						(size 0.95 0.95)
+						(size 0.9 0.9)
 					)
 				)
 			)
 			(text "GND"
-				(at 27.56 -33.02 0)
+				(at 28.08 -33.02 0)
 				(effects
 					(font
-						(size 0.95 0.95)
+						(size 0.9 0.9)
 					)
 				)
 			)
 			(text "EP"
-				(at 27.56 -35.56 0)
-				(effects
-					(font
-						(size 0.95 0.95)
-					)
-				)
-			)
-			(polyline
-				(pts
-					(xy 13.64 -8.56) (xy 16.84 -10.16) (xy 13.64 -11.76) (xy 13.64 -8.56)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.5 -5.08) (xy 2.8 -5.08)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 2.15 -5.73) (xy 2.15 -4.43)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.5 -15.24) (xy 2.8 -15.24)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(text "Q"
-				(at 28.38 -7.62 0)
-				(effects
-					(font
-						(size 0.98 0.98)
-					)
-				)
-			)
-			(text "~{Q}"
-				(at 28.38 -12.7 0)
-				(effects
-					(font
-						(size 0.98 0.98)
-					)
-				)
-			)
-			(text "RSPECL"
-				(at 15.24 -13.66 0)
+				(at 28.08 -35.56 0)
 				(effects
 					(font
 						(size 0.9 0.9)
@@ -86935,9 +86936,96 @@
 			)
 		)
 		(symbol "ADCMP582BCPZ_1_2"
+			(rectangle
+				(start 0 0)
+				(end 30.48 -38.1)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "UCOMP"
+				(at 15.24 -2.68 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(text "X"
+				(at 1.65 -5.08 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
+				)
+			)
+			(text "Y"
+				(at 1.65 -15.24 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
+				)
+			)
+			(text "X > Y"
+				(at 25.088 -7.62 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
 			(polyline
 				(pts
-					(xy 0 0) (xy 30.48 0) (xy 30.48 -38.1) (xy 0 -38.1) (xy 0 0)
+					(xy 28.57333 -7.62) (xy 29.26 -6.93333) (xy 29.94667 -7.62) (xy 29.26 -8.30667) (xy 28.57333 -7.62)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 28.45333 -6.93333) (xy 30.06667 -6.93333)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "X < Y"
+				(at 25.088 -12.7 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 28.57333 -12.7) (xy 29.26 -12.01333) (xy 29.94667 -12.7) (xy 29.26 -13.38667) (xy 28.57333 -12.7)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 28.45333 -12.01333) (xy 30.06667 -12.01333)
 				)
 				(stroke
 					(width 0)
@@ -86948,175 +87036,103 @@
 				)
 			)
 			(text "VTP"
-				(at 2.92 -7.62 0)
+				(at 2.4 -7.62 0)
 				(effects
 					(font
-						(size 0.95 0.95)
+						(size 0.9 0.9)
 					)
 				)
 			)
 			(text "VTN"
-				(at 2.92 -12.7 0)
+				(at 2.4 -12.7 0)
 				(effects
 					(font
-						(size 0.95 0.95)
+						(size 0.9 0.9)
 					)
 				)
 			)
 			(text "HYS"
-				(at 2.92 -20.32 0)
+				(at 2.4 -20.32 0)
 				(effects
 					(font
-						(size 0.95 0.95)
+						(size 0.9 0.9)
 					)
 				)
 			)
 			(text "LE"
-				(at 2.92 -22.86 0)
+				(at 2.4 -22.86 0)
 				(effects
 					(font
-						(size 0.95 0.95)
+						(size 0.9 0.9)
 					)
 				)
 			)
 			(text "~{LE}"
-				(at 2.92 -25.4 0)
+				(at 3.39 -25.4 0)
 				(effects
 					(font
-						(size 0.95 0.95)
+						(size 0.9 0.9)
 					)
 				)
 			)
 			(text "VCCI"
-				(at 2.92 -30.48 0)
+				(at 2.88 -30.48 0)
 				(effects
 					(font
-						(size 0.95 0.95)
+						(size 0.9 0.9)
 					)
 				)
 			)
 			(text "VCCI"
-				(at 2.92 -33.02 0)
+				(at 2.88 -33.02 0)
 				(effects
 					(font
-						(size 0.95 0.95)
+						(size 0.9 0.9)
 					)
 				)
 			)
 			(text "VEE"
-				(at 2.92 -35.56 0)
+				(at 2.4 -35.56 0)
 				(effects
 					(font
-						(size 0.95 0.95)
+						(size 0.9 0.9)
 					)
 				)
 			)
 			(text "VTT"
-				(at 27.56 -22.86 0)
+				(at 28.08 -22.86 0)
 				(effects
 					(font
-						(size 0.95 0.95)
+						(size 0.9 0.9)
 					)
 				)
 			)
 			(text "GND"
-				(at 27.56 -27.94 0)
+				(at 28.08 -27.94 0)
 				(effects
 					(font
-						(size 0.95 0.95)
+						(size 0.9 0.9)
 					)
 				)
 			)
 			(text "VCCO"
-				(at 27.56 -30.48 0)
+				(at 27.6 -30.48 0)
 				(effects
 					(font
-						(size 0.95 0.95)
+						(size 0.9 0.9)
 					)
 				)
 			)
 			(text "VCCO"
-				(at 27.56 -33.02 0)
+				(at 27.6 -33.02 0)
 				(effects
 					(font
-						(size 0.95 0.95)
+						(size 0.9 0.9)
 					)
 				)
 			)
 			(text "EP"
-				(at 27.56 -35.56 0)
-				(effects
-					(font
-						(size 0.95 0.95)
-					)
-				)
-			)
-			(polyline
-				(pts
-					(xy 13.64 -8.56) (xy 16.84 -10.16) (xy 13.64 -11.76) (xy 13.64 -8.56)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.5 -5.08) (xy 2.8 -5.08)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 2.15 -5.73) (xy 2.15 -4.43)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.5 -15.24) (xy 2.8 -15.24)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(text "Q"
-				(at 28.38 -7.62 0)
-				(effects
-					(font
-						(size 0.98 0.98)
-					)
-				)
-			)
-			(text "~{Q}"
-				(at 28.38 -12.7 0)
-				(effects
-					(font
-						(size 0.98 0.98)
-					)
-				)
-			)
-			(text "PECL"
-				(at 15.24 -13.66 0)
+				(at 28.08 -35.56 0)
 				(effects
 					(font
 						(size 0.9 0.9)
@@ -89169,156 +89185,123 @@
 			)
 		)
 		(symbol "ADCMP603_1_2"
-			(polyline
-				(pts
-					(xy 0 0) (xy 20.32 0) (xy 20.32 -33.02) (xy 0 -33.02) (xy 0 0)
-				)
+			(rectangle
+				(start 0 0)
+				(end 20.32 -33.02)
 				(stroke
-					(width 0)
-					(type solid)
+					(width 0.254)
+					(type default)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(text "VEE"
-				(at 17.4 -20.32 0)
+			(text "UCOMP"
+				(at 10.16 -5.22 0)
 				(effects
 					(font
-						(size 0.95 0.95)
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(text "X"
+				(at 1.65 -7.62 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
+				)
+			)
+			(text "Y"
+				(at 1.65 -17.78 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
+				)
+			)
+			(text "X > Y"
+				(at 17.068 -10.16 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "X < Y"
+				(at 17.068 -15.24 0)
+				(effects
+					(font
+						(size 1.03 1.03)
 					)
 				)
 			)
 			(text "VEE"
-				(at 17.4 -22.86 0)
+				(at 17.92 -20.32 0)
 				(effects
 					(font
-						(size 0.95 0.95)
+						(size 0.9 0.9)
 					)
 				)
 			)
 			(text "VEE"
-				(at 17.4 -25.4 0)
+				(at 17.92 -22.86 0)
 				(effects
 					(font
-						(size 0.95 0.95)
+						(size 0.9 0.9)
 					)
 				)
 			)
 			(text "VEE"
-				(at 17.4 -27.94 0)
+				(at 17.92 -25.4 0)
 				(effects
 					(font
-						(size 0.95 0.95)
+						(size 0.9 0.9)
+					)
+				)
+			)
+			(text "VEE"
+				(at 17.92 -27.94 0)
+				(effects
+					(font
+						(size 0.9 0.9)
 					)
 				)
 			)
 			(text "VCCI"
-				(at 2.92 -2.54 0)
+				(at 2.88 -2.54 0)
 				(effects
 					(font
-						(size 0.95 0.95)
+						(size 0.9 0.9)
 					)
 				)
 			)
 			(text "~{SDN}"
-				(at 2.92 -27.94 0)
+				(at 3.9 -27.94 0)
 				(effects
 					(font
-						(size 0.95 0.95)
+						(size 0.9 0.9)
 					)
 				)
 			)
 			(text "~{LE}/HYS"
-				(at 3.9 -30.48 0)
+				(at 4.5 -30.48 0)
 				(effects
 					(font
-						(size 0.95 0.95)
+						(size 0.9 0.9)
 					)
 				)
 			)
 			(text "VCCO"
-				(at 17.4 -2.54 0)
+				(at 17.44 -2.54 0)
 				(effects
 					(font
-						(size 0.95 0.95)
+						(size 0.9 0.9)
 					)
 				)
 			)
 			(text "EP"
-				(at 17.4 -30.48 0)
-				(effects
-					(font
-						(size 0.95 0.95)
-					)
-				)
-			)
-			(polyline
-				(pts
-					(xy 8.56 -11.1) (xy 11.76 -12.7) (xy 8.56 -14.3) (xy 8.56 -11.1)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.5 -7.62) (xy 2.8 -7.62)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 2.15 -8.27) (xy 2.15 -6.97)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.5 -17.78) (xy 2.8 -17.78)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(text "Q"
-				(at 18.22 -10.16 0)
-				(effects
-					(font
-						(size 0.98 0.98)
-					)
-				)
-			)
-			(text "~{Q}"
-				(at 18.22 -15.24 0)
-				(effects
-					(font
-						(size 0.98 0.98)
-					)
-				)
-			)
-			(text "TTL/CMOS"
-				(at 10.16 -16.2 0)
+				(at 17.92 -30.48 0)
 				(effects
 					(font
 						(size 0.9 0.9)
@@ -89640,100 +89623,67 @@
 			)
 		)
 		(symbol "ADCMP604_1_2"
-			(polyline
-				(pts
-					(xy 0 0) (xy 20.32 0) (xy 20.32 -25.4) (xy 0 -25.4) (xy 0 0)
-				)
+			(rectangle
+				(start 0 0)
+				(end 20.32 -25.4)
 				(stroke
-					(width 0)
-					(type solid)
+					(width 0.254)
+					(type default)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(text "VCCI/VCCO"
-				(at 5.1 -2.54 0)
+			(text "UCOMP"
+				(at 10.16 -5.22 0)
 				(effects
 					(font
-						(size 0.95 0.95)
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(text "X"
+				(at 1.65 -7.62 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
+				)
+			)
+			(text "Y"
+				(at 1.65 -17.78 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
+				)
+			)
+			(text "X > Y"
+				(at 17.068 -10.16 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "X < Y"
+				(at 17.068 -15.24 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "VCCI/VCCO"
+				(at 4.5 -2.54 0)
+				(effects
+					(font
+						(size 0.9 0.9)
 					)
 				)
 			)
 			(text "VEE"
-				(at 2.92 -22.86 0)
-				(effects
-					(font
-						(size 0.95 0.95)
-					)
-				)
-			)
-			(polyline
-				(pts
-					(xy 8.56 -11.1) (xy 11.76 -12.7) (xy 8.56 -14.3) (xy 8.56 -11.1)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.5 -7.62) (xy 2.8 -7.62)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 2.15 -8.27) (xy 2.15 -6.97)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.5 -17.78) (xy 2.8 -17.78)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(text "Q"
-				(at 18.22 -10.16 0)
-				(effects
-					(font
-						(size 0.98 0.98)
-					)
-				)
-			)
-			(text "~{Q}"
-				(at 18.22 -15.24 0)
-				(effects
-					(font
-						(size 0.98 0.98)
-					)
-				)
-			)
-			(text "LVDS"
-				(at 10.16 -16.2 0)
+				(at 2.4 -22.86 0)
 				(effects
 					(font
 						(size 0.9 0.9)
@@ -90248,156 +90198,123 @@
 			)
 		)
 		(symbol "ADCMP605BCPZ_1_2"
-			(polyline
-				(pts
-					(xy 0 0) (xy 20.32 0) (xy 20.32 -33.02) (xy 0 -33.02) (xy 0 0)
-				)
+			(rectangle
+				(start 0 0)
+				(end 20.32 -33.02)
 				(stroke
-					(width 0)
-					(type solid)
+					(width 0.254)
+					(type default)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(text "VEE"
-				(at 17.4 -20.32 0)
+			(text "UCOMP"
+				(at 10.16 -5.22 0)
 				(effects
 					(font
-						(size 0.95 0.95)
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(text "X"
+				(at 1.65 -7.62 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
+				)
+			)
+			(text "Y"
+				(at 1.65 -17.78 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
+				)
+			)
+			(text "X > Y"
+				(at 17.068 -10.16 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "X < Y"
+				(at 17.068 -15.24 0)
+				(effects
+					(font
+						(size 1.03 1.03)
 					)
 				)
 			)
 			(text "VEE"
-				(at 17.4 -22.86 0)
+				(at 17.92 -20.32 0)
 				(effects
 					(font
-						(size 0.95 0.95)
+						(size 0.9 0.9)
 					)
 				)
 			)
 			(text "VEE"
-				(at 17.4 -25.4 0)
+				(at 17.92 -22.86 0)
 				(effects
 					(font
-						(size 0.95 0.95)
+						(size 0.9 0.9)
 					)
 				)
 			)
 			(text "VEE"
-				(at 17.4 -27.94 0)
+				(at 17.92 -25.4 0)
 				(effects
 					(font
-						(size 0.95 0.95)
+						(size 0.9 0.9)
+					)
+				)
+			)
+			(text "VEE"
+				(at 17.92 -27.94 0)
+				(effects
+					(font
+						(size 0.9 0.9)
 					)
 				)
 			)
 			(text "VCCI"
-				(at 2.92 -2.54 0)
+				(at 2.88 -2.54 0)
 				(effects
 					(font
-						(size 0.95 0.95)
+						(size 0.9 0.9)
 					)
 				)
 			)
 			(text "~{SDN}"
-				(at 2.92 -27.94 0)
+				(at 3.9 -27.94 0)
 				(effects
 					(font
-						(size 0.95 0.95)
+						(size 0.9 0.9)
 					)
 				)
 			)
 			(text "~{LE}/HYS"
-				(at 3.9 -30.48 0)
+				(at 4.5 -30.48 0)
 				(effects
 					(font
-						(size 0.95 0.95)
+						(size 0.9 0.9)
 					)
 				)
 			)
 			(text "VCCO"
-				(at 17.4 -2.54 0)
+				(at 17.44 -2.54 0)
 				(effects
 					(font
-						(size 0.95 0.95)
+						(size 0.9 0.9)
 					)
 				)
 			)
 			(text "EP"
-				(at 17.4 -30.48 0)
-				(effects
-					(font
-						(size 0.95 0.95)
-					)
-				)
-			)
-			(polyline
-				(pts
-					(xy 8.56 -11.1) (xy 11.76 -12.7) (xy 8.56 -14.3) (xy 8.56 -11.1)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.5 -7.62) (xy 2.8 -7.62)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 2.15 -8.27) (xy 2.15 -6.97)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.5 -17.78) (xy 2.8 -17.78)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(text "Q"
-				(at 18.22 -10.16 0)
-				(effects
-					(font
-						(size 0.98 0.98)
-					)
-				)
-			)
-			(text "~{Q}"
-				(at 18.22 -15.24 0)
-				(effects
-					(font
-						(size 0.98 0.98)
-					)
-				)
-			)
-			(text "LVDS"
-				(at 10.16 -16.2 0)
+				(at 17.92 -30.48 0)
 				(effects
 					(font
 						(size 0.9 0.9)
@@ -189861,9 +189778,52 @@
 			)
 		)
 		(symbol "LM219_1_2"
+			(rectangle
+				(start 0 0)
+				(end 10.16 -10.16)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "UCOMP"
+				(at 5.08 -2.95 0)
+				(effects
+					(font
+						(size 0.82 0.82)
+					)
+				)
+			)
+			(text "X"
+				(at 1.15 -2.54 0)
+				(effects
+					(font
+						(size 0.91 0.91)
+					)
+				)
+			)
+			(text "Y"
+				(at 1.15 -7.62 0)
+				(effects
+					(font
+						(size 0.91 0.91)
+					)
+				)
+			)
+			(text "X > Y"
+				(at 5.344 -5.08 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
+				)
+			)
 			(polyline
 				(pts
-					(xy 0 0) (xy 10.16 0) (xy 10.16 -10.16) (xy 0 -10.16) (xy 0 0)
+					(xy 8.41333 -5.08) (xy 8.94 -4.55333) (xy 9.46667 -5.08) (xy 8.94 -5.60667) (xy 8.41333 -5.08)
 				)
 				(stroke
 					(width 0)
@@ -189875,7 +189835,7 @@
 			)
 			(polyline
 				(pts
-					(xy 3.94 -3.94) (xy 6.22 -5.08) (xy 3.94 -6.22) (xy 3.94 -3.94)
+					(xy 8.29333 -5.60667) (xy 9.58667 -5.60667)
 				)
 				(stroke
 					(width 0)
@@ -189886,70 +189846,26 @@
 				)
 			)
 			(text "V+"
-				(at 5.08 -0.97 0)
+				(at 4.89 -0.96 0)
 				(effects
 					(font
-						(size 0.75 0.75)
+						(size 0.68 0.68)
 					)
 				)
 			)
 			(text "V-"
-				(at 5.08 -9.19 0)
+				(at 4.89 -9.2 0)
 				(effects
 					(font
-						(size 0.75 0.75)
+						(size 0.68 0.68)
 					)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.01 -2.69) (xy 2.25 -2.69)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.63 -3.31) (xy 1.63 -2.07)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.01 -7.47) (xy 2.25 -7.47)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
 				)
 			)
 			(text "G1"
-				(at 8.1 -9.19 0)
+				(at 8.03 -9.2 0)
 				(effects
 					(font
-						(size 0.75 0.75)
-					)
-				)
-			)
-			(text "OUT"
-				(at 8.44 -5.08 0)
-				(effects
-					(font
-						(size 0.8 0.8)
+						(size 0.68 0.68)
 					)
 				)
 			)
@@ -190139,9 +190055,52 @@
 			)
 		)
 		(symbol "LM219_2_2"
+			(rectangle
+				(start 0 0)
+				(end 10.16 -10.16)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "UCOMP"
+				(at 5.08 -2.95 0)
+				(effects
+					(font
+						(size 0.82 0.82)
+					)
+				)
+			)
+			(text "X"
+				(at 1.15 -2.54 0)
+				(effects
+					(font
+						(size 0.91 0.91)
+					)
+				)
+			)
+			(text "Y"
+				(at 1.15 -7.62 0)
+				(effects
+					(font
+						(size 0.91 0.91)
+					)
+				)
+			)
+			(text "X > Y"
+				(at 5.344 -5.08 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
+				)
+			)
 			(polyline
 				(pts
-					(xy 0 0) (xy 10.16 0) (xy 10.16 -10.16) (xy 0 -10.16) (xy 0 0)
+					(xy 8.41333 -5.08) (xy 8.94 -4.55333) (xy 9.46667 -5.08) (xy 8.94 -5.60667) (xy 8.41333 -5.08)
 				)
 				(stroke
 					(width 0)
@@ -190153,7 +190112,7 @@
 			)
 			(polyline
 				(pts
-					(xy 3.94 -3.94) (xy 6.22 -5.08) (xy 3.94 -6.22) (xy 3.94 -3.94)
+					(xy 8.29333 -5.60667) (xy 9.58667 -5.60667)
 				)
 				(stroke
 					(width 0)
@@ -190164,70 +190123,26 @@
 				)
 			)
 			(text "V+"
-				(at 5.08 -0.97 0)
+				(at 4.89 -0.96 0)
 				(effects
 					(font
-						(size 0.75 0.75)
+						(size 0.68 0.68)
 					)
 				)
 			)
 			(text "V-"
-				(at 5.08 -9.19 0)
+				(at 4.89 -9.2 0)
 				(effects
 					(font
-						(size 0.75 0.75)
+						(size 0.68 0.68)
 					)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.01 -2.69) (xy 2.25 -2.69)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.63 -3.31) (xy 1.63 -2.07)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.01 -7.47) (xy 2.25 -7.47)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
 				)
 			)
 			(text "G2"
-				(at 8.1 -9.19 0)
+				(at 8.03 -9.2 0)
 				(effects
 					(font
-						(size 0.75 0.75)
-					)
-				)
-			)
-			(text "OUT"
-				(at 8.44 -5.08 0)
-				(effects
-					(font
-						(size 0.8 0.8)
+						(size 0.68 0.68)
 					)
 				)
 			)
@@ -190510,9 +190425,52 @@
 			)
 		)
 		(symbol "LM219 [alt]_1_2"
+			(rectangle
+				(start 0 0)
+				(end 10.16 -10.16)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "UCOMP"
+				(at 5.08 -2.95 0)
+				(effects
+					(font
+						(size 0.82 0.82)
+					)
+				)
+			)
+			(text "X"
+				(at 1.15 -7.62 0)
+				(effects
+					(font
+						(size 0.91 0.91)
+					)
+				)
+			)
+			(text "Y"
+				(at 1.15 -2.54 0)
+				(effects
+					(font
+						(size 0.91 0.91)
+					)
+				)
+			)
+			(text "X > Y"
+				(at 5.344 -5.08 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
+				)
+			)
 			(polyline
 				(pts
-					(xy 0 0) (xy 10.16 0) (xy 10.16 -10.16) (xy 0 -10.16) (xy 0 0)
+					(xy 8.41333 -5.08) (xy 8.94 -4.55333) (xy 9.46667 -5.08) (xy 8.94 -5.60667) (xy 8.41333 -5.08)
 				)
 				(stroke
 					(width 0)
@@ -190524,7 +190482,7 @@
 			)
 			(polyline
 				(pts
-					(xy 3.94 -3.94) (xy 6.22 -5.08) (xy 3.94 -6.22) (xy 3.94 -3.94)
+					(xy 8.29333 -5.60667) (xy 9.58667 -5.60667)
 				)
 				(stroke
 					(width 0)
@@ -190535,70 +190493,26 @@
 				)
 			)
 			(text "V+"
-				(at 5.08 -0.97 0)
+				(at 4.89 -0.96 0)
 				(effects
 					(font
-						(size 0.75 0.75)
+						(size 0.68 0.68)
 					)
 				)
 			)
 			(text "V-"
-				(at 5.08 -9.19 0)
+				(at 4.89 -9.2 0)
 				(effects
 					(font
-						(size 0.75 0.75)
+						(size 0.68 0.68)
 					)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.01 -2.69) (xy 2.25 -2.69)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.01 -7.47) (xy 2.25 -7.47)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.63 -8.09) (xy 1.63 -6.85)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
 				)
 			)
 			(text "G1"
-				(at 8.1 -9.19 0)
+				(at 8.03 -9.2 0)
 				(effects
 					(font
-						(size 0.75 0.75)
-					)
-				)
-			)
-			(text "OUT"
-				(at 8.44 -5.08 0)
-				(effects
-					(font
-						(size 0.8 0.8)
+						(size 0.68 0.68)
 					)
 				)
 			)
@@ -190788,9 +190702,52 @@
 			)
 		)
 		(symbol "LM219 [alt]_2_2"
+			(rectangle
+				(start 0 0)
+				(end 10.16 -10.16)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "UCOMP"
+				(at 5.08 -2.95 0)
+				(effects
+					(font
+						(size 0.82 0.82)
+					)
+				)
+			)
+			(text "X"
+				(at 1.15 -7.62 0)
+				(effects
+					(font
+						(size 0.91 0.91)
+					)
+				)
+			)
+			(text "Y"
+				(at 1.15 -2.54 0)
+				(effects
+					(font
+						(size 0.91 0.91)
+					)
+				)
+			)
+			(text "X > Y"
+				(at 5.344 -5.08 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
+				)
+			)
 			(polyline
 				(pts
-					(xy 0 0) (xy 10.16 0) (xy 10.16 -10.16) (xy 0 -10.16) (xy 0 0)
+					(xy 8.41333 -5.08) (xy 8.94 -4.55333) (xy 9.46667 -5.08) (xy 8.94 -5.60667) (xy 8.41333 -5.08)
 				)
 				(stroke
 					(width 0)
@@ -190802,7 +190759,7 @@
 			)
 			(polyline
 				(pts
-					(xy 3.94 -3.94) (xy 6.22 -5.08) (xy 3.94 -6.22) (xy 3.94 -3.94)
+					(xy 8.29333 -5.60667) (xy 9.58667 -5.60667)
 				)
 				(stroke
 					(width 0)
@@ -190813,70 +190770,26 @@
 				)
 			)
 			(text "V+"
-				(at 5.08 -0.97 0)
+				(at 4.89 -0.96 0)
 				(effects
 					(font
-						(size 0.75 0.75)
+						(size 0.68 0.68)
 					)
 				)
 			)
 			(text "V-"
-				(at 5.08 -9.19 0)
+				(at 4.89 -9.2 0)
 				(effects
 					(font
-						(size 0.75 0.75)
+						(size 0.68 0.68)
 					)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.01 -2.69) (xy 2.25 -2.69)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.01 -7.47) (xy 2.25 -7.47)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.63 -8.09) (xy 1.63 -6.85)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
 				)
 			)
 			(text "G2"
-				(at 8.1 -9.19 0)
+				(at 8.03 -9.2 0)
 				(effects
 					(font
-						(size 0.75 0.75)
-					)
-				)
-			)
-			(text "OUT"
-				(at 8.44 -5.08 0)
-				(effects
-					(font
-						(size 0.8 0.8)
+						(size 0.68 0.68)
 					)
 				)
 			)
@@ -191907,9 +191820,52 @@
 			)
 		)
 		(symbol "LM319_1_2"
+			(rectangle
+				(start 0 0)
+				(end 10.16 -10.16)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "UCOMP"
+				(at 5.08 -2.95 0)
+				(effects
+					(font
+						(size 0.82 0.82)
+					)
+				)
+			)
+			(text "X"
+				(at 1.15 -2.54 0)
+				(effects
+					(font
+						(size 0.91 0.91)
+					)
+				)
+			)
+			(text "Y"
+				(at 1.15 -7.62 0)
+				(effects
+					(font
+						(size 0.91 0.91)
+					)
+				)
+			)
+			(text "X > Y"
+				(at 5.344 -5.08 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
+				)
+			)
 			(polyline
 				(pts
-					(xy 0 0) (xy 10.16 0) (xy 10.16 -10.16) (xy 0 -10.16) (xy 0 0)
+					(xy 8.41333 -5.08) (xy 8.94 -4.55333) (xy 9.46667 -5.08) (xy 8.94 -5.60667) (xy 8.41333 -5.08)
 				)
 				(stroke
 					(width 0)
@@ -191921,7 +191877,7 @@
 			)
 			(polyline
 				(pts
-					(xy 3.94 -3.94) (xy 6.22 -5.08) (xy 3.94 -6.22) (xy 3.94 -3.94)
+					(xy 8.29333 -5.60667) (xy 9.58667 -5.60667)
 				)
 				(stroke
 					(width 0)
@@ -191932,70 +191888,26 @@
 				)
 			)
 			(text "V+"
-				(at 5.08 -0.97 0)
+				(at 4.89 -0.96 0)
 				(effects
 					(font
-						(size 0.75 0.75)
+						(size 0.68 0.68)
 					)
 				)
 			)
 			(text "V-"
-				(at 5.08 -9.19 0)
+				(at 4.89 -9.2 0)
 				(effects
 					(font
-						(size 0.75 0.75)
+						(size 0.68 0.68)
 					)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.01 -2.69) (xy 2.25 -2.69)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.63 -3.31) (xy 1.63 -2.07)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.01 -7.47) (xy 2.25 -7.47)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
 				)
 			)
 			(text "G1"
-				(at 8.1 -9.19 0)
+				(at 8.03 -9.2 0)
 				(effects
 					(font
-						(size 0.75 0.75)
-					)
-				)
-			)
-			(text "OUT"
-				(at 8.44 -5.08 0)
-				(effects
-					(font
-						(size 0.8 0.8)
+						(size 0.68 0.68)
 					)
 				)
 			)
@@ -192185,9 +192097,52 @@
 			)
 		)
 		(symbol "LM319_2_2"
+			(rectangle
+				(start 0 0)
+				(end 10.16 -10.16)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "UCOMP"
+				(at 5.08 -2.95 0)
+				(effects
+					(font
+						(size 0.82 0.82)
+					)
+				)
+			)
+			(text "X"
+				(at 1.15 -2.54 0)
+				(effects
+					(font
+						(size 0.91 0.91)
+					)
+				)
+			)
+			(text "Y"
+				(at 1.15 -7.62 0)
+				(effects
+					(font
+						(size 0.91 0.91)
+					)
+				)
+			)
+			(text "X > Y"
+				(at 5.344 -5.08 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
+				)
+			)
 			(polyline
 				(pts
-					(xy 0 0) (xy 10.16 0) (xy 10.16 -10.16) (xy 0 -10.16) (xy 0 0)
+					(xy 8.41333 -5.08) (xy 8.94 -4.55333) (xy 9.46667 -5.08) (xy 8.94 -5.60667) (xy 8.41333 -5.08)
 				)
 				(stroke
 					(width 0)
@@ -192199,7 +192154,7 @@
 			)
 			(polyline
 				(pts
-					(xy 3.94 -3.94) (xy 6.22 -5.08) (xy 3.94 -6.22) (xy 3.94 -3.94)
+					(xy 8.29333 -5.60667) (xy 9.58667 -5.60667)
 				)
 				(stroke
 					(width 0)
@@ -192210,70 +192165,26 @@
 				)
 			)
 			(text "V+"
-				(at 5.08 -0.97 0)
+				(at 4.89 -0.96 0)
 				(effects
 					(font
-						(size 0.75 0.75)
+						(size 0.68 0.68)
 					)
 				)
 			)
 			(text "V-"
-				(at 5.08 -9.19 0)
+				(at 4.89 -9.2 0)
 				(effects
 					(font
-						(size 0.75 0.75)
+						(size 0.68 0.68)
 					)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.01 -2.69) (xy 2.25 -2.69)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.63 -3.31) (xy 1.63 -2.07)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.01 -7.47) (xy 2.25 -7.47)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
 				)
 			)
 			(text "G2"
-				(at 8.1 -9.19 0)
+				(at 8.03 -9.2 0)
 				(effects
 					(font
-						(size 0.75 0.75)
-					)
-				)
-			)
-			(text "OUT"
-				(at 8.44 -5.08 0)
-				(effects
-					(font
-						(size 0.8 0.8)
+						(size 0.68 0.68)
 					)
 				)
 			)
@@ -192556,9 +192467,52 @@
 			)
 		)
 		(symbol "LM319 [alt]_1_2"
+			(rectangle
+				(start 0 0)
+				(end 10.16 -10.16)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "UCOMP"
+				(at 5.08 -2.95 0)
+				(effects
+					(font
+						(size 0.82 0.82)
+					)
+				)
+			)
+			(text "X"
+				(at 1.15 -7.62 0)
+				(effects
+					(font
+						(size 0.91 0.91)
+					)
+				)
+			)
+			(text "Y"
+				(at 1.15 -2.54 0)
+				(effects
+					(font
+						(size 0.91 0.91)
+					)
+				)
+			)
+			(text "X > Y"
+				(at 5.344 -5.08 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
+				)
+			)
 			(polyline
 				(pts
-					(xy 0 0) (xy 10.16 0) (xy 10.16 -10.16) (xy 0 -10.16) (xy 0 0)
+					(xy 8.41333 -5.08) (xy 8.94 -4.55333) (xy 9.46667 -5.08) (xy 8.94 -5.60667) (xy 8.41333 -5.08)
 				)
 				(stroke
 					(width 0)
@@ -192570,7 +192524,7 @@
 			)
 			(polyline
 				(pts
-					(xy 3.94 -3.94) (xy 6.22 -5.08) (xy 3.94 -6.22) (xy 3.94 -3.94)
+					(xy 8.29333 -5.60667) (xy 9.58667 -5.60667)
 				)
 				(stroke
 					(width 0)
@@ -192581,70 +192535,26 @@
 				)
 			)
 			(text "V+"
-				(at 5.08 -0.97 0)
+				(at 4.89 -0.96 0)
 				(effects
 					(font
-						(size 0.75 0.75)
+						(size 0.68 0.68)
 					)
 				)
 			)
 			(text "V-"
-				(at 5.08 -9.19 0)
+				(at 4.89 -9.2 0)
 				(effects
 					(font
-						(size 0.75 0.75)
+						(size 0.68 0.68)
 					)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.01 -2.69) (xy 2.25 -2.69)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.01 -7.47) (xy 2.25 -7.47)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.63 -8.09) (xy 1.63 -6.85)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
 				)
 			)
 			(text "G1"
-				(at 8.1 -9.19 0)
+				(at 8.03 -9.2 0)
 				(effects
 					(font
-						(size 0.75 0.75)
-					)
-				)
-			)
-			(text "OUT"
-				(at 8.44 -5.08 0)
-				(effects
-					(font
-						(size 0.8 0.8)
+						(size 0.68 0.68)
 					)
 				)
 			)
@@ -192834,9 +192744,52 @@
 			)
 		)
 		(symbol "LM319 [alt]_2_2"
+			(rectangle
+				(start 0 0)
+				(end 10.16 -10.16)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "UCOMP"
+				(at 5.08 -2.95 0)
+				(effects
+					(font
+						(size 0.82 0.82)
+					)
+				)
+			)
+			(text "X"
+				(at 1.15 -7.62 0)
+				(effects
+					(font
+						(size 0.91 0.91)
+					)
+				)
+			)
+			(text "Y"
+				(at 1.15 -2.54 0)
+				(effects
+					(font
+						(size 0.91 0.91)
+					)
+				)
+			)
+			(text "X > Y"
+				(at 5.344 -5.08 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
+				)
+			)
 			(polyline
 				(pts
-					(xy 0 0) (xy 10.16 0) (xy 10.16 -10.16) (xy 0 -10.16) (xy 0 0)
+					(xy 8.41333 -5.08) (xy 8.94 -4.55333) (xy 9.46667 -5.08) (xy 8.94 -5.60667) (xy 8.41333 -5.08)
 				)
 				(stroke
 					(width 0)
@@ -192848,7 +192801,7 @@
 			)
 			(polyline
 				(pts
-					(xy 3.94 -3.94) (xy 6.22 -5.08) (xy 3.94 -6.22) (xy 3.94 -3.94)
+					(xy 8.29333 -5.60667) (xy 9.58667 -5.60667)
 				)
 				(stroke
 					(width 0)
@@ -192859,70 +192812,26 @@
 				)
 			)
 			(text "V+"
-				(at 5.08 -0.97 0)
+				(at 4.89 -0.96 0)
 				(effects
 					(font
-						(size 0.75 0.75)
+						(size 0.68 0.68)
 					)
 				)
 			)
 			(text "V-"
-				(at 5.08 -9.19 0)
+				(at 4.89 -9.2 0)
 				(effects
 					(font
-						(size 0.75 0.75)
+						(size 0.68 0.68)
 					)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.01 -2.69) (xy 2.25 -2.69)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.01 -7.47) (xy 2.25 -7.47)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.63 -8.09) (xy 1.63 -6.85)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
 				)
 			)
 			(text "G2"
-				(at 8.1 -9.19 0)
+				(at 8.03 -9.2 0)
 				(effects
 					(font
-						(size 0.75 0.75)
-					)
-				)
-			)
-			(text "OUT"
-				(at 8.44 -5.08 0)
-				(effects
-					(font
-						(size 0.8 0.8)
+						(size 0.68 0.68)
 					)
 				)
 			)
@@ -194847,9 +194756,52 @@
 			)
 		)
 		(symbol "LM6511_1_2"
+			(rectangle
+				(start 0 0)
+				(end 10.16 -10.16)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "UCOMP"
+				(at 5.08 -2.95 0)
+				(effects
+					(font
+						(size 0.82 0.82)
+					)
+				)
+			)
+			(text "X"
+				(at 1.15 -7.62 0)
+				(effects
+					(font
+						(size 0.91 0.91)
+					)
+				)
+			)
+			(text "Y"
+				(at 1.15 -2.54 0)
+				(effects
+					(font
+						(size 0.91 0.91)
+					)
+				)
+			)
+			(text "X > Y"
+				(at 5.344 -5.08 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
+				)
+			)
 			(polyline
 				(pts
-					(xy 0 0) (xy 10.16 0) (xy 10.16 -10.16) (xy 0 -10.16) (xy 0 0)
+					(xy 8.41333 -5.08) (xy 8.94 -4.55333) (xy 9.46667 -5.08) (xy 8.94 -5.60667) (xy 8.41333 -5.08)
 				)
 				(stroke
 					(width 0)
@@ -194861,43 +194813,7 @@
 			)
 			(polyline
 				(pts
-					(xy 3.94 -3.94) (xy 6.22 -5.08) (xy 3.94 -6.22) (xy 3.94 -3.94)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.01 -2.69) (xy 2.25 -2.69)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.01 -7.47) (xy 2.25 -7.47)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.63 -8.09) (xy 1.63 -6.85)
+					(xy 8.29333 -5.60667) (xy 9.58667 -5.60667)
 				)
 				(stroke
 					(width 0)
@@ -194908,50 +194824,42 @@
 				)
 			)
 			(text "B/S"
-				(at 2.06 -0.97 0)
+				(at 1.88 -0.96 0)
 				(effects
 					(font
-						(size 0.69 0.69)
+						(size 0.68 0.68)
 					)
 				)
 			)
 			(text "BAL"
-				(at 2.06 -9.19 0)
+				(at 1.88 -9.2 0)
 				(effects
 					(font
-						(size 0.69 0.69)
+						(size 0.68 0.68)
 					)
 				)
 			)
 			(text "V+"
-				(at 5.08 -0.97 0)
+				(at 4.89 -0.96 0)
 				(effects
 					(font
-						(size 0.75 0.75)
+						(size 0.68 0.68)
 					)
 				)
 			)
 			(text "V-"
-				(at 5.08 -9.19 0)
+				(at 4.89 -9.2 0)
 				(effects
 					(font
-						(size 0.75 0.75)
+						(size 0.68 0.68)
 					)
 				)
 			)
 			(text "GND"
-				(at 8.1 -9.19 0)
+				(at 8.03 -9.2 0)
 				(effects
 					(font
-						(size 0.69 0.69)
-					)
-				)
-			)
-			(text "OUT"
-				(at 8.44 -5.08 0)
-				(effects
-					(font
-						(size 0.8 0.8)
+						(size 0.68 0.68)
 					)
 				)
 			)
@@ -195308,9 +195216,52 @@
 			)
 		)
 		(symbol "LM6511 [alt]_1_2"
+			(rectangle
+				(start 0 0)
+				(end 10.16 -10.16)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "UCOMP"
+				(at 5.08 -2.95 0)
+				(effects
+					(font
+						(size 0.82 0.82)
+					)
+				)
+			)
+			(text "X"
+				(at 1.15 -2.54 0)
+				(effects
+					(font
+						(size 0.91 0.91)
+					)
+				)
+			)
+			(text "Y"
+				(at 1.15 -7.62 0)
+				(effects
+					(font
+						(size 0.91 0.91)
+					)
+				)
+			)
+			(text "X > Y"
+				(at 5.344 -5.08 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
+				)
+			)
 			(polyline
 				(pts
-					(xy 0 0) (xy 10.16 0) (xy 10.16 -10.16) (xy 0 -10.16) (xy 0 0)
+					(xy 8.41333 -5.08) (xy 8.94 -4.55333) (xy 9.46667 -5.08) (xy 8.94 -5.60667) (xy 8.41333 -5.08)
 				)
 				(stroke
 					(width 0)
@@ -195322,43 +195273,7 @@
 			)
 			(polyline
 				(pts
-					(xy 3.94 -3.94) (xy 6.22 -5.08) (xy 3.94 -6.22) (xy 3.94 -3.94)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.01 -2.69) (xy 2.25 -2.69)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.63 -3.31) (xy 1.63 -2.07)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.01 -7.47) (xy 2.25 -7.47)
+					(xy 8.29333 -5.60667) (xy 9.58667 -5.60667)
 				)
 				(stroke
 					(width 0)
@@ -195369,50 +195284,42 @@
 				)
 			)
 			(text "B/S"
-				(at 2.06 -0.97 0)
+				(at 1.88 -0.96 0)
 				(effects
 					(font
-						(size 0.69 0.69)
+						(size 0.68 0.68)
 					)
 				)
 			)
 			(text "BAL"
-				(at 2.06 -9.19 0)
+				(at 1.88 -9.2 0)
 				(effects
 					(font
-						(size 0.69 0.69)
+						(size 0.68 0.68)
 					)
 				)
 			)
 			(text "V+"
-				(at 5.08 -0.97 0)
+				(at 4.89 -0.96 0)
 				(effects
 					(font
-						(size 0.75 0.75)
+						(size 0.68 0.68)
 					)
 				)
 			)
 			(text "V-"
-				(at 5.08 -9.19 0)
+				(at 4.89 -9.2 0)
 				(effects
 					(font
-						(size 0.75 0.75)
+						(size 0.68 0.68)
 					)
 				)
 			)
 			(text "GND"
-				(at 8.1 -9.19 0)
+				(at 8.03 -9.2 0)
 				(effects
 					(font
-						(size 0.69 0.69)
-					)
-				)
-			)
-			(text "OUT"
-				(at 8.44 -5.08 0)
-				(effects
-					(font
-						(size 0.8 0.8)
+						(size 0.68 0.68)
 					)
 				)
 			)
@@ -215319,111 +215226,86 @@
 			)
 		)
 		(symbol "LT1016_1_2"
-			(polyline
-				(pts
-					(xy 0 0) (xy 10.16 0) (xy 10.16 -10.16) (xy 0 -10.16) (xy 0 0)
-				)
+			(rectangle
+				(start 0 0)
+				(end 10.16 -10.16)
 				(stroke
-					(width 0)
-					(type solid)
+					(width 0.254)
+					(type default)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(polyline
-				(pts
-					(xy 3.94 -3.94) (xy 6.22 -5.08) (xy 3.94 -6.22) (xy 3.94 -3.94)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
+			(text "UCOMP"
+				(at 5.08 -5.08 0)
+				(effects
+					(font
+						(size 0.82 0.82)
+					)
 				)
 			)
-			(polyline
-				(pts
-					(xy 1.01 -2.69) (xy 2.25 -2.69)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
+			(text "X"
+				(at 1.15 -2.54 0)
+				(effects
+					(font
+						(size 0.91 0.91)
+					)
 				)
 			)
-			(polyline
-				(pts
-					(xy 1.63 -3.31) (xy 1.63 -2.07)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
+			(text "Y"
+				(at 1.15 -7.62 0)
+				(effects
+					(font
+						(size 0.91 0.91)
+					)
 				)
 			)
-			(polyline
-				(pts
-					(xy 1.01 -7.47) (xy 2.25 -7.47)
+			(text "X > Y"
+				(at 7.484 -7.62 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
 				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
+			)
+			(text "X < Y"
+				(at 7.484 -2.54 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
 				)
 			)
 			(text "LE"
-				(at 2.06 -9.19 0)
+				(at 1.88 -9.2 0)
 				(effects
 					(font
-						(size 0.75 0.75)
+						(size 0.68 0.68)
 					)
 				)
 			)
 			(text "V+"
-				(at 5.08 -0.97 0)
+				(at 4.89 -0.96 0)
 				(effects
 					(font
-						(size 0.75 0.75)
+						(size 0.68 0.68)
 					)
 				)
 			)
 			(text "V-"
-				(at 5.08 -9.19 0)
+				(at 4.89 -9.2 0)
 				(effects
 					(font
-						(size 0.75 0.75)
+						(size 0.68 0.68)
 					)
 				)
 			)
 			(text "GND"
-				(at 8.1 -9.19 0)
+				(at 8.03 -9.2 0)
 				(effects
 					(font
-						(size 0.69 0.69)
-					)
-				)
-			)
-			(text "~{Q}"
-				(at 8.44 -2.54 0)
-				(effects
-					(font
-						(size 0.8 0.8)
-					)
-				)
-			)
-			(text "Q"
-				(at 8.44 -7.62 0)
-				(effects
-					(font
-						(size 0.8 0.8)
+						(size 0.68 0.68)
 					)
 				)
 			)
@@ -215795,111 +215677,86 @@
 			)
 		)
 		(symbol "LT1016 [alt]_1_2"
-			(polyline
-				(pts
-					(xy 0 0) (xy 10.16 0) (xy 10.16 -10.16) (xy 0 -10.16) (xy 0 0)
-				)
+			(rectangle
+				(start 0 0)
+				(end 10.16 -10.16)
 				(stroke
-					(width 0)
-					(type solid)
+					(width 0.254)
+					(type default)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(polyline
-				(pts
-					(xy 3.94 -3.94) (xy 6.22 -5.08) (xy 3.94 -6.22) (xy 3.94 -3.94)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
+			(text "UCOMP"
+				(at 5.08 -5.08 0)
+				(effects
+					(font
+						(size 0.82 0.82)
+					)
 				)
 			)
-			(polyline
-				(pts
-					(xy 1.01 -2.69) (xy 2.25 -2.69)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
+			(text "X"
+				(at 1.15 -7.62 0)
+				(effects
+					(font
+						(size 0.91 0.91)
+					)
 				)
 			)
-			(polyline
-				(pts
-					(xy 1.01 -7.47) (xy 2.25 -7.47)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
+			(text "Y"
+				(at 1.15 -2.54 0)
+				(effects
+					(font
+						(size 0.91 0.91)
+					)
 				)
 			)
-			(polyline
-				(pts
-					(xy 1.63 -8.09) (xy 1.63 -6.85)
+			(text "X > Y"
+				(at 7.484 -2.54 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
 				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
+			)
+			(text "X < Y"
+				(at 7.484 -7.62 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
 				)
 			)
 			(text "LE"
-				(at 2.06 -9.19 0)
+				(at 1.88 -9.2 0)
 				(effects
 					(font
-						(size 0.75 0.75)
+						(size 0.68 0.68)
 					)
 				)
 			)
 			(text "V+"
-				(at 5.08 -0.97 0)
+				(at 4.89 -0.96 0)
 				(effects
 					(font
-						(size 0.75 0.75)
+						(size 0.68 0.68)
 					)
 				)
 			)
 			(text "V-"
-				(at 5.08 -9.19 0)
+				(at 4.89 -9.2 0)
 				(effects
 					(font
-						(size 0.75 0.75)
+						(size 0.68 0.68)
 					)
 				)
 			)
 			(text "GND"
-				(at 8.1 -9.19 0)
+				(at 8.03 -9.2 0)
 				(effects
 					(font
-						(size 0.69 0.69)
-					)
-				)
-			)
-			(text "Q"
-				(at 8.44 -2.54 0)
-				(effects
-					(font
-						(size 0.8 0.8)
-					)
-				)
-			)
-			(text "~{Q}"
-				(at 8.44 -7.62 0)
-				(effects
-					(font
-						(size 0.8 0.8)
+						(size 0.68 0.68)
 					)
 				)
 			)
@@ -216259,111 +216116,86 @@
 			)
 		)
 		(symbol "LT1116_1_2"
-			(polyline
-				(pts
-					(xy 0 0) (xy 10.16 0) (xy 10.16 -10.16) (xy 0 -10.16) (xy 0 0)
-				)
+			(rectangle
+				(start 0 0)
+				(end 10.16 -10.16)
 				(stroke
-					(width 0)
-					(type solid)
+					(width 0.254)
+					(type default)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(polyline
-				(pts
-					(xy 3.94 -3.94) (xy 6.22 -5.08) (xy 3.94 -6.22) (xy 3.94 -3.94)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.01 -2.69) (xy 2.25 -2.69)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.63 -3.31) (xy 1.63 -2.07)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(text "LE"
-				(at 1.84 -5.08 0)
+			(text "UCOMP"
+				(at 5.08 -5.08 0)
 				(effects
 					(font
-						(size 0.8 0.8)
+						(size 0.82 0.82)
 					)
 				)
 			)
-			(polyline
-				(pts
-					(xy 1.01 -7.47) (xy 2.25 -7.47)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
+			(text "X"
+				(at 1.15 -2.54 0)
+				(effects
+					(font
+						(size 0.91 0.91)
+					)
 				)
 			)
-			(text "V+"
-				(at 5.08 -0.97 0)
+			(text "Y"
+				(at 1.15 -7.62 0)
+				(effects
+					(font
+						(size 0.91 0.91)
+					)
+				)
+			)
+			(text "X > Y"
+				(at 7.484 -7.62 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
+				)
+			)
+			(text "X < Y"
+				(at 7.484 -2.54 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
+				)
+			)
+			(text "LE"
+				(at 1.25 -5.08 0)
 				(effects
 					(font
 						(size 0.75 0.75)
+					)
+				)
+			)
+			(text "V+"
+				(at 4.89 -0.96 0)
+				(effects
+					(font
+						(size 0.68 0.68)
 					)
 				)
 			)
 			(text "V-"
-				(at 5.08 -9.19 0)
+				(at 4.89 -9.2 0)
 				(effects
 					(font
-						(size 0.75 0.75)
+						(size 0.68 0.68)
 					)
 				)
 			)
 			(text "GND"
-				(at 8.1 -9.19 0)
+				(at 8.03 -9.2 0)
 				(effects
 					(font
-						(size 0.69 0.69)
-					)
-				)
-			)
-			(text "~{Q}"
-				(at 8.44 -2.54 0)
-				(effects
-					(font
-						(size 0.8 0.8)
-					)
-				)
-			)
-			(text "Q"
-				(at 8.44 -7.62 0)
-				(effects
-					(font
-						(size 0.8 0.8)
+						(size 0.68 0.68)
 					)
 				)
 			)
@@ -216723,111 +216555,86 @@
 			)
 		)
 		(symbol "LT1116 [alt]_1_2"
-			(polyline
-				(pts
-					(xy 0 0) (xy 10.16 0) (xy 10.16 -10.16) (xy 0 -10.16) (xy 0 0)
-				)
+			(rectangle
+				(start 0 0)
+				(end 10.16 -10.16)
 				(stroke
-					(width 0)
-					(type solid)
+					(width 0.254)
+					(type default)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(polyline
-				(pts
-					(xy 3.94 -3.94) (xy 6.22 -5.08) (xy 3.94 -6.22) (xy 3.94 -3.94)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.01 -2.69) (xy 2.25 -2.69)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(text "LE"
-				(at 1.84 -5.08 0)
+			(text "UCOMP"
+				(at 5.08 -5.08 0)
 				(effects
 					(font
-						(size 0.8 0.8)
+						(size 0.82 0.82)
 					)
 				)
 			)
-			(polyline
-				(pts
-					(xy 1.01 -7.47) (xy 2.25 -7.47)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
+			(text "X"
+				(at 1.15 -7.62 0)
+				(effects
+					(font
+						(size 0.91 0.91)
+					)
 				)
 			)
-			(polyline
-				(pts
-					(xy 1.63 -8.09) (xy 1.63 -6.85)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
+			(text "Y"
+				(at 1.15 -2.54 0)
+				(effects
+					(font
+						(size 0.91 0.91)
+					)
 				)
 			)
-			(text "V+"
-				(at 5.08 -0.97 0)
+			(text "X > Y"
+				(at 7.484 -2.54 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
+				)
+			)
+			(text "X < Y"
+				(at 7.484 -7.62 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
+				)
+			)
+			(text "LE"
+				(at 1.25 -5.08 0)
 				(effects
 					(font
 						(size 0.75 0.75)
+					)
+				)
+			)
+			(text "V+"
+				(at 4.89 -0.96 0)
+				(effects
+					(font
+						(size 0.68 0.68)
 					)
 				)
 			)
 			(text "V-"
-				(at 5.08 -9.19 0)
+				(at 4.89 -9.2 0)
 				(effects
 					(font
-						(size 0.75 0.75)
+						(size 0.68 0.68)
 					)
 				)
 			)
 			(text "GND"
-				(at 8.1 -9.19 0)
+				(at 8.03 -9.2 0)
 				(effects
 					(font
-						(size 0.69 0.69)
-					)
-				)
-			)
-			(text "Q"
-				(at 8.44 -2.54 0)
-				(effects
-					(font
-						(size 0.8 0.8)
-					)
-				)
-			)
-			(text "~{Q}"
-				(at 8.44 -7.62 0)
-				(effects
-					(font
-						(size 0.8 0.8)
+						(size 0.68 0.68)
 					)
 				)
 			)
@@ -224097,111 +223904,86 @@
 			)
 		)
 		(symbol "LT1711_1_2"
-			(polyline
-				(pts
-					(xy 0 0) (xy 10.16 0) (xy 10.16 -10.16) (xy 0 -10.16) (xy 0 0)
-				)
+			(rectangle
+				(start 0 0)
+				(end 10.16 -10.16)
 				(stroke
-					(width 0)
-					(type solid)
+					(width 0.254)
+					(type default)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(polyline
-				(pts
-					(xy 3.94 -3.94) (xy 6.22 -5.08) (xy 3.94 -6.22) (xy 3.94 -3.94)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.01 -2.69) (xy 2.25 -2.69)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.63 -3.31) (xy 1.63 -2.07)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(text "LE"
-				(at 1.84 -5.08 0)
+			(text "UCOMP"
+				(at 5.08 -5.08 0)
 				(effects
 					(font
-						(size 0.8 0.8)
+						(size 0.82 0.82)
 					)
 				)
 			)
-			(polyline
-				(pts
-					(xy 1.01 -7.47) (xy 2.25 -7.47)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
+			(text "X"
+				(at 1.15 -2.54 0)
+				(effects
+					(font
+						(size 0.91 0.91)
+					)
 				)
 			)
-			(text "V+"
-				(at 5.08 -0.97 0)
+			(text "Y"
+				(at 1.15 -7.62 0)
+				(effects
+					(font
+						(size 0.91 0.91)
+					)
+				)
+			)
+			(text "X > Y"
+				(at 7.484 -7.62 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
+				)
+			)
+			(text "X < Y"
+				(at 7.484 -2.54 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
+				)
+			)
+			(text "LE"
+				(at 1.25 -5.08 0)
 				(effects
 					(font
 						(size 0.75 0.75)
+					)
+				)
+			)
+			(text "V+"
+				(at 4.89 -0.96 0)
+				(effects
+					(font
+						(size 0.68 0.68)
 					)
 				)
 			)
 			(text "V-"
-				(at 5.08 -9.19 0)
+				(at 4.89 -9.2 0)
 				(effects
 					(font
-						(size 0.75 0.75)
+						(size 0.68 0.68)
 					)
 				)
 			)
 			(text "GND"
-				(at 8.1 -9.19 0)
+				(at 8.03 -9.2 0)
 				(effects
 					(font
-						(size 0.69 0.69)
-					)
-				)
-			)
-			(text "~{Q}"
-				(at 8.44 -2.54 0)
-				(effects
-					(font
-						(size 0.8 0.8)
-					)
-				)
-			)
-			(text "Q"
-				(at 8.44 -7.62 0)
-				(effects
-					(font
-						(size 0.8 0.8)
+						(size 0.68 0.68)
 					)
 				)
 			)
@@ -224561,111 +224343,86 @@
 			)
 		)
 		(symbol "LT1711 [alt]_1_2"
-			(polyline
-				(pts
-					(xy 0 0) (xy 10.16 0) (xy 10.16 -10.16) (xy 0 -10.16) (xy 0 0)
-				)
+			(rectangle
+				(start 0 0)
+				(end 10.16 -10.16)
 				(stroke
-					(width 0)
-					(type solid)
+					(width 0.254)
+					(type default)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(polyline
-				(pts
-					(xy 3.94 -3.94) (xy 6.22 -5.08) (xy 3.94 -6.22) (xy 3.94 -3.94)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.01 -2.69) (xy 2.25 -2.69)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(text "LE"
-				(at 1.84 -5.08 0)
+			(text "UCOMP"
+				(at 5.08 -5.08 0)
 				(effects
 					(font
-						(size 0.8 0.8)
+						(size 0.82 0.82)
 					)
 				)
 			)
-			(polyline
-				(pts
-					(xy 1.01 -7.47) (xy 2.25 -7.47)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
+			(text "X"
+				(at 1.15 -7.62 0)
+				(effects
+					(font
+						(size 0.91 0.91)
+					)
 				)
 			)
-			(polyline
-				(pts
-					(xy 1.63 -8.09) (xy 1.63 -6.85)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
+			(text "Y"
+				(at 1.15 -2.54 0)
+				(effects
+					(font
+						(size 0.91 0.91)
+					)
 				)
 			)
-			(text "V+"
-				(at 5.08 -0.97 0)
+			(text "X > Y"
+				(at 7.484 -2.54 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
+				)
+			)
+			(text "X < Y"
+				(at 7.484 -7.62 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
+				)
+			)
+			(text "LE"
+				(at 1.25 -5.08 0)
 				(effects
 					(font
 						(size 0.75 0.75)
+					)
+				)
+			)
+			(text "V+"
+				(at 4.89 -0.96 0)
+				(effects
+					(font
+						(size 0.68 0.68)
 					)
 				)
 			)
 			(text "V-"
-				(at 5.08 -9.19 0)
+				(at 4.89 -9.2 0)
 				(effects
 					(font
-						(size 0.75 0.75)
+						(size 0.68 0.68)
 					)
 				)
 			)
 			(text "GND"
-				(at 8.1 -9.19 0)
+				(at 8.03 -9.2 0)
 				(effects
 					(font
-						(size 0.69 0.69)
-					)
-				)
-			)
-			(text "Q"
-				(at 8.44 -2.54 0)
-				(effects
-					(font
-						(size 0.8 0.8)
-					)
-				)
-			)
-			(text "~{Q}"
-				(at 8.44 -7.62 0)
-				(effects
-					(font
-						(size 0.8 0.8)
+						(size 0.68 0.68)
 					)
 				)
 			)
@@ -225025,111 +224782,86 @@
 			)
 		)
 		(symbol "LT1712_1_2"
-			(polyline
-				(pts
-					(xy 0 0) (xy 10.16 0) (xy 10.16 -10.16) (xy 0 -10.16) (xy 0 0)
-				)
+			(rectangle
+				(start 0 0)
+				(end 10.16 -10.16)
 				(stroke
-					(width 0)
-					(type solid)
+					(width 0.254)
+					(type default)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(polyline
-				(pts
-					(xy 3.94 -3.94) (xy 6.22 -5.08) (xy 3.94 -6.22) (xy 3.94 -3.94)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.01 -2.69) (xy 2.25 -2.69)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.63 -3.31) (xy 1.63 -2.07)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(text "LE"
-				(at 1.84 -5.08 0)
+			(text "UCOMP"
+				(at 5.08 -5.08 0)
 				(effects
 					(font
-						(size 0.8 0.8)
+						(size 0.82 0.82)
 					)
 				)
 			)
-			(polyline
-				(pts
-					(xy 1.01 -7.47) (xy 2.25 -7.47)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
+			(text "X"
+				(at 1.15 -2.54 0)
+				(effects
+					(font
+						(size 0.91 0.91)
+					)
 				)
 			)
-			(text "V+"
-				(at 5.08 -0.97 0)
+			(text "Y"
+				(at 1.15 -7.62 0)
+				(effects
+					(font
+						(size 0.91 0.91)
+					)
+				)
+			)
+			(text "X > Y"
+				(at 7.484 -7.62 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
+				)
+			)
+			(text "X < Y"
+				(at 7.484 -2.54 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
+				)
+			)
+			(text "LE"
+				(at 1.25 -5.08 0)
 				(effects
 					(font
 						(size 0.75 0.75)
+					)
+				)
+			)
+			(text "V+"
+				(at 4.89 -0.96 0)
+				(effects
+					(font
+						(size 0.68 0.68)
 					)
 				)
 			)
 			(text "V-"
-				(at 5.08 -9.19 0)
+				(at 4.89 -9.2 0)
 				(effects
 					(font
-						(size 0.75 0.75)
+						(size 0.68 0.68)
 					)
 				)
 			)
 			(text "GND"
-				(at 8.1 -9.19 0)
+				(at 8.03 -9.2 0)
 				(effects
 					(font
-						(size 0.69 0.69)
-					)
-				)
-			)
-			(text "~{Q}"
-				(at 8.44 -2.54 0)
-				(effects
-					(font
-						(size 0.8 0.8)
-					)
-				)
-			)
-			(text "Q"
-				(at 8.44 -7.62 0)
-				(effects
-					(font
-						(size 0.8 0.8)
+						(size 0.68 0.68)
 					)
 				)
 			)
@@ -225434,111 +225166,86 @@
 			)
 		)
 		(symbol "LT1712_2_2"
-			(polyline
-				(pts
-					(xy 0 0) (xy 10.16 0) (xy 10.16 -10.16) (xy 0 -10.16) (xy 0 0)
-				)
+			(rectangle
+				(start 0 0)
+				(end 10.16 -10.16)
 				(stroke
-					(width 0)
-					(type solid)
+					(width 0.254)
+					(type default)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(polyline
-				(pts
-					(xy 3.94 -3.94) (xy 6.22 -5.08) (xy 3.94 -6.22) (xy 3.94 -3.94)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.01 -2.69) (xy 2.25 -2.69)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.63 -3.31) (xy 1.63 -2.07)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(text "LE"
-				(at 1.84 -5.08 0)
+			(text "UCOMP"
+				(at 5.08 -5.08 0)
 				(effects
 					(font
-						(size 0.8 0.8)
+						(size 0.82 0.82)
 					)
 				)
 			)
-			(polyline
-				(pts
-					(xy 1.01 -7.47) (xy 2.25 -7.47)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
+			(text "X"
+				(at 1.15 -2.54 0)
+				(effects
+					(font
+						(size 0.91 0.91)
+					)
 				)
 			)
-			(text "V+"
-				(at 5.08 -0.97 0)
+			(text "Y"
+				(at 1.15 -7.62 0)
+				(effects
+					(font
+						(size 0.91 0.91)
+					)
+				)
+			)
+			(text "X > Y"
+				(at 7.484 -7.62 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
+				)
+			)
+			(text "X < Y"
+				(at 7.484 -2.54 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
+				)
+			)
+			(text "LE"
+				(at 1.25 -5.08 0)
 				(effects
 					(font
 						(size 0.75 0.75)
+					)
+				)
+			)
+			(text "V+"
+				(at 4.89 -0.96 0)
+				(effects
+					(font
+						(size 0.68 0.68)
 					)
 				)
 			)
 			(text "V-"
-				(at 5.08 -9.19 0)
+				(at 4.89 -9.2 0)
 				(effects
 					(font
-						(size 0.75 0.75)
+						(size 0.68 0.68)
 					)
 				)
 			)
 			(text "GND"
-				(at 8.1 -9.19 0)
+				(at 8.03 -9.2 0)
 				(effects
 					(font
-						(size 0.69 0.69)
-					)
-				)
-			)
-			(text "~{Q}"
-				(at 8.44 -2.54 0)
-				(effects
-					(font
-						(size 0.8 0.8)
-					)
-				)
-			)
-			(text "Q"
-				(at 8.44 -7.62 0)
-				(effects
-					(font
-						(size 0.8 0.8)
+						(size 0.68 0.68)
 					)
 				)
 			)
@@ -225898,111 +225605,86 @@
 			)
 		)
 		(symbol "LT1712 [alt]_1_2"
-			(polyline
-				(pts
-					(xy 0 0) (xy 10.16 0) (xy 10.16 -10.16) (xy 0 -10.16) (xy 0 0)
-				)
+			(rectangle
+				(start 0 0)
+				(end 10.16 -10.16)
 				(stroke
-					(width 0)
-					(type solid)
+					(width 0.254)
+					(type default)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(polyline
-				(pts
-					(xy 3.94 -3.94) (xy 6.22 -5.08) (xy 3.94 -6.22) (xy 3.94 -3.94)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.01 -2.69) (xy 2.25 -2.69)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(text "LE"
-				(at 1.84 -5.08 0)
+			(text "UCOMP"
+				(at 5.08 -5.08 0)
 				(effects
 					(font
-						(size 0.8 0.8)
+						(size 0.82 0.82)
 					)
 				)
 			)
-			(polyline
-				(pts
-					(xy 1.01 -7.47) (xy 2.25 -7.47)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
+			(text "X"
+				(at 1.15 -7.62 0)
+				(effects
+					(font
+						(size 0.91 0.91)
+					)
 				)
 			)
-			(polyline
-				(pts
-					(xy 1.63 -8.09) (xy 1.63 -6.85)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
+			(text "Y"
+				(at 1.15 -2.54 0)
+				(effects
+					(font
+						(size 0.91 0.91)
+					)
 				)
 			)
-			(text "V+"
-				(at 5.08 -0.97 0)
+			(text "X > Y"
+				(at 7.484 -2.54 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
+				)
+			)
+			(text "X < Y"
+				(at 7.484 -7.62 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
+				)
+			)
+			(text "LE"
+				(at 1.25 -5.08 0)
 				(effects
 					(font
 						(size 0.75 0.75)
+					)
+				)
+			)
+			(text "V+"
+				(at 4.89 -0.96 0)
+				(effects
+					(font
+						(size 0.68 0.68)
 					)
 				)
 			)
 			(text "V-"
-				(at 5.08 -9.19 0)
+				(at 4.89 -9.2 0)
 				(effects
 					(font
-						(size 0.75 0.75)
+						(size 0.68 0.68)
 					)
 				)
 			)
 			(text "GND"
-				(at 8.1 -9.19 0)
+				(at 8.03 -9.2 0)
 				(effects
 					(font
-						(size 0.69 0.69)
-					)
-				)
-			)
-			(text "Q"
-				(at 8.44 -2.54 0)
-				(effects
-					(font
-						(size 0.8 0.8)
-					)
-				)
-			)
-			(text "~{Q}"
-				(at 8.44 -7.62 0)
-				(effects
-					(font
-						(size 0.8 0.8)
+						(size 0.68 0.68)
 					)
 				)
 			)
@@ -226307,111 +225989,86 @@
 			)
 		)
 		(symbol "LT1712 [alt]_2_2"
-			(polyline
-				(pts
-					(xy 0 0) (xy 10.16 0) (xy 10.16 -10.16) (xy 0 -10.16) (xy 0 0)
-				)
+			(rectangle
+				(start 0 0)
+				(end 10.16 -10.16)
 				(stroke
-					(width 0)
-					(type solid)
+					(width 0.254)
+					(type default)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(polyline
-				(pts
-					(xy 3.94 -3.94) (xy 6.22 -5.08) (xy 3.94 -6.22) (xy 3.94 -3.94)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.01 -2.69) (xy 2.25 -2.69)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(text "LE"
-				(at 1.84 -5.08 0)
+			(text "UCOMP"
+				(at 5.08 -5.08 0)
 				(effects
 					(font
-						(size 0.8 0.8)
+						(size 0.82 0.82)
 					)
 				)
 			)
-			(polyline
-				(pts
-					(xy 1.01 -7.47) (xy 2.25 -7.47)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
+			(text "X"
+				(at 1.15 -7.62 0)
+				(effects
+					(font
+						(size 0.91 0.91)
+					)
 				)
 			)
-			(polyline
-				(pts
-					(xy 1.63 -8.09) (xy 1.63 -6.85)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
+			(text "Y"
+				(at 1.15 -2.54 0)
+				(effects
+					(font
+						(size 0.91 0.91)
+					)
 				)
 			)
-			(text "V+"
-				(at 5.08 -0.97 0)
+			(text "X > Y"
+				(at 7.484 -2.54 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
+				)
+			)
+			(text "X < Y"
+				(at 7.484 -7.62 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
+				)
+			)
+			(text "LE"
+				(at 1.25 -5.08 0)
 				(effects
 					(font
 						(size 0.75 0.75)
+					)
+				)
+			)
+			(text "V+"
+				(at 4.89 -0.96 0)
+				(effects
+					(font
+						(size 0.68 0.68)
 					)
 				)
 			)
 			(text "V-"
-				(at 5.08 -9.19 0)
+				(at 4.89 -9.2 0)
 				(effects
 					(font
-						(size 0.75 0.75)
+						(size 0.68 0.68)
 					)
 				)
 			)
 			(text "GND"
-				(at 8.1 -9.19 0)
+				(at 8.03 -9.2 0)
 				(effects
 					(font
-						(size 0.69 0.69)
-					)
-				)
-			)
-			(text "Q"
-				(at 8.44 -2.54 0)
-				(effects
-					(font
-						(size 0.8 0.8)
-					)
-				)
-			)
-			(text "~{Q}"
-				(at 8.44 -7.62 0)
-				(effects
-					(font
-						(size 0.8 0.8)
+						(size 0.68 0.68)
 					)
 				)
 			)
@@ -226732,103 +226389,78 @@
 			)
 		)
 		(symbol "LT1715_1_2"
-			(polyline
-				(pts
-					(xy 0 0) (xy 10.16 0) (xy 10.16 -10.16) (xy 0 -10.16) (xy 0 0)
-				)
+			(rectangle
+				(start 0 0)
+				(end 10.16 -10.16)
 				(stroke
-					(width 0)
-					(type solid)
+					(width 0.254)
+					(type default)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(polyline
-				(pts
-					(xy 3.94 -3.94) (xy 6.22 -5.08) (xy 3.94 -6.22) (xy 3.94 -3.94)
+			(text "UCOMP"
+				(at 5.08 -2.95 0)
+				(effects
+					(font
+						(size 0.82 0.82)
+					)
 				)
-				(stroke
-					(width 0)
-					(type solid)
+			)
+			(text "X"
+				(at 1.15 -7.62 0)
+				(effects
+					(font
+						(size 0.91 0.91)
+					)
 				)
-				(fill
-					(type none)
+			)
+			(text "Y"
+				(at 1.15 -2.54 0)
+				(effects
+					(font
+						(size 0.91 0.91)
+					)
+				)
+			)
+			(text "X > Y"
+				(at 7.484 -5.08 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
 				)
 			)
 			(text "VCC"
-				(at 2.06 -0.97 0)
+				(at 1.88 -0.96 0)
 				(effects
 					(font
-						(size 0.69 0.69)
+						(size 0.68 0.68)
 					)
 				)
 			)
 			(text "VEE"
-				(at 2.06 -9.19 0)
+				(at 1.88 -9.2 0)
 				(effects
 					(font
-						(size 0.69 0.69)
+						(size 0.68 0.68)
 					)
 				)
 			)
 			(text "+VS"
-				(at 5.08 -0.97 0)
+				(at 4.89 -0.96 0)
 				(effects
 					(font
-						(size 0.69 0.69)
+						(size 0.68 0.68)
 					)
 				)
 			)
 			(text "GND"
-				(at 5.08 -9.19 0)
+				(at 4.89 -9.2 0)
 				(effects
 					(font
-						(size 0.69 0.69)
-					)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.01 -2.69) (xy 2.25 -2.69)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.01 -7.47) (xy 2.25 -7.47)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.63 -8.09) (xy 1.63 -6.85)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(text "OUT"
-				(at 8.44 -5.08 0)
-				(effects
-					(font
-						(size 0.8 0.8)
+						(size 0.68 0.68)
 					)
 				)
 			)
@@ -227020,103 +226652,78 @@
 			)
 		)
 		(symbol "LT1715_2_2"
-			(polyline
-				(pts
-					(xy 0 0) (xy 10.16 0) (xy 10.16 -10.16) (xy 0 -10.16) (xy 0 0)
-				)
+			(rectangle
+				(start 0 0)
+				(end 10.16 -10.16)
 				(stroke
-					(width 0)
-					(type solid)
+					(width 0.254)
+					(type default)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(polyline
-				(pts
-					(xy 3.94 -3.94) (xy 6.22 -5.08) (xy 3.94 -6.22) (xy 3.94 -3.94)
+			(text "UCOMP"
+				(at 5.08 -2.95 0)
+				(effects
+					(font
+						(size 0.82 0.82)
+					)
 				)
-				(stroke
-					(width 0)
-					(type solid)
+			)
+			(text "X"
+				(at 1.15 -7.62 0)
+				(effects
+					(font
+						(size 0.91 0.91)
+					)
 				)
-				(fill
-					(type none)
+			)
+			(text "Y"
+				(at 1.15 -2.54 0)
+				(effects
+					(font
+						(size 0.91 0.91)
+					)
+				)
+			)
+			(text "X > Y"
+				(at 7.484 -5.08 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
 				)
 			)
 			(text "VCC"
-				(at 2.06 -0.97 0)
+				(at 1.88 -0.96 0)
 				(effects
 					(font
-						(size 0.69 0.69)
+						(size 0.68 0.68)
 					)
 				)
 			)
 			(text "VEE"
-				(at 2.06 -9.19 0)
+				(at 1.88 -9.2 0)
 				(effects
 					(font
-						(size 0.69 0.69)
+						(size 0.68 0.68)
 					)
 				)
 			)
 			(text "+VS"
-				(at 5.08 -0.97 0)
+				(at 4.89 -0.96 0)
 				(effects
 					(font
-						(size 0.69 0.69)
+						(size 0.68 0.68)
 					)
 				)
 			)
 			(text "GND"
-				(at 5.08 -9.19 0)
+				(at 4.89 -9.2 0)
 				(effects
 					(font
-						(size 0.69 0.69)
-					)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.01 -2.69) (xy 2.25 -2.69)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.01 -7.47) (xy 2.25 -7.47)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.63 -8.09) (xy 1.63 -6.85)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(text "OUT"
-				(at 8.44 -5.08 0)
-				(effects
-					(font
-						(size 0.8 0.8)
+						(size 0.68 0.68)
 					)
 				)
 			)
@@ -227437,103 +227044,78 @@
 			)
 		)
 		(symbol "LT1715 [alt]_1_2"
-			(polyline
-				(pts
-					(xy 0 0) (xy 10.16 0) (xy 10.16 -10.16) (xy 0 -10.16) (xy 0 0)
-				)
+			(rectangle
+				(start 0 0)
+				(end 10.16 -10.16)
 				(stroke
-					(width 0)
-					(type solid)
+					(width 0.254)
+					(type default)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(polyline
-				(pts
-					(xy 3.94 -3.94) (xy 6.22 -5.08) (xy 3.94 -6.22) (xy 3.94 -3.94)
+			(text "UCOMP"
+				(at 5.08 -2.95 0)
+				(effects
+					(font
+						(size 0.82 0.82)
+					)
 				)
-				(stroke
-					(width 0)
-					(type solid)
+			)
+			(text "X"
+				(at 1.15 -2.54 0)
+				(effects
+					(font
+						(size 0.91 0.91)
+					)
 				)
-				(fill
-					(type none)
+			)
+			(text "Y"
+				(at 1.15 -7.62 0)
+				(effects
+					(font
+						(size 0.91 0.91)
+					)
+				)
+			)
+			(text "X > Y"
+				(at 7.484 -5.08 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
 				)
 			)
 			(text "VCC"
-				(at 2.06 -0.97 0)
+				(at 1.88 -0.96 0)
 				(effects
 					(font
-						(size 0.69 0.69)
+						(size 0.68 0.68)
 					)
 				)
 			)
 			(text "VEE"
-				(at 2.06 -9.19 0)
+				(at 1.88 -9.2 0)
 				(effects
 					(font
-						(size 0.69 0.69)
+						(size 0.68 0.68)
 					)
 				)
 			)
 			(text "+VS"
-				(at 5.08 -0.97 0)
+				(at 4.89 -0.96 0)
 				(effects
 					(font
-						(size 0.69 0.69)
+						(size 0.68 0.68)
 					)
 				)
 			)
 			(text "GND"
-				(at 5.08 -9.19 0)
+				(at 4.89 -9.2 0)
 				(effects
 					(font
-						(size 0.69 0.69)
-					)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.01 -2.69) (xy 2.25 -2.69)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.63 -3.31) (xy 1.63 -2.07)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.01 -7.47) (xy 2.25 -7.47)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(text "OUT"
-				(at 8.44 -5.08 0)
-				(effects
-					(font
-						(size 0.8 0.8)
+						(size 0.68 0.68)
 					)
 				)
 			)
@@ -227725,103 +227307,78 @@
 			)
 		)
 		(symbol "LT1715 [alt]_2_2"
-			(polyline
-				(pts
-					(xy 0 0) (xy 10.16 0) (xy 10.16 -10.16) (xy 0 -10.16) (xy 0 0)
-				)
+			(rectangle
+				(start 0 0)
+				(end 10.16 -10.16)
 				(stroke
-					(width 0)
-					(type solid)
+					(width 0.254)
+					(type default)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(polyline
-				(pts
-					(xy 3.94 -3.94) (xy 6.22 -5.08) (xy 3.94 -6.22) (xy 3.94 -3.94)
+			(text "UCOMP"
+				(at 5.08 -2.95 0)
+				(effects
+					(font
+						(size 0.82 0.82)
+					)
 				)
-				(stroke
-					(width 0)
-					(type solid)
+			)
+			(text "X"
+				(at 1.15 -2.54 0)
+				(effects
+					(font
+						(size 0.91 0.91)
+					)
 				)
-				(fill
-					(type none)
+			)
+			(text "Y"
+				(at 1.15 -7.62 0)
+				(effects
+					(font
+						(size 0.91 0.91)
+					)
+				)
+			)
+			(text "X > Y"
+				(at 7.484 -5.08 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
 				)
 			)
 			(text "VCC"
-				(at 2.06 -0.97 0)
+				(at 1.88 -0.96 0)
 				(effects
 					(font
-						(size 0.69 0.69)
+						(size 0.68 0.68)
 					)
 				)
 			)
 			(text "VEE"
-				(at 2.06 -9.19 0)
+				(at 1.88 -9.2 0)
 				(effects
 					(font
-						(size 0.69 0.69)
+						(size 0.68 0.68)
 					)
 				)
 			)
 			(text "+VS"
-				(at 5.08 -0.97 0)
+				(at 4.89 -0.96 0)
 				(effects
 					(font
-						(size 0.69 0.69)
+						(size 0.68 0.68)
 					)
 				)
 			)
 			(text "GND"
-				(at 5.08 -9.19 0)
+				(at 4.89 -9.2 0)
 				(effects
 					(font
-						(size 0.69 0.69)
-					)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.01 -2.69) (xy 2.25 -2.69)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.63 -3.31) (xy 1.63 -2.07)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.01 -7.47) (xy 2.25 -7.47)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(text "OUT"
-				(at 8.44 -5.08 0)
-				(effects
-					(font
-						(size 0.8 0.8)
+						(size 0.68 0.68)
 					)
 				)
 			)
@@ -228994,111 +228551,86 @@
 			)
 		)
 		(symbol "LT1719IS8_1_2"
-			(polyline
-				(pts
-					(xy 0 0) (xy 10.16 0) (xy 10.16 -10.16) (xy 0 -10.16) (xy 0 0)
-				)
+			(rectangle
+				(start 0 0)
+				(end 10.16 -10.16)
 				(stroke
-					(width 0)
-					(type solid)
+					(width 0.254)
+					(type default)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(polyline
-				(pts
-					(xy 3.94 -3.94) (xy 6.22 -5.08) (xy 3.94 -6.22) (xy 3.94 -3.94)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
+			(text "UCOMP"
+				(at 5.08 -2.95 0)
+				(effects
+					(font
+						(size 0.82 0.82)
+					)
 				)
 			)
-			(polyline
-				(pts
-					(xy 1.01 -2.69) (xy 2.25 -2.69)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
+			(text "X"
+				(at 1.15 -2.54 0)
+				(effects
+					(font
+						(size 0.91 0.91)
+					)
 				)
 			)
-			(polyline
-				(pts
-					(xy 1.63 -3.31) (xy 1.63 -2.07)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
+			(text "Y"
+				(at 1.15 -7.62 0)
+				(effects
+					(font
+						(size 0.91 0.91)
+					)
 				)
 			)
-			(polyline
-				(pts
-					(xy 1.01 -7.47) (xy 2.25 -7.47)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
+			(text "X > Y"
+				(at 7.484 -5.08 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
 				)
 			)
 			(text "VCC"
-				(at 2.06 -0.97 0)
+				(at 1.88 -0.96 0)
 				(effects
 					(font
-						(size 0.69 0.69)
+						(size 0.68 0.68)
 					)
 				)
 			)
 			(text "VEE"
-				(at 2.06 -9.19 0)
+				(at 1.88 -9.2 0)
 				(effects
 					(font
-						(size 0.69 0.69)
+						(size 0.68 0.68)
 					)
 				)
 			)
 			(text "+VS"
-				(at 5.08 -0.97 0)
+				(at 4.89 -0.96 0)
 				(effects
 					(font
-						(size 0.69 0.69)
+						(size 0.68 0.68)
 					)
 				)
 			)
 			(text "GND"
-				(at 5.08 -9.19 0)
+				(at 4.89 -9.2 0)
 				(effects
 					(font
-						(size 0.69 0.69)
+						(size 0.68 0.68)
 					)
 				)
 			)
 			(text "SHDN"
-				(at 8.1 -9.19 0)
+				(at 8.03 -9.2 0)
 				(effects
 					(font
-						(size 0.69 0.69)
-					)
-				)
-			)
-			(text "OUT"
-				(at 8.44 -5.08 0)
-				(effects
-					(font
-						(size 0.8 0.8)
+						(size 0.55 0.55)
 					)
 				)
 			)
@@ -229455,111 +228987,86 @@
 			)
 		)
 		(symbol "LT1719IS8 [alt]_1_2"
-			(polyline
-				(pts
-					(xy 0 0) (xy 10.16 0) (xy 10.16 -10.16) (xy 0 -10.16) (xy 0 0)
-				)
+			(rectangle
+				(start 0 0)
+				(end 10.16 -10.16)
 				(stroke
-					(width 0)
-					(type solid)
+					(width 0.254)
+					(type default)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(polyline
-				(pts
-					(xy 3.94 -3.94) (xy 6.22 -5.08) (xy 3.94 -6.22) (xy 3.94 -3.94)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
+			(text "UCOMP"
+				(at 5.08 -2.95 0)
+				(effects
+					(font
+						(size 0.82 0.82)
+					)
 				)
 			)
-			(polyline
-				(pts
-					(xy 1.01 -2.69) (xy 2.25 -2.69)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
+			(text "X"
+				(at 1.15 -7.62 0)
+				(effects
+					(font
+						(size 0.91 0.91)
+					)
 				)
 			)
-			(polyline
-				(pts
-					(xy 1.01 -7.47) (xy 2.25 -7.47)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
+			(text "Y"
+				(at 1.15 -2.54 0)
+				(effects
+					(font
+						(size 0.91 0.91)
+					)
 				)
 			)
-			(polyline
-				(pts
-					(xy 1.63 -8.09) (xy 1.63 -6.85)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
+			(text "X > Y"
+				(at 7.484 -5.08 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
 				)
 			)
 			(text "VCC"
-				(at 2.06 -0.97 0)
+				(at 1.88 -0.96 0)
 				(effects
 					(font
-						(size 0.69 0.69)
+						(size 0.68 0.68)
 					)
 				)
 			)
 			(text "VEE"
-				(at 2.06 -9.19 0)
+				(at 1.88 -9.2 0)
 				(effects
 					(font
-						(size 0.69 0.69)
+						(size 0.68 0.68)
 					)
 				)
 			)
 			(text "+VS"
-				(at 5.08 -0.97 0)
+				(at 4.89 -0.96 0)
 				(effects
 					(font
-						(size 0.69 0.69)
+						(size 0.68 0.68)
 					)
 				)
 			)
 			(text "GND"
-				(at 5.08 -9.19 0)
+				(at 4.89 -9.2 0)
 				(effects
 					(font
-						(size 0.69 0.69)
+						(size 0.68 0.68)
 					)
 				)
 			)
 			(text "SHDN"
-				(at 8.1 -9.19 0)
+				(at 8.03 -9.2 0)
 				(effects
 					(font
-						(size 0.69 0.69)
-					)
-				)
-			)
-			(text "OUT"
-				(at 8.44 -5.08 0)
-				(effects
-					(font
-						(size 0.8 0.8)
+						(size 0.55 0.55)
 					)
 				)
 			)
@@ -229804,87 +229311,62 @@
 			)
 		)
 		(symbol "LT1720_1_2"
-			(polyline
-				(pts
-					(xy 0 0) (xy 10.16 0) (xy 10.16 -10.16) (xy 0 -10.16) (xy 0 0)
-				)
+			(rectangle
+				(start 0 0)
+				(end 10.16 -10.16)
 				(stroke
-					(width 0)
-					(type solid)
+					(width 0.254)
+					(type default)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(polyline
-				(pts
-					(xy 3.94 -3.94) (xy 6.22 -5.08) (xy 3.94 -6.22) (xy 3.94 -3.94)
+			(text "UCOMP"
+				(at 5.08 -2.95 0)
+				(effects
+					(font
+						(size 0.82 0.82)
+					)
 				)
-				(stroke
-					(width 0)
-					(type solid)
+			)
+			(text "X"
+				(at 1.15 -2.54 0)
+				(effects
+					(font
+						(size 0.91 0.91)
+					)
 				)
-				(fill
-					(type none)
+			)
+			(text "Y"
+				(at 1.15 -7.62 0)
+				(effects
+					(font
+						(size 0.91 0.91)
+					)
+				)
+			)
+			(text "X > Y"
+				(at 7.484 -5.08 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
 				)
 			)
 			(text "V+"
-				(at 5.08 -0.97 0)
+				(at 4.89 -0.96 0)
 				(effects
 					(font
-						(size 0.75 0.75)
+						(size 0.68 0.68)
 					)
 				)
 			)
 			(text "GND"
-				(at 5.08 -9.19 0)
+				(at 4.89 -9.2 0)
 				(effects
 					(font
-						(size 0.69 0.69)
-					)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.01 -2.69) (xy 2.25 -2.69)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.63 -3.31) (xy 1.63 -2.07)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.01 -7.47) (xy 2.25 -7.47)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(text "OUT"
-				(at 8.44 -5.08 0)
-				(effects
-					(font
-						(size 0.8 0.8)
+						(size 0.68 0.68)
 					)
 				)
 			)
@@ -230036,87 +229518,62 @@
 			)
 		)
 		(symbol "LT1720_2_2"
-			(polyline
-				(pts
-					(xy 0 0) (xy 10.16 0) (xy 10.16 -10.16) (xy 0 -10.16) (xy 0 0)
-				)
+			(rectangle
+				(start 0 0)
+				(end 10.16 -10.16)
 				(stroke
-					(width 0)
-					(type solid)
+					(width 0.254)
+					(type default)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(polyline
-				(pts
-					(xy 3.94 -3.94) (xy 6.22 -5.08) (xy 3.94 -6.22) (xy 3.94 -3.94)
+			(text "UCOMP"
+				(at 5.08 -2.95 0)
+				(effects
+					(font
+						(size 0.82 0.82)
+					)
 				)
-				(stroke
-					(width 0)
-					(type solid)
+			)
+			(text "X"
+				(at 1.15 -2.54 0)
+				(effects
+					(font
+						(size 0.91 0.91)
+					)
 				)
-				(fill
-					(type none)
+			)
+			(text "Y"
+				(at 1.15 -7.62 0)
+				(effects
+					(font
+						(size 0.91 0.91)
+					)
+				)
+			)
+			(text "X > Y"
+				(at 7.484 -5.08 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
 				)
 			)
 			(text "V+"
-				(at 5.08 -0.97 0)
+				(at 4.89 -0.96 0)
 				(effects
 					(font
-						(size 0.75 0.75)
+						(size 0.68 0.68)
 					)
 				)
 			)
 			(text "GND"
-				(at 5.08 -9.19 0)
+				(at 4.89 -9.2 0)
 				(effects
 					(font
-						(size 0.69 0.69)
-					)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.01 -2.69) (xy 2.25 -2.69)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.63 -3.31) (xy 1.63 -2.07)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.01 -7.47) (xy 2.25 -7.47)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(text "OUT"
-				(at 8.44 -5.08 0)
-				(effects
-					(font
-						(size 0.8 0.8)
+						(size 0.68 0.68)
 					)
 				)
 			)
@@ -230361,87 +229818,62 @@
 			)
 		)
 		(symbol "LT1720 [alt]_1_2"
-			(polyline
-				(pts
-					(xy 0 0) (xy 10.16 0) (xy 10.16 -10.16) (xy 0 -10.16) (xy 0 0)
-				)
+			(rectangle
+				(start 0 0)
+				(end 10.16 -10.16)
 				(stroke
-					(width 0)
-					(type solid)
+					(width 0.254)
+					(type default)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(polyline
-				(pts
-					(xy 3.94 -3.94) (xy 6.22 -5.08) (xy 3.94 -6.22) (xy 3.94 -3.94)
+			(text "UCOMP"
+				(at 5.08 -2.95 0)
+				(effects
+					(font
+						(size 0.82 0.82)
+					)
 				)
-				(stroke
-					(width 0)
-					(type solid)
+			)
+			(text "X"
+				(at 1.15 -7.62 0)
+				(effects
+					(font
+						(size 0.91 0.91)
+					)
 				)
-				(fill
-					(type none)
+			)
+			(text "Y"
+				(at 1.15 -2.54 0)
+				(effects
+					(font
+						(size 0.91 0.91)
+					)
+				)
+			)
+			(text "X > Y"
+				(at 7.484 -5.08 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
 				)
 			)
 			(text "V+"
-				(at 5.08 -0.97 0)
+				(at 4.89 -0.96 0)
 				(effects
 					(font
-						(size 0.75 0.75)
+						(size 0.68 0.68)
 					)
 				)
 			)
 			(text "GND"
-				(at 5.08 -9.19 0)
+				(at 4.89 -9.2 0)
 				(effects
 					(font
-						(size 0.69 0.69)
-					)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.01 -2.69) (xy 2.25 -2.69)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.01 -7.47) (xy 2.25 -7.47)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.63 -8.09) (xy 1.63 -6.85)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(text "OUT"
-				(at 8.44 -5.08 0)
-				(effects
-					(font
-						(size 0.8 0.8)
+						(size 0.68 0.68)
 					)
 				)
 			)
@@ -230593,87 +230025,62 @@
 			)
 		)
 		(symbol "LT1720 [alt]_2_2"
-			(polyline
-				(pts
-					(xy 0 0) (xy 10.16 0) (xy 10.16 -10.16) (xy 0 -10.16) (xy 0 0)
-				)
+			(rectangle
+				(start 0 0)
+				(end 10.16 -10.16)
 				(stroke
-					(width 0)
-					(type solid)
+					(width 0.254)
+					(type default)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(polyline
-				(pts
-					(xy 3.94 -3.94) (xy 6.22 -5.08) (xy 3.94 -6.22) (xy 3.94 -3.94)
+			(text "UCOMP"
+				(at 5.08 -2.95 0)
+				(effects
+					(font
+						(size 0.82 0.82)
+					)
 				)
-				(stroke
-					(width 0)
-					(type solid)
+			)
+			(text "X"
+				(at 1.15 -7.62 0)
+				(effects
+					(font
+						(size 0.91 0.91)
+					)
 				)
-				(fill
-					(type none)
+			)
+			(text "Y"
+				(at 1.15 -2.54 0)
+				(effects
+					(font
+						(size 0.91 0.91)
+					)
+				)
+			)
+			(text "X > Y"
+				(at 7.484 -5.08 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
 				)
 			)
 			(text "V+"
-				(at 5.08 -0.97 0)
+				(at 4.89 -0.96 0)
 				(effects
 					(font
-						(size 0.75 0.75)
+						(size 0.68 0.68)
 					)
 				)
 			)
 			(text "GND"
-				(at 5.08 -9.19 0)
+				(at 4.89 -9.2 0)
 				(effects
 					(font
-						(size 0.69 0.69)
-					)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.01 -2.69) (xy 2.25 -2.69)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.01 -7.47) (xy 2.25 -7.47)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.63 -8.09) (xy 1.63 -6.85)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(text "OUT"
-				(at 8.44 -5.08 0)
-				(effects
-					(font
-						(size 0.8 0.8)
+						(size 0.68 0.68)
 					)
 				)
 			)
@@ -238898,111 +238305,86 @@
 			)
 		)
 		(symbol "LTC1540_1_2"
-			(polyline
-				(pts
-					(xy 0 0) (xy 20.32 0) (xy 20.32 -25.4) (xy 0 -25.4) (xy 0 0)
-				)
+			(rectangle
+				(start 0 0)
+				(end 20.32 -25.4)
 				(stroke
-					(width 0)
-					(type solid)
+					(width 0.254)
+					(type default)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(polyline
-				(pts
-					(xy 8.16 -10.7) (xy 12.16 -12.7) (xy 8.16 -14.7) (xy 8.16 -10.7)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
+			(text "UCOMP"
+				(at 10.16 -1.65 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
 				)
 			)
-			(polyline
-				(pts
-					(xy 1.01 -2.54) (xy 2.25 -2.54)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
+			(text "X"
+				(at 1.65 -2.54 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
 				)
 			)
-			(polyline
-				(pts
-					(xy 1.63 -3.16) (xy 1.63 -1.92)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
+			(text "Y"
+				(at 1.65 -7.62 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
 				)
 			)
-			(polyline
-				(pts
-					(xy 1.01 -7.62) (xy 2.25 -7.62)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
+			(text "X > Y"
+				(at 17.068 -5.08 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
 				)
 			)
 			(text "HYST"
-				(at 2.45 -12.7 0)
+				(at 2.88 -12.7 0)
 				(effects
 					(font
-						(size 0.96 0.96)
+						(size 0.9 0.9)
 					)
 				)
 			)
 			(text "REF"
-				(at 2.45 -17.78 0)
+				(at 2.4 -17.78 0)
 				(effects
 					(font
-						(size 0.96 0.96)
+						(size 0.9 0.9)
 					)
 				)
 			)
 			(text "V+"
-				(at 2.45 -22.86 0)
+				(at 2.4 -22.86 0)
 				(effects
 					(font
-						(size 0.96 0.96)
-					)
-				)
-			)
-			(text "OUT"
-				(at 18.06 -5.08 0)
-				(effects
-					(font
-						(size 0.96 0.96)
+						(size 0.9 0.9)
 					)
 				)
 			)
 			(text "V-"
-				(at 18.06 -17.78 0)
+				(at 17.92 -17.78 0)
 				(effects
 					(font
-						(size 0.96 0.96)
+						(size 0.9 0.9)
 					)
 				)
 			)
 			(text "GND"
-				(at 18.06 -22.86 0)
+				(at 17.92 -22.86 0)
 				(effects
 					(font
-						(size 0.96 0.96)
+						(size 0.9 0.9)
 					)
 				)
 			)
@@ -239397,111 +238779,86 @@
 			)
 		)
 		(symbol "LTC1540 [alt]_1_2"
-			(polyline
-				(pts
-					(xy 0 0) (xy 20.32 0) (xy 20.32 -25.4) (xy 0 -25.4) (xy 0 0)
-				)
+			(rectangle
+				(start 0 0)
+				(end 20.32 -25.4)
 				(stroke
-					(width 0)
-					(type solid)
+					(width 0.254)
+					(type default)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(polyline
-				(pts
-					(xy 8.16 -10.7) (xy 12.16 -12.7) (xy 8.16 -14.7) (xy 8.16 -10.7)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
+			(text "UCOMP"
+				(at 10.16 -1.65 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
 				)
 			)
-			(polyline
-				(pts
-					(xy 1.01 -2.54) (xy 2.25 -2.54)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
+			(text "X"
+				(at 1.65 -7.62 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
 				)
 			)
-			(polyline
-				(pts
-					(xy 1.01 -7.62) (xy 2.25 -7.62)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
+			(text "Y"
+				(at 1.65 -2.54 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
 				)
 			)
-			(polyline
-				(pts
-					(xy 1.63 -8.24) (xy 1.63 -7)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
+			(text "X > Y"
+				(at 17.068 -5.08 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
 				)
 			)
 			(text "HYST"
-				(at 2.45 -12.7 0)
+				(at 2.88 -12.7 0)
 				(effects
 					(font
-						(size 0.96 0.96)
+						(size 0.9 0.9)
 					)
 				)
 			)
 			(text "REF"
-				(at 2.45 -17.78 0)
+				(at 2.4 -17.78 0)
 				(effects
 					(font
-						(size 0.96 0.96)
+						(size 0.9 0.9)
 					)
 				)
 			)
 			(text "V+"
-				(at 2.45 -22.86 0)
+				(at 2.4 -22.86 0)
 				(effects
 					(font
-						(size 0.96 0.96)
-					)
-				)
-			)
-			(text "OUT"
-				(at 18.06 -5.08 0)
-				(effects
-					(font
-						(size 0.96 0.96)
+						(size 0.9 0.9)
 					)
 				)
 			)
 			(text "V-"
-				(at 18.06 -17.78 0)
+				(at 17.92 -17.78 0)
 				(effects
 					(font
-						(size 0.96 0.96)
+						(size 0.9 0.9)
 					)
 				)
 			)
 			(text "GND"
-				(at 18.06 -22.86 0)
+				(at 17.92 -22.86 0)
 				(effects
 					(font
-						(size 0.96 0.96)
+						(size 0.9 0.9)
 					)
 				)
 			)
@@ -251540,111 +250897,86 @@
 			)
 		)
 		(symbol "LTC6752IMS8-2_1_2"
-			(polyline
-				(pts
-					(xy 0 0) (xy 10.16 0) (xy 10.16 -10.16) (xy 0 -10.16) (xy 0 0)
-				)
+			(rectangle
+				(start 0 0)
+				(end 10.16 -10.16)
 				(stroke
-					(width 0)
-					(type solid)
+					(width 0.254)
+					(type default)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(polyline
-				(pts
-					(xy 3.94 -3.94) (xy 6.22 -5.08) (xy 3.94 -6.22) (xy 3.94 -3.94)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
+			(text "UCOMP"
+				(at 5.08 -2.95 0)
+				(effects
+					(font
+						(size 0.82 0.82)
+					)
 				)
 			)
-			(polyline
-				(pts
-					(xy 1.01 -2.69) (xy 2.25 -2.69)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
+			(text "X"
+				(at 1.15 -2.54 0)
+				(effects
+					(font
+						(size 0.91 0.91)
+					)
 				)
 			)
-			(polyline
-				(pts
-					(xy 1.63 -3.31) (xy 1.63 -2.07)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
+			(text "Y"
+				(at 1.15 -7.62 0)
+				(effects
+					(font
+						(size 0.91 0.91)
+					)
 				)
 			)
-			(polyline
-				(pts
-					(xy 1.01 -7.47) (xy 2.25 -7.47)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
+			(text "X > Y"
+				(at 7.484 -5.08 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
 				)
 			)
 			(text "VCC"
-				(at 2.06 -0.97 0)
+				(at 1.88 -0.96 0)
 				(effects
 					(font
-						(size 0.69 0.69)
+						(size 0.68 0.68)
 					)
 				)
 			)
 			(text "VEE"
-				(at 2.06 -9.19 0)
+				(at 1.88 -9.2 0)
 				(effects
 					(font
-						(size 0.69 0.69)
+						(size 0.68 0.68)
 					)
 				)
 			)
 			(text "~{SHDN}"
-				(at 4.73 -9.19 0)
+				(at 4.89 -9.2 0)
 				(effects
 					(font
-						(size 0.61 0.61)
+						(size 0.55 0.55)
 					)
 				)
 			)
 			(text "VDD"
-				(at 8.1 -0.97 0)
+				(at 8.03 -0.96 0)
 				(effects
 					(font
-						(size 0.69 0.69)
+						(size 0.68 0.68)
 					)
 				)
 			)
 			(text "~{LE}/HYS"
-				(at 8.1 -9.19 0)
+				(at 8.03 -9.2 0)
 				(effects
 					(font
-						(size 0.54 0.54)
-					)
-				)
-			)
-			(text "Q"
-				(at 8.44 -5.08 0)
-				(effects
-					(font
-						(size 0.8 0.8)
+						(size 0.55 0.55)
 					)
 				)
 			)
@@ -252001,111 +251333,86 @@
 			)
 		)
 		(symbol "LTC6752IMS8-2 [alt]_1_2"
-			(polyline
-				(pts
-					(xy 0 0) (xy 10.16 0) (xy 10.16 -10.16) (xy 0 -10.16) (xy 0 0)
-				)
+			(rectangle
+				(start 0 0)
+				(end 10.16 -10.16)
 				(stroke
-					(width 0)
-					(type solid)
+					(width 0.254)
+					(type default)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(polyline
-				(pts
-					(xy 3.94 -3.94) (xy 6.22 -5.08) (xy 3.94 -6.22) (xy 3.94 -3.94)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
+			(text "UCOMP"
+				(at 5.08 -2.95 0)
+				(effects
+					(font
+						(size 0.82 0.82)
+					)
 				)
 			)
-			(polyline
-				(pts
-					(xy 1.01 -2.69) (xy 2.25 -2.69)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
+			(text "X"
+				(at 1.15 -7.62 0)
+				(effects
+					(font
+						(size 0.91 0.91)
+					)
 				)
 			)
-			(polyline
-				(pts
-					(xy 1.01 -7.47) (xy 2.25 -7.47)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
+			(text "Y"
+				(at 1.15 -2.54 0)
+				(effects
+					(font
+						(size 0.91 0.91)
+					)
 				)
 			)
-			(polyline
-				(pts
-					(xy 1.63 -8.09) (xy 1.63 -6.85)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
+			(text "X > Y"
+				(at 7.484 -5.08 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
 				)
 			)
 			(text "VCC"
-				(at 2.06 -0.97 0)
+				(at 1.88 -0.96 0)
 				(effects
 					(font
-						(size 0.69 0.69)
+						(size 0.68 0.68)
 					)
 				)
 			)
 			(text "VEE"
-				(at 2.06 -9.19 0)
+				(at 1.88 -9.2 0)
 				(effects
 					(font
-						(size 0.69 0.69)
+						(size 0.68 0.68)
 					)
 				)
 			)
 			(text "~{SHDN}"
-				(at 4.73 -9.19 0)
+				(at 4.89 -9.2 0)
 				(effects
 					(font
-						(size 0.61 0.61)
+						(size 0.55 0.55)
 					)
 				)
 			)
 			(text "VDD"
-				(at 8.1 -0.97 0)
+				(at 8.03 -0.96 0)
 				(effects
 					(font
-						(size 0.69 0.69)
+						(size 0.68 0.68)
 					)
 				)
 			)
 			(text "~{LE}/HYS"
-				(at 8.1 -9.19 0)
+				(at 8.03 -9.2 0)
 				(effects
 					(font
-						(size 0.54 0.54)
-					)
-				)
-			)
-			(text "Q"
-				(at 8.44 -5.08 0)
-				(effects
-					(font
-						(size 0.8 0.8)
+						(size 0.55 0.55)
 					)
 				)
 			)
@@ -264704,43 +264011,70 @@
 			)
 		)
 		(symbol "MAX912_1_2"
-			(polyline
-				(pts
-					(xy 0 0) (xy 10.16 0) (xy 10.16 -10.16) (xy 0 -10.16) (xy 0 0)
-				)
+			(rectangle
+				(start 0 0)
+				(end 10.16 -10.16)
 				(stroke
-					(width 0)
-					(type solid)
+					(width 0.254)
+					(type default)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(polyline
-				(pts
-					(xy 3.94 -3.94) (xy 6.22 -5.08) (xy 3.94 -6.22) (xy 3.94 -3.94)
+			(text "UCOMP"
+				(at 5.08 -5.08 0)
+				(effects
+					(font
+						(size 0.82 0.82)
+					)
 				)
-				(stroke
-					(width 0)
-					(type solid)
+			)
+			(text "X"
+				(at 1.15 -2.54 0)
+				(effects
+					(font
+						(size 0.91 0.91)
+					)
 				)
-				(fill
-					(type none)
+			)
+			(text "Y"
+				(at 1.15 -7.62 0)
+				(effects
+					(font
+						(size 0.91 0.91)
+					)
+				)
+			)
+			(text "X > Y"
+				(at 7.484 -7.62 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
+				)
+			)
+			(text "X < Y"
+				(at 7.484 -2.54 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
 				)
 			)
 			(text "V+"
-				(at 5.08 -0.97 0)
+				(at 4.89 -0.96 0)
 				(effects
 					(font
-						(size 0.75 0.75)
+						(size 0.68 0.68)
 					)
 				)
 			)
 			(text "V-"
-				(at 5.08 -9.19 0)
+				(at 4.89 -9.2 0)
 				(effects
 					(font
-						(size 0.75 0.75)
+						(size 0.68 0.68)
 					)
 				)
 			)
@@ -264748,75 +264082,23 @@
 				(at 6.89 -12.7 90)
 				(effects
 					(font
-						(size 0.8 0.8)
+						(size 0.85 0.85)
 					)
 				)
 			)
 			(text "GND"
-				(at 8.1 -9.19 0)
+				(at 8.03 -9.2 0)
 				(effects
 					(font
-						(size 0.69 0.69)
+						(size 0.68 0.68)
 					)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.01 -2.69) (xy 2.25 -2.69)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.63 -3.31) (xy 1.63 -2.07)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
 				)
 			)
 			(text "LE"
-				(at 1.84 -5.08 0)
+				(at 1.25 -5.08 0)
 				(effects
 					(font
-						(size 0.8 0.8)
-					)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.01 -7.47) (xy 2.25 -7.47)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(text "~{Q}"
-				(at 8.44 -2.54 0)
-				(effects
-					(font
-						(size 0.8 0.8)
-					)
-				)
-			)
-			(text "Q"
-				(at 8.44 -7.62 0)
-				(effects
-					(font
-						(size 0.8 0.8)
+						(size 0.75 0.75)
 					)
 				)
 			)
@@ -265075,43 +264357,70 @@
 			)
 		)
 		(symbol "MAX912_2_2"
-			(polyline
-				(pts
-					(xy 0 0) (xy 10.16 0) (xy 10.16 -10.16) (xy 0 -10.16) (xy 0 0)
-				)
+			(rectangle
+				(start 0 0)
+				(end 10.16 -10.16)
 				(stroke
-					(width 0)
-					(type solid)
+					(width 0.254)
+					(type default)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(polyline
-				(pts
-					(xy 3.94 -3.94) (xy 6.22 -5.08) (xy 3.94 -6.22) (xy 3.94 -3.94)
+			(text "UCOMP"
+				(at 5.08 -5.08 0)
+				(effects
+					(font
+						(size 0.82 0.82)
+					)
 				)
-				(stroke
-					(width 0)
-					(type solid)
+			)
+			(text "X"
+				(at 1.15 -2.54 0)
+				(effects
+					(font
+						(size 0.91 0.91)
+					)
 				)
-				(fill
-					(type none)
+			)
+			(text "Y"
+				(at 1.15 -7.62 0)
+				(effects
+					(font
+						(size 0.91 0.91)
+					)
+				)
+			)
+			(text "X > Y"
+				(at 7.484 -7.62 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
+				)
+			)
+			(text "X < Y"
+				(at 7.484 -2.54 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
 				)
 			)
 			(text "V+"
-				(at 5.08 -0.97 0)
+				(at 4.89 -0.96 0)
 				(effects
 					(font
-						(size 0.75 0.75)
+						(size 0.68 0.68)
 					)
 				)
 			)
 			(text "V-"
-				(at 5.08 -9.19 0)
+				(at 4.89 -9.2 0)
 				(effects
 					(font
-						(size 0.75 0.75)
+						(size 0.68 0.68)
 					)
 				)
 			)
@@ -265119,75 +264428,23 @@
 				(at 6.89 -12.7 90)
 				(effects
 					(font
-						(size 0.8 0.8)
+						(size 0.85 0.85)
 					)
 				)
 			)
 			(text "GND"
-				(at 8.1 -9.19 0)
+				(at 8.03 -9.2 0)
 				(effects
 					(font
-						(size 0.69 0.69)
+						(size 0.68 0.68)
 					)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.01 -2.69) (xy 2.25 -2.69)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.63 -3.31) (xy 1.63 -2.07)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
 				)
 			)
 			(text "LE"
-				(at 1.84 -5.08 0)
+				(at 1.25 -5.08 0)
 				(effects
 					(font
-						(size 0.8 0.8)
-					)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.01 -7.47) (xy 2.25 -7.47)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(text "~{Q}"
-				(at 8.44 -2.54 0)
-				(effects
-					(font
-						(size 0.8 0.8)
-					)
-				)
-			)
-			(text "Q"
-				(at 8.44 -7.62 0)
-				(effects
-					(font
-						(size 0.8 0.8)
+						(size 0.75 0.75)
 					)
 				)
 			)
@@ -265575,43 +264832,70 @@
 			)
 		)
 		(symbol "MAX912 [alt]_1_2"
-			(polyline
-				(pts
-					(xy 0 0) (xy 10.16 0) (xy 10.16 -10.16) (xy 0 -10.16) (xy 0 0)
-				)
+			(rectangle
+				(start 0 0)
+				(end 10.16 -10.16)
 				(stroke
-					(width 0)
-					(type solid)
+					(width 0.254)
+					(type default)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(polyline
-				(pts
-					(xy 3.94 -3.94) (xy 6.22 -5.08) (xy 3.94 -6.22) (xy 3.94 -3.94)
+			(text "UCOMP"
+				(at 5.08 -5.08 0)
+				(effects
+					(font
+						(size 0.82 0.82)
+					)
 				)
-				(stroke
-					(width 0)
-					(type solid)
+			)
+			(text "X"
+				(at 1.15 -7.62 0)
+				(effects
+					(font
+						(size 0.91 0.91)
+					)
 				)
-				(fill
-					(type none)
+			)
+			(text "Y"
+				(at 1.15 -2.54 0)
+				(effects
+					(font
+						(size 0.91 0.91)
+					)
+				)
+			)
+			(text "X > Y"
+				(at 7.484 -2.54 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
+				)
+			)
+			(text "X < Y"
+				(at 7.484 -7.62 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
 				)
 			)
 			(text "V+"
-				(at 5.08 -0.97 0)
+				(at 4.89 -0.96 0)
 				(effects
 					(font
-						(size 0.75 0.75)
+						(size 0.68 0.68)
 					)
 				)
 			)
 			(text "V-"
-				(at 5.08 -9.19 0)
+				(at 4.89 -9.2 0)
 				(effects
 					(font
-						(size 0.75 0.75)
+						(size 0.68 0.68)
 					)
 				)
 			)
@@ -265619,75 +264903,23 @@
 				(at 6.89 -12.7 90)
 				(effects
 					(font
-						(size 0.8 0.8)
+						(size 0.85 0.85)
 					)
 				)
 			)
 			(text "GND"
-				(at 8.1 -9.19 0)
+				(at 8.03 -9.2 0)
 				(effects
 					(font
-						(size 0.69 0.69)
+						(size 0.68 0.68)
 					)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.01 -2.69) (xy 2.25 -2.69)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
 				)
 			)
 			(text "LE"
-				(at 1.84 -5.08 0)
+				(at 1.25 -5.08 0)
 				(effects
 					(font
-						(size 0.8 0.8)
-					)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.01 -7.47) (xy 2.25 -7.47)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.63 -8.09) (xy 1.63 -6.85)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(text "Q"
-				(at 8.44 -2.54 0)
-				(effects
-					(font
-						(size 0.8 0.8)
-					)
-				)
-			)
-			(text "~{Q}"
-				(at 8.44 -7.62 0)
-				(effects
-					(font
-						(size 0.8 0.8)
+						(size 0.75 0.75)
 					)
 				)
 			)
@@ -265946,43 +265178,70 @@
 			)
 		)
 		(symbol "MAX912 [alt]_2_2"
-			(polyline
-				(pts
-					(xy 0 0) (xy 10.16 0) (xy 10.16 -10.16) (xy 0 -10.16) (xy 0 0)
-				)
+			(rectangle
+				(start 0 0)
+				(end 10.16 -10.16)
 				(stroke
-					(width 0)
-					(type solid)
+					(width 0.254)
+					(type default)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(polyline
-				(pts
-					(xy 3.94 -3.94) (xy 6.22 -5.08) (xy 3.94 -6.22) (xy 3.94 -3.94)
+			(text "UCOMP"
+				(at 5.08 -5.08 0)
+				(effects
+					(font
+						(size 0.82 0.82)
+					)
 				)
-				(stroke
-					(width 0)
-					(type solid)
+			)
+			(text "X"
+				(at 1.15 -7.62 0)
+				(effects
+					(font
+						(size 0.91 0.91)
+					)
 				)
-				(fill
-					(type none)
+			)
+			(text "Y"
+				(at 1.15 -2.54 0)
+				(effects
+					(font
+						(size 0.91 0.91)
+					)
+				)
+			)
+			(text "X > Y"
+				(at 7.484 -2.54 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
+				)
+			)
+			(text "X < Y"
+				(at 7.484 -7.62 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
 				)
 			)
 			(text "V+"
-				(at 5.08 -0.97 0)
+				(at 4.89 -0.96 0)
 				(effects
 					(font
-						(size 0.75 0.75)
+						(size 0.68 0.68)
 					)
 				)
 			)
 			(text "V-"
-				(at 5.08 -9.19 0)
+				(at 4.89 -9.2 0)
 				(effects
 					(font
-						(size 0.75 0.75)
+						(size 0.68 0.68)
 					)
 				)
 			)
@@ -265990,75 +265249,23 @@
 				(at 6.89 -12.7 90)
 				(effects
 					(font
-						(size 0.8 0.8)
+						(size 0.85 0.85)
 					)
 				)
 			)
 			(text "GND"
-				(at 8.1 -9.19 0)
+				(at 8.03 -9.2 0)
 				(effects
 					(font
-						(size 0.69 0.69)
+						(size 0.68 0.68)
 					)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.01 -2.69) (xy 2.25 -2.69)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
 				)
 			)
 			(text "LE"
-				(at 1.84 -5.08 0)
+				(at 1.25 -5.08 0)
 				(effects
 					(font
-						(size 0.8 0.8)
-					)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.01 -7.47) (xy 2.25 -7.47)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.63 -8.09) (xy 1.63 -6.85)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(text "Q"
-				(at 8.44 -2.54 0)
-				(effects
-					(font
-						(size 0.8 0.8)
-					)
-				)
-			)
-			(text "~{Q}"
-				(at 8.44 -7.62 0)
-				(effects
-					(font
-						(size 0.8 0.8)
+						(size 0.75 0.75)
 					)
 				)
 			)
@@ -266418,111 +265625,86 @@
 			)
 		)
 		(symbol "MAX913_1_2"
-			(polyline
-				(pts
-					(xy 0 0) (xy 10.16 0) (xy 10.16 -10.16) (xy 0 -10.16) (xy 0 0)
-				)
+			(rectangle
+				(start 0 0)
+				(end 10.16 -10.16)
 				(stroke
-					(width 0)
-					(type solid)
+					(width 0.254)
+					(type default)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(polyline
-				(pts
-					(xy 3.94 -3.94) (xy 6.22 -5.08) (xy 3.94 -6.22) (xy 3.94 -3.94)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.01 -2.69) (xy 2.25 -2.69)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.63 -3.31) (xy 1.63 -2.07)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(text "LE"
-				(at 1.84 -5.08 0)
+			(text "UCOMP"
+				(at 5.08 -5.08 0)
 				(effects
 					(font
-						(size 0.8 0.8)
+						(size 0.82 0.82)
 					)
 				)
 			)
-			(polyline
-				(pts
-					(xy 1.01 -7.47) (xy 2.25 -7.47)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
+			(text "X"
+				(at 1.15 -2.54 0)
+				(effects
+					(font
+						(size 0.91 0.91)
+					)
 				)
 			)
-			(text "V+"
-				(at 5.08 -0.97 0)
+			(text "Y"
+				(at 1.15 -7.62 0)
+				(effects
+					(font
+						(size 0.91 0.91)
+					)
+				)
+			)
+			(text "X > Y"
+				(at 7.484 -7.62 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
+				)
+			)
+			(text "X < Y"
+				(at 7.484 -2.54 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
+				)
+			)
+			(text "LE"
+				(at 1.25 -5.08 0)
 				(effects
 					(font
 						(size 0.75 0.75)
+					)
+				)
+			)
+			(text "V+"
+				(at 4.89 -0.96 0)
+				(effects
+					(font
+						(size 0.68 0.68)
 					)
 				)
 			)
 			(text "V-"
-				(at 5.08 -9.19 0)
+				(at 4.89 -9.2 0)
 				(effects
 					(font
-						(size 0.75 0.75)
+						(size 0.68 0.68)
 					)
 				)
 			)
 			(text "GND"
-				(at 8.1 -9.19 0)
+				(at 8.03 -9.2 0)
 				(effects
 					(font
-						(size 0.69 0.69)
-					)
-				)
-			)
-			(text "~{Q}"
-				(at 8.44 -2.54 0)
-				(effects
-					(font
-						(size 0.8 0.8)
-					)
-				)
-			)
-			(text "Q"
-				(at 8.44 -7.62 0)
-				(effects
-					(font
-						(size 0.8 0.8)
+						(size 0.68 0.68)
 					)
 				)
 			)
@@ -266882,111 +266064,86 @@
 			)
 		)
 		(symbol "MAX913 [alt]_1_2"
-			(polyline
-				(pts
-					(xy 0 0) (xy 10.16 0) (xy 10.16 -10.16) (xy 0 -10.16) (xy 0 0)
-				)
+			(rectangle
+				(start 0 0)
+				(end 10.16 -10.16)
 				(stroke
-					(width 0)
-					(type solid)
+					(width 0.254)
+					(type default)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(polyline
-				(pts
-					(xy 3.94 -3.94) (xy 6.22 -5.08) (xy 3.94 -6.22) (xy 3.94 -3.94)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.01 -2.69) (xy 2.25 -2.69)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(text "LE"
-				(at 1.84 -5.08 0)
+			(text "UCOMP"
+				(at 5.08 -5.08 0)
 				(effects
 					(font
-						(size 0.8 0.8)
+						(size 0.82 0.82)
 					)
 				)
 			)
-			(polyline
-				(pts
-					(xy 1.01 -7.47) (xy 2.25 -7.47)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
+			(text "X"
+				(at 1.15 -7.62 0)
+				(effects
+					(font
+						(size 0.91 0.91)
+					)
 				)
 			)
-			(polyline
-				(pts
-					(xy 1.63 -8.09) (xy 1.63 -6.85)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
+			(text "Y"
+				(at 1.15 -2.54 0)
+				(effects
+					(font
+						(size 0.91 0.91)
+					)
 				)
 			)
-			(text "V+"
-				(at 5.08 -0.97 0)
+			(text "X > Y"
+				(at 7.484 -2.54 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
+				)
+			)
+			(text "X < Y"
+				(at 7.484 -7.62 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
+				)
+			)
+			(text "LE"
+				(at 1.25 -5.08 0)
 				(effects
 					(font
 						(size 0.75 0.75)
+					)
+				)
+			)
+			(text "V+"
+				(at 4.89 -0.96 0)
+				(effects
+					(font
+						(size 0.68 0.68)
 					)
 				)
 			)
 			(text "V-"
-				(at 5.08 -9.19 0)
+				(at 4.89 -9.2 0)
 				(effects
 					(font
-						(size 0.75 0.75)
+						(size 0.68 0.68)
 					)
 				)
 			)
 			(text "GND"
-				(at 8.1 -9.19 0)
+				(at 8.03 -9.2 0)
 				(effects
 					(font
-						(size 0.69 0.69)
-					)
-				)
-			)
-			(text "Q"
-				(at 8.44 -2.54 0)
-				(effects
-					(font
-						(size 0.8 0.8)
-					)
-				)
-			)
-			(text "~{Q}"
-				(at 8.44 -7.62 0)
-				(effects
-					(font
-						(size 0.8 0.8)
+						(size 0.68 0.68)
 					)
 				)
 			)
@@ -267381,111 +266538,86 @@
 			)
 		)
 		(symbol "MAX921_1_2"
-			(polyline
-				(pts
-					(xy 0 0) (xy 20.32 0) (xy 20.32 -25.4) (xy 0 -25.4) (xy 0 0)
-				)
+			(rectangle
+				(start 0 0)
+				(end 20.32 -25.4)
 				(stroke
-					(width 0)
-					(type solid)
+					(width 0.254)
+					(type default)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(polyline
-				(pts
-					(xy 8.16 -10.7) (xy 12.16 -12.7) (xy 8.16 -14.7) (xy 8.16 -10.7)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
+			(text "UCOMP"
+				(at 10.16 -1.65 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
 				)
 			)
-			(polyline
-				(pts
-					(xy 1.01 -2.54) (xy 2.25 -2.54)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
+			(text "X"
+				(at 1.65 -2.54 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
 				)
 			)
-			(polyline
-				(pts
-					(xy 1.63 -3.16) (xy 1.63 -1.92)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
+			(text "Y"
+				(at 1.65 -7.62 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
 				)
 			)
-			(polyline
-				(pts
-					(xy 1.01 -7.62) (xy 2.25 -7.62)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
+			(text "X > Y"
+				(at 17.068 -5.08 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
 				)
 			)
 			(text "HYST"
-				(at 3.65 -12.7 0)
+				(at 2.88 -12.7 0)
 				(effects
 					(font
-						(size 0.96 0.96)
+						(size 0.9 0.9)
 					)
 				)
 			)
 			(text "REF"
-				(at 3.65 -17.78 0)
+				(at 2.4 -17.78 0)
 				(effects
 					(font
-						(size 0.96 0.96)
+						(size 0.9 0.9)
 					)
 				)
 			)
 			(text "V+"
-				(at 3.65 -22.86 0)
+				(at 2.4 -22.86 0)
 				(effects
 					(font
-						(size 0.96 0.96)
-					)
-				)
-			)
-			(text "OUT"
-				(at 16.67 -5.08 0)
-				(effects
-					(font
-						(size 0.96 0.96)
+						(size 0.9 0.9)
 					)
 				)
 			)
 			(text "V-"
-				(at 16.67 -17.78 0)
+				(at 17.92 -17.78 0)
 				(effects
 					(font
-						(size 0.96 0.96)
+						(size 0.9 0.9)
 					)
 				)
 			)
 			(text "GND"
-				(at 16.67 -22.86 0)
+				(at 17.92 -22.86 0)
 				(effects
 					(font
-						(size 0.96 0.96)
+						(size 0.9 0.9)
 					)
 				)
 			)
@@ -267880,111 +267012,86 @@
 			)
 		)
 		(symbol "MAX921 [alt]_1_2"
-			(polyline
-				(pts
-					(xy 0 0) (xy 20.32 0) (xy 20.32 -25.4) (xy 0 -25.4) (xy 0 0)
-				)
+			(rectangle
+				(start 0 0)
+				(end 20.32 -25.4)
 				(stroke
-					(width 0)
-					(type solid)
+					(width 0.254)
+					(type default)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(polyline
-				(pts
-					(xy 8.16 -10.7) (xy 12.16 -12.7) (xy 8.16 -14.7) (xy 8.16 -10.7)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
+			(text "UCOMP"
+				(at 10.16 -1.65 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
 				)
 			)
-			(polyline
-				(pts
-					(xy 1.01 -2.54) (xy 2.25 -2.54)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
+			(text "X"
+				(at 1.65 -7.62 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
 				)
 			)
-			(polyline
-				(pts
-					(xy 1.01 -7.62) (xy 2.25 -7.62)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
+			(text "Y"
+				(at 1.65 -2.54 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
 				)
 			)
-			(polyline
-				(pts
-					(xy 1.63 -8.24) (xy 1.63 -7)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
+			(text "X > Y"
+				(at 17.068 -5.08 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
 				)
 			)
 			(text "HYST"
-				(at 3.65 -12.7 0)
+				(at 2.88 -12.7 0)
 				(effects
 					(font
-						(size 0.96 0.96)
+						(size 0.9 0.9)
 					)
 				)
 			)
 			(text "REF"
-				(at 3.65 -17.78 0)
+				(at 2.4 -17.78 0)
 				(effects
 					(font
-						(size 0.96 0.96)
+						(size 0.9 0.9)
 					)
 				)
 			)
 			(text "V+"
-				(at 3.65 -22.86 0)
+				(at 2.4 -22.86 0)
 				(effects
 					(font
-						(size 0.96 0.96)
-					)
-				)
-			)
-			(text "OUT"
-				(at 16.67 -5.08 0)
-				(effects
-					(font
-						(size 0.96 0.96)
+						(size 0.9 0.9)
 					)
 				)
 			)
 			(text "V-"
-				(at 16.67 -17.78 0)
+				(at 17.92 -17.78 0)
 				(effects
 					(font
-						(size 0.96 0.96)
+						(size 0.9 0.9)
 					)
 				)
 			)
 			(text "GND"
-				(at 16.67 -22.86 0)
+				(at 17.92 -22.86 0)
 				(effects
 					(font
-						(size 0.96 0.96)
+						(size 0.9 0.9)
 					)
 				)
 			)
@@ -268344,111 +267451,86 @@
 			)
 		)
 		(symbol "MAX961_1_2"
-			(polyline
-				(pts
-					(xy 0 0) (xy 10.16 0) (xy 10.16 -10.16) (xy 0 -10.16) (xy 0 0)
-				)
+			(rectangle
+				(start 0 0)
+				(end 10.16 -10.16)
 				(stroke
-					(width 0)
-					(type solid)
+					(width 0.254)
+					(type default)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(polyline
-				(pts
-					(xy 3.94 -3.94) (xy 6.22 -5.08) (xy 3.94 -6.22) (xy 3.94 -3.94)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.01 -2.69) (xy 2.25 -2.69)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.63 -3.31) (xy 1.63 -2.07)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(text "LE"
-				(at 1.84 -5.08 0)
+			(text "UCOMP"
+				(at 5.08 -5.08 0)
 				(effects
 					(font
-						(size 0.8 0.8)
+						(size 0.82 0.82)
 					)
 				)
 			)
-			(polyline
-				(pts
-					(xy 1.01 -7.47) (xy 2.25 -7.47)
+			(text "X"
+				(at 1.15 -2.54 0)
+				(effects
+					(font
+						(size 0.91 0.91)
+					)
 				)
-				(stroke
-					(width 0)
-					(type solid)
+			)
+			(text "Y"
+				(at 1.15 -7.62 0)
+				(effects
+					(font
+						(size 0.91 0.91)
+					)
 				)
-				(fill
-					(type none)
+			)
+			(text "X > Y"
+				(at 7.484 -7.62 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
+				)
+			)
+			(text "X < Y"
+				(at 7.484 -2.54 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
+				)
+			)
+			(text "LE"
+				(at 1.25 -5.08 0)
+				(effects
+					(font
+						(size 0.75 0.75)
+					)
 				)
 			)
 			(text "VCC"
-				(at 5.08 -0.97 0)
+				(at 4.89 -0.96 0)
 				(effects
 					(font
-						(size 0.69 0.69)
+						(size 0.68 0.68)
 					)
 				)
 			)
 			(text "GND"
-				(at 5.08 -9.19 0)
+				(at 4.89 -9.2 0)
 				(effects
 					(font
-						(size 0.69 0.69)
+						(size 0.68 0.68)
 					)
 				)
 			)
 			(text "SHDN"
-				(at 8.1 -9.19 0)
+				(at 8.03 -9.2 0)
 				(effects
 					(font
-						(size 0.69 0.69)
-					)
-				)
-			)
-			(text "~{Q}"
-				(at 8.44 -2.54 0)
-				(effects
-					(font
-						(size 0.8 0.8)
-					)
-				)
-			)
-			(text "Q"
-				(at 8.44 -7.62 0)
-				(effects
-					(font
-						(size 0.8 0.8)
+						(size 0.55 0.55)
 					)
 				)
 			)
@@ -268808,111 +267890,86 @@
 			)
 		)
 		(symbol "MAX961 [alt]_1_2"
-			(polyline
-				(pts
-					(xy 0 0) (xy 10.16 0) (xy 10.16 -10.16) (xy 0 -10.16) (xy 0 0)
-				)
+			(rectangle
+				(start 0 0)
+				(end 10.16 -10.16)
 				(stroke
-					(width 0)
-					(type solid)
+					(width 0.254)
+					(type default)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(polyline
-				(pts
-					(xy 3.94 -3.94) (xy 6.22 -5.08) (xy 3.94 -6.22) (xy 3.94 -3.94)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.01 -2.69) (xy 2.25 -2.69)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(text "LE"
-				(at 1.84 -5.08 0)
+			(text "UCOMP"
+				(at 5.08 -5.08 0)
 				(effects
 					(font
-						(size 0.8 0.8)
+						(size 0.82 0.82)
 					)
 				)
 			)
-			(polyline
-				(pts
-					(xy 1.01 -7.47) (xy 2.25 -7.47)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
+			(text "X"
+				(at 1.15 -7.62 0)
+				(effects
+					(font
+						(size 0.91 0.91)
+					)
 				)
 			)
-			(polyline
-				(pts
-					(xy 1.63 -8.09) (xy 1.63 -6.85)
+			(text "Y"
+				(at 1.15 -2.54 0)
+				(effects
+					(font
+						(size 0.91 0.91)
+					)
 				)
-				(stroke
-					(width 0)
-					(type solid)
+			)
+			(text "X > Y"
+				(at 7.484 -2.54 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
 				)
-				(fill
-					(type none)
+			)
+			(text "X < Y"
+				(at 7.484 -7.62 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
+				)
+			)
+			(text "LE"
+				(at 1.25 -5.08 0)
+				(effects
+					(font
+						(size 0.75 0.75)
+					)
 				)
 			)
 			(text "VCC"
-				(at 5.08 -0.97 0)
+				(at 4.89 -0.96 0)
 				(effects
 					(font
-						(size 0.69 0.69)
+						(size 0.68 0.68)
 					)
 				)
 			)
 			(text "GND"
-				(at 5.08 -9.19 0)
+				(at 4.89 -9.2 0)
 				(effects
 					(font
-						(size 0.69 0.69)
+						(size 0.68 0.68)
 					)
 				)
 			)
 			(text "SHDN"
-				(at 8.1 -9.19 0)
+				(at 8.03 -9.2 0)
 				(effects
 					(font
-						(size 0.69 0.69)
-					)
-				)
-			)
-			(text "Q"
-				(at 8.44 -2.54 0)
-				(effects
-					(font
-						(size 0.8 0.8)
-					)
-				)
-			)
-			(text "~{Q}"
-				(at 8.44 -7.62 0)
-				(effects
-					(font
-						(size 0.8 0.8)
+						(size 0.55 0.55)
 					)
 				)
 			)
@@ -305291,138 +304348,63 @@
 			)
 		)
 		(symbol "Operational Amplifier Type13_1_2"
-			(polyline
-				(pts
-					(xy 0 0) (xy 0 -10.16)
-				)
+			(rectangle
+				(start 0 0)
+				(end 10.16 -10.16)
 				(stroke
-					(width 0)
-					(type solid)
+					(width 0.254)
+					(type default)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(polyline
-				(pts
-					(xy 0 0) (xy 10.16 0)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0 -10.16) (xy 10.16 -10.16)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 10.16 0) (xy 10.16 -10.16)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 3.048 -2.794) (xy 4.8768 -3.81) (xy 3.048 -4.826) (xy 3.048 -2.794)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 8.636 -3.81) (xy 8.6221 -3.6785) (xy 8.5806 -3.556) (xy 8.5123 -3.4508) (xy 8.4182 -3.3701) (xy 8.3001 -3.3193)
-					(xy 8.1599 -3.302) (xy 8 -3.3193) (xy 7.8232 -3.3701) (xy 7.6325 -3.4508) (xy 7.4311 -3.556) (xy 7.2226 -3.6785)
-					(xy 7.0104 -3.81) (xy 6.7982 -3.9415) (xy 6.5897 -4.064) (xy 6.3883 -4.1692) (xy 6.1976 -4.2499) (xy 6.0208 -4.3007)
-					(xy 5.8609 -4.318) (xy 5.7207 -4.3007) (xy 5.6026 -4.2499) (xy 5.5085 -4.1692) (xy 5.4402 -4.064) (xy 5.3987 -3.9415)
-					(xy 5.3848 -3.81) (xy 5.3987 -3.6785) (xy 5.4402 -3.556) (xy 5.5085 -3.4508) (xy 5.6026 -3.3701) (xy 5.7207 -3.3193)
-					(xy 5.8609 -3.302) (xy 6.0208 -3.3193) (xy 6.1976 -3.3701) (xy 6.3883 -3.4508) (xy 6.5897 -3.556) (xy 6.7982 -3.6785)
-					(xy 7.0104 -3.81) (xy 7.2226 -3.9415) (xy 7.4311 -4.064) (xy 7.6325 -4.1692) (xy 7.8232 -4.2499) (xy 8 -4.3007)
-					(xy 8.1599 -4.318) (xy 8.3001 -4.3007) (xy 8.4182 -4.2499) (xy 8.5123 -4.1692) (xy 8.5806 -4.064) (xy 8.6221 -3.9415)
-					(xy 8.636 -3.81)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.016 -2.54) (xy 2.54 -2.54)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.016 -7.62) (xy 2.54 -7.62)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.778 -1.778) (xy 1.778 -3.302)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(text "V+"
-				(at 5.588 -1.27 0)
+			(text "UCOMP"
+				(at 5.08 -2.95 0)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 0.82 0.82)
 					)
-					(justify left)
 				)
 			)
-			(text "V-"
-				(at 5.588 -8.89 0)
+			(text "X"
+				(at 1.15 -2.54 0)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 0.91 0.91)
 					)
-					(justify left)
+				)
+			)
+			(text "Y"
+				(at 1.15 -7.62 0)
+				(effects
+					(font
+						(size 0.91 0.91)
+					)
+				)
+			)
+			(text "X > Y"
+				(at 7.484 -5.08 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
+				)
+			)
+			(text "VS"
+				(at 4.89 -0.96 0)
+				(effects
+					(font
+						(size 0.68 0.68)
+					)
+				)
+			)
+			(text "GND"
+				(at 4.89 -9.2 0)
+				(effects
+					(font
+						(size 0.68 0.68)
+					)
 				)
 			)
 		)
@@ -305690,138 +304672,63 @@
 			)
 		)
 		(symbol "Operational Amplifier Type13 [alt]_1_2"
-			(polyline
-				(pts
-					(xy 0 0) (xy 0 -10.16)
-				)
+			(rectangle
+				(start 0 0)
+				(end 10.16 -10.16)
 				(stroke
-					(width 0)
-					(type solid)
+					(width 0.254)
+					(type default)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(polyline
-				(pts
-					(xy 0 0) (xy 10.16 0)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0 -10.16) (xy 10.16 -10.16)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 10.16 0) (xy 10.16 -10.16)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 3.048 -2.794) (xy 4.8768 -3.81) (xy 3.048 -4.826) (xy 3.048 -2.794)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 8.636 -3.81) (xy 8.6221 -3.6785) (xy 8.5806 -3.556) (xy 8.5123 -3.4508) (xy 8.4182 -3.3701) (xy 8.3001 -3.3193)
-					(xy 8.1599 -3.302) (xy 8 -3.3193) (xy 7.8232 -3.3701) (xy 7.6325 -3.4508) (xy 7.4311 -3.556) (xy 7.2226 -3.6785)
-					(xy 7.0104 -3.81) (xy 6.7982 -3.9415) (xy 6.5897 -4.064) (xy 6.3883 -4.1692) (xy 6.1976 -4.2499) (xy 6.0208 -4.3007)
-					(xy 5.8609 -4.318) (xy 5.7207 -4.3007) (xy 5.6026 -4.2499) (xy 5.5085 -4.1692) (xy 5.4402 -4.064) (xy 5.3987 -3.9415)
-					(xy 5.3848 -3.81) (xy 5.3987 -3.6785) (xy 5.4402 -3.556) (xy 5.5085 -3.4508) (xy 5.6026 -3.3701) (xy 5.7207 -3.3193)
-					(xy 5.8609 -3.302) (xy 6.0208 -3.3193) (xy 6.1976 -3.3701) (xy 6.3883 -3.4508) (xy 6.5897 -3.556) (xy 6.7982 -3.6785)
-					(xy 7.0104 -3.81) (xy 7.2226 -3.9415) (xy 7.4311 -4.064) (xy 7.6325 -4.1692) (xy 7.8232 -4.2499) (xy 8 -4.3007)
-					(xy 8.1599 -4.318) (xy 8.3001 -4.3007) (xy 8.4182 -4.2499) (xy 8.5123 -4.1692) (xy 8.5806 -4.064) (xy 8.6221 -3.9415)
-					(xy 8.636 -3.81)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.016 -2.54) (xy 2.54 -2.54)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.016 -7.62) (xy 2.54 -7.62)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.778 -8.382) (xy 1.778 -6.858)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(text "V+"
-				(at 5.588 -1.27 0)
+			(text "UCOMP"
+				(at 5.08 -2.95 0)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 0.82 0.82)
 					)
-					(justify left)
 				)
 			)
-			(text "V-"
-				(at 5.588 -8.89 0)
+			(text "X"
+				(at 1.15 -7.62 0)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 0.91 0.91)
 					)
-					(justify left)
+				)
+			)
+			(text "Y"
+				(at 1.15 -2.54 0)
+				(effects
+					(font
+						(size 0.91 0.91)
+					)
+				)
+			)
+			(text "X > Y"
+				(at 7.484 -5.08 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
+				)
+			)
+			(text "VS"
+				(at 4.89 -0.96 0)
+				(effects
+					(font
+						(size 0.68 0.68)
+					)
+				)
+			)
+			(text "GND"
+				(at 4.89 -9.2 0)
+				(effects
+					(font
+						(size 0.68 0.68)
+					)
 				)
 			)
 		)

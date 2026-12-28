@@ -5,7 +5,7 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
-description = "Bounded KiCad embedded resource decoding"
+description = "Bounded KiCad embedded resource decoding and footprint model attachment"
 publish = false
 
 [lints]
@@ -17,3 +17,6 @@ murmur3.workspace = true
 sha2.workspace = true
 tiara-kicad-sexpr.workspace = true
 zstd.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

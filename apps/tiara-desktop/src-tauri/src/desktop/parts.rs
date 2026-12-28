@@ -166,6 +166,7 @@ impl Item {
 #[derive(Default)]
 struct Catalogue {
     items: Vec<Item>,
+    pending_models: footprint_edit::attachments::Pending,
     keys: BTreeMap<Key, usize>,
     // An embedded name can differ from the filename. None marks a collision.
     footprint_aliases: BTreeMap<(String, String), Option<usize>>,

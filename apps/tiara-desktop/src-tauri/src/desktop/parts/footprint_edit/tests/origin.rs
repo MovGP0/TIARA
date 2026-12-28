@@ -22,7 +22,7 @@ fn preview_then_reopen_preserves_positions_relative_to_the_rotated_pad() -> Test
     let id = store.import(&folder.canonicalize()?, None)?;
     let source = store.get()?.source_for_edit(id)?.clone();
     let changes = [change(&source, "(fp_text", "TOP", "FRONT")?];
-    let (shifted, parsed, geometry) = source.clone().replacement(0, &changes, Some(ORIGIN))?;
+    let (shifted, parsed, geometry) = source.clone().replacement(0, &changes, Some(ORIGIN), &[])?;
     assert_eq!(store.get()?.source_for_edit(id)?.text(), input);
     let preview = serde_json::to_value(geometry)?;
     let original = store.detail(id)?;
@@ -40,9 +40,9 @@ fn preview_then_reopen_preserves_positions_relative_to_the_rotated_pad() -> Test
     assert!(shifted.text().contains("\"FRONT\" (at -2 -8 0)"));
     assert!(shifted.text().contains("(xy -6 -1.75)"));
     assert!(shifted.text().contains("(at 0 -3 90)"));
-    let (reset, _, _) = source.clone().replacement(0, &changes, None)?;
+    let (reset, _, _) = source.clone().replacement(0, &changes, None, &[])?;
     assert_eq!(reset.text(), input.replace("TOP", "FRONT"));
-    let (stale, old, _) = source.replacement(0, &[], Some(ORIGIN))?;
+    let (stale, old, _) = source.replacement(0, &[], Some(ORIGIN), &[])?;
     store.get()?.apply_footprint(id, shifted, parsed)?;
     assert!(store.get()?.apply_footprint(id, stale, old).is_err());
     let out = dir.path().join("Edited.pretty");
@@ -69,7 +69,7 @@ fn board_placement_is_never_an_editable_origin() -> Test {
     let id = store.import(&path, None)?;
     let source = store.get()?.source_for_edit(id)?.clone();
     let changes = [change(&source, "(at ", "42 21 90", "44 25 180")?];
-    let Err(why) = source.replacement(0, &changes, Some(ORIGIN)) else {
+    let Err(why) = source.replacement(0, &changes, Some(ORIGIN), &[]) else {
         return Err("Unexpected board origin edit".into());
     };
     assert!(why.contains("library footprints"));

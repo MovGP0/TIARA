@@ -8783,8 +8783,10 @@ dependencies = [
  "tiara-format-png",
  "tiara-format-ports",
  "tiara-format-schematic-xml",
+ "tiara-format-skp",
  "tiara-format-spice-library",
  "tiara-format-step",
+ "tiara-format-stl",
  "tiara-format-tbt",
  "tiara-format-tld",
  "tiara-format-tpc",
@@ -9060,6 +9062,7 @@ dependencies = [
  "base64 0.22.1",
  "murmur3",
  "sha2 0.10.9",
+ "tempfile",
  "tiara-kicad-sexpr",
  "zstd",
 ]
@@ -9242,8 +9245,10 @@ dependencies = [
 name = "tiara-format-skp"
 version = "0.1.0"
 dependencies = [
+ "glam 0.25.0",
  "openskp",
  "tiara-format-ports",
+ "tiara-parts",
 ]
 
 [[package]]
@@ -9277,7 +9282,9 @@ dependencies = [
 name = "tiara-format-stl"
 version = "0.1.0"
 dependencies = [
+ "glam 0.25.0",
  "tiara-format-ports",
+ "tiara-parts",
 ]
 
 [[package]]

@@ -53,6 +53,24 @@
 .fe-origin p { margin-top: 8px; }
 .footprint-editor .fp-origin { cursor: grab; }
 .footprint-editor .fp-origin:active { cursor: grabbing; }
+.fe-replace, .fe-model-size { display:flex; align-items:center; justify-content:space-between; gap:7px; color:var(--muted); font-size:12px; }
+.fe-replace { justify-content:flex-start; margin:0 0 5px; }
+.fe-replace button { flex-shrink:0; }
+.fe-fields p.fe-native-units { grid-column:auto; align-self:end; padding:7px 0; }
+.fe-alignment { margin-bottom:12px; }
+.fe-alignment .fe-heading { margin:0 0 6px; }
+.fe-alignment .model-preview { margin:0; }
+.fe-alignment .model-preview canvas { height:clamp(170px,23vh,235px); }
+.fe-alignment .model-controls { gap:5px; margin:7px 0 4px; }
+.fe-alignment .model-controls button { padding:5px 8px; font-size:12px; }
+.fe-model-size { margin:6px 0 10px; padding:7px 9px; background:var(--raised); border-radius:4px; color:var(--text); font-variant-numeric:tabular-nums; }
+.fe-model-active .fp-view > svg { height:clamp(130px,17vh,180px); }
+.fe-model-active .fp-tools :is(button,select) { padding:4px 6px; }
+.fe-model-active [role=alert] { color:var(--warning); margin:0 0 10px; }
+.fe-model-active .fe-replace { margin-bottom:10px; }
+.fe-resize { display:grid; grid-template-columns:auto minmax(0,1fr) auto auto; margin-bottom:12px; align-items:center; font-size:12px; }
+.fe-resize span { white-space:nowrap; }
+.footprint-editor .fe-resize select { width:auto; }
 @media (max-width: 860px) {
   .fe-grid { grid-template-columns: 35% 1fr; height: auto; grid-template-rows: max(370px, 49vh) auto; }
   .fe-preview { grid-column: 1 / -1; }

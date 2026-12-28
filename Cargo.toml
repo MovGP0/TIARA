@@ -126,7 +126,9 @@ tiara-format-wmf = { path = "crates/formats/wmf" }
 tiara-format-ports = { path = "crates/tiara-format-ports" }
 tiara-scene = { path = "crates/tiara-scene" }
 tiara-format-svg = { path = "crates/formats/svg" }
+tiara-format-skp = { path = "crates/formats/skp" }
 tiara-format-step = { path = "crates/formats/step" }
+tiara-format-stl = { path = "crates/formats/stl" }
 tiara-format-vrml = { path = "crates/formats/vrml" }
 tiara-format-x3d = { path = "crates/formats/x3d" }
 tiara-zip = { path = "crates/tiara-zip" }

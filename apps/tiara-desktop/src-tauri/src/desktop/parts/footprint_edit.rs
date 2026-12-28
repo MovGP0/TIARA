@@ -19,6 +19,7 @@ use tiara_format_ports::ImportMapper;
 use tiara_kicad_sexpr::{MAX_BYTES, Node, parse, parse_document};
 use tiara_parts::Footprint;
 
+pub(in crate::desktop) mod attachments;
 mod board;
 pub(in crate::desktop) mod wizard;
 pub(super) use board::board;
@@ -77,8 +78,14 @@ impl Source {
         revision: usize,
         changes: &[Change],
         origin: Option<[f64; 2]>,
+        models: &[Arc<tiara_format_kicad_embedded::PreparedModel>],
     ) -> Result<(Self, Parsed, Geometry)> {
         self.check(revision)?;
+        if self.board() && !models.is_empty() {
+            return Err(
+                "Attach models to a library footprint before placing it on a board.".into(),
+            );
+        }
         if origin.is_some() && self.board() {
             return Err("Only library footprints have an editable local origin.".into());
         }
@@ -92,10 +99,17 @@ impl Source {
         let text = edit::apply(self.text(), self.board(), changes)?;
         // All field edits use the original frame until Apply. Every preview
         // starts from the same revision, so dragging cannot compound offsets.
-        let text = match origin {
+        let mut text = match origin {
             Some([x, y]) => edit::recenter(&text, x, y)?,
             None => text,
         };
+        if !self.board() && !changes.is_empty() {
+            text = tiara_format_kicad_embedded::remove_unlinked_models(self.text(), text)
+                .map_err(error)?;
+        }
+        for model in models {
+            text = model.embed(&text).map_err(error)?;
+        }
         if text.len() > MAX_PART {
             return Err("Footprint exceeds 16 MiB.".into());
         }
@@ -234,6 +248,7 @@ impl Catalogue {
         .to_lowercase();
         item.resources = parsed.attachments;
         item.asset = Asset::Footprint(parsed.footprint);
+        self.pending_models.clear_for(id);
         Ok(id)
     }
 
@@ -313,11 +328,18 @@ pub async fn preview_footprint_edit(
     revision: usize,
     changes: Vec<Change>,
     origin: Option<[f64; 2]>,
+    attachments: Option<Vec<u32>>,
 ) -> Result<Preview> {
     store
         .blocking(move |store| {
-            let source = store.get()?.source_for_edit(id)?.clone();
-            let (_, parsed, geometry) = source.replacement(revision, &changes, origin)?;
+            let (_, parsed, geometry) = attachments::draft(
+                store,
+                id,
+                revision,
+                &changes,
+                origin,
+                attachments.as_deref().unwrap_or_default(),
+            )?;
             Ok(Preview {
                 footprint: parsed.footprint,
                 geometry,
@@ -333,11 +355,18 @@ pub async fn apply_footprint_edit(
     revision: usize,
     changes: Vec<Change>,
     origin: Option<[f64; 2]>,
+    attachments: Option<Vec<u32>>,
 ) -> Result<usize> {
     store
         .blocking(move |store| {
-            let source = store.get()?.source_for_edit(id)?.clone();
-            let (source, parsed, _) = source.replacement(revision, &changes, origin)?;
+            let (source, parsed, _) = attachments::draft(
+                store,
+                id,
+                revision,
+                &changes,
+                origin,
+                attachments.as_deref().unwrap_or_default(),
+            )?;
             store.get()?.apply_footprint(id, source, parsed)
         })
         .await

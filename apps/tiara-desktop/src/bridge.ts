@@ -1018,10 +1018,17 @@ export const partsLibrary = {
   createIcFootprint: (spec: import("./parts/icFootprint").IcSpec) =>
     requireNative<{ id: number; path: string } | null>("create_ic_footprint", { spec }),
   footprintDefinition: (id: number) => requireNative<import("./parts/types").FootprintDefinition>("footprint_definition", { id }),
-  previewFootprint: (id: number, revision: number, changes: import("./parts/types").FootprintChange[], origin?: [number, number]) =>
-    requireNative<import("./parts/types").FootprintDraft>("preview_footprint_edit", { id, revision, changes, origin }),
-  applyFootprint: (id: number, revision: number, changes: import("./parts/types").FootprintChange[], origin?: [number, number]) =>
-    requireNative<number>("apply_footprint_edit", { id, revision, changes, origin }),
+  chooseFootprintModel: (id: number, revision: number) =>
+    requireNative<{ token: number; path: string; bytes: number } | null>("choose_footprint_model", { id, revision }),
+  releaseFootprintModels: (tokens: number[]) =>
+    requireNative<void>("release_footprint_models", { tokens }),
+  previewFootprintAlignment: (id: number, revision: number, changes: import("./parts/types").FootprintChange[],
+    origin: [number, number] | undefined, attachments: number[] | undefined, model: number) =>
+    requireNative<import("./parts/types").Mesh>("preview_footprint_alignment", { id, revision, changes, origin, attachments, model }),
+  previewFootprint: (id: number, revision: number, changes: import("./parts/types").FootprintChange[], origin?: [number, number], attachments?: number[]) =>
+    requireNative<import("./parts/types").FootprintDraft>("preview_footprint_edit", { id, revision, changes, origin, attachments }),
+  applyFootprint: (id: number, revision: number, changes: import("./parts/types").FootprintChange[], origin?: [number, number], attachments?: number[]) =>
+    requireNative<number>("apply_footprint_edit", { id, revision, changes, origin, attachments }),
   exportFootprint: (id: number, revision: number) => requireNative<string | null>("export_footprint", { id, revision }),
   selectModel: (id: number, unit: number, style: number, name: string) =>
     requireNative<import("./parts/types").LocalModel | null>("select_part_model", { id, unit, style, name }),

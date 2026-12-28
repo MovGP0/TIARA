@@ -3,6 +3,9 @@
 
 use tiara_format_ports::Format;
 
+mod preview;
+pub use preview::MeshMapper;
+
 pub const FORMAT: Format = Format {
     id: "stl",
     name: "STL mesh",

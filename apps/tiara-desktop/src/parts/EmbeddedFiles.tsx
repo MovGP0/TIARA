@@ -9,7 +9,7 @@ function canSave({ name, kind }: EmbeddedFile)
   {
     case "font": return /\.(ttf|otf)$/i.test(name);
     case "datasheet": return /\.pdf$/i.test(name);
-    case "model": return /\.(wrl|step|stp|x3d)$/i.test(name);
+    case "model": return /\.(wrl|vrml|step|stp|x3d|stl|skp)$/i.test(name);
     default: return false;
   }
 }

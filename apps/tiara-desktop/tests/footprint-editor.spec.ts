@@ -122,6 +122,7 @@ test("edit one pad, keeping drill offset, unknown attributes and IDs, then expor
 test("board movement requires unlocking, leaves pad angle adjustments to native and exports a board", async ({ page }) => {
   const { manager, editor, button, applied } = await open(page, true);
   await expect(editor.getByLabel("Origin X")).toHaveCount(0);
+  await expect(button("Attach 3D model…")).toHaveCount(0);
   await expect(editor.locator(".fp-origin")).toHaveCount(0);
   await expect(editor.getByText(/Tracks are not rerouted/)).toBeVisible();
   await editor.getByLabel("Board X").fill("12");

@@ -8,6 +8,10 @@ use tiara_kicad_sexpr::{Node, invalid};
 use zstd::zstd_safe::{self, DParameter};
 
 mod checksum;
+mod embed;
+mod remove;
+pub use embed::PreparedModel;
+pub use remove::remove_unlinked_models;
 
 #[cfg(test)]
 mod tests;
@@ -181,6 +185,13 @@ struct Budget {
 }
 
 impl Budget {
+    const fn new() -> Self {
+        Self {
+            compressed: MAX_TOTAL_COMPRESSED,
+            decoded: MAX_TOTAL_DECODED,
+        }
+    }
+
     fn read(&mut self, file: &Node) -> Result<Resource> {
         for field in &file.items()[1..] {
             if !matches!(field.at(0), Some("name" | "type" | "data" | "checksum")) {
@@ -251,12 +262,12 @@ impl Budget {
 /// # Errors
 /// Rejects ambiguous entries, unsafe filenames and excessive declared sizes.
 pub fn resources(parent: &Node) -> Result<Vec<Resource>> {
+    read_resources(parent, &mut Budget::new())
+}
+
+fn read_resources(parent: &Node, budget: &mut Budget) -> Result<Vec<Resource>> {
     let Some(list) = unique(parent, "embedded_files")? else {
         return Ok(Vec::new());
-    };
-    let mut budget = Budget {
-        compressed: MAX_TOTAL_COMPRESSED,
-        decoded: MAX_TOTAL_DECODED,
     };
     let mut names = BTreeSet::new();
     let mut result = Vec::new();

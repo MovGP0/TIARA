@@ -11,7 +11,7 @@ type Group = { index: number; surfaces: Mesh["surfaces"] };
 const padsIndex = -1;
 const maxModels = 32;
 
-function checkBudget(groups: Group[], model: Mesh)
+export function checkBudget(groups: Group[], model: Mesh)
 {
   let vertices = 0, triangles = 0, surfaces = 0;
   for (const group of [...groups, model])

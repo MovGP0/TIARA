@@ -121,7 +121,7 @@ fn extension(file: &Resource) -> Result<String, String> {
     match (file.kind.as_str(), ext.as_str()) {
         ("font", "ttf" | "otf")
         | ("datasheet", "pdf")
-        | ("model", "wrl" | "step" | "stp" | "x3d") => Ok(ext),
+        | ("model", "wrl" | "vrml" | "step" | "stp" | "x3d" | "stl" | "skp") => Ok(ext),
         _ => Err("Saving this embedded file type is unsupported.".into()),
     }
 }

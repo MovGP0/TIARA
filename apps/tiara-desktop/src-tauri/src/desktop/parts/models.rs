@@ -8,7 +8,9 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use tiara_format_kicad_embedded::{Resource, is_embedded};
 use tiara_format_ports::{Import, ImportMapper};
+use tiara_format_skp::Skp;
 use tiara_format_step::{Exchange, Step};
+use tiara_format_stl::Stl;
 use tiara_format_vrml::Vrml;
 use tiara_format_x3d::X3d;
 use tiara_parts::{Model3d, mesh::Mesh};
@@ -39,12 +41,21 @@ impl Catalogue {
 
     pub(super) fn model_path(&self, footprint: usize, model: usize) -> Result<ModelPath, String> {
         let reference = &self.model(footprint, model)?.path;
-        let item = self.item(footprint)?;
+        self.resolve_model(footprint, &self.item(footprint)?.resources, reference)
+    }
+
+    pub(super) fn resolve_model(
+        &self,
+        footprint: usize,
+        files: &Arc<[Resource]>,
+        reference: &str,
+    ) -> Result<ModelPath, String> {
         if is_embedded(reference) {
-            let index = super::resources::find(&item.resources, reference, "model")?;
-            Ok(ModelPath::Embedded(Arc::clone(&item.resources), index))
+            let index = super::resources::find(files, reference, "model")?;
+            Ok(ModelPath::Embedded(Arc::clone(files), index))
         } else {
-            files::resolve(&item.root, reference, &self.variables).map(ModelPath::Local)
+            files::resolve(&self.item(footprint)?.root, reference, &self.variables)
+                .map(ModelPath::Local)
         }
     }
 }
@@ -89,21 +100,40 @@ impl ModelPath {
     }
 }
 
+pub(super) const EXTENSIONS: &[&str] = &["step", "stp", "wrl", "vrml", "x3d", "skp", "stl"];
+
+pub(super) fn mesh(ext: &str, data: &[u8]) -> std::io::Result<Mesh> {
+    match ext {
+        "step" | "stp" => tiara_format_step::MeshMapper.to_model(&Step.import(data)?),
+        "wrl" | "vrml" => MeshMapper::KiCadVrml.to_model(&Vrml.import(data)?),
+        "x3d" => MeshMapper::Metres.to_model(&X3d.import(data)?),
+        "skp" => tiara_format_skp::MeshMapper.to_model(&Skp.import(data)?),
+        "stl" => tiara_format_stl::MeshMapper.to_model(&Stl.import(data)?),
+        _ => Err(std::io::Error::other("Unsupported 3D model format.")),
+    }
+}
+
+fn mesh_counts(mesh: &Mesh) -> Counts {
+    vec![
+        ("Surfaces", mesh.surfaces.len()),
+        (
+            "Vertices",
+            mesh.surfaces.iter().map(|s| s.positions.len()).sum(),
+        ),
+        (
+            "Triangles",
+            mesh.surfaces.iter().map(|s| s.triangles.len()).sum(),
+        ),
+    ]
+}
+
 pub(super) fn preview(path: &ModelPath, placement: &Model3d) -> Result<Mesh, String> {
     let ext = path.extension();
-    let mesh = if tiara_format_step::FORMAT.extensions.contains(&ext.as_str()) {
-        Step.import(&path.read()?)
-            .and_then(|file| tiara_format_step::MeshMapper.to_model(&file))
-    } else if tiara_format_vrml::FORMAT.extensions.contains(&ext.as_str()) {
-        Vrml.import(&path.read()?)
-            .and_then(|scene| MeshMapper::KiCadVrml.to_model(&scene))
-    } else if tiara_format_x3d::FORMAT.extensions.contains(&ext.as_str()) {
-        X3d.import(&path.read()?)
-            .and_then(|scene| MeshMapper::Metres.to_model(&scene))
-    } else {
-        return Err("Geometry preview supports STEP, VRML and X3D files.".into());
-    };
-    mesh.and_then(|mesh| placement.place_mesh(mesh))
+    if !EXTENSIONS.contains(&ext.as_str()) {
+        return Err("Select a STEP, VRML, X3D, STL or SketchUp model.".into());
+    }
+    mesh(&ext, &path.read()?)
+        .and_then(|mesh| placement.place_mesh(mesh))
         .map_err(|why| {
             format!(
                 "Preview unavailable. {}",
@@ -123,8 +153,12 @@ pub(super) fn inspect(path: &ModelPath) -> Result<Inspection, String> {
             ("VRML", |data| scene_counts(&Vrml.import(data)?))
         } else if tiara_format_x3d::FORMAT.extensions.contains(&ext.as_str()) {
             ("X3D", |data| scene_counts(&X3d.import(data)?))
+        } else if ext == "stl" {
+            ("STL", |data| Ok(mesh_counts(&mesh("stl", data)?)))
+        } else if ext == "skp" {
+            ("SketchUp", |data| Ok(mesh_counts(&mesh("skp", data)?)))
         } else {
-            return Err("Select a STEP, VRML or X3D model.".into());
+            return Err("Select a STEP, VRML, X3D, STL or SketchUp model.".into());
         };
     let data = path.read()?;
     let counts = decode(&data).map_err(|why| {

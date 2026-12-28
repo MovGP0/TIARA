@@ -32,7 +32,9 @@ desktop = [
     "dep:tiara-format-kicad-dbl",
     "dep:reqwest",
     "dep:tiara-format-kicad-httplib",
+    "dep:tiara-format-skp",
     "dep:tiara-format-step",
+    "dep:tiara-format-stl",
     "dep:tiara-format-vrml",
     "dep:tiara-format-x3d",
     "dep:tiara-scene",
@@ -81,7 +83,9 @@ reqwest = { workspace = true, optional = true }
 tiara-format-kicad-httplib = { workspace = true, optional = true }
 tiara-format-kicad-dbl = { workspace = true, optional = true }
 tiara-format-kicad-library-table = { workspace = true, optional = true }
+tiara-format-skp = { workspace = true, optional = true }
 tiara-format-step = { workspace = true, optional = true }
+tiara-format-stl = { workspace = true, optional = true }
 tiara-format-vrml = { workspace = true, optional = true }
 tiara-format-x3d = { workspace = true, optional = true }
 tiara-scene = { workspace = true, optional = true }

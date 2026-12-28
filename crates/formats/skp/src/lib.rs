@@ -3,6 +3,9 @@
 
 use tiara_format_ports::Format;
 
+mod preview;
+pub use preview::MeshMapper;
+
 pub const FORMAT: Format = Format {
     id: "skp",
     name: "SketchUp model",
@@ -53,6 +56,7 @@ impl Document {
     }
 
     fn decode(bytes: Vec<u8>) -> io::Result<Self> {
+        preview::check_archive(&bytes)?;
         let model = openskp::parse_skp(&bytes, &openskp::ParseOptions::default())
             .map_err(io::Error::other)?;
         if model.unread_root_entities != 0 {

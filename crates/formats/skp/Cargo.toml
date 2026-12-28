@@ -12,5 +12,7 @@ publish = false
 workspace = true
 
 [dependencies]
+glam.workspace = true
 openskp.workspace = true
 tiara-format-ports.workspace = true
+tiara-parts.workspace = true

@@ -61,7 +61,7 @@ fn preview_create_edit_and_reopen_use_the_same_geometry() -> Test {
             .text
             .replace("(drill oval 0.762 1.016)", "(drill 0.7)"),
     };
-    let (source, parsed, _) = source.replacement(0, &[change], None)?;
+    let (source, parsed, _) = source.replacement(0, &[change], None, &[])?;
     store.get()?.apply_footprint(id, source, parsed)?;
     let edited = folder.join("Revised.kicad_mod");
     save(&store.get()?.snapshot(id, 1)?, &edited)?;

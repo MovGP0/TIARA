@@ -1,9 +1,10 @@
 import { useState } from "react";
+import { ModelUnits, type ModelControls } from "./ModelUnits";
 import { drawing, primitive, titles } from "./footprintItems";
 import { append, find, parse, put, quote, splice, words, type Node, type Path } from "./footprintRecord";
 import type { FootprintRecord } from "./types";
 
-type Props = { item: FootprintRecord; change: (text: string) => void; board: boolean };
+type Props = { item: FootprintRecord; change: (text: string) => void; board: boolean; model?: ModelControls };
 const zoneChoices = { "-1": "Inherit", "0": "None", "1": "Thermal relief", "2": "Solid", "3": "Thermal on through-hole" };
 
 function choice(label: string, value: string, options: string[] | Record<string, string>, set: (value: string) => void)
@@ -181,7 +182,7 @@ function Pad({ fields: f }: { fields: Fields })
   </>;
 }
 
-function Content({ fields: f, item, board }: Props & { fields: Fields })
+function Content({ fields: f, item, board, model }: Props & { fields: Fields })
 {
   const tag = item.tag;
   if (tag === "pad") { return <Pad fields={f} />; }
@@ -219,10 +220,12 @@ function Content({ fields: f, item, board }: Props & { fields: Fields })
   if (tag === "model")
   {
     return <>
-      {f.text("Model file", [1])}{f.number("Opacity", ["opacity", 1])}{f.flag("Hidden", ["hide"])}
-      {["offset", "scale", "rotate"].map(name => <div className="fe-wide" key={name}><h4>{name === "rotate" ? "Rotation (°)" : name === "offset" ? "Offset" : "Scale"}</h4>
+      {f.text("Model file", [1])}
+      {model && <ModelUnits controls={model} text={item.text} change={f.change} />}
+      {(model ? ["scale","rotate"] : ["offset","scale","rotate"]).map(name => <div className="fe-wide" key={name}><h4>{name === "rotate" ? "Rotation (°)" : name === "offset" ? "Offset" : "Scale"}</h4>
         <div className="fe-row">{["X", "Y", "Z"].map((axis, i) =>
           <div key={i}>{f.number(name + " " + axis, [name === "offset" && f.node("at") ? "at" : name, "xyz", i+1])}</div>)}</div></div>)}
+      {f.number("Opacity", ["opacity", 1])}{f.flag("Hidden", ["hide"])}
     </>;
   }
   if (tag === "zone")

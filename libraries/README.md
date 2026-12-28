@@ -2377,6 +2377,34 @@ The 75 `Sensor_Optical` entries offer Standard and IEC 60617 views. Both use inw
   Keep pad 8 unconnected. The INA106 has gain 10 in the
   standard difference circuit. The other seven models have unity gain.
 
+### CERN differential ADC drivers
+
+**Review existing feedback and ground nets after updating the symbols.**
+TIARA connects each signed feedback tap to its matching output only
+when the symbol declares the pair. For example, on [ADA4930-1](https://www.analog.com/media/en/technical-documentation/data-sheets/ADA4930-1_4930-2.pdf#page=1)
+the pairs are 10 and 4, and 11 and 1. On ADA4930-2 the channels have
+separate pairs. Only the isolated thermal pad 25 is shared.
+The CERN patches show the feedback paths in the default view and
+omit TIARA's private connectivity properties.
+
+- Leave pin 7 open on the [AD8475](https://www.analog.com/media/en/technical-documentation/data-sheets/AD8475.pdf#page=7) MSOP. The symbol now
+  includes this missing contact. Leave pin 6 open on the
+  [AD8476](https://www.analog.com/media/en/technical-documentation/data-sheets/AD8476.pdf#page=6) MSOP in either orientation.
+- Pin 7 disables [ADA4922-1](https://www.analog.com/media/en/technical-documentation/data-sheets/ada4922-1.pdf#page=3) when low and
+  [ADA4941-1](https://www.analog.com/media/en/technical-documentation/data-sheets/ada4941-1.pdf#page=3) when high. On the former, check the
+  supplies on pins 3 and 6 and leave pin 1 open.
+- On [ADA4945-1](https://www.analog.com/media/en/technical-documentation/data-sheets/ADA4945-1.pdf#page=23), MODE and both clamp pins are inputs.
+  Drive DISABLE low to shut down. Wire pad 17 to the negative supply.
+- Ground the exposed pad on [ADL5562](https://www.analog.com/media/en/technical-documentation/data-sheets/adl5562.pdf#page=7) and
+  [ADL5565](https://www.analog.com/media/en/technical-documentation/data-sheets/adl5565.pdf#page=10). The ADL5565 datasheet confirms an internal
+  ground connection. VCOM sets common mode on both parts.
+
+**Review the ADL5562 footprint before layout.** The CP-16-22 exposed
+pad measures 1.60 mm square nominally, with limits of 1.45 and
+1.75 mm. The existing footprint uses 1.45 mm of copper. Verify the
+ground connection, solder paste and mask with the assembler.
+See [ADL5562 figure 48](https://www.analog.com/media/en/technical-documentation/data-sheets/adl5562.pdf#page=21).
+
 ### CERN high-speed comparators
 
 **Check ADCMP582BCPZ pins 9 and 12 before powering an existing board.**

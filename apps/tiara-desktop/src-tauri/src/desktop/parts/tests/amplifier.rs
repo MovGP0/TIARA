@@ -1,5 +1,6 @@
 mod adcmp;
 mod analog_devices;
+mod drivers;
 mod kicad;
 mod linear_technology;
 mod packages;
@@ -2230,6 +2231,13 @@ fn check_cern_unit_body(
     let positive_first = matches!(
         name.trim_end_matches(" [alt]"),
         "ADCMP600"
+            | "AD8475ARMZ"
+            | "AD8476ARMZ"
+            | "AD8476BRMZ"
+            | "ADA4922-1"
+            | "ADA4941-1YRZ"
+            | "ADL5562"
+            | "ADL5565"
             | "ADCMP562BRQZ"
             | "ADCMP563BCPZ"
             | "ADCMP563BRQZ"
@@ -2281,9 +2289,15 @@ fn cern_amplifier_units_keep_pad_roles_and_contacts_in_both_styles() -> Result<(
     let path = Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../../../libraries/cern/SchLib/Operational Amplifiers.kicad_sym");
     let items = files::load(&path, None)?;
-    for &(model, units) in CERN_AMPLIFIER_UNITS.iter().chain(adcmp::CHANNELS) {
+    for &(model, units) in CERN_AMPLIFIER_UNITS
+        .iter()
+        .chain(adcmp::CHANNELS)
+        .chain(drivers::CHANNELS)
+    {
         for suffix in ["", " [alt]"] {
-            if (adcmp::CHANNELS.iter().any(|(id, _)| *id == model)
+            if ((drivers::CHANNELS.iter().any(|(id, _)| *id == model)
+                && !matches!(model, "AD8476ARMZ" | "AD8476BRMZ"))
+                || adcmp::CHANNELS.iter().any(|(id, _)| *id == model)
                 || matches!(
                     model,
                     "INA111BP"
@@ -2349,7 +2363,7 @@ fn cern_amplifier_units_keep_pad_roles_and_contacts_in_both_styles() -> Result<(
                             &[&["6", "1"]]
                         }
                         "ADA4817-1ACPZ" | "ADA4899-1YCPZ" => &[&["7", "2"]],
-                        _ => &[],
+                        _ => drivers::bonds(model, unit),
                     };
                     let nc = leads.iter().filter(|lead| lead.2 == "no_connect").count();
                     check_amplifier_wires(&fixture, &mut editor, part, bonds, nc)?;

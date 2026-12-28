@@ -35725,6 +35725,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "MAX9611"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -35761,7 +35762,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.analog.com/media/en/technical-documentation/data-sheets/max9611-max9612.pdf"
+		(property "Datasheet" "https://www.analog.com/media/en/technical-documentation/data-sheets/MAX9611-MAX9612.pdf"
 			(at 0 -30.48 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -35772,7 +35773,7 @@
 				)
 			)
 		)
-		(property "Description" "High-Side, Current-Sense Amplifiers with 12-Bit ADC and Op Amp/Comparator, 0V to 60V Input Common-Mode Voltage Range, 2.7V to 5.5V Power-Supply Range, Compatible with 1.8V and 3.3V Logic, Noninverting Output, MSOP-10"
+		(property "Description" "High-side current-sense amplifier with 12-bit I2C ADC and selectable op amp or comparator, noninverting current-sense path, 60 V open-drain output, 0 V to 60 V common mode, 2.7 V to 5.5 V supply, MSOP-10"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -35817,7 +35818,7 @@
 					(type background)
 				)
 			)
-			(pin output line
+			(pin open_collector line
 				(at 10.16 7.62 180)
 				(length 2.54)
 				(name "OUT"
@@ -35998,10 +35999,368 @@
 				)
 			)
 		)
+		(symbol "MAX9611_1_2"
+			(rectangle
+				(start -7.62 10.16)
+				(end 7.62 -10.16)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "VCC"
+				(at 0 9.12 0)
+				(effects
+					(font
+						(size 0.81 0.81)
+					)
+				)
+			)
+			(text "GND"
+				(at 0 -9.12 0)
+				(effects
+					(font
+						(size 0.81 0.81)
+					)
+				)
+			)
+			(text "RS+"
+				(at -5.62 7.62 0)
+				(effects
+					(font
+						(size 0.81 0.81)
+					)
+				)
+			)
+			(text "RS−"
+				(at -5.62 0 0)
+				(effects
+					(font
+						(size 0.81 0.81)
+					)
+				)
+			)
+			(text "SET"
+				(at -5.62 -7.62 0)
+				(effects
+					(font
+						(size 0.81 0.81)
+					)
+				)
+			)
+			(text "SDA"
+				(at 5.51 2.54 0)
+				(effects
+					(font
+						(size 0.81 0.81)
+					)
+				)
+			)
+			(text "SCL"
+				(at 5.51 0 0)
+				(effects
+					(font
+						(size 0.81 0.81)
+					)
+				)
+			)
+			(text "A0"
+				(at 5.8 -5.08 0)
+				(effects
+					(font
+						(size 0.81 0.81)
+					)
+				)
+			)
+			(text "A1"
+				(at 5.8 -7.62 0)
+				(effects
+					(font
+						(size 0.81 0.81)
+					)
+				)
+			)
+			(text "X > Y"
+				(at 2.732 7.62 0)
+				(effects
+					(font
+						(size 0.82 0.82)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.85333 7.62) (xy 6.4 8.16667) (xy 6.94667 7.62) (xy 6.4 7.07333) (xy 5.85333 7.62)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.73333 7.07333) (xy 7.06667 7.07333)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "UCOMP"
+				(at 1.45 5.63 0)
+				(effects
+					(font
+						(size 0.88 0.88)
+					)
+				)
+			)
+			(text "OP /"
+				(at -2.95 5.63 0)
+				(effects
+					(font
+						(size 0.8 0.8)
+					)
+				)
+			)
+			(text "X = 2.5 ΔRS"
+				(at -1.6 3.54 0)
+				(effects
+					(font
+						(size 0.78 0.78)
+					)
+				)
+			)
+			(text "Y = SET"
+				(at -1.37 -5.66 0)
+				(effects
+					(font
+						(size 0.81 0.81)
+					)
+				)
+			)
+			(text "ADC"
+				(at -0.99 1.08 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(text "12 bit"
+				(at -0.99 -0.75 0)
+				(effects
+					(font
+						(size 0.76 0.76)
+					)
+				)
+			)
+			(text "I²C"
+				(at -0.99 -2.79 0)
+				(effects
+					(font
+						(size 0.9 0.9)
+					)
+				)
+			)
+			(pin open_collector line
+				(at 10.16 7.62 180)
+				(length 2.54)
+				(name "OUT"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 7.62 0)
+				(length 2.54)
+				(name "RS+"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 0 0)
+				(length 2.54)
+				(name "RS-"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 -7.62 0)
+				(length 2.54)
+				(name "SET"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -12.7 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 10.16 0 180)
+				(length 2.54)
+				(name "SCL"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 10.16 2.54 180)
+				(length 2.54)
+				(name "SDA"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 10.16 -7.62 180)
+				(length 2.54)
+				(name "A1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 10.16 -5.08 180)
+				(length 2.54)
+				(name "A0"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 12.7 270)
+				(length 2.54)
+				(name "V_{CC}"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "MAX9612"
-		(extends "MAX9611")
+		(body_styles "Standard" "IEC 60617")
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
 			(at -6.985 11.43 0)
 			(show_name no)
@@ -36033,7 +36392,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.analog.com/media/en/technical-documentation/data-sheets/max9611-max9612.pdf"
+		(property "Datasheet" "https://www.analog.com/media/en/technical-documentation/data-sheets/MAX9611-MAX9612.pdf"
 			(at 0 -30.48 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36044,7 +36403,7 @@
 				)
 			)
 		)
-		(property "Description" "High-Side, Current-Sense Amplifiers with 12-Bit ADC and Op Amp/Comparator, 0V to 60V Input Common-Mode Voltage Range, 2.7V to 5.5V Power-Supply Range, Compatible with 1.8V and 3.3V Logic, Inverting Output, MSOP-10"
+		(property "Description" "High-side current-sense amplifier with 12-bit I2C ADC and selectable op amp or comparator, inverting current-sense path, 60 V open-drain output, 0 V to 60 V common mode, 2.7 V to 5.5 V supply, MSOP-10"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36074,6 +36433,552 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "MAX9612_1_1"
+			(rectangle
+				(start -7.62 10.16)
+				(end 7.62 -10.16)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(pin open_collector line
+				(at 10.16 7.62 180)
+				(length 2.54)
+				(name "OUT"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 7.62 0)
+				(length 2.54)
+				(name "RS+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 0 0)
+				(length 2.54)
+				(name "RS-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 -7.62 0)
+				(length 2.54)
+				(name "SET"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -12.7 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 10.16 0 180)
+				(length 2.54)
+				(name "SCL"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 10.16 2.54 180)
+				(length 2.54)
+				(name "SDA"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 10.16 -7.62 180)
+				(length 2.54)
+				(name "A1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 10.16 -5.08 180)
+				(length 2.54)
+				(name "A0"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 12.7 270)
+				(length 2.54)
+				(name "V_{CC}"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "MAX9612_1_2"
+			(rectangle
+				(start -7.62 10.16)
+				(end 7.62 -10.16)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "VCC"
+				(at 0 9.12 0)
+				(effects
+					(font
+						(size 0.81 0.81)
+					)
+				)
+			)
+			(text "GND"
+				(at 0 -9.12 0)
+				(effects
+					(font
+						(size 0.81 0.81)
+					)
+				)
+			)
+			(text "RS+"
+				(at -5.62 7.62 0)
+				(effects
+					(font
+						(size 0.81 0.81)
+					)
+				)
+			)
+			(text "RS−"
+				(at -5.62 0 0)
+				(effects
+					(font
+						(size 0.81 0.81)
+					)
+				)
+			)
+			(text "SET"
+				(at -5.62 -7.62 0)
+				(effects
+					(font
+						(size 0.81 0.81)
+					)
+				)
+			)
+			(text "SDA"
+				(at 5.51 2.54 0)
+				(effects
+					(font
+						(size 0.81 0.81)
+					)
+				)
+			)
+			(text "SCL"
+				(at 5.51 0 0)
+				(effects
+					(font
+						(size 0.81 0.81)
+					)
+				)
+			)
+			(text "A0"
+				(at 5.8 -5.08 0)
+				(effects
+					(font
+						(size 0.81 0.81)
+					)
+				)
+			)
+			(text "A1"
+				(at 5.8 -7.62 0)
+				(effects
+					(font
+						(size 0.81 0.81)
+					)
+				)
+			)
+			(text "X < Y"
+				(at 2.732 7.62 0)
+				(effects
+					(font
+						(size 0.82 0.82)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.85333 7.62) (xy 6.4 8.16667) (xy 6.94667 7.62) (xy 6.4 7.07333) (xy 5.85333 7.62)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.73333 7.07333) (xy 7.06667 7.07333)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "UCOMP"
+				(at 1.45 5.63 0)
+				(effects
+					(font
+						(size 0.88 0.88)
+					)
+				)
+			)
+			(text "OP /"
+				(at -2.95 5.63 0)
+				(effects
+					(font
+						(size 0.8 0.8)
+					)
+				)
+			)
+			(text "X = 2.5 ΔRS"
+				(at -1.6 3.54 0)
+				(effects
+					(font
+						(size 0.78 0.78)
+					)
+				)
+			)
+			(text "Y = SET"
+				(at -1.37 -5.66 0)
+				(effects
+					(font
+						(size 0.81 0.81)
+					)
+				)
+			)
+			(text "ADC"
+				(at -0.99 1.08 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(text "12 bit"
+				(at -0.99 -0.75 0)
+				(effects
+					(font
+						(size 0.76 0.76)
+					)
+				)
+			)
+			(text "I²C"
+				(at -0.99 -2.79 0)
+				(effects
+					(font
+						(size 0.9 0.9)
+					)
+				)
+			)
+			(pin open_collector line
+				(at 10.16 7.62 180)
+				(length 2.54)
+				(name "OUT"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 7.62 0)
+				(length 2.54)
+				(name "RS+"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 0 0)
+				(length 2.54)
+				(name "RS-"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 -7.62 0)
+				(length 2.54)
+				(name "SET"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -12.7 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 10.16 0 180)
+				(length 2.54)
+				(name "SCL"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 10.16 2.54 180)
+				(length 2.54)
+				(name "SDA"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 10.16 -7.62 180)
+				(length 2.54)
+				(name "A1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 10.16 -5.08 180)
+				(length 2.54)
+				(name "A0"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 12.7 270)
+				(length 2.54)
+				(name "V_{CC}"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
 				)
 			)
 		)
@@ -55402,6 +56307,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "TSM102"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0.254)
 		)
@@ -55411,7 +56317,7 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 1.27 6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -55422,7 +56328,7 @@
 			)
 		)
 		(property "Value" "TSM102"
-			(at 0 -5.08 0)
+			(at 1.27 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -55443,7 +56349,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.st.com/resource/en/datasheet/tsm102.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/tsm102.pdf"
 			(at 1.27 5.08 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -55454,7 +56360,7 @@
 				)
 			)
 		)
-		(property "Description" "Dual Operational Amplifier and Dual Comparator and 1% Voltage Reference, SOIC-16"
+		(property "Description" "Dual operational amplifier and dual open-collector comparator with 1% adjustable shunt voltage reference, SOIC-16"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -55487,7 +56393,7 @@
 				)
 			)
 		)
-		(symbol "TSM102_1_0"
+		(symbol "TSM102_1_1"
 			(text "COMP"
 				(at 0 0 0)
 				(effects
@@ -55496,8 +56402,6 @@
 					)
 				)
 			)
-		)
-		(symbol "TSM102_1_1"
 			(polyline
 				(pts
 					(xy -5.08 5.08) (xy 5.08 0) (xy -5.08 -5.08) (xy -5.08 5.08)
@@ -55510,7 +56414,7 @@
 					(type background)
 				)
 			)
-			(pin output line
+			(pin open_collector line
 				(at 7.62 0 180)
 				(length 2.54)
 				(name ""
@@ -55553,6 +56457,129 @@
 					(effects
 						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "TSM102_1_2"
+			(rectangle
+				(start -5.08 4.14)
+				(end 5.08 -4.14)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "UCOMP"
+				(at 0.45 2.54 0)
+				(effects
+					(font
+						(size 0.91 0.91)
+					)
+				)
+			)
+			(text "X"
+				(at -3.85 2.54 0)
+				(effects
+					(font
+						(size 0.92 0.92)
+					)
+				)
+			)
+			(text "Y"
+				(at -3.85 -2.54 0)
+				(effects
+					(font
+						(size 0.92 0.92)
+					)
+				)
+			)
+			(text "X > Y"
+				(at -0.024 0 0)
+				(effects
+					(font
+						(size 0.91 0.91)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.25333 0) (xy 3.86 0.60667) (xy 4.46667 0) (xy 3.86 -0.60667) (xy 3.25333 0)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.13333 -0.60667) (xy 4.58667 -0.60667)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin open_collector line
+				(at 7.62 0 180)
+				(length 2.54)
+				(name ""
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 -2.54 0)
+				(length 2.54)
+				(name "-"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 2.54 0)
+				(length 2.54)
+				(name "+"
+					(effects
+						(font
+							(size 0 0)
 						)
 					)
 				)
@@ -55633,6 +56660,121 @@
 				)
 			)
 		)
+		(symbol "TSM102_2_2"
+			(rectangle
+				(start -5.08 4.14)
+				(end 5.08 -4.14)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -4.16 2.54) (xy -3.02 2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -3.59 1.97) (xy -3.59 3.11)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -4.16 -2.54) (xy -3.02 -2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.58 1.89) (xy 2.2 0) (xy -1.58 -1.89) (xy -1.58 1.89)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin input line
+				(at -7.62 2.54 0)
+				(length 2.54)
+				(name "+"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 -2.54 0)
+				(length 2.54)
+				(name "-"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 7.62 0 180)
+				(length 2.54)
+				(name ""
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
 		(symbol "TSM102_3_1"
 			(polyline
 				(pts
@@ -55701,7 +56843,122 @@
 				)
 			)
 		)
-		(symbol "TSM102_4_0"
+		(symbol "TSM102_3_2"
+			(rectangle
+				(start -5.08 4.14)
+				(end 5.08 -4.14)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -4.16 2.54) (xy -3.02 2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -3.59 1.97) (xy -3.59 3.11)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -4.16 -2.54) (xy -3.02 -2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.58 1.89) (xy 2.2 0) (xy -1.58 -1.89) (xy -1.58 1.89)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin output line
+				(at 7.62 0 180)
+				(length 2.54)
+				(name ""
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 -2.54 0)
+				(length 2.54)
+				(name "-"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 2.54 0)
+				(length 2.54)
+				(name "+"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "TSM102_4_1"
 			(text "COMP"
 				(at 0 0 0)
 				(effects
@@ -55710,8 +56967,6 @@
 					)
 				)
 			)
-		)
-		(symbol "TSM102_4_1"
 			(polyline
 				(pts
 					(xy -5.08 5.08) (xy 5.08 0) (xy -5.08 -5.08) (xy -5.08 5.08)
@@ -55760,13 +57015,136 @@
 					)
 				)
 			)
-			(pin output line
+			(pin open_collector line
 				(at 7.62 0 180)
 				(length 2.54)
 				(name ""
 					(effects
 						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "TSM102_4_2"
+			(rectangle
+				(start -5.08 4.14)
+				(end 5.08 -4.14)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "UCOMP"
+				(at 0.45 2.54 0)
+				(effects
+					(font
+						(size 0.91 0.91)
+					)
+				)
+			)
+			(text "X"
+				(at -3.85 2.54 0)
+				(effects
+					(font
+						(size 0.92 0.92)
+					)
+				)
+			)
+			(text "Y"
+				(at -3.85 -2.54 0)
+				(effects
+					(font
+						(size 0.92 0.92)
+					)
+				)
+			)
+			(text "X > Y"
+				(at -0.024 0 0)
+				(effects
+					(font
+						(size 0.91 0.91)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.25333 0) (xy 3.86 0.60667) (xy 4.46667 0) (xy 3.86 -0.60667) (xy 3.25333 0)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.13333 -0.60667) (xy 4.58667 -0.60667)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin input line
+				(at -7.62 2.54 0)
+				(length 2.54)
+				(name "+"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 -2.54 0)
+				(length 2.54)
+				(name "-"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin open_collector line
+				(at 7.62 0 180)
+				(length 2.54)
+				(name ""
+					(effects
+						(font
+							(size 0 0)
 						)
 					)
 				)
@@ -55816,13 +57194,45 @@
 					(type none)
 				)
 			)
+			(text "V+"
+				(at -1.4 4.06 0)
+				(effects
+					(font
+						(size 0.78 0.78)
+					)
+				)
+			)
+			(text "V−"
+				(at -1.4 -1.53 0)
+				(effects
+					(font
+						(size 0.78 0.78)
+					)
+				)
+			)
+			(text "K"
+				(at 1.08 3.54 0)
+				(effects
+					(font
+						(size 0.81 0.81)
+					)
+				)
+			)
+			(text "REF"
+				(at 3.85 -1.37 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
+				)
+			)
 			(pin power_in line
 				(at 0 7.62 270)
 				(length 2.54)
 				(name "V+"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
@@ -55834,13 +57244,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin input line
 				(at 5.08 0 180)
 				(length 2.54)
-				(name ""
+				(name "REF"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
@@ -55855,10 +57265,10 @@
 			(pin passive line
 				(at 5.08 2.54 180)
 				(length 2.54)
-				(name ""
+				(name "K"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
@@ -55876,7 +57286,132 @@
 				(name "V-"
 					(effects
 						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "TSM102_5_2"
+			(rectangle
+				(start -3.81 5.08)
+				(end 2.54 -2.54)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "V+"
+				(at 0 4 0)
+				(effects
+					(font
+						(size 0.78 0.78)
+					)
+				)
+			)
+			(text "V−"
+				(at 0 -1.62 0)
+				(effects
+					(font
+						(size 0.78 0.78)
+					)
+				)
+			)
+			(text "K"
+				(at 1.42 2.54 0)
+				(effects
+					(font
+						(size 0.82 0.82)
+					)
+				)
+			)
+			(text "REF"
+				(at 0.69 0 0)
+				(effects
+					(font
+						(size 0.78 0.78)
+					)
+				)
+			)
+			(text "Uref"
+				(at -1.84 1.71 0)
+				(effects
+					(font
+						(size 0.69 0.69)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 7.62 270)
+				(length 2.54)
+				(name "V+"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 5.08 0 180)
+				(length 2.54)
+				(name "REF"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 5.08 2.54 180)
+				(length 2.54)
+				(name "K"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -5.08 90)
+				(length 2.54)
+				(name "V-"
+					(effects
+						(font
+							(size 0 0)
 						)
 					)
 				)
@@ -55894,7 +57429,7 @@
 	(symbol "TSM102A"
 		(extends "TSM102")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 1.27 6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -55905,7 +57440,7 @@
 			)
 		)
 		(property "Value" "TSM102A"
-			(at 0 -5.08 0)
+			(at 1.27 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -55926,7 +57461,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.st.com/resource/en/datasheet/tsm102.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/tsm102.pdf"
 			(at 1.27 5.08 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -55937,7 +57472,7 @@
 				)
 			)
 		)
-		(property "Description" "Dual Operational Amplifier and Dual Comparator and 0.4% Voltage Reference, SOIC-16"
+		(property "Description" "Dual operational amplifier and dual open-collector comparator with 0.4% adjustable shunt voltage reference, SOIC-16"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

@@ -1,0 +1,238 @@
+//! Power management parts that combine comparators with other functions.
+//!
+//! Check the embedded pin roles, contacts and graphics after placement.
+use super::{Asset, Fixture, Path, Point, check_amplifier_wires, files, library_symbol, placement};
+use std::collections::{BTreeMap, BTreeSet};
+use tiara_parts::drawing::Geometry;
+
+const STANDARD: u16 = 1;
+const IEC: u16 = 2;
+
+/// Number, name and electrical role.
+type Pin<'a> = (&'a str, &'a str, &'a str);
+
+struct Unit {
+    pins: &'static [Pin<'static>],
+    labels: &'static [&'static str],
+    absent: &'static [&'static str],
+    /// One direction mark for each amplifier unit.
+    triangles: usize,
+}
+
+const MAX_PINS: &[Pin<'static>] = &[
+    ("1", "OUT", "open_collector"),
+    ("2", "RS+", "input"),
+    ("3", "RS-", "input"),
+    ("4", "SET", "input"),
+    ("5", "GND", "power_in"),
+    ("6", "SCL", "input"),
+    ("7", "SDA", "bidirectional"),
+    ("8", "A1", "input"),
+    ("9", "A0", "input"),
+    ("10", "V_{CC}", "power_in"),
+];
+
+const MAX9611: &[Unit] = &[Unit {
+    pins: MAX_PINS,
+    labels: &["ADC", "UCOMP", "X = 2.5 ΔRS", "Y = SET", "X > Y"],
+    absent: &["X < Y"],
+    triangles: 0,
+}];
+
+const MAX9612: &[Unit] = &[Unit {
+    pins: MAX_PINS,
+    labels: &["ADC", "UCOMP", "X = 2.5 ΔRS", "Y = SET", "X < Y"],
+    absent: &["X > Y"],
+    triangles: 0,
+}];
+
+const TSM102: &[Unit] = &[
+    Unit {
+        pins: &[
+            ("1", "", "open_collector"),
+            ("2", "-", "input"),
+            ("3", "+", "input"),
+        ],
+        labels: &["UCOMP", "X", "Y", "X > Y"],
+        absent: &["X < Y"],
+        triangles: 0,
+    },
+    Unit {
+        pins: &[
+            ("5", "+", "input"),
+            ("6", "-", "input"),
+            ("7", "", "output"),
+        ],
+        labels: &[],
+        absent: &["UCOMP", "X > Y", "X < Y"],
+        triangles: 1,
+    },
+    Unit {
+        pins: &[
+            ("10", "", "output"),
+            ("11", "-", "input"),
+            ("12", "+", "input"),
+        ],
+        labels: &[],
+        absent: &["UCOMP", "X > Y", "X < Y"],
+        triangles: 1,
+    },
+    Unit {
+        pins: &[
+            ("14", "+", "input"),
+            ("15", "-", "input"),
+            ("16", "", "open_collector"),
+        ],
+        labels: &["UCOMP", "X", "Y", "X > Y"],
+        absent: &["X < Y"],
+        triangles: 0,
+    },
+    Unit {
+        pins: &[
+            ("4", "V+", "power_in"),
+            ("8", "REF", "input"),
+            ("9", "K", "passive"),
+            ("13", "V-", "power_in"),
+        ],
+        labels: &["REF", "K"],
+        absent: &["UCOMP", "X > Y", "X < Y"],
+        triangles: 0,
+    },
+];
+
+const DEVICES: &[(&str, &[Unit])] = &[
+    ("MAX9611", MAX9611),
+    ("MAX9612", MAX9612),
+    ("TSM102", TSM102),
+    ("TSM102A", TSM102),
+];
+
+fn check_shape<'a>(shapes: impl Iterator<Item = &'a Geometry>, expected: &Unit, context: &str) {
+    let mut labels = Vec::new();
+    let mut rectangles = 0;
+    let mut diamonds = 0;
+    let mut triangles = 0;
+    let mut directions = 0;
+    for shape in shapes {
+        match shape {
+            Geometry::Rectangle { .. } => rectangles += 1,
+            Geometry::Text { label } => {
+                match label.value.as_str() {
+                    "X" => assert_eq!(label.at[1], 2_540_000, "{context} noninverting input"),
+                    "Y" => assert_eq!(label.at[1], -2_540_000, "{context} inverting input"),
+                    _ => {}
+                }
+                labels.push(label.value.as_str());
+            }
+            Geometry::Polyline { points } => {
+                if let [a, _, _, _, end] = points.as_slice()
+                    && a == end
+                {
+                    diamonds += 1;
+                }
+                if let [a, b, c, end] = points.as_slice()
+                    && a == end
+                {
+                    triangles += 1;
+                    let right =
+                        [[a, b, c], [b, c, a], [c, a, b]]
+                            .into_iter()
+                            .any(|[top, tip, bottom]| {
+                                top[0] == bottom[0]
+                                    && tip[0] > top[0]
+                                    && tip[1] == i32::midpoint(top[1], bottom[1])
+                            });
+                    if right {
+                        directions += 1;
+                    }
+                }
+            }
+            _ => {}
+        }
+    }
+    assert_eq!(rectangles, 1, "{context} rectangular body");
+    let sinks = expected
+        .pins
+        .iter()
+        .filter(|pin| pin.2 == "open_collector")
+        .count();
+    assert_eq!(diamonds, sinks, "{context} sink output marks");
+    for label in expected.labels {
+        assert!(labels.contains(label), "{context} lacks label {label}");
+    }
+    for label in expected.absent {
+        assert!(!labels.contains(label), "{context} has label {label}");
+    }
+    let count = expected.triangles;
+    assert_eq!(
+        (triangles, directions),
+        (count, count),
+        "{context} closed triangles and right direction marks"
+    );
+}
+
+#[test]
+fn power_management_comparators() -> Result<(), String> {
+    let fixture = Fixture::new()?;
+    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../libraries/kicad/Power_Management.kicad_sym");
+    let mut reviewed = BTreeSet::new();
+    for item in files::load(&path, None)? {
+        let Some((name, units)) = DEVICES.iter().find(|entry| entry.0 == item.name.as_str()) else {
+            continue;
+        };
+        let Asset::Symbol(component) = &item.asset else {
+            continue;
+        };
+        assert!(reviewed.insert(*name), "{name} appears twice");
+        assert_eq!(component.body_styles, ["Standard", "IEC 60617"], "{name}");
+        let found: BTreeSet<_> = component.pins.iter().map(|pin| pin.unit).collect();
+        assert_eq!(found.len(), units.len(), "{name} unit count");
+        for (unit, expected) in (1..).zip(units.iter()) {
+            let mut wanted = expected.pins.to_vec();
+            wanted.sort_unstable();
+            let numbers: BTreeSet<_> = wanted.iter().map(|pin| pin.0).collect();
+            let mut endpoints = None;
+            for style in [STANDARD, IEC] {
+                let context = format!("{name} unit {unit} style {style}");
+                let entry = placement(&item, unit, style)?;
+                let mut editor = crate::Editor::default();
+                let state = editor.place_model(&entry, Point::new(100, 100))?;
+                let part = &state.parts[0];
+                let body = library_symbol::embedded(part).ok_or("lost library drawing")?;
+                assert_eq!(body.style, style, "{context}");
+                let mut pins: Vec<_> = body
+                    .pins
+                    .iter()
+                    .map(|p| (p.number.as_str(), p.name.as_str(), p.electrical.as_str()))
+                    .collect();
+                pins.sort_unstable();
+                assert_eq!(pins, wanted, "{context} pins");
+                let places: BTreeMap<_, _> = part
+                    .pin_places()
+                    .into_iter()
+                    .map(|(number, at)| (number.to_owned(), at))
+                    .collect();
+                let connected: BTreeSet<_> = places.keys().map(String::as_str).collect();
+                assert_eq!(connected, numbers, "{context} placed pins");
+                assert_eq!(
+                    &places,
+                    endpoints.get_or_insert_with(|| places.clone()),
+                    "{context} positions"
+                );
+                if style == IEC {
+                    let shapes = body
+                        .artwork
+                        .graphics
+                        .iter()
+                        .map(|graphic| &graphic.geometry);
+                    check_shape(shapes, expected, &context);
+                }
+                check_amplifier_wires(&fixture, &mut editor, part, &[], 0)?;
+            }
+        }
+    }
+    let devices: BTreeSet<_> = DEVICES.iter().map(|entry| entry.0).collect();
+    assert_eq!(reviewed, devices, "reviewed devices");
+    Ok(())
+}

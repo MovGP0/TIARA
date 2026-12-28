@@ -17,6 +17,10 @@ In the KiCad libraries, choose **IEC 60617** to switch from the standard view. I
 - On the [INA200 series](https://www.ti.com/lit/ds/symlink/ina200.pdf#page=14), the upper stage amplifies the shunt voltage. The lower stage compares CMPIN with 0.6 V. OUT and CMPIN are separate pins. On the [TS881](https://www.st.com/resource/en/datasheet/ts881.pdf#page=4), both packages offer the comparator drawing in `Amplifier_Operational`.
 - On a line driver or receiver, a small triangle inside the rectangle indicates the direction of amplification. Each downward triangle marks a three-state output. Look for one on each output of an [MC3487](https://www.ti.com/lit/ds/symlink/mc3487.pdf). The [DS89C21](https://www.ti.com/lit/ds/symlink/ds89c21.pdf) has hysteresis on the receiver side. The [DS7820](https://www.silicon-ark.co.uk/datasheets/ds7820-datasheet-national-semiconductor.pdf#page=1) drives its output high when the strobe is low.
 
+In `Power_Management`, the [TSM102 and TSM102A](https://www.st.com/resource/en/datasheet/tsm102.pdf#page=1) have comparator outputs on pins 1 and 16. Units 2 and 3 are op amps. Place unit 5 for the supply pins, reference input REF on 8 and shunt cathode K on 9.
+
+For the [MAX9611 and MAX9612](https://www.analog.com/media/en/technical-documentation/data-sheets/MAX9611-MAX9612.pdf#page=11), X is 2.5 times the voltage across RS+ and RS−. Y is the SET voltage. In normal comparator mode, the pulled-up output is high for X > Y on MAX9611 and X < Y on MAX9612. The [open-drain output](https://www.analog.com/media/en/technical-documentation/data-sheets/MAX9611-MAX9612.pdf#page=13) needs an external pull-up. The comparison marks assume that optional timing and latch functions are disabled.
+
 When refreshing old schematics, check the [LMH7324](https://www.ti.com/lit/ds/symlink/lmh7324.pdf#page=13) exposed pad 33. Its pin is passive and electrically isolated from VEE. The MAX941 ground is pin 6. The LTC6752 and LTC6754 parts with an LE/HYST pin use it for latch enable and hysteresis adjustment. Rerun the electrical rules check after updating symbols.
 
 ### CERN differential receivers and line drivers

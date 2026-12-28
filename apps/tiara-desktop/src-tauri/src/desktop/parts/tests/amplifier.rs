@@ -5,6 +5,7 @@ mod drivers;
 mod kicad;
 mod line_stages;
 mod linear_technology;
+mod mixed;
 mod opa;
 mod packages;
 mod receivers;

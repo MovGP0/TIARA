@@ -63858,7 +63858,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/lp2985.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/lp2985.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -63869,7 +63869,7 @@
 				)
 			)
 		)
-		(property "Description" "150mA 16V Low-noise Low-dropout Regulator With Shutdown, 1.8V output voltage, SOT-23-5"
+		(property "Description" "150mA low-noise regulator with shutdown, 16V max input, 1.8V output, SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -63880,7 +63880,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "LDO regulator linear  SOT-23-5"
+		(property "ki_keywords" "LDO regulator linear SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -63891,7 +63891,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -63970,7 +63970,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin passive line
 				(at 10.16 0 180)
 				(length 2.54)
 				(name "BP"
@@ -64043,7 +64043,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/lp2985.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/lp2985.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -64054,7 +64054,7 @@
 				)
 			)
 		)
-		(property "Description" "150mA 16V Low-noise Low-dropout Regulator With Shutdown, 10.0V output voltage, SOT-23-5"
+		(property "Description" "150mA low-noise regulator with shutdown, 16V max input, 10.0V output, SOT-23-5, legacy silicon (LP2985-10DBVR)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -64065,7 +64065,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "LDO regulator linear  SOT-23-5"
+		(property "ki_keywords" "LDO regulator linear SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -64076,7 +64076,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -64123,7 +64123,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/lp2985.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/lp2985.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -64134,7 +64134,7 @@
 				)
 			)
 		)
-		(property "Description" "150mA 16V Low-noise Low-dropout Regulator With Shutdown, 2.5V output voltage, SOT-23-5"
+		(property "Description" "150mA low-noise regulator with shutdown, 16V max input, 2.5V output, SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -64145,7 +64145,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "LDO regulator linear  SOT-23-5"
+		(property "ki_keywords" "LDO regulator linear SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -64156,7 +64156,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -64203,7 +64203,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/lp2985.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/lp2985.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -64214,7 +64214,7 @@
 				)
 			)
 		)
-		(property "Description" "150mA 16V Low-noise Low-dropout Regulator With Shutdown, 2.8V output voltage, SOT-23-5"
+		(property "Description" "150mA low-noise regulator with shutdown, 16V max input, 2.8V output, SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -64225,7 +64225,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "LDO regulator linear  SOT-23-5"
+		(property "ki_keywords" "LDO regulator linear SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -64236,7 +64236,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -64283,7 +64283,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/lp2985.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/lp2985.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -64294,7 +64294,7 @@
 				)
 			)
 		)
-		(property "Description" "150mA 16V Low-noise Low-dropout Regulator With Shutdown, 2.9V output voltage, SOT-23-5"
+		(property "Description" "150mA low-noise regulator with shutdown, 16V max input, 2.9V output, SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -64305,7 +64305,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "LDO regulator linear  SOT-23-5"
+		(property "ki_keywords" "LDO regulator linear SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -64316,7 +64316,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -64363,7 +64363,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/lp2985.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/lp2985.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -64374,7 +64374,7 @@
 				)
 			)
 		)
-		(property "Description" "150mA 16V Low-noise Low-dropout Regulator With Shutdown, 3.0V output voltage, SOT-23-5"
+		(property "Description" "150mA low-noise regulator with shutdown, 16V max input, 3.0V output, SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -64385,7 +64385,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "LDO regulator linear  SOT-23-5"
+		(property "ki_keywords" "LDO regulator linear SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -64396,7 +64396,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -64443,7 +64443,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/lp2985.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/lp2985-n.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -64454,7 +64454,7 @@
 				)
 			)
 		)
-		(property "Description" "150mA 16V Low-noise Low-dropout Regulator With Shutdown, 3.1V output voltage, SOT-23-5"
+		(property "Description" "150mA low-noise regulator with shutdown, 16V max input, 3.1V output, SOT-23-5, LP2985-N (LP2985IM5-3.1/NOPB)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -64465,7 +64465,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "LDO regulator linear  SOT-23-5"
+		(property "ki_keywords" "LDO regulator linear SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -64476,7 +64476,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -64523,7 +64523,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/lp2985.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/lp2985.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -64534,7 +64534,7 @@
 				)
 			)
 		)
-		(property "Description" "150mA 16V Low-noise Low-dropout Regulator With Shutdown, 3.3V output voltage, SOT-23-5"
+		(property "Description" "150mA low-noise regulator with shutdown, 16V max input, 3.3V output, SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -64545,7 +64545,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "LDO regulator linear  SOT-23-5"
+		(property "ki_keywords" "LDO regulator linear SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -64556,7 +64556,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -64603,7 +64603,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/lp2985.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/lp2985.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -64614,7 +64614,7 @@
 				)
 			)
 		)
-		(property "Description" "150mA 16V Low-noise Low-dropout Regulator With Shutdown, 5.0V output voltage, SOT-23-5"
+		(property "Description" "150mA low-noise regulator with shutdown, 16V max input, 5.0V output, SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -64625,7 +64625,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "LDO regulator linear  SOT-23-5"
+		(property "ki_keywords" "LDO regulator linear SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -64636,7 +64636,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -133232,7 +133232,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/21662F.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/21662F.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -133254,7 +133254,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "low dropout 1.8V 50mA"
+		(property "ki_keywords" "low dropout 1.8V 50mA LDO shutdown bypass"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -133265,7 +133265,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -133312,7 +133312,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/21662F.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/21662F.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -133334,7 +133334,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "low dropout 2.5V 50mA"
+		(property "ki_keywords" "low dropout 2.5V 50mA LDO shutdown bypass"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -133345,7 +133345,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -133392,7 +133392,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/21662F.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/21662F.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -133414,7 +133414,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "low dropout 2.6V 50mA"
+		(property "ki_keywords" "low dropout 2.6V 50mA LDO shutdown bypass"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -133425,7 +133425,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -133472,7 +133472,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/21662F.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/21662F.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -133494,7 +133494,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "low dropout 2.7V 50mA"
+		(property "ki_keywords" "low dropout 2.7V 50mA LDO shutdown bypass"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -133505,7 +133505,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -133552,7 +133552,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/21662F.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/21662F.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -133574,7 +133574,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "low dropout 2.85V 50mA"
+		(property "ki_keywords" "low dropout 2.85V 50mA LDO shutdown bypass"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -133585,7 +133585,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -133632,7 +133632,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/21662F.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/21662F.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -133654,7 +133654,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "low dropout 2.8V 50mA"
+		(property "ki_keywords" "low dropout 2.8V 50mA LDO shutdown bypass"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -133665,7 +133665,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -133712,7 +133712,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/21662F.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/21662F.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -133734,7 +133734,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "low dropout 3.0V 50mA"
+		(property "ki_keywords" "low dropout 3.0V 50mA LDO shutdown bypass"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -133745,7 +133745,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -133792,7 +133792,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/21662F.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/21662F.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -133814,7 +133814,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "low dropout 3.3V 50mA"
+		(property "ki_keywords" "low dropout 3.3V 50mA LDO shutdown bypass"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -133825,7 +133825,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -133872,7 +133872,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/21662F.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/21662F.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -133894,7 +133894,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "low dropout 5.0V 50mA"
+		(property "ki_keywords" "low dropout 5.0V 50mA LDO shutdown bypass"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -133905,7 +133905,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -133952,7 +133952,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/21662F.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/21662F.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -133974,7 +133974,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "low dropout 1.8V 100mA"
+		(property "ki_keywords" "low dropout 1.8V 100mA LDO shutdown bypass"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -133985,7 +133985,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -134032,7 +134032,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/21662F.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/21662F.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -134054,7 +134054,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "low dropout 2.5V 100mA"
+		(property "ki_keywords" "low dropout 2.5V 100mA LDO shutdown bypass"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -134065,7 +134065,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -134112,7 +134112,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/21662F.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/21662F.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -134134,7 +134134,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "low dropout 2.6V 100mA"
+		(property "ki_keywords" "low dropout 2.6V 100mA LDO shutdown bypass"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -134145,7 +134145,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -134192,7 +134192,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/21662F.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/21662F.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -134214,7 +134214,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "low dropout 2.7V 100mA"
+		(property "ki_keywords" "low dropout 2.7V 100mA LDO shutdown bypass"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -134225,7 +134225,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -134272,7 +134272,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/21662F.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/21662F.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -134294,7 +134294,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "low dropout 2.85V 100mA"
+		(property "ki_keywords" "low dropout 2.85V 100mA LDO shutdown bypass"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -134305,7 +134305,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -134352,7 +134352,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/21662F.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/21662F.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -134374,7 +134374,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "low dropout 2.8V 100mA"
+		(property "ki_keywords" "low dropout 2.8V 100mA LDO shutdown bypass"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -134385,7 +134385,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -134432,7 +134432,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/21662F.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/21662F.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -134454,7 +134454,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "low dropout 3.0V 100mA"
+		(property "ki_keywords" "low dropout 3.0V 100mA LDO shutdown bypass"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -134465,7 +134465,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -134512,7 +134512,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/21662F.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/21662F.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -134534,7 +134534,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "low dropout 3.3V 100mA"
+		(property "ki_keywords" "low dropout 3.3V 100mA LDO shutdown bypass"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -134545,7 +134545,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -134592,7 +134592,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/21662F.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/21662F.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -134614,7 +134614,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "low dropout 5.0V 100mA"
+		(property "ki_keywords" "low dropout 5.0V 100mA LDO shutdown bypass"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -134625,7 +134625,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -134672,7 +134672,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/21662F.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/21662F.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -134694,7 +134694,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "low dropout 1.8V 150mA"
+		(property "ki_keywords" "low dropout 1.8V 150mA LDO shutdown bypass"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -134705,7 +134705,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -134752,7 +134752,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/21662F.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/21662F.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -134774,7 +134774,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "low dropout 2.5V 150mA"
+		(property "ki_keywords" "low dropout 2.5V 150mA LDO shutdown bypass"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -134785,7 +134785,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -134832,7 +134832,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/21662F.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/21662F.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -134854,7 +134854,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "low dropout 2.6V 150mA"
+		(property "ki_keywords" "low dropout 2.6V 150mA LDO shutdown bypass"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -134865,7 +134865,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -134912,7 +134912,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/21662F.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/21662F.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -134934,7 +134934,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "low dropout 2.7V 150mA"
+		(property "ki_keywords" "low dropout 2.7V 150mA LDO shutdown bypass"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -134945,7 +134945,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -134992,7 +134992,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/21662F.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/21662F.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -135014,7 +135014,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "low dropout 2.85V 150mA"
+		(property "ki_keywords" "low dropout 2.85V 150mA LDO shutdown bypass"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -135025,7 +135025,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -135072,7 +135072,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/21662F.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/21662F.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -135094,7 +135094,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "low dropout 2.8V 150mA"
+		(property "ki_keywords" "low dropout 2.8V 150mA LDO shutdown bypass"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -135105,7 +135105,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -135152,7 +135152,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/21662F.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/21662F.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -135163,7 +135163,7 @@
 				)
 			)
 		)
-		(property "Description" "3.0V 50mA CMOS LDO with Shutdown and Vref Bypass, SOT-23-5"
+		(property "Description" "3.0V 150mA CMOS LDO with Shutdown and Vref Bypass, SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -135174,7 +135174,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "low dropout 3.0V 150mA"
+		(property "ki_keywords" "low dropout 3.0V 150mA LDO shutdown bypass"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -135185,7 +135185,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -135232,7 +135232,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/21662F.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/21662F.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -135254,7 +135254,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "low dropout 3.3V 150mA"
+		(property "ki_keywords" "low dropout 3.3V 150mA LDO shutdown bypass"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -135265,7 +135265,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -135312,7 +135312,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/21662F.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/21662F.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -135334,7 +135334,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "low dropout 5.0V 150mA"
+		(property "ki_keywords" "low dropout 5.0V 150mA LDO shutdown bypass"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -135345,7 +135345,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

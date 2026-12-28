@@ -11,6 +11,15 @@ These data files retain their upstream licences independently of the TIARA appli
 
 ## Before reimporting Regulator_Linear
 
+**Check current ratings and ordering codes on LP2985 and TC designs.**
+The TC2185 3.0 V description previously said 50 mA. The correct rating is
+150 mA. KiCad's `VxCTTR` suffix is part of the library name. Use the
+[Microchip ordering table](https://ww1.microchip.com/downloads/en/DeviceDoc/21662F.pdf#page=17)
+to select the actual code, such as `TC2185-2.8VCTTR`. For LP2985, the
+3.1 V entry points to LP2985-N and 10 V requires legacy silicon. Pin 4
+on LP2985, TC2014, TC2015 and TC2185 now accepts a reference bypass
+capacitor without requiring an input driver.
+
 **Review pin 4 on AP131, MIC5205, MIC5219 and SPX3819 designs.**
 The fixed-output parts use a passive `BP` terminal for a reference bypass
 capacitor. Check any driver you added to satisfy an input-pin warning.

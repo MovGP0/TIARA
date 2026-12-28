@@ -203,6 +203,7 @@ fn cern_interface_comparators_and_drivers() -> Result<(), String> {
 }
 
 trait ExpectedUnit {
+    fn check_standard(&self, _name: &str, _body: &Drawing, _context: &str) {}
     fn pins(&self) -> Result<Vec<Pin<'_>>, String>;
     fn check_iec(&self, name: &str, body: &Drawing, context: &str);
 }
@@ -281,6 +282,8 @@ fn check_devices<U: ExpectedUnit>(
                 );
                 if style == IEC {
                     expected.check_iec(name, body, &context);
+                } else {
+                    expected.check_standard(name, body, &context);
                 }
                 let nc = wanted.iter().filter(|pin| pin.2 == "no_connect").count();
                 check_amplifier_wires(&fixture, &mut editor, part, &[], nc)?;

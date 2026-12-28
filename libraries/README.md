@@ -23,6 +23,14 @@ For the [MAX9611 and MAX9612](https://www.analog.com/media/en/technical-document
 
 When refreshing old schematics, check the [LMH7324](https://www.ti.com/lit/ds/symlink/lmh7324.pdf#page=13) exposed pad 33. Its pin is passive and electrically isolated from VEE. The MAX941 ground is pin 6. The LTC6752 and LTC6754 parts with an LE/HYST pin use it for latch enable and hysteresis adjustment. Rerun the electrical rules check after updating symbols.
 
+### CERN differential line interfaces
+
+In `Analog & Interface`, choose **Alternate** for the DIN EN 60617 drawing. The numbers next to the signal arrows refer to the matching EN control.
+
+- On the [DS90LV012A and DS90LT012A](https://www.ti.com/lit/ds/symlink/ds90lt012a.pdf#page=3), pin 3 is positive and pin 4 negative. Pin 3 is at the bottom of the pair on the LV and at the top on the LT. The LT includes a 102 Ω typical termination.
+- Use `SNx5LVDx390` for SN75LVDS390D and `SNx5LVDT390` for SN75LVDT390D. The [T version](https://www.ti.com/lit/ds/symlink/sn65lvds390.pdf#page=18) includes four 110 Ω terminations. Pin 16 enables channels 1 and 2. Pin 9 enables 3 and 4.
+- The [SN75172](https://www.ti.com/lit/ds/symlink/sn75172.pdf#page=10) enables all channels when either G is high or the active-low input is low. The [DS90LV048A](https://www.ti.com/lit/ds/symlink/ds90lv048a.pdf#page=11) requires EN high and the active-low input low or open.
+
 ### CERN LVDS channels
 
 Choose **Alternate** in the CERN `Analog & Interface` library. Each horizontal triangle indicates the direction of signal flow. The + and − signs identify the two legs of a differential pair. A downward triangle marks an output that can go high impedance.

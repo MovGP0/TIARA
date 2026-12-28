@@ -1226,7 +1226,38 @@ const LM397_LEADS: &[CernLead] = &[
     ("4", "OUT", "open_collector"),
 ];
 
+const AD620_LEADS: &[CernLead] = &[
+    ("3", "+IN", "input"),
+    ("2", "-IN", "input"),
+    ("7", "+Vs", "power_in"),
+    ("4", "-Vs", "power_in"),
+    ("6", "Vout", "output"),
+    ("1", "-RG", "passive"),
+    ("8", "+RG", "passive"),
+    ("5", "REF", "input"),
+];
+
+const AD8220_LEADS: &[CernLead] = &[
+    ("4", "+IN", "input"),
+    ("1", "-IN", "input"),
+    ("8", "+Vs", "power_in"),
+    ("5", "-Vs", "power_in"),
+    ("7", "Vout", "output"),
+    ("2", "RG", "passive"),
+    ("3", "RG", "passive"),
+    ("6", "REF", "input"),
+];
+
 const CERN_AMPLIFIER_UNITS: &[(&str, &[&[CernLead]])] = &[
+    ("AD620", &[AD620_LEADS]),
+    ("AD623", &[AD620_LEADS]),
+    ("AD627", &[AD620_LEADS]),
+    ("AD8220", &[AD8220_LEADS]),
+    ("AD8221", &[AD8220_LEADS]),
+    ("AD8236", &[AD8220_LEADS]),
+    ("AD8421", &[AD8220_LEADS]),
+    ("AD8422", &[AD8220_LEADS]),
+    ("AD8429", &[AD8220_LEADS]),
     ("MAX40070ANA16", &[MAX40070_LEADS]),
     ("LTC6090CS8E", &[LTC6090_LEADS]),
     ("INA181", &[INA181_LEADS]),

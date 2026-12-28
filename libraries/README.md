@@ -2361,6 +2361,16 @@ The 75 `Sensor_Optical` entries offer Standard and IEC 60617 views. Both use inw
 - [AS7262](https://look.ams-osram.com/m/663487deeb7089a7/original/AS7262-DS000486.pdf#page=4) and its AS7261 and AS7263 relatives drive the flash clock and chip selects. Select RX and TX on 11 and 12 for UART. For [AS72651](https://look.ams-osram.com/m/76ce4c0d80cd1565/original/AS7265x-DS000612.pdf#page=5), the pinout assumes firmware 11 or later.
 - The two generic photomultiplier tubes have logical terminal names only. Check the socket wiring and the eight dynode connections against your tube before assigning a footprint.
 
+### CERN instrumentation amplifier reference pins
+
+On both input orders of the
+[AD8220](https://www.analog.com/media/en/technical-documentation/data-sheets/ad8220.pdf#page=9),
+[AD8221](https://www.analog.com/media/en/technical-documentation/data-sheets/ad8221.pdf#page=9)
+and [AD8236](https://www.analog.com/media/en/technical-documentation/data-sheets/ad8236.pdf#page=8),
+REF on pad 6 is an input. The original symbols marked it as an output.
+Refresh the symbols and rerun electrical rules checks on the reference
+net. The pad numbers and external wire endpoints are unchanged.
+
 ### CERN duplicate pad corrections
 
 **Review existing MAX40070ANA16 and LTC6090CS8E boards.** Refresh the
@@ -2380,6 +2390,8 @@ library alone leaves existing copper unchanged.
   and [INA2180](https://www.ti.com/lit/ds/symlink/ina2180.pdf#page=5)
   entries each repeated output 1. Check that the retained output
   carries the intended net. Both INA2180 units still share supplies.
+  Both INA181 input orders also change REF on pad 5 from passive
+  to input. Check that the reference net is driven and rerun ERC.
 
 ### CERN alternate input orders and package wiring
 
@@ -2387,6 +2399,11 @@ library alone leaves existing copper unchanged.
 Compare the routed nets with the manufacturer pin table before applying
 power. Updating schematic symbols cannot reroute the board.
 
+- The [AD8422ACP](https://www.analog.com/media/en/technical-documentation/data-sheets/ad8422.pdf#page=12)
+  alternate now exposes pad 9. The default renames that pad from
+  `-Vs` to `EP`. Check the land number against the footprint and
+  review its net before updating the board. Connect the exposed pad
+  to the negative supply or leave it unconnected. Rerun ERC.
 - The [LT6105 MS8](https://www.analog.com/media/en/technical-documentation/data-sheets/6105fa.pdf#page=2)
   alternate used the six-lead DFN pinout. For MSOP-8, move IN+ from
   6 to 8, V− from 3 to 4, and OUT from 4 to 5. Remove the old EP

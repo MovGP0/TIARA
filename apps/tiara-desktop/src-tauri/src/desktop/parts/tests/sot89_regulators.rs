@@ -8,7 +8,7 @@ use tiara_core::macro_file;
 
 type Sot89Role = (&'static str, &'static str, &'static str);
 
-/// Pad number, pin name and electrical role of each SOT-89-3 terminal.
+/// Pad number, pin name and electrical role of each three-pin regulator terminal.
 const fn sot89_roles(ndp: bool) -> [Sot89Role; 3] {
     if ndp {
         [
@@ -157,23 +157,48 @@ fn check_pins(item: &Item, ndp: bool) -> Result<(), String> {
 
 const SMD: &str = "Package_TO_SOT_SMD";
 const THT: &str = "Package_TO_SOT_THT";
-const FOOTPRINT: &str = "Package_TO_SOT_SMD:SOT-89-3";
-const FILTER: &str = "SOT?89?3*";
 const ST: &str = "https://www.st.com/resource/en/datasheet/l78l.pdf";
 const ON: &str = "https://www.onsemi.com/download/data-sheet/pdf/mc78l00a-d.pdf";
-const MCP: &str = "https://ww1.microchip.com/downloads/en/DeviceDoc/20002200D.pdf";
 const NDP: &str = "https://datasheet.lcsc.com/datasheet/pdf/408289d9de72ed18b68ae60283d7f306.pdf?productCode=C20415513";
 const KEYS: &str = "Voltage Regulator 100mA Positive";
-const MCP_KEYS: &str = "150mA linear regulator ldo fixed positive";
-const ACCEPTED: &[&str] = &["SOT-89-3", "SOT-89-3_Handsoldering"];
 
-// Lookalikes with the wrong lead form, body, tab or pin count, including 5-pin SOT-89.
-const CANDIDATES: [(&str, &str); 9] = [
+/// Package name in descriptions, default footprint, filter and the footprints it must accept.
+#[derive(Clone, Copy)]
+struct Package {
+    label: &'static str,
+    footprint: &'static str,
+    filter: &'static str,
+    accepted: &'static [&'static str],
+}
+
+const SOT89: Package = Package {
+    label: "SOT-89-3",
+    footprint: "Package_TO_SOT_SMD:SOT-89-3",
+    filter: "SOT?89?3*",
+    accepted: &["SOT-89-3", "SOT-89-3_Handsoldering"],
+};
+
+/// Three leads with the tab joined to pin 2, never the bare four-pad SOT-223.
+const SOT223: Package = Package {
+    label: "SOT-223-3",
+    footprint: "Package_TO_SOT_SMD:SOT-223-3_TabPin2",
+    filter: "SOT-223-3_TabPin2",
+    accepted: &["SOT-223-3_TabPin2"],
+};
+
+// Lookalikes with the wrong lead form, body, tab or pin count, including 5-pin SOT-89,
+// bare SOT-223 with a separate tab pad and SOT-223 with the tab on another pin.
+const CANDIDATES: [(&str, &str); 14] = [
     (THT, "TO-92"),
     (THT, "TO-92_Inline"),
     (SMD, "SOT-23"),
     (SMD, "SOT-23-5"),
+    (SMD, "SOT-223"),
     (SMD, "SOT-223-3_TabPin2"),
+    (SMD, "SOT-223-3_TabPin3"),
+    (SMD, "SOT-223-5"),
+    (SMD, "SOT-223-6_TabPin3"),
+    (SMD, "SOT-223-8"),
     (SMD, "SOT-89-3"),
     (SMD, "SOT-89-3_Handsoldering"),
     (SMD, "SOT-89-5"),
@@ -184,12 +209,16 @@ struct Expected {
     name: String,
     sheet: &'static str,
     desc: String,
-    keys: &'static str,
+    keys: String,
+    package: Package,
 }
 
 fn fixed(volts: &str, limit: Option<u32>) -> String {
     let max = limit.map_or_else(String::new, |v| format!("{v}V absolute maximum input, "));
-    format!("Positive 100mA Linear Regulator, Fixed Output {volts}V, {max}SOT-89-3")
+    format!(
+        "Positive 100mA Linear Regulator, Fixed Output {volts}V, {max}{}",
+        SOT89.label
+    )
 }
 
 fn expected() -> Vec<Expected> {
@@ -215,25 +244,24 @@ fn expected() -> Vec<Expected> {
                 name: format!("{family}{code:02}_SOT89"),
                 sheet,
                 desc: fixed(&volts, limit),
-                keys: KEYS,
+                keys: KEYS.to_owned(),
+                package: SOT89,
             });
         }
     }
-    for (code, volts) in [
-        ("18", "1.8"),
-        ("25", "2.5"),
-        ("30", "3.0"),
-        ("33", "3.3"),
-        ("50", "5.0"),
-        ("A0", "10.0"),
-        ("C0", "12.0"),
-    ] {
-        rows.push(Expected {
-            name: format!("MCP1804x-{code}02xMB"),
-            sheet: MCP,
-            desc: format!("150mA, 28V LDO Regulator, {volts}V Fixed Output, SOT-89-3"),
-            keys: MCP_KEYS,
-        });
+    for (code, volts, current) in super::mcp1804::RATINGS {
+        for (suffix, package) in [("MB", SOT89), ("DB", SOT223)] {
+            rows.push(Expected {
+                name: format!("MCP1804x-{code}02x{suffix}"),
+                sheet: super::mcp1804::MCP_URL,
+                desc: format!(
+                    "{current}mA, 28V LDO Regulator, {volts}V Fixed Output, {}",
+                    package.label
+                ),
+                keys: format!("{current}mA linear regulator ldo fixed positive"),
+                package,
+            });
+        }
     }
     for (code, volts) in [("33", "3.3"), ("50", "5"), ("A2", "12")] {
         rows.push(Expected {
@@ -242,22 +270,23 @@ fn expected() -> Vec<Expected> {
             desc: format!(
                 "Positive 100mA Linear Regulator, Fixed Output {volts}V, 85V maximum operating input, SOT-89-3"
             ),
-            keys: KEYS,
+            keys: KEYS.to_owned(),
+            package: SOT89,
         });
     }
     rows
 }
 
 #[test]
-fn sot89_positive_regulators_follow_package_datasheets() -> Result<(), String> {
+fn sot89_and_sot223_regulators_follow_package_datasheets() -> Result<(), String> {
     let path = Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../../../libraries/kicad/Regulator_Linear.kicad_sym");
     let items = files::load(&path, None)?;
     let rows = expected();
-    assert_eq!(rows.len(), 23);
-    let (default_lib, default_fp) = FOOTPRINT.split_once(':').ok_or("bad footprint")?;
+    assert_eq!(rows.len(), 30);
     for row in &rows {
         let name = row.name.as_str();
+        let package = row.package;
         let mut matches = items.iter().filter(|item| item.name == name);
         let item = matches.next().ok_or_else(|| format!("{name} is missing"))?;
         assert!(matches.next().is_none(), "{name} appears twice");
@@ -266,14 +295,18 @@ fn sot89_positive_regulators_follow_package_datasheets() -> Result<(), String> {
         };
         assert_eq!(symbol.field("Reference"), "U", "{name}");
         assert_eq!(symbol.field("Value"), name, "{name}");
-        assert_eq!(symbol.field("Footprint"), FOOTPRINT, "{name}");
+        assert_eq!(symbol.field("Footprint"), package.footprint, "{name}");
         assert_eq!(symbol.field("Datasheet"), row.sheet, "{name}");
         assert_eq!(symbol.field("Description"), row.desc, "{name}");
         assert_eq!(symbol.field("ki_keywords"), row.keys, "{name}");
-        assert_eq!(symbol.field("ki_fp_filters"), FILTER, "{name}");
+        assert_eq!(symbol.field("ki_fp_filters"), package.filter, "{name}");
         check_pins(item, name.starts_with("NDP6802"))?;
         let filters = FootprintFilters::parse(symbol.field("ki_fp_filters"))
             .map_err(|why| format!("{name}: {why}"))?;
+        let (default_lib, default_fp) = package
+            .footprint
+            .split_once(':')
+            .ok_or_else(|| format!("{name}: bad footprint"))?;
         assert!(
             filters.matches(default_lib, default_fp),
             "{name}: default footprint"
@@ -281,7 +314,7 @@ fn sot89_positive_regulators_follow_package_datasheets() -> Result<(), String> {
         for (library, candidate) in CANDIDATES {
             assert_eq!(
                 filters.matches(library, candidate),
-                library == SMD && ACCEPTED.contains(&candidate),
+                library == SMD && package.accepted.contains(&candidate),
                 "{name}: {library}:{candidate}"
             );
         }

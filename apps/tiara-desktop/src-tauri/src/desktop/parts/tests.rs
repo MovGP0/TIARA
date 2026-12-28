@@ -50,6 +50,7 @@ mod kicad_logic;
 mod kicad_valves;
 mod legacy_kicad;
 mod logic;
+mod mcp1804;
 mod mechanical;
 mod microchip_regulators;
 mod models;

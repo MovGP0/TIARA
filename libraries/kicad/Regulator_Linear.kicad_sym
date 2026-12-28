@@ -107644,7 +107644,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/20002200D.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/20002200D.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -107655,7 +107655,7 @@
 				)
 			)
 		)
-		(property "Description" "150mA, 28V LDO Regulator With Shutdown, 1.8V Fixed Output, SOT-223"
+		(property "Description" "100mA, 28V LDO Regulator, 1.8V Fixed Output, SOT-223-3"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -107666,7 +107666,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "linear regulator ldo fixed positive"
+		(property "ki_keywords" "100mA linear regulator ldo fixed positive"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -107677,7 +107677,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?223*"
+		(property "ki_fp_filters" "SOT-223-3_TabPin2"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -107805,7 +107805,7 @@
 				)
 			)
 		)
-		(property "Description" "150mA, 28V LDO Regulator, 1.8V Fixed Output, SOT-89-3"
+		(property "Description" "100mA, 28V LDO Regulator, 1.8V Fixed Output, SOT-89-3"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -107816,7 +107816,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "150mA linear regulator ldo fixed positive"
+		(property "ki_keywords" "100mA linear regulator ldo fixed positive"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -107881,7 +107881,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/20002200D.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/20002200D.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -107892,7 +107892,7 @@
 				)
 			)
 		)
-		(property "Description" "150mA, 28V LDO Regulator With Shutdown, 1.8V Fixed Output, SOT-89-5"
+		(property "Description" "100mA, 28V LDO Regulator With Active-Low Shutdown, 1.8V Fixed Output, SOT-89-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -107903,7 +107903,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "linear regulator ldo fixed positive"
+		(property "ki_keywords" "100mA linear regulator ldo fixed positive shutdown"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -107914,7 +107914,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?89*"
+		(property "ki_fp_filters" "SOT?89?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -108074,7 +108074,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/20002200D.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/20002200D.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -108085,7 +108085,7 @@
 				)
 			)
 		)
-		(property "Description" "150mA, 28V LDO Regulator With Shutdown, 1.8V Fixed Output, SOT-23-5"
+		(property "Description" "100mA, 28V LDO Regulator With Active-Low Shutdown, 1.8V Fixed Output, SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -108096,7 +108096,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "linear regulator ldo fixed positive"
+		(property "ki_keywords" "100mA linear regulator ldo fixed positive shutdown"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -108107,7 +108107,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -108260,7 +108260,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/20002200D.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/20002200D.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -108271,7 +108271,7 @@
 				)
 			)
 		)
-		(property "Description" "150mA, 28V LDO Regulator With Shutdown, 2.5V Fixed Output, SOT-223"
+		(property "Description" "100mA, 28V LDO Regulator, 2.5V Fixed Output, SOT-223-3"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -108282,7 +108282,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "linear regulator ldo fixed positive"
+		(property "ki_keywords" "100mA linear regulator ldo fixed positive"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -108293,7 +108293,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?223*"
+		(property "ki_fp_filters" "SOT-223-3_TabPin2"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -108352,7 +108352,7 @@
 				)
 			)
 		)
-		(property "Description" "150mA, 28V LDO Regulator, 2.5V Fixed Output, SOT-89-3"
+		(property "Description" "100mA, 28V LDO Regulator, 2.5V Fixed Output, SOT-89-3"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -108363,7 +108363,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "150mA linear regulator ldo fixed positive"
+		(property "ki_keywords" "100mA linear regulator ldo fixed positive"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -108421,7 +108421,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/20002200D.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/20002200D.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -108432,7 +108432,7 @@
 				)
 			)
 		)
-		(property "Description" "150mA, 28V LDO Regulator With Shutdown, 2.5V Fixed Output, SOT-89-5"
+		(property "Description" "100mA, 28V LDO Regulator With Active-Low Shutdown, 2.5V Fixed Output, SOT-89-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -108443,7 +108443,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "linear regulator ldo fixed positive"
+		(property "ki_keywords" "100mA linear regulator ldo fixed positive shutdown"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -108454,7 +108454,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?89*"
+		(property "ki_fp_filters" "SOT?89?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -108501,7 +108501,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/20002200D.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/20002200D.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -108512,7 +108512,7 @@
 				)
 			)
 		)
-		(property "Description" "150mA, 28V LDO Regulator With Shutdown, 2.5V Fixed Output, SOT-23-5"
+		(property "Description" "100mA, 28V LDO Regulator With Active-Low Shutdown, 2.5V Fixed Output, SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -108523,7 +108523,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "linear regulator ldo fixed positive"
+		(property "ki_keywords" "100mA linear regulator ldo fixed positive shutdown"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -108534,7 +108534,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -108581,7 +108581,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/20002200D.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/20002200D.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -108592,7 +108592,7 @@
 				)
 			)
 		)
-		(property "Description" "150mA, 28V LDO Regulator With Shutdown, 3.0V Fixed Output, SOT-223"
+		(property "Description" "150mA, 28V LDO Regulator, 3.0V Fixed Output, SOT-223-3"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -108603,7 +108603,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "linear regulator ldo fixed positive"
+		(property "ki_keywords" "150mA linear regulator ldo fixed positive"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -108614,7 +108614,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?223*"
+		(property "ki_fp_filters" "SOT-223-3_TabPin2"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -108742,7 +108742,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/20002200D.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/20002200D.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -108753,7 +108753,7 @@
 				)
 			)
 		)
-		(property "Description" "150mA, 28V LDO Regulator With Shutdown, 3.0V Fixed Output, SOT-89-5"
+		(property "Description" "150mA, 28V LDO Regulator With Active-Low Shutdown, 3.0V Fixed Output, SOT-89-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -108764,7 +108764,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "linear regulator ldo fixed positive"
+		(property "ki_keywords" "150mA linear regulator ldo fixed positive shutdown"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -108775,7 +108775,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?89*"
+		(property "ki_fp_filters" "SOT?89?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -108822,7 +108822,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/20002200D.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/20002200D.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -108833,7 +108833,7 @@
 				)
 			)
 		)
-		(property "Description" "150mA, 28V LDO Regulator With Shutdown, 3.0V Fixed Output, SOT-23-5"
+		(property "Description" "150mA, 28V LDO Regulator With Active-Low Shutdown, 3.0V Fixed Output, SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -108844,7 +108844,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "linear regulator ldo fixed positive"
+		(property "ki_keywords" "150mA linear regulator ldo fixed positive shutdown"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -108855,7 +108855,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -108902,7 +108902,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/20002200D.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/20002200D.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -108913,7 +108913,7 @@
 				)
 			)
 		)
-		(property "Description" "150mA, 28V LDO Regulator With Shutdown, 3.3V Fixed Output, SOT-223"
+		(property "Description" "150mA, 28V LDO Regulator, 3.3V Fixed Output, SOT-223-3"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -108924,7 +108924,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "linear regulator ldo fixed positive"
+		(property "ki_keywords" "150mA linear regulator ldo fixed positive"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -108935,7 +108935,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?223*"
+		(property "ki_fp_filters" "SOT-223-3_TabPin2"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -109063,7 +109063,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/20002200D.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/20002200D.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -109074,7 +109074,7 @@
 				)
 			)
 		)
-		(property "Description" "150mA, 28V LDO Regulator With Shutdown, 3.3V Fixed Output, SOT-89-5"
+		(property "Description" "150mA, 28V LDO Regulator With Active-Low Shutdown, 3.3V Fixed Output, SOT-89-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -109085,7 +109085,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "linear regulator ldo fixed positive"
+		(property "ki_keywords" "150mA linear regulator ldo fixed positive shutdown"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -109096,7 +109096,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?89*"
+		(property "ki_fp_filters" "SOT?89?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -109143,7 +109143,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/20002200D.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/20002200D.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -109154,7 +109154,7 @@
 				)
 			)
 		)
-		(property "Description" "150mA, 28V LDO Regulator With Shutdown, 3.3V Fixed Output, SOT-23-5"
+		(property "Description" "150mA, 28V LDO Regulator With Active-Low Shutdown, 3.3V Fixed Output, SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -109165,7 +109165,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "linear regulator ldo fixed positive"
+		(property "ki_keywords" "150mA linear regulator ldo fixed positive shutdown"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -109176,7 +109176,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -109223,7 +109223,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/20002200D.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/20002200D.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -109234,7 +109234,7 @@
 				)
 			)
 		)
-		(property "Description" "150mA, 28V LDO Regulator With Shutdown, 5.0V Fixed Output, SOT-223"
+		(property "Description" "150mA, 28V LDO Regulator, 5.0V Fixed Output, SOT-223-3"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -109245,7 +109245,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "linear regulator ldo fixed positive"
+		(property "ki_keywords" "150mA linear regulator ldo fixed positive"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -109256,7 +109256,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?223*"
+		(property "ki_fp_filters" "SOT-223-3_TabPin2"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -109384,7 +109384,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/20002200D.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/20002200D.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -109395,7 +109395,7 @@
 				)
 			)
 		)
-		(property "Description" "150mA, 28V LDO Regulator With Shutdown, 5.0V Fixed Output, SOT-89-5"
+		(property "Description" "150mA, 28V LDO Regulator With Active-Low Shutdown, 5.0V Fixed Output, SOT-89-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -109406,7 +109406,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "linear regulator ldo fixed positive"
+		(property "ki_keywords" "150mA linear regulator ldo fixed positive shutdown"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -109417,7 +109417,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?89*"
+		(property "ki_fp_filters" "SOT?89?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -109464,7 +109464,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/20002200D.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/20002200D.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -109475,7 +109475,7 @@
 				)
 			)
 		)
-		(property "Description" "150mA, 28V LDO Regulator With Shutdown, 5.0V Fixed Output, SOT-23-5"
+		(property "Description" "150mA, 28V LDO Regulator With Active-Low Shutdown, 5.0V Fixed Output, SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -109486,7 +109486,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "linear regulator ldo fixed positive"
+		(property "ki_keywords" "150mA linear regulator ldo fixed positive shutdown"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -109497,7 +109497,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -109544,7 +109544,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/20002200D.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/20002200D.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -109555,7 +109555,7 @@
 				)
 			)
 		)
-		(property "Description" "150mA, 28V LDO Regulator With Shutdown, 10.0V Fixed Output, SOT-223"
+		(property "Description" "150mA, 28V LDO Regulator, 10.0V Fixed Output, SOT-223-3"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -109566,7 +109566,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "linear regulator ldo fixed positive"
+		(property "ki_keywords" "150mA linear regulator ldo fixed positive"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -109577,7 +109577,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?223*"
+		(property "ki_fp_filters" "SOT-223-3_TabPin2"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -109705,7 +109705,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/20002200D.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/20002200D.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -109716,7 +109716,7 @@
 				)
 			)
 		)
-		(property "Description" "150mA, 28V LDO Regulator With Shutdown, 10.0V Fixed Output, SOT-89-5"
+		(property "Description" "150mA, 28V LDO Regulator With Active-Low Shutdown, 10.0V Fixed Output, SOT-89-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -109727,7 +109727,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "linear regulator ldo fixed positive"
+		(property "ki_keywords" "150mA linear regulator ldo fixed positive shutdown"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -109738,7 +109738,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?89*"
+		(property "ki_fp_filters" "SOT?89?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -109785,7 +109785,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/20002200D.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/20002200D.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -109796,7 +109796,7 @@
 				)
 			)
 		)
-		(property "Description" "150mA, 28V LDO Regulator With Shutdown, 10.0V Fixed Output, SOT-23-5"
+		(property "Description" "150mA, 28V LDO Regulator With Active-Low Shutdown, 10.0V Fixed Output, SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -109807,7 +109807,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "linear regulator ldo fixed positive"
+		(property "ki_keywords" "150mA linear regulator ldo fixed positive shutdown"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -109818,7 +109818,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -109865,7 +109865,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/20002200D.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/20002200D.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -109876,7 +109876,7 @@
 				)
 			)
 		)
-		(property "Description" "150mA, 28V LDO Regulator With Shutdown, 12.0V Fixed Output, SOT-223"
+		(property "Description" "150mA, 28V LDO Regulator, 12.0V Fixed Output, SOT-223-3"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -109887,7 +109887,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "linear regulator ldo fixed positive"
+		(property "ki_keywords" "150mA linear regulator ldo fixed positive"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -109898,7 +109898,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?223*"
+		(property "ki_fp_filters" "SOT-223-3_TabPin2"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -110026,7 +110026,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/20002200D.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/20002200D.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -110037,7 +110037,7 @@
 				)
 			)
 		)
-		(property "Description" "150mA, 28V LDO Regulator With Shutdown, 12.0V Fixed Output, SOT-89-5"
+		(property "Description" "150mA, 28V LDO Regulator With Active-Low Shutdown, 12.0V Fixed Output, SOT-89-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -110048,7 +110048,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "linear regulator ldo fixed positive"
+		(property "ki_keywords" "150mA linear regulator ldo fixed positive shutdown"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -110059,7 +110059,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?89*"
+		(property "ki_fp_filters" "SOT?89?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -110106,7 +110106,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/20002200D.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/20002200D.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -110117,7 +110117,7 @@
 				)
 			)
 		)
-		(property "Description" "150mA, 28V LDO Regulator With Shutdown, 12.0V Fixed Output, SOT-23-5"
+		(property "Description" "150mA, 28V LDO Regulator With Active-Low Shutdown, 12.0V Fixed Output, SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -110128,7 +110128,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "linear regulator ldo fixed positive"
+		(property "ki_keywords" "150mA linear regulator ldo fixed positive shutdown"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -110139,7 +110139,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23?5*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -137840,7 +137840,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlv700.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv700.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -137851,7 +137851,7 @@
 				)
 			)
 		)
-		(property "Description" "200mA Low Dropout Voltage Regulator, Fixed Output 1.2V, SOT-23-5/SC-70-5/SOT-353"
+		(property "Description" "200mA Low Dropout Voltage Regulator, Fixed Output 1.2V, SC-70-5/SOT-353"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -137862,7 +137862,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "200mA LDO Regulator Fixed Positive"
+		(property "ki_keywords" "200mA LDO Regulator Fixed Positive Enable"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -137873,7 +137873,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT*353*"
+		(property "ki_fp_filters" "SOT-353_SC-70-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -138402,7 +138402,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlv700.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv700.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -138413,7 +138413,7 @@
 				)
 			)
 		)
-		(property "Description" "200mA Low Dropout Voltage Regulator, Fixed Output 1.5V, SOT-23-5/SC-70-5/SOT-353"
+		(property "Description" "200mA Low Dropout Voltage Regulator, Fixed Output 1.5V, SC-70-5/SOT-353"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -138424,7 +138424,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "200mA LDO Regulator Fixed Positive"
+		(property "ki_keywords" "200mA LDO Regulator Fixed Positive Enable"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -138435,7 +138435,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT*353*"
+		(property "ki_fp_filters" "SOT-353_SC-70-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -138645,7 +138645,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlv700.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv700.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -138656,7 +138656,7 @@
 				)
 			)
 		)
-		(property "Description" "200mA Low Dropout Voltage Regulator, Fixed Output 1.8V, SC70-5"
+		(property "Description" "200mA Low Dropout Voltage Regulator, Fixed Output 1.8V, SC-70-5/SOT-353"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -138667,7 +138667,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "200mA LDO Regulator Fixed Positive"
+		(property "ki_keywords" "200mA LDO Regulator Fixed Positive Enable"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -138678,7 +138678,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT*353*"
+		(property "ki_fp_filters" "SOT-353_SC-70-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -138969,7 +138969,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlv700.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv700.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -138980,7 +138980,7 @@
 				)
 			)
 		)
-		(property "Description" "200mA Low Dropout Voltage Regulator, Fixed Output 2.5V, SC70-5"
+		(property "Description" "200mA Low Dropout Voltage Regulator, Fixed Output 2.5V, SC-70-5/SOT-353"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -138991,7 +138991,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "200mA LDO Regulator Fixed Positive"
+		(property "ki_keywords" "200mA LDO Regulator Fixed Positive Enable"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -139002,7 +139002,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT*353*"
+		(property "ki_fp_filters" "SOT-353_SC-70-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -139131,7 +139131,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlv700.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv700.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -139142,7 +139142,7 @@
 				)
 			)
 		)
-		(property "Description" "200mA Low Dropout Voltage Regulator, Fixed Output 2.8V, SC70-5"
+		(property "Description" "200mA Low Dropout Voltage Regulator, Fixed Output 2.8V, SC-70-5/SOT-353"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -139153,7 +139153,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "200mA LDO Regulator Fixed Positive"
+		(property "ki_keywords" "200mA LDO Regulator Fixed Positive Enable"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -139164,7 +139164,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT*353*"
+		(property "ki_fp_filters" "SOT-353_SC-70-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -139455,7 +139455,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlv700.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv700.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -139466,7 +139466,7 @@
 				)
 			)
 		)
-		(property "Description" "200mA Low Dropout Voltage Regulator, Fixed Output 3V, SC70-5"
+		(property "Description" "200mA Low Dropout Voltage Regulator, Fixed Output 3.0V, SC-70-5/SOT-353"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -139477,7 +139477,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "200mA LDO Regulator Fixed Positive"
+		(property "ki_keywords" "200mA LDO Regulator Fixed Positive Enable"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -139488,7 +139488,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT*353*"
+		(property "ki_fp_filters" "SOT-353_SC-70-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -139860,7 +139860,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlv700.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv700.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -139871,7 +139871,7 @@
 				)
 			)
 		)
-		(property "Description" "200mA Low Dropout Voltage Regulator, Fixed Output 3.3V, SC70-5"
+		(property "Description" "200mA Low Dropout Voltage Regulator, Fixed Output 3.3V, SC-70-5/SOT-353"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -139882,7 +139882,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "200mA LDO Regulator Fixed Positive"
+		(property "ki_keywords" "200mA LDO Regulator Fixed Positive Enable"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -139893,7 +139893,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT*353*"
+		(property "ki_fp_filters" "SOT-353_SC-70-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

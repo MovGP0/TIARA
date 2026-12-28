@@ -2361,6 +2361,22 @@ The 75 `Sensor_Optical` entries offer Standard and IEC 60617 views. Both use inw
 - [AS7262](https://look.ams-osram.com/m/663487deeb7089a7/original/AS7262-DS000486.pdf#page=4) and its AS7261 and AS7263 relatives drive the flash clock and chip selects. Select RX and TX on 11 and 12 for UART. For [AS72651](https://look.ams-osram.com/m/76ce4c0d80cd1565/original/AS7265x-DS000612.pdf#page=5), the pinout assumes firmware 11 or later.
 - The two generic photomultiplier tubes have logical terminal names only. Check the socket wiring and the eight dynode connections against your tube before assigning a footprint.
 
+### CERN gain, sense and reference pins
+
+- The [INA821](https://www.ti.com/lit/ds/symlink/ina821.pdf#page=4)
+  REF input is pad 6. The [INA828](https://www.ti.com/lit/ds/symlink/ina828.pdf#page=3)
+  REF input is pad 5. Both were marked as outputs. Refresh the symbols
+  and check that each reference net is driven.
+- The INA821 gain resistor goes between 2 and 3. The package diagram,
+  pin table and resistor placement description on page 4 agree. The
+  mention of 1 and 8 in section 8.3.1 appears to be a documentation
+  error. Those pins are the inverting input and positive supply.
+- AD8276, AMP03GP, AMP03GS, INA105K, INA106, INA132, INA133 and INA134
+  use reference input 1 and feedback sense input 5. Both pins were
+  passive. Rerun ERC and check the sense connection.
+  Keep pad 8 unconnected. The INA106 has gain 10 in the
+  standard difference circuit. The other seven models have unity gain.
+
 ### CERN instrumentation amplifier reference pins
 
 On both input orders of the

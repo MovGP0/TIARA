@@ -1248,7 +1248,54 @@ const AD8220_LEADS: &[CernLead] = &[
     ("6", "REF", "input"),
 ];
 
+const INA128_LEADS: &[CernLead] = &[
+    ("3", "VIN+", "input"),
+    ("2", "VIN-", "input"),
+    ("7", "V+", "power_in"),
+    ("4", "V-", "power_in"),
+    ("6", "VO", "output"),
+    ("1", "RG", "passive"),
+    ("8", "RG", "passive"),
+    ("5", "REF", "input"),
+];
+
+const INA821_LEADS: &[CernLead] = &[
+    ("4", "VIN+", "input"),
+    ("1", "VIN-", "input"),
+    ("8", "V+", "power_in"),
+    ("5", "V-", "power_in"),
+    ("7", "VO", "output"),
+    ("2", "RG", "passive"),
+    ("3", "RG", "passive"),
+    ("6", "REF", "input"),
+];
+
+const INA105_LEADS: &[CernLead] = &[
+    ("3", "IN+", "input"),
+    ("2", "IN-", "input"),
+    ("7", "+VCC", "power_in"),
+    ("4", "-VEE", "power_in"),
+    ("6", "OUT", "output"),
+    ("5", "SENS", "input"),
+    ("1", "REF", "input"),
+];
+
 const CERN_AMPLIFIER_UNITS: &[(&str, &[&[CernLead]])] = &[
+    ("INA111BP", &[INA128_LEADS]),
+    ("INA114BP", &[INA128_LEADS]),
+    ("INA121", &[INA128_LEADS]),
+    ("INA128", &[INA128_LEADS]),
+    ("INA821", &[INA821_LEADS]),
+    ("INA828", &[INA128_LEADS]),
+    ("INA849", &[INA821_LEADS]),
+    ("AD8276", &[INA105_LEADS]),
+    ("AMP03GP", &[INA105_LEADS]),
+    ("AMP03GS", &[INA105_LEADS]),
+    ("INA105K", &[INA105_LEADS]),
+    ("INA106", &[INA105_LEADS]),
+    ("INA132", &[INA105_LEADS]),
+    ("INA133", &[INA105_LEADS]),
+    ("INA134", &[INA105_LEADS]),
     ("AD620", &[AD620_LEADS]),
     ("AD623", &[AD620_LEADS]),
     ("AD627", &[AD620_LEADS]),
@@ -1323,7 +1370,18 @@ fn cern_amplifier_units_keep_pad_roles_and_contacts_in_both_styles() -> Result<(
     let items = files::load(&path, None)?;
     for &(model, units) in CERN_AMPLIFIER_UNITS {
         for suffix in ["", " [alt]"] {
-            if model == "MAX40070ANA16" && !suffix.is_empty() {
+            if matches!(
+                model,
+                "INA111BP"
+                    | "INA114BP"
+                    | "INA121"
+                    | "INA128"
+                    | "INA821"
+                    | "INA828"
+                    | "INA849"
+                    | "MAX40070ANA16"
+            ) && !suffix.is_empty()
+            {
                 continue;
             }
             let name = format!("{model}{suffix}");

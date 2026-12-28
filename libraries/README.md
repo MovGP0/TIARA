@@ -19,6 +19,14 @@ In the KiCad libraries, choose **IEC 60617** to switch from the standard view. I
 
 When refreshing old schematics, check the [LMH7324](https://www.ti.com/lit/ds/symlink/lmh7324.pdf#page=13) exposed pad 33. Its pin is passive and electrically isolated from VEE. The MAX941 ground is pin 6. The LTC6752 and LTC6754 parts with an LE/HYST pin use it for latch enable and hysteresis adjustment. Rerun the electrical rules check after updating symbols.
 
+### KiCad Interface drivers and receivers
+
+**Check the supply before using an older AM26LS31 schematic.** All five [AM26LS31](https://www.ti.com/lit/ds/symlink/am26ls31.pdf) packages use **5 V** on VCC, pad 16. The old description incorrectly specified 3.3 V. The [AM26LV32](https://www.ti.com/lit/ds/symlink/am26lv32.pdf) receiver uses 3.3 V and has a reduced common-mode range.
+
+- The [SN65LVDS1 driver](https://www.ti.com/product/SN65LVDS1) supports 630 Mbps. The [SN65LVDS2 and SN65LVDT2 receivers](https://www.ti.com/lit/ds/symlink/sn65lvds2.pdf#page=3) support 400 Mbps. Only the LVDT2 has the internal 110 Ω resistor. Check any nets connected to the SOIC versions’ NC pads before refreshing the symbols.
+- On the [FIN1019](https://media.digikey.com/pdf/data%20sheets/fairchild%20pdfs/fin1019.pdf#page=1), the upper section receives when RE is low and the lower section transmits when DE is high. On the [LTC1519](https://www.analog.com/media/en/technical-documentation/data-sheets/15189fa.pdf#page=5) and [LTC1689](https://www.analog.com/media/en/technical-documentation/data-sheets/16889fa.pdf#page=5), each pair has an active-high enable. Place unit 3 for the supplies.
+- For the [TB5D](https://www.ti.com/lit/ds/symlink/tb5d2h.pdf) and [TB5R](https://www.ti.com/lit/ds/symlink/tb5r1.pdf) families, E1 low and E2 high disables the outputs. The TB5R1 has 50 mV of hysteresis. The TB5R2 uses a −125 mV threshold offset.
+
 ### CERN line drivers and receivers
 
 Choose **Alternate** for the DIN EN 60617 drawing in `Analog & Interface` and `Standard Logic`. The two styles use the same connection points.

@@ -1,4 +1,6 @@
-//! CERN line drivers, receivers and bus buffers in both drawing styles.
+//! CERN and `KiCad` line drivers, receivers and bus buffers in both drawing styles.
+
+mod kicad;
 
 use super::{Fixture, files, placement};
 use std::path::Path;
@@ -203,6 +205,7 @@ const LOGIC: &[Case] = &[
 
 fn check_iec(body: &Drawing, model: &str, unit: u16) {
     let mut boxes = 0;
+    let mut hysteresis = 0;
     let mut markers = Vec::new();
     let mut labels = Vec::new();
     for g in &body.artwork.graphics {
@@ -210,25 +213,49 @@ fn check_iec(body: &Drawing, model: &str, unit: u16) {
             Geometry::Rectangle { .. } => boxes += 1,
             Geometry::Text { label } => labels.push(label.value.as_str()),
             Geometry::Polyline { points } => {
+                // Each hysteresis loop has one rising step and a shorter return.
+                if let [a, b, c, d] = points.as_slice()
+                    && a[0] < b[0]
+                    && b[0] == c[0]
+                    && c[0] < d[0]
+                    && a[1] == b[1]
+                    && b[1] < c[1]
+                    && c[1] == d[1]
+                {
+                    let x = i32::midpoint(a[0], b[0]);
+                    let back = [[x, a[1]], [x, c[1]], *c];
+                    assert!(body.artwork.graphics.iter().any(|other| matches!(
+                        &other.geometry, Geometry::Polyline { points } if points.as_slice() == back
+                    )), "{model} unit {unit} missing hysteresis return");
+                    hysteresis += 1;
+                }
                 if let [a, b, c, d] = points.as_slice()
                     && a == d
                     && a[1] == b[1]
                     && c[1] < a[1]
                 {
                     assert_eq!(a[0] + b[0], 2 * c[0], "{model} unit {unit}");
-                    assert!(g.stroke.width_nm > 0 && c[0] > 0 && a[0] != b[0]);
-                    markers.push(i32::midpoint(a[1], c[1]));
+                    assert!(g.stroke.width_nm > 0 && c[0] != 0 && a[0] != b[0]);
+                    markers.push((c[0].signum(), i32::midpoint(a[1], c[1])));
                 }
             }
             other => panic!("unexpected {model} graphic {other:?}"),
         }
     }
+    let loops = match model {
+        "DS89C21TM" => 1,
+        "LTC1519" if unit <= 2 => 2,
+        "AM26C32" | "AM26LV32" | "DS26C32ATM" | "DS26LV32AT" | "AM26LV32xD" | "AM26LV32xNS"
+        | "LTC1518" | "TB5R1D" | "TB5R1DW" => 4,
+        _ => 0,
+    };
+    assert_eq!(hysteresis, loops, "{model} unit {unit} receiver hysteresis");
     assert_eq!(boxes, 1, "{model} unit {unit}");
     let mut outputs: Vec<_> = body
         .pins
         .iter()
         .filter(|p| p.electrical == "tri_state")
-        .map(|p| p.position_nm[1])
+        .map(|p| (p.position_nm[0].signum(), p.position_nm[1]))
         .collect();
     markers.sort_unstable();
     outputs.sort_unstable();
@@ -236,9 +263,23 @@ fn check_iec(body: &Drawing, model: &str, unit: u16) {
         markers, outputs,
         "{model} unit {unit} high impedance outputs"
     );
+    assert_eq!(
+        labels.contains(&"110 Ω"),
+        model.starts_with("SN65LVDT2"),
+        "{model} termination"
+    );
+    assert_eq!(
+        labels.iter().filter(|x| **x == "−125 mV").count(),
+        if model.starts_with("TB5R2") { 4 } else { 0 },
+        "{model} receiver threshold"
+    );
     let gate = match model {
-        "74140" | "75183" | "DS90LV047A" | "SN65LVDS047" => Some("&"),
-        "74240" | "74244" | "74240_a" | "74244_a" | "DS89C21TM" => None,
+        "74140" | "75183" | "DS90LV047A" | "SN65LVDS047" | "SN65LVDS047D" | "SN65LVDS047PW" => {
+            Some("&")
+        }
+        "74240" | "74244" | "74240_a" | "74244_a" | "DS89C21TM" | "LTC1519" | "LTC1689"
+        | "DS90C402" | "DS90LV011A" | "DS90LV027A" | "FIN1019M" | "FIN1019MTC" | "SN65LVDS1D"
+        | "SN65LVDS1DBV" | "SN65LVDS2D" | "SN65LVDS2DBV" | "SN65LVDT2D" | "SN65LVDT2DBV" => None,
         _ => Some("≥1"),
     };
     assert_eq!(
@@ -282,11 +323,17 @@ fn expected_pins(case: &Case) -> Result<Vec<Pin>, String> {
     Ok(pins)
 }
 
-fn check_library(library: &str, cases: &[Case], hidden_rails: bool) -> Result<(), String> {
+fn check_library(
+    folder: &str,
+    library: &str,
+    cases: &[Case],
+    hidden_rails: bool,
+) -> Result<(), String> {
     let f = Fixture::new()?;
     let saved = f.0.join("line.tsm");
     let path = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../../libraries/cern/SchLib")
+        .join("../../../libraries")
+        .join(folder)
         .join(format!("{library}.kicad_sym"));
     let items = files::load(&path, None)?;
     for case in cases {
@@ -314,10 +361,17 @@ fn check_library(library: &str, cases: &[Case], hidden_rails: bool) -> Result<()
                 assert_eq!(p.name, name, "{model} pad {pad}");
                 assert_eq!(p.electrical, role, "{model} pad {pad}");
                 assert_eq!(p.hidden, hidden.contains(&pad), "{model} pad {pad}");
-                if style == 2 {
-                    let inverted = p.shape == "inverted";
-                    assert_eq!(inverted, has(case.inverted, pad), "{model} pad {pad}");
-                }
+                // Most standard drawings use overbars or graphical inversions.
+                let inverted = if style == 2 {
+                    has(case.inverted, pad)
+                } else {
+                    matches!(model, "74140" | "75183") && matches!(pad, "6" | "8")
+                };
+                assert_eq!(
+                    p.shape,
+                    if inverted { "inverted" } else { "line" },
+                    "{model} pad {pad}"
+                );
             }
         }
         let units = u16::try_from(case.units.len().max(1)).map_err(|e| e.to_string())?;
@@ -326,6 +380,7 @@ fn check_library(library: &str, cases: &[Case], hidden_rails: bool) -> Result<()
             let mut wanted = expected
                 .iter()
                 .map(|pin| pin.0)
+                .filter(|pad| !hidden.contains(pad))
                 .filter(|pad| selected.is_none_or(|list| has(list, pad)))
                 .collect::<Vec<_>>();
             wanted.sort_unstable();
@@ -374,10 +429,10 @@ fn check_library(library: &str, cases: &[Case], hidden_rails: bool) -> Result<()
 
 #[test]
 fn cern_interface_line_packages() -> Result<(), String> {
-    check_library("Analog & Interface", INTERFACE, false)
+    check_library("cern/SchLib", "Analog & Interface", INTERFACE, false)
 }
 
 #[test]
 fn cern_logic_line_packages() -> Result<(), String> {
-    check_library("Standard Logic", LOGIC, true)
+    check_library("cern/SchLib", "Standard Logic", LOGIC, true)
 }

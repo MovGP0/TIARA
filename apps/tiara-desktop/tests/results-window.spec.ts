@@ -18,6 +18,16 @@ test.beforeEach(async ({ page }) =>
       engine: "Built-in solver", summary: "Owned result fixture", table: point ? { columns: Array.from({ length: 10 }, (_, index) => `V(${index + 1})`), rows: [[10, 5, 1, 2, 3, 4, 6, 7, 8, 9]] }
         : ac ? { columns: ["frequency", "V(out)", "P(out)"], rows: [[10, 2, -170], [100, 0, 0], [1000, 1, 170]] }
           : { columns: ["V1", "V(out)", "I(out)"], rows: fixture === "long" ? Array.from({ length: 101 }, (_, index) => [index, 2 * index, 3 * index]) : fixture === "mixed" ? [[0, 1, 0.01], [1, -1, 0.02], [2, 10, 0.04], [3, 100, 0.08], [4, 0, 0.16]] : [[0, 1, 0.01], [1, 2, 0.02], [2, 4, 0.04], [3, 8, 0.08], [4, 16, 0.16]] },
+      ...(fixture === "analytic" ? {
+        title: "RC charging", summary: "5 V step · 1 kΩ · 1 µF", domain: "time", curveGroups: [[1], [0]], outputGroups: [[1], [0]],
+        table: { columns: ["Time [s]", "Resistor:2 [V]", "Capacitor:1 [V]"],
+          rows: Array.from({ length: 205 }, (_, i) =>
+          {
+            const time = i / 100000;
+            const drop = 5 * Math.exp(-time / 0.001);
+            return [time, drop, 5 - drop];
+          }) },
+      } : {}),
       ...(fixture === "indexed" || fixture === "families" ? {
         ...(fixture === "indexed" ? { curveGroups: [[1, 3], [0, 2]] } : {}),
         outputGroups: [[1, 3], [0, 2]],
@@ -543,6 +553,73 @@ test("Collect curves restores a common axis pair over automatic rows without los
   await expect(dialog.locator("[data-curve-row]")).toHaveCount(4);
   await expect(dialog.locator('[data-curve-row="0"] [data-result-cursor="A"]')).toHaveCount(1);
   await expect(dialog.locator('[data-curve-row="3"] [data-result-curve]')).toHaveCount(0);
+});
+
+test("analytic grid navigates every sample and copies the exact value without changing output order", async ({ page }) =>
+{
+  const dialog = await open(page, "analytic");
+  const diagrams = dialog.locator("[data-curve-row]");
+  await expect(diagrams.nth(0).locator("[data-result-curve='1']")).toHaveCount(1);
+  const original = await diagrams.locator("polyline.curve-line").evaluateAll(lines => lines.map(line => line.getAttribute("points")));
+  expect(original).toHaveLength(2);
+  const grid = async () =>
+  {
+    await dialog.getByRole("menubar").getByRole("menuitem", { name: "View", exact: true }).click();
+    await dialog.getByRole("menuitemcheckbox", { name: "Grid view", exact: true }).click();
+  };
+  await grid();
+  const table = dialog.getByRole("table", { name: "Analysis values" });
+  await expect(table).toHaveAttribute("aria-rowcount", "206");
+  await expect(table.getByRole("columnheader")).toHaveText(["Time [s]", "Resistor:2 [V]", "Capacitor:1 [V]"]);
+  const active = table.locator('td[tabindex="0"]');
+  await active.focus();
+  await page.keyboard.press("End");
+  await page.keyboard.press("PageDown");
+  const exact = String(5 - 5 / Math.E);
+  await expect(active).toBeFocused();
+  await expect(active).toHaveAccessibleName(exact);
+  await expect(active).toHaveText("3.160603");
+  await expect(table.locator("tbody tr").first()).toHaveAttribute("aria-rowindex", "102");
+  await expect(dialog.getByText("Rows 101–200 of 205")).toBeVisible();
+  // Exercise the copy event with a private data store, leaving the OS clipboard alone.
+  const copied = await active.evaluate(cell =>
+  {
+    const clipboardData = new DataTransfer();
+    cell.dispatchEvent(new ClipboardEvent("copy", { bubbles: true, cancelable: true, clipboardData }));
+    return clipboardData.getData("text/plain");
+  });
+  expect(copied).toBe(exact);
+  await page.keyboard.press("ArrowUp");
+  await expect(active).toBeFocused();
+  await expect(dialog.getByText("Rows 1–100 of 205")).toBeVisible();
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("ArrowLeft");
+  await expect(active).toHaveText("1.839397");
+  await page.keyboard.press("ArrowRight");
+  await dialog.getByRole("checkbox", { name: "Full precision" }).check();
+  await expect(active).toHaveText(exact);
+  await active.press("Control+End");
+  await expect(dialog.getByText("Rows 201–205 of 205")).toBeVisible();
+  await expect(active).toBeFocused();
+  await active.press("Control+Home");
+  await expect(active).toHaveText("0");
+  await expect(active).toBeFocused();
+  await grid();
+  await expect(dialog.getByRole("tab", { name: "Curves", exact: true })).toHaveAttribute("aria-selected", "true");
+  expect(await diagrams.locator("polyline.curve-line").evaluateAll(lines => lines.map(line => line.getAttribute("points")))).toEqual(original);
+  await viewCommand(dialog, "Collect curves");
+  await viewCommand(dialog, "Separate outputs");
+  await grid();
+  await dialog.getByRole("button", { name: "Next analysis rows" }).click();
+  await expect(table.locator("tbody tr").first().getByRole("cell").nth(2)).toHaveAttribute("title", exact);
+  await dialog.getByRole("button", { name: "Close Analysis results", exact: true }).click();
+  await page.getByRole("tab", { name: "Table", exact: true }).click();
+  const docked = page.getByRole("table", { name: "Analysis values" });
+  await docked.locator('td[tabindex="0"]').press("Control+End");
+  await expect(docked.getByRole("cell").last()).toBeFocused();
+  await page.keyboard.press("PageUp");
+  await expect(docked.locator('td[tabindex="0"]')).toBeInViewport();
+  await expect(page.getByText("Rows 101–200 of 205")).toBeVisible();
 });
 
 test("indexed outputs retain their sample columns and curve IDs in separate rows", async function indexedOutputRows({ page })

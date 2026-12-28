@@ -2548,7 +2548,8 @@ export function Workbench()
     }
     if (event.key === "F5") { event.preventDefault(); if (!busy) { actions.mnRedraw.run?.(); } return; }
     if (event.defaultPrevented || event.isComposing) { return; }
-    if (event.key !== "F1" && event.target instanceof Element && event.target.matches("input, textarea, select")) { return; }
+    if (event.key !== "F1" && event.target instanceof Element &&
+      (event.target.matches("input, textarea, select") || event.target.closest(".analysis-table"))) { return; }
     const referenceCommand = referenceShortcut(event, menuState, actions);
     if (referenceCommand)
     {

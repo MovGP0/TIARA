@@ -127,6 +127,10 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, onProjectCha
   const [list, setList] = useState(true);
   const [cursors, setCursors] = useState(false);
   const [mode, setMode] = useState<"Curves" | "Table">(curvesAvailable ? "Curves" : "Table");
+  function showView(view: "Curves" | "Table")
+  {
+    setMode(view); setTool("select"); setAutoLabel(false); stopDrawing(); setPendingText(undefined);
+  }
   useEffect(() =>
   {
     setPlotIndex(0); setTool("select"); setAutoLabel(false); stopDrawing(); setMode(curvesAvailable ? "Curves" : "Table"); setPropertyDialog(null); setAxisDialog(false);
@@ -668,6 +672,8 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, onProjectCha
       { label: "Separate curves", disabled: !canArrange, run: () => arrangeRows("curves") },
       { label: "Separate outputs", disabled: !canArrange, run: () => arrangeRows("outputs") },
       { label: "Collect curves", disabled: !canCollect, run: () => arrangeRows("collect") },
+      { label: "Grid view", checked: mode === "Table", disabled: !run || pageBusy || !curvesAvailable,
+        run: () => showView(mode === "Table" ? "Curves" : "Table") },
       { label: "Display axes", checked: axes, disabled: pageBusy || (!plot && !phasor), run: () =>
       {
         if (phasor) { session.updatePhasor({ ...phasorPresentation, showAxes: !axes }); }
@@ -799,7 +805,7 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, onProjectCha
       <button disabled={!pages.length || pageBusy} onClick={() => setPageDialog("clear")}>Clear all...</button>
     </div>
     <div className="results-window-controls">
-      <div role="tablist" aria-label="Analysis result views">{(["Curves", "Table"] as const).map((name) => <button key={name} role="tab" disabled={name === "Curves" && !curvesAvailable} aria-selected={mode === name} onClick={() => { setMode(name); setTool("select"); setAutoLabel(false); stopDrawing(); setPendingText(undefined); }}>{name}</button>)}</div>
+      <div role="tablist" aria-label="Analysis result views">{(["Curves", "Table"] as const).map((name) => <button key={name} role="tab" disabled={name === "Curves" && !curvesAvailable} aria-selected={mode === name} onClick={() => showView(name)}>{name}</button>)}</div>
       {!!plots.length && <label>Diagram<select aria-label="Result diagram" value={members[0]} onChange={event => activateBinding(Number(event.target.value))}>
         {diagrams.map(group => <option key={group[0]} value={group[0]}>{group.map(i => plots[i].title).join(" / ")}</option>)}
       </select></label>}

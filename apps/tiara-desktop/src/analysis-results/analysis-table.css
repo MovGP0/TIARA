@@ -1,0 +1,13 @@
+@media screen
+{
+  .run-results.analysis-table { display: flex; flex-direction: column; min-width: 0; overflow: hidden; padding-bottom: 0; }
+  .analysis-table-scroll { overflow: auto; min-height: 0; scroll-padding-top: 32px; }
+  .run-results.analysis-table th { position: sticky; top: 0; background: var(--panel); color: var(--text); }
+  .analysis-table td:focus { outline: 2px solid var(--accent-bright); outline-offset: -2px; background: var(--panel); }
+  .analysis-table .table-pages { flex-wrap: wrap; border-top: 1px solid var(--line); }
+  .analysis-table .table-pages label { display: inline-flex; gap: 5px; align-items: center; color: var(--text); }
+}
+@media print
+{
+  .analysis-table .table-pages label { display: none; }
+}

@@ -6,7 +6,7 @@ use super::{BTreeSet, VoltageOutput};
 // FUN_01CE7920 takes the text after the last colon and trims control/space
 // characters before calling the signed 32-bit Delphi integer reader.
 fn label_index(label: &str) -> Option<i32> {
-    let tail = label.rsplit(':').next()?.trim_matches(|ch| ch <= ' ');
+    let tail = label.rsplit_once(':')?.1.trim_matches(|ch| ch <= ' ');
     let unsigned = tail.strip_prefix(['+', '-']).unwrap_or(tail);
     if let Some(hex) = unsigned
         .strip_prefix("0x")
@@ -31,9 +31,10 @@ fn order<'a>(groups: &mut [Vec<usize>], label: impl Fn(usize) -> &'a str) {
     // equal keys with FUN_00416D10's ordinal UTF-16 comparison.
     groups.sort_by(|left, right| {
         let (a, b) = (label(left[0]), label(right[0]));
-        label_index(a)
-            .unwrap_or(1000)
-            .cmp(&label_index(b).unwrap_or(1000))
+        // Every signed index precedes an unindexed output, even above 1000.
+        let key = |name| label_index(name).map_or(i64::MAX, i64::from);
+        key(a)
+            .cmp(&key(b))
             .then_with(|| a.encode_utf16().cmp(b.encode_utf16()))
     });
 }
@@ -41,7 +42,7 @@ fn order<'a>(groups: &mut [Vec<usize>], label: impl Fn(usize) -> &'a str) {
 fn automatic(outputs: &[VoltageOutput]) -> bool {
     outputs
         .iter()
-        .any(|output| output.name.contains(':') && label_index(&output.name).is_some())
+        .any(|output| label_index(&output.name).is_some())
 }
 
 /// `FUN_01A78F10` invokes `FUN_01AE6250` in output mode. `FUN_01CE6AB0` keeps
@@ -69,7 +70,13 @@ pub(super) fn families(outputs: &[VoltageOutput], count: usize) -> Vec<Vec<usize
         return Vec::new();
     }
     let width = outputs.len();
-    if outputs.iter().any(|output| output.name.contains("::")) {
+    if outputs.iter().any(|output| {
+        output
+            .name
+            .rsplit_once(':')
+            .is_some_and(|(prefix, _)| prefix.ends_with(':'))
+            && label_index(&output.name).is_some()
+    }) {
         return separate_outputs(outputs, width, count);
     }
     let mut groups: Vec<Vec<usize>> = (0..count).map(|index| vec![index]).collect();
@@ -138,6 +145,28 @@ mod tests {
         assert_eq!(
             separate_outputs(&outputs(&["A:10", "Z:1"]), 2, 4),
             [vec![1, 3], vec![0, 2]]
+        );
+    }
+
+    #[test]
+    fn only_a_final_index_orders_outputs_or_groups_cases() {
+        let probes = outputs(&["1", "Aux::monitor", "Out:2147483647", "V:1001"]);
+        assert_eq!(
+            families(&probes, 8),
+            [3, 7, 2, 6, 0, 4, 1, 5].map(|i| vec![i])
+        );
+        assert_eq!(
+            separate_outputs(&probes, 4, 8),
+            [vec![3, 7], vec![2, 6], vec![0, 4], vec![1, 5]]
+        );
+        let probes = outputs(&["1", "Aux::monitor:4", "V::1001"]);
+        assert_eq!(families(&probes, 6), [vec![1, 4], vec![2, 5], vec![0, 3]]);
+        assert_eq!(
+            transient(
+                &probes,
+                &["1".into(), "V::1001".into(), "Aux::monitor:4".into()]
+            ),
+            [vec![2], vec![1], vec![0]]
         );
     }
 

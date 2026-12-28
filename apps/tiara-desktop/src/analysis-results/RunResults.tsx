@@ -1,4 +1,5 @@
-import { useMemo, useEffect, useId, useState, useSyncExternalStore } from "react";
+import { useMemo, useId, useSyncExternalStore } from "react";
+import { AnalysisTable } from "./AnalysisTable";
 import type { AnalysisRun } from "../analysis";
 import { CurvePath } from "./CurvePath";
 import { AcPlots } from "./AcPlots";
@@ -34,18 +35,12 @@ export function SnrLimits({ run }: { run: AnalysisRun })
 
 export function RunResults({ run, mode, session, phasorTools, textTools, axisLabels }: { run: AnalysisRun; axisLabels?: { xLabel: string; yLabel: string }; mode: "Table" | "Curves"; session?: ResultSession; phasorTools?: PhasorTools; textTools?: ResultTextTools })
 {
-  const [page, setPage] = useState(0);
   const clip = useId().replaceAll(":", "");
   const local = useMemo(() => new ResultSession(run), [run]);
   const store = session ?? local;
   const states = useSyncExternalStore(store.subscribe, store.getPresentationSnapshot);
   const annotations = useSyncExternalStore(store.subscribe, store.getText);
-  useEffect(() => { setPage(0); }, [run.id ?? run]);
-  const { columns, rows } = run.table;
-  useEffect(() =>
-  {
-    setPage((current) => Math.min(current, Math.max(0, Math.ceil(rows.length / 100) - 1)));
-  }, [rows.length]);
+  const { rows } = run.table;
   if (run.phasorDiagram)
   {
     return mode === "Table" ? <PhasorTable diagram={run.phasorDiagram} session={store} />
@@ -63,12 +58,9 @@ export function RunResults({ run, mode, session, phasorTools, textTools, axisLab
   }
   if (mode === "Table")
   {
-    return <div className="run-results">
+    return <AnalysisTable key={run.id} table={run.table}>
       {run.noiseAnalysis?.diagram === "signalToNoise" && <SnrLimits run={run} />}
-      <table aria-label="Analysis values"><thead><tr>{columns.map((name, index) => <th key={index}>{name}</th>)}</tr></thead>
-      <tbody>{rows.slice(page * 100, (page + 1) * 100).map((row, index) => <tr key={page * 100 + index}>{row.map((value, column) => <td key={column} title={String(value)}>{typeof value === "number" ? value.toPrecision(7) : value}</td>)}</tr>)}</tbody></table>
-      <div className="table-pages"><button disabled={page === 0} aria-label="Previous analysis rows" onClick={() => setPage(page - 1)}>Previous</button><span>Rows {page * 100 + 1}–{Math.min((page + 1) * 100, rows.length)} of {rows.length}</span><button disabled={(page + 1) * 100 >= rows.length} aria-label="Next analysis rows" onClick={() => setPage(page + 1)}>Next</button></div>
-    </div>;
+    </AnalysisTable>;
   }
   if (run.plots || (states[0]?.groups ?? run.curveGroups)?.length)
   {

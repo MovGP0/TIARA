@@ -449,4 +449,80 @@ mod tests {
         }
         Ok(())
     }
+
+    #[test]
+    fn feedback_taps_bond_only_to_their_own_signed_channel() -> Result<()> {
+        let symbol = |bonds: &str, roles: [&str; 2], out: &str, tap: &str, hide: &str| {
+            let [driver, lead] = roles;
+            format!(
+                r#"(kicad_symbol_lib (version 20241209) (generator "tiara_test")
+  (symbol "FB" (property "Reference" "U") (property "Value" "FB")
+    (property "TIARA_Bonds" "{bonds}")
+    (symbol "FB_1_1"
+      (pin {driver} line (at 0 0 0) (length 2.54) (name "{out}")(number "1"))
+      (pin {lead} line (at 0 -2.54 0) (length 2.54) {hide}(name "{tap}")(number "2")))))"#
+            )
+        };
+        let bond = |out: &str, tap: &str| {
+            Symbols.import(symbol("1,2", ["output", "passive"], out, tap, "").as_bytes())
+        };
+        for (out, tap) in [
+            ("+OUT", "+FB"),
+            ("-OUT", "-FB"),
+            ("+OUT1", "+FB1"),
+            ("-OUT2", "-FB2"),
+            ("+OUT10", "+FB10"),
+            ("OUT", "OUT"),
+        ] {
+            assert_eq!(bond(out, tap)?[0].bonds, [["1", "2"]], "{out} {tap}");
+        }
+        let unlinked = symbol("", ["output", "passive"], "+OUT", "+FB", "");
+        assert!(Symbols.import(unlinked.as_bytes())?[0].bonds.is_empty());
+        for (out, tap) in [
+            ("+OUT", "-FB"),
+            ("-OUT", "+FB"),
+            ("+OUT1", "-FB1"),
+            ("OUT", "FB"),
+            ("+OUT", "FB"),
+            ("OUT", "+FB"),
+            ("+out", "+fb"),
+            ("++OUT", "++FB"),
+            ("+OUT ", "+FB "),
+            (" +OUT", " +FB"),
+            ("+OUT0", "+FB0"),
+            ("+OUT01", "+FB01"),
+            ("+OUT1", "+FB01"),
+            ("+OUT-1", "+FB-1"),
+            ("+OUT+1", "+FB+1"),
+            ("+OUTA", "+FBA"),
+            ("+OUT_1", "+FB_1"),
+            ("+OUT\u{661}", "+FB\u{661}"),
+            ("+OUT1", "+FB"),
+            ("+OUT", "+FB1"),
+            ("+OUT1", "+FB2"),
+            ("-OUT12", "-FB21"),
+            ("+FB", "+OUT"),
+            ("-FB1", "-OUT1"),
+            ("+OUT", "+SENSE"),
+            ("+VOUT", "+VFB"),
+            ("+OUT", "+OUT1"),
+        ] {
+            assert!(bond(out, tap).is_err(), "{out} {tap}");
+        }
+        for (bonds, roles, hide) in [
+            ("2,1", ["output", "passive"], ""),
+            ("1,2", ["tri_state", "passive"], ""),
+            ("1,2", ["output", "power_in"], ""),
+            ("1,2", ["output", "no_connect"], ""),
+            ("1,2", ["power_in", "passive"], ""),
+            ("1,2", ["output", "passive"], "(hide yes)"),
+        ] {
+            let text = symbol(bonds, roles, "+OUT", "+FB", hide);
+            assert!(
+                Symbols.import(text.as_bytes()).is_err(),
+                "{bonds} {roles:?} {hide}"
+            );
+        }
+        Ok(())
+    }
 }

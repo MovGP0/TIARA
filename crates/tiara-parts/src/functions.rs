@@ -48,6 +48,22 @@ impl PinFunction {
     }
 }
 
+// An explicit bond may name the second output pad as a feedback tap.
+// Both the polarity and optional channel number must match.
+fn feedback_copy(output: &str, tap: &str) -> bool {
+    fn channel<'a>(name: &'a str, stem: &str) -> Option<&'a str> {
+        name.strip_prefix(stem).filter(|number| {
+            number.is_empty()
+                || (!number.starts_with('0') && number.bytes().all(|b| b.is_ascii_digit()))
+        })
+    }
+    [("+OUT", "+FB"), ("-OUT", "-FB")]
+        .into_iter()
+        .any(|(driver, feedback)| {
+            channel(output, driver).is_some_and(|number| channel(tap, feedback) == Some(number))
+        })
+}
+
 impl Terminal {
     /// ERC uses the first pad of a permanent connection as its logical endpoint.
     /// A feedback tap may be classified as input or I/O in the pin table.
@@ -59,7 +75,8 @@ impl Terminal {
         }
         match first.electrical.as_str() {
             "output" if self.electrical == "passive" && self.number != first.number => {
-                self.name == first.name && !matches!(self.name.trim(), "" | "~")
+                (self.name == first.name && !matches!(self.name.trim(), "" | "~"))
+                    || feedback_copy(&first.name, &self.name)
             }
             "output" | "tri_state" if self.number != first.number => {
                 matches!(self.electrical.as_str(), "input" | "bidirectional")

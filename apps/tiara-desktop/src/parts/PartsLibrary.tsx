@@ -14,6 +14,7 @@ import { FootprintCheck } from "./FootprintCheck";
 import { FootprintPreview } from "./FootprintPreview";
 import { faceDescription } from "./footprintDrawing";
 import { FootprintEditor } from "./FootprintEditor";
+import { IcFootprintWizard } from "./IcFootprintWizard";
 import { EmbeddedFiles } from "./EmbeddedFiles";
 import { AssemblyPreview } from "./AssemblyPreview";
 import { InspectModel } from "./InspectModel";
@@ -163,6 +164,7 @@ export function PartsLibrary({ draft, parts, initial, library: initialLibrary, o
   const [filter, setFilter] = useState(initialLibrary?.name ?? "");
   const [editor, setEditor] = useState<{ library: SavedLibrary; selected?: Row }>();
   const [editingFootprint, setEditingFootprint] = useState(false);
+  const [creatingFootprint, setCreatingFootprint] = useState(false);
   const [exporting, setExporting] = useState<SavedLibrary>();
   const [exported, setExported] = useState<string | null>(null);
   const latestLibraries = useRef(0);
@@ -318,12 +320,12 @@ export function PartsLibrary({ draft, parts, initial, library: initialLibrary, o
     finally { setBusy(false); }
   }
 
-  async function appliedFootprint(id: number)
+  async function appliedFootprint(id: number, path?: string)
   {
-    setEditingFootprint(false); setBusy(true); setError(""); setSelected(undefined);
+    setEditingFootprint(false); setCreatingFootprint(false); setBusy(true); setError(""); setSelected(undefined);
     try { await reveal(id); }
     catch (why) { setError(String(why)); }
-    finally { setBusy(false); }
+    finally { setExported(path ?? null); setBusy(false); }
   }
 
   async function exportFootprint(id: number)
@@ -365,6 +367,7 @@ export function PartsLibrary({ draft, parts, initial, library: initialLibrary, o
       </select></label>
       <button type="button" onClick={() => void add(false)}>Import file…</button>
       <button type="button" onClick={() => void add(true)}>Import folder…</button>
+      <button type="button" onClick={() => setCreatingFootprint(true)}>IC Footprint Wizard…</button>
       {editable && selected ? <>
         <button type="button" onClick={() => setEditingFootprint(true)}>Edit footprint…</button>
         <button type="button" onClick={() => void exportFootprint(selected.id)}>{selected.detail.boardFootprint ? "Export board…" : "Export footprint…"}</button>
@@ -477,6 +480,8 @@ export function PartsLibrary({ draft, parts, initial, library: initialLibrary, o
           </details></>}</section>
     </div>
   </Dialog>
+  {creatingFootprint && <IcFootprintWizard onCancel={() => setCreatingFootprint(false)}
+    onCreated={({ id, path }) => void appliedFootprint(id, path)} />}
   {editingFootprint && editable && selected && <FootprintEditor id={selected.id} footprint={editable} geometry={selected.detail.geometry}
     onCancel={() => setEditingFootprint(false)} onApply={id => void appliedFootprint(id)} />}
   {exporting && <LibraryExport library={exporting} stale={!libraries.some(item => item.name === exporting.name && item.revision === exporting.revision)}

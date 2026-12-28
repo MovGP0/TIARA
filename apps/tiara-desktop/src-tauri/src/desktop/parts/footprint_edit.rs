@@ -20,6 +20,7 @@ use tiara_kicad_sexpr::{MAX_BYTES, Node, parse, parse_document};
 use tiara_parts::Footprint;
 
 mod board;
+pub(in crate::desktop) mod wizard;
 pub(super) use board::board;
 #[cfg(test)]
 mod tests;

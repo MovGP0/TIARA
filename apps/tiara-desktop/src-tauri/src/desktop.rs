@@ -3373,6 +3373,8 @@ const COMMAND_HANDLER: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = tauri::gener
     parts::footprint_edit::preview_footprint_edit,
     parts::footprint_edit::apply_footprint_edit,
     parts::footprint_edit::export_footprint,
+    parts::footprint_edit::wizard::preview_ic_footprint,
+    parts::footprint_edit::wizard::create_ic_footprint,
     parts::resources::verify_part_resource,
     parts::resources::save_part_resource,
     parts::preview_footprint_model,

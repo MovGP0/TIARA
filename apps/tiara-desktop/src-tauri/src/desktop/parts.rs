@@ -294,6 +294,17 @@ impl Catalogue {
     }
 
     fn add(&mut self, items: Vec<Item>) -> Result<usize, String> {
+        self.add_after(items, || Ok(()))
+    }
+
+    // Keep the catalogue locked across the final no-overwrite rename. A
+    // rejected library entry must never leave a new file on disk, and a
+    // failed file write must never expose an unsaved entry in the session.
+    fn add_after(
+        &mut self,
+        items: Vec<Item>,
+        publish: impl FnOnce() -> Result<(), String>,
+    ) -> Result<usize, String> {
         if items.is_empty() {
             return Err("No library entries found.".into());
         }
@@ -310,6 +321,7 @@ impl Catalogue {
                 ));
             }
         }
+        publish()?;
         let first = self.items.len();
         for item in items {
             // FPL names are aliases only. Each record keeps its own identity,

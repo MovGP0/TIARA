@@ -94,9 +94,9 @@ function Contour({pad,extra,layer,stacked}:{pad:Pad;extra?:Land;layer:string;sta
   </>;
 }
 
-export function PadMark({pad,index,geometry,board,layer,numbers,select,selected}:{
+export function PadMark({pad,index,geometry,board,layer,numbers,fitSmdNumbers,select,selected}:{
   pad:Pad; index:number; geometry?:Geometry|null; board:boolean; layer:string; numbers:boolean;
-  select:(i:number)=>void; selected:boolean;
+  select:(i:number)=>void; selected:boolean; fitSmdNumbers:boolean;
 })
 {
   const stacked = !!pad.copper_faces?.length;
@@ -111,6 +111,8 @@ export function PadMark({pad,index,geometry,board,layer,numbers,select,selected}
   const turn = (geometry?.rotate ?? 0) - pad.angle;
   const [x,y] = pad.position_mm;
   const labelSize = stacked && showHole && pad.drill_mm ? pad.drill_mm : pad.size_mm;
+  const fit = fitSmdNumbers && pad.kind === "smd";
+  const followPad = fit && labelSize[0] > labelSize[1] && Math.abs(turn % 180) === 90;
   return <g transform={"translate("+x+" "+y+") rotate("+turn+")"} color={tone} className="fp-pad"
       data-pad={pad.number} onClick={() => select(index)}>
     <title>{padHint(pad,extra,geometry,board,layer)}</title>
@@ -120,8 +122,10 @@ export function PadMark({pad,index,geometry,board,layer,numbers,select,selected}
       width={pad.drill_mm[0]} height={pad.drill_mm[1]} rx={Math.min(...pad.drill_mm)/2}
       fill="#0c1722" stroke={selected ? tone : "#b9ccdf"} vectorEffect="non-scaling-stroke" strokeWidth={selected ? 2 : 0.75} />}
     {numbers && pad.number && <text textAnchor="middle" dominantBaseline="central"
-      fontSize={Math.min((stacked && showHole ? 0.8 : 0.42)*labelSize[1],0.8*labelSize[0]/pad.number.length)}
-      fill={showHole?"white":"#0c1722"} fontWeight={650} transform={"rotate("+(board?pad.angle:-turn)+")"}>{pad.number}</text>}
+      fontSize={fit ? Math.min(0.85*labelSize[1],0.95*labelSize[0]/pad.number.length)
+        : Math.min((stacked && showHole ? 0.8 : 0.42)*labelSize[1],0.8*labelSize[0]/pad.number.length)}
+      fill={showHole?"white":"#0c1722"} fontWeight={650}
+      transform={followPad ? undefined : "rotate("+(board?pad.angle:-turn)+")"}>{pad.number}</text>}
   </g>;
 }
 

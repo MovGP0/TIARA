@@ -7,7 +7,7 @@ import type { Footprint, Point } from "./types";
 import "./footprintPreview.css";
 
 export type { Geometry } from "./footprintDrawing";
-type Props = { footprint: Footprint; geometry?: Geometry | null };
+type Props = { footprint: Footprint; geometry?: Geometry | null; defaultNumbers?: boolean; fitSmdNumbers?: boolean };
 type View = { x:number; y:number; width:number; height:number };
 
 function zoom(view:View, factor:number, focus?:Point)
@@ -105,10 +105,10 @@ function useWindow(footprint:Footprint, geometry:Geometry|null|undefined, board:
   return {canvas,readout,pointer,fit,magnify,factor,box:[view.x,view.y,view.width,view.height].join(" ")};
 }
 
-export function FootprintPreview({footprint,geometry}:Props)
+export function FootprintPreview({footprint,geometry,defaultNumbers=false,fitSmdNumbers=false}:Props)
 {
   const [layer,setLayer] = useState("all");
-  const [numbers,setNumbers] = useState(false);
+  const [numbers,setNumbers] = useState(defaultNumbers);
   const [labels,setLabels] = useState(true);
   const [board,setBoard] = useState(false);
   const [selected,select] = useState(-1);
@@ -138,7 +138,7 @@ export function FootprintPreview({footprint,geometry}:Props)
   const scene = <>
     {geometry && <Artwork geometry={geometry} labels={labels} layer={layer}/>}
     {pads.map((p,i) => <PadMark key={i} pad={p} index={i} geometry={geometry} layer={layer}
-      board={board} numbers={numbers} selected={selected===i} select={select} />)}
+      board={board} numbers={numbers} fitSmdNumbers={fitSmdNumbers} selected={selected===i} select={select} />)}
   </>;
   const transformed = geometry && board;
   const specialMargins = (layer.endsWith(".Mask") || layer.endsWith(".Paste"))

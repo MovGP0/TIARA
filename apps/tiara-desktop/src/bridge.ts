@@ -1013,6 +1013,10 @@ function requireNative<T>(command: string, args?: Record<string, unknown> | Uint
 }
 
 export const partsLibrary = {
+  previewIcFootprint: (spec: import("./parts/icFootprint").IcSpec) =>
+    requireNative<import("./parts/types").FootprintDraft>("preview_ic_footprint", { spec }),
+  createIcFootprint: (spec: import("./parts/icFootprint").IcSpec) =>
+    requireNative<{ id: number; path: string } | null>("create_ic_footprint", { spec }),
   footprintDefinition: (id: number) => requireNative<import("./parts/types").FootprintDefinition>("footprint_definition", { id }),
   previewFootprint: (id: number, revision: number, changes: import("./parts/types").FootprintChange[]) =>
     requireNative<import("./parts/types").FootprintDraft>("preview_footprint_edit", { id, revision, changes }),

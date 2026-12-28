@@ -1,0 +1,36 @@
+.workbench-dialog.ic-wizard { width: min(1050px, calc(100vw - 32px)); }
+.ic-wizard .dialog-fields { font-size: 13px; }
+.ic-wizard .dialog-fields :is(input, select, button) {
+  min-width: 0; border-radius: 5px; background: var(--raised); border: 1px solid var(--line);
+  padding: 7px 8px; font: inherit; color: var(--text); box-sizing: border-box;
+}
+.ic-wizard .dialog-fields button:hover:enabled, .ic-wizard .fp-tools button[aria-pressed=true] {
+  border-color: var(--accent); color: var(--accent-bright); background: var(--accent-soft);
+}
+.ic-wizard label { display: grid; min-width: 0; gap: 5px; font-size: 12px; color: var(--muted); }
+.ic-wizard :is(label input, label select) { width: 100%; }
+.ic-wizard input { font-variant-numeric: tabular-nums; }
+.ic-wizard .ic-top {
+  display: grid; grid-template-columns: minmax(160px, 1fr) 2fr 95px auto; align-items: end;
+  gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--line); margin-bottom: 14px;
+}
+.ic-wizard .ic-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.ic-wizard .ic-inputs { display: grid; gap: 12px; min-width: 0; }
+.ic-wizard .ic-inputs fieldset { margin: 0; padding: 12px; min-width: 0; border: 1px solid var(--line); border-radius: 6px; }
+.ic-wizard legend { padding: 0 5px; font-weight: 600; }
+.ic-wizard .ic-fields { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(98px, 1fr)); align-items: end; }
+.ic-wizard .ic-inputs fieldset:nth-child(2) .ic-fields { grid-template-columns: repeat(2, minmax(0,1fr)); }
+.ic-wizard .ic-inputs fieldset:last-child .ic-fields { grid-template-columns: repeat(2, minmax(0,1fr)); }
+.ic-wizard .ic-inputs fieldset:last-child label:first-child:nth-last-child(3) { grid-column: 1 / -1; }
+.ic-wizard .ic-preview { align-self: start; padding: 15px; background: var(--sheet); border: 1px solid var(--line); border-radius: 6px; min-width: 0; }
+.ic-wizard .ic-summary { display: flex; justify-content: space-between; margin-bottom: 12px; }
+.ic-wizard .ic-summary span { color: var(--accent-bright); }
+.ic-wizard .ic-preview .fp-tools :is(button,select) { padding: 5px 7px; }
+.ic-wizard .ic-preview .fp-view > svg, .ic-wizard .ic-placeholder { height: clamp(210px, 34vh, 360px); }
+.ic-wizard .ic-placeholder { display: grid; align-content: center; padding: 0 15px; border: 1px dashed var(--line); border-radius: 6px; }
+.ic-wizard p { margin: 8px 0 0; color: var(--muted); font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+.ic-wizard p[role=alert] { color: var(--warning); }
+@media (max-width: 900px) {
+  .ic-wizard .ic-grid { grid-template-columns: 1fr; }
+  .ic-wizard .ic-top, .ic-wizard .ic-fields { grid-template-columns: repeat(2, minmax(0,1fr)); }
+}

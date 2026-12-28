@@ -1,4 +1,6 @@
 // CERN connector symbols: contact count, numbering, placement and IEC artwork.
+mod dsub;
+
 use super::{
     Asset, Fixture, Item,
     cern::{find, library},

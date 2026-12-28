@@ -9,6 +9,12 @@ These data files retain their upstream licences independently of the TIARA appli
 | [KiCad Libraries contributors](https://gitlab.com/kicad/libraries/kicad-symbols/-/tree/63659d9742145fe38f5a04081971d3ca3944c313) | 10.0.9 | 22,937 symbols in 223 libraries and `Simulation_SPICE.sp`, [CC BY-SA 4.0 with KiCad design exception](kicad/LICENSE.md) |
 | [CERN KiCad libraries](https://gitlab.com/ohwr/cern-kicad-libs/-/tree/4195920508ceb0670d11939a9a8e62dadd9b35bd) | 41959205 | 8,377 symbols in 29 libraries, [© 2024–2025 CERN](cern/.reuse/dep5), [CERN-OHL-P-2.0](cern/LICENSES/CERN-OHL-P-2.0.txt) |
 
+## CERN D-sub connectors
+
+**Before updating a 26-contact D-sub**, check the full layout name. The older `Connector D-sub 26 Female [alt]` and `Connector D-sub 26 Male [alt]` each had 44 signal pins and two mounting pins. Review every wire on 27–46. In the corrected drawings, 1–26 keep their positions, 27 and 28 move to the two mounting contacts and 29–46 disappear. Update the footprint assignment and verify the nets before routing.
+
+On 56 D-sub and HD-sub layouts, choose **IEC 60617** to show sockets as open arcs and plugs as solid bars. Dashed lines group contacts mechanically. Both drawings use passive terminals. Numbered mounting contacts appear as separate rings in the IEC view. Check the package before wiring the shell. A `NoGND` layout omits those terminals.
+
 ## DIN EN 60617 comparators and line drivers
 
 In the KiCad libraries, choose **IEC 60617** to switch from the standard view. In CERN’s KiCad 9 Operational Amplifiers library, select the second body style (**Alternate** in TIARA). A part whose name ends in `[alt]` is a separate layout with its own choice of styles.

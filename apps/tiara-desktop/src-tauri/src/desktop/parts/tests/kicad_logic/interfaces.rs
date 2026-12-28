@@ -32,8 +32,100 @@ fn inverted(body: &Drawing, number: &str) {
     }
 }
 
+fn check_driver_marks(body: &Drawing) {
+    use super::Geometry;
+    const MAX_SIZE_NM: i64 = 2_000_000;
+    const CENTER_TOLERANCE_NM: i64 = 200_000;
+
+    if body.style_name != "IEC 60617" {
+        return;
+    }
+
+    // Doubled vertical centers keep the comparison exact in integers.
+    let mut marker_centers = Vec::new();
+    let mut amplifier_marks = 0_usize;
+    for graphic in &body.artwork.graphics {
+        let Geometry::Polyline { points, .. } = &graphic.geometry else {
+            continue;
+        };
+        let [first, second, third, last] = points.as_slice() else {
+            continue;
+        };
+        if first != last {
+            continue;
+        }
+        assert!(graphic.stroke.width_nm >= 100_000 && graphic.stroke.color.is_none());
+        assert!(matches!(graphic.fill, tiara_parts::drawing::Fill::None));
+        let [first_x, first_y] = first.map(i64::from);
+        let [second_x, second_y] = second.map(i64::from);
+        let [third_x, third_y] = third.map(i64::from);
+
+        let points_down = first_y == second_y
+            && first_x != second_x
+            && third_y < first_y
+            && 2 * third_x == first_x + second_x;
+        if points_down {
+            let width = (second_x - first_x).abs();
+            let height = first_y - third_y;
+            assert!(
+                (800_000..=MAX_SIZE_NM).contains(&width)
+                    && (800_000..=MAX_SIZE_NM).contains(&height),
+                "high impedance marker size: {width} x {height} nm"
+            );
+            assert!(
+                (4_000_000..=6_300_000).contains(&third_x),
+                "mark must sit beside output"
+            );
+            marker_centers.push(first_y + third_y);
+        }
+
+        let points_right = first_x == third_x
+            && first_y != third_y
+            && second_x > first_x
+            && 2 * second_y == first_y + third_y;
+        assert!(points_down || points_right);
+        if points_right
+            && (800_000..=MAX_SIZE_NM).contains(&(second_x - first_x))
+            && (800_000..=MAX_SIZE_NM).contains(&(third_y - first_y).abs())
+        {
+            assert!(second_x.abs() < 1_000_000 && second_y.abs() < 1_000_000);
+            amplifier_marks += 1;
+        }
+    }
+
+    let mut pin_centers: Vec<i64> = body
+        .pins
+        .iter()
+        .filter(|pin| pin.electrical == "tri_state")
+        .map(|pin| 2 * i64::from(pin.position_nm[1]))
+        .collect();
+    marker_centers.sort_unstable();
+    pin_centers.sort_unstable();
+
+    assert!(
+        !pin_centers.is_empty(),
+        "interface has no three-state outputs"
+    );
+    assert_eq!(
+        marker_centers.len(),
+        pin_centers.len(),
+        "each three-state output needs exactly one high impedance marker"
+    );
+    for (marker, pin) in marker_centers.iter().zip(&pin_centers) {
+        assert!(
+            (marker - pin).abs() <= 2 * CENTER_TOLERANCE_NM,
+            "high impedance marker is off its output: doubled centers {marker} and {pin} nm"
+        );
+    }
+    assert_eq!(
+        amplifier_marks, 1,
+        "interface needs exactly one small right-facing triangle"
+    );
+}
+
 // TI MC3486 and MC3487 pin tables. Each pair of channels shares one enable.
 fn quad(body: &Drawing, receiver: bool, unit: u16) {
+    check_driver_marks(body);
     let (a, b, y, en) = match unit {
         1 => ("1", "2", "3", "4"),
         2 => ("7", "6", "5", "4"),
@@ -44,6 +136,14 @@ fn quad(body: &Drawing, receiver: bool, unit: u16) {
     pin(body, "8", "GND", "power_in");
     pin(body, "16", "VCC", "power_in");
     pin(body, en, if unit <= 2 { "1,2EN" } else { "3,4EN" }, "input");
+    if body.style_name == "IEC 60617" {
+        for n in [en, b, if receiver { y } else { a }] {
+            assert!(
+                body.terminal(n)
+                    .is_some_and(|p| p.shape == "line" && !p.hidden)
+            );
+        }
+    }
     if receiver {
         pin(body, a, &format!("{unit}B"), "input");
         pin(body, b, &format!("{unit}A"), "input");

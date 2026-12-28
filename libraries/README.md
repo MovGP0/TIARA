@@ -9,6 +9,16 @@ These data files retain their upstream licences independently of the TIARA appli
 | [KiCad Libraries contributors](https://gitlab.com/kicad/libraries/kicad-symbols/-/tree/63659d9742145fe38f5a04081971d3ca3944c313) | 10.0.9 | 22,937 symbols in 223 libraries and `Simulation_SPICE.sp`, [CC BY-SA 4.0 with KiCad design exception](kicad/LICENSE.md) |
 | [CERN KiCad libraries](https://gitlab.com/ohwr/cern-kicad-libs/-/tree/4195920508ceb0670d11939a9a8e62dadd9b35bd) | 41959205 | 8,377 symbols in 29 libraries, [© 2024–2025 CERN](cern/.reuse/dep5), [CERN-OHL-P-2.0](cern/LICENSES/CERN-OHL-P-2.0.txt) |
 
+## DIN EN 60617 comparators and line drivers
+
+In the KiCad libraries, choose **IEC 60617** to switch from the standard view. In CERN’s KiCad 9 Operational Amplifiers library, select the second body style (**Alternate** in TIARA). A part whose name ends in `[alt]` is a separate layout with its own choice of styles.
+
+- For a voltage comparator, read **UCOMP** inside the rectangle. **X** is the non-inverting input and **Y** the inverting input. An internal threshold appears beside Y on single-input devices. Read each comparison at the corresponding output. An underlined diamond identifies an open collector or open drain. Check the pull-up and any latch or shutdown control.
+- On the [INA200 series](https://www.ti.com/lit/ds/symlink/ina200.pdf#page=14), the upper stage amplifies the shunt voltage. The lower stage compares CMPIN with 0.6 V. OUT and CMPIN are separate pins. On the [TS881](https://www.st.com/resource/en/datasheet/ts881.pdf#page=4), both packages offer the comparator drawing in `Amplifier_Operational`.
+- On a line driver or receiver, a small triangle inside the rectangle indicates the direction of amplification. Each downward triangle marks a three-state output. Look for one on each output of an [MC3487](https://www.ti.com/lit/ds/symlink/mc3487.pdf). The [DS89C21](https://www.ti.com/lit/ds/symlink/ds89c21.pdf) has hysteresis on the receiver side. The [DS7820](https://www.silicon-ark.co.uk/datasheets/ds7820-datasheet-national-semiconductor.pdf#page=1) drives its output high when the strobe is low.
+
+When refreshing old schematics, check the [LMH7324](https://www.ti.com/lit/ds/symlink/lmh7324.pdf#page=13) exposed pad 33. Its pin is passive and electrically isolated from VEE. The MAX941 ground is pin 6. The LTC6752 and LTC6754 parts with an LE/HYST pin use it for latch enable and hysteresis adjustment. Rerun the electrical rules check after updating symbols.
+
 ## Before reimporting Regulator_Linear
 
 **Check LDK130PU board nets after reimport.** [ST table 1](https://www.st.com/resource/en/datasheet/ldk130.pdf#page=6)

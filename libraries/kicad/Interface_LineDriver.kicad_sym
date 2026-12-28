@@ -493,6 +493,94 @@
 					(type none)
 				)
 			)
+			(polyline
+				(pts
+					(xy 10.64 5.08) (xy 8.44 5.08)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.06 5.56) (xy 8.44 5.08) (xy 9.06 4.6)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.64 0) (xy 8.44 0)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.06 0.48) (xy 8.44 0) (xy 9.06 -0.48)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.3 -2.54) (xy 6.1 -2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.72 -2.06) (xy 6.1 -2.54) (xy 6.72 -3.02)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "SET"
+				(at -5.45 -2.54 0)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
+			(text "SET"
+				(at 4.06 -2.54 0)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
 			(pin input inverted
 				(at -20.32 5.08 0)
 				(length 5.08)
@@ -1183,6 +1271,150 @@
 				(stroke
 					(width 0.254)
 					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -11.05 -5.08) (xy -13.25 -5.08)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -12.63 -4.6) (xy -13.25 -5.08) (xy -12.63 -5.56)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -11.05 -7.62) (xy -13.25 -7.62)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -12.63 -7.14) (xy -13.25 -7.62) (xy -12.63 -8.1)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 12.5 5.08) (xy 10.3 5.08)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.92 5.56) (xy 10.3 5.08) (xy 10.92 4.6)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 12.5 2.54) (xy 10.3 2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.92 3.02) (xy 10.3 2.54) (xy 10.92 2.06)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 12.5 0) (xy 10.3 0)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.92 0.48) (xy 10.3 0) (xy 10.92 -0.48)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 12.5 -2.54) (xy 10.3 -2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.92 -2.06) (xy 10.3 -2.54) (xy 10.92 -3.02)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
 				)
 				(fill
 					(type none)
@@ -1976,6 +2208,30 @@
 				(stroke
 					(width 0.254)
 					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.38 4.48) (xy 1.43 4.48) (xy 1.43 5.68) (xy 1.93 5.68)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.88 4.48) (xy 0.88 5.68) (xy 1.43 5.68)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
 				)
 				(fill
 					(type none)
@@ -4597,14 +4853,23 @@
 			)
 			(polyline
 				(pts
-					(xy 4.49 0.48)
-					(xy 5.81 0.48)
-					(xy 5.15 -0.62)
-					(xy 4.49 0.48)
+					(xy 4.49 3.02) (xy 5.81 3.02) (xy 5.15 1.92) (xy 4.49 3.02)
 				)
 				(stroke
 					(width 0.254)
-					(type default)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.49 -2.06) (xy 5.81 -2.06) (xy 5.15 -3.16) (xy 4.49 -2.06)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
 				)
 				(fill
 					(type none)
@@ -4889,14 +5154,23 @@
 			)
 			(polyline
 				(pts
-					(xy 4.49 0.48)
-					(xy 5.81 0.48)
-					(xy 5.15 -0.62)
-					(xy 4.49 0.48)
+					(xy 4.49 3.02) (xy 5.81 3.02) (xy 5.15 1.92) (xy 4.49 3.02)
 				)
 				(stroke
 					(width 0.254)
-					(type default)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.49 -2.06) (xy 5.81 -2.06) (xy 5.15 -3.16) (xy 4.49 -2.06)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
 				)
 				(fill
 					(type none)
@@ -5181,14 +5455,23 @@
 			)
 			(polyline
 				(pts
-					(xy 4.49 0.48)
-					(xy 5.81 0.48)
-					(xy 5.15 -0.62)
-					(xy 4.49 0.48)
+					(xy 4.49 3.02) (xy 5.81 3.02) (xy 5.15 1.92) (xy 4.49 3.02)
 				)
 				(stroke
 					(width 0.254)
-					(type default)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.49 -2.06) (xy 5.81 -2.06) (xy 5.15 -3.16) (xy 4.49 -2.06)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
 				)
 				(fill
 					(type none)
@@ -5473,14 +5756,23 @@
 			)
 			(polyline
 				(pts
-					(xy 4.49 0.48)
-					(xy 5.81 0.48)
-					(xy 5.15 -0.62)
-					(xy 4.49 0.48)
+					(xy 4.49 3.02) (xy 5.81 3.02) (xy 5.15 1.92) (xy 4.49 3.02)
 				)
 				(stroke
 					(width 0.254)
-					(type default)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.49 -2.06) (xy 5.81 -2.06) (xy 5.15 -3.16) (xy 4.49 -2.06)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
 				)
 				(fill
 					(type none)
@@ -5913,14 +6205,23 @@
 			)
 			(polyline
 				(pts
-					(xy 4.49 0.48)
-					(xy 5.81 0.48)
-					(xy 5.15 -0.62)
-					(xy 4.49 0.48)
+					(xy 4.49 3.02) (xy 5.81 3.02) (xy 5.15 1.92) (xy 4.49 3.02)
 				)
 				(stroke
 					(width 0.254)
-					(type default)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.49 -2.06) (xy 5.81 -2.06) (xy 5.15 -3.16) (xy 4.49 -2.06)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
 				)
 				(fill
 					(type none)
@@ -6205,14 +6506,23 @@
 			)
 			(polyline
 				(pts
-					(xy 4.49 0.48)
-					(xy 5.81 0.48)
-					(xy 5.15 -0.62)
-					(xy 4.49 0.48)
+					(xy 4.49 3.02) (xy 5.81 3.02) (xy 5.15 1.92) (xy 4.49 3.02)
 				)
 				(stroke
 					(width 0.254)
-					(type default)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.49 -2.06) (xy 5.81 -2.06) (xy 5.15 -3.16) (xy 4.49 -2.06)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
 				)
 				(fill
 					(type none)
@@ -6497,14 +6807,23 @@
 			)
 			(polyline
 				(pts
-					(xy 4.49 0.48)
-					(xy 5.81 0.48)
-					(xy 5.15 -0.62)
-					(xy 4.49 0.48)
+					(xy 4.49 3.02) (xy 5.81 3.02) (xy 5.15 1.92) (xy 4.49 3.02)
 				)
 				(stroke
 					(width 0.254)
-					(type default)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.49 -2.06) (xy 5.81 -2.06) (xy 5.15 -3.16) (xy 4.49 -2.06)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
 				)
 				(fill
 					(type none)
@@ -6789,14 +7108,23 @@
 			)
 			(polyline
 				(pts
-					(xy 4.49 0.48)
-					(xy 5.81 0.48)
-					(xy 5.15 -0.62)
-					(xy 4.49 0.48)
+					(xy 4.49 3.02) (xy 5.81 3.02) (xy 5.15 1.92) (xy 4.49 3.02)
 				)
 				(stroke
 					(width 0.254)
-					(type default)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.49 -2.06) (xy 5.81 -2.06) (xy 5.15 -3.16) (xy 4.49 -2.06)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
 				)
 				(fill
 					(type none)

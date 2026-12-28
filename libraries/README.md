@@ -11,6 +11,12 @@ These data files retain their upstream licences independently of the TIARA appli
 
 ## Before reimporting Regulator_Linear
 
+**Check LDK130PU board nets after reimport.** [ST table 1](https://www.st.com/resource/en/datasheet/ldk130.pdf#page=6)
+recommends grounding DFN6 pad 5 even though it is internally unconnected.
+The updated symbols place pad 5 on the same ground connection as pad 2.
+Verify both pads are routed to ground on existing boards. Leave unused
+bypass pins unrouted.
+
 **Review NCP163 WLCSP boards before changing footprints.** The
 [onsemi drawings](https://www.onsemi.com/download/data-sheet/pdf/ncp163-d.pdf#page=21)
 specify [0.15 mm pads for 567KA](kicad/TIARA.pretty/WLCSP-4_0.64x0.64mm_Layout2x2_P0.35mm_Pad0.15mm.kicad_mod)

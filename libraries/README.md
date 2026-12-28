@@ -2361,6 +2361,26 @@ The 75 `Sensor_Optical` entries offer Standard and IEC 60617 views. Both use inw
 - [AS7262](https://look.ams-osram.com/m/663487deeb7089a7/original/AS7262-DS000486.pdf#page=4) and its AS7261 and AS7263 relatives drive the flash clock and chip selects. Select RX and TX on 11 and 12 for UART. For [AS72651](https://look.ams-osram.com/m/76ce4c0d80cd1565/original/AS7265x-DS000612.pdf#page=5), the pinout assumes firmware 11 or later.
 - The two generic photomultiplier tubes have logical terminal names only. Check the socket wiring and the eight dynode connections against your tube before assigning a footprint.
 
+### CERN duplicate pad corrections
+
+**Review existing MAX40070ANA16 and LTC6090CS8E boards.** Refresh the
+schematic and compare the netlist with the routed board. Updating the
+library alone leaves existing copper unchanged.
+
+- The [MAX40070ANA16 WLP](https://www.analog.com/media/en/technical-documentation/data-sheets/MAX40070-MAX40072.pdf#page=10)
+  entry assigned B2 to both enable and OUT. Check that B2 goes to
+  active-low enable and B3 goes to the open-drain output. A4 is the
+  reference output. Check for an unintended short or an unrouted B3.
+- The [LTC6090CS8E](https://www.analog.com/media/en/technical-documentation/data-sheets/6090fe.pdf#page=2)
+  default drawing had a second thermal flag on pin 6 along the V+
+  lead. Check for dangling wires there. Pin 6 is OUT, pin 5 is the
+  open-drain flag and pin 8 is the active-low disable input. The
+  exposed pad 9 connects internally to V− on pin 4.
+- The alternate [INA181](https://www.ti.com/lit/ds/symlink/ina181.pdf#page=4)
+  and [INA2180](https://www.ti.com/lit/ds/symlink/ina2180.pdf#page=5)
+  entries each repeated output 1. Check that the retained output
+  carries the intended net. Both INA2180 units still share supplies.
+
 ### CERN alternate input orders and package wiring
 
 **Recheck boards that use `LT6105xMS8 [alt]` or `TLV1701 [alt]`.**

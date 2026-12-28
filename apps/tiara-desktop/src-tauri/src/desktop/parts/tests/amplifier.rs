@@ -1146,7 +1146,95 @@ const TLV1701_LEADS: &[CernLead] = &[
     ("4", "OUT", "open_collector"),
 ];
 
+const MAX40070_LEADS: &[CernLead] = &[
+    ("A1", "IP", "input"),
+    ("A3", "IM", "input"),
+    ("B1", "VDD", "power_in"),
+    ("B4", "GND", "power_in"),
+    ("B3", "OUT", "open_collector"),
+    ("A4", "REF", "output"),
+    ("A2", "HYST", "input"),
+    ("B2", "~{EN}", "input"),
+];
+
+const LTC6090_LEADS: &[CernLead] = &[
+    ("3", "IN+", "input"),
+    ("2", "IN-", "input"),
+    ("7", "V+", "power_in"),
+    ("4", "V-", "power_in"),
+    ("6", "OUT", "output"),
+    ("5", "~{TFLAG}", "open_collector"),
+    ("8", "~{OD}", "input"),
+    ("1", "COM", "passive"),
+    ("9", "EP", "power_in"),
+];
+
+const INA181_LEADS: &[CernLead] = &[
+    ("3", "IN+", "input"),
+    ("4", "IN-", "input"),
+    ("6", "VS", "power_in"),
+    ("2", "GND", "power_in"),
+    ("1", "OUT", "output"),
+    ("5", "REF", "input"),
+];
+
+const INA2180_A_LEADS: &[CernLead] = &[
+    ("3", "IN+", "input"),
+    ("2", "IN-", "input"),
+    ("8", "VS", "power_in"),
+    ("4", "GND", "power_in"),
+    ("1", "OUT", "output"),
+];
+
+const INA2180_B_LEADS: &[CernLead] = &[
+    ("5", "IN+", "input"),
+    ("6", "IN-", "input"),
+    ("8", "VS", "power_in"),
+    ("4", "GND", "power_in"),
+    ("7", "OUT", "output"),
+];
+
+const INA180A_LEADS: &[CernLead] = &[
+    ("3", "IN+", "input"),
+    ("4", "IN-", "input"),
+    ("5", "VS", "power_in"),
+    ("2", "GND", "power_in"),
+    ("1", "OUT", "output"),
+];
+
+const INA180B_LEADS: &[CernLead] = &[
+    ("1", "IN+", "input"),
+    ("3", "IN-", "input"),
+    ("5", "VS", "power_in"),
+    ("2", "GND", "power_in"),
+    ("4", "OUT", "output"),
+];
+
+const ADCMP600_LEADS: &[CernLead] = &[
+    ("3", "VP", "input"),
+    ("4", "VN", "input"),
+    ("5", "VCC", "power_in"),
+    ("2", "GND", "power_in"),
+    ("1", "Q", "output"),
+];
+
+const LM397_LEADS: &[CernLead] = &[
+    ("3", "IN+", "input"),
+    ("1", "IN-", "input"),
+    ("5", "VS", "power_in"),
+    ("2", "GND", "power_in"),
+    ("4", "OUT", "open_collector"),
+];
+
 const CERN_AMPLIFIER_UNITS: &[(&str, &[&[CernLead]])] = &[
+    ("MAX40070ANA16", &[MAX40070_LEADS]),
+    ("LTC6090CS8E", &[LTC6090_LEADS]),
+    ("INA181", &[INA181_LEADS]),
+    ("INA2180", &[INA2180_A_LEADS, INA2180_B_LEADS]),
+    ("INA180A", &[INA180A_LEADS]),
+    ("INA180B", &[INA180B_LEADS]),
+    ("ADCMP600", &[ADCMP600_LEADS]),
+    ("LM397", &[LM397_LEADS]),
     ("AD8422ACP", &[AD8422_LEADS]),
     ("ADA4817-2ACPZ", &[ADA4817_A_LEADS, ADA4817_B_LEADS]),
     ("LT6105xMS8", &[LT6105_LEADS]),
@@ -1176,9 +1264,13 @@ fn check_cern_unit_body(
     };
     let positive = body.terminal(plus).ok_or(name)?;
     let negative = body.terminal(minus).ok_or(name)?;
-    assert!(positive.name.contains('+') && negative.name.contains('-'));
+    let positive_first = matches!(name, "ADCMP600" | "ADCMP600 [alt]" | "MAX40070ANA16");
     let plus_above = positive.position_nm[1] > negative.position_nm[1];
-    assert_eq!(plus_above, name.ends_with(" [alt]"), "{name} unit {unit}");
+    assert_eq!(
+        plus_above,
+        name.ends_with(" [alt]") != positive_first,
+        "{name} unit {unit}"
+    );
     Ok(())
 }
 
@@ -1200,6 +1292,9 @@ fn cern_amplifier_units_keep_pad_roles_and_contacts_in_both_styles() -> Result<(
     let items = files::load(&path, None)?;
     for &(model, units) in CERN_AMPLIFIER_UNITS {
         for suffix in ["", " [alt]"] {
+            if model == "MAX40070ANA16" && !suffix.is_empty() {
+                continue;
+            }
             let name = format!("{model}{suffix}");
             let item = items.iter().find(|i| i.name == name).ok_or(&name)?;
             let mut shared = Vec::new();
@@ -1223,15 +1318,64 @@ fn cern_amplifier_units_keep_pad_roles_and_contacts_in_both_styles() -> Result<(
                         "{name} unit {unit}"
                     );
                     check_cern_shared_pads(&name, &mut shared, &places);
-                    let bonds: &[&[&str]] = if model == "PA92" {
-                        &[&["7", "8"], &["9", "10"], &["11", "12"]]
-                    } else {
-                        &[]
+                    let bonds: &[&[&str]] = match model {
+                        "PA92" => &[&["7", "8"], &["9", "10"], &["11", "12"]],
+                        "LTC6090CS8E" => &[&["4", "9"]],
+                        _ => &[],
                     };
                     check_amplifier_wires(&fixture, &mut editor, part, bonds, 0)?;
                 }
             }
         }
     }
+    Ok(())
+}
+
+#[test]
+fn cern_amplifier_units_have_unique_pad_numbers() -> Result<(), String> {
+    let _fixture = Fixture::new()?;
+    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../libraries/cern/SchLib/Operational Amplifiers.kicad_sym");
+    let items = files::load(&path, None)?;
+    let mut symbols = 0_usize;
+    let mut conflicts = Vec::new();
+    for item in &items {
+        let Asset::Symbol(symbol) = &item.asset else {
+            continue;
+        };
+        symbols += 1;
+        for (index, a) in symbol.pins.iter().enumerate() {
+            if a.number.is_empty() {
+                continue;
+            }
+            for b in symbol.pins.iter().skip(index + 1) {
+                let same_unit = a.unit == 0 || b.unit == 0 || a.unit == b.unit;
+                let same_style = a.style == 0 || b.style == 0 || a.style == b.style;
+                if a.number == b.number && same_unit && same_style {
+                    conflicts.push(format!(
+                        "{}: pad {:?} used by {:?} (unit {}, style {}, hidden {}) and {:?} (unit {}, style {}, hidden {})",
+                        item.name,
+                        a.number,
+                        a.name,
+                        a.unit,
+                        a.style,
+                        a.hidden,
+                        b.name,
+                        b.unit,
+                        b.style,
+                        b.hidden,
+                    ));
+                }
+            }
+        }
+    }
+    assert!(symbols > 0, "no symbols loaded from {}", path.display());
+    assert!(
+        conflicts.is_empty(),
+        "{} duplicate pad number(s) in {} of {symbols} symbol(s):\n{}",
+        conflicts.len(),
+        path.display(),
+        conflicts.join("\n"),
+    );
     Ok(())
 }

@@ -27,6 +27,15 @@ fn slot(frame: Frame, pins: &[Pin], number: &str, name: &str) -> Result<(i32, i3
         Some("OnOff" | "Remote" | "Remote_on/off" | "ON/~{OFF}" | "~{ON}/OFF" | "On/~{Off}") => {
             Ok((frame.left, 0))
         }
+        Some("Control" | "~{Dis}/Sync") => Ok((frame.left, 0)),
+        // MGJ3 prints a table of mode-dependent voltages beside four unnamed outputs.
+        Some("") if name.starts_with("MGJ3") => match number {
+            "10" => Ok((frame.right, 3)),
+            "9" => Ok((frame.right, 1)),
+            "8" => Ok((frame.right, -1)),
+            "7" => Ok((frame.right, -3)),
+            _ => Err(format!("{name} unexpected output on pad {number}")),
+        },
         Some("Pulse_Out") => Ok((frame.left, 2)),
         Some("UVLO") => Ok((frame.left, -2)),
         Some("Case") => Ok((frame.left, -3)),
@@ -116,8 +125,14 @@ pub(super) fn check_layout(
 }
 
 fn check_marker(name: &str, drawing: &Drawing, frame: Frame) {
+    // Leave room for the configuration table on the right of MGJ3.
+    let offset = if name.starts_with("MGJ3") {
+        PITCH / 2
+    } else {
+        0
+    };
     // The asymmetric TMR 1SM body is centred between the two pin columns.
-    let dx = (frame.left + frame.right) * (PITCH / 2);
+    let dx = (frame.left + frame.right) * (PITCH / 2) - offset;
     let dy = (frame.top - 1) * PITCH;
     // IEC 60617 example 13-11-04. Two identical open U shapes, separated
     // by two parallel, rising isolation strokes. Coordinates are in nm.

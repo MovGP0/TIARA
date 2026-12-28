@@ -217,6 +217,20 @@ On 2026-12-23 TIARA packed the KiCad libraries with the upstream `tools/kicad_li
 
 The [IEC 60617 database](https://webstore.iec.ch/en/publication/2723) is the reference for the symbol review under Beads epic `TIARA-thzb`. The review is in progress. Inclusion in this collection does not imply conformance.
 
+### Murata CRE1, MGJ2, MGJ3, NCS1, NMA and NXE converters
+
+The [MGJ2](https://pim.murata.com/asset/pim4/isolatedGateDrivePower/KDC_MGJ2_PDF_ISOLATEDGATEDRIVEPOWER#page=1) selection table gives separate limits for the positive
+and negative rails. For example, the 1509 output code gives +15 V and
+−8.7 V. The [MGJ3](https://pim.murata.com/asset/pim4/isolatedGateDrivePower/KDC_MGJ3_PDF_ISOLATEDGATEDRIVEPOWER#page=13) symbol shows which pins to use for IGBT,
+SiC and MOSFET drives. Its three configurations share the same four
+output terminals. Both body styles retain the configuration labels.
+
+The [CRE1](https://pim.murata.com/asset/pim4/isolatedDCDCconverter/KDC_CRE1_PDF_ISOLATEDDCDCCONVERTER#page=12) DC suffix identifies a single-output DIP. The
+[NMA](https://pim.murata.com/asset/pim4/isolatedDCDCconverter/KDC_NMA_PDF_ISOLATEDDCDCCONVERTER#page=7) DC and SC suffixes distinguish DIP and SIP versions of a
+dual-output converter. The [NXE1](https://pim.murata.com/asset/pim4/isolatedDCDCconverter/KDC_NXE1_PDF_ISOLATEDDCDCCONVERTER#page=9) and [NXE2](https://pim.murata.com/asset/pim4/isolatedDCDCconverter/KDC_NXE2_PDF_ISOLATEDDCDCCONVERTER#page=11) models
+share one footprint. Leave pad 14 disconnected. On [NCS1](https://pim.murata.com/asset/pim4/isolatedDCDCconverter/KDC_NCS1_PDF_ISOLATEDDCDCCONVERTER#page=10),
+pin 3 is the control input.
+
 ### XP Power ISU02, JTD15, JTD20 and JTE06 converters
 
 The [ISU02 remote input](https://www.xppower.com/storage/portals/0/pdfs/SF_ISU02.pdf#page=2)

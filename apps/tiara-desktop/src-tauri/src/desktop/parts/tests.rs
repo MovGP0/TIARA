@@ -58,6 +58,7 @@ mod mechanical;
 mod mee1;
 mod microchip_regulators;
 mod models;
+mod murata_isolated;
 mod negative_power_regulators;
 mod negative_regulators;
 mod no_connect;

@@ -2377,6 +2377,33 @@ The 75 `Sensor_Optical` entries offer Standard and IEC 60617 views. Both use inw
   Keep pad 8 unconnected. The INA106 has gain 10 in the
   standard difference circuit. The other seven models have unity gain.
 
+### CERN comparators and exposed pads
+
+**Check the full LTC2057 package code before updating a design.** CERN
+previously used the same symbol for three different packages.
+The [package drawings](https://www.analog.com/media/en/technical-documentation/data-sheets/2057f.pdf#page=2)
+show which one needs a board connection.
+
+- For the DFN, select `LTC2057HVHDD` or `LTC2057HVHDD [alt]`.
+  **Route exposed pad 9 to V− on pad 4.** Check the board copper
+  and netlist. The symbol keeps the two pads separate until wired.
+- For SOIC-8 and MSOP-8, retain the corresponding `LTC2057xS8`
+  orientation. Pin 5 is NC and omitted. All three packages use
+  [shutdown control](https://www.analog.com/media/en/technical-documentation/data-sheets/2057f.pdf#page=22)
+  on 1 relative to SDCOM on 8.
+- On the [LT6105 DCB](https://www.analog.com/media/en/technical-documentation/data-sheets/6105fa.pdf#page=11)
+  the manufacturer connects exposed pad 7 internally to V− on 3.
+  TIARA models that connection. On the board, connect pad 7 to
+  V− or leave it floating.
+- The [LT1711 and LT1712](https://www.analog.com/media/en/technical-documentation/data-sheets/171112f.pdf#page=2)
+  are 4.5 ns comparators. LT1711 has one channel and complementary
+  outputs. LT1712 has two channels with separate latch inputs.
+- For [LT1206CX8](https://www.analog.com/media/en/technical-documentation/data-sheets/1206fb.pdf#page=2),
+  use the SO-8 package with V+ on 1 and 8. Ground 4 for normal
+  operation. On the [LT1223](https://www.analog.com/media/en/technical-documentation/data-sheets/1223fb.pdf#page=9)
+  and [LT1227](https://www.analog.com/media/en/technical-documentation/data-sheets/1227fb.pdf#page=9),
+  pulling pin 8 low puts the output into high impedance.
+
 ### CERN gain, feedback and reference pins
 
 On the [INA146](https://www.ti.com/lit/ds/symlink/ina146.pdf#page=3),

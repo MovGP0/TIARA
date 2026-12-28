@@ -1639,7 +1639,223 @@ const CERN_INA337_LEADS: &[CernLead] = &[
     ("8", "R1", "passive"),
 ];
 
+const CERN_LT1016_LEADS: &[CernLead] = &[
+    ("2", "IN+", "input"),
+    ("3", "IN-", "input"),
+    ("5", "LE", "input"),
+    ("1", "V+", "power_in"),
+    ("4", "V-", "power_in"),
+    ("6", "GND", "power_in"),
+    ("8", "~{OUT}", "output"),
+    ("7", "OUT", "output"),
+];
+
+const CERN_LATCHED_Q_COMPARATOR_LEADS: &[CernLead] = &[
+    ("2", "IN+", "input"),
+    ("3", "IN-", "input"),
+    ("5", "LE", "input"),
+    ("1", "V+", "power_in"),
+    ("4", "V-", "power_in"),
+    ("6", "GND", "power_in"),
+    ("8", "~{Q}", "output"),
+    ("7", "Q", "output"),
+];
+
+const CERN_LT1712_A_LEADS: &[CernLead] = &[
+    ("2", "IN+", "input"),
+    ("1", "IN-", "input"),
+    ("16", "LE", "input"),
+    ("4", "V+", "power_in"),
+    ("3", "V-", "power_in"),
+    ("15", "GND", "power_in"),
+    ("13", "~{Q}", "output"),
+    ("14", "Q", "output"),
+];
+
+const CERN_LT1712_B_LEADS: &[CernLead] = &[
+    ("7", "IN+", "input"),
+    ("8", "IN-", "input"),
+    ("9", "LE", "input"),
+    ("5", "V+", "power_in"),
+    ("6", "V-", "power_in"),
+    ("10", "GND", "power_in"),
+    ("12", "~{Q}", "output"),
+    ("11", "Q", "output"),
+];
+
+const CERN_LT1715_A_LEADS: &[CernLead] = &[
+    ("1", "IN+", "input"),
+    ("2", "IN-", "input"),
+    ("10", "VCC", "power_in"),
+    ("5", "VEE", "power_in"),
+    ("9", "+VS", "power_in"),
+    ("6", "GND", "power_in"),
+    ("8", "OUT", "output"),
+];
+
+const CERN_LT1715_B_LEADS: &[CernLead] = &[
+    ("4", "IN+", "input"),
+    ("3", "IN-", "input"),
+    ("10", "VCC", "power_in"),
+    ("5", "VEE", "power_in"),
+    ("9", "+VS", "power_in"),
+    ("6", "GND", "power_in"),
+    ("7", "OUT", "output"),
+];
+
+const CERN_LT1720_A_LEADS: &[CernLead] = &[
+    ("1", "IN+", "input"),
+    ("2", "IN-", "input"),
+    ("8", "V+", "power_in"),
+    ("5", "GND", "power_in"),
+    ("7", "OUT", "output"),
+];
+
+const CERN_LT1720_B_LEADS: &[CernLead] = &[
+    ("4", "IN+", "input"),
+    ("3", "IN-", "input"),
+    ("8", "V+", "power_in"),
+    ("5", "GND", "power_in"),
+    ("6", "OUT", "output"),
+];
+
+const CERN_LT1719_S8: &[CernLead] = &[
+    ("2", "+IN", "input"),
+    ("3", "-IN", "input"),
+    ("1", "VCC", "power_in"),
+    ("4", "VEE", "power_in"),
+    ("8", "+VS", "power_in"),
+    ("5", "GND", "power_in"),
+    ("6", "SHDN", "input"),
+    ("7", "OUT", "tri_state"),
+];
+
+const CERN_LTC1540_MS8: &[CernLead] = &[
+    ("3", "IN+", "input"),
+    ("4", "IN-", "input"),
+    ("5", "HYST", "input"),
+    ("6", "REF", "output"),
+    ("7", "V+", "power_in"),
+    ("8", "OUT", "output"),
+    ("2", "V-", "power_in"),
+    ("1", "GND", "power_in"),
+];
+
+const CERN_LTC6752_2_MS8: &[CernLead] = &[
+    ("2", "+IN", "input"),
+    ("3", "-IN", "input"),
+    ("1", "VCC", "power_in"),
+    ("6", "VEE", "power_in"),
+    ("4", "~{SHDN}", "input"),
+    ("8", "VDD", "power_in"),
+    ("5", "~{LE}/HYST", "input"),
+    ("7", "Q", "tri_state"),
+];
+
+const CERN_LT6100_MS8: &[CernLead] = &[
+    ("8", "Vs+", "input"),
+    ("1", "Vs-", "input"),
+    ("3", "FIL", "passive"),
+    ("2", "VCC", "power_in"),
+    ("4", "VEE", "power_in"),
+    ("6", "A2", "passive"),
+    ("7", "A4", "passive"),
+    ("5", "VOUT", "output"),
+];
+
+const CERN_LT6105_DCB: &[CernLead] = &[
+    ("6", "IN+", "input"),
+    ("1", "IN-", "input"),
+    ("2", "V+", "power_in"),
+    ("3", "V-", "power_in"),
+    ("7", "EP", "passive"),
+    ("4", "OUT", "output"),
+];
+
+const CERN_LTC2057_S8: &[CernLead] = &[
+    ("3", "IN+", "input"),
+    ("2", "IN-", "input"),
+    ("1", "~{SD}", "input"),
+    ("7", "V+", "power_in"),
+    ("4", "V-", "power_in"),
+    ("8", "SDCOM", "input"),
+    ("6", "OUT", "tri_state"),
+];
+
+const CERN_LTC2057_DD: &[CernLead] = &[
+    ("3", "IN+", "input"),
+    ("2", "IN-", "input"),
+    ("1", "~{SD}", "input"),
+    ("7", "V+", "power_in"),
+    ("4", "V-", "power_in"),
+    ("8", "SDCOM", "input"),
+    ("6", "OUT", "tri_state"),
+    ("9", "EP", "power_in"),
+];
+
+const CERN_LT1122_LEADS: &[CernLead] = &[
+    ("3", "IN+", "input"),
+    ("2", "IN-", "input"),
+    ("1", "TRIM", "passive"),
+    ("7", "V+", "power_in"),
+    ("4", "V-", "power_in"),
+    ("5", "TRIM", "passive"),
+    ("8", "OVERCOMP", "passive"),
+    ("6", "OUT", "output"),
+];
+
+const CERN_LT1222_LEADS: &[CernLead] = &[
+    ("3", "IN+", "input"),
+    ("2", "IN-", "input"),
+    ("7", "V+", "power_in"),
+    ("4", "V-", "power_in"),
+    ("1", "NULL", "passive"),
+    ("5", "COMP", "passive"),
+    ("8", "NULL", "passive"),
+    ("6", "OUT", "output"),
+];
+
+const CERN_LT1206CX8_LEADS: &[CernLead] = &[
+    ("3", "IN+", "input"),
+    ("2", "IN-", "input"),
+    ("1", "V+", "power_in"),
+    ("4", "S/D", "input"),
+    ("8", "V+", "power_in"),
+    ("6", "V-", "power_in"),
+    ("5", "COMP", "passive"),
+    ("7", "OUT", "tri_state"),
+];
+
+const CERN_LT1223_LT1227_LEADS: &[CernLead] = &[
+    ("3", "IN+", "input"),
+    ("2", "IN-", "input"),
+    ("7", "V+", "power_in"),
+    ("4", "V-", "power_in"),
+    ("1", "NULL", "passive"),
+    ("8", "~{SHDN}", "input"),
+    ("5", "NULL", "passive"),
+    ("6", "OUT", "tri_state"),
+];
+
 const CERN_AMPLIFIER_UNITS: &[(&str, &[&[CernLead]])] = &[
+    ("LT1016", &[CERN_LT1016_LEADS]),
+    ("LT1116", &[CERN_LATCHED_Q_COMPARATOR_LEADS]),
+    ("LT1711", &[CERN_LATCHED_Q_COMPARATOR_LEADS]),
+    ("LT1712", &[CERN_LT1712_A_LEADS, CERN_LT1712_B_LEADS]),
+    ("LT1715", &[CERN_LT1715_A_LEADS, CERN_LT1715_B_LEADS]),
+    ("LT1720", &[CERN_LT1720_A_LEADS, CERN_LT1720_B_LEADS]),
+    ("LT1719IS8", &[CERN_LT1719_S8]),
+    ("LTC1540", &[CERN_LTC1540_MS8]),
+    ("LTC6752IMS8-2", &[CERN_LTC6752_2_MS8]),
+    ("LT6100", &[CERN_LT6100_MS8]),
+    ("LT6105xDCB", &[CERN_LT6105_DCB]),
+    ("LTC2057xS8", &[CERN_LTC2057_S8]),
+    ("LTC2057HVHDD", &[CERN_LTC2057_DD]),
+    ("LT1122", &[CERN_LT1122_LEADS]),
+    ("LT1222", &[CERN_LT1222_LEADS]),
+    ("LT1206CX8", &[CERN_LT1206CX8_LEADS]),
+    ("LT1223", &[CERN_LT1223_LT1227_LEADS]),
+    ("LT1227", &[CERN_LT1223_LT1227_LEADS]),
     ("INA103", &[CERN_INA103_LEADS]),
     ("INA163UA", &[CERN_INA163UA_LEADS]),
     ("INA110", &[CERN_INA110_LEADS]),
@@ -1741,7 +1957,20 @@ fn check_cern_unit_body(
     };
     let positive = body.terminal(plus).ok_or(name)?;
     let negative = body.terminal(minus).ok_or(name)?;
-    let positive_first = matches!(name, "ADCMP600" | "ADCMP600 [alt]" | "MAX40070ANA16");
+    let positive_first = matches!(
+        name.trim_end_matches(" [alt]"),
+        "ADCMP600"
+            | "MAX40070ANA16"
+            | "LT1016"
+            | "LT1116"
+            | "LT1711"
+            | "LT1712"
+            | "LT1720"
+            | "LT1719IS8"
+            | "LTC1540"
+            | "LTC6752IMS8-2"
+            | "LT6100"
+    );
     let plus_above = positive.position_nm[1] > negative.position_nm[1];
     assert_eq!(
         plus_above,
@@ -1825,12 +2054,95 @@ fn cern_amplifier_units_keep_pad_roles_and_contacts_in_both_styles() -> Result<(
                     let bonds: &[&[&str]] = match model {
                         "PA92" => &[&["7", "8"], &["9", "10"], &["11", "12"]],
                         "LTC6090CS8E" => &[&["4", "9"]],
+                        "LT6105xDCB" => &[&["3", "7"]],
                         _ => &[],
                     };
                     let nc = leads.iter().filter(|lead| lead.2 == "no_connect").count();
                     check_amplifier_wires(&fixture, &mut editor, part, bonds, nc)?;
                 }
             }
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn cern_amplifier_units_wire_ltc2057_exposed_pad() -> Result<(), String> {
+    let fixture = Fixture::new()?;
+    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../libraries/cern/SchLib/Operational Amplifiers.kicad_sym");
+    let items = files::load(&path, None)?;
+    for name in ["LTC2057HVHDD", "LTC2057HVHDD [alt]"] {
+        let item = items
+            .iter()
+            .find(|i| i.name == name)
+            .ok_or_else(|| format!("missing {name}"))?;
+        for style in [1, 2] {
+            let entry = placement(item, 1, style)?;
+            let mut editor = crate::Editor::default();
+            let state = editor.place_model(&entry, Point::new(100, 100))?;
+            let part = &state.parts[0];
+            let body = library_symbol::embedded(part).ok_or("lost amplifier")?;
+            let places = part.pin_places();
+            let terminal_at = |pad: &str| {
+                places
+                    .iter()
+                    .find(|(p, _)| *p == pad)
+                    .map(|(_, at)| *at)
+                    .ok_or_else(|| format!("{name} style {style}: no pad {pad}"))
+            };
+            let pad_top = terminal_at("9")?;
+            let pad_bottom = terminal_at("4")?;
+            assert!(pad_top.y < pad_bottom.y);
+            // Take the external wire past the output without touching it.
+            let lane_x = places
+                .iter()
+                .map(|(_, p)| p.x)
+                .max()
+                .ok_or("no terminals")?
+                + 3;
+            let ep_lane = pad_top.y - 3;
+            let supply_lane = pad_bottom.y + 3;
+            let ep_stub = Point::new(pad_top.x, ep_lane);
+            let ep_corner = Point::new(lane_x, ep_lane);
+            let supply_corner = Point::new(lane_x, supply_lane);
+            let supply_stub = Point::new(pad_bottom.x, supply_lane);
+            let wires = [
+                (pad_top, ep_stub),
+                (ep_stub, ep_corner),
+                (ep_corner, supply_corner),
+                (supply_corner, supply_stub),
+                (supply_stub, pad_bottom),
+            ];
+            editor.wire_test_terminals(&wires)?;
+            let file = fixture.0.join("ltc2057.tsm");
+            editor.save(&file)?;
+            let doc = tiara_core::macro_file::read(&file)
+                .map_err(|e| e.to_string())?
+                .circuit;
+            assert_eq!(library_symbol::embedded(&doc.parts()[0]), Some(body));
+            let nets = netlist::nets(&doc);
+            let net = nets
+                .iter()
+                .find(|net| net.holds(pad_top))
+                .ok_or_else(|| format!("{name} style {style}: lost EP connection"))?;
+            assert!(
+                net.holds(pad_bottom),
+                "{name} style {style}: EP not joined to V-"
+            );
+            assert_eq!(
+                net.pins.len(),
+                2,
+                "{name} style {style}: extra pins on EP net"
+            );
+            assert!(
+                net.pins.contains(&(part.id, "9".into())),
+                "{name} style {style}"
+            );
+            assert!(
+                net.pins.contains(&(part.id, "4".into())),
+                "{name} style {style}"
+            );
         }
     }
     Ok(())

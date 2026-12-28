@@ -217,6 +217,19 @@ On 2026-12-23 TIARA packed the KiCad libraries with the upstream `tools/kicad_li
 
 The [IEC 60617 database](https://webstore.iec.ch/en/publication/2723) is the reference for the symbol review under Beads epic `TIARA-thzb`. The review is in progress. Inclusion in this collection does not imply conformance.
 
+### Traco SIP-7 converters
+
+**Traco marks all 12 [TRA 3 models](https://www.tracopower.com/products/tra3.pdf#page=1)
+as not recommended for new designs.** These parts remain available for
+existing circuits and are searchable by `NRND`.
+
+The TMA, TBA 1E, TBA 2, TEA 1E and TRA 3 descriptions now distinguish
+the 60-second isolation test from continuous operation. Dual-output
+currents are per rail. Only the dual-output parts have a common pin 5.
+The [TMA drawing](https://www.tracopower.com/products/tma.pdf#page=4)
+shows different body widths for the 5/12 V and 15/24 V input groups.
+Use the assigned footprint even when the electrical pinout matches.
+
 ### Murata MEE1 single-output converters
 
 **MEE1S0309SC is discontinued.** The part remains available for existing

@@ -82,6 +82,7 @@ mod three_pin_regulators;
 mod tlv_regulators;
 mod to92_so8_regulators;
 mod traco_isolated;
+mod traco_sip;
 mod visible;
 mod wiring;
 mod xp_dual;

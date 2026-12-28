@@ -982,6 +982,21 @@ All four entries retain the triangle as the default. The optional IEC
 drawing shares its pins with the triangle. Existing wire endpoints stay
 in place when switching styles.
 
+On the [OPA836 DBV](https://www.ti.com/lit/ds/symlink/opa836.pdf#page=7),
+pad 5 is active-low PD. Drive it high for normal operation or low for
+standby. The previous pin name SHDN disagreed with the label on the
+triangle. Both input orders now use PD throughout.
+
+The [MAX4238 and MAX4239](https://www.analog.com/media/en/technical-documentation/data-sheets/MAX4238-MAX4239.pdf#page=8)
+share a pinout within each package. On the AUT six-lead SOT-23, pad 5
+is active-low SHDN. On the ASA SO-8, SHDN moves to pad 1 and pads 5 and 8
+have no internal connection. The MAX4238 is unity-gain stable with a
+1 MHz gain-bandwidth product. The decompensated MAX4239 is stable at a
+gain of 10 and has a 6.5 MHz gain-bandwidth product.
+
+All ten entries keep the original triangle as the default. The optional
+IEC view shares the same contacts, including the control lead.
+
 On 2026-12-25 TIARA added S01782 alternatives for both input orders of four CERN amplifiers with exposed pads. The default drawings, pad numbers and coordinates are preserved. The reference and value moved right for clearance.
 
 | Part | Thermal connection in both drawings |

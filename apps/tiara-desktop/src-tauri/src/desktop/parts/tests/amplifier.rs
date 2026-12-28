@@ -875,37 +875,79 @@ fn instrument_role(model: &str, label: &str) -> &'static str {
     }
 }
 
+fn check_cern_amplifier_lead(
+    name: &str,
+    pin: &tiara_parts::Terminal,
+    grid: [i32; 2],
+) -> Result<(), String> {
+    let pad = &pin.number;
+    let angle = match grid {
+        [-2, _] => 0,
+        [6, _] => 180,
+        [_, 2] => 270,
+        [_, -6] => 90,
+        _ => return Err(format!("unexpected edge on {name} pad {pad}")),
+    };
+    assert_eq!(
+        (pin.angle, pin.length_nm),
+        (angle, 5_080_000),
+        "{name} pad {pad}"
+    );
+    assert_eq!(
+        pin.position_nm,
+        grid.map(|step| step * 2_540_000),
+        "{name} pad {pad}"
+    );
+    Ok(())
+}
+
 // CERN uses a 100 mil grid. OP37EP omits NC 5 and exposes both offset trims.
+// TLV2760, OPA836 and MAX4238/MAX4239 AUT share one SOT23-6 pinout. MAX4238/MAX4239
+// ASA omits SO-8 NC pads 5 and 8. Neither MAX package has an exposed pad.
 #[test]
-fn op37_and_tlv2760_keep_input_order_and_wiring_in_both_styles() -> Result<(), String> {
+fn cern_op_amps_keep_input_order_and_wiring_in_both_styles() -> Result<(), String> {
     let fixture = Fixture::new()?;
     let path = Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../../../libraries/cern/SchLib/Operational Amplifiers.kicad_sym");
     let items = files::load(&path, None)?;
+    let op37 = &[
+        ("input", "IN-", "2", [-2, -1], [-2, -3]),
+        ("input", "IN+", "3", [-2, -3], [-2, -1]),
+        ("power_in", "V+", "7", [1, 2], [2, 2]),
+        ("power_in", "V-", "4", [1, -6], [2, -6]),
+        ("passive", "OFFSET", "8", [2, -6], [3, -6]),
+        ("passive", "OFFSET", "1", [3, -6], [1, -6]),
+        ("output", "OUT", "6", [6, -2], [6, -2]),
+    ][..];
+    let sot23 = |supply: &'static str, negative: &'static str, control: &'static str| {
+        [
+            ("input", "IN-", "4", [-2, -1], [-2, -3]),
+            ("input", "IN+", "3", [-2, -3], [-2, -1]),
+            ("power_in", supply, "6", [2, 2], [2, 2]),
+            ("power_in", negative, "2", [2, -6], [2, -6]),
+            ("input", control, "5", [3, -6], [3, -6]),
+            ("output", "OUT", "1", [6, -2], [6, -2]),
+        ]
+    };
+    let tlv2760 = sot23("VDD", "GND", "~{SHDN}");
+    let opa836 = sot23("V+", "V-", "~{PD}");
+    let max_sot23 = sot23("VCC", "GND", "~{SHDN}");
+    let max_so8 = &[
+        ("input", "IN-", "2", [-2, -1], [-2, -3]),
+        ("input", "IN+", "3", [-2, -3], [-2, -1]),
+        ("power_in", "VCC", "7", [2, 2], [2, 2]),
+        ("power_in", "GND", "4", [2, -6], [2, -6]),
+        ("input", "~{SHDN}", "1", [3, -6], [3, -6]),
+        ("output", "OUT", "6", [6, -2], [6, -2]),
+    ][..];
     for (model, pinout) in [
-        (
-            "OP37",
-            &[
-                ("input", "IN-", "2", [-2, -1], [-2, -3]),
-                ("input", "IN+", "3", [-2, -3], [-2, -1]),
-                ("power_in", "V+", "7", [1, 2], [2, 2]),
-                ("power_in", "V-", "4", [1, -6], [2, -6]),
-                ("passive", "OFFSET", "8", [2, -6], [3, -6]),
-                ("passive", "OFFSET", "1", [3, -6], [1, -6]),
-                ("output", "OUT", "6", [6, -2], [6, -2]),
-            ][..],
-        ),
-        (
-            "TLV2760xDBV",
-            &[
-                ("input", "IN-", "4", [-2, -1], [-2, -3]),
-                ("input", "IN+", "3", [-2, -3], [-2, -1]),
-                ("power_in", "VDD", "6", [2, 2], [2, 2]),
-                ("power_in", "GND", "2", [2, -6], [2, -6]),
-                ("input", "~{SHDN}", "5", [3, -6], [3, -6]),
-                ("output", "OUT", "1", [6, -2], [6, -2]),
-            ][..],
-        ),
+        ("OP37", op37),
+        ("TLV2760xDBV", &tlv2760[..]),
+        ("OPA836IDBV", &opa836[..]),
+        ("MAX4238ASA", max_so8),
+        ("MAX4239ASA", max_so8),
+        ("MAX4238AUT", &max_sot23[..]),
+        ("MAX4239AUT", &max_sot23[..]),
     ] {
         for suffix in ["", " [alt]"] {
             let name = format!("{model}{suffix}");
@@ -927,16 +969,14 @@ fn op37_and_tlv2760_keep_input_order_and_wiring_in_both_styles() -> Result<(), S
                     assert_eq!(p.electrical, role, "{name} pad {pad}");
                     assert!(!p.hidden, "{name} pad {pad}");
                     let grid = if suffix.is_empty() { normal } else { swapped };
-                    assert_eq!(
-                        p.position_nm,
-                        grid.map(|step| step * 2_540_000),
-                        "{name} pad {pad}"
-                    );
+                    check_cern_amplifier_lead(&name, p, grid)?;
                 }
                 let entry = placement(item, 1, style)?;
                 let mut editor = crate::Editor::default();
                 let state = editor.place_model(&entry, Point::new(100, 100))?;
                 let part = &state.parts[0];
+                let body = library_symbol::embedded(part).ok_or(&name)?;
+                assert_eq!(body.style, style, "{name}");
                 let places = part
                     .pin_places()
                     .into_iter()

@@ -3,6 +3,7 @@ mod analog_devices;
 mod drivers;
 mod kicad;
 mod linear_technology;
+mod opa;
 mod packages;
 mod texas;
 mod transconductance;
@@ -2211,6 +2212,14 @@ fn check_cern_unit_body(
     if unit == 3 && matches!(name, "ADCMP562BRQZ" | "ADCMP563BCPZ" | "ADCMP563BRQZ") {
         return Ok(());
     }
+    if name == "OPA3692" && unit == 4 {
+        return Ok(());
+    }
+    if name == "OPA2673" {
+        let positive_b = body.terminal("10").ok_or(name)?;
+        let negative_b = body.terminal("11").ok_or(name)?;
+        assert!(positive_b.position_nm[1] < negative_b.position_nm[1]);
+    }
     if name == "ADCMP551" {
         let positive_b = body.terminal("9").ok_or(name)?;
         let negative_b = body.terminal("10").ok_or(name)?;
@@ -2231,6 +2240,11 @@ fn check_cern_unit_body(
     let positive_first = matches!(
         name.trim_end_matches(" [alt]"),
         "ADCMP600"
+            | "OPA3692"
+            | "OPA653"
+            | "OPA692IDBV"
+            | "OPA564AIDWP"
+            | "OPA857"
             | "AD8475ARMZ"
             | "AD8476ARMZ"
             | "AD8476BRMZ"
@@ -2293,10 +2307,23 @@ fn cern_amplifier_units_keep_pad_roles_and_contacts_in_both_styles() -> Result<(
         .iter()
         .chain(adcmp::CHANNELS)
         .chain(drivers::CHANNELS)
+        .chain(opa::CHANNELS)
     {
         for suffix in ["", " [alt]"] {
-            if ((drivers::CHANNELS.iter().any(|(id, _)| *id == model)
-                && !matches!(model, "AD8476ARMZ" | "AD8476BRMZ"))
+            if ((opa::CHANNELS.iter().any(|(id, _)| *id == model)
+                && !matches!(
+                    model,
+                    "OPA454"
+                        | "OPA541AM"
+                        | "OPA541AP"
+                        | "OPA547"
+                        | "OPA548"
+                        | "OPA548F"
+                        | "OPA549"
+                        | "OPA818IDRG"
+                ))
+                || (drivers::CHANNELS.iter().any(|(id, _)| *id == model)
+                    && !matches!(model, "AD8476ARMZ" | "AD8476BRMZ"))
                 || adcmp::CHANNELS.iter().any(|(id, _)| *id == model)
                 || matches!(
                     model,
@@ -2363,7 +2390,7 @@ fn cern_amplifier_units_keep_pad_roles_and_contacts_in_both_styles() -> Result<(
                             &[&["6", "1"]]
                         }
                         "ADA4817-1ACPZ" | "ADA4899-1YCPZ" => &[&["7", "2"]],
-                        _ => drivers::bonds(model, unit),
+                        _ => opa::bonds(model).unwrap_or_else(|| drivers::bonds(model, unit)),
                     };
                     let nc = leads.iter().filter(|lead| lead.2 == "no_connect").count();
                     check_amplifier_wires(&fixture, &mut editor, part, bonds, nc)?;

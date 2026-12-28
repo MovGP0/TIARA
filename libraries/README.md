@@ -2377,6 +2377,40 @@ The 75 `Sensor_Optical` entries offer Standard and IEC 60617 views. Both use inw
   Keep pad 8 unconnected. The INA106 has gain 10 in the
   standard difference circuit. The other seven models have unity gain.
 
+### CERN OPA amplifiers and buffers
+
+**Check OPA818 pin 1 when refreshing an existing schematic.** TI's
+[pin table](https://www.ti.com/lit/ds/symlink/opa818.pdf#page=3) reverses the logic stated in its
+[electrical limits](https://www.ti.com/lit/ds/symlink/opa818.pdf#page=6) and
+[layout example](https://www.ti.com/lit/ds/symlink/opa818.pdf#page=24). Both drawings use the latter
+interpretation. High enables the amplifier and low powers it down.
+Leave pin 6 open. Use pin 2 only for feedback. Its internal connection
+to output 7 has limited current capacity.
+Keep pins 2 and 7 on separate nets. The simulation model must account
+for the [internal trace](https://www.ti.com/lit/ds/symlink/opa818.pdf#page=5),
+measured at 0.8–1.7 Ω with the device off. The symbol adds no resistor.
+Both pins follow the output classification in the pin table. TI describes
+[core power-down](https://www.ti.com/lit/ds/symlink/opa818.pdf#page=14)
+without specifying a high-impedance state for OUT.
+
+- On the bottom-pad [OPA564AIDWP](https://www.ti.com/lit/ds/symlink/opa564.pdf#page=6), solder the
+  newly exposed land 21 to V−. Pins 3 and 8 are active-high fault
+  outputs. Pull pin 4 low to disable the output.
+- On [OPA454](https://www.ti.com/lit/ds/symlink/opa454.pdf#page=3) and [OPA462](https://www.ti.com/lit/ds/symlink/opa462.pdf#page=3), pin 8 is E/D.
+  Pin 1 is its common return. Pin 5 is an active-low open-drain flag.
+  Connect the exposed pad to V−.
+- On [OPA547](https://www.ti.com/lit/ds/symlink/opa547.pdf#page=1), [OPA548](https://www.ti.com/lit/ds/symlink/opa548.pdf#page=3) and [OPA549](https://www.ti.com/lit/ds/symlink/opa549.pdf#page=2),
+  E/S accepts a shutdown request and reports thermal shutdown.
+  Wire both output pins and both pairs of supply pins on OPA549.
+- Check the current-sense resistor on [OPA541AM](https://datasheet.octopart.com/OPA541AM-Texas-Instruments-datasheet-8317528.pdf#page=3) and
+  [OPA541AP](https://www.ti.com/lit/ds/symlink/opa541.pdf#page=3). Keep the sense lead separate
+  from the drive output. On the AP package, route both output leads
+  and all four supply leads.
+
+The catalogue correction changes the manufacturer of
+[OPA2673IRGV](https://www.ti.com/lit/ds/symlink/opa2673.pdf#page=5) to Texas Instruments.
+It preserves the symbol and footprint references.
+
 ### CERN differential ADC drivers
 
 **Review existing feedback and ground nets after updating the symbols.**

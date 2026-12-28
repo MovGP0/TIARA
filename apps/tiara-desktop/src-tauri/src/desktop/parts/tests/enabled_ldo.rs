@@ -9,7 +9,7 @@ use tiara_circuit::{
 use tiara_core::macro_file;
 
 /// Pad number, pin name, electrical role and hidden flag.
-type Pin = (&'static str, &'static str, &'static str, bool);
+pub(super) type Pin = (&'static str, &'static str, &'static str, bool);
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Side {
@@ -32,7 +32,7 @@ pub(super) struct Layout {
     pub(super) auxiliary: Option<&'static str>,
 }
 
-fn pad(part: &Part, number: &str) -> Result<Point, String> {
+pub(super) fn pad(part: &Part, number: &str) -> Result<Point, String> {
     part.pin_places()
         .into_iter()
         .find(|(n, _)| *n == number)
@@ -41,19 +41,19 @@ fn pad(part: &Part, number: &str) -> Result<Point, String> {
 }
 
 /// Every raw pin exactly once with its case-sensitive name, role and visibility.
-fn import(item: &Item, layout: &Layout) -> Result<(), String> {
+pub(super) fn import(item: &Item, pins: &[Pin]) -> Result<(), String> {
     let name = &item.name;
     let Asset::Symbol(symbol) = &item.asset else {
         return Err(format!("{name}: not a symbol"));
     };
-    if symbol.pins.len() != layout.pins.len() {
+    if symbol.pins.len() != pins.len() {
         return Err(format!(
             "{name}: {} pins instead of {}",
             symbol.pins.len(),
-            layout.pins.len()
+            pins.len()
         ));
     }
-    for &(number, label, role, hidden) in layout.pins {
+    for &(number, label, role, hidden) in pins {
         let mut found = symbol.pins.iter().filter(|pin| pin.number == number);
         let pin = found
             .next()
@@ -73,11 +73,11 @@ fn import(item: &Item, layout: &Layout) -> Result<(), String> {
 }
 
 /// Placement drops hidden NC pads and keeps every other pad, hidden GND included.
-fn placed(part: &Part, name: &str, layout: &Layout) -> Result<(), String> {
+pub(super) fn placed(part: &Part, name: &str, pins: &[Pin]) -> Result<(), String> {
     let body = library_symbol::embedded(part).ok_or_else(|| format!("{name}: lost symbol"))?;
     let places = part.pin_places();
     let mut kept = 0;
-    for &(number, label, role, _) in layout.pins {
+    for &(number, label, role, _) in pins {
         let has_endpoint = places.iter().any(|(n, _)| *n == number);
         let pin = body.terminal(number);
         if role == "no_connect" {
@@ -181,7 +181,7 @@ fn reopen(editor: &mut Editor, name: &str, layout: &Layout, pads: &[Wired]) -> R
     let part = parts
         .first()
         .ok_or_else(|| format!("{name}: part lost on reopen"))?;
-    placed(part, name, layout)?;
+    placed(part, name, layout.pins)?;
     if geometry(part, name, layout)? != pads {
         return Err(format!("{name}: visible pad positions changed on reopen"));
     }
@@ -209,7 +209,7 @@ fn reopen(editor: &mut Editor, name: &str, layout: &Layout, pads: &[Wired]) -> R
 
 pub(super) fn check_pins(item: &Item, layout: &Layout) -> Result<(), String> {
     let name = item.name.as_str();
-    import(item, layout)?;
+    import(item, layout.pins)?;
     let entry = placement(item, 1, 1)?;
     let mut editor = Editor::default();
     let state = editor.place_model(&entry, Point::new(40, 40))?;
@@ -217,7 +217,7 @@ pub(super) fn check_pins(item: &Item, layout: &Layout) -> Result<(), String> {
         .parts
         .first()
         .ok_or_else(|| format!("{name}: nothing placed"))?;
-    placed(part, name, layout)?;
+    placed(part, name, layout.pins)?;
     let pads = geometry(part, name, layout)?;
     for &(_, from, side) in &pads {
         editor.edit(Edit::Wire {
@@ -240,7 +240,7 @@ pub(super) const SOT23: Candidates = &[
     (SOT, "SOT-353_SC-70-5", false),
     (SOT, "SOT-553", false),
 ];
-pub(super) struct Case {
+pub(super) struct Case<L: 'static = Layout> {
     pub(super) name: String,
     pub(super) sheet: &'static str,
     pub(super) footprint: &'static str,
@@ -248,10 +248,10 @@ pub(super) struct Case {
     pub(super) keywords: &'static str,
     pub(super) filter: &'static str,
     pub(super) candidates: Candidates,
-    pub(super) layout: &'static Layout,
+    pub(super) layout: &'static L,
 }
 
-fn check_metadata(item: &Item, want: &Case) -> Result<(), String> {
+fn check_metadata<L>(item: &Item, want: &Case<L>) -> Result<(), String> {
     let name = want.name.as_str();
     let Asset::Symbol(symbol) = &item.asset else {
         return Err(format!("{name} is not a symbol"));
@@ -284,6 +284,14 @@ fn check_metadata(item: &Item, want: &Case) -> Result<(), String> {
 }
 
 pub(super) fn check_cases(expected: &[Case], count: usize) -> Result<(), String> {
+    check_cases_with(expected, count, check_pins)
+}
+
+pub(super) fn check_cases_with<L>(
+    expected: &[Case<L>],
+    count: usize,
+    check_layout: fn(&Item, &L) -> Result<(), String>,
+) -> Result<(), String> {
     let path = Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../../../libraries/kicad/Regulator_Linear.kicad_sym");
     let items = files::load(&path, None)?;
@@ -303,7 +311,7 @@ pub(super) fn check_cases(expected: &[Case], count: usize) -> Result<(), String>
             return Err(format!("{} appears twice", want.name));
         }
         check_metadata(item, want)?;
-        check_pins(item, want.layout)?;
+        check_layout(item, want.layout)?;
     }
     Ok(())
 }

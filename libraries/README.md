@@ -11,6 +11,16 @@ These data files retain their upstream licences independently of the TIARA appli
 
 ## Before reimporting Regulator_Linear
 
+**Check NDP6802SF boards before fabrication or power-up.** The previous
+symbols for `NDP6802SF-33`, `NDP6802SF-50` and `NDP6802SF-A2` reversed
+the input and output pad numbers. The [SF three-lead diagram and table](https://datasheet.lcsc.com/datasheet/pdf/408289d9de72ed18b68ae60283d7f306.pdf?productCode=C20415513#page=3)
+show **1 IN, 2 GND, 3 OUT**. The correction keeps the input on the left
+and output on the right, so the drawing can look familiar even when the
+pad numbers differ. Existing schematics can retain embedded copies.
+Refresh or replace the symbol and verify the schematic nets, PCB pad
+assignments and routed connections. The MC78L, L78L and MCP1804 MB
+parts retain 1 OUT, 2 GND, 3 IN.
+
 **Check the device revision before connecting pin 4 on TPS730.** On
 the [fixed-output five-pin version](https://www.ti.com/lit/ds/symlink/tps730.pdf#page=3),
 older chips use a noise reduction capacitor on pin 4. New chips have

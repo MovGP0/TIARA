@@ -35347,7 +35347,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.st.com/content/ccc/resource/technical/document/datasheet/15/55/e5/aa/23/5b/43/fd/CD00000446.pdf/files/CD00000446.pdf/jcr:content/translations/en.CD00000446.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/l78l.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -35358,7 +35358,7 @@
 				)
 			)
 		)
-		(property "Description" "Positive 100mA 30V Linear Regulator, Fixed Output 5V, SOT-89"
+		(property "Description" "Positive 100mA Linear Regulator, Fixed Output 5V, 30V absolute maximum input, SOT-89-3"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -35380,7 +35380,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?89*"
+		(property "ki_fp_filters" "SOT?89?3*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -35590,7 +35590,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.st.com/content/ccc/resource/technical/document/datasheet/15/55/e5/aa/23/5b/43/fd/CD00000446.pdf/files/CD00000446.pdf/jcr:content/translations/en.CD00000446.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/l78l.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -35601,7 +35601,7 @@
 				)
 			)
 		)
-		(property "Description" "Positive 100mA 30V Linear Regulator, Fixed Output 6V, SOT-89"
+		(property "Description" "Positive 100mA Linear Regulator, Fixed Output 6V, 30V absolute maximum input, SOT-89-3"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -35623,7 +35623,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?89*"
+		(property "ki_fp_filters" "SOT?89?3*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -35833,7 +35833,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.st.com/content/ccc/resource/technical/document/datasheet/15/55/e5/aa/23/5b/43/fd/CD00000446.pdf/files/CD00000446.pdf/jcr:content/translations/en.CD00000446.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/l78l.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -35844,7 +35844,7 @@
 				)
 			)
 		)
-		(property "Description" "Positive 100mA 30V Linear Regulator, Fixed Output 8V, SOT-89"
+		(property "Description" "Positive 100mA Linear Regulator, Fixed Output 8V, 30V absolute maximum input, SOT-89-3"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -35866,7 +35866,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?89*"
+		(property "ki_fp_filters" "SOT?89?3*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36076,7 +36076,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.st.com/content/ccc/resource/technical/document/datasheet/15/55/e5/aa/23/5b/43/fd/CD00000446.pdf/files/CD00000446.pdf/jcr:content/translations/en.CD00000446.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/l78l.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36087,7 +36087,7 @@
 				)
 			)
 		)
-		(property "Description" "Positive 100mA 30V Linear Regulator, Fixed Output 9V, SOT-89"
+		(property "Description" "Positive 100mA Linear Regulator, Fixed Output 9V, 30V absolute maximum input, SOT-89-3"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36109,7 +36109,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?89*"
+		(property "ki_fp_filters" "SOT?89?3*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36319,7 +36319,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.st.com/content/ccc/resource/technical/document/datasheet/15/55/e5/aa/23/5b/43/fd/CD00000446.pdf/files/CD00000446.pdf/jcr:content/translations/en.CD00000446.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/l78l.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36330,7 +36330,7 @@
 				)
 			)
 		)
-		(property "Description" "Positive 100mA 30V Linear Regulator, Fixed Output 10V, SOT-89"
+		(property "Description" "Positive 100mA Linear Regulator, Fixed Output 10V, SOT-89-3"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36352,7 +36352,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?89*"
+		(property "ki_fp_filters" "SOT?89?3*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36562,7 +36562,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.st.com/content/ccc/resource/technical/document/datasheet/15/55/e5/aa/23/5b/43/fd/CD00000446.pdf/files/CD00000446.pdf/jcr:content/translations/en.CD00000446.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/l78l.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36573,7 +36573,7 @@
 				)
 			)
 		)
-		(property "Description" "Positive 100mA 30V Linear Regulator, Fixed Output 12V, SOT-89"
+		(property "Description" "Positive 100mA Linear Regulator, Fixed Output 12V, 35V absolute maximum input, SOT-89-3"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36595,7 +36595,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?89*"
+		(property "ki_fp_filters" "SOT?89?3*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36805,7 +36805,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.st.com/content/ccc/resource/technical/document/datasheet/15/55/e5/aa/23/5b/43/fd/CD00000446.pdf/files/CD00000446.pdf/jcr:content/translations/en.CD00000446.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/l78l.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36816,7 +36816,7 @@
 				)
 			)
 		)
-		(property "Description" "Positive 100mA 30V Linear Regulator, Fixed Output 15V, SOT-89"
+		(property "Description" "Positive 100mA Linear Regulator, Fixed Output 15V, 35V absolute maximum input, SOT-89-3"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36838,7 +36838,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?89*"
+		(property "ki_fp_filters" "SOT?89?3*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37048,7 +37048,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.st.com/content/ccc/resource/technical/document/datasheet/15/55/e5/aa/23/5b/43/fd/CD00000446.pdf/files/CD00000446.pdf/jcr:content/translations/en.CD00000446.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/l78l.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37059,7 +37059,7 @@
 				)
 			)
 		)
-		(property "Description" "Positive 100mA 30V Linear Regulator, Fixed Output 18V, SOT-89"
+		(property "Description" "Positive 100mA Linear Regulator, Fixed Output 18V, 40V absolute maximum input, SOT-89-3"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37081,7 +37081,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?89*"
+		(property "ki_fp_filters" "SOT?89?3*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37291,7 +37291,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.st.com/content/ccc/resource/technical/document/datasheet/15/55/e5/aa/23/5b/43/fd/CD00000446.pdf/files/CD00000446.pdf/jcr:content/translations/en.CD00000446.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/l78l.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37302,7 +37302,7 @@
 				)
 			)
 		)
-		(property "Description" "Positive 100mA 30V Linear Regulator, Fixed Output 24V, SOT-89"
+		(property "Description" "Positive 100mA Linear Regulator, Fixed Output 24V, 40V absolute maximum input, SOT-89-3"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37324,7 +37324,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?89*"
+		(property "ki_fp_filters" "SOT?89?3*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37534,7 +37534,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.st.com/content/ccc/resource/technical/document/datasheet/15/55/e5/aa/23/5b/43/fd/CD00000446.pdf/files/CD00000446.pdf/jcr:content/translations/en.CD00000446.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/l78l.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37545,7 +37545,7 @@
 				)
 			)
 		)
-		(property "Description" "Positive 100mA 30V Linear Regulator, Fixed Output 3.3V, SOT-89"
+		(property "Description" "Positive 100mA Linear Regulator, Fixed Output 3.3V, 30V absolute maximum input, SOT-89-3"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37567,7 +37567,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?89*"
+		(property "ki_fp_filters" "SOT?89?3*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -95628,7 +95628,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/MC78L00A-D.PDF"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/mc78l00a-d.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -95639,7 +95639,7 @@
 				)
 			)
 		)
-		(property "Description" "Positive 100mA 30V Linear Regulator, Fixed Output 5V, SOT-89"
+		(property "Description" "Positive 100mA Linear Regulator, Fixed Output 5V, 30V absolute maximum input, SOT-89-3"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -95661,7 +95661,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?89*"
+		(property "ki_fp_filters" "SOT?89?3*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -96178,7 +96178,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/MC78L00A-D.PDF"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/mc78l00a-d.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -96189,7 +96189,7 @@
 				)
 			)
 		)
-		(property "Description" "Positive 100mA 30V Linear Regulator, Fixed Output 8V, SOT-89"
+		(property "Description" "Positive 100mA Linear Regulator, Fixed Output 8V, 30V absolute maximum input, SOT-89-3"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -96211,7 +96211,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?89*"
+		(property "ki_fp_filters" "SOT?89?3*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -96421,7 +96421,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/MC78L00A-D.PDF"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/mc78l00a-d.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -96432,7 +96432,7 @@
 				)
 			)
 		)
-		(property "Description" "Positive 100mA 30V Linear Regulator, Fixed Output 12V, SOT-89"
+		(property "Description" "Positive 100mA Linear Regulator, Fixed Output 12V, 35V absolute maximum input, SOT-89-3"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -96454,7 +96454,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?89*"
+		(property "ki_fp_filters" "SOT?89?3*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -107794,7 +107794,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/20002200D.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/20002200D.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -107805,7 +107805,7 @@
 				)
 			)
 		)
-		(property "Description" "150mA, 28V LDO Regulator With Shutdown, 1.8V Fixed Output, SOT-89-3"
+		(property "Description" "150mA, 28V LDO Regulator, 1.8V Fixed Output, SOT-89-3"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -107816,7 +107816,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "linear regulator ldo fixed positive"
+		(property "ki_keywords" "150mA linear regulator ldo fixed positive"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -107827,7 +107827,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?89*"
+		(property "ki_fp_filters" "SOT?89?3*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -108341,7 +108341,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/20002200D.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/20002200D.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -108352,7 +108352,7 @@
 				)
 			)
 		)
-		(property "Description" "150mA, 28V LDO Regulator With Shutdown, 2.5V Fixed Output, SOT-89-3"
+		(property "Description" "150mA, 28V LDO Regulator, 2.5V Fixed Output, SOT-89-3"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -108363,7 +108363,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "linear regulator ldo fixed positive"
+		(property "ki_keywords" "150mA linear regulator ldo fixed positive"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -108374,7 +108374,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?89*"
+		(property "ki_fp_filters" "SOT?89?3*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -108662,7 +108662,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/20002200D.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/20002200D.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -108673,7 +108673,7 @@
 				)
 			)
 		)
-		(property "Description" "150mA, 28V LDO Regulator With Shutdown, 3.0V Fixed Output, SOT-89-3"
+		(property "Description" "150mA, 28V LDO Regulator, 3.0V Fixed Output, SOT-89-3"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -108684,7 +108684,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "linear regulator ldo fixed positive"
+		(property "ki_keywords" "150mA linear regulator ldo fixed positive"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -108695,7 +108695,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?89*"
+		(property "ki_fp_filters" "SOT?89?3*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -108983,7 +108983,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/20002200D.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/20002200D.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -108994,7 +108994,7 @@
 				)
 			)
 		)
-		(property "Description" "150mA, 28V LDO Regulator With Shutdown, 3.3V Fixed Output, SOT-89-3"
+		(property "Description" "150mA, 28V LDO Regulator, 3.3V Fixed Output, SOT-89-3"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -109005,7 +109005,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "linear regulator ldo fixed positive"
+		(property "ki_keywords" "150mA linear regulator ldo fixed positive"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -109016,7 +109016,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?89*"
+		(property "ki_fp_filters" "SOT?89?3*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -109304,7 +109304,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/20002200D.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/20002200D.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -109315,7 +109315,7 @@
 				)
 			)
 		)
-		(property "Description" "150mA, 28V LDO Regulator With Shutdown, 5.0V Fixed Output, SOT-89-3"
+		(property "Description" "150mA, 28V LDO Regulator, 5.0V Fixed Output, SOT-89-3"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -109326,7 +109326,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "linear regulator ldo fixed positive"
+		(property "ki_keywords" "150mA linear regulator ldo fixed positive"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -109337,7 +109337,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?89*"
+		(property "ki_fp_filters" "SOT?89?3*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -109625,7 +109625,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/20002200D.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/20002200D.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -109636,7 +109636,7 @@
 				)
 			)
 		)
-		(property "Description" "150mA, 28V LDO Regulator With Shutdown, 10.0V Fixed Output, SOT-89-3"
+		(property "Description" "150mA, 28V LDO Regulator, 10.0V Fixed Output, SOT-89-3"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -109647,7 +109647,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "linear regulator ldo fixed positive"
+		(property "ki_keywords" "150mA linear regulator ldo fixed positive"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -109658,7 +109658,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?89*"
+		(property "ki_fp_filters" "SOT?89?3*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -109946,7 +109946,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/20002200D.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/20002200D.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -109957,7 +109957,7 @@
 				)
 			)
 		)
-		(property "Description" "150mA, 28V LDO Regulator With Shutdown, 12.0V Fixed Output, SOT-89-3"
+		(property "Description" "150mA, 28V LDO Regulator, 12.0V Fixed Output, SOT-89-3"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -109968,7 +109968,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "linear regulator ldo fixed positive"
+		(property "ki_keywords" "150mA linear regulator ldo fixed positive"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -109979,7 +109979,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?89*"
+		(property "ki_fp_filters" "SOT?89?3*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -129269,7 +129269,14 @@
 		(embedded_fonts no)
 	)
 	(symbol "NDP6802SF-33"
-		(extends "MC78L05_SOT89")
+		(pin_names
+			(offset 0.254)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
 			(at -3.81 3.175 0)
 			(show_name no)
@@ -129303,7 +129310,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.lcsc.com/datasheet/lcsc_datasheet_2401051806_NDP-NDP6802SF-33_C20415512.pdf"
+		(property "Datasheet" "https://datasheet.lcsc.com/datasheet/pdf/408289d9de72ed18b68ae60283d7f306.pdf?productCode=C20415513"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -129314,7 +129321,7 @@
 				)
 			)
 		)
-		(property "Description" "Positive 100mA 85Vin Linear Regulator, Fixed Output 3.3V, SOT-89"
+		(property "Description" "Positive 100mA Linear Regulator, Fixed Output 3.3V, 85V maximum operating input, SOT-89-3"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -129336,7 +129343,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?89*"
+		(property "ki_fp_filters" "SOT?89?3*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -129347,10 +129354,79 @@
 				)
 			)
 		)
+		(symbol "NDP6802SF-33_0_1"
+			(rectangle
+				(start -5.08 1.905)
+				(end 5.08 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+		)
+		(symbol "NDP6802SF-33_1_1"
+			(pin power_out line
+				(at 7.62 0 180)
+				(length 2.54)
+				(name "OUT"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -7.62 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -7.62 0 0)
+				(length 2.54)
+				(name "IN"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "NDP6802SF-50"
-		(extends "MC78L05_SOT89")
+		(extends "NDP6802SF-33")
 		(property "Reference" "U"
 			(at -3.81 3.175 0)
 			(show_name no)
@@ -129384,7 +129460,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.lcsc.com/datasheet/lcsc_datasheet_2401051806_NDP-NDP6802SF-33_C20415512.pdf"
+		(property "Datasheet" "https://datasheet.lcsc.com/datasheet/pdf/408289d9de72ed18b68ae60283d7f306.pdf?productCode=C20415513"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -129395,7 +129471,7 @@
 				)
 			)
 		)
-		(property "Description" "Positive 100mA 85Vin Linear Regulator, Fixed Output 5V, SOT-89"
+		(property "Description" "Positive 100mA Linear Regulator, Fixed Output 5V, 85V maximum operating input, SOT-89-3"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -129417,7 +129493,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?89*"
+		(property "ki_fp_filters" "SOT?89?3*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -129431,7 +129507,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "NDP6802SF-A2"
-		(extends "MC78L05_SOT89")
+		(extends "NDP6802SF-33")
 		(property "Reference" "U"
 			(at -3.81 3.175 0)
 			(show_name no)
@@ -129465,7 +129541,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.lcsc.com/datasheet/lcsc_datasheet_2401051806_NDP-NDP6802SF-33_C20415512.pdf"
+		(property "Datasheet" "https://datasheet.lcsc.com/datasheet/pdf/408289d9de72ed18b68ae60283d7f306.pdf?productCode=C20415513"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -129476,7 +129552,7 @@
 				)
 			)
 		)
-		(property "Description" "Positive 100mA 85Vin Linear Regulator, Fixed Output 12V, SOT-89"
+		(property "Description" "Positive 100mA Linear Regulator, Fixed Output 12V, 85V maximum operating input, SOT-89-3"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -129498,7 +129574,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?89*"
+		(property "ki_fp_filters" "SOT?89?3*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

@@ -1,9 +1,10 @@
 //! Isolated converters with a floating secondary and an optional remote pin.
 
 use super::enabled_ldo::{Pin, import};
-use super::{Item, verify_wired_styles};
+use super::wiring::probe_groups;
+use super::{Asset, Item, verify_wired_styles};
 use std::path::Path;
-use tiara_parts::drawing::Geometry;
+use tiara_parts::drawing::{Drawing, Geometry};
 
 /// Grid column and row for the pad, chosen by its expected pin name.
 fn slot(pins: &[Pin], number: &str, name: &str) -> Result<(i32, i32), String> {
@@ -19,15 +20,49 @@ fn slot(pins: &[Pin], number: &str, name: &str) -> Result<(i32, i32), String> {
     }
 }
 
+// Both named body styles probed with pad groups supplied by the fixture.
+fn verify_grouped_styles(item: &Item, saved: &Path, groups: &[&[&str]]) -> Result<Drawing, String> {
+    let name = item.name.as_str();
+    let Asset::Symbol(symbol) = &item.asset else {
+        return Err(name.to_owned());
+    };
+    assert_eq!(symbol.body_styles, ["Standard", "IEC 60617"], "{name}");
+    let (standard, _) = probe_groups(item, 1, 1, &[], saved, groups)?;
+    let (alternative, drawing) = probe_groups(item, 1, 2, &[], saved, groups)?;
+    assert_eq!(standard, alternative, "{name} unit 1");
+    Ok(drawing)
+}
+
 pub(super) fn check_isolated(item: &Item, pins: &[Pin], saved: &Path) -> Result<(), String> {
+    check_grouped(item, pins, saved, &[])
+}
+
+pub(super) fn check_grouped(
+    item: &Item,
+    pins: &[Pin],
+    saved: &Path,
+    groups: &[&[&str]],
+) -> Result<(), String> {
     import(item, pins)?;
+    let drawing = if groups.is_empty() {
+        verify_wired_styles(item, 1, saved)?
+    } else {
+        verify_grouped_styles(item, saved, groups)?
+    };
+    check_drawing(item, pins, &drawing)
+}
+
+fn check_drawing(item: &Item, pins: &[Pin], drawing: &Drawing) -> Result<(), String> {
     let name = &item.name;
-    let drawing = verify_wired_styles(item, 1, saved)?;
-    let mut visible: Vec<_> = pins.iter().filter(|pin| !pin.3).map(|pin| pin.0).collect();
-    visible.sort_unstable();
+    let mut connected: Vec<_> = pins
+        .iter()
+        .filter(|pin| pin.2 != "no_connect")
+        .map(|pin| pin.0)
+        .collect();
+    connected.sort_unstable();
     let mut drawn: Vec<_> = drawing.pins.iter().map(|pin| pin.number.as_str()).collect();
     drawn.sort_unstable();
-    assert_eq!(drawn, visible, "{name}");
+    assert_eq!(drawn, connected, "{name}");
     let pitch = 2_540_000;
     for pin in &drawing.pins {
         let (col, row) = slot(pins, pin.number.as_str(), name)?;

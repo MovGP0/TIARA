@@ -217,6 +217,21 @@ On 2026-12-23 TIARA packed the KiCad libraries with the upstream `tools/kicad_li
 
 The [IEC 60617 database](https://webstore.iec.ch/en/publication/2723) is the reference for the symbol review under Beads epic `TIARA-thzb`. The review is in progress. Inclusion in this collection does not imply conformance.
 
+### Traco TES 1, TRI 1SM and TRI 10
+
+The same pad can serve different purposes within a series. On
+[TRI 1SM](https://www.tracopower.com/products/tri1sm.pdf#page=4)
+single-output parts, pins 6 and 7 are unconnected and pin 9 is −Vout.
+Dual-output parts use pins 6 and 9 for common and pin 7 for −Vout.
+On [TRI 10](https://www.tracopower.com/products/tri10.pdf#page=4),
+pins 23 and 24 share the input return. Each pair uses a
+[KiCad 10 pin stack](https://klc.kicad.org/symbol/s4/s4.3/).
+Both pad numbers are shown at one connection point.
+
+On [TES 1](https://www.tracopower.com/products/tes1.pdf#page=3),
+NTC means leave the terminal unconnected. This applies to pin 8 on
+single-output parts and pin 10 on dual-output parts.
+
 ### Traco TRI 1, TMV, TMV-EN and TEA 1HI
 
 **Check the isolation units on TRI 1 parts.** Nine through-hole

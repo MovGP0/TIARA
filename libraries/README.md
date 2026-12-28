@@ -217,6 +217,21 @@ On 2026-12-23 TIARA packed the KiCad libraries with the upstream `tools/kicad_li
 
 The [IEC 60617 database](https://webstore.iec.ch/en/publication/2723) is the reference for the symbol review under Beads epic `TIARA-thzb`. The review is in progress. Inclusion in this collection does not imply conformance.
 
+### XP Power ITX and ITQ converters
+
+**Recheck 114 PCB footprints before fabrication.** The old IT series
+SIP-9 pattern has a hole at position 9 and lacks one at position 5.
+The following parts need a hole for the unused lead at position 5.
+
+- [ITX](https://www.xppower.com/storage/portals/0/pdfs/SF_ITX.pdf#page=5) dual-output parts and all -R and -HR parts
+- [ITQ](https://www.xppower.com/storage/portals/0/pdfs/SF_ITQ.pdf#page=4) parts without the -H suffix
+
+Load the [TIARA footprint table](kicad/fp-lib-table) and check the
+[seven-lead SIP-8 footprint](kicad/TIARA.pretty/XP_POWER_ITX_ITQ_SIP-8_21.85x9.2mm_P2.54mm.kicad_mod)
+against your module and board. Confirm the 0.85 mm drill with your
+fabricator. The update leaves existing boards untouched. The other
+66 variants retain their KiCad footprints.
+
 ### Traco isolated DC/DC converters
 
 **Recheck existing designs using TEC2-1215WI.** The old description said

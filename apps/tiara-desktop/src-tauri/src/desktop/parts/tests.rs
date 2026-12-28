@@ -45,6 +45,7 @@ mod footprints;
 mod fpl;
 mod gate_drivers;
 mod http_library;
+mod isolated_sip;
 mod kicad_isolators;
 mod kicad_logic;
 mod kicad_valves;
@@ -82,6 +83,7 @@ mod to92_so8_regulators;
 mod traco_isolated;
 mod visible;
 mod wiring;
+mod xp_isolated;
 use std::fs;
 use wiring::verify_wired_styles;
 

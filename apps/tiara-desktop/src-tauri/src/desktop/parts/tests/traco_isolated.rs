@@ -1,8 +1,7 @@
 //! Isolated SIP converters with independent input and output domains.
 
-use super::enabled_ldo::{Pin, import};
+use super::enabled_ldo::Pin;
 use super::*;
-use tiara_parts::drawing::Geometry;
 
 const TRACO_SINGLE: &[Pin] = &[
     ("1", "-Vin", "power_in", false),
@@ -25,50 +24,8 @@ const TRACO_DUAL: &[Pin] = &[
 ];
 
 fn check_wiring(item: &Item, dual: bool, saved: &Path) -> Result<(), String> {
-    let name = item.name.as_str();
     let pins = if dual { TRACO_DUAL } else { TRACO_SINGLE };
-    import(item, pins)?;
-    // Both styles are wired on every pad, saved and reopened. Each net must
-    // terminate only on its own pad, including the floating secondary return.
-    let drawing = verify_wired_styles(item, 1, saved)?;
-    assert_eq!(drawing.pins.len(), if dual { 6 } else { 5 }, "{name}");
-    let pitch = 2_540_000;
-    for pin in &drawing.pins {
-        let (col, row) = match pin.number.as_str() {
-            "1" => (-4, -1),
-            "2" => (-4, 1),
-            "3" => (-4, 0),
-            "6" => (4, 1),
-            "7" if dual => (4, 0),
-            "7" | "8" => (4, -1),
-            n => return Err(format!("{name} unexpected pad {n}")),
-        };
-        assert_eq!(
-            pin.position_nm,
-            [col * pitch, row * pitch],
-            "{name} pad {}",
-            pin.number
-        );
-        assert_eq!(pin.angle, if col < 0 { 0 } else { 180 }, "{name}");
-        assert_eq!(pin.length_nm, pitch, "{name}");
-    }
-    // Two open U strokes flank the two rising isolation strokes.
-    let mut lengths = Vec::new();
-    for g in &drawing.artwork.graphics {
-        if let Geometry::Polyline { points } = &g.geometry {
-            assert_ne!(points.first(), points.last(), "{name}");
-            assert!(
-                points
-                    .iter()
-                    .all(|[x, y]| x.abs() <= 2_050_000 && (3_400_000..=4_650_000).contains(y)),
-                "{name}"
-            );
-            lengths.push(points.len());
-        }
-    }
-    lengths.sort_unstable();
-    assert_eq!(lengths, [2, 2, 6, 6], "{name}");
-    Ok(())
+    super::isolated_sip::check_sip(item, pins, saved)
 }
 
 const LIBRARY: &str = "Converter_DCDC";

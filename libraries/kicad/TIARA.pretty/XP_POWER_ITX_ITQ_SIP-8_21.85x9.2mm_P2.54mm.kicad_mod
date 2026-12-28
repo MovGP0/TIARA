@@ -1,0 +1,155 @@
+(footprint "XP_POWER_ITX_ITQ_SIP-8_21.85x9.2mm_P2.54mm"
+	(version 20240108)
+	(generator "tiara")
+	(layer "F.Cu")
+	(descr "DCDC-Converter, XP Power ITX (remote, non-remote dual) and ITQ (standard, no H), SIP-8 with pin 4 absent, pin 5 NC physically present, body 21.85x9.2mm, pitch 2.54mm, https://www.xppower.com/storage/portals/0/pdfs/SF_ITX.pdf, https://www.xppower.com/storage/portals/0/pdfs/SF_ITQ.pdf")
+	(tags "THT DCDC converter XP Power ITX ITQ SIP-8")
+	(property "Reference" "REF**"
+		(at -1.4 -3.6 0)
+		(layer "F.SilkS")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "XP_POWER_ITX_ITQ_SIP-8_21.85x9.2mm_P2.54mm"
+		(at -1.4 21.57 0)
+		(layer "F.Fab")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr through_hole)
+	(fp_line
+		(start -6.11 -2.145)
+		(end 3.31 -2.145)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+	)
+	(fp_line
+		(start 3.31 -2.145)
+		(end 3.31 19.925)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+	)
+	(fp_line
+		(start 3.31 19.925)
+		(end -6.11 19.925)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+	)
+	(fp_line
+		(start -6.11 19.925)
+		(end -6.11 -2.145)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+	)
+	(fp_poly
+		(pts
+			(xy -6.36 0)
+			(xy -6.96 -0.35)
+			(xy -6.96 0.35)
+		)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(fill solid)
+		(layer "F.SilkS")
+	)
+	(fp_rect
+		(start -7.25 -2.79)
+		(end 3.95 20.57)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(fill none)
+		(layer "F.CrtYd")
+	)
+	(fp_poly
+		(pts
+			(xy -5 -2.035)
+			(xy 3.2 -2.035)
+			(xy 3.2 19.815)
+			(xy -6 19.815)
+			(xy -6 -1.035)
+		)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(fill none)
+		(layer "F.Fab")
+	)
+	(fp_text user "${REFERENCE}"
+		(at -1.4 8.89 0)
+		(layer "F.Fab")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(pad "1" thru_hole roundrect
+		(at 0 0)
+		(size 1.85 1.85)
+		(drill 0.85)
+		(layers "*.Cu" "*.Mask")
+		(roundrect_rratio 0.135135)
+	)
+	(pad "2" thru_hole circle
+		(at 0 2.54)
+		(size 1.85 1.85)
+		(drill 0.85)
+		(layers "*.Cu" "*.Mask")
+	)
+	(pad "3" thru_hole circle
+		(at 0 5.08)
+		(size 1.85 1.85)
+		(drill 0.85)
+		(layers "*.Cu" "*.Mask")
+	)
+	(pad "5" thru_hole circle
+		(at 0 10.16)
+		(size 1.85 1.85)
+		(drill 0.85)
+		(layers "*.Cu" "*.Mask")
+	)
+	(pad "6" thru_hole circle
+		(at 0 12.7)
+		(size 1.85 1.85)
+		(drill 0.85)
+		(layers "*.Cu" "*.Mask")
+	)
+	(pad "7" thru_hole circle
+		(at 0 15.24)
+		(size 1.85 1.85)
+		(drill 0.85)
+		(layers "*.Cu" "*.Mask")
+	)
+	(pad "8" thru_hole circle
+		(at 0 17.78)
+		(size 1.85 1.85)
+		(drill 0.85)
+		(layers "*.Cu" "*.Mask")
+	)
+)

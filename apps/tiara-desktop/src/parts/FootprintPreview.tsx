@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { KeyboardEvent, PointerEvent } from "react";
-import { Artwork, PadMark, padHint } from "./FootprintLayers";
-import { format, layerList, padView } from "./footprintDrawing";
+import { Artwork, colour, PadMark, padHint } from "./FootprintLayers";
+import { belongs, copperContours, format, layerList, padView, stackLayers } from "./footprintDrawing";
 import type { Geometry } from "./footprintDrawing";
 import type { Footprint, Point } from "./types";
 import "./footprintPreview.css";
@@ -115,7 +115,9 @@ export function FootprintPreview({footprint,geometry}:Props)
   const {canvas,readout,pointer,fit,magnify,factor,box} = useWindow(footprint,geometry,board);
   useLayoutEffect(() => { select(-1); setLayer("all"); },[footprint.name]);
   const {pads} = footprint;
+  const faces = stackLayers(pads);
   const layers = layerList(geometry);
+  for (const name of faces) { if (!layers.includes(name)) { layers.push(name); } }
   for (const pad of pads)
   {
     for (const name of pad.layers)
@@ -123,7 +125,14 @@ export function FootprintPreview({footprint,geometry}:Props)
       if (!name.includes("*") && !name.includes("&") && !layers.includes(name)) { layers.push(name); }
     }
   }
-  const uncertain = pads.filter((p,i) => padView(p,geometry?.pads[i],layer).unknown).length;
+  const uncertain = pads.filter((pad,i) =>
+  {
+    if (pad.copper_faces?.length)
+    {
+      return copperContours(pad,layer).some(contour => padView(contour,undefined,layer).unknown);
+    }
+    return (layer === "all" || belongs(pad.layers,layer)) && padView(pad,geometry?.pads[i],layer).unknown;
+  }).length;
   const cursor = pads[selected];
   if (!pads.length && !geometry?.graphics.length && !geometry?.texts.length && !geometry?.zones.length) { return null; }
   const scene = <>
@@ -142,6 +151,11 @@ export function FootprintPreview({footprint,geometry}:Props)
         <option value="holes">Drills</option>
         {!!geometry?.zones.length && <option value="zones">Zones</option>}
       </select>
+      {!!faces.length && <select aria-label="Inspect pad" value={cursor ? selected : -1}
+          onChange={event => select(Number(event.target.value))}>
+        <option value={-1}>Inspect pad</option>
+        {pads.map((p,i) => <option key={i} value={i}>Pad {p.number || "—"} · X {format(p.position_mm[0])} Y {format(p.position_mm[1])}</option>)}
+      </select>}
       <button type="button" aria-label="Zoom out footprint" disabled={factor<=0.25} onClick={() => magnify(0.5)}>−</button>
       <button type="button" aria-label="Fit footprint" onClick={fit}>Fit</button>
       <button type="button" aria-label="Zoom in footprint" disabled={factor>=128} onClick={() => magnify(2)}>+</button>
@@ -159,12 +173,20 @@ export function FootprintPreview({footprint,geometry}:Props)
         <span ref={readout}>Drag to pan · Ctrl + wheel to zoom</span>
       </div>
       {transformed && <div>Origin {geometry.translate.map(format).join(", ")} mm · {format(geometry.rotate)}° · Scale {geometry.scale.map(format).join(" × ")}</div>}
-      {cursor && <div className="fp-measure">{padHint(cursor,geometry?.pads[selected],geometry,board)}</div>}
+      {!!faces.length && layer === "all" && <div className="fp-faces">
+        {faces.map(face => <span key={face} style={{color:colour(face)}}>{face}</span>)}
+        <span>Choose a layer to isolate its copper.</span>
+      </div>}
+      {!!faces.length && (layer.endsWith(".Mask") || layer.endsWith(".Paste")) &&
+        <div className="pad-outline-note">Per-layer copper does not specify mask or paste apertures. These pads are omitted.</div>}
+      {cursor && <div className="fp-measure" role="status">{padHint(cursor,geometry?.pads[selected],geometry,board,layer)}</div>}
       {geometry && !!geometry.groups.length && <details>
         <summary>Groups ({geometry.groups.length})</summary>
         {geometry.groups.map((group,i) => <div key={i}>{group.name || "Unnamed"} · {group.members} members</div>)}
       </details>}
-      {uncertain > 0 && <div className="pad-outline-note">{uncertain === 1 ? "The dashed box marks a pad with an unverified outline." : "Dashed boxes mark " + uncertain + " pads with unverified outlines."}</div>}
+      {uncertain > 0 && <div className="pad-outline-note">{faces.length
+        ? "Dashed boxes show only the bounds of copper faces with unverified outlines."
+        : uncertain === 1 ? "The dashed box marks a pad with an unverified outline." : "Dashed boxes mark " + uncertain + " pads with unverified outlines."}</div>}
       {geometry?.warnings.map((warning,i) => <div className="pad-outline-note" key={i}>{warning}</div>)}
       {specialMargins && <div className="pad-outline-note">Custom and trapezoid aperture edges are approximate. Select a pad for its margins in mm.</div>}
       {!!geometry?.texts.length && labels && <div>Text uses preview fonts.</div>}

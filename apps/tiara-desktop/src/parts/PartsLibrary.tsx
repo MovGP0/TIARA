@@ -12,6 +12,7 @@ import { packages, PackagePads } from "./Package";
 import { PadBonds } from "./PadBonds";
 import { FootprintCheck } from "./FootprintCheck";
 import { FootprintPreview } from "./FootprintPreview";
+import { faceDescription } from "./footprintDrawing";
 import { FootprintEditor } from "./FootprintEditor";
 import { EmbeddedFiles } from "./EmbeddedFiles";
 import { AssemblyPreview } from "./AssemblyPreview";
@@ -34,11 +35,12 @@ function padDescription(pad: Pad)
   return [
     pad.kind === "thru_hole" ? "Through-hole" : pad.kind === "smd" ? "Surface-mount"
       : pad.kind === "np_thru_hole" ? "Non-plated hole" : pad.kind,
-    pad.has_shape_overrides ? "outline unverified" : pad.shape, pad.size_mm.map(dimension).join(" × ") + " mm",
+    !pad.copper_faces?.length && (pad.has_shape_overrides ? "outline unverified" : pad.shape),
+    !pad.copper_faces?.length && pad.size_mm.map(dimension).join(" × ") + " mm",
     "X " + x + " mm, Y " + y + " mm", pad.angle ? dimension(pad.angle) + "°" : "",
     drill && "Drill " + (drill[0] === drill[1] ? "Ø" + drill[0] : drill.join(" × ")) + " mm",
-    pad.layers.join(", "),
-  ].filter(Boolean).join(" · ");
+    pad.layers.filter(layer => !pad.copper_faces?.length || !layer.endsWith(".Cu")).join(", "),
+  ].filter(Boolean).join(" · ") + (pad.copper_faces?.length ? "\n" + pad.copper_faces.map(faceDescription).join("\n") : "");
 }
 
 function Inspector({ id, detail, unit, setUnit, style, setStyle, open, load, assign, choices, select }: {

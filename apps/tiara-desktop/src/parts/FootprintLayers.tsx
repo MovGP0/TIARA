@@ -1,5 +1,5 @@
 import { arcPath } from "./arc";
-import { belongs, format, padView, placed } from "./footprintDrawing";
+import { belongs, copperContours, faceDescription, format, padView, placed } from "./footprintDrawing";
 import type { Geometry, Drawing, Land } from "./footprintDrawing";
 import type { Pad, Point } from "./types";
 
@@ -45,25 +45,53 @@ function Mark({drawing,margin=0}:{drawing:Drawing; margin?:number})
   }
 }
 
-function colour(layer:string)
+export function colour(layer:string)
 {
   if (layer.endsWith(".Mask")) { return "#46d5a5"; }
   if (layer.endsWith(".Paste")) { return "#b9dbe5"; }
-  if (layer.endsWith(".Cu")) { return layer === "B.Cu" ? "#6baaff" : "#f2ae54"; }
+  if (layer.endsWith(".Cu")) { return layer === "B.Cu" ? "#6baaff" : layer.startsWith("In") ? "#56e0bc" : "#f2ae54"; }
   if (layer.endsWith(".CrtYd")) { return "#f397db"; }
   if (layer.endsWith(".Fab")) { return "#72c8c0"; }
   return "#e2e8ec";
 }
 
-export function padHint(pad:Pad,extra:Land|undefined,geometry?:Geometry|null,board=false)
+export function padHint(pad:Pad,extra:Land|undefined,geometry?:Geometry|null,board=false,layer="all")
 {
   const [x,y] = placed(pad.position_mm,board?geometry:null);
   const deg = pad.angle - (board ? 0 : geometry?.rotate ?? 0);
-  return ["Pad " + (pad.number || "—"), pad.shape, pad.size_mm.map(format).join(" × ") + " mm",
+  const faces = pad.copper_faces?.filter(face => layer === "all" || face.layer === layer);
+  const outline = pad.copper_faces?.length ? faces?.map(faceDescription).join(" · ")
+    : pad.shape + " · " + pad.size_mm.map(format).join(" × ") + " mm";
+  return ["Pad " + (pad.number || "—"), outline,
     "X " + format(x) + " Y " + format(y), format(deg)+"°",
-    pad.drill_mm && "Drill " + pad.drill_mm.map(format).join(" × "),
+    pad.drill_mm && "Drill " + pad.drill_mm.map(format).join(" × ") + " mm",
     extra && "Mask " + format(extra.mask), extra && "Paste " + extra.paste.map(format).join(" / "),
-    pad.layers.join(", ")].filter(Boolean).join(" · ");
+    !pad.copper_faces?.length && pad.layers.join(", ")].filter(Boolean).join(" · ");
+}
+
+function Contour({pad,extra,layer,stacked}:{pad:Pad;extra?:Land;layer:string;stacked:boolean})
+{
+  const {w,h,radius,path,unknown,mx,my} = padView(pad,extra,layer);
+  if (!(w>0 && h>0)) { return null; }
+  const [dx,dy] = pad.offset_mm ?? [0,0];
+  const offset = "translate(" + dx + " " + dy + ")";
+  const box = {x:dx-w/2,y:dy-h/2,width:w,height:h};
+  const face = stacked ? pad.layers[0] : undefined;
+  const overlay = face && layer === "all";
+  const ink = face ? colour(face) : "currentColor";
+  if (unknown)
+  {
+    return <rect {...box} data-face={face} fill="none" stroke="#f8b86d"
+      vectorEffect="non-scaling-stroke" strokeWidth="1.5" strokeDasharray="3 2" />;
+  }
+  return <>
+    {path ? <path transform={offset} d={path} fill="currentColor" />
+      : <rect {...box} data-face={face} rx={radius} fill={ink} fillOpacity={overlay ? 0.32 : 1}
+          stroke={overlay ? ink : undefined} strokeWidth={1.5} vectorEffect="non-scaling-stroke" />}
+    {!!extra?.primitives.length && <g transform={offset}>
+      {extra.primitives.map((drawing,i) => <Mark key={i} drawing={drawing} margin={Math.min(mx,my)} />)}
+    </g>}
+  </>;
 }
 
 export function PadMark({pad,index,geometry,board,layer,numbers,select,selected}:{
@@ -71,34 +99,28 @@ export function PadMark({pad,index,geometry,board,layer,numbers,select,selected}
   select:(i:number)=>void; selected:boolean;
 })
 {
-  const extra = geometry?.pads[index];
-  const {w,h,radius,path,unknown,mx,my} = padView(pad,extra,layer);
-  const [dx,dy] = pad.offset_mm ?? [0,0];
-  const showHole = pad.drill_mm && ["all","holes"].includes(layer);
-  const showLand = w>0 && h>0 && (layer === "all" ? pad.kind !== "np_thru_hole" : belongs(pad.layers,layer));
+  const stacked = !!pad.copper_faces?.length;
+  const extra = stacked ? undefined : geometry?.pads[index];
+  const contours = copperContours(pad,layer);
+  const showLand = stacked ? contours.length > 0
+    : layer === "all" ? pad.kind !== "np_thru_hole" : belongs(pad.layers,layer);
+  const showHole = pad.drill_mm && (["all","holes"].includes(layer) || (stacked && showLand));
   if (!showHole && !showLand) { return null; }
   const tone = selected ? "#fff5a0" : colour(layer === "all" ?
     pad.layers.find(s => s.endsWith(".Cu")) ?? "F.Cu" : layer);
   const turn = (geometry?.rotate ?? 0) - pad.angle;
   const [x,y] = pad.position_mm;
-  const offset = "translate(" + dx + " " + dy + ")";
-  const body = unknown
-    ? <rect x={dx-w/2} y={dy-h/2} width={w} height={h} fill="none" stroke="#f8b86d"
-        vectorEffect="non-scaling-stroke" strokeWidth="1.5" strokeDasharray="3 2" />
-    : path ? <path transform={offset} d={path} fill="currentColor" />
-    : <rect x={dx-w/2} y={dy-h/2} width={w} height={h} rx={radius} fill="currentColor" />;
+  const labelSize = stacked && showHole && pad.drill_mm ? pad.drill_mm : pad.size_mm;
   return <g transform={"translate("+x+" "+y+") rotate("+turn+")"} color={tone} className="fp-pad"
       data-pad={pad.number} onClick={() => select(index)}>
-    <title>{padHint(pad,extra,geometry,board)}</title>
-    {showLand && body}
-    {showLand && !unknown && !!extra?.primitives.length && <g transform={offset}>
-      {extra.primitives.map((drawing,i) => <Mark key={i} drawing={drawing} margin={Math.min(mx,my)} />)}
-    </g>}
-    {showHole && pad.drill_mm && <rect x={-pad.drill_mm[0]/2} y={-pad.drill_mm[1]/2}
+    <title>{padHint(pad,extra,geometry,board,layer)}</title>
+    {showLand && contours.map(contour => <Contour key={contour.layers[0]} pad={contour}
+      extra={extra} layer={layer} stacked={stacked} />)}
+    {showHole && pad.drill_mm && <rect data-drill="" x={-pad.drill_mm[0]/2} y={-pad.drill_mm[1]/2}
       width={pad.drill_mm[0]} height={pad.drill_mm[1]} rx={Math.min(...pad.drill_mm)/2}
-      fill="#0c1722" stroke={selected ? tone : "#b9ccdf"} vectorEffect="non-scaling-stroke" strokeWidth={0.75} />}
+      fill="#0c1722" stroke={selected ? tone : "#b9ccdf"} vectorEffect="non-scaling-stroke" strokeWidth={selected ? 2 : 0.75} />}
     {numbers && pad.number && <text textAnchor="middle" dominantBaseline="central"
-      fontSize={Math.min(0.42*pad.size_mm[1],0.8*pad.size_mm[0]/pad.number.length)}
+      fontSize={Math.min((stacked && showHole ? 0.8 : 0.42)*labelSize[1],0.8*labelSize[0]/pad.number.length)}
       fill={showHole?"white":"#0c1722"} fontWeight={650} transform={"rotate("+(board?pad.angle:-turn)+")"}>{pad.number}</text>}
   </g>;
 }

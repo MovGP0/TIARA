@@ -863,6 +863,15 @@ export async function pcbDesign(action: import("./pcb-design/types").Action): Pr
   return requireNative("pcb_design", { action });
 }
 
+export type PcbComponentRequest = {
+  shape: number; footprint?: number; name: string; group: string; revision?: number; appendRegistry: boolean;
+};
+
+export function savePcbComponent(request: PcbComponentRequest)
+{
+  return requireNative<{ name: string; id: number } | null>("save_pcb_component", { request });
+}
+
 export async function onPcbExit(close: () => void)
 {
   return listen("tiara:pcb-close-before-exit", close);

@@ -32,6 +32,7 @@ fn socket() -> Footprint {
         offset_mm: [0.0, 0.0],
         corner_radius_mm: Some(0.25),
         has_shape_overrides: false,
+        copper_faces: Vec::new(),
         layers: vec!["F.Cu".into(), "F.Paste".into()],
     };
     let hole = Contact {

@@ -58,6 +58,8 @@ pub(crate) mod parameter_steps;
 pub(crate) mod parameters;
 #[path = "schematic_file_passives.rs"]
 pub(crate) mod passives;
+#[path = "pcb_only_macro.rs"]
+pub mod pcb_only_macro;
 #[path = "schematic_file_pictures.rs"]
 mod pictures;
 #[path = "schematic_file_potentiometer.rs"]

@@ -15,7 +15,7 @@ fn terminal(tag: u8, x: i16, facing: u8) -> Primitive {
     }
 }
 
-fn device() -> Result<Vec<u8>, String> {
+pub(in crate::desktop::parts) fn device() -> Result<Vec<u8>, String> {
     Library {
         revision: 9,
         records: vec![Record::Device {

@@ -20,7 +20,35 @@ fn text(value: &str) -> Vec<u8> {
     bytes
 }
 
-fn example(path: &Path) -> Result<(), String> {
+fn through_pad(records: &mut Vec<Record>, number: &str, x: f32) {
+    records.push(record(
+        "TPad",
+        [
+            text(number),
+            vec![1],
+            text("TOP\r\nBOTTOM\r\nIN1\r\nDRILLD\r\nDRILLT"),
+        ]
+        .concat(),
+    ));
+    for (name, radius) in [
+        ("TOP", 28.0),
+        ("BOTTOM", 24.0),
+        ("IN1", 25.0),
+        ("DRILLD", 10.0),
+        ("DRILLT", 10.0),
+    ] {
+        let mut shape = [text(number), text(name)].concat();
+        let center = if name == "BOTTOM" { x + 4.0 } else { x };
+        shape.extend(
+            [center, 0.0, radius, 10.0]
+                .into_iter()
+                .flat_map(f32::to_le_bytes),
+        );
+        records.push(record("TSLFilledCircle", shape));
+    }
+}
+
+pub(in crate::desktop::parts) fn example(path: &Path) -> Result<(), String> {
     let mut fields = std::array::from_fn(|_| String::new());
     fields[0] = "TINA FootPrint Library".into();
     fields[1] = "V1.0".into();
@@ -44,6 +72,10 @@ fn example(path: &Path) -> Result<(), String> {
         records.push(record("TFootPrint", header));
         if !side.is_empty() {
             for (number, x) in [("1", 0.0_f32), ("2", 100.0)] {
+                if name == "Pair" {
+                    through_pad(&mut records, number, x);
+                    continue;
+                }
                 records.push(record(
                     "TSmdPad",
                     [text(number), vec![1], text(side)].concat(),
@@ -96,6 +128,8 @@ fn separate_records_and_kicad_files_survive_duplicate_names_and_reload() -> Resu
             return Err("Missing footprint".into());
         };
         assert_eq!(model.pads[0].layers, [side]);
+        let json = serde_json::to_value(&model.pads[0]).map_err(|why| why.to_string())?;
+        assert!(json.get("copper_faces").is_none());
         assert_eq!(model.pads[1].number, "2");
     }
     assert_eq!(db.find("#5 dip", 0, false).total, 1);
@@ -110,6 +144,42 @@ fn separate_records_and_kicad_files_survive_duplicate_names_and_reload() -> Resu
     fs::write(&other, b"bad").map_err(|e| e.to_string())?;
     assert!(files::load(&other, None).is_err());
     assert_eq!(db.items.len(), 11);
+    Ok(())
+}
+
+#[test]
+fn varying_copper_stays_one_comparable_pad_per_number_and_serializes_all_faces()
+-> Result<(), String> {
+    let f = Fixture::new()?;
+    let path = f.0.join("Stack.FPL");
+    example(&path)?;
+    let mut db = Catalogue::default();
+    db.add(files::load(&path, None)?)?;
+    let id = db.footprint("Stack.FPL:Pair")?;
+    let Asset::Footprint(model) = db.detail(id)?.asset else {
+        return Err("Missing multilayer footprint".into());
+    };
+    assert_eq!(db.find("Stack.FPL Pair", 0, true).total, 1);
+    assert_eq!(model.pads.len(), 2);
+    for pad in &model.pads {
+        assert_eq!(pad.drill_mm, Some([20.0 * 0.0254; 2]));
+        assert!(pad.has_shape_overrides);
+        assert_eq!(pad.copper_faces.len(), 3);
+        let json = serde_json::to_value(pad).map_err(|why| why.to_string())?;
+        let faces = &json["copper_faces"];
+        assert_eq!(faces[0]["layer"], "F.Cu");
+        assert_eq!(faces[1]["layer"], "B.Cu");
+        assert_eq!(faces[1]["shape"], "circle");
+        assert_eq!(
+            faces[1]["size_mm"],
+            serde_json::json!([48.0 * 0.0254, 48.0 * 0.0254])
+        );
+        assert_eq!(
+            faces[1]["offset_mm"],
+            serde_json::json!([4.0 * 0.0254, 0.0])
+        );
+        assert_eq!(faces[2]["layer"], "In1.Cu");
+    }
     Ok(())
 }
 

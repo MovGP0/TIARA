@@ -50,6 +50,7 @@ impl Reader<'_> {
             offset_mm,
             corner_radius_mm: None,
             has_shape_overrides: false,
+            copper_faces: Vec::new(),
             drill_mm,
             layers,
         })

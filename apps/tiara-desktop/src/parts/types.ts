@@ -14,7 +14,13 @@ export type LibraryEdit =
 export type Point = [number, number];
 export type PinFunction = { name: string; electrical: string; shape: string };
 export type Pin = PinFunction & { number: string; functions?: PinFunction[]; function?: number; show_stack_numbers?: boolean; hidden: boolean; position_nm: Point; angle: number; length_nm: number; name_size_nm: number; number_size_nm: number; unit: number; style: number };
-export type Pad = { number: string; kind: string; shape: string; position_mm: Point; angle: number; size_mm: Point; drill_mm: Point | null; offset_mm?: Point; corner_radius_mm?: number | null; has_shape_overrides?: boolean; layers: string[] };
+export type CopperFace = { layer: string; shape: string; size_mm: Point; offset_mm: Point };
+export type Pad = {
+  number: string; kind: string; shape: string; position_mm: Point; angle: number; size_mm: Point; drill_mm: Point | null;
+  offset_mm?: Point; corner_radius_mm?: number | null; has_shape_overrides?: boolean; layers: string[];
+  /** Complete copper stack when the layer contours differ. One pad and bore, regardless of face count. */
+  copper_faces?: CopperFace[];
+};
 type Model = { path: string; offset_mm: number[]; rotation_deg: number[]; scale: number[]; opacity: number; visible: boolean };
 export type ModelInspection = { format: string; bytes: number; counts: [string, number][] };
 type Source = { nickname: string; uri: string; enabled: boolean; hidden: boolean; plugin: string; description: string; options: string };

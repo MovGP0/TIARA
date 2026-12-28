@@ -17,6 +17,7 @@ mod archive;
 mod convert;
 mod edit;
 mod import;
+mod pcb_component;
 mod search;
 #[cfg(test)]
 mod tests;

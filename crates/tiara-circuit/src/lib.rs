@@ -37,6 +37,7 @@ pub mod page_setup;
 pub mod pcb;
 pub mod proteus;
 pub mod pulse_level;
+pub use schematic_file::pcb_only_macro;
 pub mod schematic_document;
 pub mod schematic_drawing;
 pub mod schematic_file;

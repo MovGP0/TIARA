@@ -8,7 +8,7 @@ use tiara_format_altium_schematic::{integrated, library};
 mod ddb;
 pub(super) mod kicad;
 #[cfg(test)]
-mod tests;
+pub(super) mod tests;
 mod tld;
 pub(super) mod write_ddb;
 

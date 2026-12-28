@@ -3,6 +3,7 @@ import { partsLibrary } from "../bridge";
 import { Viewport } from "./ModelPreview";
 import { hasVisibleFaces } from "./modelRenderer";
 import { padGeometry } from "./padGeometry";
+import { belongs } from "./footprintDrawing";
 import type { Footprint, Mesh } from "./types";
 
 type Props = { id: number; footprint: Footprint; rotation?: number };
@@ -34,6 +35,7 @@ function Assembly({ id, footprint, rotation = 0 }: Props)
   const pads = useMemo(() => padGeometry(rotation
     ? footprint.pads.map(p => ({ ...p, angle: p.angle - rotation }))
     : footprint.pads), [footprint, rotation]);
+  const [layer, setLayer] = useState("all");
   const [groups, setGroups] = useState<Group[]>(() => pads.surfaces.length
     ? [{ index: padsIndex, surfaces: pads.surfaces }] : []);
   const [visible, setVisible] = useState(() => new Set([padsIndex, ...footprint.models
@@ -82,12 +84,16 @@ function Assembly({ id, footprint, rotation = 0 }: Props)
     {
       for (let n=0; n<group.surfaces.length; n++)
       {
-        if (!visible.has(group.index)) { indices.add(index); }
+        const layers = group.index === padsIndex ? pads.surfaceLayers[n] : undefined;
+        if (!visible.has(group.index) || (layer !== "all" && layers?.length && !belongs(layers,layer)))
+        {
+          indices.add(index);
+        }
         index++;
       }
     }
     return indices;
-  }, [visible,groups]);
+  }, [visible,groups,pads,layer]);
 
   function toggle(index: number)
   {
@@ -104,11 +110,17 @@ function Assembly({ id, footprint, rotation = 0 }: Props)
     {failure ? <p role="alert">{failure}</p> : mesh.surfaces.length > 0 &&
       <Viewport mesh={mesh} hidden={hidden} label="Assembled footprint" fail={setFailure} />}
     {!failure && next === undefined && hidden.size === mesh.surfaces.length &&
-      <p role="status">No visible geometry. Select pads or a model below.</p>}
+      <p role="status">No visible geometry. Select {pads.layers.length > 0 ? "pads, another copper layer" : "pads"} or a model below.</p>}
     <div className="assembly-layers">
       {pads.surfaces.length > 0 && <label>
         <input type="checkbox" checked={visible.has(padsIndex)} onChange={() => toggle(padsIndex)} />
         <span>Pads {pads.hasHoles && "and drill guides"}</span>
+      </label>}
+      {!!pads.layers.length && <label>Copper layer
+        <select value={layer} onChange={event => setLayer(event.target.value)} disabled={!visible.has(padsIndex)}>
+          <option value="all">All copper</option>
+          {pads.layers.map(name => <option key={name}>{name}</option>)}
+        </select>
       </label>}
       {footprint.models.slice(0,maxModels).map((model,index) =>
       {

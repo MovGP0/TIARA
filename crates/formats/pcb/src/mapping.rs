@@ -305,6 +305,7 @@ impl ImportMapper<Element, Footprint> for Geometry {
                 offset_mm: [0.0; 2],
                 corner_radius_mm: None,
                 has_shape_overrides: false,
+                copper_faces: Vec::new(),
                 layers,
             });
         }

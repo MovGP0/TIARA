@@ -1,4 +1,4 @@
-import type { Pad, Point } from "./types";
+import type { CopperFace, Pad, Point } from "./types";
 
 export type Drawing = {
   kind: "line" | "rect" | "circle" | "poly" | "arc" | "curve";
@@ -24,6 +24,44 @@ export function belongs(layers: string[], layer: string)
 {
   return layers.some(l => l === layer || l === "*." + layer.split(".").slice(1).join(".")
     || (l === "F&B.Cu" && (layer === "F.Cu" || layer === "B.Cu")));
+}
+
+// Never infer a missing face from the pad's representative size, or apply a
+// face's offset to the common bore. Keep non-stacked KiCad overrides intact.
+export function copperContours(pad: Pad, layer = "all"): Pad[]
+{
+  if (!pad.copper_faces?.length) { return [pad]; }
+  return pad.copper_faces.filter(face => layer === "all" || face.layer === layer).map(face => ({
+    ...pad, layers: [face.layer], shape: face.shape, size_mm: face.size_mm, offset_mm: face.offset_mm,
+    corner_radius_mm: null, copper_faces: undefined, has_shape_overrides: !["circle", "rect", "oval"].includes(face.shape),
+  }));
+}
+
+export function faceDescription(face: CopperFace)
+{
+  const offset = face.offset_mm.some(v => v !== 0) ? " · local offset " + face.offset_mm.map(format).join(", ") + " mm" : "";
+  const shape = face.shape === "custom" ? "outline unverified" : face.shape;
+  return face.layer + " " + shape + " " + face.size_mm.map(format).join(" × ") + " mm" + offset;
+}
+
+export function stackLayers(pads: Pad[])
+{
+  const layers = new Set<string>();
+  for (const pad of pads)
+  {
+    for (const face of pad.copper_faces ?? []) { layers.add(face.layer); }
+  }
+  if (layers.size)
+  {
+    for (const pad of pads)
+    {
+      for (const layer of pad.layers)
+      {
+        if (layer.endsWith(".Cu") && !layer.includes("*") && !layer.includes("&")) { layers.add(layer); }
+      }
+    }
+  }
+  return [...layers];
 }
 
 export function padView(pad: Pad, extra: Land | undefined, layer: string)

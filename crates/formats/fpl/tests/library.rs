@@ -201,6 +201,7 @@ fn verify_physical(groups: &[tiara_format_fpl::FootprintRecord]) -> io::Result<(
     let mut mapped = 0;
     let mut pads = 0;
     let mut overrides = 0;
+    let mut varying = 0;
     let mut rejected = std::collections::BTreeMap::new();
     for group in groups {
         match Mapper.to_model(group) {
@@ -215,9 +216,11 @@ fn verify_physical(groups: &[tiara_format_fpl::FootprintRecord]) -> io::Result<(
                     .count();
                 for (raw, pad) in group.pads.iter().zip(&model.pads) {
                     assert_eq!(raw.stack().number, pad.number);
+                    check_copper(raw, pad);
                     assert!(pad.position_mm.iter().all(|v| v.is_finite()));
                     assert!(pad.size_mm.iter().all(|&v| v > 0.0));
                 }
+                varying += usize::from(model.pads.iter().any(|pad| !pad.copper_faces.is_empty()));
                 check_known_dimensions(&model)?;
             }
             Err(error) => {
@@ -234,9 +237,33 @@ fn verify_physical(groups: &[tiara_format_fpl::FootprintRecord]) -> io::Result<(
         }
     }
     eprintln!(
-        "Mapped {mapped} footprints, {pads} pads, {overrides} custom contours. Refusals {rejected:?}"
+        "Mapped {mapped} footprints ({varying} with varying copper), {pads} pads, {overrides} shape overrides. Refusals {rejected:?}"
     );
     Ok(())
+}
+
+fn check_copper(raw: &tiara_format_fpl::PadRecord, pad: &tiara_parts::Pad) {
+    let mut copper = raw
+        .stack()
+        .layers
+        .iter()
+        .filter(|l| matches!(l.name.as_str(), "TOP" | "BOTTOM" | "IN1"));
+    let count = copper.clone().count();
+    let varying = copper
+        .next()
+        .is_some_and(|first| copper.any(|layer| layer.shape != first.shape));
+    if !varying {
+        assert!(pad.copper_faces.is_empty());
+        return;
+    }
+    assert!(pad.drill_mm.is_some());
+    assert!(pad.has_shape_overrides);
+    assert_eq!(pad.copper_faces.len(), count);
+    for face in &pad.copper_faces {
+        assert!(pad.layers.contains(&face.layer));
+        assert!(face.offset_mm.iter().all(|v| v.is_finite()));
+        assert!(face.size_mm.iter().all(|&v| v.is_finite() && v > 0.0));
+    }
 }
 
 fn check_known_dimensions(model: &tiara_parts::Footprint) -> io::Result<()> {

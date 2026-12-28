@@ -172,6 +172,8 @@ fn map_mils_from_footprint_origin_and_preserve_axis_aligned_land_dimensions() ->
     assert_eq!(through.position_mm, [-100.0 * 0.0254, 50.0 * 0.0254]);
     assert_eq!(through.size_mm, [50.0 * 0.0254; 2]);
     assert_eq!(through.drill_mm, Some([24.0 * 0.0254; 2]));
+    assert!(through.copper_faces.is_empty());
+    assert!(!through.has_shape_overrides);
     assert!(Mapper.to_record(&first).is_err());
     let smd = Mapper.to_model(&footprints[1])?;
     let pad = &smd.pads[0];
@@ -182,6 +184,7 @@ fn map_mils_from_footprint_origin_and_preserve_axis_aligned_land_dimensions() ->
     assert_eq!(pad.position_mm, [50.0 * 0.0254, -50.0 * 0.0254]);
     assert_eq!(pad.size_mm, [40.0 * 0.0254, 100.0 * 0.0254]);
     assert_eq!(pad.drill_mm, None);
+    assert!(pad.copper_faces.is_empty());
     assert!(pad.angle.abs() < f64::EPSILON);
     Ok(())
 }
@@ -225,7 +228,8 @@ fn refuse_a_partial_footprint_when_one_pad_is_ambiguous() -> io::Result<()> {
         };
         pad.0.layers[i].shape = LayerShape::FilledCircle {
             center: [400.0, 850.0],
-            radius: 15.0,
+            // A smaller rear face is valid only if it still fits the bore.
+            radius: if i == 1 { 11.0 } else { 15.0 },
         };
         assert!(Mapper.to_model(&groups[0]).is_err());
     }
@@ -233,6 +237,98 @@ fn refuse_a_partial_footprint_when_one_pad_is_ambiguous() -> io::Result<()> {
     lib.records
         .splice(8..11, stack("TSmdPad", true, &["TOP", "BOTTOM"])?);
     assert!(Mapper.to_model(&lib.footprints()?[1]).is_err());
+    Ok(())
+}
+
+#[test]
+fn varying_copper_preserves_each_face_and_one_shared_drill() -> io::Result<()> {
+    let mut lib = library()?;
+    let names = ["TOP", "IN1", "BOTTOM", "SMTOP", "DRILLD", "DRILLT"];
+    let mut layers = stack("TPad", true, &names)?;
+    // The drill is at (400,850). Both outer faces are offset from it,
+    // while the inner face retains the original centred circle.
+    for (index, corners, style) in [
+        (1, [379.0_f32, 825.0, 429.0, 865.0], 0),
+        (3, [378.0, 836.0, 418.0, 868.0], 1),
+    ] {
+        let mut data = Vec::new();
+        wire::put_text(&mut data, "A1", true)?;
+        wire::put_text(&mut data, names[index - 1], true)?;
+        data.extend(corners.into_iter().flat_map(f32::to_le_bytes));
+        data.extend(12.0_f32.to_le_bytes());
+        data.push(style);
+        layers[index] = record("TSLFilledRect", 2, data);
+    }
+    lib.records.splice(2..7, layers);
+    let mut bytes = Vec::new();
+    Fpl.export(&lib, &mut bytes)?;
+    let decoded = Fpl.import(&bytes)?;
+    let model = Mapper.to_model(&decoded.footprints()?[0])?;
+    let [pad] = model.pads.as_slice() else {
+        return Err(io::Error::other("A stack must stay one physical pad"));
+    };
+    assert_eq!(pad.number, "A1");
+    assert_eq!(pad.position_mm, [-100.0 * 0.0254, 50.0 * 0.0254]);
+    assert_eq!(pad.drill_mm, Some([24.0 * 0.0254; 2]));
+    assert_eq!(pad.layers, ["F.Cu", "In1.Cu", "B.Cu", "F.Mask"]);
+    assert!(pad.has_shape_overrides);
+    assert!(pad.corner_radius_mm.is_none());
+    assert_eq!(pad.copper_faces.len(), 3);
+    for (index, layer, shape, size, offset) in [
+        (0, "F.Cu", "rect", [50.0, 40.0], [4.0, -5.0]),
+        (1, "In1.Cu", "circle", [50.0; 2], [0.0; 2]),
+        (2, "B.Cu", "custom", [40.0, 32.0], [-2.0, 2.0]),
+    ] {
+        let face = &pad.copper_faces[index];
+        assert_eq!(face.layer, layer);
+        assert_eq!(face.shape, shape);
+        assert_eq!(face.size_mm, size.map(|v| v * 0.0254));
+        assert_eq!(face.offset_mm, offset.map(|v| v * 0.0254));
+    }
+    assert_eq!(pad.shape, pad.copper_faces[0].shape);
+    assert_eq!(pad.size_mm, pad.copper_faces[0].size_mm);
+    assert_eq!(pad.offset_mm, pad.copper_faces[0].offset_mm);
+    let mut round_trip = Vec::new();
+    Fpl.export(&decoded, &mut round_trip)?;
+    assert_eq!(round_trip, bytes);
+    Ok(())
+}
+
+#[test]
+fn unequal_circles_are_valid_but_conflicting_bores_and_unknown_styles_fail() -> io::Result<()> {
+    let mut lib = library()?;
+    lib.records.splice(
+        2..7,
+        stack("TPad", false, &["TOP", "BOTTOM", "IN1", "DRILLD", "DRILLT"])?,
+    );
+    let mut groups = lib.footprints()?;
+    let PadRecord::Through(through) = &mut groups[0].pads[0] else {
+        return Err(io::Error::other("missing TPad"));
+    };
+    through.0.layers[1].shape = LayerShape::FilledCircle {
+        center: [400.0, 850.0],
+        radius: 15.0,
+    };
+    let mapped = Mapper.to_model(&groups[0])?;
+    assert_eq!(mapped.pads[0].copper_faces.len(), 3);
+    assert_eq!(mapped.pads[0].copper_faces[1].size_mm, [30.0 * 0.0254; 2]);
+    for index in 0..5 {
+        let mut broken = groups[0].clone();
+        let PadRecord::Through(through) = &mut broken.pads[0] else {
+            return Err(io::Error::other("missing TPad"));
+        };
+        through.0.layers[index].hole_radius_mil = 11.0;
+        assert!(Mapper.to_model(&broken).is_err());
+    }
+    let PadRecord::Through(through) = &mut groups[0].pads[0] else {
+        return Err(io::Error::other("missing TPad"));
+    };
+    through.0.layers[2].shape = LayerShape::FilledRect {
+        first: [380.0, 830.0],
+        second: [420.0, 870.0],
+        style: 7,
+    };
+    assert!(Mapper.to_model(&groups[0]).is_err());
     Ok(())
 }
 

@@ -1,4 +1,5 @@
 import type { Mesh, Pad, Point } from "./types";
+import { copperContours, stackLayers } from "./footprintDrawing.ts";
 
 type Surface = Mesh["surfaces"][number];
 const copper = [0.96, 0.62, 0.2];
@@ -61,7 +62,7 @@ function radial(contour: Point[])
 function land(pad: Pad, target: Surface, holeOnly: boolean)
 {
   const { size_mm: size, drill_mm: drill, shape, angle, position_mm: [cx,cy] } = pad;
-  if (pad.has_shape_overrides) { throw new Error("Chamfered or layer-specific pad."); }
+  if (pad.has_shape_overrides) { throw new Error("The copper outline is unverified."); }
   if (![...size, ...(drill ?? [])].every(v => Number.isFinite(v) && v > 0)
     || ![cx,cy,angle,...(pad.offset_mm ?? [])].every(Number.isFinite)) { throw new Error("Invalid dimensions."); }
   let outer: Point[];
@@ -113,31 +114,68 @@ function land(pad: Pad, target: Surface, holeOnly: boolean)
 
 export function padGeometry(pads: Pad[])
 {
-  const lands = layer(copper), holes = layer(mechanical);
+  const layers = stackLayers(pads);
+  const copperGroups = new Map<string, { surface: Surface; layers: string[] }>();
+  const holes = layer(mechanical);
+  // Keep the assembly's buffers and bounds fixed while isolating faces.
+  // Ordinary pads sharing an outline across layers need only one mesh.
+  function group(pad: Pad)
+  {
+    const names = layers.length ? pad.layers.filter(l => l.endsWith(".Cu")) : [];
+    const key = names.join(",");
+    let entry = copperGroups.get(key);
+    if (!entry)
+    {
+      entry = { surface: layer(copper), layers: names };
+      copperGroups.set(key, entry);
+    }
+    return entry.surface;
+  }
   const warnings: string[] = [];
-  let omitted = 0;
+  let omitted = 0, vertices = 0;
   const missingRings: string[] = [];
+  function warn(id: string, why: unknown)
+  {
+    if (omitted++ < 4) { warnings.push("Pad " + id + " omitted. " + (why instanceof Error ? why.message : String(why))); }
+  }
   for (const [index,pad] of pads.entries())
   {
-    if (lands.positions.length + holes.positions.length + 144 > maxVertices)
+    const contours = copperContours(pad);
+    if (vertices + holes.positions.length + 144 * contours.length > maxVertices)
     {
       warnings.push("Pad preview limit reached. " + (pads.length-index) + " remaining pads omitted.");
       break;
     }
-    const { drill_mm: drill, size_mm: size } = pad;
-    const noRing = pad.kind === "thru_hole" && pad.shape === "circle" && size[0] === size[1]
-      && drill !== null && drill[0] === drill[1] && drill[0] >= size[0]
-      && (pad.offset_mm ?? [0,0]).every(v => v === 0);
-    const holeOnly = pad.kind === "np_thru_hole" || noRing;
-    if (!holeOnly && !pad.layers.some(l => l.endsWith(".Cu"))) { continue; }
-    try
+    const id = pad.number || "#" + (index+1);
+    let guide = pad.kind === "np_thru_hole";
+    let rendered = false;
+    for (const contour of contours)
     {
-      land(pad, holeOnly ? holes : lands, holeOnly);
-      if (noRing) { missingRings.push(pad.number || "#" + (index+1)); }
+      if (pad.kind === "np_thru_hole" || !contour.layers.some(l => l.endsWith(".Cu"))) { continue; }
+      const { drill_mm: drill, size_mm: size } = contour;
+      const name = pad.copper_faces?.length ? id + " on " + contour.layers[0] : id;
+      if (pad.kind === "thru_hole" && contour.shape === "circle" && size[0] === size[1]
+        && drill !== null && drill[0] === drill[1] && drill[0] >= size[0]
+        && (contour.offset_mm ?? [0,0]).every(v => v === 0))
+      {
+        missingRings.push(name);
+        guide = true;
+        continue;
+      }
+      try
+      {
+        const target = group(contour);
+        const before = target.positions.length;
+        land(contour, target, false);
+        vertices += target.positions.length - before;
+        rendered = true;
+      }
+      catch (why) { warn(name, why); }
     }
-    catch (why)
+    if (!rendered && (guide || (pad.copper_faces?.length && pad.drill_mm)))
     {
-      if (omitted++ < 4) { warnings.push("Pad " + (pad.number || "#" + (index+1)) + " omitted. " + (why instanceof Error ? why.message : String(why))); }
+      try { land({ ...pad, has_shape_overrides: false }, holes, true); }
+      catch (why) { warn(id, why); }
     }
   }
   if (omitted > 4) { warnings.push((omitted-4) + " additional pads omitted."); }
@@ -146,5 +184,8 @@ export function padGeometry(pads: Pad[])
     const ids = missingRings.slice(0,4).join(", ") + (missingRings.length > 4 ? "…" : "");
     warnings.push("Drill only for " + ids + ". No copper annulus remains at the specified diameter.");
   }
-  return { surfaces: [lands,holes].filter(s => s.triangles.length), warnings, hasHoles: !!holes.triangles.length };
+  const groups = [...copperGroups.values()].filter(g => g.surface.triangles.length);
+  if (holes.triangles.length) { groups.push({ surface: holes, layers: [] }); }
+  return { surfaces: groups.map(g => g.surface), surfaceLayers: groups.map(g => g.layers), layers,
+    warnings, hasHoles: !!holes.triangles.length };
 }

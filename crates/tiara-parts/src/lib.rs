@@ -94,6 +94,16 @@ pub struct Model3d {
     pub visible: bool,
 }
 
+/// One layer's copper contour on a physical pad. Coordinates use the pad's
+/// local axes before rotation. A custom shape describes its envelope only.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct CopperFace {
+    pub layer: String,
+    pub shape: String,
+    pub size_mm: [f64; 2],
+    pub offset_mm: [f64; 2],
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct Pad {
     pub number: String,
@@ -108,6 +118,11 @@ pub struct Pad {
     pub corner_radius_mm: Option<f64>,
     /// Additional contours or layer-specific geometry override the basic pad.
     pub has_shape_overrides: bool,
+    /// When copper varies by layer, all its faces share this pad's drill and
+    /// number. Each offset is from `position_mm`, never from the other faces.
+    /// The basic shape, size and offset then describe the front face.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub copper_faces: Vec<CopperFace>,
     pub layers: Vec<String>,
 }
 

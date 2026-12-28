@@ -43,7 +43,7 @@ mod enabled_ldo;
 mod fixed_ldo_regulators;
 mod footprint_filters;
 mod footprints;
-mod fpl;
+pub(super) mod fpl;
 mod gate_drivers;
 mod http_library;
 mod isolated_converter;

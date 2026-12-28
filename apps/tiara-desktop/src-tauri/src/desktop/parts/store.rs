@@ -250,7 +250,7 @@ impl Store {
         })
     }
 
-    fn validate_symbol(&self, library: &str, part: &Component) -> Result<(), String> {
+    pub(super) fn validate_symbol(&self, library: &str, part: &Component) -> Result<(), String> {
         // Session variants and persistent symbols share a namespace.
         let key = Key::Named(Kind::Symbol, library.into(), part.name.clone());
         if self.get()?.keys.contains_key(&key) {

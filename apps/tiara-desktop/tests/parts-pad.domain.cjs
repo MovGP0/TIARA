@@ -1,6 +1,7 @@
 const assert = require("node:assert/strict");
 const { test } = require("node:test");
 const { padGeometry } = require("../src/parts/padGeometry.ts");
+const { copperContours, padView, belongs } = require("../src/parts/footprintDrawing.ts");
 const project = options => padGeometry([pad(options)]);
 
 const pad = (o) => ({ number: '1', kind: 'smd', shape: 'rect', position_mm: [0, 0], angle: 0, size_mm: [1, 1],
@@ -91,6 +92,73 @@ test("a concentric through drill consuming the land has a guide, a diagnostic an
     const offset = padGeometry([{ ...data, offset_mm: [0.2,0] }]);
     assert.equal(offset.surfaces.length, 0);
     assert.match(offset.warnings[0], /omitted/);
+  }
+});
+
+const stack = () => pad({
+  kind: "thru_hole", shape: "rect", size_mm: [4,2], layers: ["F.Cu","In1.Cu","B.Cu","F.Mask"],
+  angle: 90, position_mm: [8,3], drill_mm: [1,1], has_shape_overrides: true, offset_mm: [0.4,0],
+  copper_faces: [
+    { layer: "F.Cu", shape: "rect", size_mm: [4,2], offset_mm: [0.4,0] },
+    { layer: "In1.Cu", shape: "circle", size_mm: [1.5,1.5], offset_mm: [0,0] },
+    { layer: "B.Cu", shape: "circle", size_mm: [3,3], offset_mm: [-0.5,0] },
+  ]
+});
+
+test("one FPL pad keeps its numbered bore and exact per-layer offsets without changing its source", () => {
+  const data = stack();
+  const g = padGeometry([data]);
+  assert.deepEqual(g.warnings, []);
+  assert.deepEqual(g.layers, ["F.Cu","In1.Cu","B.Cu"]);
+  assert.deepEqual(copperContours(data,"In2.Cu"), []);
+  assert.deepEqual(copperContours(data,"F.Mask"), []);
+  for (const [layer,area,inside,outside] of [
+    ["F.Cu", 8, 2.3, -1.7],
+    ["In1.Cu", poly(0.75), 0.7, 0.85],
+    ["B.Cu", poly(1.5), -1.9, 1.1],
+  ]) {
+    const [face] = copperContours(data, layer);
+    assert.equal(face.number, data.number);
+    assert.deepEqual(face.position_mm, [8,3]);
+    assert.deepEqual(face.drill_mm, [1,1]);
+    assert.equal(padView(face, undefined, layer).unknown, false);
+    const surfaces = g.surfaces.filter((_,i) => belongs(g.surfaceLayers[i],layer));
+    const triangles = tris({surfaces});
+    assert.ok(Math.abs(triangles.reduce((sum,t) => sum + a2(...t)/2, 0) - (area - poly(0.5))) < 1e-8);
+    // At 90 degrees each face's local X points up. The bore always remains at (8,-3).
+    assert.ok(hit(triangles, [8.001,-3+inside]));
+    assert.ok(!hit(triangles, [8.001,-3+outside]));
+    assert.ok(!hit(triangles, [8.001,-2.53]));
+    assert.ok(triangles.every(t => t.every(v => v[2] === 0)));
+  }
+  assert.deepEqual(data, stack());
+});
+
+test("an unverified face keeps its envelope and never fabricates copper or hides verified siblings", () => {
+  const data = stack();
+  data.copper_faces[1].shape = "custom";
+  const [face] = copperContours(data, "In1.Cu");
+  assert.equal(padView(face, undefined, "In1.Cu").unknown, true);
+  const g = padGeometry([data]);
+  assert.deepEqual(g.surfaceLayers, [["F.Cu"],["B.Cu"]]);
+  assert.equal(g.warnings.length, 1);
+  assert.match(g.warnings[0], /Pad 1 on In1.Cu omitted/);
+  for (const face of data.copper_faces) { face.shape = "custom"; }
+  const onlyBore = padGeometry([data]);
+  assert.equal(onlyBore.hasHoles, true);
+  assert.deepEqual(onlyBore.surfaceLayers, [[]]);
+  const t = tris(onlyBore);
+  assert.ok(!hit(t,[8,-3]) && hit(t,[8.53,-3]) && !hit(t,[8.65,-3]));
+});
+
+test("shared copper is drawn once and remains available beside layer-specific pads", () => {
+  const common = pad({ layers: ["*.Cu"], position_mm: [-2,0] });
+  const g = padGeometry([stack(), common]);
+  assert.equal(g.surfaces.length, 4);
+  for (const layer of g.layers) {
+    const surfaces = g.surfaces.filter((_,i) => belongs(g.surfaceLayers[i],layer));
+    assert.equal(surfaces.length, 2);
+    assert.ok(hit(tris({surfaces}), [-2,0]));
   }
 });
 

@@ -103,6 +103,7 @@ import { FindComponentDialog } from "./find-component/FindComponentDialog";
 import type { FinderChoice, FinderInfo } from "./find-component/types";
 import { FootprintNameEditor } from "./footprint-name-editor/FootprintNameEditor";
 import { PcbDesign } from "./pcb-design/PcbDesign";
+import { PcbComponentWizard } from "./pcb-component-wizard/PcbComponentWizard";
 import type { PcbView } from "./pcb-design/types";
 import { PageSetupDialog } from "./page-setup/PageSetupDialog";
 import type { PageInfo } from "./page-setup/types";
@@ -281,6 +282,7 @@ export function Workbench()
   const [propertiesDialog, setPropertiesDialog] = useState<ComponentProperties | null>(null);
   const [footprintOwner, setFootprintOwner] = useState<string>();
   const [pcb, setPcb] = useState<PcbView>();
+  const [pcbComponentWizard, setPcbComponentWizard] = useState(false);
   useEffect(() =>
   {
     if (footprintOwner !== document.interactiveOwner) { setFootprintOwner(undefined); }
@@ -2267,6 +2269,11 @@ export function Workbench()
     mnLock: { disabled: !tsmEditable || !selectedParts.some((part) => !part.locked), reason: document.format === "tsc" ? "Native locking is not supported yet." : undefined, run: () => edit({ type: "lock", locked: true }) },
     mnUnlock: { disabled: !editable || !selectedParts.some((part) => part.locked), run: () => edit({ type: "lock", locked: false }) },
     mnClearLock: { disabled: !editable || !document.parts.some((part) => part.locked), run: () => edit({ type: "clearLocks" }) },
+    mnPCBOnlyCompWizard: { disabled: !available || pcbComponentWizard, run: () =>
+    {
+      setError("");
+      setPcbComponentWizard(true);
+    } },
     mnPCBWizard: { disabled: !available || !!pcbDesignBlock || !!pcb, reason: pcbDesignBlock, run: () =>
     {
       if (!componentOwner || pcb || pcbDesignBlock) { return; }
@@ -2574,7 +2581,7 @@ export function Workbench()
       </nav>
       <div className="panel-grid" data-library={library} data-properties={properties} data-results={results}>
         <ComponentBrowser editable={editable} tool={tool} onChoose={choose} visible={library} nativeDocument={document.format === "tsc"}
-          imported={{ available, canPlace: tsmEditable, managerOpen: !!partsDialog, onManage: manageParts,
+          imported={{ available, canPlace: tsmEditable, managerOpen: !!partsDialog || pcbComponentWizard, onManage: manageParts,
             onPlace: ({ id, unit, style }, name) => chooseLibraryPart(id, unit, style, name) }}
           key={reloadedLibrary?.revision ?? "initial-library"} initial={reloadedLibrary ?? undefined} symbolRevision={symbolRevision}
           onChooseModel={(id, name) => { setModelName(name); choose(`model:${id}`); }}
@@ -2802,6 +2809,16 @@ export function Workbench()
       focusRequest={spectrumRequest} onClose={() => { setSpectrumRequest(undefined); schematic.current?.focus(); }} />}
     {propertiesDialog && <ComponentPropertiesDialog key={propertiesDialog.session} properties={propertiesDialog} busy={busy} helpAvailable={analysis.helpAvailable} onSubmit={acceptProperties} onCancel={cancelProperties} onHelp={help} />}
     {pcb && <PcbDesign initial={pcb} onClose={() => { setPcb(undefined); schematic.current?.focus(); }} />}
+    {pcbComponentWizard && <PcbComponentWizard onChanged={() =>
+    {
+      if (tool.startsWith("library:")) { choose("select"); }
+      setSymbolRevision(revision => revision + 1);
+    }} onClose={notice =>
+    {
+      setPcbComponentWizard(false);
+      if (notice) { setDocument(current => ({ ...current, notices: [...current.notices, notice] })); }
+      schematic.current?.focus();
+    }} />}
     {footprintOwner && footprintOwner === componentOwner && document.footprints && <FootprintNameEditor
       key={footprintOwner} rows={document.footprints} busy={busy} helpAvailable={analysis.helpAvailable} onHelp={help}
       renumber={renumber}

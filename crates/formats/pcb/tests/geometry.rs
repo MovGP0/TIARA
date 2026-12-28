@@ -37,6 +37,7 @@ fn footprint() -> Footprint {
                 offset_mm: [0.0; 2],
                 corner_radius_mm: None,
                 has_shape_overrides: false,
+                copper_faces: Vec::new(),
                 layers: vec!["*.Cu".into(), "*.Mask".into()],
             },
             Pad {
@@ -50,6 +51,7 @@ fn footprint() -> Footprint {
                 offset_mm: [0.0; 2],
                 corner_radius_mm: None,
                 has_shape_overrides: false,
+                copper_faces: Vec::new(),
                 layers: vec!["B.Cu".into(), "B.Mask".into()],
             },
         ],

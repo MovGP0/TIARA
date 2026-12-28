@@ -5,6 +5,7 @@ pub(super) mod footprint_edit;
 pub(super) mod http;
 mod models;
 mod native;
+pub(super) mod pcb_component;
 mod persistence;
 pub(super) mod resources;
 mod simulation;

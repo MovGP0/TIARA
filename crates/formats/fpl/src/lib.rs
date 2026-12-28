@@ -1,4 +1,11 @@
 //! `Footprint library` import boundary (TIARA-8a4.36.19).
+//!
+//! Physical import keeps one numbered pad per native stack. When TOP,
+//! BOTTOM and optional IN1 differ, their contours are stored individually
+//! relative to the common bore. Both drill layers and each copper face
+//! must agree on that bore. Rectangle style 1 is a custom envelope with
+//! no assumed corner radius. Other unknown styles are refused. Negative
+//! planes and fabrication drawings stay in the original library records.
 #![forbid(unsafe_code)]
 
 use tiara_format_ports::Format;

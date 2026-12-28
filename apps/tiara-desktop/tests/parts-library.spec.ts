@@ -1008,7 +1008,7 @@ test("FPL records show pad locations, unverified bounds and catalogue-only reaso
         const data = { name:"Pair",description:"Two terminals",tags:"Dual row" };
         if (row.unavailable)
         {
-          return { ...common,asset:{kind:"unavailableFootprint",data:{ ...data,pad_count:2,reason:"Conflicting FPL copper faces" } } };
+          return { ...common,asset:{kind:"unavailableFootprint",data:{ ...data,pad_count:2,reason:"Conflicting FPL bore and drill layer dimensions" } } };
         }
         return { ...common,asset:{kind:"footprint",data:{ ...data,fields:[],layer:"",models:[],pads:[
           { number:"1",kind:"thru_hole",shape:"circle",position_mm:[-1.27,0],size_mm:[1.5,1.5],angle:0,drill_mm:[0.8,0.8],layers:["F.Cu","B.Cu"] },
@@ -1039,7 +1039,7 @@ test("FPL records show pad locations, unverified bounds and catalogue-only reaso
   await expect(dialog.locator("dd").filter({hasText:"X -1.27 mm, Y 0 mm"})).toContainText("Drill Ø0.8 mm");
   await expect(dialog.getByText("Place on draft")).toBeDisabled();
   await index.getByRole("button",{ name:/catalogue only.*#7/ }).click();
-  await expect(dialog.getByRole("status")).toContainText("Conflicting FPL copper faces");
+  await expect(dialog.getByRole("status")).toContainText("Conflicting FPL bore and drill layer dimensions");
   await expect(dialog.getByText("TINA footprint library · Record #7")).toBeVisible();
   await expect(layout).toHaveCount(0);
   await expect(dialog.getByText("Preview assembly")).toHaveCount(0);

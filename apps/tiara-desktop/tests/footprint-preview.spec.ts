@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { join } from "node:path";
 import { mockTauri } from "./fixtures/tauri";
 import { emptyAnalysis } from "../src/analysis";
 import { emptySnapshot } from "../src/types";
@@ -81,4 +82,91 @@ test("footprint inspection switches placement, layers and zoom without changing 
   await expect(figure.locator(".fp-readout")).toContainText("2×");
   await layout.press("Home");
   await expect(figure.locator(".fp-readout")).toContainText("1×");
+});
+
+test("FPL copper faces share a bore and stay independently inspectable in the layout and assembly", async ({page}) =>
+{
+  await page.setViewportSize({width:1400,height:1080});
+  await mockTauri(page, ({empty,analysis}) =>
+  {
+    const row = {id:0,kind:"footprint",name:"Terminal strip · 4 poles",library:"Connectors.FPL",record:3};
+    const pads = [0,1,2,3].map(i => ({
+      number:String(i+1),kind:"thru_hole",position_mm:[4*i,0],angle:0,drill_mm:[1,1],
+      shape:"rect",size_mm:[2.8,3],offset_mm:[0,0],has_shape_overrides:true,layers:["F.Cu","In1.Cu","B.Cu","F.Mask"],
+      copper_faces:[
+        {layer:"F.Cu",shape:"rect",size_mm:[2.8,3],offset_mm:[0,0]},
+        {layer:"In1.Cu",shape:i===3?"custom":"circle",size_mm:[1.6,1.6],offset_mm:[0,0]},
+        {layer:"B.Cu",shape:"circle",size_mm:[2.4,2.4],offset_mm:[i===0?0.25:0,0]},
+      ],
+    }));
+    let opened = false;
+    Object.assign(window,{isTauri:true,__TAURI_INTERNALS__:{ invoke:async (command:string) =>
+    {
+      if (command==="analysis_status") { return analysis; }
+      if (command==="library_snapshot") { return {installed:false,totalModels:0,categories:[],groups:[]}; }
+      if (command==="add_part_library") { opened=true; return 0; }
+      if (command==="find_library_parts") { return {total:Number(opened),rows:opened?[row]:[]}; }
+      if (command==="library_part") { return {...row,links:[],asset:{kind:"footprint",data:{
+        name:row.name,description:"4 mm pitch",tags:"",layer:"",fields:[],models:[],pads,
+      }}}; }
+      return structuredClone(empty);
+    }}});
+  },{empty:emptySnapshot,analysis:emptyAnalysis});
+  await page.goto("/");
+  await page.getByRole("button",{name:"Parts library",exact:true}).click();
+  const dialog = page.getByRole("dialog",{name:"Library manager"});
+  await dialog.getByText("Import file…").click();
+  await expect(dialog.getByRole("heading",{name:"Pads (4)"})).toBeAttached();
+  const row = dialog.locator("dd").first();
+  await expect(row).toContainText("F.Cu rect 2.8 × 3 mm");
+  await expect(row).toContainText("In1.Cu circle 1.6 × 1.6 mm");
+  await expect(row).toContainText("B.Cu circle 2.4 × 2.4 mm · local offset 0.25, 0 mm");
+  const figure = dialog.locator(".fp-view");
+  const layer = figure.getByLabel("Footprint layer");
+  const pad = figure.locator('[data-pad="1"]');
+  await expect(figure.locator("[data-pad]")).toHaveCount(4);
+  await expect(pad.locator("[data-face]")).toHaveCount(3);
+  await expect(pad.locator("[data-drill]")).toHaveCount(1);
+  await expect(figure.locator("rect[stroke-dasharray]")).toHaveCount(1);
+  await figure.getByRole("button",{name:"Numbers"}).click();
+  await expect(figure.locator("text")).toHaveText(["1","2","3","4"]);
+  await figure.getByLabel("Inspect pad").selectOption("0");
+  const hint = figure.getByRole("status");
+  await expect(hint).toContainText("Pad 1 · F.Cu rect");
+  const screenshots = process.env.TIARA_TEXT_SCREENSHOTS;
+  if (screenshots) { await figure.screenshot({path:join(screenshots,"fpl-copper-faces.png")}); }
+  await layer.selectOption("B.Cu");
+  await expect(pad.locator("[data-face]")).toHaveAttribute("x","-0.95");
+  await expect(pad.locator("[data-face]")).toHaveAttribute("rx","1.2");
+  await expect(pad.locator("[data-drill]")).toHaveAttribute("x","-0.5");
+  await expect(hint).toContainText("B.Cu circle 2.4 × 2.4 mm");
+  await expect(hint).not.toContainText("F.Cu");
+  await expect(figure.locator(".pad-outline-note")).toHaveCount(0);
+  await layer.selectOption("In1.Cu");
+  await expect(pad.locator("[data-face]")).toHaveAttribute("rx","0.8");
+  await expect(figure.locator(".pad-outline-note")).toContainText("unverified outline");
+  await layer.selectOption("F.Cu");
+  await expect(pad.locator("[data-face]")).toHaveAttribute("rx","0");
+  await layer.selectOption("holes");
+  await expect(figure.locator("[data-face]")).toHaveCount(0);
+  await expect(figure.locator("[data-drill]")).toHaveCount(4);
+  await layer.selectOption("F.Mask");
+  await expect(figure.locator("[data-pad]")).toHaveCount(0);
+  await expect(figure.locator(".pad-outline-note")).toContainText("mask or paste");
+
+  await dialog.getByRole("button",{name:"Preview assembly"}).click();
+  const assembly = dialog.getByRole("group",{name:"Footprint assembly"});
+  await expect(assembly.getByRole("img",{name:"Assembled footprint"})).toBeVisible();
+  await expect(assembly.getByRole("alert")).toContainText("Pad 4 on In1.Cu omitted");
+  const copper = assembly.getByRole("combobox",{name:"Copper layer"});
+  const count = async () => Number.parseInt((await assembly.locator("figcaption").innerText()).replaceAll(",",""));
+  const total = await count();
+  await copper.selectOption("In1.Cu");
+  const inner = await count();
+  expect(inner).toBeGreaterThan(0);
+  await copper.selectOption("F.Cu");
+  const front = await count();
+  expect(front).toBeGreaterThan(inner);
+  await copper.selectOption("B.Cu");
+  expect(total).toBe(inner+front+await count());
 });

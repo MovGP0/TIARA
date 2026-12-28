@@ -13,5 +13,7 @@ figure.fp-view > svg {
 .fp-view .fp-pad text { pointer-events: none; }
 .fp-view .fp-readout { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px; margin-top: 5px; font-variant-numeric: tabular-nums; }
 .fp-view .fp-measure { margin-top: 4px; color: var(--text); }
+.fp-view .fp-faces { display: flex; flex-wrap: wrap; gap: 2px 12px; margin-top: 4px; }
+.fp-view .fp-faces span:not(:last-child) { font-weight: 600; }
 .fp-view summary { cursor: pointer; }
 .fp-view figcaption { color: var(--muted); line-height: 1.5; text-align: left; }

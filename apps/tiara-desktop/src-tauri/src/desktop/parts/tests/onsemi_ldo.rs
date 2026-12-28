@@ -354,12 +354,44 @@ const CSP: Spec = Spec {
     min: "2.2",
     package: "WLCSP-4",
     footprint: "Package_CSP:WLCSP-4_0.64x0.64mm_Layout2x2_P0.35mm",
-    filter: "WLCSP*0.64x0.64mm*Layout2x2*P0.35mm*",
+    // Only the two unconfirmed 514 codes keep the generic 0.21mm footprint. The
+    // exact legacy name stops the datasheet pad variants from being suggested.
+    filter: "WLCSP-4_0.64x0.64mm_Layout2x2_P0.35mm",
     url: "https://www.onsemi.com/download/data-sheet/pdf/ncp163-d.pdf",
     keywords: "LDO regulator voltage",
-    candidates: "+WLCSP-4_0.64x0.64mm_Layout2x2_P0.35mm -WLCSP-4_0.64x0.64mm_Layout2x2_P0.4mm \
-        -WLCSP-4_0.86x0.86mm_Layout2x2_P0.5mm -WLCSP-6_1.4x1.0mm_P0.4mm_Layout2x3 \
-        -WLCSP-4_0.64x0.64mm_Layout1x4_P0.35mm",
+    candidates: "+WLCSP-4_0.64x0.64mm_Layout2x2_P0.35mm \
+        -WLCSP-4_0.64x0.64mm_Layout2x2_P0.35mm_Pad0.15mm \
+        -WLCSP-4_0.64x0.64mm_Layout2x2_P0.35mm_Pad0.2mm \
+        -WLCSP-4_0.64x0.64mm_Layout2x2_P0.4mm -WLCSP-4_0.86x0.86mm_Layout2x2_P0.5mm \
+        -WLCSP-6_1.4x1.0mm_P0.4mm_Layout2x3 -WLCSP-4_0.64x0.64mm_Layout1x4_P0.35mm",
+};
+
+/// Case 567KA (datasheet p22): A and B FCS variants, 0.15mm NSMD copper.
+const CSP_PAD015: Spec = Spec {
+    footprint: "TIARA:WLCSP-4_0.64x0.64mm_Layout2x2_P0.35mm_Pad0.15mm",
+    filter: "WLCSP-4_0.64x0.64mm_Layout2x2_P0.35mm_Pad0.15mm",
+    candidates: "+WLCSP-4_0.64x0.64mm_Layout2x2_P0.35mm_Pad0.15mm \
+        -WLCSP-4_0.64x0.64mm_Layout2x2_P0.35mm_Pad0.2mm \
+        -WLCSP-4_0.64x0.64mm_Layout2x2_P0.4mm_Pad0.15mm \
+        -WLCSP-4_0.64x0.64mm_Layout2x2_P0.35mm \
+        -WLCSP-4_0.64x0.64mm_Layout2x2_P0.35mm_Pad0.15mm_SMD \
+        -WLCSP-4_0.86x0.86mm_Layout2x2_P0.5mm",
+    ..CSP
+};
+
+/// Cases 567JZ (FCT, p21) and 567XW (C FCS, p23): 0.20mm NSMD copper. The
+/// upstream generator writes one decimal digit, hence `Pad0.2mm`.
+const CSP_PAD020: Spec = Spec {
+    footprint: "TIARA:WLCSP-4_0.64x0.64mm_Layout2x2_P0.35mm_Pad0.2mm",
+    filter: "WLCSP-4_0.64x0.64mm_Layout2x2_P0.35mm_Pad0.2mm",
+    candidates: "+WLCSP-4_0.64x0.64mm_Layout2x2_P0.35mm_Pad0.2mm \
+        -WLCSP-4_0.64x0.64mm_Layout2x2_P0.35mm_Pad0.20mm \
+        -WLCSP-4_0.64x0.64mm_Layout2x2_P0.35mm_Pad0.15mm \
+        -WLCSP-4_0.64x0.64mm_Layout2x2_P0.4mm_Pad0.2mm \
+        -WLCSP-4_0.64x0.64mm_Layout2x2_P0.35mm \
+        -WLCSP-4_0.64x0.64mm_Layout2x2_P0.35mm_Pad0.2mm_SMD \
+        -WLCSP-4_0.86x0.86mm_Layout2x2_P0.5mm",
+    ..CSP
 };
 
 const SOT_SPEC: Spec = Spec {
@@ -391,12 +423,19 @@ struct Want {
 }
 
 fn expected(name: &str, output: &str) -> Result<Want, String> {
+    let unconfirmed = name.ends_with("514T2G");
     let spec = if name.starts_with("NCV") {
         &TSOT_SPEC
     } else if name.contains("SN") {
         &SOT_SPEC
-    } else {
+    } else if unconfirmed {
         &CSP
+    } else if name.contains("FCT") || name.contains("CFCS") {
+        &CSP_PAD020
+    } else if name.contains("FCS") {
+        &CSP_PAD015
+    } else {
+        return Err(format!("{name} has no WLCSP case"));
     };
     let discharge = match name
         .strip_prefix(spec.family)
@@ -410,11 +449,11 @@ fn expected(name: &str, output: &str) -> Result<Want, String> {
     let status = if DISCONTINUED.contains(&name) {
         ", discontinued"
     } else if name.contains("FCT") {
-        ", 567JZ recommends 0.20mm pads (library 0.21mm)"
+        ", 567JZ recommends 0.20mm pads"
     } else if name.contains("CFCS") {
-        ", 567XW recommends 0.20mm pads (library 0.21mm)"
+        ", 567XW recommends 0.20mm pads"
     } else if name.contains("FCS") {
-        ", 567KA recommends 0.15mm pads (library 0.21mm)"
+        ", 567KA recommends 0.15mm pads"
     } else {
         ""
     };
@@ -424,7 +463,7 @@ fn expected(name: &str, output: &str) -> Result<Want, String> {
         package,
         ..
     } = spec;
-    let description = if name.ends_with("514T2G") {
+    let description = if unconfirmed {
         UNCONFIRMED.to_owned()
     } else {
         format!(
@@ -436,6 +475,104 @@ fn expected(name: &str, output: &str) -> Result<Want, String> {
         spec,
         description,
     })
+}
+
+#[test]
+fn ncp163_wlcsp_footprints_use_datasheet_pads() -> Result<(), String> {
+    // NCP163 datasheet pp18 and 21-23: 2x2 balls on a 0.35mm pitch, centres
+    // at +/-0.175mm. Pads are non-solder-mask-defined. The 0.035mm radial mask
+    // expansion is a TIARA design choice, subject to fabricator review. It
+    // must leave at least 0.08mm of mask web between neighbouring openings.
+    const PITCH: f64 = 0.35;
+    const MASK_EXPANSION: f64 = 0.035;
+    const MIN_WEB: f64 = 0.08;
+    // KiCad y grows downwards: A1 upper left, A2 upper right, B1 lower left.
+    const BALLS: [(&str, [f64; 2]); 4] = [
+        ("A1", [-0.175, -0.175]),
+        ("A2", [0.175, -0.175]),
+        ("B1", [-0.175, 0.175]),
+        ("B2", [0.175, 0.175]),
+    ];
+    for (spec, diameter) in [(&CSP_PAD015, 0.15), (&CSP_PAD020, 0.2)] {
+        let (library, name) = spec.footprint.split_once(':').ok_or("no library")?;
+        if library != "TIARA" {
+            return Err(format!("{name} is not in TIARA.pretty"));
+        }
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../../libraries/kicad/TIARA.pretty")
+            .join(format!("{name}.kicad_mod"));
+        let bytes = std::fs::read(&path).map_err(|why| why.to_string())?;
+        let root = tiara_kicad_sexpr::parse(&bytes, "footprint").map_err(|why| why.to_string())?;
+        let geometry = tiara_format_kicad_footprint::geometry::geometry(&root)
+            .map_err(|why| why.to_string())?;
+        let preview = serde_json::to_value(geometry).map_err(|why| why.to_string())?;
+        let lands = preview["pads"].as_array().ok_or("missing pad geometry")?;
+        assert_eq!(lands.len(), BALLS.len());
+        for land in lands {
+            let margin = land["mask"].as_f64().ok_or("missing mask expansion")?;
+            let web = PITCH - margin.mul_add(2.0, diameter);
+            if (margin - MASK_EXPANSION).abs() > 1e-9 || web < MIN_WEB - 1e-9 {
+                return Err(format!("{name}: mask expansion {margin}mm, web {web}mm"));
+            }
+        }
+        let items = files::load(&path, None)?;
+        let Asset::Footprint(model) = &items
+            .first()
+            .ok_or_else(|| format!("missing {name}"))?
+            .asset
+        else {
+            return Err(format!("{name} is not a footprint"));
+        };
+        let pads: Vec<_> = model
+            .pads
+            .iter()
+            .filter(|pad| !pad.number.trim().is_empty())
+            .collect();
+        if pads.len() != BALLS.len() {
+            return Err(format!(
+                "{name}: expected {} numbered pads, found {}",
+                BALLS.len(),
+                pads.len()
+            ));
+        }
+        for (number, at) in BALLS {
+            let mut found = pads.iter().filter(|pad| pad.number == number);
+            let pad = found
+                .next()
+                .ok_or_else(|| format!("{name}: missing pad {number}"))?;
+            if found.next().is_some() {
+                return Err(format!("{name}: pad {number} appears twice"));
+            }
+            let has = |layer: &str| pad.layers.iter().any(|item| item == layer);
+            if pad.kind != "smd"
+                || pad.shape != "circle"
+                || !has("F.Cu")
+                || !has("F.Mask")
+                || !has("F.Paste")
+                || has("B.Cu")
+                || has("*.Cu")
+            {
+                return Err(format!(
+                    "{name}: pad {number} has unexpected shape or layers"
+                ));
+            }
+            let actual = [
+                pad.position_mm[0],
+                pad.position_mm[1],
+                pad.size_mm[0],
+                pad.size_mm[1],
+            ];
+            let wanted = [at[0], at[1], diameter, diameter];
+            if actual
+                .iter()
+                .zip(wanted)
+                .any(|(got, want)| (got - want).abs() > 1e-6)
+            {
+                return Err(format!("{name}: pad {number}: {actual:?} != {wanted:?}"));
+            }
+        }
+    }
+    Ok(())
 }
 
 fn check_metadata(item: &Item, want: &Want) -> Result<(), String> {

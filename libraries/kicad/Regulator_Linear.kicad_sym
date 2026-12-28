@@ -124121,7 +124121,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Package_CSP:WLCSP-4_0.64x0.64mm_Layout2x2_P0.35mm"
+		(property "Footprint" "TIARA:WLCSP-4_0.64x0.64mm_Layout2x2_P0.35mm_Pad0.15mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -124143,7 +124143,7 @@
 				)
 			)
 		)
-		(property "Description" "250mA low-noise LDO, 2.2V to 5.5V input, 1.2V output, active-high enable, active discharge, WLCSP-4, 567KA recommends 0.15mm pads (library 0.21mm)"
+		(property "Description" "250mA low-noise LDO, 2.2V to 5.5V input, 1.2V output, active-high enable, active discharge, WLCSP-4, 567KA recommends 0.15mm pads"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -124165,7 +124165,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "WLCSP*0.64x0.64mm*Layout2x2*P0.35mm*"
+		(property "ki_fp_filters" "WLCSP-4_0.64x0.64mm_Layout2x2_P0.35mm_Pad0.15mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -124287,7 +124287,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Package_CSP:WLCSP-4_0.64x0.64mm_Layout2x2_P0.35mm"
+		(property "Footprint" "TIARA:WLCSP-4_0.64x0.64mm_Layout2x2_P0.35mm_Pad0.15mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -124309,7 +124309,7 @@
 				)
 			)
 		)
-		(property "Description" "250mA low-noise LDO, 2.2V to 5.5V input, 1.8V output, active-high enable, active discharge, WLCSP-4, 567KA recommends 0.15mm pads (library 0.21mm)"
+		(property "Description" "250mA low-noise LDO, 2.2V to 5.5V input, 1.8V output, active-high enable, active discharge, WLCSP-4, 567KA recommends 0.15mm pads"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -124331,7 +124331,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "WLCSP*0.64x0.64mm*Layout2x2*P0.35mm*"
+		(property "ki_fp_filters" "WLCSP-4_0.64x0.64mm_Layout2x2_P0.35mm_Pad0.15mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -124366,7 +124366,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Package_CSP:WLCSP-4_0.64x0.64mm_Layout2x2_P0.35mm"
+		(property "Footprint" "TIARA:WLCSP-4_0.64x0.64mm_Layout2x2_P0.35mm_Pad0.15mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -124388,7 +124388,7 @@
 				)
 			)
 		)
-		(property "Description" "250mA low-noise LDO, 2.2V to 5.5V input, 2.5V output, active-high enable, active discharge, WLCSP-4, 567KA recommends 0.15mm pads (library 0.21mm)"
+		(property "Description" "250mA low-noise LDO, 2.2V to 5.5V input, 2.5V output, active-high enable, active discharge, WLCSP-4, 567KA recommends 0.15mm pads"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -124410,7 +124410,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "WLCSP*0.64x0.64mm*Layout2x2*P0.35mm*"
+		(property "ki_fp_filters" "WLCSP-4_0.64x0.64mm_Layout2x2_P0.35mm_Pad0.15mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -124445,7 +124445,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Package_CSP:WLCSP-4_0.64x0.64mm_Layout2x2_P0.35mm"
+		(property "Footprint" "TIARA:WLCSP-4_0.64x0.64mm_Layout2x2_P0.35mm_Pad0.15mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -124467,7 +124467,7 @@
 				)
 			)
 		)
-		(property "Description" "250mA low-noise LDO, 2.2V to 5.5V input, 2.6V output, active-high enable, active discharge, WLCSP-4, 567KA recommends 0.15mm pads (library 0.21mm)"
+		(property "Description" "250mA low-noise LDO, 2.2V to 5.5V input, 2.6V output, active-high enable, active discharge, WLCSP-4, 567KA recommends 0.15mm pads"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -124489,7 +124489,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "WLCSP*0.64x0.64mm*Layout2x2*P0.35mm*"
+		(property "ki_fp_filters" "WLCSP-4_0.64x0.64mm_Layout2x2_P0.35mm_Pad0.15mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -124524,7 +124524,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Package_CSP:WLCSP-4_0.64x0.64mm_Layout2x2_P0.35mm"
+		(property "Footprint" "TIARA:WLCSP-4_0.64x0.64mm_Layout2x2_P0.35mm_Pad0.15mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -124546,7 +124546,7 @@
 				)
 			)
 		)
-		(property "Description" "250mA low-noise LDO, 2.2V to 5.5V input, 2.7V output, active-high enable, active discharge, WLCSP-4, 567KA recommends 0.15mm pads (library 0.21mm)"
+		(property "Description" "250mA low-noise LDO, 2.2V to 5.5V input, 2.7V output, active-high enable, active discharge, WLCSP-4, 567KA recommends 0.15mm pads"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -124568,7 +124568,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "WLCSP*0.64x0.64mm*Layout2x2*P0.35mm*"
+		(property "ki_fp_filters" "WLCSP-4_0.64x0.64mm_Layout2x2_P0.35mm_Pad0.15mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -124603,7 +124603,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Package_CSP:WLCSP-4_0.64x0.64mm_Layout2x2_P0.35mm"
+		(property "Footprint" "TIARA:WLCSP-4_0.64x0.64mm_Layout2x2_P0.35mm_Pad0.15mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -124625,7 +124625,7 @@
 				)
 			)
 		)
-		(property "Description" "250mA low-noise LDO, 2.2V to 5.5V input, 2.8V output, active-high enable, active discharge, WLCSP-4, 567KA recommends 0.15mm pads (library 0.21mm)"
+		(property "Description" "250mA low-noise LDO, 2.2V to 5.5V input, 2.8V output, active-high enable, active discharge, WLCSP-4, 567KA recommends 0.15mm pads"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -124647,7 +124647,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "WLCSP*0.64x0.64mm*Layout2x2*P0.35mm*"
+		(property "ki_fp_filters" "WLCSP-4_0.64x0.64mm_Layout2x2_P0.35mm_Pad0.15mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -124682,7 +124682,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Package_CSP:WLCSP-4_0.64x0.64mm_Layout2x2_P0.35mm"
+		(property "Footprint" "TIARA:WLCSP-4_0.64x0.64mm_Layout2x2_P0.35mm_Pad0.15mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -124704,7 +124704,7 @@
 				)
 			)
 		)
-		(property "Description" "250mA low-noise LDO, 2.2V to 5.5V input, 2.85V output, active-high enable, active discharge, WLCSP-4, 567KA recommends 0.15mm pads (library 0.21mm)"
+		(property "Description" "250mA low-noise LDO, 2.2V to 5.5V input, 2.85V output, active-high enable, active discharge, WLCSP-4, 567KA recommends 0.15mm pads"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -124726,7 +124726,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "WLCSP*0.64x0.64mm*Layout2x2*P0.35mm*"
+		(property "ki_fp_filters" "WLCSP-4_0.64x0.64mm_Layout2x2_P0.35mm_Pad0.15mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -124761,7 +124761,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Package_CSP:WLCSP-4_0.64x0.64mm_Layout2x2_P0.35mm"
+		(property "Footprint" "TIARA:WLCSP-4_0.64x0.64mm_Layout2x2_P0.35mm_Pad0.15mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -124783,7 +124783,7 @@
 				)
 			)
 		)
-		(property "Description" "250mA low-noise LDO, 2.2V to 5.5V input, 2.9V output, active-high enable, active discharge, WLCSP-4, 567KA recommends 0.15mm pads (library 0.21mm)"
+		(property "Description" "250mA low-noise LDO, 2.2V to 5.5V input, 2.9V output, active-high enable, active discharge, WLCSP-4, 567KA recommends 0.15mm pads"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -124805,7 +124805,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "WLCSP*0.64x0.64mm*Layout2x2*P0.35mm*"
+		(property "ki_fp_filters" "WLCSP-4_0.64x0.64mm_Layout2x2_P0.35mm_Pad0.15mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -124840,7 +124840,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Package_CSP:WLCSP-4_0.64x0.64mm_Layout2x2_P0.35mm"
+		(property "Footprint" "TIARA:WLCSP-4_0.64x0.64mm_Layout2x2_P0.35mm_Pad0.15mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -124862,7 +124862,7 @@
 				)
 			)
 		)
-		(property "Description" "250mA low-noise LDO, 2.2V to 5.5V input, 2.925V output, active-high enable, active discharge, WLCSP-4, 567KA recommends 0.15mm pads (library 0.21mm)"
+		(property "Description" "250mA low-noise LDO, 2.2V to 5.5V input, 2.925V output, active-high enable, active discharge, WLCSP-4, 567KA recommends 0.15mm pads"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -124884,7 +124884,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "WLCSP*0.64x0.64mm*Layout2x2*P0.35mm*"
+		(property "ki_fp_filters" "WLCSP-4_0.64x0.64mm_Layout2x2_P0.35mm_Pad0.15mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -124963,7 +124963,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "WLCSP*0.64x0.64mm*Layout2x2*P0.35mm*"
+		(property "ki_fp_filters" "WLCSP-4_0.64x0.64mm_Layout2x2_P0.35mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -124998,7 +124998,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Package_CSP:WLCSP-4_0.64x0.64mm_Layout2x2_P0.35mm"
+		(property "Footprint" "TIARA:WLCSP-4_0.64x0.64mm_Layout2x2_P0.35mm_Pad0.2mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -125020,7 +125020,7 @@
 				)
 			)
 		)
-		(property "Description" "250mA low-noise LDO, 2.2V to 5.5V input, 1.2V output, active-high enable, active discharge, WLCSP-4, 567JZ recommends 0.20mm pads (library 0.21mm)"
+		(property "Description" "250mA low-noise LDO, 2.2V to 5.5V input, 1.2V output, active-high enable, active discharge, WLCSP-4, 567JZ recommends 0.20mm pads"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -125042,7 +125042,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "WLCSP*0.64x0.64mm*Layout2x2*P0.35mm*"
+		(property "ki_fp_filters" "WLCSP-4_0.64x0.64mm_Layout2x2_P0.35mm_Pad0.2mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -125077,7 +125077,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Package_CSP:WLCSP-4_0.64x0.64mm_Layout2x2_P0.35mm"
+		(property "Footprint" "TIARA:WLCSP-4_0.64x0.64mm_Layout2x2_P0.35mm_Pad0.2mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -125099,7 +125099,7 @@
 				)
 			)
 		)
-		(property "Description" "250mA low-noise LDO, 2.2V to 5.5V input, 1.8V output, active-high enable, active discharge, WLCSP-4, 567JZ recommends 0.20mm pads (library 0.21mm)"
+		(property "Description" "250mA low-noise LDO, 2.2V to 5.5V input, 1.8V output, active-high enable, active discharge, WLCSP-4, 567JZ recommends 0.20mm pads"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -125121,7 +125121,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "WLCSP*0.64x0.64mm*Layout2x2*P0.35mm*"
+		(property "ki_fp_filters" "WLCSP-4_0.64x0.64mm_Layout2x2_P0.35mm_Pad0.2mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -125156,7 +125156,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Package_CSP:WLCSP-4_0.64x0.64mm_Layout2x2_P0.35mm"
+		(property "Footprint" "TIARA:WLCSP-4_0.64x0.64mm_Layout2x2_P0.35mm_Pad0.2mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -125178,7 +125178,7 @@
 				)
 			)
 		)
-		(property "Description" "250mA low-noise LDO, 2.2V to 5.5V input, 2.5V output, active-high enable, active discharge, WLCSP-4, 567JZ recommends 0.20mm pads (library 0.21mm)"
+		(property "Description" "250mA low-noise LDO, 2.2V to 5.5V input, 2.5V output, active-high enable, active discharge, WLCSP-4, 567JZ recommends 0.20mm pads"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -125200,7 +125200,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "WLCSP*0.64x0.64mm*Layout2x2*P0.35mm*"
+		(property "ki_fp_filters" "WLCSP-4_0.64x0.64mm_Layout2x2_P0.35mm_Pad0.2mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -125235,7 +125235,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Package_CSP:WLCSP-4_0.64x0.64mm_Layout2x2_P0.35mm"
+		(property "Footprint" "TIARA:WLCSP-4_0.64x0.64mm_Layout2x2_P0.35mm_Pad0.2mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -125257,7 +125257,7 @@
 				)
 			)
 		)
-		(property "Description" "250mA low-noise LDO, 2.2V to 5.5V input, 2.6V output, active-high enable, active discharge, WLCSP-4, 567JZ recommends 0.20mm pads (library 0.21mm)"
+		(property "Description" "250mA low-noise LDO, 2.2V to 5.5V input, 2.6V output, active-high enable, active discharge, WLCSP-4, 567JZ recommends 0.20mm pads"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -125279,7 +125279,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "WLCSP*0.64x0.64mm*Layout2x2*P0.35mm*"
+		(property "ki_fp_filters" "WLCSP-4_0.64x0.64mm_Layout2x2_P0.35mm_Pad0.2mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -125314,7 +125314,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Package_CSP:WLCSP-4_0.64x0.64mm_Layout2x2_P0.35mm"
+		(property "Footprint" "TIARA:WLCSP-4_0.64x0.64mm_Layout2x2_P0.35mm_Pad0.2mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -125336,7 +125336,7 @@
 				)
 			)
 		)
-		(property "Description" "250mA low-noise LDO, 2.2V to 5.5V input, 2.7V output, active-high enable, active discharge, WLCSP-4, 567JZ recommends 0.20mm pads (library 0.21mm)"
+		(property "Description" "250mA low-noise LDO, 2.2V to 5.5V input, 2.7V output, active-high enable, active discharge, WLCSP-4, 567JZ recommends 0.20mm pads"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -125358,7 +125358,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "WLCSP*0.64x0.64mm*Layout2x2*P0.35mm*"
+		(property "ki_fp_filters" "WLCSP-4_0.64x0.64mm_Layout2x2_P0.35mm_Pad0.2mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -125393,7 +125393,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Package_CSP:WLCSP-4_0.64x0.64mm_Layout2x2_P0.35mm"
+		(property "Footprint" "TIARA:WLCSP-4_0.64x0.64mm_Layout2x2_P0.35mm_Pad0.2mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -125415,7 +125415,7 @@
 				)
 			)
 		)
-		(property "Description" "250mA low-noise LDO, 2.2V to 5.5V input, 2.8V output, active-high enable, active discharge, WLCSP-4, 567JZ recommends 0.20mm pads (library 0.21mm)"
+		(property "Description" "250mA low-noise LDO, 2.2V to 5.5V input, 2.8V output, active-high enable, active discharge, WLCSP-4, 567JZ recommends 0.20mm pads"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -125437,7 +125437,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "WLCSP*0.64x0.64mm*Layout2x2*P0.35mm*"
+		(property "ki_fp_filters" "WLCSP-4_0.64x0.64mm_Layout2x2_P0.35mm_Pad0.2mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -125472,7 +125472,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Package_CSP:WLCSP-4_0.64x0.64mm_Layout2x2_P0.35mm"
+		(property "Footprint" "TIARA:WLCSP-4_0.64x0.64mm_Layout2x2_P0.35mm_Pad0.2mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -125494,7 +125494,7 @@
 				)
 			)
 		)
-		(property "Description" "250mA low-noise LDO, 2.2V to 5.5V input, 2.85V output, active-high enable, active discharge, WLCSP-4, 567JZ recommends 0.20mm pads (library 0.21mm)"
+		(property "Description" "250mA low-noise LDO, 2.2V to 5.5V input, 2.85V output, active-high enable, active discharge, WLCSP-4, 567JZ recommends 0.20mm pads"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -125516,7 +125516,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "WLCSP*0.64x0.64mm*Layout2x2*P0.35mm*"
+		(property "ki_fp_filters" "WLCSP-4_0.64x0.64mm_Layout2x2_P0.35mm_Pad0.2mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -125551,7 +125551,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Package_CSP:WLCSP-4_0.64x0.64mm_Layout2x2_P0.35mm"
+		(property "Footprint" "TIARA:WLCSP-4_0.64x0.64mm_Layout2x2_P0.35mm_Pad0.2mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -125573,7 +125573,7 @@
 				)
 			)
 		)
-		(property "Description" "250mA low-noise LDO, 2.2V to 5.5V input, 2.9V output, active-high enable, active discharge, WLCSP-4, 567JZ recommends 0.20mm pads (library 0.21mm)"
+		(property "Description" "250mA low-noise LDO, 2.2V to 5.5V input, 2.9V output, active-high enable, active discharge, WLCSP-4, 567JZ recommends 0.20mm pads"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -125595,7 +125595,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "WLCSP*0.64x0.64mm*Layout2x2*P0.35mm*"
+		(property "ki_fp_filters" "WLCSP-4_0.64x0.64mm_Layout2x2_P0.35mm_Pad0.2mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -125630,7 +125630,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Package_CSP:WLCSP-4_0.64x0.64mm_Layout2x2_P0.35mm"
+		(property "Footprint" "TIARA:WLCSP-4_0.64x0.64mm_Layout2x2_P0.35mm_Pad0.2mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -125652,7 +125652,7 @@
 				)
 			)
 		)
-		(property "Description" "250mA low-noise LDO, 2.2V to 5.5V input, 2.925V output, active-high enable, active discharge, WLCSP-4, 567JZ recommends 0.20mm pads (library 0.21mm)"
+		(property "Description" "250mA low-noise LDO, 2.2V to 5.5V input, 2.925V output, active-high enable, active discharge, WLCSP-4, 567JZ recommends 0.20mm pads"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -125674,7 +125674,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "WLCSP*0.64x0.64mm*Layout2x2*P0.35mm*"
+		(property "ki_fp_filters" "WLCSP-4_0.64x0.64mm_Layout2x2_P0.35mm_Pad0.2mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -125709,7 +125709,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Package_CSP:WLCSP-4_0.64x0.64mm_Layout2x2_P0.35mm"
+		(property "Footprint" "TIARA:WLCSP-4_0.64x0.64mm_Layout2x2_P0.35mm_Pad0.2mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -125731,7 +125731,7 @@
 				)
 			)
 		)
-		(property "Description" "250mA low-noise LDO, 2.2V to 5.5V input, 3V output, active-high enable, active discharge, WLCSP-4, 567JZ recommends 0.20mm pads (library 0.21mm)"
+		(property "Description" "250mA low-noise LDO, 2.2V to 5.5V input, 3V output, active-high enable, active discharge, WLCSP-4, 567JZ recommends 0.20mm pads"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -125753,7 +125753,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "WLCSP*0.64x0.64mm*Layout2x2*P0.35mm*"
+		(property "ki_fp_filters" "WLCSP-4_0.64x0.64mm_Layout2x2_P0.35mm_Pad0.2mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -125788,7 +125788,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Package_CSP:WLCSP-4_0.64x0.64mm_Layout2x2_P0.35mm"
+		(property "Footprint" "TIARA:WLCSP-4_0.64x0.64mm_Layout2x2_P0.35mm_Pad0.2mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -125810,7 +125810,7 @@
 				)
 			)
 		)
-		(property "Description" "250mA low-noise LDO, 2.2V to 5.5V input, 3.3V output, active-high enable, active discharge, WLCSP-4, 567JZ recommends 0.20mm pads (library 0.21mm)"
+		(property "Description" "250mA low-noise LDO, 2.2V to 5.5V input, 3.3V output, active-high enable, active discharge, WLCSP-4, 567JZ recommends 0.20mm pads"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -125832,7 +125832,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "WLCSP*0.64x0.64mm*Layout2x2*P0.35mm*"
+		(property "ki_fp_filters" "WLCSP-4_0.64x0.64mm_Layout2x2_P0.35mm_Pad0.2mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -125911,7 +125911,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "WLCSP*0.64x0.64mm*Layout2x2*P0.35mm*"
+		(property "ki_fp_filters" "WLCSP-4_0.64x0.64mm_Layout2x2_P0.35mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -126767,7 +126767,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Package_CSP:WLCSP-4_0.64x0.64mm_Layout2x2_P0.35mm"
+		(property "Footprint" "TIARA:WLCSP-4_0.64x0.64mm_Layout2x2_P0.35mm_Pad0.15mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -126789,7 +126789,7 @@
 				)
 			)
 		)
-		(property "Description" "250mA low-noise LDO, 2.2V to 5.5V input, 1.8V output, active-high enable, no active discharge, WLCSP-4, 567KA recommends 0.15mm pads (library 0.21mm)"
+		(property "Description" "250mA low-noise LDO, 2.2V to 5.5V input, 1.8V output, active-high enable, no active discharge, WLCSP-4, 567KA recommends 0.15mm pads"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -126811,7 +126811,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "WLCSP*0.64x0.64mm*Layout2x2*P0.35mm*"
+		(property "ki_fp_filters" "WLCSP-4_0.64x0.64mm_Layout2x2_P0.35mm_Pad0.15mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -126846,7 +126846,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Package_CSP:WLCSP-4_0.64x0.64mm_Layout2x2_P0.35mm"
+		(property "Footprint" "TIARA:WLCSP-4_0.64x0.64mm_Layout2x2_P0.35mm_Pad0.15mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -126868,7 +126868,7 @@
 				)
 			)
 		)
-		(property "Description" "250mA low-noise LDO, 2.2V to 5.5V input, 2.925V output, active-high enable, no active discharge, WLCSP-4, 567KA recommends 0.15mm pads (library 0.21mm)"
+		(property "Description" "250mA low-noise LDO, 2.2V to 5.5V input, 2.925V output, active-high enable, no active discharge, WLCSP-4, 567KA recommends 0.15mm pads"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -126890,7 +126890,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "WLCSP*0.64x0.64mm*Layout2x2*P0.35mm*"
+		(property "ki_fp_filters" "WLCSP-4_0.64x0.64mm_Layout2x2_P0.35mm_Pad0.15mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -126925,7 +126925,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Package_CSP:WLCSP-4_0.64x0.64mm_Layout2x2_P0.35mm"
+		(property "Footprint" "TIARA:WLCSP-4_0.64x0.64mm_Layout2x2_P0.35mm_Pad0.2mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -126947,7 +126947,7 @@
 				)
 			)
 		)
-		(property "Description" "250mA low-noise LDO, 2.2V to 5.5V input, 1.8V output, active-high enable, no active discharge, WLCSP-4, 567JZ recommends 0.20mm pads (library 0.21mm)"
+		(property "Description" "250mA low-noise LDO, 2.2V to 5.5V input, 1.8V output, active-high enable, no active discharge, WLCSP-4, 567JZ recommends 0.20mm pads"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -126969,7 +126969,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "WLCSP*0.64x0.64mm*Layout2x2*P0.35mm*"
+		(property "ki_fp_filters" "WLCSP-4_0.64x0.64mm_Layout2x2_P0.35mm_Pad0.2mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -127004,7 +127004,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Package_CSP:WLCSP-4_0.64x0.64mm_Layout2x2_P0.35mm"
+		(property "Footprint" "TIARA:WLCSP-4_0.64x0.64mm_Layout2x2_P0.35mm_Pad0.2mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -127026,7 +127026,7 @@
 				)
 			)
 		)
-		(property "Description" "250mA low-noise LDO, 2.2V to 5.5V input, 2.85V output, active-high enable, active discharge with slow turn-on, WLCSP-4, 567XW recommends 0.20mm pads (library 0.21mm)"
+		(property "Description" "250mA low-noise LDO, 2.2V to 5.5V input, 2.85V output, active-high enable, active discharge with slow turn-on, WLCSP-4, 567XW recommends 0.20mm pads"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -127048,7 +127048,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "WLCSP*0.64x0.64mm*Layout2x2*P0.35mm*"
+		(property "ki_fp_filters" "WLCSP-4_0.64x0.64mm_Layout2x2_P0.35mm_Pad0.2mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

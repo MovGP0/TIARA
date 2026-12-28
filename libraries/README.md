@@ -11,6 +11,15 @@ These data files retain their upstream licences independently of the TIARA appli
 
 ## Before reimporting Regulator_Linear
 
+**Review NCP163 WLCSP boards before changing footprints.** The
+[onsemi drawings](https://www.onsemi.com/download/data-sheet/pdf/ncp163-d.pdf#page=21)
+specify [0.15 mm pads for 567KA](kicad/TIARA.pretty/WLCSP-4_0.64x0.64mm_Layout2x2_P0.35mm_Pad0.15mm.kicad_mod)
+and [0.20 mm pads for 567JZ and 567XW](kicad/TIARA.pretty/WLCSP-4_0.64x0.64mm_Layout2x2_P0.35mm_Pad0.2mm.kicad_mod).
+Load the [TIARA footprint table](kicad/fp-lib-table) and confirm
+the 0.035 mm radial mask expansion with your fabricator. The two
+unconfirmed 514 codes keep their old footprint. Verify the full order
+code and pad diameter before using either.
+
 **Recheck ROHM BDxxFC0WFP boards.** The previous TO-252-4 footprint
 has 1.14 mm pitch. The [ROHM drawing](https://fscdn.rohm.com/en/techdata_basic/ic/package/Jisso_TO252-5-1-2_Rev004s_E2%28MSL1%29.pdf#page=6)
 specifies 1.27 mm. Load the [TIARA footprint table](kicad/fp-lib-table)

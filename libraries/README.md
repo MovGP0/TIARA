@@ -2361,6 +2361,25 @@ The 75 `Sensor_Optical` entries offer Standard and IEC 60617 views. Both use inw
 - [AS7262](https://look.ams-osram.com/m/663487deeb7089a7/original/AS7262-DS000486.pdf#page=4) and its AS7261 and AS7263 relatives drive the flash clock and chip selects. Select RX and TX on 11 and 12 for UART. For [AS72651](https://look.ams-osram.com/m/76ce4c0d80cd1565/original/AS7265x-DS000612.pdf#page=5), the pinout assumes firmware 11 or later.
 - The two generic photomultiplier tubes have logical terminal names only. Check the socket wiring and the eight dynode connections against your tube before assigning a footprint.
 
+### CERN amplifier and comparator control pins
+
+**Check existing boards using `MAX40108ATA [alt]` before applying power.**
+The old symbol mapped all six functions to the wrong pads. In particular,
+it connected the supplies to pads 2 and 6, which the
+[MAX40108 TDFN pin table](https://www.analog.com/media/en/technical-documentation/data-sheets/max40108.pdf#page=9)
+requires leaving unconnected. Both input orders now use OUT 1, IN+ 3,
+IN− 4, GND 5, VDD 7 and active-low SHDN 8. Refresh the schematic, update
+the PCB and check each routed net against the package. Library updates
+cannot repair existing copper.
+
+The CERN footprint has a center land numbered 9. The pin table gives no
+net for it. TIARA leaves it unassigned. Confirm the land pattern and
+electrical treatment with the manufacturer before fabrication.
+
+For the [ADCMP601](https://www.analog.com/media/en/technical-documentation/data-sheets/adcmp600_601_602.pdf#page=7),
+pin 5 controls latching and hysteresis. Check any nets designed around the
+old DIS name. Driving LE/HYS low latches the output.
+
 ### Current-sense amplifiers
 
 **Check existing boards using `MAX44284HAUT [alt]` before applying power.**

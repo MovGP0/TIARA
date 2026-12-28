@@ -1026,3 +1026,36 @@ fn cern_current_sense_amplifiers_keep_wiring_in_both_styles() -> Result<(), Stri
         ("MAX44284HAUT", &max44284),
     ])
 }
+
+// MAX40108ATA omits TDFN do-not-connect pads 2 and 6 and assigns no exposed pad.
+// ADCMP601 LE/HYS controls latching and hysteresis.
+#[test]
+fn cern_controlled_devices_keep_wiring_in_both_styles() -> Result<(), String> {
+    let sot23 = ["4", "3", "6", "2", "5", "1"];
+    let adcmp601 = six_lead_amplifier(
+        ["VP", "VN", "VCC", "GND", "LE/HYS", "Q"],
+        ["3", "4", "6", "2", "5", "1"],
+    );
+    let lmh6703 = six_lead_amplifier(["IN-", "IN+", "V+", "V-", "~{SD}", "OUT"], sot23);
+    let lt1719 = six_lead_amplifier(
+        ["+IN", "-IN", "V+", "V-", "SHDN", "OUT"],
+        ["3", "1", "4", "2", "6", "5"],
+    );
+    let max40108 = six_lead_amplifier(
+        ["IN-", "IN+", "VDD", "GND", "~{SHDN}", "OUT"],
+        ["4", "3", "7", "5", "8", "1"],
+    );
+    let max9632 = six_lead_amplifier(
+        ["IN-", "IN+", "VCC", "VEE", "SHDN", "OUT"],
+        ["2", "3", "7", "4", "8", "6"],
+    );
+    let max998 = six_lead_amplifier(["IN-", "IN+", "VCC", "GND", "~{SHDN}", "OUT"], sot23);
+    check_cern_amplifier_layouts(&[
+        ("ADCMP601", &adcmp601),
+        ("LMH6703MF", &lmh6703),
+        ("LT1719IS6", &lt1719),
+        ("MAX40108ATA", &max40108),
+        ("MAX9632", &max9632),
+        ("MAX998EUT", &max998),
+    ])
+}

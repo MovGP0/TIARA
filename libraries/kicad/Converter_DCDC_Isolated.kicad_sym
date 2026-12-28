@@ -39395,6 +39395,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "MEE1S0303SC"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -39446,7 +39447,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "1W, 1000 VDC isolated DC/DC converter, 3V3 input, 3V3 output, SIP"
+		(property "Description" "Murata MEE1 1W isolated DC/DC converter, 3.3V input, 3.3V output at 303mA, 1000VDC isolation test (1s), SIP-4"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -39457,7 +39458,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "murata DC/DC isolated converter"
+		(property "ki_keywords" "Murata isolated DC/DC converter"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -39468,7 +39469,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*Murata*MEE1SxxxxSC*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_Murata_MEE1SxxxxSC_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -39614,6 +39615,67 @@
 				)
 			)
 		)
+		(symbol "MEE1S0303SC_0_2"
+			(rectangle
+				(start -7.62 5.08)
+				(end 7.62 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.95 4.55) (xy -1.95 3.75) (xy -1.7 3.5) (xy -1.2 3.5) (xy -0.95 3.75) (xy -0.95 4.55)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.55 3.55) (xy -0.05 4.5)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.05 3.55) (xy 0.55 4.5)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.95 4.55) (xy 0.95 3.75) (xy 1.2 3.5) (xy 1.7 3.5) (xy 1.95 3.75) (xy 1.95 4.55)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "MEE1S0305SC"
@@ -39664,7 +39726,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "1W, 1000 VDC isolated DC/DC converter, 3V3 input, 5V output, SIP"
+		(property "Description" "Murata MEE1 1W isolated DC/DC converter, 3.3V input, 5V output at 200mA, 1000VDC isolation test (1s), SIP-4"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -39675,7 +39737,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "murata DC/DC isolated converter"
+		(property "ki_keywords" "Murata isolated DC/DC converter"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -39686,7 +39748,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*Murata*MEE1SxxxxSC*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_Murata_MEE1SxxxxSC_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -39747,7 +39809,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "1W, 1000 VDC isolated DC/DC converter, 3V3 input, 9V output, SIP"
+		(property "Description" "Murata MEE1 1W isolated DC/DC converter, 3.3V input, 9V output at 111mA, 1000VDC isolation test (1s), SIP-4, discontinued"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -39758,7 +39820,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "murata DC/DC isolated converter"
+		(property "ki_keywords" "Murata isolated DC/DC converter obsolete"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -39769,7 +39831,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*Murata*MEE1SxxxxSC*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_Murata_MEE1SxxxxSC_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -39830,7 +39892,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "1W, 1000 VDC isolated DC/DC converter, 3V3 input, 12V output, SIP"
+		(property "Description" "Murata MEE1 1W isolated DC/DC converter, 3.3V input, 12V output at 83mA, 1000VDC isolation test (1s), SIP-4"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -39841,7 +39903,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "murata DC/DC isolated converter"
+		(property "ki_keywords" "Murata isolated DC/DC converter"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -39852,7 +39914,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*Murata*MEE1SxxxxSC*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_Murata_MEE1SxxxxSC_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -39913,7 +39975,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "1W, 1000 VDC isolated DC/DC converter, 3V3 input, 15V output, SIP"
+		(property "Description" "Murata MEE1 1W isolated DC/DC converter, 3.3V input, 15V output at 67mA, 1000VDC isolation test (1s), SIP-4"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -39924,7 +39986,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "murata DC/DC isolated converter"
+		(property "ki_keywords" "Murata isolated DC/DC converter"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -39935,7 +39997,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*Murata*MEE1SxxxxSC*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_Murata_MEE1SxxxxSC_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -39996,7 +40058,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "1W, 1000 VDC isolated DC/DC converter, 5V input, 3V3 output, SIP"
+		(property "Description" "Murata MEE1 1W isolated DC/DC converter, 5V input, 3.3V output at 303mA, 1000VDC isolation test (1s), SIP-4"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -40007,7 +40069,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "murata DC/DC isolated converter"
+		(property "ki_keywords" "Murata isolated DC/DC converter"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -40018,7 +40080,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*Murata*MEE1SxxxxSC*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_Murata_MEE1SxxxxSC_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -40079,7 +40141,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "1W, 1000 VDC isolated DC/DC converter, 5V input, 5V output, SIP"
+		(property "Description" "Murata MEE1 1W isolated DC/DC converter, 5V input, 5V output at 200mA, 1000VDC isolation test (1s), SIP-4"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -40090,7 +40152,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "murata DC/DC isolated converter"
+		(property "ki_keywords" "Murata isolated DC/DC converter"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -40101,7 +40163,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*Murata*MEE1SxxxxSC*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_Murata_MEE1SxxxxSC_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -40162,7 +40224,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "1W, 1000 VDC isolated DC/DC converter, 5V input, 9V output, SIP"
+		(property "Description" "Murata MEE1 1W isolated DC/DC converter, 5V input, 9V output at 111mA, 1000VDC isolation test (1s), SIP-4"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -40173,7 +40235,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "murata DC/DC isolated converter"
+		(property "ki_keywords" "Murata isolated DC/DC converter"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -40184,7 +40246,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*Murata*MEE1SxxxxSC*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_Murata_MEE1SxxxxSC_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -40245,7 +40307,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "1W, 1000 VDC isolated DC/DC converter, 5V input, 12V output, SIP"
+		(property "Description" "Murata MEE1 1W isolated DC/DC converter, 5V input, 12V output at 83mA, 1000VDC isolation test (1s), SIP-4"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -40256,7 +40318,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "murata DC/DC isolated converter"
+		(property "ki_keywords" "Murata isolated DC/DC converter"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -40267,7 +40329,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*Murata*MEE1SxxxxSC*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_Murata_MEE1SxxxxSC_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -40328,7 +40390,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "1W, 1000 VDC isolated DC/DC converter, 5V input, 15V output, SIP"
+		(property "Description" "Murata MEE1 1W isolated DC/DC converter, 5V input, 15V output at 67mA, 1000VDC isolation test (1s), SIP-4"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -40339,7 +40401,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "murata DC/DC isolated converter"
+		(property "ki_keywords" "Murata isolated DC/DC converter"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -40350,7 +40412,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*Murata*MEE1SxxxxSC*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_Murata_MEE1SxxxxSC_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -40411,7 +40473,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "1W, 1000 VDC isolated DC/DC converter, 12V input, 5V output, SIP"
+		(property "Description" "Murata MEE1 1W isolated DC/DC converter, 12V input, 5V output at 200mA, 1000VDC isolation test (1s), SIP-4"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -40422,7 +40484,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "murata DC/DC isolated converter"
+		(property "ki_keywords" "Murata isolated DC/DC converter"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -40433,7 +40495,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*Murata*MEE1SxxxxSC*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_Murata_MEE1SxxxxSC_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -40494,7 +40556,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "1W, 1000 VDC isolated DC/DC converter, 12V input, 9V output, SIP"
+		(property "Description" "Murata MEE1 1W isolated DC/DC converter, 12V input, 9V output at 111mA, 1000VDC isolation test (1s), SIP-4"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -40505,7 +40567,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "murata DC/DC isolated converter"
+		(property "ki_keywords" "Murata isolated DC/DC converter"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -40516,7 +40578,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*Murata*MEE1SxxxxSC*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_Murata_MEE1SxxxxSC_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -40577,7 +40639,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "1W, 1000 VDC isolated DC/DC converter, 12V input, 12V output, SIP"
+		(property "Description" "Murata MEE1 1W isolated DC/DC converter, 12V input, 12V output at 83mA, 1000VDC isolation test (1s), SIP-4"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -40588,7 +40650,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "murata DC/DC isolated converter"
+		(property "ki_keywords" "Murata isolated DC/DC converter"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -40599,7 +40661,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*Murata*MEE1SxxxxSC*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_Murata_MEE1SxxxxSC_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -40660,7 +40722,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "1W, 1000 VDC isolated DC/DC converter, 12V input, 15V output, SIP"
+		(property "Description" "Murata MEE1 1W isolated DC/DC converter, 12V input, 15V output at 67mA, 1000VDC isolation test (1s), SIP-4"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -40671,7 +40733,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "murata DC/DC isolated converter"
+		(property "ki_keywords" "Murata isolated DC/DC converter"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -40682,7 +40744,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*Murata*MEE1SxxxxSC*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_Murata_MEE1SxxxxSC_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -40743,7 +40805,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "1W, 1000 VDC isolated DC/DC converter, 15V input, 5V output, SIP"
+		(property "Description" "Murata MEE1 1W isolated DC/DC converter, 15V input, 5V output at 200mA, 1000VDC isolation test (1s), SIP-4"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -40754,7 +40816,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "murata DC/DC isolated converter"
+		(property "ki_keywords" "Murata isolated DC/DC converter"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -40765,7 +40827,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*Murata*MEE1SxxxxSC*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_Murata_MEE1SxxxxSC_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -40826,7 +40888,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "1W, 1000 VDC isolated DC/DC converter, 15V input, 9V output, SIP"
+		(property "Description" "Murata MEE1 1W isolated DC/DC converter, 15V input, 9V output at 111mA, 1000VDC isolation test (1s), SIP-4"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -40837,7 +40899,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "murata DC/DC isolated converter"
+		(property "ki_keywords" "Murata isolated DC/DC converter"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -40848,7 +40910,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*Murata*MEE1SxxxxSC*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_Murata_MEE1SxxxxSC_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -40909,7 +40971,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "1W, 1000 VDC isolated DC/DC converter, 15V input, 12V output, SIP"
+		(property "Description" "Murata MEE1 1W isolated DC/DC converter, 15V input, 12V output at 83mA, 1000VDC isolation test (1s), SIP-4"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -40920,7 +40982,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "murata DC/DC isolated converter"
+		(property "ki_keywords" "Murata isolated DC/DC converter"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -40931,7 +40993,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*Murata*MEE1SxxxxSC*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_Murata_MEE1SxxxxSC_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -40992,7 +41054,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "1W, 1000 VDC isolated DC/DC converter, 15V input, 15V output, SIP"
+		(property "Description" "Murata MEE1 1W isolated DC/DC converter, 15V input, 15V output at 67mA, 1000VDC isolation test (1s), SIP-4"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -41003,7 +41065,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "murata DC/DC isolated converter"
+		(property "ki_keywords" "Murata isolated DC/DC converter"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -41014,7 +41076,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*Murata*MEE1SxxxxSC*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_Murata_MEE1SxxxxSC_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -41075,7 +41137,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "1W, 1000 VDC isolated DC/DC converter, 24V input, 5V output, SIP"
+		(property "Description" "Murata MEE1 1W isolated DC/DC converter, 24V input, 5V output at 200mA, 1000VDC isolation test (1s), SIP-4"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -41086,7 +41148,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "murata DC/DC isolated converter"
+		(property "ki_keywords" "Murata isolated DC/DC converter"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -41097,7 +41159,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*Murata*MEE1SxxxxSC*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_Murata_MEE1SxxxxSC_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -41158,7 +41220,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "1W, 1000 VDC isolated DC/DC converter, 24V input, 9V output, SIP"
+		(property "Description" "Murata MEE1 1W isolated DC/DC converter, 24V input, 9V output at 111mA, 1000VDC isolation test (1s), SIP-4"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -41169,7 +41231,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "murata DC/DC isolated converter"
+		(property "ki_keywords" "Murata isolated DC/DC converter"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -41180,7 +41242,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*Murata*MEE1SxxxxSC*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_Murata_MEE1SxxxxSC_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -41241,7 +41303,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "1W, 1000 VDC isolated DC/DC converter, 24V input, 12V output, SIP"
+		(property "Description" "Murata MEE1 1W isolated DC/DC converter, 24V input, 12V output at 83mA, 1000VDC isolation test (1s), SIP-4"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -41252,7 +41314,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "murata DC/DC isolated converter"
+		(property "ki_keywords" "Murata isolated DC/DC converter"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -41263,7 +41325,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*Murata*MEE1SxxxxSC*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_Murata_MEE1SxxxxSC_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -41324,7 +41386,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "1W, 1000 VDC isolated DC/DC converter, 24V input, 15V output, SIP"
+		(property "Description" "Murata MEE1 1W isolated DC/DC converter, 24V input, 15V output at 67mA, 1000VDC isolation test (1s), SIP-4"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -41335,7 +41397,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "murata DC/DC isolated converter"
+		(property "ki_keywords" "Murata isolated DC/DC converter"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -41346,7 +41408,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*Murata*MEE1SxxxxSC*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_Murata_MEE1SxxxxSC_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

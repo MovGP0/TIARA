@@ -217,6 +217,17 @@ On 2026-12-23 TIARA packed the KiCad libraries with the upstream `tools/kicad_li
 
 The [IEC 60617 database](https://webstore.iec.ch/en/publication/2723) is the reference for the symbol review under Beads epic `TIARA-thzb`. The review is in progress. Inclusion in this collection does not imply conformance.
 
+### Murata MEE1 single-output converters
+
+**MEE1S0309SC is discontinued.** The part remains available for existing
+designs. [Murata’s selection guide](https://pim.murata.com/asset/pim4/isolatedDCDCconverter/KDC_MEE1_PDF_ISOLATEDDCDCCONVERTER#page=1) directs users to
+contact Murata for an alternative. The other 21 SIP-4 models are listed
+as recommended and in production in revision `KDC_MEE1.N01`.
+
+The descriptions give rated output current for each model. The
+[1000 VDC isolation figure](https://pim.murata.com/asset/pim4/isolatedDCDCconverter/KDC_MEE1_PDF_ISOLATEDDCDCCONVERTER#page=2) applies to a one-second
+flash test. It does not specify a continuous working voltage.
+
 ### XP Power IA and IH dual-output converters
 
 **Check IH isolation by the complete part number.** The [IH order

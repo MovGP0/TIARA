@@ -54,6 +54,7 @@ mod logic;
 mod lt_micropower;
 mod mcp1804;
 mod mechanical;
+mod mee1;
 mod microchip_regulators;
 mod models;
 mod negative_power_regulators;
